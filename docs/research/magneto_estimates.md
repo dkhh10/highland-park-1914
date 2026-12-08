@@ -334,6 +334,8 @@ simulation together with the fitted pace, variability and allowance parameters.
 
 ## 10. Proposed new entries for `docs/sources.md`
 
+Merged into docs/sources.md on 2026-12-08; ids there are authoritative. (S130-S138 kept their numbers.)
+
 - **S130** Ford Motor Company, *Ford Service* (Model T service manual, 1925; the copy used is
   labelled "1925 Ford Model T Service Manual 2nd Edition", 296 pp.), pars.274-289 (pp.75-79) and
   316-317 (p.84). https://www.dezosmanuals.com/wp-content/uploads/2021/06/1925-Ford-Model-T-Servcice-Manual-2nd-Edition.pdf

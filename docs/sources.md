@@ -13,8 +13,9 @@ what it is good for, confidence. Parameters in the sim reference these ids.
   leaf - 23 for the body text (verified on leaves 40, 42, 83, 132-139, 147, 159, 163,
   300-302, 307-309; front matter uses roman numerals, e.g. leaf 15 = p.vi). Better copy
   reported at HathiTrust `mdp.39015002059551` (1919 printing, University of Michigan, full
-  view, public domain; record https://catalog.hathitrust.org/Record/002027947); manual
-  download needed. Confidence: high (primary, contemporary), with known typos (see D001).
+  view, public domain; record https://catalog.hathitrust.org/Record/002027947; Google Books
+  `9_ggAAAAMAAJ`); manual download needed; its fold-out plans have not been compared with the
+  Google scan. The complete February 1914 ground plan is available instead from S106 (v.47 p.20). Confidence: high (primary, contemporary), with known typos (see D001).
 - **S002 The Henry Ford, Benson Ford Research Center.** Photographs of Highland Park
   1913 to 1914 (magneto line, chassis line, machine shops). Reference only unless rights
   confirmed.
@@ -81,13 +82,28 @@ See D001 in `docs/decisions.md`.
   "15 minutes" reading (magneto report) and the "2.3 hours" figure (D001 report).
   Confidence: low.
 - **S106 Arnold, H. L., "Ford Methods and the Ford Shops," serial in The Engineering Magazine
-  (New York), 1914-1915 (vols. 47-49; later Industrial Management).** Public domain (US, pub.
-  1914). Not yet located online; try HathiTrust / archive.org. This is the original printing
-  of the S001 text and plates (S001's chassis-plan figure on leaf 163 / p.140 is credited
-  "The Engineering Magazine"); may hold the full-size fold-out plans. Good for: dating each
-  S001 number by issue month; settling the S001 typos (D001 questions Q1, Q2, Q4, Q5, Q9).
-  High priority, free. Confidence: high once located. (Merges proposals S203 architecture,
-  S111 d001, S309 photo index.)
+  (New York), 1914-1915 (vols. 47-49; later Industrial Management; Faurote continues in
+  v.48-49).** Public domain (US, pub. 1914). Located 2026-12-08 at HathiTrust. v.47 (Apr-Sep
+  1914; chapters I-V, Apr-Aug 1914): `mdp.39015011400986` (University of Michigan; also
+  `umn.31951d00131835a`, `njp.32101049911546`), catalog record
+  https://catalog.hathitrust.org/Record/000553694 ; Google Books `Re_NAAAAMAAJ` (Michigan),
+  `t7tMAAAAYAAJ` (Princeton). v.48 (Oct 1914-Mar 1915): `mdp.39015011400994`,
+  `njp.32101049911553`; Google Books `WfDNAAAAMAAJ`, `OLtMAAAAYAAJ`. v.49 (Apr-Sep 1915):
+  `mdp.39015012357193`, `njp.32101049911561`; Google Books `i_HNAAAAMAAJ`, `FblMAAAAYAAJ`.
+  This is the original printing of the S001 text and plates (S001's chassis-plan figure on
+  leaf 163 / p.140 is credited "The Engineering Magazine"); S001 is a close reprint, so the
+  magazine dates each S001 passage by issue month (S001 p.103 = Jul 1914 p.512; p.111 = Jul 1914
+  p.519; pp.136-142 = Aug 1914 pp.672-679) but repeats the same doubtful numbers and does not
+  settle the D001 typos. It also holds material not in S001: May 1914 pp.202-203 (time records,
+  "at the time of this writing, March 9, 1914") and the complete Feb. 1914 ground plan on p.20.
+  Verification level: v.47 read through HathiTrust OCR only (some two-column pages merged out of
+  order; quotes flagged in `docs/research/periodicals.md`); v.48 and v.49 not read. Page image
+  obtained 2026-12-08: April 1914 p.20 ground-floor plan (HathiTrust seq 38) as
+  `docs/reference/architecture/EM1914-04_p020_ground_plan_feb1914.jpg`; more page images of
+  v.47 are being downloaded to `docs/reference/periodicals/engineering-magazine/raw/`. Good
+  for: dating S001 passages, the full ground plan, time records absent from S001. Confidence:
+  high (primary, contemporary). (Merges proposals S203 architecture, S111 d001, S309 photo
+  index, S140 and S141 periodicals.)
 - **S107 U.S. National Archives, NAID 1633486, 306-PSE-73-1534, "Photograph of Workers on the
   First Moving Assembly Line" (1913); exhibit image "Workers on the first moving assembly line
   put together magnetos and flywheels for 1913 Ford autos".** Use unrestricted per NARA
@@ -185,12 +201,102 @@ Domain"; it is a pictorial bird's-eye view, not a measured plan. (S203 was merge
   automated access). Reference only until checked. URL not stated. Confidence: not stated.
 - (S301 merged into S107; S305 merged into S001; S309 merged into S106.)
 
+## Added in Phase 1
+
+Magneto estimate sources (S130-S138; cited by `sim/params/magneto_A.json` and `magneto_B.json`)
+and period periodicals (S142-S148). Source reports: `docs/research/magneto_estimates.md`,
+`docs/research/periodicals.md`.
+
+- **S130 Ford Motor Company, "Ford Service" (Model T service manual, 1925; copy used labelled
+  "1925 Ford Model T Service Manual 2nd Edition", 296 pp.), pars.274-289 (pp.75-79) and
+  316-317 (p.84).** Public domain (published 1925; PD in the US since 1 Jan 2021); the scan is a
+  third-party upload of the PD original.
+  https://www.dezosmanuals.com/wp-content/uploads/2021/06/1925-Ford-Model-T-Servcice-Manual-2nd-Edition.pdf
+  Good for: assembly sequence, polarity, magnet tester, clamp height gauge. Confidence: high for
+  service practice, low as evidence of 1913 factory practice.
+- **S131 Pagé, Victor W., "The Model T Ford Car, Its Construction, Operation and Repair"
+  (Norman W. Henley, 1915).** Public domain (1915). archive.org `modeltfordcarits00pagrich`,
+  https://archive.org/details/modeltfordcarits00pagrich . Good for: magneto construction pp.80-81
+  (Figs.20-21), p.179-180 (Fig.55, brace "T" for the magnet retaining screws), pp.256-258
+  (repairing the magneto: cap screw and bronze screw per magnet, 1/32 in), pp.266-267 (triple-gear
+  pins on the flywheel). Confidence: not stated (OCR read; page images not checked).
+- **S132 Good, Alfred A. (formerly Director, Ford Motor Company's Service School), "Ford Car,
+  Truck and Tractor Repair" (McGraw-Hill, 1922).** Public domain (1922; marked Public Domain Mark
+  1.0). archive.org `FordRepair1922`, https://archive.org/details/FordRepair1922 . Good for: p.36
+  (flywheel and clearances), p.52 (Q&A: magneto parts list, brass for non-magnetic ends, order of
+  magnets "in the boxes"), p.149 (polarity). Confidence: not stated (OCR read; page numbers from
+  running heads).
+- **S133 MTM-1 (Methods-Time Measurement) data card: Maynard, H. B., Stegemerten, G. J. and
+  Schwab, J. L., "Methods-Time Measurement" (McGraw-Hill, 1948), and the MTM Association data
+  card.** Copyrighted; numeric values cited as facts, no text copied. Location: not stated.
+  Good for: element times in `docs/research/magneto_estimates.md` sec.3.1 (not re-checked against
+  a printed copy in that run). Confidence: not stated.
+- **S134 Lang's Old Car Parts, online catalogue item pages 3252, 3254EU, 3254U, 3255U, 3257,
+  3269DU, 3276, 3277, 3278.** Commercial, copyrighted; facts only. e.g.
+  https://www.modeltford.com/item/3254EU.aspx (retrieved 2026-12-08). Good for: per-car
+  quantities and year ranges of magneto parts. Confidence: medium (dealer data, reflects club
+  knowledge, no primary citation).
+- **S135 Ford drawing T-701-C, flywheel (partial), reproduced as Fig.4 in "The Model T Ford
+  Ignition System & Spark Timing" (undated article, fordmodelt.net).**
+  https://www.fordmodelt.net/downloads/Model%20T%20Ignition.pdf ; drawing credited "From the
+  Research Center collection of the Henry Ford Museum & Greenfield Village". Rights: article
+  copyrighted, drawing held by The Henry Ford; reference only. Good for: flywheel geometry (OD
+  measured from it). Better: request the full T-701 drawing from the Benson Ford Research Center.
+  Confidence: low.
+- **S136 McCalley, Bruce, "Model T Ford Encyclopedia," MTFCA, page "1914" (comprehensive).**
+  Copyrighted; cite and paraphrase. Archived
+  https://web.archive.org/web/2002/http://www.mtfca.com:80/encyclo/1914H.htm . Good for: magnets
+  3/4 in thick from engine 572,437, 4 Sep 1914. Confidence: medium.
+- **S137 MTFCA forum thread "Weight of fully assembled flywheel?" / "Some Transmission Parts
+  Weights."** Copyrighted. https://mtfca.com/phpBB3/viewtopic.php?p=87114 . Not retrieved (HTTP
+  403); content known only from a search-engine summary. Confidence: low.
+- **S138 The Henry Ford, "Static Assembly of Magnetos in the Ford Motor Company Highland Park
+  Plant, circa 1913," object 00.1334.74.05371, THF135160, Spooner & Wells print no. 05371.**
+  Rights: "From the Collections of The Henry Ford. Gift of Ford Motor Company."; no licence;
+  reference only, do not ship. https://www.thehenryford.org/collections/explore/artifact/446664
+  Good for: static (pre-line) magneto assembly. Confidence: not stated. (Probably the same image
+  as photo-index L02, artifact 117112, which has the same title; see S307.)
+- **S142 Colvin, F. H., "Building an Automobile Every 40 Seconds," American Machinist v.38
+  no.19, 8 May 1913, pp.757-762.** Public domain.
+  https://archive.org/details/sim_american-machinist_january-2-june-26-1913_38 (leaves 884-889).
+  Good for: shifts and hours early 1913; stationary gang method; parts kitting in 50-car lots.
+  Confidence: high (eyewitness, dated).
+- **S143 Colvin, F. H., "Special Machines for Auto Small Parts," American Machinist v.39 no.11,
+  11 Sep 1913, pp.439-443, incl. Fig. 11 photograph of stationary chassis assembly (p.442).**
+  Public domain; the photograph may be shipped.
+  https://archive.org/details/sim_american-machinist_july-3-december-25-1913_39 (leaves 456-460).
+  Local page image: `docs/reference/periodicals/american-machinist/AM1913-09-11_p442_fig11_stationary-chassis-assembly.png`
+  (photo index). Confidence: high.
+- **S144 Colvin, F. H., "Methods Employed in Making the Ford Magneto," American Machinist v.39
+  no.8, 21 Aug 1913, pp.311-316.** Public domain. Same Internet Archive item as S143 (leaves
+  316-321). Good for: magnet and coil making, field assembly, test rigs (slice 1 props).
+  Confidence: high.
+- **S145 Colvin, F. H., Ford machining series, American Machinist v.38-39 (May-Sep 1913):**
+  cylinders (22 May), crankshafts and rods (26 Jun), camshafts (3 Jul), crank cases and
+  transmission covers (10 Jul), transmissions (17 Jul), milling and grinding (Aug). Public
+  domain. Same two Internet Archive items as S142 and S143. Good for: slice 3-4 machines.
+  Confidence: high.
+- **S146 American Machinist v.40 no.3, 15 Jan 1914, p.125, editorial "Distributing $10,000,000
+  Profits to Workers."** Public domain.
+  https://archive.org/details/sim_american-machinist_january-1-june-25-1914_40 (leaf 128). Good
+  for: announcement of three 8-hour shifts. Confidence: high (as an announcement only).
+- **S147 Ford Motor Co., "Ford Factory Facts" (1915).** Public domain (US). HathiTrust
+  `mdp.39015071538675`, https://catalog.hathitrust.org/Record/003138476 . Not read. Good for: not
+  assessed (expected: plant facts and figures for 1915). Confidence: not stated. (A 1912 edition
+  was not found.)
+- **S148 The Iron Age v.93 no.2, 8 Jan 1914, editorial "The Ford Profit Distribution," p.150.**
+  Public domain. https://archive.org/details/sim_chiltons-iron-age_1914-01-08_93_2 . Good for: two
+  9-hour shifts before January 1914, three 8-hour shifts announced. Confidence: medium (editorial
+  summary of a company statement; OCR only). Lead: Iron Age 1 Jan 1914 article on the Ford
+  October 1913 labour system (`sim_chiltons-iron-age_1914-01-01_93_1`), not read.
+
 ## Not yet consulted (would settle open questions)
 
 - **S127 Benson Ford Research Center, Acc. 922 "Model T
   Production and Sales Reports Records"** (incl. monthly statistics, Highland Park
   1909-1919). Archival; access on site or by request; rights per THF; located via S126.
   Would settle D001 questions Q1-Q3, Q7, Q8, Q10. Not consulted. Confidence: not stated.
-- **S106 The Engineering Magazine serial (1914-1915)** and the HathiTrust copy of S001
-  (`mdp.39015002059551`): see above; both free, high priority.
+- **S106 The Engineering Magazine serial**: located (see above); v.48 and v.49 not read, and
+  more v.47 page images pending. The HathiTrust copy of S001 (`mdp.39015002059551`, see S001):
+  fold-outs not yet compared; free, high priority.
 - Not checked at all: Nevins 1954 (S015) text, Sorensen 1956, Britannica, Wikipedia.

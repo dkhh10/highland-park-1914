@@ -146,7 +146,8 @@ Note on dates: S001 p.137-138 gives the sequence: 19 January 1914 four chassis l
 chain-driven, chassis on own front wheels; 27 February 1914 "the first high line of rails with
 chain drive"; the photographs on p.137-156 show the high-rail lines and therefore date from
 about February-June 1914, i.e. **State B**. No photograph of the September 1913 stationary or
-rope-hauled chassis assembly was found in a public-domain source (see Gaps).
+rope-hauled chassis assembly was found in a public-domain source (see Gaps), except R057
+(stationary assembly, American Machinist, 11 Sep 1913).
 
 ### R007 S001 leaf 160, p.137: "Construction of Chassis-Assembling Line of Elevated Rails"
 - **File:** `photos/S001_leaf160_chassis-line-construction-south-end.jpg`.
@@ -422,6 +423,41 @@ rope-hauled chassis assembly was found in a public-domain source (see Gaps).
 - **Use:** chain drive hardware (same family as the chassis-line drive). **Quality 2.**
 
 ---
+
+### R057 Colvin, American Machinist v.39 p.442, 11 Sep 1913, Fig. 11: "Where Automobiles Are Assembled at the Rate of One in 40 Seconds" (stationary chassis assembly, State A)
+- **File:** `docs/reference/periodicals/american-machinist/AM1913-09-11_p442_fig11_stationary-chassis-assembly.png`
+  (2860 x 1660 page crop; source S143, Internet Archive item
+  `sim_american-machinist_july-3-december-25-1913_39`, leaves 456-460).
+- **Caption:** "Fig. 11. Where Automobiles Are Assembled at the Rate of One in 40 Seconds"
+  (credit "Am. Machinist" in the picture). Context (Colvin, pp.442-443, see
+  `docs/research/periodicals.md`): parts are delivered "in lots sufficient for 50 cars each"; the
+  stationary "assembling horses or stands" are simple; rear-axle assembly laid over high stands,
+  frame on tall horses, then motor, dash assembly, gasoline tank, front wheels, finally body and
+  mud guards. Photo date unknown, before 11 Sep 1913.
+- **Date / state:** before 11 Sep 1913: **State A** (stationary chassis assembly). The only State A
+  stationary chassis assembly photograph in the set.
+- **Rights:** PD-ship (American Machinist 1913, US public domain; S143).
+- **Shows:** a long bay seen down its length: a row of chassis standing on wooden horses and
+  stands, at successive stages (nearest: frame on tall horses with rear axle and wheel hub at
+  front-left, white-tyred wheels, large flat frame rails; further up the line steering columns
+  and wheels, radiators and dash assemblies in place on the first few, then bare frames); a
+  cylindrical gasoline tank lying on the floor mid-foreground; mushroom-capital concrete columns
+  with dark painted lower band, light upper shafts; large multi-pane sash windows at the right;
+  dark, stained, oil-soaked floor; ceiling with exposed pipes and shafting; a body or large crate
+  at the far right end. Very dark halftone, heavy shadows.
+- **Workers:** 0 visible (empty line at the moment of exposure).
+- **Props:** wooden horses/stands (several heights), chassis frames, rear axles and differential
+  housings, wheels with white tyres, steering wheels and columns, gasoline tank (on its side),
+  dash assemblies, radiators, far-end body or crate.
+- **Camera (estimate):** standing in the aisle beside the first chassis, lens about 1.2-1.5 m,
+  looking along the bay with a slight left-to-right offset, tilt about 0 to 5 deg down; HFOV
+  about 50-60 deg (about 28-35 mm equiv.), strong convergence to a vanishing point right of
+  centre near the far end; lighting: daylight from the windows on the right plus ambient, no
+  flash; compass direction unknown. Confidence: low-medium (no building or floor named; column
+  spacing and floor level need fixing against the plan, see Gaps).
+- **Use:** State A matched-camera reference (stationary stands, column and window geometry,
+  floor wear, build-up of chassis along the line), prop shapes for the horses. **Quality 2**
+  (very dark, low-contrast halftone, but sufficient for layout and props).
 
 ## C. Motor and transmission assembly (slice 3)
 
@@ -772,7 +808,7 @@ Co., numbered columns "D27/D28"): not Highland Park (a 1920s Ford branch buildin
 | Category (minimum) | Entries | Count | State A (Sep 1913) | State B (Apr 1914) |
 |---|---|---|---|---|
 | Magneto line (4) | R001-R006 | 6 | R001 (+R002 old pipe end), L02 | R002-R004, R006 |
-| Chassis, stationary and moving (8) | R007-R027 | 21 (19 distinct photos) | **none public domain** (L04-L06 ref-only) | R007-R027 |
+| Chassis, stationary and moving (8) | R007-R027, R057 | 22 (20 distinct photos) | R057 (stationary line, PD); moving-line precursors: none public domain (L04-L06 ref-only) | R007-R027 |
 | - line start | R007, R009, R010 | | | |
 | - middle / motor drop | R008, R011, R025 (motor delivery) | | motor drop itself: **gap** | |
 | - wheels | R013 | | | |
@@ -787,7 +823,7 @@ Co., numbered columns "D27/D28"): not Highland Park (a 1920s Ford branch buildin
 | Exteriors, power house, aerial/site (4) | R045-R052 | 8 | R045 | R046, R048 |
 | Workers close up (3) | R053, R054, R032, R033, R001, R005, R038 | 7 | R001 | R032, R033 |
 
-Totals: 54 ids R001-R054 = 52 distinct photographs (R015 = R017 and R022 = R023 are the same
+Totals (before the R057 addition): 54 ids R001-R054 = 52 distinct photographs (R015 = R017 and R022 = R023 are the same
 negatives) from 46 local files (38 S001 leaves, 8 web images)
 plus 2 restricted files and 10 link-only candidates. All 46 local files in `photos/` are public
 domain and may ship. `photos/` is 23 MB.
@@ -807,9 +843,10 @@ domain and may ship. `photos/` is 23 MB.
 
 ## Gaps
 
-1. **State A chassis assembly (Sept 1913, stationary / rope-hauled):** no public-domain image
-   found. The Henry Ford holds 1913 views (L04-L06); rights must be cleared (S002) or the state A
-   chassis render must be judged without a matched photo.
+1. **State A chassis assembly (Sept 1913):** one public-domain image, R057 (stationary stands,
+   empty line, dark halftone, no workers). No public-domain image of the rope-hauled line or of
+   people at work in State A. The Henry Ford holds 1913 views (L04-L06); rights must be cleared
+   (S002) or the State A worker and motor-drop renders must be judged without a matched photo.
 2. **Motor drop onto the chassis** (motor-hoist rails, S001 p.143 caption mentions them): no
    photo found.
 3. **True aerial / bird's-eye of the site, 1913-14:** none local; L07 (THF panorama) and the

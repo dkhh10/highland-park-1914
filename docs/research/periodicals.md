@@ -296,6 +296,10 @@ Alternative route for 1-5: Google Books ids in the README ("Download PDF" in a U
 
 ## 6. Proposed additions to sources.md
 
+Merged into docs/sources.md on 2026-12-08; ids there are authoritative.
+
+Mapping (old -> new): S140 -> S106 (same work, merged); S141 -> S106 (same series, v.48 and v.49 merged); S142-S148 unchanged.
+
 - **S140 Arnold, H. L., "Ford Methods and the Ford Shops", The Engineering Magazine (New York),
   v.47 (Apr-Sep 1914), chapters I-V (Apr, May, Jun, Jul, Aug 1914).** Public domain (US 1914).
   HathiTrust `mdp.39015011400986` (also `umn.31951d00131835a`, `njp.32101049911546`), record
