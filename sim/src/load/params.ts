@@ -1,7 +1,8 @@
 // Parameter tables (docs/interfaces/params_schema.md), indexed by id.
 // Operation fields are addressable as "<op_id>.time_s" and "<op_id>.workers".
 
-export type ParamKind = "sourced" | "derived" | "estimate" | "gap";
+// "fitted" (schema v0.2, D007 d): only in worker_performance.json, only written by scorer/calibrate.ts.
+export type ParamKind = "sourced" | "derived" | "estimate" | "gap" | "fitted";
 
 export interface ParamEntry {
   id: string;
@@ -54,7 +55,8 @@ export interface IndexedParam {
   file: string;
 }
 
-const KINDS: ParamKind[] = ["sourced", "derived", "estimate", "gap"];
+const KINDS: ParamKind[] = ["sourced", "derived", "estimate", "gap", "fitted"];
+export const PARAM_SCHEMAS = ["params/0.1", "params/0.2"];
 
 /** Builds the id index; returns errors instead of throwing so all problems are listed. */
 export function indexTables(tables: ParamTable[]): { index: Record<string, IndexedParam>; errors: string[] } {
@@ -70,12 +72,13 @@ export function indexTables(tables: ParamTable[]): { index: Record<string, Index
   };
   for (const t of tables) {
     const file = t.file ?? `${t.line}_${t.state}`;
-    if (t.schema !== "params/0.1") errors.push(`${file}: schema must be "params/0.1", got "${String(t.schema)}"`);
+    if (!PARAM_SCHEMAS.includes(t.schema)) errors.push(`${file}: schema must be one of ${PARAM_SCHEMAS.join(", ")}, got "${String(t.schema)}"`);
     if (!Array.isArray(t.params)) {
       errors.push(`${file}: "params" must be an array`);
       continue;
     }
     for (const p of t.params) {
+      if (p.kind === "fitted" && t.line !== "worker") errors.push(`${file}: "${p.id}" is kind "fitted", allowed only in the worker-performance table (D007 d)`);
       add({ id: p.id, value: p.value, unit: p.unit, kind: p.kind, source: p.source ?? null, file });
     }
     for (const op of t.operations ?? []) {

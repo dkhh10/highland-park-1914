@@ -5,10 +5,10 @@
   "state": "A",
   "notes": [
     "State A (D001): hand-slid flywheel-magneto line, 29 men, 29 operations, 9-hour day; evidence dated spring 1913, continuity to September 1913 assumed.",
-    "Structure from S001 p.112 (one man per operation implied by 29 men / 29 operations). Parameter ids that do not exist yet are the inputs the historian still has to supply (estimates); the loader names each one.",
-    "Each station consumes nothing but the flywheel at the line entry: the parts list per operation (magnets, supports, clamps, nuts, bolts) is not in S001, so station parts consumption is not modelled yet.",
-    "The push of the flywheel to the next man is assumed to be inside each operation time (no separate transfer time).",
-    "A wip buffer between every pair of stations holds the flywheels that can lie on the rail between two men; its capacity is a needed input (0 = no room between men)."
+    "Structure: one man per operation (29 men, 29 operations, S001 p.112), one station per operation in the order of the historian's reconstruction (magneto_A.json operations, docs/research/magneto_estimates.md sec.2). Operation times are blind bottom-up estimates (MTM-1 normal time, no allowances).",
+    "After every operation except the last the man pushes the flywheel along the rails to the next position (magneto.A.transfer.push_time_s, worked time, scaled by pace and variability like an operation). A man whose next position is occupied waits (blocked); one flywheel fits between two men (magneto.A.station.buffer_capacity).",
+    "A second man at the same flywheel adds no speed on this one-sided line (magneto.A.station.max_effective_men = 1); relevant only for what-if changes.",
+    "Supply is modelled as ample (no source says the line waited for parts): flywheels come from a finite stock at the head of the line, refilled faster than any input of the line allows it to be used (see the notes of the flywheel_supply parameters), so check 3 can still cut it. Magnets, bolts, washers, supports, clamps and screws are not modelled as separate stocks: their bins along the line (200 sets per compartment, estimate) are assumed never to run empty within a shift."
   ],
   "paramTables": [
     "magneto_A.json",
@@ -37,6 +37,12 @@
       "kind": "hand_slide",
       "entry": {
         "buffer": "magneto.A.buf.flywheel"
+      },
+      "push": {
+        "param": "magneto.A.transfer.push_time_s"
+      },
+      "maxEffectiveMen": {
+        "param": "magneto.A.station.max_effective_men"
       }
     }
   ],
@@ -410,7 +416,7 @@
         "magneto.A.st02"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -421,7 +427,7 @@
         "magneto.A.st03"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -432,7 +438,7 @@
         "magneto.A.st04"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -443,7 +449,7 @@
         "magneto.A.st05"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -454,7 +460,7 @@
         "magneto.A.st06"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -465,7 +471,7 @@
         "magneto.A.st07"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -476,7 +482,7 @@
         "magneto.A.st08"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -487,7 +493,7 @@
         "magneto.A.st09"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -498,7 +504,7 @@
         "magneto.A.st10"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -509,7 +515,7 @@
         "magneto.A.st11"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -520,7 +526,7 @@
         "magneto.A.st12"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -531,7 +537,7 @@
         "magneto.A.st13"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -542,7 +548,7 @@
         "magneto.A.st14"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -553,7 +559,7 @@
         "magneto.A.st15"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -564,7 +570,7 @@
         "magneto.A.st16"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -575,7 +581,7 @@
         "magneto.A.st17"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -586,7 +592,7 @@
         "magneto.A.st18"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -597,7 +603,7 @@
         "magneto.A.st19"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -608,7 +614,7 @@
         "magneto.A.st20"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -619,7 +625,7 @@
         "magneto.A.st21"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -630,7 +636,7 @@
         "magneto.A.st22"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -641,7 +647,7 @@
         "magneto.A.st23"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -652,7 +658,7 @@
         "magneto.A.st24"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -663,7 +669,7 @@
         "magneto.A.st25"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -674,7 +680,7 @@
         "magneto.A.st26"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -685,7 +691,7 @@
         "magneto.A.st27"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -696,7 +702,7 @@
         "magneto.A.st28"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     },
     {
@@ -707,7 +713,7 @@
         "magneto.A.st29"
       ],
       "capacity": {
-        "param": "magneto.A.slide.wip_between_stations"
+        "param": "magneto.A.station.buffer_capacity"
       }
     }
   ],

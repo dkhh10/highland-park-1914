@@ -17,7 +17,7 @@ import { toSI } from "../load/units";
 import type { Model } from "./types";
 import type { Command, KpiReport, Sim, SimEvent, Snapshot } from "../types";
 import {
-  LOG_STRIDE, NPH, PH_INDEX, isWaiting, newJob,
+  CHAIN_LOG_STRIDE, LOG_STRIDE, NPH, PH_INDEX, isWaiting, newJob,
   type ChainRt, type Job, type Phase, type SimState, type Trig,
 } from "./state";
 import { computeKpis } from "../kpi/kpi";
@@ -27,15 +27,29 @@ const P_INIT = 0, P_SHIFT = 1, P_SUPPLY = 2, P_CHAIN = 3, P_OP = 4, P_REST = 5;
 
 const WORKER_STATE: Record<Phase, string> = { work: "work", done: "blocked", idle: "idle", wait_part: "wait_part", rest: "idle" };
 
-export function createSimFromModel(model: Model, opts: { seed: number }): Sim {
-  return new SimImpl(model, opts.seed);
+export interface SimOptions {
+  seed: number;
+  /**
+   * Log retention (ring-buffer option for long live runs): the change logs behind kpis() keep
+   * at least this many ms of history; older entries are dropped in amortised batches, and
+   * kpis() refuses a window that starts before the retained history. Omitted = keep all
+   * (the scorer's setting). Unit records and the command list are not trimmed.
+   */
+  logRetainMs?: number;
+}
+
+export function createSimFromModel(model: Model, opts: SimOptions): Sim {
+  if (opts.logRetainMs !== undefined && !(Number.isInteger(opts.logRetainMs) && opts.logRetainMs > 0)) {
+    throw new Error(`logRetainMs must be a positive integer number of ms`);
+  }
+  return new SimImpl(model, opts.seed, opts.logRetainMs ?? 0);
 }
 
 class SimImpl implements Sim {
   private s: SimState;
   private listeners: ((e: SimEvent) => void)[] = [];
 
-  constructor(private readonly m: Model, seed: number) {
+  constructor(private readonly m: Model, seed: number, private readonly retainMs: number) {
     this.s = this.initialState(seed);
   }
 
@@ -82,6 +96,10 @@ class SimImpl implements Sim {
         if (!c) throw new Error(`setSpeed: "${cmd.transportId}" is not a paced_chain`);
         const v = toSI(cmd.value, cmd.unit, "speed");
         if (!(v >= 0)) throw new Error(`setSpeed: speed must be >= 0`);
+        if (!c.running) {
+          c.stoppedMs += s.now - c.t0; // close the stopped interval before t0 moves
+          this.chainLog(ti);
+        }
         c.odo0 = this.odometer(c);
         c.t0 = s.now;
         c.speed = v;
@@ -138,6 +156,7 @@ class SimImpl implements Sim {
     const from = win ? win.fromMs : 0;
     const to = win ? win.toMs : this.s.now;
     if (!(from >= 0 && to > from && to <= this.s.now)) throw new Error(`kpis(): measuring span [${from}, ${to}] must lie within [0, now=${this.s.now}] and be non-empty`);
+    if (from < this.s.logFloor) throw new Error(`kpis(): window starts at ${from} ms, before the retained log history (${this.s.logFloor} ms; logRetainMs option)`);
     return computeKpis(this.m, this.s, from, to);
   }
 
@@ -158,7 +177,7 @@ class SimImpl implements Sim {
     const s: SimState = {
       schema: "simstate/0.1", now: 0, seed, q: newQueue(), rng: {}, evSeq: 0, units: [], st: [], wk: [], reserve: [],
       workersCreated: 0, ch: [], buf: [], sup: [], opFactor: {}, wip: { n: 0, cum: 0, lastT: 0, log: [0, 0, 0] },
-      slotsEmpty: 0, incEvents: 0, unitsRepaired: 0, cmds: [],
+      slotsEmpty: 0, incEvents: 0, unitsRepaired: 0, cmds: [], logFloor: 0,
     };
     this.s = s;
     for (const b of m.buffers) s.buf.push({ level: 0, items: [], cap: b.capacity, waiters: [], arrived: 0, consumed: 0 });
@@ -175,7 +194,9 @@ class SimImpl implements Sim {
       this.recount(d.idx, true);
     }
     for (const t of m.transports) {
-      s.ch.push(t.kind === "paced_chain" ? { speed: t.speedMps, running: true, reasons: [], odo0: 0, t0: 0, gen: 0, trig: [], trigSeq: 0, units: [] } : null);
+      s.ch.push(t.kind === "paced_chain"
+        ? { speed: t.speedMps, running: true, reasons: [], odo0: 0, t0: 0, gen: 0, trig: [], trigSeq: 0, units: [], stoppedMs: 0, stops: 0, follows: 0, incompletes: 0, log: [0, 0, 0, 0, 0, 0] }
+        : null);
     }
     for (const sp of m.supplies) s.sup.push({ intervalMs: sp.intervalMs, batch: sp.batch, gen: 0, refused: 0 });
     qPush(s.q, { t: 0, p: P_INIT, type: "init" });
@@ -256,8 +277,11 @@ class SimImpl implements Sim {
     const i = Number(h.slice(1));
     return h[0] === "s" ? this.s.st[i].workers : [i];
   }
-  private crew(h: string): number {
-    return h[0] === "s" ? this.s.st[Number(h.slice(1))].workers.length : 1;
+  /** Men whose work counts on the holder's unit: bench worker 1; team min(crew, maxMen). */
+  private divisor(h: string): number {
+    if (h[0] !== "s") return 1;
+    const i = Number(h.slice(1));
+    return Math.min(this.s.st[i].workers.length, this.m.stations[i].maxMen);
   }
 
   private acct(si: number): void {
@@ -272,7 +296,14 @@ class SimImpl implements Sim {
     this.acct(si);
     const st = this.s.st[si];
     const c = zeros();
-    if (this.m.stations[si].mode === "team") c[PH_INDEX[st.job.phase]] = st.workers.length;
+    const d = this.m.stations[si];
+    if (d.mode === "team") {
+      const n = st.workers.length;
+      // Men beyond the divisor cap add no speed: they are counted idle while the crew works.
+      const eff = st.job.phase === "work" ? Math.min(n, d.maxMen) : n;
+      c[PH_INDEX[st.job.phase]] = eff;
+      c[PH_INDEX.idle] += n - eff;
+    }
     else for (const w of st.workers) c[PH_INDEX[this.s.wk[w].job.phase]]++;
     let changed = force;
     for (let k = 0; k < NPH; k++) if (c[k] !== st.counts[k]) changed = true;
@@ -281,6 +312,31 @@ class SimImpl implements Sim {
     const n = st.log.length;
     if (n >= LOG_STRIDE && st.log[n - LOG_STRIDE] === this.s.now) st.log.length = n - LOG_STRIDE; // same-time entry replaced
     st.log.push(this.s.now, ...st.cum, ...st.counts);
+    this.trimLog(st.log, LOG_STRIDE);
+  }
+
+  /**
+   * Log retention: when the oldest entry is more than 2 x retainMs old, drop every entry that is
+   * superseded by a later entry at or before (now - retainMs). Entries hold cumulative
+   * integrals, so any window inside the retained span is still exact.
+   */
+  private trimLog(log: number[], stride: number): void {
+    if (this.retainMs <= 0 || log.length < 2 * stride) return;
+    const now = this.s.now;
+    if (now - log[0] <= 2 * this.retainMs) return;
+    const keepFrom = now - this.retainMs;
+    let k = 0; // last entry with t <= keepFrom
+    while ((k + 1) * stride < log.length && log[(k + 1) * stride] <= keepFrom) k++;
+    if (k > 0) log.splice(0, k * stride);
+    if (log[0] > this.s.logFloor) this.s.logFloor = Math.min(log[0], keepFrom);
+  }
+
+  private chainLog(ti: number): void {
+    const c = this.s.ch[ti] as ChainRt;
+    const n = c.log.length;
+    if (c.log[n - CHAIN_LOG_STRIDE] === this.s.now) c.log.length = n - CHAIN_LOG_STRIDE;
+    c.log.push(this.s.now, c.stoppedMs, c.stops, c.follows, c.incompletes, c.running ? 0 : 1);
+    this.trimLog(c.log, CHAIN_LOG_STRIDE);
   }
 
   private setPhase(h: string, ph: Phase): void {
@@ -307,6 +363,7 @@ class SimImpl implements Sim {
     const n = w.log.length;
     if (w.log[n - 3] === this.s.now) w.log.length = n - 3;
     w.log.push(this.s.now, w.cum, w.n);
+    this.trimLog(w.log, 3);
   }
 
   // ------------------------------------------------------------------ units and parts
@@ -446,7 +503,7 @@ class SimImpl implements Sim {
     const job = this.job(h);
     const si = this.stationOfHolder(h);
     const d = m.stations[si];
-    const n = this.crew(h);
+    const n = this.divisor(h);
     let durMs: number;
     let op: string | null = null;
     if (d.role === "repair") durMs = Math.ceil(s.units[job.unit].rep / n);
@@ -679,7 +736,11 @@ class SimImpl implements Sim {
         this.wake(`s${t.s}`);
         return;
       case "zend":
-        if (this.pendingAt(t.s, t.u)) this.emit("op.follow", { station: m.stations[t.s].id, unit: t.u });
+        if (this.pendingAt(t.s, t.u)) {
+          c.follows++;
+          this.chainLog(ti);
+          this.emit("op.follow", { station: m.stations[t.s].id, unit: t.u });
+        }
         return;
       case "zout": {
         if (!this.pendingAt(t.s, t.u)) return;
@@ -689,7 +750,9 @@ class SimImpl implements Sim {
           c.reasons.push(`${t.s}:${t.u}`);
           this.emit("op.incomplete", { station: m.stations[t.s].id, unit: t.u, policy: "line_stop" });
           s.incEvents++;
+          c.incompletes++;
           if (c.running) this.chainStop(ti);
+          else this.chainLog(ti);
         } else this.passOn(t.s, t.u);
         return;
       }
@@ -712,7 +775,7 @@ class SimImpl implements Sim {
     if (st.job.unit === u) {
       const job = st.job;
       op = d.ops[job.opIdx];
-      rem = (job.opEnd - s.now) * st.workers.length;
+      rem = (job.opEnd - s.now) * this.divisor(`s${si}`);
       for (let k = job.opIdx + 1; k < d.ops.length; k++) rem += this.nominalMs(d.ops[k]);
       job.token++;
       this.addAllowance(job);
@@ -726,6 +789,11 @@ class SimImpl implements Sim {
     s.units[u].rep += rem;
     s.units[u].inc++;
     s.incEvents++;
+    const pc = s.ch[d.line];
+    if (pc) {
+      pc.incompletes++;
+      this.chainLog(d.line);
+    }
     this.emit("op.incomplete", { station: d.id, unit: u, op, policy: "pass_on", remainingWorkerMs: Math.round(rem) });
     this.tryStart(`s${si}`);
   }
@@ -735,6 +803,8 @@ class SimImpl implements Sim {
     c.odo0 = this.odometer(c);
     c.t0 = this.s.now;
     c.running = false;
+    c.stops++;
+    this.chainLog(ti);
     this.emit("transport.state", { transport: this.m.transports[ti].id, state: "stopped", speed: 0, reasons: c.reasons.slice() });
     this.chainSchedule(ti);
   }
@@ -748,8 +818,10 @@ class SimImpl implements Sim {
     const c = this.s.ch[ti] as ChainRt;
     c.reasons.splice(c.reasons.indexOf(`${si}:${u}`), 1);
     if (c.reasons.length === 0 && !c.running) {
+      c.stoppedMs += this.s.now - c.t0;
       c.t0 = this.s.now;
       c.running = true;
+      this.chainLog(ti);
       this.emit("transport.state", { transport: this.m.transports[ti].id, state: "running", speed: c.speed });
       this.chainSchedule(ti);
     }

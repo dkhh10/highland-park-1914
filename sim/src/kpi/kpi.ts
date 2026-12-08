@@ -8,8 +8,25 @@
 // The integrals are read from change logs, so this function does not modify the state.
 
 import type { Model } from "../model/types";
-import type { KpiReport, StationKpi } from "../types";
-import { LOG_STRIDE, NPH, PH_INDEX, type SimState, type StationRt } from "../model/state";
+import type { KpiReport, StationKpi, TransportKpi } from "../types";
+import { CHAIN_LOG_STRIDE, LOG_STRIDE, NPH, PH_INDEX, type ChainRt, type SimState, type StationRt } from "../model/state";
+
+/** [stoppedMs, stops, follows, incompletes] cumulative at time t. */
+function chainAt(c: ChainRt, t: number): number[] {
+  const n = c.log.length / CHAIN_LOG_STRIDE;
+  let lo = 0, hi = n - 1, idx = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (c.log[mid * CHAIN_LOG_STRIDE] <= t) {
+      idx = mid;
+      lo = mid + 1;
+    } else hi = mid - 1;
+  }
+  if (idx < 0) return [0, 0, 0, 0];
+  const b = idx * CHAIN_LOG_STRIDE;
+  const stopped = c.log[b + 1] + (c.log[b + 5] === 1 ? t - c.log[b] : 0);
+  return [stopped, c.log[b + 2], c.log[b + 3], c.log[b + 4]];
+}
 
 function stationCumAt(st: StationRt, t: number): number[] {
   const n = st.log.length / LOG_STRIDE;
@@ -126,6 +143,13 @@ export function computeKpis(m: Model, s: SimState, from: number, to: number): Kp
   let assigned = 0;
   for (const st of s.st) assigned += st.workers.length;
 
+  const transports: TransportKpi[] = m.transports.map((t) => {
+    const c = s.ch[t.idx];
+    if (!c) return { id: t.id, kind: t.kind, stops: 0, stoppedShare: 0, follows: 0, incompletes: 0 };
+    const a = chainAt(c, from), b = chainAt(c, to);
+    return { id: t.id, kind: t.kind, stops: b[1] - a[1], stoppedShare: (b[0] - a[0]) / winMs, follows: b[2] - a[2], incompletes: b[3] - a[3] };
+  });
+
   const interval = (n: number) => (n > 0 ? winMs / 1000 / n : null);
   return {
     windowMs: [from, to],
@@ -149,5 +173,6 @@ export function computeKpis(m: Model, s: SimState, from: number, to: number): Kp
       workers: { created: s.workersCreated, assigned, reserve: s.reserve.length },
     },
     incomplete: { events: s.incEvents, unitsRepaired: s.unitsRepaired },
+    transports,
   };
 }

@@ -5,9 +5,11 @@
   "state": "B",
   "notes": [
     "State B (D001): chain-driven high line at 44 in/min, 14 men, 8-hour day (between about 1 March and 8 May 1914).",
-    "PLACEHOLDER STATION STRUCTURE: S001 does not say how the 29 operations were grouped over the men of the 1914 chain line (magneto_B.json op magneto.B.op_all). One station with the whole crew as a team is NOT a model of the line; it only lets the loader name the missing inputs. A D-entry must fix the station structure (number of stations, operations and men per station, zone positions) before this scenario can be scored.",
-    "incompletePolicy is pending: S001 does not say what happened when a man had not finished as the flywheel left his reach (follow it, stop the chain, or pass it on). A decision is needed.",
-    "Flywheel pitch on the chain and line length are gaps (magneto_B.json gaps); D004(a): spacing from physical size or photo measurement, never from output / speed."
+    "Station structure (D007 a): 14 stations of one man each, grouping the 29 reconstructed operations as in magneto.B.stations.grouping_14; station times magneto.B.st01..st14 (blind bottom-up estimates with geared hand drivers; tool pick-up and return walk included). The aggregate entry magneto.B.op_all is not simulated.",
+    "Chain behaviour: a flywheel is placed on the chain at every pitch (magneto.B.work.pitch) while the stock at the head of the line has one. Each man works in a zone of magneto.B.station.zone_length; the zones follow each other from magneto.B.line.entry_length on, in station order. A man starts a flywheel when it enters his zone and he is free.",
+    "Unfinished work (D007 c): the man follows the flywheel for up to one pitch past his zone (op.follow event); if it is still unfinished there, the chain stops until he is done (op.incomplete with policy line_stop). The alternative (pass-on to a repair position) is not used here.",
+    "A second man in the same zone would halve the station time (magneto.B.station.max_effective_men = 2, one per side); relevant only for what-if changes.",
+    "Supply is modelled as ample (no source says the line waited for parts): flywheels come from a finite stock at the head of the line, refilled faster than any input of the line allows it to be used (see the notes of the flywheel_supply parameters), so check 3 can still cut it. Magnets, bolts, washers, supports, clamps and screws are not modelled as separate stocks: their bins along the line (200 sets per compartment, estimate) are assumed never to run empty within a shift."
   ],
   "paramTables": [
     "magneto_B.json",
@@ -41,31 +43,198 @@
         "param": "magneto.B.conveyor.speed"
       },
       "pitch": {
-        "param": "magneto.B.flywheel.pitch"
+        "param": "magneto.B.work.pitch"
       },
       "length": {
         "param": "magneto.B.line.length"
       },
-      "incompletePolicy": "pending"
+      "zones": {
+        "start": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "length": {
+          "param": "magneto.B.station.zone_length"
+        }
+      },
+      "incompletePolicy": {
+        "kind": "follow",
+        "tolerance": {
+          "param": "magneto.B.incomplete.follow_tolerance"
+        },
+        "fallback": "line_stop"
+      },
+      "maxEffectiveMen": {
+        "param": "magneto.B.station.max_effective_men"
+      }
     }
   ],
   "stations": [
     {
-      "id": "magneto.B.st_all",
+      "id": "magneto.B.s01",
       "ops": [
-        "magneto.B.op_all"
+        "magneto.B.st01"
       ],
       "workers": {
-        "param": "magneto.B.op_all.workers"
+        "param": "magneto.B.st01.workers"
       },
       "position": {
-        "line": "magneto.B.line",
-        "at": {
-          "param": "magneto.B.st_all.zone_start"
-        },
-        "zone": {
-          "param": "magneto.B.st_all.zone_length"
-        }
+        "line": "magneto.B.line"
+      }
+    },
+    {
+      "id": "magneto.B.s02",
+      "ops": [
+        "magneto.B.st02"
+      ],
+      "workers": {
+        "param": "magneto.B.st02.workers"
+      },
+      "position": {
+        "line": "magneto.B.line"
+      }
+    },
+    {
+      "id": "magneto.B.s03",
+      "ops": [
+        "magneto.B.st03"
+      ],
+      "workers": {
+        "param": "magneto.B.st03.workers"
+      },
+      "position": {
+        "line": "magneto.B.line"
+      }
+    },
+    {
+      "id": "magneto.B.s04",
+      "ops": [
+        "magneto.B.st04"
+      ],
+      "workers": {
+        "param": "magneto.B.st04.workers"
+      },
+      "position": {
+        "line": "magneto.B.line"
+      }
+    },
+    {
+      "id": "magneto.B.s05",
+      "ops": [
+        "magneto.B.st05"
+      ],
+      "workers": {
+        "param": "magneto.B.st05.workers"
+      },
+      "position": {
+        "line": "magneto.B.line"
+      }
+    },
+    {
+      "id": "magneto.B.s06",
+      "ops": [
+        "magneto.B.st06"
+      ],
+      "workers": {
+        "param": "magneto.B.st06.workers"
+      },
+      "position": {
+        "line": "magneto.B.line"
+      }
+    },
+    {
+      "id": "magneto.B.s07",
+      "ops": [
+        "magneto.B.st07"
+      ],
+      "workers": {
+        "param": "magneto.B.st07.workers"
+      },
+      "position": {
+        "line": "magneto.B.line"
+      }
+    },
+    {
+      "id": "magneto.B.s08",
+      "ops": [
+        "magneto.B.st08"
+      ],
+      "workers": {
+        "param": "magneto.B.st08.workers"
+      },
+      "position": {
+        "line": "magneto.B.line"
+      }
+    },
+    {
+      "id": "magneto.B.s09",
+      "ops": [
+        "magneto.B.st09"
+      ],
+      "workers": {
+        "param": "magneto.B.st09.workers"
+      },
+      "position": {
+        "line": "magneto.B.line"
+      }
+    },
+    {
+      "id": "magneto.B.s10",
+      "ops": [
+        "magneto.B.st10"
+      ],
+      "workers": {
+        "param": "magneto.B.st10.workers"
+      },
+      "position": {
+        "line": "magneto.B.line"
+      }
+    },
+    {
+      "id": "magneto.B.s11",
+      "ops": [
+        "magneto.B.st11"
+      ],
+      "workers": {
+        "param": "magneto.B.st11.workers"
+      },
+      "position": {
+        "line": "magneto.B.line"
+      }
+    },
+    {
+      "id": "magneto.B.s12",
+      "ops": [
+        "magneto.B.st12"
+      ],
+      "workers": {
+        "param": "magneto.B.st12.workers"
+      },
+      "position": {
+        "line": "magneto.B.line"
+      }
+    },
+    {
+      "id": "magneto.B.s13",
+      "ops": [
+        "magneto.B.st13"
+      ],
+      "workers": {
+        "param": "magneto.B.st13.workers"
+      },
+      "position": {
+        "line": "magneto.B.line"
+      }
+    },
+    {
+      "id": "magneto.B.s14",
+      "ops": [
+        "magneto.B.st14"
+      ],
+      "workers": {
+        "param": "magneto.B.st14.workers"
+      },
+      "position": {
+        "line": "magneto.B.line"
       }
     }
   ],

@@ -49,6 +49,17 @@ export interface KpiReport {
     workers: { created: number; assigned: number; reserve: number };
   };
   incomplete: { events: number; unitsRepaired: number };
+  /** Paced lines, counted in the window: line_stop holds, stopped share, follow and incomplete events. */
+  transports: TransportKpi[];
+}
+
+export interface TransportKpi {
+  id: string;
+  kind: string;
+  stops: number;
+  stoppedShare: number;
+  follows: number;
+  incompletes: number;
 }
 
 export interface Snapshot {

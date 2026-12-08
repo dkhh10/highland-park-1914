@@ -115,6 +115,7 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
   const positive = (x: number) => (x > 0 ? null : "must be > 0");
   const nonNegInt = (x: number) => (Number.isInteger(x) && x >= 0 ? null : "must be a non-negative integer");
   const nonNeg = (x: number) => (x >= 0 ? null : "must be >= 0");
+  const posInt = (x: number) => (Number.isInteger(x) && x >= 1 ? null : "must be an integer >= 1");
   const share = (x: number) => (x >= 0 && x < 1 ? null : "must be in [0, 1)");
 
   const str = (v: Json, where: string): string => {
@@ -184,8 +185,13 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     return i;
   };
 
+  // ---- operations (filled by transports (push) and stations)
+  const ops: Model["ops"] = {};
+
   // ---- transports
   const transports: TransportDef[] = [];
+  const trMaxMen: (number | undefined)[] = [];
+  const trZones: ({ start: number; length: number } | null)[] = [];
   const trRaw = arr(scn.transport, "transport");
   trRaw.forEach((t, i) => {
     const w = `transport[${i}]`;
@@ -201,8 +207,27 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     else entryBuf = bufIdx(t.entry.buffer, `${w}.entry.buffer`, "parts");
     const def: TransportDef = {
       id: tid, idx: transports.length, kind: kind as TransportDef["kind"], stations: [], entryBuf,
-      speedMps: 0, pitchM: 0, lengthM: 0, policy: null, toleranceM: 0, fallback: null, repair: -1,
+      speedMps: 0, pitchM: 0, lengthM: 0, policy: null, toleranceM: 0, fallback: null, repair: -1, pushOp: null,
     };
+    // Team divisor cap for every team station of this line (a station may override it).
+    trMaxMen.push(t.maxEffectiveMen === undefined ? undefined : num(t.maxEffectiveMen, "count", `${w}.maxEffectiveMen`, posInt));
+    if (kind === "bench" && t.maxEffectiveMen !== undefined) err(`${w}.maxEffectiveMen: not used on a bench line (one man per unit)`);
+    // paced_chain: optional contiguous work zones in station order, {start, length}
+    trZones.push(null);
+    if (t.zones !== undefined) {
+      if (kind !== "paced_chain") err(`${w}.zones: only for paced_chain`);
+      else if (!isObj(t.zones)) err(`${w}.zones: expected {"start": {"param"}, "length": {"param"}}`);
+      else trZones[trZones.length - 1] = { start: num(t.zones.start, "length", `${w}.zones.start`, nonNeg), length: num(t.zones.length, "length", `${w}.zones.length`, positive) };
+    }
+    // hand_slide: optional push time to the next position (worked time, after every station but the last)
+    if (t.push !== undefined) {
+      if (kind !== "hand_slide") err(`${w}.push: only for hand_slide`);
+      else {
+        const pushOp = `${tid}.push`;
+        ops[pushOp] = { id: pushOp, baseS: num(t.push, "time", `${w}.push`, nonNeg) };
+        def.pushOp = pushOp;
+      }
+    }
     if (kind === "paced_chain") {
       def.speedMps = num(t.speed, "speed", `${w}.speed`, positive);
       def.pitchM = num(t.pitch, "length", `${w}.pitch`, positive);
@@ -231,9 +256,6 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     return i;
   };
 
-  // ---- operations
-  const ops: Model["ops"] = {};
-
   // ---- stations
   const stations: StationDef[] = [];
   const stRaw = arr(scn.stations, "stations");
@@ -256,13 +278,22 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
         ops[oid] = { id: oid, baseS };
       }
     }
+    const mode = tr?.kind === "bench" ? "parallel" : "team";
+    let maxMen = 0;
+    if (mode === "team" && tr) {
+      if (s.maxEffectiveMen !== undefined) maxMen = num(s.maxEffectiveMen, "count", `${w}.maxEffectiveMen`, posInt);
+      else if (trMaxMen[ti] === undefined) err(`${w}: team station needs maxEffectiveMen (on the station or its line): how many men can usefully share one unit; no default`);
+      else maxMen = trMaxMen[ti] as number; // NaN if the line's reference failed (error already recorded)
+    }
     const def: StationDef = {
       id: sid, idx: stations.length, line: ti, ops: opIds,
       workers: num(s.workers, "count", `${w}.workers`, nonNegInt),
-      mode: tr?.kind === "bench" ? "parallel" : "team",
+      mode, maxMen,
       role, atM: 0, zoneM: 0, consumes: [],
     };
-    if (tr?.kind === "paced_chain" && role === "work") {
+    if (tr?.kind === "paced_chain" && role === "work" && trZones[ti]) {
+      if (pos.at !== undefined || pos.zone !== undefined) err(`${w}.position: at/zone are set by the line's "zones" layout; remove them`);
+    } else if (tr?.kind === "paced_chain" && role === "work") {
       def.atM = num(pos.at, "length", `${w}.position.at`, nonNeg);
       def.zoneM = num(pos.zone, "length", `${w}.position.zone`, positive);
       const end = def.atM + def.zoneM + tr.toleranceM;
@@ -283,6 +314,23 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
       } else tr.stations.push(def.idx);
     }
   });
+
+  // ---- derived layout: contiguous zones; push op after every station but the last
+  for (const t of transports) {
+    const z = trZones[t.idx];
+    if (z) {
+      t.stations.forEach((si, k) => {
+        const d = stations[si];
+        d.atM = z.start + k * z.length;
+        d.zoneM = z.length;
+        const end = d.atM + d.zoneM + t.toleranceM;
+        if (Number.isFinite(end) && Number.isFinite(t.lengthM) && end > t.lengthM + 1e-9) {
+          err(`transport "${t.id}": zone of station "${d.id}" (+ tolerance) ends at ${end.toFixed(3)} m, beyond the line length ${t.lengthM.toFixed(3)} m`);
+        }
+      });
+    }
+    if (t.pushOp) for (const si of t.stations.slice(0, -1)) stations[si].ops = [...stations[si].ops, t.pushOp];
+  }
 
   for (const t of transports) {
     if (t.kind === "bench" && t.stations.length !== 1) err(`transport "${t.id}": a bench line has exactly one station (its workers are the benches)`);

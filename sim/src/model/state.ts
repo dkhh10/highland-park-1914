@@ -76,7 +76,15 @@ export interface ChainRt {
   trig: Trig[]; // sorted by (o, q)
   trigSeq: number;
   units: number[];
+  // Cumulative counters for the KPI window (read through `log`, never reset):
+  stoppedMs: number; // time stopped by line_stop holds (closed intervals only; open one added from t0)
+  stops: number; // line_stop holds that stopped a running chain
+  follows: number; // op.follow events (man follows the unit past his zone)
+  incompletes: number; // op.incomplete events on this line
+  log: number[]; // flat entries of CHAIN_LOG_STRIDE: [t, stoppedMs, stops, follows, incompletes, stopped 0/1]
 }
+
+export const CHAIN_LOG_STRIDE = 6;
 
 export interface BufferRt {
   level: number; // parts buffers
@@ -115,6 +123,8 @@ export interface SimState {
   incEvents: number;
   unitsRepaired: number;
   cmds: (Command & { t: number })[];
+  /** Change logs keep entries from this time on (log retention option); 0 = everything. */
+  logFloor: number;
 }
 
 export function newJob(): Job {

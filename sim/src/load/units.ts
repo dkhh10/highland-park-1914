@@ -36,6 +36,10 @@ const TABLE: Record<string, { dim: Dimension; factor: number }> = {
   count: { dim: "count", factor: 1 },
   presses: { dim: "count", factor: 1 },
   braces: { dim: "count", factor: 1 },
+  stations: { dim: "count", factor: 1 },
+  flywheels: { dim: "count", factor: 1 },
+  // descriptive count units used verbatim in the magneto tables
+  "flywheels between adjacent men": { dim: "count", factor: 1 },
   // dimensionless ratios
   factor: { dim: "ratio", factor: 1 },
   share: { dim: "ratio", factor: 1 },

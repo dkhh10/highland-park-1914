@@ -10,7 +10,8 @@ export interface StationDef {
   line: number; // transport index
   ops: string[]; // operation ids, done in this order on each unit
   workers: number; // initial assignment
-  mode: "team" | "parallel"; // team: all men on one unit, op time / n; parallel: one unit per man (bench)
+  mode: "team" | "parallel"; // team: all men on one unit, op time / min(n, maxMen); parallel: one unit per man (bench)
+  maxMen: number; // team: most men who can usefully share one unit (divisor cap, from data); bench: 0 (unused)
   role: "work" | "repair";
   atM: number; // paced_chain: start of the work zone along the line (m)
   zoneM: number; // paced_chain: length of the work zone (m)
@@ -30,6 +31,7 @@ export interface TransportDef {
   toleranceM: number;
   fallback: IncompletePolicy | null;
   repair: number; // station index or -1
+  pushOp: string | null; // hand_slide: op id of the push to the next position (after every station but the last)
 }
 
 export interface BufferDef {
