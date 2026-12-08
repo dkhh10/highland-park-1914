@@ -56,8 +56,8 @@ None. The scorer does not exist yet (Phase 1).
 
 ## Handoff (2026-12-08, end of work block 1)
 
-- Public repository: https://github.com/dkhh10/highland-park-1914 (branch `main`). Push at
-  least daily. Push `main` only.
+- Public repository: https://github.com/dkhh10/highland-park-1914 (branch `main`). Push only
+  when Dennis says so (his instruction, 2026-12-08); commit locally meanwhile. `main` only.
 - Local history was rewritten once before the first push to drop a PDF of 1977 survey
   photos whose rights are unconfirmed (now in `docs/reference/restricted/`, git-ignored).
   **Consequence:** the sim engineer's worktree branch
