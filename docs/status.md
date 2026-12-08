@@ -1,14 +1,71 @@
 # Status
 
-Phase: 0 (research). Nothing built yet.
+Phase: 0 (research). No simulation or 3D code exists, and none will be written until D001
+is signed off by Dennis.
+
+## Work block 1 (2026-12-08)
+
+Done:
+- Git repo initialised; baseline commit `6cf97a4` holds the spec exactly as received
+  (candidate for the `benchmark-v1` tag, which is Dennis's to set). Phase 0 research is
+  committed on `main` after it.
+- S001 (Arnold & Faurote 1915) stored locally: `docs/reference/S001/` (see
+  `docs/reference/README.md`). OCR is poor; page images are the authority.
+- Decisions: D002 (model routing), D003 (holdout is not blind; procedure adopted),
+  D001 (metric definitions, PROPOSED), D004 (operation-time gap, PROPOSED).
+- Eight role definitions in `.claude/agents/` (registered as agent types during the session).
+- Interface v0.1 for parameter tables: `docs/interfaces/params_schema.md`.
+- Research delivered: `docs/research/` (magneto, chassis, D001 evidence, two KPI evidence
+  files, architecture) and `sim/params/` (four tables, inputs only, data not code).
+
+Main research findings:
+- Every headline number in S001 is labour time per unit; "93 minutes" is labour per chassis
+  on the record day of 29/30 April 1914, not an interval and not a lead time.
+- S001 prints no time per operation for the magneto or chassis line, and no work spacing on
+  the moving lines (D004).
+- No source gives a complete input-plus-output picture for September 1913 or April 1914:
+  State A output is from August 1913; the State B operation list and chain speed are from
+  about June 1914 (D001).
+- No magneto figure is dated September 1913; the magneto operation list is not in S001.
+- The six-storey buildings W/X were under construction in both states (ground broken July
+  1913, complete about 20 August 1914); all in-scope production ran in the old plant.
+- The S001 fold-out plant plan is cut off in this scan; the building and floor of the
+  magneto line and the exact position of the chassis lines are not sourced yet.
+
+## Agent run log
+
+| # | Date | Role / task | Model | Effort | Tokens (measured, total) | Outcome |
+|---|------|-------------|-------|--------|--------------------------|---------|
+| 1 | 2026-12-08 | Historian: magneto line params + KPI evidence | Opus | high | 216k, 12 min | Delivered; accepted pending audit |
+| 2 | 2026-12-08 | Historian: chassis assembly params + KPI evidence | Opus | high | 253k, 12 min | Delivered; lead spot-checked pp.136, 139, 142: correct |
+| 3 | 2026-12-08 | Historian: D001 evidence, primary and secondary | Opus | high | 225k, 13 min | Delivered; 2 billed Firecrawl calls; Hounshell read from a doubtful online copy, to be re-verified |
+| 4 | 2026-12-08 | Historian: architecture, site plan, layout | Opus | medium | 262k, 13 min | Delivered; loc.gov and HathiTrust blocked; 1 billed Firecrawl call |
+| 5 | 2026-12-08 | Historian: reference photo set, camera estimates | Opus | medium | 318k, 18 min | Delivered: 54 entries, 46 public-domain files local; no public-domain State A chassis photo |
+| 6 | 2026-12-08 | Audit: quote verification and leakage check of param tables | Sonnet | medium | 164k, 4 min | 90 entries checked: no wrong value, no missing quote; 2 `kind` mislabels and 3 minor points, all fixed by the lead; blind re-extraction of chassis ops 10 to 20 matched 11 of 11 (`docs/qa/phase0_param_audit.md`) |
+| 7 | 2026-12-08 | Housekeeping: merge proposed sources into `docs/sources.md` | Sonnet | medium | about 60k (agent's estimate) | Done: 28 entries added, 39 total, duplicates merged, all cited ids resolve |
+
+Lead session (Fable, high): setup, decisions, interfaces, review. Token use not measured
+from inside the session; read it from the session cost report.
+
+## Latest scores
+
+None. The scorer does not exist yet (Phase 1).
 
 ## Next steps
-1. Historian agent: locate and read S001 (Arnold and Faurote, 1915); extract the magneto
-   and chassis operation tables into `sim/params/`.
-2. Resolve D001 (metric definitions) in `docs/decisions.md`.
-3. Assemble the reference photo set (at least 20) with estimated camera data.
-4. Draft `scorer/targets.json` (slice 1 and State A/B chassis) and, separately, the holdout
-   file for Dennis to place in `eval_private/`.
+1. Dennis (manual, optional): download the HathiTrust copy of S001 (`mdp.39015002059551`);
+   automated access is blocked. It has better halftones and may have the full plant plan.
+2. Historian follow-up: locate Arnold's 1914 Engineering Magazine serial and a complete copy
+   of the S001 fold-out plans; look for operation times (American Machinist 1913/14).
+3. After Dennis signs off D001 and answers D003/D004: Phase 1 (scorer first).
 
 ## Open questions for Dennis
-- None yet.
+1. **D001 sign-off:** metric definitions; State A scored with August 1913 staffing; State B
+   = April layout with the June 1914 documented staffing and speed; interval not scored
+   separately; lead time has no historical target.
+2. **D003:** confirm the holdout procedure. The research files now contain the likely
+   chassis holdout values (they had to, to define the metrics).
+3. **D004:** accept that operation times will be independent estimates unless a source is
+   found, so the estimate share in check 7 will be high.
+4. D001 implies two edits to `docs/quality_checklist.md` section 1 (labour definition
+   wording; shift length per state). The checklist is a frozen artefact, so these are
+   yours to make or refuse before tagging `benchmark-v1`.

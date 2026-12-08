@@ -1,0 +1,915 @@
+# Reference photo index (matched-camera set)
+
+Owner: historian agent. Compiled 2026-12-08. Every image listed with a local path was opened and
+inspected before its entry was written; the camera estimates come from the image, not the caption.
+Entries marked "link only" were NOT viewed and carry no camera estimate.
+
+Conventions
+- **Compass:** uses the directions printed in S001 captions ("looking northward", "looking
+  northwest" etc.). Where the caption gives none, direction is marked `unknown` and must be fixed
+  against the plant plan (S005 / HAER) before a matched render.
+- **Camera height** = lens height above the floor (or street) it stands on.
+- **HFOV** = horizontal field of view of the picture as printed (book halftones are often
+  cropped, so the HFOV is usually narrower than the lens). Period cameras: 8x10 in or 5x7 in
+  glass-plate/film view cameras. On an 8x10 (254 mm wide) plate, f = 150 mm gives about 80 deg,
+  210 mm about 62 deg, 300 mm about 46 deg. The "35 mm equivalent" value uses the same HFOV on a
+  36 mm-wide frame.
+- **Lighting:** many Ford interior photographs of 1913-14 are lit by a magnesium flash from
+  near the camera (flat frontal light, chalk-white faces and shirts, a fast drop-off into dark
+  backgrounds, hard shadows directly behind figures). This is noted as `flash`. Otherwise
+  `daylight` (windows / roof glazing) is noted with direction.
+- **State:** A = September 1913, B = April 1914. "post-B" = after April 1914 (still useful for
+  geometry that did not change, but not a matched-state reference).
+- **Rights / ship:** `PD-ship` = public domain, evidence recorded, may ship in the site.
+  `ref-only` = may not ship until rights are confirmed.
+- **Quality** 1 to 5 = usefulness as a matched-camera reference (resolution, sharpness,
+  information content), not artistic merit.
+- **S001 scan quality warning (all S001 entries):** the local Google scan
+  (archive.org `fordmethodsandf00faurgoog`) gives about 943 x 1458 px per page, so each halftone
+  is only 300-700 px wide, with a visible screen pattern, crushed shadows and a grey page cast.
+  These are good enough for layout, camera and people-count work, but not for texture or
+  "which is real" comparison. A better scan of the same book exists (see "Better versions" at the
+  end). S001 leaf N = page image N in the PDF = JP2 file index N-1.
+
+---
+
+## A. Magneto assembly (slice 1)
+
+### R001 NARA magneto line, 1913 (the iconic flywheel-magneto photograph)
+- **File:** `photos/NARA_1633486_magneto-line-1913.jpg` (3916 x 2826, via Wikimedia Commons
+  `File:Ford assembly line - 1913.jpg`).
+- **Source:** National Archives, NAID 1633486, local id 306-PSE-73-1534 ("Photograph of Workers
+  on the First Moving Assembly Line"), RG 306. The same image is The Henry Ford 64.167.833.P.167 /
+  84.1.1660.P.833.167 (THF96001), dated "April 1913" by THF.
+- **Caption (NARA):** "Workers on the first moving assembly line put together magnetos and
+  flywheels for 1913 Ford autos."
+- **Date:** April-summer 1913 (THF date; the line started about 1 April 1913). **State A**
+  reference (the magneto line already existed in Sept 1913). The pipe-frame line construction
+  agrees with S001 p.109 ("at this end the old pipe construction yet remains in place").
+- **Rights:** NARA catalog "Unrestricted" use and access; a Ford Motor Co. photograph of 1913
+  widely published before 1931. **PD-ship** (confidence high).
+- **Shows:** one side of the waist-high sliding flywheel line, flywheels (with magnets in place)
+  sliding on two flat rails toward the far end; open bins of studs, screws and magnets under the
+  rail on the near side; 12+ workers visible along the line (about 8 in the main row, more
+  behind), flat caps, one knitted cap, striped shirt, aprons (canvas, bib), waistcoats, rolled
+  sleeves. Behind: a second bench line, overhead line-shafting with many pulleys and belts, roof
+  trusses, pendant lamps, tarpaulin hung at left. Wooden plank floor, oil-stained.
+- **Camera:** standing at the near (receiving?) end of the line, just left of the line, looking
+  along it diagonally to the right. Lens about 1.5 m above floor (eye level of a standing person;
+  the rail top at about 35 in / 0.89 m sits just below the horizon). Tilt about 10 deg down.
+  Two-point perspective; the rail converges to the right edge. HFOV about 55-60 deg
+  (about 33 mm equiv.; 8x10 with ~240 mm). Light: diffuse daylight from high glazing behind and
+  above, plus probable flash (bright white aprons in front). Compass: unknown (the line ran
+  east-west per S001 p.110 captions "west end"/"eastern end"; from the bins this is likely the
+  west end looking east, low confidence). Workers' hands blurred (exposure about 1/5 - 1 s).
+  Confidence: position medium, direction low.
+- **Use:** people (clothing, posture, density), props (bins, flywheels), line geometry; the
+  best single high-resolution interior image in the set. **Quality 5.**
+
+### R002 S001 leaf 132, p.109: "West End of Flywheel-Magneto Assembling Line"
+- **File:** `photos/S001_leaf132_magneto-line-west-end.jpg` (photo inset at right of page).
+- **Caption:** "West End of Flywheel-Magneto Assembling Line. This is the first of the Ford
+  sliding assembly lines, and at this end the old pipe construction yet remains in place."
+- **Date:** spring 1914 (series written spring 1914; text on the page refers to the new 1914
+  methods). Shows the residual 1913 pipe construction, so it serves both states. State B (with
+  State A hardware).
+- **Rights:** S001 (1915), PD-ship.
+- **Shows:** narrow portrait view; pipe-frame line with vises/fixtures, 4-5 men in aprons and
+  caps, a flywheel at lower right, stacked parts on shelves at left.
+- **Camera:** in the line aisle at the west end looking east along the line, about 1.6 m high,
+  tilt about 15 deg down, HFOV about 40 deg (portrait crop). Flash-lit (white aprons, black
+  background). Confidence: medium (direction inferred from the caption: the camera is at the
+  west end).
+- **Use:** line-end hardware, people. **Quality 2.**
+
+### R003 S001 leaf 133 (upper), p.110: "Middle of Flywheel-Magneto Assembling Line"
+- **File:** `photos/S001_leaf133_magneto-line-middle-and-east-end.jpg` (upper photo).
+- **Caption:** "Middle of Flywheel-Magneto Assembling Line. Showing the gray-iron and angle-bar
+  construction now adopted in the Ford assembling lines, and the bottom line of the driving chain."
+- **Date:** spring 1914, **State B** (chain-driven, gray-iron line).
+- **Rights:** PD-ship.
+- **Shows:** about 10 men standing along the near side of the line, aprons, caps, sleeves rolled;
+  work at chest height; electric drop cords overhead.
+- **Camera:** about 2 m from the line on the operator side, looking along it at a shallow angle,
+  lens about 1.5 m, tilt about 5 deg down, HFOV about 55 deg. Flash from the camera position.
+  Compass unknown (line runs E-W). Confidence: medium.
+- **Use:** people count and spacing (operator pitch), clothing. **Quality 2.**
+
+### R004 S001 leaf 133 (lower), p.110: "Eastern End of Flywheel-Magneto Assembling Line, Showing Part of Chain Drive"
+- **File:** same as R003 (lower photo).
+- **Caption:** "... The chain is belt-driven to a worm shaft with worm gear on the outside (rear)
+  end of sprocket shaft."
+- **Date:** spring 1914, **State B**.
+- **Shows:** end of the line with drive housing, steel columns (round, in front), racks stacked
+  high with flywheels at right, about 6 workers in the middle distance; dark.
+- **Camera:** at the east end, beyond the drive, looking west back along the line; lens about
+  1.6 m; HFOV about 55 deg. Mixed light, mostly flash. Confidence: medium (direction from the
+  caption).
+- **Use:** drive-end geometry, column positions, flywheel racks. **Quality 2.**
+
+### R005 S001 leaf 42, p.21: "Girl Workers Making Fields for Fly-Wheel Magnetos"
+- **File:** `photos/S001_leaf042_magneto-field-women.jpg`.
+- **Date:** c. early 1914 (chapter I written early 1914). State A/B (bench work, did not change).
+- **Rights:** PD-ship.
+- **Shows:** long double-sided bench with trays of coils and magneto field rings; about 25 women
+  (light blouses, pinned-up hair) seated on both sides; square concrete column with flared top
+  at centre; large steel-sash windows along the far wall (many small panes, some
+  pivot-open); a second room of workers behind a glazed partition at right. Plain light walls,
+  dark-painted dado.
+- **Camera:** at one end of the bench, slightly to the right of its axis, looking down the bench
+  toward the window wall; lens about 1.7 m, tilt about 12 deg down; one-point perspective,
+  vanishing point a little left of centre; HFOV about 60 deg (about 31 mm equiv.). Light:
+  daylight from the window wall in front of the camera (back-light) plus fill. Compass unknown.
+  Confidence: medium.
+- **Use:** women workers (clothing, posture, seating), window wall and column details
+  (Building A upper floor interior type). **Quality 3.**
+
+### R006 S001 leaf 308, p.285: "Transmission and Magneto Assembling Line" and "Delivery End of Transmission and Magneto Chute"
+- **File:** `photos/S001_leaf308_transmission-magneto-line-chutes.jpg` (two portrait photos).
+- **Captions:** "Each assembly weighs 98 lbs., 1,000 are handled per 8-hour day ..." and "The
+  chain seen in the picture above is used for elevating only. The delivery is by gravity ..."
+- **Date:** mid 1914 (conveyor chapter: "first installations of work-slides made in 1914").
+  **post-B or B** (low confidence on month).
+- **Rights:** PD-ship.
+- **Shows:** inclined chain elevator lifting combined transmission-magneto assemblies, gravity
+  chutes, a workman at the switch pedal; above: steel roof trusses with glazed (saw-tooth or
+  monitor) roof, i.e. a one-storey high-bay area, not the multi-storey Building A.
+- **Camera:** both views looking up at about 20-30 deg tilt from floor level (lens about 1.3 m),
+  HFOV about 45 deg (portrait). Daylight from the roof glazing. Confidence: low for position.
+- **Use:** conveyor/chute geometry, roof structure of the assembly hall. **Quality 2.**
+
+---
+
+## B. Chassis assembly (slice 2)
+
+Note on dates: S001 p.137-138 gives the sequence: 19 January 1914 four chassis lines, only one
+chain-driven, chassis on own front wheels; 27 February 1914 "the first high line of rails with
+chain drive"; the photographs on p.137-156 show the high-rail lines and therefore date from
+about February-June 1914, i.e. **State B**. No photograph of the September 1913 stationary or
+rope-hauled chassis assembly was found in a public-domain source (see Gaps).
+
+### R007 S001 leaf 160, p.137: "Construction of Chassis-Assembling Line of Elevated Rails"
+- **File:** `photos/S001_leaf160_chassis-line-construction-south-end.jpg`.
+- **Caption:** "Showing the endless-chain idler at south end of chain. The crosswise-placed
+  gasoline-tank platform is shown filled two-high, with tanks standing on end."
+- **Date:** about February 1914 (line not yet in use), State B hardware without people.
+- **Rights:** PD-ship.
+- **Shows:** empty twin elevated rails with the endless chain between them and the chain idler
+  in the foreground; one large round concrete column with mushroom capital at left-centre;
+  overhead, spanning across the line, the gasoline-tank platform carrying about 60 cylindrical
+  tanks in two tiers; parts on the floor beyond; low flat-slab ceiling with exposed pipes.
+- **Camera:** at the south end of the line, about 1 m behind the idler, on the line axis offset
+  a little to the right, looking north along the rails; lens about 1.4 m, tilt about 15 deg down;
+  rails converge to a vanishing point just right of the column; HFOV about 55 deg
+  (about 35 mm equiv.). Light: flash/ambient mix, flat. Confidence: medium-high (caption fixes
+  the end and direction).
+- **Use:** **geometry**: rail height (S001 p.111: 26 3/4 in high line, 24 1/2 in side lines),
+  rail and chain spacing, column bay, tank-platform height and width. Key matched-camera
+  candidate for the line start. **Quality 3.**
+
+### R008 S001 leaf 161, p.138: "Another View of the Chassis-Assembling Lines, from a View Point North of the Tank-Platform"
+- **File:** `photos/S001_leaf161_chassis-line-north-of-tank-platform.jpg`.
+- **Caption:** "The chain is in place, but not stretched. Pile of mufflers at left hand."
+- **Date:** about February 1914. State B (empty).
+- **Shows:** the elevated rail line running away from the camera for the full depth of the
+  floor (about 30+ column bays visible as receding mushroom columns at left); a pyramid of
+  mufflers at left; stock bins, barrels and benches between the columns; far end bright
+  (windows). Floor: worn wood block or plank, oil-stained.
+- **Camera:** just north of the tank platform, at the line's left side, lens about 1.5 m, tilt
+  about 8 deg down, looking north along the line; strong one-point perspective, vanishing point
+  near the right third; HFOV about 60 deg (about 31 mm equiv.). Light: daylight from the far end
+  and the right; long, soft. Confidence: medium-high.
+- **Use:** **geometry** (column rhythm, ceiling height, line length), floor material.
+  Strong matched-camera candidate (empty line = easy fair comparison). **Quality 3.**
+
+### R009 S001 leaf 164 (upper), p.141: "Mounting Chassis Frames on Springs"
+- **File:** `photos/S001_leaf164_chassis-frames-on-springs.jpg` (upper photo).
+- **Caption:** "View looking southeast, toward the gasoline-tank platform."
+- **Date:** spring 1914, State B.
+- **Shows:** stacked chassis frames at left, 5 men at a bench line mounting springs, window wall
+  with steel sash at the back, one mushroom column centre-right, ceiling beams.
+- **Camera:** north-west of the bench, looking south-east, lens about 1.6 m, tilt about 5 deg down,
+  HFOV about 60 deg. Daylight from back windows plus flash. Confidence: medium.
+- **Use:** frame sub-line (start of chassis flow), people, window wall. **Quality 2.**
+
+### R010 S001 leaf 164 (lower), p.141: "Press Operator Fixing Fender and Run-Board Brackets to Chassis Frames"
+- **File:** same as R009 (lower photo).
+- **Caption:** "This view is at the north end of the chain-driven chassis-and-springs assembling
+  line, on which the chassis frames are carried to the south ..."
+- **Shows:** large flywheel press at centre, 3 men; foreman/inspector in apron at left; a wash
+  tub in the foreground; mushroom columns behind.
+- **Camera:** about 4 m from the press, lens about 1.6 m, level, HFOV about 55 deg; flash.
+  Compass unknown (north end of the frame line). Confidence: low-medium.
+- **Use:** machine and people detail. **Quality 2.**
+
+### R011 S001 leaf 166, p.143: "Chassis Lines after Passing to North of Tank Platform, Looking to Northwest, Approaching Motor-Hoist Rails"
+- **File:** `photos/S001_leaf166_chassis-lines-overhead-looking-nw.jpg` (page rotated upright).
+- **Date:** spring 1914, State B, in production.
+- **Shows:** high oblique view down onto two or three parallel chassis lines with partly built
+  chassis (frames, axles, no motors yet), about 15 workers, bundles of rods and parts on the
+  floor between lines, a row of mushroom columns receding, windows at the far wall.
+- **Camera:** elevated, probably from the tank platform or a ladder, lens about 3.5-4 m above the
+  floor, tilt about 35-40 deg down, looking north-west along the lines; HFOV about 55 deg.
+  Daylight plus flash. Confidence: medium (direction from caption; height estimated from the
+  view-down angle on standing workers).
+- **Use:** **layout** (line spacing, aisle widths, material placement), people density.
+  Strong candidate for an overview still. **Quality 3.**
+
+### R012 S001 leaf 169 (upper), p.146: "Applying Radiator to Chassis"
+- **File:** `photos/S001_leaf169_chassis-radiator-and-wheels.jpg` (upper photo).
+- **Caption:** "Looking southward, showing radiator platform."
+- **Date:** spring 1914, State B.
+- **Shows:** an inclined slide/stair carrying radiators down from a raised radiator platform to
+  the line; chassis with motor, wheels being fitted at right; dash/steering wheels at left; a
+  low wall of partitions; columns.
+- **Camera:** north of the radiator platform, beside the line, looking south (against the flow);
+  lens about 1.7 m, tilt about 10 deg down, HFOV about 55 deg. Flash. Confidence: medium.
+- **Use:** radiator/dash stations, platform structure. **Quality 2.**
+
+### R013 S001 leaf 169 (lower), p.146: "Applying Wheels to Chassis"
+- **File:** same as R012 (lower photo).
+- **Caption:** "Looking northward from radiator platform."
+- **Shows:** two parallel lines of chassis (left line with wheels on, right line), about 10
+  workers fitting wheels, racks of wheels at left, two big mushroom columns in the middle
+  ground, low ceiling.
+- **Camera:** on the radiator platform, lens about 3 m above floor, tilt about 25 deg down,
+  looking north along the lines; HFOV about 60 deg. Flash. Confidence: medium-high (caption
+  fixes the viewpoint).
+- **Use:** **wheel station, line spacing, people**. Good matched-camera candidate (fixed
+  platform viewpoint). **Quality 3.**
+
+### R014 S001 leaf 170, p.147: "Workman in Pit under Chassis, Capping Front-Axle-Brace Globe"
+- **File:** `photos/S001_leaf170_chassis-pit-last-operation.jpg`.
+- **Caption:** "The last operation in chassis assembling. The figure at the right is handling the
+  exhaust hose."
+- **Date:** spring 1914, State B.
+- **Shows:** finished chassis on the rails, a man in a floor pit below it, a man with exhaust hose
+  at right, conveyor chain with rollers in the foreground, columns behind.
+- **Camera:** low, about 1.2 m, close to the line (2-3 m), looking along it at about 30 deg,
+  HFOV about 45 deg (cropped). Flash. Confidence: low-medium.
+- **Use:** pit and end-of-line details. **Quality 2.**
+
+### R015 S001 leaf 171 (upper), p.148: "Chassis Leaving Rails on Which the Axles Slide, to Run on Its Own Wheels"
+- **File:** `photos/S001_leaf171_chassis-runoff-and-motor-start.jpg` (upper photo). A better
+  print of the same negative is R017.
+- **Caption:** "The sheet-steel casings enclosing the chain-driving belt are shown at upper left.
+  All bolts which could touch workmen in these assembling lines are fully encased."
+- **Date:** spring 1914, State B. See R017.
+
+### R016 S001 leaf 171 (lower), p.148: "Filling Radiator and Starting the Motor"
+- **File:** same as R015 (lower photo).
+- **Caption:** "The driver is sitting on the gasoline tank. The lever man stands on a lever
+  hooked over the rear axle, to give adhesion of the rear wheels to a friction drive (seen in the
+  floor) to start the motor."
+- **Date:** spring 1914, State B.
+- **Shows:** finished chassis on the floor at the motor-start station, 5 men (driver on tank,
+  lever man, filler with can, others), mushroom column at centre, overhead shafting and pulleys,
+  bright windows behind (back-lit).
+- **Camera:** side-on to the chassis about 5 m away, lens about 1.5 m, level, HFOV about 60 deg.
+  Daylight from behind the subject (windows) plus flash. Compass unknown (north end of the line,
+  per S001 p.150). Confidence: medium.
+- **Use:** **run-off end**: motor-start friction drive, people posture. **Quality 3.**
+
+### R017 LoC cph 3a20510: "Assembly line at the Ford Motor Company's Highland Park plant" (Ford print no. 755)
+- **File:** `photos/LOC_cph3a20510_chassis-line-runoff-755.jpg` (1536 x 1236, from the LoC master
+  TIFF `cph/3a20000/3a20500/3a20510u.tif`).
+- **Source:** Library of Congress, LCCN 2011661021, "Miscellaneous Items in High Demand"
+  collection; https://www.loc.gov/pictures/item/2011661021/ . Print bears Ford negative number
+  "755". Same negative as S001 leaf 171 upper (R015).
+- **Caption (LoC):** "Assembly line at the Ford Motor Company's Highland Park plant." LoC date
+  1913; this is wrong for the content: the high-rail chain line exists only from 27 Feb 1914
+  (S001 p.138). Date: **Feb-June 1914, State B.**
+- **Rights:** LoC: no known restrictions; also published in S001 (1915). **PD-ship.**
+- **Shows:** end of the elevated chassis line where the chassis leave the rails: chain conveyor
+  with rollers and a steel-plate ramp, five chassis receding in a row (motor, gas tank,
+  steering column, white tyres), sheet-steel casing of the chain-drive belt at upper left,
+  overhead belt drive with large pulleys and a big belt-driven drive unit, three mushroom
+  columns receding, plank ceiling. No people (posed/empty moment). A pail hangs from a hook.
+  Right foreground: a scrap bin with rods.
+- **Camera:** at the line end, on the floor beside the ramp, about 1.0-1.2 m high (low: the camera
+  sees under the chassis frames), looking back up the line at about 25 deg to its axis; tilt
+  about 5 deg up; HFOV about 65 deg (about 28 mm equiv.; the strong size change of the wheels
+  from foreground to background shows a short lens close to the subject). Light: even,
+  probably flash plus window light from the right rear. Compass: probably looking south (the
+  run-off is at the north end per S001 p.150), medium confidence. Overall confidence: medium-high.
+- **Use:** **geometry and props** at the run-off end (chain, ramp, drive casing, columns,
+  ceiling), chassis model detail. Excellent matched-camera candidate. **Quality 4.**
+
+### R018 LoC cph 3a21293: "Model T's coming off the assembly line at the Highland Park plant" (Ford print no. 197)
+- **File:** `photos/LOC_cph3a21293_chassis-runoff-test-197.jpg` (1536 x 1223).
+- **Source:** LoC LCCN 2011661047, Miscellaneous Items in High Demand;
+  https://www.loc.gov/pictures/item/2011661047/ . Ford print number "197".
+- **Caption (LoC):** "Model T's coming off the assembly line at the Highland Park plant." LoC date
+  field "1900" (placeholder, wrong).
+- **Date:** estimated late 1913 - early 1914 (lower Ford negative number than R017's 755;
+  chassis on floor with rear wheels on idler rollers and an exhaust hose, matching the
+  motor-start / rear-axle test station described in S001 p.148-156). State A/B boundary,
+  low confidence.
+- **Rights:** LoC no known restrictions; Ford photograph of 1913/14, publication status not
+  proven. Treat as **PD-ship** with medium confidence (LoC states no known restrictions).
+- **Shows:** completed chassis (no body), driver seated on the gas tank, rear wheels on rollers
+  set into the floor, exhaust hose to a sheet-metal booth/hood at right, a second chassis and
+  driver at right, two more men; heavy haze/smoke in the air (exhaust); large windows at the
+  back right; mushroom column at left with painted dado; flat ceiling with pendant lamps.
+  Floor: wet/oily, scuffed plank or wood block.
+- **Camera:** behind and to the left of the chassis, looking forward along its length toward
+  the windows; lens about 1.6 m, tilt about 15 deg down; HFOV about 60 deg. Light: daylight from
+  the windows in front-right (back-light through haze; visible light shafts) and probably
+  flash. Confidence: medium.
+- **Use:** **atmosphere** (exhaust haze, back-lit windows), run-off/test station, floor wear.
+  **Quality 4.**
+
+### R019 S001 leaf 172, p.149: "Chassis Standing with Rear Wheels on Ball-Bearing-Supported Idlers, So That Motor Can Drive Wheels at Any Speed during the Rear-Axle and Transmission Running Test"
+- **File:** `photos/S001_leaf172_chassis-rear-axle-test-idlers.jpg`.
+- **Date:** spring 1914. Text p.151/156 places these idlers on the John R street track (outdoor,
+  under the body chute). State B.
+- **Shows:** a line of chassis on a timber-lined track between a wooden wall (left) and a
+  timber frame structure (right, the body-chute frame); no people in focus.
+- **Camera:** behind the queue, about 1.5 m, looking along the track; HFOV about 45 deg. Daylight.
+  Confidence: low.
+- **Use:** John R track geometry. **Quality 2.**
+
+### R020 S001 leaf 173, p.150: "John R Street Rail Line Filled with Cars"
+- **File:** `photos/S001_leaf173_john-r-street-track.jpg`.
+- **Date:** spring 1914, State B.
+- **Shows:** high view down onto the John R street track: a long row of finished chassis with
+  drivers/handlers (about 15 people), the factory wall at left (four bays of steel sash windows
+  per floor between concrete piers, brick spandrels), a steel footbridge crossing the street,
+  cars parked beyond, street surface.
+- **Camera:** elevated, at about 3rd-floor window or footbridge level (lens about 10-12 m above the
+  street), looking along John R street (compass not printed; probably north to south toward the
+  body chute, low confidence), tilt about 40 deg down, HFOV about 40 deg (portrait crop).
+  Daylight, overcast. Confidence: medium for height, low for direction.
+- **Use:** **exterior geometry** of the John R facade, the outdoor track, people. **Quality 2.**
+
+### R021 S001 leaf 174 (upper), p.151: "Body Chute, John R Street, Looking Northwest"
+- **File:** `photos/S001_leaf174_body-chute-john-r-street.jpg` (upper photo).
+- **Caption:** "Body at top right, on chute platform, ready to go down the chute, endless-belt
+  control by man at lever at extreme right of platform ... The chassis stands at the left,
+  ready to take the body ..."
+- **Date:** spring 1914, State B.
+- **Shows:** the timber body chute and gallows frame outside the factory wall, a chassis waiting,
+  about 6 men.
+- **Camera:** street level, lens about 1.6 m, looking north-west; HFOV about 55 deg. Daylight.
+  Confidence: medium.
+- **Use:** body-drop structure. Same scene as R022/R023. **Quality 2.**
+
+### R022 S001 leaf 174 (lower), p.151: "Placing the Body on the Chassis"
+- Same negative as R023 (cropped). Use R023.
+
+### R023 NARA "Picturing the Century" body drop (Ford print no. 917)
+- **File:** `photos/NARA_ptc_body-drop-john-r-917.jpg` (1824 x 1456, via Wikimedia Commons
+  `File:AssemblyLine.jpg`, credited to the NARA online exhibit "Picturing the Century",
+  https://www.archives.gov/exhibits/picturing_the_century/newcent/newcent_img5.html ; the NARA
+  catalog id was not confirmed).
+- **Caption (Commons):** "Ford assembly line in 1913." The content is the John R street body
+  chute shown in S001 p.151 ("Placing the Body on the Chassis", same negative), so the date is
+  **spring 1914, State B** (the John R track and chute described in S001 date from early 1914).
+- **Rights:** NARA exhibit image; the same photograph is published in S001 (1915). **PD-ship.**
+- **Shows:** outdoors on John R street: a timber gallows frame and inclined chute down which a
+  touring body is lowered by ropes onto a chassis; about 9 men (two on top of the chute
+  platform, two guiding the body, one on a box at the gallows upright, a foreman in a bowler at
+  far right); chassis queue on the rail track in the shadow under the platform; four-wheel
+  wooden platform trucks in the right foreground; brick-paved street (setts). Factory wall:
+  reinforced concrete frame, brick spandrels, large steel-sash windows with pivoted
+  ventilators open, about 4 storeys visible, the facade receding to the right.
+- **Camera:** in the street, about 8-10 m from the factory wall, looking slightly
+  north-west-ish along the wall at about 30 deg (two-point perspective; the facade converges to
+  the right); lens about 1.7 m; tilt about 3 deg up; HFOV about 60 deg (about 31 mm equiv.).
+  Light: direct sun from the upper left/behind the camera, hard shadows under the chute
+  platform; window reflections show sky. Time: morning to midday (sun on an east-facing John R
+  facade implies morning), medium confidence. Confidence overall: medium-high.
+- **Use:** **body drop, exterior facade, sunlight, people, carts**. The single best outdoor
+  matched-camera candidate. **Quality 4.**
+
+### R024 S001 leaf 179, p.156: "Endless-Chain Lowering Tanks from Top Floor, Outside, to the Tank-Platform Inside"
+- **File:** `photos/S001_leaf179_tank-chain-john-r-exterior.jpg`.
+- **Caption:** "John R street side of the shop, looking northwest."
+- **Date:** spring 1914, State B.
+- **Shows:** 4-storey facade (concrete piers, brick spandrels, steel sash with open pivot vents),
+  a vertical endless chain on the facade, two Model Ts on the street, stacked material at the
+  wall foot.
+- **Camera:** street level about 10 m from the wall, lens about 1.6 m, tilt about 10 deg up, HFOV
+  about 40 deg (portrait crop). Overcast daylight. Confidence: medium.
+- **Use:** John R facade bay rhythm, tank chain. **Quality 2.**
+
+### R025 S001 leaf 154, p.131: "From the Test Block the Motors Are Taken to within Reach of the Chassis-Assembling Line in Truck Loads of 5 Motors Each, 200 Truck Loads per Day of 8 Hours for 1,000 Autos Assembled"
+- **File:** `photos/S001_leaf154_motor-trucks-to-chassis-line.jpg`.
+- **Date:** spring 1914 (text dated 1 June 1914), State B.
+- **Shows:** a row of four-wheel trucks each carrying five motors, bins and columns behind.
+- **Camera:** low oblique, lens about 1.3 m, looking along the row; HFOV about 50 deg (wide
+  panoramic crop). Flash. Confidence: low.
+- **Use:** motor delivery (material handling to the motor drop). **Quality 2.**
+
+### R026 S001 leaf 176, p.153: "Applying Tops to Bodies" and "South End of Body-and-Top Assembling Line, 340 Feet Long, Endless-Chain Driven"
+- **File:** `photos/S001_leaf176_body-and-top-line-south-end.jpg`.
+- **Date:** spring 1914, State B (caption: "Until very lately this body-and-top-assembling was
+  performed by placing each body on a four-wheeled truck ...").
+- **Shows:** upper: chain line with bodies, men fitting tops, boxes of parts; lower: the empty
+  south end of the line, timber deck, steel skylight/roof structure behind.
+- **Camera:** upper: beside the line, lens about 1.6 m, looking along it, HFOV 55 deg; lower:
+  at the south end looking north along the deck, lens about 1.5 m. Flash/ambient. Confidence:
+  low-medium.
+- **Use:** body line (feeds the body drop). **Quality 2.**
+
+### R027 S001 leaf 177, p.154: "North End of Body-and-Top-Assembling Lines, Showing Drive of the Chains"
+- **File:** `photos/S001_leaf177_body-line-north-end-drive.jpg`.
+- **Date:** spring 1914, State B.
+- **Shows:** big belt pulley and vertical drive shaft at the line end, two parallel chain lines
+  receding through an opening, long low room, windows at left.
+- **Camera:** at the north end, lens about 1.5 m, looking south along the lines, HFOV about 50
+  deg. Daylight from the left windows. Confidence: medium.
+- **Use:** chain drive hardware (same family as the chassis-line drive). **Quality 2.**
+
+---
+
+## C. Motor and transmission assembly (slice 3)
+
+### R028 S001 leaf 134, p.111: "Assembling Transmission Casings"
+- **File:** `photos/S001_leaf134_transmission-casing-assembly.jpg`.
+- **Caption:** "Two gray-iron finished flat-top benches are used, that at the right rear being
+  higher than the one at the left front."
+- **Date:** spring 1914, B.
+- **Shows:** two benches, about 10 men (caps, aprons, a bowler), piles of transmission covers at
+  the back, overhead shafting.
+- **Camera:** at bench end, lens about 1.6 m, tilt about 10 deg down, HFOV about 60 deg; flash.
+  Confidence: low-medium.
+- **Use:** transmission sub-assembly, people. **Quality 2.**
+
+### R029 S001 leaf 136 (upper), p.113: "First Operations in Motor Assembling"
+- **File:** `photos/S001_leaf136_motor-assembly-first-operations.jpg` (upper).
+- **Caption:** "Pouring crank-shaft boxes with two babbitt ladles ... babbitt-melting furnace at
+  the right ..."
+- **Date:** spring 1914, B. **Shows:** 4 young men at the babbitting station, cylinders on
+  slides, furnace hood at right. **Camera:** close (3 m), lens about 1.5 m, level, HFOV about
+  55 deg; flash. Confidence: low-medium. **Use:** people, clothing (jackets, caps, ages).
+  **Quality 2.**
+
+### R030 S001 leaf 136 (lower), p.113: "Operation 10 - Cleansing the Cylinders"
+- **File:** same (lower). **Shows:** rotating cleansing wheel with cylinder castings, one worker,
+  rows of cylinder blocks in racks behind. **Camera:** about 3 m, lens about 1.4 m, HFOV about
+  50 deg; flash. **Quality 2.**
+
+### R031 S001 leaf 145 (upper and lower), p.122: "Operation 59 - Ford Motor Assembly" and "Operation 72 - Tighten Bolts with Electric Drill and Turn Motor Half Around on the Ways ..."
+- **File:** `photos/S001_leaf145_motor-assembly-ops59-72.jpg`.
+- **Date:** spring 1914 (motor line in operation; motor assembly moved to sliding ways in late
+  1913 - early 1914 per S001 ch. IV). State B.
+- **Shows:** upper: pipe-frame benches with motor blocks, 5 men (waistcoats, aprons); lower: the
+  motor ways with motors, 6+ men, overhead belting, columns.
+- **Camera:** both at about 1.6 m, 3-5 m from the line, looking along at about 30 deg, HFOV about
+  55-60 deg; flash. Confidence: low-medium.
+- **Use:** motor line geometry (pipe benches, ways), people. **Quality 2.**
+
+### R032 S001 leaf 149, p.126: "New Method of Finishing Inside of Cylinder Bore After Reaming"
+- **File:** `photos/S001_leaf149_cylinder-bore-workers.jpg`.
+- **Date:** about April 1914 (caption: process "introduced" about April 1914). B.
+- **Shows:** two workers full length beside a drill press with a cylinder block: left in a
+  stained work jacket and cap, right in striped overalls with cap and badge.
+- **Camera:** about 3 m, lens about 1.4 m, level, HFOV about 45 deg; flash (hard frontal).
+  Confidence: medium.
+- **Use:** **workers close up** (clothing, badges, posture). **Quality 3.**
+
+### R033 S001 leaf 153, p.130: "Single Motor-Testing Block, with Motor in Place for Running in"
+- **File:** `photos/S001_leaf153_motor-test-block.jpg`.
+- **Date:** spring 1914 (19 blocks on 1 June 1914). B.
+- **Shows:** motor on a test stand with gauges and belt drive, two men (one in bowler and
+  overcoat = inspector/foreman type, one in work jacket), tarpaulin and glazing behind.
+- **Camera:** about 3 m, lens about 1.5 m, level, HFOV about 50 deg; flash. Confidence: medium.
+- **Use:** workers close up, test-block prop. **Quality 3.**
+
+---
+
+## D. Axle, radiator and other sub-assembly
+
+### R034 S001 leaf 214, p.191: "Upper View is Along the South Side and Lower View Shows the Middle of the Chain-Driven Front-Axle Assembly Line"
+- **File:** `photos/S001_leaf214_front-axle-moving-line.jpg`.
+- **Date:** June-July 1914 (S001 p.193: "The moving-assembly line began working June 1, 1914").
+  **post-B** (in April 1914 front axles were still bench-assembled).
+- **Shows:** upper: about 12 men along a sheet-metal-encased chain line, a foreman in a white
+  shirt at left, round mushroom columns in a row behind; lower: the empty middle of the line
+  with fixtures and drill heads, columns.
+- **Camera:** upper: on the south side, lens about 1.7 m, looking along the line at 20 deg, HFOV
+  55 deg; lower: about 1.5 m, tilt 20 deg down, HFOV 50 deg. Flash. Confidence: medium.
+- **Use:** people, line casing detail. **Quality 2.**
+
+### R035 S001 leaf 217, p.194: "Painting the Front Axles: Baking Ovens in the Rear"
+- **File:** `photos/S001_leaf217_front-axle-painting-ovens.jpg`.
+- **Date:** July 1914, post-B. **Shows:** painting stands, 5 men, paint-dripped stands, oven
+  doors behind. **Camera:** lens about 1.6 m, 3 m away, HFOV 55 deg; flash. **Use:** grime and
+  paint wear on props. **Quality 2.**
+
+### R036 S001 leaf 305, p.282: "Radiator Job. Three Endless Belts, Two at Right Angles to the One Shown"
+- **File:** `photos/S001_leaf305_radiator-belt-conveyor.jpg`.
+- **Caption:** "Belt 18 inches wide, speed 33 feet per minute. Saves work of two men with trucks."
+- **Date:** 1914 (conveyor chapter), B / post-B.
+- **Shows:** canvas belt conveyor running beside a window wall with radiator racks, steel sash
+  with pivoted vents, about 4 workers at a bench line, a round column in the foreground.
+- **Camera:** beside the belt, lens about 1.5 m, looking along it, HFOV about 55 deg. Daylight
+  from the windows at right. Confidence: medium.
+- **Use:** radiator department, window-wall detail with daylight. **Quality 2.**
+
+### R037 S001 leaf 408, p.383: "Putting the Rear-Axle Assembly into the Elevator Carrying It to the Floor Above"
+- **File:** `photos/S001_leaf408_rear-axle-elevator.jpg`.
+- **Date:** 1914-15 (painting chapter), post-B likely.
+- **Shows:** one man loading a rear axle into a vertical elevator cage, steel roof trusses,
+  racks of axles at left.
+- **Camera:** about 5 m, lens about 1.5 m, HFOV about 55 deg. Mixed light. Confidence: low.
+- **Use:** rear axle material handling. **Quality 2.**
+
+---
+
+## E. Machine shops with belting
+
+### R038 S001 leaf 26, p.5: "Drilling Screw Holes in a Cylinder Casting from Four Sides at Once - Forty-Nine Holes in One Operation"
+- **File:** `photos/S001_leaf026_machine-shop-cylinder-drilling.jpg`.
+- **Date:** early 1914, A/B (machine tools unchanged between the states).
+- **Shows:** a multi-spindle special drilling machine with a cylinder block, one older worker
+  (moustache, cap, apron), a forest of belts and line shafting overhead, roller conveyor in the
+  foreground.
+- **Camera:** about 2.5 m from the machine, lens about 1.4 m, tilt about 10 deg up, HFOV about
+  50 deg (portrait). Flash. Confidence: medium.
+- **Use:** **belting density, machine detail, worker**. **Quality 3.**
+
+### R039 S001 leaf 444 (lower), p.419: "General View Showing Close Machine Grouping"
+- **File:** `photos/S001_leaf444_main-craneway-and-machine-grouping.jpg` (lower photo).
+- **Date:** 1914 (chapter written about August 1914), B.
+- **Shows:** aisle between dense rows of lathes and drill presses, hundreds of flat belts from
+  overhead line shafts, glazed roof (saw-tooth/monitor) beyond, a clean floor aisle.
+- **Camera:** in the aisle, lens about 2 m, tilt about 5 deg down, one-point perspective with the
+  vanishing point near the centre, HFOV about 55 deg. Daylight from the roof glazing.
+  Compass unknown. Confidence: medium.
+- **Use:** **machine shop geometry and belting**; good matched-camera candidate. **Quality 3.**
+
+### R040 S001 leaf 445 (upper and lower), p.420: "General Views of the Ford Machine Shop Showing the Exceptionally Close Grouping of Machines"
+- **File:** `photos/S001_leaf445_machine-shop-close-grouping.jpg`.
+- **Date:** 1914, B.
+- **Shows:** upper: two large vertical machines (flywheel or gear work) with stacks of discs
+  between them, belts, glazed roof; lower: a row of multi-spindle drill presses with fixtures,
+  dense angled belts, a round column, glazed roof and sky.
+- **Camera:** upper about 1.8 m, tilt 10 deg up, HFOV 55 deg; lower about 1.5 m, level, HFOV
+  60 deg. Daylight from the roof. Confidence: medium.
+- **Use:** belting and machine forms, roof light. **Quality 3.**
+
+---
+
+## F. Craneway and material handling
+
+### R041 S001 leaf 444 (upper), p.419: "A View Looking North Through the Main Craneway, Showing the Careful Manner in Which Stock is Piled. Note Light and Cleanliness of Shop"
+- **File:** same as R039 (upper photo).
+- **Date:** 1914, B.
+- **Shows:** long high-bay craneway with a central glazed monitor roof, clerestory windows both
+  sides, crane rails, stock piled in neat rows on the floor, exhaust ducts at right; empty of
+  people.
+- **Camera:** elevated (a crane or gallery, lens about 6-8 m above the floor), on the
+  craneway's centre line, looking north; tilt about 15 deg down; one-point perspective with the
+  vanishing point in the centre; HFOV about 55 deg. Daylight from the roof. Confidence: medium
+  (direction from caption).
+- **Use:** **geometry of the main craneway / machine shop hall**; strong matched-camera
+  candidate (symmetric, static). **Quality 3.**
+
+### R042 S001 leaf 49, p.26: "Monorail Trolley Hauling a Truck from Railroad Platform to Factory"
+- **File:** `photos/S001_leaf049_monorail-trolley-rail-platform.jpg`.
+- **Date:** early 1914, A/B (existing system before the new buildings).
+- **Shows:** outdoor steel gantry/monorail with an operator cab hauling a loaded four-wheel
+  truck; the 4-storey factory wall at right (concrete frame, steel sash, open vents); about
+  10 people on the platform; steam/haze; open ground and buildings in the distance.
+- **Camera:** on the platform under the gantry, lens about 1.6 m, tilt about 10 deg up; strong
+  two-point perspective along the wall; HFOV about 65 deg. Bright, hazy daylight from the left.
+  Confidence: medium.
+- **Use:** **exterior + material handling**, facade rhythm, atmosphere. **Quality 3.**
+
+### R043 S001 leaf 429, p.404: "Looking East along the South Craneway, Showing Crane with Load"
+- **File:** `photos/S001_leaf429_south-craneway-new-building.jpg`.
+- **Date:** late 1914 - 1915 (new six-storey buildings; S001 p.388: two of seven completed by
+  25 Aug 1914). **post-B**: not present in the April 1914 plant except as construction.
+- **Shows:** a glass-roofed craneway between two six-storey concrete buildings, travelling crane
+  with a load, staggered landing stages on each floor.
+- **Camera:** elevated at about 4th-floor level, looking east along the craneway, HFOV about 60
+  deg. Daylight from the glass roof. Confidence: medium.
+- **Use:** slice 5 context (craneways of the 1914-15 "new shop"). **Quality 2.**
+
+### R044 S001 leaf 430 (upper and lower), p.405: "Looking Southeast along the North Craneway, Showing the Cranes in Front" / "The North Craneway, with Heavy Package Chute from the Shipping Department (Second Floor of North Building) to Railway Track Platform"
+- **File:** `photos/S001_leaf430_north-craneway-new-building.jpg`.
+- **Date:** late 1914 - 1915, post-B. **Shows:** craneway with rail track and box cars at the
+  bottom, package chute, chassis frames on a platform (lower caption). **Camera:** elevated,
+  about 5th floor, looking south-east along the craneway, tilt 30-40 deg down, HFOV about 55 deg.
+  **Use:** slice 5 shipping context. **Quality 2.**
+
+---
+
+## G. Exteriors, power house, site
+
+### R045 LoC det 4a23964: "The Ford Motor Company at Detroit, Michigan"
+- **File:** `photos/LOC_det4a23964_plant-from-woodward-manchester.jpg` (4720 x 3774).
+- **Source:** Library of Congress, Detroit Publishing Company collection, digital id
+  det.4a23964 (via Commons `File:Ford Motor Company, Detroit, Michigan.jpg`). LoC date
+  "between 1910 and 1920".
+- **Date:** estimated 1911-1913: shows the original Building A (4 storeys) with roof sign "FORD
+  MOTOR COMPANY" and water tank, and the office building at left; no six-storey 1914 buildings
+  in view; young street trees. **State A** exterior (likely unchanged in April 1914).
+- **Rights:** LoC Detroit Publishing: no known restrictions on publication. **PD-ship.**
+- **Shows:** the corner of Woodward Ave and Manchester (the same corner as S001 leaf 24 lower);
+  office/administration building (3 storeys, left), Building A (4 storeys of large steel sash
+  between concrete piers, brick base, pier-and-iron fence), dirt street with streetcar and
+  railway tracks, many utility poles and wires, two men on the corner. Oak branch framing the
+  top left (photographer under a tree).
+- **Camera:** across the Woodward/Manchester intersection at the south-west, lens about 1.7 m,
+  level (vertical lines held parallel, i.e. view-camera rise used), looking north-east toward
+  the corner of Building A; HFOV about 70 deg (about 25 mm equiv.; wide lens, strong
+  foreground). Light: bright overcast, soft shadows; sky blank (orthochromatic). Time unknown.
+  Confidence: medium-high for position (fixable from S005 plan).
+- **Use:** **exterior geometry, facade, signage, street context**. Best high-resolution
+  exterior for a matched still. **Quality 5.**
+
+### R046 S001 leaf 24 (lower), p.3: "The Highland Park Plant, from the Corner of Woodward Ave. and Manchester St."
+- **File:** `photos/S001_leaf024_woodward-manchester-exterior.jpg` (lower photo).
+- **Caption:** "The new buildings may be faintly seen down Manchester Street, which is at the right
+  of the picture."
+- **Date:** spring 1914 (new buildings under construction), **State B** exterior.
+- **Camera:** close to R045's viewpoint, a little further south, HFOV about 75 deg (panoramic crop).
+  Confidence: medium. **Use:** state-B version of R045 at low resolution. **Quality 2.**
+
+### R047 S001 leaf 24 (upper), p.3: "Looking East Down the Middle of the Plant"
+- **File:** same as R046 (upper photo; part of it is blanked by a scan defect, a grey patch at
+  right).
+- **Caption:** "The view is taken from John R Street, and shows the new six-story buildings on the
+  right. The loading docks are in the center, the foundry to the left."
+- **Date:** 1914 (new buildings rising). B / post-B.
+- **Camera:** elevated (roof level, about 20 m), looking east along the rail yard. Panoramic, HFOV
+  about 90 deg. Confidence: low. **Use:** the nearest thing to an aerial in the set; the
+  defect makes a better scan essential. **Quality 1.**
+
+### R048 S001 leaf 52, p.29: "Applicants for Work crowded into Manchester Avenue on Rumors of the Ford Bonus"
+- **File:** `photos/S001_leaf052_manchester-ave-crowd-jan1914.jpg`.
+- **Caption:** "Shifts start and stop at various hours in different departments as the flow of
+  work requires. Thus the employees pass in and out by groups - not all together."
+- **Date:** January 1914 (the five-dollar-day announcement was 5 January 1914; crowds 6-12
+  January 1914). **State B** exterior (three months before April 1914).
+- **Shows:** 4-storey Building A facade on Manchester Ave (concrete piers, steel sash, loading
+  canopy), a dense crowd of several thousand men in dark overcoats and hats filling the street,
+  awnings and parked cars at right.
+- **Camera:** elevated (second- or third-storey window across the street, lens about 8 m), looking
+  east along Manchester Ave, tilt about 25 deg down, HFOV about 55 deg. Overcast winter light.
+  Confidence: medium.
+- **Use:** facade, crowd density, winter clothing. **Quality 3.**
+
+### R049 S001 leaf 411, p.386: "Manchester Avenue Side of the Ford Plant, Looking Northeast from Woodward Avenue"
+- **File:** `photos/S001_leaf411_manchester-ave-frontage.jpg`.
+- **Caption:** "Showing the total Manchester Avenue frontage of 1728 feet, with the new buildings
+  at the extreme right."
+- **Date:** about August 1914 (chapter dated 25 Aug 1914), post-B (lawn, new buildings).
+- **Shows:** elevated view over the lawn to Building A with roof sign and water tank, office
+  building at left, Manchester Ave receding at right, streetcar tracks foreground.
+- **Camera:** elevated (about 10 m, building across Woodward), at the SW corner of the site,
+  looking north-east, tilt about 15 deg down, HFOV about 60 deg. Sunny, shadows toward the
+  viewer-right. Confidence: medium.
+- **Use:** **site layout, massing**. Good matched-camera candidate for the exterior.
+  **Quality 3.**
+
+### R050 S001 leaf 413, p.388: "North Side of New Buildings Showing North Wall Construction"
+- **File:** `photos/S001_leaf413_new-buildings-north-side.jpg`.
+- **Caption:** "Chute used in placing bodies on chassis in middle front."
+- **Date:** about August 1914, post-B.
+- **Shows:** six-storey new building (end bay and long north wall), rail track with box cars at
+  left, a timber body chute in the middle front.
+- **Camera:** elevated (about 15 m), looking roughly south-east, HFOV about 60 deg. Confidence:
+  low. **Use:** slice 5, body-chute location cross-check. **Quality 2.**
+
+### R051 S001 leaf 25, p.4: "Power House, with 5,000 Horse-Power Gas Engine"
+- **File:** `photos/S001_leaf025_powerhouse-gas-engine.jpg`.
+- **Caption:** "The man standing half way back on the right gives an idea of scale."
+- **Date:** early 1914 (before the power-house enlargement described on the same page). A/B.
+- **Shows:** long engine hall with the big horizontal gas engine, tall windows both sides,
+  clerestory; one man for scale.
+- **Camera:** at one end, lens about 2 m, looking down the hall, very wide panoramic crop (HFOV
+  about 90 deg). Daylight. Confidence: low.
+- **Use:** power-house interior massing. **Quality 1** (tiny).
+
+### R052 Burton 1922: "Highland Park Ford Plant c. 1922"
+- **File:** `photos/BURTON1922_highland-park-plant-woodward.jpg` (630 x 510, from Commons
+  `File:Highland park plant 1.jpg`).
+- **Source:** Burton, C. M., Stocking, W., Miller, G. K., "The City of Detroit, Michigan,
+  1701-1922" (1922). Published 1922 in the US: **PD-ship**.
+- **Date:** photo c. 1915-1920 (power house with five tall stacks and the Ford water tower
+  visible; 1914 enlargement completed). post-B; stacks may postdate April 1914 - check.
+- **Shows:** office/administration building (centre, ornate 4 storeys), power house with five
+  stacks and the "Ford" water tower behind, Building A at right with roof sign; Woodward Ave in
+  front with streetcar tracks and poles.
+- **Camera:** street level on Woodward, south-west of the office building, looking north-east,
+  lens about 1.7 m, level, HFOV about 60 deg. Overcast. Confidence: medium.
+- **Use:** **power house and stacks massing**, office building. **Quality 2.**
+
+---
+
+## H. Workers, crowds, clothing
+
+### R053 LoC det 4a25685: "4 o'clock shift at the Ford Motor Company"
+- **File:** `photos/LOC_det4a25685_shift-change-manchester-ave.jpg` (4804 x 3846).
+- **Source:** LoC Detroit Publishing Company, det.4a25685 (Commons `File:Change of work shift at
+  Ford Motor Company.jpg`). Plate number "0500949" scratched in the emulsion.
+- **Date:** estimated summer 1915-1917: Model Ts with curved fenders and electric headlamps
+  (1915+ styling), straw boaters (summer). **post-B**; people and street are still the best
+  clothing reference. LoC "between 1910 and 1920".
+- **Rights:** LoC no known restrictions. **PD-ship.**
+- **Shows:** Manchester Ave, looking east: Ford building at left (corner stair tower, awnings,
+  roof sign "...MPANY"), the long 4-storey facade with loading canopy receding, workers (about
+  120 visible) walking out, lunch stands and shops on the right ("Sol's Place", "H.S.H. Box Lunch
+  Co.", "Finck overalls" sign), parked Model Ts, telephone poles.
+- **Camera:** elevated about 4-5 m (a raised position over the street, e.g. a truck or window),
+  in the middle of Manchester Ave, looking east; tilt about 10 deg down; HFOV about 65 deg
+  (about 28 mm equiv.). Light: sun from the right and behind (south-west), shadows fall to the
+  lower left, i.e. afternoon, consistent with the 4 p.m. caption. Confidence: high.
+- **Use:** **people** (clothing: flat caps, boaters, bowlers, white shirts, waistcoats, overalls;
+  gait), street exterior, afternoon sun. **Quality 5.**
+
+### R054 LoC det 4a25683: "4 o'clock shift at the Ford Motor Company" (second plate)
+- **File:** `photos/LOC_det4a25683_shift-change-manchester-ave-2.jpg` (4788 x 3834). Plate
+  "0500947".
+- **Date / rights:** as R053. **PD-ship.**
+- **Shows:** same street from a little further east and more to the south side: the stone bank
+  building on the right, about 150 men, one worker in the foreground looking at the camera,
+  a Model T touring car in the road.
+- **Camera:** elevated about 4 m over the south kerb, looking east, tilt about 12 deg down, HFOV
+  about 60 deg. Sun from the right/south-west. Confidence: high.
+- **Use:** people, clothing, crowd behaviour. **Quality 5.**
+
+(Workers close up are also in R001, R005, R032, R033, R038.)
+
+---
+
+## I. Reference only (not shippable) and link-only candidates
+
+Downloaded to `restricted/` (git-ignored):
+
+| id | file | source | date | why restricted |
+|----|------|--------|------|----------------|
+| R055 | `restricted/TLCPL_dpla419c_woodward-ford-plant-c1915.jpg` | Toledo Lucas County Public Library via DPLA/Commons, photographer Rudolph Gartner | c.1915 | amateur snapshot, publication before 1931 not shown; Commons "PD" tag not backed by evidence. Shows Building A from Woodward, policeman with umbrella. Quality 2. |
+| R056 | `restricted/TLCPL_dpla9900_woodward-ford-plant-c1915.jpg` | same | c.1915 | same. Quality 2. |
+
+Link only (not viewed, no camera estimate; rights: The Henry Ford, reference only until
+cleared, see S002):
+
+| id | what | where | note |
+|----|------|-------|------|
+| L01 | Magneto assembly line, April 1913 (same image as R001) | https://www.thehenryford.org/collections-and-research/digital-collections/artifact/355174 | THF96001 |
+| L02 | Static assembly of magnetos, c.1913 (pre-line, bench) | https://thehenryford.org/collections-and-research/digital-collections/artifact/117112 | **State A pre-line magneto reference** |
+| L03 | Women workers assembling magnetos, c.1913 | https://www.thehenryford.org/collections/explore/artifact/4461?AssetId=THF99642 | |
+| L04 | 1,000 Model T chassis, one shift's output, Aug 1913 | https://www.thehenryford.org/collections/explore/artifact/123091 and /123092 | **State A output, outside the plant** |
+| L05 | Model T chassis being lined up outside the plant, c.1913 | https://www.thehenryford.org/collections/explore/artifact/21619 (THF113392) | |
+| L06 | Workers installing engines on Model T assembly line, 1913 (84.1.1660.P.833.99947) | https://artsandculture.google.com/asset/workers-installing-engines-on-ford-model-t-assembly-line-at-highland-park-plant-1913/MAHn6s0dX1_oOw | **probably the only State A chassis-line view; top priority to clear** |
+| L07 | Panoramic view of the Highland Park plant, c.1913 | https://artsandculture.google.com/asset/panoramic-view-of-ford-motor-company-plant-in-highland-park-michigan-circa-1913/eQEX-yyc95rCrQ | candidate aerial/site view |
+| L08 | Ford flywheel magneto assembly line; Ford factory interiors and assembly line | https://d.lib.msu.edu/mmm/3535 , /3536 , /3538 , /3540 , /3541 , /3543 (Detroit Public Library prints, MSU "Making of Modern Michigan") | site refused automated access; rights not read |
+| L09 | Detroit Public Library digital collections, Highland Park items | https://digitalcollections.detroitpubliclibrary.org/eb01a022 , eb01a024 , eb01a025 , na007071 | 403 to automated fetch; rights not read |
+| L10 | Commons `File:A-line1913.jpg` ("1913 photograph, Ford company", PD tag) | https://commons.wikimedia.org/wiki/File:A-line1913.jpg | download rate-limited (HTTP 429); not viewed |
+
+Rejected after viewing: Commons `File:Ford Motor Co. interior LCCN2016825838.jpg` (National Photo
+Co., numbered columns "D27/D28"): not Highland Park (a 1920s Ford branch building); excluded.
+
+---
+
+## Coverage against the brief
+
+| Category (minimum) | Entries | Count | State A (Sep 1913) | State B (Apr 1914) |
+|---|---|---|---|---|
+| Magneto line (4) | R001-R006 | 6 | R001 (+R002 old pipe end), L02 | R002-R004, R006 |
+| Chassis, stationary and moving (8) | R007-R027 | 21 (19 distinct photos) | **none public domain** (L04-L06 ref-only) | R007-R027 |
+| - line start | R007, R009, R010 | | | |
+| - middle / motor drop | R008, R011, R025 (motor delivery) | | motor drop itself: **gap** | |
+| - wheels | R013 | | | |
+| - dash / tank / radiator | R007 (tank platform), R012, R024 | | | |
+| - run-off end | R014-R018 | | | |
+| - body drop outside | R020-R023 | | | |
+| - overall views | R008, R011, R013 | | | |
+| Motor and transmission (4) | R028-R033, R006 | 7 | | all B |
+| Axle / radiator / other (3) | R034-R037, R026-R027 | 6 | | B / post-B |
+| Machine shops with belting (4) | R038-R040 (4 photos) | 4 | A/B (unchanged) | |
+| Craneway and material handling (3) | R041-R044, R025, R037 | 6 | | B / post-B |
+| Exteriors, power house, aerial/site (4) | R045-R052 | 8 | R045 | R046, R048 |
+| Workers close up (3) | R053, R054, R032, R033, R001, R005, R038 | 7 | R001 | R032, R033 |
+
+Totals: 54 ids R001-R054 = 52 distinct photographs (R015 = R017 and R022 = R023 are the same
+negatives) from 46 local files (38 S001 leaves, 8 web images)
+plus 2 restricted files and 10 link-only candidates. All 46 local files in `photos/` are public
+domain and may ship. `photos/` is 23 MB.
+
+## Best candidates for the fixed matched-camera showcase stills
+
+1. **R001** NARA magneto line 1913 (state A, slice 1; high-res; people, belting, bins).
+2. **R017** LoC 755, chassis line run-off end (state B; empty, sharp; geometry and props).
+3. **R023** NARA 917, body drop on John R street (state B; outdoor sun, facade, people).
+4. **R045** LoC det 4a23964, plant from Woodward/Manchester (exterior; very high-res).
+5. **R008** S001 p.138, empty chassis line north of the tank platform (geometry; caption gives
+   exact viewpoint; needs the better scan).
+6. **R053** LoC det 4a25685, 4 o'clock shift on Manchester Ave (crowd and clothing; very
+   high-res; post-B, so use it for the exterior/people mode rather than the state comparison).
+   Alternates: R018 (exhaust haze, back-lit), R041 (main craneway), R013 (wheels from the
+   radiator platform).
+
+## Gaps
+
+1. **State A chassis assembly (Sept 1913, stationary / rope-hauled):** no public-domain image
+   found. The Henry Ford holds 1913 views (L04-L06); rights must be cleared (S002) or the state A
+   chassis render must be judged without a matched photo.
+2. **Motor drop onto the chassis** (motor-hoist rails, S001 p.143 caption mentions them): no
+   photo found.
+3. **True aerial / bird's-eye of the site, 1913-14:** none local; L07 (THF panorama) and the
+   1917 Noble plan postcard (S005) are the candidates. R047 is damaged in the Google scan.
+4. **Power house exterior with stacks in 1913-14:** only R052 (c.1915-20, tiny) and R051
+   (interior, tiny).
+5. **Magneto line photos with a printed compass direction:** none; the E-W orientation comes
+   only from the S001 captions "west end"/"eastern end".
+6. **Building identification:** captions name streets (John R, Manchester, Woodward) but not
+   building letters or floor numbers. The chassis floor location (which building, which floor)
+   must be fixed from S004/S005 before camera coordinates can be written as plant coordinates.
+7. Resolution: every S001 entry is low resolution in the local scan (see below).
+
+## Better versions of S001 (where to get better scans)
+
+- **HathiTrust, University of Michigan copy, full view, public domain:** `mdp.39015002059551`,
+  https://babel.hathitrust.org/cgi/pt?id=mdp.39015002059551 (catalog record 002027947, dated 1919
+  printing of the same book). HathiTrust page images are typically 2-3x the resolution of the
+  Google/archive.org copy, and the plates were reprinted from the same halftone blocks. Automated
+  download returned HTTP 403; a human can download pages or the full PDF in a browser.
+- **archive.org:** only one copy exists (`fordmethodsandf00faurgoog`, the local one). The
+  Engineering Magazine volumes on archive.org stop in 1912 (vol. 43); the 1914-15 volumes that
+  carried Arnold's original series (vol. 47 onward, later titled "Industrial Management; the
+  Engineering Magazine") are on HathiTrust (v.48, 1914-15 referenced in the literature), not
+  confirmed by item id. The magazine printing is often sharper than the book.
+- **Original prints:** several S001 plates exist as original Ford prints at LoC (R017 = S001
+  p.148 upper) and NARA (R023 = S001 p.151 lower). The Henry Ford's Ford Motor Company
+  photograph collection (84.1.1660) likely holds most of the S001 negatives; the Ford print
+  numbers (e.g. "755", "917", and the small numbers visible in the corners of several S001
+  plates such as p.141 lower and p.146 lower, unreadable in this scan) can be used to request them.
+
+## "Period look" notes for the 1914 photo render mode
+
+- **Medium:** 8x10 in (some 5x7) glass plates or sheet film on a view camera; contact prints on
+  gelatin silver paper; book reproduction by 133-150 line halftone on coated paper.
+- **Tonal range:** high-res plates (R001, R045, R053) show long, smooth mid-tones and clean
+  highlights; book halftones crush shadows to black below about 15% reflectance and grey the
+  paper white to about 85-90%. Render two variants: "plate print" (full range, slight shoulder in
+  highlights) and "1915 halftone" (compressed, screened).
+- **Orthochromatic emulsion:** insensitive to red, very sensitive to blue. Skies are blank white
+  with no cloud detail (R045, R053); blue/white overcast through windows burns out; red brick
+  and reddish skin render dark; lips and ruddy faces darken; blue work shirts and denim render
+  pale; red rust and red-oxide primer render near-black.
+- **Lens:** uncoated rectilinear or anastigmat, stopped down (f/16-f/32) for depth of field:
+  sharp centre, slight softening and vignetting in the corners, low contrast flare around
+  windows. Wide-angle interiors show mild barrel-free perspective stretch at the edges and
+  vertical lines kept parallel (view-camera movements) in the exteriors.
+- **Halation:** bright window panes bloom into the surrounding sash and columns
+  (R018, R005, R016); add a soft glow of 0.5-1% frame width around clipped highlights.
+- **Grain:** fine on 8x10 plates (barely visible at full frame); halftone dot pattern dominates
+  in S001.
+- **Motion:** interior exposures of about 1/5 s to 2 s under daylight: moving hands, heads
+  and tools are blurred (R001 hands), people who held still are sharp; long exposures empty
+  the busy aisles (R017 shows no people). Flash shots (many S001 interiors) freeze motion but give
+  flat frontal light, chalk-white faces and shirts and a dark fall-off at 8-10 m.
+- **Atmosphere:** visible haze in interiors (exhaust in R018, dust in R001's background), light
+  shafts from high windows, a grey veil over the far end of long halls (R008, R041).
+- **Age marks (for the plate-print variant):** plate edge damage and lifted emulsion (R045 top
+  corners), hand-scratched plate numbers, print numbers inked in a corner ("755", "917").
+
+## Proposed additions to sources.md
+
+Merged into docs/sources.md on 2026-12-08; ids there are authoritative.
+
+| Old | New |
+|---|---|
+| S301 | S107 (same NARA image; merged) |
+| S305 | S001 (HathiTrust copy of the same book; merged) |
+| S309 | S106 (Engineering Magazine serial; merged) |
+
+S302-S304, S306-S308, S310 keep their ids.
+
+Suggested ids (the chief architect assigns final ids):
+
+- **S107 (was S301)** National Archives, NAID 1633486, 306-PSE-73-1534, "Photograph of Workers on the First
+  Moving Assembly Line" (1913). Use unrestricted per NARA catalog. PD, may ship. Reference photo
+  R001. https://catalog.archives.gov/id/1633486
+- **S302** Library of Congress, Detroit Publishing Company collection: det.4a23964 (plant from
+  Woodward/Manchester), det.4a25683 and det.4a25685 (4 o'clock shift). No known restrictions.
+  PD, may ship. https://www.loc.gov/pictures/collection/det/
+- **S303** Library of Congress, Miscellaneous Items in High Demand: LCCN 2011661021
+  (cph.3a20510, chassis line run-off, Ford print 755) and LCCN 2011661047 (cph.3a21293, chassis
+  run-off test, Ford print 197). No known restrictions. PD, may ship.
+  https://www.loc.gov/pictures/item/2011661021/ , https://www.loc.gov/pictures/item/2011661047/
+- **S304** NARA online exhibit "Picturing the Century", body drop image (Ford print 917); same
+  photograph as S001 p.151. PD, may ship.
+  https://www.archives.gov/exhibits/picturing_the_century/newcent/newcent_img5.html
+- **S001 (was S305)** HathiTrust copy of S001 (1919 printing, University of Michigan), mdp.39015002059551,
+  full view, PD. Better scan of all S001 plates. https://catalog.hathitrust.org/Record/002027947
+- **S306** Burton, Stocking and Miller, "The City of Detroit, Michigan, 1701-1922" (1922),
+  plant photographs. PD (published 1922). Reference photo R052.
+- **S307** The Henry Ford, specific items for rights clearance (extends S002): 355174 / THF96001
+  (magneto line 1913), 117112 (static magneto assembly c.1913), 123091 / 123092 (1,000 chassis,
+  Aug 1913), 21619 / THF113392 (chassis lined up c.1913), 84.1.1660.P.833.99947 (engines
+  installed on chassis line 1913), Google Arts & Culture panorama c.1913. Reference only.
+- **S308** Toledo Lucas County Public Library (via DPLA), Rudolph Gartner snapshots of the plant
+  on Woodward, c.1915. Rights unclear (publication not shown). Reference only.
+- **S106 (was S309)** Engineering Magazine (New York), H. L. Arnold's "Ford Methods and the Ford Shops"
+  series, 1914-1915 (vols. 47-49, later "Industrial Management"). PD. Original printing of the
+  S001 text and plates; locate HathiTrust item ids.
+- **S310** Detroit Public Library National Automotive History Collection prints, as published
+  in MSU "Making of Modern Michigan" (mmm 3535-3543). Rights not read (site refused automated
+  access). Reference only until checked.

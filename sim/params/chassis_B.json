@@ -1,0 +1,1749 @@
+{
+  "schema": "params/0.1",
+  "line": "chassis",
+  "state": "B",
+  "as_of": "1914-04",
+  "summary": "Model T chassis final assembly, chain-driven moving lines. By April 29-30, 1914 S001 describes three parallel elevated-rail 'high lines' (middle line 26¾ in, outer lines 24½ in), on which the chassis slides on its axles, pulled by an endless chain, from the south end to the north end; wheels go on near the north end, the chassis rolls on roller frames over a pit, then down an incline onto a friction motor-starting drive, and is driven under its own power through door D onto the John R street track, which runs south past the body chute (bodies come down from the second floor). Frames with springs and mud-guard brackets come from a side line (ops 1-2) moving north to south. Gasoline tanks come from an overhead crosswise tank platform near the south end (tanks lowered by endless chain from the top floor outside), motors by overhead chain hoists with engine conveyors from the west side, dashes from a crosswise dash platform, wheels by chutes, radiators from a radiator platform with a conveyor. IMPORTANT: the numbered operation list (45 ops + 7½), the chain speed and the plan come from text written about June 1914, not April 1914; the April 1914 facts sourced directly are the number of lines, their heights, the 300 ft length and the 8-hour day. All values transcribed from the page images of the scan (ocr_verified true unless noted).",
+  "params": [
+    {
+      "id": "chassis.B.lines.count",
+      "value": 3,
+      "unit": "lines",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.103 (leaf 126)",
+      "quote": "were assembled on three parallel elevated-rail assembling lines",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-04",
+      "applies_to": null,
+      "notes": "April 29, 1914 (p.103) / April 30, 1914 (p.139) both say three lines. In the c. June 1914 description only two main lines are worked when daily demand is lower ('From operation 2, all operations are performed on two automobile-assembling lines simultaneously', p.144); three are worked at higher demand."
+    },
+    {
+      "id": "chassis.B.line2.rail_height",
+      "value": 26.75,
+      "unit": "in",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.139 (leaf 162)",
+      "quote": "This first high line was made with rails 26¾ inches above the shop floor",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-02-27",
+      "applies_to": null,
+      "notes": "First high line, chain drive, in use February 27, 1914. It is the middle line (p.111, leaf 134). Tall men worked on it. Plan leaf 163 labels lines No.1, No.2, No.3; middle = Line No.2."
+    },
+    {
+      "id": "chassis.B.line1_3.rail_height",
+      "value": 24.5,
+      "unit": "in",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.111 (leaf 134)",
+      "quote": "two other chassis lines were installed each 24½ inches high, one on each side of the middle 26¾-inch rail-line.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "p.139 says 'Two other high lines were soon installed' after Feb 27, 1914; exact date not given; in place by April 29/30, 1914 (three high lines). applies_from 1914-03 is approximate. Short men worked on these."
+    },
+    {
+      "id": "chassis.B.line.length",
+      "value": 300,
+      "unit": "ft",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.103 (leaf 126)",
+      "quote": "while on April 29, 1914, the assembling lines were only 300 feet long.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1914-04-29",
+      "applies_to": null,
+      "notes": "Conflicts with the scale plan dimension of 327 ft (see chassis.B.line.length_plan). The plan may include the starting drive or show a later state."
+    },
+    {
+      "id": "chassis.B.line.length_plan",
+      "value": 327,
+      "unit": "ft",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.140 plan (leaf 163)",
+      "quote": "Plan of Chassis-Assembling Lines ... 327'",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Overall dimension line on the scale plan, apparently from the north end (starter) to the south end of the rails. Plan is undated; book text near it dates from c. June 1914. Read at 300 and 600 dpi from the scan."
+    },
+    {
+      "id": "chassis.B.chain.speed",
+      "value": 72,
+      "unit": "in/min",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.142 (leaf 165)",
+      "quote": "The speed of the chassis-assembling line is 72 inches (6 feet) per minute.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Undated; stated in the chapter written c. June 1914 (motor-test-block section dated June 1, 1914; June 11, 1914 also cited on p.142). Not confirmed for April 1914. Same passage: dash line 72 in/min, front-axle line 189 in/min, body-and-top line 144 in/min, magneto 44 in/min (after 60 and 18 were tried). S001: speed 'is varied to suit exactly each individual assembling job' (p.140)."
+    },
+    {
+      "id": "chassis.B.chassis.spacing",
+      "value": null,
+      "unit": "ft",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Not stated in S001 for any moving chassis line. Searched leaves 152-181 and 125-135. Photos (leaves 160, 161, 171) do not give a usable scale. Do NOT derive from speed and output."
+    },
+    {
+      "id": "chassis.B.hours.per_day",
+      "value": 8,
+      "unit": "h",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.58 (leaf 81)",
+      "quote": "Eight hours constitute a day's work. This rule is rigidly enforced",
+      "ocr_verified": false,
+      "confidence": "high",
+      "applies_from": "1914-03-09",
+      "applies_to": null,
+      "notes": "OCR text only (clean); page image of leaf 81 not viewed. Stated as of March 9, 1914. Reduction from nine to eight hours announced January 5, 1914 (p.1, leaf 22); S001 does not give the effective date. April 30, 1914 figures refer to 'one 8-hour day' (p.139)."
+    },
+    {
+      "id": "chassis.B.shifts.count",
+      "value": 2,
+      "unit": "shifts",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.60 (leaf 83)",
+      "quote": "Machinists, Car Assemblers, Testers, Shipping and Stores—Receiving Force, Laborers, and Truckers, Working Two Shifts",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1914-03-09",
+      "applies_to": null,
+      "notes": "As of March 9, 1914. 'Car Assemblers' assumed to include chassis assemblers. Shift I 6:30-10:30 a.m., 30 min lunch on own time, 11:00 a.m.-3:00 p.m.; Shift II 3:30-7:30 p.m., 10 min own time to eat, 7:40-11:40 p.m. Whether the chassis lines actually ran both shifts in April 1914 is not stated."
+    },
+    {
+      "id": "chassis.B.sideline.men_three_lines",
+      "value": 18,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.142-144 (leaves 165, 167)",
+      "quote": "two presses and 18 men are worked in operations 1 and 2, and three automobile-assembling lines are worked.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Ops 1-2 (frames, mud-guard brackets, rear springs) on a side line moving north to south. With one press: op1 = 3 men, op2 = 6 men. Describes c. June 1914."
+    },
+    {
+      "id": "chassis.B.sideline.presses_three_lines",
+      "value": 2,
+      "unit": "presses",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.142-144 (leaves 165, 167)",
+      "quote": "two presses and 18 men are worked in operations 1 and 2",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "c. June 1914."
+    },
+    {
+      "id": "chassis.B.men_per_line.ops3_45",
+      "value": 64,
+      "unit": "men",
+      "kind": "derived",
+      "source": "S001",
+      "locator": "p.144-150 (leaves 167-173)",
+      "quote": "Operations performed and men used on one automobile assembling line only, here follow.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "kind=derived: sum of the men stated for ops 3-45 on one main line (op 7½ has no men stated and is excluded). Excludes the side line (ops 1-2) and the John R street track crew. c. June 1914."
+    },
+    {
+      "id": "chassis.B.nut_brace.per_line",
+      "value": 3,
+      "unit": "braces",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.135 (leaf 158)",
+      "quote": "Three of these bolt-head-holding nut-braces are used on each automobile assembling line, nine braces in all, saving three men on each line",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Special brace evolved by chassis assemblers. Undated; S001 does not say whether the op list men counts are before or after this saving."
+    },
+    {
+      "id": "chassis.B.motor_delivery.truck_capacity",
+      "value": 5,
+      "unit": "motors/truck",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.131 caption (leaf 154)",
+      "quote": "From the Test Block the Motors Are Taken to within Reach of the Chassis-Assembling Line in Truck Loads of 5 Motors Each",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "The rest of the caption is an output rate (see kpi_evidence_chassis.md). Plan leaf 163 also shows 'Engine Conveyors' crossing the lines; relation of trucks to conveyors not explained."
+    },
+    {
+      "id": "chassis.B.gasoline.initial_fill",
+      "value": 1,
+      "unit": "gal",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.144 (leaf 167)",
+      "quote": "Place one gallon of gasoline in the gasoline tank, on gasoline-tank bridge.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Op 7½."
+    },
+    {
+      "id": "chassis.B.starting_drive.length",
+      "value": 32.5,
+      "unit": "ft",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.140 plan (leaf 163)",
+      "quote": "32'6\"",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Dimension 32 ft 6 in at north end of the plan, spanning the hatched (roller frame / starter) section of each line. Reference points uncertain at scan resolution."
+    },
+    {
+      "id": "chassis.B.line_spacing.1_2",
+      "value": 152,
+      "unit": "in",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.140 plan (leaf 163)",
+      "quote": "12'8\"",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Plan dimension 12 ft 8 in, read between Line No.1 and Line No.2 at the south end. Other dimension text in the same chain: 5', 11'2\" (Line 2 to Line 3?), 20'2\". Reference points uncertain."
+    },
+    {
+      "id": "chassis.B.line_spacing.2_3",
+      "value": 134,
+      "unit": "in",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.140 plan (leaf 163)",
+      "quote": "11'2\"",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Plan dimension 11 ft 2 in, apparently Line No.2 to Line No.3. Low resolution; verify against a better scan or The Engineering Magazine original."
+    },
+    {
+      "id": "chassis.B.column_grid.along",
+      "value": 20,
+      "unit": "ft",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.140 plan (leaf 163)",
+      "quote": "20'",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Column bay along the lines read from the plan dimension '20'' at the south end; columns are drawn as circles. Photos show flared 'mushroom' concrete columns (leaves 164, 166, 168, 171). Low-resolution reading."
+    },
+    {
+      "id": "chassis.B.column_grid.across",
+      "value": 25,
+      "unit": "ft",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.140 plan (leaf 163)",
+      "quote": "25' ... 25'1\"",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Column spacing across the lines read as 25 ft (and 25 ft 1 in) on the plan. Low-resolution reading."
+    },
+    {
+      "id": "chassis.B.john_r_track.length",
+      "value": 233.5,
+      "unit": "ft",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.140 plan (leaf 163)",
+      "quote": "233'6\"",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Length of the angle-iron John R street track on the plan, from door D southward past the body chute. Install date not in S001."
+    }
+  ],
+  "operations": [
+    {
+      "op_id": "chassis.B.op01",
+      "seq": 1,
+      "name": "Fix mud-guard brackets to frame (press)",
+      "description": "Press fixes 4 mud-guard brackets (2 per side) to the chassis frame. Caption leaf 164 calls them 'Fender and Run-Board Brackets'.",
+      "station": "Side line (frames-and-springs line), north end, press; work moves north to south",
+      "workers": {
+        "value": 3,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.142 (leaf 165)",
+        "quote": "Three men; one press man and two chassis-frame handlers. Fix 4 mud-guard brackets, 2 on each side, to the chassis frame",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "chassis frame",
+        "mud-guard bracket x4"
+      ],
+      "notes": "Press fixes 4 mud-guard brackets (2 per side) to the chassis frame. Caption leaf 164 calls them 'Fender and Run-Board Brackets'. Side line shared by two main lines when two lines are worked; with three lines worked S001 says 'two presses and 18 men are worked in operations 1 and 2' (p.144, leaf 167). Men value is the one-press staffing. Transcribed from page image. Describes c. June 1914."
+    },
+    {
+      "op_id": "chassis.B.op02",
+      "seq": 2,
+      "name": "Fix rear spring to frame",
+      "description": "Six men on the moving side line fix the rear spring to the frame. Caption leaf 164 'Mounting Chassis Frames on Springs' suggests springs generally; text says rear spring.",
+      "station": "Side line (frames-and-springs line), chain-driven, moving north to south",
+      "workers": {
+        "value": 6,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.142 (leaf 165)",
+        "quote": "Six men. On moving line, fix rear spring to chassis frame",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "rear spring"
+      ],
+      "notes": "Six men on the moving side line fix the rear spring to the frame. Caption leaf 164 'Mounting Chassis Frames on Springs' suggests springs generally; text says rear spring. Side line shared by two main lines when two lines are worked; with three lines worked S001 says 'two presses and 18 men are worked in operations 1 and 2' (p.144, leaf 167). Men value is the one-press staffing. Transcribed from page image. Describes c. June 1914."
+    },
+    {
+      "op_id": "chassis.B.op03",
+      "seq": 3,
+      "name": "Place rear and front axles",
+      "description": "Rear axle placed and shackled to rear spring (2 men); front-axle assembly placed under frame (1 man), simultaneously.",
+      "station": "Main line, south (start) end",
+      "workers": {
+        "value": 3,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.144 (leaf 167)",
+        "quote": "Three men. Two men place and fix the rear axle, connecting the rear spring to the rear-axle spring shackles; one man working simultaneously with the other two places and fixes the front-axle assembly under the chassis frame.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "rear axle assembly",
+        "front axle assembly"
+      ],
+      "notes": "Rear axle placed and shackled to rear spring (2 men); front-axle assembly placed under frame (1 man), simultaneously. Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op04",
+      "seq": 4,
+      "name": "Complete front axle; lamp brackets; truss-rods",
+      "description": "Two men. One completes the fixing of front axle, places the two combined lamp-brackets and front mud-guards, and catches nuts on, while the other man places and fixes the mud-guard bracket truss-rods.",
+      "station": "Main line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.144 (leaf 167)",
+        "quote": "Two men. One completes the fixing of front axle, places the two combined lamp-brackets and front mud-guards, and catches nuts on, while the other man places and fixes the mud-guard bracket truss-rods.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "combined lamp-bracket x2",
+        "front mud-guard x2",
+        "mud-guard bracket truss-rod"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op05",
+      "seq": 5,
+      "name": "Truss-rod nuts; control-lever rock-shaft",
+      "description": "Two men. Place nuts on truss-rods. Place and fix control-lever rock-shaft.",
+      "station": "Main line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.144 (leaf 167)",
+        "quote": "Two men. Place nuts on truss-rods. Place and fix control-lever rock-shaft.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "control-lever rock-shaft"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op06",
+      "seq": 6,
+      "name": "Fix front spring",
+      "description": "One man. Fixes front spring, tightens nuts, and puts in 4 split pins.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.144 (leaf 167)",
+        "quote": "One man. Fixes front spring, tightens nuts, and puts in 4 split pins.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "split pin x4"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op07",
+      "seq": 7,
+      "name": "Complete front fender-irons and lamp brackets",
+      "description": "Two men. Complete fixing of combined front fender-irons and lamp brackets.",
+      "station": "Main line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.144 (leaf 167)",
+        "quote": "Two men. Complete fixing of combined front fender-irons and lamp brackets.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op07_5",
+      "seq": 7.5,
+      "name": "Put 1 gallon gasoline in tank (on tank bridge)",
+      "description": "Done on the gasoline-tank bridge/platform before the tank is lowered; S001 gives no man count for 7½.",
+      "station": "Overhead gasoline-tank platform ('bridge'), crosswise over all lines near south end",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "p.144 (leaf 167)",
+        "quote": "",
+        "confidence": null
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "gasoline 1 gal"
+      ],
+      "notes": "Done on the gasoline-tank bridge/platform before the tank is lowered; S001 gives no man count for 7½. Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op08",
+      "seq": 8,
+      "name": "Place gasoline tank and feed-pipe",
+      "description": "Tank supplied from overhead tank platform.",
+      "station": "Under overhead gasoline-tank platform",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.144-145 (leaves 167-168)",
+        "quote": "Two men. Place gasoline tank and fix same, also place gasoline feed-pipe. The tank receives one gallon of gasoline before leaving the gasoline tank bridge.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "gasoline tank",
+        "gasoline feed-pipe"
+      ],
+      "notes": "Tank supplied from overhead tank platform. Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op09",
+      "seq": 9,
+      "name": "Grease differential and universal joint",
+      "description": "4 lb heavy grease into bevel-gear/differential housing, 1 lb into universal-joint globe housing.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.145 (leaf 168)",
+        "quote": "One man. With hard-grease syringe (\"dope gun\") injects 4 pounds of heavy grease into the bevel gear and differential housing. Also places 1 pound heavy grease in universal-joint globe housing.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "heavy grease 5 lb"
+      ],
+      "notes": "4 lb heavy grease into bevel-gear/differential housing, 1 lb into universal-joint globe housing. Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op10",
+      "seq": 10,
+      "name": "Place motor",
+      "description": "Motor lowered by overhead chain hoist (photo leaf 167, 'shows overhead chain-hoist rails'); motors arrive on engine conveyors from the west side (plan leaf 163).",
+      "station": "Under motor-carrying chain-hoist tracks; engine conveyors cross the lines (plan leaf 163)",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.145 (leaf 168)",
+        "quote": "Two men. Place motor and connect the universal joint of propeller shaft to the change-gear shaft.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "motor (with transmission)"
+      ],
+      "notes": "Motor lowered by overhead chain hoist (photo leaf 167, 'shows overhead chain-hoist rails'); motors arrive on engine conveyors from the west side (plan leaf 163). Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op11",
+      "seq": 11,
+      "name": "Line up mud-guard brackets; rear-spring perch nuts",
+      "description": "Two men. Line up mud-guard brackets. Tighten rear-spring perch nuts and place the cotter pins in same.",
+      "station": "Main line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.145 (leaf 168)",
+        "quote": "Two men. Line up mud-guard brackets. Tighten rear-spring perch nuts and place the cotter pins in same.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "cotter pins"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op12",
+      "seq": 12,
+      "name": "Spark plugs",
+      "description": "One man. Places spark plugs. Fixes same.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "One man. Places spark plugs. Fixes same.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "spark plug x4"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op13",
+      "seq": 13,
+      "name": "Motor front-support",
+      "description": "One man. Seats and caps motor front-support and wires 2 cap screws.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "One man. Seats and caps motor front-support and wires 2 cap screws.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "cap screw x2",
+        "wire"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op14",
+      "seq": 14,
+      "name": "Globe housing to transmission case",
+      "description": "Two men. Fix globe housing to end of transmission case, place 2 bolts and 2 cap screws.",
+      "station": "Main line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "Two men. Fix globe housing to end of transmission case, place 2 bolts and 2 cap screws.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "bolt x2",
+        "cap screw x2"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op15",
+      "seq": 15,
+      "name": "Pin and wire op 14 fasteners",
+      "description": "One man. Put cotter pins in the nuts placed in operation 14 and wire the cap-screw heads placed in the same operation.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "One man. Put cotter pins in the nuts placed in operation 14 and wire the cap-screw heads placed in the same operation.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "cotter pins",
+        "wire"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op16",
+      "seq": 16,
+      "name": "Rear crank-case bracket bolts",
+      "description": "Two men. Place and fix the 2 rear crank-case bracket bolts and 2 bolts with split pins.",
+      "station": "Main line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "Two men. Place and fix the 2 rear crank-case bracket bolts and 2 bolts with split pins.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "bolt x4",
+        "split pins"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op17",
+      "seq": 17,
+      "name": "Grease cups",
+      "description": "One man. Places 4 grease cups, 2 in universal-joint casings and 2 in rear-axle gear housings.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "One man. Places 4 grease cups, 2 in universal-joint casings and 2 in rear-axle gear housings.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "grease cup x4"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op18",
+      "seq": 18,
+      "name": "Place dash assembly",
+      "description": "Dash supplied from crosswise dash platform (plan leaf 163). After the dash is fixed the motor-record envelope is moved from pedal to steering wheel (p.157, leaf 180).",
+      "station": "Under dash assembly platform",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "Two men. Place dash assembly. Place 4 bolts.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "dash assembly",
+        "bolt x4"
+      ],
+      "notes": "Dash supplied from crosswise dash platform (plan leaf 163). After the dash is fixed the motor-record envelope is moved from pedal to steering wheel (p.157, leaf 180). Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op19",
+      "seq": 19,
+      "name": "Muffler and exhaust pipe",
+      "description": "One man. Places muffler and fixes exhaust pipe, also replaces rear-axle bevel-gear housing grease-plug, after first making certain that grease has been properly supplied.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "One man. Places muffler and fixes exhaust pipe, also replaces rear-axle bevel-gear housing grease-plug, after first making certain that grease has been properly supplied.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "muffler",
+        "exhaust pipe",
+        "grease plug"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op20",
+      "seq": 20,
+      "name": "Name plate",
+      "description": "One man. Nails name plate on dash board.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "One man. Nails name plate on dash board.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "name plate"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op21",
+      "seq": 21,
+      "name": "Adjust pedal travel",
+      "description": "One man. Adjusts pedals travel.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "One man. Adjusts pedals travel.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op22",
+      "seq": 22,
+      "name": "Steering column to frame",
+      "description": "One man. Fixes steering-column end to chassis frame.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "One man. Fixes steering-column end to chassis frame.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op23",
+      "seq": 23,
+      "name": "Commutator",
+      "description": "One man. Places and fixes commutator.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "One man. Places and fixes commutator.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "commutator"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op24",
+      "seq": 24,
+      "name": "Acetylene-gas pipe",
+      "description": "One man. Places acetylene-gas pipe and its supporting bracket inside chassis frame.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "One man. Places acetylene-gas pipe and its supporting bracket inside chassis frame.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "acetylene-gas pipe",
+        "bracket"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op25",
+      "seq": 25,
+      "name": "Split pins, fender/lamp/dash bolts",
+      "description": "Two men. Place split pins in fender and lamp-bracket bolt nuts; also put split pins in 4 dash-board bottom holding-bolt nuts.",
+      "station": "Main line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "Two men. Place split pins in fender and lamp-bracket bolt nuts; also put split pins in 4 dash-board bottom holding-bolt nuts.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "split pins"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op26",
+      "seq": 26,
+      "name": "Hood clips, hood blocks, plug wires",
+      "description": "Two men. Place and fix motor-hood clips and hood \"blocks\" (wood-strips) and connect the spark-plug wires.",
+      "station": "Main line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "Two men. Place and fix motor-hood clips and hood \"blocks\" (wood-strips) and connect the spark-plug wires.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "hood clips",
+        "hood blocks (wood strips)",
+        "spark-plug wires"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op27",
+      "seq": 27,
+      "name": "Radiator support studs",
+      "description": "One man. Places radiator support and spring studs and nuts, and places split pins in nuts.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "One man. Places radiator support and spring studs and nuts, and places split pins in nuts.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "studs",
+        "nuts",
+        "split pins"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op28",
+      "seq": 28,
+      "name": "Pin muffler bolts",
+      "description": "One man. Tightens and pins muffler-fixing bolt nuts.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.147 (leaf 170)",
+        "quote": "One man. Tightens and pins muffler-fixing bolt nuts.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "split pins"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op29",
+      "seq": 29,
+      "name": "Feed-pipe to carburetor; brake-rod",
+      "description": "One man. Secures gasoline feed-pipe to carburetor; also connects brake-rod.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.149 (leaf 172)",
+        "quote": "One man. Secures gasoline feed-pipe to carburetor; also connects brake-rod.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op30",
+      "seq": 30,
+      "name": "Motor pans",
+      "description": "Two men. Place motor pans, one on each side, under chassis frame, and pan-holding bolts and nuts.",
+      "station": "Main line",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.149 (leaf 172)",
+        "quote": "Two men. Place motor pans, one on each side, under chassis frame, and pan-holding bolts and nuts.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "motor pan x2",
+        "bolts",
+        "nuts"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op31",
+      "seq": 31,
+      "name": "Tighten and pin motor-pan bolts",
+      "description": "Four men. Tighten motor-pan-bolt nuts and place split pins in same.",
+      "station": "Main line",
+      "workers": {
+        "value": 4,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.149 (leaf 172)",
+        "quote": "Four men. Tighten motor-pan-bolt nuts and place split pins in same.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "split pins"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op32",
+      "seq": 32,
+      "name": "Steering-gear bracket; spark timing",
+      "description": "One man. Pins steering-gear bracket nut, and adjusts spark-time.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.149 (leaf 172)",
+        "quote": "One man. Pins steering-gear bracket nut, and adjusts spark-time.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op33",
+      "seq": 33,
+      "name": "Put on wheels",
+      "description": "Wheels come down wheel chutes (plan leaf 163). On high lines the chassis slides on its axles and 'the wheels were applied only a short distance before the motor-starting was reached' (p.138-139, leaves 161-162).",
+      "station": "At wheel chutes, near north end; chassis then leaves the rails to run on its own wheels (photo leaf 171)",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.149 (leaf 172)",
+        "quote": "Two men. Put on wheels, place wheel nuts.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "wheel x4",
+        "wheel nuts"
+      ],
+      "notes": "Wheels come down wheel chutes (plan leaf 163). On high lines the chassis slides on its axles and 'the wheels were applied only a short distance before the motor-starting was reached' (p.138-139, leaves 161-162). Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op34",
+      "seq": 34,
+      "name": "Carburetor pull rod; turn on gasoline",
+      "description": "One man. Connects carburetor \"pull rod\" (gives more or less gasoline) and adjusts the carburetor, and turns on the gasoline.",
+      "station": "Main line, north part",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.149 (leaf 172)",
+        "quote": "One man. Connects carburetor \"pull rod\" (gives more or less gasoline) and adjusts the carburetor, and turns on the gasoline.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op35",
+      "seq": 35,
+      "name": "Checkers: record chassis and car numbers",
+      "description": "Third man is 'record inspector ... superior to the two checkers' (p.150).",
+      "station": "Main line, north part",
+      "workers": {
+        "value": 3,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.149-150 (leaves 172-173)",
+        "quote": "Three men; one head checker and 2 checkers, one on each side, also act as inspectors. Record chassis numbers and car numbers, fill blank records in record sheets, Form 14.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "Form 14 record sheets"
+      ],
+      "notes": "Third man is 'record inspector ... superior to the two checkers' (p.150). Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op36",
+      "seq": 36,
+      "name": "Steering connecting-rod globe",
+      "description": "One man. Caps steering connecting-rod globe end, places 2 cap bolts, places nuts and pins them.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.150 (leaf 173)",
+        "quote": "One man. Caps steering connecting-rod globe end, places 2 cap bolts, places nuts and pins them.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "cap bolt x2",
+        "nuts",
+        "pins"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op37",
+      "seq": 37,
+      "name": "Magneto wire; paint right-side bolts",
+      "description": "One man. Connects magneto wire, and paints bolts and nuts on right side of chassis.",
+      "station": "Main line",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.150 (leaf 173)",
+        "quote": "One man. Connects magneto wire, and paints bolts and nuts on right side of chassis.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "paint"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op38",
+      "seq": 38,
+      "name": "Place radiator",
+      "description": "Radiator supplied from radiator platform, fed by radiator conveyor (plan leaf 163; photo leaf 169).",
+      "station": "Radiator platform, near north end",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.150 (leaf 173)",
+        "quote": "One man. Places radiator and its water connection and top stay-rod, and places carburetor priming rod.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "radiator",
+        "water connection",
+        "top stay-rod",
+        "carburetor priming rod"
+      ],
+      "notes": "Radiator supplied from radiator platform, fed by radiator conveyor (plan leaf 163; photo leaf 169). Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op39",
+      "seq": 39,
+      "name": "Tighten radiator water connection",
+      "description": "One man. Tightens radiator water connection.",
+      "station": "Near radiator platform",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.150 (leaf 173)",
+        "quote": "One man. Tightens radiator water connection.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op40",
+      "seq": 40,
+      "name": "Radiator-support nuts and pins",
+      "description": "One man. Places nuts and split pins, radiator-support studs.",
+      "station": "Near radiator platform",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.150 (leaf 173)",
+        "quote": "One man. Places nuts and split pins, radiator-support studs.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "nuts",
+        "split pins"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op41",
+      "seq": 41,
+      "name": "Cap front-axle radius-rod globe (in pit)",
+      "description": "Pit under roller frames (plan caption leaf 163). Photo caption leaf 170 calls this 'The last operation in chassis assembling' although ops 42-45 follow in the list.",
+      "station": "Pit under roller frames, north end",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.150 (leaf 173)",
+        "quote": "One man. In pit, caps front-axle radius-rod globe, and puts on two stud nuts and wires same.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "stud nut x2",
+        "wire"
+      ],
+      "notes": "Pit under roller frames (plan caption leaf 163). Photo caption leaf 170 calls this 'The last operation in chassis assembling' although ops 42-45 follow in the list. Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op42",
+      "seq": 42,
+      "name": "Paint left-side bolts",
+      "description": "One man. Paints bolts and nuts on left side of chassis and radiator.",
+      "station": "North end",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.150 (leaf 173)",
+        "quote": "One man. Paints bolts and nuts on left side of chassis and radiator.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "paint"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op43",
+      "seq": 43,
+      "name": "Final inspection",
+      "description": "One man. Final inspector, tags defects.",
+      "station": "North end",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.150 (leaf 173)",
+        "quote": "One man. Final inspector, tags defects.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "tags"
+      ],
+      "notes": "Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op44",
+      "seq": 44,
+      "name": "Fill water, start motor on friction drive",
+      "description": "Photo leaf 171: 'The lever man stands on a lever hooked over the rear axle, to give adhesion of the rear wheels to a friction drive (seen in the floor) to start the motor.'",
+      "station": "Motor-starting drive (friction wheels in floor), north end",
+      "workers": {
+        "value": 2,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.150 (leaf 173)",
+        "quote": "Two men. Fill radiator with water, handle starting weight lever on rear axle, and lift rear wheels off starting friction-wheels and attach exhaust hose.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "water"
+      ],
+      "notes": "Photo leaf 171: 'The lever man stands on a lever hooked over the rear axle, to give adhesion of the rear wheels to a friction drive (seen in the floor) to start the motor.' Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.op45",
+      "seq": 45,
+      "name": "Drive off to John R street track",
+      "description": "Chassis leaves 'through the door, D, and on the John R street track to the southward' (plan caption leaf 163).",
+      "station": "North end, door D to John R Street",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.150 (leaf 173)",
+        "quote": "One man. Driver, drives car on to John R street line.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Chassis leaves 'through the door, D, and on the John R street track to the southward' (plan caption leaf 163). Men per operation are for ONE main line (S001: 'Operations performed and men used on one automobile assembling line only', p.144). List describes practice at the time of writing (c. June 1914), not verified for April 1914. Transcribed from page image."
+    },
+    {
+      "op_id": "chassis.B.jr01",
+      "seq": 101,
+      "name": "Clutch set to creep; throttle to low",
+      "description": "As soon as a chassis is on the John R track the clutch is adjusted so the chassis 'creeps' southward; the same man throttles the motor.",
+      "station": "John R street angle-iron track, outside the door D, running south past the body chute",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "p.153-154 (leaves 176-177)",
+        "quote": "",
+        "confidence": null
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Post-line operations on the John R street track. Date of track installation not given in S001 (after the first moving lines; before the book was written c. mid-1914); may not apply to April 1914. "
+    },
+    {
+      "op_id": "chassis.B.jr02",
+      "seq": 102,
+      "name": "Tighten radiator water connection if leaking",
+      "description": "Next, the water connection to the radiator is made tight, if it shows any leak.",
+      "station": "John R street angle-iron track, outside the door D, running south past the body chute",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "p.156 (leaf 179)",
+        "quote": "",
+        "confidence": null
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Post-line operations on the John R street track. Date of track installation not given in S001 (after the first moving lines; before the book was written c. mid-1914); may not apply to April 1914. "
+    },
+    {
+      "op_id": "chassis.B.jr03",
+      "seq": 103,
+      "name": "Steering-shaft top nut",
+      "description": "Then the top nut of the steering shaft, which holds the hand-wheel, is put on, after inspection to make sure that the hand-wheel key is in place.",
+      "station": "John R street angle-iron track, outside the door D, running south past the body chute",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "p.156 (leaf 179)",
+        "quote": "",
+        "confidence": null
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Post-line operations on the John R street track. Date of track installation not given in S001 (after the first moving lines; before the book was written c. mid-1914); may not apply to April 1914. "
+    },
+    {
+      "op_id": "chassis.B.jr04",
+      "seq": 104,
+      "name": "Carburetor adjusting",
+      "description": "Holley and Kingston carburetors about half and half.",
+      "station": "John R street angle-iron track, outside the door D, running south past the body chute",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "p.156 (leaf 179)",
+        "quote": "",
+        "confidence": null
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Post-line operations on the John R street track. Date of track installation not given in S001 (after the first moving lines; before the book was written c. mid-1914); may not apply to April 1914. "
+    },
+    {
+      "op_id": "chassis.B.jr05",
+      "seq": 105,
+      "name": "Motor inspection by ear",
+      "description": "Faulty chassis go to the 'Hospital' across the street.",
+      "station": "John R street angle-iron track, outside the door D, running south past the body chute",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.156 (leaf 179)",
+        "quote": "Next the motor inspector, who must be an expert and must hear well, puts the motor through its paces, and if he detects any fault the chassis is taken out of the line",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Post-line operations on the John R street track. Date of track installation not given in S001 (after the first moving lines; before the book was written c. mid-1914); may not apply to April 1914. Motor inspector named; one man assumed from 'the motor inspector' (singular)."
+    },
+    {
+      "op_id": "chassis.B.jr06",
+      "seq": 106,
+      "name": "Rear-axle running test on idlers under body chute",
+      "description": "Hind wheels on four flanged-sleeve ball-bearing idlers; rear axle run at various speeds.",
+      "station": "John R street angle-iron track, outside the door D, running south past the body chute",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.156 (leaf 179)",
+        "quote": "The rear-axle inspection takes place under the body chute",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Post-line operations on the John R street track. Date of track installation not given in S001 (after the first moving lines; before the book was written c. mid-1914); may not apply to April 1914. Rear-axle inspector named in singular (p.139)."
+    },
+    {
+      "op_id": "chassis.B.jr07",
+      "seq": 107,
+      "name": "Body lowered down chute and placed on chassis",
+      "description": "Body chute from second floor with car-body handling rig (gallows frame). Crew read from photo caption leaf 174: lever man, two handlers on platform, two men making slings, man controlling gallows, man directing body = 7 (photo-caption count, not stated as a crew size).",
+      "station": "John R street angle-iron track, outside the door D, running south past the body chute",
+      "workers": {
+        "value": 7,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "p.151 caption (leaf 174)",
+        "quote": "endless-belt control by man at lever ... Two handlers on top of platform ... two men, one on each side of body, are making slings ... The man on the box ... The man at left gallows upright",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "body"
+      ],
+      "notes": "Post-line operations on the John R street track. Date of track installation not given in S001 (after the first moving lines; before the book was written c. mid-1914); may not apply to April 1914.  [Audit 2026-12-08: men counted from a photo caption, relabelled estimate.]"
+    }
+  ],
+  "gaps": [
+    "Per-operation times: S001 gives none for chassis ops. Its one per-operation time statement (p.142, leaf 165, verified on image) is stated in the same sentence as the per-line daily output, does not agree arithmetically with that output, and is effectively a takt time; it is NOT recorded as an input (target-leakage risk). See kpi_evidence_chassis.md.",
+    "Chassis spacing on the moving chain line: not stated (searched leaves 125-135, 152-181).",
+    "Chain speed in April 1914 specifically: only the undated c. June 1914 value 72 in/min is given; speeds for the Jan 14 and Feb 27, 1914 chain lines not given.",
+    "Chain construction (pitch, dogs/pushers, drive motor): only photos leaves 160, 161, 171 (idler at south end; sheet-steel casings over chain-driving belt).",
+    "How frames are transferred from the side line to the main lines, and how axles reach the line (op 3): not described.",
+    "Men per op for op 7½ (on the tank bridge), tank-platform staff, chain-hoist operators, component suppliers/truckers feeding the lines: not given.",
+    "Whether the op list men counts include the saving from the nut-braces (3 men per line).",
+    "Shifts actually worked by the chassis lines in April 1914 (March 9, 1914 general rule says car assemblers work two shifts).",
+    "Effective date of the 8-hour day (S001 gives only the January 5, 1914 announcement).",
+    "Date John R street track and body-chute handling rig were installed; John R track crew sizes other than photo-caption counts; number of drivers (only 'six drivers were taken off', p.151).",
+    "Exact building and floor of the chassis lines: inferred (ground floor along the John R street wall, under the second-floor body assembly) from p.139-140, p.156 caption and the Feb 20, 1914 second-floor plan (leaf 47); the ground-floor plan (leaf 46) is cut off in the scan before the John R street side.",
+    "Line spacing and column grid read from a low-resolution plan; need a better scan (The Engineering Magazine original credited on the plan)."
+  ]
+}

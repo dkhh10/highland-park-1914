@@ -1,0 +1,356 @@
+{
+  "schema": "params/0.1",
+  "line": "chassis",
+  "state": "A",
+  "as_of": "1913-09",
+  "summary": "Model T chassis final assembly by the stationary method, as S001 describes it for September 1913: two rows ('lines') of assembling-floor space, each 600 ft long, with 50 fixed assembling locations at 12 ft chassis-to-chassis centers. Each chassis was built in one place on the floor: axles laid on the floor, frame with springs added, then wheels, then the remaining components. 500 assemblers worked at the locations and 100 component carriers brought every component to each location by hand (600 men). In August 1913 (dull season) the force was 250 assemblers and 80 carriers, working 9-hour days. S001 gives no operation breakdown, no men per operation, no operation times, no gang movement pattern and no plant location for the 1913 stationary floor; those are gaps. Values transcribed from the page images (p.135-136, leaves 158-159; p.103, leaf 126).",
+  "params": [
+    {
+      "id": "chassis.A.lines.count",
+      "value": 2,
+      "unit": "lines",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.136 (leaf 159)",
+      "quote": "This routine of stationary chassis assembling was, in September, 1913, worked with two lines of assembling-floor space, 600 feet long",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-09",
+      "applies_to": "1913-09",
+      "notes": "'Lines' here are rows of fixed assembly locations on the floor, not moving lines."
+    },
+    {
+      "id": "chassis.A.line.length",
+      "value": 600,
+      "unit": "ft",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.136 (leaf 159)",
+      "quote": "two lines of assembling-floor space, 600 feet long",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-09",
+      "applies_to": "1913-09",
+      "notes": "p.103 (leaf 126) also: 'up to September, 1913, the Ford car chassis assembling occupied 600 feet length of floor space'."
+    },
+    {
+      "id": "chassis.A.chassis.spacing",
+      "value": 12,
+      "unit": "ft",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.136 (leaf 159)",
+      "quote": "12 feet chassis-to-chassis centers",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-09",
+      "applies_to": "1913-09",
+      "notes": ""
+    },
+    {
+      "id": "chassis.A.locations_per_line",
+      "value": 50,
+      "unit": "locations",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.136 (leaf 159)",
+      "quote": "50 assembling locations in each 600-foot line",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-09",
+      "applies_to": "1913-09",
+      "notes": "Consistent with 600 ft / 12 ft. The same sentence contains a work-in-progress statement, recorded in kpi_evidence_chassis.md."
+    },
+    {
+      "id": "chassis.A.assemblers",
+      "value": 500,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.136 (leaf 159)",
+      "quote": "Working in this routine 600 men were employed, 500 being assemblers who were supplied with components by 100 men acting as component carriers.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-09",
+      "applies_to": "1913-09",
+      "notes": "September 1913 description. Conflicts in level with the August 1913 figures (250 assemblers, 80 carriers), which S001 gives for the 'dull season'. No split per gang or per location given."
+    },
+    {
+      "id": "chassis.A.component_carriers",
+      "value": 100,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.136 (leaf 159)",
+      "quote": "500 being assemblers who were supplied with components by 100 men acting as component carriers.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-09",
+      "applies_to": "1913-09",
+      "notes": "Carriers bring all components by hand to each location (p.135-136)."
+    },
+    {
+      "id": "chassis.A.assemblers_aug1913",
+      "value": 250,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.136 (leaf 159)",
+      "quote": "In the month of August, 1913 (the dull season) 250 assemblers, with a stationary assembling location for each chassis, the assemblers being served by 80 component carriers",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-08",
+      "applies_to": "1913-08",
+      "notes": "August 1913, dull season. S001 uses these figures in its August 1913 labour-time calculation (see kpi_evidence_chassis.md)."
+    },
+    {
+      "id": "chassis.A.component_carriers_aug1913",
+      "value": 80,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.136 (leaf 159)",
+      "quote": "the assemblers being served by 80 component carriers, worked 9 hours per day for 26 days",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-08",
+      "applies_to": "1913-08",
+      "notes": ""
+    },
+    {
+      "id": "chassis.A.hours.per_day",
+      "value": 9,
+      "unit": "h",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.136 (leaf 159)",
+      "quote": "worked 9 hours per day for 26 days",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1913-08",
+      "applies_to": "1914-01",
+      "notes": "Stated for August 1913; S001 also gives '9-hour day' for October 7 and December 30, 1913 and '9 hours' for December 1, 1913 (p.136). Not stated explicitly for September 1913. Nine-to-eight reduction announced January 5, 1914 (p.1, leaf 22)."
+    },
+    {
+      "id": "chassis.A.working_days_aug1913",
+      "value": 26,
+      "unit": "days",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.136 (leaf 159)",
+      "quote": "worked 9 hours per day for 26 days",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-08",
+      "applies_to": "1913-08",
+      "notes": "Calendar input for August 1913 only."
+    },
+    {
+      "id": "chassis.A.shifts.count",
+      "value": null,
+      "unit": "shifts",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Not stated in S001 for 1913. Searched leaves 81-84 (work hours, dated March 9, 1914) and 152-181."
+    },
+    {
+      "id": "chassis.A.work_height",
+      "value": null,
+      "unit": "in",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Stationary chassis were built on the floor ('the front and rear axles were laid on the floor', p.135). S001 mentions stands/horses only for the later rear-axle test on John R street ('small wooden horses', p.151), not for 1913 stationary assembly. No working height given."
+    }
+  ],
+  "operations": [
+    {
+      "op_id": "chassis.A.op00",
+      "seq": 0,
+      "name": "Carry components to location",
+      "description": "Component carriers bring every component for one chassis by hand to its fixed assembly location.",
+      "station": "Each of the 100 fixed locations (2 rows x 50, 12 ft centers)",
+      "workers": {
+        "value": 100,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.136 (leaf 159)",
+        "quote": "500 being assemblers who were supplied with components by 100 men acting as component carriers.",
+        "confidence": "high"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "all chassis components"
+      ],
+      "notes": "Workers value is the total carrier force for both rows (September 1913), not per location. S001 p.135-136: 'All components needed to make up one chassis had to be brought by hand to each chassis-assembling location.' Walking distances and stock locations not given."
+    },
+    {
+      "op_id": "chassis.A.op01",
+      "seq": 1,
+      "name": "Lay front and rear axles on floor",
+      "description": "Front and rear axles laid on the floor at the location.",
+      "station": "Fixed location",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "front axle assembly",
+        "rear axle assembly"
+      ],
+      "notes": "Sequence quote, p.135 (leaf 158): 'First the front and rear axles were laid on the floor, then the chassis frame with springs in place was assembled with the axles, next the wheels were placed on the axles, and the remaining components were successively added'. S001 says this method applied 'Up to August, 1913' and describes the same 'routine' for September 1913."
+    },
+    {
+      "op_id": "chassis.A.op02",
+      "seq": 2,
+      "name": "Assemble frame (with springs) to axles",
+      "description": "Chassis frame, with springs already in place, assembled with the axles.",
+      "station": "Fixed location",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "chassis frame with springs"
+      ],
+      "notes": "Same sequence quote as op01 (p.135, leaf 158). Where frames got their springs in 1913 is not stated."
+    },
+    {
+      "op_id": "chassis.A.op03",
+      "seq": 3,
+      "name": "Put wheels on axles",
+      "description": "Wheels placed on the axles; from here the chassis stands on its wheels.",
+      "station": "Fixed location",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "wheel x4"
+      ],
+      "notes": "Same sequence quote as op01 (p.135, leaf 158)."
+    },
+    {
+      "op_id": "chassis.A.op04",
+      "seq": 4,
+      "name": "Add remaining components",
+      "description": "'the remaining components were successively added to complete the chassis'. S001 does not list them for 1913; the parts are presumably those of the State B list (tank, motor, dash, muffler, radiator, etc.), but this is an inference, not stated.",
+      "station": "Fixed location",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "gasoline tank",
+        "motor",
+        "dash assembly",
+        "muffler",
+        "radiator",
+        "steering gear",
+        "fasteners"
+      ],
+      "notes": "parts_in is an inference from the State B list; S001 gives no 1913 component list. No gang structure, sequence or crew size per location given."
+    },
+    {
+      "op_id": "chassis.A.op05",
+      "seq": 5,
+      "name": "Completion and removal",
+      "description": "How the finished 1913 chassis was tested, started and removed is not described in S001.",
+      "station": "Unknown",
+      "workers": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Gap. S001's account of driving chassis out into John R street (p.139) refers to the moving lines of late 1913/1914."
+    }
+  ],
+  "gaps": [
+    "Operation breakdown, men per operation and per-operation times for stationary assembly: S001 gives only the four-step sequence (p.135) and total headcounts. Searched leaves 125-135, 152-181.",
+    "How assemblers were organised (gangs moving from chassis to chassis, or one gang per location): not described in S001. The 'gangs moving from chassis to chassis' picture is NOT in S001.",
+    "Number of shifts in September 1913: not stated.",
+    "Where in the plant the 600 ft stationary rows were (building, floor, orientation): not stated in S001.",
+    "Component stock locations and carrier walking distances: not stated.",
+    "How finished chassis were tested and removed in 1913; how bodies were mounted in 1913: not stated.",
+    "Rope-and-windlass experiment (dull season 1913, 250 ft line, six assemblers travelling with the chassis): no speed, staffing per station or exact date given; see docs/research/chassis.md.",
+    "Why staffing doubled from August (330) to September (600) 1913: S001 does not say; August is called the dull season."
+  ]
+}

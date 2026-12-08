@@ -1,0 +1,947 @@
+{
+  "schema": "params/0.1",
+  "line": "magneto",
+  "state": "A",
+  "as_of": "1913-09",
+  "summary": "Flywheel-magneto assembling line, Highland Park, as first installed in spring 1913 (about April 1 or May 1, 1913; S001 gives both dates). The finished Model T flywheel (T-701, 35 lb, drilled and tapped to take the magneto) slides flat on a low rail line of pipe (steel-tube) construction and is pushed by hand from man to man; magnets and their small parts are added at successive stations. It is the rotating half of the magneto only: the stationary coil ('fields', made by women in a separate department) is put on the motor on the motor-assembly line. The line stood in the same assembling department as the piston-and-rod assembly; its exact building and floor are not given in S001. Destination of finished flywheel magnetos in 1913 is not stated (by late 1914 they went by chain elevator and gravity chutes to the two motor-assembly lines). S001 describes the line at its start (29 men, 29 operations, 9-hour day) and at March 1, 1914; it gives NO figure dated September 1913, so State A values are the spring-1913 start values unless noted. Pre-line bench method (one man per magneto) is recorded under ids magneto.A.prior_bench.* for the baseline scenario.",
+  "params": [
+    {
+      "id": "magneto.A.line.installed_date",
+      "value": "1913-05-01",
+      "unit": "date",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.112 (leaf 135)",
+      "quote": "The first fly-wheel magneto moving assembling line was installed, ready for work, about May 1, 1913,",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1913-05",
+      "applies_to": null,
+      "notes": "S001 contradicts itself: p.136 (leaf 159) says 'About April 1, 1913, the first sliding assembling line, used for assembling the Ford fly-wheel magneto, was placed in work'. The Henry Ford (S010) and Assembly Magazine use April 1, 1913. Either way it predates State A (Sept 1913). Conflict logged in docs/research/magneto.md."
+    },
+    {
+      "id": "magneto.A.line.drive",
+      "value": "hand_pushed",
+      "unit": "enum",
+      "kind": "estimate",
+      "source": "S001",
+      "locator": "p.136 (leaf 159); p.109 caption (leaf 132); p.114 (leaf 137)",
+      "quote": "About April 1, 1913, the first sliding assembling line, used for assembling the Ford fly-wheel magneto, was placed in work",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": "1913-04",
+      "applies_to": "1914-03-01",
+      "notes": "S001 calls it a 'sliding' line (p.109 caption: 'This is the first of the Ford sliding assembly lines'), and dates the chain drive to the new high line of about March 1, 1914 (p.114). It never says in so many words that the 1913 line was pushed by hand; that reading is an inference from 'sliding' plus the later chain date. Secondary sources agree: The Henry Ford THF96001 caption 'Each worker installed a few parts and simply shoved the flywheel down the line to the next worker'; S010 'slid it along to the next person'. History.com (S013) 'moving belt' is contradicted. [Audit 2026-12-08: relabelled sourced -> estimate; S001 says only \"sliding\" for 1913 and dates the chain drive to about March 1914; hand pushing is an inference.]"
+    },
+    {
+      "id": "magneto.A.conveyor.speed",
+      "value": 0,
+      "unit": "in/min",
+      "kind": "estimate",
+      "source": "S001",
+      "locator": "p.114 (leaf 137)",
+      "quote": "A new high line with chain-drive was installed for magneto assembling about March 1, 1914,",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": "1913-04",
+      "applies_to": "1914-03-01",
+      "notes": "0 = no powered drive; each man pushes the work to the next station when his operation is done. Inferred from the 1914 date of the chain drive (see magneto.A.line.drive). Note p.140 (leaf 163) says the magneto line 'was originally speeded at 60 inches per minute'; read with p.114, 'originally' refers to the first chain trial of 1914, not to 1913. Ambiguity logged. [Audit 2026-12-08: relabelled sourced -> estimate; S001 says only \"sliding\" for 1913 and dates the chain drive to about March 1914; hand pushing is an inference.]"
+    },
+    {
+      "id": "magneto.A.line.height",
+      "value": 27,
+      "unit": "in",
+      "kind": "derived",
+      "source": "S001",
+      "locator": "p.111 (leaf 134)",
+      "quote": "this first Ford assembling rail-line was built 8 inches lower than it should have been. The correct height for the magneto assembling, three illustrations given herewith, is 35 inches above the floor for this job.",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1913-04",
+      "applies_to": "1914-03-01",
+      "notes": "Formula: 35 in (correct height, sourced) - 8 in (sourced shortfall) = 27 in. Assumes 'should have been' means the 35 in height, and that the height is measured to the same reference (rail top / work surface). The S001 text does not date the raising; it is most likely the 'new high line' of about March 1, 1914 (p.114). Photo p.19 (leaf 40), undated, shows men stooping over a low rail line, consistent with this."
+    },
+    {
+      "id": "magneto.A.line.construction",
+      "value": "pipe_frame_rails",
+      "unit": "enum",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.109 caption (leaf 132); p.281 (leaf 304)",
+      "quote": "This is the first of the Ford sliding assembly lines, and at this end the old pipe construction yet remains in place.",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1913-04",
+      "applies_to": "1914-03-01",
+      "notes": "The 1914 caption shows that the original line was pipe construction. p.281 (leaf 304, OCR not image-checked): early Ford slide-ways were steel-tube construction, 'now abandoned in favor of gray iron supporting members and steel angle-bar sliding-ways'. Assembly Magazine 2003 (proposed S101): flywheels 'rested on smooth, sliding surfaces on a pipe frame'. Photo p.19 (leaf 40) shows flywheels lying flat across two parallel rails."
+    },
+    {
+      "id": "magneto.A.crew.total",
+      "value": 29,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.112 (leaf 135)",
+      "quote": "When the moving-assembly line was placed in work with 29 men, splitting the one-man operations into 29 operations,",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1913-04",
+      "applies_to": null,
+      "notes": "Value at start-up (April/May 1913). No S001 figure is dated September 1913. By about March 1, 1914 the force was 18 men, 'improved by substitutions and experience' (p.114), so the September 1913 crew lies somewhere between 29 and 18; when the reductions happened is not stated. Confidence medium because of the date gap, not the number."
+    },
+    {
+      "id": "magneto.A.operations.count",
+      "value": 29,
+      "unit": "operations",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.112 (leaf 135)",
+      "quote": "splitting the one-man operations into 29 operations,",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1913-04",
+      "applies_to": null,
+      "notes": "S001 does not list or describe the 29 operations: 'The fly-wheel-magneto-assembling story will not be told in full at this time' (p.112). One man per operation is implied by '29 men ... 29 operations'. Same date caveat as crew.total."
+    },
+    {
+      "id": "magneto.A.shift.hours_per_day",
+      "value": 9,
+      "unit": "h",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.112 (leaf 135); p.114 (leaf 137)",
+      "quote": "the 29 men began turning out 132 magneto assemblies per hour, or 1,188 per 9-hour day,",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-04",
+      "applies_to": "1914-01",
+      "notes": "9-hour day in 1913; p.114 says the work day 'had been shortened to 8 hours' by about March 1, 1914. The 8-hour day start date (12 January 1914) is from secondary sources, not found in S001's magneto passage. Break times for the 1913 9-hour day: not found in S001 (gap)."
+    },
+    {
+      "id": "magneto.A.workers.side_of_line",
+      "value": "one_side",
+      "unit": "enum",
+      "kind": "estimate",
+      "source": "S001",
+      "locator": "p.19 photo (leaf 40)",
+      "quote": "Assembling the Flywheel Magneto. A Characteristic Example of Team Work",
+      "ocr_verified": true,
+      "confidence": "low",
+      "applies_from": "1913-04",
+      "applies_to": "1914-03-01",
+      "notes": "From the photo only: about 6 to 8 men are visible standing side by side on the far side of a low two-rail line, stooping; the near side holds a long trough of small parts below rail level. The photo is undated; it is attributed to the low 1913 line only because the men stoop (the 1914 high-line photos on p.110 show men upright). The caption adds 'The work is moving toward the back of the picture, approaching completion by successive operations as it passes from team to team.'"
+    },
+    {
+      "id": "magneto.A.parts.presentation",
+      "value": "trough_or_bins_along_line",
+      "unit": "enum",
+      "kind": "estimate",
+      "source": "S001",
+      "locator": "p.19 photo (leaf 40); p.102 (leaf 125)",
+      "quote": "The Ford shops assembling practice is to place the most suitable component on elevated ways or rails and to carry it past successive stationary sources of component supply,",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1913-04",
+      "applies_to": null,
+      "notes": "S001 states the general principle (p.102, OCR legible, not image-checked) and the p.19 photo shows a long parts trough beside/below the rails. Assembly Magazine 2003 (proposed S101): 'Parts such as magnets, supports, clamps, nuts and bolts were located in large bins placed under the assembly line.' How parts were replenished (truckers, clearing-house counters) is not described for this line; S001 p.67 (leaf 90) lists a 'magneto department' among production departments served by the clearing house."
+    },
+    {
+      "id": "magneto.A.flywheel.weight",
+      "value": 35,
+      "unit": "lb",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.277 (leaf 300)",
+      "quote": "Weight of Ford Model-T motor fly-wheels, T-701, gray iron: rough, 41 pounds; finished, 35 pounds.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "The flywheel is the base part that travels on the line. Same p.277: 'The Ford fly-wheel is a comparatively large and heavy component and has a large number of holes drilled and tapped in it to take the fly-wheel magneto.' Flywheel finishing ops 9 to 14 (pp.278-279) drill, counterbore and tap two sets of sixteen holes (3/8-24 and No. 14-24), consistent with 16 magnets and their clamps/supports; S001 does not say which hole takes which part. Flywheel diameter: not found in S001 (gap)."
+    },
+    {
+      "id": "magneto.A.location.department",
+      "value": "same assembling department as piston-and-rod assembly",
+      "unit": "text",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.111 (leaf 134)",
+      "quote": "It was in this same assembling department that the first moving assembly line, that for assembling the Ford fly-wheel magneto, was installed.",
+      "ocr_verified": true,
+      "confidence": "medium",
+      "applies_from": "1913-04",
+      "applies_to": null,
+      "notes": "'This same assembling department' follows the piston-and-connecting-rod assembly passage (pp.105-110), i.e. the motor-assembling department. Building and floor are not stated. The undated p.19 photo shows a roof with steel trusses and glazed skylights over the line. By late 1914 the (transmission and) magneto line was 'located at a considerable distance south of the two motor-assembling lines' (p.285, leaf 308)."
+    },
+    {
+      "id": "magneto.A.prior_bench.workers_per_unit",
+      "value": 1,
+      "unit": "men",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.112 (leaf 135)",
+      "quote": "the Ford fly-wheel magneto had been a one-man assembly, each workman on this job doing all the assembling of one fly-wheel magneto",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": null,
+      "applies_to": "1913-04",
+      "notes": "Baseline (pre-line) scenario only, not State A. S001 adds 'The work was done by experienced men, but was not so uniformly satisfactory as was desired'. Number of bench men, bench layout and parts supply for the bench method: not found in S001. Bench output figures are outputs and are kept out of this file; see docs/research/kpi_evidence_magneto.md, with an arithmetic inconsistency flagged there."
+    },
+    {
+      "id": "magneto.A.prior_bench.hours_per_day",
+      "value": 9,
+      "unit": "h",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.112 (leaf 135)",
+      "quote": "turning out from 35 to 40 completed assemblies per 9-hour day.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": null,
+      "applies_to": "1913-04",
+      "notes": "Baseline scenario only. The quote carries an output figure; only the 9-hour day is used here as an input."
+    }
+  ],
+  "operations": [
+    {
+      "op_id": "magneto.op01",
+      "seq": 1,
+      "name": "operation 1 of 29 (content not described in S001)",
+      "description": "Unknown. S001 gives only the count of operations. Plausibly the flywheel is placed on the line at the first station.",
+      "station": "station 1 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [
+        "flywheel T-701 (assumed base part)"
+      ],
+      "notes": "One man per operation implied by 29 men / 29 operations. Start-up (spring 1913) value."
+    },
+    {
+      "op_id": "magneto.op02",
+      "seq": 2,
+      "name": "operation 2 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 2 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op03",
+      "seq": 3,
+      "name": "operation 3 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 3 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op04",
+      "seq": 4,
+      "name": "operation 4 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 4 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op05",
+      "seq": 5,
+      "name": "operation 5 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 5 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op06",
+      "seq": 6,
+      "name": "operation 6 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 6 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op07",
+      "seq": 7,
+      "name": "operation 7 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 7 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op08",
+      "seq": 8,
+      "name": "operation 8 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 8 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op09",
+      "seq": 9,
+      "name": "operation 9 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 9 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op10",
+      "seq": 10,
+      "name": "operation 10 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 10 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op11",
+      "seq": 11,
+      "name": "operation 11 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 11 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op12",
+      "seq": 12,
+      "name": "operation 12 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 12 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op13",
+      "seq": 13,
+      "name": "operation 13 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 13 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op14",
+      "seq": 14,
+      "name": "operation 14 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 14 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op15",
+      "seq": 15,
+      "name": "operation 15 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 15 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op16",
+      "seq": 16,
+      "name": "operation 16 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 16 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op17",
+      "seq": 17,
+      "name": "operation 17 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 17 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op18",
+      "seq": 18,
+      "name": "operation 18 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 18 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op19",
+      "seq": 19,
+      "name": "operation 19 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 19 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op20",
+      "seq": 20,
+      "name": "operation 20 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 20 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op21",
+      "seq": 21,
+      "name": "operation 21 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 21 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op22",
+      "seq": 22,
+      "name": "operation 22 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 22 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op23",
+      "seq": 23,
+      "name": "operation 23 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 23 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op24",
+      "seq": 24,
+      "name": "operation 24 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 24 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op25",
+      "seq": 25,
+      "name": "operation 25 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 25 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op26",
+      "seq": 26,
+      "name": "operation 26 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 26 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op27",
+      "seq": 27,
+      "name": "operation 27 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 27 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op28",
+      "seq": 28,
+      "name": "operation 28 of 29 (content not described in S001)",
+      "description": "Unknown.",
+      "station": "station 28 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": ""
+    },
+    {
+      "op_id": "magneto.op29",
+      "seq": 29,
+      "name": "operation 29 of 29 (content not described in S001)",
+      "description": "Unknown. Plausibly removal of the finished flywheel magneto from the line.",
+      "station": "station 29 of 29 (finish end)",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": null,
+        "kind": "gap",
+        "source": null,
+        "locator": "",
+        "quote": "",
+        "confidence": null
+      },
+      "parts_in": [],
+      "notes": "Whether inspection was one of the 29 operations is not stated."
+    }
+  ],
+  "gaps": [
+    "Per-operation times: none in S001 (searched the whole OCR text for 'magneto', 'magnet', 'fly-wheel'/'flywheel' variants and read leaves 132-138, 159, 163, 300-309 as images). S001 says explicitly the magneto story 'will not be told in full at this time' (p.112). No estimate proposed; a defensible independent route would be MTM-style or comparable-operation times (for example S001's timed motor-line fastening operations, pp.118-127) once the operation content is known.",
+    "Content and sequence of the 29 operations, and parts added at each: not in S001. Secondary-source parts list (magnets, supports, clamps, nuts and bolts; Assembly Magazine 2003) is not operation-level.",
+    "Crew and number of operations in September 1913 specifically: S001 gives only start-up (29 men, spring 1913) and about March 1, 1914 (18 men).",
+    "Line length, station pitch / work spacing between flywheels, number of flywheels on the line (WIP): not found in S001. Must not be derived from output rates.",
+    "Direction of flow (west to east or east to west): not stated; the p.19 caption says only that the work moves away from the camera.",
+    "Whether men worked on one or both sides of the line in 1913: only the undated p.19 photo (one side).",
+    "Break schedule of the 9-hour day in 1913 and number of shifts on this line: not found.",
+    "Parts replenishment method and buffer sizes at stations: not found.",
+    "Destination and transport of finished flywheel magnetos in 1913 (S001 describes the chain elevator and chutes to the motor lines only for late 1914).",
+    "Inspection / test of the magneto (charging of magnets, testing): not found in S001.",
+    "Flywheel diameter and magnet dimensions (for 3D and spacing): not in S001."
+  ]
+}

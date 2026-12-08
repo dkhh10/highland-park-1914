@@ -5,5 +5,168 @@ Format: id, date, decision, options considered, evidence, who decided.
 - **D000 (2026-12-08, Dennis):** Scope is the full plant, fully interactive, lifelike
   quality bar. Built as vertical slices (magneto, chassis, engine and transmission, other
   shops, exterior). Two historical states: September 1913 and April 1914.
-- **D001 (open):** Metric definitions for "93 minutes" and related figures. See
-  `docs/sources.md`.
+
+- **D002 (2026-12-08, chief architect): Model routing policy, v1.**
+  Principle: pay for the strongest model only where a wrong call spreads into everything
+  built on it; otherwise use the cheapest model that passes review. The lead keeps its own
+  context for design, review and integration and does not do bulk reading or building.
+
+  | Task type | Model | Effort | Why |
+  |---|---|---|---|
+  | Architecture, interfaces, phase gates, resolving source conflicts (D-entries), final review of parameter tables | Fable (lead session) | high | A wrong call is costly and hard to see later |
+  | Primary-source reading and parameter extraction (historian) | Opus | high | S001 OCR is poor (Google scan), facts must be dated and read from page images; an extraction error becomes a silent sim error. Sonnet is the spec's default for "data extraction", but that fits clean tables, not this source |
+  | Secondary-source survey, architecture and photo research | Opus | medium | Judgement about reliability and rights, lower error cost |
+  | DES core, scorer, perturbation tests (sim engineer) | Opus | high | Correctness and determinism; the scorer is the key artefact |
+  | Environment, machinery, crowd, lighting, frontend builders | Opus | medium | Standard building work; raise to high for shaders, VAT pipeline, bake setup |
+  | QA critic | Opus | high | Must find faults independently; never the builder of the scored work |
+  | Mechanical, well-specified work: quote verification against text, schema validation, test scaffolding, asset batch jobs, log and token accounting | Sonnet | medium | Fast and cheap; output is machine-checkable |
+  | File housekeeping, formatting, trivial lookups | Haiku | low | |
+
+  Options considered: (a) Fable for all research (rejected: cost, and the lead reviews the
+  evidence anyway); (b) Sonnet for S001 extraction (rejected for now, see table; to be
+  tested); (c) one agent per role only (rejected: research splits cleanly by topic, so
+  several historian instances run in parallel on separate files).
+  Revision rule: downgrade a task type one tier after two consecutive runs whose output
+  needed no substantive correction in review; upgrade after any run that needed more than
+  one rework round. Planned test of (b): a Sonnet quote-verification pass over the Opus
+  parameter tables; if it finds no errors and its own spot extraction matches, the next
+  slice's extraction goes to Sonnet. Every agent run is logged in `docs/status.md`
+  (model, effort, tokens, outcome). Note: role files live in `.claude/agents/`; in the
+  session that creates them they are not yet registered as agent types, so that session
+  starts general-purpose agents that read the role file first.
+
+  Evidence so far (2026-12-08, run 6): a Sonnet audit of 90 table entries found no wrong
+  value in the Opus extraction, and Sonnet's blind transcription of chassis operations 10
+  to 20 from page images matched 11 of 11. One data point; the slice-3 extraction will be
+  split, half Sonnet and half Opus, and cross-audited before the policy changes.
+
+- **D003 (2026-12-08, chief architect; needs Dennis): The holdout is not blind as specified,
+  and `status.md` step 4 conflicts with guardrail 4.**
+  Evidence: (1) `docs/sources.md` as delivered already states the chassis headline figures
+  (93 minutes, 12.5 h, 1,200 chassis in 8 h); any builder reads them at start-up, and they
+  are famous enough to be known to every model anyway. (2) Phase 0 asks builders to define
+  the chassis metrics (D001), which cannot be done without studying those same figures.
+  (3) `docs/status.md` step 4 asks the builder session to draft `scorer/targets.json` with
+  State A/B chassis targets and the holdout file, while guardrail 4 and
+  `docs/benchmark_protocol.md` say a separate session drafts the holdout and builders never
+  read it. (4) For a paced moving line, throughput and labour content follow almost
+  arithmetically from sourced inputs (chain speed, work spacing, men on the line), so a good
+  "prediction" for State B shows correct sourcing more than model validity; the informative
+  holdout cases are State A (unpaced gangs) and lead time/WIP.
+  Resolution adopted until Dennis decides otherwise: the holdout is protected by procedure,
+  not by ignorance. (a) Builders never create or read `eval_private/` or any holdout file;
+  this session will NOT draft the holdout file. (b) `scorer/targets.json` holds slice-1
+  (magneto) targets only until the slice-2 holdout judgement has been run; chassis targets
+  enter it only after that. (c) Chassis KPI figures may appear in `docs/research/` and
+  `docs/decisions.md` (they are needed to define metrics) but never under `sim/` or in any
+  config; the QA critic greps for them every round. (d) No free parameter of the chassis
+  model may be fitted on chassis outputs: worker-performance and variability parameters are
+  calibrated on the magneto line and carried over unchanged; all chassis-specific inputs
+  are sourced or independent estimates fixed before the first chassis run and recorded with
+  a git commit hash. (e) The judge report should state the check 1 vs check 2 gap and how
+  many chassis inputs were estimates. Options rejected: pretending the holdout is blind;
+  having a builder draft the holdout file.
+
+- **D001 (PROPOSED 2026-12-08, chief architect; awaiting Dennis's sign-off): Metric
+  definitions, and what the famous numbers measure.**
+  Evidence: `docs/research/d001_evidence.md`, `docs/research/kpi_evidence_chassis.md`,
+  `docs/research/kpi_evidence_magneto.md`. The lead re-read S001 pp. 136, 139 and 142 on the
+  page images; the quotes below match.
+
+  **Finding 1: every headline number in the primary source is labour time per unit.**
+  S001 computes it the same way each time: men assigned × hours worked ÷ units completed,
+  and calls it "one man's time". Example (S001 p.136): "250 assemblers ... served by 80
+  component carriers, worked 9 hours per day for 26 days to turn out 6,182 chassis
+  assemblies. Total labor hours 330 × 9 × 26 = 77,220 hours, giving 12 hours and 28 minutes
+  for labor time on each chassis". And p.139: "On these three high lines, on April 30,
+  1914, 1,212 chassis assemblies were completed in one 8-hour day, each chassis being
+  assembled in 1 hour 33 minutes of one man's time". Ford & Crowther 1922 and Hounshell
+  1984 ("ninety-three man-minutes") agree. The Henry Ford's "a finished Model T every 93
+  minutes" (S010) and "one flywheel every 13 minutes" are misreadings: on that day a
+  chassis left the lines about every 24 seconds. No source gives a lead time (elapsed time
+  of one chassis in assembly) for either state.
+
+  | Number | What it measures | Date and status |
+  |---|---|---|
+  | 12 h 28 min ("12.5 h") | Labour per chassis, stationary assembly | Average of August 1913 (dull season, 330 men, 238 chassis per 9-h day). S001 p.139 later labels it "September, 1913" and misprints it as 728 min (it is 748). S001 p.103 gives 14 h "up to September 1913" with no working shown |
+  | 5 h 50 min | Labour per chassis, rope-and-windlass trial, 6 men walking with the chassis | Undated, "dull season" 1913; an experiment, not a production state |
+  | 2 h 57 min, 2 h 38 min ("under 3 h", "2.3 h") | Labour per chassis, single days | 7 Oct 1913 (140 men, 435) and 1 Dec 1913 (177 men, 606) |
+  | 93 min | Labour per chassis | Record day, 30 April 1914 (p.139; p.103 says 29 April), three lines. S001's own "2,080 hours of labor" on p.103 gives 103 min, so the value is uncertain by 10% |
+  | 1,212 in 8 h ("1,200") | Throughput, three lines | Same record day; p.144 calls it "the record". Normal output in June 1914 was 300 per line per 8 h |
+  | Magneto 13 min 10 s / about 7 min / 5 min | Labour per magneto | 29 men, 1,188 per 9 h (spring 1913) / 18 men, 1,175 per 8 h (about 1 March 1914) / 14 men, 1,335 per 8 h (between March and early May 1914) |
+  | Magneto "20 min" bench | Labour per magneto, one-man assembly | Inconsistent with its own "35 to 40 per 9-hour day" (13.5 to 15.4 min). Not usable as a target |
+
+  **Definitions (apply to every line; "unit" = chassis, magneto, motor ...).**
+  1. **Labour minutes per unit** = paid worker-minutes of all workers assigned to the line
+     during the measurement window, idle and waiting time included, ÷ units completed in
+     the window. This is S001's "one man's time" and replaces the checklist wording
+     "worker-minutes spent on one chassis", which could also be read as touch time only.
+     Boundary for chassis final assembly: starts when a frame is taken up for the first
+     assembly operation; ends when the chassis leaves the assembly floor (State A) or passes
+     the exit door to John R Street (State B, after operation 45). Counted: assemblers,
+     component carriers (State A), frame side-line men (State B, operations 1 and 2).
+     Not counted: foremen, inspectors and drivers outside the door, body placing, upstream
+     stock handling. S001 does not state its own boundary for the 93 minutes; this is the
+     boundary under which its State A arithmetic (assemblers + carriers) reproduces.
+  2. **Throughput** = units completed in one shift of the state's sourced length (9 h in
+     1913, 8 h from January 1914), after warm-up; also reported per hour so the two states
+     compare. This amends the checklist's fixed "8 simulated working hours" for State A.
+  3. **Interval (takt)** = shift minutes ÷ throughput, all parallel lines combined; also
+     reported per line. It is the reciprocal of throughput, so it is reported but I propose
+     not to score it separately (scoring both counts one error twice).
+  4. **Lead time** = time from the start event to the end event of definition 1 for one
+     unit, mean and 90th percentile. **No sourced target exists**, so it is not scored
+     in check 1; it is tested through Little's law in check 3. I will not invent a target.
+  5. **WIP** = units between those two events, time-averaged.
+  6. **Workers on the line** is an input, not a KPI, and is never a target.
+
+  **State definitions (the decision with the largest consequences).**
+  The sources do not give one complete input-plus-output picture for either named month.
+  - *State A.* September 1913 has a layout and staffing (2 × 600 ft, 100 locations, 500
+    assemblers + 100 carriers) but no output. August 1913 has output and staffing (250 + 80
+    men, 6,182 chassis in 26 days) with the same stationary method. Proposal: State A = the
+    stationary method on the sourced layout, **scored with the August 1913 staffing**, the
+    only month with both sides sourced; the September staffing is a selectable preset with
+    no scored target. Labour minutes per chassis is the primary State A KPI because it is
+    the one S001 itself carries over to September.
+  - *State B.* 30 April 1914 has an output (record day, three lines) but no inputs: the
+    operation list, men per operation (64 per line plus the side line) and chain speed
+    (72 in/min) in S001 describe about June 1914, when two lines made 300 each per 8 h.
+    Proposal: State B = three chain-driven high lines as on the April plan, each staffed
+    and paced as S001 documents; the date mismatch is declared, and nothing is adjusted to
+    reach the record day (that would be back-solving, guardrail 1). The expected and honest
+    result is a sim below the record-day throughput. Whether the holdout target is the
+    record day or the documented normal rate is the judge's choice (D003); I recommend the
+    judge note both.
+  - *Magneto (slice 1, the only targets builders may calibrate on).* State A = 29-man
+    hand-pushed line, 9-h day (evidence dated spring 1913; nothing is dated September, so
+    continuity is an assumption, medium confidence). State B = chain line at 44 in/min,
+    8-h day, 14 men; the 18-man start-up of March 1914 is kept as a third calibration
+    point. The bench baseline is shown in the UI but not scored.
+
+  **Also recorded:** S001 p.142 "each operation is performed in 7 minutes and 36 seconds"
+  is almost certainly a misprint for 1 minute 36 seconds (480 min ÷ 300 chassis). It is an
+  interval, hence an output, and stays out of `sim/params/`.
+
+  Options considered and rejected: touch-time definition of labour (no sourced figure
+  measures it, and the inputs would equal the target); a lead-time target derived from
+  WIP ÷ throughput (mixes August output with September WIP); configuring State B to the
+  record day (inputs unknown).
+  Open evidence that could change values but not definitions: Arnold's 1914 serial in
+  The Engineering Magazine (would settle 93 vs 103 min, 29 vs 30 April, the 7 min 36 s
+  misprint) and the Benson Ford production records (Acc. 922).
+
+- **D004 (PROPOSED 2026-12-08, chief architect): Operation times are not in S001; how the
+  sim gets them without leakage.** S001 gives operation lists, men per operation, line
+  lengths and speeds, but no time per operation for the magneto or chassis line, and no
+  work spacing on the moving lines. Rule: (a) spacing comes from physical size (flywheel
+  diameter, chassis length) and from measurement on dated photographs, never from output ÷
+  speed; (b) on a paced line the time available per station follows from spacing, speed
+  and men, all inputs; (c) work content per operation is an `estimate` from independent
+  evidence (the motor-assembly operation times S001 does print, comparable operations,
+  later time studies), fixed and committed before the first scored run of that line;
+  (d) the only fitted parameters are generic worker-performance ones (pace, variability,
+  allowances), fitted on the magneto line and carried to every other line unchanged.
+  Consequence: check 7's estimate share will be high (well above the 15% "excellent"
+  line) unless a source with operation times is found; the historian keeps looking
+  (Engineering Magazine 1914, American Machinist 1913/14).
