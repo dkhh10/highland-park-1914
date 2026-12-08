@@ -46,8 +46,9 @@ Main research findings:
 | 6 | 2026-12-08 | Audit: quote verification and leakage check of param tables | Sonnet | medium | 164k, 4 min | 90 entries checked: no wrong value, no missing quote; 2 `kind` mislabels and 3 minor points, all fixed by the lead; blind re-extraction of chassis ops 10 to 20 matched 11 of 11 (`docs/qa/phase0_param_audit.md`) |
 | 7 | 2026-12-08 | Housekeeping: merge proposed sources into `docs/sources.md` | Sonnet | medium | about 60k (agent's estimate) | Done: 28 entries added, 39 total, duplicates merged, all cited ids resolve |
 | 8 | 2026-12-08 | Sim engineer: Phase 1, DES core + scorer, round 01 (own worktree) | Opus | high | 330k, 28 min | Delivered and merged (cherry-picked; worktree and branch removed). 82 tests pass. Round 01 overall 12.3; check 7 at 73.8; leakage scan found one real leak in a table quote (fixed by the lead) |
-| 11 | 2026-12-08 | Sim engineer: Phase 2 sim, wire magneto scenarios, calibration script, round 02 | Opus | high | pending | running |
-| 12 | 2026-12-08 | Housekeeping: merge sources S130-S148, index the ground plan and the Colvin photo | Sonnet | medium | pending | running |
+| 11 | 2026-12-08 | Sim engineer: Phase 2 sim, wire magneto scenarios, calibration script, round 02 | Opus | high | 300-400k (agent's estimate) | Delivered on `main`. 122 tests pass. Round 02 overall 40.0. The lead's `git add -A` swept part of this agent's uncommitted work into an unrelated commit (`aed4c91`); content is intact, lesson: stage explicit paths while agents work in the main tree |
+| 12 | 2026-12-08 | Housekeeping: merge sources S130-S148, index the ground plan and the Colvin photo | Sonnet | medium | 109k, 1 min | Done. Six ids in the old proposal table of `d001_evidence.md` (S108-S110, S112, S113, S115) still do not resolve |
+| 13 | 2026-12-08 | Browser fetch of Engineering Magazine pages via HathiTrust UI | Sonnet | medium | 94k, 4 min | Partial: seq 743-753 and the chassis-lines plan; then HathiTrust blocked the traffic as automated. Stopped; not retried. Google Books shows no preview from Dennis's location. Dennis is handing the manual fetch to an intern |
 | 9 | 2026-12-08 | Historian: magneto bill of materials, operation reconstruction, blind bottom-up time and geometry estimates | Opus | high | 300-400k (agent's estimate) | Delivered, NOT yet reviewed by the lead. Bottom-up work content about 600 s per magneto (bench and 1913 line alike), about 505 s on the 1914 line; proposed sources S130-S138 not merged yet |
 | 10 | 2026-12-08 | Historian: find Engineering Magazine 1914 serial, American Machinist 1913, intact plans | Opus | medium | 310k, 20 min | Delivered, NOT yet reviewed. S001 is a near-verbatim reprint, so the magazine repeats the same doubtful numbers; Colvin 1913 found (stationary method, shifts, one public-domain State A chassis photo); plans need manual HathiTrust fetch; 10 billed Firecrawl calls; proposed sources S140-S148 not merged yet |
 
@@ -56,7 +57,25 @@ from inside the session; read it from the session cost report.
 
 ## Latest scores
 
-None. The scorer does not exist yet (Phase 1).
+Round 02 (`docs/qa/round-02.md`, commit `9b5ec66`, scope: magneto line, sim only):
+
+| Check | Score | Pass | Note |
+|---|---|---|---|
+| 1 Historical fit | 54.5 | FAIL | State A 62.6 / 75.2 / 75.1 (throughput, labour, interval); March 1914 start-up 84.5 / 76.5 / 76.7; State B 40.3 / 0 / 0 |
+| 2 Holdout | judge only | - | |
+| 3 Causal plausibility | 85.7 | FAIL | every runnable subtest 100 on all three scenarios; browser parity 0 (no worker host yet) |
+| 4 Visuals, 5 Interaction, 6 Performance | 0 | FAIL | not built |
+| 7 Sourcing | 100 | PASS | 415 of 415 items; leakage scan 0 hits |
+| Overall (builders) | 40.0 | | |
+
+Calibration CAL-02 (`docs/qa/calibration-02.md`): all three worker parameters sit on a
+bound (pace 0.75, spread 0.5, allowance 0). That is a symptom, not a fit: the inputs for
+the 1914 line are inconsistent with its sourced output. Two causes, both in estimates:
+(1) the estimated chain pitch of 18 in at the sourced 44 in/min allows at most 1,173
+flywheels per 8 h, below the State B figure, so no worker parameter can reach it;
+(2) the bottom-up station times for 14 men (largest 43.4 s) are far longer than the slot
+time of 24.5 s, so the chain stops for almost every flywheel. State A alone would fit at
+about normal pace. Nothing has been adjusted (D007 e).
 
 ## Handoff notes
 
@@ -74,11 +93,19 @@ None. The scorer does not exist yet (Phase 1).
 - Runs 11 and 12 may still be running; run 11 commits on `main` itself.
 
 ## Next steps
-1. Review round 02 and the calibration report (D007 e expects a State B miss).
-2. Use the February 1914 ground plan to fix line positions in `docs/research/architecture.md`;
-   verify magazine quotes against the downloaded page images.
-3. Next with Phase 2 sim work: scene-graph and asset interfaces, then the magneto
-   slice in 3D (environment, machinery, crowd), then lighting, frontend, QA critic.
+1. Independent review (QA critic, not the historian who made them) of the State B inputs:
+   pitch (needs the July 1914 magazine photos, seq 581-583, or a better scan), the 14-man
+   station grouping, tool assumption, and whether the 1914 line still did all 29 operations.
+   Inputs may change only on new evidence about the inputs, never to move a KPI; any
+   change gets a D-entry and a new calibration round.
+2. Update `docs/research/architecture.md` from the February 1914 ground plan (line
+   positions of motor, transmission, axle and final assembly are now sourced).
+3. Adopt or reject the sim engineer's interface deviations into `sim_api.md` /
+   `params_schema.md`; resolve the six dangling source ids.
+4. Scene-graph, asset-naming and UI-state interfaces; then the magneto slice in 3D
+   (environment, machinery, crowd in parallel), worker host for browser parity, frontend.
+5. Slice 1 cannot pass its gate until check 1 passes; 3D work on slice 1 can proceed
+   meanwhile because it does not depend on the calibration.
 
 ## Open questions for Dennis
 None that block work (D005). For information only:
