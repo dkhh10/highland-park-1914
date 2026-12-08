@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { listScenarioIds } from "../../sim/node/files";
 import { fitPasses, getPath, kpiScore, mean, relDev, sd } from "../lib/formula";
 import { loadModel, runShift } from "../lib/runner";
+import { breakdownOf } from "../lib/breakdown";
 import { inScope, type CheckResult, type ScorerContext, type Target } from "../lib/types";
 
 export interface KpiRow {
@@ -65,7 +66,7 @@ export function check1(ctx: ScorerContext): CheckResult {
       continue;
     }
     const reports = ctx.seeds.map((seed) => runShift(loaded.model, seed).kpis);
-    scenarios[sid] = { loads: true, seeds: ctx.seeds, info: infoKpis(reports) };
+    scenarios[sid] = { loads: true, seeds: ctx.seeds, info: infoKpis(reports), breakdown: breakdownOf(reports) };
     for (const t of ts) {
       const perSeed = reports.map((k) => getPath(k, t.kpi));
       const vals = perSeed.filter((x): x is number => x !== null);

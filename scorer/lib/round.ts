@@ -76,6 +76,17 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
       L.push("");
     }
   }
+  const loaded = Object.entries(d1.scenarios as Record<string, Any>).filter(([, x]) => x.loads && x.breakdown);
+  if (loaded.length) {
+    const pc = (x: number) => `${(100 * x).toFixed(1)} %`;
+    L.push("Where the paid time goes in the measured shift (share of assigned worker-time over all stations, mean over seeds; reported, not scored):", "");
+    L.push("| Scenario | Units/shift | Working | Blocked | Starved/idle | Waiting for parts | Allowance | Line stops | Chain stopped | Follow events | Bottleneck |", "|---|---|---|---|---|---|---|---|---|---|---|");
+    for (const [sid, x] of loaded) {
+      const b = x.breakdown;
+      L.push(`| ${sid} | ${f1(b.units)} | ${pc(b.work)} | ${pc(b.blocked)} | ${pc(b.starved)} | ${pc(b.waitPart)} | ${pc(b.allowance)} | ${f1(b.stops)} | ${pc(b.stoppedShare)} | ${f1(b.follows)} | ${b.bottleneck} |`);
+    }
+    L.push("");
+  }
   if ((d1.untargetedScenarios as string[]).length) L.push(`Scenarios without targets in builder scope (reported only, D003): ${(d1.untargetedScenarios as string[]).join(", ")}.`, "");
 
   // ---- check 2
@@ -89,7 +100,7 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
     for (const sid of d3.scenarios as string[]) L.push(`| ${sid} | ${subs.map((s) => f1(d3.perScenario[sid][s].score)).join(" | ")} |`);
     L.push(`| **mean** | ${subs.map((s) => f1(d3.subScores[s])).join(" | ")} |`, "");
   }
-  L.push("Pass rule: every subtest >= 90 in every scenario. Browser parity scores 0 until the Web Worker host exists.", "");
+  L.push("Pass rule: every subtest >= 90 in every scenario. Little's law is tested over a window of 10 measured shifts after the warm-up (edge bias about lead time / window). Browser parity scores 0 until the Web Worker host exists.", "");
   if (c3.failures.length) {
     L.push("Failures:", "");
     for (const f of c3.failures) L.push(`- ${f}`);
@@ -117,6 +128,10 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
   }
   L.push(`### Leakage scan: ${d7.leakage.pass ? "PASS" : "FAIL"} (${d7.leakage.hits.length} hit(s) in ${d7.leakage.filesScanned} files)`, "");
   L.push(`Patterns: target values from scorer/targets.json (${(d7.leakage.valuePatterns as string[]).join(", ")}), ${d7.leakage.textPatterns} headline text patterns, KPI-like config keys, scorer imports (scorer/leakage_patterns.json).`, "");
+  const cal = (d7.leakage.calibrated ?? []) as Any[];
+  if (cal.length) {
+    L.push(`Fitted values (D007 d): ${cal.map((c) => `\`${c.id}\` = ${JSON.stringify(c.value)} (${c.source}, ${c.file}): ${c.label}${c.allowedHits.length ? `; ${c.allowedHits.length} pattern match(es) inside the entry moved here` : ""}`).join("; ")}.`, "");
+  }
   if (d7.leakage.hits.length) {
     L.push("| File | Line | Kind | Pattern | Excerpt |", "|---|---|---|---|---|");
     for (const h of d7.leakage.hits as Any[]) L.push(`| ${h.file} | ${h.line} | ${h.kind} | \`${h.pattern}\` | ${String(h.excerpt).replace(/\|/g, "\\|")} |`);

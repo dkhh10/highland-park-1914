@@ -38,3 +38,19 @@ export function runShift(model: Model, seed: number, commands: Command[] = []): 
   sim.step(to);
   return { sim, kpis: sim.kpis({ fromMs: from, toMs: to }) };
 }
+
+/**
+ * Warm-up shift, then `shifts` measured shifts as one window. Used by the Little's-law
+ * subtest: over a long window the edge terms (units already in the line when the window
+ * opens, units still in it when it closes) shrink to about lead time / window, so the
+ * law can be tested on independent quantities (the WIP integral and the per-unit boundary
+ * times) without the edge bias of a one-shift window.
+ */
+export function runShifts(model: Model, seed: number, shifts: number, commands: Command[] = []): RunResult {
+  const sim = createSimFromModel(model, { seed });
+  for (const c of commands) sim.apply(c);
+  const from = WARMUP_SHIFTS * sim.shiftMs;
+  const to = from + shifts * sim.shiftMs;
+  sim.step(to);
+  return { sim, kpis: sim.kpis({ fromMs: from, toMs: to }) };
+}

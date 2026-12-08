@@ -7,7 +7,7 @@
 // Score = 100 x passing items / items; pass only at 100 %. The estimate and derived shares are
 // reported separately, as is the leakage scan.
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { collectOpRefs, collectParamRefs, indexTables, type ParamTable } from "../../sim/src/index";
 import { listParamTables, listScenarioIds, loadScenarioFiles } from "../../sim/node/files";
 import { inScope, type CheckResult, type ScorerContext } from "../lib/types";
@@ -18,6 +18,16 @@ export function parseSourceIds(md: string): string[] {
   const ids = new Set<string>();
   for (const m of md.matchAll(/\*\*(S\d{3})\b/g)) ids.add(m[1]);
   return [...ids].sort();
+}
+
+/** Calibration runs that have a report: "CAL-NN" for every docs/qa/calibration-NN.md. */
+export function calibrationIds(qaDir: string): string[] {
+  if (!existsSync(qaDir)) return [];
+  return readdirSync(qaDir)
+    .map((f) => /^calibration-(\d+)\.md$/.exec(f))
+    .filter((m): m is RegExpExecArray => m !== null)
+    .map((m) => `CAL-${m[1]}`)
+    .sort();
 }
 
 export function splitSources(src: string | null | undefined): string[] {
@@ -75,7 +85,11 @@ function stats(entries: { kind: string }[]): TableStats {
 
 export function check7(ctx: ScorerContext): CheckResult {
   const sourceIds = parseSourceIds(readFileSync(ctx.sourcesPath, "utf8"));
+  // A fitted value cites its calibration run, "CAL-NN", which resolves iff the run's report
+  // docs/qa/calibration-NN.md exists (D007 d). Every other source must be in docs/sources.md.
+  const calIds = calibrationIds(ctx.qaDir);
   const resolves = (src: string | null) => {
+    if (src !== null && /^CAL-\d+$/.test(src)) return calIds.includes(src);
     const parts = splitSources(src);
     return parts.length > 0 && parts.every((p) => sourceIds.includes(p));
   };
@@ -141,7 +155,8 @@ export function check7(ctx: ScorerContext): CheckResult {
       gapsUsedByScenarios: gapsUsed,
       shares: { allTables: stats(all), usedByScenarios: stats(all.filter((p) => usedIds.has(p.id))) },
       sourceIdsKnown: sourceIds.length,
-      leakage: { pass: leak.hits.length === 0, hits: leak.hits, filesScanned: leak.filesScanned, valuePatterns: leak.valuePatterns, textPatterns: pat.textPatterns.length },
+      leakage: { pass: leak.hits.length === 0, hits: leak.hits, calibrated: leak.calibrated, filesScanned: leak.filesScanned, valuePatterns: leak.valuePatterns, textPatterns: pat.textPatterns.length },
+      calibrationRuns: calIds,
     },
   };
 }

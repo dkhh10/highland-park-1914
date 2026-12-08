@@ -1,7 +1,9 @@
 // Check 3, causal plausibility. Subtests per scenario (scorer.md):
 //   bottleneck     each station +50 % op time; the detector must move there iff its utilisation
 //                  then exceeds the old bottleneck's (operationalisation in bottleneckSubtest)
-//   little         WIP = throughput x lead time within +-5 %, every seed
+//   little         WIP = throughput x lead time within +-5 %, every seed, over a long window
+//                  (LITTLE_SHIFTS measured shifts after the warm-up) so that units straddling
+//                  the window edges do not bias the comparison (Phase 2; was one shift)
 //   conservation   units, parts and workers ledgers balance, every seed
 //   monotonicity   +1 worker at the bottleneck never lowers throughput (every seed, common
 //                  random numbers); cutting all parts supply starves the line
@@ -12,7 +14,7 @@
 import { createSimFromModel, type Command, type KpiReport, type Model, type Sim } from "../../sim/src/index";
 import { listScenarioIds } from "../../sim/node/files";
 import { mean } from "../lib/formula";
-import { loadModel, runShift, WARMUP_SHIFTS } from "../lib/runner";
+import { loadModel, runShift, runShifts, WARMUP_SHIFTS } from "../lib/runner";
 import { inScope, type CheckResult, type ScorerContext } from "../lib/types";
 
 export interface Subtest {
@@ -22,6 +24,8 @@ export interface Subtest {
 }
 
 export const LITTLE_TOL = 0.05;
+/** Measured shifts for the Little's-law window: edge bias about lead time / window. */
+export const LITTLE_SHIFTS = 10;
 
 // ---------------------------------------------------------------- pure ledger tests
 export function conservationLedger(k: KpiReport): { ok: boolean; problems: string[] } {
@@ -193,9 +197,10 @@ export function check3(ctx: ScorerContext): CheckResult {
     }
     const model = loaded.model;
     const reports = ctx.seeds.map((seed) => ({ seed, k: runShift(model, seed).kpis }));
+    const longReports = ctx.seeds.map((seed) => ({ seed, k: runShifts(model, seed, LITTLE_SHIFTS).kpis }));
     const sub: Record<string, Subtest> = {
       bottleneck: bottleneckSubtest(model, ctx.seeds[0]),
-      little: littleSubtest(reports),
+      little: littleSubtest(longReports),
       conservation: conservationSubtest(reports),
       monotonicity_worker: workerMonotonicitySubtest(model, ctx.seeds),
       monotonicity_supply: supplyCutSubtest(model, ctx.seeds[0]),
