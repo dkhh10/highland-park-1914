@@ -1,7 +1,7 @@
 # Status
 
-Phase: 0 (research). No simulation or 3D code exists, and none will be written until D001
-is signed off by Dennis.
+Phase: 1 (scorer first), started 2026-12-08 under D005 (mission command: Dennis delegated
+the open decisions; D001, D003, D004 adopted, D006 added).
 
 ## Work block 1 (2026-12-08)
 
@@ -43,6 +43,9 @@ Main research findings:
 | 5 | 2026-12-08 | Historian: reference photo set, camera estimates | Opus | medium | 318k, 18 min | Delivered: 54 entries, 46 public-domain files local; no public-domain State A chassis photo |
 | 6 | 2026-12-08 | Audit: quote verification and leakage check of param tables | Sonnet | medium | 164k, 4 min | 90 entries checked: no wrong value, no missing quote; 2 `kind` mislabels and 3 minor points, all fixed by the lead; blind re-extraction of chassis ops 10 to 20 matched 11 of 11 (`docs/qa/phase0_param_audit.md`) |
 | 7 | 2026-12-08 | Housekeeping: merge proposed sources into `docs/sources.md` | Sonnet | medium | about 60k (agent's estimate) | Done: 28 entries added, 39 total, duplicates merged, all cited ids resolve |
+| 8 | 2026-12-08 | Sim engineer: Phase 1, DES core + scorer, round 01 (own worktree) | Opus | high | pending | running |
+| 9 | 2026-12-08 | Historian: magneto bill of materials, operation reconstruction, blind bottom-up time and geometry estimates | Opus | high | pending | running |
+| 10 | 2026-12-08 | Historian: find Engineering Magazine 1914 serial, American Machinist 1913, intact plans | Opus | medium | pending | running |
 
 Lead session (Fable, high): setup, decisions, interfaces, review. Token use not measured
 from inside the session; read it from the session cost report.
@@ -52,20 +55,16 @@ from inside the session; read it from the session cost report.
 None. The scorer does not exist yet (Phase 1).
 
 ## Next steps
-1. Dennis (manual, optional): download the HathiTrust copy of S001 (`mdp.39015002059551`);
-   automated access is blocked. It has better halftones and may have the full plant plan.
-2. Historian follow-up: locate Arnold's 1914 Engineering Magazine serial and a complete copy
-   of the S001 fold-out plans; look for operation times (American Machinist 1913/14).
-3. After Dennis signs off D001 and answers D003/D004: Phase 1 (scorer first).
+1. Review and merge the Phase 1 branch; publish round 01 (expected: mostly zeros, with reasons).
+2. Review the blind magneto estimates; then Phase 2: magneto scenarios, calibration of the
+   generic worker-performance parameters on the three magneto targets, round 02.
+3. In parallel with Phase 2 sim work: scene-graph and asset interfaces, then the magneto
+   slice in 3D (environment, machinery, crowd), then lighting, frontend, QA critic.
 
 ## Open questions for Dennis
-1. **D001 sign-off:** metric definitions; State A scored with August 1913 staffing; State B
-   = April layout with the June 1914 documented staffing and speed; interval not scored
-   separately; lead time has no historical target.
-2. **D003:** confirm the holdout procedure. The research files now contain the likely
-   chassis holdout values (they had to, to define the metrics).
-3. **D004:** accept that operation times will be independent estimates unless a source is
-   found, so the estimate share in check 7 will be high.
-4. D001 implies two edits to `docs/quality_checklist.md` section 1 (labour definition
-   wording; shift length per state). The checklist is a frozen artefact, so these are
-   yours to make or refuse before tagging `benchmark-v1`.
+None that block work (D005). For information only:
+- The `benchmark-v1` tag is unset; baseline commit is `6cf97a4`.
+- The holdout file for `eval_private/` must be drafted by a separate session (D003);
+  `docs/research/d001_evidence.md` section 5 lists the candidate values and their dates.
+- Optional manual download: HathiTrust copy of S001, `mdp.39015002059551` (automated
+  access is blocked).
