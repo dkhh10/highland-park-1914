@@ -107,3 +107,16 @@ Also v.47 seq 19-40 (Apr 1914, ch. I), 233-259 (May 1914, ch. II), 393-404 (Jun 
 | "Factory Facts from Ford" 1915 and 1917 | The Henry Ford, artifacts 361363 and 363015 | Catalogue records only, no page images seen |
 | Ford Times 1912-1915 | not found on archive.org (title search) | Not searched further |
 | Horseless Age, Automobile Topics, The Automobile 1913-14 | not found on archive.org by title | Not searched further |
+
+## Ford Factory Facts (1915), obtained 2026-12-08
+
+`ford-factory-facts-1915/`: 34 JPEG files (covers and two-page spreads, about 1700 x 1240 px)
+of the 66-page 1915 Ford Motor Company booklet, taken from the Old Car Brochures gallery
+(oldcarbrochures.org), not from the HathiTrust copy (`mdp.39015071538675`, source S147).
+Public domain (US, published 1915). Spreads for pp. 32-33 and 48-49 are missing from that
+gallery. Not yet read or indexed. Collector's note: `../intern_2026-12-08/NOTE_intern.md`.
+
+The same delivery also contained pages of S001 rendered from the Internet Archive scan we
+already hold (same about 150 ppi source, so no new detail); kept only in the git-ignored
+`../intern_2026-12-08/raw/`. Nothing from HathiTrust was obtained: the collector's
+connection was blocked on the first request.
