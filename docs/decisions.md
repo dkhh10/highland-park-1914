@@ -40,7 +40,7 @@ Format: id, date, decision, options considered, evidence, who decided.
   to 20 from page images matched 11 of 11. One data point; the slice-3 extraction will be
   split, half Sonnet and half Opus, and cross-audited before the policy changes.
 
-- **D003 (2026-12-08, chief architect; needs Dennis): The holdout is not blind as specified,
+- **D003 (2026-12-08, chief architect; adopted under D005): The holdout is not blind as specified,
   and `status.md` step 4 conflicts with guardrail 4.**
   Evidence: (1) `docs/sources.md` as delivered already states the chassis headline figures
   (93 minutes, 12.5 h, 1,200 chassis in 8 h); any builder reads them at start-up, and they
@@ -67,7 +67,7 @@ Format: id, date, decision, options considered, evidence, who decided.
   many chassis inputs were estimates. Options rejected: pretending the holdout is blind;
   having a builder draft the holdout file.
 
-- **D001 (PROPOSED 2026-12-08, chief architect; awaiting Dennis's sign-off): Metric
+- **D001 (ADOPTED 2026-12-08 under D005; proposed by the chief architect the same day): Metric
   definitions, and what the famous numbers measure.**
   Evidence: `docs/research/d001_evidence.md`, `docs/research/kpi_evidence_chassis.md`,
   `docs/research/kpi_evidence_magneto.md`. The lead re-read S001 pp. 136, 139 and 142 on the
@@ -156,7 +156,7 @@ Format: id, date, decision, options considered, evidence, who decided.
   The Engineering Magazine (would settle 93 vs 103 min, 29 vs 30 April, the 7 min 36 s
   misprint) and the Benson Ford production records (Acc. 922).
 
-- **D004 (PROPOSED 2026-12-08, chief architect): Operation times are not in S001; how the
+- **D004 (ADOPTED 2026-12-08 under D005): Operation times are not in S001; how the
   sim gets them without leakage.** S001 gives operation lists, men per operation, line
   lengths and speeds, but no time per operation for the magneto or chassis line, and no
   work spacing on the moving lines. Rule: (a) spacing comes from physical size (flywheel
@@ -170,3 +170,24 @@ Format: id, date, decision, options considered, evidence, who decided.
   Consequence: check 7's estimate share will be high (well above the 15% "excellent"
   line) unless a source with operation times is found; the historian keeps looking
   (Engineering Magazine 1914, American Machinist 1913/14).
+
+- **D005 (2026-12-08, Dennis): Mission command.** Dennis, after reading the Phase 0 report:
+  "I want you to proceed with Auftragstaktik. Only involve me if absolutely necessary."
+  Effect: D001, D003 and D004 are adopted as written and work proceeds to Phase 1 without
+  further sign-off. The chief architect decides everything inside the intent of CLAUDE.md
+  and logs it here. Still Dennis's alone: the `benchmark-v1` tag, `eval_private/` and the
+  holdout file, the frozen text of CLAUDE.md sections 1 to 4 and
+  `docs/quality_checklist.md`, and anything that changes scope or cannot be undone cheaply.
+
+- **D006 (2026-12-08, chief architect): How D001 is applied without editing the frozen
+  checklist.** `docs/quality_checklist.md` stays untouched. The scorer follows it with
+  these readings: (a) "labour minutes per car" is computed by D001 definition 1; (b) the
+  measurement window is one shift of the state's sourced length (9 h for 1913 states, 8 h
+  for 1914 states) after warm-up, and throughput targets are stated for that same shift, so
+  the checklist's "8 simulated working hours" holds for State B and is replaced by 9 h for
+  State A because every State A source figure is per 9-hour day; (c) interval stays a
+  scored KPI as the checklist lists it, although it is the reciprocal of throughput (D001
+  proposed dropping it; keeping it is the stricter reading and avoids any appearance of
+  weakening the scorer); (d) lead time is computed and reported, has no target and is not
+  part of the check 1 average; (e) a KPI with no sourced target is listed as "no target",
+  never scored 100 by default. Checks that cannot run yet score 0 and say why.

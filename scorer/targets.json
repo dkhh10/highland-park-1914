@@ -1,0 +1,123 @@
+{
+  "schema": "targets/0.1",
+  "note": "Slice 1 (magneto) calibration targets only. Chassis targets are judge-only until the holdout judgement (D003). Metric definitions: D001, D006. The scorer is the only reader of this file; nothing under sim/ may import it or contain these values.",
+  "targets": [
+    {
+      "id": "magneto.A.throughput_per_shift",
+      "scenario": "magneto_A",
+      "kpi": "throughput.perShift",
+      "value": 1188,
+      "unit": "units per 9-h shift",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.112 (leaf 135)",
+      "quote": "the 29 men began turning out 132 magneto assemblies per hour, or 1,188 per 9-hour day",
+      "measured": "Hand-slid line at start-up, 29 men, 9-hour day; dated about April/May 1913. Used for State A (September 1913) on the assumption of continuity (D001), hence medium confidence.",
+      "confidence": "medium"
+    },
+    {
+      "id": "magneto.A.labour_min_per_unit",
+      "scenario": "magneto_A",
+      "kpi": "labourMinPerUnit",
+      "value": 13.17,
+      "unit": "min",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.112 (leaf 135)",
+      "quote": "one man's time producing one fly-wheel magneto assembly in 13 minutes 10 seconds",
+      "measured": "Hand-slid line at start-up, 29 men, 9-hour day; dated about April/May 1913. Used for State A (September 1913) on the assumption of continuity (D001), hence medium confidence.",
+      "confidence": "medium"
+    },
+    {
+      "id": "magneto.A.interval_s",
+      "scenario": "magneto_A",
+      "kpi": "intervalS",
+      "value": 27.27,
+      "unit": "s",
+      "kind": "derived",
+      "source": "S001",
+      "locator": "p.112 (leaf 135)",
+      "quote": "132 magneto assemblies per hour",
+      "measured": "Hand-slid line at start-up, 29 men, 9-hour day; dated about April/May 1913. Used for State A (September 1913) on the assumption of continuity (D001), hence medium confidence. Derived: 3600/132.",
+      "confidence": "medium"
+    },
+    {
+      "id": "magneto.B_early.throughput_per_shift",
+      "scenario": "magneto_B_early",
+      "kpi": "throughput.perShift",
+      "value": 1175,
+      "unit": "units per 8-h shift",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.114 (leaf 137)",
+      "quote": "18 men were assembling 1,175 magnetos in 8 hours",
+      "measured": "Chain line, 18 men, 8-hour day, about 1 March 1914.",
+      "confidence": "high"
+    },
+    {
+      "id": "magneto.B_early.labour_min_per_unit",
+      "scenario": "magneto_B_early",
+      "kpi": "labourMinPerUnit",
+      "value": 7.35,
+      "unit": "min",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "p.114 (leaf 137)",
+      "quote": "a little more than 7 minutes of one man's time to assembling one magneto",
+      "measured": "Chain line, 18 men, 8-hour day, about 1 March 1914. Value from S001's own figures: 18 x 480 / 1,175.",
+      "confidence": "high"
+    },
+    {
+      "id": "magneto.B_early.interval_s",
+      "scenario": "magneto_B_early",
+      "kpi": "intervalS",
+      "value": 24.51,
+      "unit": "s",
+      "kind": "derived",
+      "source": "S001",
+      "locator": "p.114 (leaf 137)",
+      "quote": "18 men were assembling 1,175 magnetos in 8 hours",
+      "measured": "Chain line, 18 men, 8-hour day, about 1 March 1914. Derived: 28,800/1,175.",
+      "confidence": "high"
+    },
+    {
+      "id": "magneto.B.throughput_per_shift",
+      "scenario": "magneto_B",
+      "kpi": "throughput.perShift",
+      "value": 1335,
+      "unit": "units per 8-h shift",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "pp.114-115 (leaves 137-138)",
+      "quote": "14 men working 8 hours assembled 1,335 magnetos",
+      "measured": "Chain line at 44 in/min, 14 men, 8-hour day; between 1 March and 8 May 1914. Used for State B (April 1914), D001.",
+      "confidence": "medium"
+    },
+    {
+      "id": "magneto.B.labour_min_per_unit",
+      "scenario": "magneto_B",
+      "kpi": "labourMinPerUnit",
+      "value": 5.03,
+      "unit": "min",
+      "kind": "sourced",
+      "source": "S001",
+      "locator": "pp.114-115 (leaves 137-138)",
+      "quote": "making 5 minutes of one man's time assemble a magneto",
+      "measured": "Chain line at 44 in/min, 14 men, 8-hour day; between 1 March and 8 May 1914. Used for State B (April 1914), D001. Value from S001's own figures: 14 x 480 / 1,335.",
+      "confidence": "medium"
+    },
+    {
+      "id": "magneto.B.interval_s",
+      "scenario": "magneto_B",
+      "kpi": "intervalS",
+      "value": 21.57,
+      "unit": "s",
+      "kind": "derived",
+      "source": "S001",
+      "locator": "pp.114-115 (leaves 137-138)",
+      "quote": "14 men working 8 hours assembled 1,335 magnetos",
+      "measured": "Chain line at 44 in/min, 14 men, 8-hour day; between 1 March and 8 May 1914. Used for State B (April 1914), D001. Derived: 28,800/1,335.",
+      "confidence": "medium"
+    }
+  ]
+}
