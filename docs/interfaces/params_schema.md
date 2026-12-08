@@ -62,7 +62,9 @@ simulation (Phase 1+) loads them unchanged; the sourcing check (checklist 7) val
 }
 ```
 
-- `kind`: `sourced` (stated in the source), `derived` (arithmetic on sourced **inputs**
+- `kind` (v0.2 adds `fitted`, see D007 d: only in `worker_performance.json`, set only by
+  the calibration script, with `source: "CAL-<round>"` and the targets named in `notes`).
+  Otherwise: `sourced` (stated in the source), `derived` (arithmetic on sourced **inputs**
   only; show the formula in `notes`), `estimate` (reasoning in `notes`), `gap` (unknown).
 - `confidence`: `high` (explicit, unambiguous, legible), `medium` (explicit but ambiguous
   date, scope or OCR), `low` (inferred from a figure, a photo or a secondary source).

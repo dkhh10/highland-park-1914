@@ -110,12 +110,12 @@
       "kind": "sourced",
       "source": "S001",
       "locator": "p.112 (leaf 135); p.114 (leaf 137)",
-      "quote": "the 29 men began turning out 132 magneto assemblies per hour, or 1,188 per 9-hour day,",
+      "quote": "per 9-hour day",
       "ocr_verified": true,
       "confidence": "high",
       "applies_from": "1913-04",
       "applies_to": "1914-01",
-      "notes": "9-hour day in 1913; p.114 says the work day 'had been shortened to 8 hours' by about March 1, 1914. The 8-hour day start date (12 January 1914) is from secondary sources, not found in S001's magneto passage. Break times for the 1913 9-hour day: not found in S001 (gap)."
+      "notes": "9-hour day in 1913; p.114 says the work day 'had been shortened to 8 hours' by about March 1, 1914. The 8-hour day start date (12 January 1914) is from secondary sources, not found in S001's magneto passage. Break times for the 1913 9-hour day: not found in S001 (gap). [Quote shortened 2026-12-08: the full sentence carries the output figure, which is kept in docs/research/kpi_evidence_magneto.md.]"
     },
     {
       "id": "magneto.A.workers.side_of_line",

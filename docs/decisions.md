@@ -191,3 +191,24 @@ Format: id, date, decision, options considered, evidence, who decided.
   weakening the scorer); (d) lead time is computed and reported, has no target and is not
   part of the check 1 average; (e) a KPI with no sourced target is listed as "no target",
   never scored 100 by default. Checks that cannot run yet score 0 and say why.
+
+- **D007 (2026-12-08, chief architect): Magneto model choices that no source settles.**
+  (a) Station structure of the 1914 chain line: the historian's grouping of the
+  reconstructed operations over 18 and 14 stations (`docs/research/magneto_estimates.md`),
+  kind `estimate`. (b) The 18-man figure of about 1 March 1914 is modelled on the chain
+  line, as S001 p.114 places it at the installation of the "new high line with chain-drive";
+  its speed is taken as 44 in/min, the only speed S001 says stayed in use, marked
+  `estimate` because the 60 and 18 in/min trials are undated. (c) Work not finished when
+  the unit leaves a man's zone: the man follows the unit for up to one pitch; if still
+  unfinished the chain stops until he is done. Reason: S001 names no repair man in the 14,
+  and says the chain was "hurrying the slow men", which implies men had to keep up, not
+  pass work on. Kind `estimate`; the alternative (pass-on to a repair position) stays
+  selectable in the UI. (d) Worker-performance parameters get a new kind `fitted`
+  (schema v0.2): value, the calibration run that produced it, and the targets used. Only
+  parameters in `sim/params/worker_performance.json` may be `fitted`, only on magneto
+  targets, and the fit is done by a script under `scorer/`, never by hand.
+  (e) Known before the first run: the blind bottom-up work content (about 637 s per
+  magneto on the 1913 line, about 505 s on the 1914 line) fits the 1913 labour figure at
+  roughly normal pace but exceeds the 1914 figure by a wide margin. One generic pace
+  factor cannot fit both. The estimate was fixed before any scored run and will not be
+  adjusted to close the gap; if round 02 misses State B, that is the finding.
