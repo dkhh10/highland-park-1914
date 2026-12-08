@@ -1,0 +1,153 @@
+// KPI report (sim_api.md section 5) with the D001 definitions:
+// 1 labour minutes per unit = paid worker-minutes of all workers assigned to the line in the
+//   window (idle, blocked, waiting and allowance included) / units completed in the window
+// 2 throughput = units completed in the window; perShift scales to one shift of the state's length
+// 3 interval = window / units completed (all lines), also per line
+// 4 lead time = boundary end - boundary start, for units whose end falls in the window
+// 5 WIP = time-average of units between the boundary events
+// The integrals are read from change logs, so this function does not modify the state.
+
+import type { Model } from "../model/types";
+import type { KpiReport, StationKpi } from "../types";
+import { LOG_STRIDE, NPH, PH_INDEX, type SimState, type StationRt } from "../model/state";
+
+function stationCumAt(st: StationRt, t: number): number[] {
+  const n = st.log.length / LOG_STRIDE;
+  let lo = 0, hi = n - 1, idx = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (st.log[mid * LOG_STRIDE] <= t) {
+      idx = mid;
+      lo = mid + 1;
+    } else hi = mid - 1;
+  }
+  const out = new Array<number>(NPH).fill(0);
+  if (idx < 0) return out;
+  const b = idx * LOG_STRIDE;
+  const dt = t - st.log[b];
+  for (let k = 0; k < NPH; k++) out[k] = st.log[b + 1 + k] + st.log[b + 1 + NPH + k] * dt;
+  return out;
+}
+
+function wipCumAt(log: number[], t: number): number {
+  const n = log.length / 3;
+  let lo = 0, hi = n - 1, idx = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (log[mid * 3] <= t) {
+      idx = mid;
+      lo = mid + 1;
+    } else hi = mid - 1;
+  }
+  if (idx < 0) return 0;
+  return log[idx * 3 + 1] + log[idx * 3 + 2] * (t - log[idx * 3]);
+}
+
+/** Nearest-rank percentile of an ascending array. */
+export function percentile(sorted: number[], p: number): number | null {
+  if (sorted.length === 0) return null;
+  const rank = Math.ceil(p * sorted.length);
+  return sorted[Math.min(sorted.length, Math.max(1, rank)) - 1];
+}
+
+export function computeKpis(m: Model, s: SimState, from: number, to: number): KpiReport {
+  const winMs = to - from;
+  const hours = winMs / 3600000;
+
+  // ---- stations
+  let labourMs = 0;
+  const stations: StationKpi[] = m.stations.map((d) => {
+    const a = stationCumAt(s.st[d.idx], from);
+    const b = stationCumAt(s.st[d.idx], to);
+    const v = b.map((x, k) => x - a[k]);
+    let total = 0;
+    for (const x of v) total += x;
+    labourMs += total;
+    const sh = (k: number) => (total > 0 ? v[k] / total : 0);
+    return {
+      id: d.id,
+      utilisation: sh(PH_INDEX.work),
+      blockedShare: sh(PH_INDEX.done),
+      starvedShare: sh(PH_INDEX.idle),
+      waitPartShare: sh(PH_INDEX.wait_part),
+      allowanceShare: sh(PH_INDEX.rest),
+      workerMinutes: total / 60000,
+    };
+  });
+
+  // ---- units
+  let units = 0;
+  const perLine = new Array<number>(m.transports.length).fill(0);
+  const leads: number[] = [];
+  for (const u of s.units) {
+    if (u.co >= from && u.co < to) {
+      units++;
+      perLine[u.ln]++;
+    }
+    if (u.en >= from && u.en < to && u.st >= 0) leads.push((u.en - u.st) / 60000);
+  }
+  leads.sort((x, y) => x - y);
+  let leadSum = 0;
+  for (const x of leads) leadSum += x;
+
+  // ---- bottleneck (rule v0.1, sim_api.md section 5)
+  let best = -1;
+  stations.forEach((k, i) => {
+    if (k.workerMinutes <= 0 || k.starvedShare > k.utilisation) return;
+    if (best < 0 || k.utilisation > stations[best].utilisation) best = i;
+  });
+  let bottleneck: KpiReport["bottleneck"];
+  if (best >= 0) {
+    bottleneck = { stationId: stations[best].id, rule: "highest utilisation among stations not starved more than they work; ties to the upstream station" };
+  } else {
+    const chain = m.transports.find((t) => t.kind === "paced_chain");
+    bottleneck = chain
+      ? { stationId: chain.id, rule: "every station is starved more than it works: the paced chain sets the rate" }
+      : { stationId: null, rule: "every station is starved more than it works: the line is starved from outside" };
+  }
+
+  // ---- conservation ledger: scan every place a unit can be
+  const seen = new Array<boolean>(s.units.length).fill(false);
+  const mark = (u: number) => {
+    if (u >= 0 && u < seen.length) seen[u] = true;
+  };
+  m.stations.forEach((d) => {
+    const st = s.st[d.idx];
+    if (d.mode === "team") mark(st.job.unit);
+    else for (const w of st.workers) mark(s.wk[w].job.unit);
+    for (const u of st.queue) mark(u);
+  });
+  for (const b of s.buf) for (const u of b.items) mark(u);
+  for (const c of s.ch) if (c) for (const u of c.units) mark(u);
+  let inProcess = 0;
+  for (const x of seen) if (x) inProcess++;
+  let completed = 0;
+  for (const u of s.units) if (u.co >= 0) completed++;
+  let assigned = 0;
+  for (const st of s.st) assigned += st.workers.length;
+
+  const interval = (n: number) => (n > 0 ? winMs / 1000 / n : null);
+  return {
+    windowMs: [from, to],
+    line: m.line,
+    throughput: { units, perHour: units / hours, perShift: (units * m.shiftMs) / winMs },
+    labourMinPerUnit: units > 0 ? labourMs / 60000 / units : null,
+    intervalS: interval(units),
+    intervalPerLineS: perLine.map(interval),
+    leadTimeMin: { mean: leads.length > 0 ? leadSum / leads.length : null, p90: percentile(leads, 0.9), n: leads.length },
+    wip: { mean: (wipCumAt(s.wip.log, to) - wipCumAt(s.wip.log, from)) / winMs },
+    workersAssigned: assigned,
+    stations,
+    bottleneck,
+    conservation: {
+      unitsCreated: s.units.length,
+      unitsCompleted: completed,
+      unitsInProcess: inProcess,
+      parts: m.buffers
+        .filter((b) => b.kind === "parts")
+        .map((b) => ({ part: b.part, buffer: b.id, arrived: s.buf[b.idx].arrived, consumed: s.buf[b.idx].consumed, inBuffers: s.buf[b.idx].level })),
+      workers: { created: s.workersCreated, assigned, reserve: s.reserve.length },
+    },
+    incomplete: { events: s.incEvents, unitsRepaired: s.unitsRepaired },
+  };
+}

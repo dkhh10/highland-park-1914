@@ -1,0 +1,102 @@
+{
+  "schema": "scenario/0.1",
+  "id": "magneto_B",
+  "line": "magneto",
+  "state": "B",
+  "notes": [
+    "State B (D001): chain-driven high line at 44 in/min, 14 men, 8-hour day (between about 1 March and 8 May 1914).",
+    "PLACEHOLDER STATION STRUCTURE: S001 does not say how the 29 operations were grouped over the men of the 1914 chain line (magneto_B.json op magneto.B.op_all). One station with the whole crew as a team is NOT a model of the line; it only lets the loader name the missing inputs. A D-entry must fix the station structure (number of stations, operations and men per station, zone positions) before this scenario can be scored.",
+    "incompletePolicy is pending: S001 does not say what happened when a man had not finished as the flywheel left his reach (follow it, stop the chain, or pass it on). A decision is needed.",
+    "Flywheel pitch on the chain and line length are gaps (magneto_B.json gaps); D004(a): spacing from physical size or photo measurement, never from output / speed."
+  ],
+  "paramTables": [
+    "magneto_B.json",
+    "worker_performance.json"
+  ],
+  "shift": {
+    "hours": {
+      "param": "magneto.B.shift.hours_per_day"
+    }
+  },
+  "unit": "flywheel_magneto",
+  "workerPerformance": {
+    "pace": {
+      "param": "worker.both.pace.factor"
+    },
+    "spread": {
+      "param": "worker.both.variability.spread"
+    },
+    "allowance": {
+      "param": "worker.both.allowance.share"
+    }
+  },
+  "transport": [
+    {
+      "id": "magneto.B.line",
+      "kind": "paced_chain",
+      "entry": {
+        "buffer": "magneto.B.buf.flywheel"
+      },
+      "speed": {
+        "param": "magneto.B.conveyor.speed"
+      },
+      "pitch": {
+        "param": "magneto.B.flywheel.pitch"
+      },
+      "length": {
+        "param": "magneto.B.line.length"
+      },
+      "incompletePolicy": "pending"
+    }
+  ],
+  "stations": [
+    {
+      "id": "magneto.B.st_all",
+      "ops": [
+        "magneto.B.op_all"
+      ],
+      "workers": {
+        "param": "magneto.B.op_all.workers"
+      },
+      "position": {
+        "line": "magneto.B.line",
+        "at": {
+          "param": "magneto.B.st_all.zone_start"
+        },
+        "zone": {
+          "param": "magneto.B.st_all.zone_length"
+        }
+      }
+    }
+  ],
+  "buffers": [
+    {
+      "id": "magneto.B.buf.flywheel",
+      "kind": "parts",
+      "part": "flywheel T-701",
+      "capacity": {
+        "param": "magneto.B.flywheel_stock.capacity"
+      },
+      "initial": {
+        "param": "magneto.B.flywheel_stock.initial"
+      }
+    }
+  ],
+  "supply": [
+    {
+      "id": "magneto.B.supply.flywheel",
+      "buffer": "magneto.B.buf.flywheel",
+      "interval": {
+        "param": "magneto.B.flywheel_supply.interval"
+      },
+      "batch": {
+        "param": "magneto.B.flywheel_supply.batch"
+      }
+    }
+  ],
+  "workerPools": [],
+  "boundary": {
+    "start": "line.enter",
+    "end": "line.exit"
+  }
+}

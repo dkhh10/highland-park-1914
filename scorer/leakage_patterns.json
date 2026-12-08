@@ -1,0 +1,22 @@
+{
+  "schema": "leakage/0.1",
+  "note": "Guardrail 1 and D003(c): no KPI target or headline output figure may appear under sim/, ui/ or world/. The scorer adds every value of scorer/targets.json automatically (plain and with thousands separators). Text patterns are matched case-insensitively; a pattern that starts or ends with a digit only matches where no further digit continues it. configKeyPatterns are regular expressions tested against JSON object keys in sim/params and sim/scenarios. forbiddenImports must not appear in a module specifier (import ... from, import(), require()); forbiddenText must not appear anywhere in a scanned file.",
+  "scanDirs": ["sim", "ui", "world"],
+  "textPatterns": [
+    "93 min", "93 minutes", "93-minute", "93 man-minutes", "1 hour 33", "1 h 33", "1 hour and 33",
+    "1,212", "1212",
+    "12 hours and 28", "12 h 28", "12.5 hours", "748 min", "748",
+    "1,188", "1188", "132 per hour", "132 magneto",
+    "1,335", "1335",
+    "1,175", "1175",
+    "13 minutes 10", "13 min 10", "13 minutes and 10",
+    "6,182", "77,220", "2,080 hours", "1,200 chassis", "300 per line",
+    "5 h 50", "5 hours 50", "2 h 57", "2 hours 57", "2 h 38", "2 hours 38"
+  ],
+  "configKeyPatterns": [
+    "throughput", "per_?hour", "per_?day", "per_?shift", "labou?r_?min", "labourMinPerUnit",
+    "lead_?time", "takt", "interval_?s$", "intervalS", "units_per", "output", "target"
+  ],
+  "forbiddenImports": ["scorer/", "targets.json", "eval_private", "holdout_targets"],
+  "forbiddenText": ["targets.json", "eval_private", "holdout_targets"]
+}

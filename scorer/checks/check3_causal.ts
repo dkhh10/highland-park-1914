@@ -1,0 +1,222 @@
+// Check 3, causal plausibility. Subtests per scenario (scorer.md):
+//   bottleneck     each station +50 % op time; the detector must move there iff its utilisation
+//                  then exceeds the old bottleneck's (operationalisation in bottleneckSubtest)
+//   little         WIP = throughput x lead time within +-5 %, every seed
+//   conservation   units, parts and workers ledgers balance, every seed
+//   monotonicity   +1 worker at the bottleneck never lowers throughput (every seed, common
+//                  random numbers); cutting all parts supply starves the line
+//   determinism    same seed -> same stateHash and KPIs in Node, also across snapshot/restore;
+//                  browser parity scores 0 until the Web Worker host exists
+// Pass: every subtest >= 90.
+
+import { createSimFromModel, type Command, type KpiReport, type Model, type Sim } from "../../sim/src/index";
+import { listScenarioIds } from "../../sim/node/files";
+import { mean } from "../lib/formula";
+import { loadModel, runShift, WARMUP_SHIFTS } from "../lib/runner";
+import { inScope, type CheckResult, type ScorerContext } from "../lib/types";
+
+export interface Subtest {
+  score: number;
+  detail: unknown;
+  failures: string[];
+}
+
+export const LITTLE_TOL = 0.05;
+
+// ---------------------------------------------------------------- pure ledger tests
+export function conservationLedger(k: KpiReport): { ok: boolean; problems: string[] } {
+  const c = k.conservation;
+  const problems: string[] = [];
+  if (c.unitsCreated !== c.unitsCompleted + c.unitsInProcess) {
+    problems.push(`units: created ${c.unitsCreated} != completed ${c.unitsCompleted} + in process ${c.unitsInProcess}`);
+  }
+  for (const p of c.parts) {
+    if (p.arrived !== p.consumed + p.inBuffers) problems.push(`part ${p.part} (${p.buffer}): arrived ${p.arrived} != consumed ${p.consumed} + in buffer ${p.inBuffers}`);
+    if (p.inBuffers < 0) problems.push(`part ${p.part} (${p.buffer}): negative stock ${p.inBuffers}`);
+  }
+  const w = c.workers;
+  if (w.created !== w.assigned + w.reserve) problems.push(`workers: created ${w.created} != assigned ${w.assigned} + reserve ${w.reserve}`);
+  return { ok: problems.length === 0, problems };
+}
+
+export function littleRel(k: KpiReport): { L: number; lambdaW: number; rel: number | null } {
+  const winMin = (k.windowMs[1] - k.windowMs[0]) / 60000;
+  const L = k.wip.mean;
+  const lambdaW = k.leadTimeMin.mean === null ? 0 : (k.throughput.units / winMin) * k.leadTimeMin.mean;
+  const rel = L > 0 ? Math.abs(L - lambdaW) / L : null;
+  return { L, lambdaW, rel };
+}
+
+// ---------------------------------------------------------------- subtests
+export function littleSubtest(reports: { seed: number; k: KpiReport }[]): Subtest {
+  const rows = reports.map(({ seed, k }) => ({ seed, ...littleRel(k) }));
+  const ok = rows.filter((r) => r.rel !== null && r.rel <= LITTLE_TOL);
+  const failures = rows.filter((r) => !(r.rel !== null && r.rel <= LITTLE_TOL)).map((r) => `seed ${r.seed}: WIP ${r.L.toFixed(3)} vs throughput x lead time ${r.lambdaW.toFixed(3)} (${r.rel === null ? "no WIP" : (100 * r.rel).toFixed(2) + " %"})`);
+  return { score: (100 * ok.length) / Math.max(1, rows.length), detail: rows, failures };
+}
+
+export function conservationSubtest(reports: { seed: number; k: KpiReport }[]): Subtest {
+  const rows = reports.map(({ seed, k }) => ({ seed, ...conservationLedger(k) }));
+  const failures = rows.flatMap((r) => r.problems.map((p) => `seed ${r.seed}: ${p}`));
+  return { score: (100 * rows.filter((r) => r.ok).length) / Math.max(1, rows.length), detail: rows, failures };
+}
+
+function opFactorCommands(model: Model, stationId: string, factor: number): Command[] {
+  const st = model.stations.find((s) => s.id === stationId);
+  return (st?.ops ?? []).map((opId) => ({ type: "setOpTimeFactor" as const, opId, factor }));
+}
+
+/**
+ * For every work station s: all its operations x1.5 from t = 0 (seed fixed).
+ * Prediction: the bottleneck moves to s iff util(s) in the perturbed run exceeds the reference,
+ * where the reference is the old bottleneck's utilisation in the perturbed run; if the old
+ * bottleneck is a transport (paced line, no station qualifies), the reference is the highest
+ * station utilisation of the baseline run. For s = old bottleneck the detector must stay.
+ * Correct iff (detector names s) == (predicted move).
+ */
+export function bottleneckSubtest(model: Model, seed: number): Subtest {
+  const base = runShift(model, seed).kpis;
+  const b0 = base.bottleneck.stationId;
+  const b0IsStation = base.stations.some((s) => s.id === b0);
+  const baseMax = Math.max(...base.stations.map((s) => s.utilisation));
+  const rows: unknown[] = [];
+  const failures: string[] = [];
+  let correct = 0, n = 0;
+  for (const st of model.stations) {
+    if (st.role !== "work" || st.ops.length === 0) continue;
+    const k = runShift(model, seed, opFactorCommands(model, st.id, 1.5)).kpis;
+    const us = k.stations.find((x) => x.id === st.id)?.utilisation ?? 0;
+    const ref = b0IsStation ? (k.stations.find((x) => x.id === b0)?.utilisation ?? 0) : baseMax;
+    const detector = k.bottleneck.stationId;
+    let ok: boolean, predicted: string;
+    if (st.id === b0) {
+      predicted = `stays at ${b0}`;
+      ok = detector === b0;
+    } else {
+      const move = us > ref;
+      predicted = move ? `moves to ${st.id}` : `does not move to ${st.id}`;
+      ok = (detector === st.id) === move;
+    }
+    n++;
+    if (ok) correct++;
+    else failures.push(`slowing ${st.id}: predicted ${predicted} (util ${us.toFixed(3)} vs ref ${ref.toFixed(3)}), detector says ${detector}`);
+    rows.push({ station: st.id, utilisation: us, reference: ref, detector, predicted, ok, throughput: k.throughput.units });
+  }
+  return { score: n === 0 ? 0 : (100 * correct) / n, detail: { seed, baselineBottleneck: b0, rows }, failures: n === 0 ? ["no work station"] : failures };
+}
+
+export function workerMonotonicitySubtest(model: Model, seeds: number[]): Subtest {
+  const rows: unknown[] = [];
+  const failures: string[] = [];
+  let ok = 0;
+  for (const seed of seeds) {
+    const base = runShift(model, seed).kpis;
+    let target = base.bottleneck.stationId;
+    if (!base.stations.some((s) => s.id === target)) {
+      // paced line: no station bottleneck; use the busiest station
+      target = [...base.stations].sort((a, b) => b.utilisation - a.utilisation)[0]?.id ?? null;
+    }
+    if (target === null) {
+      failures.push(`seed ${seed}: no station to add a worker to`);
+      continue;
+    }
+    const st = model.stations.find((s) => s.id === target)!;
+    const before = st.workers;
+    const plus = runShift(model, seed, [{ type: "setWorkers", stationId: st.id, n: st.workers + 1 }]).kpis;
+    const good = plus.throughput.units >= base.throughput.units;
+    if (good) ok++;
+    else failures.push(`seed ${seed}: +1 worker at ${st.id} lowered throughput ${base.throughput.units} -> ${plus.throughput.units}`);
+    rows.push({ seed, station: st.id, workersBefore: before, throughputBefore: base.throughput.units, throughputAfter: plus.throughput.units, ok: good });
+  }
+  return { score: (100 * ok) / Math.max(1, seeds.length), detail: rows, failures };
+}
+
+/** Cut every parts supply at the start of the measured shift; within two more shifts the line must stop producing. */
+export function supplyCutSubtest(model: Model, seed: number): Subtest {
+  if (model.supplies.length === 0) {
+    return { score: 0, detail: { seed }, failures: ["scenario declares no finite parts supply: starvation cannot be tested"] };
+  }
+  const sim = createSimFromModel(model, { seed });
+  const cutAt = WARMUP_SHIFTS * sim.shiftMs;
+  sim.step(cutAt);
+  for (const sp of model.supplies) sim.apply({ type: "setSupply", supplyId: sp.id, batch: 0 });
+  const end = cutAt + 2 * sim.shiftMs;
+  sim.step(end);
+  const lastHour = sim.kpis({ fromMs: end - 3600000, toMs: end });
+  const firstHour = sim.kpis({ fromMs: cutAt, toMs: cutAt + 3600000 });
+  const starved = lastHour.throughput.units === 0;
+  return {
+    score: starved ? 100 : 0,
+    detail: { seed, unitsFirstHourAfterCut: firstHour.throughput.units, unitsLastHour: lastHour.throughput.units },
+    failures: starved ? [] : [`after cutting all supply, the line still made ${lastHour.throughput.units} units in the last hour of two shifts`],
+  };
+}
+
+/** Same seed twice, and once with snapshot/restore into a fresh sim mid-run: hashes and KPIs must agree. */
+export function determinismSubtest(factory: (seed: number) => Sim, seed: number): Subtest {
+  const a = factory(seed);
+  const until = 2 * a.shiftMs;
+  a.step(until);
+  const b = factory(seed);
+  b.step(until);
+  const c1 = factory(seed);
+  c1.step(Math.floor(until / 3));
+  const snap = c1.snapshot();
+  const c2 = factory(seed);
+  c2.restore(snap);
+  c2.step(until);
+  const win = { fromMs: a.shiftMs, toMs: until };
+  const ka = JSON.stringify(a.kpis(win)), kb = JSON.stringify(b.kpis(win)), kc = JSON.stringify(c2.kpis(win));
+  const ha = a.stateHash(), hb = b.stateHash(), hc = c2.stateHash();
+  const failures: string[] = [];
+  if (ha !== hb) failures.push(`same seed ${seed}, two runs: stateHash ${ha} != ${hb}`);
+  if (ha !== hc) failures.push(`seed ${seed}: run with snapshot/restore at ${Math.floor(until / 3)} ms ends at hash ${hc}, uninterrupted run ${ha}`);
+  if (ka !== kb || ka !== kc) failures.push(`seed ${seed}: KPI reports differ between identical runs`);
+  return { score: failures.length === 0 ? 100 : 0, detail: { seed, hashes: [ha, hb, hc] }, failures };
+}
+
+// ---------------------------------------------------------------- check
+const SUBTESTS = ["bottleneck", "little", "conservation", "monotonicity_worker", "monotonicity_supply", "determinism_node", "determinism_browser"] as const;
+
+export function check3(ctx: ScorerContext): CheckResult {
+  const ids = listScenarioIds(ctx.scenarioDir).filter((id) => inScope(ctx, id));
+  const perScenario: Record<string, Record<string, Subtest>> = {};
+  const failures: string[] = [];
+  const browser: Subtest = { score: 0, detail: null, failures: ["browser parity: Web Worker host not built yet"] };
+  for (const id of ids) {
+    const loaded = loadModel(id, ctx.scenarioDir, ctx.paramDir);
+    if (!loaded.ok) {
+      const no: Subtest = { score: 0, detail: { errors: loaded.errors }, failures: [`${id} does not load`] };
+      perScenario[id] = Object.fromEntries(SUBTESTS.map((s) => [s, s === "determinism_browser" ? browser : no]));
+      failures.push(`${id}: does not load, every subtest scores 0`);
+      continue;
+    }
+    const model = loaded.model;
+    const reports = ctx.seeds.map((seed) => ({ seed, k: runShift(model, seed).kpis }));
+    const sub: Record<string, Subtest> = {
+      bottleneck: bottleneckSubtest(model, ctx.seeds[0]),
+      little: littleSubtest(reports),
+      conservation: conservationSubtest(reports),
+      monotonicity_worker: workerMonotonicitySubtest(model, ctx.seeds),
+      monotonicity_supply: supplyCutSubtest(model, ctx.seeds[0]),
+      determinism_node: determinismSubtest((seed) => createSimFromModel(model, { seed }), ctx.seeds[0]),
+      determinism_browser: browser,
+    };
+    perScenario[id] = sub;
+    for (const [name, st] of Object.entries(sub)) for (const f of st.failures) failures.push(`${id} ${name}: ${f}`);
+  }
+  if (ids.length === 0) failures.push("no scenario files in scope");
+  const subScores: Record<string, number> = {};
+  for (const s of SUBTESTS) subScores[s] = ids.length === 0 ? 0 : mean(ids.map((id) => perScenario[id][s].score));
+  const minPerScenario = ids.length === 0 ? 0 : Math.min(...ids.flatMap((id) => SUBTESTS.map((s) => perScenario[id][s].score)));
+  const score = mean(Object.values(subScores));
+  return {
+    check: 3,
+    name: "Causal plausibility",
+    score,
+    pass: ids.length > 0 && minPerScenario >= 90,
+    status: "scored",
+    failures: [...new Set(failures)],
+    details: { scenarios: ids, subScores, perScenario: Object.fromEntries(ids.map((id) => [id, Object.fromEntries(SUBTESTS.map((s) => [s, { score: perScenario[id][s].score, detail: perScenario[id][s].detail }]))])) },
+  };
+}

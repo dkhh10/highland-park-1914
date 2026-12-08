@@ -1,0 +1,81 @@
+{
+  "schema": "scenario/0.1",
+  "id": "synthetic_bench",
+  "line": "synthetic",
+  "state": "both",
+  "synthetic": "SYNTHETIC TEST FIXTURE: invented numbers, not historical",
+  "paramTables": [
+    "synthetic_params.json"
+  ],
+  "shift": {
+    "hours": {
+      "param": "synthetic.both.shift.hours"
+    }
+  },
+  "unit": "widget",
+  "workerPerformance": {
+    "pace": {
+      "param": "synthetic.both.wp.pace"
+    },
+    "spread": {
+      "param": "synthetic.both.wp.spread"
+    },
+    "allowance": {
+      "param": "synthetic.both.wp.allowance"
+    }
+  },
+  "boundary": {
+    "start": "line.enter",
+    "end": "line.exit"
+  },
+  "transport": [
+    {
+      "id": "syn.bench",
+      "kind": "bench",
+      "entry": {
+        "buffer": "syn.buf.base"
+      }
+    }
+  ],
+  "stations": [
+    {
+      "id": "syn.bench.st",
+      "ops": [
+        "synthetic.op1",
+        "synthetic.op2",
+        "synthetic.op3"
+      ],
+      "workers": {
+        "param": "synthetic.both.workers.three"
+      },
+      "position": {
+        "line": "syn.bench"
+      }
+    }
+  ],
+  "buffers": [
+    {
+      "id": "syn.buf.base",
+      "kind": "parts",
+      "part": "base",
+      "capacity": {
+        "param": "synthetic.both.base.capacity"
+      },
+      "initial": {
+        "param": "synthetic.both.base.initial"
+      }
+    }
+  ],
+  "supply": [
+    {
+      "id": "syn.sup.base",
+      "buffer": "syn.buf.base",
+      "interval": {
+        "param": "synthetic.both.base.interval"
+      },
+      "batch": {
+        "param": "synthetic.both.base.batch"
+      }
+    }
+  ]
+}

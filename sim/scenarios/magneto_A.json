@@ -1,0 +1,731 @@
+{
+  "schema": "scenario/0.1",
+  "id": "magneto_A",
+  "line": "magneto",
+  "state": "A",
+  "notes": [
+    "State A (D001): hand-slid flywheel-magneto line, 29 men, 29 operations, 9-hour day; evidence dated spring 1913, continuity to September 1913 assumed.",
+    "Structure from S001 p.112 (one man per operation implied by 29 men / 29 operations). Parameter ids that do not exist yet are the inputs the historian still has to supply (estimates); the loader names each one.",
+    "Each station consumes nothing but the flywheel at the line entry: the parts list per operation (magnets, supports, clamps, nuts, bolts) is not in S001, so station parts consumption is not modelled yet.",
+    "The push of the flywheel to the next man is assumed to be inside each operation time (no separate transfer time).",
+    "A wip buffer between every pair of stations holds the flywheels that can lie on the rail between two men; its capacity is a needed input (0 = no room between men)."
+  ],
+  "paramTables": [
+    "magneto_A.json",
+    "worker_performance.json"
+  ],
+  "shift": {
+    "hours": {
+      "param": "magneto.A.shift.hours_per_day"
+    }
+  },
+  "unit": "flywheel_magneto",
+  "workerPerformance": {
+    "pace": {
+      "param": "worker.both.pace.factor"
+    },
+    "spread": {
+      "param": "worker.both.variability.spread"
+    },
+    "allowance": {
+      "param": "worker.both.allowance.share"
+    }
+  },
+  "transport": [
+    {
+      "id": "magneto.A.line",
+      "kind": "hand_slide",
+      "entry": {
+        "buffer": "magneto.A.buf.flywheel"
+      }
+    }
+  ],
+  "stations": [
+    {
+      "id": "magneto.A.st01",
+      "ops": [
+        "magneto.op01"
+      ],
+      "workers": {
+        "param": "magneto.op01.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st02",
+      "ops": [
+        "magneto.op02"
+      ],
+      "workers": {
+        "param": "magneto.op02.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st03",
+      "ops": [
+        "magneto.op03"
+      ],
+      "workers": {
+        "param": "magneto.op03.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st04",
+      "ops": [
+        "magneto.op04"
+      ],
+      "workers": {
+        "param": "magneto.op04.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st05",
+      "ops": [
+        "magneto.op05"
+      ],
+      "workers": {
+        "param": "magneto.op05.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st06",
+      "ops": [
+        "magneto.op06"
+      ],
+      "workers": {
+        "param": "magneto.op06.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st07",
+      "ops": [
+        "magneto.op07"
+      ],
+      "workers": {
+        "param": "magneto.op07.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st08",
+      "ops": [
+        "magneto.op08"
+      ],
+      "workers": {
+        "param": "magneto.op08.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st09",
+      "ops": [
+        "magneto.op09"
+      ],
+      "workers": {
+        "param": "magneto.op09.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st10",
+      "ops": [
+        "magneto.op10"
+      ],
+      "workers": {
+        "param": "magneto.op10.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st11",
+      "ops": [
+        "magneto.op11"
+      ],
+      "workers": {
+        "param": "magneto.op11.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st12",
+      "ops": [
+        "magneto.op12"
+      ],
+      "workers": {
+        "param": "magneto.op12.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st13",
+      "ops": [
+        "magneto.op13"
+      ],
+      "workers": {
+        "param": "magneto.op13.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st14",
+      "ops": [
+        "magneto.op14"
+      ],
+      "workers": {
+        "param": "magneto.op14.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st15",
+      "ops": [
+        "magneto.op15"
+      ],
+      "workers": {
+        "param": "magneto.op15.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st16",
+      "ops": [
+        "magneto.op16"
+      ],
+      "workers": {
+        "param": "magneto.op16.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st17",
+      "ops": [
+        "magneto.op17"
+      ],
+      "workers": {
+        "param": "magneto.op17.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st18",
+      "ops": [
+        "magneto.op18"
+      ],
+      "workers": {
+        "param": "magneto.op18.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st19",
+      "ops": [
+        "magneto.op19"
+      ],
+      "workers": {
+        "param": "magneto.op19.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st20",
+      "ops": [
+        "magneto.op20"
+      ],
+      "workers": {
+        "param": "magneto.op20.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st21",
+      "ops": [
+        "magneto.op21"
+      ],
+      "workers": {
+        "param": "magneto.op21.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st22",
+      "ops": [
+        "magneto.op22"
+      ],
+      "workers": {
+        "param": "magneto.op22.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st23",
+      "ops": [
+        "magneto.op23"
+      ],
+      "workers": {
+        "param": "magneto.op23.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st24",
+      "ops": [
+        "magneto.op24"
+      ],
+      "workers": {
+        "param": "magneto.op24.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st25",
+      "ops": [
+        "magneto.op25"
+      ],
+      "workers": {
+        "param": "magneto.op25.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st26",
+      "ops": [
+        "magneto.op26"
+      ],
+      "workers": {
+        "param": "magneto.op26.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st27",
+      "ops": [
+        "magneto.op27"
+      ],
+      "workers": {
+        "param": "magneto.op27.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st28",
+      "ops": [
+        "magneto.op28"
+      ],
+      "workers": {
+        "param": "magneto.op28.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st29",
+      "ops": [
+        "magneto.op29"
+      ],
+      "workers": {
+        "param": "magneto.op29.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    }
+  ],
+  "buffers": [
+    {
+      "id": "magneto.A.buf.flywheel",
+      "kind": "parts",
+      "part": "flywheel T-701",
+      "capacity": {
+        "param": "magneto.A.flywheel_stock.capacity"
+      },
+      "initial": {
+        "param": "magneto.A.flywheel_stock.initial"
+      }
+    },
+    {
+      "id": "magneto.A.wip01_02",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st01",
+        "magneto.A.st02"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip02_03",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st02",
+        "magneto.A.st03"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip03_04",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st03",
+        "magneto.A.st04"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip04_05",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st04",
+        "magneto.A.st05"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip05_06",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st05",
+        "magneto.A.st06"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip06_07",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st06",
+        "magneto.A.st07"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip07_08",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st07",
+        "magneto.A.st08"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip08_09",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st08",
+        "magneto.A.st09"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip09_10",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st09",
+        "magneto.A.st10"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip10_11",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st10",
+        "magneto.A.st11"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip11_12",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st11",
+        "magneto.A.st12"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip12_13",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st12",
+        "magneto.A.st13"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip13_14",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st13",
+        "magneto.A.st14"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip14_15",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st14",
+        "magneto.A.st15"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip15_16",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st15",
+        "magneto.A.st16"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip16_17",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st16",
+        "magneto.A.st17"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip17_18",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st17",
+        "magneto.A.st18"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip18_19",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st18",
+        "magneto.A.st19"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip19_20",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st19",
+        "magneto.A.st20"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip20_21",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st20",
+        "magneto.A.st21"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip21_22",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st21",
+        "magneto.A.st22"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip22_23",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st22",
+        "magneto.A.st23"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip23_24",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st23",
+        "magneto.A.st24"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip24_25",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st24",
+        "magneto.A.st25"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip25_26",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st25",
+        "magneto.A.st26"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip26_27",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st26",
+        "magneto.A.st27"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip27_28",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st27",
+        "magneto.A.st28"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    },
+    {
+      "id": "magneto.A.wip28_29",
+      "kind": "wip",
+      "between": [
+        "magneto.A.st28",
+        "magneto.A.st29"
+      ],
+      "capacity": {
+        "param": "magneto.A.slide.wip_between_stations"
+      }
+    }
+  ],
+  "supply": [
+    {
+      "id": "magneto.A.supply.flywheel",
+      "buffer": "magneto.A.buf.flywheel",
+      "interval": {
+        "param": "magneto.A.flywheel_supply.interval"
+      },
+      "batch": {
+        "param": "magneto.A.flywheel_supply.batch"
+      }
+    }
+  ],
+  "workerPools": [],
+  "boundary": {
+    "start": "line.enter",
+    "end": "line.exit"
+  }
+}

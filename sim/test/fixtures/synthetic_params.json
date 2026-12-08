@@ -1,0 +1,43 @@
+{
+  "schema": "params/0.1",
+  "line": "synthetic",
+  "state": "both",
+  "as_of": null,
+  "summary": "SYNTHETIC TEST FIXTURE. Invented numbers for engine and scorer tests only. Not historical, not sourced, never used by npm run score.",
+  "params": [
+    {"id": "synthetic.both.shift.hours", "value": 8, "unit": "h", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.wp.pace", "value": 1, "unit": "factor", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.wp.spread", "value": 0.2, "unit": "share", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.wp.spread_zero", "value": 0, "unit": "share", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.wp.allowance", "value": 0.05, "unit": "share", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.workers.one", "value": 1, "unit": "men", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.workers.three", "value": 3, "unit": "men", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.qty.one", "value": 1, "unit": "pieces", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.qty.two", "value": 2, "unit": "pieces", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.base.capacity", "value": 60, "unit": "pieces", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.base.initial", "value": 40, "unit": "pieces", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.base.interval", "value": 10, "unit": "min", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.base.batch", "value": 30, "unit": "pieces", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.bolt.capacity", "value": 200, "unit": "pieces", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.bolt.initial", "value": 100, "unit": "pieces", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.bolt.interval", "value": 15, "unit": "min", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.bolt.batch", "value": 80, "unit": "pieces", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.wip.capacity", "value": 2, "unit": "pieces", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.chain.speed", "value": 30, "unit": "in/min", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.chain.pitch", "value": 24, "unit": "in", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.chain.length", "value": 20, "unit": "ft", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.chain.at1", "value": 0, "unit": "in", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.chain.at2", "value": 60, "unit": "in", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.chain.at3", "value": 120, "unit": "in", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.chain.zone", "value": 48, "unit": "in", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.chain.tolerance", "value": 12, "unit": "in", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.gap_example", "value": null, "unit": "s", "kind": "gap", "source": null, "notes": "test fixture: a gap parameter"}
+  ],
+  "operations": [
+    {"op_id": "synthetic.op1", "seq": 1, "name": "synthetic op 1", "workers": {"value": 1, "kind": "estimate", "source": "SYNTHETIC"}, "time_s": {"value": 20, "kind": "estimate", "source": "SYNTHETIC"}},
+    {"op_id": "synthetic.op2", "seq": 2, "name": "synthetic op 2", "workers": {"value": 1, "kind": "estimate", "source": "SYNTHETIC"}, "time_s": {"value": 30, "kind": "estimate", "source": "SYNTHETIC"}},
+    {"op_id": "synthetic.op3", "seq": 3, "name": "synthetic op 3", "workers": {"value": 1, "kind": "estimate", "source": "SYNTHETIC"}, "time_s": {"value": 25, "kind": "estimate", "source": "SYNTHETIC"}},
+    {"op_id": "synthetic.op_gap", "seq": 4, "name": "synthetic op with a gap time", "workers": {"value": 1, "kind": "estimate", "source": "SYNTHETIC"}, "time_s": {"value": null, "kind": "gap", "source": null}}
+  ],
+  "gaps": []
+}

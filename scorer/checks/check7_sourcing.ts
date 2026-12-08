@@ -1,0 +1,147 @@
+// Check 7, sourcing. Items, each pass/fail:
+//   (a) every parameter id a scenario in scope references (explicit {"param"} plus the
+//       time_s of every operation it uses) exists, is not a gap, and its source resolves;
+//   (b) every non-gap entry of every table in sim/params names a source that resolves in
+//       docs/sources.md;
+//   (c) every D-entry in docs/decisions.md about a source conflict names at least two sources.
+// Score = 100 x passing items / items; pass only at 100 %. The estimate and derived shares are
+// reported separately, as is the leakage scan.
+
+import { readFileSync } from "node:fs";
+import { collectOpRefs, collectParamRefs, indexTables, type ParamTable } from "../../sim/src/index";
+import { listParamTables, listScenarioIds, loadScenarioFiles } from "../../sim/node/files";
+import { inScope, type CheckResult, type ScorerContext } from "../lib/types";
+import { leakageScan, type LeakagePatterns } from "./leakage";
+import { readTargets } from "./check1_fit";
+
+export function parseSourceIds(md: string): string[] {
+  const ids = new Set<string>();
+  for (const m of md.matchAll(/\*\*(S\d{3})\b/g)) ids.add(m[1]);
+  return [...ids].sort();
+}
+
+export function splitSources(src: string | null | undefined): string[] {
+  if (!src) return [];
+  return src.split(/[^A-Za-z0-9_]+/).filter((x) => x.length > 0);
+}
+
+export interface DEntry {
+  id: string;
+  text: string;
+  sources: string[];
+  conflict: boolean;
+}
+
+const CONFLICT_RE = /conflict|disagree|contradict|misprint|inconsisten/i;
+
+/**
+ * D-entries that discuss a source conflict: some line of the entry has conflict wording AND a
+ * source id (a heuristic; the classification is printed in the round file for the critic).
+ * The sources the entry names are all source ids anywhere in the entry.
+ */
+export function parseDecisions(md: string): DEntry[] {
+  const parts = md.split(/\n(?=- \*\*D\d{3})/);
+  const out: DEntry[] = [];
+  for (const p of parts) {
+    const m = /^- \*\*(D\d{3})/.exec(p.trimStart());
+    if (!m) continue;
+    const sources = [...new Set([...p.matchAll(/\bS\d{3}\b/g)].map((x) => x[0]))].sort();
+    const conflict = p.split("\n").some((ln) => CONFLICT_RE.test(ln) && /\bS\d{3}\b/.test(ln));
+    out.push({ id: m[1], text: p, sources, conflict });
+  }
+  return out;
+}
+
+interface TableStats {
+  entries: number;
+  byKind: Record<string, number>;
+  estimateShareOfAll: number;
+  estimateShareOfValued: number;
+  derivedShareOfValued: number;
+}
+
+function stats(entries: { kind: string }[]): TableStats {
+  const byKind: Record<string, number> = {};
+  for (const e of entries) byKind[e.kind] = (byKind[e.kind] ?? 0) + 1;
+  const valued = entries.length - (byKind.gap ?? 0);
+  return {
+    entries: entries.length,
+    byKind,
+    estimateShareOfAll: entries.length ? (byKind.estimate ?? 0) / entries.length : 0,
+    estimateShareOfValued: valued ? (byKind.estimate ?? 0) / valued : 0,
+    derivedShareOfValued: valued ? (byKind.derived ?? 0) / valued : 0,
+  };
+}
+
+export function check7(ctx: ScorerContext): CheckResult {
+  const sourceIds = parseSourceIds(readFileSync(ctx.sourcesPath, "utf8"));
+  const resolves = (src: string | null) => {
+    const parts = splitSources(src);
+    return parts.length > 0 && parts.every((p) => sourceIds.includes(p));
+  };
+  const failures: string[] = [];
+
+  // (b) all tables
+  const tables: ParamTable[] = listParamTables(ctx.paramDir);
+  const { index, errors: indexErrors } = indexTables(tables);
+  for (const e of indexErrors) failures.push(`parameter tables: ${e}`);
+  const all = Object.values(index);
+  const tableItems = all.filter((p) => p.kind !== "gap").map((p) => ({ id: p.id, file: p.file, source: p.source, ok: resolves(p.source) }));
+  for (const t of tableItems) if (!t.ok) failures.push(`${t.file}: "${t.id}" source ${JSON.stringify(t.source)} does not resolve in docs/sources.md`);
+
+  // (a) scenario references
+  const scenarioRows: { scenario: string; id: string; status: string; ok: boolean }[] = [];
+  const gapsUsed: Record<string, string[]> = {};
+  const scenarioIds = listScenarioIds(ctx.scenarioDir).filter((id) => inScope(ctx, id));
+  for (const sid of scenarioIds) {
+    const f = loadScenarioFiles(sid, ctx.scenarioDir, ctx.paramDir);
+    const own = indexTables(f.tables).index;
+    const refs = [...new Set([...collectParamRefs(f.scenario), ...collectOpRefs(f.scenario).map((o) => `${o}.time_s`)])];
+    for (const id of refs) {
+      const p = own[id];
+      let status: string;
+      if (!p) status = index[id] ? `exists in ${index[id].file} but that table is not in the scenario's paramTables` : "unknown id (not in any table yet)";
+      else if (p.kind === "gap") status = "gap";
+      else if (!resolves(p.source)) status = `source ${JSON.stringify(p.source)} does not resolve`;
+      else status = "ok";
+      if (status === "gap") (gapsUsed[sid] ??= []).push(id);
+      scenarioRows.push({ scenario: sid, id, status, ok: status === "ok" });
+    }
+  }
+  const unresolvedRefs = scenarioRows.filter((r) => !r.ok);
+  if (unresolvedRefs.length) failures.push(`${unresolvedRefs.length} of ${scenarioRows.length} parameter references in scenarios do not resolve to a sourced or estimated value (gaps or missing ids; listed in details)`);
+
+  // (c) conflict entries
+  const dEntries = parseDecisions(readFileSync(ctx.decisionsPath, "utf8"));
+  const conflictItems = dEntries.filter((d) => d.conflict).map((d) => ({ id: d.id, sources: d.sources, ok: d.sources.length >= 2 }));
+  for (const c of conflictItems) if (!c.ok) failures.push(`${c.id} discusses a source conflict but names only ${c.sources.join(", ")}`);
+
+  // leakage (own line)
+  const pat = JSON.parse(readFileSync(ctx.leakagePatternsPath, "utf8")) as LeakagePatterns;
+  const targetValues = readTargets(ctx.targetsPath).map((t) => t.value);
+  const leak = leakageScan(ctx.root, pat, targetValues);
+
+  const items = [...scenarioRows.map((r) => r.ok), ...tableItems.map((t) => t.ok), ...conflictItems.map((c) => c.ok)];
+  const passed = items.filter(Boolean).length;
+  const score = items.length ? (100 * passed) / items.length : 0;
+  const usedIds = new Set(scenarioRows.map((r) => r.id));
+  return {
+    check: 7,
+    name: "Sourcing",
+    score,
+    pass: items.length > 0 && passed === items.length,
+    status: "scored",
+    failures,
+    details: {
+      items: { total: items.length, passed },
+      scenarioRefs: { total: scenarioRows.length, resolved: scenarioRows.length - unresolvedRefs.length, rows: scenarioRows },
+      tableSources: { total: tableItems.length, resolved: tableItems.filter((t) => t.ok).length },
+      conflictEntries: conflictItems,
+      decisionEntriesClassified: dEntries.map((d) => ({ id: d.id, conflict: d.conflict, sources: d.sources })),
+      gapsUsedByScenarios: gapsUsed,
+      shares: { allTables: stats(all), usedByScenarios: stats(all.filter((p) => usedIds.has(p.id))) },
+      sourceIdsKnown: sourceIds.length,
+      leakage: { pass: leak.hits.length === 0, hits: leak.hits, filesScanned: leak.filesScanned, valuePatterns: leak.valuePatterns, textPatterns: pat.textPatterns.length },
+    },
+  };
+}

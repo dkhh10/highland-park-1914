@@ -1,0 +1,56 @@
+{
+  "schema": "params/0.1",
+  "line": "worker",
+  "state": "both",
+  "as_of": null,
+  "summary": "Generic worker-performance parameters, the ONLY fitted parameters of the model (D004 d). They are fitted on the magneto line (slice 1) only and carried unchanged to every other line, including the chassis lines, whose outputs must never be used to fit them (D003 d). How the sim uses them (sim/src/model/sim.ts): the duration of one operation = operation time (time_s of the operation, from the line's table) x setOpTimeFactor (1 unless changed in the UI) x pace.factor x r / men in the team, with r drawn from a triangular distribution with min 1 - spread, mode 1, max 1 + spread (one PRNG stream per station). After each job a worker owes personal allowance of (job time) x share / (1 - share), so that over a busy day the share of paid time spent on allowance equals the share; waiting time (starved, blocked, waiting for parts) is counted as allowance taken, so allowance only delays work when the man had no waiting time. All three are gaps until the fit: a value appears here only from the magneto fit, recorded with its method, the fitted data and the git commit, and marked kind 'estimate' with that reasoning.",
+  "params": [
+    {
+      "id": "worker.both.pace.factor",
+      "value": null,
+      "unit": "factor",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Multiplies every operation time. 1 = the operation times in the tables are the times men actually took. To be fitted on the magneto line only (D004 d); bounds for the fit should be stated before fitting (suggestion: 0.8 to 1.25)."
+    },
+    {
+      "id": "worker.both.variability.spread",
+      "value": null,
+      "unit": "share",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Half-width of the symmetric triangular spread of each operation time around its mean, as a share of the mean (0.2 = from 80 % to 120 %). It drives blocking and starving on the hand-slid line and incomplete work on the chain lines. To be fitted on the magneto line only, or taken from a period time study if the historian finds one."
+    },
+    {
+      "id": "worker.both.allowance.share",
+      "value": null,
+      "unit": "share",
+      "kind": "gap",
+      "source": null,
+      "locator": "",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": null,
+      "applies_from": null,
+      "applies_to": null,
+      "notes": "Personal allowance (rest, drink, toilet) as a share of paid time, taken from waiting time first. Period practice could give an independent value (time-study allowances of the 1910s); otherwise fitted on the magneto line only."
+    }
+  ],
+  "operations": [],
+  "gaps": [
+    "All three parameters: no source; fitted on the magneto line only (D004 d).",
+    "Learning and fatigue over the day are not modelled (constant pace)."
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "schema": "scenario/0.1",
+  "id": "synthetic_slide",
+  "line": "synthetic",
+  "state": "both",
+  "synthetic": "SYNTHETIC TEST FIXTURE: invented numbers, not historical",
+  "paramTables": [
+    "synthetic_params.json"
+  ],
+  "shift": {
+    "hours": {
+      "param": "synthetic.both.shift.hours"
+    }
+  },
+  "unit": "widget",
+  "workerPerformance": {
+    "pace": {
+      "param": "synthetic.both.wp.pace"
+    },
+    "spread": {
+      "param": "synthetic.both.wp.spread"
+    },
+    "allowance": {
+      "param": "synthetic.both.wp.allowance"
+    }
+  },
+  "boundary": {
+    "start": "line.enter",
+    "end": "line.exit"
+  },
+  "transport": [
+    {
+      "id": "syn.slide",
+      "kind": "hand_slide",
+      "entry": {
+        "buffer": "syn.buf.base"
+      }
+    }
+  ],
+  "stations": [
+    {
+      "id": "syn.slide.st1",
+      "ops": [
+        "synthetic.op1"
+      ],
+      "workers": {
+        "param": "synthetic.op1.workers"
+      },
+      "position": {
+        "line": "syn.slide"
+      }
+    },
+    {
+      "id": "syn.slide.st2",
+      "ops": [
+        "synthetic.op2"
+      ],
+      "workers": {
+        "param": "synthetic.op2.workers"
+      },
+      "position": {
+        "line": "syn.slide"
+      }
+    },
+    {
+      "id": "syn.slide.st3",
+      "ops": [
+        "synthetic.op3"
+      ],
+      "workers": {
+        "param": "synthetic.op3.workers"
+      },
+      "position": {
+        "line": "syn.slide"
+      },
+      "consumes": [
+        {
+          "buffer": "syn.buf.bolt",
+          "qty": {
+            "param": "synthetic.both.qty.two"
+          }
+        }
+      ]
+    }
+  ],
+  "buffers": [
+    {
+      "id": "syn.buf.base",
+      "kind": "parts",
+      "part": "base",
+      "capacity": {
+        "param": "synthetic.both.base.capacity"
+      },
+      "initial": {
+        "param": "synthetic.both.base.initial"
+      }
+    },
+    {
+      "id": "syn.buf.bolt",
+      "kind": "parts",
+      "part": "bolt",
+      "capacity": {
+        "param": "synthetic.both.bolt.capacity"
+      },
+      "initial": {
+        "param": "synthetic.both.bolt.initial"
+      }
+    },
+    {
+      "id": "syn.wip.23",
+      "kind": "wip",
+      "between": [
+        "syn.slide.st2",
+        "syn.slide.st3"
+      ],
+      "capacity": {
+        "param": "synthetic.both.wip.capacity"
+      }
+    }
+  ],
+  "supply": [
+    {
+      "id": "syn.sup.base",
+      "buffer": "syn.buf.base",
+      "interval": {
+        "param": "synthetic.both.base.interval"
+      },
+      "batch": {
+        "param": "synthetic.both.base.batch"
+      }
+    },
+    {
+      "id": "syn.sup.bolt",
+      "buffer": "syn.buf.bolt",
+      "interval": {
+        "param": "synthetic.both.bolt.interval"
+      },
+      "batch": {
+        "param": "synthetic.both.bolt.batch"
+      }
+    }
+  ]
+}
