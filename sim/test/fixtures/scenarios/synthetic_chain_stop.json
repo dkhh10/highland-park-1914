@@ -46,6 +46,9 @@
       },
       "incompletePolicy": {
         "kind": "line_stop"
+      },
+      "maxEffectiveMen": {
+        "param": "synthetic.both.crew.max_men"
       }
     }
   ],

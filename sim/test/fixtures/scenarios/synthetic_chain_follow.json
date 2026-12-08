@@ -50,6 +50,9 @@
           "param": "synthetic.both.chain.tolerance"
         },
         "fallback": "line_stop"
+      },
+      "maxEffectiveMen": {
+        "param": "synthetic.both.crew.max_men"
       }
     }
   ],

@@ -46,6 +46,9 @@
       },
       "incompletePolicy": {
         "kind": "pass_on"
+      },
+      "maxEffectiveMen": {
+        "param": "synthetic.both.crew.max_men"
       }
     }
   ],

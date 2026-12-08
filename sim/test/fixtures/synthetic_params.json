@@ -31,6 +31,9 @@
     {"id": "synthetic.both.chain.at3", "value": 120, "unit": "in", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
     {"id": "synthetic.both.chain.zone", "value": 48, "unit": "in", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
     {"id": "synthetic.both.chain.tolerance", "value": 12, "unit": "in", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture"},
+    {"id": "synthetic.both.crew.max_men", "value": 3, "unit": "men", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture: team divisor cap"},
+    {"id": "synthetic.both.crew.max_one", "value": 1, "unit": "men", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture: team divisor cap of one"},
+    {"id": "synthetic.both.push", "value": 2, "unit": "s", "kind": "estimate", "source": "SYNTHETIC", "notes": "test fixture: push time on a hand slide"},
     {"id": "synthetic.both.gap_example", "value": null, "unit": "s", "kind": "gap", "source": null, "notes": "test fixture: a gap parameter"}
   ],
   "operations": [

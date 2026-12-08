@@ -78,7 +78,7 @@ export function indexTables(tables: ParamTable[]): { index: Record<string, Index
       continue;
     }
     for (const p of t.params) {
-      if (p.kind === "fitted" && t.line !== "worker") errors.push(`${file}: "${p.id}" is kind "fitted", allowed only in the worker-performance table (D007 d)`);
+      if (p.kind === "fitted" && t.line !== "worker") errors.push(`${file}: "${p.id}" is kind "fitted", allowed only in the worker table, line "worker" (D007 d)`);
       add({ id: p.id, value: p.value, unit: p.unit, kind: p.kind, source: p.source ?? null, file });
     }
     for (const op of t.operations ?? []) {

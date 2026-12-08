@@ -156,7 +156,7 @@ class SimImpl implements Sim {
     const from = win ? win.fromMs : 0;
     const to = win ? win.toMs : this.s.now;
     if (!(from >= 0 && to > from && to <= this.s.now)) throw new Error(`kpis(): measuring span [${from}, ${to}] must lie within [0, now=${this.s.now}] and be non-empty`);
-    if (from < this.s.logFloor) throw new Error(`kpis(): window starts at ${from} ms, before the retained log history (${this.s.logFloor} ms; logRetainMs option)`);
+    if (from < this.s.logFloor) throw new Error(`kpis(): measuring span starts at ${from} ms, before the retained log history (${this.s.logFloor} ms; logRetainMs option)`);
     return computeKpis(this.m, this.s, from, to);
   }
 
