@@ -1,6 +1,8 @@
 # Status
 
-Phase: 1 (scorer first), started 2026-12-08 under D005 (mission command: Dennis delegated
+Phase: 2 (slice 1, magneto line), simulation part. Phase 1 (scorer first) was completed and
+merged on 2026-12-08; round 01 is in `docs/qa/round-01.md` (overall 12.3, as expected:
+no magneto scenario could load before the estimates existed). Phase 1 started 2026-12-08 under D005 (mission command: Dennis delegated
 the open decisions; D001, D003, D004 adopted, D006 added).
 
 ## Work block 1 (2026-12-08)
@@ -43,7 +45,9 @@ Main research findings:
 | 5 | 2026-12-08 | Historian: reference photo set, camera estimates | Opus | medium | 318k, 18 min | Delivered: 54 entries, 46 public-domain files local; no public-domain State A chassis photo |
 | 6 | 2026-12-08 | Audit: quote verification and leakage check of param tables | Sonnet | medium | 164k, 4 min | 90 entries checked: no wrong value, no missing quote; 2 `kind` mislabels and 3 minor points, all fixed by the lead; blind re-extraction of chassis ops 10 to 20 matched 11 of 11 (`docs/qa/phase0_param_audit.md`) |
 | 7 | 2026-12-08 | Housekeeping: merge proposed sources into `docs/sources.md` | Sonnet | medium | about 60k (agent's estimate) | Done: 28 entries added, 39 total, duplicates merged, all cited ids resolve |
-| 8 | 2026-12-08 | Sim engineer: Phase 1, DES core + scorer, round 01 (own worktree) | Opus | high | pending | running |
+| 8 | 2026-12-08 | Sim engineer: Phase 1, DES core + scorer, round 01 (own worktree) | Opus | high | 330k, 28 min | Delivered and merged (cherry-picked; worktree and branch removed). 82 tests pass. Round 01 overall 12.3; check 7 at 73.8; leakage scan found one real leak in a table quote (fixed by the lead) |
+| 11 | 2026-12-08 | Sim engineer: Phase 2 sim, wire magneto scenarios, calibration script, round 02 | Opus | high | pending | running |
+| 12 | 2026-12-08 | Housekeeping: merge sources S130-S148, index the ground plan and the Colvin photo | Sonnet | medium | pending | running |
 | 9 | 2026-12-08 | Historian: magneto bill of materials, operation reconstruction, blind bottom-up time and geometry estimates | Opus | high | 300-400k (agent's estimate) | Delivered, NOT yet reviewed by the lead. Bottom-up work content about 600 s per magneto (bench and 1913 line alike), about 505 s on the 1914 line; proposed sources S130-S138 not merged yet |
 | 10 | 2026-12-08 | Historian: find Engineering Magazine 1914 serial, American Machinist 1913, intact plans | Opus | medium | 310k, 20 min | Delivered, NOT yet reviewed. S001 is a near-verbatim reprint, so the magazine repeats the same doubtful numbers; Colvin 1913 found (stationary method, shifts, one public-domain State A chassis photo); plans need manual HathiTrust fetch; 10 billed Firecrawl calls; proposed sources S140-S148 not merged yet |
 
@@ -54,30 +58,26 @@ from inside the session; read it from the session cost report.
 
 None. The scorer does not exist yet (Phase 1).
 
-## Handoff (2026-12-08, end of work block 1)
+## Handoff notes
 
 - Public repository: https://github.com/dkhh10/highland-park-1914 (branch `main`). Push only
   when Dennis says so (his instruction, 2026-12-08); commit locally meanwhile. `main` only.
-- Local history was rewritten once before the first push to drop a PDF of 1977 survey
-  photos whose rights are unconfirmed (now in `docs/reference/restricted/`, git-ignored).
-  **Consequence:** the sim engineer's worktree branch
-  (`worktree-agent-af4378eaec1ee4ae6`, under `.claude/worktrees/`) is based on the old
-  history. Bring its work into `main` with `git merge --squash` or by cherry-picking its
-  own commits; never with a plain merge, and never push that branch.
-- Runs 8, 9 and 10 were still running at handoff. Their outputs, when complete:
-  run 8 on the worktree branch (code under `sim/src/`, `scorer/`, round 01 in `docs/qa/`);
-  run 9 in `docs/research/magneto_estimates.md` and the two magneto tables;
-  run 10 in `docs/research/periodicals.md` and `docs/reference/periodicals/`.
-  A new session should check `git status`, the worktree branch log and those files, treat
-  anything half-written as unreviewed, and re-run the task if a deliverable is missing.
-- What may be public: everything tracked. Not public by rule: `docs/reference/**/raw/`,
-  `docs/reference/restricted/`, `eval_private/`, `.claude/worktrees/`.
+- Local history was rewritten once before the first push (a rights-unconfirmed PDF was
+  dropped). The one agent branch based on the old history has been merged by cherry-pick
+  and deleted, so no special handling remains.
+- Not public by rule: `docs/reference/**/raw/`, `docs/reference/restricted/`,
+  `eval_private/`, `.claude/worktrees/`.
+- Browser downloads (2026-12-08): Engineering Magazine v.47 page images are fetched through
+  Dennis's Chrome from HathiTrust as tar files into `~/Downloads/EM_v47_*.tar`; to be moved
+  to `docs/reference/periodicals/engineering-magazine/raw/`. The complete ground-floor plan
+  of February 1914 is already in `docs/reference/architecture/`.
+- Runs 11 and 12 may still be running; run 11 commits on `main` itself.
 
 ## Next steps
-1. Review and merge the Phase 1 branch; publish round 01 (expected: mostly zeros, with reasons).
-2. Review the blind magneto estimates; then Phase 2: magneto scenarios, calibration of the
-   generic worker-performance parameters on the three magneto targets, round 02.
-3. In parallel with Phase 2 sim work: scene-graph and asset interfaces, then the magneto
+1. Review round 02 and the calibration report (D007 e expects a State B miss).
+2. Use the February 1914 ground plan to fix line positions in `docs/research/architecture.md`;
+   verify magazine quotes against the downloaded page images.
+3. Next with Phase 2 sim work: scene-graph and asset interfaces, then the magneto
    slice in 3D (environment, machinery, crowd), then lighting, frontend, QA critic.
 
 ## Open questions for Dennis
