@@ -1,0 +1,9 @@
+.DS_Store
+node_modules/
+dist/
+# Large raw scans: re-fetchable, see docs/reference/README.md
+docs/reference/**/raw/
+# Reference photos that are not confirmed public domain stay local only (guardrail 6)
+docs/reference/restricted/
+# Holdout must never live in the repo (guardrail 4)
+eval_private/
