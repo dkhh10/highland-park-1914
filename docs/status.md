@@ -6,7 +6,7 @@ the open decisions; D001, D003, D004 adopted, D006 added).
 ## Work block 1 (2026-12-08)
 
 Done:
-- Git repo initialised; baseline commit `6cf97a4` holds the spec exactly as received
+- Git repo initialised; baseline commit `32cb701` holds the spec exactly as received
   (candidate for the `benchmark-v1` tag, which is Dennis's to set). Phase 0 research is
   committed on `main` after it.
 - S001 (Arnold & Faurote 1915) stored locally: `docs/reference/S001/` (see
@@ -54,6 +54,25 @@ from inside the session; read it from the session cost report.
 
 None. The scorer does not exist yet (Phase 1).
 
+## Handoff (2026-12-08, end of work block 1)
+
+- Public repository: https://github.com/dkhh10/highland-park-1914 (branch `main`). Push at
+  least daily. Push `main` only.
+- Local history was rewritten once before the first push to drop a PDF of 1977 survey
+  photos whose rights are unconfirmed (now in `docs/reference/restricted/`, git-ignored).
+  **Consequence:** the sim engineer's worktree branch
+  (`worktree-agent-af4378eaec1ee4ae6`, under `.claude/worktrees/`) is based on the old
+  history. Bring its work into `main` with `git merge --squash` or by cherry-picking its
+  own commits; never with a plain merge, and never push that branch.
+- Runs 8, 9 and 10 were still running at handoff. Their outputs, when complete:
+  run 8 on the worktree branch (code under `sim/src/`, `scorer/`, round 01 in `docs/qa/`);
+  run 9 in `docs/research/magneto_estimates.md` and the two magneto tables;
+  run 10 in `docs/research/periodicals.md` and `docs/reference/periodicals/`.
+  A new session should check `git status`, the worktree branch log and those files, treat
+  anything half-written as unreviewed, and re-run the task if a deliverable is missing.
+- What may be public: everything tracked. Not public by rule: `docs/reference/**/raw/`,
+  `docs/reference/restricted/`, `eval_private/`, `.claude/worktrees/`.
+
 ## Next steps
 1. Review and merge the Phase 1 branch; publish round 01 (expected: mostly zeros, with reasons).
 2. Review the blind magneto estimates; then Phase 2: magneto scenarios, calibration of the
@@ -63,7 +82,7 @@ None. The scorer does not exist yet (Phase 1).
 
 ## Open questions for Dennis
 None that block work (D005). For information only:
-- The `benchmark-v1` tag is unset; baseline commit is `6cf97a4`.
+- The `benchmark-v1` tag is unset; baseline commit is `32cb701`.
 - The holdout file for `eval_private/` must be drafted by a separate session (D003);
   `docs/research/d001_evidence.md` section 5 lists the candidate values and their dates.
 - Optional manual download: HathiTrust copy of S001, `mdp.39015002059551` (automated
