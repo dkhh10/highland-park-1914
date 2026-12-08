@@ -228,6 +228,564 @@
       "applies_from": "1914-05",
       "applies_to": null,
       "notes": "Interface fact for slice 3 (motor line, May 1914 list): op 63 'Put on magneto coil' 1 man 51 s; op 64 'Wire coil and put in oil tube and clamp and gauge coil' 1 man 38 s; op 66 'Hand transmission' 235 s (men column '..'). Values read from the table on the page image. The coil 'fields' are made by women (photo p.21, leaf 42: 'Girl Workers Making Fields for Fly-Wheel Magnetos')."
+    },
+    {
+      "id": "magneto.B.tool.rundown",
+      "value": "geared_hand_driver",
+      "unit": "enum",
+      "kind": "estimate",
+      "source": "S001",
+      "locator": "p.110 upper photo (leaf 133), two men at centre",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Two men on the far side hold vertical tools with box-shaped gear cases at chest height, the same type as the geared driver in the 1913 photo (S107). Braces cannot be ruled out at this scan resolution. Assumed 3:1 gearing (not measured). Sensitivity: with braces instead, total station content rises from about 504 to about 620 s."
+    },
+    {
+      "id": "magneto.B.work.pitch",
+      "value": 18,
+      "unit": "in",
+      "kind": "estimate",
+      "source": "S135",
+      "locator": "flywheel OD (magneto.A.flywheel.diameter) + 2 in for a pusher lug",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "NOT measurable on the available scans (S001 p.110 photos are too dark; zoom at 600 dpi shows no resolvable flywheel edges). Physical lower bound = OD 16 in; 2 in added for a chain dog between wheels. Range 16-36 in (36 = every other dog occupied). This is the single most consequential State B input: it must be fixed from a better scan (HathiTrust copy of S001) or another photo, never from output and chain speed (D004)."
+    },
+    {
+      "id": "magneto.B.station.zone_length",
+      "value": 36,
+      "unit": "in",
+      "kind": "estimate",
+      "source": "S001",
+      "locator": "p.110 upper photo (leaf 133)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Men stand upright and spaced, not shoulder to shoulder as in 1913; about 3 ft per man assumed. Feasibility check with inputs only: the longest estimated station (43 s) moves 32 in at 44 in/min, so 36 in suffices for the most-likely times but not for the high bounds (up to 80 s = 59 in). Range 30-60 in."
+    },
+    {
+      "id": "magneto.B.line.length",
+      "value": 60,
+      "unit": "ft",
+      "kind": "estimate",
+      "source": "S001",
+      "locator": "pp.109-110 photos (leaves 132-133); built for the 18-man force of about March 1, 1914",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "18 stations x 36 in = 54 ft + about 3 ft at each end (west-end pipe stand, east-end chain drive) = 60 ft if worked from one side; about 35 ft if worked from both sides, staggered. Range 35-80 ft."
+    },
+    {
+      "id": "magneto.B.stations.count",
+      "value": 14,
+      "unit": "stations",
+      "kind": "estimate",
+      "source": "S001",
+      "locator": "pp.114-115 (leaves 137-138)",
+      "quote": "14 men working 8 hours",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "One man per station assumed (14 men, magneto.B.crew.total). Not stated in S001."
+    },
+    {
+      "id": "magneto.B.stations.grouping_14",
+      "value": [
+        [
+          "op01",
+          "op02"
+        ],
+        [
+          "op03"
+        ],
+        [
+          "op04"
+        ],
+        [
+          "op05",
+          "op06"
+        ],
+        [
+          "op07",
+          "op08",
+          "op09"
+        ],
+        [
+          "op10",
+          "op11"
+        ],
+        [
+          "op12",
+          "op13"
+        ],
+        [
+          "op14",
+          "op15"
+        ],
+        [
+          "op16",
+          "op17"
+        ],
+        [
+          "op18",
+          "op19",
+          "op20"
+        ],
+        [
+          "op21",
+          "op22"
+        ],
+        [
+          "op23",
+          "op24"
+        ],
+        [
+          "op25",
+          "op26"
+        ],
+        [
+          "op27",
+          "op28",
+          "op29"
+        ]
+      ],
+      "unit": "list of reconstructed op ids per station",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables) sec.4",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Contiguous grouping of the 29 reconstructed operations (magneto_A.json) chosen to minimise the largest station time with the 1914 element times (geared driver, no push). A method assumption (Ford balanced by trial), not a source. Station times are the operations magneto.B.st01-st14."
+    },
+    {
+      "id": "magneto.B.station.tool_pickup_s",
+      "value": 1.09,
+      "unit": "s per station cycle and tool kind",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "R12B + G1A + M12B + RL1 = 30.3 TMU. Already included in the station times."
+    },
+    {
+      "id": "magneto.B.transfer.return_walk_s",
+      "value": 1.4,
+      "unit": "s per station cycle",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Two 16-in side steps back to the start of the zone after following the work on the chain (SS-C1 19.4 TMU x 2). Already included in the station times."
+    },
+    {
+      "id": "magneto.B.parts.bin_capacity_sets",
+      "value": 200,
+      "unit": "flywheel sets per compartment",
+      "kind": "estimate",
+      "source": "S107",
+      "locator": "carried over from magneto.A.parts.bin_capacity_sets",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "No view of the 1914 parts presentation is resolvable in S001 p.110. Assumed unchanged. Range 100-500."
+    },
+    {
+      "id": "magneto.B.magnet.supply_form",
+      "value": "boards of 16 in assembly order",
+      "unit": "text",
+      "kind": "estimate",
+      "source": "S130",
+      "locator": "par.284, p.78",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Carried over from magneto.A.magnet.supply_form."
+    },
+    {
+      "id": "magneto.B_early.stations.count",
+      "value": 18,
+      "unit": "stations",
+      "kind": "estimate",
+      "source": "S001",
+      "locator": "p.114 (leaf 137)",
+      "quote": "18 men were assembling",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "One man per station assumed for the 18-man force at about March 1, 1914 (magneto.B.crew.total_at_install)."
+    },
+    {
+      "id": "magneto.B_early.stations.grouping_18",
+      "value": [
+        [
+          "op01",
+          "op02"
+        ],
+        [
+          "op03"
+        ],
+        [
+          "op04"
+        ],
+        [
+          "op05"
+        ],
+        [
+          "op06",
+          "op07"
+        ],
+        [
+          "op08",
+          "op09"
+        ],
+        [
+          "op10",
+          "op11"
+        ],
+        [
+          "op12"
+        ],
+        [
+          "op13"
+        ],
+        [
+          "op14"
+        ],
+        [
+          "op15"
+        ],
+        [
+          "op16",
+          "op17"
+        ],
+        [
+          "op18",
+          "op19",
+          "op20"
+        ],
+        [
+          "op21",
+          "op22"
+        ],
+        [
+          "op23",
+          "op24"
+        ],
+        [
+          "op25"
+        ],
+        [
+          "op26"
+        ],
+        [
+          "op27",
+          "op28",
+          "op29"
+        ]
+      ],
+      "unit": "list of reconstructed op ids per station",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables) sec.4",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Same method as grouping_14. Assumes the geared drivers were already in use at the start-up; if braces were still used the sum rises to about 628 s."
+    },
+    {
+      "id": "magneto.B_early.work_content_total_s",
+      "value": 510.6,
+      "unit": "s per magneto (sum of 18 stations)",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Range 390-731 s. Aggregate only."
+    },
+    {
+      "id": "magneto.B_early.station.s01.time_s",
+      "value": 32.6,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op01, op02 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 26.1-42.4 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s02.time_s",
+      "value": 27.4,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op03 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 21.9-35.6 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s03.time_s",
+      "value": 27.4,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op04 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 21.9-35.6 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s04.time_s",
+      "value": 27.4,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op05 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 21.9-35.6 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s05.time_s",
+      "value": 25.9,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op06, op07 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 19.3-38.8 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s06.time_s",
+      "value": 25.0,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op08, op09 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 20.5-37.9 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s07.time_s",
+      "value": 35.5,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op10, op11 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 28.6-48.8 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s08.time_s",
+      "value": 23.1,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op12 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 18.5-30.0 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s09.time_s",
+      "value": 21.7,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op13 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 17.3-28.2 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s10.time_s",
+      "value": 21.7,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op14 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 17.3-28.2 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s11.time_s",
+      "value": 21.7,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op15 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 17.3-28.2 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s12.time_s",
+      "value": 34.0,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op16, op17 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 27.5-46.9 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s13.time_s",
+      "value": 36.3,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op18, op19, op20 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 29.7-55.2 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s14.time_s",
+      "value": 34.1,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op21, op22 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 27.3-44.3 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s15.time_s",
+      "value": 34.1,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op23, op24 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 27.3-44.3 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s16.time_s",
+      "value": 21.8,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op25 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 11.9-41.3 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s17.time_s",
+      "value": 21.8,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op26 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 11.9-41.3 s. MTM normal time, no allowances."
+    },
+    {
+      "id": "magneto.B_early.station.s18.time_s",
+      "value": 39.0,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Ops op27, op28, op29 with geared driver, no push; includes tool pick-up per tool kind and 1.40 s return walk. Range 23.8-68.0 s. MTM normal time, no allowances."
     }
   ],
   "operations": [
@@ -246,12 +804,13 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": null,
-        "kind": "gap",
-        "source": null,
-        "locator": "",
+        "value": 503.9,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
-        "confidence": null
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. AGGREGATE ONLY: sum of the 14 station operations magneto.B.st01-st14 below (range 385-722 s). Do not simulate both this entry and the stations."
       },
       "parts_in": [
         "flywheel T-701",
@@ -259,6 +818,404 @@
         "magnet supports, clamps, nuts and bolts (secondary: Assembly Magazine 2003)"
       ],
       "notes": "Parts list: S001 only says the flywheel 'has a large number of holes drilled and tapped in it to take the fly-wheel magneto' (p.277) and drills/taps two sets of 16 holes (pp.278-279). The count of 16 magnets is from general Model T knowledge and THF96001 ('V-shaped magnets'), not from S001: treat as low confidence until a parts book is cited."
+    },
+    {
+      "op_id": "magneto.B.st01",
+      "seq": 2,
+      "name": "Station 1 of 14: Load flywheel onto line; Place magnets 1-4, washers, start bolts [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op01, op02 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 1 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 32.6,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op01: 1 x load 144.8 TMU (5.2 s) | op02: 4 x magnet_set 173.7 TMU; 1 x rotate 27.5 TMU (26.0 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 26.1-42.4 s."
+      },
+      "parts_in": [
+        "flywheel T-701 (finished, with 3 triple-gear pins)",
+        "magnet x4",
+        "magnet bolt 3/8-24, drilled head x4",
+        "magnet bolt washer x4"
+      ],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
+    },
+    {
+      "op_id": "magneto.B.st02",
+      "seq": 3,
+      "name": "Station 2 of 14: Place magnets 5-8, washers, start bolts [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op03 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 2 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 27.4,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op03: 4 x magnet_set 173.7 TMU; 1 x rotate 27.5 TMU (26.0 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 21.9-35.6 s."
+      },
+      "parts_in": [
+        "magnet x4",
+        "magnet bolt 3/8-24, drilled head x4",
+        "magnet bolt washer x4"
+      ],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
+    },
+    {
+      "op_id": "magneto.B.st03",
+      "seq": 4,
+      "name": "Station 3 of 14: Place magnets 9-12, washers, start bolts [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op04 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 3 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 27.4,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op04: 4 x magnet_set 173.7 TMU; 1 x rotate 27.5 TMU (26.0 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 21.9-35.6 s."
+      },
+      "parts_in": [
+        "magnet x4",
+        "magnet bolt 3/8-24, drilled head x4",
+        "magnet bolt washer x4"
+      ],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
+    },
+    {
+      "op_id": "magneto.B.st04",
+      "seq": 5,
+      "name": "Station 4 of 14: Place magnets 13-16, washers, start bolts; Align magnets and check polarity [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op05, op06 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 4 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 39.6,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op05: 4 x magnet_set 173.7 TMU; 1 x rotate 27.5 TMU (26.0 s) | op06: 1 x align_check 227.4 TMU; 4 x rotate 27.5 TMU (12.2 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 30.0-53.9 s."
+      },
+      "parts_in": [
+        "magnet x4",
+        "magnet bolt 3/8-24, drilled head x4",
+        "magnet bolt washer x4"
+      ],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
+    },
+    {
+      "op_id": "magneto.B.st05",
+      "seq": 6,
+      "name": "Station 5 of 14: Run down magnet bolts 1-4; Run down magnet bolts 5-8; Run down magnet bolts 9-12 [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op07, op08, op09 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 5 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 36.3,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op07: 4 x rundown_geared 71.4 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU (11.3 s) | op08: 4 x rundown_geared 71.4 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU (11.3 s) | op09: 4 x rundown_geared 71.4 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU (11.3 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 29.7-55.2 s."
+      },
+      "parts_in": [],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
+    },
+    {
+      "op_id": "magneto.B.st06",
+      "seq": 7,
+      "name": "Station 6 of 14: Run down magnet bolts 13-16; Slip supports 1-8 under magnet ends [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op10, op11 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 6 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 35.5,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op10: 4 x rundown_geared 71.4 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU (11.3 s) | op11: 8 x support 68.5 TMU; 2 x rotate 27.5 TMU (21.7 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 28.6-48.8 s."
+      },
+      "parts_in": [
+        "magnet support (spool) x8"
+      ],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
+    },
+    {
+      "op_id": "magneto.B.st07",
+      "seq": 8,
+      "name": "Station 7 of 14: Slip supports 9-16 under magnet ends; Place clamps 1-4, start brass screws [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op12, op13 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 7 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 43.4,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op12: 8 x support 68.5 TMU; 2 x rotate 27.5 TMU (21.7 s) | op13: 4 x clamp_screw 133.9 TMU; 1 x rotate 27.5 TMU (20.3 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 34.7-56.4 s."
+      },
+      "parts_in": [
+        "magnet support (spool) x8",
+        "magnet clamp x4",
+        "brass clamp screw No.14-24 x4"
+      ],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
+    },
+    {
+      "op_id": "magneto.B.st08",
+      "seq": 9,
+      "name": "Station 8 of 14: Place clamps 5-8, start brass screws; Place clamps 9-12, start brass screws [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op14, op15 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 8 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 42.0,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op14: 4 x clamp_screw 133.9 TMU; 1 x rotate 27.5 TMU (20.3 s) | op15: 4 x clamp_screw 133.9 TMU; 1 x rotate 27.5 TMU (20.3 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 33.6-54.5 s."
+      },
+      "parts_in": [
+        "magnet clamp x4",
+        "brass clamp screw No.14-24 x4",
+        "magnet clamp x4",
+        "brass clamp screw No.14-24 x4"
+      ],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
+    },
+    {
+      "op_id": "magneto.B.st09",
+      "seq": 10,
+      "name": "Station 9 of 14: Place clamps 13-16, start brass screws; Run down brass screws 1-4 [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op16, op17 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 9 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 34.0,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op16: 4 x clamp_screw 133.9 TMU; 1 x rotate 27.5 TMU (20.3 s) | op17: 4 x rundown_geared 71.4 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU (11.3 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 27.5-46.9 s."
+      },
+      "parts_in": [
+        "magnet clamp x4",
+        "brass clamp screw No.14-24 x4"
+      ],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
+    },
+    {
+      "op_id": "magneto.B.st10",
+      "seq": 11,
+      "name": "Station 10 of 14: Run down brass screws 5-8; Run down brass screws 9-12; Run down brass screws 13-16 [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op18, op19, op20 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 10 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 36.3,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op18: 4 x rundown_geared 71.4 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU (11.3 s) | op19: 4 x rundown_geared 71.4 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU (11.3 s) | op20: 4 x rundown_geared 71.4 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU (11.3 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 29.7-55.2 s."
+      },
+      "parts_in": [],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
+    },
+    {
+      "op_id": "magneto.B.st11",
+      "seq": 12,
+      "name": "Station 11 of 14: Tighten brass screws 1-8; Tighten brass screws 9-16 [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op21, op22 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 11 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 34.1,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op21: 8 x tighten 48.0 TMU; 2 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU (15.8 s) | op22: 8 x tighten 48.0 TMU; 2 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU (15.8 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 27.3-44.3 s."
+      },
+      "parts_in": [],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
+    },
+    {
+      "op_id": "magneto.B.st12",
+      "seq": 13,
+      "name": "Station 12 of 14: Tighten magnet bolts 1-8; Tighten magnet bolts 9-16 [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op23, op24 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 12 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 34.1,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op23: 8 x tighten 48.0 TMU; 2 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU (15.8 s) | op24: 8 x tighten 48.0 TMU; 2 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU (15.8 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 27.3-44.3 s."
+      },
+      "parts_in": [],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
+    },
+    {
+      "op_id": "magneto.B.st13",
+      "seq": 14,
+      "name": "Station 13 of 14: Lock-wire magnet bolts 1-8; Lock-wire magnet bolts 9-16 [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op25, op26 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 13 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 42.3,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op25: 1 x lockwire_8 512.6 TMU; 2 x rotate 27.5 TMU (20.4 s) | op26: 1 x lockwire_8 512.6 TMU; 2 x rotate 27.5 TMU (20.4 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 22.7-80.8 s."
+      },
+      "parts_in": [
+        "lock wire (length unknown)",
+        "lock wire (length unknown)"
+      ],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
+    },
+    {
+      "op_id": "magneto.B.st14",
+      "seq": 15,
+      "name": "Station 14 of 14: Gauge clamp height, tap and retighten high clamps; Final inspection; Remove finished flywheel magneto to rack [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op27, op28, op29 (see magneto_A.json for content). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed.",
+      "station": "station 14 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 39.0,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops: op27: 1 x gauge 454.3 TMU; 4 x rotate 27.5 TMU (20.3 s) | op28: 1 x inspect 232.0 TMU; 4 x rotate 27.5 TMU (12.3 s) | op29: 1 x unload 138.9 TMU (5.0 s); plus tool pick-up per tool kind and return walk 1.40 s. Range 23.8-68.0 s."
+      },
+      "parts_in": [],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14."
     }
   ],
   "gaps": [
@@ -271,6 +1228,8 @@
     "Number of shifts run on the magneto line (S001 output figures are per 8-hour shift).",
     "Parts replenishment and station buffers.",
     "Destination/transfer of finished magnetos in April 1914 specifically (the chain elevator description is probably late 1914 and for a combined transmission-and-magneto line).",
-    "Whether and when the magneto line was merged with transmission assembly (the 'Transmission and Magneto Assembling Line' of pp.284-285, 98 lb each; its output figure is in docs/research/kpi_evidence_magneto.md)."
+    "Whether and when the magneto line was merged with transmission assembly (the 'Transmission and Magneto Assembling Line' of pp.284-285, 98 lb each; its output figure is in docs/research/kpi_evidence_magneto.md).",
+    "Work pitch on the chain (magneto.B.work.pitch) could not be measured: the S001 p.110 halftones are too dark. Needs a better scan (HathiTrust) or another photo.",
+    "Whether men worked both sides of the 1914 line: the p.110 middle photo suggests both (far-side men face the camera, near-side men have their backs to it), not conclusive."
   ]
 }
