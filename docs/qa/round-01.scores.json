@@ -1,0 +1,1639 @@
+{
+  "schema": "scores/0.1",
+  "round": 1,
+  "commit": "62ab8dc6126b5e7e0ef266ed3a180dcd8c6396eb",
+  "dirty": false,
+  "date": "2026-12-08T21:39:56.530Z",
+  "scope": "all",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "runtimeS": 0.022959958,
+  "overall": 12.30661040787623,
+  "leakage": {
+    "pass": false,
+    "hits": 3
+  },
+  "checks": [
+    {
+      "check": 1,
+      "name": "Historical fit",
+      "score": 0,
+      "pass": false,
+      "status": "scored",
+      "failures": [
+        "magneto_A does not load (37 problems); its 3 KPIs score 0",
+        "magneto_B does not load (13 problems); its 3 KPIs score 0",
+        "magneto_B_early does not load (14 problems); its 3 KPIs score 0"
+      ],
+      "details": {
+        "rows": [
+          {
+            "target": "magneto.A.throughput_per_shift",
+            "scenario": "magneto_A",
+            "kpi": "throughput.perShift",
+            "targetValue": 1188,
+            "unit": "units per 9-h shift",
+            "mean": null,
+            "min": null,
+            "max": null,
+            "sd": null,
+            "perSeed": [],
+            "relDev": null,
+            "score": 0,
+            "reason": "scenario does not load"
+          },
+          {
+            "target": "magneto.A.labour_min_per_unit",
+            "scenario": "magneto_A",
+            "kpi": "labourMinPerUnit",
+            "targetValue": 13.17,
+            "unit": "min",
+            "mean": null,
+            "min": null,
+            "max": null,
+            "sd": null,
+            "perSeed": [],
+            "relDev": null,
+            "score": 0,
+            "reason": "scenario does not load"
+          },
+          {
+            "target": "magneto.A.interval_s",
+            "scenario": "magneto_A",
+            "kpi": "intervalS",
+            "targetValue": 27.27,
+            "unit": "s",
+            "mean": null,
+            "min": null,
+            "max": null,
+            "sd": null,
+            "perSeed": [],
+            "relDev": null,
+            "score": 0,
+            "reason": "scenario does not load"
+          },
+          {
+            "target": "magneto.B.throughput_per_shift",
+            "scenario": "magneto_B",
+            "kpi": "throughput.perShift",
+            "targetValue": 1335,
+            "unit": "units per 8-h shift",
+            "mean": null,
+            "min": null,
+            "max": null,
+            "sd": null,
+            "perSeed": [],
+            "relDev": null,
+            "score": 0,
+            "reason": "scenario does not load"
+          },
+          {
+            "target": "magneto.B.labour_min_per_unit",
+            "scenario": "magneto_B",
+            "kpi": "labourMinPerUnit",
+            "targetValue": 5.03,
+            "unit": "min",
+            "mean": null,
+            "min": null,
+            "max": null,
+            "sd": null,
+            "perSeed": [],
+            "relDev": null,
+            "score": 0,
+            "reason": "scenario does not load"
+          },
+          {
+            "target": "magneto.B.interval_s",
+            "scenario": "magneto_B",
+            "kpi": "intervalS",
+            "targetValue": 21.57,
+            "unit": "s",
+            "mean": null,
+            "min": null,
+            "max": null,
+            "sd": null,
+            "perSeed": [],
+            "relDev": null,
+            "score": 0,
+            "reason": "scenario does not load"
+          },
+          {
+            "target": "magneto.B_early.throughput_per_shift",
+            "scenario": "magneto_B_early",
+            "kpi": "throughput.perShift",
+            "targetValue": 1175,
+            "unit": "units per 8-h shift",
+            "mean": null,
+            "min": null,
+            "max": null,
+            "sd": null,
+            "perSeed": [],
+            "relDev": null,
+            "score": 0,
+            "reason": "scenario does not load"
+          },
+          {
+            "target": "magneto.B_early.labour_min_per_unit",
+            "scenario": "magneto_B_early",
+            "kpi": "labourMinPerUnit",
+            "targetValue": 7.35,
+            "unit": "min",
+            "mean": null,
+            "min": null,
+            "max": null,
+            "sd": null,
+            "perSeed": [],
+            "relDev": null,
+            "score": 0,
+            "reason": "scenario does not load"
+          },
+          {
+            "target": "magneto.B_early.interval_s",
+            "scenario": "magneto_B_early",
+            "kpi": "intervalS",
+            "targetValue": 24.51,
+            "unit": "s",
+            "mean": null,
+            "min": null,
+            "max": null,
+            "sd": null,
+            "perSeed": [],
+            "relDev": null,
+            "score": 0,
+            "reason": "scenario does not load"
+          }
+        ],
+        "scenarios": {
+          "magneto_A": {
+            "loads": false,
+            "errors": [
+              "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+              "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+              "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+              "buffers[0].capacity: unknown parameter id \"magneto.A.flywheel_stock.capacity\" (not in magneto_A.json, worker_performance.json)",
+              "buffers[0].initial: unknown parameter id \"magneto.A.flywheel_stock.initial\" (not in magneto_A.json, worker_performance.json)",
+              "buffers[1].capacity: unknown parameter id \"magneto.A.slide.wip_between_stations\" (not in magneto_A.json, worker_performance.json) [referenced in 28 places]",
+              "stations[0] operation magneto.op01: parameter \"magneto.op01.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[1] operation magneto.op02: parameter \"magneto.op02.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[2] operation magneto.op03: parameter \"magneto.op03.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[3] operation magneto.op04: parameter \"magneto.op04.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[4] operation magneto.op05: parameter \"magneto.op05.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[5] operation magneto.op06: parameter \"magneto.op06.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[6] operation magneto.op07: parameter \"magneto.op07.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[7] operation magneto.op08: parameter \"magneto.op08.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[8] operation magneto.op09: parameter \"magneto.op09.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[9] operation magneto.op10: parameter \"magneto.op10.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[10] operation magneto.op11: parameter \"magneto.op11.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[11] operation magneto.op12: parameter \"magneto.op12.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[12] operation magneto.op13: parameter \"magneto.op13.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[13] operation magneto.op14: parameter \"magneto.op14.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[14] operation magneto.op15: parameter \"magneto.op15.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[15] operation magneto.op16: parameter \"magneto.op16.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[16] operation magneto.op17: parameter \"magneto.op17.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[17] operation magneto.op18: parameter \"magneto.op18.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[18] operation magneto.op19: parameter \"magneto.op19.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[19] operation magneto.op20: parameter \"magneto.op20.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[20] operation magneto.op21: parameter \"magneto.op21.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[21] operation magneto.op22: parameter \"magneto.op22.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[22] operation magneto.op23: parameter \"magneto.op23.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[23] operation magneto.op24: parameter \"magneto.op24.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[24] operation magneto.op25: parameter \"magneto.op25.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[25] operation magneto.op26: parameter \"magneto.op26.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[26] operation magneto.op27: parameter \"magneto.op27.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[27] operation magneto.op28: parameter \"magneto.op28.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "stations[28] operation magneto.op29: parameter \"magneto.op29.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+              "supply[0].interval: unknown parameter id \"magneto.A.flywheel_supply.interval\" (not in magneto_A.json, worker_performance.json)",
+              "supply[0].batch: unknown parameter id \"magneto.A.flywheel_supply.batch\" (not in magneto_A.json, worker_performance.json)"
+            ]
+          },
+          "magneto_B": {
+            "loads": false,
+            "errors": [
+              "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+              "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+              "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+              "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+              "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+              "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+              "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+              "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+              "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+              "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+              "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+              "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+              "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+            ]
+          },
+          "magneto_B_early": {
+            "loads": false,
+            "errors": [
+              "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+              "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+              "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+              "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+              "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+              "transport[0].speed: unknown parameter id \"magneto.B.at_install.conveyor.speed\" (not in magneto_B.json, worker_performance.json)",
+              "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+              "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+              "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+              "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+              "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+              "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+              "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+              "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+            ]
+          }
+        },
+        "average": 0,
+        "minimum": 0,
+        "untargetedScenarios": [],
+        "protocol": "warm-up 1 shift, then 1 measured shift; seeds 1,2,3,4,5,6,7,8,9,10"
+      }
+    },
+    {
+      "check": 2,
+      "name": "Holdout prediction",
+      "score": null,
+      "pass": false,
+      "status": "judge_only",
+      "reason": "judge only: chassis targets live outside the builders' reach (D003); not run by builders",
+      "failures": [],
+      "details": null
+    },
+    {
+      "check": 3,
+      "name": "Causal plausibility",
+      "score": 0,
+      "pass": false,
+      "status": "scored",
+      "failures": [
+        "magneto_A: does not load, every subtest scores 0",
+        "magneto_B: does not load, every subtest scores 0",
+        "magneto_B_early: does not load, every subtest scores 0"
+      ],
+      "details": {
+        "scenarios": [
+          "magneto_A",
+          "magneto_B",
+          "magneto_B_early"
+        ],
+        "subScores": {
+          "bottleneck": 0,
+          "little": 0,
+          "conservation": 0,
+          "monotonicity_worker": 0,
+          "monotonicity_supply": 0,
+          "determinism_node": 0,
+          "determinism_browser": 0
+        },
+        "perScenario": {
+          "magneto_A": {
+            "bottleneck": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.A.flywheel_stock.capacity\" (not in magneto_A.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.A.flywheel_stock.initial\" (not in magneto_A.json, worker_performance.json)",
+                  "buffers[1].capacity: unknown parameter id \"magneto.A.slide.wip_between_stations\" (not in magneto_A.json, worker_performance.json) [referenced in 28 places]",
+                  "stations[0] operation magneto.op01: parameter \"magneto.op01.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[1] operation magneto.op02: parameter \"magneto.op02.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[2] operation magneto.op03: parameter \"magneto.op03.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[3] operation magneto.op04: parameter \"magneto.op04.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[4] operation magneto.op05: parameter \"magneto.op05.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[5] operation magneto.op06: parameter \"magneto.op06.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[6] operation magneto.op07: parameter \"magneto.op07.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[7] operation magneto.op08: parameter \"magneto.op08.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[8] operation magneto.op09: parameter \"magneto.op09.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[9] operation magneto.op10: parameter \"magneto.op10.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[10] operation magneto.op11: parameter \"magneto.op11.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[11] operation magneto.op12: parameter \"magneto.op12.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[12] operation magneto.op13: parameter \"magneto.op13.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[13] operation magneto.op14: parameter \"magneto.op14.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[14] operation magneto.op15: parameter \"magneto.op15.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[15] operation magneto.op16: parameter \"magneto.op16.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[16] operation magneto.op17: parameter \"magneto.op17.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[17] operation magneto.op18: parameter \"magneto.op18.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[18] operation magneto.op19: parameter \"magneto.op19.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[19] operation magneto.op20: parameter \"magneto.op20.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[20] operation magneto.op21: parameter \"magneto.op21.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[21] operation magneto.op22: parameter \"magneto.op22.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[22] operation magneto.op23: parameter \"magneto.op23.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[23] operation magneto.op24: parameter \"magneto.op24.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[24] operation magneto.op25: parameter \"magneto.op25.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[25] operation magneto.op26: parameter \"magneto.op26.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[26] operation magneto.op27: parameter \"magneto.op27.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[27] operation magneto.op28: parameter \"magneto.op28.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[28] operation magneto.op29: parameter \"magneto.op29.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "supply[0].interval: unknown parameter id \"magneto.A.flywheel_supply.interval\" (not in magneto_A.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.A.flywheel_supply.batch\" (not in magneto_A.json, worker_performance.json)"
+                ]
+              }
+            },
+            "little": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.A.flywheel_stock.capacity\" (not in magneto_A.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.A.flywheel_stock.initial\" (not in magneto_A.json, worker_performance.json)",
+                  "buffers[1].capacity: unknown parameter id \"magneto.A.slide.wip_between_stations\" (not in magneto_A.json, worker_performance.json) [referenced in 28 places]",
+                  "stations[0] operation magneto.op01: parameter \"magneto.op01.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[1] operation magneto.op02: parameter \"magneto.op02.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[2] operation magneto.op03: parameter \"magneto.op03.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[3] operation magneto.op04: parameter \"magneto.op04.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[4] operation magneto.op05: parameter \"magneto.op05.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[5] operation magneto.op06: parameter \"magneto.op06.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[6] operation magneto.op07: parameter \"magneto.op07.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[7] operation magneto.op08: parameter \"magneto.op08.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[8] operation magneto.op09: parameter \"magneto.op09.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[9] operation magneto.op10: parameter \"magneto.op10.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[10] operation magneto.op11: parameter \"magneto.op11.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[11] operation magneto.op12: parameter \"magneto.op12.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[12] operation magneto.op13: parameter \"magneto.op13.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[13] operation magneto.op14: parameter \"magneto.op14.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[14] operation magneto.op15: parameter \"magneto.op15.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[15] operation magneto.op16: parameter \"magneto.op16.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[16] operation magneto.op17: parameter \"magneto.op17.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[17] operation magneto.op18: parameter \"magneto.op18.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[18] operation magneto.op19: parameter \"magneto.op19.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[19] operation magneto.op20: parameter \"magneto.op20.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[20] operation magneto.op21: parameter \"magneto.op21.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[21] operation magneto.op22: parameter \"magneto.op22.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[22] operation magneto.op23: parameter \"magneto.op23.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[23] operation magneto.op24: parameter \"magneto.op24.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[24] operation magneto.op25: parameter \"magneto.op25.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[25] operation magneto.op26: parameter \"magneto.op26.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[26] operation magneto.op27: parameter \"magneto.op27.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[27] operation magneto.op28: parameter \"magneto.op28.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[28] operation magneto.op29: parameter \"magneto.op29.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "supply[0].interval: unknown parameter id \"magneto.A.flywheel_supply.interval\" (not in magneto_A.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.A.flywheel_supply.batch\" (not in magneto_A.json, worker_performance.json)"
+                ]
+              }
+            },
+            "conservation": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.A.flywheel_stock.capacity\" (not in magneto_A.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.A.flywheel_stock.initial\" (not in magneto_A.json, worker_performance.json)",
+                  "buffers[1].capacity: unknown parameter id \"magneto.A.slide.wip_between_stations\" (not in magneto_A.json, worker_performance.json) [referenced in 28 places]",
+                  "stations[0] operation magneto.op01: parameter \"magneto.op01.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[1] operation magneto.op02: parameter \"magneto.op02.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[2] operation magneto.op03: parameter \"magneto.op03.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[3] operation magneto.op04: parameter \"magneto.op04.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[4] operation magneto.op05: parameter \"magneto.op05.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[5] operation magneto.op06: parameter \"magneto.op06.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[6] operation magneto.op07: parameter \"magneto.op07.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[7] operation magneto.op08: parameter \"magneto.op08.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[8] operation magneto.op09: parameter \"magneto.op09.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[9] operation magneto.op10: parameter \"magneto.op10.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[10] operation magneto.op11: parameter \"magneto.op11.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[11] operation magneto.op12: parameter \"magneto.op12.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[12] operation magneto.op13: parameter \"magneto.op13.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[13] operation magneto.op14: parameter \"magneto.op14.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[14] operation magneto.op15: parameter \"magneto.op15.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[15] operation magneto.op16: parameter \"magneto.op16.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[16] operation magneto.op17: parameter \"magneto.op17.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[17] operation magneto.op18: parameter \"magneto.op18.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[18] operation magneto.op19: parameter \"magneto.op19.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[19] operation magneto.op20: parameter \"magneto.op20.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[20] operation magneto.op21: parameter \"magneto.op21.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[21] operation magneto.op22: parameter \"magneto.op22.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[22] operation magneto.op23: parameter \"magneto.op23.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[23] operation magneto.op24: parameter \"magneto.op24.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[24] operation magneto.op25: parameter \"magneto.op25.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[25] operation magneto.op26: parameter \"magneto.op26.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[26] operation magneto.op27: parameter \"magneto.op27.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[27] operation magneto.op28: parameter \"magneto.op28.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[28] operation magneto.op29: parameter \"magneto.op29.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "supply[0].interval: unknown parameter id \"magneto.A.flywheel_supply.interval\" (not in magneto_A.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.A.flywheel_supply.batch\" (not in magneto_A.json, worker_performance.json)"
+                ]
+              }
+            },
+            "monotonicity_worker": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.A.flywheel_stock.capacity\" (not in magneto_A.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.A.flywheel_stock.initial\" (not in magneto_A.json, worker_performance.json)",
+                  "buffers[1].capacity: unknown parameter id \"magneto.A.slide.wip_between_stations\" (not in magneto_A.json, worker_performance.json) [referenced in 28 places]",
+                  "stations[0] operation magneto.op01: parameter \"magneto.op01.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[1] operation magneto.op02: parameter \"magneto.op02.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[2] operation magneto.op03: parameter \"magneto.op03.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[3] operation magneto.op04: parameter \"magneto.op04.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[4] operation magneto.op05: parameter \"magneto.op05.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[5] operation magneto.op06: parameter \"magneto.op06.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[6] operation magneto.op07: parameter \"magneto.op07.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[7] operation magneto.op08: parameter \"magneto.op08.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[8] operation magneto.op09: parameter \"magneto.op09.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[9] operation magneto.op10: parameter \"magneto.op10.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[10] operation magneto.op11: parameter \"magneto.op11.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[11] operation magneto.op12: parameter \"magneto.op12.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[12] operation magneto.op13: parameter \"magneto.op13.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[13] operation magneto.op14: parameter \"magneto.op14.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[14] operation magneto.op15: parameter \"magneto.op15.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[15] operation magneto.op16: parameter \"magneto.op16.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[16] operation magneto.op17: parameter \"magneto.op17.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[17] operation magneto.op18: parameter \"magneto.op18.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[18] operation magneto.op19: parameter \"magneto.op19.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[19] operation magneto.op20: parameter \"magneto.op20.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[20] operation magneto.op21: parameter \"magneto.op21.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[21] operation magneto.op22: parameter \"magneto.op22.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[22] operation magneto.op23: parameter \"magneto.op23.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[23] operation magneto.op24: parameter \"magneto.op24.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[24] operation magneto.op25: parameter \"magneto.op25.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[25] operation magneto.op26: parameter \"magneto.op26.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[26] operation magneto.op27: parameter \"magneto.op27.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[27] operation magneto.op28: parameter \"magneto.op28.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[28] operation magneto.op29: parameter \"magneto.op29.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "supply[0].interval: unknown parameter id \"magneto.A.flywheel_supply.interval\" (not in magneto_A.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.A.flywheel_supply.batch\" (not in magneto_A.json, worker_performance.json)"
+                ]
+              }
+            },
+            "monotonicity_supply": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.A.flywheel_stock.capacity\" (not in magneto_A.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.A.flywheel_stock.initial\" (not in magneto_A.json, worker_performance.json)",
+                  "buffers[1].capacity: unknown parameter id \"magneto.A.slide.wip_between_stations\" (not in magneto_A.json, worker_performance.json) [referenced in 28 places]",
+                  "stations[0] operation magneto.op01: parameter \"magneto.op01.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[1] operation magneto.op02: parameter \"magneto.op02.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[2] operation magneto.op03: parameter \"magneto.op03.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[3] operation magneto.op04: parameter \"magneto.op04.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[4] operation magneto.op05: parameter \"magneto.op05.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[5] operation magneto.op06: parameter \"magneto.op06.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[6] operation magneto.op07: parameter \"magneto.op07.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[7] operation magneto.op08: parameter \"magneto.op08.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[8] operation magneto.op09: parameter \"magneto.op09.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[9] operation magneto.op10: parameter \"magneto.op10.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[10] operation magneto.op11: parameter \"magneto.op11.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[11] operation magneto.op12: parameter \"magneto.op12.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[12] operation magneto.op13: parameter \"magneto.op13.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[13] operation magneto.op14: parameter \"magneto.op14.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[14] operation magneto.op15: parameter \"magneto.op15.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[15] operation magneto.op16: parameter \"magneto.op16.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[16] operation magneto.op17: parameter \"magneto.op17.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[17] operation magneto.op18: parameter \"magneto.op18.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[18] operation magneto.op19: parameter \"magneto.op19.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[19] operation magneto.op20: parameter \"magneto.op20.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[20] operation magneto.op21: parameter \"magneto.op21.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[21] operation magneto.op22: parameter \"magneto.op22.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[22] operation magneto.op23: parameter \"magneto.op23.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[23] operation magneto.op24: parameter \"magneto.op24.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[24] operation magneto.op25: parameter \"magneto.op25.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[25] operation magneto.op26: parameter \"magneto.op26.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[26] operation magneto.op27: parameter \"magneto.op27.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[27] operation magneto.op28: parameter \"magneto.op28.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[28] operation magneto.op29: parameter \"magneto.op29.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "supply[0].interval: unknown parameter id \"magneto.A.flywheel_supply.interval\" (not in magneto_A.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.A.flywheel_supply.batch\" (not in magneto_A.json, worker_performance.json)"
+                ]
+              }
+            },
+            "determinism_node": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.A.flywheel_stock.capacity\" (not in magneto_A.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.A.flywheel_stock.initial\" (not in magneto_A.json, worker_performance.json)",
+                  "buffers[1].capacity: unknown parameter id \"magneto.A.slide.wip_between_stations\" (not in magneto_A.json, worker_performance.json) [referenced in 28 places]",
+                  "stations[0] operation magneto.op01: parameter \"magneto.op01.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[1] operation magneto.op02: parameter \"magneto.op02.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[2] operation magneto.op03: parameter \"magneto.op03.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[3] operation magneto.op04: parameter \"magneto.op04.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[4] operation magneto.op05: parameter \"magneto.op05.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[5] operation magneto.op06: parameter \"magneto.op06.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[6] operation magneto.op07: parameter \"magneto.op07.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[7] operation magneto.op08: parameter \"magneto.op08.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[8] operation magneto.op09: parameter \"magneto.op09.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[9] operation magneto.op10: parameter \"magneto.op10.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[10] operation magneto.op11: parameter \"magneto.op11.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[11] operation magneto.op12: parameter \"magneto.op12.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[12] operation magneto.op13: parameter \"magneto.op13.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[13] operation magneto.op14: parameter \"magneto.op14.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[14] operation magneto.op15: parameter \"magneto.op15.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[15] operation magneto.op16: parameter \"magneto.op16.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[16] operation magneto.op17: parameter \"magneto.op17.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[17] operation magneto.op18: parameter \"magneto.op18.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[18] operation magneto.op19: parameter \"magneto.op19.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[19] operation magneto.op20: parameter \"magneto.op20.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[20] operation magneto.op21: parameter \"magneto.op21.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[21] operation magneto.op22: parameter \"magneto.op22.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[22] operation magneto.op23: parameter \"magneto.op23.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[23] operation magneto.op24: parameter \"magneto.op24.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[24] operation magneto.op25: parameter \"magneto.op25.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[25] operation magneto.op26: parameter \"magneto.op26.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[26] operation magneto.op27: parameter \"magneto.op27.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[27] operation magneto.op28: parameter \"magneto.op28.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "stations[28] operation magneto.op29: parameter \"magneto.op29.time_s\" is kind \"gap\" in magneto_A.json (no sourced or estimated value yet)",
+                  "supply[0].interval: unknown parameter id \"magneto.A.flywheel_supply.interval\" (not in magneto_A.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.A.flywheel_supply.batch\" (not in magneto_A.json, worker_performance.json)"
+                ]
+              }
+            },
+            "determinism_browser": {
+              "score": 0,
+              "detail": null
+            }
+          },
+          "magneto_B": {
+            "bottleneck": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+                  "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+                  "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+                  "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+                ]
+              }
+            },
+            "little": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+                  "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+                  "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+                  "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+                ]
+              }
+            },
+            "conservation": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+                  "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+                  "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+                  "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+                ]
+              }
+            },
+            "monotonicity_worker": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+                  "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+                  "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+                  "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+                ]
+              }
+            },
+            "monotonicity_supply": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+                  "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+                  "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+                  "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+                ]
+              }
+            },
+            "determinism_node": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+                  "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+                  "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+                  "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+                ]
+              }
+            },
+            "determinism_browser": {
+              "score": 0,
+              "detail": null
+            }
+          },
+          "magneto_B_early": {
+            "bottleneck": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].speed: unknown parameter id \"magneto.B.at_install.conveyor.speed\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+                  "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+                  "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+                  "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+                ]
+              }
+            },
+            "little": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].speed: unknown parameter id \"magneto.B.at_install.conveyor.speed\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+                  "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+                  "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+                  "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+                ]
+              }
+            },
+            "conservation": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].speed: unknown parameter id \"magneto.B.at_install.conveyor.speed\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+                  "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+                  "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+                  "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+                ]
+              }
+            },
+            "monotonicity_worker": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].speed: unknown parameter id \"magneto.B.at_install.conveyor.speed\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+                  "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+                  "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+                  "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+                ]
+              }
+            },
+            "monotonicity_supply": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].speed: unknown parameter id \"magneto.B.at_install.conveyor.speed\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+                  "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+                  "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+                  "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+                ]
+              }
+            },
+            "determinism_node": {
+              "score": 0,
+              "detail": {
+                "errors": [
+                  "workerPerformance.pace: parameter \"worker.both.pace.factor\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.spread: parameter \"worker.both.variability.spread\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "workerPerformance.allowance: parameter \"worker.both.allowance.share\" is kind \"gap\" in worker_performance.json (no sourced or estimated value yet)",
+                  "buffers[0].capacity: unknown parameter id \"magneto.B.flywheel_stock.capacity\" (not in magneto_B.json, worker_performance.json)",
+                  "buffers[0].initial: unknown parameter id \"magneto.B.flywheel_stock.initial\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].speed: unknown parameter id \"magneto.B.at_install.conveyor.speed\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].pitch: unknown parameter id \"magneto.B.flywheel.pitch\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].length: unknown parameter id \"magneto.B.line.length\" (not in magneto_B.json, worker_performance.json)",
+                  "transport[0].incompletePolicy: \"pending\": a decision is needed (what happens when work is not finished when the unit leaves the zone)",
+                  "stations[0] operation magneto.B.op_all: parameter \"magneto.B.op_all.time_s\" is kind \"gap\" in magneto_B.json (no sourced or estimated value yet)",
+                  "stations[0].position.at: unknown parameter id \"magneto.B.st_all.zone_start\" (not in magneto_B.json, worker_performance.json)",
+                  "stations[0].position.zone: unknown parameter id \"magneto.B.st_all.zone_length\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].interval: unknown parameter id \"magneto.B.flywheel_supply.interval\" (not in magneto_B.json, worker_performance.json)",
+                  "supply[0].batch: unknown parameter id \"magneto.B.flywheel_supply.batch\" (not in magneto_B.json, worker_performance.json)"
+                ]
+              }
+            },
+            "determinism_browser": {
+              "score": 0,
+              "detail": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "check": 4,
+      "name": "Lifelike visuals",
+      "score": 0,
+      "pass": false,
+      "status": "not_run",
+      "reason": "not run: no docs/qa/round-01.visual.json (critic rubric and blind test not done; no 3D world yet)",
+      "failures": [],
+      "details": null
+    },
+    {
+      "check": 5,
+      "name": "Interaction",
+      "score": 0,
+      "pass": false,
+      "status": "not_run",
+      "reason": "not built: no ui/ directory",
+      "failures": [],
+      "details": null
+    },
+    {
+      "check": 6,
+      "name": "Performance",
+      "score": 0,
+      "pass": false,
+      "status": "not_run",
+      "reason": "not built: no 3D client and no perf run output",
+      "failures": [],
+      "details": null
+    },
+    {
+      "check": 7,
+      "name": "Sourcing",
+      "score": 73.83966244725738,
+      "pass": false,
+      "status": "scored",
+      "failures": [
+        "62 of 97 parameter references in scenarios do not resolve to a sourced or estimated value (gaps or missing ids; listed in details)"
+      ],
+      "details": {
+        "items": {
+          "total": 237,
+          "passed": 175
+        },
+        "scenarioRefs": {
+          "total": 97,
+          "resolved": 35,
+          "rows": [
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.shift.hours_per_day",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "worker.both.pace.factor",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "worker.both.variability.spread",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "worker.both.allowance.share",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op01.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op02.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op03.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op04.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op05.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op06.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op07.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op08.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op09.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op10.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op11.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op12.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op13.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op14.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op15.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op16.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op17.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op18.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op19.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op20.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op21.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op22.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op23.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op24.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op25.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op26.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op27.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op28.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op29.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.flywheel_stock.capacity",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.flywheel_stock.initial",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.slide.wip_between_stations",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.flywheel_supply.interval",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.flywheel_supply.batch",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op01.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op02.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op03.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op04.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op05.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op06.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op07.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op08.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op09.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op10.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op11.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op12.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op13.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op14.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op15.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op16.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op17.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op18.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op19.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op20.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op21.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op22.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op23.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op24.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op25.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op26.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op27.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op28.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op29.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.shift.hours_per_day",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "worker.both.pace.factor",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "worker.both.variability.spread",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "worker.both.allowance.share",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.conveyor.speed",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.flywheel.pitch",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.line.length",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.op_all.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st_all.zone_start",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st_all.zone_length",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.flywheel_stock.capacity",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.flywheel_stock.initial",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.flywheel_supply.interval",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.flywheel_supply.batch",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.op_all.time_s",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.shift.hours_per_day",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "worker.both.pace.factor",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "worker.both.variability.spread",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "worker.both.allowance.share",
+              "status": "gap",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.at_install.conveyor.speed",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.flywheel.pitch",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.line.length",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.crew.total_at_install",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.st_all.zone_start",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.st_all.zone_length",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.flywheel_stock.capacity",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.flywheel_stock.initial",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.flywheel_supply.interval",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.flywheel_supply.batch",
+              "status": "unknown id (not in any table yet)",
+              "ok": false
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.op_all.time_s",
+              "status": "gap",
+              "ok": false
+            }
+          ]
+        },
+        "tableSources": {
+          "total": 139,
+          "resolved": 139
+        },
+        "conflictEntries": [
+          {
+            "id": "D001",
+            "sources": [
+              "S001",
+              "S010"
+            ],
+            "ok": true
+          }
+        ],
+        "decisionEntriesClassified": [
+          {
+            "id": "D000",
+            "conflict": false,
+            "sources": []
+          },
+          {
+            "id": "D002",
+            "conflict": false,
+            "sources": [
+              "S001"
+            ]
+          },
+          {
+            "id": "D003",
+            "conflict": false,
+            "sources": []
+          },
+          {
+            "id": "D001",
+            "conflict": true,
+            "sources": [
+              "S001",
+              "S010"
+            ]
+          },
+          {
+            "id": "D004",
+            "conflict": false,
+            "sources": [
+              "S001"
+            ]
+          },
+          {
+            "id": "D005",
+            "conflict": false,
+            "sources": []
+          },
+          {
+            "id": "D006",
+            "conflict": false,
+            "sources": []
+          }
+        ],
+        "gapsUsedByScenarios": {
+          "magneto_A": [
+            "worker.both.pace.factor",
+            "worker.both.variability.spread",
+            "worker.both.allowance.share",
+            "magneto.op01.time_s",
+            "magneto.op02.time_s",
+            "magneto.op03.time_s",
+            "magneto.op04.time_s",
+            "magneto.op05.time_s",
+            "magneto.op06.time_s",
+            "magneto.op07.time_s",
+            "magneto.op08.time_s",
+            "magneto.op09.time_s",
+            "magneto.op10.time_s",
+            "magneto.op11.time_s",
+            "magneto.op12.time_s",
+            "magneto.op13.time_s",
+            "magneto.op14.time_s",
+            "magneto.op15.time_s",
+            "magneto.op16.time_s",
+            "magneto.op17.time_s",
+            "magneto.op18.time_s",
+            "magneto.op19.time_s",
+            "magneto.op20.time_s",
+            "magneto.op21.time_s",
+            "magneto.op22.time_s",
+            "magneto.op23.time_s",
+            "magneto.op24.time_s",
+            "magneto.op25.time_s",
+            "magneto.op26.time_s",
+            "magneto.op27.time_s",
+            "magneto.op28.time_s",
+            "magneto.op29.time_s"
+          ],
+          "magneto_B": [
+            "worker.both.pace.factor",
+            "worker.both.variability.spread",
+            "worker.both.allowance.share",
+            "magneto.B.op_all.time_s"
+          ],
+          "magneto_B_early": [
+            "worker.both.pace.factor",
+            "worker.both.variability.spread",
+            "worker.both.allowance.share",
+            "magneto.B.op_all.time_s"
+          ]
+        },
+        "shares": {
+          "allTables": {
+            "entries": 244,
+            "byKind": {
+              "sourced": 131,
+              "gap": 105,
+              "derived": 2,
+              "estimate": 6
+            },
+            "estimateShareOfAll": 0.02459016393442623,
+            "estimateShareOfValued": 0.04316546762589928,
+            "derivedShareOfValued": 0.014388489208633094
+          },
+          "usedByScenarios": {
+            "entries": 67,
+            "byKind": {
+              "sourced": 34,
+              "gap": 33
+            },
+            "estimateShareOfAll": 0,
+            "estimateShareOfValued": 0,
+            "derivedShareOfValued": 0
+          }
+        },
+        "sourceIdsKnown": 39,
+        "leakage": {
+          "pass": false,
+          "hits": [
+            {
+              "file": "sim/params/magneto_A.json",
+              "line": 113,
+              "kind": "value",
+              "pattern": "1,188",
+              "excerpt": "\"quote\": \"the 29 men began turning out 132 magneto assemblies per hour, or 1,188 per 9-hour day,\","
+            },
+            {
+              "file": "sim/params/magneto_A.json",
+              "line": 113,
+              "kind": "text",
+              "pattern": "1,188",
+              "excerpt": "\"quote\": \"the 29 men began turning out 132 magneto assemblies per hour, or 1,188 per 9-hour day,\","
+            },
+            {
+              "file": "sim/params/magneto_A.json",
+              "line": 113,
+              "kind": "text",
+              "pattern": "132 magneto",
+              "excerpt": "\"quote\": \"the 29 men began turning out 132 magneto assemblies per hour, or 1,188 per 9-hour day,\","
+            }
+          ],
+          "filesScanned": 36,
+          "valuePatterns": [
+            "1188",
+            "1,188",
+            "13.17",
+            "27.27",
+            "1175",
+            "1,175",
+            "7.35",
+            "24.51",
+            "1335",
+            "1,335",
+            "5.03",
+            "21.57"
+          ],
+          "textPatterns": 36
+        }
+      }
+    }
+  ]
+}
