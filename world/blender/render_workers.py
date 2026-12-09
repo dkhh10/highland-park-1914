@@ -172,6 +172,32 @@ def sheet_clips(names, fname):
     rr.save_rgb(rr.sheet(tiles, 6), os.path.join(OUT, fname))
 
 
+def sheet_hands():
+    """Close-ups of the grip poses (b1): relaxed, pinch, power on the brace, flat palm, hook."""
+    sk, sol, arr = body("b1")
+    clips = {c.name: c for c in cc.make_clips(sk, ctx)}
+    st = cs.decode("magneto.w3")
+    picks = [("idle.stand", 1.0, "R", "RELAXED"), ("place.small_part.h35", 1.5, "R", "PINCH (PART)"),
+             ("place.small_part.h35", 4.0, "L", "FLAT (RIM)"), ("fasten.brace.bolt.h35", 2.0, "R", "POWER (CRANK)"),
+             ("fasten.brace.bolt.h35", 2.0, "L", "POWER (HEAD)"), ("place.heavy_part.load.h35", 2.5, "L", "HOOK (FLYWHEEL)"),
+             ("fasten.wrench.h35", 0.6, "R", "POWER (WRENCH)"), ("wait.h35", 1.5, "R", "ON THE RAIL")]
+    tiles = []
+    for nm, t, s, lab in picks:
+        c = clips[nm]
+        ts, poses, vis, _ = cb.sample(sk, sol, c, 15)
+        i = min(range(len(ts)), key=lambda k: abs(ts[k] - t))
+        P = poses[i]
+        rr.reset()
+        rr.add_worker("w", arr, sk, P, styled(st, "b1"))
+        scene_props(c, P, vis[i])
+        h = P["hand_" + s].translation
+        sg = cr.side_sign(s)
+        cam = h + Vector((sg * 0.28, -0.30, 0.16))
+        img = tile((360, 300), tuple(cam), tuple(h), lens=50)
+        tiles.append(rr.label(img, "%s %s" % (lab, s), scale=1))
+    rr.save_rgb(rr.sheet(tiles, 4), os.path.join(OUT, "hands.png"))
+
+
 def photo_crop(h_out):
     img = bpy.data.images.load(PHOTO)
     w, h = img.size
@@ -315,6 +341,8 @@ def main():
                                  "fasten.geared_driver.bolt", "fasten.geared_driver.screw", "fasten.wrench",
                                  "push.slide", "work.generic")]
             sheet_clips(["%s.%s" % (n, hk) for n in names], "clips_%s.png" % hk)
+    if run("hands"):
+        sheet_hands()
     if run("pair"):
         sheet_pair()
     if run("cameras"):
