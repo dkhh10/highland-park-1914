@@ -76,7 +76,24 @@ try {
     // Let pending GPU uploads settle: a few frames after the last state change.
     // (A string, not a function: tsx would inject its __name helper into a named inner function.)
     await page.evaluate("new Promise((ok) => { let n = 0; const f = () => (++n >= 12 ? ok(null) : requestAnimationFrame(f)); requestAnimationFrame(f); })");
+    // The final pose must be the camera file's (QA round 04, C1: a first-load default pose used to
+    // override the matched camera while the sidecar still named it). Checked before and after the shot.
+    const checkPose = async (when: string) => {
+      const cp = (await page.evaluate(() => window.__hp.cameraPose())) as { mode: string; position: number[]; yaw: number; pitch: number; hfovDeg: number | null; matched: { id: string; position: number[]; yaw: number; pitch: number; hfovDeg: number } | null };
+      if (camera) {
+        const m = cp.matched;
+        const dPos = m ? Math.hypot(cp.position[0] - m.position[0], cp.position[1] - m.position[1], cp.position[2] - m.position[2]) : Infinity;
+        const dAng = m ? Math.max(Math.abs(Math.atan2(Math.sin(cp.yaw - m.yaw), Math.cos(cp.yaw - m.yaw))), Math.abs(cp.pitch - m.pitch)) : Infinity;
+        const dFov = m && cp.hfovDeg !== null ? Math.abs(cp.hfovDeg - m.hfovDeg) : Infinity;
+        if (cp.mode !== "matched" || !m || m.id !== camera || dPos > 1e-3 || dAng > 1e-4 || dFov > 1e-3) {
+          throw new Error(`render ${name}: camera pose ${when} the screenshot is not ${camera}: mode ${cp.mode}, matched ${m?.id ?? "none"}, |dp| ${dPos.toFixed(4)} m, |dang| ${dAng.toFixed(5)} rad, |dfov| ${dFov.toFixed(4)} deg`);
+        }
+      }
+      return cp;
+    };
+    await checkPose("before");
     const png = await page.locator("canvas#world").screenshot({ type: "png" });
+    const poseAfter = await checkPose("after");
     const h = createHash("sha256").update(png).digest("hex");
     hashes.push(h);
     if (r === 0) {
@@ -86,7 +103,7 @@ try {
       const sc = info.scene as { gaps: string[]; assetErrors: string[]; units: number; workers: number; unitStages: Record<string, number> };
       meta = {
         camera, pose, state, seed, tSec, mode, width, height, tier, browser: how,
-        simNowMs: info.now, stateHash, renderer: info.render, cameraState: info.cam,
+        simNowMs: info.now, stateHash, renderer: info.render, cameraState: info.cam, cameraPose: poseAfter, cameraPoseVerified: !!camera,
         units: sc.units, workers: sc.workers, unitStages: sc.unitStages, gaps: sc.gaps, assetErrors: sc.assetErrors, pageErrors: errors,
         pngSha256: h,
       };
