@@ -2,8 +2,22 @@
   "schema": "layout/0.1",
   "scenario": "magneto_A",
   "state": "A",
-  "building": "bldg.A.transmission_assembly",
-  "buildingNote": "Building id as in the world_scene.md example; to be reconciled with world/layout/plant.json (environment builder). The Feb 1914 plan's only TRANSMISSION ASSEMBLY bay is X 503-627, Y 133-170 (architecture.md sec. on the magneto line); the magneto line is not labelled on that plan.",
+  "building": "bldg.shop.transmission_assembly",
+  "buildingNote": "Department id per world_scene.md sec.12 and world/layout/plant.json. The Feb 1914 plan's only TRANSMISSION ASSEMBLY bay is X 503-627, Y 133-170; the magneto line is not labelled on that plan. Same place in both states (docs/research/magneto_location.md sec.3: rebuilt in place, S001 p.109 caption).",
+  "sides": {
+    "workingSide": "N",
+    "partsSide": "S",
+    "facing": "S",
+    "source": "S107",
+    "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+    "confidence": "medium",
+    "reasoning": [
+      "Both 1913 views show the men on one side of the low line and the deep parts troughs on the other, under the heavy edge pipe on the camera side (R001 lower half; R108 lower left). docs/research/magneto_inputs_review.md sec.3 reads the same: 'far side only; parts troughs on the near side'.",
+      "Both cameras look downstream, i.e. east: R108's caption says 'the work is moving toward the back of the picture', and in R001 the bare flywheel is nearest and the magnets are added further on; the 1914 drive and finished racks are at the east end (S001 p.110), and the line was rebuilt in place (S001 p.109).",
+      "Looking east with the near line at the lower left and the vanishing point at the right (both photos) puts the camera SOUTH of the line, so the troughs (camera side) are SOUTH and the men work from the NORTH, facing south. The environment builder's matched cameras (world/cameras/R001.json, R108.json) reached the same geometry independently.",
+      "Reach: the troughs are across the line from the men (about 0.55 m from the line axis to the trough centre on the far side). On the 27 in line the men stoop over the wheel to reach them, as R001 shows (man in the knitted cap); the crowd clips must reach across, not to their own side."
+    ]
+  },
   "transports": [
     {
       "id": "magneto.A.line",
@@ -34,11 +48,11 @@
   "stations": [
     {
       "id": "magneto.A.st01",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -48,16 +62,18 @@
         },
         "index": 0.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st02",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -67,16 +83,18 @@
         },
         "index": 1.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st03",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -86,16 +104,18 @@
         },
         "index": 2.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st04",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -105,16 +125,18 @@
         },
         "index": 3.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st05",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -124,16 +146,18 @@
         },
         "index": 4.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st06",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -143,16 +167,18 @@
         },
         "index": 5.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st07",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -162,16 +188,18 @@
         },
         "index": 6.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st08",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -181,16 +209,18 @@
         },
         "index": 7.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st09",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -200,16 +230,18 @@
         },
         "index": 8.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st10",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -219,16 +251,18 @@
         },
         "index": 9.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st11",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -238,16 +272,18 @@
         },
         "index": 10.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st12",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -257,16 +293,18 @@
         },
         "index": 11.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st13",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -276,16 +314,18 @@
         },
         "index": 12.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st14",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -295,16 +335,18 @@
         },
         "index": 13.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st15",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -314,16 +356,18 @@
         },
         "index": 14.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st16",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -333,16 +377,18 @@
         },
         "index": 15.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st17",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -352,16 +398,18 @@
         },
         "index": 16.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st18",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -371,16 +419,18 @@
         },
         "index": 17.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st19",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -390,16 +440,18 @@
         },
         "index": 18.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st20",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -409,16 +461,18 @@
         },
         "index": 19.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st21",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -428,16 +482,18 @@
         },
         "index": 20.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st22",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -447,16 +503,18 @@
         },
         "index": 21.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st23",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -466,16 +524,18 @@
         },
         "index": 22.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st24",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -485,16 +545,18 @@
         },
         "index": 23.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st25",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -504,16 +566,18 @@
         },
         "index": 24.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st26",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -523,16 +587,18 @@
         },
         "index": 25.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st27",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -542,16 +608,18 @@
         },
         "index": 26.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st28",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -561,16 +629,18 @@
         },
         "index": 27.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     },
     {
       "id": "magneto.A.st29",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.5
       },
-      "facing": "N",
+      "facing": "S",
       "along": {
         "base": {
           "ft": 4.0
@@ -580,8 +650,10 @@
         },
         "index": 28.5
       },
-      "source": "estimate",
-      "reason": "one side worked (magneto.A.workers.side_of_line, S001 p.19 photo); which side faced which compass point is unknown; men stand 22 in apart (param) from a 4 ft entry end (magneto_estimates.md sec.6)"
+      "source": "S107",
+      "locator": "NARA 1633486 (R001) and S001 p.19 (R108)",
+      "confidence": "medium",
+      "note": "working side north from the photographs (layout 'sides'); men stand 22 in apart (param) from a 4 ft entry end (estimate, magneto_estimates.md sec.6)"
     }
   ],
   "buffers": [
@@ -629,7 +701,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip02_03",
@@ -648,7 +720,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip03_04",
@@ -667,7 +739,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip04_05",
@@ -686,7 +758,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip05_06",
@@ -705,7 +777,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip06_07",
@@ -724,7 +796,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip07_08",
@@ -743,7 +815,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip08_09",
@@ -762,7 +834,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip09_10",
@@ -781,7 +853,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip10_11",
@@ -800,7 +872,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip11_12",
@@ -819,7 +891,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip12_13",
@@ -838,7 +910,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip13_14",
@@ -857,7 +929,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip14_15",
@@ -876,7 +948,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip15_16",
@@ -895,7 +967,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip16_17",
@@ -914,7 +986,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip17_18",
@@ -933,7 +1005,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip18_19",
@@ -952,7 +1024,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip19_20",
@@ -971,7 +1043,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip20_21",
@@ -990,7 +1062,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip21_22",
@@ -1009,7 +1081,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip22_23",
@@ -1028,7 +1100,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip23_24",
@@ -1047,7 +1119,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip24_25",
@@ -1066,7 +1138,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip25_26",
@@ -1085,7 +1157,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip26_27",
@@ -1104,7 +1176,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip27_28",
@@ -1123,7 +1195,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     },
     {
       "id": "magneto.A.wip28_29",
@@ -1142,7 +1214,7 @@
         "param": "magneto.A.work.min_pitch"
       },
       "source": "estimate",
-      "reason": "flywheels wait on the rails between two men (R001: wheels touching)"
+      "reason": "flywheels wait on the flat-bar rails between two men (R001: wheels touching); the rails are continuous, so any spacing down to min_pitch fits"
     }
   ],
   "props": [
@@ -1154,9 +1226,9 @@
         "Y": 151.5,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft",
+      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
       "param": "magneto.A.line.pipe_leg_spacing"
     },
     {
@@ -1164,18 +1236,18 @@
       "asset": "prop.bin.trough",
       "at": {
         "X": 532.75,
-        "Y": 152.667,
-        "Z": 1.75
+        "Y": 150.333,
+        "Z": 1.917
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "attach": {
         "to": "magneto.A.prop.bay01",
         "socket": "bin"
       },
       "source": "S107",
-      "locator": "NARA 1633486 lower half; magneto.A.parts.bin_layout",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one trough per bay under the rail on the side away from the men; fill not simulated (scenario note: bins assumed never empty)"
+      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
     },
     {
       "id": "magneto.A.prop.bay02",
@@ -1185,9 +1257,9 @@
         "Y": 151.5,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft",
+      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
       "param": "magneto.A.line.pipe_leg_spacing"
     },
     {
@@ -1195,18 +1267,18 @@
       "asset": "prop.bin.trough",
       "at": {
         "X": 538.25,
-        "Y": 152.667,
-        "Z": 1.75
+        "Y": 150.333,
+        "Z": 1.917
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "attach": {
         "to": "magneto.A.prop.bay02",
         "socket": "bin"
       },
       "source": "S107",
-      "locator": "NARA 1633486 lower half; magneto.A.parts.bin_layout",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one trough per bay under the rail on the side away from the men; fill not simulated (scenario note: bins assumed never empty)"
+      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
     },
     {
       "id": "magneto.A.prop.bay03",
@@ -1216,9 +1288,9 @@
         "Y": 151.5,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft",
+      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
       "param": "magneto.A.line.pipe_leg_spacing"
     },
     {
@@ -1226,18 +1298,18 @@
       "asset": "prop.bin.trough",
       "at": {
         "X": 543.75,
-        "Y": 152.667,
-        "Z": 1.75
+        "Y": 150.333,
+        "Z": 1.917
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "attach": {
         "to": "magneto.A.prop.bay03",
         "socket": "bin"
       },
       "source": "S107",
-      "locator": "NARA 1633486 lower half; magneto.A.parts.bin_layout",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one trough per bay under the rail on the side away from the men; fill not simulated (scenario note: bins assumed never empty)"
+      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
     },
     {
       "id": "magneto.A.prop.bay04",
@@ -1247,9 +1319,9 @@
         "Y": 151.5,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft",
+      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
       "param": "magneto.A.line.pipe_leg_spacing"
     },
     {
@@ -1257,18 +1329,18 @@
       "asset": "prop.bin.trough",
       "at": {
         "X": 549.25,
-        "Y": 152.667,
-        "Z": 1.75
+        "Y": 150.333,
+        "Z": 1.917
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "attach": {
         "to": "magneto.A.prop.bay04",
         "socket": "bin"
       },
       "source": "S107",
-      "locator": "NARA 1633486 lower half; magneto.A.parts.bin_layout",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one trough per bay under the rail on the side away from the men; fill not simulated (scenario note: bins assumed never empty)"
+      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
     },
     {
       "id": "magneto.A.prop.bay05",
@@ -1278,9 +1350,9 @@
         "Y": 151.5,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft",
+      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
       "param": "magneto.A.line.pipe_leg_spacing"
     },
     {
@@ -1288,18 +1360,18 @@
       "asset": "prop.bin.trough",
       "at": {
         "X": 554.75,
-        "Y": 152.667,
-        "Z": 1.75
+        "Y": 150.333,
+        "Z": 1.917
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "attach": {
         "to": "magneto.A.prop.bay05",
         "socket": "bin"
       },
       "source": "S107",
-      "locator": "NARA 1633486 lower half; magneto.A.parts.bin_layout",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one trough per bay under the rail on the side away from the men; fill not simulated (scenario note: bins assumed never empty)"
+      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
     },
     {
       "id": "magneto.A.prop.bay06",
@@ -1309,9 +1381,9 @@
         "Y": 151.5,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft",
+      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
       "param": "magneto.A.line.pipe_leg_spacing"
     },
     {
@@ -1319,18 +1391,18 @@
       "asset": "prop.bin.trough",
       "at": {
         "X": 560.25,
-        "Y": 152.667,
-        "Z": 1.75
+        "Y": 150.333,
+        "Z": 1.917
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "attach": {
         "to": "magneto.A.prop.bay06",
         "socket": "bin"
       },
       "source": "S107",
-      "locator": "NARA 1633486 lower half; magneto.A.parts.bin_layout",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one trough per bay under the rail on the side away from the men; fill not simulated (scenario note: bins assumed never empty)"
+      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
     },
     {
       "id": "magneto.A.prop.bay07",
@@ -1340,9 +1412,9 @@
         "Y": 151.5,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft",
+      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
       "param": "magneto.A.line.pipe_leg_spacing"
     },
     {
@@ -1350,18 +1422,18 @@
       "asset": "prop.bin.trough",
       "at": {
         "X": 565.75,
-        "Y": 152.667,
-        "Z": 1.75
+        "Y": 150.333,
+        "Z": 1.917
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "attach": {
         "to": "magneto.A.prop.bay07",
         "socket": "bin"
       },
       "source": "S107",
-      "locator": "NARA 1633486 lower half; magneto.A.parts.bin_layout",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one trough per bay under the rail on the side away from the men; fill not simulated (scenario note: bins assumed never empty)"
+      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
     },
     {
       "id": "magneto.A.prop.bay08",
@@ -1371,9 +1443,9 @@
         "Y": 151.5,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft",
+      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
       "param": "magneto.A.line.pipe_leg_spacing"
     },
     {
@@ -1381,18 +1453,18 @@
       "asset": "prop.bin.trough",
       "at": {
         "X": 571.25,
-        "Y": 152.667,
-        "Z": 1.75
+        "Y": 150.333,
+        "Z": 1.917
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "attach": {
         "to": "magneto.A.prop.bay08",
         "socket": "bin"
       },
       "source": "S107",
-      "locator": "NARA 1633486 lower half; magneto.A.parts.bin_layout",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one trough per bay under the rail on the side away from the men; fill not simulated (scenario note: bins assumed never empty)"
+      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
     },
     {
       "id": "magneto.A.prop.bay09",
@@ -1402,9 +1474,9 @@
         "Y": 151.5,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft",
+      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
       "param": "magneto.A.line.pipe_leg_spacing"
     },
     {
@@ -1412,18 +1484,18 @@
       "asset": "prop.bin.trough",
       "at": {
         "X": 576.75,
-        "Y": 152.667,
-        "Z": 1.75
+        "Y": 150.333,
+        "Z": 1.917
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "attach": {
         "to": "magneto.A.prop.bay09",
         "socket": "bin"
       },
       "source": "S107",
-      "locator": "NARA 1633486 lower half; magneto.A.parts.bin_layout",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one trough per bay under the rail on the side away from the men; fill not simulated (scenario note: bins assumed never empty)"
+      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
     },
     {
       "id": "magneto.A.prop.bay10",
@@ -1433,9 +1505,9 @@
         "Y": 151.5,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft",
+      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
       "param": "magneto.A.line.pipe_leg_spacing"
     },
     {
@@ -1443,18 +1515,18 @@
       "asset": "prop.bin.trough",
       "at": {
         "X": 582.25,
-        "Y": 152.667,
-        "Z": 1.75
+        "Y": 150.333,
+        "Z": 1.917
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "attach": {
         "to": "magneto.A.prop.bay10",
         "socket": "bin"
       },
       "source": "S107",
-      "locator": "NARA 1633486 lower half; magneto.A.parts.bin_layout",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one trough per bay under the rail on the side away from the men; fill not simulated (scenario note: bins assumed never empty)"
+      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
     },
     {
       "id": "magneto.A.prop.bay11",
@@ -1464,9 +1536,9 @@
         "Y": 151.5,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft",
+      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
       "param": "magneto.A.line.pipe_leg_spacing"
     },
     {
@@ -1474,18 +1546,18 @@
       "asset": "prop.bin.trough",
       "at": {
         "X": 587.75,
-        "Y": 152.667,
-        "Z": 1.75
+        "Y": 150.333,
+        "Z": 1.917
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "attach": {
         "to": "magneto.A.prop.bay11",
         "socket": "bin"
       },
       "source": "S107",
-      "locator": "NARA 1633486 lower half; magneto.A.parts.bin_layout",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one trough per bay under the rail on the side away from the men; fill not simulated (scenario note: bins assumed never empty)"
+      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
     },
     {
       "id": "magneto.A.prop.end_w",
@@ -1507,7 +1579,7 @@
         "Y": 151.5,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 180.0,
       "source": "estimate",
       "reason": "slide end with stop"
     },
@@ -1516,19 +1588,19 @@
       "asset": "prop.bench.work",
       "at": {
         "X": 538.583,
-        "Y": 145.5,
+        "Y": 156.0,
         "Z": 0.0
       },
       "rotZ": 0.0,
       "source": "estimate",
-      "reason": "magnets came on boards in fitting order (magneto.A.magnet.supply_form, 1922-25 sources); where the boards stood on the line is not shown in R001 (magnets are not seen in the bins)"
+      "reason": "magnets came on boards in fitting order (magneto.A.magnet.supply_form, 1922-25 sources); where the boards stood on the 1913 line is not shown in R001 (magnets are not seen in the troughs); a bench behind the magnet men"
     },
     {
       "id": "magneto.A.prop.board01",
       "asset": "prop.board.magnets16",
       "at": {
         "X": 536.75,
-        "Y": 145.5,
+        "Y": 155.4,
         "Z": 2.837
       },
       "rotZ": 0.0,
@@ -1544,7 +1616,7 @@
       "asset": "prop.board.magnets16",
       "at": {
         "X": 538.583,
-        "Y": 145.5,
+        "Y": 155.4,
         "Z": 2.837
       },
       "rotZ": 0.0,
@@ -1560,7 +1632,7 @@
       "asset": "prop.board.magnets16",
       "at": {
         "X": 540.417,
-        "Y": 145.5,
+        "Y": 155.4,
         "Z": 2.837
       },
       "rotZ": 0.0,
@@ -1576,7 +1648,7 @@
       "asset": "prop.board.magnets16",
       "at": {
         "X": 542.25,
-        "Y": 145.5,
+        "Y": 155.4,
         "Z": 2.837
       },
       "rotZ": 0.0,
@@ -1591,44 +1663,44 @@
       "id": "magneto.A.prop.tote01",
       "asset": "prop.box.tote",
       "at": {
-        "X": 542.0,
-        "Y": 155.0,
+        "X": 550.0,
+        "Y": 148.0,
         "Z": 0.0
       },
       "rotZ": 0.0,
       "source": "estimate",
-      "reason": "stock boxes for refilling the troughs; R001 background"
+      "reason": "stock boxes for refilling the troughs, on the parts side; R001 background shows wooden boxes"
     },
     {
       "id": "magneto.A.prop.tote02",
       "asset": "prop.box.tote",
       "at": {
-        "X": 558.0,
-        "Y": 155.0,
+        "X": 564.0,
+        "Y": 148.0,
         "Z": 0.0
       },
       "rotZ": 0.0,
       "source": "estimate",
-      "reason": "stock boxes for refilling the troughs; R001 background"
+      "reason": "stock boxes for refilling the troughs, on the parts side; R001 background shows wooden boxes"
     },
     {
       "id": "magneto.A.prop.tote03",
       "asset": "prop.box.tote",
       "at": {
-        "X": 574.0,
-        "Y": 155.0,
+        "X": 578.0,
+        "Y": 148.0,
         "Z": 0.0
       },
       "rotZ": 0.0,
       "source": "estimate",
-      "reason": "stock boxes for refilling the troughs; R001 background"
+      "reason": "stock boxes for refilling the troughs, on the parts side; R001 background shows wooden boxes"
     },
     {
       "id": "magneto.A.prop.skid01",
       "asset": "prop.skid.flywheel",
       "at": {
         "X": 526.0,
-        "Y": 149.5,
+        "Y": 152.0,
         "Z": 0.0
       },
       "rotZ": 90.0,
@@ -1640,7 +1712,7 @@
       "asset": "prop.skid.flywheel",
       "at": {
         "X": 526.0,
-        "Y": 153.5,
+        "Y": 155.5,
         "Z": 0.0
       },
       "rotZ": 90.0,
@@ -1652,7 +1724,7 @@
       "asset": "prop.skid.flywheel",
       "at": {
         "X": 522.5,
-        "Y": 149.5,
+        "Y": 152.0,
         "Z": 0.0
       },
       "rotZ": 90.0,
@@ -1664,7 +1736,7 @@
       "asset": "prop.skid.flywheel",
       "at": {
         "X": 522.5,
-        "Y": 153.5,
+        "Y": 155.5,
         "Z": 0.0
       },
       "rotZ": 90.0,
@@ -1675,26 +1747,26 @@
       "id": "magneto.A.prop.rack01",
       "asset": "prop.rack.magneto_finished",
       "at": {
-        "X": 587.5,
-        "Y": 155.5,
+        "X": 587.0,
+        "Y": 156.0,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "R004: racks stacked with light round parts at the east end, right of the line (here: north side, facing the line); count and form not resolvable",
+      "reason": "R004: racks stacked high with light round parts at the east end, right of the line looking west = north, the working side (sides.reasoning); count and form not resolvable",
       "photoRef": "R004"
     },
     {
       "id": "magneto.A.prop.rack02",
       "asset": "prop.rack.magneto_finished",
       "at": {
-        "X": 582.0,
-        "Y": 155.5,
+        "X": 580.0,
+        "Y": 156.0,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "R004: racks stacked with light round parts at the east end, right of the line (here: north side, facing the line); count and form not resolvable",
+      "reason": "R004: racks stacked high with light round parts at the east end, right of the line looking west = north, the working side (sides.reasoning); count and form not resolvable",
       "photoRef": "R004"
     },
     {
@@ -1714,7 +1786,7 @@
       "asset": "prop.truck.platform",
       "at": {
         "X": 598.5,
-        "Y": 148.5,
+        "Y": 159.5,
         "Z": 0.0
       },
       "rotZ": 90.0,

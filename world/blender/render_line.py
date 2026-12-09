@@ -32,7 +32,11 @@ def load_asset(aid):
         return _cache[aid]
     cls = aid.split(".")[0]
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(REPO, "assets", cls, aid + ".glb"))
+    # raw Blender export if present (git-ignored, written by build_magneto.py); the shipped
+    # file is Meshopt-compressed (world/tools/pack_mach.ts)
+    src = os.path.join(REPO, "assets", cls, "src", aid + ".glb")
+    path = src if os.path.exists(src) else os.path.join(REPO, "assets", cls, aid + ".glb")
+    bpy.ops.import_scene.gltf(filepath=path)
     new = [o for o in bpy.data.objects if o not in before]
     bpy.context.view_layer.update()
     keep = []
@@ -119,10 +123,8 @@ def build(layout):
                 place("part.flywheel.bare", plant(pr["at"]) + v)
         if pr["asset"] == "prop.rack.magneto_finished":
             _, socks = load_asset("prop.rack.magneto_finished")
-            for k in range(15):
-                loc = socks.get("slot_%02d" % k)
-                if loc is None:
-                    continue
+            for name in sorted(k for k in socks if k.startswith("slot_")):
+                loc = socks[name]
                 v = Euler((0, 0, math.radians(pr["rotZ"]))).to_matrix() @ loc
                 place(stages[ops[-1]], plant(pr["at"]) + v)
     chain = tp.get("chain")
@@ -201,16 +203,19 @@ def main():
     X0, X1, Y = p0.x / FT, p1.x / FT, p0.y / FT
     eye = 4.9  # ft, 1.5 m
     os.makedirs(OUT, exist_ok=True)
+    # sides as decided in the layout ("sides"): men north in both states; parts south (A),
+    # north on the worker-side ledge (B). Matched cameras proper: world/cameras/*.json via
+    # world/blender/build_env.py; these are quick dev views without the building.
     if layout["state"] == "A":
-        # about the R001 camera: receiving end, on the bin side, looking along the line
-        camera("R001ish", (X0 - 1.5, Y + 3.0, eye), (X0 + 20, Y - 1.5, 1.5), 57)
+        # about the R001 camera: receiving (west) end, on the parts side (south), looking east
+        camera("R001ish", (X0 - 3.0, Y - 3.5, eye), (X0 + 33, Y + 13.4, -4.3), 57)
         shoot(os.path.join(OUT, "line_" + which + "_R001view.jpg"))
     else:
-        # about R003: operator side, about 2 m from the line, looking along it
-        camera("R003ish", (X0 + 26, Y - 6.5, eye), (X0 + 40, Y - 0.5, 2.6), 55, 1600, 800)
+        # about R003: non-working side (south), about 2 m off, looking west at the working row
+        camera("R003ish", (X0 + 42, Y - 7.5, eye), (X0 + 3, Y + 1.8, 2.5), 55, 1600, 800)
         shoot(os.path.join(OUT, "line_" + which + "_R003view.jpg"))
         # about R004: beyond the east end, looking back west along the line
-        camera("R004ish", (X1 + 9, Y - 3.0, 5.2), (X1 - 12, Y + 1.0, 2.6), 55, 1600, 800)
+        camera("R004ish", (X1 + 18, Y - 1.0, 5.2), (X1 - 22, Y + 1.1, 3.1), 55, 1600, 800)
         shoot(os.path.join(OUT, "line_" + which + "_R004view.jpg"))
     camera("overview", (X0 - 6, Y - 22, 16), ((X0 + X1) / 2, Y, 1.5), 60, 1800, 900)
     shoot(os.path.join(OUT, "line_" + which + "_overview.jpg"))
