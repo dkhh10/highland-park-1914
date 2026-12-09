@@ -75,7 +75,7 @@
  "outfits": [
   {
    "id": "shirt_apron",
-   "weight": 0.25,
+   "weight": 0.3,
    "pieces": [
     "apron_long",
     "cuff_roll"
@@ -86,7 +86,7 @@
   },
   {
    "id": "waistcoat_apron",
-   "weight": 0.18,
+   "weight": 0.16,
    "pieces": [
     "waistcoat",
     "apron_half"
@@ -97,7 +97,7 @@
   },
   {
    "id": "stripe_bib_apron",
-   "weight": 0.12,
+   "weight": 0.16,
    "pieces": [
     "apron_long"
    ],
@@ -107,7 +107,7 @@
   },
   {
    "id": "overalls",
-   "weight": 0.13,
+   "weight": 0.1,
    "pieces": [
     "overall_bib",
     "cuff_roll"
@@ -118,7 +118,7 @@
   },
   {
    "id": "jacket",
-   "weight": 0.15,
+   "weight": 0.12,
    "pieces": [
     "jacket_hem"
    ],
@@ -128,7 +128,7 @@
   },
   {
    "id": "waistcoat_rolled",
-   "weight": 0.17,
+   "weight": 0.16,
    "pieces": [
     "waistcoat",
     "cuff_roll"
@@ -141,7 +141,7 @@
  "headwear": [
   [
    "cap_flat",
-   0.68
+   0.63
   ],
   [
    "cap_knit",
@@ -149,14 +149,14 @@
   ],
   [
    "hat_bowler",
-   0.08
+   0.11
   ],
   [
    "none",
-   0.17
+   0.19
   ]
  ],
- "moustacheProbability": 0.4,
+ "moustacheProbability": 0.45,
  "palettes": {
   "skin": [
    [
@@ -300,16 +300,20 @@
   ],
   "apron": [
    [
+    "#e6e1d4",
+    4
+   ],
+   [
     "#d9d2bf",
     3
    ],
    [
     "#c4bba6",
-    3
+    2
    ],
    [
     "#a9a08c",
-    2
+    1
    ]
   ],
   "cap": [

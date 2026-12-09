@@ -23,7 +23,7 @@ TROUSERS = [("#2e2c29", 4), ("#3b3631", 3), ("#2a2e35", 2), ("#45403a", 1)]
 DENIM = [("#2b3441", 3), ("#38404c", 2), ("#252a30", 1)]
 JACKET = [("#33302b", 3), ("#3e3a33", 2), ("#2a2a2c", 2), ("#4a4338", 1)]
 WAISTCOAT = [("#26241f", 3), ("#34302a", 2), ("#2b2a2e", 1)]
-APRON = [("#d9d2bf", 3), ("#c4bba6", 3), ("#a9a08c", 2)]                         # canvas, worn canvas, dirty
+APRON = [("#e6e1d4", 4), ("#d9d2bf", 3), ("#c4bba6", 2), ("#a9a08c", 1)]          # bleached, canvas, worn, dirty (R001/R003: mostly white)
 CAP = [("#3a3631", 3), ("#2b2926", 3), ("#4b4338", 2), ("#5a564e", 1.5)]
 KNIT = [("#2e2b28", 2), ("#45403a", 1)]
 BOWLER = [("#1c1b1a", 1)]
@@ -32,21 +32,21 @@ EYES = "#2b1e18"
 
 OUTFITS = [
     # id, weight, pieces, region colour sources, rolled sleeves
-    dict(id="shirt_apron", weight=0.25, pieces=["apron_long", "cuff_roll"], shirt="light", rolled=True,
+    dict(id="shirt_apron", weight=0.30, pieces=["apron_long", "cuff_roll"], shirt="light", rolled=True,
          note="R003: light collarless shirt, sleeves rolled, long canvas apron, dark trousers"),
-    dict(id="waistcoat_apron", weight=0.18, pieces=["waistcoat", "apron_half"], shirt="light", rolled=False,
+    dict(id="waistcoat_apron", weight=0.16, pieces=["waistcoat", "apron_half"], shirt="light", rolled=False,
          note="R001 centre: dark waistcoat over a light long-sleeved shirt, waist apron"),
-    dict(id="stripe_bib_apron", weight=0.12, pieces=["apron_long"], shirt="stripe", rolled=False,
+    dict(id="stripe_bib_apron", weight=0.16, pieces=["apron_long"], shirt="stripe", rolled=False,
          note="R001 foreground: striped shirt, white bib apron"),
-    dict(id="overalls", weight=0.13, pieces=["overall_bib", "cuff_roll"], shirt="light", rolled=True,
+    dict(id="overalls", weight=0.10, pieces=["overall_bib", "cuff_roll"], shirt="light", rolled=True,
          note="R053: bib overalls over a light shirt"),
-    dict(id="jacket", weight=0.15, pieces=["jacket_hem"], shirt="jacket", rolled=False,
+    dict(id="jacket", weight=0.12, pieces=["jacket_hem"], shirt="jacket", rolled=False,
          note="R001 left and far right: dark work jacket"),
-    dict(id="waistcoat_rolled", weight=0.17, pieces=["waistcoat", "cuff_roll"], shirt="light", rolled=True,
+    dict(id="waistcoat_rolled", weight=0.16, pieces=["waistcoat", "cuff_roll"], shirt="light", rolled=True,
          note="R001/R053: shirt and waistcoat, sleeves rolled, no apron"),
 ]
-HEADWEAR = [("cap_flat", 0.68), ("cap_knit", 0.07), ("hat_bowler", 0.08), ("none", 0.17)]
-MOUSTACHE_P = 0.40
+HEADWEAR = [("cap_flat", 0.63), ("cap_knit", 0.07), ("hat_bowler", 0.11), ("none", 0.19)]
+MOUSTACHE_P = 0.45
 
 BODY_IDS = ["b1", "b2", "b3", "b4", "b5"]
 BODY_WEIGHTS = [0.34, 0.18, 0.18, 0.12, 0.18]
