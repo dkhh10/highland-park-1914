@@ -1,5 +1,12 @@
 {
   "schema": "leakage_allow/0.1",
   "note": "Reviewed exceptions to the leakage scan (scorer/checks/leakage.ts). An entry covers exactly one kind of hit: the same file, the same matched value (the pattern as the scan reports it) and either a JSON path whose value contains it or a regular expression the line must match. Each entry needs a reviewed reason. Allowlisted hits are counted in every round; an entry that matches no hit is stale and fails the scan. Adding an entry is a decision of the chief architect, never a way to make a round pass.",
-  "entries": []
+  "entries": [
+    {
+      "file": "assets/char/char.worker.anim.json",
+      "linePattern": "^\\s*\"row\": 1212,?\\s*$",
+      "value": "1212",
+      "reason": "Start row of a clip inside the animation texture atlas (an index produced by the bake script from clip lengths), reviewed by the chief architect on 2026-12-09. Not a production figure."
+    }
+  ]
 }

@@ -66,7 +66,34 @@ export function glbJson(buf: Buffer): string | null {
   const len = buf.readUInt32LE(12);
   const type = buf.readUInt32LE(16);
   if (type !== 0x4e4f534a || 20 + len > buf.length) return null;
-  return buf.toString("utf8", 20, 20 + len);
+  return glbContentText(buf.toString("utf8", 20, 20 + len));
+}
+
+/**
+ * What is scanned of a .glb JSON chunk (lead ruling, 2026-12-09): every string value (names, uris,
+ * generator, extension strings) and everything under any `extras` key, one item per line. The
+ * structural numbers of the container (accessor counts, byte lengths and offsets, min/max bounds,
+ * indices) are binary layout, not authored content, and are not scanned: an accessor with 1,188
+ * vertices is not a KPI. Authored numbers belong in `extras`, the manifest or the layout files,
+ * which are scanned in full.
+ */
+export function glbContentText(json: string): string | null {
+  let doc: unknown;
+  try { doc = JSON.parse(json); } catch { return null; }
+  const out: string[] = [];
+  const visit = (v: unknown, path: string): void => {
+    if (typeof v === "string") out.push(JSON.stringify(v));
+    else if (Array.isArray(v)) v.forEach((x, i) => visit(x, `${path}[${i}]`));
+    else if (v && typeof v === "object") {
+      for (const k of Object.keys(v as object).sort()) {
+        const child = (v as Record<string, unknown>)[k];
+        if (k === "extras") out.push(`extras ${JSON.stringify(child)}`);
+        else visit(child, `${path}.${k}`);
+      }
+    }
+  };
+  visit(doc, "$");
+  return out.join("\n");
 }
 
 /** A reviewed exception (scorer/leakage_allow.json). Exactly one of jsonPath and linePattern. */
@@ -246,7 +273,7 @@ export function leakageScan(root: string, pat: LeakagePatterns, targetValues: nu
       hits.push({ file: rel, line: 0, kind: "text", pattern: "(unreadable .glb)", excerpt: "not a binary glTF with a JSON chunk: cannot be scanned" });
       continue;
     }
-    const isJson = glb || f.endsWith(".json") || f.endsWith(".gltf");
+    const isJson = f.endsWith(".json") || f.endsWith(".gltf");
     const lines = text.split("\n");
     const fileHits: { h: LeakHit; ln: string }[] = [];
     lines.forEach((ln, i) => {
