@@ -109,11 +109,11 @@
     },
     {
       "id": "magneto.B_early.s03",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "N",
+      "facing": "S",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 2
@@ -132,11 +132,11 @@
     },
     {
       "id": "magneto.B_early.s04",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "N",
+      "facing": "S",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 3
@@ -178,11 +178,11 @@
     },
     {
       "id": "magneto.B_early.s06",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "N",
+      "facing": "S",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 5
@@ -224,11 +224,11 @@
     },
     {
       "id": "magneto.B_early.s08",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "N",
+      "facing": "S",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 7
@@ -293,11 +293,11 @@
     },
     {
       "id": "magneto.B_early.s11",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "N",
+      "facing": "S",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 10
@@ -385,11 +385,11 @@
     },
     {
       "id": "magneto.B_early.s15",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "N",
+      "facing": "S",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 14
@@ -431,11 +431,11 @@
     },
     {
       "id": "magneto.B_early.s17",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "N",
+      "facing": "S",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 16
