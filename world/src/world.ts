@@ -171,6 +171,8 @@ export class World {
   private discs!: Instances;
   private workerIds: string[] = [];
   private unitPos = new Map<number, THREE.Vector3>();
+  /** Reused position vectors per unit id (no per-frame allocation); pruned to the units in process. */
+  private unitPosPool = new Map<number, THREE.Vector3>();
   private heatMeshes: Record<string, THREE.Mesh> = {};
   private selMarker: THREE.Mesh;
   private labelsEl: HTMLDivElement;
@@ -283,6 +285,7 @@ export class World {
     this.propMatrix = {};
     this.propAsset = {};
     this.unitPos.clear();
+    this.unitPosPool.clear();
     this.pickables = [];
     this.heatMeshes = {};
     this.labelsEl.innerHTML = "";
@@ -615,7 +618,9 @@ export class World {
         if (!a) continue;
         const p = pointAlong(a.t, a.along, 0, a.t.railHeightM + a.up);
         tmpP.set(p[0], p[1], p[2]);
-        this.unitPos.set(u.id, tmpP.clone());
+        const keep = this.unitPosPool.get(u.id) ?? new THREE.Vector3();
+        this.unitPosPool.set(u.id, keep);
+        this.unitPos.set(u.id, keep.copy(tmpP));
         tmpM.compose(tmpP, tmpQ.identity(), ONE);
         const stage = stageFor(g.stages, unitOps[u.id]);
         const set = stage ? this.stageSet(stage) ?? this.stageSet(g.stages!.initial) : null;
@@ -625,6 +630,7 @@ export class World {
     }
     for (const s of Object.values(this.stageSets)) s.end();
     this.fallbackUnits?.end();
+    if (this.unitPosPool.size > this.unitPos.size + 64) for (const id of [...this.unitPosPool.keys()]) if (!this.unitPos.has(id)) this.unitPosPool.delete(id);
   }
 
   private workerPos(w: WorkerView, v: ViewState, T: number, mode: string): { p: V3; yaw: number } | null {

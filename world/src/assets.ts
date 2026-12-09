@@ -25,7 +25,9 @@ export interface ManifestEntry {
 }
 
 const manifests = import.meta.glob("../../assets/manifest.json", { eager: true, import: "default" }) as Record<string, { assets?: ManifestEntry[] } | ManifestEntry[]>;
-const glbUrls = import.meta.glob(["../../assets/**/*.glb", "!../../assets/env/env.bldg.shop_se.glb"], { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+// Excluded: the assembled preview building (not loaded at runtime, §12) and the worker assets
+// (assets/char, not bound yet: workers are capsule proxies), so they are not shipped in dist/.
+const glbUrls = import.meta.glob(["../../assets/**/*.glb", "!../../assets/env/env.bldg.shop_se.glb", "!../../assets/char/**"], { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 
 function entries(): ManifestEntry[] {
   const m = Object.values(manifests)[0];
