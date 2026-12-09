@@ -11,8 +11,12 @@ export function KpiPanel() {
   const metric = heat === "off" ? "utilisation" : heat;
   const sel = S.selection.value;
   const layout = live.layout.value;
-  const order = layout ? layout.stations.filter((s) => s.ordinal >= 0).sort((a, b) => a.ordinal - b.ordinal) : [];
   const src = w ?? r;
+  // Live stations in line order (layout/0.2), then stations the report still lists as removed
+  // with their segment (StationKpi.active false: their worker-minutes count, sim_api v0.4).
+  const live0 = layout ? layout.stations.filter((s) => s.ordinal >= 0).sort((a, b) => a.ordinal - b.ordinal).map((s) => ({ id: s.id, label: String(s.ordinal + 1), active: true })) : [];
+  const removed = (src?.stations ?? []).filter((s) => !s.active && !live0.some((x) => x.id === s.id)).map((s) => ({ id: s.id, label: "×", active: false }));
+  const order = [...live0, ...removed];
   const hist = k.history;
   const maxH = Math.max(1, ...hist.map((h) => h.perHour));
   return (
@@ -45,6 +49,26 @@ export function KpiPanel() {
               </tr>
             );
           })}
+          {/* The sim's parts ledger (KpiReport.conservation.parts): where parts delivery and buffer size act first. */}
+          {(r?.conservation.parts ?? []).flatMap((p) => {
+            const wp = w?.conservation.parts.find((x) => x.buffer === p.buffer);
+            const rows: [string, string, string, number | null, number][] = [
+              ["stock", `${p.part} in stock`, `Parts of ${p.part} in ${p.buffer} at the end of the window (sim parts ledger, KpiReport.conservation.parts.inBuffers).`, wp ? wp.inBuffers : null, p.inBuffers],
+              ["arrived", `${p.part} delivered`, `Parts of ${p.part} delivered into ${p.buffer} (sim parts ledger, KpiReport.conservation.parts.arrived).`, wp ? wp.arrived : null, p.arrived],
+            ];
+            return rows.map(([kind, label, def, wv, rv]) => (
+              <tr data-testid={`kpi-parts-${kind}-${p.buffer}`} data-window={wv === null ? "" : String(wv)} data-total={String(rv)} title={def}>
+                <th>
+                  <span class="def" tabIndex={0} aria-label={`${label}: ${def}`}>
+                    {label}
+                    <span class="tip" role="tooltip">{def}</span>
+                  </span>
+                </th>
+                <td class="num">{wv === null ? "–" : wv}</td>
+                <td class="num">{rv}</td>
+              </tr>
+            ));
+          })}
         </tbody>
       </table>
       {hist.length > 1 && (
@@ -65,14 +89,15 @@ export function KpiPanel() {
           const isB = src?.bottleneck.stationId === st.id;
           return (
             <button
-              class={`bar ${isB ? "bottleneck" : ""} ${sel?.kind === "station" && sel.id === st.id ? "selected" : ""}`}
+              class={`bar ${isB ? "bottleneck" : ""} ${st.active ? "" : "inactive"} ${sel?.kind === "station" && sel.id === st.id ? "selected" : ""}`}
               data-testid={`kpi-station-${st.id}`}
               data-value={v === undefined ? "" : String(v)}
-              title={`${st.id}: ${metric} ${v === undefined ? "n/a" : (v * 100).toFixed(1) + " %"}${isB ? " (bottleneck)" : ""}`}
-              onClick={() => ctx.actions.select("station", st.id)}
+              data-active={String(st.active)}
+              title={`${st.id}: ${metric} ${v === undefined ? "n/a" : (v * 100).toFixed(1) + " %"}${isB ? " (bottleneck)" : ""}${st.active ? "" : " (removed with its segment; its worker-minutes still count)"}`}
+              onClick={() => st.active && ctx.actions.select("station", st.id)}
             >
               <span class="fill" style={{ height: `${Math.round((v ?? 0) * 100)}%`, background: heatCss(v) }} />
-              <span class="lbl">{st.ordinal + 1}</span>
+              <span class="lbl">{st.label}</span>
             </button>
           );
         })}

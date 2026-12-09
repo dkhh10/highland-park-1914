@@ -11,7 +11,7 @@
 
 import type { Command, KpiReport, Layout, SimEvent, Snapshot, ViewState } from "../../sim/src/index";
 import type { SimClient } from "../../sim/worker/client";
-import type { StationEventStats, TimedCommand } from "./store";
+import type { TimedCommand } from "./store";
 import { scenarioInputs } from "./data/scenarios";
 
 export const SNAPSHOT_EVERY_MS = 5 * 60 * 1000;
@@ -28,10 +28,19 @@ export const SNAPSHOT_SPARSE_MS = 15 * 60 * 1000;
 export const LOG_RETAIN_MS = 3 * 60 * 60 * 1000;
 
 interface Stats {
-  byStation: Record<string, StationEventStats>;
-  open: Record<string, number>; // "<station>|<unit>" -> op.start time
   /** Completed operation ids per unit in process, in order (drives the unit's visual stage). */
   unitOps: Record<number, string[]>;
+}
+
+/** A segment.state event (sim_api v0.4 §4) as the driver forwards it. */
+export interface SegmentNotice {
+  t: number;
+  segment: string;
+  transport: string;
+  status: "open" | "closing" | "removed";
+  geometryVersion: number;
+  /** True when the event happened in simulated time not seen before (not a replay after a scrub). */
+  fresh: boolean;
 }
 
 interface Snap {
@@ -45,13 +54,15 @@ export interface DriverListener {
   onView(view: ViewState, now: number): void;
   onTime(now: number, furthest: number, minMs: number): void;
   onKpis(report: KpiReport | null, window: KpiReport | null): void;
-  onStats(byStation: Record<string, StationEventStats>): void;
+  /** The live geometry changed (sim_api v0.4: layout() re-read because view().geometryVersion differs). */
+  onGeometry?(layout: Layout): void;
+  onSegment?(e: SegmentNotice): void;
   onCommands(commands: TimedCommand[]): void;
   onError(where: string, message: string): void;
 }
 
 const cloneStats = (s: Stats): Stats => JSON.parse(JSON.stringify(s)) as Stats;
-const emptyStats = (): Stats => ({ byStation: {}, open: {}, unitOps: {} });
+const emptyStats = (): Stats => ({ unitOps: {} });
 
 export class SimDriver {
   layout: Layout | null = null;
@@ -76,6 +87,8 @@ export class SimDriver {
   private viewT = -1;
   /** The last command.applied event (sim_api v0.3: {command, args} as applied by the sim). */
   private applied: { command: string; args: Record<string, unknown> } | null = null;
+  /** Arguments of every command.applied event seen for a what-if request (display only). */
+  readonly appliedArgs: Record<string, unknown>[] = [];
 
   constructor(private readonly client: SimClient, private readonly L: DriverListener) {
     client.onEvents((evs) => this.countEvents(evs));
@@ -106,7 +119,7 @@ export class SimDriver {
   load(scenarioId: string, seed: number): Promise<void> {
     return this.enqueue(async () => {
       const { scenario, params } = scenarioInputs(scenarioId);
-      const r = await this.client.load(scenario, params, seed, { logRetainMs: LOG_RETAIN_MS, events: { enabled: true, types: ["op.start", "op.end", "unit.completed", "command.applied"] } });
+      const r = await this.client.load(scenario, params, seed, { logRetainMs: LOG_RETAIN_MS, events: { enabled: true, types: ["op.end", "unit.completed", "command.applied", "segment.state"] } });
       this.layout = r.layout;
       this.scenarioId = scenarioId;
       this.seed = seed;
@@ -201,8 +214,13 @@ export class SimDriver {
   private async refreshView(): Promise<void> {
     const v = await this.client.view();
     this.viewT = v.t;
+    // sim_api v0.4: layout() is a function of the state; re-read it when the geometry version
+    // differs from the one held (segment added, closing or removed, or a restore across one).
+    if (this.layout && v.geometryVersion !== this.layout.geometryVersion) {
+      this.layout = await this.client.layout();
+      this.L.onGeometry?.(this.layout);
+    }
     this.L.onView(v, this.now);
-    this.L.onStats(this.stats.byStation);
   }
 
   private async refreshKpis(): Promise<void> {
@@ -277,11 +295,14 @@ export class SimDriver {
       } catch (e) {
         return { ok: false as const, error: (e as Error).message };
       }
-      // Record the command as the sim applied it (command.applied carries the arguments since
-      // sim_api v0.3; events are flushed before the reply). Fall back to the request otherwise.
+      // Record the request exactly as sent: the sim keeps applied commands in its state as written
+      // and stateHash() hashes them, so replaying anything else (key order, or the arguments of
+      // command.applied, which add a generated addSegment id the request did not have) gives a
+      // different state hash after a scrub (measured: sim v0.4, addSegment without id). The
+      // applied arguments are kept for display only.
       const a = this.applied as { command: string; args: Record<string, unknown> } | null;
-      // Key order matters: the sim keeps applied commands in its state and stateHash() hashes them as written.
-      const recorded = (a && a.command === command.type ? { type: a.command, ...a.args } : command) as Command;
+      if (a && a.command === command.type) this.appliedArgs.push(a.args);
+      const recorded = command;
       // A new branch: later recorded commands and snapshots belong to the old future.
       const dropped = this.commands.length - this.nextCmd;
       this.commands = [...this.commands.slice(0, this.nextCmd), { ...recorded, atMs: this.now } as TimedCommand];
@@ -337,21 +358,11 @@ export class SimDriver {
         delete st.unitOps[e.unit as number];
         continue;
       }
-      const station = e.station as string;
-      const key = `${station}|${String(e.unit)}`;
-      if (e.type === "op.start") {
-        if (!(key in st.open)) st.open[key] = e.t;
-      } else if (e.type === "op.end") {
-        (st.unitOps[e.unit as number] ??= []).push(String(e.op));
-        const s = (st.byStation[station] ??= { done: 0, lastCycleMs: null, sumCycleMs: 0 });
-        s.done++;
-        const t0 = st.open[key];
-        if (t0 !== undefined) {
-          s.lastCycleMs = e.t - t0;
-          s.sumCycleMs += e.t - t0;
-          delete st.open[key];
-        }
+      if (e.type === "segment.state") {
+        this.L.onSegment?.({ t: e.t, segment: String(e.segment), transport: String(e.transport), status: e.status as SegmentNotice["status"], geometryVersion: Number(e.geometryVersion), fresh: e.t >= this.furthest });
+        continue;
       }
+      if (e.type === "op.end") (st.unitOps[e.unit as number] ??= []).push(String(e.op));
     }
   }
 
