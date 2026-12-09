@@ -9,7 +9,9 @@
 //                  the window edges do not bias the comparison (Phase 2; was one shift)
 //   conservation   units, parts and workers ledgers balance, every seed
 //   monotonicity   +1 worker at the bottleneck never lowers throughput (every seed, common
-//                  random numbers); cutting all parts supply starves the line
+//                  random numbers); cutting every parts delivery starves the line; and (v0.4)
+//                  predicted what-if arms on stocks: a station stock at capacity 0, longer
+//                  reorder lead times, slower removal of finished units (supplySubtest)
 //   determinism    same seed -> same stateHash and KPIs in Node, also across snapshot/restore;
 //                  browser parity: the same plan in Node and in a real browser Web Worker must
 //                  give identical hashes at every checkpoint, KPI report, event stream and
@@ -42,7 +44,10 @@ export function conservationLedger(k: KpiReport): { ok: boolean; problems: strin
     problems.push(`units: created ${c.unitsCreated} != completed ${c.unitsCompleted} + in process ${c.unitsInProcess}`);
   }
   for (const p of c.parts) {
-    if (p.arrived !== p.consumed + p.inBuffers) problems.push(`part ${p.part} (${p.buffer}): arrived ${p.arrived} != consumed ${p.consumed} + in buffer ${p.inBuffers}`);
+    // sim v0.5: parts sent back when a capacity is lowered are counted (returned), never dropped
+    const returned = p.returned;
+    if (typeof returned !== "number" || returned < 0) problems.push(`part ${p.part} (${p.buffer}): ledger has no returned count (${JSON.stringify(returned)})`);
+    else if (p.arrived !== p.consumed + returned + p.inBuffers) problems.push(`part ${p.part} (${p.buffer}): arrived ${p.arrived} != consumed ${p.consumed} + returned ${returned} + in buffer ${p.inBuffers}`);
     if (p.inBuffers < 0) problems.push(`part ${p.part} (${p.buffer}): negative stock ${p.inBuffers}`);
   }
   const w = c.workers;
@@ -226,24 +231,93 @@ export function workerMonotonicitySubtest(model: Model, seeds: number[]): Subtes
   return { score: (100 * ok) / Math.max(1, seeds.length), detail: rows, failures };
 }
 
-/** Cut every parts supply at the start of the measured shift; within two more shifts the line must stop producing. */
-export function supplyCutSubtest(model: Model, seed: number): Subtest {
-  if (model.supplies.length === 0) {
+/** Arms of the supply subtest whose prediction is within this factor of the threshold are reported as borderline, not counted. */
+export const SUPPLY_MARGIN = 1.25;
+export const SUPPLY_LEAD_FACTOR = 4;
+export const REMOVAL_INTERVAL_FACTOR = 10;
+
+export interface SupplyArm {
+  arm: string;
+  what: string;
+  predicted: "lower" | "unchanged" | "borderline";
+  basis: string;
+  baseUnits: number;
+  units: number;
+  baseWaitPartMin: number;
+  waitPartMin: number;
+  heldMin: number | null; // line-exit buffer: minutes the line waited for a place
+  counted: boolean;
+  ok: boolean | null;
+}
+
+/**
+ * Supply subtest (v0.4, sim v0.5 stocks): the cut arm (every delivery cut at the start of the
+ * measured shift starves the line within two shifts; removals of finished units are not cut, so
+ * the line must stop for want of parts, not by blocking) and, where the scenario has them,
+ * three what-if arms whose direction is predicted from inputs and the base run, then checked on
+ * the measured shift with the same seed (stocks draw no random numbers, so an arm predicted
+ * "unchanged" must give exactly the base throughput):
+ *   C4d  a station stock's capacity set to 0 at t = 0: its station cannot get the part, so
+ *        throughput must fall and wait-for-parts time must rise;
+ *   C4e  every reorder lead time x SUPPLY_LEAD_FACTOR: throughput falls iff the base demand
+ *        during the new lead time exceeds the reorder point of some stock;
+ *   C4e' the removal interval of a line-exit buffer x REMOVAL_INTERVAL_FACTOR: throughput falls
+ *        iff the new removal rate is below the base throughput rate.
+ * Score = share of counted arms that hold (the cut arm always counts).
+ */
+export function supplySubtest(model: Model, seed: number): Subtest {
+  const deliveries = model.supplies.filter((sp) => sp.kind !== "removal");
+  if (deliveries.length === 0) {
     return { score: 0, detail: { seed }, failures: ["scenario declares no finite parts supply: starvation cannot be tested"] };
   }
+  const failures: string[] = [];
+  // ---- cut arm
   const sim = createSimFromModel(model, { seed });
   const cutAt = WARMUP_SHIFTS * sim.shiftMs;
   sim.step(cutAt);
-  for (const sp of model.supplies) sim.apply({ type: "setSupply", supplyId: sp.id, batch: 0 });
+  for (const sp of deliveries) sim.apply({ type: "setSupply", supplyId: sp.id, batch: 0 });
   const end = cutAt + 2 * sim.shiftMs;
   sim.step(end);
   const lastHour = sim.kpis({ fromMs: end - 3600000, toMs: end });
   const firstHour = sim.kpis({ fromMs: cutAt, toMs: cutAt + 3600000 });
   const starved = lastHour.throughput.units === 0;
+  if (!starved) failures.push(`after cutting every delivery, the line still made ${lastHour.throughput.units} units in the last hour of two shifts`);
+
+  // ---- what-if arms
+  const base = runShift(model, seed).kpis;
+  const ratePerMs = base.throughput.units / (base.windowMs[1] - base.windowMs[0]);
+  const arms: SupplyArm[] = [];
+  const arm = (name: string, what: string, cmds: Command[], ratio: number | null, basis: string, exitBuf: string | null): void => {
+    const k = runShift(model, seed, cmds).kpis;
+    const predicted: SupplyArm["predicted"] = ratio === null ? "lower" : ratio > SUPPLY_MARGIN ? "lower" : ratio < 1 / SUPPLY_MARGIN ? "unchanged" : "borderline";
+    const held = exitBuf ? k.stocks.find((x) => x.buffer === exitBuf)?.waitMin ?? 0 : null;
+    let ok: boolean | null = null;
+    if (predicted === "lower") ok = k.throughput.units < base.throughput.units && (exitBuf ? (held as number) > 0 : k.waitPartMin > base.waitPartMin);
+    else if (predicted === "unchanged") ok = k.throughput.units === base.throughput.units;
+    const row: SupplyArm = { arm: name, what, predicted, basis, baseUnits: base.throughput.units, units: k.throughput.units, baseWaitPartMin: base.waitPartMin, waitPartMin: k.waitPartMin, heldMin: held, counted: predicted !== "borderline", ok };
+    arms.push(row);
+    if (ok === false) failures.push(`${name} (${what}): predicted ${predicted} (${basis}); throughput ${base.throughput.units} -> ${k.throughput.units}, wait for parts ${base.waitPartMin.toFixed(1)} -> ${k.waitPartMin.toFixed(1)} min${held !== null ? `, held at the exit ${held.toFixed(1)} min` : ""}`);
+  };
+  const stock = model.buffers.find((b) => b.role === "station_stock");
+  if (stock) arm("C4d", `capacity of ${stock.id} set to 0`, [{ type: "setBufferCapacity", bufferId: stock.id, n: 0 }], null, "a station stock that holds nothing starves its station", null);
+  const reorders = model.supplies.filter((sp) => sp.kind === "reorder");
+  if (reorders.length > 0) {
+    const ratio = Math.max(...reorders.map((sp) => (ratePerMs * sp.delayMs * SUPPLY_LEAD_FACTOR) / Math.max(1, sp.reorderPoint)));
+    arm("C4e", `every reorder lead time x${SUPPLY_LEAD_FACTOR}`, reorders.map((sp) => ({ type: "setSupply" as const, supplyId: sp.id, deliveryDelayS: (sp.delayMs * SUPPLY_LEAD_FACTOR) / 1000 })), ratio,
+      `base demand during the new lead time / reorder point, largest over the stocks = ${ratio.toFixed(2)}`, null);
+  }
+  for (const sp of model.supplies.filter((x) => x.kind === "removal")) {
+    const removalPerMs = sp.batch / (sp.intervalMs * REMOVAL_INTERVAL_FACTOR);
+    const ratio = removalPerMs > 0 ? ratePerMs / removalPerMs : Infinity;
+    arm("C4e-removal", `removal ${sp.id} every ${(sp.intervalMs * REMOVAL_INTERVAL_FACTOR) / 60000} min`, [{ type: "setSupply", supplyId: sp.id, intervalS: (sp.intervalMs * REMOVAL_INTERVAL_FACTOR) / 1000 }], ratio,
+      `base throughput rate / new removal rate = ${ratio.toFixed(2)}`, model.buffers[sp.buf].id);
+  }
+  const counted = arms.filter((a) => a.counted);
+  const good = (starved ? 1 : 0) + counted.filter((a) => a.ok).length;
   return {
-    score: starved ? 100 : 0,
-    detail: { seed, unitsFirstHourAfterCut: firstHour.throughput.units, unitsLastHour: lastHour.throughput.units },
-    failures: starved ? [] : [`after cutting all supply, the line still made ${lastHour.throughput.units} units in the last hour of two shifts`],
+    score: (100 * good) / (1 + counted.length),
+    detail: { seed, unitsFirstHourAfterCut: firstHour.throughput.units, unitsLastHour: lastHour.throughput.units, arms },
+    failures,
   };
 }
 
@@ -299,7 +373,7 @@ export function check3(ctx: ScorerContext, parity?: BrowserParityResults): Check
       little: littleSubtest(longReports),
       conservation: conservationSubtest(reports),
       monotonicity_worker: workerMonotonicitySubtest(model, ctx.seeds),
-      monotonicity_supply: supplyCutSubtest(model, ctx.seeds[0]),
+      monotonicity_supply: supplySubtest(model, ctx.seeds[0]),
       determinism_node: determinismSubtest((seed) => createSimFromModel(model, { seed }), ctx.seeds[0]),
       determinism_browser: browser,
     };

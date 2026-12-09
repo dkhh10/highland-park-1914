@@ -10,7 +10,7 @@ function ledgerOk(k: KpiReport): boolean {
   const c = k.conservation;
   return (
     c.unitsCreated === c.unitsCompleted + c.unitsInProcess &&
-    c.parts.every((p) => p.arrived === p.consumed + p.inBuffers && p.inBuffers >= 0) &&
+    c.parts.every((p) => p.arrived === p.consumed + p.returned + p.inBuffers && p.inBuffers >= 0 && p.returned >= 0) &&
     c.workers.created === c.workers.assigned + c.workers.reserve
   );
 }

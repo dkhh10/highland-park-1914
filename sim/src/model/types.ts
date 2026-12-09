@@ -41,6 +41,8 @@ export interface TransportDef {
   repair: number; // station index or -1
   pushOp: string | null; // hand_slide: op id of the push to the next position (after every station but the last)
   sideParam: string | null; // list parameter giving each work station's side, in line order
+  /** Line-exit buffer (sim v0.5): a finished unit leaves the line only into a free place of it; -1 = none (leaves at once). */
+  exitBuf: number;
 }
 
 export interface BufferDef {
@@ -51,16 +53,33 @@ export interface BufferDef {
   capacity: number;
   initial: number;
   between: [number, number] | null; // wip: [upstream station, downstream station]
+  /**
+   * Parts buffers (sim v0.5): "line_entry" holds the line's base part (a transport's entry),
+   * "station_stock" is consumed by stations (trough compartments, tray stocks), "line_exit" is
+   * filled by the line exit and emptied by a removal supply (finished rack), "parts" otherwise.
+   * "wip" for WIP buffers.
+   */
+  role: "line_entry" | "station_stock" | "line_exit" | "parts" | "wip";
   /** Live geometry only (SimState.geo): the buffer was removed by removeSegment (index kept stable). */
   removed?: boolean;
 }
 
+/**
+ * Supplies (sim v0.5):
+ *   periodic  `batch` every `intervalMs` (what did not fit is refused);
+ *   reorder   continuous review: when stock + on order <= `reorderPoint`, a lot of `batch` is
+ *             ordered and arrives `delayMs` later (what does not fit then is refused);
+ *   removal   every `intervalMs` up to `batch` are taken out of a line-exit buffer.
+ */
 export interface SupplyDef {
   id: string;
   idx: number;
   buf: number;
-  intervalMs: number;
-  batch: number;
+  kind: "periodic" | "reorder" | "removal";
+  intervalMs: number; // periodic, removal; 0 for reorder
+  batch: number; // periodic, removal: per visit; reorder: lot
+  reorderPoint: number; // reorder only (0 otherwise)
+  delayMs: number; // reorder only (0 otherwise)
 }
 
 export interface PoolDef {

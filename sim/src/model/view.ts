@@ -94,8 +94,22 @@ export function buildLayout(m: Model, s: SimState): Layout {
       part: b.part,
       capacityInitial: b.capacity,
       between: b.between ? [m.stations[b.between[0]].id, m.stations[b.between[1]].id] : null,
+      role: b.role,
+      stations: consumersOf(m, b.idx),
+      transport: transportOf(m, b.idx),
     })),
   };
+}
+
+/** Stations that consume from buffer bi (live geometry: consumption moves with a station's whole work, segments). */
+export function consumersOf(m: Model, bi: number): string[] {
+  return m.stations.filter((d) => !d.removed && d.consumes.some((c) => c.buf === bi)).map((d) => d.id);
+}
+
+/** The transport whose entry or exit buffer bi is, else null. */
+function transportOf(m: Model, bi: number): string | null {
+  const t = m.transports.find((x) => x.entryBuf === bi || x.exitBuf === bi);
+  return t ? t.id : null;
 }
 
 /** The operation a job is working on, by the routing of its unit (sim v0.4: per-unit routing). */
@@ -138,7 +152,9 @@ export function buildView(m: Model, s: SimState): ViewState {
     }
     const stoppedBy = c.reasons.map((r) => {
       const [si, u] = r.split(":");
-      return { station: m.stations[Number(si)].id, unit: Number(u) };
+      return si === "exit"
+        ? { station: null, unit: Number(u), reason: "exit_full" as const }
+        : { station: m.stations[Number(si)].id, unit: Number(u), reason: "line_stop" as const };
     });
     return { id: t.id, kind: t.kind, running: c.running && c.speed > 0, speedMps: c.speed, odometerM: odo, stoppedBy, units: c.units.slice() };
   });
@@ -204,7 +220,15 @@ export function buildView(m: Model, s: SimState): ViewState {
   const buffers: BufferView[] = m.buffers.filter((b) => !b.removed).map((b) => {
     const r = s.buf[b.idx];
     if (b.kind === "wip") r.items.forEach((u, k) => { if (place[u] === null) place[u] = { kind: "buffer", buffer: b.id, index: k }; });
-    return { id: b.id, kind: b.kind, part: b.part, level: b.kind === "wip" ? r.items.length : r.level, capacity: r.cap, units: b.kind === "wip" ? r.items.slice() : [] };
+    const level = b.kind === "wip" ? r.items.length : r.level;
+    let waiting = r.waiters.length;
+    if (b.role === "line_exit") m.transports.forEach((t, ti) => { const c = s.ch[ti]; if (t.exitBuf === b.idx && c) waiting += c.held.length; });
+    const si = m.supplies.findIndex((x) => x.buf === b.idx);
+    return {
+      id: b.id, kind: b.kind, part: b.part, level, capacity: r.cap, units: b.kind === "wip" ? r.items.slice() : [],
+      role: b.role, fill: r.cap > 0 ? level / r.cap : 0, waiting,
+      supply: si >= 0 ? { id: m.supplies[si].id, kind: m.supplies[si].kind, onOrder: s.sup[si].onOrder } : null,
+    };
   });
 
   // ---- units in process (the same places the conservation ledger scans)

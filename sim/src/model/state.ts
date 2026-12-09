@@ -85,6 +85,8 @@ export interface ChainRt {
   trig: Trig[]; // sorted by (o, q)
   trigSeq: number;
   units: number[];
+  /** Units at the end of the chain held for a place in the line-exit buffer (FIFO; still in `units`); reasons "exit:<unit>". */
+  held: number[];
   // Cumulative counters for the KPI window (read through `log`, never reset):
   stoppedMs: number; // time stopped by line_stop holds (closed intervals only; open one added from t0)
   stops: number; // line_stop holds that stopped a running chain
@@ -99,16 +101,31 @@ export interface BufferRt {
   level: number; // parts buffers
   items: number[]; // wip buffers (unit ids, FIFO)
   cap: number;
-  waiters: string[]; // holders waiting for this buffer
+  waiters: string[]; // holders waiting for this buffer (parts: a missing part; line exit: a place, "s<i>" stations)
   arrived: number;
-  consumed: number;
+  consumed: number; // parts taken by stations or the line entry; line exit: taken away by its removal
+  returned: number; // parts stock above a capacity lowered by setBufferCapacity, sent back (sim v0.5)
+  /**
+   * Parts buffers (sim v0.5), for the KPI window: flat entries of BUF_LOG_STRIDE,
+   * [t, level x ms, level, waiting x ms, waiting, arrived, consumed, ms empty, ms full, cap,
+   *  lowest level, highest level], integrals and extremes since t = 0 (extremes over levels in
+   * force for a positive time, and the entry's own). waiting = holders listed as waiting for it
+   * (line exit: plus chain units held at the exit). WIP buffers keep no log.
+   */
+  log: number[];
 }
+
+export const BUF_LOG_STRIDE = 12;
 
 export interface SupplyRt {
   intervalMs: number;
   batch: number;
   gen: number;
   refused: number; // delivered quantity that did not fit (never entered the buffer)
+  reorderPoint: number; // reorder supplies
+  delayMs: number; // reorder supplies
+  onOrder: number; // reorder: ordered, not yet delivered
+  orders: number; // reorder: lots ordered since t = 0; periodic and removal: visits
 }
 
 /** What a unit of one routing version gets at one station: operations in order, parts consumed. */
@@ -159,8 +176,10 @@ export interface GeoState {
   closing: number; // segments now closing (fast path: 0 almost always)
 }
 
+export const SIMSTATE_SCHEMA = "simstate/0.3";
+
 export interface SimState {
-  schema: "simstate/0.2";
+  schema: typeof SIMSTATE_SCHEMA;
   now: number;
   seed: number;
   q: QueueState;

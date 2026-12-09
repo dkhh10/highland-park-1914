@@ -22,8 +22,8 @@ import type { BufferDef, Model, StationDef } from "./types";
 import type { AddSegmentCommand, Command, KpiReport, Layout, Sim, SimEvent, Snapshot, ViewState } from "../types";
 import { buildLayout, buildView, workerState } from "./view";
 import {
-  CHAIN_LOG_STRIDE, DONE_LOG_STRIDE, LOG_STRIDE, NPH, PH_INDEX, currentStep, isWaiting, newJob, routeStep,
-  type ChainRt, type Job, type Phase, type RouteStep, type SegmentRt, type SimState, type Trig,
+  BUF_LOG_STRIDE, CHAIN_LOG_STRIDE, DONE_LOG_STRIDE, LOG_STRIDE, NPH, PH_INDEX, SIMSTATE_SCHEMA, currentStep, isWaiting, newJob, routeStep,
+  type BufferRt, type ChainRt, type Job, type Phase, type RouteStep, type SegmentRt, type SimState, type Trig,
 } from "./state";
 import { EPS_M, initGeo, liveModel, mergeConsumes, newSegment, opRanks, routeOf, sortOps, workOps } from "./geometry";
 import { computeKpis } from "../kpi/kpi";
@@ -58,10 +58,13 @@ class SimImpl implements Sim {
   private m: Model;
   private listeners: ((e: SimEvent) => void)[] = [];
   private readonly rank: Record<string, number>;
+  /** Reorder supply of each scenario buffer (-1 none); supplies and parts buffers never change at run time. */
+  private readonly reorderOf: number[];
 
   constructor(private readonly base: Model, seed: number, private readonly retainMs: number) {
     this.m = base;
     this.rank = opRanks(base);
+    this.reorderOf = base.buffers.map((b) => base.supplies.findIndex((x) => x.buf === b.idx && x.kind === "reorder"));
     this.s = this.initialState(seed);
   }
 
@@ -126,23 +129,47 @@ class SimImpl implements Sim {
         if (bi < 0) throw new Error(`setBufferCapacity: unknown buffer "${cmd.bufferId}"`);
         if (m.buffers[bi].removed) throw new Error(`setBufferCapacity: buffer "${cmd.bufferId}" was removed with its segment`);
         if (!Number.isInteger(cmd.n) || cmd.n < 0) throw new Error(`setBufferCapacity: n must be a non-negative integer`);
-        s.buf[bi].cap = cmd.n;
-        const between = m.buffers[bi].between;
+        const def = m.buffers[bi], b = s.buf[bi];
+        b.cap = cmd.n;
+        if (def.kind === "parts" && def.role !== "line_exit" && b.level > b.cap) {
+          // a smaller stock holds fewer parts: the surplus goes back (ledger: returned), sim v0.5
+          const back = b.level - b.cap;
+          b.level = b.cap;
+          b.returned += back;
+          this.emit("part.return", { part: def.part, qty: back, at: def.id });
+          this.emit("buffer.level", { buffer: def.id, level: b.level });
+        }
+        if (def.kind === "parts") {
+          this.bufLog(bi);
+          this.reorder(bi);
+          if (def.role === "line_exit") this.exitRelease(bi);
+        }
+        const between = def.between;
         if (between) this.tryPush(between[0]);
         break;
       }
       case "setSupply": {
         const i = m.supplies.findIndex((x) => x.id === cmd.supplyId);
         if (i < 0) throw new Error(`setSupply: unknown supply "${cmd.supplyId}"`);
-        const sp = s.sup[i];
+        const sp = s.sup[i], kind = m.supplies[i].kind;
+        if (cmd.batch !== undefined && (!Number.isInteger(cmd.batch) || cmd.batch < 0)) throw new Error(`setSupply: batch must be a non-negative integer`);
+        if (kind === "reorder") {
+          // lot (batch), reorder point and lead time; orders already placed arrive as ordered
+          if (cmd.intervalS !== undefined) throw new Error(`setSupply: "${cmd.supplyId}" is a reorder supply: set batch (lot), reorderPoint or deliveryDelayS, not intervalS`);
+          if (cmd.reorderPoint !== undefined && (!Number.isInteger(cmd.reorderPoint) || cmd.reorderPoint < 0)) throw new Error(`setSupply: reorderPoint must be a non-negative integer`);
+          if (cmd.deliveryDelayS !== undefined && !(cmd.deliveryDelayS >= 0 && Number.isFinite(cmd.deliveryDelayS))) throw new Error(`setSupply: deliveryDelayS must be >= 0`);
+          if (cmd.batch !== undefined) sp.batch = cmd.batch;
+          if (cmd.reorderPoint !== undefined) sp.reorderPoint = cmd.reorderPoint;
+          if (cmd.deliveryDelayS !== undefined) sp.delayMs = Math.round(cmd.deliveryDelayS * 1000);
+          this.reorder(m.supplies[i].buf);
+          break;
+        }
+        if (cmd.reorderPoint !== undefined || cmd.deliveryDelayS !== undefined) throw new Error(`setSupply: reorderPoint and deliveryDelayS apply to reorder supplies; "${cmd.supplyId}" is ${kind}`);
         if (cmd.intervalS !== undefined) {
           if (!(cmd.intervalS > 0)) throw new Error(`setSupply: intervalS must be > 0`);
           sp.intervalMs = Math.round(cmd.intervalS * 1000);
         }
-        if (cmd.batch !== undefined) {
-          if (!Number.isInteger(cmd.batch) || cmd.batch < 0) throw new Error(`setSupply: batch must be a non-negative integer`);
-          sp.batch = cmd.batch;
-        }
+        if (cmd.batch !== undefined) sp.batch = cmd.batch;
         sp.gen++;
         this.scheduleSupply(i);
         break;
@@ -169,7 +196,7 @@ class SimImpl implements Sim {
   restore(snap: Snapshot): void {
     if (snap.schema !== "snapshot/0.1" || snap.scenario !== this.m.id) throw new Error(`restore(): snapshot is for "${snap.scenario}", not "${this.m.id}"`);
     const st = snap.state as { schema?: unknown } | null;
-    if (!st || st.schema !== "simstate/0.2") throw new Error(`restore(): snapshot state is ${JSON.stringify(st?.schema)}, this engine reads "simstate/0.2"`);
+    if (!st || st.schema !== SIMSTATE_SCHEMA) throw new Error(`restore(): snapshot state is ${JSON.stringify(st?.schema)}, this engine reads "${SIMSTATE_SCHEMA}"`);
     this.s = cloneJson(snap.state) as SimState;
     this.m = liveModel(this.base, this.s.geo);
   }
@@ -208,14 +235,14 @@ class SimImpl implements Sim {
   private initialState(seed: number): SimState {
     const base = this.base;
     const s: SimState = {
-      schema: "simstate/0.2", now: 0, seed, q: newQueue(), rng: {}, evSeq: 0, units: [], st: [], wk: [], reserve: [],
+      schema: SIMSTATE_SCHEMA, now: 0, seed, q: newQueue(), rng: {}, evSeq: 0, units: [], st: [], wk: [], reserve: [],
       workersCreated: 0, ch: [], buf: [], sup: [], opFactor: {}, wip: { n: 0, cum: 0, lastT: 0, log: [0, 0, 0] },
       slotsEmpty: 0, incEvents: 0, unitsRepaired: 0, cmds: [], logFloor: 0, geo: initGeo(base),
     };
     this.s = s;
     this.m = liveModel(base, s.geo);
     const m = this.m;
-    for (const b of m.buffers) s.buf.push({ level: 0, items: [], cap: b.capacity, waiters: [], arrived: 0, consumed: 0 });
+    for (const b of m.buffers) s.buf.push(newBufferRt(b.capacity));
     for (const d of m.stations) {
       s.st.push({ workers: [], target: d.workers, job: newJob(), queue: [], stopFor: [], lastT: 0, counts: zeros(), cum: zeros(), log: [], done: [] });
     }
@@ -230,10 +257,10 @@ class SimImpl implements Sim {
     }
     for (const t of m.transports) {
       s.ch.push(t.kind === "paced_chain"
-        ? { speed: t.speedMps, running: true, reasons: [], odo0: 0, t0: 0, gen: 0, trig: [], trigSeq: 0, units: [], stoppedMs: 0, stops: 0, follows: 0, incompletes: 0, log: [0, 0, 0, 0, 0, 0] }
+        ? { speed: t.speedMps, running: true, reasons: [], odo0: 0, t0: 0, gen: 0, trig: [], trigSeq: 0, units: [], held: [], stoppedMs: 0, stops: 0, follows: 0, incompletes: 0, log: [0, 0, 0, 0, 0, 0] }
         : null);
     }
-    for (const sp of m.supplies) s.sup.push({ intervalMs: sp.intervalMs, batch: sp.batch, gen: 0, refused: 0 });
+    for (const sp of m.supplies) s.sup.push({ intervalMs: sp.intervalMs, batch: sp.batch, gen: 0, refused: 0, reorderPoint: sp.reorderPoint, delayMs: sp.delayMs, onOrder: 0, orders: 0 });
     qPush(s.q, { t: 0, p: P_INIT, type: "init" });
     return s;
   }
@@ -259,6 +286,7 @@ class SimImpl implements Sim {
       case "init": return this.onInit();
       case "shift": return this.onShift();
       case "supply": return this.onSupply(ev.i as number, ev.gen as number);
+      case "delivery": return this.onDelivery(ev.i as number, ev.qty as number);
       case "chain": return this.onChain(ev.tr as number, ev.gen as number);
       case "op": return this.onOp(ev.h as string, ev.token as number);
       case "rest": return this.onRest(ev.h as string, ev.token as number);
@@ -274,14 +302,17 @@ class SimImpl implements Sim {
     for (let w = 0; w < s.wk.length; w++) this.emitWorker(w, s.wk[w].st >= 0 ? m.stations[s.wk[w].st].id : null);
     qPush(s.q, { t: m.shiftMs, p: P_SHIFT, type: "shift", n: 1 });
     m.buffers.forEach((b, i) => {
-      if (b.kind !== "parts" || b.initial === 0) return;
-      const add = Math.min(b.initial, s.buf[i].cap);
-      s.buf[i].level += add;
-      s.buf[i].arrived += add;
-      this.emit("part.arrive", { part: b.part, qty: add, at: b.id });
-      this.emit("buffer.level", { buffer: b.id, level: s.buf[i].level });
+      if (b.kind !== "parts") return;
+      if (b.initial > 0) {
+        const add = Math.min(b.initial, s.buf[i].cap);
+        s.buf[i].level += add;
+        s.buf[i].arrived += add;
+        this.emit("part.arrive", { part: b.part, qty: add, at: b.id });
+        this.emit("buffer.level", { buffer: b.id, level: s.buf[i].level });
+      }
+      this.bufLog(i);
     });
-    m.supplies.forEach((_, i) => this.scheduleSupply(i));
+    m.supplies.forEach((sp, i) => (sp.kind === "reorder" ? this.reorder(sp.buf) : this.scheduleSupply(i)));
     m.transports.forEach((t, ti) => {
       if (t.kind !== "paced_chain") return;
       this.insertTrig(ti, { o: 0, k: "slot", u: -1, s: -1 });
@@ -436,11 +467,15 @@ class SimImpl implements Sim {
     b.consumed += qty;
     this.emit("part.consume", { part: this.m.buffers[bi].part, qty, at: this.m.buffers[bi].id });
     this.emit("buffer.level", { buffer: this.m.buffers[bi].id, level: b.level });
+    this.bufLog(bi);
+    this.reorder(bi);
   }
 
   private waitFor(bi: number, h: string): void {
     const ws = this.s.buf[bi].waiters;
-    if (!ws.includes(h)) ws.push(h);
+    if (ws.includes(h)) return;
+    ws.push(h);
+    this.bufLog(bi);
   }
 
   private wakeWaiters(bi: number): void {
@@ -448,6 +483,44 @@ class SimImpl implements Sim {
     const ws = b.waiters;
     b.waiters = [];
     for (const h of ws) this.wake(h);
+    this.bufLog(bi);
+  }
+
+  /** Holders listed as waiting for buffer bi, plus chain units held at an exit into it. */
+  private waitingOn(bi: number): number {
+    let n = this.s.buf[bi].waiters.length;
+    if (this.m.buffers[bi].role === "line_exit") {
+      this.m.transports.forEach((t, ti) => {
+        const c = this.s.ch[ti];
+        if (t.exitBuf === bi && c) n += c.held.length;
+      });
+    }
+    return n;
+  }
+
+  /** Change log of a parts buffer (sim v0.5): call after any change of its level, waiters or capacity. */
+  private bufLog(bi: number): void {
+    if (this.m.buffers[bi].kind !== "parts") return;
+    const b = this.s.buf[bi], now = this.s.now, L = b.log, S = BUF_LOG_STRIDE, n = L.length;
+    let cumL = 0, cumW = 0, cumE = 0, cumF = 0, lo = b.level, hi = b.level;
+    if (n >= S) {
+      const k = n - S, dt = now - L[k];
+      const lev = L[k + 2], cap = L[k + 9];
+      cumL = L[k + 1] + lev * dt;
+      cumW = L[k + 3] + L[k + 4] * dt;
+      cumE = L[k + 7] + (lev <= 0 ? dt : 0);
+      cumF = L[k + 8] + (lev >= cap ? dt : 0);
+      // extremes: a same-time entry is replaced (its level was in force for no time), so they come
+      // from the entry before it; the first entry is never replaced after a trim (t <= now - retainMs)
+      const p = L[k] === now ? k - S : k;
+      if (p >= 0) {
+        lo = Math.min(L[p + 10], b.level);
+        hi = Math.max(L[p + 11], b.level);
+      }
+      if (L[k] === now) L.length = k;
+    }
+    L.push(now, cumL, b.level, cumW, this.waitingOn(bi), b.arrived, b.consumed, cumE, cumF, b.cap, lo, hi);
+    this.trimLog(L, S);
   }
 
   private scheduleSupply(i: number): void {
@@ -455,19 +528,99 @@ class SimImpl implements Sim {
     if (sp.batch > 0 && sp.intervalMs > 0) qPush(this.s.q, { t: this.s.now + sp.intervalMs, p: P_SUPPLY, type: "supply", i, gen: sp.gen });
   }
 
+  /** Periodic delivery, or a removal visit to a line-exit buffer. */
   private onSupply(i: number, gen: number): void {
     const s = this.s, sp = s.sup[i];
     if (gen !== sp.gen) return;
     const def = this.m.supplies[i];
+    const bd = this.m.buffers[def.buf];
     const b = s.buf[def.buf];
+    sp.orders++;
+    if (def.kind === "removal") {
+      const take = Math.min(sp.batch, b.level);
+      if (take > 0) {
+        b.level -= take;
+        b.consumed += take;
+        this.emit("part.consume", { part: bd.part, qty: take, at: bd.id, by: def.id });
+        this.emit("buffer.level", { buffer: bd.id, level: b.level });
+      }
+      this.bufLog(def.buf);
+      this.scheduleSupply(i);
+      if (take > 0) this.exitRelease(def.buf);
+      return;
+    }
     const add = Math.min(sp.batch, Math.max(0, b.cap - b.level));
     b.level += add;
     b.arrived += add;
     sp.refused += sp.batch - add;
-    this.emit("part.arrive", { part: this.m.buffers[def.buf].part, qty: add, at: this.m.buffers[def.buf].id, refused: sp.batch - add });
-    this.emit("buffer.level", { buffer: this.m.buffers[def.buf].id, level: b.level });
+    this.emit("part.arrive", { part: bd.part, qty: add, at: bd.id, refused: sp.batch - add });
+    this.emit("buffer.level", { buffer: bd.id, level: b.level });
+    this.bufLog(def.buf);
     this.scheduleSupply(i);
     if (add > 0) this.wakeWaiters(def.buf);
+  }
+
+  /**
+   * Reorder supply of buffer bi (sim v0.5), continuous review: while stock + on order <= the
+   * reorder point, a lot is ordered; it arrives delayMs later.
+   */
+  private reorder(bi: number): void {
+    const i = bi < this.reorderOf.length ? this.reorderOf[bi] : -1;
+    if (i < 0) return;
+    const s = this.s, sp = s.sup[i], b = s.buf[bi], bd = this.m.buffers[bi];
+    while (sp.batch > 0 && b.level + sp.onOrder <= sp.reorderPoint) {
+      sp.onOrder += sp.batch;
+      sp.orders++;
+      qPush(s.q, { t: s.now + sp.delayMs, p: P_SUPPLY, type: "delivery", i, qty: sp.batch });
+      this.emit("part.order", { part: bd.part, qty: sp.batch, at: bd.id, supply: this.m.supplies[i].id, dueAt: s.now + sp.delayMs });
+    }
+  }
+
+  private onDelivery(i: number, qty: number): void {
+    const s = this.s, sp = s.sup[i];
+    const bi = this.m.supplies[i].buf, b = s.buf[bi], bd = this.m.buffers[bi];
+    sp.onOrder -= qty;
+    const add = Math.min(qty, Math.max(0, b.cap - b.level));
+    b.level += add;
+    b.arrived += add;
+    sp.refused += qty - add;
+    this.emit("part.arrive", { part: bd.part, qty: add, at: bd.id, refused: qty - add });
+    this.emit("buffer.level", { buffer: bd.id, level: b.level });
+    this.bufLog(bi);
+    this.reorder(bi);
+    if (add > 0) this.wakeWaiters(bi);
+  }
+
+  /** A finished unit u takes a place in line-exit buffer bi; false if it is full. */
+  private exitPlace(bi: number, u: number): boolean {
+    const b = this.s.buf[bi], bd = this.m.buffers[bi];
+    if (b.level >= b.cap) return false;
+    b.level++;
+    b.arrived++;
+    this.emit("part.arrive", { part: bd.part, qty: 1, at: bd.id, unit: u });
+    this.emit("buffer.level", { buffer: bd.id, level: b.level });
+    this.bufLog(bi);
+    return true;
+  }
+
+  /** Places freed in line-exit buffer bi: blocked last positions push, held chain units leave (FIFO). */
+  private exitRelease(bi: number): void {
+    const s = this.s;
+    const ws = s.buf[bi].waiters;
+    s.buf[bi].waiters = [];
+    for (const h of ws) this.tryPush(Number(h.slice(1))); // waits again if still full
+    this.m.transports.forEach((t, ti) => {
+      const c = s.ch[ti];
+      if (t.exitBuf !== bi || !c || c.held.length === 0) return;
+      while (c.held.length > 0 && this.exitPlace(bi, c.held[0])) {
+        const u = c.held.shift() as number;
+        c.reasons.splice(c.reasons.indexOf(`exit:${u}`), 1);
+        c.units.splice(c.units.indexOf(u), 1);
+        this.complete(u, ti);
+      }
+      this.chainResume(ti);
+    });
+    this.bufLog(bi);
   }
 
   // ------------------------------------------------------------------ generic job cycle
@@ -707,6 +860,8 @@ class SimImpl implements Sim {
     const u = st.job.unit;
     const h = `s${si}`;
     if (pos === tr.stations.length - 1) {
+      // sim v0.5: into the line-exit buffer if there is one; full = the last man stays blocked
+      if (tr.exitBuf >= 0 && !this.exitPlace(tr.exitBuf, u)) return this.waitFor(tr.exitBuf, h);
       st.job.unit = -1;
       this.complete(u, d.line);
       this.setPhase(h, "idle");
@@ -909,6 +1064,16 @@ class SimImpl implements Sim {
         return;
       }
       case "exit": {
+        // sim v0.5: a unit leaves only into a free place of the line-exit buffer; otherwise it is
+        // held at the end of the chain (FIFO behind units already held) and the chain stops
+        if (tr.exitBuf >= 0 && (c.held.length > 0 || !this.exitPlace(tr.exitBuf, t.u))) {
+          c.held.push(t.u);
+          c.reasons.push(`exit:${t.u}`);
+          if (c.running) this.chainStop(ti, false);
+          else this.chainLog(ti);
+          this.bufLog(tr.exitBuf);
+          return;
+        }
         c.units.splice(c.units.indexOf(t.u), 1);
         if (s.units[t.u].rep > 0 && tr.repair >= 0) {
           s.st[tr.repair].queue.push(t.u);
@@ -951,12 +1116,13 @@ class SimImpl implements Sim {
     this.tryStart(`s${si}`);
   }
 
-  private chainStop(ti: number): void {
+  /** Stops a running chain; `lineStop` = a line_stop hold (counted in `stops`), false = held at a full exit. */
+  private chainStop(ti: number, lineStop = true): void {
     const c = this.s.ch[ti] as ChainRt;
     c.odo0 = this.odometer(c);
     c.t0 = this.s.now;
     c.running = false;
-    c.stops++;
+    if (lineStop) c.stops++;
     this.chainLog(ti);
     this.emit("transport.state", { transport: this.m.transports[ti].id, state: "stopped", speed: 0, reasons: c.reasons.slice() });
     this.chainSchedule(ti);
@@ -970,6 +1136,12 @@ class SimImpl implements Sim {
     const ti = this.m.stations[si].line;
     const c = this.s.ch[ti] as ChainRt;
     c.reasons.splice(c.reasons.indexOf(`${si}:${u}`), 1);
+    this.chainResume(ti);
+  }
+
+  /** Restarts a stopped chain once nothing holds it (no line_stop hold, no unit held at the exit). */
+  private chainResume(ti: number): void {
+    const c = this.s.ch[ti] as ChainRt;
     if (c.reasons.length === 0 && !c.running) {
       c.stoppedMs += this.s.now - c.t0;
       c.t0 = this.s.now;
@@ -1173,9 +1345,9 @@ class SimImpl implements Sim {
           seg.buf = B;
         } else {
           const bi = g.buffers.length;
-          const def: BufferDef = { id: `${id}.wip`, idx: bi, kind: "wip", part: "unit", capacity: places, initial: 0, between: [k, n > 0 ? added[0] : succ] };
+          const def: BufferDef = { id: `${id}.wip`, idx: bi, kind: "wip", part: "unit", capacity: places, initial: 0, between: [k, n > 0 ? added[0] : succ], role: "wip" };
           g.buffers.push(def);
-          s.buf.push({ level: 0, items: [], cap: places, waiters: [], arrived: 0, consumed: 0 });
+          s.buf.push(newBufferRt(places));
           seg.buf = bi;
           seg.ownBuf = true;
         }
@@ -1458,4 +1630,8 @@ class SimImpl implements Sim {
 
 function zeros(): number[] {
   return new Array<number>(NPH).fill(0);
+}
+
+function newBufferRt(cap: number): BufferRt {
+  return { level: 0, items: [], cap, waiters: [], arrived: 0, consumed: 0, returned: 0, log: [] };
 }

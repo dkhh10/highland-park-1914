@@ -195,7 +195,7 @@ describe("magneto scenarios run: conservation, Little's law over a long window, 
           expect(new Set(v.units.map((u) => u.id)).size).toBe(v.units.length);
           expect(v.workers.filter((w) => w.station !== null).length).toBe(c.workers.assigned);
           expect(c.unitsCreated).toBe(c.unitsCompleted + c.unitsInProcess);
-          for (const p of c.parts) expect(p.arrived).toBe(p.consumed + p.inBuffers);
+          for (const p of c.parts) expect(p.arrived).toBe(p.consumed + p.returned + p.inBuffers);
           expect(c.workers.created).toBe(c.workers.assigned + c.workers.reserve);
         }
         const shifts = 6;

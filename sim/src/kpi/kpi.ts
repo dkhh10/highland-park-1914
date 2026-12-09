@@ -8,8 +8,33 @@
 // The integrals are read from change logs, so this function does not modify the state.
 
 import type { Model } from "../model/types";
-import type { KpiReport, StationKpi, TransportKpi } from "../types";
-import { CHAIN_LOG_STRIDE, DONE_LOG_STRIDE, LOG_STRIDE, NPH, PH_INDEX, type ChainRt, type SimState, type StationRt } from "../model/state";
+import type { KpiReport, StationKpi, StockKpi, TransportKpi } from "../types";
+import { BUF_LOG_STRIDE, CHAIN_LOG_STRIDE, DONE_LOG_STRIDE, LOG_STRIDE, NPH, PH_INDEX, type BufferRt, type ChainRt, type SimState, type StationRt } from "../model/state";
+import { consumersOf } from "../model/view";
+
+/**
+ * Parts-buffer log at time t (sim v0.5): integrals [level x ms, waiting x ms, ms empty, ms full]
+ * up to t, and the state in force at t. Counts (arrived, consumed) are those of events strictly
+ * before t when `before` is set, so a window [from, to) counts what happened in it, like unit
+ * completions.
+ */
+function bufAt(b: BufferRt, t: number, before = false): { cumL: number; cumW: number; cumE: number; cumF: number; level: number; cap: number; arrived: number; consumed: number; k: number } {
+  const L = b.log, S = BUF_LOG_STRIDE, n = L.length / S;
+  let lo = 0, hi = n - 1, idx = -1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (before ? L[mid * S] < t : L[mid * S] <= t) {
+      idx = mid;
+      lo = mid + 1;
+    } else hi = mid - 1;
+  }
+  if (idx < 0) return { cumL: 0, cumW: 0, cumE: 0, cumF: 0, level: 0, cap: b.cap, arrived: 0, consumed: 0, k: -1 };
+  const k = idx * S, dt = t - L[k], lev = L[k + 2], cap = L[k + 9];
+  return {
+    cumL: L[k + 1] + lev * dt, cumW: L[k + 3] + L[k + 4] * dt, cumE: L[k + 7] + (lev <= 0 ? dt : 0), cumF: L[k + 8] + (lev >= cap ? dt : 0),
+    level: lev, cap, arrived: L[k + 5], consumed: L[k + 6], k: idx,
+  };
+}
 
 /** [stoppedMs, stops, follows, incompletes] cumulative at time t. */
 function chainAt(c: ChainRt, t: number): number[] {
@@ -182,6 +207,43 @@ export function computeKpis(m: Model, s: SimState, from: number, to: number): Kp
     return { id: t.id, kind: t.kind, stops: b[1] - a[1], stoppedShare: (b[0] - a[0]) / winMs, follows: b[2] - a[2], incompletes: b[3] - a[3] };
   });
 
+  // ---- stocks (sim v0.5): every parts buffer, from its change log
+  let waitPartMs = 0;
+  m.stations.forEach((d) => {
+    const a = stationCumAt(s.st[d.idx], from)[PH_INDEX.wait_part], b = stationCumAt(s.st[d.idx], to)[PH_INDEX.wait_part];
+    waitPartMs += b - a;
+  });
+  const stocks: StockKpi[] = m.buffers.filter((b) => b.kind === "parts" && !b.removed).map((bd) => {
+    const r = s.buf[bd.idx];
+    const a = bufAt(r, from), z = bufAt(r, to);
+    const ca = bufAt(r, from, true), cz = bufAt(r, to, true);
+    // extremes over the levels in force in [from, to): from t = 0 the running extremes of the
+    // entry in force just before `to` (exact with a trimmed log); otherwise a scan of the window
+    // (inside the retained history, so exact as well)
+    const L = r.log, S = BUF_LOG_STRIDE;
+    let lo = a.level, hi = a.level;
+    if (from === 0 && cz.k >= 0) {
+      lo = L[cz.k * S + 10];
+      hi = L[cz.k * S + 11];
+    } else {
+      for (let k = Math.max(0, a.k + 1); k * S < L.length && L[k * S] < to; k++) {
+        lo = Math.min(lo, L[k * S + 2]);
+        hi = Math.max(hi, L[k * S + 2]);
+      }
+    }
+    const si = m.supplies.findIndex((x) => x.buf === bd.idx);
+    const role = bd.role === "wip" ? "parts" : bd.role;
+    return {
+      buffer: bd.id, part: bd.part, role, stations: consumersOf(m, bd.idx),
+      capacity: z.cap, level: z.level,
+      levelMean: (z.cumL - a.cumL) / winMs, levelMin: lo, levelMax: hi,
+      emptyShare: (z.cumE - a.cumE) / winMs, fullShare: (z.cumF - a.cumF) / winMs,
+      arrived: cz.arrived - ca.arrived, consumed: cz.consumed - ca.consumed,
+      waitMin: (z.cumW - a.cumW) / 60000,
+      supply: si >= 0 ? { id: m.supplies[si].id, kind: m.supplies[si].kind, orders: s.sup[si].orders, refused: s.sup[si].refused, onOrder: s.sup[si].onOrder } : null,
+    };
+  });
+
   const interval = (n: number) => (n > 0 ? winMs / 1000 / n : null);
   return {
     windowMs: [from, to],
@@ -201,10 +263,12 @@ export function computeKpis(m: Model, s: SimState, from: number, to: number): Kp
       unitsInProcess: inProcess,
       parts: m.buffers
         .filter((b) => b.kind === "parts")
-        .map((b) => ({ part: b.part, buffer: b.id, arrived: s.buf[b.idx].arrived, consumed: s.buf[b.idx].consumed, inBuffers: s.buf[b.idx].level })),
+        .map((b) => ({ part: b.part, buffer: b.id, arrived: s.buf[b.idx].arrived, consumed: s.buf[b.idx].consumed, returned: s.buf[b.idx].returned, inBuffers: s.buf[b.idx].level })),
       workers: { created: s.workersCreated, assigned, reserve: s.reserve.length },
     },
     incomplete: { events: s.incEvents, unitsRepaired: s.unitsRepaired },
     transports,
+    waitPartMin: waitPartMs / 60000,
+    stocks,
   };
 }

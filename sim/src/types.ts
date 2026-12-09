@@ -12,7 +12,8 @@ export type Command =
   | { type: "setOpTimeFactor"; opId: string; factor: number }
   | { type: "setSpeed"; transportId: string; value: number; unit: string }
   | { type: "setBufferCapacity"; bufferId: string; n: number }
-  | { type: "setSupply"; supplyId: string; intervalS?: number; batch?: number }
+  /** periodic and removal supplies: intervalS, batch; reorder supplies (sim v0.5): batch (the lot), reorderPoint, deliveryDelayS. */
+  | { type: "setSupply"; supplyId: string; intervalS?: number; batch?: number; reorderPoint?: number; deliveryDelayS?: number }
   | AddSegmentCommand
   | { type: "removeSegment"; id: string; takeOver?: string };
 
@@ -88,12 +89,45 @@ export interface KpiReport {
     unitsCreated: number;
     unitsCompleted: number;
     unitsInProcess: number; // counted by scanning every place a unit can be
-    parts: { part: string; buffer: string; arrived: number; consumed: number; inBuffers: number }[];
+    /** Since t = 0: arrived = consumed + returned + inBuffers (returned: surplus sent back when a capacity was lowered, sim v0.5). */
+    parts: { part: string; buffer: string; arrived: number; consumed: number; returned: number; inBuffers: number }[];
     workers: { created: number; assigned: number; reserve: number };
   };
   incomplete: { events: number; unitsRepaired: number };
-  /** Paced lines, counted in the window: line_stop holds, stopped share, follow and incomplete events. */
+  /**
+   * Paced lines, counted in the window: line_stop holds, stopped share (every stop, a full
+   * line-exit buffer included), follow and incomplete events.
+   */
   transports: TransportKpi[];
+  /** Worker-minutes spent waiting for a part in the window, all stations (sim v0.5; the sum of waitPartShare x workerMinutes). */
+  waitPartMin: number;
+  /** Every parts buffer, in the window (sim v0.5): stock levels, flows, waiting. */
+  stocks: StockKpi[];
+}
+
+/** A parts buffer in the KPI window (sim v0.5). */
+export interface StockKpi {
+  buffer: string;
+  part: string;
+  role: "line_entry" | "station_stock" | "line_exit" | "parts";
+  /** Stations that consume from it (station_stock), as loaded. */
+  stations: string[];
+  capacity: number; // at the window end
+  level: number; // at the window end
+  levelMean: number; // time average in the window
+  levelMin: number;
+  levelMax: number;
+  emptyShare: number; // share of the window with level 0
+  fullShare: number; // share of the window with level >= capacity
+  arrived: number; // in the window (line exit: finished units placed)
+  consumed: number; // in the window (line exit: taken away by the removal)
+  /**
+   * Holder-minutes spent waiting on it in the window: stations waiting for a part from it, or
+   * (line exit) stations blocked and chain units held for a place.
+   */
+  waitMin: number;
+  /** Its supply, totals since t = 0 (orders: lots ordered for reorder, visits otherwise). */
+  supply: { id: string; kind: "periodic" | "reorder" | "removal"; orders: number; refused: number; onOrder: number } | null;
 }
 
 export interface TransportKpi {
@@ -159,7 +193,19 @@ export interface Layout {
     sideParam: string | null; // the list parameter's id (index = the station's ordinal as loaded)
     segment: string | null; // the segment carrying the station (paced_chain: "<station>.seg" for an original zone)
   }[];
-  buffers: { id: string; kind: "parts" | "wip"; part: string; capacityInitial: number; between: [string, string] | null }[];
+  buffers: {
+    id: string;
+    kind: "parts" | "wip";
+    part: string;
+    capacityInitial: number;
+    between: [string, string] | null;
+    /** sim v0.5: line_entry (a transport's base part), station_stock (consumed at stations), line_exit (finished units), parts, wip. */
+    role: "line_entry" | "station_stock" | "line_exit" | "parts" | "wip";
+    /** sim v0.5: stations that consume from it (station_stock), in line order of the scenario. */
+    stations: string[];
+    /** sim v0.5: the transport whose entry or exit it is (line_entry, line_exit), else null. */
+    transport: string | null;
+  }[];
 }
 
 /** A segment of a transport (sim_api.md section 3), in layout() and view(). */
@@ -264,8 +310,9 @@ export interface TransportView {
   running: boolean | null; // null: not a paced_chain
   speedMps: number | null;
   odometerM: number | null; // chain travel since t = 0
-  stoppedBy: { station: string; unit: number }[];
-  units: number[];
+  /** What holds the chain: a station's line_stop hold, or (sim v0.5, station null) a unit held at the exit for a place in the full line-exit buffer. */
+  stoppedBy: { station: string | null; unit: number; reason: "line_stop" | "exit_full" }[];
+  units: number[]; // on the chain, units held at its end included
 }
 
 export interface BufferView {
@@ -275,6 +322,14 @@ export interface BufferView {
   level: number;
   capacity: number;
   units: number[]; // wip: unit ids, FIFO (index 0 leaves first)
+  /** sim v0.5: as in layout().buffers. */
+  role: "line_entry" | "station_stock" | "line_exit" | "parts" | "wip";
+  /** sim v0.5: fill = level / capacity (0 when the capacity is 0); a trough's or a rack's fill for the world. */
+  fill: number;
+  /** sim v0.5: holders waiting on it now (stations for a part; line exit: blocked last position and chain units held). */
+  waiting: number;
+  /** sim v0.5: its supply (onOrder: parts ordered and not yet delivered, reorder only), null if none. */
+  supply: { id: string; kind: "periodic" | "reorder" | "removal"; onOrder: number } | null;
 }
 
 export interface ViewState {
