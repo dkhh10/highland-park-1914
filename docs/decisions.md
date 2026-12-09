@@ -287,3 +287,48 @@ Format: id, date, decision, options considered, evidence, who decided.
   removed and added to the leakage patterns. Sources in tension: S001 photos pp.109-110
   (sides) against the absence of any text; S001's sourced State B output against pitch
   and chain speed (estimate and S001).
+
+## D011 (2026-12-09): CAL-04 is not converged; what the neutral-pace line shows
+
+- **Finding.** CAL-04 (one-sided 1914 baseline, D010 b) ends on the same three bounds as
+  CAL-03 (pace 0.75, spread 0.5, allowance 0). The scorer now prints check 1 at neutral
+  pace (1.0) as an unscored line: State A is then within 7 % on all three KPIs, while
+  State B misses by 41 to 71 % and the March 1914 line by 23 to 30 %. At the fitted pace
+  State A over-produces by 25 % and State B still under-produces by 22 %.
+- **Reading.** One shared pace cannot fit both states; the fit trades State A accuracy
+  for State B. The sourced State A operation times reproduce the 1913 output as they
+  stand. The 1914 miss is therefore in the 1914 inputs or model (work content after the
+  split, sides, pitch, how men follow units), not in a general worker pace.
+- **Ruling.** (a) Bounds stay as they are; widening them would be tuning to the target.
+  (b) The fitted values remain in use for the magneto line as the declared calibration
+  result, flagged not converged in every round. (c) The scored check-1 number (77.0,
+  pass) is reported together with the neutral-pace number (54.2, fail) in every status
+  update; neither is hidden. (d) Proposal, not yet applied because it changes how the
+  calibration is defined: fit pace per state is NOT allowed (it would be one free
+  parameter per target group). Instead the next input review looks only at 1914
+  evidence (historian block running: unit pitch, flywheel diameter, stocks), and the
+  July 1914 photographs remain the deciding evidence if they arrive. (e) Confirms D010 d:
+  nothing fitted goes to the chassis line.
+
+## D012 (2026-12-09): how checks 4, 5 and 6 are scored for slice 1
+
+- **Check 4, photo count.** The checklist asks for at least 20 reference photographs.
+  The scorer withholds a pass below 20, as written. Slice 1 has about five magneto
+  views, so the reference set is extended with public-domain views of the same shop and
+  its surroundings (historian block). Photographs of scenes not yet built count in the
+  set and score what the render shows, which is the honest number.
+- **Check 6, phone.** The checklist requires a phone measurement. There is no device in
+  the loop and an emulated device is not a phone, so check 6 cannot pass until a real
+  phone run is recorded. Open question for Dennis (not blocking): a run on his phone
+  against a local or deployed build.
+- **Check 6, trust rule.** The scorer scores 0 when the machine was busy. On an idle
+  machine the first scratch run was still flagged (peak load per core 0.63 against 0.5),
+  because the 1-minute load average includes the measurement's own browser and the
+  scorer's preceding simulation runs. Ruling: the rule must measure competing load
+  (CPU used by processes outside the run's own process tree, sampled during the run),
+  with the threshold stated in `scorer.md`; this corrects the measurement and does not
+  relax a budget. Until changed, check 6 stays 0 and the raw numbers are reported.
+- **Check 5.** 13 of 13 capabilities pass in the scorer (scratch run at `f996824`).
+  Two of them (buffer size, parts delivery) pass through a parts-stock row in the KPI
+  panel; the flow KPIs do not move within two simulated minutes. Recorded as measured;
+  the round report lists which rows changed.
