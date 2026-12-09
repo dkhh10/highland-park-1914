@@ -22,6 +22,20 @@ export class FrameStats {
     return dt;
   }
 
+  private readonly work = new Float64Array(600);
+  private nw = 0;
+  /** CPU time spent in the frame callback (sim tick, world update, render submission). */
+  markWork(ms: number): void {
+    this.work[this.nw % 600] = ms;
+    this.nw++;
+  }
+  workTimes(): number[] {
+    const k = Math.min(this.nw, 600);
+    const out: number[] = [];
+    for (let i = this.nw - k; i < this.nw; i++) out.push(this.work[i % 600]);
+    return out;
+  }
+
   /** Last up to 600 frame durations in ms, oldest first. */
   times(): number[] {
     const k = Math.min(this.n, 600);

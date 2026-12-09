@@ -1,0 +1,531 @@
+// Check 5 (interaction): a Playwright script that exercises every capability of CLAUDE.md §1
+// through the real controls (data-testid elements, keyboard, real clicks on the canvas) and
+// reports pass or fail per capability. A capability passes only if its assertions hold in this
+// run; an exception, a timeout or a refusal by the simulation is a failure with the reason.
+//
+// Usage: npm run check:ui [-- --json <file>] [--skip-build] [--headed]
+// Exit code 0 when every capability passes, 1 otherwise.
+
+// Browser globals inside page.evaluate callbacks (this file is type-checked without the DOM library).
+declare const window: any;
+declare const document: any;
+
+import { writeFileSync } from "node:fs";
+import type { Page } from "playwright-core";
+import { buildAndServe, launchChrome } from "./harness";
+
+interface CapResult {
+  id: string;
+  capability: string;
+  pass: boolean;
+  checks: { name: string; pass: boolean; detail: string }[];
+  error?: string;
+  info?: Record<string, unknown>;
+}
+
+const args = process.argv.slice(2);
+const jsonOut = args.includes("--json") ? args[args.indexOf("--json") + 1] : null;
+if (args.includes("--headed")) process.env.HP_HEADED = "1";
+
+type Hp = {
+  getState(): any;
+  whenIdle(t?: number): Promise<void>;
+  simNow(): number;
+  kpis(): { report: any; window: any };
+  pick(kind: string, id: string): void;
+  teleport(p: [number, number, number], yaw: number, pitch: number): void;
+  frameTimes(): number[];
+  stateHash(): Promise<string>;
+  health(): { consoleErrors: string[]; longFrames: number; frames: number };
+  screenOf(kind: string, id: string): [number, number] | null;
+  scene(): any;
+  pointerLocked(): boolean;
+};
+
+const hp = <R>(page: Page, f: (hp: Hp, a: any) => R | Promise<R>, arg?: unknown): Promise<R> =>
+  page.evaluate(([src, a]) => {
+    const fn = new Function("hp", "a", `return (${src})(hp, a);`) as (hp: unknown, a: unknown) => unknown;
+    return fn((window as unknown as { __hp: unknown }).__hp, a) as R;
+  }, [f.toString(), arg] as const);
+
+async function idle(page: Page): Promise<void> {
+  await page.waitForFunction(() => (window as any).__hp?.getState().load.phase === "ready", null, { timeout: 60000 });
+  await hp(page, (h) => h.whenIdle(60000));
+  await page.waitForTimeout(80); // let the panels re-render from the store
+}
+
+async function blur(page: Page): Promise<void> {
+  await page.evaluate(() => (document.activeElement as any)?.blur?.());
+}
+
+async function setSpeed(page: Page, x: number): Promise<void> {
+  await page.selectOption('[data-testid="time-speed"]', String(x));
+}
+
+async function pause(page: Page): Promise<void> {
+  if (await hp(page, (h) => h.getState().time.running)) await page.click('[data-testid="time-play"]');
+  await idle(page);
+}
+
+/** Plays at 1000x until simulated time >= ms, then pauses. */
+async function runTo(page: Page, ms: number): Promise<void> {
+  if ((await hp(page, (h) => h.simNow())) >= ms) return;
+  await setSpeed(page, 1000);
+  if (!(await hp(page, (h) => h.getState().time.running))) await page.click('[data-testid="time-play"]');
+  await page.waitForFunction((t) => (window as any).__hp.simNow() >= t, ms, { timeout: 120000, polling: 20 });
+  await pause(page);
+}
+
+async function scrub(page: Page, ms: number): Promise<void> {
+  await page.$eval('[data-testid="time-scrub"]', (el, v) => {
+    const i = el as any;
+    i.value = String(v);
+    i.dispatchEvent(new Event("input", { bubbles: true }));
+    i.dispatchEvent(new Event("change", { bubbles: true }));
+  }, ms);
+  await idle(page);
+}
+
+async function stepMinutes(page: Page, n: number): Promise<void> {
+  for (let i = 0; i < n; i++) {
+    await page.click('[data-testid="time-step"]');
+    await idle(page);
+  }
+}
+
+/** All values the KPI panel shows (data attributes carry the unformatted sim values). */
+async function panel(page: Page): Promise<Record<string, string>> {
+  return page.$$eval('[data-testid="kpi-panel"] [data-testid^="kpi-"]', (els) => {
+    const o: Record<string, string> = {};
+    for (const e of els) {
+      const id = e.getAttribute("data-testid")!;
+      if (e.hasAttribute("data-window")) o[`${id}.window`] = e.getAttribute("data-window")!;
+      if (e.hasAttribute("data-total")) o[`${id}.total`] = e.getAttribute("data-total")!;
+      if (e.hasAttribute("data-value")) o[id] = e.getAttribute("data-value")!;
+    }
+    return o;
+  });
+}
+
+/** The panel's rolling-window figures equal the sim's own KpiReport (nothing computed in the UI). */
+async function panelMatchesSim(page: Page): Promise<{ pass: boolean; detail: string }> {
+  const p = await panel(page);
+  const k = await hp(page, (h) => h.kpis());
+  if (!k.window) return { pass: false, detail: "no window report" };
+  const pairs: [string, unknown][] = [
+    ["kpi-throughput-hour.window", k.window.throughput.perHour],
+    ["kpi-labour.window", k.window.labourMinPerUnit],
+    ["kpi-wip.window", k.window.wip.mean],
+    ["kpi-units.window", k.window.throughput.units],
+    ["kpi-throughput-hour.total", k.report.throughput.perHour],
+  ];
+  for (const s of k.window.stations) pairs.push([`kpi-station-${s.id}`, s.utilisation]);
+  const bad = pairs.filter(([key, v]) => p[key] !== (v === null || v === undefined ? "" : String(v)));
+  return { pass: bad.length === 0, detail: bad.length ? `mismatch: ${bad.map(([k2, v]) => `${k2} panel=${p[k2]} sim=${v}`).join("; ")}` : `${pairs.length} panel figures equal the sim's KpiReport` };
+}
+
+function diff(a: Record<string, string>, b: Record<string, string>): string[] {
+  return Object.keys({ ...a, ...b }).filter((k) => a[k] !== b[k]);
+}
+
+/**
+ * Counterfactual test of a what-if change: from the same restored state at t0, run 2 simulated
+ * minutes without and with the change; the KPI panel must differ (determinism makes the
+ * difference causal), and the with-change panel must equal the sim's report.
+ */
+async function whatIfWithin2Min(page: Page, t0: number, apply: () => Promise<void>): Promise<{ changed: string[]; baseline: Record<string, string>; after: Record<string, string>; match: { pass: boolean; detail: string }; commands: number; error: string | null; hashBase: string; hashAfter: string }> {
+  await scrub(page, t0);
+  await stepMinutes(page, 2);
+  const baseline = await panel(page);
+  const hashBase = await hp(page, (h) => h.stateHash());
+  await scrub(page, t0);
+  const before = (await hp(page, (h) => h.getState().whatIf.commands.length)) as number;
+  await apply();
+  await idle(page);
+  const st = await hp(page, (h) => h.getState().whatIf);
+  await stepMinutes(page, 2);
+  const after = await panel(page);
+  const hashAfter = await hp(page, (h) => h.stateHash());
+  const match = await panelMatchesSim(page);
+  return { changed: diff(baseline, after), baseline, after, match, commands: st.commands.length - before, error: st.lastError, hashBase, hashAfter };
+}
+
+async function setCtl(page: Page, id: string, target: string, value: number): Promise<void> {
+  await page.selectOption(`[data-testid="${id}-target"]`, target);
+  await page.fill(`[data-testid="${id}-value"]`, String(value));
+  await page.click(`[data-testid="${id}-apply"]`);
+}
+
+async function clearWhatIf(page: Page): Promise<void> {
+  if (await page.isEnabled('[data-testid="whatif-clear"]')) await page.click('[data-testid="whatif-clear"]');
+  await idle(page);
+}
+
+// ---------------------------------------------------------------------------------- the run
+
+const results: CapResult[] = [];
+async function cap(id: string, capability: string, f: (c: CapResult) => Promise<void>): Promise<void> {
+  const c: CapResult = { id, capability, pass: false, checks: [] };
+  const t0 = Date.now();
+  try {
+    await f(c);
+    c.pass = c.checks.length > 0 && c.checks.every((x) => x.pass);
+  } catch (e) {
+    c.error = String((e as Error).message ?? e).split("\n")[0];
+    c.pass = false;
+  }
+  c.info = { ...(c.info ?? {}), seconds: +((Date.now() - t0) / 1000).toFixed(1) };
+  results.push(c);
+  console.log(`${c.pass ? "PASS" : "FAIL"}  ${id}  ${capability}${c.error ? `  (error: ${c.error})` : ""}`);
+  for (const x of c.checks) console.log(`      ${x.pass ? "ok  " : "FAIL"} ${x.name}: ${x.detail}`);
+}
+const check = (c: CapResult, name: string, pass: boolean, detail: string) => c.checks.push({ name, pass, detail });
+
+const served = await buildAndServe({ skipBuild: args.includes("--skip-build") });
+const { browser, how } = await launchChrome();
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+const pageErrors: string[] = [];
+page.on("pageerror", (e) => pageErrors.push(e.message));
+const tStart = Date.now();
+let backend = "unknown";
+let healthBeforeReload: { consoleErrors: string[]; longFrames: number; frames: number } | null = null;
+let maxFrameBeforeReload = 0;
+
+try {
+  await page.goto(`${served.url}?state=B&slice=magneto&seed=1`);
+  await idle(page);
+  backend = await hp(page, (h) => h.getState().quality.renderer);
+  const B = "magneto_B";
+
+  await cap("C1a", "Watch production (units and men drawn from the sim, moving)", async (c) => {
+    await runTo(page, 6 * 60000);
+    const s1 = await hp(page, (h) => h.scene());
+    const v1 = await hp(page, (h) => ({ units: h.getState().kpi.report?.conservation.unitsInProcess }));
+    check(c, "units drawn = units in process (sim ledger)", s1.units === v1.units && s1.units > 0, `drawn ${s1.units}, sim in process ${v1.units}`);
+    check(c, "workers drawn", s1.workers >= 14, `${s1.workers} workers drawn`);
+    await stepMinutes(page, 1);
+    const s2 = await hp(page, (h) => h.scene());
+    const id = s1.unitIds.find((u: number) => s2.unitIds.includes(u));
+    const p1 = s1.unitPositions[s1.unitIds.indexOf(id)];
+    const p2 = s2.unitPositions[s2.unitIds.indexOf(id)];
+    const moved = p1 && p2 ? Math.hypot(p2[0] - p1[0], p2[2] - p1[2]) : 0;
+    check(c, "a unit moved along the line in 1 simulated minute", moved > 0.1, `unit ${id} moved ${moved.toFixed(3)} m`);
+    check(c, "chain dogs drawn from the sim odometer", s2.chainDogs > 0, `${s2.chainDogs} dogs`);
+  });
+
+  await cap("C1b", "Walk in first person (keys, eye height, collision)", async (c) => {
+    await page.selectOption('[data-testid="camera-mode"]', "walk");
+    await blur(page);
+    const sc = await hp(page, (h) => h.scene());
+    const t = sc.transports[0];
+    // Stand 2.5 m from the line axis on the men's side, facing the line.
+    const p: [number, number, number] = [t.start[0] + t.dir[0] * t.lengthM * 0.5 + t.side[0] * 2.5, 1.65, t.start[2] + t.dir[2] * t.lengthM * 0.5 + t.side[2] * 2.5];
+    const yaw = Math.atan2(t.side[0], t.side[2]);
+    await hp(page, (h, a) => h.teleport(a.p, a.yaw, 0), { p, yaw });
+    await page.waitForTimeout(200);
+    const c0 = (await hp(page, (h) => h.getState().camera)) as any;
+    check(c, "mode is walk", c0.mode === "walk", c0.mode);
+    await page.keyboard.down("w");
+    await page.waitForTimeout(2500);
+    await page.keyboard.up("w");
+    await page.waitForTimeout(250);
+    const c1 = (await hp(page, (h) => h.getState().camera)) as any;
+    const along = (q: number[]) => (q[0] - t.start[0]) * t.side[0] + (q[2] - t.start[2]) * t.side[2];
+    const moved = Math.hypot(c1.position[0] - c0.position[0], c1.position[2] - c0.position[2]);
+    check(c, "W moves the walker", moved > 0.5, `moved ${moved.toFixed(2)} m in 2.5 s`);
+    check(c, "eye height 1.65 m", Math.abs(c1.position[1] - 1.65) < 1e-3, `y = ${c1.position[1]}`);
+    check(c, "collision: the walker stops at the line", along(c1.position) > t.gaugeM / 2, `distance from line axis ${along(c1.position).toFixed(2)} m (half gauge ${(t.gaugeM / 2).toFixed(2)} m)`);
+    await page.keyboard.down("a");
+    await page.waitForTimeout(1000);
+    await page.keyboard.up("a");
+    await page.waitForTimeout(200);
+    const c2 = (await hp(page, (h) => h.getState().camera)) as any;
+    check(c, "A strafes", Math.hypot(c2.position[0] - c1.position[0], c2.position[2] - c1.position[2]) > 0.3, "strafe distance > 0.3 m");
+    // Pointer lock (mouse look) needs a user gesture; headless Chrome may refuse it: reported, not scored.
+    await page.mouse.click(800, 600);
+    await page.waitForTimeout(300);
+    c.info = { pointerLockAfterClick: await hp(page, (h) => h.pointerLocked()) };
+    await page.keyboard.press("Escape");
+  });
+
+  await cap("C1c", "Fly over the plant (free camera, Q/E height, no collision)", async (c) => {
+    await page.keyboard.press("Escape");
+    await page.selectOption('[data-testid="camera-mode"]', "fly");
+    await blur(page);
+    const c0 = (await hp(page, (h) => h.getState().camera)) as any;
+    check(c, "mode is fly", c0.mode === "fly", c0.mode);
+    await page.keyboard.down("e");
+    await page.waitForTimeout(1500);
+    await page.keyboard.up("e");
+    await page.waitForTimeout(200);
+    const c1 = (await hp(page, (h) => h.getState().camera)) as any;
+    check(c, "E raises the camera", c1.position[1] > c0.position[1] + 2, `y ${c0.position[1]} -> ${c1.position[1]}`);
+    // Mouse drag looks around.
+    await page.mouse.move(800, 500);
+    await page.mouse.down();
+    await page.mouse.move(900, 520, { steps: 5 });
+    await page.mouse.up();
+    await page.waitForTimeout(200);
+    const c2 = (await hp(page, (h) => h.getState().camera)) as any;
+    check(c, "drag turns the view", Math.abs(c2.yaw - c1.yaw) > 0.05, `yaw ${c1.yaw} -> ${c2.yaw}`);
+    // F toggles walk/fly.
+    await page.keyboard.press("f");
+    await page.waitForTimeout(250);
+    const m = (await hp(page, (h) => h.getState().camera.mode)) as string;
+    check(c, "F toggles to walk", m === "walk", m);
+    await page.keyboard.press("Escape");
+    await page.selectOption('[data-testid="camera-mode"]', "fly");
+    await blur(page);
+  });
+
+  let bLabour: number | null = null;
+  let aLabour: number | null = null;
+  await cap("C2", "Switch State A / B (sim reloads; KPIs come from the new state)", async (c) => {
+    await runTo(page, 60 * 60000);
+    const kb = await hp(page, (h) => h.kpis());
+    bLabour = kb.report.labourMinPerUnit;
+    await page.click('[data-testid="state-switch"]');
+    await idle(page);
+    const s = await hp(page, (h) => h.getState());
+    check(c, "state is A, scenario magneto_A", s.scenario.state === "A" && s.scenario.scenarioId === "magneto_A", `${s.scenario.state} ${s.scenario.scenarioId}`);
+    check(c, "time restarts at 0", s.time.simMs === 0, `t = ${s.time.simMs}`);
+    await runTo(page, 60 * 60000);
+    const ka = await hp(page, (h) => h.kpis());
+    aLabour = ka.report.labourMinPerUnit;
+    check(c, "State A KPIs computed by the sim (29 men echoed, units completed)", ka.report.workersAssigned === 29 && ka.report.throughput.units > 0, `workers ${ka.report.workersAssigned}, units ${ka.report.throughput.units}`);
+    const m = await panelMatchesSim(page);
+    check(c, "panel shows the State A report", m.pass, m.detail);
+    const sc = await hp(page, (h) => h.scene());
+    check(c, "world rebuilt for the hand-pushed line (no chain dogs)", sc.chainDogs === 0 && sc.workers >= 29, `dogs ${sc.chainDogs}, workers ${sc.workers}`);
+    c.info = { labourMinPerUnit_A_first_hour: aLabour, labourMinPerUnit_B_first_hour: bLabour, jumpVisible: aLabour !== null && bLabour !== null && aLabour > bLabour };
+    await page.click('[data-testid="state-switch"]');
+    await idle(page);
+    const s2 = await hp(page, (h) => h.getState());
+    check(c, "switch back to B", s2.scenario.state === "B" && s2.scenario.scenarioId === B, s2.scenario.scenarioId);
+  });
+
+  await cap("C3", "Click a station and a worker: operation, time, kind, citation, live stats", async (c) => {
+    await runTo(page, 15 * 60000);
+    const sc = await hp(page, (h) => h.scene());
+    const t = sc.transports[0];
+    const mid: [number, number, number] = [t.start[0] + t.dir[0] * t.lengthM * 0.5 + t.side[0] * 5, 3.2, t.start[2] + t.dir[2] * t.lengthM * 0.5 + t.side[2] * 5];
+    await hp(page, (h, a) => h.teleport(a.p, a.yaw, -0.45), { p: mid, yaw: Math.atan2(t.side[0], t.side[2]) });
+    await page.waitForTimeout(300);
+    const st = "magneto.B.s05";
+    const xy = await hp(page, (h, id) => h.screenOf("station", id), st);
+    if (!xy) throw new Error("station not on screen");
+    await page.mouse.click(xy[0], xy[1]);
+    await page.waitForTimeout(200);
+    const sel = await hp(page, (h) => h.getState().selection);
+    check(c, "real click selects a station or its worker", !!sel && (sel.kind === "station" || sel.kind === "worker"), JSON.stringify(sel));
+    await hp(page, (h, id) => h.pick("station", id), st);
+    await page.waitForSelector('[data-testid="inspector"][data-kind="station"]');
+    await page.waitForTimeout(150);
+    const ins = await page.$eval('[data-testid="inspector"]', (el) => ({
+      ops: [...el.querySelectorAll('[data-testid="inspector-op"]')].map((o) => o.textContent ?? ""),
+      params: [...el.querySelectorAll('[data-testid="inspector-param"]')].map((p) => ({ id: p.getAttribute("data-param"), kind: p.getAttribute("data-kind"), text: p.textContent ?? "" })),
+      cites: [...el.querySelectorAll('[data-testid="inspector-citation"]')].map((x) => ({ src: x.getAttribute("data-source"), resolved: x.getAttribute("data-resolved"), text: x.textContent ?? "" })),
+      live: Object.fromEntries([...el.querySelectorAll('[data-testid^="inspector-live-"]')].map((r) => [r.getAttribute("data-testid"), r.querySelector("td")?.textContent ?? ""])),
+    }));
+    const timeP = ins.params.find((p) => p.id === "magneto.B.st05.time_s");
+    check(c, "operation shown", ins.ops.length > 0 && ins.ops[0].includes("magneto.B.st05"), ins.ops[0]?.slice(0, 80) ?? "none");
+    check(c, "operation time with kind", !!timeP && /\d/.test(timeP.text) && !!timeP.kind && timeP.kind !== "missing", timeP ? `${timeP.kind}: ${timeP.text.slice(0, 60)}` : "no time parameter");
+    const allResolved = ins.cites.length > 0 && ins.cites.every((x) => x.resolved === "true");
+    check(c, "every citation resolves in docs/sources.md", allResolved, `${ins.cites.length} citations; unresolved: ${ins.cites.filter((x) => x.resolved !== "true").map((x) => x.src).join(", ") || "none"}`);
+    check(c, "estimated and fitted values marked", ins.params.some((p) => p.kind === "estimate") && ins.params.some((p) => p.kind === "fitted"), ins.params.map((p) => p.kind).join(","));
+    const util = ins.live["inspector-live-utilisation"] ?? "";
+    check(c, "live stats from the sim", /\d/.test(util) && /\d/.test(ins.live["inspector-live-done"] ?? ""), `utilisation ${util}; operations completed ${ins.live["inspector-live-done"]}`);
+    // Worker: a real click on a drawn man.
+    const ids = ((await hp(page, (h) => h.scene())) as { workerIds: string[] }).workerIds;
+    let clicked: string | null = null;
+    for (const id of ids) {
+      const wxy = await hp(page, (h, a) => h.screenOf("worker", a), id);
+      if (!wxy || wxy[0] < 360 || wxy[0] > 1200 || wxy[1] < 60 || wxy[1] > 840) continue;
+      await page.mouse.click(wxy[0], wxy[1]);
+      await page.waitForTimeout(150);
+      const s2 = await hp(page, (h) => h.getState().selection);
+      if (s2?.kind === "worker") {
+        clicked = s2.id;
+        break;
+      }
+    }
+    check(c, "real click on a man selects a worker", clicked !== null, clicked ?? "no worker selected by clicking");
+    if (!clicked) await hp(page, (h, a) => h.pick("worker", a), ids[4]);
+    await page.waitForSelector('[data-testid="inspector"][data-kind="worker"]');
+    const wins = await page.$eval('[data-testid="inspector"]', (el) => ({
+      state: el.querySelector('[data-testid="inspector-live-state"] td')?.textContent ?? "",
+      station: el.querySelector('[data-testid="inspector-live-station"] td')?.textContent ?? "",
+      cites: el.querySelectorAll('[data-testid="inspector-citation"]').length,
+      op: el.querySelectorAll('[data-testid="inspector-op"]').length,
+    }));
+    check(c, "worker inspector: station, state, operation, citations", !!wins.station && !!wins.state && wins.op > 0 && wins.cites > 0, JSON.stringify(wins));
+  });
+
+  const T0 = 30 * 60000;
+  await cap("C4a", "What-if: staffing per station (KPI panel reflects it within 2 simulated minutes)", async (c) => {
+    await clearWhatIf(page);
+    await runTo(page, T0 + 3 * 60000);
+    const bn = ((await hp(page, (h) => h.kpis().window?.bottleneck.stationId)) as string | null) ?? "magneto.B.s07";
+    const r = await whatIfWithin2Min(page, T0, () => setCtl(page, "whatif-workers", bn, 2));
+    check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? `${r.commands} command recorded`);
+    check(c, "KPI panel differs from the no-change run after 2 min", r.changed.length > 0, `changed: ${r.changed.slice(0, 6).join(", ")}${r.changed.length > 6 ? " …" : ""}`);
+    check(c, "panel equals the sim's KpiReport", r.match.pass, r.match.detail);
+    c.info = { station: bn, utilisationBefore: r.baseline[`kpi-station-${bn}`], utilisationAfter: r.after[`kpi-station-${bn}`] };
+  });
+
+  await cap("C4b", "What-if: operation time factor", async (c) => {
+    await clearWhatIf(page);
+    const r = await whatIfWithin2Min(page, T0, () => setCtl(page, "whatif-optime", "magneto.B.st03", 2.5));
+    check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? "ok");
+    check(c, "KPI panel differs after 2 min", r.changed.length > 0, `changed: ${r.changed.slice(0, 6).join(", ")}`);
+    check(c, "panel equals the sim's KpiReport", r.match.pass, r.match.detail);
+  });
+
+  await cap("C4c", "What-if: line speed", async (c) => {
+    await clearWhatIf(page);
+    const r = await whatIfWithin2Min(page, T0, () => setCtl(page, "whatif-speed", "magneto.B.line", 60));
+    check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? "ok");
+    check(c, "KPI panel differs after 2 min", r.changed.length > 0, `changed: ${r.changed.slice(0, 6).join(", ")}`);
+    check(c, "panel equals the sim's KpiReport", r.match.pass, r.match.detail);
+    const sp = await hp(page, (h) => h.scene());
+    void sp;
+  });
+
+  await cap("C4d", "What-if: buffer size", async (c) => {
+    await clearWhatIf(page);
+    const r = await whatIfWithin2Min(page, T0, () => setCtl(page, "whatif-buffer", "magneto.B.buf.flywheel", 5));
+    check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? "ok");
+    check(c, "simulation state diverges from the no-change run", r.hashBase !== r.hashAfter, `${r.hashBase} vs ${r.hashAfter}`);
+    c.info = { kpiChangedWithin2Min: r.changed.length > 0, changed: r.changed.slice(0, 6) };
+  });
+
+  await cap("C4e", "What-if: parts delivery", async (c) => {
+    await clearWhatIf(page);
+    const r = await whatIfWithin2Min(page, T0, () => setCtl(page, "whatif-supply", "magneto.B.supply.flywheel", 0));
+    check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? "ok");
+    check(c, "simulation state diverges from the no-change run", r.hashBase !== r.hashAfter, `${r.hashBase} vs ${r.hashAfter}`);
+    c.info = { kpiChangedWithin2Min: r.changed.length > 0, changed: r.changed.slice(0, 6) };
+  });
+
+  await cap("C4f", "What-if: add and remove a conveyor segment", async (c) => {
+    await clearWhatIf(page);
+    const n0 = (await hp(page, (h) => h.getState().whatIf.commands.length)) as number;
+    await page.click('[data-testid="whatif-add-segment-apply"]');
+    await idle(page);
+    const s1 = await hp(page, (h) => h.getState().whatIf);
+    check(c, "addSegment accepted by the sim", s1.commands.length === n0 + 1 && !s1.lastError, s1.lastError ?? "accepted");
+    await page.fill('[data-testid="whatif-remove-segment-id"]', "magneto.B.line.seg1");
+    await page.click('[data-testid="whatif-remove-segment-apply"]');
+    await idle(page);
+    const s2 = await hp(page, (h) => h.getState().whatIf);
+    check(c, "removeSegment accepted by the sim", s2.commands.length === n0 + 2 && !s2.lastError, s2.lastError ?? "accepted");
+    const shown = await page.isVisible('[data-testid="whatif-error"]');
+    c.info = { errorShownToVisitor: shown, simError: s2.lastError ?? s1.lastError };
+  });
+
+  await cap("C5", "Time controls: pause, 1x to 1000x, scrub, reset", async (c) => {
+    await clearWhatIf(page);
+    // Pause holds time.
+    const a0 = await hp(page, (h) => h.simNow());
+    await page.waitForTimeout(400);
+    check(c, "paused: time holds", (await hp(page, (h) => h.simNow())) === a0, `t = ${a0}`);
+    // Rates at 1x and 1000x.
+    const rate = async (x: number, wallMs: number) => {
+      await setSpeed(page, x);
+      const s0 = await hp(page, (h) => h.simNow());
+      const w0 = Date.now();
+      await page.click('[data-testid="time-play"]');
+      await page.waitForTimeout(wallMs);
+      await page.click('[data-testid="time-play"]');
+      const w1 = Date.now();
+      await idle(page);
+      return ((await hp(page, (h) => h.simNow())) - s0) / (w1 - w0);
+    };
+    const r1 = await rate(1, 1500);
+    const r1000 = await rate(1000, 1500);
+    check(c, "1x runs at about real time", r1 > 0.7 && r1 < 1.3, `${r1.toFixed(3)} sim ms per wall ms`);
+    check(c, "1000x runs at about 1000x", r1000 > 700 && r1000 < 1300, `${r1000.toFixed(0)} sim ms per wall ms`);
+    // Scrub back: identical state to the first pass (deterministic replay with snapshots).
+    const now = await hp(page, (h) => h.simNow());
+    const hEnd = await hp(page, (h) => h.stateHash());
+    const tBack = Math.floor((now - 17 * 60000) / 1000) * 1000;
+    await scrub(page, tBack);
+    const hBack = await hp(page, (h) => h.stateHash());
+    check(c, "scrub moves time back", (await hp(page, (h) => h.simNow())) === tBack, `t = ${tBack}`);
+    await scrub(page, now);
+    const hFwd = await hp(page, (h) => h.stateHash());
+    check(c, "scrub forward to the end restores the identical end state", (await hp(page, (h) => h.simNow())) === now && hFwd === hEnd, `${hEnd} / ${hFwd}`);
+    await scrub(page, tBack);
+    const hBack2 = await hp(page, (h) => h.stateHash());
+    check(c, "scrubbing back twice gives the identical state", hBack === hBack2, `${hBack} / ${hBack2}`);
+    // Speed presets by key.
+    await blur(page);
+    await page.keyboard.press("5");
+    check(c, "key 5 sets 1000x", (await hp(page, (h) => h.getState().time.speed)) === 1000, "speed preset");
+    // Reset.
+    await page.click('[data-testid="time-reset"]');
+    await idle(page);
+    const h0 = await hp(page, (h) => h.stateHash());
+    check(c, "reset returns to t = 0", (await hp(page, (h) => h.simNow())) === 0, "t = 0");
+    healthBeforeReload = await hp(page, (h) => h.health());
+    maxFrameBeforeReload = Math.max(0, ...((await hp(page, (h) => h.frameTimes())) as number[]));
+    await page.goto(`${served.url}?state=B&slice=magneto&seed=1`);
+    await idle(page);
+    const hFresh = await hp(page, (h) => h.stateHash());
+    check(c, "reset state equals a fresh load", h0 === hFresh, `${h0} / ${hFresh}`);
+  });
+
+  await cap("C6", "KPI panel: live figures, D001 tooltips, utilisation and bottleneck heatmap", async (c) => {
+    await runTo(page, 20 * 60000);
+    const p1 = await panel(page);
+    await runTo(page, 35 * 60000);
+    const p2 = await panel(page);
+    check(c, "figures update as time runs", diff(p1, p2).length > 0, `${diff(p1, p2).length} figures changed`);
+    const m = await panelMatchesSim(page);
+    check(c, "panel equals the sim's KpiReport", m.pass, m.detail);
+    const tips = await page.$$eval('[data-testid="kpi-panel"] tr[data-testid^="kpi-"]', (els) => els.map((e) => ({ id: e.getAttribute("data-testid"), tip: e.querySelector(".tip")?.textContent ?? "" })));
+    const need = ["kpi-throughput-hour", "kpi-labour", "kpi-wip", "kpi-lead-mean", "kpi-bottleneck"];
+    check(c, "each KPI has a D001 definition tooltip", need.every((n) => (tips.find((t) => t.id === n)?.tip.length ?? 0) > 40) && tips.some((t) => t.tip.includes("D001")), `${tips.length} rows with tooltips`);
+    const nSt = (await page.$$('[data-testid^="kpi-station-"]')).length;
+    check(c, "utilisation per station", nSt === 14, `${nSt} station bars`);
+    const bn = await page.$$eval(".bar.bottleneck", (e) => e.length);
+    check(c, "bottleneck marked", bn === 1, `${bn} marked`);
+    await page.selectOption('[data-testid="overlay-heatmap"]', "utilisation");
+    await page.waitForTimeout(200);
+    const ov = await hp(page, (h) => h.getState().overlays.heatmap);
+    check(c, "3D heatmap overlay on", ov === "utilisation", ov);
+    await blur(page);
+    await page.keyboard.press("h");
+    check(c, "H cycles the heatmap", (await hp(page, (h) => h.getState().overlays.heatmap)) === "blocked", "utilisation -> blocked");
+  });
+} finally {
+  const health = await page.evaluate(() => (window as any).__hp?.health()).catch(() => null);
+  const ft = await page.evaluate(() => (window as any).__hp?.frameTimes()).catch(() => []);
+  await browser.close();
+  await served.close();
+  const hb = healthBeforeReload as { consoleErrors: string[]; longFrames: number; frames: number } | null;
+  const passed = results.filter((r) => r.pass).length;
+  const summary = {
+    check: 5,
+    browser: how,
+    backend,
+    url: served.url,
+    capabilities: results,
+    passed,
+    total: results.length,
+    allPass: results.length > 0 && passed === results.length,
+    excellent: {
+      consoleErrors: [...(hb?.consoleErrors ?? []), ...(health?.consoleErrors ?? [])],
+      pageErrors,
+      longFramesOver100ms: (hb?.longFrames ?? 0) + (health?.longFrames ?? 0),
+      framesSeen: (hb?.frames ?? 0) + (health?.frames ?? 0),
+      maxFrameMsLast600: Math.max(maxFrameBeforeReload, ...(ft.length ? ft : [0])),
+      note: "frames > 100 ms are counted by the page (ui_state §7) and summed over the two page loads of the script; loading and scenario rebuilds are excluded for 500 ms",
+    },
+    seconds: Math.round((Date.now() - tStart) / 1000),
+  };
+  console.log(`\ncheck 5: ${passed}/${results.length} capabilities pass (${summary.seconds} s, ${how}, renderer ${backend})`);
+  console.log(`console errors: ${summary.excellent.consoleErrors?.length ?? "n/a"}, page errors: ${pageErrors.length}, frames > 100 ms: ${summary.excellent.longFramesOver100ms} of ${summary.excellent.framesSeen}, max frame ${summary.excellent.maxFrameMsLast600?.toFixed(1)} ms (last 600 per page load)`);
+  if (jsonOut) writeFileSync(jsonOut, JSON.stringify(summary, null, 2));
+  process.exitCode = summary.allPass ? 0 : 1;
+}

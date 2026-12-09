@@ -172,6 +172,7 @@ async function main(): Promise<void> {
     world.update({ view, t: T, speed, running, dt });
     world.render();
     world.updateLabels(window.innerWidth, window.innerHeight);
+    frames.markWork(performance.now() - now);
     if (timing.firstFrameMs === null && S.load.value.phase === "ready" && view) timing.firstFrameMs = now;
     if (now - lastCamSync > 150) {
       lastCamSync = now;

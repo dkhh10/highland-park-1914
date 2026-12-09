@@ -22,6 +22,8 @@ export interface HpApi {
   pick(kind: "station" | "worker" | "unit" | "transport" | "buffer", id: string): void;
   teleport(position: [number, number, number], yaw: number, pitch: number): void;
   frameTimes(): number[];
+  /** CPU ms of the last 600 frame callbacks (not part of ui_state §7; for check 6). */
+  frameWork(): number[];
   stateHash(): Promise<string>;
   health(): Health;
   screenOf(kind: "station" | "worker", id: string): [number, number] | null;
@@ -67,6 +69,7 @@ export function installHooks(deps: {
     pick: (kind, id) => deps.actions.select(kind, id),
     teleport: (p, yaw, pitch) => deps.actions.teleport(p, yaw, pitch),
     frameTimes: () => deps.frames.times(),
+    frameWork: () => deps.frames.workTimes(),
     stateHash: async () => (await deps.driver.stateHash()).hash,
     health: () => ({ consoleErrors: [...consoleErrors], longFrames: deps.frames.longFrames, frames: deps.frames.frames }),
     screenOf: deps.screenOf,

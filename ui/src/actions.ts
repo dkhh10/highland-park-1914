@@ -8,7 +8,7 @@ import { S, notify, type CameraMode, type Heatmap, type StateId, type Tier } fro
 import { SLICES, scenarioFor } from "./data/scenarios";
 
 export const SPEED_PRESETS = [1, 10, 60, 200, 1000];
-export const SPEEDS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000];
+export const SPEEDS = [1, 2, 5, 10, 20, 50, 60, 100, 200, 500, 1000];
 
 export interface WorldPort {
   setCameraMode(mode: CameraMode, matchedId?: string): void;
