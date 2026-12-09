@@ -8,3 +8,4 @@ docs/reference/restricted/
 # Holdout must never live in the repo (guardrail 4)
 eval_private/
 .claude/worktrees/
+__pycache__/

@@ -1,0 +1,937 @@
+{
+  "schema": "layout/0.1",
+  "scenario": "magneto_B_early",
+  "state": "B",
+  "building": "bldg.A.transmission_assembly",
+  "buildingNote": "Building id as in the world_scene.md example; to be reconciled with world/layout/plant.json (environment builder). The Feb 1914 plan's only TRANSMISSION ASSEMBLY bay is X 503-627, Y 133-170 (architecture.md sec. on the magneto line); the magneto line is not labelled on that plan.",
+  "transports": [
+    {
+      "id": "magneto.B.line",
+      "kind": "paced_chain",
+      "path": [
+        {
+          "X": 530.0,
+          "Y": 151.5,
+          "Z": 0.0
+        },
+        {
+          "X": 590.0,
+          "Y": 151.5,
+          "Z": 0.0
+        }
+      ],
+      "height": {
+        "param": "magneto.B.line.height"
+      },
+      "lengthCheck": {
+        "param": "magneto.B.line.length"
+      },
+      "flow": "+X (west to east)",
+      "chain": {
+        "asset": "mach.magneto.chain.segment",
+        "pitch": {
+          "param": "magneto.B.work.pitch"
+        },
+        "speed": {
+          "param": "magneto.B_early.conveyor.speed"
+        },
+        "topStrand": "transport path at chain line (rail top - 0.75 in)",
+        "returnStrand": "below, between the tail and drive sprockets, segment rotated 180 deg about X",
+        "source": "estimate",
+        "reason": "chain type and lug form not visible in the photos"
+      },
+      "source": "estimate",
+      "reason": "Straight east-west placeholder inside the Transmission Assembly bay (X 503-627, Y 133-170). The line's exact position, and whether it stood there in 1913, are not sourced (architecture.md, magneto line row). Flow west to east: S001 p.110 puts the chain drive and the racks of finished work at the eastern end (R004)."
+    }
+  ],
+  "stations": [
+    {
+      "id": "magneto.B_early.s01",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 0.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s02",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 1.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s03",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 2.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s04",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 3.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s05",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 4.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s06",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 5.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s07",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 6.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s08",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 7.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s09",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 8.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s10",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 9.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s11",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 10.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s12",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 11.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s13",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 12.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s14",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 13.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s15",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 14.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s16",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 15.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s17",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 16.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    },
+    {
+      "id": "magneto.B_early.s18",
+      "side": "S",
+      "standOff": {
+        "ft": 1.25
+      },
+      "facing": "N",
+      "along": {
+        "base": {
+          "param": "magneto.B.line.entry_length"
+        },
+        "step": {
+          "param": "magneto.B.station.zone_length"
+        },
+        "index": 17.5
+      },
+      "source": "estimate",
+      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+    }
+  ],
+  "buffers": [
+    {
+      "id": "magneto.B.buf.flywheel",
+      "asset": "prop.skid.flywheel",
+      "slots": [
+        {
+          "prop": "magneto.B.prop.skid01",
+          "sockets": "slot_00..slot_09"
+        },
+        {
+          "prop": "magneto.B.prop.skid02",
+          "sockets": "slot_00..slot_09"
+        },
+        {
+          "prop": "magneto.B.prop.skid03",
+          "sockets": "slot_00..slot_09"
+        },
+        {
+          "prop": "magneto.B.prop.skid04",
+          "sockets": "slot_00..slot_09"
+        }
+      ],
+      "capacityCheck": {
+        "param": "magneto.B.flywheel_stock.capacity"
+      },
+      "source": "estimate",
+      "reason": "position of the flywheel stock not sourced"
+    }
+  ],
+  "props": [
+    {
+      "id": "magneto.B.prop.tail",
+      "asset": "mach.magneto.line_b.tail",
+      "at": {
+        "X": 530.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "estimate",
+      "reason": "tail sprocket at the west end of the chain; not visible in the photos"
+    },
+    {
+      "id": "magneto.B.prop.pipebay01",
+      "asset": "mach.magneto.line_b.pipe_bay",
+      "at": {
+        "X": 534.25,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.109 caption (leaf 132): 'at this end the old pipe construction yet remains in place'",
+      "confidence": "medium",
+      "note": "number of remaining pipe bays (2) is an estimate"
+    },
+    {
+      "id": "magneto.B.prop.pipebay02",
+      "asset": "mach.magneto.line_b.pipe_bay",
+      "at": {
+        "X": 539.75,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.109 caption (leaf 132): 'at this end the old pipe construction yet remains in place'",
+      "confidence": "medium",
+      "note": "number of remaining pipe bays (2) is an estimate"
+    },
+    {
+      "id": "magneto.B.prop.bay01",
+      "asset": "mach.magneto.line_b.bay",
+      "at": {
+        "X": 545.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.110 caption (leaf 133): 'gray-iron and angle-bar construction'",
+      "confidence": "medium",
+      "note": "standard spacing 5 ft is an estimate"
+    },
+    {
+      "id": "magneto.B.prop.trough01",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 545.0,
+        "Y": 152.667,
+        "Z": 2.417
+      },
+      "rotZ": 0.0,
+      "attach": {
+        "to": "magneto.B.prop.bay01",
+        "socket": "bin"
+      },
+      "scaleX": 0.909,
+      "source": "estimate",
+      "reason": "1914 parts presentation not visible in R003/R004; S101 (secondary) says bins under the line; kept from 1913"
+    },
+    {
+      "id": "magneto.B.prop.bay02",
+      "asset": "mach.magneto.line_b.bay",
+      "at": {
+        "X": 550.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.110 caption (leaf 133): 'gray-iron and angle-bar construction'",
+      "confidence": "medium",
+      "note": "standard spacing 5 ft is an estimate"
+    },
+    {
+      "id": "magneto.B.prop.trough02",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 550.0,
+        "Y": 152.667,
+        "Z": 2.417
+      },
+      "rotZ": 0.0,
+      "attach": {
+        "to": "magneto.B.prop.bay02",
+        "socket": "bin"
+      },
+      "scaleX": 0.909,
+      "source": "estimate",
+      "reason": "1914 parts presentation not visible in R003/R004; S101 (secondary) says bins under the line; kept from 1913"
+    },
+    {
+      "id": "magneto.B.prop.bay03",
+      "asset": "mach.magneto.line_b.bay",
+      "at": {
+        "X": 555.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.110 caption (leaf 133): 'gray-iron and angle-bar construction'",
+      "confidence": "medium",
+      "note": "standard spacing 5 ft is an estimate"
+    },
+    {
+      "id": "magneto.B.prop.trough03",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 555.0,
+        "Y": 152.667,
+        "Z": 2.417
+      },
+      "rotZ": 0.0,
+      "attach": {
+        "to": "magneto.B.prop.bay03",
+        "socket": "bin"
+      },
+      "scaleX": 0.909,
+      "source": "estimate",
+      "reason": "1914 parts presentation not visible in R003/R004; S101 (secondary) says bins under the line; kept from 1913"
+    },
+    {
+      "id": "magneto.B.prop.bay04",
+      "asset": "mach.magneto.line_b.bay",
+      "at": {
+        "X": 560.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.110 caption (leaf 133): 'gray-iron and angle-bar construction'",
+      "confidence": "medium",
+      "note": "standard spacing 5 ft is an estimate"
+    },
+    {
+      "id": "magneto.B.prop.trough04",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 560.0,
+        "Y": 152.667,
+        "Z": 2.417
+      },
+      "rotZ": 0.0,
+      "attach": {
+        "to": "magneto.B.prop.bay04",
+        "socket": "bin"
+      },
+      "scaleX": 0.909,
+      "source": "estimate",
+      "reason": "1914 parts presentation not visible in R003/R004; S101 (secondary) says bins under the line; kept from 1913"
+    },
+    {
+      "id": "magneto.B.prop.bay05",
+      "asset": "mach.magneto.line_b.bay",
+      "at": {
+        "X": 565.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.110 caption (leaf 133): 'gray-iron and angle-bar construction'",
+      "confidence": "medium",
+      "note": "standard spacing 5 ft is an estimate"
+    },
+    {
+      "id": "magneto.B.prop.trough05",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 565.0,
+        "Y": 152.667,
+        "Z": 2.417
+      },
+      "rotZ": 0.0,
+      "attach": {
+        "to": "magneto.B.prop.bay05",
+        "socket": "bin"
+      },
+      "scaleX": 0.909,
+      "source": "estimate",
+      "reason": "1914 parts presentation not visible in R003/R004; S101 (secondary) says bins under the line; kept from 1913"
+    },
+    {
+      "id": "magneto.B.prop.bay06",
+      "asset": "mach.magneto.line_b.bay",
+      "at": {
+        "X": 570.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.110 caption (leaf 133): 'gray-iron and angle-bar construction'",
+      "confidence": "medium",
+      "note": "standard spacing 5 ft is an estimate"
+    },
+    {
+      "id": "magneto.B.prop.trough06",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 570.0,
+        "Y": 152.667,
+        "Z": 2.417
+      },
+      "rotZ": 0.0,
+      "attach": {
+        "to": "magneto.B.prop.bay06",
+        "socket": "bin"
+      },
+      "scaleX": 0.909,
+      "source": "estimate",
+      "reason": "1914 parts presentation not visible in R003/R004; S101 (secondary) says bins under the line; kept from 1913"
+    },
+    {
+      "id": "magneto.B.prop.bay07",
+      "asset": "mach.magneto.line_b.bay",
+      "at": {
+        "X": 575.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.110 caption (leaf 133): 'gray-iron and angle-bar construction'",
+      "confidence": "medium",
+      "note": "standard spacing 5 ft is an estimate"
+    },
+    {
+      "id": "magneto.B.prop.trough07",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 575.0,
+        "Y": 152.667,
+        "Z": 2.417
+      },
+      "rotZ": 0.0,
+      "attach": {
+        "to": "magneto.B.prop.bay07",
+        "socket": "bin"
+      },
+      "scaleX": 0.909,
+      "source": "estimate",
+      "reason": "1914 parts presentation not visible in R003/R004; S101 (secondary) says bins under the line; kept from 1913"
+    },
+    {
+      "id": "magneto.B.prop.bay08",
+      "asset": "mach.magneto.line_b.bay",
+      "at": {
+        "X": 580.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.110 caption (leaf 133): 'gray-iron and angle-bar construction'",
+      "confidence": "medium",
+      "note": "standard spacing 5 ft is an estimate"
+    },
+    {
+      "id": "magneto.B.prop.trough08",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 580.0,
+        "Y": 152.667,
+        "Z": 2.417
+      },
+      "rotZ": 0.0,
+      "attach": {
+        "to": "magneto.B.prop.bay08",
+        "socket": "bin"
+      },
+      "scaleX": 0.909,
+      "source": "estimate",
+      "reason": "1914 parts presentation not visible in R003/R004; S101 (secondary) says bins under the line; kept from 1913"
+    },
+    {
+      "id": "magneto.B.prop.bay09",
+      "asset": "mach.magneto.line_b.bay",
+      "at": {
+        "X": 585.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.110 caption (leaf 133): 'gray-iron and angle-bar construction'",
+      "confidence": "medium",
+      "note": "standard spacing 5 ft is an estimate"
+    },
+    {
+      "id": "magneto.B.prop.trough09",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 585.0,
+        "Y": 152.667,
+        "Z": 2.417
+      },
+      "rotZ": 0.0,
+      "attach": {
+        "to": "magneto.B.prop.bay09",
+        "socket": "bin"
+      },
+      "scaleX": 0.909,
+      "source": "estimate",
+      "reason": "1914 parts presentation not visible in R003/R004; S101 (secondary) says bins under the line; kept from 1913"
+    },
+    {
+      "id": "magneto.B.prop.drive",
+      "asset": "mach.magneto.line_b.drive",
+      "at": {
+        "X": 590.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.110 lower photo and caption (leaf 133)",
+      "confidence": "medium",
+      "note": "drive at the east end (caption); geometry estimate"
+    },
+    {
+      "id": "magneto.B.prop.belt01",
+      "asset": "prop.belt.flat",
+      "at": {
+        "X": 591.167,
+        "Y": 153.042,
+        "Z": 2.0
+      },
+      "rotZ": 0.0,
+      "attach": {
+        "to": "magneto.B.prop.drive",
+        "socket": "belt"
+      },
+      "spanTo": "overhead line shaft (env, height from plant.json)",
+      "source": "estimate",
+      "reason": "belt from the overhead line shaft (R004 shows shafting and belts)"
+    },
+    {
+      "id": "magneto.B.prop.skid01",
+      "asset": "prop.skid.flywheel",
+      "at": {
+        "X": 526.0,
+        "Y": 149.5,
+        "Z": 0.0
+      },
+      "rotZ": 90.0,
+      "source": "estimate",
+      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer"
+    },
+    {
+      "id": "magneto.B.prop.skid02",
+      "asset": "prop.skid.flywheel",
+      "at": {
+        "X": 526.0,
+        "Y": 153.5,
+        "Z": 0.0
+      },
+      "rotZ": 90.0,
+      "source": "estimate",
+      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer"
+    },
+    {
+      "id": "magneto.B.prop.skid03",
+      "asset": "prop.skid.flywheel",
+      "at": {
+        "X": 522.5,
+        "Y": 149.5,
+        "Z": 0.0
+      },
+      "rotZ": 90.0,
+      "source": "estimate",
+      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer"
+    },
+    {
+      "id": "magneto.B.prop.skid04",
+      "asset": "prop.skid.flywheel",
+      "at": {
+        "X": 522.5,
+        "Y": 153.5,
+        "Z": 0.0
+      },
+      "rotZ": 90.0,
+      "source": "estimate",
+      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer"
+    },
+    {
+      "id": "magneto.B.prop.rack01",
+      "asset": "prop.rack.magneto_finished",
+      "at": {
+        "X": 589.0,
+        "Y": 155.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "source": "estimate",
+      "reason": "R004: racks stacked with light round parts at the east end, right of the line (here: north side, facing the line); count and form not resolvable",
+      "photoRef": "R004"
+    },
+    {
+      "id": "magneto.B.prop.rack02",
+      "asset": "prop.rack.magneto_finished",
+      "at": {
+        "X": 583.5,
+        "Y": 155.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "source": "estimate",
+      "reason": "R004: racks stacked with light round parts at the east end, right of the line (here: north side, facing the line); count and form not resolvable",
+      "photoRef": "R004"
+    },
+    {
+      "id": "magneto.B.prop.handtruck01",
+      "asset": "prop.truck.hand",
+      "at": {
+        "X": 521.0,
+        "Y": 155.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "estimate",
+      "reason": "period shop equipment for moving flywheel stock; not in the photos"
+    },
+    {
+      "id": "magneto.B.prop.platformtruck01",
+      "asset": "prop.truck.platform",
+      "at": {
+        "X": 600.0,
+        "Y": 148.5,
+        "Z": 0.0
+      },
+      "rotZ": 90.0,
+      "source": "estimate",
+      "reason": "period shop equipment for taking finished work away; not in the photos"
+    }
+  ],
+  "stages": {
+    "unit": "flywheel_magneto",
+    "initial": "part.flywheel.bare",
+    "afterOp": {
+      "magneto.B_early.station.s01": "part.flywheel.magnets04",
+      "magneto.B_early.station.s02": "part.flywheel.magnets08",
+      "magneto.B_early.station.s03": "part.flywheel.magnets12",
+      "magneto.B_early.station.s04": "part.flywheel.magnets16",
+      "magneto.B_early.station.s05": "part.flywheel.boltsdown04",
+      "magneto.B_early.station.s06": "part.flywheel.boltsdown12",
+      "magneto.B_early.station.s07": "part.flywheel.supports08",
+      "magneto.B_early.station.s08": "part.flywheel.supports16",
+      "magneto.B_early.station.s09": "part.flywheel.clamps04",
+      "magneto.B_early.station.s10": "part.flywheel.clamps08",
+      "magneto.B_early.station.s11": "part.flywheel.clamps12",
+      "magneto.B_early.station.s12": "part.flywheel.screwsdown04",
+      "magneto.B_early.station.s13": "part.flywheel.screwsdown16",
+      "magneto.B_early.station.s14": "part.flywheel.screwsdown16",
+      "magneto.B_early.station.s15": "part.flywheel.screwsdown16",
+      "magneto.B_early.station.s16": "part.flywheel.lockwired08",
+      "magneto.B_early.station.s17": "part.flywheel.lockwired16",
+      "magneto.B_early.station.s18": "part.flywheel.lockwired16"
+    },
+    "derivedFrom": "world/layout/magneto_stages.json",
+    "source": "estimate",
+    "reason": "operation content is the historian's reconstruction (docs/research/magneto_estimates.md sec.2); the stage after each group of operations is the stage after its last operation"
+  },
+  "toolHints": {
+    "magneto.B_early.station.s01": [],
+    "magneto.B_early.station.s02": [],
+    "magneto.B_early.station.s03": [],
+    "magneto.B_early.station.s04": [],
+    "magneto.B_early.station.s05": [
+      "prop.tool.geared_driver"
+    ],
+    "magneto.B_early.station.s06": [
+      "prop.tool.geared_driver"
+    ],
+    "magneto.B_early.station.s07": [
+      "prop.tool.geared_driver"
+    ],
+    "magneto.B_early.station.s08": [],
+    "magneto.B_early.station.s09": [],
+    "magneto.B_early.station.s10": [],
+    "magneto.B_early.station.s11": [],
+    "magneto.B_early.station.s12": [
+      "prop.tool.geared_driver"
+    ],
+    "magneto.B_early.station.s13": [
+      "prop.tool.geared_driver"
+    ],
+    "magneto.B_early.station.s14": [
+      "prop.tool.brace"
+    ],
+    "magneto.B_early.station.s15": [
+      "prop.tool.wrench"
+    ],
+    "magneto.B_early.station.s16": [
+      "prop.tool.pliers"
+    ],
+    "magneto.B_early.station.s17": [
+      "prop.tool.pliers"
+    ],
+    "magneto.B_early.station.s18": [
+      "prop.tool.gauge_clamp"
+    ]
+  }
+}
