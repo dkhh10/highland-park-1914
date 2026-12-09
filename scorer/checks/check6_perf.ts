@@ -22,28 +22,41 @@
 //   exceeded. A measured median >= 59.5 fps counts as meeting 60 only when the frame-time
 //   distribution shows the cap (median frame time within 0.5 ms of 1000/60 and at most 1 % of
 //   frames shorter than 0.9 x 1000/60); otherwise the budget is applied as written (>= 60.0).
-// - A run is untrustworthy when the machine was busy: peak 1-minute load average per core above
-//   BUSY_LOAD_PER_CORE in the samples the script recorded (recomputed here). Untrustworthy: the
-//   scorer waits for an idle machine (up to IDLE_WAIT_S) and re-measures once; if the second run is
-//   also untrustworthy (or the machine never became idle), the check scores 0 and the numbers are
-//   reported with the reason.
+// - A run is untrustworthy when the machine was busy with COMPETING load (D012): in any 5 s interval
+//   the script sampled, the CPU used by processes outside the run's own process tree (the scorer,
+//   its children, the launched browser and its helpers) exceeded BUSY_COMPETING_CORES cores
+//   (recomputed here from the raw samples; scorer/lib/proc_load.ts). The 1-minute load average is
+//   recorded for information only: it counts the run's own browser and lags behind the scorer's
+//   preceding simulation runs. Before the run the scorer waits for its own children to exit.
+//   Untrustworthy: the scorer waits for an idle machine (up to IDLE_WAIT_S) and re-measures once; if
+//   the second run is also untrustworthy (or the machine never became idle), the check scores 0 and
+//   the numbers are reported with the reason.
 // - Load: first interactive view = max(ready, first frame, world built) of the 50 Mbit/s load; a
 //   figure faster than its bytes can cross the link (physicallyConsistent false) is not accepted.
 // - Phone: there is no device. An emulated device is not a phone measurement: "not measured".
 
 import { existsSync } from "node:fs";
-import { cpus, loadavg } from "node:os";
 import { join } from "node:path";
 import type { CheckResult, ScorerContext } from "../lib/types";
+import { competingLoadNow, descendantsOf, type PsRow } from "../lib/proc_load";
 import { browserLaunchFailed, runMeasurementScript, type ScriptRun } from "../lib/ui_runs";
 
-export const PERF_SCHEMA = "hp-check6-perf/1";
+export const PERF_SCHEMA = "hp-check6-perf/2";
 export const BUDGET = { desktopMedianFps: 60, desktopLow1Fps: 45, firstInteractiveMs: 8000, throttleMbit: 50, phoneFps: 30 } as const;
 export const DESKTOP_VIEWPORT = "2560x1440 @1x";
 export const VSYNC_HZ = 60;
 export const VSYNC_TOLERANCE_FPS = 59.5;
-export const BUSY_LOAD_PER_CORE = 0.5;
+/**
+ * Competing load (cores busy outside the run's process tree, in any 5 s interval) above which a run
+ * is untrustworthy. Chosen from the experiment in scorer.md "Check 6" (8-core M2): CPU-only busy
+ * loops did not move the frame-time tail below CPU saturation, but GPU-using competitors (Blender,
+ * another browser) caused hitches at 4.8 to 5.8 cores; ps cannot see GPU use, so the threshold sits
+ * below the lowest competing load at which a hitch was seen (half the cores). Not a budget.
+ */
+export const BUSY_COMPETING_CORES = 4.0;
 export const IDLE_WAIT_S = Number(process.env.HP_PERF_IDLE_WAIT_S ?? 600);
+/** Longest wait for the scorer's own children (browser-parity and check 5 browsers) to exit before check 6 measures. */
+export const OWN_CHILDREN_WAIT_S = 120;
 
 export interface FrameStats {
   frames: number;
@@ -77,13 +90,18 @@ export interface Budget { id: string; what: string; met: boolean; measured: bool
 type Run = { speed?: number; tier?: string; backend?: string; frameTimesMs?: number[]; medianFps?: number; low1Fps?: number };
 type Load = { throttleMbit: number | null; readyMs: number; firstFrameMs: number; worldBuiltMs: number; transferredBytesAtBuilt: number; transferredBytesAtCrowd: number | null; physicallyConsistent: boolean | null; minTransferMsAtBuilt: number | null };
 
-/** Busy flag recomputed from the script's raw load samples. */
-export function machineBusy(r: Record<string, unknown>): { busy: boolean; peak: number | null; detail: string } {
-  const ml = r.machineLoad as { samples?: { load1PerCore?: number }[] } | undefined;
-  const xs = (ml?.samples ?? []).map((x) => x.load1PerCore).filter((x): x is number => typeof x === "number");
-  if (xs.length === 0) return { busy: true, peak: null, detail: "no machine-load samples in the result: trust cannot be shown" };
+/** Pure: the trust verdict from raw competing-load samples (cores busy outside the run's own process tree). */
+export function competingLoadVerdict(ml: { samples?: { competingCores?: number }[] } | undefined): { busy: boolean; peak: number | null; mean: number | null; detail: string } {
+  const xs = (ml?.samples ?? []).map((x) => x.competingCores).filter((x): x is number => typeof x === "number" && Number.isFinite(x));
+  if (xs.length === 0) return { busy: true, peak: null, mean: null, detail: "no competing-load samples in the result: trust cannot be shown" };
   const peak = Math.max(...xs);
-  return { busy: peak > BUSY_LOAD_PER_CORE, peak, detail: `peak 1-min load per core ${peak.toFixed(2)} (threshold ${BUSY_LOAD_PER_CORE}, ${xs.length} samples)` };
+  const mean = xs.reduce((a, b) => a + b, 0) / xs.length;
+  return { busy: peak > BUSY_COMPETING_CORES, peak, mean, detail: `peak competing load ${peak.toFixed(2)} cores, mean ${mean.toFixed(2)} (threshold ${BUSY_COMPETING_CORES} cores in any 5 s interval, ${xs.length} samples)` };
+}
+
+/** Busy flag recomputed from the script's raw machine-load samples (competing load, D012). */
+export function machineBusy(r: Record<string, unknown>): { busy: boolean; peak: number | null; mean: number | null; detail: string } {
+  return competingLoadVerdict(r.machineLoad as { samples?: { competingCores?: number }[] } | undefined);
 }
 
 /** Pure: applies the checklist budgets to one hp-check6-perf/1 result. */
@@ -135,7 +153,7 @@ export function scorePerfResult(r: Record<string, unknown>): { budgets: Budget[]
   return { budgets, desktopMet, pass, excellent, score, desktop: st, desktopRun };
 }
 
-export function check6FromRuns(runs: ScriptRun[], reasonIfNone: string, waited: string | null = null): CheckResult {
+export function check6FromRuns(runs: ScriptRun[], reasonIfNone: string, waited: string | null = null, ownChildren: string | null = null): CheckResult {
   const base = { check: 6, name: "Performance" } as const;
   if (runs.length === 0) return { ...base, score: 0, pass: false, status: "not_run", reason: reasonIfNone, failures: [], details: null };
   const last = runs[runs.length - 1];
@@ -148,7 +166,7 @@ export function check6FromRuns(runs: ScriptRun[], reasonIfNone: string, waited: 
   const busy = machineBusy(last.result);
   const r = last.result;
   const details = {
-    attempts, waitedForIdle: waited, measuredAt: r.measuredAt, browser: r.browser, machine: r.machine, viewport: r.viewport, bundleBytes: r.bundleBytes,
+    attempts, ownChildrenBeforeRun: ownChildren, waitedForIdle: waited, measuredAt: r.measuredAt, browser: r.browser, machine: r.machine, viewport: r.viewport, bundleBytes: r.bundleBytes,
     budgets: s.budgets, desktop: s.desktop, desktopMet: s.desktopMet, excellent: s.excellent, scoreIfTrusted: s.score, busy,
     runs: ((r.runs ?? []) as (Run & Record<string, unknown>)[]).map(({ frameTimesMs, samples, ...rest }) => ({ ...rest, rawFrames: Array.isArray(frameTimesMs) ? frameTimesMs.length : 0, scorer: Array.isArray(frameTimesMs) ? frameStats(frameTimesMs) : null })),
     load: r.load,
@@ -168,15 +186,37 @@ export function check6FromRuns(runs: ScriptRun[], reasonIfNone: string, waited: 
   };
 }
 
-/** Waits until the 1-minute load average per core is at or below the threshold; returns a note. */
+/** Waits until the competing load (10 s windows, outside the scorer's process tree) is at or below the threshold; returns a note. */
 async function waitForIdle(maxS: number): Promise<{ idle: boolean; note: string }> {
-  const cores = cpus().length;
   const t0 = Date.now();
   for (;;) {
-    const per = loadavg()[0] / cores;
-    if (per <= BUSY_LOAD_PER_CORE) return { idle: true, note: `waited ${Math.round((Date.now() - t0) / 1000)} s for an idle machine (load per core ${per.toFixed(2)}) and re-measured once` };
-    if (Date.now() - t0 >= maxS * 1000) return { idle: false, note: `the machine did not become idle within ${maxS} s (load per core ${per.toFixed(2)}); not re-measured` };
-    await new Promise((ok) => setTimeout(ok, 15_000));
+    const l = await competingLoadNow(process.pid, 10_000);
+    const top = l.topCompeting.slice(0, 3).map((x) => `${x.comm} ${x.cores.toFixed(2)}`).join(", ");
+    if (l.competingCores <= BUSY_COMPETING_CORES) return { idle: true, note: `waited ${Math.round((Date.now() - t0) / 1000)} s for an idle machine (competing load ${l.competingCores.toFixed(2)} cores) and re-measured once` };
+    if (Date.now() - t0 >= maxS * 1000) return { idle: false, note: `the machine did not become idle within ${maxS} s (competing load ${l.competingCores.toFixed(2)} cores; largest: ${top}); not re-measured` };
+    await new Promise((ok) => setTimeout(ok, 5_000));
+  }
+}
+
+/**
+ * Pure: the scorer's children that the pre-run wait waits for. Not counted: the `ps` used to look,
+ * and the esbuild transform service that tsx (and Vite) keep as a direct child for the life of the
+ * process (it never exits; it is idle between transforms and stays own load during the run).
+ */
+export function pendingChildren(descendants: PsRow[], rootPid: number): PsRow[] {
+  const resident = (c: string) => c === "ps" || c.endsWith("/ps") || c === "esbuild" || c.endsWith("/esbuild");
+  return descendants.filter((r) => !(r.ppid === rootPid && resident(r.comm)));
+}
+
+/** Waits until the scorer has no child processes left (see pendingChildren); returns a note. */
+export async function waitForOwnChildren(maxS: number, rootPid = process.pid): Promise<string> {
+  const t0 = Date.now();
+  for (;;) {
+    const kids = pendingChildren(await descendantsOf(rootPid), rootPid);
+    const s = Math.round((Date.now() - t0) / 1000);
+    if (kids.length === 0) return `no child processes of the scorer left before the run, apart from the resident esbuild service (waited ${s} s)`;
+    if (Date.now() - t0 >= maxS * 1000) return `${kids.length} child process(es) of the scorer still running after ${maxS} s (${kids.slice(0, 3).map((k) => `${k.pid} ${k.comm.split("/").pop()}`).join(", ")}); measured anyway, they count as own load`;
+    await new Promise((ok) => setTimeout(ok, 1_000));
   }
 }
 
@@ -184,14 +224,18 @@ async function waitForIdle(maxS: number): Promise<{ idle: boolean; note: string 
 export async function check6(ctx: ScorerContext, commit: string, opts: { skip?: string; skipBuild?: boolean } = {}): Promise<{ result: CheckResult; runs: ScriptRun[] }> {
   if (!existsSync(join(ctx.root, "ui"))) return { result: check6FromRuns([], "not built: no ui/ directory"), runs: [] };
   if (opts.skip) return { result: check6FromRuns([], `not run: ${opts.skip}`), runs: [] };
-  const extra = opts.skipBuild ? ["--skip-build"] : [];
+  // The scorer's simulation work (checks 1 to 4, 7) is synchronous and done by now; its browsers
+  // (parity, check 5) must have exited too, so the measurement starts with nothing of ours running.
+  const ownChildren = await waitForOwnChildren(OWN_CHILDREN_WAIT_S);
+  const root = ["--own-root-pid", String(process.pid)];
+  const extra = [...(opts.skipBuild ? ["--skip-build"] : []), ...root];
   const runs = [await runMeasurementScript(ctx.root, "scorer/ui/check_perf.ts", PERF_SCHEMA, commit, extra)];
   let waited: string | null = null;
   const first = runs[0];
   if (first.result && machineBusy(first.result).busy) {
     const w = await waitForIdle(IDLE_WAIT_S);
     waited = w.note;
-    if (w.idle) runs.push(await runMeasurementScript(ctx.root, "scorer/ui/check_perf.ts", PERF_SCHEMA, commit, ["--skip-build"]));
+    if (w.idle) runs.push(await runMeasurementScript(ctx.root, "scorer/ui/check_perf.ts", PERF_SCHEMA, commit, ["--skip-build", ...root]));
   }
-  return { result: check6FromRuns(runs, "", waited), runs };
+  return { result: check6FromRuns(runs, "", waited, ownChildren), runs };
 }
