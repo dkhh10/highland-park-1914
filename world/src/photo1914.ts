@@ -68,8 +68,9 @@ export class PostPass {
   private gtao = false;
   private readonly outputs = new Map<string, N>();
 
-  constructor(private readonly renderer: THREE.WebGPURenderer, scene: THREE.Scene, private readonly camera: THREE.Camera) {
-    const scenePass = pass(scene, camera);
+  /** `samples`: MSAA of the scene pass (undefined = the renderer's own); fixed for the page's life. */
+  constructor(private readonly renderer: THREE.WebGPURenderer, scene: THREE.Scene, private readonly camera: THREE.Camera, samples?: number) {
+    const scenePass = pass(scene, camera, samples === undefined ? {} : { samples });
     this.colour = scenePass.getTextureNode("output");
     this.depth = scenePass.getTextureNode("depth");
     this.pipeline = new THREE.RenderPipeline(renderer, this.outputFor(false, false));

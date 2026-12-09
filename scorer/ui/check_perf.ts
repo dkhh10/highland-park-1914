@@ -201,6 +201,25 @@ try {
   await ready(page);
   runs.push(await tour(page, 1000, Math.max(8, seconds / 2)));
   out.runs = runs;
+  // Informative only, NOT a phone measurement (the scorer does not read it and keeps reporting the
+  // phone budgets as not measured): tier low on a phone-sized viewport at device scale 2, with the
+  // CPU throttled 4x, on this desktop's GPU. It shows whether the low tier's CPU side fits a
+  // phone-class budget; the GPU side is not represented.
+  {
+    const pctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const pp = await pctx.newPage();
+    const cdp = await pctx.newCDPSession(pp);
+    await pp.goto(`${base}&tier=low`);
+    await ready(pp);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    const r = await tour(pp, 60, seconds);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    out.phoneProxy = {
+      label: "informative desktop proxy, not a phone measurement: tier low, viewport 390x844 @2x (isMobile, touch), CPU throttled 4x, this machine's GPU",
+      viewport: "390x844 @2x", cpuThrottle: 4, ...r,
+    };
+    await pctx.close();
+  }
   const soak = Number(opt("--soak") ?? 0);
   if (soak > 0) {
     await page.goto(`${base}&tier=high`);
@@ -229,6 +248,7 @@ out.trustworthy = !verdict.busy && (out.load as LoadResult[]).every((l) => l.phy
 out.notes = [
   "Raw measurements; no pass flag. The scorer applies the checklist budgets.",
   "Measured on the machine that ran this script, Chrome via playwright-core; not a phone measurement.",
+  "phoneProxy is an informative desktop proxy (tier low, 390x844 @2x, CPU 4x throttled, desktop GPU), not a phone measurement.",
   "Headless Chrome paces requestAnimationFrame to the display rate, so the median cannot exceed about 60 fps here.",
   "trianglesInfoMax is renderer.info (camera pass + shadow-map pass); trianglesCameraPassMax counts the camera pass from the scene graph.",
   "trustworthy is false when the competing load (CPU of processes outside this run's own process tree) exceeded busyThresholdCompetingCores in any 5 s interval, or a throttled load finished faster than its bytes can cross the link. load1 / load1PerCore are information only.",
@@ -247,6 +267,7 @@ for (const f of targets) {
 //   runs: [{ speed, frames, medianFps, low1Fps, medianMs, p99Ms, maxMs, frameTimesMs (raw rAF deltas of the tour), cpuMsPerFrameMedian, cpuMsPerFrameP99,
 //            backend, tier, drawCallsInfoMax, trianglesInfoMax, trianglesCameraPassMax, drawCallsCameraPassMax,
 //            samples: [...], crowd: {near, far, proxies, bodiesReady}, simMinutesAtEnd }],
+//   phoneProxy?: { label, viewport, cpuThrottle, ...run } (informative desktop proxy, never a phone measurement; not read by the scorer),
 //   soak?, machineLoad: {rule, ownRootPid, ownRootFromScorer, cores, samples: [{atS, intervalS, competingCores, ownCores, ownProcesses,
 //   topCompeting: [{pid, comm, cores}], load1, load1PerCore, freeMemGB}], sampleErrors, peakCompetingCores, meanCompetingCores,
 //   busyThresholdCompetingCores, busy, peakLoad1PerCore}, trustworthy, notes }

@@ -230,7 +230,12 @@ export class World {
   /** Contact shadows under the men (all tiers; also in photo renders). */
   private contact!: Instances;
 
-  constructor(private readonly renderer: THREE.WebGPURenderer, canvas: HTMLCanvasElement) {
+  /**
+   * `initialTier`: the tier the page loads with; it fixes the scene pass's multisampling (on for
+   * high and medium, off for low). A later tier switch changes everything else but not MSAA: a new
+   * sample count changes every render context, so every material would be rebuilt at once.
+   */
+  constructor(private readonly renderer: THREE.WebGPURenderer, canvas: HTMLCanvasElement, initialTier: Tier = "high") {
     this.roots = {} as World["roots"];
     for (const k of ["env", "mach", "flow", "crowd", "fx", "light", "dbg"] as const) {
       const g = new THREE.Group();
@@ -251,7 +256,7 @@ export class World {
     this.roots.light.add(this.lit.light, ...this.lit.lampLights, this.lit.flash, this.lit.key, this.lit.key.target);
     renderer.shadowMap.enabled = false;
     renderer.shadowMap.type = THREE.PCFShadowMap; // soft via shadow.radius (PCFSoftShadowMap is gone in WebGPURenderer)
-    this.post = new PostPass(renderer, this.scene, this.rig.camera);
+    this.post = new PostPass(renderer, this.scene, this.rig.camera, tierSettings(initialTier).antialias ? undefined : 0);
     this.dressMach.name = "mach.dressing";
     this.roots.mach.add(this.dressMach);
 
