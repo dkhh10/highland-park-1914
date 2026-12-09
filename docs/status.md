@@ -53,6 +53,11 @@ Main research findings:
 | 10 | 2026-12-08 | Historian: find Engineering Magazine 1914 serial, American Machinist 1913, intact plans | Opus | medium | 310k, 20 min | Delivered, NOT yet reviewed. S001 is a near-verbatim reprint, so the magazine repeats the same doubtful numbers; Colvin 1913 found (stationary method, shifts, one public-domain State A chassis photo); plans need manual HathiTrust fetch; 10 billed Firecrawl calls; proposed sources S140-S148 not merged yet |
 | 14 | 2026-12-09 | QA critic: independent review of the State B magneto inputs | Opus | high | 225k, 13 min | Delivered: `docs/qa/review-02-magneto-inputs.md`; led to D008 |
 | 15 | 2026-12-09 | Historian: layout from the Feb 1914 ground plan; Ford Factory Facts read | Opus | medium | about 470k incl. its sub-agent (agent's estimate) | Delivered: `docs/research/architecture.md` revised (scaled coordinates, final/motor/transmission assembly placed), photo index R058-R107. Local Factory Facts copy dates from 1916. Proposed confidence changes to `chassis_B.json` not yet applied |
+| 16 | 2026-12-09 | Sim engineer: worker host, browser parity, view(), diagnostics, interfaces v0.2 | Opus | high | 322k, 18 min | Merged (`5e47097`). Parity identical Node vs Chrome worker on all three magneto scenarios |
+| 17 | 2026-12-09 | Machinery builder: magneto line, flywheel stages, tools, props (49 assets) | Opus | medium | 296k, 20 min | Merged (`b4ea0e3`). Flat-shaded first pass, uncompressed 11 MB, most dimensions estimated |
+| 18 | 2026-12-09 | Historian: re-examination of the magneto inputs | Opus | high | 190k + about 143k sub-agent, 23 min | Adopted as D009 (`ca8db35`). Work content A 604.8 -> 510.8 s, B 503.9 -> 380.0 s |
+| 19 | 2026-12-09 | Environment builder: machine shop shell, plant.json, frame and layout loader | Opus | medium | 314k, 23 min | Merged (`f57490a`). R001 does not match the modelled roof; shop structure about 90 % estimated |
+| 20 | 2026-12-09 | Sim engineer: scenarios for D009, stage table, sim API v0.3, CAL-03 | Opus | high | 243k, 10 min | On main. CAL-03 not converged (all three on bounds): A +25 %, B -17 %, B_early on target because the chain sets it |
 
 Lead session (Fable, high): setup, decisions, interfaces, review. Token use not measured
 from inside the session; read it from the session cost report.
