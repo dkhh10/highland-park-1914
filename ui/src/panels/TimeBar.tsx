@@ -8,6 +8,18 @@ const fmtT = (ms: number) => {
   return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 };
 
+/**
+ * The scrub bar works in whole milliseconds (step 1): a coarser step makes the browser snap the
+ * value to min + k * step, so "the end" (furthest simulated time, any ms) was unreachable and a
+ * scrub to the end landed up to a step short (the C5 hash mismatch). A release within 1 s of
+ * either end goes exactly to that end.
+ */
+export function scrubTarget(v: number, minMs: number, maxMs: number): number {
+  if (v >= maxMs - 1000) return maxMs;
+  if (v <= minMs + 1000) return minMs;
+  return Math.round(v);
+}
+
 export function TimeBar() {
   const t = S.time.value;
   const loading = S.load.value.phase !== "ready";
@@ -36,13 +48,13 @@ export function TimeBar() {
         type="range"
         min={t.scrub.minMs}
         max={Math.max(t.scrub.maxMs, t.scrub.minMs + 1)}
-        step={1000}
+        step={1}
         value={val}
         disabled={loading}
         title="Scrub within the last 2 simulated hours (snapshots every 5 min)"
         onInput={(e) => setDrag(Number((e.target as HTMLInputElement).value))}
         onChange={(e) => {
-          const v = Number((e.target as HTMLInputElement).value);
+          const v = scrubTarget(Number((e.target as HTMLInputElement).value), t.scrub.minMs, t.scrub.maxMs);
           setDrag(null);
           void ctx.actions.scrubTo(v);
         }}

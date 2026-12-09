@@ -89,3 +89,33 @@ describe("citations", () => {
     expect(missing).toEqual([]);
   });
 });
+
+describe("SimDriver: scrub sequence of check:ui C5", () => {
+  // Regression for the C5 mismatch: driven by tick() at 1000x with fractional frame times, so the
+  // end time is an arbitrary millisecond; the driver must return to exactly that state.
+  it("scrub back 17 min and forward to the exact end restores the end state", async () => {
+    const d = await driver("magneto_B");
+    d.speed = 1000;
+    d.setRunning(true);
+    for (let k = 0; d.now < 31 * MIN; k++) {
+      d.tick(0.0166667 + ((k * 7919) % 13) / 1000.37);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    d.setRunning(false);
+    while (!d.idle) {
+      d.tick(0);
+      await new Promise((r) => setTimeout(r, 1));
+    }
+    const now = d.now;
+    expect(now % 1000).not.toBe(0);
+    const hEnd = (await d.stateHash()).hash;
+    const tBack = Math.floor((now - 17 * MIN) / 1000) * 1000;
+    await d.scrubTo(tBack);
+    const hBack = (await d.stateHash()).hash;
+    await d.scrubTo(now);
+    expect(d.now).toBe(now);
+    expect((await d.stateHash()).hash).toBe(hEnd);
+    await d.scrubTo(tBack);
+    expect((await d.stateHash()).hash).toBe(hBack);
+  }, 60000);
+});
