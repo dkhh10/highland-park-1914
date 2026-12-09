@@ -42,6 +42,12 @@ export function instanceMatrix(i: Instance, out = new THREE.Matrix4()): THREE.Ma
   return out.compose(pos.set(p.x, p.y, p.z), quat.set(q[0], q[1], q[2], q[3]), scl.set(s[0], s[1], s[2]));
 }
 
+/** World matrices of every instanced env asset, in expandEnvInstances() order (test hooks). */
+export function envInstanceMatrices(): Record<string, THREE.Matrix4[]> {
+  const set = expandEnvInstances(loadPlant(plantRaw));
+  return Object.fromEntries(Object.entries(set.assets).map(([id, list]) => [id, list.map((i) => instanceMatrix(i))]));
+}
+
 /** Lamp bulb height above the pendant asset's origin (manifest bbox of env.shop.lamp_pendant: lamp glass at the bottom). */
 const LAMP_BULB_UP_M = 2.55;
 

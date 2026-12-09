@@ -213,6 +213,7 @@ async function main(): Promise<void> {
     lighting: () => world.exposureInfo(),
     photoTest: (o) => world.photoTest(o),
     lightTest: (o) => world.lightTest(o),
+    rectProbe: (o) => world.rectProbe(o),
     lightPoints: (o) => world.lightPoints(o),
   });
 
