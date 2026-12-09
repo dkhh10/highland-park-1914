@@ -162,7 +162,7 @@ def _finger_weights(sk, Vc, used, W):
 # back), metres at H 1.7 (estimate: short back and sides of the period, a sideburn to mid-ear,
 # the hair kept above the ear and down to the nape; R001, R003, R108 bareheaded men).
 HAIRLINE = [(0.0, 0.072), (0.5, 0.068), (1.0, 0.046), (1.25, 0.004), (1.42, -0.028), (1.58, 0.030),
-            (1.95, 0.030), (2.30, -0.036), (math.pi, -0.074)]
+            (1.95, 0.030), (2.25, -0.050), (2.6, -0.066), (math.pi, -0.070)]
 RECEDE = {"b4": 0.020, "b3": 0.007}   # receding front hairline (older and heavier men), m at H 1.7
 HAIR_DEEP = 0.022                     # scalp coloured as hair only this far inside the line (hidden)
 
@@ -206,6 +206,8 @@ def _regions(sk, J, V, W, eye_mask):
             r = R["hair"] if d.length > 1e-6 and (-d.y / d.length) > math.cos(math.radians(24)) else R["eyes"]
         elif b in ("head", "neck") and hf[i] > HAIR_DEEP * H / 1.7:
             r = R["hair"]
+        elif b in ("head", "neck") and z < J["neck"].z + 0.018 * H / 1.7:
+            r = R["torso_upper"]      # under the chin, below the collar line: shirt (was jagged skin)
         elif b == "head":
             r = R["skin_head"]
         elif b == "neck":
@@ -236,16 +238,47 @@ def _clothe(sk, J, V, faces, reg, nb):
     H = sk.H
     R = cr.R
     V = V.copy()
-    # boots: smooth the feet (toes merge into a boot toe), then inflate and flatten the sole
-    # (QA round 05: "men in socks": ten plain passes left the toes; Taubin lambda/mu passes take
-    # the toes out without shrinking the foot, and the toe box is rounded and raised a little)
+    # boots (QA round 05: "men in socks"): smoothing alone leaves the toes, which MakeHuman models
+    # as separate tubes. Each foot below the ankle is wrapped onto its own envelope instead: per
+    # 5 mm slice along the foot, the centre, half-width and top of all its vertices, and every
+    # vertex moved onto the superellipse (exponent 3, a square-toed boot) of its slice, so the
+    # clefts between the toes close into one toe cap. Then a few plain passes.
     boot = reg == R["boots"]
-    foot = boot & (V[:, 2] < J["l-ankle"].z)
-    for k in range(60):
+    s0 = H / 1.7
+    za = J["l-ankle"].z
+    for side in (1.0, -1.0):
+        sel = np.where(boot & (np.sign(V[:, 0]) == side) & (V[:, 2] < za + 0.01 * s0))[0]
+        if len(sel) < 20:
+            continue
+        P = V[sel]
+        y0, y1 = P[:, 1].min(), P[:, 1].max()
+        nb_ = max(4, int((y1 - y0) / 0.005))
+        edges = np.linspace(y0, y1 + 1e-6, nb_ + 1)
+        cy = 0.5 * (edges[1:] + edges[:-1])
+        cx, hw, top = np.zeros(nb_), np.zeros(nb_), np.zeros(nb_)
+        k = np.clip(np.searchsorted(edges, P[:, 1], side="right") - 1, 0, nb_ - 1)
+        for i in range(nb_):
+            m = k == i
+            if m.any():
+                lo, hi = P[m, 0].min(), P[m, 0].max()
+                cx[i], hw[i], top[i] = 0.5 * (lo + hi), max(0.5 * (hi - lo), 0.012 * s0), P[m, 2].max()
+            elif i:
+                cx[i], hw[i], top[i] = cx[i - 1], hw[i - 1], top[i - 1]
+        ker = np.ones(3) / 3
+        cx, hw, top = (np.convolve(np.pad(a_, 1, mode="edge"), ker, "valid") for a_ in (cx, hw, top))
+        px, pw, pt = (np.interp(P[:, 1], cy, a_) for a_ in (cx, hw, top))
+        top_ = np.maximum(pt, 0.03 * s0)
+        zc, hz = 0.5 * top_, 0.5 * top_
+        dx, dz = (P[:, 0] - px) / pw, (P[:, 2] - zc) / hz
+        r = (np.abs(dx) ** 3 + np.abs(dz) ** 3) ** (1 / 3)
+        ok = r > 1e-3
+        nx, nz_ = np.where(ok, dx / np.maximum(r, 1e-3), dx), np.where(ok, dz / np.maximum(r, 1e-3), dz)
+        tgt = np.stack([px + pw * nx, P[:, 1], np.maximum(zc + hz * nz_, 0.0)], axis=1)
+        wgt = np.clip((za + 0.01 * s0 - P[:, 2]) / (0.03 * s0), 0.0, 1.0)[:, None]
+        V[sel] = P + (tgt - P) * wgt
+    for _ in range(10):
         avg = np.array([V[n].mean(axis=0) if len(n) else V[i] for i, n in enumerate(nb)])
-        lam = 0.62 if k % 2 == 0 else -0.64
-        sel = foot if k < 50 else boot
-        V[sel] = V[sel] + lam * (avg[sel] - V[sel])
+        V[boot] = 0.5 * V[boot] + 0.5 * avg[boot]
     # cloth bridges anatomy (nipples, navel, collar bones, kneecaps): relax the cloth regions
     cloth = np.isin(reg, [R["torso_upper"], R["sleeve_upper"], R["trousers"]])
     for _ in range(6):
@@ -353,27 +386,15 @@ def _decimated(sk, lod, target_tris):
             g.add([int(i)], float(b["W"][i, bi]), "REPLACE")
     # uniform collapse: the MakeHuman hands are very dense (about a quarter of the vertices), so
     # a uniform ratio already moves triangles from the hands to the rest; a protecting vertex
-    # group at full strength froze the face and hands outright and starved the clothes (tested,
-    # rejected). The face alone (front of the head, brow to chin) is weighted at a low factor so
-    # it keeps more of its shape than the back of the head (QA round 05: "faceted doll faces").
+    # group froze the face and hands outright and starved the clothes (tested, rejected); a face
+    # group at a low factor (2-4) left the face full of holes and missed the budget by 2x
+    # (2026-12-09, tested, rejected)
     ntri = sum(len(f) - 2 for f in faces)
     if target_tris < ntri:
-        J = b["J"]
-        s = sk.H / 1.7
-        E = 0.5 * (J["l-eye"].z + J["r-eye"].z)
-        Vb = b["V"]
-        face = (Vb[:, 1] < J["l-eye"].y + 0.035 * s) & (Vb[:, 2] > E - 0.095 * s) & (Vb[:, 2] < E + 0.05 * s) & \
-               (np.abs(Vb[:, 0]) < 0.075 * s)
-        kg = ob.vertex_groups.new(name="keep_face")
-        for i in np.where(face)[0]:
-            kg.add([int(i)], 1.0, "REPLACE")
         m = ob.modifiers.new("dec", "DECIMATE")
         m.decimate_type = "COLLAPSE"
         m.ratio = target_tris / ntri
         m.use_collapse_triangulate = True
-        if lod < 2:
-            m.vertex_group = "keep_face"
-            m.vertex_group_factor = FACE_KEEP[lod]
     dg = bpy.context.evaluated_depsgraph_get()
     ev = ob.evaluated_get(dg)
     em = ev.to_mesh()
@@ -405,9 +426,6 @@ def _decimated(sk, lod, target_tris):
     Wf = np.where(s > 1e-8, Wf / np.maximum(s, 1e-8), 0.0)
     Wf[s[:, 0] <= 1e-8, cr.BONE_ORDER.index("hips")] = 1.0
     return V, N, tris, preg[tpoly], Wf
-
-
-FACE_KEEP = {0: 4.0, 1: 2.0}
 
 
 def _split(V, N, tris, treg, Wf):
@@ -522,8 +540,10 @@ def _pieces(sk, lod, Vbody, Fbody, head, Wbody=None):
                 if q is None:
                     continue
                 h = (Vector(p_) - q).dot(n)
-                if h < clear:
-                    dv = np.array(n) * (clear - h)
+                # a point far inside is a strap crossing the body (the vertex pass placed its ends);
+                # chords are a few millimetres, so the push is capped
+                if -0.03 < h < clear:
+                    dv = np.array(n) * min(clear - h, 0.012)
                     for i in f:
                         if i not in push or np.linalg.norm(dv) > np.linalg.norm(push[i]):
                             push[i] = dv
@@ -767,7 +787,7 @@ def _brows(sk, J, bvh):
             u = k / 6.0
             x = ex - sd * 0.017 * s + sd * 0.040 * s * u
             zc = E + (0.018 + 0.008 * math.sin(math.pi * min(1.0, u * 1.1)) - 0.004 * u) * s + dz * s
-            w = (0.0062 - 0.0026 * u) * s * bushy
+            w = (0.0095 - 0.0040 * u) * s * bushy
             col = []
             for dzr, off in ((-0.5, 0.0005), (0.0, 0.0018 * bushy + 0.0006), (0.5, 0.0005)):
                 o = Vector((x, -1.0, zc + dzr * w))
@@ -912,7 +932,7 @@ def _wear(sk, J, arr):
     return np.clip(w, 0.55, 1.0)
 
 
-EXTRA_RESERVE = {0: 1100, 1: 380, 2: 90}   # hair shell, brows, lashes, soles (see the build log)
+EXTRA_RESERVE = {0: 1100, 1: 640, 2: 90}   # hair shell, brows, lashes, soles (see the build log)
 
 
 def body_arrays(sk, lod):
