@@ -5,6 +5,7 @@ import { execSync } from "node:child_process";
 import { join } from "node:path";
 import type { CheckResult, ScorerContext } from "./types";
 import type { Diagnostics } from "./diagnostics";
+import { renderSensitivity } from "./sensitivity";
 
 /** The diagnostics section: information only, never part of a score. */
 export function renderDiagnostics(diag: Diagnostics): string[] {
@@ -37,6 +38,13 @@ export function renderDiagnostics(diag: Diagnostics): string[] {
     }
     L.push("");
   }
+  L.push("### Estimated share of world layout values (world/layout/*.json)", "");
+  L.push("Each number in a layout file counted under its nearest attribution (\"source\" on an enclosing object, \"src\" to a provenance entry, or a sibling \"<key>_src\"). Parameter references are covered by check 7.", "");
+  L.push("| File | Numbers | Estimate | Sourced | Unattributed | Estimate share |", "|---|---|---|---|---|---|");
+  for (const x of [...diag.layout.files, diag.layout.total]) {
+    L.push(`| ${x.file === "all" ? "**all**" : x.file} | ${x.numbers} | ${x.estimate} | ${x.sourced} | ${x.unattributed} | ${x.estimateShare === null ? "n/a" : `${(100 * x.estimateShare).toFixed(1)} %`} |`);
+  }
+  L.push("");
   return L;
 }
 
@@ -68,30 +76,32 @@ export function overall(checks: CheckResult[]): number {
 const f1 = (x: number | null | undefined, d = 1) => (x === null || x === undefined || !Number.isFinite(x) ? "n/a" : x.toFixed(d));
 const pad2 = (n: number) => String(n).padStart(2, "0");
 
-export function summaryTable(checks: CheckResult[], leakage: { pass: boolean; hits: unknown[] }): string {
+export function summaryTable(checks: CheckResult[], leakage: { pass: boolean; hits: unknown[]; allowed?: unknown[]; stale?: unknown[] }): string {
   const rows = checks.map((c) => `| ${c.check} | ${c.name} | ${c.status === "judge_only" ? "judge only" : f1(c.score)} | ${c.status === "judge_only" ? "-" : c.pass ? "PASS" : "FAIL"} | ${c.reason ?? (c.failures.length ? `${c.failures.length} failure line(s), see below` : "")} |`);
   return [
     "| # | Check | Score | Pass | Note |",
     "|---|---|---|---|---|",
     ...rows,
     `| | **Overall (builders: mean of 1, 3-7; check 2 judge only)** | **${f1(overall(checks))}** | | |`,
-    `| | Leakage scan (part of check 7) | ${leakage.hits.length} hit(s) | ${leakage.pass ? "PASS" : "FAIL"} | |`,
+    `| | Leakage scan (part of check 7) | ${leakage.hits.length} hit(s) | ${leakage.pass ? "PASS" : "FAIL"} | ${leakage.allowed?.length ?? 0} allowlisted hit(s)${leakage.stale?.length ? `; ${leakage.stale.length} STALE allowlist entr${leakage.stale.length === 1 ? "y" : "ies"}` : ""} |`,
   ].join("\n");
 }
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: boolean }, date: string, checks: CheckResult[], diag?: Diagnostics): string {
+/** kind "round": a numbered QA round (npm run score -- --round); "scratch": any other run, written to scorer/out/. */
+export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: boolean }, date: string, checks: CheckResult[], diag?: Diagnostics, kind: "round" | "scratch" = "round"): string {
   const byNo = (n: number) => checks.find((c) => c.check === n) as CheckResult;
   const c1 = byNo(1), c3 = byNo(3), c7 = byNo(7);
   const d1 = c1.details as Any, d3 = c3.details as Any, d7 = c7.details as Any;
   const L: string[] = [];
-  L.push(`# QA round ${pad2(ctx.round)}: scorer output`, "");
+  if (kind === "round") L.push(`# QA round ${pad2(ctx.round)}: scorer output`, "");
+  else L.push(`# Scratch scorer run (not a QA round)`, "", `Written by \`npm run score\` without \`--round\`: a working check, not part of the QA record. Only \`npm run score -- --round\` writes the next \`docs/qa/round-${pad2(ctx.round)}\`.`, "");
   L.push(`- Commit: \`${git.commit}\`${git.dirty ? " (working tree had uncommitted changes)" : ""}`);
   L.push(`- Date: ${date}`);
   L.push(`- Scope: ${ctx.scope}`);
   L.push(`- Seeds: ${ctx.seeds.join(", ")}; protocol: warm-up 1 shift from an empty line, then 1 measured shift of the state's sourced length (D006)`);
-  L.push(`- Written by \`npm run score\` (scorer v0.1). This file is generated; the QA critic adds notes in a separate section or file.`);
+  L.push(`- Written by \`npm run score${kind === "round" ? " -- --round" : ""}\` (scorer v0.2). This file is generated; the QA critic adds notes in a separate section or file.`);
   if (diag) {
     const bad = diag.fitted.filter((f) => f.notConverged);
     if (bad.length) {
@@ -171,15 +181,29 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
   const sh = d7.shares;
   const kinds = (k: Record<string, number>) => Object.entries(k).map(([a, b]) => `${a} ${b}`).join(", ");
   L.push(`- All tables: ${sh.allTables.entries} entries (${kinds(sh.allTables.byKind)}); estimate share ${(100 * sh.allTables.estimateShareOfValued).toFixed(1)} % of valued entries, derived ${(100 * sh.allTables.derivedShareOfValued).toFixed(1)} %.`);
-  L.push(`- Used by scenarios: ${sh.usedByScenarios.entries} entries (${kinds(sh.usedByScenarios.byKind)}); estimate share ${(100 * sh.usedByScenarios.estimateShareOfValued).toFixed(1)} % of valued, derived ${(100 * sh.usedByScenarios.derivedShareOfValued).toFixed(1)} %.`, "");
+  L.push(`- Used by scenarios: ${sh.usedByScenarios.entries} entries (${kinds(sh.usedByScenarios.byKind)}); estimate share ${(100 * sh.usedByScenarios.estimateShareOfValued).toFixed(1)} % of valued, derived ${(100 * sh.usedByScenarios.derivedShareOfValued).toFixed(1)} %.`);
+  const sens = (d7.sensitivityTables ?? []) as Any[];
+  L.push(`- Sensitivity tables (sim/params/sensitivity/, never a baseline): ${sens.length ? sens.map((t) => `${t.file}: ${t.resolved} of ${t.total} sources resolve`).join("; ") : "none"}.`);
+  if (diag) {
+    const lt = diag.layout.total;
+    L.push(`- World layout values (information only, not part of the score): ${lt.numbers} numbers in world/layout/*.json, estimate share ${lt.estimateShare === null ? "n/a" : `${(100 * lt.estimateShare).toFixed(1)} %`} (per file in the diagnostics section).`);
+  }
+  L.push("");
   const bad = (d7.scenarioRefs.rows as Any[]).filter((r) => !r.ok);
   if (bad.length) {
     L.push("Unresolved parameter references (scenario, id, status):", "", "| Scenario | Parameter id | Status |", "|---|---|---|");
     for (const r of bad) L.push(`| ${r.scenario} | \`${r.id}\` | ${r.status} |`);
     L.push("");
   }
-  L.push(`### Leakage scan: ${d7.leakage.pass ? "PASS" : "FAIL"} (${d7.leakage.hits.length} hit(s) in ${d7.leakage.filesScanned} files)`, "");
-  L.push(`Patterns: target values from scorer/targets.json (${(d7.leakage.valuePatterns as string[]).join(", ")}), ${d7.leakage.textPatterns} headline text patterns, KPI-like config keys, scorer imports (scorer/leakage_patterns.json).`, "");
+  L.push(`### Leakage scan: ${d7.leakage.pass ? "PASS" : "FAIL"} (${d7.leakage.hits.length} hit(s) in ${d7.leakage.filesScanned} files; ${(d7.leakage.allowed ?? []).length} allowlisted hits)`, "");
+  L.push(`Scanned: ${(d7.leakage.scanDirs ?? []).join("/, ")}/ (.glb: JSON chunk only). Patterns: target values from scorer/targets.json (${(d7.leakage.valuePatterns as string[]).join(", ")}), ${d7.leakage.textPatterns} headline text patterns, KPI-like config keys, scorer imports (scorer/leakage_patterns.json). Reviewed exceptions: scorer/leakage_allow.json, ${d7.leakage.allowEntries ?? 0} entr${(d7.leakage.allowEntries ?? 0) === 1 ? "y" : "ies"}.`, "");
+  for (const e of (d7.leakage.allowErrors ?? []) as string[]) L.push(`- Allowlist error: ${e}`);
+  for (const x of (d7.leakage.stale ?? []) as Any[]) L.push(`- STALE allowlist entry ${x.entry} (${x.allow.file}, value \`${x.allow.value}\`): it matches no hit any more; remove it.`);
+  if ((d7.leakage.allowed ?? []).length) {
+    L.push("", "Allowlisted hits (reviewed, not failing):", "", "| File | Line | Pattern | Entry | Reason |", "|---|---|---|---|---|");
+    for (const a of d7.leakage.allowed as Any[]) L.push(`| ${a.hit.file} | ${a.hit.line} | \`${a.hit.pattern}\` | ${a.entry} | ${String(a.reason).replace(/\|/g, "\\|")} |`);
+  }
+  L.push("");
   const cal = (d7.leakage.calibrated ?? []) as Any[];
   if (cal.length) {
     L.push(`Fitted values (D007 d): ${cal.map((c) => `\`${c.id}\` = ${JSON.stringify(c.value)} (${c.source}, ${c.file}): ${c.label}${c.allowedHits.length ? `; ${c.allowedHits.length} pattern match(es) inside the entry moved here` : ""}`).join("; ")}.`, "");
@@ -190,6 +214,7 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
     L.push("");
   }
 
+  if (diag) L.push(...renderSensitivity(diag.sensitivity, ctx.seeds));
   if (diag) L.push(...renderDiagnostics(diag));
 
   // ---- failures in plain words
@@ -199,9 +224,18 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
     if (c.status === "not_run") L.push(`- Check ${c.check} (${c.name}): ${c.reason}.`);
     else for (const f of c.failures) L.push(`- Check ${c.check}: ${f}`);
   }
-  if (!d7.leakage.pass) L.push(`- Leakage: ${d7.leakage.hits.length} hit(s) under sim/ (see table above).`);
+  if (!d7.leakage.pass) L.push(`- Leakage: ${d7.leakage.hits.length} hit(s) in the scanned directories${(d7.leakage.stale ?? []).length ? `, ${d7.leakage.stale.length} stale allowlist entr${d7.leakage.stale.length === 1 ? "y" : "ies"}` : ""}${(d7.leakage.allowErrors ?? []).length ? `, ${d7.leakage.allowErrors.length} allowlist error(s)` : ""} (see the leakage section).`);
   L.push("");
   return L.join("\n");
+}
+
+/** Scratch output of a run without --round (scorer/out/, git-ignored; overwritten each run). */
+export function writeScratch(dir: string, md: string, json: unknown): { md: string; json: string } {
+  mkdirSync(dir, { recursive: true });
+  const mdPath = join(dir, "score.md"), jsonPath = join(dir, "score.scores.json");
+  writeFileSync(mdPath, md);
+  writeFileSync(jsonPath, JSON.stringify(json, null, 2) + "\n");
+  return { md: mdPath, json: jsonPath };
 }
 
 export function writeRound(ctx: ScorerContext, md: string, json: unknown): { md: string; json: string } {

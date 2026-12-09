@@ -1,6 +1,8 @@
-// npm run score [-- --scope slice1|slice2|all] [--no-write]
-// Runs every automated check, writes the next docs/qa/round-NN.md and round-NN.scores.json,
-// prints the summary table. Exits 0 when checks fail (failing is a result, not a crash).
+// npm run score [-- --round] [--scope slice1|slice2|all] [--no-write]
+// Runs every automated check and prints the summary table. By default the report goes to the
+// scratch directory scorer/out/ (git-ignored, overwritten each run). Only --round allocates and
+// writes the next docs/qa/round-NN.md and round-NN.scores.json (the QA critic's runs).
+// Exits 0 when checks fail (failing is a result, not a crash).
 
 import { join } from "node:path";
 import { REPO_ROOT, listScenarioIds } from "../sim/node/files";
@@ -14,7 +16,7 @@ import { check4 } from "./checks/check4_visual";
 import { check5 } from "./checks/check5_interaction";
 import { check6 } from "./checks/check6_perf";
 import { check7 } from "./checks/check7_sourcing";
-import { gitInfo, nextRound, overall, renderRound, summaryTable, writeRound } from "./lib/round";
+import { gitInfo, nextRound, overall, renderRound, summaryTable, writeRound, writeScratch } from "./lib/round";
 import type { CheckResult, ScorerContext } from "./lib/types";
 
 export function defaultContext(root = REPO_ROOT, scope: ScorerContext["scope"] = "all"): ScorerContext {
@@ -50,6 +52,8 @@ async function main(argv: string[]): Promise<void> {
   const scope = (i >= 0 ? argv[i + 1] : "all") as ScorerContext["scope"];
   if (!["slice1", "slice2", "all"].includes(scope)) throw new Error(`--scope must be slice1, slice2 or all`);
   const write = !argv.includes("--no-write");
+  const round = argv.includes("--round");
+  if (round && !write) throw new Error("--round and --no-write exclude each other");
   const ctx = defaultContext(REPO_ROOT, scope);
   const git = gitInfo(ctx.root);
   const t0 = performance.now();
@@ -57,15 +61,22 @@ async function main(argv: string[]): Promise<void> {
   const diag = diagnostics(ctx); // information only: not part of any check or of the overall
   const secs = (performance.now() - t0) / 1000;
   const date = new Date().toISOString();
-  const leak = ((checks[6].details as { leakage: { pass: boolean; hits: unknown[] } }).leakage);
-  const md = renderRound(ctx, git, date, checks, diag);
-  const json = { schema: "scores/0.1", round: ctx.round, commit: git.commit, dirty: git.dirty, date, scope, seeds: ctx.seeds, runtimeS: secs, overall: overall(checks), leakage: { pass: leak.pass, hits: leak.hits.length }, checks, diagnostics: diag };
-  console.log(`Round ${String(ctx.round).padStart(2, "0")} (commit ${git.commit.slice(0, 10)}${git.dirty ? ", dirty" : ""}, scope ${scope}, ${secs.toFixed(1)} s)\n`);
+  const leak = (checks[6].details as { leakage: { pass: boolean; hits: unknown[]; allowed: unknown[]; stale: unknown[] } }).leakage;
+  const md = renderRound(ctx, git, date, checks, diag, round ? "round" : "scratch");
+  const json = {
+    schema: "scores/0.2", kind: round ? "round" : "scratch", round: round ? ctx.round : null, commit: git.commit, dirty: git.dirty, date, scope, seeds: ctx.seeds, runtimeS: secs,
+    overall: overall(checks), leakage: { pass: leak.pass, hits: leak.hits.length, allowlisted: leak.allowed.length, stale: leak.stale.length }, checks, diagnostics: diag,
+  };
+  console.log(`${round ? `Round ${String(ctx.round).padStart(2, "0")}` : "Scratch run (not a QA round)"} (commit ${git.commit.slice(0, 10)}${git.dirty ? ", dirty" : ""}, scope ${scope}, ${secs.toFixed(1)} s)\n`);
   console.log(summaryTable(checks, leak));
-  if (write) {
+  if (!write) console.log("\n(--no-write: nothing written)");
+  else if (round) {
     const p = writeRound(ctx, md, json);
     console.log(`\nWrote ${p.md}\nWrote ${p.json}`);
-  } else console.log("\n(--no-write: nothing written)");
+  } else {
+    const p = writeScratch(join(ctx.root, "scorer", "out"), md, json);
+    console.log(`\nWrote ${p.md}\nWrote ${p.json}\n(scratch: use --round for a numbered QA round in docs/qa/)`);
+  }
 }
 
 const isMain = process.argv[1] && /scorer[\\/]run\.ts$/.test(process.argv[1]);

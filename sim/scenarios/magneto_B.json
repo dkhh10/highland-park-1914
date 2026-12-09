@@ -270,5 +270,14 @@
   "boundary": {
     "start": "line.enter",
     "end": "line.exit"
-  }
+  },
+  "sensitivity": [
+    {
+      "id": "magneto_B.both_sides",
+      "basis": "D010 (b): the 1914 line worked from both sides (D009 d) is a declared sensitivity, reported next to the one-sided baseline every round; never the baseline until the S106 photographs are measured under a committed protocol.",
+      "replace": {
+        "magneto_B.json": "sensitivity/magneto_B_bothsides.json"
+      }
+    }
+  ]
 }

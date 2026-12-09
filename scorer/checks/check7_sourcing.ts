@@ -2,16 +2,31 @@
 //   (a) every parameter id a scenario in scope references (explicit {"param"} plus the
 //       time_s of every operation it uses) exists, is not a gap, and its source resolves;
 //   (b) every non-gap entry of every table in sim/params names a source that resolves in
-//       docs/sources.md;
+//       docs/sources.md; tables under sim/params/sensitivity/ (declared alternatives, D010 b)
+//       are checked too, each on its own (they repeat baseline ids by design, so they are not
+//       part of the baseline index and its duplicate-id rule);
 //   (c) every D-entry in docs/decisions.md about a source conflict names at least two sources.
 // Score = 100 x passing items / items; pass only at 100 %. The estimate and derived shares are
 // reported separately, as is the leakage scan.
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { collectOpRefs, collectParamRefs, indexTables, type ParamTable } from "../../sim/src/index";
-import { listParamTables, listScenarioIds, loadScenarioFiles } from "../../sim/node/files";
+import { listParamTables, listScenarioIds, loadScenarioFiles, readParamTable } from "../../sim/node/files";
 import { inScope, type CheckResult, type ScorerContext } from "../lib/types";
-import { leakageScan, type LeakagePatterns } from "./leakage";
+import { leakageScan, type Allowlist, type LeakagePatterns } from "./leakage";
+import { SENSITIVITY_DIR } from "../lib/sensitivity";
+
+/** The reviewed allowlist next to the patterns file (scorer/leakage_allow.json); absent = empty. */
+export function readAllowlist(patternsPath: string): Allowlist {
+  const p = join(patternsPath, "..", "leakage_allow.json");
+  if (!existsSync(p)) return { schema: "leakage_allow/0.1", entries: [] };
+  try {
+    return JSON.parse(readFileSync(p, "utf8")) as Allowlist;
+  } catch (e) {
+    return { schema: `(does not parse: ${(e as Error).message})`, entries: [] };
+  }
+}
 import { readTargets } from "./check1_fit";
 
 export function parseSourceIds(md: string): string[] {
@@ -101,6 +116,27 @@ export function check7(ctx: ScorerContext): CheckResult {
   for (const e of indexErrors) failures.push(`parameter tables: ${e}`);
   const all = Object.values(index);
   const tableItems = all.filter((p) => p.kind !== "gap").map((p) => ({ id: p.id, file: p.file, source: p.source, ok: resolves(p.source) }));
+  // (b') sensitivity tables, each indexed on its own
+  const sensDir = join(ctx.paramDir, SENSITIVITY_DIR);
+  const sensitivityTables: { file: string; total: number; resolved: number }[] = [];
+  if (existsSync(sensDir)) {
+    for (const f of readdirSync(sensDir).filter((x) => x.endsWith(".json")).sort()) {
+      const file = `${SENSITIVITY_DIR}/${f}`;
+      let t: ParamTable;
+      try {
+        t = readParamTable(ctx.paramDir, file);
+      } catch (e) {
+        failures.push(`${file}: ${(e as Error).message}`);
+        tableItems.push({ id: "(table)", file, source: null, ok: false });
+        continue;
+      }
+      const own = indexTables([t]);
+      for (const e of own.errors) failures.push(`${file}: ${e}`);
+      const items = Object.values(own.index).filter((p) => p.kind !== "gap").map((p) => ({ id: p.id, file, source: p.source, ok: resolves(p.source) }));
+      tableItems.push(...items);
+      sensitivityTables.push({ file, total: items.length, resolved: items.filter((x) => x.ok).length });
+    }
+  }
   for (const t of tableItems) if (!t.ok) failures.push(`${t.file}: "${t.id}" source ${JSON.stringify(t.source)} does not resolve in docs/sources.md`);
 
   // (a) scenario references
@@ -133,7 +169,8 @@ export function check7(ctx: ScorerContext): CheckResult {
   // leakage (own line)
   const pat = JSON.parse(readFileSync(ctx.leakagePatternsPath, "utf8")) as LeakagePatterns;
   const targetValues = readTargets(ctx.targetsPath).map((t) => t.value);
-  const leak = leakageScan(ctx.root, pat, targetValues);
+  const allow = readAllowlist(ctx.leakagePatternsPath);
+  const leak = leakageScan(ctx.root, pat, targetValues, allow);
 
   const items = [...scenarioRows.map((r) => r.ok), ...tableItems.map((t) => t.ok), ...conflictItems.map((c) => c.ok)];
   const passed = items.filter(Boolean).length;
@@ -155,7 +192,11 @@ export function check7(ctx: ScorerContext): CheckResult {
       gapsUsedByScenarios: gapsUsed,
       shares: { allTables: stats(all), usedByScenarios: stats(all.filter((p) => usedIds.has(p.id))) },
       sourceIdsKnown: sourceIds.length,
-      leakage: { pass: leak.hits.length === 0, hits: leak.hits, calibrated: leak.calibrated, filesScanned: leak.filesScanned, valuePatterns: leak.valuePatterns, textPatterns: pat.textPatterns.length },
+      sensitivityTables,
+      leakage: {
+        pass: leak.pass, hits: leak.hits, calibrated: leak.calibrated, filesScanned: leak.filesScanned, valuePatterns: leak.valuePatterns, textPatterns: pat.textPatterns.length,
+        scanDirs: pat.scanDirs, allowEntries: Array.isArray(allow.entries) ? allow.entries.length : 0, allowed: leak.allowed, stale: leak.stale, allowErrors: leak.allowErrors,
+      },
       calibrationRuns: calIds,
     },
   };

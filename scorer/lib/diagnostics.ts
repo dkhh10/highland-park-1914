@@ -10,6 +10,8 @@
 //    needs a tolerance) is listed as not available, never invented.
 // 3. Fitted values whose calibration is flagged "not converged" (a bound hit noted by the
 //    calibration script, or a D-entry saying so; D008).
+// 4. Declared sensitivities (D010 b; scorer/lib/sensitivity.ts), rendered as their own section.
+// 5. Share of estimated values in world/layout/*.json (scorer/lib/layout_share.ts).
 
 import { readFileSync, existsSync } from "node:fs";
 import type { KpiReport, Model } from "../../sim/src/index";
@@ -17,6 +19,9 @@ import { listParamTables, listScenarioIds } from "../../sim/node/files";
 import { mean } from "./formula";
 import { loadModel, runShift } from "./runner";
 import { inScope, type ScorerContext } from "./types";
+import { join } from "node:path";
+import { sensitivity, type SensitivityRow } from "./sensitivity";
+import { layoutShares, type LayoutShare } from "./layout_share";
 
 export interface PacedLineConsistency {
   scenario: string;
@@ -167,6 +172,8 @@ export interface Diagnostics {
   consistency: PacedLineConsistency[];
   policies: { scenario: string; rows: PolicyRow[] }[];
   fitted: FittedFlag[];
+  sensitivity: SensitivityRow[];
+  layout: { files: LayoutShare[]; total: LayoutShare };
 }
 
 export function diagnostics(ctx: ScorerContext): Diagnostics {
@@ -181,5 +188,9 @@ export function diagnostics(ctx: ScorerContext): Diagnostics {
     const rows = policyComparison(l.model, ctx.seeds);
     if (rows.length) policies.push({ scenario: id, rows });
   }
-  return { consistency, policies, fitted: fittedFlags(ctx.paramDir, ctx.decisionsPath, usedBy) };
+  return {
+    consistency, policies, fitted: fittedFlags(ctx.paramDir, ctx.decisionsPath, usedBy),
+    sensitivity: sensitivity(ctx),
+    layout: layoutShares(join(ctx.root, "world", "layout")),
+  };
 }

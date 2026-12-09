@@ -11,3 +11,5 @@ eval_private/
 __pycache__/
 # Raw Blender exports, packed into assets/env/*.glb by world/tools/pack_env.ts
 assets/**/src/
+# Scratch scorer output (npm run score without --round)
+scorer/out/
