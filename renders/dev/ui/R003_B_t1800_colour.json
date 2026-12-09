@@ -13,8 +13,8 @@
   "simNowMs": 1800000,
   "stateHash": "584f32b7e7b9ead1",
   "renderer": {
-    "drawCalls": 167,
-    "triangles": 540260,
+    "drawCalls": 209,
+    "triangles": 894648,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -56,8 +56,8 @@
     "exposure": 40.314376029478105,
     "key": {
       "colour": 0.0027285551913185354,
-      "ortho": 0.002243551474603583,
-      "readbacks": 14,
+      "ortho": 0.0023947946157420507,
+      "readbacks": 18,
       "samples": 704
     },
     "settled": true,
@@ -65,7 +65,49 @@
     "flashIntensity": 0.7344208716157195,
     "lightmapScale": 1,
     "lampLights": 3,
-    "mode": "colour"
+    "mode": "colour",
+    "bake": {
+      "status": "rejected",
+      "bakeId": "overcast_forenoon",
+      "reasons": [
+        "the lightmap file records no asset hashes, so it cannot be shown to match the loaded UV2 layouts"
+      ],
+      "assets": {
+        "env.shop.sawtooth_tile": "no-hash",
+        "env.shop.girder.20ft": "no-hash",
+        "env.shop.column": "no-hash",
+        "env.shop.column_mark": "no-hash",
+        "env.shop.tarpaulin": "no-hash",
+        "env.craneway.bay": "no-hash",
+        "env.wall.bay_2storey": "no-hash",
+        "env.wall.bay_4storey": "no-hash"
+      },
+      "lowRes": {}
+    },
+    "lightmaps": {
+      "floor": "none",
+      "inst": "none",
+      "shell": "none",
+      "shellBaked": false
+    },
+    "keyLight": {
+      "on": true,
+      "source": "default (KEY_DEFAULT, lit.ts)",
+      "dirToLight": [
+        0.5,
+        0.866,
+        0
+      ],
+      "irradiance": [
+        0.02358,
+        0.02731,
+        0.02421
+      ],
+      "shadowMap": 2048,
+      "boxHalfM": 6
+    },
+    "gtao": true,
+    "loadStage": "complete"
   },
   "units": 39,
   "workers": 14,
@@ -76,15 +118,10 @@
     "part.flywheel.supports16": 3,
     "part.flywheel.supports08": 2,
     "part.flywheel.boltsdown16": 2,
-    "part.flywheel.boltsdown08": 1,
-    "part.flywheel.magnets16": 3,
-    "part.flywheel.magnets12": 2,
-    "part.flywheel.magnets08": 2,
-    "part.flywheel.magnets04": 2,
-    "part.flywheel.bare": 2
+    "part.flywheel.bare": 12
   },
   "gaps": [
-    "env: shell lightmap unused (atlas coverage 0.4 %): the shell's non-floor faces are lit by the probes until it is repacked",
+    "lighting: lightmaps not used, everything lit by the probes: the lightmap file records no asset hashes, so it cannot be shown to match the loaded UV2 layouts",
     "finished-flywheel racks drawn empty: the sim has no finished-goods stock (a completed unit leaves the model; view() buffers are parts and wip only, and nothing empties a rack)"
   ],
   "assetErrors": [],
@@ -92,7 +129,7 @@
   "crowd": {
     "near": 14,
     "far": 0,
-    "mirrored": 0,
+    "mirrored": 7,
     "proxies": 0,
     "bodiesReady": [
       "b1",
@@ -104,48 +141,47 @@
     "bodiesFailed": [],
     "clips": {
       "fasten.wrench.h35": 1,
-      "fasten.brace.h35": 1,
-      "fasten.geared_driver.h35": 3,
+      "fasten.brace.screw.h35": 1,
+      "fasten.geared_driver.screw.h35": 2,
       "place.small_part.h35": 2,
-      "wait.h35": 7
+      "wait.h35": 7,
+      "fasten.geared_driver.bolt.h35": 1
     },
     "clamped": 0,
     "gaps": [],
     "loadLog": [
       {
         "body": "b1",
-        "ms": 197,
-        "bytes": 2893612
+        "ms": 628,
+        "bytes": 3282868
       },
       {
         "body": "b2",
-        "ms": 1335,
-        "bytes": 2893584
+        "ms": 425,
+        "bytes": 3239380
       },
       {
         "body": "b5",
-        "ms": 70,
-        "bytes": 2893640
+        "ms": 114,
+        "bytes": 3268420
       },
       {
         "body": "b3",
-        "ms": 50,
-        "bytes": 2893632
+        "ms": 88,
+        "bytes": 3293952
       },
       {
         "body": "b4",
-        "ms": 26,
-        "bytes": 2893616
+        "ms": 1470,
+        "bytes": 3304320
       }
     ]
   },
-  "bindingMismatches": [
-    "magneto.B.line: clips (h35) are authored for a stand-off of 0.381 m from the line centre, the layout gives 0.6096 m (station magneto.B.s01); men placed at the layout value so they stand behind the worker-side ledge and its troughs, so their hands fall 0.229 m short of the line centre (over the flywheel rim) until the clips are re-authored for the layout stand-off"
-  ],
+  "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 540252,
-    "drawCalls": 159,
-    "castersTriangles": 543368
+    "triangles": 582310,
+    "drawCalls": 160,
+    "castersTriangles": 318784
   },
   "materials": {
     "bound": {
@@ -160,9 +196,9 @@
       "mat.env.roofing": "mat.env.roofing",
       "mat.env.deck_paint": "mat.env.deck_paint",
       "mat.env.glass_wired": "mat.env.glass_wired",
-      "mat.env.paint_white": "mat.env.paint_white",
       "mat.mach.steel_shaft": "mat.env.shaft_steel",
       "mat.mach.iron_cast": "mat.mach.cast_iron",
+      "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
@@ -172,25 +208,29 @@
       "mat.cast_iron_machined": "mat.mach.machined_steel",
       "mat.steel_machined": "mat.mach.machined_steel",
       "mat.hole_dark": "mat.hole_dark",
-      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
-      "mat.brass": "mat.mach.brass",
+      "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.steel_rolled": "mat.mach.sheet_steel",
       "mat.cast_iron": "mat.mach.cast_iron",
       "mat.cast_iron_painted": "mat.mach.painted_pipe",
-      "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.wood_oiled": "mat.mach.oiled_wood",
       "mat.parts_bulk": "mat.mach.machined_steel",
-      "mat.sheet_steel": "mat.mach.sheet_steel"
+      "mat.brass": "mat.mach.brass",
+      "mat.sheet_steel": "mat.mach.sheet_steel",
+      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
+      "mat.mach.painted_pipe": "mat.mach.painted_pipe",
+      "mat.mach.brass": "mat.mach.brass",
+      "mat.mach.oiled_wood": "mat.mach.oiled_wood",
+      "mat.mach.sheet_steel": "mat.mach.sheet_steel"
     },
     "unbound": [],
     "pendingAliases": [
-      "mat.magnet_steel_bright",
       "mat.steel_rolled",
-      "mat.cast_iron"
+      "mat.cast_iron",
+      "mat.magnet_steel_bright"
     ]
   },
-  "pngSha256": "2768be53f3dab5b0bb72aca060ab8accc512ef397834b30d9904f2a8bf67c51e",
+  "pngSha256": "0b8747c3e97090022cbf413592139397e30547a85df0a74a4615c729558d0f01",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }
