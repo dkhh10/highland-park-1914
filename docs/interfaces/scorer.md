@@ -1,8 +1,65 @@
 # Interface: scorer (`scorer/`)
 
-Status: v0.3 (2026-12-09; v0.2 earlier the same day; v0.1 Phase 1). Owner: chief architect. The rubric is
+Status: v0.4 (2026-12-09; v0.3 and v0.2 earlier the same day; v0.1 Phase 1). Owner: chief architect. The rubric is
 `docs/quality_checklist.md` (frozen); readings of it are in D001 and D006
 (`docs/decisions.md`). Never weaken a check to make a number pass.
+
+## Changes in v0.4 (QA round 05 critic notes N4.1 to N4.10, N6)
+
+Every change makes the scorer more correct or stricter; no threshold was relaxed.
+
+1. **Check 4, tour sidecars (bug fix).** `render.ts` writes `pose` as an object
+   `{position: [x, y, z], yaw, pitch, hfovDeg}`; v0.3 required a string and refused every tour
+   render of round 05 ("records no pose"). The check now validates the object and the final
+   `cameraPose` against `world/cameras/tour.json` (same tolerances as photo renders), the
+   waypoint id and the state. Tested against the real round-05 sidecars
+   (`scorer/test/fixtures/round05_tour_*.json`).
+2. **Check 4c provenance and spread.** The tour counts only if `world/cameras/tour.json`
+   carries `approvedBy` naming the chief architect or the QA critic (the builder who chose the
+   waypoints cannot approve them). Without it, 4c is **not run**: the tour is left out of every
+   figure (R, averages) and the tour gate is not met. Two waypoints within 1.0 m and 10 deg
+   of view direction make an approved tour **invalid** (same consequence). The report gives
+   the waypoint bounding box, the slice footprint (departments named by
+   `world/layout/magneto_*.json`) and the share of the slice box the waypoint box covers
+   (information, not a gate).
+3. **Blind pairs (`npm run blind:pairs`, manifest `hp-blind-pairs/2`, key `hp-blind-key/2`).**
+   The photo side is the plate crop `photoCrop` of the camera file (a whole book-page scan, whose
+   caption names the real side, is never paired); a photo without `photoCrop` is refused and
+   named. Both sides are centre-cropped to one aspect and resampled by the same function
+   (repeated halving, then one smooth draw), each downscaled at least 2x, to the same size, so
+   neither side keeps grain or resolution the other lacks. The key records `photoCrop` and the
+   plan per pair; the check refuses a `/2` key pair without a crop. Pair sets made before the
+   fix (`hp-blind-pairs/1`) are **invalid**: no fool rate, the fool-rate and "blind" gates are
+   not met.
+4. **Check 7 is gated by the leakage scan** (ruling on N4.1, guardrail 1). Any hit, stale
+   allowlist entry or allowlist error makes check 7 FAIL with score 0 (`details.itemScore`
+   keeps what the sourcing items alone would score); the summary's overall row says that it
+   includes check 7 at 0 because the scan failed.
+5. **Check 3, causal arm above noise.** On a line that is not transport-capped, relieving the
+   named bottleneck must raise mean throughput by more than the run-to-run noise, stated as
+   the larger sample SD (n - 1) of the per-seed units of the base and the relieved runs. The
+   round table shows gain and threshold.
+6. **Check 3, supply subtest (with the sim v0.5 stocks).** The cut arm now cuts deliveries
+   only (the removal of finished units is kept), so the line must stop for want of parts, not
+   by blocking. Three predicted what-if arms where the scenario has the elements: **C4d** a
+   station stock at capacity 0 (throughput falls, wait-for-parts rises); **C4e** every reorder
+   delivery delay x4 (falls iff base demand during the new delay exceeds a reorder point);
+   **C4e-removal** removal interval x10 (falls iff the new removal rate is below the base
+   rate; the exit buffer then records held time). Predictions within a factor 1.25 of their
+   threshold are reported as borderline and not counted; "unchanged" must be exact (stocks draw
+   no random numbers). Score = share of counted arms that hold, the cut arm included. The
+   conservation ledger is `arrived = consumed + returned + inBuffers` (returned: surplus sent
+   back when a capacity is lowered).
+7. **Check 5, ledger flag.** If C4d or C4e changed only parts-ledger rows (`kpi-parts-*`) or
+   recorded no changed rows, the summary flags it and "excellent" is not reachable; the
+   capability itself still passes as before.
+8. **Check 6, hitch analysis** (rule unchanged): per run, frames over 25 ms with count,
+   duration and period (frames and ms between hitches, min / median / max), catch-up frames
+   right after a hitch and all frames below 0.9 of the vsync period, in the raw report.
+9. **Round hygiene.** The round header names the scorer version (`SCORER_VERSION`, v0.4);
+   `--round` refuses a tree with modified tracked files (untracked files are allowed); the
+   scores JSON records `scorerVersion` and `modifiedTracked`; render sidecars record the build
+   `commit`, `treeClean` and `modifiedTracked`, and check 4 reports the commits of the renders.
 
 ## Changes in v0.3 (QA round 04, C5 and C7)
 
