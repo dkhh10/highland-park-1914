@@ -39,7 +39,17 @@ function param(id: string, pid: string): unknown {
 }
 
 const IN = 0.0254, FT = 0.3048;
-const ops29 = Array.from({ length: 29 }, (_, k) => `op${String(k + 1).padStart(2, "0")}`);
+const pad2 = (k: number) => String(k).padStart(2, "0");
+// State A (D009 e): S001's 29 operations are kept by splitting op07-op09 into halves; the lock-wire
+// (op25, op26) and gauge (op27) operations were dropped (D009 a, b).
+const opsA = [
+  ...Array.from({ length: 6 }, (_, k) => `op${pad2(k + 1)}`),
+  "op07a", "op07b", "op08a", "op08b", "op09a", "op09b",
+  ...Array.from({ length: 15 }, (_, k) => `op${pad2(k + 10)}`),
+  "op28", "op29",
+];
+// State B: the 26 reconstructed operations taken whole (op01-op24, op28, op29).
+const opsB = [...Array.from({ length: 24 }, (_, k) => `op${pad2(k + 1)}`), "op28", "op29"];
 
 describe("magneto scenarios load", () => {
   for (const id of ["magneto_A", "magneto_B_early", "magneto_B"]) {
@@ -58,6 +68,10 @@ describe("magneto scenarios load", () => {
 
 describe("magneto_A structure (1913 hand-slid line)", () => {
   const m = model("magneto_A");
+  it("the State A operation list is the params table sorted by seq", () => {
+    const ops = [...(files("magneto_A").tables.find((t) => t.line === "magneto")?.operations ?? [])].sort((a, b) => (a.seq ?? 0) - (b.seq ?? 0));
+    expect(ops.map((o) => o.op_id)).toEqual(opsA.map((k) => `magneto.${k}`));
+  });
   it("29 stations, one man each, = magneto.A.operations.count and magneto.A.crew.total", () => {
     const work = m.stations.filter((s) => s.role === "work");
     expect(work.length).toBe(29);
@@ -65,17 +79,17 @@ describe("magneto_A structure (1913 hand-slid line)", () => {
     expect(work.every((s) => s.workers === 1)).toBe(true);
     expect(work.reduce((a, s) => a + s.workers, 0)).toBe(param("magneto_A", "magneto.A.crew.total"));
   });
-  it("one hand_slide line; operations op01..op29 in order, push after every station but the last", () => {
+  it("one hand_slide line; operations in seq order (op01..op06, op07a..op09b, op10..op24, op28, op29), push after every station but the last", () => {
     expect(m.transports.map((t) => t.kind)).toEqual(["hand_slide"]);
     const t = m.transports[0];
     expect(t.pushOp).not.toBeNull();
     t.stations.forEach((si, k) => {
       const d = m.stations[si];
-      expect(d.ops[0]).toBe(`magneto.${ops29[k]}`);
+      expect(d.ops[0]).toBe(`magneto.${opsA[k]}`);
       expect(d.ops.slice(1)).toEqual(k < 28 ? [t.pushOp] : []);
     });
     expect(m.ops[t.pushOp as string].baseS).toBeCloseTo(param("magneto_A", "magneto.A.transfer.push_time_s") as number, 9);
-    for (const k of ops29) expect(m.ops[`magneto.${k}`].baseS).toBe(param("magneto_A", `magneto.${k}.time_s`));
+    for (const k of opsA) expect(m.ops[`magneto.${k}`].baseS).toBe(param("magneto_A", `magneto.${k}.time_s`));
   });
   it("28 wip places of magneto.A.station.buffer_capacity, one between each pair of men; divisor cap 1", () => {
     const wip = m.buffers.filter((b) => b.kind === "wip");
@@ -85,13 +99,13 @@ describe("magneto_A structure (1913 hand-slid line)", () => {
   });
   it("work content = 29 operations + 28 pushes", () => {
     const sum = m.stations.reduce((a, s) => a + s.ops.reduce((b, o) => b + m.ops[o].baseS, 0), 0);
-    const expected = ops29.reduce((a, k) => a + (param("magneto_A", `magneto.${k}.time_s`) as number), 0) + 28 * (param("magneto_A", "magneto.A.transfer.push_time_s") as number);
+    const expected = opsA.reduce((a, k) => a + (param("magneto_A", `magneto.${k}.time_s`) as number), 0) + 28 * (param("magneto_A", "magneto.A.transfer.push_time_s") as number);
     expect(sum).toBeCloseTo(expected, 6);
   });
 });
 
 function groupingCovers(groups: string[][]) {
-  expect(groups.flat()).toEqual(ops29);
+  expect(groups.flat()).toEqual(opsB);
 }
 
 describe("magneto_B structure (14-man chain line)", () => {
@@ -103,11 +117,14 @@ describe("magneto_B structure (14-man chain line)", () => {
     expect(t.stations.every((si) => m.stations[si].workers === 1)).toBe(true);
     expect(t.stations.reduce((a, si) => a + m.stations[si].workers, 0)).toBe(param("magneto_B", "magneto.B.crew.total"));
   });
-  it("station operations magneto.B.st01..st14; grouping_14 covers the 29 operations once, in order", () => {
+  it("station operations magneto.B.st01..st14; grouping_14 covers the 26 B operations once, in order", () => {
     t.stations.forEach((si, k) => expect(m.stations[si].ops).toEqual([`magneto.B.st${String(k + 1).padStart(2, "0")}`]));
     const g = param("magneto_B", "magneto.B.stations.grouping_14") as string[][];
     expect(g.length).toBe(14);
     groupingCovers(g);
+    const side = param("magneto_B", "magneto.B.stations.side_14") as number[];
+    expect(side.length).toBe(14);
+    expect(side.every((v) => v === 1 || v === 2)).toBe(true);
   });
   it("station times sum to the aggregate magneto.B.op_all (not simulated itself), up to 0.05 s rounding per station", () => {
     const sum = t.stations.reduce((a, si) => a + m.ops[m.stations[si].ops[0]].baseS, 0);
@@ -139,7 +156,7 @@ describe("magneto_B_early structure (18-man chain line, about 1 March 1914)", ()
     expect(t.stations.reduce((a, si) => a + m.stations[si].workers, 0)).toBe(param("magneto_B_early", "magneto.B.crew.total_at_install"));
     expect(t.stations.every((si) => m.stations[si].workers === 1)).toBe(true);
   });
-  it("station times = magneto.B_early.station.sNN.time_s; their sum = magneto.B_early.work_content_total_s (rounding); grouping_18 covers the 29 operations", () => {
+  it("station times = magneto.B_early.station.sNN.time_s; their sum = magneto.B_early.work_content_total_s (rounding); grouping_18 covers the 26 B operations", () => {
     t.stations.forEach((si, k) => {
       const pid = `magneto.B_early.station.s${String(k + 1).padStart(2, "0")}`;
       expect(m.stations[si].ops).toEqual([pid]);
@@ -151,6 +168,9 @@ describe("magneto_B_early structure (18-man chain line, about 1 March 1914)", ()
     const g = param("magneto_B_early", "magneto.B_early.stations.grouping_18") as string[][];
     expect(g.length).toBe(18);
     groupingCovers(g);
+    const side = param("magneto_B_early", "magneto.B_early.stations.side_18") as number[];
+    expect(side.length).toBe(18);
+    expect(side.every((v) => v === 1 || v === 2)).toBe(true);
   });
   it("same chain as State B, speed from magneto.B_early.conveyor.speed", () => {
     expect(t.speedMps).toBeCloseTo(((param("magneto_B_early", "magneto.B_early.conveyor.speed") as number) * IN) / 60, 12);

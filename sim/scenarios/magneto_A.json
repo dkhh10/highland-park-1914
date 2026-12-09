@@ -5,7 +5,7 @@
   "state": "A",
   "notes": [
     "State A (D001): hand-slid flywheel-magneto line, 29 men, 29 operations, 9-hour day; evidence dated spring 1913, continuity to September 1913 assumed.",
-    "Structure: one man per operation (29 men, 29 operations, S001 p.112), one station per operation in the order of the historian's reconstruction (magneto_A.json operations, docs/research/magneto_estimates.md sec.2). Operation times are blind bottom-up estimates (MTM-1 normal time, no allowances).",
+    "Structure: one man per operation (29 men, 29 operations, S001 p.112), one station per operation in the seq order of magneto_A.json operations: st01-st06 = op01-op06, st07-st12 = op07a, op07b, op08a, op08b, op09a, op09b (the three bolt run-downs split in halves to keep S001's 29 operations, D009 e), st13 = op10, st14-st27 = op11-op24, st28 = op28 (inspection), st29 = op29 (unload). Lock-wiring (old op25, op26) and the clamp gauge (old op27) are dropped (D009 a, b). Operation times are bottom-up estimates (MTM-1 normal time, no allowances), revised 2026-12-09 (docs/research/magneto_inputs_review.md items 1-4, 9).",
     "After every operation except the last the man pushes the flywheel along the rails to the next position (magneto.A.transfer.push_time_s, worked time, scaled by pace and variability like an operation). A man whose next position is occupied waits (blocked); one flywheel fits between two men (magneto.A.station.buffer_capacity).",
     "A second man at the same flywheel adds no speed on this one-sided line (magneto.A.station.max_effective_men = 1); relevant only for what-if changes.",
     "Supply is modelled as ample (no source says the line waited for parts): flywheels come from a finite stock at the head of the line, refilled faster than any input of the line allows it to be used (see the notes of the flywheel_supply parameters), so check 3 can still cut it. Magnets, bolts, washers, supports, clamps and screws are not modelled as separate stocks: their bins along the line (200 sets per compartment, estimate) are assumed never to run empty within a shift."
@@ -122,10 +122,10 @@
     {
       "id": "magneto.A.st07",
       "ops": [
-        "magneto.op07"
+        "magneto.op07a"
       ],
       "workers": {
-        "param": "magneto.op07.workers"
+        "param": "magneto.op07a.workers"
       },
       "position": {
         "line": "magneto.A.line"
@@ -134,10 +134,10 @@
     {
       "id": "magneto.A.st08",
       "ops": [
-        "magneto.op08"
+        "magneto.op07b"
       ],
       "workers": {
-        "param": "magneto.op08.workers"
+        "param": "magneto.op07b.workers"
       },
       "position": {
         "line": "magneto.A.line"
@@ -146,10 +146,10 @@
     {
       "id": "magneto.A.st09",
       "ops": [
-        "magneto.op09"
+        "magneto.op08a"
       ],
       "workers": {
-        "param": "magneto.op09.workers"
+        "param": "magneto.op08a.workers"
       },
       "position": {
         "line": "magneto.A.line"
@@ -157,6 +157,42 @@
     },
     {
       "id": "magneto.A.st10",
+      "ops": [
+        "magneto.op08b"
+      ],
+      "workers": {
+        "param": "magneto.op08b.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st11",
+      "ops": [
+        "magneto.op09a"
+      ],
+      "workers": {
+        "param": "magneto.op09a.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st12",
+      "ops": [
+        "magneto.op09b"
+      ],
+      "workers": {
+        "param": "magneto.op09b.workers"
+      },
+      "position": {
+        "line": "magneto.A.line"
+      }
+    },
+    {
+      "id": "magneto.A.st13",
       "ops": [
         "magneto.op10"
       ],
@@ -168,7 +204,7 @@
       }
     },
     {
-      "id": "magneto.A.st11",
+      "id": "magneto.A.st14",
       "ops": [
         "magneto.op11"
       ],
@@ -180,7 +216,7 @@
       }
     },
     {
-      "id": "magneto.A.st12",
+      "id": "magneto.A.st15",
       "ops": [
         "magneto.op12"
       ],
@@ -192,7 +228,7 @@
       }
     },
     {
-      "id": "magneto.A.st13",
+      "id": "magneto.A.st16",
       "ops": [
         "magneto.op13"
       ],
@@ -204,7 +240,7 @@
       }
     },
     {
-      "id": "magneto.A.st14",
+      "id": "magneto.A.st17",
       "ops": [
         "magneto.op14"
       ],
@@ -216,7 +252,7 @@
       }
     },
     {
-      "id": "magneto.A.st15",
+      "id": "magneto.A.st18",
       "ops": [
         "magneto.op15"
       ],
@@ -228,7 +264,7 @@
       }
     },
     {
-      "id": "magneto.A.st16",
+      "id": "magneto.A.st19",
       "ops": [
         "magneto.op16"
       ],
@@ -240,7 +276,7 @@
       }
     },
     {
-      "id": "magneto.A.st17",
+      "id": "magneto.A.st20",
       "ops": [
         "magneto.op17"
       ],
@@ -252,7 +288,7 @@
       }
     },
     {
-      "id": "magneto.A.st18",
+      "id": "magneto.A.st21",
       "ops": [
         "magneto.op18"
       ],
@@ -264,7 +300,7 @@
       }
     },
     {
-      "id": "magneto.A.st19",
+      "id": "magneto.A.st22",
       "ops": [
         "magneto.op19"
       ],
@@ -276,7 +312,7 @@
       }
     },
     {
-      "id": "magneto.A.st20",
+      "id": "magneto.A.st23",
       "ops": [
         "magneto.op20"
       ],
@@ -288,7 +324,7 @@
       }
     },
     {
-      "id": "magneto.A.st21",
+      "id": "magneto.A.st24",
       "ops": [
         "magneto.op21"
       ],
@@ -300,7 +336,7 @@
       }
     },
     {
-      "id": "magneto.A.st22",
+      "id": "magneto.A.st25",
       "ops": [
         "magneto.op22"
       ],
@@ -312,7 +348,7 @@
       }
     },
     {
-      "id": "magneto.A.st23",
+      "id": "magneto.A.st26",
       "ops": [
         "magneto.op23"
       ],
@@ -324,48 +360,12 @@
       }
     },
     {
-      "id": "magneto.A.st24",
+      "id": "magneto.A.st27",
       "ops": [
         "magneto.op24"
       ],
       "workers": {
         "param": "magneto.op24.workers"
-      },
-      "position": {
-        "line": "magneto.A.line"
-      }
-    },
-    {
-      "id": "magneto.A.st25",
-      "ops": [
-        "magneto.op25"
-      ],
-      "workers": {
-        "param": "magneto.op25.workers"
-      },
-      "position": {
-        "line": "magneto.A.line"
-      }
-    },
-    {
-      "id": "magneto.A.st26",
-      "ops": [
-        "magneto.op26"
-      ],
-      "workers": {
-        "param": "magneto.op26.workers"
-      },
-      "position": {
-        "line": "magneto.A.line"
-      }
-    },
-    {
-      "id": "magneto.A.st27",
-      "ops": [
-        "magneto.op27"
-      ],
-      "workers": {
-        "param": "magneto.op27.workers"
       },
       "position": {
         "line": "magneto.A.line"
