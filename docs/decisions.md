@@ -362,3 +362,22 @@ Format: id, date, decision, options considered, evidence, who decided.
 - **Allowance (F5).** The ILO wording is corrected at source; the recommendation for
   the chassis line stays 9 % (share 0.083) with sensitivities at 11 % and 0 %, spread
   from CV 0.20 (low confidence). These are fixed here, before any chassis run (D010 d).
+
+## D014 (2026-12-09): background layer around slice 1
+
+- **Problem.** The period photographs used for check 4 are crowded in every direction
+  (neighbouring machine rows, benches, men, stock). Slice 1 populates one short line in
+  an otherwise empty shop, so the matched renders fail on emptiness however good the
+  line is. The owner made the same observation in the viewer.
+- **Options.** (a) Leave the hall empty until slices 3 and 4. (b) Fill it with static
+  decoration. (c) Build a background layer limited to what the slice-1 photographs
+  show around the line, from those photographs, marked as not simulated.
+- **Ruling: (c).** Assets and placements carry `simulated: false` and the photograph
+  they come from; the viewer's inspector says "not yet simulated" for them; they have
+  no effect on any KPI and are excluded from utilisation and heatmap displays; workers
+  in the layer play idle-safe loops flagged as illustrative. Each element is replaced
+  by simulated entities when its slice arrives. This changes sequencing inside slice 1's
+  visual work, not scope (CLAUDE.md section 2 already lists the shops), and does not
+  touch the "thin layer" rule for simulation: nothing is claimed to be simulated that
+  is not.
+- **Order.** After QA round 05, before slice 2.
