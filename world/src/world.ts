@@ -29,6 +29,9 @@ import { Crowd, CLIPS, ANIM_MAP, type CrowdWorker } from "./crowd";
 import { lineKeyFor } from "./workerAnim";
 import { prof } from "./perf";
 
+/** Instance transform of a warm-up draw: 1 km below the floor, outside every view and shadow box. */
+const WARM_FAR = new THREE.Matrix4().makeTranslation(0, -1000, 0);
+
 export type HeatKind = "off" | "utilisation" | "blocked" | "starved";
 export type PickKind = "station" | "worker" | "unit" | "transport" | "buffer";
 
@@ -455,7 +458,7 @@ export class World {
   get loadStage(): "structure" | "streaming" | "complete" {
     if (!this.built) return "structure";
     const lmPending = this.lit.bakeUsable && (["floor", "inst"] as const).some((k) => this.lit.lmState[k] !== "full");
-    const warming = this.warmBusy || this.warmQueue.length > 0;
+    const warming = this.warmQueue.length > 0;
     const done = !!this.dressing && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending && !warming;
     return done ? "complete" : "streaming";
   }
@@ -648,20 +651,21 @@ export class World {
 
   // ---------------------------------------------------------------- load-time warm-up
 
-  /** Objects whose node materials and pipelines are built before their first draw (check 6). */
-  private warmQueue: THREE.Object3D[] = [];
-  private warmBusy = false;
-  /** Warm-up batches run, objects compiled, and wall ms from the first queued to the last done. */
-  readonly warmStats = { batches: 0, objects: 0, ms: 0, errors: [] as string[] };
+  /** Groups of objects to draw once, off screen, before their first real use (check 6). */
+  private warmQueue: THREE.Object3D[][] = [];
+  /** Warm-up frames, groups and objects drawn, and wall ms from the first to the last warm-up frame. */
+  readonly warmStats = { frames: 0, groups: 0, objects: 0, ms: 0 };
   private warmT0 = -1;
 
   /**
    * First use of a material on a new object (a unit's next build stage, a LOD level coming into
    * range, a tool picked up) builds its node material in the frame that draws it: 20 to 40 ms on
-   * the main thread, and on a cold GPU shader cache a pipeline compile of several hundred ms
-   * (QA round 05, check 6). Every set that can appear is therefore created when its asset arrives
-   * and compiled off the frame path (PostPass.precompile, renderer.compileAsync, which yields),
-   * during the streaming load stage; "complete" waits for it.
+   * the main thread (measured, scorer/ui/perf_profile.ts), and on a cold GPU shader cache a
+   * pipeline compile on top. Every set that can appear is therefore created as soon as its asset
+   * is in, and drawn once with one instance far below the floor during the streaming load stage
+   * (a few groups per frame, drawWarm); "complete" waits until the queue is empty. A real draw
+   * (rather than renderer.compileAsync, which built under other cache keys here: the first real
+   * draw still rebuilt) also covers the shadow pass and the post pass's render context.
    */
   private pumpWarm(): void {
     const lvl = this.settings.lod.minLevel;
@@ -669,26 +673,58 @@ export class World {
     for (const s of this.staticSets) this.queueWarm(s.prepareLevels(lvl));
     for (const d of this.dressing?.sets ?? []) this.queueWarm(d.set.prepareLevels(lvl));
     if (this.built) for (const id of Object.keys(this.stageAssets)) if (!this.stageSets[id]) this.queueWarm(this.stageSet(id)?.meshes ?? []);
-    this.queueWarm(this.crowd.takeWarm());
-    if (this.warmBusy || !this.warmQueue.length) return;
-    const batch = this.warmQueue.splice(0);
-    this.warmBusy = true;
-    if (this.warmT0 < 0) this.warmT0 = performance.now();
-    void this.post
-      .precompile(batch, this.scene)
-      .catch((e: unknown) => {
-        if (this.warmStats.errors.length < 10) this.warmStats.errors.push(String((e as Error)?.message ?? e));
-      })
-      .finally(() => {
-        this.warmBusy = false;
-        this.warmStats.batches++;
-        this.warmStats.objects += batch.length;
-        this.warmStats.ms = Math.round(performance.now() - this.warmT0);
-      });
+    for (const g of this.crowd.takeWarm()) this.queueWarm(g);
   }
 
   private queueWarm(objs: readonly THREE.Object3D[]): void {
-    for (const o of objs) this.warmQueue.push(o);
+    if (objs.length) this.warmQueue.push([...objs]);
+  }
+
+  /** Groups drawn per warm-up frame (each costs one node build per new material key, about 5 to 30 ms). */
+  private static readonly WARM_GROUPS_PER_FRAME = 3;
+
+  /**
+   * Makes the next warm-up groups drawable for this frame only: instanced meshes get one instance
+   * 1 km below the floor, other meshes (templates kept for this purpose) and their hidden
+   * ancestors are shown. Returns the function that restores what was changed.
+   */
+  private drawWarm(): (() => void) | null {
+    if (!this.warmQueue.length) return null;
+    if (this.warmT0 < 0) this.warmT0 = performance.now();
+    const undo: (() => void)[] = [];
+    const groups = this.warmQueue.splice(0, World.WARM_GROUPS_PER_FRAME);
+    for (const g of groups) {
+      for (const o of g) {
+        if (!o.parent) continue; // disposed meanwhile (scenario rebuild)
+        const m = o as THREE.InstancedMesh;
+        if (m.isInstancedMesh) {
+          const c = m.count;
+          if (c === 0) {
+            m.setMatrixAt(0, WARM_FAR);
+            m.instanceMatrix.needsUpdate = true;
+            m.count = 1;
+          }
+          undo.push(() => {
+            m.count = c;
+          });
+        }
+        for (let x: THREE.Object3D | null = o; x && x !== this.scene; x = x.parent) {
+          if (x.visible) continue;
+          const y = x;
+          y.visible = true;
+          undo.push(() => {
+            y.visible = false;
+          });
+        }
+        this.warmStats.objects++;
+      }
+      this.warmStats.groups++;
+    }
+    this.warmStats.frames++;
+    this.warmStats.ms = Math.round(performance.now() - this.warmT0);
+    return () => {
+      for (const f of undo) f();
+    };
   }
 
   // ---------------------------------------------------------------- per frame
@@ -1374,7 +1410,12 @@ export class World {
     // free camera, if present); never in the colour view.
     this.lit.setFlash({ matched: this.flashFor, photo: this.photoOn, view: this.matchedId }, this.rig.camera);
     this.lit.uExposure.value = this.post.exposure.value;
+    const unwarm = this.drawWarm();
     prof.time("render", () => this.post.render(this.lastDt));
+    if (unwarm) {
+      unwarm();
+      prof.add("warm.frame", 1);
+    }
     this.stats.drawCalls = info.render.drawCalls ?? info.render.calls ?? 0;
     this.stats.triangles = info.render.triangles;
   }
@@ -1461,8 +1502,8 @@ export class World {
     cameraPass: { triangles: number; drawCalls: number; castersTriangles: number };
     materials: { bound: Record<string, string>; unbound: string[]; clampedAlbedo: string[] };
     loadStage: "structure" | "streaming" | "complete";
-    /** Load-time warm-up (pumpWarm): batches, objects compiled, ms, errors, still queued, in flight. */
-    warm: { batches: number; objects: number; ms: number; errors: string[]; queued: number; busy: boolean };
+    /** Load-time warm-up (pumpWarm, drawWarm): frames, groups and objects drawn, ms, groups still queued. */
+    warm: { frames: number; groups: number; objects: number; ms: number; queued: number };
     dressing: { state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number> } | null;
     unboundStocks: { asset: string; drawn: string; why: string }[];
   } {
@@ -1496,7 +1537,7 @@ export class World {
       crowd: this.crowd.stats, bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
       materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], clampedAlbedo: [...CLAMPED_ALBEDO] },
       loadStage: this.loadStage,
-      warm: { ...this.warmStats, errors: [...this.warmStats.errors], queued: this.warmQueue.length, busy: this.warmBusy },
+      warm: { ...this.warmStats, queued: this.warmQueue.length },
       dressing: this.dressing
         ? { state: this.dressState, instances: { ...this.dressing.instances }, drawn: Object.fromEntries(this.dressing.sets.map((d) => [`${d.tag}:${d.set.asset.id}`, d.set.enabled ? d.set.drawn : 0])) }
         : null,

@@ -67,11 +67,9 @@ export class PostPass {
   private aoPass: unknown = null;
   private gtao = false;
   private readonly outputs = new Map<string, N>();
-  private readonly scenePass: N;
 
   constructor(private readonly renderer: THREE.WebGPURenderer, scene: THREE.Scene, private readonly camera: THREE.Camera) {
     const scenePass = pass(scene, camera);
-    this.scenePass = scenePass;
     this.colour = scenePass.getTextureNode("output");
     this.depth = scenePass.getTextureNode("depth");
     this.pipeline = new THREE.RenderPipeline(renderer, this.outputFor(false, false));
@@ -278,46 +276,6 @@ export class PostPass {
       .finally(() => {
         this.pending = false;
       });
-  }
-
-  /**
-   * Builds the node materials and GPU pipelines of objects that are not drawn yet (load-time
-   * warm-up, check 6): renderer.compileAsync into the scene pass's own render target, so the
-   * render contexts and cache keys are the ones the scene pass will use, and the node builds
-   * yield to the main thread between objects. Meshes are made drawable (visible, at least one
-   * instance) only for the synchronous part of the call, in which compileAsync collects them.
-   */
-  precompile(objs: THREE.Object3D[], scene: THREE.Scene): Promise<void> {
-    const r = this.renderer;
-    const sp = this.scenePass as { renderTarget: THREE.RenderTarget; options?: { samples?: number }; _mrt?: unknown };
-    const restore: (() => void)[] = [];
-    for (const o of objs) {
-      o.traverse((x) => {
-        const m = x as THREE.Mesh & { count?: number; isInstancedMesh?: boolean };
-        const v = m.visible;
-        const c = m.count;
-        m.visible = true;
-        if (m.isInstancedMesh && !m.count) m.count = 1;
-        restore.push(() => {
-          m.visible = v;
-          if (m.isInstancedMesh) m.count = c;
-        });
-      });
-    }
-    const prevRT = r.getRenderTarget();
-    const prevMRT = r.getMRT();
-    sp.renderTarget.samples = sp.options?.samples === undefined ? (r as unknown as { samples: number }).samples : sp.options.samples;
-    r.setRenderTarget(sp.renderTarget);
-    r.setMRT((sp._mrt ?? null) as never);
-    const work: Promise<void>[] = [];
-    try {
-      for (const o of objs) work.push(r.compileAsync(o, this.camera, scene));
-    } finally {
-      r.setRenderTarget(prevRT);
-      r.setMRT(prevMRT);
-      for (const f of restore) f();
-    }
-    return Promise.all(work).then(() => undefined);
   }
 
   /** True once the exposure has been set from at least two readbacks of the current view. */

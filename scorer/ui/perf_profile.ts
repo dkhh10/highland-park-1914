@@ -15,6 +15,7 @@ import type { Page } from "playwright-core";
 import { buildAndServe, launchChrome } from "./harness";
 
 declare const window: any;
+declare const document: any;
 
 const args = process.argv.slice(2);
 const opt = (k: string) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
@@ -43,6 +44,7 @@ async function runTour(page: Page, label: string) {
     performance.mark("hp.sync");
     return performance.now();
   });
+  const atStart = await page.evaluate(() => ({ loadStage: window.__hp.lighting().loadStage, warm: window.__hp.scene().warm }));
   const f0 = await page.evaluate(() => window.__hp.health().frames);
   await page.waitForTimeout(seconds * 1000);
   const prof = await page.evaluate(() => window.__hp.frameProfile());
@@ -134,7 +136,14 @@ async function runTour(page: Page, label: string) {
       });
     } else traceLong = "sync mark not found in the trace";
   }
-  return { label, frames: n, longCount: long.length, typicalFrames: typical.length, typicalMeans, sums, long, traceLong };
+  // Frame-time summary as check 6 reads it (1 % low = 1000 / mean of the slowest 1 %).
+  const dts = rows.map((r) => r[iDt]).filter((x) => x > 0).sort((a, b) => a - b);
+  const k1 = Math.max(1, Math.round(dts.length * 0.01));
+  const slow = dts.slice(-k1);
+  const fpsSummary = dts.length ? { medianMs: +dts[Math.floor(dts.length / 2)].toFixed(2), low1Fps: +(1000 / (slow.reduce((a, b) => a + b, 0) / slow.length)).toFixed(2), maxMs: +dts[dts.length - 1].toFixed(2), shortShare: +(dts.filter((x) => x < 0.9 * (1000 / 60)).length / dts.length).toFixed(4) } : null;
+  const iPipe = cols.indexOf("new.pipelines");
+  const pipelineFrames = iPipe < 0 ? [] : rows.map((r, i) => [i, r[iPipe], r[iDt]] as const).filter(([, p]) => p > 0).map(([i, p, d]) => ({ frame: i, pipelines: p, dtMs: d }));
+  return { label, atStart, fpsSummary, pipelineFrames, frames: n, longCount: long.length, typicalFrames: typical.length, typicalMeans, sums, long, traceLong };
 }
 
 const served = await buildAndServe({ skipBuild: args.includes("--skip-build") });
@@ -153,7 +162,7 @@ try {
     await page.waitForFunction(() => window.__hp?.getState().load.phase === "ready" && window.__hp.timing().navToFirstFrameMs !== null, null, { timeout: 180000 });
     const r = await runTour(page, `${tier}${args.includes("--webgl2") ? " webgl2" : ""}`);
     out.push(r);
-    console.error(`${r.label}: ${r.frames} frames, ${r.longCount} >= ${longMs} ms; sums ${JSON.stringify(r.sums)}`);
+    console.error(`${r.label}: ${r.frames} frames, ${r.longCount} >= ${longMs} ms; ${JSON.stringify(r.fpsSummary)}; sums ${JSON.stringify(r.sums)}`);
   }
   await ctx.close();
 } finally {

@@ -322,10 +322,10 @@ export class Crowd {
    * Meshes created since the last call that have never been drawn (far bodies, one near man per
    * body, tool sets and near-tool templates), for the world's load-time warm-up (check 6).
    */
-  takeWarm(): THREE.Object3D[] {
+  takeWarm(): THREE.Object3D[][] {
     return this.warmList.splice(0);
   }
-  private readonly warmList: THREE.Object3D[] = [];
+  private readonly warmList: THREE.Object3D[][] = [];
   private readonly toolLoads: Record<string, Promise<void>> = {};
 
   get ready(): boolean {
@@ -377,10 +377,17 @@ export class Crowd {
       body.ready = true;
       this.bodies[id] = body;
       // Warm-up: both far sets and one near man (its lod0 skinned meshes) per body.
-      this.warmList.push(body.far[0].mesh, body.far[1].mesh);
-      this.nearMan(body).root.traverse((o) => {
-        if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name.endsWith("_lod0")) this.warmList.push(o);
+      const group: THREE.Object3D[] = [body.far[0].mesh, body.far[1].mesh];
+      const man = this.nearMan(body);
+      // Drawn 1 km below the floor until update() first places him (an unused man is hidden).
+      man.root.matrixAutoUpdate = false;
+      man.root.matrix.makeTranslation(0, -1000, 0);
+      man.root.matrixWorldNeedsUpdate = true;
+      man.root.visible = false;
+      man.root.traverse((o) => {
+        if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name.endsWith("_lod0")) group.push(o);
       });
+      this.warmList.push(group);
       this.stats.loadLog.push({ body: id, ms: Math.round(body.ms), bytes: body.bytes });
     } catch (e) {
       fail((e as Error).message);
@@ -457,6 +464,7 @@ export class Crowd {
     this.toolLoads[propId] = loadAsset(propId, this.toolErrors).then((a) => {
       if (!a) return;
       t.asset = a;
+      const group: THREE.Object3D[] = [];
       t.pieces = piecesAt(a, 1).map((p) => ({ geometry: p.geometry, material: p.material, local: p.local }));
       for (const p of t.pieces) {
         const m = new THREE.InstancedMesh(p.geometry, p.material, 64);
@@ -466,7 +474,7 @@ export class Crowd {
         m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         t.set.add(m);
         t.far.push(m);
-        this.warmList.push(m);
+        group.push(m);
       }
       // Near-camera tool meshes (setNearProp: plain meshes of lod0, casting): one hidden template
       // per piece, only for the warm-up, so a man picking up the tool costs no node build.
@@ -476,9 +484,11 @@ export class Crowd {
         m.castShadow = true;
         m.visible = false;
         m.frustumCulled = false;
+        m.position.y = -1000; // drawn only by the warm-up, below the floor
         t.set.add(m);
-        this.warmList.push(m);
+        group.push(m);
       }
+      this.warmList.push(group);
     });
     return t;
   }
