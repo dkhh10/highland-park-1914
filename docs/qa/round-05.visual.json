@@ -1,0 +1,61 @@
+{
+  "schema": "hp-check4-visual/1",
+  "round": 5,
+  "critic": "QA critic, Opus 5.5 (high effort), 2026-12-09; built none of the scored work",
+  "photos": [
+    {
+      "photo": "R001",
+      "render": "renders/round-05/R001_A_t1800_photo1914.png",
+      "rubric": {"geometry": 2, "materials": 1.5, "lighting": 2, "people": 1.5, "props": 2, "period": 3},
+      "notes": "Layout reads right (troughs on the near side, men on the far side, line receding right, shafting and pendant domes). Against the photo: the flywheels are small thick grey discs on one round pipe rail, where the photo shows large thin spider wheels with magnets on two flat rails; the second line at left is an empty bench (photo: men working at it); beyond the line the hall is empty to bright windows, where the photo is a dense canopy of belts, pulleys and tarpaulin. Men stand with hands at their sides, faces smooth and doll-like, five near men in identical blown-out white shirts; no knitted cap, waistcoat or striped shirt. Spider studs glow as point highlights (lit by the flash) like LEDs. Plank floor and trough contents present but clean and sparse against the photo's heaped washers and oily planks."
+    },
+    {
+      "photo": "R108",
+      "render": "renders/round-05/R108_A_t1800_photo1914.png",
+      "rubric": {"geometry": 2.5, "materials": 1.5, "lighting": 2, "people": 1.5, "props": 2, "period": 3},
+      "notes": "Best composition of the five: sawtooth glazing above, line diagonal from lower left, lamp row. But the photo is a dark halftone with men in dark jackets bent low over the work and filling the left half; the render shows upright men in white shirts with hands hanging, a bright white glazing band and a glowing empty far hall. No dark hanging behind the men. Same doll faces and LED-like stud highlights as R001."
+    },
+    {
+      "photo": "R003",
+      "render": "renders/round-05/R003_B_t1800_photo1914.png",
+      "rubric": {"geometry": 1.5, "materials": 1.5, "lighting": 1.5, "people": 1.5, "props": 1, "period": 3},
+      "notes": "Composition does not match: the photo is a close, crowded view with men filling the frame on both sides of the line, aprons and geared drivers in hand, sheets hung above. The render puts the line in the right half seen from several metres away, with the left half an empty plank floor and a bright row of windows across the whole width. Men are evenly spaced, identical in pose, hands at the line but not holding tools. No sheets, no drop cords, no near-side men."
+    },
+    {
+      "photo": "R004",
+      "render": "renders/round-05/R004_B_t1800_photo1914.png",
+      "rubric": {"geometry": 2, "materials": 1.5, "lighting": 2, "people": 1, "props": 1, "period": 3},
+      "notes": "Drive end, near columns and the rack frame on the right are in place, and the low key is closer to the photo than in round 04. But the racks are EMPTY at t = 1800 s (photo: stacked high with finished assemblies; same defect as round 04 C6). Only two or three figures are visible against about six in the photo. Far field is an empty hall with a bright window band; the photo is dark and cluttered in depth."
+    },
+    {
+      "photo": "R006",
+      "render": "renders/round-05/R006_B_t1800_photo1914.png",
+      "rubric": {"geometry": 1, "materials": 1, "lighting": 1.5, "people": 1, "props": 1, "period": 2.5},
+      "notes": "The upper third is an opaque black plane; the photo is glazed sloping roof with dense lattice everywhere. No chain elevator, no chutes, no man at the switch, no stock. Clean, regular large panes read modern. The camera itself is unsourced (low, conflict C1), so this pair mostly tests the shell."
+    }
+  ],
+  "blind": {
+    "pairs": "renders/round-05/blind/pairs.json",
+    "viewer": "QA critic (Opus 5.5), round 05; had not opened any round-05 render, reference photo or the key before picking; picks recorded in docs/qa/round-05.picks.md before any other file was opened. General knowledge of the famous R001 NARA image from training cannot be excluded.",
+    "viewerSawImagesBefore": false,
+    "picks": [
+      {"pair": "P01", "pick": "right", "confidence": 0.99},
+      {"pair": "P02", "pick": "left", "confidence": 0.99},
+      {"pair": "P03", "pick": "left", "confidence": 0.99},
+      {"pair": "P04", "pick": "right", "confidence": 0.99},
+      {"pair": "P05", "pick": "left", "confidence": 0.99}
+    ]
+  },
+  "tour": [
+    {"waypoint": "W01", "render": "renders/round-05/tour/W01_A_t1800_colour.png", "rubric": {"geometry": 2.5, "materials": 2, "lighting": 2, "people": 2, "props": 2, "period": 3}},
+    {"waypoint": "W02", "render": "renders/round-05/tour/W02_A_t1800_colour.png", "rubric": {"geometry": 2, "materials": 1.5, "lighting": 2, "people": 1, "props": 2, "period": 2.5}},
+    {"waypoint": "W03", "render": "renders/round-05/tour/W03_A_t1800_colour.png", "rubric": {"geometry": 2, "materials": 2, "lighting": 2, "people": 1.5, "props": 2.5, "period": 3}},
+    {"waypoint": "W04", "render": "renders/round-05/tour/W04_A_t1800_colour.png", "rubric": {"geometry": 2, "materials": 1.5, "lighting": 2, "people": 1, "props": 1.5, "period": 3}},
+    {"waypoint": "W05", "render": "renders/round-05/tour/W05_A_t1800_colour.png", "rubric": {"geometry": 2, "materials": 2, "lighting": 2, "people": 1, "props": 2, "period": 3}},
+    {"waypoint": "W06", "render": "renders/round-05/tour/W06_B_t1800_colour.png", "rubric": {"geometry": 2.5, "materials": 2, "lighting": 2, "people": 1.5, "props": 2, "period": 3}},
+    {"waypoint": "W07", "render": "renders/round-05/tour/W07_B_t1800_colour.png", "rubric": {"geometry": 2, "materials": 1.5, "lighting": 2, "people": 1, "props": 2, "period": 3}},
+    {"waypoint": "W08", "render": "renders/round-05/tour/W08_B_t1800_colour.png", "rubric": {"geometry": 2.5, "materials": 2, "lighting": 2, "people": 1.5, "props": 1.5, "period": 3}},
+    {"waypoint": "W09", "render": "renders/round-05/tour/W09_B_t1800_colour.png", "rubric": {"geometry": 1, "materials": 1, "lighting": 1, "people": 1, "props": 1, "period": 1.5}},
+    {"waypoint": "W10", "render": "renders/round-05/tour/W10_B_t1800_colour.png", "rubric": {"geometry": 2, "materials": 2, "lighting": 2.5, "people": 1.5, "props": 1.5, "period": 2.5}}
+  ]
+}

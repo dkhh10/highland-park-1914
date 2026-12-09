@@ -1,0 +1,52 @@
+{
+  "schema": "hp-blind-key/1",
+  "round": 5,
+  "note": "The answer key of the blind test. The viewer must not open this file before the picks are written into round-NN.visual.json.",
+  "pairs": [
+    {
+      "pair": "P01",
+      "real": "right",
+      "photo": "R001",
+      "photoFile": "docs/reference/photos/NARA_1633486_magneto-line-1913.jpg",
+      "photoSha256": "b2cdfb44b228f0921503456cc4f6209e0c86483295bb0f8944ade8e705322562",
+      "render": "renders/round-05/R001_A_t1800_photo1914.png",
+      "renderSha256": "2d1ce229fe249cb5cc4ac4a1ed18115a6dc5704f4352b7b283a401969577c92b"
+    },
+    {
+      "pair": "P02",
+      "real": "left",
+      "photo": "R003",
+      "photoFile": "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
+      "photoSha256": "761a0d301d18c03ebdd75006f147e7fc30af1455708030b1a8b3a49961685bf6",
+      "render": "renders/round-05/R003_B_t1800_photo1914.png",
+      "renderSha256": "ad912b2283d4682a8f3469f1b7000c76f0c7eee9cba1bf08d02fb3ffe4905f1f"
+    },
+    {
+      "pair": "P03",
+      "real": "left",
+      "photo": "R006",
+      "photoFile": "docs/reference/photos/S001_leaf308_transmission-magneto-line-chutes.jpg",
+      "photoSha256": "88d8370cbb94a425f4ad9cfd26d1cf94534eab783178c993c2afbfba9f1be80c",
+      "render": "renders/round-05/R006_B_t1800_photo1914.png",
+      "renderSha256": "fa0556b8a4806431374aa49fd1ae399198ffe2e4af7d85bf2e4cdd2bfbe395c0"
+    },
+    {
+      "pair": "P04",
+      "real": "right",
+      "photo": "R004",
+      "photoFile": "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
+      "photoSha256": "761a0d301d18c03ebdd75006f147e7fc30af1455708030b1a8b3a49961685bf6",
+      "render": "renders/round-05/R004_B_t1800_photo1914.png",
+      "renderSha256": "86aff27c65ee700c4b4714fe0e8d0d7d467362522c3129de9d11e756a7b25df8"
+    },
+    {
+      "pair": "P05",
+      "real": "left",
+      "photo": "R108",
+      "photoFile": "docs/reference/photos/S001_leaf040_magneto-team-work.jpg",
+      "photoSha256": "7483ecfb8f57ec9478a5579ca8b378ecda6219b4949fdde758ba94d63ed08256",
+      "render": "renders/round-05/R108_A_t1800_photo1914.png",
+      "renderSha256": "fb77834e9eb9fffe9ffb51cad16fdb91063e23a1a2d4abd5b63e72306a134f35"
+    }
+  ]
+}

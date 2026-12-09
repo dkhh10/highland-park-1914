@@ -68,20 +68,20 @@ from inside the session; read it from the session cost report.
 
 ## Latest scores
 
-Round 04 (`docs/qa/round-04.md`, magneto line; one-sided 1914 baseline per D010 b):
+Round 05 (`docs/qa/round-05.md`, at `ae6d65f`; first round with checks 4 to 6 computed
+by the scorer; no simulation input changed since round 04):
 
-| Check | R02 | R03 | R04 | Note |
+| Check | R03 | R04 | R05 | Note |
 |---|---|---|---|---|
-| 1 Historical fit (average / lowest KPI) | 54.5 / 0 FAIL | 82.2 / 62.1 PASS | 77.0 / 55.1 PASS | fragile: CAL-04 on all three bounds; fails at pace 0.80; the March 1914 scores only test the pitch estimate; the six informative KPIs average 65.4 |
-| 3 Causal plausibility | 85.7 FAIL | 100 PASS | 100 PASS | parity in Chrome only |
-| 4 Visuals | 0 | 0 | 0 | preliminary rubric 1.70 of 5 (pass 3.5), fool rate 0 % |
-| 5 Interaction | 0 | 0 | 0 | not wired in; `check:ui` 11 of 13 (segments on old API; click on a worker) |
-| 6 Performance | 0 | 0 | 0 | not wired in; median 59.9 fps, 1 % low 13.6 under machine load (not trustworthy) |
-| 7 Sourcing | 100 | 100 | 100 | estimates 71.0 %; leakage 0 hits, 5 allowlisted |
-| Overall (builders) | 40.0 | 47.0 | 46.2 | |
+| 1 Historical fit (average / lowest KPI) | 82.2 / 62.1 | 77.0 / 55.1 | 77.0 / 55.1 PASS | fragile: 54.2 at neutral pace (would fail); CAL-04 on all bounds |
+| 3 Causal plausibility | 100 | 100 | 100 PASS | causal arm and WebKit parity included |
+| 4 Visuals | 0 | 0 | 0 FAIL | file refused by a scorer bug (tour pose type); about 11 by the critic's arithmetic; photo rubric 1.77, tour 1.93 (pass 3.5), fool rate 0 %, 5 of 20 photos scorable |
+| 5 Interaction | 0 | 0 | 100 PASS | 13 of 13; not excellent |
+| 6 Performance | 0 | 0 | 33.3 FAIL | trusted run; desktop 1 % low 30.5 fps (budget 45); median rule not met; first view 0.54 s; phone not measured |
+| 7 Sourcing | 100 | 100 | 100 PASS | leakage line red in the round: one stale allowlist entry, no real hit (removed afterwards; scan 0 hits) |
+| Overall (builders) | 47.0 | 46.2 | 68.4 | rise is from checks 5 and 6 being measured |
 
-Both-sides sensitivity: State B 1,106 per shift against 1,044 one-sided; sourced 1,335.
-Slice 1 gate: not passed (checks 4, 5, 6).
+Slice 1 gate: not passed (checks 4 and 6).
 
 ## Handoff notes (state on 2026-12-09, evening)
 

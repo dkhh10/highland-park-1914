@@ -15,3 +15,6 @@ assets/**/src/
 assets/char/vat/*.vat.bin
 # Scratch scorer output (npm run score without --round)
 scorer/out/
+
+# 4K tour renders stay local (large); half-size JPEG copies are committed beside them
+renders/round-*/tour/*.png
