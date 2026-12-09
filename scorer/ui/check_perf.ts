@@ -4,19 +4,22 @@
 // frame times, draw calls and triangles per tier and backend.
 //
 // Raw measurements only: this file never declares a pass. The scorer compares the figures with
-// the checklist budgets (QA round 04, C4). Machine load is sampled during the run and the run is
-// flagged untrustworthy when the machine was busy (other agents, builds, bakes).
+// the checklist budgets (QA round 04, C4). Competing load (CPU of processes outside this run's own
+// process tree: other agents, builds, bakes) is sampled during the run (D012); the scorer flags the
+// run untrustworthy when it exceeded the threshold.
 //
 // Usage: npm run check:perf [-- --json <file>] [--round NN] [--skip-build] [--headed] [--seconds 20] [--soak <s>]
-//        [--run-id <id> --commit <sha>]   (set by the scorer, which runs this script itself and accepts
-//        only a result carrying the run id it generated)
+//        [--run-id <id> --commit <sha> --own-root-pid <pid>]   (set by the scorer, which runs this script
+//        itself and accepts only a result carrying the run id it generated)
 // Output: always scorer/out/check6_perf.json; --json <file> also; --round NN also docs/qa/round-NN.perf.raw.json.
-// Schema "hp-check6-perf/1" (described at the end of this file).
+// Schema "hp-check6-perf/2" (described at the end of this file).
 
 import { mkdirSync, writeFileSync } from "node:fs";
-import { cpus, loadavg, totalmem, freemem } from "node:os";
+import { cpus, totalmem } from "node:os";
 import { dirname, resolve } from "node:path";
 import type { Page } from "playwright-core";
+import { BUSY_COMPETING_CORES, competingLoadVerdict, PERF_SCHEMA } from "../checks/check6_perf";
+import { CompetingLoadSampler } from "../lib/proc_load";
 import { buildAndServe, launchChrome, REPO } from "./harness";
 
 declare const window: any;
@@ -32,16 +35,14 @@ const commitArg = opt("--commit");
 if (args.includes("--headed")) process.env.HP_HEADED = "1";
 
 const CORES = cpus().length;
-/** A run is untrustworthy when the 1-minute load average exceeds this share of the cores at any sample. */
-const BUSY_LOAD_PER_CORE = 0.5;
-const loadSamples: { atS: number; load1: number; load1PerCore: number; freeMemGB: number }[] = [];
-const t0 = Date.now();
-function sampleLoad(): void {
-  const l = loadavg()[0];
-  loadSamples.push({ atS: Math.round((Date.now() - t0) / 1000), load1: +l.toFixed(2), load1PerCore: +(l / CORES).toFixed(3), freeMemGB: +(freemem() / 2 ** 30).toFixed(1) });
-}
-sampleLoad();
-const loadTimer = setInterval(sampleLoad, 5000);
+// Trust (D012): competing load = CPU of processes outside this run's own process tree, sampled
+// during the run. The root of the tree is the scorer (--own-root-pid, which the scorer passes) or,
+// standalone, this script's parent (the tsx launcher). The 1-minute load average is kept in each
+// sample for information only. The scorer recomputes "busy" from these raw samples.
+const ownRootArg = opt("--own-root-pid");
+const OWN_ROOT_PID = ownRootArg ? Number(ownRootArg) : process.ppid;
+const sampler = new CompetingLoadSampler(OWN_ROOT_PID, 5000);
+await sampler.start();
 
 function summary(times: number[]) {
   const s = times.filter((x) => x > 0).sort((a, b) => a - b);
@@ -64,6 +65,11 @@ interface LoadResult {
   /** Bytes on the wire (encoded, CDP Network.loadingFinished) until the world was built, and requests. */
   transferredBytesAtBuilt: number;
   requestsAtBuilt: number;
+  /** The requests counted at world built (first interactive view), largest first: path and encoded bytes. */
+  requestListAtBuilt: { url: string; bytes: number }[];
+  /** Bytes until world.loadStage is "complete" (dressing, full lightmaps, all unit stages, bodies). */
+  transferredBytesAtComplete: number | null;
+  completeMs: number | null;
   /** Bytes until the worker bodies finished loading (progressive, after the world is built). */
   transferredBytesAtCrowd: number | null;
   crowdReadyMs: number | null;
@@ -83,18 +89,24 @@ async function loadTime(page: Page, url: string, throttleMbit: number | null): P
   if (throttleMbit) await cdp.send("Network.emulateNetworkConditions", { offline: false, latency, downloadThroughput: (throttleMbit * 1e6) / 8, uploadThroughput: (10 * 1e6) / 8 });
   let bytes = 0;
   let requests = 0;
-  cdp.on("Network.loadingFinished", (e: { encodedDataLength: number }) => {
+  const urls = new Map<string, string>();
+  let list: { url: string; bytes: number }[] = [];
+  cdp.on("Network.requestWillBeSent", (e: { requestId: string; request: { url: string } }) => urls.set(e.requestId, e.request.url));
+  cdp.on("Network.loadingFinished", (e: { requestId: string; encodedDataLength: number }) => {
     bytes += e.encodedDataLength;
     requests++;
+    list.push({ url: (urls.get(e.requestId) ?? "?").replace(/^https?:\/\/[^/]+/, "").replace(/\?.*$/, ""), bytes: e.encodedDataLength });
   });
   await page.goto("about:blank");
   bytes = 0;
   requests = 0;
+  list = [];
   await page.goto(url);
   await ready(page);
   await page.waitForFunction(() => window.__hp.timing().navToWorldBuiltMs !== null, null, { timeout: 300000 });
   const bytesAtBuilt = bytes;
   const reqAtBuilt = requests;
+  const listAtBuilt = [...list].sort((a, b) => b.bytes - a.bytes);
   const t = await page.evaluate(() => window.__hp.timing());
   // Worker bodies load progressively after the world is built.
   let crowdReadyMs: number | null = null;
@@ -109,13 +121,22 @@ async function loadTime(page: Page, url: string, throttleMbit: number | null): P
   } catch {
     /* crowd not complete within the timeout: left null */
   }
+  let completeMs: number | null = null;
+  let bytesAtComplete: number | null = null;
+  try {
+    await page.waitForFunction(() => window.__hp.lighting().loadStage === "complete", null, { timeout: 300000, polling: 250 });
+    completeMs = Math.round(await page.evaluate(() => performance.now()));
+    bytesAtComplete = bytes;
+  } catch {
+    /* not complete within the timeout: left null */
+  }
   if (throttleMbit) await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await cdp.detach();
   const minMs = throttleMbit ? Math.round((bytesAtBuilt * 8) / (throttleMbit * 1e6) * 1000) : null;
   const built = Math.round(t.navToWorldBuiltMs);
   return {
     throttleMbit, latencyMs: latency, readyMs: Math.round(t.navToReadyMs), firstFrameMs: Math.round(t.navToFirstFrameMs), worldBuiltMs: built,
-    transferredBytesAtBuilt: bytesAtBuilt, requestsAtBuilt: reqAtBuilt, transferredBytesAtCrowd: bytesAtCrowd, crowdReadyMs,
+    transferredBytesAtBuilt: bytesAtBuilt, requestsAtBuilt: reqAtBuilt, requestListAtBuilt: listAtBuilt, transferredBytesAtComplete: bytesAtComplete, completeMs, transferredBytesAtCrowd: bytesAtCrowd, crowdReadyMs,
     minTransferMsAtBuilt: minMs, physicallyConsistent: minMs === null ? null : built >= minMs, cacheDisabled: true,
   };
 }
@@ -157,7 +178,7 @@ async function tour(page: Page, speed: number, secs: number) {
 const served = await buildAndServe({ skipBuild: args.includes("--skip-build") });
 const { browser, how } = await launchChrome();
 const out: Record<string, unknown> = {
-  schema: "hp-check6-perf/1", check: 6, runId, commit: commitArg, measuredAt: new Date().toISOString(), browser: how,
+  schema: PERF_SCHEMA, check: 6, runId, commit: commitArg, measuredAt: new Date().toISOString(), browser: how,
   machine: { cpu: cpus()[0]?.model ?? "?", cores: CORES, memGB: Math.round(totalmem() / 2 ** 30) }, viewport: "2560x1440 @1x", bundleBytes: served.bundleBytes,
 };
 try {
@@ -165,6 +186,9 @@ try {
   const page = await ctx.newPage();
   const base = `${served.url}?state=B&slice=magneto&seed=1`;
   out.load = [await loadTime(page, base, null), await loadTime(page, base, 50)];
+  // Bytes at the first interactive view per tier (unthrottled, cache disabled).
+  out.loadByTier = {} as Record<string, LoadResult>;
+  for (const tier of ["high", "medium", "low"]) (out.loadByTier as Record<string, LoadResult>)[tier] = await loadTime(page, `${base}&tier=${tier}`, null);
   const runs: unknown[] = [];
   for (const [renderer, tiers] of [["", ["high", "medium", "low"]], ["&renderer=webgl2", ["medium"]]] as const) {
     for (const tier of tiers) {
@@ -189,20 +213,25 @@ try {
   }
   await ctx.close();
 } finally {
-  clearInterval(loadTimer);
-  sampleLoad();
   await browser.close();
   await served.close();
+  await sampler.stop();
 }
-const peak = Math.max(...loadSamples.map((s) => s.load1PerCore));
-out.machineLoad = { samples: loadSamples, peakLoad1PerCore: peak, busyThresholdPerCore: BUSY_LOAD_PER_CORE, busy: peak > BUSY_LOAD_PER_CORE };
-out.trustworthy = peak <= BUSY_LOAD_PER_CORE && (out.load as LoadResult[]).every((l) => l.physicallyConsistent !== false);
+const verdict = competingLoadVerdict({ samples: sampler.samples });
+out.machineLoad = {
+  rule: "competing load: CPU (cores busy) of processes outside the run's own process tree, per 5 s interval, from ps cumulative CPU time",
+  ownRootPid: OWN_ROOT_PID, ownRootFromScorer: ownRootArg !== null, cores: CORES,
+  samples: sampler.samples, sampleErrors: sampler.errors,
+  peakCompetingCores: verdict.peak, meanCompetingCores: verdict.mean, busyThresholdCompetingCores: BUSY_COMPETING_CORES, busy: verdict.busy,
+  peakLoad1PerCore: sampler.samples.length ? Math.max(...sampler.samples.map((x) => x.load1PerCore)) : null,
+};
+out.trustworthy = !verdict.busy && (out.load as LoadResult[]).every((l) => l.physicallyConsistent !== false);
 out.notes = [
   "Raw measurements; no pass flag. The scorer applies the checklist budgets.",
   "Measured on the machine that ran this script, Chrome via playwright-core; not a phone measurement.",
   "Headless Chrome paces requestAnimationFrame to the display rate, so the median cannot exceed about 60 fps here.",
   "trianglesInfoMax is renderer.info (camera pass + shadow-map pass); trianglesCameraPassMax counts the camera pass from the scene graph.",
-  "trustworthy is false when the 1-minute load average per core exceeded busyThresholdPerCore at any sample, or a throttled load finished faster than its bytes can cross the link.",
+  "trustworthy is false when the competing load (CPU of processes outside this run's own process tree) exceeded busyThresholdCompetingCores in any 5 s interval, or a throttled load finished faster than its bytes can cross the link. load1 / load1PerCore are information only.",
 ];
 const text = JSON.stringify(out, null, 2) + "\n";
 console.log(text);
@@ -212,10 +241,12 @@ for (const f of targets) {
   writeFileSync(f, text);
 }
 
-// Schema hp-check6-perf/1:
+// Schema hp-check6-perf/2 (/1 judged trust from the load average; /2 from competing load, D012):
 // { schema, check: 6, runId, commit, measuredAt, browser, machine: {cpu, cores, memGB}, viewport, bundleBytes,
 //   load: [LoadResult unthrottled, LoadResult 50 Mbit/s],
 //   runs: [{ speed, frames, medianFps, low1Fps, medianMs, p99Ms, maxMs, frameTimesMs (raw rAF deltas of the tour), cpuMsPerFrameMedian, cpuMsPerFrameP99,
 //            backend, tier, drawCallsInfoMax, trianglesInfoMax, trianglesCameraPassMax, drawCallsCameraPassMax,
 //            samples: [...], crowd: {near, far, proxies, bodiesReady}, simMinutesAtEnd }],
-//   soak?, machineLoad: {samples, peakLoad1PerCore, busyThresholdPerCore, busy}, trustworthy, notes }
+//   soak?, machineLoad: {rule, ownRootPid, ownRootFromScorer, cores, samples: [{atS, intervalS, competingCores, ownCores, ownProcesses,
+//   topCompeting: [{pid, comm, cores}], load1, load1PerCore, freeMemGB}], sampleErrors, peakCompetingCores, meanCompetingCores,
+//   busyThresholdCompetingCores, busy, peakLoad1PerCore}, trustworthy, notes }

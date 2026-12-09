@@ -2,8 +2,8 @@
  "schema": "anim-map/0.1",
  "generatedBy": "world/tools/make_anim_map.mjs",
  "clipCatalogue": "assets/char/char.worker.anim.json",
- "frame": "clips assume the line in front of the worker (glTF +Z) at the layout standOff and material flowing to his right (-X)",
- "sides": "A worker may stand on either side of the line (D010: one-sided baseline, both sides as a sensitivity). Place him facing the line centre at standOff. Clips with flowDependent = true in the clip catalogue (push.slide, place.heavy_part.*) need flow to his right: where it runs to his left, mirror the instance (scale x -1, flip triangle winding); all other clips are flow-independent and stay right-handed. The parts trough is reached on the worker's own side of the rail, so each side needs its own trough (or the shared trough within 0.25 m of his near rail).",
+ "frame": "clips assume the line in front of the worker (glTF +Z) at the layout standOff, measured from the line centre to the midpoint of his ankle joints (= the asset root), and material flowing to his right (-X)",
+ "sides": "A worker may stand on either side of the line (D010: one-sided baseline, both sides as a sensitivity). Place him facing the line centre at standOff. Clips with flowDependent = true in the clip catalogue (push.slide, place.heavy_part.*) need flow to his right: where it runs to his left, mirror the instance (scale x -1, flip triangle winding); all other clips are flow-independent and stay right-handed. Parts sources are the layout props: State A reaches across the line into the trough beyond it and turns to the magnet boards on the bench behind; State B takes parts from the trough and magnet board on the worker-side ledge (char.worker.anim.json lineHeights.*.partsSources).",
  "stateClips": {
   "working": "by operation (ops below)",
   "blocked": "wait.<line>",
@@ -16,6 +16,8 @@
   "off": null
  },
  "timeWarp": {
+  "source": "estimate",
+  "reason": "design rule of docs/interfaces/world_scene.md sec.8: the range over which a work clip can be slowed or sped before the motion reads wrong; not a historical value",
   "min": 0.6,
   "max": 1.6,
   "rule": "n = max(1, round(D / clip.nominal_s)); rate = n * nominal_s / D; if rate is outside [1/1.6, 1/0.6] clamp it and loop (loop clips) or hold the last frame (one-shot clips). Segments of a grouped station share D by weight."
@@ -36,7 +38,7 @@
   },
   "magneto.B_early.station.s01": {
    "set": "place.small_part",
-   "clip": "place.small_part.h35",
+   "clip": "place.small_part.magnet.h35",
    "prop": "part.magnet.v",
    "hand": "right",
    "line": "h35",
@@ -50,20 +52,29 @@
      "action": "load",
      "prop": "unit",
      "note": "load bare flywheel onto the rails",
-     "weight": 0.186
+     "weight": 0.186,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op01, magneto.op02 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op02",
      "set": "place.small_part",
-     "clip": "place.small_part.h35",
+     "clip": "place.small_part.magnet.h35",
+     "action": "magnet",
      "prop": "part.magnet.v",
-     "weight": 0.814
+     "weight": 0.814,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op01, magneto.op02 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B_early.station.s02": {
    "set": "place.small_part",
-   "clip": "place.small_part.h35",
+   "clip": "place.small_part.magnet.h35",
    "prop": "part.magnet.v",
    "hand": "right",
    "line": "h35",
@@ -73,15 +84,20 @@
     {
      "op": "magneto.op03",
      "set": "place.small_part",
-     "clip": "place.small_part.h35",
+     "clip": "place.small_part.magnet.h35",
+     "action": "magnet",
      "prop": "part.magnet.v",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op03 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B_early.station.s03": {
    "set": "place.small_part",
-   "clip": "place.small_part.h35",
+   "clip": "place.small_part.magnet.h35",
    "prop": "part.magnet.v",
    "hand": "right",
    "line": "h35",
@@ -91,15 +107,20 @@
     {
      "op": "magneto.op04",
      "set": "place.small_part",
-     "clip": "place.small_part.h35",
+     "clip": "place.small_part.magnet.h35",
+     "action": "magnet",
      "prop": "part.magnet.v",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op04 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B_early.station.s04": {
    "set": "place.small_part",
-   "clip": "place.small_part.h35",
+   "clip": "place.small_part.magnet.h35",
    "prop": "part.magnet.v",
    "hand": "right",
    "line": "h35",
@@ -109,15 +130,20 @@
     {
      "op": "magneto.op05",
      "set": "place.small_part",
-     "clip": "place.small_part.h35",
+     "clip": "place.small_part.magnet.h35",
+     "action": "magnet",
      "prop": "part.magnet.v",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op05 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B_early.station.s05": {
    "set": "fasten.geared_driver",
-   "clip": "fasten.geared_driver.h35",
+   "clip": "fasten.geared_driver.bolt.h35",
    "tool": "prop.tool.geared_driver",
    "hand": "right",
    "line": "h35",
@@ -129,27 +155,29 @@
      "set": "work.generic",
      "clip": "work.generic.h35",
      "note": "align magnets and check polarity by hand",
-     "weight": 0.131
+     "weight": 0.231,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op06, magneto.op07 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op07",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.bolt.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.435
-    },
-    {
-     "op": "magneto.op08",
-     "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
-     "tool": "prop.tool.geared_driver",
-     "weight": 0.435
+     "action": "bolt",
+     "weight": 0.769,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op06, magneto.op07 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B_early.station.s06": {
    "set": "fasten.geared_driver",
-   "clip": "fasten.geared_driver.h35",
+   "clip": "fasten.geared_driver.bolt.h35",
    "tool": "prop.tool.geared_driver",
    "hand": "right",
    "line": "h35",
@@ -157,36 +185,62 @@
    "groupingParam": "magneto.B_early.stations.grouping_18",
    "segments": [
     {
-     "op": "magneto.op09",
+     "op": "magneto.op08",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.bolt.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.509
+     "action": "bolt",
+     "weight": 0.5,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op08, magneto.op09 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
-     "op": "magneto.op10",
+     "op": "magneto.op09",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.bolt.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.491
+     "action": "bolt",
+     "weight": 0.5,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op08, magneto.op09 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B_early.station.s07": {
-   "set": "place.small_part",
-   "clip": "place.small_part.h35",
-   "prop": "part.spool.support",
+   "set": "fasten.geared_driver",
+   "clip": "fasten.geared_driver.bolt.h35",
+   "tool": "prop.tool.geared_driver",
    "hand": "right",
    "line": "h35",
    "state": "B_early",
    "groupingParam": "magneto.B_early.stations.grouping_18",
    "segments": [
     {
+     "op": "magneto.op10",
+     "set": "fasten.geared_driver",
+     "clip": "fasten.geared_driver.bolt.h35",
+     "tool": "prop.tool.geared_driver",
+     "action": "bolt",
+     "weight": 0.598,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op10, magneto.op11 (sim/params op times, at least one an estimate; sources S133)"
+     }
+    },
+    {
      "op": "magneto.op11",
      "set": "place.small_part",
      "clip": "place.small_part.h35",
      "prop": "part.spool.support",
-     "weight": 1
+     "weight": 0.402,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op10, magneto.op11 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -204,7 +258,11 @@
      "set": "place.small_part",
      "clip": "place.small_part.h35",
      "prop": "part.spool.support",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op12 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -222,7 +280,11 @@
      "set": "place.small_part",
      "clip": "place.small_part.h35",
      "prop": "part.clamp.magnet",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op13 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -240,7 +302,11 @@
      "set": "place.small_part",
      "clip": "place.small_part.h35",
      "prop": "part.clamp.magnet",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op14 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -258,13 +324,17 @@
      "set": "place.small_part",
      "clip": "place.small_part.h35",
      "prop": "part.clamp.magnet",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op15 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B_early.station.s12": {
    "set": "fasten.geared_driver",
-   "clip": "fasten.geared_driver.h35",
+   "clip": "fasten.geared_driver.screw.h35",
    "tool": "prop.tool.geared_driver",
    "hand": "right",
    "line": "h35",
@@ -276,20 +346,29 @@
      "set": "place.small_part",
      "clip": "place.small_part.h35",
      "prop": "part.clamp.magnet",
-     "weight": 0.395
+     "weight": 0.395,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op16, magneto.op17 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op17",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.screw.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.605
+     "action": "screw",
+     "weight": 0.605,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op16, magneto.op17 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B_early.station.s13": {
    "set": "fasten.geared_driver",
-   "clip": "fasten.geared_driver.h35",
+   "clip": "fasten.geared_driver.screw.h35",
    "tool": "prop.tool.geared_driver",
    "hand": "right",
    "line": "h35",
@@ -299,22 +378,32 @@
     {
      "op": "magneto.op18",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.screw.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.5
+     "action": "screw",
+     "weight": 0.5,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op18, magneto.op19 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op19",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.screw.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.5
+     "action": "screw",
+     "weight": 0.5,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op18, magneto.op19 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B_early.station.s14": {
    "set": "fasten.geared_driver",
-   "clip": "fasten.geared_driver.h35",
+   "clip": "fasten.geared_driver.screw.h35",
    "tool": "prop.tool.geared_driver",
    "hand": "right",
    "line": "h35",
@@ -324,23 +413,33 @@
     {
      "op": "magneto.op20",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.screw.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.611
+     "action": "screw",
+     "weight": 0.611,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op20, magneto.op21 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op21",
      "set": "fasten.brace",
-     "clip": "fasten.brace.h35",
+     "clip": "fasten.brace.screw.h35",
      "tool": "prop.tool.brace",
      "toolPart": "bit_screwdriver",
-     "weight": 0.389
+     "action": "screw",
+     "weight": 0.389,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op20, magneto.op21 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B_early.station.s15": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h35",
+   "clip": "fasten.brace.screw.h35",
    "tool": "prop.tool.brace",
    "toolPart": "bit_screwdriver",
    "hand": "right",
@@ -351,10 +450,15 @@
     {
      "op": "magneto.op22",
      "set": "fasten.brace",
-     "clip": "fasten.brace.h35",
+     "clip": "fasten.brace.screw.h35",
      "tool": "prop.tool.brace",
      "toolPart": "bit_screwdriver",
-     "weight": 1
+     "action": "screw",
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op22 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -372,7 +476,11 @@
      "set": "fasten.wrench",
      "clip": "fasten.wrench.h35",
      "tool": "prop.tool.wrench",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op23 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -390,7 +498,11 @@
      "set": "fasten.wrench",
      "clip": "fasten.wrench.h35",
      "tool": "prop.tool.wrench",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op24 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -407,7 +519,11 @@
      "set": "work.generic",
      "clip": "work.generic.h35",
      "note": "final visual and hand check",
-     "weight": 0.711
+     "weight": 0.711,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op28, magneto.op29 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op29",
@@ -416,7 +532,11 @@
      "action": "unload",
      "prop": "unit",
      "note": "lift the finished magneto into the rack",
-     "weight": 0.289
+     "weight": 0.289,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op28, magneto.op29 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -430,7 +550,7 @@
   },
   "magneto.B.st01": {
    "set": "place.small_part",
-   "clip": "place.small_part.h35",
+   "clip": "place.small_part.magnet.h35",
    "prop": "part.magnet.v",
    "hand": "right",
    "line": "h35",
@@ -444,20 +564,29 @@
      "action": "load",
      "prop": "unit",
      "note": "load bare flywheel onto the rails",
-     "weight": 0.186
+     "weight": 0.186,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op01, magneto.op02 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op02",
      "set": "place.small_part",
-     "clip": "place.small_part.h35",
+     "clip": "place.small_part.magnet.h35",
+     "action": "magnet",
      "prop": "part.magnet.v",
-     "weight": 0.814
+     "weight": 0.814,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op01, magneto.op02 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B.st02": {
    "set": "place.small_part",
-   "clip": "place.small_part.h35",
+   "clip": "place.small_part.magnet.h35",
    "prop": "part.magnet.v",
    "hand": "right",
    "line": "h35",
@@ -467,15 +596,20 @@
     {
      "op": "magneto.op03",
      "set": "place.small_part",
-     "clip": "place.small_part.h35",
+     "clip": "place.small_part.magnet.h35",
+     "action": "magnet",
      "prop": "part.magnet.v",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op03 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B.st03": {
    "set": "place.small_part",
-   "clip": "place.small_part.h35",
+   "clip": "place.small_part.magnet.h35",
    "prop": "part.magnet.v",
    "hand": "right",
    "line": "h35",
@@ -485,15 +619,20 @@
     {
      "op": "magneto.op04",
      "set": "place.small_part",
-     "clip": "place.small_part.h35",
+     "clip": "place.small_part.magnet.h35",
+     "action": "magnet",
      "prop": "part.magnet.v",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op04 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B.st04": {
    "set": "place.small_part",
-   "clip": "place.small_part.h35",
+   "clip": "place.small_part.magnet.h35",
    "prop": "part.magnet.v",
    "hand": "right",
    "line": "h35",
@@ -503,15 +642,20 @@
     {
      "op": "magneto.op05",
      "set": "place.small_part",
-     "clip": "place.small_part.h35",
+     "clip": "place.small_part.magnet.h35",
+     "action": "magnet",
      "prop": "part.magnet.v",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op05 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B.st05": {
    "set": "fasten.geared_driver",
-   "clip": "fasten.geared_driver.h35",
+   "clip": "fasten.geared_driver.bolt.h35",
    "tool": "prop.tool.geared_driver",
    "hand": "right",
    "line": "h35",
@@ -523,27 +667,41 @@
      "set": "work.generic",
      "clip": "work.generic.h35",
      "note": "align magnets and check polarity by hand",
-     "weight": 0.131
+     "weight": 0.131,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op06, magneto.op07, magneto.op08 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op07",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.bolt.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.435
+     "action": "bolt",
+     "weight": 0.435,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op06, magneto.op07, magneto.op08 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op08",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.bolt.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.435
+     "action": "bolt",
+     "weight": 0.435,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op06, magneto.op07, magneto.op08 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B.st06": {
    "set": "fasten.geared_driver",
-   "clip": "fasten.geared_driver.h35",
+   "clip": "fasten.geared_driver.bolt.h35",
    "tool": "prop.tool.geared_driver",
    "hand": "right",
    "line": "h35",
@@ -553,16 +711,26 @@
     {
      "op": "magneto.op09",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.bolt.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.509
+     "action": "bolt",
+     "weight": 0.509,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op09, magneto.op10 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op10",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.bolt.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.491
+     "action": "bolt",
+     "weight": 0.491,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op09, magneto.op10 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -580,7 +748,11 @@
      "set": "place.small_part",
      "clip": "place.small_part.h35",
      "prop": "part.spool.support",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op11 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -598,7 +770,11 @@
      "set": "place.small_part",
      "clip": "place.small_part.h35",
      "prop": "part.spool.support",
-     "weight": 1
+     "weight": 1,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op12 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -616,14 +792,22 @@
      "set": "place.small_part",
      "clip": "place.small_part.h35",
      "prop": "part.clamp.magnet",
-     "weight": 0.5
+     "weight": 0.5,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op13, magneto.op14 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op14",
      "set": "place.small_part",
      "clip": "place.small_part.h35",
      "prop": "part.clamp.magnet",
-     "weight": 0.5
+     "weight": 0.5,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op13, magneto.op14 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -641,20 +825,28 @@
      "set": "place.small_part",
      "clip": "place.small_part.h35",
      "prop": "part.clamp.magnet",
-     "weight": 0.5
+     "weight": 0.5,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op15, magneto.op16 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op16",
      "set": "place.small_part",
      "clip": "place.small_part.h35",
      "prop": "part.clamp.magnet",
-     "weight": 0.5
+     "weight": 0.5,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op15, magneto.op16 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B.st11": {
    "set": "fasten.geared_driver",
-   "clip": "fasten.geared_driver.h35",
+   "clip": "fasten.geared_driver.screw.h35",
    "tool": "prop.tool.geared_driver",
    "hand": "right",
    "line": "h35",
@@ -664,29 +856,44 @@
     {
      "op": "magneto.op17",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.screw.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.333
+     "action": "screw",
+     "weight": 0.333,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op17, magneto.op18, magneto.op19 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op18",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.screw.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.333
+     "action": "screw",
+     "weight": 0.333,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op17, magneto.op18, magneto.op19 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op19",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.screw.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.333
+     "action": "screw",
+     "weight": 0.333,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op17, magneto.op18, magneto.op19 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B.st12": {
    "set": "fasten.geared_driver",
-   "clip": "fasten.geared_driver.h35",
+   "clip": "fasten.geared_driver.screw.h35",
    "tool": "prop.tool.geared_driver",
    "hand": "right",
    "line": "h35",
@@ -696,23 +903,33 @@
     {
      "op": "magneto.op20",
      "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.h35",
+     "clip": "fasten.geared_driver.screw.h35",
      "tool": "prop.tool.geared_driver",
-     "weight": 0.611
+     "action": "screw",
+     "weight": 0.611,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op20, magneto.op21 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op21",
      "set": "fasten.brace",
-     "clip": "fasten.brace.h35",
+     "clip": "fasten.brace.screw.h35",
      "tool": "prop.tool.brace",
      "toolPart": "bit_screwdriver",
-     "weight": 0.389
+     "action": "screw",
+     "weight": 0.389,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op20, magneto.op21 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
   "magneto.B.st13": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h35",
+   "clip": "fasten.brace.screw.h35",
    "tool": "prop.tool.brace",
    "toolPart": "bit_screwdriver",
    "hand": "right",
@@ -723,17 +940,26 @@
     {
      "op": "magneto.op22",
      "set": "fasten.brace",
-     "clip": "fasten.brace.h35",
+     "clip": "fasten.brace.screw.h35",
      "tool": "prop.tool.brace",
      "toolPart": "bit_screwdriver",
-     "weight": 0.5
+     "action": "screw",
+     "weight": 0.5,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op22, magneto.op23 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op23",
      "set": "fasten.wrench",
      "clip": "fasten.wrench.h35",
      "tool": "prop.tool.wrench",
-     "weight": 0.5
+     "weight": 0.5,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op22, magneto.op23 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -751,14 +977,22 @@
      "set": "fasten.wrench",
      "clip": "fasten.wrench.h35",
      "tool": "prop.tool.wrench",
-     "weight": 0.494
+     "weight": 0.494,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op24, magneto.op28, magneto.op29 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op28",
      "set": "work.generic",
      "clip": "work.generic.h35",
      "note": "final visual and hand check",
-     "weight": 0.36
+     "weight": 0.36,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op24, magneto.op28, magneto.op29 (sim/params op times, at least one an estimate; sources S133)"
+     }
     },
     {
      "op": "magneto.op29",
@@ -767,7 +1001,11 @@
      "action": "unload",
      "prop": "unit",
      "note": "lift the finished magneto into the rack",
-     "weight": 0.146
+     "weight": 0.146,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op24, magneto.op28, magneto.op29 (sim/params op times, at least one an estimate; sources S133)"
+     }
     }
    ]
   },
@@ -783,7 +1021,8 @@
   },
   "magneto.op02": {
    "set": "place.small_part",
-   "clip": "place.small_part.h27",
+   "clip": "place.small_part.magnet.h27",
+   "action": "magnet",
    "prop": "part.magnet.v",
    "hand": "right",
    "line": "h27",
@@ -791,7 +1030,8 @@
   },
   "magneto.op03": {
    "set": "place.small_part",
-   "clip": "place.small_part.h27",
+   "clip": "place.small_part.magnet.h27",
+   "action": "magnet",
    "prop": "part.magnet.v",
    "hand": "right",
    "line": "h27",
@@ -799,7 +1039,8 @@
   },
   "magneto.op04": {
    "set": "place.small_part",
-   "clip": "place.small_part.h27",
+   "clip": "place.small_part.magnet.h27",
+   "action": "magnet",
    "prop": "part.magnet.v",
    "hand": "right",
    "line": "h27",
@@ -807,7 +1048,8 @@
   },
   "magneto.op05": {
    "set": "place.small_part",
-   "clip": "place.small_part.h27",
+   "clip": "place.small_part.magnet.h27",
+   "action": "magnet",
    "prop": "part.magnet.v",
    "hand": "right",
    "line": "h27",
@@ -823,63 +1065,70 @@
   },
   "magneto.op07a": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h27",
+   "clip": "fasten.brace.bolt.h27",
    "tool": "prop.tool.brace",
    "toolPart": "bit_socket",
+   "action": "bolt",
    "hand": "right",
    "line": "h27",
    "state": "A"
   },
   "magneto.op07b": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h27",
+   "clip": "fasten.brace.bolt.h27",
    "tool": "prop.tool.brace",
    "toolPart": "bit_socket",
+   "action": "bolt",
    "hand": "right",
    "line": "h27",
    "state": "A"
   },
   "magneto.op08a": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h27",
+   "clip": "fasten.brace.bolt.h27",
    "tool": "prop.tool.brace",
    "toolPart": "bit_socket",
+   "action": "bolt",
    "hand": "right",
    "line": "h27",
    "state": "A"
   },
   "magneto.op08b": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h27",
+   "clip": "fasten.brace.bolt.h27",
    "tool": "prop.tool.brace",
    "toolPart": "bit_socket",
+   "action": "bolt",
    "hand": "right",
    "line": "h27",
    "state": "A"
   },
   "magneto.op09a": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h27",
+   "clip": "fasten.brace.bolt.h27",
    "tool": "prop.tool.brace",
    "toolPart": "bit_socket",
+   "action": "bolt",
    "hand": "right",
    "line": "h27",
    "state": "A"
   },
   "magneto.op09b": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h27",
+   "clip": "fasten.brace.bolt.h27",
    "tool": "prop.tool.brace",
    "toolPart": "bit_socket",
+   "action": "bolt",
    "hand": "right",
    "line": "h27",
    "state": "A"
   },
   "magneto.op10": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h27",
+   "clip": "fasten.brace.bolt.h27",
    "tool": "prop.tool.brace",
    "toolPart": "bit_socket",
+   "action": "bolt",
    "hand": "right",
    "line": "h27",
    "state": "A"
@@ -934,54 +1183,60 @@
   },
   "magneto.op17": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h27",
+   "clip": "fasten.brace.screw.h27",
    "tool": "prop.tool.brace",
    "toolPart": "bit_screwdriver",
+   "action": "screw",
    "hand": "right",
    "line": "h27",
    "state": "A"
   },
   "magneto.op18": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h27",
+   "clip": "fasten.brace.screw.h27",
    "tool": "prop.tool.brace",
    "toolPart": "bit_screwdriver",
+   "action": "screw",
    "hand": "right",
    "line": "h27",
    "state": "A"
   },
   "magneto.op19": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h27",
+   "clip": "fasten.brace.screw.h27",
    "tool": "prop.tool.brace",
    "toolPart": "bit_screwdriver",
+   "action": "screw",
    "hand": "right",
    "line": "h27",
    "state": "A"
   },
   "magneto.op20": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h27",
+   "clip": "fasten.brace.screw.h27",
    "tool": "prop.tool.brace",
    "toolPart": "bit_screwdriver",
+   "action": "screw",
    "hand": "right",
    "line": "h27",
    "state": "A"
   },
   "magneto.op21": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h27",
+   "clip": "fasten.brace.screw.h27",
    "tool": "prop.tool.brace",
    "toolPart": "bit_screwdriver",
+   "action": "screw",
    "hand": "right",
    "line": "h27",
    "state": "A"
   },
   "magneto.op22": {
    "set": "fasten.brace",
-   "clip": "fasten.brace.h27",
+   "clip": "fasten.brace.screw.h27",
    "tool": "prop.tool.brace",
    "toolPart": "bit_screwdriver",
+   "action": "screw",
    "hand": "right",
    "line": "h27",
    "state": "A"

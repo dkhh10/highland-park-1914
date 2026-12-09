@@ -235,7 +235,13 @@ and period periodicals (S142-S148). Source reports: `docs/research/magneto_estim
   3269DU, 3276, 3277, 3278.** Commercial, copyrighted; facts only. e.g.
   https://www.modeltford.com/item/3254EU.aspx (retrieved 2026-12-08). Good for: per-car
   quantities and year ranges of magneto parts. Confidence: medium (dealer data, reflects club
-  knowledge, no primary citation).
+  knowledge, no primary citation). Added 2026-12-09: the print catalogue
+  (https://cdn.modeltford.com/uploads/catalog/catalog.pdf, catalogue pp.79-82, text layer)
+  has a "Mag rings" identification chart that gives magnet thickness 5/8 in for the 1912-14
+  coil ring 3250B2. It lists "3276 Magnet set ... 16 per set, 5/8" thick, 1909-14", "3269CU
+  Flywheel ... for cars without starter ... 1911-19" and "3268 Flywheel ring gear, mounts to
+  flywheel using magnet clamp screws ... 1919-27". It gives no flywheel outside diameter,
+  magnet bolt circle or flywheel weight.
 - **S135 Ford drawing T-701-C, flywheel (partial), reproduced as Fig.4 in "The Model T Ford
   Ignition System & Spark Timing" (undated article, fordmodelt.net).**
   https://www.fordmodelt.net/downloads/Model%20T%20Ignition.pdf ; drawing credited "From the
@@ -376,7 +382,46 @@ allowances; report `docs/research/magneto_stocks_and_tools.md`):
   verified, page number inferred). The ILO web page `https://www.ilo.org/media/310396/download`
   is a one-page description only.
 
+Added 2026-12-09 (historian run: flywheel outside diameter, conflict F1; report
+`docs/research/flywheel_dimension.md`). Neither source gives a flywheel diameter.
+
+- **S156 Brookes, L. Elliott, "The Automobile Hand Book" (Chicago: F. J. Drake & Co., 1913),
+  section "Details of Ford Magneto", printed pp.490-491, Figs. 224-225.** archive.org
+  `automobilehandbo00broo`. Public domain (US, 1913). Read in the text layer only (archive.org
+  full-text search and djvu text, 2026-12-09); the page image was not seen. OCR, short quote: the
+  magnets "are bolted to the forward face of the flywheel"; the coils are "mounted in a circle of
+  practically full flywheel diameter". Good for: qualitative geometry. The magnets sit on the
+  face of the wheel, and the coil circle is almost as wide as the wheel. No number is given.
+  Confidence: medium (OCR clean, image not checked).
+- **S157 Ford Motor Company, "Ford News," vol. 3 (1922), article on the sixteen-spindle screw
+  driver at the Highland Park plant.** archive.org `FordNews1922` (search hit at scan page index
+  112; printed page and issue not identified; image not seen). Public domain (US, 1922;
+  archive.org PD mark). Dated 1922, NOT 1913/14. OCR, short quotes: the machine "drives home
+  sixteen screws into the starter ring gear in a single operation", placing "the screws on the
+  rim of the flywheel directly under the screw drivers"; a separate "eight spindle bolt driver"
+  tightens "the bolts which pass through the heel of the magnet into the flywheel". Good for: the
+  magnet-clamp screws sit at the rim and the magnet heels sit further in (1922 build, with the
+  starter ring gear, which the 1913/14 wheel did not have). No diameter or bolt circle given.
+  Confidence: medium for the 1922 arrangement; low as evidence for 1913/14.
+
+## Modern assets (not historical evidence)
+
+- **S159 MakeHuman base mesh hm08 and macro targets** (male young/old, universal
+  muscle/weight, height). makehumancommunity/makehuman, branch master, `makehuman/data`;
+  fetched 2026-12-09 by `world/tools/fetch_makehuman.sh`. Licence CC0 1.0 (LICENSE.md
+  sec. C; LICENSE.ASSETS.md; per-file headers "released as CC0 in september 2020").
+  Download approved by the owner on 2026-12-09. Use: worker body geometry and body
+  variety only; MakeHuman's skeleton, weights and code are not used. Confidence: high
+  (licence). Body mixes per type are estimates.
+
 ## Not yet consulted (would settle open questions)
+
+- **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
+  (March-April 1996).** Model T Ford Club of America; copyrighted (cite only). Cited by S135 as
+  the source on how the flywheel evolved; S135 also refers to the "Record of Changes for the
+  flywheel drawings". It may reproduce or quote the T-701 / 3269 flywheel drawings with their
+  dimensions. Not found online in this run (searched 2026-12-09). Would settle conflict F1 if
+  it prints the outside diameter. Confidence: not stated.
 
 - **S127 Benson Ford Research Center, Acc. 922 "Model T
   Production and Sales Reports Records"** (incl. monthly statistics, Highland Park

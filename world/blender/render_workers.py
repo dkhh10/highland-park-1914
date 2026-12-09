@@ -1,6 +1,6 @@
 """Dev contact sheets of the slice 1 workers (Workbench only, one Blender process, no Cycles).
 
-    blender -b --factory-startup -P world/blender/render_workers.py -- [--only bodies,outfits,lods,clips,pair]
+    blender -b --factory-startup -P world/blender/render_workers.py -- [--only bodies,outfits,lods,clips,pair,cameras]
 
 Writes into renders/dev/char/:
   bodies.png        the five body types, default outfit, idle pose (front three-quarter, same scale)
@@ -23,7 +23,7 @@ sys.path.insert(0, HERE)
 
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
-from mathutils import Matrix  # noqa: E402
+from mathutils import Matrix, Vector  # noqa: E402
 
 import char_bake as cb  # noqa: E402
 import char_clips as cc  # noqa: E402
@@ -48,7 +48,7 @@ def body(bid, lod=0):
         sk = _bodies.get((bid, "sk")) or cr.Skeleton(cr.BODY_TYPES[bid])
         _bodies[(bid, "sk")] = sk
         _bodies[(bid, "sol")] = _bodies.get((bid, "sol")) or cr.Solver(sk)
-        _bodies[key] = cr.Body(sk, lod).arrays()
+        _bodies[key] = cr.body_arrays(sk, lod)
     return _bodies[(bid, "sk")], _bodies[(bid, "sol")], _bodies[key]
 
 
@@ -115,13 +115,35 @@ def sheet_lods():
     rr.save_rgb(rr.sheet(tiles, 3), os.path.join(OUT, "lods.png"))
 
 
+PREVIEW_STATION = {("h27", "magnet"): "magneto.A.st02", ("h27", None): "magneto.A.st13",
+                   ("h35", "magnet"): "magneto.B.s01", ("h35", None): "magneto.B.s07"}
+
+
+def layout_props(hk, station, radius=2.2, place=Matrix.Identity(4)):
+    """Import the layout props (bays, troughs, boards, bench) round one station, in the character
+    frame of a man standing at that station (plant X -> x, plant Y north -> +y behind him)."""
+    scn = ctx["heights"][hk]["scn"]
+    so = ctx["heights"][hk]["so"]
+    st, yc, lay = cc.station_frames(scn)
+    xs = st[station]
+    for p in lay["props"]:
+        X, Y, Z = p["at"]["X"], p["at"].get("Y"), p["at"].get("Z", 0.0)
+        if abs(X - xs) * cc.FT > radius or abs(Y - yc) * cc.FT > 2.5:
+            continue
+        if not p["asset"].startswith(("mach.magneto", "prop.bin", "prop.board", "prop.bench")):
+            continue
+        M = place @ Matrix.Translation(((X - xs) * cc.FT, (Y - yc) * cc.FT - so, Z * cc.FT)) @ \
+            Matrix.Rotation(math.radians(p.get("rotZ", 0.0)), 4, "Z")
+        rr.import_asset(p["asset"], M, name=p["id"])
+
+
 def scene_props(c, P, vis_i, so_h=None):
     if c.line:
         hc = ctx["heights"][c.line]
-        M = Matrix.Translation((0, -hc["so"], 0)) @ Matrix.Rotation(math.pi, 4, "Z")
-        rr.import_asset(BAY[c.line], M)
+        layout_props(c.line, PREVIEW_STATION[(c.line, "magnet" if "magnet" in c.name else None)])
         if c.prop != "unit" and c.set != "push.slide":
-            rr.import_asset("part.flywheel.magnets16", Matrix.Translation((0, -hc["so"], hc["h"])))
+            rr.import_asset("part.flywheel.clamps16" if "screw" in c.name else "part.flywheel.magnets16",
+                            Matrix.Translation((0, -hc["so"], hc["h"])))
     if not vis_i or not c.prop:
         return
     if c.prop == "unit":
@@ -145,7 +167,7 @@ def sheet_clips(names, fname):
             rr.reset()
             rr.add_worker("w", arr, sk, poses[i], styled(st, "b1"))
             scene_props(c, poses[i], vis[i])
-            img = tile((380, 500), (1.7, -2.3, 1.55), (0.0, -0.2, 0.9))
+            img = tile((380, 500), (2.0, -2.0, 1.45), (0.0, -0.25, 0.85))
             tiles.append(rr.label(img, "%s %.1fS" % (nm, ts[i]), scale=1))
     rr.save_rgb(rr.sheet(tiles, 6), os.path.join(OUT, fname))
 
@@ -168,7 +190,7 @@ def sheet_pair():
     """Two men at the 35 in line, one-sided working (D010 baseline), camera roughly as R003."""
     hc = ctx["heights"]["h35"]
     so, h = hc["so"], hc["h"]
-    looks = [("magneto.w11", "fasten.geared_driver.h35", 0.5, -0.8),
+    looks = [("magneto.w11", "fasten.geared_driver.bolt.h35", 0.5, -0.8),
              ("magneto.w27", "place.small_part.h35", 0.4, 0.8),
              ("magneto.w40", "fasten.wrench.h35", 0.3, 2.4)]
     rr.reset()
@@ -199,6 +221,81 @@ def sheet_pair():
     rr.save_rgb(rr.sheet([img, ph], 2), os.path.join(OUT, "pair_r003.png"))
 
 
+def load_photo(path, crop, h_out):
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    a = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, img.channels)[::-1]
+    bpy.data.images.remove(img)
+    a = a[:, :, :3] if a.shape[2] >= 3 else np.repeat(a[:, :, :1], 3, axis=2)
+    if crop:
+        x, y, cw, ch = crop
+        a = a[y:y + ch, x:x + cw]
+    s = h_out / a.shape[0]
+    yi = np.minimum((np.arange(h_out) / s).astype(int), a.shape[0] - 1)
+    xi = np.minimum((np.arange(int(a.shape[1] * s)) / s).astype(int), a.shape[1] - 1)
+    return a[yi][:, xi]
+
+
+def sheet_camera(cid, H_px=560):
+    """The worker group of a matched camera (world/cameras/<cid>.json) next to its photo crop:
+    layout props, a flywheel at every station, every station's man in the clip anim_map gives
+    his station (segment and phase from a hash of the station id). Plant feet -> Blender metres
+    directly (X east, Y north, Z up); the men face south (-Y), as the character frame does."""
+    import hashlib
+    import json as js
+    cam = js.load(open(os.path.join(REPO, "world", "cameras", cid + ".json")))
+    scn = "A" if cam["state"] == "A" else "B"
+    hk = "h27" if scn == "A" else "h35"
+    hc = ctx["heights"][hk]
+    st, yc, lay = cc.station_frames(scn)
+    amap = js.load(open(os.path.join(REPO, "world", "layout", "anim_map.json")))["ops"]
+    FT = cc.FT
+    rr.reset()
+    tgt = Vector((cam["target"]["X"], cam["target"]["Y"], cam["target"]["Z"])) * FT
+    for p in lay["props"]:
+        X, Y, Z = p["at"]["X"], p["at"].get("Y", yc), p["at"].get("Z", 0.0)
+        if not p["asset"].startswith(("mach.magneto", "prop.")):
+            continue
+        if (Vector((X, Y, 0)) * FT - Vector((tgt.x, tgt.y, 0))).length > 22:
+            continue
+        rr.import_asset(p["asset"], Matrix.Translation((X * FT, Y * FT, Z * FT)) @
+                        Matrix.Rotation(math.radians(p.get("rotZ", 0.0)), 4, "Z"), name=p["id"])
+    bpy.ops.mesh.primitive_plane_add(size=80, location=(tgt.x, tgt.y, 0.0))
+    for sid, X in st.items():
+        hsh = int(hashlib.sha1(sid.encode()).hexdigest()[:8], 16)
+        num = "".join(ch for ch in sid.split(".")[-1] if ch.isdigit())
+        # State A: one op per man (station NN does op NN); State B: map entry per station
+        key = ("magneto.op%s" % num) if scn == "A" else ("magneto.B.st%s" % num)
+        e = amap.get(key)
+        if e is None:
+            continue
+        segs = e.get("segments") or [e]
+        cname = segs[hsh % len(segs)]["clip"]
+        d = cs.decode(sid)
+        sk, sol, arr = body(d["body"])
+        c = next((c for c in cc.make_clips(sk, ctx) if c.name == cname), None)
+        if c is None:
+            continue
+        ts, poses, vis, _ = cb.sample(sk, sol, c, 6)
+        i = (hsh >> 8) % len(ts)
+        place = Matrix.Translation((X * FT, yc * FT + hc["so"], 0.0))
+        rr.add_worker(sid, arr, sk, poses[i], d, place=place)
+        if not (c.prop == "unit" and vis[i]):
+            rr.import_asset("part.flywheel.magnets16", Matrix.Translation((X * FT, yc * FT, hc["h"])), name="fw" + sid)
+        if c.prop and vis[i]:
+            asset = {"unit": "part.flywheel.magnets16", "part": "part.magnet.v"}.get(c.prop, c.prop)
+            rr.import_asset(asset, place @ poses[i]["prop"], name="pr" + sid, hide_children=("bit_screwdriver",))
+    ph = load_photo(os.path.join(REPO, cam["photoFile"]), cam.get("photoCrop"), H_px)
+    W = ph.shape[1]
+    hfov = cam["hfov_deg"]
+    lens = 18.0 / math.tan(math.radians(hfov / 2))
+    pos = Vector((cam["position"]["X"], cam["position"]["Y"], cam["position"]["Z"])) * FT
+    img = tile((W, H_px), tuple(pos), tuple(tgt), lens=lens)
+    img = rr.label(img, "%s WORKERS, WORKBENCH (NO MATERIALS OR LIGHT PASS)" % cid, scale=1)
+    ph = rr.label(ph, "%s PHOTO CROP, REFERENCE ONLY" % cid, scale=1)
+    rr.save_rgb(rr.sheet([img, ph], 2), os.path.join(OUT, "pair_%s.png" % cid.lower()))
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     only = set(argv[argv.index("--only") + 1].split(",")) if "--only" in argv else None
@@ -213,12 +310,16 @@ def main():
     if run("clips"):
         sheet_clips(["idle.stand", "walk.loop", "carry.loop"], "clips_common.png")
         for hk in ("h27", "h35"):
-            names = [n for n in ("wait", "place.small_part", "place.heavy_part.load", "place.heavy_part.unload",
-                                 "fasten.brace", "fasten.geared_driver", "fasten.wrench", "fasten.lockwire",
-                                 "inspect.gauge", "push.slide", "work.generic")]
+            names = [n for n in ("wait", "place.small_part", "place.small_part.magnet", "place.heavy_part.load",
+                                 "place.heavy_part.unload", "fasten.brace.bolt", "fasten.brace.screw",
+                                 "fasten.geared_driver.bolt", "fasten.geared_driver.screw", "fasten.wrench",
+                                 "push.slide", "work.generic")]
             sheet_clips(["%s.%s" % (n, hk) for n in names], "clips_%s.png" % hk)
     if run("pair"):
         sheet_pair()
+    if run("cameras"):
+        for cid in ("R001", "R003", "R004", "R108"):
+            sheet_camera(cid)
     if os.path.exists(TMP):
         os.remove(TMP)
 

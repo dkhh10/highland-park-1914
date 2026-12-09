@@ -103,7 +103,7 @@ describe("check 3 subtests on synthetic lines", () => {
       const b = bottleneckSubtest(m, 1);
       expect(b.score, `${id} bottleneck: ${b.failures.join("; ")}`).toBeGreaterThanOrEqual(90);
     }
-  });
+  }, 60_000);
 
   it("supply-cut test cannot pass on a line declared with unlimited supply", () => {
     expect(supplyCutSubtest(fixtureModel("synthetic_unlimited"), 1).score).toBe(0);

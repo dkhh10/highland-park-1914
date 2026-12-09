@@ -13,8 +13,8 @@
   "simNowMs": 1800000,
   "stateHash": "584f32b7e7b9ead1",
   "renderer": {
-    "drawCalls": 167,
-    "triangles": 540260,
+    "drawCalls": 218,
+    "triangles": 894657,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -53,11 +53,11 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 53.486626608913895,
+    "exposure": 50.10868122518173,
     "key": {
       "colour": 0.0027285551913185354,
-      "ortho": 0.002243551474603583,
-      "readbacks": 11,
+      "ortho": 0.0023947946157420507,
+      "readbacks": 18,
       "samples": 704
     },
     "settled": true,
@@ -65,26 +65,63 @@
     "flashIntensity": 0.7344208716157195,
     "lightmapScale": 1,
     "lampLights": 3,
-    "mode": "photo1914"
+    "mode": "photo1914",
+    "bake": {
+      "status": "rejected",
+      "bakeId": "overcast_forenoon",
+      "reasons": [
+        "the lightmap file records no asset hashes, so it cannot be shown to match the loaded UV2 layouts"
+      ],
+      "assets": {
+        "env.shop.sawtooth_tile": "no-hash",
+        "env.shop.girder.20ft": "no-hash",
+        "env.shop.column": "no-hash",
+        "env.shop.column_mark": "no-hash",
+        "env.shop.tarpaulin": "no-hash",
+        "env.craneway.bay": "no-hash",
+        "env.wall.bay_2storey": "no-hash",
+        "env.wall.bay_4storey": "no-hash"
+      },
+      "lowRes": {}
+    },
+    "lightmaps": {
+      "floor": "none",
+      "inst": "none",
+      "shell": "none",
+      "shellBaked": false
+    },
+    "keyLight": {
+      "on": true,
+      "source": "default (KEY_DEFAULT, lit.ts)",
+      "dirToLight": [
+        0.5,
+        0.866,
+        0
+      ],
+      "irradiance": [
+        0.02358,
+        0.02731,
+        0.02421
+      ],
+      "shadowMap": 2048,
+      "boxHalfM": 6
+    },
+    "gtao": true,
+    "loadStage": "complete"
   },
   "units": 39,
   "workers": 14,
   "unitStages": {
+    "part.flywheel.bare": 12,
     "part.flywheel.screwsdown16": 15,
     "part.flywheel.screwsdown12": 1,
     "part.flywheel.clamps08": 4,
     "part.flywheel.supports16": 3,
     "part.flywheel.supports08": 2,
-    "part.flywheel.boltsdown16": 2,
-    "part.flywheel.boltsdown08": 1,
-    "part.flywheel.magnets16": 3,
-    "part.flywheel.magnets12": 2,
-    "part.flywheel.magnets08": 2,
-    "part.flywheel.magnets04": 2,
-    "part.flywheel.bare": 2
+    "part.flywheel.boltsdown16": 2
   },
   "gaps": [
-    "env: shell lightmap unused (atlas coverage 0.4 %): the shell's non-floor faces are lit by the probes until it is repacked",
+    "lighting: lightmaps not used, everything lit by the probes: the lightmap file records no asset hashes, so it cannot be shown to match the loaded UV2 layouts",
     "finished-flywheel racks drawn empty: the sim has no finished-goods stock (a completed unit leaves the model; view() buffers are parts and wip only, and nothing empties a rack)"
   ],
   "assetErrors": [],
@@ -92,7 +129,7 @@
   "crowd": {
     "near": 14,
     "far": 0,
-    "mirrored": 0,
+    "mirrored": 7,
     "proxies": 0,
     "bodiesReady": [
       "b1",
@@ -104,93 +141,96 @@
     "bodiesFailed": [],
     "clips": {
       "fasten.wrench.h35": 1,
-      "fasten.brace.h35": 1,
-      "fasten.geared_driver.h35": 3,
+      "fasten.brace.screw.h35": 1,
+      "fasten.geared_driver.screw.h35": 2,
       "place.small_part.h35": 2,
-      "wait.h35": 7
+      "wait.h35": 7,
+      "fasten.geared_driver.bolt.h35": 1
     },
     "clamped": 0,
     "gaps": [],
     "loadLog": [
       {
         "body": "b1",
-        "ms": 370,
-        "bytes": 2893612
+        "ms": 552,
+        "bytes": 3282868
       },
       {
         "body": "b2",
-        "ms": 94,
-        "bytes": 2893584
+        "ms": 784,
+        "bytes": 3239380
       },
       {
         "body": "b5",
-        "ms": 60,
-        "bytes": 2893640
+        "ms": 202,
+        "bytes": 3268420
       },
       {
         "body": "b3",
-        "ms": 45,
-        "bytes": 2893632
+        "ms": 128,
+        "bytes": 3293952
       },
       {
         "body": "b4",
-        "ms": 46,
-        "bytes": 2893616
+        "ms": 71,
+        "bytes": 3304320
       }
     ]
   },
-  "bindingMismatches": [
-    "magneto.B.line: clips (h35) are authored for a stand-off of 0.381 m from the line centre, the layout gives 0.6096 m (station magneto.B.s01); men placed at the layout value so they stand behind the worker-side ledge and its troughs, so their hands fall 0.229 m short of the line centre (over the flywheel rim) until the clips are re-authored for the layout stand-off"
-  ],
+  "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 540252,
-    "drawCalls": 159,
-    "castersTriangles": 543368
+    "triangles": 582310,
+    "drawCalls": 160,
+    "castersTriangles": 318784
   },
   "materials": {
     "bound": {
       "mat.belt_canvas": "mat.mach.canvas_belt",
-      "mat.env.steel_dark": "mat.env.steel_dark",
-      "mat.env.roofing": "mat.env.roofing",
-      "mat.env.deck_paint": "mat.env.deck_paint",
-      "mat.env.glass_wired": "mat.env.glass_wired",
-      "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.wood_block": "mat.env.wood_block",
       "mat.env.wood_plank": "mat.env.wood_plank",
       "mat.env.concrete": "mat.env.concrete",
       "mat.env.steel_rail": "mat.env.shaft_steel",
       "mat.env.brick": "mat.env.brick",
       "mat.env.glass_window": "mat.env.glass_window",
+      "mat.env.steel_dark": "mat.env.steel_dark",
+      "mat.env.roofing": "mat.env.roofing",
+      "mat.env.deck_paint": "mat.env.deck_paint",
+      "mat.env.glass_wired": "mat.env.glass_wired",
+      "mat.env.paint_white": "mat.env.paint_white",
+      "mat.mach.steel_shaft": "mat.env.shaft_steel",
+      "mat.mach.iron_cast": "mat.mach.cast_iron",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
-      "mat.mach.steel_shaft": "mat.env.shaft_steel",
-      "mat.mach.iron_cast": "mat.mach.cast_iron",
-      "mat.env.canvas": "mat.env.canvas",
       "mat.mach.belt_leather": "mat.env.belt_leather",
+      "mat.env.canvas": "mat.env.canvas",
       "mat.env.interior_dark": "mat.env.interior_dark",
       "mat.cast_iron_machined": "mat.mach.machined_steel",
       "mat.steel_machined": "mat.mach.machined_steel",
       "mat.hole_dark": "mat.hole_dark",
-      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
-      "mat.brass": "mat.mach.brass",
-      "mat.steel_rolled": "mat.mach.sheet_steel",
       "mat.cast_iron": "mat.mach.cast_iron",
       "mat.cast_iron_painted": "mat.mach.painted_pipe",
+      "mat.steel_rolled": "mat.mach.sheet_steel",
       "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.wood_oiled": "mat.mach.oiled_wood",
       "mat.parts_bulk": "mat.mach.machined_steel",
-      "mat.sheet_steel": "mat.mach.sheet_steel"
+      "mat.brass": "mat.mach.brass",
+      "mat.sheet_steel": "mat.mach.sheet_steel",
+      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
+      "mat.mach.painted_pipe": "mat.mach.painted_pipe",
+      "mat.mach.brass": "mat.mach.brass",
+      "mat.mach.oiled_wood": "mat.mach.oiled_wood",
+      "mat.mach.sheet_steel": "mat.mach.sheet_steel"
     },
     "unbound": [],
     "pendingAliases": [
-      "mat.magnet_steel_bright",
+      "mat.cast_iron",
       "mat.steel_rolled",
-      "mat.cast_iron"
+      "mat.magnet_steel_bright"
     ]
   },
-  "pngSha256": "87aec6c5b1a61726f666644e5c6be9d9c80c1daa3661048bf95488b116698262",
+  "pngSha256": "14cb0cedf630c19fe1a82e31b00d427fd1a64e44f0a5eca06a219ed4f1c87643",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

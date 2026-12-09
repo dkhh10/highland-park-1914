@@ -1,0 +1,26 @@
+#!/bin/sh
+# Fetch the MakeHuman CC0 data files the worker bodies are built on (data only: no MakeHuman
+# code, nothing executed). Licence: CC0 1.0 for the bundled assets (base mesh, targets), see
+# LICENSE.md section C and LICENSE.ASSETS.md of github.com/makehumancommunity/makehuman; each
+# file also states "explicitly released as CC0 in september 2020" in its header.
+# Output: assets/char/src/makehuman/ (git-ignored). Usage: sh world/tools/fetch_makehuman.sh
+set -e
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+OUT="$ROOT/assets/char/src/makehuman"
+mkdir -p "$OUT"
+B="https://raw.githubusercontent.com/makehumancommunity/makehuman/master"
+curl -sSfL -A "generic-client" -o "$OUT/LICENSE.ASSETS.md" "$B/LICENSE.ASSETS.md"
+for f in 3dobjs/base.obj \
+  targets/macrodetails/caucasian-male-young.target \
+  targets/macrodetails/caucasian-male-old.target \
+  targets/macrodetails/universal-male-young-averagemuscle-maxweight.target \
+  targets/macrodetails/universal-male-young-averagemuscle-minweight.target \
+  targets/macrodetails/universal-male-young-maxmuscle-averageweight.target \
+  targets/macrodetails/universal-male-young-minmuscle-averageweight.target \
+  targets/macrodetails/universal-male-old-averagemuscle-maxweight.target \
+  targets/macrodetails/universal-male-old-averagemuscle-minweight.target \
+  targets/macrodetails/height/male-young-averagemuscle-averageweight-maxheight.target \
+  targets/macrodetails/height/male-young-averagemuscle-averageweight-minheight.target; do
+  curl -sSfL -A "generic-client" -o "$OUT/$(basename "$f")" "$B/makehuman/data/$f"
+done
+ls -l "$OUT"

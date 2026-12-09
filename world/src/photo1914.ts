@@ -21,6 +21,7 @@
 import * as THREE from "three/webgpu";
 import { Fn, clamp, dot, float, floor, fract, length, max, mix, pass, pow, screenSize, screenUV, select, sin, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
 import { gaussianBlur } from "three/examples/jsm/tsl/display/GaussianBlurNode.js";
+import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
 import { COLOUR_MAP, NEAR_FIELD, PHOTO_PARAMS, REC709, photoConstants, type PhotoConstants } from "./photo1914.constants";
 
 type N = any; // TSL node
@@ -32,6 +33,9 @@ const kernelSigma = (S: number) => (3 + 2 * S) / 3;
 const LENS_S = 3;
 const HAL_S = 6;
 const HAL_SCALE = 0.5;
+/** GTAO radius in metres (view space) and blend strength (estimates: contact-scale occlusion only). */
+const AO_RADIUS_M = 0.6;
+const AO_STRENGTH = 0.85;
 
 export class PostPass {
   readonly pipeline: THREE.RenderPipeline;
@@ -55,59 +59,22 @@ export class PostPass {
   private pending = false;
   private frame = 0;
   private width = 0;
+  private readonly colour: N;
+  private readonly depth: N;
+  private aoPass: unknown = null;
+  private gtao = false;
+  private readonly outputs = new Map<string, N>();
 
-  constructor(private readonly renderer: THREE.WebGPURenderer, scene: THREE.Scene, camera: THREE.Camera) {
-    const C = this.C;
+  constructor(private readonly renderer: THREE.WebGPURenderer, scene: THREE.Scene, private readonly camera: THREE.Camera) {
     const scenePass = pass(scene, camera);
-    const colour: N = scenePass.getTextureNode("output");
-    const blurC: N = gaussianBlur(colour, this.dirLensC, LENS_S);
-    const blurE: N = gaussianBlur(colour, this.dirLensE, LENS_S);
-    const ortho = vec3(...C.ortho);
-    // r: 0 at the centre, 1 at the corner.
-    const rNode: () => N = Fn(() => {
-      const p = uv().sub(0.5).mul(screenSize);
-      return length(p).div(length(screenSize.mul(0.5)));
-    });
-    const vig = (r: N) => float(1).sub(pow(r, C.vignettePower).mul(C.vignetteStrength));
-    // Exposed orthochromatic luminance after lens softness and vignette (before halation).
-    const yExposed: () => N = Fn(() => {
-      const r = rNode();
-      const lin: N = mix(blurC.rgb, blurE.rgb, r.mul(r));
-      return dot(lin, ortho).mul(vig(r)).mul(this.exposure);
-    });
-    const halSrc = Fn(() => vec4(max(yExposed().sub(C.halationThreshold), 0), 0, 0, 1))();
-    const halBlur: N = gaussianBlur(halSrc, this.dirHal, HAL_S, { resolutionScale: HAL_SCALE });
-    const cv = C.curve;
-    const curve = (y: N) => {
-      const m = (cv.midOut - cv.blackOut) / (cv.whiteOut - cv.blackOut);
-      const k = 1 / m - 1;
-      const t = float(1).div(float(1).add(pow(max(y, 1e-6).div(cv.midIn), -cv.contrast).mul(k)));
-      return t.mul(cv.whiteOut - cv.blackOut).add(cv.blackOut);
-    };
-    const hash = (p: N) => fract(sin(dot(p, vec2(12.9898, 78.233))).mul(43758.5453));
-    const photo = Fn(() => {
-      const y = yExposed().add(halBlur.r.mul(C.halationStrength));
-      const v = curve(y).toVar();
-      // Grain: one gaussian value per grain cell (size_w of the width), 4-uniform sum.
-      const cell = floor(uv().mul(screenSize).div(max(screenSize.x.mul(C.grainSize_w), 1)));
-      const s = vec2(this.seed.mul(0.618), this.seed.mul(0.381));
-      const n = hash(cell.add(s)).add(hash(cell.add(s).add(17.3))).add(hash(cell.add(s).add(41.7))).add(hash(cell.add(s).add(73.1))).sub(2).mul(Math.sqrt(3));
-      const w = float(1 - C.grainMidtoneWeight).add(v.mul(float(1).sub(v)).mul(4 * C.grainMidtoneWeight));
-      v.addAssign(n.mul(C.grainSigma).mul(w).mul(this.grainOn));
-      return vec4(vec3(...C.printTone).mul(clamp(v, 0, 1)), 1);
-    })();
-    const srgb = (x: N) => select(x.lessThanEqual(0.0031308), x.mul(12.92), pow(x, 1 / 2.4).mul(1.055).sub(0.055));
-    const col = Fn(() => {
-      const x: N = colour.rgb.mul(this.exposure).toVar();
-      const m: N = x.div(x.div(COLOUR_MAP.shoulder).add(1)).mul(COLOUR_MAP.gain);
-      const c: N = clamp(m, 0, 1);
-      return vec4(srgb(c.r), srgb(c.g), srgb(c.b), 1);
-    })();
-    const out = select(this.mode.greaterThan(0.5), photo, col);
-    this.pipeline = new THREE.RenderPipeline(renderer, out);
+    this.colour = scenePass.getTextureNode("output");
+    this.depth = scenePass.getTextureNode("depth");
+    this.pipeline = new THREE.RenderPipeline(renderer, this.outputFor(false, false));
     this.pipeline.outputColorTransform = false;
 
     // Near-field key: log-encoded luminance of the region into a small RGBA8 target; 0 = outside.
+    const colour = this.colour;
+    const ortho = vec3(...this.C.ortho);
     this.keyRT = new THREE.RenderTarget(64, 36, { type: THREE.UnsignedByteType, depthBuffer: false });
     const keyMat = new THREE.MeshBasicNodeMaterial();
     keyMat.colorNode = Fn(() => {
@@ -119,6 +86,99 @@ export class PostPass {
       return vec4(select(inside, encC, float(0)), select(inside, encO, float(0)), 0, 1);
     })();
     this.keyQuad = new THREE.QuadMesh(keyMat);
+  }
+
+  /**
+   * Screen-space ambient occlusion (GTAO, high tier) from the scene pass's own depth (normals
+   * reconstructed from depth, no second scene pass, so no extra draw calls), at half
+   * resolution, multiplied into the scene-linear colour before either mapping. It adds the
+   * small-scale occlusion the probes cannot carry (feet on the floor, hands in the troughs,
+   * men against the line). Radius and strength: AO_RADIUS_M, AO_STRENGTH (estimates).
+   */
+  private aoFactor(): N {
+    if (!this.aoPass) {
+      const p = ao(this.depth, null as unknown as N, this.camera) as N; // null normal: reconstructed from depth
+      p.resolutionScale = 0.5;
+      p.radius.value = AO_RADIUS_M;
+      p.thickness.value = 0.5;
+      p.samples.value = 12;
+      this.aoPass = p;
+    }
+    return mix(float(1), (this.aoPass as N).getTextureNode().sample(screenUV).r, AO_STRENGTH);
+  }
+
+  /** The output node for a mode, built once and cached: only the passes it uses run each frame. */
+  private outputFor(photoMode: boolean, gtao: boolean): N {
+    const k = `${photoMode}|${gtao}`;
+    const hit = this.outputs.get(k);
+    if (hit) return hit;
+    const C = this.C;
+    const colour: N = this.colour;
+    const lin: N = gtao ? colour.rgb.mul(this.aoFactor()) : colour.rgb;
+    let out: N;
+    if (photoMode) {
+      const src: N = gtao ? vec4(lin, 1) : colour;
+      const blurC: N = gaussianBlur(src, this.dirLensC, LENS_S);
+      const blurE: N = gaussianBlur(src, this.dirLensE, LENS_S);
+      const ortho = vec3(...C.ortho);
+      // r: 0 at the centre, 1 at the corner.
+      const rNode: () => N = Fn(() => {
+        const p = uv().sub(0.5).mul(screenSize);
+        return length(p).div(length(screenSize.mul(0.5)));
+      });
+      const vig = (r: N) => float(1).sub(pow(r, C.vignettePower).mul(C.vignetteStrength));
+      // Exposed orthochromatic luminance after lens softness and vignette (before halation).
+      const yExposed: () => N = Fn(() => {
+        const r = rNode();
+        const l: N = mix(blurC.rgb, blurE.rgb, r.mul(r));
+        return dot(l, ortho).mul(vig(r)).mul(this.exposure);
+      });
+      const halSrc = Fn(() => vec4(max(yExposed().sub(C.halationThreshold), 0), 0, 0, 1))();
+      const halBlur: N = gaussianBlur(halSrc, this.dirHal, HAL_S, { resolutionScale: HAL_SCALE });
+      const cv = C.curve;
+      const curve = (y: N) => {
+        const m = (cv.midOut - cv.blackOut) / (cv.whiteOut - cv.blackOut);
+        const kk = 1 / m - 1;
+        const t = float(1).div(float(1).add(pow(max(y, 1e-6).div(cv.midIn), -cv.contrast).mul(kk)));
+        return t.mul(cv.whiteOut - cv.blackOut).add(cv.blackOut);
+      };
+      const hash = (p: N) => fract(sin(dot(p, vec2(12.9898, 78.233))).mul(43758.5453));
+      out = Fn(() => {
+        const y = yExposed().add(halBlur.r.mul(C.halationStrength));
+        const v = curve(y).toVar();
+        // Grain: one gaussian value per grain cell (size_w of the width), 4-uniform sum.
+        const cell = floor(uv().mul(screenSize).div(max(screenSize.x.mul(C.grainSize_w), 1)));
+        const s = vec2(this.seed.mul(0.618), this.seed.mul(0.381));
+        const n = hash(cell.add(s)).add(hash(cell.add(s).add(17.3))).add(hash(cell.add(s).add(41.7))).add(hash(cell.add(s).add(73.1))).sub(2).mul(Math.sqrt(3));
+        const w = float(1 - C.grainMidtoneWeight).add(v.mul(float(1).sub(v)).mul(4 * C.grainMidtoneWeight));
+        v.addAssign(n.mul(C.grainSigma).mul(w).mul(this.grainOn));
+        return vec4(vec3(...C.printTone).mul(clamp(v, 0, 1)), 1);
+      })();
+    } else {
+      const srgb = (x: N) => select(x.lessThanEqual(0.0031308), x.mul(12.92), pow(x, 1 / 2.4).mul(1.055).sub(0.055));
+      out = Fn(() => {
+        const x: N = lin.mul(this.exposure).toVar();
+        const m: N = x.div(x.div(COLOUR_MAP.shoulder).add(1)).mul(COLOUR_MAP.gain);
+        const c: N = clamp(m, 0, 1);
+        return vec4(srgb(c.r), srgb(c.g), srgb(c.b), 1);
+      })();
+    }
+    this.outputs.set(k, out);
+    return out;
+  }
+
+  private applyOutput(): void {
+    const node = this.outputFor(this.mode.value > 0.5, this.gtao);
+    if (this.pipeline.outputNode !== node) {
+      this.pipeline.outputNode = node;
+      this.pipeline.needsUpdate = true;
+    }
+  }
+
+  /** GTAO on (high tier) or off. */
+  setAO(on: boolean): void {
+    this.gtao = on;
+    this.applyOutput();
   }
 
   private updateSizes(): void {
@@ -134,6 +194,7 @@ export class PostPass {
 
   setMode(photo: boolean): void {
     this.mode.value = photo ? 1 : 0;
+    this.applyOutput();
   }
 
   /** Exposure for the current mode from the measured key (null before the first readback). */

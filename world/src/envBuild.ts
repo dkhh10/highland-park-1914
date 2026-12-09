@@ -3,16 +3,24 @@
 // world/layout/plant.json, the same function the Blender preview and the packer use. Nothing
 // here is tuned to a particular shell: a corrected plant.json or component asset changes the
 // result without code changes.
+//
+// The dressing (world/layout/dressing_se.json: pipe runs, small pulleys and belts,
+// countershafts, drop cords, the second pipe bench of 1913, coats, barrels, crates, totes) is
+// expanded by expandDressing() (world/src/dressing.ts, the same function the Blender build and
+// the packer call) and drawn as culled instanced sets; it streams in after the first view.
+// The AB set is always drawn, the A and B sets follow the state switch.
 
 import * as THREE from "three/webgpu";
 import plantRaw from "../layout/plant.json";
-import { loadAsset, MANIFEST_BY_ID, piecesAt, type Piece } from "./assets";
+import dressingRaw from "../layout/dressing_se.json";
+import { loadAsset, MANIFEST_BY_ID, piecesAt, type LoadedAsset, type Piece } from "./assets";
 import { CulledInstances, type InstanceOpts } from "./instancing";
 import { lightmapSTArray } from "./lighting/lightmap";
 import { LIGHTING, LIGHTMAP_META, type Lighting } from "./lit/lit";
 import { expandEnvInstances, type Instance } from "./instances";
 import { loadPlant } from "./layout";
 import { plantRotZToWorldQuat, plantScaleToWorld, plantToWorld } from "./frame";
+import { expandDressing, validateDressing, type DressingRules } from "./dressing";
 
 export const SHELL_ID = "env.bldg.shop_se.shell";
 
@@ -42,6 +50,18 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
   const set = expandEnvInstances(plant);
   const ids = Object.keys(set.assets);
   const [shellAsset, ...assets] = await Promise.all([loadAsset(SHELL_ID, errors), ...ids.map((id) => loadAsset(id, errors))]);
+  // Does the lightmap file belong to these files (lit/bakeCheck.ts)? Decided before any
+  // material is bound, so a rejected bake never reaches a shader.
+  if (lit) {
+    const loaded: Record<string, string | null> = { [SHELL_ID]: shellAsset?.sha256 ?? null };
+    ids.forEach((id, k) => (loaded[id] = assets[k]?.sha256 ?? null));
+    const shellHasUV2 = !!shellAsset && piecesAt(shellAsset, 0).length > 0 && piecesAt(shellAsset, 0).every((p) => !!p.geometry.getAttribute("uv1"));
+    const r = lit.verifyBake(loaded, shellHasUV2);
+    if (r.status === "rejected") gaps?.push(`lighting: lightmaps not used, everything lit by the probes: ${r.reasons.join("; ")}`);
+    if (r.status === "forced") gaps?.push(`lighting: lightmaps forced although the bake check failed: ${r.reasons.join("; ")}`);
+    if (lit.bakeUsable && !lit.shellBaked) gaps?.push("lighting: the shell's non-floor faces are lit by the probes (no usable shell atlas in the bake)");
+    lit.loadLightmaps("low");
+  }
   const sets: CulledInstances[] = [];
   let n = 0;
   const m = new THREE.Matrix4();
@@ -52,14 +72,14 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
     const list = set.assets[id];
     // Baked instances: per-instance lightmapST in expandEnvInstances order (lightmap.ts).
     let st: Float32Array | null = null;
-    if (lit && LIGHTMAP_META.instances[id]) {
+    if (lit?.bakeUsable && LIGHTMAP_META.instances[id]) {
       try {
         st = lightmapSTArray(LIGHTMAP_META, id, list.length);
       } catch (e) {
         gaps?.push(`lighting: ${(e as Error).message}; ${id} lit by the probes`);
       }
     }
-    const opts: InstanceOpts = { castShadow: true, receiveShadow: true };
+    const opts: InstanceOpts = {};
     if (lit && st) Object.assign(opts, { attr4: "lightmapST", materialFor: (p: Piece) => lit.bind(p.material, "inst") });
     const inst = new CulledInstances(a, parent, `env.${id}`, opts);
     list.forEach((i, j) => inst.add(instanceMatrix(i, m), undefined, st ? st.subarray(j * 4, j * 4 + 4) : undefined));
@@ -71,15 +91,15 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
   const shell: THREE.Object3D[] = [];
   if (shellAsset) {
     for (const p of piecesAt(shellAsset, 0)) {
-      // Shell: floor faces take the planar floor lightmap; its own atlas covers 0.4 % (gap), so
-      // the other faces take the probes.
+      // Shell: floor faces take the planar floor lightmap, the other faces the shell atlas when
+      // the bake has a usable one, else the probes (lit.ts "floor" mode).
       const mat = lit ? lit.bind(p.material, "floor") : p.material;
       const mesh = new THREE.Mesh(p.geometry, mat);
       mesh.name = `env.shell|${p.name}`;
       mesh.matrixAutoUpdate = false;
       mesh.matrix.copy(p.local);
       mesh.receiveShadow = true;
-      mesh.castShadow = !/glass/i.test(p.material.name);
+      mesh.castShadow = false; // floor and far walls: nothing for the near-field key light to cast
       parent.add(mesh);
       shell.push(mesh);
     }
@@ -87,4 +107,71 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
   const bb = MANIFEST_BY_ID[SHELL_ID]?.bbox_m;
   const bounds = bb && !Array.isArray(bb) ? { min: [bb.min[0], bb.min[2]] as [number, number], max: [bb.max[0], bb.max[2]] as [number, number] } : null;
   return { sets, shell, bounds, instances: n };
+}
+
+export interface DressingResult {
+  /** Culled sets by state tag ("AB" always drawn, "A" and "B" with their state). */
+  sets: { tag: "AB" | "A" | "B"; set: CulledInstances }[];
+  instances: Record<"AB" | "A" | "B", number>;
+  /** Shows the A or B set; AB stays. */
+  setState(state: "A" | "B"): void;
+  /**
+   * Low tier: sets of at most CLUTTER_MAX instances (scattered clutter: barrels, crates, coats,
+   * cords, totes) are not drawn; each costs one draw call per piece for a handful of objects.
+   */
+  setLowTier(low: boolean): void;
+}
+
+export const CLUTTER_MAX = 8;
+
+/**
+ * The dressing of world/layout/dressing_se.json as culled instanced sets: env.* assets under
+ * `envParent`, mach.* and prop.* under `machParent` (world_scene.md §5 classes). Missing assets
+ * are reported in `errors` and skipped; the rest is drawn.
+ */
+export async function buildDressing(envParent: THREE.Object3D, machParent: THREE.Object3D, errors: string[], gaps?: string[]): Promise<DressingResult> {
+  const v = validateDressing(dressingRaw);
+  if (v.length) gaps?.push(`dressing_se.json: ${v.join("; ")}`);
+  const ds = expandDressing(loadPlant(plantRaw), dressingRaw as unknown as DressingRules);
+  const ids = [...new Set((["AB", "A", "B"] as const).flatMap((t) => Object.keys(ds.byState[t])))];
+  const loaded = await Promise.all(ids.map((id) => loadAsset(id, errors)));
+  const A: Record<string, LoadedAsset> = {};
+  ids.forEach((id, k) => {
+    if (loaded[k]) A[id] = loaded[k]!;
+  });
+  const out: DressingResult["sets"] = [];
+  const count: DressingResult["instances"] = { AB: 0, A: 0, B: 0 };
+  const m = new THREE.Matrix4();
+  for (const tag of ["AB", "A", "B"] as const) {
+    for (const [id, list] of Object.entries(ds.byState[tag])) {
+      const a = A[id];
+      if (!a) {
+        gaps?.push(`dressing asset ${id} missing (${list.length} placements not drawn)`);
+        continue;
+      }
+      if (!list.length) continue;
+      const parent = id.startsWith("env.") ? envParent : machParent;
+      const set = new CulledInstances(a, parent, `dress.${tag}.${id}`);
+      for (const i of list) set.add(instanceMatrix(i, m));
+      out.push({ tag, set });
+      count[tag] += list.length;
+    }
+  }
+  let st: "A" | "B" = "B";
+  let low = false;
+  const apply = () => {
+    for (const s of out) s.set.enabled = (s.tag === "AB" || s.tag === st) && !(low && s.set.size <= CLUTTER_MAX);
+  };
+  return {
+    sets: out,
+    instances: count,
+    setState(state) {
+      st = state;
+      apply();
+    },
+    setLowTier(l) {
+      low = l;
+      apply();
+    },
+  };
 }

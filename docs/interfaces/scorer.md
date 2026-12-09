@@ -24,6 +24,10 @@ Status: v0.3 (2026-12-09; v0.2 earlier the same day; v0.1 Phase 1). Owner: chief
 6. **Round numbering** counts only `round-NN.md` and `round-NN.scores.json`, so the critic's
    inputs for the coming round (`round-NN.visual.json`, `round-NN.blindkey.json`) do not
    allocate it.
+7. **Check 6 trust rule (D012, later the same day):** competing load (CPU of processes outside
+   the run's own process tree) replaces the 1-minute load average; threshold 4.0 cores from a
+   short experiment (section "Check 6"); the scorer waits for its own children to exit before the
+   run; raw schema `hp-check6-perf/2`. Budgets unchanged.
 
 ## Changes in v0.2
 
@@ -207,11 +211,86 @@ measured is not met.
   frame-time distribution shows the cap: median frame time within 0.5 ms of 1000/60 ms and at
   most 1 % of frames shorter than 0.9 x 1000/60 ms; the report says so. Otherwise the budget
   is applied as written (≥ 60.0). The 98 % rule of the old script is gone.
-- **Untrustworthy:** the scorer recomputes "busy" from the script's raw load samples (peak
-  1-minute load average per core > 0.5). A busy first run: the scorer waits for an idle machine
-  (up to `HP_PERF_IDLE_WAIT_S`, default 600 s) and re-measures once. If the machine does not
-  become idle, or the second run is also busy, the check scores 0 for the round, says why and
-  reports all numbers (and how many budgets they would meet).
+- **Untrustworthy (trust rule revised per D012, schema `hp-check6-perf/2`):** the scorer
+  recomputes "busy" from the script's raw samples of **competing load**: the CPU used by
+  processes outside the run's own process tree, in cores busy, per 5 s interval. The own tree is
+  the scorer process and everything descended from it at the moment of the sample (the
+  measurement script, Vite, the launched Chrome and its helpers, the `ps` used to sample);
+  standalone (`npm run check:perf`) the root is the script's parent. Measured from cumulative
+  CPU time (`ps -A -o pid=,ppid=,time=,comm=` every 5 s; delta of CPU seconds / wall seconds; a
+  process new in a snapshot counts with all its CPU time). `%cpu` is not used: on macOS it is a
+  decaying average over up to a minute and lags like the load average. A run is busy when any
+  interval exceeds **4.0 competing cores** (`BUSY_COMPETING_CORES`, an 8-core M2). The
+  1-minute load average stays in each sample for information only: it counts the run's own
+  browser and lags behind the scorer's preceding simulation runs (D012: an idle scratch run was
+  flagged at 0.63 per core). Each sample also lists the five largest competing processes.
+  A busy first run: the scorer waits for an idle machine (competing load ≤ 4.0 cores over a 10 s
+  window, up to `HP_PERF_IDLE_WAIT_S`, default 600 s) and re-measures once. If the machine does
+  not become idle, or the second run is also busy, the check scores 0 for the round, says why and
+  reports all numbers (and how many budgets they would meet). A result without competing-load
+  samples (for example a `/1` result) cannot show trust and is busy.
+- **Before the run** the scorer waits (up to 120 s) until it has no child processes left: its
+  simulation work (checks 1 to 4 and 7) is synchronous and already finished, and the
+  browser-parity and check 5 browsers must have exited. Not waited for: the `ps` probe and the
+  esbuild transform service that tsx keeps as a direct child for the life of the process (it
+  never exits; it stays own load). The wait is reported (`ownChildrenBeforeRun`).
+- **Limits of the rule.** `ps` sees CPU, not GPU: a GPU-heavy competitor is caught only through
+  the CPU it also uses. Work done for the run by system services outside its tree counts as
+  competing (seen: `MTLCompilerService` compiling Metal shaders, up to about 1 core at page
+  loads; `WindowServer` about 0.3 to 0.5 core with the desktop session open). A process that
+  exits between two samples loses its last partial interval. The run's own Chrome crash handler
+  is re-parented to launchd and counts as competing (it was idle in every run).
+
+### Threshold experiment (2026-12-09, Apple M2, 8 cores, 24 GB; to be confirmed on an idle machine)
+
+`npm run check:perf -- --skip-build --seconds 20` standalone, with n `yes > /dev/null` loops
+started outside the run's tree; desktop tour (tier high, 60x, 1440p, 1200 frames). 1 % low as
+scored (1000 / mean of the slowest 1 %). The machine was shared: other agents ran Blender
+(including a Cycles bake), headless Chrome perf runs and Node work during part of the series,
+and the desktop session (browser, terminals, WindowServer) was open throughout. From the third
+series on, each run started only after competing load stayed ≤ 1.5 cores for three 10 s
+windows; other agents could still start work during a run.
+
+| loops | run | competing cores mean / peak | 1 % low fps | slowest frame ms | other load during the run |
+|---|---|---|---|---|---|
+| 0 | warm | 1.04 / 1.52 | 56.05 | 19.0 | desktop, git |
+| 0 | r1 | 0.96 / 1.52 | 56.15 | 19.6 | desktop only |
+| 0 | r3a | 2.07 / 3.62 | 56.60 | 18.6 | Blender, MTLCompilerService |
+| 0 | r3b | 1.27 / 3.43 | 54.37 | 18.6 | Blender; right after the 12-loop run |
+| 0 | r2 | 1.64 / 4.15 | 51.44 | 25.5 | another agent's Node and headless Chrome |
+| 1 | r1 | 1.61 / 2.85 | 56.76 | 18.2 | MTLCompilerService |
+| 1 | r2 | 4.05 / 6.00 | 56.79 | 17.8 | Blender, another agent's headless Chrome |
+| 2 | r1 | 2.80 / 3.55 | 56.82 | 17.8 | none |
+| 2 | r2 | 4.41 / 5.80 | **15.86** | **487.2**, 86.1 | Blender starting at tour start, another agent's headless Chrome |
+| 4 | r1 | 4.75 / 5.79 | 56.68 | 17.8 | none |
+| 4 | r2 | 5.28 / 6.22 | 56.50 | 17.9 | none |
+| 4 | r4 | 6.25 / 7.62 | 56.92 | 17.9 | Blender (Cycles bake, about 4.5 cores) |
+| 6 | r4a | 6.55 / 7.36 | 56.69 | 18.6 | WhatsApp (about 2 cores) briefly |
+| 6 | r4b | 6.09 / 6.45 | 54.10 | 18.7 | none |
+| 6 | r3 | 6.68 / 7.50 | **31.27** | **79.9**, 57.4, 56.4, 42.8 | Blender |
+| 8 | r3 | 6.99 / 7.64 | 53.40 | 18.8 | none |
+| 12 | r3 | 7.32 / 7.68 | 54.15 | 18.6 | Blender |
+
+Reading. The median was 59.88 fps (the vsync cap) in every run. CPU-only busy loops did not
+move the tail up to 4 loops (56.5 to 56.9 against 56.1 to 56.8 idle). At 6 loops one of two
+runs without other agents' load was unchanged (56.7) and one shifted (54.1); at CPU saturation (8
+and 12 loops) the 1 % low shifted by 2 to 3 fps. Every such shift was uniform (slowest frames
+about 18.5 ms instead of about 17.7 ms), with no hitch. The same uniform shift appeared in the idle run
+right after the 12-loop run, so part of it may be clock or thermal state rather than contention.
+The two runs whose tail moved materially (15.9 and 31.3 fps: single hitches of 43 to 487 ms)
+both had GPU-using competitors (Blender, and in one also another headless Chrome) at a
+competing peak of 5.8 and 7.5 cores; in the first, the competing load stayed between 4.8 and 5.6
+cores during the tour. A threshold taken from the busy loops alone (about 7 cores, CPU
+saturation) would have accepted that run. Because `ps` cannot see GPU use, the threshold is set
+below the lowest competing load at which a hitch was seen, rounded down to half the cores:
+**4.0 cores**. In this table it flags both hitch runs and r2/0 loops (peak 4.15, 1 % low 51.4),
+and passes every run with a competing peak up to 3.62 (all at 54.4 fps or above). It also flags
+eight runs without a hitch: five whose tail did not move (1 loop with Blender and another
+browser; 4 loops three times, once with a Cycles bake; 6 loops once) and three with the uniform
+2 to 3 fps shift (6, 8, 12 loops). Those are re-measured after the idle wait rather than scored:
+the price of a CPU-only proxy for a contention that is partly on the GPU. The threshold is not a budget, and the
+budgets are unchanged. To be confirmed on an idle machine (no other agents) with repeated runs
+at 0, 2, 4 and 6 loops and one controlled GPU competitor.
 
 ## Sensitivities (unscored)
 
