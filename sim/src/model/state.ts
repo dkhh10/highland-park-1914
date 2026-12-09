@@ -4,6 +4,7 @@
 import type { QueueState } from "../engine/queue";
 import type { RngState } from "../engine/prng";
 import type { Command } from "../types";
+import type { BufferDef, StationDef, TransportDef } from "./types";
 
 /** Phases of a job holder (team station or bench worker). Index = accounting slot. */
 export const PHASES = ["work", "done", "idle", "wait_part", "rest"] as const;
@@ -56,6 +57,7 @@ export interface UnitRt {
   co: number; // completed (left the line)
   rep: number; // worker-ms of incomplete work passed on for repair
   inc: number; // incomplete operations
+  rv: number; // routing version at creation (geo.routes index): which operations it gets at which station
 }
 
 export interface Trig {
@@ -102,8 +104,54 @@ export interface SupplyRt {
   refused: number; // delivered quantity that did not fit (never entered the buffer)
 }
 
+/** What a unit of one routing version gets at one station: operations in order, parts consumed. */
+export interface RouteStep {
+  o: string[];
+  c: { buf: number; qty: number }[];
+}
+
+/**
+ * A segment (sim_api.md section 3): a contiguous stretch of one transport between two
+ * positions, with the work positions it carries.
+ *   paced_chain: [startM, startM + lengthM] in line metres; originals are the stations' zones.
+ *   hand_slide:  `places` WIP places in buffer `buf` and/or the stations in `stations`;
+ *                originals are the scenario's WIP buffers.
+ */
+export interface SegmentRt {
+  id: string;
+  tr: number;
+  origin: "original" | "added";
+  status: "open" | "closing";
+  startM: number; // paced_chain, live
+  lengthM: number; // paced_chain
+  places: number; // hand_slide, added: WIP places this segment owns (original: the whole buffer)
+  buf: number; // hand_slide: buffer holding the places, -1 none
+  ownBuf: boolean; // the buffer exists for this segment (removed with it)
+  stations: number[]; // work positions carried, in line order
+  from: number[]; // per carried station: the station its operations came from (-1: original)
+  dest: number[]; // closing: per carried station, the station that takes its operations
+  addedT: number; // -1 = original
+  closingT: number; // -1 = not closing
+}
+
+/**
+ * Live geometry (new in sim v0.4): the parts of the model that segment commands change. The
+ * runtime's model view is {base model, geo.stations, geo.transports, geo.buffers}; indices are
+ * stable (removed entries are flagged, never spliced out), so holders, queues and logs keep
+ * their meaning.
+ */
+export interface GeoState {
+  version: number; // +1 on every geometry or routing change; layout() reports it
+  stations: StationDef[];
+  transports: TransportDef[];
+  buffers: BufferDef[];
+  routes: RouteStep[][]; // routes[v][stationIdx]; a unit uses routes[unit.rv]
+  segments: SegmentRt[]; // open and closing segments (removed ones are dropped)
+  segSeq: number;
+}
+
 export interface SimState {
-  schema: "simstate/0.1";
+  schema: "simstate/0.2";
   now: number;
   seed: number;
   q: QueueState;
@@ -125,6 +173,21 @@ export interface SimState {
   cmds: (Command & { t: number })[];
   /** Change logs keep entries from this time on (log retention option); 0 = everything. */
   logFloor: number;
+  geo: GeoState;
+}
+
+const NO_STEP: RouteStep = { o: [], c: [] };
+
+/** The route step of unit u at station si (empty if the station did not exist in its routing version). */
+export function routeStep(s: SimState, u: number, si: number): RouteStep {
+  const r = s.geo.routes[s.units[u].rv];
+  return si < r.length ? r[si] : NO_STEP;
+}
+
+/** The latest route step of station si (what a unit created now gets there). */
+export function currentStep(s: SimState, si: number): RouteStep {
+  const r = s.geo.routes[s.geo.routes.length - 1];
+  return si < r.length ? r[si] : NO_STEP;
 }
 
 export function newJob(): Job {

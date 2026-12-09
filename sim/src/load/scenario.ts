@@ -192,6 +192,7 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
   const transports: TransportDef[] = [];
   const trMaxMen: (number | undefined)[] = [];
   const trZones: ({ start: number; length: number } | null)[] = [];
+  const trSides: (number[] | null)[] = [];
   const trRaw = arr(scn.transport, "transport");
   trRaw.forEach((t, i) => {
     const w = `transport[${i}]`;
@@ -207,8 +208,27 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     else entryBuf = bufIdx(t.entry.buffer, `${w}.entry.buffer`, "parts");
     const def: TransportDef = {
       id: tid, idx: transports.length, kind: kind as TransportDef["kind"], stations: [], entryBuf,
-      speedMps: 0, pitchM: 0, lengthM: 0, policy: null, toleranceM: 0, fallback: null, repair: -1, pushOp: null,
+      speedMps: 0, pitchM: 0, lengthM: 0, policy: null, toleranceM: 0, fallback: null, repair: -1, pushOp: null, sideParam: null,
     };
+    // optional: side of the line each work station's man works from (a list parameter, one entry
+    // per work station in line order; categorical, so no unit conversion). View data only.
+    trSides.push(null);
+    if (t.sides !== undefined) {
+      if (kind === "bench") err(`${w}.sides: not used on a bench line`);
+      else if (!isObj(t.sides) || typeof t.sides.param !== "string" || Object.keys(t.sides).length !== 1) err(`${w}.sides: expected {"param": id} of a list parameter`);
+      else {
+        const pid = t.sides.param;
+        if (!used.includes(pid)) used.push(pid);
+        const p = index[pid];
+        if (!p) refErr(pid, `${w}.sides: unknown parameter id "${pid}"`);
+        else if (p.kind === "gap") refErr(pid, `${w}.sides: parameter "${pid}" is kind "gap" in ${p.file}`);
+        else if (!Array.isArray(p.value) || !p.value.every((x) => Number.isInteger(x) && (x as number) >= 1)) err(`${w}.sides: parameter "${pid}" must be a list of integers >= 1 (side per station)`);
+        else {
+          def.sideParam = pid;
+          trSides[trSides.length - 1] = p.value as number[];
+        }
+      }
+    }
     // Team divisor cap for every team station of this line (a station may override it).
     trMaxMen.push(t.maxEffectiveMen === undefined ? undefined : num(t.maxEffectiveMen, "count", `${w}.maxEffectiveMen`, posInt));
     if (kind === "bench" && t.maxEffectiveMen !== undefined) err(`${w}.maxEffectiveMen: not used on a bench line (one man per unit)`);
@@ -289,7 +309,7 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
       id: sid, idx: stations.length, line: ti, ops: opIds,
       workers: num(s.workers, "count", `${w}.workers`, nonNegInt),
       mode, maxMen,
-      role, atM: 0, zoneM: 0, consumes: [],
+      role, atM: 0, zoneM: 0, consumes: [], side: null, sideParam: null,
     };
     if (tr?.kind === "paced_chain" && role === "work" && trZones[ti]) {
       if (pos.at !== undefined || pos.zone !== undefined) err(`${w}.position: at/zone are set by the line's "zones" layout; remove them`);
@@ -330,6 +350,14 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
       });
     }
     if (t.pushOp) for (const si of t.stations.slice(0, -1)) stations[si].ops = [...stations[si].ops, t.pushOp];
+    const sides = trSides[t.idx];
+    if (sides) {
+      if (sides.length !== t.stations.length) err(`transport "${t.id}".sides: parameter "${t.sideParam}" lists ${sides.length} sides for ${t.stations.length} work stations`);
+      else t.stations.forEach((si, k) => {
+        stations[si].side = sides[k];
+        stations[si].sideParam = t.sideParam;
+      });
+    }
   }
 
   for (const t of transports) {

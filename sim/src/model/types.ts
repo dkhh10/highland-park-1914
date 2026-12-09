@@ -16,6 +16,14 @@ export interface StationDef {
   atM: number; // paced_chain: start of the work zone along the line (m)
   zoneM: number; // paced_chain: length of the work zone (m)
   consumes: { buf: number; qty: number }[];
+  /** Side of the line the man works from (1 or 2, from the transport's `sides` list parameter); null = not stated. */
+  side: number | null;
+  /** Parameter id the side was read from (with the station's ordinal as index), null if none. */
+  sideParam: string | null;
+  /** Live geometry only (SimState.geo): the station was removed by removeSegment (index kept stable). */
+  removed?: boolean;
+  /** Live geometry only: id of the added segment that carries this station. */
+  segment?: string;
 }
 
 export interface TransportDef {
@@ -32,6 +40,7 @@ export interface TransportDef {
   fallback: IncompletePolicy | null;
   repair: number; // station index or -1
   pushOp: string | null; // hand_slide: op id of the push to the next position (after every station but the last)
+  sideParam: string | null; // list parameter giving each work station's side, in line order
 }
 
 export interface BufferDef {
@@ -42,6 +51,8 @@ export interface BufferDef {
   capacity: number;
   initial: number;
   between: [number, number] | null; // wip: [upstream station, downstream station]
+  /** Live geometry only (SimState.geo): the buffer was removed by removeSegment (index kept stable). */
+  removed?: boolean;
 }
 
 export interface SupplyDef {

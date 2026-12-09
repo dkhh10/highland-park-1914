@@ -65,6 +65,9 @@
       },
       "maxEffectiveMen": {
         "param": "magneto.B.station.max_effective_men"
+      },
+      "sides": {
+        "param": "magneto.B_early.stations.side_18"
       }
     }
   ],
