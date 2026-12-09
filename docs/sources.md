@@ -404,6 +404,16 @@ Added 2026-12-09 (historian run: flywheel outside diameter, conflict F1; report
   starter ring gear, which the 1913/14 wheel did not have). No diameter or bolt circle given.
   Confidence: medium for the 1922 arrangement; low as evidence for 1913/14.
 
+## Modern assets (not historical evidence)
+
+- **S159 MakeHuman base mesh hm08 and macro targets** (male young/old, universal
+  muscle/weight, height). makehumancommunity/makehuman, branch master, `makehuman/data`;
+  fetched 2026-12-09 by `world/tools/fetch_makehuman.sh`. Licence CC0 1.0 (LICENSE.md
+  sec. C; LICENSE.ASSETS.md; per-file headers "released as CC0 in september 2020").
+  Download approved by the owner on 2026-12-09. Use: worker body geometry and body
+  variety only; MakeHuman's skeleton, weights and code are not used. Confidence: high
+  (licence). Body mixes per type are estimates.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
