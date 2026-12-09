@@ -21,6 +21,8 @@ import { Lighting } from "../../world/src/lit/lit";
 import { buildGeometry } from "../../world/src/lineLayout";
 import { FrameStats, prof } from "../../world/src/perf";
 import { MATCHED_CAMERAS } from "../../world/src/cameras";
+import { Vector2 as THREE_Vector2 } from "three/webgpu";
+import { runPerf } from "./perfrun";
 
 // readyMs: sim loaded and UI interactive; builtMs: the first scenario's assets placed in the world.
 const timing = { readyMs: null as number | null, firstFrameMs: null as number | null, builtMs: null as number | null };
@@ -306,6 +308,16 @@ async function main(): Promise<void> {
     }
     if (url.photo) actions.setOverlay("photo1914", true);
     timing.readyMs = performance.now();
+    // On-device performance run (docs/qa/phone_run.md): ?perf=1[&perfSeconds=60].
+    const q = new URLSearchParams(location.search);
+    if (q.get("perf") === "1") {
+      const secs = Number(q.get("perfSeconds"));
+      const size = new THREE_Vector2();
+      void runPerf(
+        { actions, timing, loadStage: () => world.loadStage, canvasSize: () => (renderer.getDrawingBufferSize(size), [size.x, size.y]) },
+        Number.isFinite(secs) && secs >= 5 ? Math.min(secs, 300) : 60,
+      );
+    }
   } catch (e) {
     S.load.value = { ...S.load.value, phase: "failed", errors: [...S.load.value.errors, (e as Error).message] };
     console.error(e);
