@@ -1,9 +1,9 @@
 // Entry point: renderer, world, simulation worker, store wiring, panels and test hooks.
 
-import { render } from "preact";
+import { options, render } from "preact";
 import { effect } from "@preact/signals";
 import { spawnSimWorker } from "../../sim/worker/spawn";
-import type { Layout } from "../../sim/src/index";
+import type { KpiReport, Layout } from "../../sim/src/index";
 import { SimDriver } from "./simdriver";
 import { S, live, notify, setInspectorBuilder, shiftClock } from "./store";
 import { createActions, SPEED_PRESETS } from "./actions";
@@ -19,11 +19,17 @@ import { createRenderer, defaultTier } from "../../world/src/renderer";
 import { World } from "../../world/src/world";
 import { Lighting } from "../../world/src/lit/lit";
 import { buildGeometry } from "../../world/src/lineLayout";
-import { FrameStats } from "../../world/src/perf";
+import { FrameStats, prof } from "../../world/src/perf";
 import { MATCHED_CAMERAS } from "../../world/src/cameras";
+import { Vector2 as THREE_Vector2 } from "three/webgpu";
+import { runPerf } from "./perfrun";
 
 // readyMs: sim loaded and UI interactive; builtMs: the first scenario's assets placed in the world.
 const timing = { readyMs: null as number | null, firstFrameMs: null as number | null, builtMs: null as number | null };
+
+// Panel re-renders (Preact batches them into a microtask after a store change) count in the
+// frame profile as "ui.render": they run between frames, outside the animation callback.
+options.debounceRendering = (cb: () => void) => queueMicrotask(() => prof.time("ui.render", cb));
 
 async function main(): Promise<void> {
   const url = readUrl();
@@ -40,7 +46,8 @@ async function main(): Promise<void> {
   S.quality.value = { tier, renderer: backend };
   // ?lightmaps=unverified (debugging the lighting data only): draw a bake that fails its check.
   if (new URLSearchParams(location.search).get("lightmaps") === "unverified") Lighting.forceUnverified = true;
-  const world = new World(renderer, canvas);
+  if (new URLSearchParams(location.search).get("warm") === "0") World.warmOff = true; // diagnosis A/B only
+  const world = new World(renderer, canvas, tier);
   world.applyTier(tier);
   if (import.meta.env.DEV) (window as unknown as { __hpWorld: World }).__hpWorld = world; // dev server only (debugging)
   const frames = new FrameStats();
@@ -95,14 +102,35 @@ async function main(): Promise<void> {
       if (e.fresh && e.status !== "open") notify(e.status === "closing" ? `Segment ${e.segment} is closing: no new units enter it; it goes once the units on it have passed.` : `Segment ${e.segment} removed at ${(e.t / 60000).toFixed(1)} min; the line is redrawn.`, "info");
     },
     onView(view, now) {
+      const t0 = performance.now();
       live.view.value = view;
       viewWall = performance.now();
       S.time.value = { ...S.time.value, simMs: now, clock: clockOf(now) };
+      prof.add("msg.view", performance.now() - t0);
+      prof.add("msg.n", 1);
     },
     onTime(now, furthest, minMs) {
+      const t0 = performance.now();
       S.time.value = { ...S.time.value, simMs: now, clock: clockOf(now), scrub: { minMs, maxMs: furthest } };
+      prof.add("msg.time", performance.now() - t0);
     },
     onKpis(report, window) {
+      const t0 = performance.now();
+      try {
+        onKpis(report, window);
+      } finally {
+        prof.add("msg.kpis", performance.now() - t0);
+        prof.add("msg.n", 1);
+      }
+    },
+    onCommands(commands) {
+      S.whatIf.value = { ...S.whatIf.value, commands: [...commands], dirty: commands.length > 0 };
+    },
+    onError(where, message) {
+      notify(`${where}: ${message}`, "error");
+    },
+  });
+  function onKpis(report: KpiReport | null, window: KpiReport | null): void {
       const k = S.kpi.value;
       const src = window ?? report;
       if (!src) {
@@ -114,14 +142,7 @@ async function main(): Promise<void> {
         ? [...(src.windowMs[1] < (last?.t ?? 0) ? [] : k.history), { t: src.windowMs[1], perHour: src.throughput.perHour, wip: src.wip.mean, labourMinPerUnit: src.labourMinPerUnit, bottleneck: bottleneckId(src.bottleneck) }].slice(-240)
         : k.history;
       S.kpi.value = { ...k, report, window, history };
-    },
-    onCommands(commands) {
-      S.whatIf.value = { ...S.whatIf.value, commands: [...commands], dirty: commands.length > 0 };
-    },
-    onError(where, message) {
-      notify(`${where}: ${message}`, "error");
-    },
-  });
+  }
   driver.windowMin = S.kpi.value.windowMin;
 
   const actions = createActions(driver, {
@@ -221,27 +242,62 @@ async function main(): Promise<void> {
   let last = performance.now();
   let lastCamSync = 0;
   let lastUrl = 0;
+  // Streaming indicator: later content (bodies, lightmaps, dressing, the load-time warm-up of
+  // materials) still arriving after the first view; the frame rate is not representative yet.
+  const streamEl = document.createElement("div");
+  streamEl.setAttribute("data-testid", "load-streaming");
+  streamEl.textContent = "Loading detail…";
+  streamEl.style.cssText = "position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:50;padding:3px 10px;border-radius:10px;background:rgba(20,18,14,0.7);color:#eadfc8;font:12px system-ui,sans-serif;pointer-events:none;display:none;";
+  document.body.appendChild(streamEl);
+  let lastStream = 0;
+  const pipes = (renderer as unknown as { _pipelines?: { caches: Map<unknown, unknown>; programs: { vertex: Map<unknown, unknown>; fragment: Map<unknown, unknown> } } })._pipelines;
+  const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+  let lastPipes = 0;
+  let lastProgs = 0;
+  let lastHeap = 0;
   renderer.setAnimationLoop(() => {
     const now = performance.now();
     const dt = (now - last) / 1000;
     last = now;
-    frames.mark(now);
-    driver.tick(dt);
+    const fdt = frames.mark(now);
+    prof.commit(now, fdt);
+    prof.time("sim.tick", () => driver.tick(dt));
     const view = live.view.value;
     const running = S.time.value.running;
     const speed = S.time.value.speed;
     const vt = view ? view.t : 0;
     const T = running ? Math.min(Math.max(driver.target, vt), vt + (now - viewWall) * speed) : vt;
-    world.rig.update(dt);
+    prof.time("rig", () => world.rig.update(dt));
     world.update({ view, t: T, speed, running, dt, unitOps: driver.unitOps });
     world.render();
-    world.updateLabels(window.innerWidth, window.innerHeight);
-    frames.markWork(performance.now() - now);
+    prof.time("labels", () => world.updateLabels(window.innerWidth, window.innerHeight));
+    const work = performance.now() - now;
+    frames.markWork(work);
+    prof.add("work", work);
+    if (pipes) {
+      const p = pipes.caches.size;
+      const g = pipes.programs.vertex.size + pipes.programs.fragment.size;
+      prof.add("new.pipelines", p - lastPipes);
+      prof.add("new.programs", g - lastProgs);
+      lastPipes = p;
+      lastProgs = g;
+    }
+    if (mem) {
+      const h = mem.usedJSHeapSize;
+      prof.add("heapMB", h / 2 ** 20);
+      if (h < lastHeap) prof.add("heap.dropMB", (lastHeap - h) / 2 ** 20);
+      lastHeap = h;
+    }
     if (timing.firstFrameMs === null && S.load.value.phase === "ready" && view) timing.firstFrameMs = now;
     if (now - lastCamSync > 150) {
       lastCamSync = now;
       const p = world.rig.position;
       S.camera.value = { ...S.camera.value, mode: world.rig.mode, position: [+p.x.toFixed(3), +p.y.toFixed(3), +p.z.toFixed(3)], yaw: +world.rig.yaw.toFixed(4), pitch: +world.rig.pitch.toFixed(4) };
+    }
+    if (now - lastStream > 250) {
+      lastStream = now;
+      const show = S.load.value.phase === "ready" && world.loadStage === "streaming" && !document.body.classList.contains("render-mode");
+      if ((streamEl.style.display !== "none") !== show) streamEl.style.display = show ? "block" : "none";
     }
     if (now - lastUrl > 2000 && S.load.value.phase === "ready") {
       lastUrl = now;
@@ -266,6 +322,16 @@ async function main(): Promise<void> {
     }
     if (url.photo) actions.setOverlay("photo1914", true);
     timing.readyMs = performance.now();
+    // On-device performance run (docs/qa/phone_run.md): ?perf=1[&perfSeconds=60].
+    const q = new URLSearchParams(location.search);
+    if (q.get("perf") === "1") {
+      const secs = Number(q.get("perfSeconds"));
+      const size = new THREE_Vector2();
+      void runPerf(
+        { actions, timing, loadStage: () => world.loadStage, canvasSize: () => (renderer.getDrawingBufferSize(size), [size.x, size.y]) },
+        Number.isFinite(secs) && secs >= 5 ? Math.min(secs, 300) : 60,
+      );
+    }
   } catch (e) {
     S.load.value = { ...S.load.value, phase: "failed", errors: [...S.load.value.errors, (e as Error).message] };
     console.error(e);

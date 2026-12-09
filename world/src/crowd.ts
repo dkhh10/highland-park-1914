@@ -30,6 +30,7 @@ import { decodeWorker, type VariantTables, type WorkerLook } from "./workerVaria
 import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
 import { gltfName, loadAsset, piecesAt, type LoadedAsset } from "./assets";
 import { clothingAlbedoMax } from "./lit/litConstants";
+import { prof } from "./perf";
 
 /** Linear albedo ceiling for clothing and every look colour (litConstants.ts clothingAlbedoMax). */
 const ALBEDO_MAX = clothingAlbedoMax();
@@ -298,10 +299,34 @@ export class Crowd {
     for (const b of Object.keys(CLIPS.bodies)) need[b] ??= 0;
     const order = Object.keys(need).sort((a, b) => need[b] - need[a]);
     this.loading ??= (async () => {
+      // Tools first (small): their instanced and near-camera meshes join the load-time warm-up.
+      for (const id of this.clipTools()) this.toolSet(id);
       for (const b of order) await this.loadBody(b);
+      await Promise.all(Object.values(this.toolLoads));
     })();
     return this.loading;
   }
+
+  /** Tool assets any clip can hold (char.worker.anim.json clip props through propAssetFor). */
+  private clipTools(): string[] {
+    const out = new Set<string>();
+    for (const [name, c] of Object.entries(CLIPS.clips)) {
+      const prop = (c as { prop?: string | null }).prop;
+      const id = prop ? this.propAssetFor(prop, name) : null;
+      if (id) out.add(id);
+    }
+    return [...out];
+  }
+
+  /**
+   * Meshes created since the last call that have never been drawn (far bodies, one near man per
+   * body, tool sets and near-tool templates), for the world's load-time warm-up (check 6).
+   */
+  takeWarm(): THREE.Object3D[][] {
+    return this.warmList.splice(0);
+  }
+  private readonly warmList: THREE.Object3D[][] = [];
+  private readonly toolLoads: Record<string, Promise<void>> = {};
 
   get ready(): boolean {
     return Object.values(this.bodies).some((b) => b.ready);
@@ -351,6 +376,18 @@ export class Crowd {
       body.ms = performance.now() - t0;
       body.ready = true;
       this.bodies[id] = body;
+      // Warm-up: both far sets and one near man (its lod0 skinned meshes) per body.
+      const group: THREE.Object3D[] = [body.far[0].mesh, body.far[1].mesh];
+      const man = this.nearMan(body);
+      // Drawn 1 km below the floor until update() first places him (an unused man is hidden).
+      man.root.matrixAutoUpdate = false;
+      man.root.matrix.makeTranslation(0, -1000, 0);
+      man.root.matrixWorldNeedsUpdate = true;
+      man.root.visible = false;
+      man.root.traverse((o) => {
+        if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name.endsWith("_lod0")) group.push(o);
+      });
+      this.warmList.push(group);
       this.stats.loadLog.push({ body: id, ms: Math.round(body.ms), bytes: body.bytes });
     } catch (e) {
       fail((e as Error).message);
@@ -389,6 +426,7 @@ export class Crowd {
   private nearMan(body: Body): NearMan {
     const free = body.nearPool.find((n) => !n.inUse);
     if (free) return free;
+    prof.add("new.nearMan", 1);
     const root = cloneSkinned(body.scene);
     root.name = `crowd.near.${body.id}.${body.nearPool.length}`;
     const mat = new NearCrowdMaterial(this.look);
@@ -419,12 +457,14 @@ export class Crowd {
   private toolSet(propId: string) {
     let t = this.tools[propId];
     if (t) return t;
+    prof.add("new.toolSet", 1);
     t = this.tools[propId] = { set: new THREE.Group(), asset: null, far: [], count: 0, pieces: [] };
     t.set.name = `crowd.tool.${propId}`;
     this.group.add(t.set);
-    void loadAsset(propId, this.toolErrors).then((a) => {
+    this.toolLoads[propId] = loadAsset(propId, this.toolErrors).then((a) => {
       if (!a) return;
       t.asset = a;
+      const group: THREE.Object3D[] = [];
       t.pieces = piecesAt(a, 1).map((p) => ({ geometry: p.geometry, material: p.material, local: p.local }));
       for (const p of t.pieces) {
         const m = new THREE.InstancedMesh(p.geometry, p.material, 64);
@@ -434,7 +474,21 @@ export class Crowd {
         m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         t.set.add(m);
         t.far.push(m);
+        group.push(m);
       }
+      // Near-camera tool meshes (setNearProp: plain meshes of lod0, casting): one hidden template
+      // per piece, only for the warm-up, so a man picking up the tool costs no node build.
+      for (const p of piecesAt(a, 0)) {
+        const m = new THREE.Mesh(p.geometry, p.material);
+        m.name = `crowd.tool.${propId}.warm`;
+        m.castShadow = true;
+        m.visible = false;
+        m.frustumCulled = false;
+        m.position.y = -1000; // drawn only by the warm-up, below the floor
+        t.set.add(m);
+        group.push(m);
+      }
+      this.warmList.push(group);
     });
     return t;
   }
@@ -510,7 +564,10 @@ export class Crowd {
         const clip = body.clips.find((c) => c.name === choice.clip) ?? body.clips.find((c) => c.name === "idle.stand");
         if (clip) {
           let act = man.actions[clip.name];
-          if (!act) act = man.actions[clip.name] = man.mixer.clipAction(clip);
+          if (!act) {
+            prof.add("new.clipAction", 1);
+            act = man.actions[clip.name] = man.mixer.clipAction(clip);
+          }
           if (man.current !== clip.name) {
             if (man.current) man.actions[man.current]?.stop();
             act.play();
@@ -564,6 +621,7 @@ export class Crowd {
     if (man.propId === key) return;
     man.propId = key;
     man.propHolder.clear();
+    prof.add("new.nearProp", 1);
     if (!propAsset) return;
     void loadAsset(propAsset, this.toolErrors).then((a) => {
       if (!a || man.propId !== key) return;

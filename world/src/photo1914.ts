@@ -24,6 +24,7 @@ import { gaussianBlur } from "three/examples/jsm/tsl/display/GaussianBlurNode.js
 import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
 import { COLOUR_MAP, NEAR_FIELD, PHOTO_PARAMS, REC709, photoConstants, type PhotoConstants } from "./photo1914.constants";
 import { gtaoConstants } from "./lit/litConstants";
+import { prof } from "./perf";
 
 type N = any; // TSL node
 
@@ -67,8 +68,9 @@ export class PostPass {
   private gtao = false;
   private readonly outputs = new Map<string, N>();
 
-  constructor(private readonly renderer: THREE.WebGPURenderer, scene: THREE.Scene, private readonly camera: THREE.Camera) {
-    const scenePass = pass(scene, camera);
+  /** `samples`: MSAA of the scene pass (undefined = the renderer's own); fixed for the page's life. */
+  constructor(private readonly renderer: THREE.WebGPURenderer, scene: THREE.Scene, private readonly camera: THREE.Camera, samples?: number) {
+    const scenePass = pass(scene, camera, samples === undefined ? {} : { samples });
     this.colour = scenePass.getTextureNode("output");
     this.depth = scenePass.getTextureNode("depth");
     this.pipeline = new THREE.RenderPipeline(renderer, this.outputFor(false, false));
@@ -254,6 +256,7 @@ export class PostPass {
     this.keyQuad.render(r);
     r.setRenderTarget(prev);
     this.pending = true;
+    prof.add("readback", 1);
     r.readRenderTargetPixelsAsync(this.keyRT, 0, 0, 64, 36)
       .then((px) => {
         const a = px as Float32Array;

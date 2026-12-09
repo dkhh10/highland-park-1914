@@ -6,7 +6,7 @@ import type { KpiReport } from "../../sim/src/index";
 import type { Actions } from "./actions";
 import type { SimDriver } from "./simdriver";
 import { S, getState, type UiState } from "./store";
-import type { FrameStats } from "../../world/src/perf";
+import { prof, type FrameStats } from "../../world/src/perf";
 
 export interface Health {
   consoleErrors: string[];
@@ -29,6 +29,8 @@ export interface HpApi {
   frameTimes(): number[];
   /** CPU ms of the last 600 frame callbacks (not part of ui_state §7; for check 6). */
   frameWork(): number[];
+  /** Per-frame breakdown of the last up to 4096 frames (world/src/perf.ts FrameProfiler; check 6 diagnosis). */
+  frameProfile(last?: number): { cols: string[]; at: number[]; rows: number[][] };
   stateHash(): Promise<string>;
   health(): Health;
   screenOf(kind: "station" | "worker", id: string): [number, number] | null;
@@ -109,6 +111,7 @@ export function installHooks(deps: {
     teleport: (p, yaw, pitch) => deps.actions.teleport(p, yaw, pitch),
     frameTimes: () => deps.frames.times(),
     frameWork: () => deps.frames.workTimes(),
+    frameProfile: (last) => prof.dump(last),
     stateHash: async () => (await deps.driver.stateHash()).hash,
     health: () => ({ consoleErrors: [...consoleErrors], longFrames: deps.frames.longFrames, longFramesAll: deps.frames.longFramesAll, maxFrameMsAll: deps.frames.maxFrameMsAll, frames: deps.frames.frames }),
     screenOf: deps.screenOf,

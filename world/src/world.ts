@@ -27,6 +27,10 @@ import { Lighting, LIGHTMAP_META, pendingTextures } from "./lit/lit";
 import { CLAMPED_ALBEDO } from "./crowd";
 import { Crowd, CLIPS, ANIM_MAP, type CrowdWorker } from "./crowd";
 import { lineKeyFor } from "./workerAnim";
+import { prof } from "./perf";
+
+/** Instance transform of a warm-up draw: 1 km below the floor, outside every view and shadow box. */
+const WARM_FAR = new THREE.Matrix4().makeTranslation(0, -1000, 0);
 
 export type HeatKind = "off" | "utilisation" | "blocked" | "starved";
 export type PickKind = "station" | "worker" | "unit" | "transport" | "buffer";
@@ -226,7 +230,12 @@ export class World {
   /** Contact shadows under the men (all tiers; also in photo renders). */
   private contact!: Instances;
 
-  constructor(private readonly renderer: THREE.WebGPURenderer, canvas: HTMLCanvasElement) {
+  /**
+   * `initialTier`: the tier the page loads with; it fixes the scene pass's multisampling (on for
+   * high and medium, off for low). A later tier switch changes everything else but not MSAA: a new
+   * sample count changes every render context, so every material would be rebuilt at once.
+   */
+  constructor(private readonly renderer: THREE.WebGPURenderer, canvas: HTMLCanvasElement, initialTier: Tier = "high") {
     this.roots = {} as World["roots"];
     for (const k of ["env", "mach", "flow", "crowd", "fx", "light", "dbg"] as const) {
       const g = new THREE.Group();
@@ -247,7 +256,7 @@ export class World {
     this.roots.light.add(this.lit.light, ...this.lit.lampLights, this.lit.flash, this.lit.key, this.lit.key.target);
     renderer.shadowMap.enabled = false;
     renderer.shadowMap.type = THREE.PCFShadowMap; // soft via shadow.radius (PCFSoftShadowMap is gone in WebGPURenderer)
-    this.post = new PostPass(renderer, this.scene, this.rig.camera);
+    this.post = new PostPass(renderer, this.scene, this.rig.camera, tierSettings(initialTier).antialias ? undefined : 0);
     this.dressMach.name = "mach.dressing";
     this.roots.mach.add(this.dressMach);
 
@@ -454,7 +463,8 @@ export class World {
   get loadStage(): "structure" | "streaming" | "complete" {
     if (!this.built) return "structure";
     const lmPending = this.lit.bakeUsable && (["floor", "inst"] as const).some((k) => this.lit.lmState[k] !== "full");
-    const done = !!this.dressing && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending;
+    const warming = this.warmQueue.length > 0;
+    const done = !!this.dressing && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending && !warming;
     return done ? "complete" : "streaming";
   }
 
@@ -644,6 +654,98 @@ export class World {
     this.rig.apply();
   }
 
+  // ---------------------------------------------------------------- load-time warm-up
+
+  /** Objects to draw once, off screen, before their first real use (check 6). */
+  private warmQueue: THREE.Object3D[] = [];
+  /** Warm-up frames and objects drawn, wall ms from the first to the last warm-up frame, slowest warm-up render (ms). */
+  readonly warmStats = { frames: 0, objects: 0, ms: 0, maxRenderMs: 0 };
+  private warmT0 = -1;
+
+  /**
+   * First use of a material on a new object (a unit's next build stage, a LOD level coming into
+   * range, a tool picked up) builds its node material in the frame that draws it: 20 to 40 ms on
+   * the main thread (measured, scorer/ui/perf_profile.ts), and on a cold GPU shader cache a
+   * pipeline compile on top. Every set that can appear is therefore created as soon as its asset
+   * is in, and drawn once with one instance far below the floor during the streaming load stage
+   * (an adaptive number per frame, drawWarm); "complete" waits until the queue is empty. A real draw
+   * (rather than renderer.compileAsync, which built under other cache keys here: the first real
+   * draw still rebuilt) also covers the shadow pass and the post pass's render context.
+   */
+  private pumpWarm(): void {
+    if (World.warmOff) return;
+    const lvl = this.settings.lod.minLevel;
+    for (const s of this.env?.sets ?? []) this.queueWarm(s.prepareLevels(lvl));
+    for (const s of this.staticSets) this.queueWarm(s.prepareLevels(lvl));
+    for (const d of this.dressing?.sets ?? []) this.queueWarm(d.set.prepareLevels(lvl));
+    if (this.built) for (const id of Object.keys(this.stageAssets)) if (!this.stageSets[id]) this.queueWarm(this.stageSet(id)?.meshes ?? []);
+    for (const g of this.crowd.takeWarm()) this.queueWarm(g);
+  }
+
+  private queueWarm(objs: readonly THREE.Object3D[]): void {
+    for (const o of objs) this.warmQueue.push(o);
+  }
+
+  /** Diagnosis only (`?warm=0`, scorer/ui/perf_profile.ts A/B runs): no load-time warm-up. */
+  static warmOff = false;
+
+  /**
+   * Objects drawn in the next warm-up frame, adapted to what the last one cost: a node build costs
+   * 5 to 30 ms per new material key on this Mac, several times that on a slower or busy machine and
+   * on a cold shader cache, and objects sharing a key cost almost nothing. Halved when a warm-up
+   * frame's render took over WARM_HIGH_MS, doubled under WARM_LOW_MS (1 to 32).
+   */
+  private warmPerFrame = 2;
+  private static readonly WARM_HIGH_MS = 30;
+  private static readonly WARM_LOW_MS = 12;
+
+  /** Called after a warm-up frame's render with its duration (ms). */
+  private warmCost(renderMs: number): void {
+    if (renderMs > World.WARM_HIGH_MS) this.warmPerFrame = Math.max(1, this.warmPerFrame >> 1);
+    else if (renderMs < World.WARM_LOW_MS) this.warmPerFrame = Math.min(32, this.warmPerFrame * 2);
+    if (renderMs > this.warmStats.maxRenderMs) this.warmStats.maxRenderMs = Math.round(renderMs);
+  }
+
+  /**
+   * Makes the next warm-up objects drawable for this frame only: instanced meshes get one instance
+   * 1 km below the floor, other meshes (templates kept for this purpose) and their hidden
+   * ancestors are shown. Returns the function that restores what was changed.
+   */
+  private drawWarm(): (() => void) | null {
+    if (!this.warmQueue.length) return null;
+    if (this.warmT0 < 0) this.warmT0 = performance.now();
+    const undo: (() => void)[] = [];
+    for (const o of this.warmQueue.splice(0, this.warmPerFrame)) {
+      if (!o.parent) continue; // disposed meanwhile (scenario rebuild)
+      const m = o as THREE.InstancedMesh;
+      if (m.isInstancedMesh) {
+        const c = m.count;
+        if (c === 0) {
+          m.setMatrixAt(0, WARM_FAR);
+          m.instanceMatrix.needsUpdate = true;
+          m.count = 1;
+        }
+        undo.push(() => {
+          m.count = c;
+        });
+      }
+      for (let x: THREE.Object3D | null = o; x && x !== this.scene; x = x.parent) {
+        if (x.visible) continue;
+        const y = x;
+        y.visible = true;
+        undo.push(() => {
+          y.visible = false;
+        });
+      }
+      this.warmStats.objects++;
+    }
+    this.warmStats.frames++;
+    this.warmStats.ms = Math.round(performance.now() - this.warmT0);
+    return () => {
+      for (const f of undo) f();
+    };
+  }
+
   // ---------------------------------------------------------------- per frame
 
   update(f: FrameInput): void {
@@ -655,13 +757,14 @@ export class World {
     this.lastView = v;
     const mode = motionMode(f.speed);
     const T = mode === "pose" || !v ? (v ? v.t : 0) : f.t;
-    this.updateUnits(v, T, mode, f.unitOps ?? {});
-    this.updateWorkers(v, T, mode);
-    this.updateStock(v);
-    this.updateChain(v, T, mode);
+    prof.time("upd.units", () => this.updateUnits(v, T, mode, f.unitOps ?? {}));
+    prof.time("upd.workers", () => this.updateWorkers(v, T, mode));
+    prof.time("upd.stock", () => this.updateStock(v));
+    prof.time("upd.chain", () => this.updateChain(v, T, mode));
     this.updateHeat();
     this.updateSelection();
-    this.updateCulling();
+    prof.time("upd.cull", () => this.updateCulling());
+    prof.time("warm", () => this.pumpWarm());
   }
 
   private readonly frustum = new THREE.Frustum();
@@ -761,6 +864,7 @@ export class World {
     if (s) return s;
     const a = this.stageAssets[id];
     if (!a) return null;
+    prof.add("new.stageSet", 1);
     return (this.stageSets[id] = new AssetInstances(a, this.lodLevel(), this.roots.flow, `flow.unit.${id}`, 16, { pick: "unit" }));
   }
 
@@ -906,7 +1010,7 @@ export class World {
         // The asset faces +Z; the capsule's forward is -Z.
         list.push({ w: { id: w.id, state: w.state, op: w.op, transport: pos.t.id }, pos: [pos.p[0], 0, pos.p[2]], yaw: pos.yaw + Math.PI, flow: pos.flow });
       }
-      this.crowd.update(list, T, mode, this.animClock, this.rig.camera);
+      prof.time("upd.crowd", () => this.crowd.update(list, T, mode, this.animClock, this.rig.camera));
       const proxy = new Set(this.crowd.proxyIds);
       for (const w of v.workers) {
         if (!proxy.has(w.id)) continue;
@@ -1319,13 +1423,20 @@ export class World {
   render(): void {
     const info = this.renderer.info as unknown as { render: { drawCalls?: number; calls?: number; triangles: number } };
     this.rig.camera.updateMatrixWorld();
-    this.lit.update(this.rig.camera);
+    prof.time("lit", () => this.lit.update(this.rig.camera));
     // Flash: matched-camera renders (that photograph's flash) and the visitor's photo mode (the
     // matched camera's flash, or shop_se.json flash.perCamera.photoMode / flash.default for a
     // free camera, if present); never in the colour view.
     this.lit.setFlash({ matched: this.flashFor, photo: this.photoOn, view: this.matchedId }, this.rig.camera);
     this.lit.uExposure.value = this.post.exposure.value;
-    this.post.render(this.lastDt);
+    const unwarm = this.drawWarm();
+    const r0 = performance.now();
+    prof.time("render", () => this.post.render(this.lastDt));
+    if (unwarm) {
+      unwarm();
+      this.warmCost(performance.now() - r0);
+      prof.add("warm.frame", 1);
+    }
     this.stats.drawCalls = info.render.drawCalls ?? info.render.calls ?? 0;
     this.stats.triangles = info.render.triangles;
   }
@@ -1412,6 +1523,8 @@ export class World {
     cameraPass: { triangles: number; drawCalls: number; castersTriangles: number };
     materials: { bound: Record<string, string>; unbound: string[]; clampedAlbedo: string[] };
     loadStage: "structure" | "streaming" | "complete";
+    /** Load-time warm-up (pumpWarm, drawWarm): frames, objects drawn, ms, slowest warm-up render, objects still queued. */
+    warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number };
     dressing: { state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number> } | null;
     unboundStocks: { asset: string; drawn: string; why: string }[];
   } {
@@ -1445,6 +1558,7 @@ export class World {
       crowd: this.crowd.stats, bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
       materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], clampedAlbedo: [...CLAMPED_ALBEDO] },
       loadStage: this.loadStage,
+      warm: { ...this.warmStats, queued: this.warmQueue.length },
       dressing: this.dressing
         ? { state: this.dressState, instances: { ...this.dressing.instances }, drawn: Object.fromEntries(this.dressing.sets.map((d) => [`${d.tag}:${d.set.asset.id}`, d.set.enabled ? d.set.drawn : 0])) }
         : null,

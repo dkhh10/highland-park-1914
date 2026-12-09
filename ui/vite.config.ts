@@ -23,5 +23,7 @@ export default defineConfig({
     target: "es2022",
     reportCompressedSize: false,
     chunkSizeWarningLimit: 2000,
+    // HP_NO_MINIFY=1: readable function names in CPU profiles (scorer/ui/perf_profile.ts); never for a scored build.
+    minify: process.env.HP_NO_MINIFY ? false : undefined,
   },
 });

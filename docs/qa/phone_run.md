@@ -1,0 +1,72 @@
+# Phone run (check 6 phone budgets)
+
+Check 6 has two phone budgets: the phone loads on a reduced tier, and the phone runs at 30 fps or more. The project cannot measure
+either one by itself: an emulated device is not a phone measurement (D012). This page describes the run the owner makes on a real
+phone. Everything stays on the local network, and nothing is uploaded.
+
+## Two commands (on the Mac, from the repository root)
+
+```sh
+npm run build:ui
+npx vite preview --config ui/vite.config.ts --host 0.0.0.0 --port 4173 --strictPort
+```
+
+The first command builds the production bundle into `dist/ui/`. The second serves that bundle to the local network, and keeps
+serving it until you stop it with Ctrl-C.
+
+To find the Mac's LAN address, run `ipconfig getifaddr en0` (Wi-Fi). The phone must be on the same network.
+
+## URL to open on the phone
+
+```
+http://<mac-lan-ip>:4173/?perf=1
+```
+
+Example: `http://192.168.1.23:4173/?perf=1`.
+
+The following query parameters are optional:
+
+- `&perfSeconds=60`: length of the measured tour, from 5 to 300 s. The default is 60.
+- `&tier=low`: forces a tier. Without it, a phone gets `low` (coarse pointer or small screen, `world/src/renderer.ts`).
+- `&state=A`: the September 1913 state. The default is B, April 1914.
+
+## What the run does
+
+1. It loads the plant. The site's own `?perf=1` mode then waits until the streaming load stage is `complete`: bodies,
+   lightmaps, dressing and the load-time warm-up. It waits at most 120 s.
+2. It switches to the camera tour at 60x with the simulation running and waits 2 s.
+3. It records every animation-frame interval for `perfSeconds` seconds. Keep the screen on and do not touch it during this time.
+4. It shows a box at the top of the screen with a result code, for example:
+
+   ```
+   HP6 | med 59.9 | low1 41.2 | p99 45.0 | max 83ms | long 0 | n 3580 | ready 1.2s | built 2.9s | complete 9.8s | low/webgl2 | 1170x2532
+   ```
+
+   Below the code it shows the device string (screen size, pixel ratio, user agent). The "Copy code and device" button
+   copies both. Read the code back, or photograph the screen.
+
+The fields in the code:
+
+| Field | Meaning |
+|---|---|
+| `med` | Median fps over the measured frames (check 6 definition). |
+| `low1` | 1 % low: 1000 / mean of the slowest 1 % of frames (check 6 definition). |
+| `p99` | 99th-percentile figure. |
+| `max` | Longest frame. |
+| `long` | Frames over 100 ms. |
+| `n` | Frames measured. |
+| `ready`, `built`, `complete` | Seconds from navigation to: UI interactive, first scenario built, streaming load complete. |
+| tier/backend | The tier used, and the backend: `webgpu` or `webgl2`. |
+| last field | Drawing-buffer size in device pixels. |
+
+## Notes
+
+- Safari exposes WebGPU only in a secure context (HTTPS or localhost). On a plain `http://<lan-ip>` page the app falls back to
+  its WebGL2 backend, and the code then says `webgl2`. The checklist's "reduced tier" budget does not depend on the backend.
+  A WebGPU phone figure would need HTTPS on the LAN (a local certificate), which is not set up here.
+- Before the run, close other apps and keep the phone on power if possible. A warm phone throttles. Note the battery state if
+  the figures look low.
+- A desktop proxy of the same tier runs in `npm run check:perf` (`phoneProxy`: 390x844 @2x, CPU 4x throttled, desktop GPU). It
+  is labelled informative and is not a phone measurement.
+- `npx tsx scorer/ui/perf_run_smoke.ts` checks that the mode runs to the end on localhost (in a phone-sized headless Chrome). It
+  is a smoke test, not a measurement.
