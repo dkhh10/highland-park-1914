@@ -1,15 +1,21 @@
 // Check 6 (performance) measurement: loads the production bundle in the system Chrome at
-// 2560x1440, measures load time (unthrottled and with the network throttled to 50 Mbit/s),
-// then flies the camera tour with the simulation running and reports median fps, 1 % low fps
-// (fps at the 99th-percentile frame time), draw calls and triangles per tier and backend.
+// 2560x1440, measures load time (unthrottled and with the network throttled to 50 Mbit/s) and
+// the bytes transferred, then flies the camera tour with the simulation running and records
+// frame times, draw calls and triangles per tier and backend.
 //
-// Usage: npm run check:perf [-- --json <file>] [--skip-build] [--headed] [--seconds 20] [--soak <s>]
-// Numbers are what this machine measured; headless Chrome paces frames to the display rate.
+// Raw measurements only: this file never declares a pass. The scorer compares the figures with
+// the checklist budgets (QA round 04, C4). Machine load is sampled during the run and the run is
+// flagged untrustworthy when the machine was busy (other agents, builds, bakes).
+//
+// Usage: npm run check:perf [-- --json <file>] [--round NN] [--skip-build] [--headed] [--seconds 20] [--soak <s>]
+// Output: always scorer/out/check6_perf.json; --json <file> also; --round NN also docs/qa/round-NN.perf.raw.json.
+// Schema "hp-check6-perf/1" (described at the end of this file).
 
-import { writeFileSync } from "node:fs";
-import { cpus, totalmem } from "node:os";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { cpus, loadavg, totalmem, freemem } from "node:os";
+import { dirname, resolve } from "node:path";
 import type { Page } from "playwright-core";
-import { buildAndServe, launchChrome } from "./harness";
+import { buildAndServe, launchChrome, REPO } from "./harness";
 
 declare const window: any;
 declare const document: any;
@@ -17,10 +23,21 @@ declare const document: any;
 const args = process.argv.slice(2);
 const opt = (k: string) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
 const jsonOut = opt("--json");
+const round = opt("--round");
 const seconds = Number(opt("--seconds") ?? 20);
 if (args.includes("--headed")) process.env.HP_HEADED = "1";
 
-const BUDGET = { medianFps: 60, low1Fps: 45, firstInteractiveS: 8 };
+const CORES = cpus().length;
+/** A run is untrustworthy when the 1-minute load average exceeds this share of the cores at any sample. */
+const BUSY_LOAD_PER_CORE = 0.5;
+const loadSamples: { atS: number; load1: number; load1PerCore: number; freeMemGB: number }[] = [];
+const t0 = Date.now();
+function sampleLoad(): void {
+  const l = loadavg()[0];
+  loadSamples.push({ atS: Math.round((Date.now() - t0) / 1000), load1: +l.toFixed(2), load1PerCore: +(l / CORES).toFixed(3), freeMemGB: +(freemem() / 2 ** 30).toFixed(1) });
+}
+sampleLoad();
+const loadTimer = setInterval(sampleLoad, 5000);
 
 function summary(times: number[]) {
   const s = times.filter((x) => x > 0).sort((a, b) => a - b);
@@ -31,21 +48,72 @@ function summary(times: number[]) {
 }
 
 async function ready(page: Page): Promise<void> {
-  await page.waitForFunction(() => window.__hp?.getState().load.phase === "ready" && window.__hp.timing().navToFirstFrameMs !== null, null, { timeout: 120000 });
+  await page.waitForFunction(() => window.__hp?.getState().load.phase === "ready" && window.__hp.timing().navToFirstFrameMs !== null, null, { timeout: 180000 });
 }
 
-async function loadTime(page: Page, url: string, throttleMbit: number | null): Promise<{ readyMs: number; firstFrameMs: number; worldBuiltMs: number; throttleMbit: number | null }> {
+interface LoadResult {
+  throttleMbit: number | null;
+  latencyMs: number;
+  readyMs: number;
+  firstFrameMs: number;
+  worldBuiltMs: number;
+  /** Bytes on the wire (encoded, CDP Network.loadingFinished) until the world was built, and requests. */
+  transferredBytesAtBuilt: number;
+  requestsAtBuilt: number;
+  /** Bytes until the worker bodies finished loading (progressive, after the world is built). */
+  transferredBytesAtCrowd: number | null;
+  crowdReadyMs: number | null;
+  /** Minimum time the throttled link needs for the bytes counted at world built (bytes x 8 / rate). */
+  minTransferMsAtBuilt: number | null;
+  /** worldBuiltMs >= minTransferMsAtBuilt (a throttled figure below the wire time is not physical). */
+  physicallyConsistent: boolean | null;
+  cacheDisabled: true;
+}
+
+async function loadTime(page: Page, url: string, throttleMbit: number | null): Promise<LoadResult> {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
-  if (throttleMbit) await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 20, downloadThroughput: (throttleMbit * 1e6) / 8, uploadThroughput: (10 * 1e6) / 8 });
+  await cdp.send("Network.clearBrowserCache");
+  const latency = throttleMbit ? 20 : 0;
+  if (throttleMbit) await cdp.send("Network.emulateNetworkConditions", { offline: false, latency, downloadThroughput: (throttleMbit * 1e6) / 8, uploadThroughput: (10 * 1e6) / 8 });
+  let bytes = 0;
+  let requests = 0;
+  cdp.on("Network.loadingFinished", (e: { encodedDataLength: number }) => {
+    bytes += e.encodedDataLength;
+    requests++;
+  });
+  await page.goto("about:blank");
+  bytes = 0;
+  requests = 0;
   await page.goto(url);
   await ready(page);
-  await page.waitForFunction(() => window.__hp.timing().navToWorldBuiltMs !== null, null, { timeout: 180000 });
+  await page.waitForFunction(() => window.__hp.timing().navToWorldBuiltMs !== null, null, { timeout: 300000 });
+  const bytesAtBuilt = bytes;
+  const reqAtBuilt = requests;
   const t = await page.evaluate(() => window.__hp.timing());
+  // Worker bodies load progressively after the world is built.
+  let crowdReadyMs: number | null = null;
+  let bytesAtCrowd: number | null = null;
+  try {
+    await page.waitForFunction(() => {
+      const c = window.__hp.scene().crowd;
+      return c && c.bodiesReady.length + c.bodiesFailed.length >= 5;
+    }, null, { timeout: 300000, polling: 250 });
+    crowdReadyMs = Math.round(await page.evaluate(() => performance.now()));
+    bytesAtCrowd = bytes;
+  } catch {
+    /* crowd not complete within the timeout: left null */
+  }
   if (throttleMbit) await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await cdp.detach();
-  return { readyMs: Math.round(t.navToReadyMs), firstFrameMs: Math.round(t.navToFirstFrameMs), worldBuiltMs: Math.round(t.navToWorldBuiltMs), throttleMbit };
+  const minMs = throttleMbit ? Math.round((bytesAtBuilt * 8) / (throttleMbit * 1e6) * 1000) : null;
+  const built = Math.round(t.navToWorldBuiltMs);
+  return {
+    throttleMbit, latencyMs: latency, readyMs: Math.round(t.navToReadyMs), firstFrameMs: Math.round(t.navToFirstFrameMs), worldBuiltMs: built,
+    transferredBytesAtBuilt: bytesAtBuilt, requestsAtBuilt: reqAtBuilt, transferredBytesAtCrowd: bytesAtCrowd, crowdReadyMs,
+    minTransferMsAtBuilt: minMs, physicallyConsistent: minMs === null ? null : built >= minMs, cacheDisabled: true,
+  };
 }
 
 async function tour(page: Page, speed: number, secs: number) {
@@ -56,25 +124,38 @@ async function tour(page: Page, speed: number, secs: number) {
   await page.waitForTimeout(2000); // warm-up: shader compilation, first snapshots
   const f0 = await page.evaluate(() => window.__hp.health().frames);
   const times: number[] = [];
+  const tris: { info: number; cameraPass: number; drawCalls: number; cameraPassDrawCalls: number }[] = [];
   let seen = f0;
   const end = Date.now() + secs * 1000;
   while (Date.now() < end) {
     await page.waitForTimeout(Math.min(4000, end - Date.now()));
-    const { frames, ft } = await page.evaluate(() => ({ frames: window.__hp.health().frames, ft: window.__hp.frameTimes() as number[] }));
+    const { frames, ft, r, cp } = await page.evaluate(() => ({ frames: window.__hp.health().frames, ft: window.__hp.frameTimes() as number[], r: window.__hp.render(), cp: window.__hp.scene().cameraPass }));
     const n = Math.min(frames - seen, ft.length);
     times.push(...ft.slice(ft.length - n));
     seen = frames;
+    tris.push({ info: r.triangles, cameraPass: cp.triangles, drawCalls: r.drawCalls, cameraPassDrawCalls: cp.drawCalls });
   }
   const work = summary(((await page.evaluate(() => window.__hp.frameWork())) as number[]).map((x) => Math.max(x, 1e-3)));
   const render = await page.evaluate(() => window.__hp.render());
+  const sc = await page.evaluate(() => window.__hp.scene());
   const simNow = await page.evaluate(() => window.__hp.simNow());
   await page.click('[data-testid="time-play"]');
-  return { speed, ...summary(times), cpuMsPerFrameMedian: work.medianMs, cpuMsPerFrameP99: work.p99Ms, drawCalls: render.drawCalls, triangles: render.triangles, backend: render.backend, tier: render.tier, simMinutesAtEnd: +(simNow / 60000).toFixed(1) };
+  const max = (k: keyof (typeof tris)[number]) => Math.max(0, ...tris.map((x) => x[k]));
+  return {
+    speed, ...summary(times), cpuMsPerFrameMedian: work.medianMs, cpuMsPerFrameP99: work.p99Ms, backend: render.backend, tier: render.tier,
+    // renderer.info counts every pass of a frame (camera + shadow map); cameraPass is counted from the scene graph.
+    drawCallsInfoMax: max("drawCalls"), trianglesInfoMax: max("info"), trianglesCameraPassMax: max("cameraPass"), drawCallsCameraPassMax: max("cameraPassDrawCalls"),
+    samples: tris, crowd: { near: sc.crowd.near, far: sc.crowd.far, proxies: sc.crowd.proxies, bodiesReady: sc.crowd.bodiesReady },
+    simMinutesAtEnd: +(simNow / 60000).toFixed(1),
+  };
 }
 
 const served = await buildAndServe({ skipBuild: args.includes("--skip-build") });
 const { browser, how } = await launchChrome();
-const out: Record<string, unknown> = { check: 6, browser: how, machine: `${cpus()[0]?.model ?? "?"}, ${cpus().length} cores, ${Math.round(totalmem() / 2 ** 30)} GB`, viewport: "2560x1440 @1x", bundleBytes: served.bundleBytes, budget: BUDGET };
+const out: Record<string, unknown> = {
+  schema: "hp-check6-perf/1", check: 6, measuredAt: new Date().toISOString(), browser: how,
+  machine: { cpu: cpus()[0]?.model ?? "?", cores: CORES, memGB: Math.round(totalmem() / 2 ** 30) }, viewport: "2560x1440 @1x", bundleBytes: served.bundleBytes,
+};
 try {
   const ctx = await browser.newContext({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
@@ -94,30 +175,43 @@ try {
   out.runs = runs;
   const soak = Number(opt("--soak") ?? 0);
   if (soak > 0) {
-    // Long run at 1000x: main-thread heap growth (snapshot ring, KPI history, instance buffers).
     await page.goto(`${base}&tier=high`);
     await ready(page);
     const heap = () => page.evaluate(() => (performance as any).memory?.usedJSHeapSize ?? null);
     const h0 = await heap();
     const r = await tour(page, 1000, soak);
-    out.soak = { ...r, heapMBStart: h0 && +(h0 / 2 ** 20).toFixed(1), heapMBEnd: (await heap()) && +((await heap()) / 2 ** 20).toFixed(1), note: "main-thread heap only; the worker heap is not visible to performance.memory" };
+    const h1 = await heap();
+    out.soak = { ...r, heapMBStart: h0 && +(h0 / 2 ** 20).toFixed(1), heapMBEnd: h1 && +(h1 / 2 ** 20).toFixed(1), note: "main-thread heap only; the worker heap is not visible to performance.memory" };
   }
-  const desk = (runs as { tier: string; speed: number; backend: string; medianFps: number; low1Fps: number }[]).find((r) => r.tier === "high" && r.speed === 60);
-  const load50 = (out.load as { readyMs: number; throttleMbit: number | null }[]).find((l) => l.throttleMbit === 50);
-  out.desktop = desk;
-  // First interactive view = UI ready AND the first scenario's assets placed (the later of the two).
-  const load50b = load50 as { readyMs: number; worldBuiltMs?: number } | undefined;
-  out.pass = !!desk && desk.medianFps >= BUDGET.medianFps * 0.98 && desk.low1Fps >= BUDGET.low1Fps && !!load50b && Math.max(load50b.readyMs, load50b.worldBuiltMs ?? Infinity) <= BUDGET.firstInteractiveS * 1000;
-  out.notes = [
-    "Measured on the machine that ran this script, Chrome via playwright-core; not a phone measurement (the phone budget needs a real device).",
-    "Headless Chrome paces requestAnimationFrame to the display rate, so the median cannot exceed about 60 fps here.",
-    "Scene: real slice-1 assets (building shell + instanced components, magneto machinery, staged flywheels, uncompressed mach/part/prop glb); workers are still capsule proxies; no textures or lightmaps yet.",
-    "pass uses 98 % of the 60 fps median to allow for vsync jitter of the frame-time measurement.",
-  ];
   await ctx.close();
 } finally {
+  clearInterval(loadTimer);
+  sampleLoad();
   await browser.close();
   await served.close();
 }
-console.log(JSON.stringify(out, null, 2));
-if (jsonOut) writeFileSync(jsonOut, JSON.stringify(out, null, 2));
+const peak = Math.max(...loadSamples.map((s) => s.load1PerCore));
+out.machineLoad = { samples: loadSamples, peakLoad1PerCore: peak, busyThresholdPerCore: BUSY_LOAD_PER_CORE, busy: peak > BUSY_LOAD_PER_CORE };
+out.trustworthy = peak <= BUSY_LOAD_PER_CORE && (out.load as LoadResult[]).every((l) => l.physicallyConsistent !== false);
+out.notes = [
+  "Raw measurements; no pass flag. The scorer applies the checklist budgets.",
+  "Measured on the machine that ran this script, Chrome via playwright-core; not a phone measurement.",
+  "Headless Chrome paces requestAnimationFrame to the display rate, so the median cannot exceed about 60 fps here.",
+  "trianglesInfoMax is renderer.info (camera pass + shadow-map pass); trianglesCameraPassMax counts the camera pass from the scene graph.",
+  "trustworthy is false when the 1-minute load average per core exceeded busyThresholdPerCore at any sample, or a throttled load finished faster than its bytes can cross the link.",
+];
+const text = JSON.stringify(out, null, 2) + "\n";
+console.log(text);
+const targets = [resolve(REPO, "scorer", "out", "check6_perf.json"), ...(jsonOut ? [resolve(jsonOut)] : []), ...(round ? [resolve(REPO, "docs", "qa", `round-${String(round).padStart(2, "0")}.perf.raw.json`)] : [])];
+for (const f of targets) {
+  mkdirSync(dirname(f), { recursive: true });
+  writeFileSync(f, text);
+}
+
+// Schema hp-check6-perf/1:
+// { schema, check: 6, measuredAt, browser, machine: {cpu, cores, memGB}, viewport, bundleBytes,
+//   load: [LoadResult unthrottled, LoadResult 50 Mbit/s],
+//   runs: [{ speed, frames, medianFps, low1Fps, medianMs, p99Ms, maxMs, cpuMsPerFrameMedian, cpuMsPerFrameP99,
+//            backend, tier, drawCallsInfoMax, trianglesInfoMax, trianglesCameraPassMax, drawCallsCameraPassMax,
+//            samples: [...], crowd: {near, far, proxies, bodiesReady}, simMinutesAtEnd }],
+//   soak?, machineLoad: {samples, peakLoad1PerCore, busyThresholdPerCore, busy}, trustworthy, notes }

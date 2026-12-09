@@ -50,17 +50,11 @@ export const S = {
 export const live = {
   layout: signal<Layout | null>(null),
   view: signal<ViewState | null>(null),
-  /** Per-station counts from the sim's op.start / op.end events (see actions.ts). */
-  stationStats: signal<Record<string, StationEventStats>>({}),
+  /** Segment history of this run from the sim's segment.state events (sim_api v0.4), newest last. */
+  segmentLog: signal<{ t: number; segment: string; status: string }[]>([]),
   notices: signal<{ id: number; text: string; level: "info" | "error" }[]>([]),
   devMenu: signal(false),
 };
-
-export interface StationEventStats {
-  done: number;
-  lastCycleMs: number | null;
-  sumCycleMs: number;
-}
 
 // The builder is a signal so the computed re-subscribes once it is installed.
 const inspectorFn = signal<(() => InspectorModel | null) | null>(null);
@@ -94,13 +88,19 @@ export function notify(text: string, level: "info" | "error" = "info", ttlMs = 8
   if (ttlMs > 0) setTimeout(() => (live.notices.value = live.notices.value.filter((n) => n.id !== id)), ttlMs);
 }
 
-export function shiftClock(t: number, shiftMs: number): string {
+/**
+ * Shift clock (ui_state §3 time.clock). With the scenario's shift.startClock (sim_api v0.4,
+ * layout().shiftStartClockMs, a parameter) it is the wall-clock time of day; without it, the
+ * time worked into the shift, labelled as such (the start time is not stated).
+ */
+export function shiftClock(t: number, shiftMs: number, startClockMs: number | null = null): string {
   if (!(shiftMs > 0)) return "";
   const shift = Math.floor(t / shiftMs) + 1;
   const into = t - (shift - 1) * shiftMs;
-  const s = Math.floor(into / 1000);
-  const hh = String(Math.floor(s / 3600)).padStart(2, "0");
-  const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
-  const ss = String(s % 60).padStart(2, "0");
-  return `shift ${shift}, ${hh}:${mm}:${ss} worked`;
+  const hms = (ms: number) => {
+    const s = Math.floor(ms / 1000);
+    return `${String(Math.floor(s / 3600) % 24).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  };
+  if (startClockMs !== null && Number.isFinite(startClockMs)) return `shift ${shift}, ${hms(startClockMs + into)}`;
+  return `shift ${shift}, ${hms(into)} worked`;
 }

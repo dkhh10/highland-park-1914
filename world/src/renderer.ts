@@ -14,13 +14,18 @@ export interface TierSettings {
   antialias: boolean;
   workerDetail: "full" | "reduced";
   maxChainLinks: number;
+  /** Distance LOD and cull bands of the static instanced sets (instancing.ts CulledInstances). */
+  lod: { minLevel: number; lod1M: number; lod2M: number; maxM: number };
+  /** Near-camera skinned workers: how many, within what distance; the rest are GPU-skinned instances. */
+  nearWorkers: number;
+  nearWorkerM: number;
 }
 
 export function tierSettings(tier: Tier): TierSettings {
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-  if (tier === "high") return { pixelRatio: Math.min(dpr, 2), shadows: true, shadowMapSize: 2048, antialias: true, workerDetail: "full", maxChainLinks: 400 };
-  if (tier === "medium") return { pixelRatio: Math.min(dpr, 1.5), shadows: true, shadowMapSize: 1024, antialias: true, workerDetail: "full", maxChainLinks: 200 };
-  return { pixelRatio: Math.min(dpr, 1), shadows: false, shadowMapSize: 512, antialias: false, workerDetail: "reduced", maxChainLinks: 0 };
+  if (tier === "high") return { pixelRatio: Math.min(dpr, 2), shadows: true, shadowMapSize: 2048, antialias: true, workerDetail: "full", maxChainLinks: 400, lod: { minLevel: 0, lod1M: 18, lod2M: 45, maxM: 240 }, nearWorkers: 24, nearWorkerM: 12 };
+  if (tier === "medium") return { pixelRatio: Math.min(dpr, 1.5), shadows: true, shadowMapSize: 1024, antialias: true, workerDetail: "full", maxChainLinks: 200, lod: { minLevel: 0, lod1M: 12, lod2M: 32, maxM: 150 }, nearWorkers: 12, nearWorkerM: 10 };
+  return { pixelRatio: Math.min(dpr, 1), shadows: false, shadowMapSize: 512, antialias: false, workerDetail: "reduced", maxChainLinks: 0, lod: { minLevel: 1, lod1M: 0, lod2M: 18, maxM: 90 }, nearWorkers: 4, nearWorkerM: 6 };
 }
 
 export function defaultTier(backend: Backend): Tier {

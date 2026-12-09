@@ -115,3 +115,101 @@ export class AssetInstances {
   }
 }
 
+/** Distance LOD bands of a tier: level 0 nearer than lod1M, level 1 nearer than lod2M, else level 2; nothing beyond maxM. */
+export interface LodBands {
+  minLevel: number;
+  lod1M: number;
+  lod2M: number;
+  maxM: number;
+}
+
+const sph = new THREE.Sphere();
+const camPos = new THREE.Vector3();
+
+/**
+ * A static instanced set (building components, repeated machinery) with per-instance frustum
+ * culling and distance LOD, recomputed when the camera moves (world_scene.md §11 budgets). One
+ * AssetInstances per LOD level the asset has; an instance goes to the level of its distance band.
+ * Shadow casting follows what is drawn (an instance outside the view casts no shadow).
+ */
+export class CulledInstances {
+  private readonly levels: (AssetInstances | null)[] = [];
+  private readonly mats: THREE.Matrix4[] = [];
+  private readonly centres: THREE.Vector3[] = [];
+  private readonly radii: number[] = [];
+  readonly ids: (string | number)[] = [];
+  private readonly localSphere: THREE.Sphere;
+  private lastKey = "";
+  drawn = 0;
+
+  constructor(readonly asset: LoadedAsset, private readonly parent: THREE.Object3D, readonly name: string, private readonly opts: { castShadow?: boolean; receiveShadow?: boolean; pick?: string } = {}) {
+    const box = new THREE.Box3();
+    const b = new THREE.Box3();
+    for (const p of piecesAt(asset, 0)) {
+      if (!p.geometry.boundingBox) p.geometry.computeBoundingBox();
+      box.union(b.copy(p.geometry.boundingBox!).applyMatrix4(p.local));
+    }
+    this.localSphere = box.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), 1) : box.getBoundingSphere(new THREE.Sphere());
+    for (let l = 0; l < 3; l++) this.levels.push(null);
+  }
+
+  add(m: THREE.Matrix4, id?: string | number): void {
+    this.mats.push(m.clone());
+    const s = sph.copy(this.localSphere).applyMatrix4(m);
+    this.centres.push(s.center.clone());
+    this.radii.push(s.radius);
+    if (id !== undefined) this.ids[this.mats.length - 1] = id;
+    this.lastKey = "";
+  }
+
+  get total(): number {
+    return this.mats.length;
+  }
+
+  private set(level: number): AssetInstances {
+    // Levels the asset does not have fall back to the next finer one (piecesAt), so share sets by actual pieces.
+    let s = this.levels[level];
+    if (!s) s = this.levels[level] = new AssetInstances(this.asset, level, this.parent, `${this.name}@lod${level}`, 16, this.opts);
+    return s;
+  }
+
+  /** Re-buckets the instances when the camera moved, turned or the bands changed. */
+  update(camera: THREE.Camera, frustum: THREE.Frustum, bands: LodBands): void {
+    camPos.setFromMatrixPosition(camera.matrixWorld);
+    const e = camera.matrixWorld.elements;
+    const key = `${camPos.x.toFixed(1)},${camPos.y.toFixed(1)},${camPos.z.toFixed(1)},${e[8].toFixed(3)},${e[9].toFixed(3)},${e[10].toFixed(3)},${(camera as THREE.PerspectiveCamera).fov ?? 0},${bands.minLevel},${bands.lod1M},${bands.lod2M},${bands.maxM}`;
+    if (key === this.lastKey) return;
+    this.lastKey = key;
+    const used = [false, false, false];
+    for (let l = 0; l < 3; l++) this.levels[l]?.begin();
+    let n = 0;
+    for (let i = 0; i < this.mats.length; i++) {
+      const c = this.centres[i];
+      const r = this.radii[i];
+      sph.center.copy(c);
+      sph.radius = r;
+      if (!frustum.intersectsSphere(sph)) continue;
+      const d = Math.max(0, c.distanceTo(camPos) - r);
+      if (d > bands.maxM) continue;
+      const lvl = Math.max(bands.minLevel, d < bands.lod1M ? 0 : d < bands.lod2M ? 1 : 2);
+      used[lvl] = true;
+      this.set(lvl).push(this.mats[i], this.ids[i]);
+      n++;
+    }
+    for (let l = 0; l < 3; l++) if (used[l] || this.levels[l]) this.levels[l]?.end();
+    this.drawn = n;
+  }
+
+  get meshes(): THREE.InstancedMesh[] {
+    return this.levels.flatMap((s) => s?.meshes ?? []);
+  }
+
+  triangles(): number {
+    return this.levels.reduce((a, s) => a + (s ? s.triangles() : 0), 0);
+  }
+
+  dispose(): void {
+    for (const s of this.levels) s?.dispose();
+  }
+}
+

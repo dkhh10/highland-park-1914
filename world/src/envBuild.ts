@@ -7,7 +7,7 @@
 import * as THREE from "three/webgpu";
 import plantRaw from "../layout/plant.json";
 import { loadAsset, MANIFEST_BY_ID, piecesAt } from "./assets";
-import { AssetInstances } from "./instancing";
+import { CulledInstances } from "./instancing";
 import { expandEnvInstances, type Instance } from "./instances";
 import { loadPlant } from "./layout";
 import { plantRotZToWorldQuat, plantScaleToWorld, plantToWorld } from "./frame";
@@ -15,7 +15,7 @@ import { plantRotZToWorldQuat, plantScaleToWorld, plantToWorld } from "./frame";
 export const SHELL_ID = "env.bldg.shop_se.shell";
 
 export interface EnvResult {
-  sets: AssetInstances[];
+  sets: CulledInstances[];
   shell: THREE.Object3D[];
   bounds: { min: [number, number]; max: [number, number] } | null;
   instances: number;
@@ -32,22 +32,20 @@ export function instanceMatrix(i: Instance, out = new THREE.Matrix4()): THREE.Ma
   return out.compose(pos.set(p.x, p.y, p.z), quat.set(q[0], q[1], q[2], q[3]), scl.set(s[0], s[1], s[2]));
 }
 
-export async function buildEnv(parent: THREE.Object3D, level: number, errors: string[]): Promise<EnvResult> {
+export async function buildEnv(parent: THREE.Object3D, errors: string[]): Promise<EnvResult> {
   const plant = loadPlant(plantRaw);
   const set = expandEnvInstances(plant);
   const ids = Object.keys(set.assets);
   const [shellAsset, ...assets] = await Promise.all([loadAsset(SHELL_ID, errors), ...ids.map((id) => loadAsset(id, errors))]);
-  const sets: AssetInstances[] = [];
+  const sets: CulledInstances[] = [];
   let n = 0;
   const m = new THREE.Matrix4();
   ids.forEach((id, k) => {
     const a = assets[k];
     if (!a) return;
     const list = set.assets[id];
-    const inst = new AssetInstances(a, level, parent, `env.${id}`, list.length, { castShadow: true, receiveShadow: true });
-    inst.begin();
-    for (const i of list) inst.push(instanceMatrix(i, m));
-    inst.end();
+    const inst = new CulledInstances(a, parent, `env.${id}`, { castShadow: true, receiveShadow: true });
+    for (const i of list) inst.add(instanceMatrix(i, m));
     sets.push(inst);
     n += list.length;
   });

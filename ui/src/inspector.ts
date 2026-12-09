@@ -1,14 +1,15 @@
 // InspectorModel (ui_state.md §3): what the inspector shows for the selected entity. Every
 // number is a sim input with its kind and resolved source, or a live figure from the sim
 // (view(), kpis() or the sim's own op events). Nothing is computed here that the sim does not
-// report; the only arithmetic is the mean of the sim's op.start→op.end durations per station.
+// report (since sim_api v0.4 the per-station units done and cycle times are KpiReport fields too,
+// so the inspector does no arithmetic on sim figures; it only formats them).
 
 import type { KpiReport, Layout, ViewState } from "../../sim/src/index";
 import type { ParamIndex, ParamKind, ParamRecord } from "./data/params";
 import type { ScenarioJson } from "./data/scenarios";
 import { resolveSource, type ResolvedSource } from "./data/sources";
 import { longWindowLabel } from "./kpidefs";
-import type { StationEventStats, UiState } from "./store";
+import type { UiState } from "./store";
 
 export interface InspectorParam {
   id: string;
@@ -55,13 +56,13 @@ export interface InspectorContext {
   report: KpiReport | null;
   window: KpiReport | null;
   windowMin: number;
-  stats: Record<string, StationEventStats>;
   scenario: ScenarioJson;
   params: ParamIndex;
 }
 
 const pct = (x: number | undefined | null) => (x === undefined || x === null || !Number.isFinite(x) ? "n/a" : `${(x * 100).toFixed(1)} %`);
 const secs = (ms: number | null | undefined) => (ms === null || ms === undefined ? "n/a" : `${(ms / 1000).toFixed(1)} s`);
+const secsS = (s: number | null | undefined) => (s === null || s === undefined ? "n/a" : `${s.toFixed(1)} s`);
 const fmtVal = (v: unknown) => (typeof v === "number" ? String(+v.toFixed(4)) : Array.isArray(v) ? JSON.stringify(v) : String(v));
 
 export function paramView(p: ParamRecord | null, id: string, label: string): InspectorParam {
@@ -99,7 +100,9 @@ function stationLive(ctx: InspectorContext, stationId: string): LiveStat[] {
   const all = ctx.report?.stations.find((s) => s.id === stationId);
   const win = ctx.window?.stations.find((s) => s.id === stationId);
   const sv = ctx.view?.stations.find((s) => s.id === stationId);
-  const ev = ctx.stats[stationId];
+  const ls = ctx.layout.stations.find((s) => s.id === stationId);
+  const seg = ls?.segment ? ctx.view?.segments.find((x) => x.id === ls.segment) : undefined;
+  const both = (a: string, b: string) => `${a} / ${b}`;
   const out: LiveStat[] = [
     { key: "workers", label: "men at station (now / target)", value: sv ? `${sv.workers.length} / ${sv.target}` : "n/a" },
     { key: "utilisation", label: `utilisation (last ${ctx.windowMin} min / ${longWindowLabel(ctx.report)})`, value: `${pct(win?.utilisation)} / ${pct(all?.utilisation)}` },
@@ -107,10 +110,17 @@ function stationLive(ctx: InspectorContext, stationId: string): LiveStat[] {
     { key: "starved", label: "starved share", value: `${pct(win?.starvedShare)} / ${pct(all?.starvedShare)}` },
     { key: "waitPart", label: "waiting for parts", value: `${pct(win?.waitPartShare)} / ${pct(all?.waitPartShare)}` },
     { key: "allowance", label: "personal allowance taken", value: `${pct(win?.allowanceShare)} / ${pct(all?.allowanceShare)}` },
-    { key: "done", label: "operations completed (sim op.end events)", value: ev ? String(ev.done) : "0" },
-    { key: "cycleMean", label: "mean operation duration (op.start to op.end)", value: ev && ev.done > 0 ? secs(ev.sumCycleMs / ev.done) : "n/a" },
-    { key: "cycleLast", label: "last operation duration", value: secs(ev?.lastCycleMs) },
+    // sim_api v0.4 StationKpi: units done, mean and last station cycle (first op start to last op end), computed by the sim.
+    { key: "done", label: `units done here (last ${ctx.windowMin} min / ${longWindowLabel(ctx.report)})`, value: both(win ? String(win.unitsDone) : "n/a", all ? String(all.unitsDone) : "n/a") },
+    { key: "cycleMean", label: "mean station cycle per unit", value: both(secsS(win?.cycleMeanS), secsS(all?.cycleMeanS)) },
+    { key: "cycleLast", label: "last unit's station cycle", value: secsS(win?.cycleLastS ?? all?.cycleLastS) },
   ];
+  if (all && !all.active) out.push({ key: "active", label: "station", value: "removed with its segment (its worker-minutes still count)" });
+  if (ls) {
+    out.push({ key: "side", label: "side of the line (sides parameter)", value: ls.side === null ? "not stated" : `${ls.side}${ls.sideParam ? ` (${ls.sideParam})` : ""}` });
+    if (ls.segment) out.push({ key: "segment", label: "segment", value: `${ls.segment}${seg ? `, ${seg.origin}, ${seg.status}` : ""}` });
+    if (ls.zone) out.push({ key: "zone", label: "work zone on the chain (live)", value: `${ls.zone.startM.toFixed(2)} m to ${ls.zone.endM.toFixed(2)} m` });
+  }
   if (sv) {
     out.push({ key: "current", label: "current operation", value: sv.op ? `${sv.op.id} on unit ${sv.unit ?? "-"}, ${secs(sv.op.startT)} → ${secs(sv.op.endT)}` : "none" });
     if (sv.holdingChain) out.push({ key: "holding", label: "holding the chain", value: "yes" });

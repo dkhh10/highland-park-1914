@@ -13,7 +13,7 @@ import { ParamIndex } from "../src/data/params";
 import { PARAM_TABLES } from "../src/data/scenarios";
 
 const MIN = 60000;
-const quiet: DriverListener = { onLoaded() {}, onView() {}, onTime() {}, onKpis() {}, onStats() {}, onCommands() {}, onError() {} };
+const quiet: DriverListener = { onLoaded() {}, onView() {}, onTime() {}, onKpis() {}, onCommands() {}, onError() {} };
 
 function direct(id: string, until: number, cmds: { atMs: number; command: Command }[]): string {
   const { scenario, params } = scenarioInputs(id);
@@ -72,10 +72,57 @@ describe("SimDriver", () => {
 
   it("a refused command (addSegment) is reported and not recorded", async () => {
     const d = await driver("magneto_A");
-    const r = await d.apply({ type: "addSegment", spec: {} });
+    const r = await d.apply({ type: "addSegment", transport: "no.such.line", after: null });
     expect(r.ok).toBe(false);
     expect(d.commands.length).toBe(0);
   });
+
+  it("segments: the driver re-reads layout() on every geometry version and replays the commands exactly", async () => {
+    const layouts: number[] = [];
+    const segs: string[] = [];
+    const d = new SimDriver(new SimClient(loopbackWorker()), {
+      ...quiet,
+      onGeometry: (l) => layouts.push(l.geometryVersion),
+      onSegment: (e) => segs.push(`${e.segment}:${e.status}`),
+    });
+    await d.load("magneto_B", 1);
+    const len0 = d.layout!.transports[0].lengthM!;
+    await d.stepBy(10 * MIN);
+    const add: Command = { type: "addSegment", transport: "magneto.B.line", after: "magneto.B.s07", length: 3, unit: "ft", stations: [{ id: "magneto.B.new1", ops: ["magneto.B.st07"], from: "magneto.B.s07", workers: 1 }] };
+    expect(await d.apply(add)).toEqual({ ok: true });
+    // Recorded as sent (no id): the sim generated one, which layout() reports.
+    expect((d.commands[0] as { id?: string }).id).toBeUndefined();
+    const id = d.layout!.segments.find((s) => s.origin === "added")!.id;
+    expect(id).toBe("magneto.B.line.seg1");
+    expect(d.layout!.geometryVersion).toBe(1);
+    expect(d.layout!.transports[0].lengthM!).toBeCloseTo(len0 + 3 * 0.3048, 6);
+    expect(d.layout!.stations.some((s) => s.id === "magneto.B.new1")).toBe(true);
+    await d.stepBy(2 * MIN);
+    // An original zone with operations is refused without a take-over station: nothing recorded.
+    const refused = await d.apply({ type: "removeSegment", id: "magneto.B.s03.seg" });
+    expect(refused.ok).toBe(false);
+    expect(d.commands.length).toBe(1);
+    expect((await d.apply({ type: "removeSegment", id })).ok).toBe(true);
+    expect(d.layout!.segments.find((s) => s.id === id)?.status).toBe("closing");
+    await d.stepBy(40 * MIN);
+    expect(d.layout!.segments.some((s) => s.id === id)).toBe(false);
+    expect(d.layout!.transports[0].lengthM!).toBeCloseTo(len0, 6);
+    expect(segs).toEqual([`${id}:open`, `${id}:closing`, `${id}:removed`]);
+    expect(layouts).toEqual([1, 2, 3]);
+    const h = (await d.stateHash()).hash;
+    const strip = (c: Command & { atMs?: number }): Command => {
+      const { atMs: _a, ...r } = c;
+      return r as Command;
+    };
+    expect(d.commands.map((c) => c.atMs)).toEqual([10 * MIN, 12 * MIN]);
+    expect(h).toBe(direct("magneto_B", 52 * MIN, [{ atMs: 10 * MIN, command: strip(d.commands[0]) }, { atMs: 12 * MIN, command: strip(d.commands[1]) }]));
+    // Scrub back across the removal and the addition: layout follows the restored state.
+    await d.scrubTo(11 * MIN);
+    expect(d.layout!.geometryVersion).toBe(1);
+    await d.scrubTo(52 * MIN);
+    expect((await d.stateHash()).hash).toBe(h);
+    expect(d.layout!.geometryVersion).toBe(3);
+  }, 60000);
 });
 
 describe("citations", () => {

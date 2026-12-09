@@ -10,9 +10,10 @@
 declare const window: any;
 declare const document: any;
 
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import type { Page } from "playwright-core";
-import { buildAndServe, launchChrome } from "./harness";
+import { buildAndServe, launchChrome, REPO } from "./harness";
 
 interface CapResult {
   id: string;
@@ -120,6 +121,12 @@ async function panelMatchesSim(page: Page): Promise<{ pass: boolean; detail: str
     ["kpi-throughput-hour.total", k.report.throughput.perHour],
   ];
   for (const s of k.window.stations) pairs.push([`kpi-station-${s.id}`, s.utilisation]);
+  for (const p of k.window.conservation.parts) {
+    pairs.push([`kpi-parts-stock-${p.buffer}.window`, p.inBuffers], [`kpi-parts-arrived-${p.buffer}.window`, p.arrived]);
+  }
+  for (const p of k.report.conservation.parts) {
+    pairs.push([`kpi-parts-stock-${p.buffer}.total`, p.inBuffers], [`kpi-parts-arrived-${p.buffer}.total`, p.arrived]);
+  }
   const bad = pairs.filter(([key, v]) => p[key] !== (v === null || v === undefined ? "" : String(v)));
   return { pass: bad.length === 0, detail: bad.length ? `mismatch: ${bad.map(([k2, v]) => `${k2} panel=${p[k2]} sim=${v}`).join("; ")}` : `${pairs.length} panel figures equal the sim's KpiReport` };
 }
@@ -415,7 +422,9 @@ try {
     const r = await whatIfWithin2Min(page, T0, () => setCtl(page, "whatif-buffer", "magneto.B.buf.flywheel", 5));
     check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? "ok");
     check(c, "simulation state diverges from the no-change run", r.hashBase !== r.hashAfter, `${r.hashBase} vs ${r.hashAfter}`);
-    c.info = { kpiChangedWithin2Min: r.changed.length > 0, changed: r.changed.slice(0, 6) };
+    // Checklist 5: the KPI panel reflects the change within 2 simulated minutes (QA round 04, C3 of the critic's notes).
+    check(c, "KPI panel differs from the no-change run after 2 min", r.changed.length > 0, r.changed.length ? `changed: ${r.changed.slice(0, 6).join(", ")}` : "no panel figure changed within 2 simulated minutes");
+    check(c, "panel equals the sim's KpiReport", r.match.pass, r.match.detail);
   });
 
   await cap("C4e", "What-if: parts delivery", async (c) => {
@@ -423,23 +432,68 @@ try {
     const r = await whatIfWithin2Min(page, T0, () => setCtl(page, "whatif-supply", "magneto.B.supply.flywheel", 0));
     check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? "ok");
     check(c, "simulation state diverges from the no-change run", r.hashBase !== r.hashAfter, `${r.hashBase} vs ${r.hashAfter}`);
-    c.info = { kpiChangedWithin2Min: r.changed.length > 0, changed: r.changed.slice(0, 6) };
+    check(c, "KPI panel differs from the no-change run after 2 min", r.changed.length > 0, r.changed.length ? `changed: ${r.changed.slice(0, 6).join(", ")}` : "no panel figure changed within 2 simulated minutes");
+    check(c, "panel equals the sim's KpiReport", r.match.pass, r.match.detail);
   });
 
-  await cap("C4f", "What-if: add and remove a conveyor segment", async (c) => {
+  await cap("C4f", "What-if: add and remove a conveyor segment (world redrawn from the new layout)", async (c) => {
     await clearWhatIf(page);
-    const n0 = (await hp(page, (h) => h.getState().whatIf.commands.length)) as number;
-    await page.click('[data-testid="whatif-add-segment-apply"]');
-    await idle(page);
-    const s1 = await hp(page, (h) => h.getState().whatIf);
-    check(c, "addSegment accepted by the sim", s1.commands.length === n0 + 1 && !s1.lastError, s1.lastError ?? "accepted");
-    await page.fill('[data-testid="whatif-remove-segment-id"]', "magneto.B.line.seg1");
+    const LINE = "magneto.B.line";
+    const AFTER = "magneto.B.s07";
+    const FT = 0.3048;
+    const sc0 = await hp(page, (h) => h.scene());
+    const L0 = (sc0.transports.find((t: { id: string }) => t.id === LINE)?.lengthM ?? NaN) as number;
+    // Through the visitor's controls: 3 ft of chain after station 7, with a new work position
+    // that takes station 7's last operation, staffed by 1 man.
+    const r = await whatIfWithin2Min(page, T0, async () => {
+      await page.selectOption('[data-testid="whatif-add-segment-transport"]', LINE);
+      await page.selectOption('[data-testid="whatif-add-segment-after"]', AFTER);
+      await page.fill('[data-testid="whatif-add-segment-length"]', "3");
+      await page.selectOption('[data-testid="whatif-add-segment-unit"]', "ft");
+      await page.check('[data-testid="whatif-add-segment-position"]');
+      await page.selectOption('[data-testid="whatif-add-segment-from"]', AFTER);
+      await page.fill('[data-testid="whatif-add-segment-workers"]', "1");
+      await page.click('[data-testid="whatif-add-segment-apply"]');
+    });
+    check(c, "addSegment accepted by the sim", r.commands === 1 && !r.error, r.error ?? "1 command recorded");
+    await page.waitForTimeout(300); // the world rebuild after geometryVersion changed
+    const sc1 = await hp(page, (h) => h.scene());
+    const L1 = (sc1.transports.find((t: { id: string }) => t.id === LINE)?.lengthM ?? NaN) as number;
+    const added = (sc1.added ?? []) as { segment: string; startM: number; endM: number; status: string }[];
+    check(c, "layout geometry version advanced and the world rebuilt from it", sc1.geometryVersion > sc0.geometryVersion && sc1.built, `geometryVersion ${sc0.geometryVersion} -> ${sc1.geometryVersion}`);
+    check(c, "transport drawn 3 ft longer", Math.abs(L1 - L0 - 3 * FT) < 1e-3, `length ${L0.toFixed(4)} -> ${L1.toFixed(4)} m (expected +${(3 * FT).toFixed(4)})`);
+    check(c, "added stretch drawn at its place", added.length === 1 && Math.abs(added[0].endM - added[0].startM - 3 * FT) < 1e-3, JSON.stringify(added));
+    const newPos = Object.keys(sc1.stationAlong).filter((k) => !(k in sc0.stationAlong));
+    check(c, "new work position drawn", newPos.length === 1 && sc1.stations === sc0.stations + 1, `new: ${newPos.join(", ") || "none"}; stations ${sc0.stations} -> ${sc1.stations}`);
+    check(c, "its man drawn", sc1.workers === sc0.workers + 1, `workers drawn ${sc0.workers} -> ${sc1.workers}`);
+    check(c, "KPI panel differs from the no-change run after 2 min", r.changed.length > 0, `changed: ${r.changed.slice(0, 6).join(", ")}`);
+    check(c, "panel equals the sim's KpiReport", r.match.pass, r.match.detail);
+    // A refusal is shown to the visitor and not recorded: an original zone carries operations
+    // and cannot go without a station taking them over.
+    const nCmd = (await hp(page, (h) => h.getState().whatIf.commands.length)) as number;
+    await page.fill('[data-testid="whatif-remove-segment-id"]', "magneto.B.s03.seg");
+    await page.selectOption('[data-testid="whatif-remove-segment-takeover"]', "");
     await page.click('[data-testid="whatif-remove-segment-apply"]');
     await idle(page);
-    const s2 = await hp(page, (h) => h.getState().whatIf);
-    check(c, "removeSegment accepted by the sim", s2.commands.length === n0 + 2 && !s2.lastError, s2.lastError ?? "accepted");
-    const shown = await page.isVisible('[data-testid="whatif-error"]');
-    c.info = { errorShownToVisitor: shown, simError: s2.lastError ?? s1.lastError };
+    const ref = await hp(page, (h) => h.getState().whatIf);
+    const errText = (await page.isVisible('[data-testid="whatif-error"]')) ? await page.$eval('[data-testid="whatif-error"]', (e) => e.textContent ?? "") : "";
+    check(c, "sim refusal shown and not recorded", ref.commands.length === nCmd && !!ref.lastError && errText.length > 0, `error shown: "${errText.slice(0, 120)}"`);
+    // Remove the added stretch: closing first, then removed once the units on it have passed.
+    const segId = await page.$eval('[data-testid="whatif-segment-row"][data-origin="added"]', (e) => e.getAttribute("data-id") ?? "");
+    await page.click(`[data-testid="whatif-segment-remove"][data-id="${segId}"]`);
+    await idle(page);
+    const status1 = await page.$eval(`[data-testid="whatif-segment-row"][data-id="${segId}"]`, (e) => e.getAttribute("data-status") ?? "").catch(() => "gone");
+    check(c, "removeSegment accepted; the stretch is closing", status1 === "closing" && !(await hp(page, (h) => h.getState().whatIf.lastError)), `status ${status1}`);
+    let status2 = status1;
+    for (let i = 0; i < 30 && status2 !== "removed" && status2 !== "gone"; i++) {
+      await stepMinutes(page, 2);
+      status2 = await page.$eval(`[data-testid="whatif-segment-row"][data-id="${segId}"]`, (e) => e.getAttribute("data-status") ?? "").catch(() => "gone");
+    }
+    await page.waitForTimeout(300);
+    const sc2 = await hp(page, (h) => h.scene());
+    const L2 = (sc2.transports.find((t: { id: string }) => t.id === LINE)?.lengthM ?? NaN) as number;
+    check(c, "stretch removed after closing; the line is redrawn at its old length", (status2 === "removed" || status2 === "gone") && Math.abs(L2 - L0) < 1e-3, `status ${status2}; length ${L2.toFixed(4)} m (was ${L0.toFixed(4)})`);
+    c.info = { segment: segId, newPosition: newPos[0] ?? null, refusal: ref.lastError };
   });
 
   await cap("C5", "Time controls: pause, 1x to 1000x, scrub, reset", async (c) => {
@@ -528,7 +582,9 @@ try {
   const hb = healthBeforeReload as { consoleErrors: string[]; longFrames: number; frames: number } | null;
   const passed = results.filter((r) => r.pass).length;
   const summary = {
+    schema: "hp-check5-ui/1",
     check: 5,
+    measuredAt: new Date().toISOString(),
     browser: how,
     backend,
     url: served.url,
@@ -548,6 +604,15 @@ try {
   };
   console.log(`\ncheck 5: ${passed}/${results.length} capabilities pass (${summary.seconds} s, ${how}, renderer ${backend})`);
   console.log(`console errors: ${summary.excellent.consoleErrors?.length ?? "n/a"}, page errors: ${pageErrors.length}, frames > 100 ms: ${summary.excellent.longFramesOver100ms} of ${summary.excellent.framesSeen}, max frame ${summary.excellent.maxFrameMsLast600?.toFixed(1)} ms (last 600 per page load)`);
-  if (jsonOut) writeFileSync(jsonOut, JSON.stringify(summary, null, 2));
+  // Machine-readable result for the scorer: always scorer/out/check5_ui.json; --json <file> and --round NN
+  // (docs/qa/round-NN.ui.json) in addition. Schema hp-check5-ui/1: { schema, check: 5, measuredAt, browser,
+  // backend, url, capabilities: [{ id, capability, pass, checks: [{ name, pass, detail }], error?, info? }],
+  // passed, total, allPass, excellent: { consoleErrors, pageErrors, longFramesOver100ms, framesSeen, maxFrameMsLast600 }, seconds }.
+  const text = JSON.stringify(summary, null, 2) + "\n";
+  const roundArg = args.includes("--round") ? args[args.indexOf("--round") + 1] : null;
+  for (const f of [resolve(REPO, "scorer", "out", "check5_ui.json"), ...(jsonOut ? [resolve(jsonOut)] : []), ...(roundArg ? [resolve(REPO, "docs", "qa", `round-${String(roundArg).padStart(2, "0")}.ui.json`)] : [])]) {
+    mkdirSync(dirname(f), { recursive: true });
+    writeFileSync(f, text);
+  }
   process.exitCode = summary.allPass ? 0 : 1;
 }

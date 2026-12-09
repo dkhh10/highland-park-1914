@@ -1,0 +1,556 @@
+// Workers drawn from the real worker assets (world_scene.md §8; assets/char):
+//
+// - Far crowd: one InstancedMesh per body type (and a mirrored twin) with the skinned lod2 mesh
+//   of char.worker.<b>.glb, skinned on the GPU from the bone-matrix texture
+//   assets/char/vat/char.worker.<b>.bones.bin (RGBA16F, row = frame, 3 texels per joint: rows
+//   0-2 of pose x inverse(bind)). The per-vertex .vat.bin files are not used (not in git).
+// - Near camera: SkinnedMesh clones of the same glb (lod0) with the glTF clips on an
+//   AnimationMixer, for the nearest workers within the tier's distance (default 12 m, 24 men).
+// - Appearance: decodeWorker() (the hash rule of world/src/workerVariant.ts) writes each worker's
+//   region colours and piece flags into one look texture; region = floor(uv.x * 16), piece =
+//   uv1.y; a vertex of a piece the worker does not wear is moved out of the clip volume.
+// - Clip and clip time: chooseClip() in workerAnim.ts (anim_map.json rules); mirroring of
+//   flow-dependent clips by a negative X scale (near: the renderer flips the winding for a
+//   negative determinant; far: a twin mesh with reversed triangle winding).
+// - Tools and parts in the hand: the clip's `prop` joint carries the tool asset (near: a child of
+//   the bone; far: instanced, prop joint matrix decoded on the CPU from the same bone texture).
+//
+// Loading is progressive: the bodies are fetched after the line is built, most-used first; until
+// a body is ready its workers are drawn as the capsule proxies of world.ts.
+
+import * as THREE from "three/webgpu";
+import { attribute, float, int, ivec2, mix, normalLocal, positionLocal, select, textureLoad, uniform, uv, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
+import animCatRaw from "../../assets/char/char.worker.anim.json";
+import variantsRaw from "../../assets/char/char.worker.variants.json";
+import animMapRaw from "../layout/anim_map.json";
+import { decodeWorker, type VariantTables, type WorkerLook } from "./workerVariant";
+import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
+import { gltfName, loadAsset, piecesAt, type LoadedAsset } from "./assets";
+
+export const ANIM_MAP = animMapRaw as unknown as AnimMap;
+export const CLIPS = animCatRaw as unknown as ClipCatalogue;
+export const VARIANTS = variantsRaw as unknown as VariantTables;
+
+const nearUrls = import.meta.glob(["../../assets/char/char.worker.b*.glb", "!../../assets/char/*.far.glb"], { query: "?url", import: "default", eager: true }) as Record<string, string>;
+const boneUrls = import.meta.glob("../../assets/char/vat/*.bones.bin", { query: "?url", import: "default", eager: true }) as Record<string, string>;
+const urlEnding = (urls: Record<string, string>, tail: string) => Object.entries(urls).find(([k]) => k.endsWith(tail))?.[1] ?? null;
+
+const N_REGIONS = 16;
+const LOOK_W = N_REGIONS + 16; // 16 region colours, then one flag texel per piece (up to 16)
+const LOOK_ROWS = 1024;
+
+/** One worker to draw this frame, placed by world.ts. */
+export interface CrowdWorker {
+  w: WorkerLike;
+  /** Feet position (world) and yaw (rotation about +Y; the asset faces +Z). */
+  pos: [number, number, number];
+  yaw: number;
+  /** Flow direction of his line (world XZ), for mirroring flow-dependent clips. */
+  flow: [number, number];
+}
+
+interface Body {
+  id: string;
+  ready: boolean;
+  failed: string | null;
+  scene: THREE.Object3D;
+  clips: THREE.AnimationClip[];
+  bones: THREE.DataTexture;
+  bonesF: Float32Array; // CPU copy of the bone texture (prop joint for far tools)
+  width: number;
+  propBind: THREE.Matrix4; // bind matrix of the prop joint (inverse of its inverse-bind)
+  far: [FarSet, FarSet]; // normal, mirrored
+  nearPool: NearMan[];
+  bytes: number;
+  ms: number;
+}
+
+interface FarSet {
+  mesh: THREE.InstancedMesh;
+  anim: THREE.InstancedBufferAttribute; // rowA, rowB, blend, look row
+  count: number;
+}
+
+interface NearMan {
+  root: THREE.Object3D;
+  mixer: THREE.AnimationMixer;
+  actions: Record<string, THREE.AnimationAction>;
+  current: string | null;
+  lookRow: { value: number };
+  propBone: THREE.Object3D | null;
+  propHolder: THREE.Group;
+  propId: string | null;
+  inUse: boolean;
+}
+
+function halfToFloat(h: number): number {
+  const s = (h & 0x8000) >> 15;
+  const e = (h & 0x7c00) >> 10;
+  const f = h & 0x03ff;
+  if (e === 0) return (s ? -1 : 1) * Math.pow(2, -14) * (f / 1024);
+  if (e === 0x1f) return f ? NaN : (s ? -1 : 1) * Infinity;
+  return (s ? -1 : 1) * Math.pow(2, e - 15) * (1 + f / 1024);
+}
+
+/** Region colour and piece visibility for a look row; shared by the near and far materials. */
+// The TSL type declarations do not cover swizzles of dynamic attributes and int indexing of
+// textureLoad well; the node graph below is built through an untyped view of the same functions.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type N = any;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const L: Record<string, (...a: any[]) => N> = { attribute, float, int, ivec2, mix, select, textureLoad, uniform, uv, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } as any;
+const posL = positionLocal as N;
+const norL = normalLocal as N;
+
+function lookNodes(look: THREE.DataTexture, row: N): { colour: N; shown: N } {
+  const r = L.int(row);
+  // Per vertex, then interpolated: a per-fragment floor(uv.x * 16) across a triangle spanning two
+  // regions (neck 12 -> skin_head 0) walks through every region in between (dark rings).
+  const region = L.int(L.uv().x.mul(N_REGIONS).floor());
+  const colour = L.vertexStage(L.textureLoad(look, L.ivec2(region, r)).rgb);
+  const piece = L.int(L.uv(1).y.add(0.5));
+  const shown = L.textureLoad(look, L.ivec2(piece.add(N_REGIONS), r)).r;
+  return { colour, shown };
+}
+
+/** Moves the vertices of a piece the worker does not wear out of the clip volume (variants.json `shader`). */
+function hidePieces(shown: N): void {
+  posL.assign(L.select(shown.lessThan(0.5), L.vec3(0, -1.0e4, 0), posL));
+}
+
+type Builder = Parameters<THREE.MeshStandardNodeMaterial["setupPosition"]>[0];
+
+/** Far crowd material: GPU skinning from the bone texture, then the InstancedMesh transform. */
+class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
+  private readonly animNode: N;
+  private readonly shownNode: N;
+  constructor(private readonly bones: THREE.DataTexture, anim: THREE.InstancedBufferAttribute, look: THREE.DataTexture) {
+    super();
+    this.roughness = 0.88;
+    this.metalness = 0;
+    this.animNode = L.instancedDynamicBufferAttribute(anim, "vec4");
+    const { colour, shown } = lookNodes(look, this.animNode.w);
+    this.colorNode = colour;
+    this.shownNode = shown;
+  }
+  override setupPosition(builder: Builder) {
+    const a = this.animNode;
+    const rA = L.int(a.x);
+    const rB = L.int(a.y);
+    const bl = a.z;
+    const si = L.attribute("skinIndex", "uvec4");
+    const sw = L.attribute("skinWeight", "vec4");
+    const p4 = L.vec4(posL, 1);
+    const bonesTex = this.bones;
+    const row = (j: N, k: number) => L.mix(L.textureLoad(bonesTex, L.ivec2(j.add(k), rA)), L.textureLoad(bonesTex, L.ivec2(j.add(k), rB)), bl);
+    let pos: N = L.vec3(0, 0, 0);
+    let nor: N = L.vec3(0, 0, 0);
+    const comps = ["x", "y", "z", "w"];
+    for (let i = 0; i < 4; i++) {
+      const j = L.int(si[comps[i]]).mul(3);
+      const w = sw[comps[i]];
+      const r0 = row(j, 0);
+      const r1 = row(j, 1);
+      const r2 = row(j, 2);
+      pos = pos.add(L.vec3(r0.dot(p4), r1.dot(p4), r2.dot(p4)).mul(w));
+      nor = nor.add(L.vec3(r0.xyz.dot(norL), r1.xyz.dot(norL), r2.xyz.dot(norL)).mul(w));
+    }
+    posL.assign(pos);
+    norL.assign(nor.normalize());
+    hidePieces(this.shownNode);
+    return super.setupPosition(builder);
+  }
+}
+
+/** Near material: three's own skinning (SkinnedMesh), colours from the look row uniform. */
+class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
+  readonly row: N = L.uniform(0);
+  private readonly shown: N;
+  constructor(look: THREE.DataTexture) {
+    super();
+    this.roughness = 0.85;
+    this.metalness = 0;
+    const { colour, shown } = lookNodes(look, this.row);
+    this.colorNode = colour;
+    this.shown = shown;
+  }
+  override setupPosition(builder: Builder) {
+    const p = super.setupPosition(builder);
+    hidePieces(this.shown);
+    return p;
+  }
+}
+
+export interface CrowdStats {
+  near: number;
+  far: number;
+  mirrored: number;
+  proxies: number;
+  bodiesReady: string[];
+  bodiesFailed: string[];
+  clips: Record<string, number>;
+  clamped: number;
+  gaps: string[];
+  loadLog: { body: string; ms: number; bytes: number }[];
+}
+
+export class Crowd {
+  readonly group = new THREE.Group();
+  private readonly look: THREE.DataTexture;
+  private readonly lookData: Float32Array;
+  private readonly rowOf = new Map<string, number>();
+  private readonly looks = new Map<string, WorkerLook>();
+  private readonly bodies: Record<string, Body> = {};
+  private loading: Promise<void> | null = null;
+  private loader = new GLTFLoader();
+  private tools: Record<string, { set: THREE.Group; asset: LoadedAsset | null; far: THREE.InstancedMesh[]; count: number; pieces: { geometry: THREE.BufferGeometry; material: THREE.Material; local: THREE.Matrix4 }[] }> = {};
+  private toolErrors: string[] = [];
+  /** Workers drawn as proxies this frame (their body is not loaded yet, or failed). */
+  proxyIds: string[] = [];
+  stats: CrowdStats = { near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, gaps: [], loadLog: [] };
+  maxNear = 24;
+  nearDistM = 12;
+  castShadowNear = true;
+  /** Resolves "unit" props and stage ids (set by world.ts); null = not drawn. */
+  propAssetFor: (prop: string, clip: string) => string | null = (p) => (p === "unit" || p === "part" ? null : p);
+  private readonly mtmp = new THREE.Matrix4();
+  private readonly mtmp2 = new THREE.Matrix4();
+  private readonly q = new THREE.Quaternion();
+  private readonly v = new THREE.Vector3();
+  private readonly s = new THREE.Vector3();
+  private readonly axisY = new THREE.Vector3(0, 1, 0);
+
+  constructor(parent: THREE.Object3D) {
+    this.group.name = "crowd.workers";
+    parent.add(this.group);
+    this.lookData = new Float32Array(LOOK_W * LOOK_ROWS * 4);
+    this.look = new THREE.DataTexture(this.lookData, LOOK_W, LOOK_ROWS, THREE.RGBAFormat, THREE.FloatType);
+    this.look.needsUpdate = true;
+    this.look.magFilter = THREE.NearestFilter;
+    this.look.minFilter = THREE.NearestFilter;
+  }
+
+  /** Appearance of a worker (the hash rule; stable across runs and states). */
+  lookOf(id: string): WorkerLook {
+    let l = this.looks.get(id);
+    if (!l) {
+      l = decodeWorker(id, VARIANTS);
+      this.looks.set(id, l);
+    }
+    return l;
+  }
+
+  private rowFor(id: string): number {
+    let r = this.rowOf.get(id);
+    if (r !== undefined) return r;
+    r = this.rowOf.size % LOOK_ROWS;
+    this.rowOf.set(id, r);
+    const l = this.lookOf(id);
+    const c = new THREE.Color();
+    const base = r * LOOK_W * 4;
+    CLIPS.regions.forEach((name, i) => {
+      c.setStyle(l.colours[name] ?? "#808080", THREE.SRGBColorSpace); // stored linear (texelFetch, no conversion)
+      this.lookData.set([c.r, c.g, c.b, 1], base + i * 4);
+    });
+    VARIANTS.pieces.forEach((p, i) => this.lookData.set([l.pieces.includes(p) ? 1 : 0, 0, 0, 1], base + (N_REGIONS + i) * 4));
+    this.look.needsUpdate = true;
+    return r;
+  }
+
+  /** Starts loading the bodies the given workers use, most-used first (progressive; never throws). */
+  load(workerIds: string[]): Promise<void> {
+    const need: Record<string, number> = {};
+    for (const id of workerIds) need[this.lookOf(id).body] = (need[this.lookOf(id).body] ?? 0) + 1;
+    for (const b of Object.keys(CLIPS.bodies)) need[b] ??= 0;
+    const order = Object.keys(need).sort((a, b) => need[b] - need[a]);
+    this.loading ??= (async () => {
+      for (const b of order) await this.loadBody(b);
+    })();
+    return this.loading;
+  }
+
+  get ready(): boolean {
+    return Object.values(this.bodies).some((b) => b.ready);
+  }
+
+  private async loadBody(id: string): Promise<void> {
+    const t0 = performance.now();
+    const info = CLIPS.bodies[id];
+    const glbUrl = urlEnding(nearUrls, `/char.worker.${id}.glb`);
+    const binUrl = urlEnding(boneUrls, `/char.worker.${id}.bones.bin`);
+    const fail = (why: string) => {
+      this.stats.bodiesFailed.push(`${id}: ${why}`);
+    };
+    if (!info || !glbUrl || !binUrl) return fail(`asset missing (${!glbUrl ? "glb" : "bones.bin"})`);
+    try {
+      const [glbBuf, binBuf] = await Promise.all([fetch(glbUrl).then((r) => r.arrayBuffer()), fetch(binUrl).then((r) => r.arrayBuffer())]);
+      const gltf = await this.loader.parseAsync(glbBuf, "");
+      const scene = gltf.scene as unknown as THREE.Object3D;
+      const W = info.bones.width;
+      const H = info.bones.height;
+      const half = new Uint16Array(binBuf);
+      if (half.length !== W * H * 4) throw new Error(`bones.bin has ${half.length} halfs, expected ${W * H * 4}`);
+      const bonesF = new Float32Array(half.length);
+      for (let i = 0; i < half.length; i++) bonesF[i] = halfToFloat(half[i]);
+      const bones = new THREE.DataTexture(bonesF, W, H, THREE.RGBAFormat, THREE.FloatType);
+      bones.magFilter = THREE.NearestFilter;
+      bones.minFilter = THREE.NearestFilter;
+      bones.needsUpdate = true;
+      let lod2: THREE.SkinnedMesh | null = null;
+      let skinned: THREE.SkinnedMesh | null = null;
+      scene.traverse((o) => {
+        const m = o as THREE.SkinnedMesh;
+        if (!m.isSkinnedMesh) return;
+        skinned ??= m;
+        if (o.name.endsWith("_lod2")) lod2 = m;
+      });
+      const far = (lod2 ?? skinned) as THREE.SkinnedMesh | null;
+      if (!far) throw new Error("no skinned mesh in the glb");
+      const propIdx = CLIPS.joints.indexOf("prop");
+      const propBind = new THREE.Matrix4();
+      if (propIdx >= 0 && far.skeleton.boneInverses[propIdx]) propBind.copy(far.skeleton.boneInverses[propIdx]).invert();
+      const body: Body = {
+        id, ready: false, failed: null, scene, clips: gltf.animations as unknown as THREE.AnimationClip[], bones, bonesF, width: W, propBind,
+        far: [this.makeFar(id, far.geometry, bones, false), this.makeFar(id, far.geometry, bones, true)], nearPool: [],
+        bytes: glbBuf.byteLength + binBuf.byteLength, ms: 0,
+      };
+      body.ms = performance.now() - t0;
+      body.ready = true;
+      this.bodies[id] = body;
+      this.stats.loadLog.push({ body: id, ms: Math.round(body.ms), bytes: body.bytes });
+    } catch (e) {
+      fail((e as Error).message);
+    }
+  }
+
+  private makeFar(id: string, src: THREE.BufferGeometry, bones: THREE.DataTexture, mirrored: boolean): FarSet {
+    const g = new THREE.BufferGeometry();
+    for (const k of ["position", "normal", "uv", "uv1", "skinIndex", "skinWeight"]) {
+      const a = src.getAttribute(k);
+      if (a) g.setAttribute(k, a);
+    }
+    const idx = src.getIndex();
+    if (idx) {
+      const arr = idx.array.slice() as Uint16Array | Uint32Array;
+      if (mirrored) for (let i = 0; i < arr.length; i += 3) [arr[i + 1], arr[i + 2]] = [arr[i + 2], arr[i + 1]];
+      g.setIndex(new THREE.BufferAttribute(arr, 1));
+    }
+    const cap = 256;
+    const anim = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
+    anim.setUsage(THREE.DynamicDrawUsage);
+    const mat = new FarCrowdMaterial(bones, anim, this.look);
+    const mesh = new THREE.InstancedMesh(g, mat, cap);
+    mesh.name = `crowd.far.${id}${mirrored ? ".mirrored" : ""}`;
+    mesh.frustumCulled = false;
+    mesh.castShadow = false; // far crowd: no shadow pass (budget); near men cast shadows
+    mesh.receiveShadow = true;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.count = 0;
+    mesh.visible = false;
+    mesh.userData.crowdFar = true;
+    this.group.add(mesh);
+    return { mesh, anim, count: 0 };
+  }
+
+  private nearMan(body: Body): NearMan {
+    const free = body.nearPool.find((n) => !n.inUse);
+    if (free) return free;
+    const root = cloneSkinned(body.scene);
+    root.name = `crowd.near.${body.id}.${body.nearPool.length}`;
+    const mat = new NearCrowdMaterial(this.look);
+    let propBone: THREE.Object3D | null = null;
+    const propName = gltfName(`char.worker.${body.id}/prop`);
+    root.traverse((o) => {
+      if (o.name === propName) propBone = o;
+      const m = o as THREE.SkinnedMesh;
+      if (!m.isSkinnedMesh) return;
+      const keep = o.name.endsWith("_lod0");
+      m.visible = keep;
+      if (keep) {
+        m.material = mat;
+        m.castShadow = this.castShadowNear;
+        m.receiveShadow = true;
+        m.frustumCulled = false;
+      }
+    });
+    const propHolder = new THREE.Group();
+    propHolder.name = "prop";
+    (propBone as THREE.Object3D | null)?.add(propHolder);
+    const man: NearMan = { root, mixer: new THREE.AnimationMixer(root), actions: {}, current: null, lookRow: mat.row as unknown as { value: number }, propBone, propHolder, propId: null, inUse: false };
+    this.group.add(root);
+    body.nearPool.push(man);
+    return man;
+  }
+
+  private toolSet(propId: string) {
+    let t = this.tools[propId];
+    if (t) return t;
+    t = this.tools[propId] = { set: new THREE.Group(), asset: null, far: [], count: 0, pieces: [] };
+    t.set.name = `crowd.tool.${propId}`;
+    this.group.add(t.set);
+    void loadAsset(propId, this.toolErrors).then((a) => {
+      if (!a) return;
+      t.asset = a;
+      t.pieces = piecesAt(a, 1).map((p) => ({ geometry: p.geometry, material: p.material, local: p.local }));
+      for (const p of t.pieces) {
+        const m = new THREE.InstancedMesh(p.geometry, p.material, 64);
+        m.frustumCulled = false;
+        m.count = 0;
+        m.castShadow = false;
+        m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        t.set.add(m);
+        t.far.push(m);
+      }
+    });
+    return t;
+  }
+
+  /** Prop joint matrix (relative to the worker root) for a far worker at bone rows a/b. */
+  private propMatrix(body: Body, rowA: number, rowB: number, bl: number, out: THREE.Matrix4): THREE.Matrix4 {
+    const j = CLIPS.joints.indexOf("prop");
+    const e: number[] = [];
+    for (let k = 0; k < 3; k++) {
+      const ia = (rowA * body.width + j * 3 + k) * 4;
+      const ib = (rowB * body.width + j * 3 + k) * 4;
+      for (let c = 0; c < 4; c++) e.push(body.bonesF[ia + c] * (1 - bl) + body.bonesF[ib + c] * bl);
+    }
+    out.set(e[0], e[1], e[2], e[3], e[4], e[5], e[6], e[7], e[8], e[9], e[10], e[11], 0, 0, 0, 1);
+    return out.multiply(body.propBind);
+  }
+
+  private bodyRows(body: Body, choice: ClipChoice): { a: number; b: number; bl: number } {
+    const info = CLIPS.bodies[body.id].bones;
+    const c = info.clips[choice.clip] ?? info.clips["idle.stand"];
+    const clip = CLIPS.clips[choice.clip] ?? CLIPS.clips["idle.stand"];
+    const f = Math.max(0, Math.min(c.frames - 1, (choice.t / Math.max(1e-6, clip.duration_s)) * (c.frames - 1)));
+    const f0 = Math.floor(f);
+    const f1 = clip.loop ? (f0 + 1) % c.frames : Math.min(c.frames - 1, f0 + 1);
+    return { a: c.row + f0, b: c.row + f1, bl: f - f0 };
+  }
+
+  /**
+   * Draws the workers for this frame. `mode` and `wallS` as in chooseClip; `T` simulated ms.
+   * Returns the ids drawn as proxies (body not ready).
+   */
+  update(list: CrowdWorker[], T: number, mode: "clip" | "pooled" | "pose", wallS: number, camera: THREE.Camera): void {
+    const st: CrowdStats = { ...this.stats, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, gaps: [], bodiesReady: Object.keys(this.bodies), bodiesFailed: this.stats.bodiesFailed };
+    this.proxyIds = [];
+    for (const b of Object.values(this.bodies)) {
+      for (const f of b.far) f.count = 0;
+      for (const n of b.nearPool) n.inUse = false;
+    }
+    for (const t of Object.values(this.tools)) t.count = 0;
+    const cam = this.v.setFromMatrixPosition(camera.matrixWorld).clone();
+    const ranked = list
+      .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z) }))
+      .sort((a, b) => a.d - b.d);
+    let nNear = 0;
+    const gaps = new Set<string>();
+    for (const { x, d } of ranked) {
+      const look = this.lookOf(x.w.id);
+      const body = this.bodies[look.body];
+      if (!body?.ready) {
+        this.proxyIds.push(x.w.id);
+        continue;
+      }
+      const choice = chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS);
+      if (!choice) continue;
+      if (choice.gap) gaps.add(choice.gap);
+      st.clips[choice.clip] = (st.clips[choice.clip] ?? 0) + 1;
+      if (choice.clamped) st.clamped++;
+      const mirror = choice.flowDependent && flowToLeft(x.yaw, x.flow);
+      if (mirror) st.mirrored++;
+      const row = this.rowFor(x.w.id);
+      this.q.setFromAxisAngle(this.axisY, x.yaw);
+      this.mtmp.compose(this.v.set(x.pos[0], x.pos[1], x.pos[2]), this.q, this.s.set(mirror ? -1 : 1, 1, 1));
+      const propAsset = choice.prop && choice.propShown ? this.propAssetFor(choice.prop, choice.clip) : null;
+      if (nNear < this.maxNear && d <= this.nearDistM) {
+        nNear++;
+        const man = this.nearMan(body);
+        man.inUse = true;
+        man.root.visible = true;
+        man.root.matrixAutoUpdate = false;
+        man.root.matrix.copy(this.mtmp);
+        man.root.matrixWorldNeedsUpdate = true;
+        man.lookRow.value = row;
+        const clip = body.clips.find((c) => c.name === choice.clip) ?? body.clips.find((c) => c.name === "idle.stand");
+        if (clip) {
+          let act = man.actions[clip.name];
+          if (!act) act = man.actions[clip.name] = man.mixer.clipAction(clip);
+          if (man.current !== clip.name) {
+            if (man.current) man.actions[man.current]?.stop();
+            act.play();
+            man.current = clip.name;
+          }
+          act.time = Math.min(choice.t, clip.duration - 1e-4);
+          man.mixer.update(0);
+        }
+        this.setNearProp(man, propAsset, choice.toolPart);
+        st.near++;
+        continue;
+      }
+      const set = body.far[mirror ? 1 : 0];
+      if (set.count >= set.mesh.instanceMatrix.count) continue; // capacity (256 per body and side)
+      const i = set.count++;
+      set.mesh.setMatrixAt(i, this.mtmp);
+      const r = this.bodyRows(body, choice);
+      set.anim.setXYZW(i, r.a, r.b, r.bl, row);
+      st.far++;
+      if (propAsset) {
+        const t = this.toolSet(propAsset);
+        if (t.far.length && t.count < 64) {
+          this.propMatrix(body, r.a, r.b, r.bl, this.mtmp2).premultiply(this.mtmp);
+          const k = t.count++;
+          for (let p = 0; p < t.far.length; p++) t.far[p].setMatrixAt(k, this.mtmp3.multiplyMatrices(this.mtmp2, t.pieces[p].local));
+        }
+      }
+    }
+    for (const b of Object.values(this.bodies)) {
+      for (const f of b.far) {
+        f.mesh.count = f.count;
+        f.mesh.visible = f.count > 0;
+        f.mesh.instanceMatrix.needsUpdate = true;
+        f.anim.needsUpdate = true;
+      }
+      for (const n of b.nearPool) if (!n.inUse) n.root.visible = false;
+    }
+    for (const t of Object.values(this.tools)) for (const m of t.far) {
+      m.count = t.count;
+      m.visible = t.count > 0;
+      m.instanceMatrix.needsUpdate = true;
+    }
+    st.proxies = this.proxyIds.length;
+    st.gaps = [...gaps, ...this.toolErrors];
+    this.stats = st;
+  }
+  private readonly mtmp3 = new THREE.Matrix4();
+
+  private setNearProp(man: NearMan, propAsset: string | null, toolPart: string | null): void {
+    const key = propAsset ? `${propAsset}|${toolPart ?? ""}` : null;
+    if (man.propId === key) return;
+    man.propId = key;
+    man.propHolder.clear();
+    if (!propAsset) return;
+    void loadAsset(propAsset, this.toolErrors).then((a) => {
+      if (!a || man.propId !== key) return;
+      // A brace carries several bits as child parts: show the one the operation names (anim_map toolPart).
+      const bits = a.lods[0]?.map((p) => p.part).filter((p) => p !== gltfName(propAsset)) ?? [];
+      const wanted = toolPart ? gltfName(`${propAsset}/${toolPart}`) : null;
+      for (const p of piecesAt(a, 0)) {
+        if (wanted && bits.includes(p.part) && p.part !== wanted && /bit/.test(p.part)) continue;
+        const m = new THREE.Mesh(p.geometry, p.material);
+        m.matrixAutoUpdate = false;
+        m.matrix.copy(p.local);
+        m.castShadow = true;
+        man.propHolder.add(m);
+      }
+    });
+  }
+
+  /** Every clip the binding chose this frame per worker (for tests and the QA gap list). */
+  dispose(): void {
+    this.group.removeFromParent();
+  }
+}

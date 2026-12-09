@@ -1,0 +1,78 @@
+{
+  "camera": "R006",
+  "pose": null,
+  "state": "B",
+  "seed": 1,
+  "tSec": 1800,
+  "mode": "colour",
+  "width": 1600,
+  "height": 2778,
+  "tier": "high",
+  "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+  "simNowMs": 1800000,
+  "stateHash": "584f32b7e7b9ead1",
+  "renderer": {
+    "drawCalls": 258,
+    "triangles": 783199,
+    "backend": "webgpu",
+    "tier": "high"
+  },
+  "cameraState": {
+    "mode": "matched",
+    "position": [
+      170.688,
+      1.311,
+      -33.833
+    ],
+    "yaw": -1.4831,
+    "pitch": 0.4898,
+    "matchedId": "R006"
+  },
+  "cameraPose": {
+    "mode": "matched",
+    "position": [
+      170.68800000000002,
+      1.31064,
+      -33.8328
+    ],
+    "yaw": -1.4830822729038269,
+    "pitch": 0.4897900090904581,
+    "hfovDeg": 45,
+    "matched": {
+      "id": "R006",
+      "position": [
+        170.68800000000002,
+        1.31064,
+        -33.8328
+      ],
+      "yaw": -1.4830822729038269,
+      "pitch": 0.4897900090904581,
+      "hfovDeg": 45
+    }
+  },
+  "cameraPoseVerified": true,
+  "units": 39,
+  "workers": 14,
+  "unitStages": {
+    "part.flywheel.screwsdown16": 15,
+    "part.flywheel.screwsdown12": 1,
+    "part.flywheel.clamps08": 4,
+    "part.flywheel.supports16": 3,
+    "part.flywheel.supports08": 2,
+    "part.flywheel.boltsdown16": 2,
+    "part.flywheel.boltsdown08": 1,
+    "part.flywheel.magnets16": 3,
+    "part.flywheel.magnets12": 2,
+    "part.flywheel.magnets08": 2,
+    "part.flywheel.magnets04": 2,
+    "part.flywheel.bare": 2
+  },
+  "gaps": [
+    "finished-flywheel racks drawn empty: the sim has no finished-goods stock (a completed unit leaves the model; view() buffers are parts and wip only, and nothing empties a rack)"
+  ],
+  "assetErrors": [],
+  "pageErrors": [],
+  "pngSha256": "f86f36b774c84ba306a62aba437e9da2dc7c53e328e8dec447f199a7db10e7f8",
+  "repeats": 1,
+  "identicalAcrossRepeats": true
+}

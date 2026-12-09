@@ -2,7 +2,7 @@
 // model changes are sent to the simulation as Commands. Panels, keyboard shortcuts and the
 // __hp test hooks all call these same functions.
 
-import type { Command } from "../../sim/src/index";
+import type { AddSegmentCommand, Command } from "../../sim/src/index";
 import type { SimDriver } from "./simdriver";
 import { S, notify, type CameraMode, type Heatmap, type StateId, type Tier } from "./store";
 import { SLICES, scenarioFor } from "./data/scenarios";
@@ -38,8 +38,9 @@ export interface Actions {
   setLineSpeed(transportId: string, v: number, unit?: string): Promise<WhatIfResult>;
   setBufferCapacity(bufferId: string, n: number): Promise<WhatIfResult>;
   setSupply(supplyId: string, spec: { intervalS?: number; batch?: number }): Promise<WhatIfResult>;
-  addSegment(spec: unknown): Promise<WhatIfResult>;
-  removeSegment(id: string): Promise<WhatIfResult>;
+  /** sim_api v0.4 §3a: the command without its type (transport, after, length + unit or places, stations, id). */
+  addSegment(spec: Omit<AddSegmentCommand, "type">): Promise<WhatIfResult>;
+  removeSegment(id: string, takeOver?: string): Promise<WhatIfResult>;
   undoWhatIf(): Promise<void>;
   clearWhatIf(): Promise<void>;
   setOverlay(key: "heatmap" | "labels" | "photo1914", value: Heatmap | boolean): void;
@@ -126,8 +127,8 @@ export function createActions(driver: SimDriver, world: WorldPort): Actions {
     setLineSpeed: (transportId, value, unit = "in/min") => whatIf({ type: "setSpeed", transportId, value, unit }),
     setBufferCapacity: (bufferId, n) => whatIf({ type: "setBufferCapacity", bufferId, n }),
     setSupply: (supplyId, spec) => whatIf({ type: "setSupply", supplyId, ...spec }),
-    addSegment: (spec) => whatIf({ type: "addSegment", spec }),
-    removeSegment: (id) => whatIf({ type: "removeSegment", id }),
+    addSegment: (spec) => whatIf({ type: "addSegment", ...spec }),
+    removeSegment: (id, takeOver) => whatIf(takeOver ? { type: "removeSegment", id, takeOver } : { type: "removeSegment", id }),
     async undoWhatIf() {
       const n = driver.commands.length;
       if (n === 0) return;
