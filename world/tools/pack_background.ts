@@ -1,0 +1,87 @@
+/**
+ * Packs the background-layer assets (decision D014) built by world/blender/build_background.py
+ * (assets/<class>/src/<id>.glb, git-ignored) into shipped files assets/<class>/<id>.glb
+ * (Meshopt + quantised, LOD nodes inside) and registers them in assets/manifest.json. Only the
+ * ids listed in META are touched; every other manifest entry is kept as it is.
+ * Run after the Blender build: npx tsx world/tools/pack_background.ts
+ */
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { NodeIO, type Mesh, type Node, getBounds } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { dedup, meshopt, prune, quantize } from '@gltf-transform/functions';
+import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const srcOf = (id: string) => join(root, 'assets', id.split('.')[0], 'src', `${id}.glb`);
+const outOf = (id: string) => join(root, 'assets', id.split('.')[0], `${id}.glb`);
+
+const RIGHTS = 'Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).';
+const GEN = 'world/blender/build_background.py + world/tools/pack_background.ts';
+const LAYER_NOTE = 'Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.';
+
+/** Asset metadata: sources for the dimensions, photographs used for the form, notes. */
+export const BACKGROUND_META: Record<string, { sources: string[]; photoRefs: string[]; origin: string; notes: string }> = {
+  'mach.bg.lathe': { sources: ['estimate'], photoRefs: ['R001', 'R113', 'R040'], origin: 'floor point below the bed centre; bed along local X, operator side local -Y (glTF +Z)', notes: 'Generic engine lathe, about 18-in swing and 8-ft bed (estimate; not an identified make): cabinet legs, box-way bed, headstock with a three-step cone on the spindle at 4 ft, faceplate, work between centres, tailstock, carriage with apron and tool post, lead screw. Socket "belt" = the cone, placed on the end of a dressing belt drop (mach.shafting.belt_drop.d14, 8-in pulley at 4 ft); socket "operator" = feet of a background man.' },
+  'mach.bg.drill_press': { sources: ['estimate'], photoRefs: ['R001', 'R113', 'R118'], origin: 'floor point below the column; operator side local -Y', notes: 'Generic upright drill press about 6.4 ft high (estimate): box base, round column, round table, head with spindle and quill, feed handwheel; drive by a horizontal shaft at the back at 4 ft with a three-step cone (socket "belt") and a vertical shaft to the head.' },
+  'mach.bg.miller': { sources: ['estimate'], photoRefs: ['R001', 'R040'], origin: 'floor point below the column front; operator side local -Y', notes: 'Generic plain column-and-knee milling machine (estimate): plinth, box column 5.3 ft, round overarm and arbor support, knee, saddle and 4.8-ft table with handwheels, arbor and cutter; drive cone at the back of the column at 4 ft (socket "belt").' },
+  'mach.bg.chain_elevator': { sources: ['S001', 'estimate'], photoRefs: ['R006'], origin: 'floor point at the elevator boot; elevator rises and the chutes run towards local +Y', notes: 'State B tag, but the photograph is post-B (mid/late 1914, S001 p.285): inclined chain elevator of the combined transmission-and-magneto line with the upper 18 ft of its two gravity chutes and the switch pedal. Head at 11.9 ft so the chutes pass above the next girder row and under the roof-frame chords; the chute delivery end (R006 lower) is not modelled (position unknown, conflict C1). All sizes estimated.' },
+  'prop.bg.bench_flat': { sources: ['S001'], photoRefs: ['R110', 'R111', 'R112'], origin: 'floor point below the bench centre; bench along local X', notes: 'Flat-top sheet-metal covered bench 14 x 4 ft (S001 p.106, leaf 129, OCR) with vises 60 in apart (S001 p.109, page image) along both long edges; top at 35 in (estimate: S001 p.120 caption, the bench is of the line height); iron leg frames, low shelf with parts boxes; piston-and-rod assemblies in rows on the top (R110).' },
+  'prop.bg.bench_motor': { sources: ['S001'], photoRefs: ['R113', 'R114'], origin: 'floor point below the bench centre; bench along local X', notes: 'The same 14 x 4 ft flat-top bench without vises as a motor bench (R113, R114); cylinder blocks are separate instances (prop.bg.wip.cylinder_block).' },
+  'prop.bg.wip.cylinder_block': { sources: ['estimate'], photoRefs: ['R113', 'R114', 'R116'], origin: 'centre of the pan rail on its support', notes: 'Model T cylinder block with upper crankcase as work in progress, about 26 x 10 x 15 in (estimate from the men in R113), four bores on the deck.' },
+  'prop.bg.rack_stock': { sources: ['estimate'], photoRefs: ['R114', 'R118', 'R002'], origin: 'floor point below the rack centre; rack along local X', notes: 'Open pipe-frame shelf rack 8 x 2 x 6.5 ft (estimate), four plank shelves with rough castings and boxes of parts (R114, R118, R002).' },
+  'prop.bg.rack_flywheel': { sources: ['estimate'], photoRefs: ['R004'], origin: 'floor point below the rack centre; rack along local X', notes: 'State B. Tall rack with finished flywheel magnetos stacked flat (R004 right), 7 x 1.75 x 6.75 ft, three shelves, four stacks of six per shelf; flywheel Ø16 in (D013 baseline). Static stock placed beyond the simulated finished racks (prop.rack.magneto_finished); it does not show any simulated quantity.' },
+  'prop.bg.pile_castings': { sources: ['estimate'], photoRefs: ['R041', 'R006'], origin: 'floor point below the pile centre', notes: 'Floor pile of rough castings, about 5 x 4 ft and up to 1.6 ft high (R041 piled stock, R006 heaps); seeded random layout.' },
+};
+
+interface BuildEntry { triangles: number[]; uv2: Record<string, unknown>; footprint_ft: number[]; height_ft: number; sockets_ft: Record<string, number[]>; state: string; photoRefs: string[] }
+
+async function main() {
+  await MeshoptEncoder.ready;
+  await MeshoptDecoder.ready;
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
+  const build: Record<string, BuildEntry> = JSON.parse(readFileSync(join(root, 'assets/prop/src/background_build.json'), 'utf8'));
+  const triCount = (mesh: Mesh | null) =>
+    mesh ? mesh.listPrimitives().reduce((s, p) => s + (p.getIndices() ? p.getIndices()!.getCount() : p.getAttribute('POSITION')!.getCount()) / 3, 0) : 0;
+  const entries: ({ id: string } & Record<string, unknown>)[] = [];
+  for (const id of Object.keys(BACKGROUND_META)) {
+    const file = srcOf(id);
+    if (!existsSync(file)) throw new Error(`missing ${file}: run world/blender/build_background.py first`);
+    const b = build[id];
+    if (!b) throw new Error(`${id} missing in background_build.json`);
+    if (!b.uv2.pass) throw new Error(`${id}: UV2 or winding check failed`);
+    const doc = await io.read(file);
+    const nodes = doc.getRoot().listNodes();
+    const tris = [0, 1, 2].map((l) => nodes.find((n) => n.getName() === `${id}_lod${l}`)).filter((n): n is Node => !!n).map((n) => triCount(n.getMesh()));
+    const bb = getBounds(nodes.find((n) => n.getName() === `${id}_lod0`)!);
+    const mats = [...new Set(doc.getRoot().listMaterials().map((m) => m.getName()))].sort();
+    await doc.transform(dedup(), prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
+    await io.write(outOf(id), doc);
+    const u = b.uv2;
+    const e: { id: string } & Record<string, unknown> = {
+      id, file: `assets/${id.split('.')[0]}/${id}.glb`, class: id.split('.')[0],
+      bbox_m: { min: bb.min.map((v) => +v.toFixed(3)), max: bb.max.map((v) => +v.toFixed(3)) },
+      triangles: tris, textures: [], state: b.state, sources: BACKGROUND_META[id].sources, photoRefs: BACKGROUND_META[id].photoRefs,
+      rights: RIGHTS, generator: GEN, origin: BACKGROUND_META[id].origin, simulated: false, layer: 'background',
+      materials: mats, footprint_ft: b.footprint_ft, height_ft: b.height_ft,
+      ...(Object.keys(b.sockets_ft).length ? { sockets_ft: b.sockets_ft } : {}),
+      bytes: statSync(outOf(id)).size, notes: `${BACKGROUND_META[id].notes} ${LAYER_NOTE}`,
+      lightmapUV2: { atlasPx: u.px, islands: u.islands, texelsPerMetre: u.texelsPerMetre, uvCoverage: u.uvCoverage, minPadPx: u.minPadPx, borderPx: u.borderPx, overlapTexels: u.overlapTexels, sharedTexelFaces: u.borrowingFaces, signedVolume_ft3: u.signedVolume_ft3, pass: u.pass },
+    };
+    if (tris[2] / tris[0] > 0.08) e.lodNote = `lod2 is ${((100 * tris[2]) / tris[0]).toFixed(0)} % of lod0 (${tris[2]} of ${tris[0]}): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid.`;
+    entries.push(e);
+    console.log(`${id}: tris ${tris.join('/')}, ${statSync(outOf(id)).size} bytes, materials ${mats.length}`);
+  }
+  const manPath = join(root, 'assets/manifest.json');
+  const man = JSON.parse(readFileSync(manPath, 'utf8'));
+  const keep = (man.assets as { id: string }[]).filter((a) => !entries.some((e) => e.id === a.id));
+  man.assets = [...keep, ...entries].sort((a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id));
+  writeFileSync(manPath, JSON.stringify(man, null, 2) + '\n');
+  console.log(`manifest: ${man.assets.length} assets (${entries.length} background)`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

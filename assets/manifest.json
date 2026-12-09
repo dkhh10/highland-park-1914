@@ -760,7 +760,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
       "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = \"A\"; prop.box.tote of the dressing is the machinery builder's asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 1157272
+      "bytes": 1156496
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -796,13 +796,13 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin (geometry in plant coordinates)",
       "instances": 1,
-      "bytes": 33620,
+      "bytes": 33612,
       "notes": "Unique geometry: wood-block shop floors (S147 p.11 photo), plank floor along the line in the transmission bay (R001), concrete craneway floors with flush siding rails, Craneway No. 1 end walls, Craneway No. 2 east end wall and the roofed strip X 734-741, wing end walls. lod0 only.",
       "lightmapUV2": {
-        "atlasPx": 1024,
+        "atlasPx": 2048,
         "islands": 16,
-        "texelsPerMetre": 14.08,
-        "uvCoverage": 0.3246,
+        "texelsPerMetre": 28.86,
+        "uvCoverage": 0.3408,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -844,7 +844,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "craneway axis at the bay south end, floor level; local X across (56 ft), local Y along (20 ft)",
       "instances": 55,
-      "bytes": 45364,
+      "bytes": 45252,
       "notes": "Craneway No. 1 width scaled from S106 p.20; heights (rail 30, eaves 42, ridge 52 ft) estimated from R039; glazed ridge zone per S001 p.24 and R039. Craneway No. 2 uses the same asset scaled (53 ft wide, at its plan position Y 568-621).",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -894,7 +894,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "base centre on the floor; knee braces along local X (instances turn X onto the girder direction)",
       "instances": 688,
-      "bytes": 11864,
+      "bytes": 11824,
       "notes": "Slender round steel pipe column Ø8 in (6-10 in read off R004/R001) to the girder top (11.5 ft), knee braces with 3-ft legs to the girder underside at 10 ft; heights are perspective estimates (plant.json structure.bldg.shop).",
       "lightmapUV2": {
         "atlasPx": 40,
@@ -991,7 +991,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the cord",
       "instances": 5,
-      "bytes": 18616,
+      "bytes": 18584,
       "notes": "Electric drop cord from the roof framing (12.5 ft) to about 5.5 ft with a brass key socket and wire lamp guard; R001 shows long single cords straight down to the men at the line. Placed explicitly over the magneto line (dressing_se.json placements).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -1187,14 +1187,14 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "corner of the tooth at floor level; local X along the ridge, glazing faces local +Y (plant north with rotZ 0, plant east with rotZ -90)",
       "instances": 783,
-      "bytes": 37812,
+      "bytes": 37516,
       "notes": "One 20-ft tooth: valley beam and gutter at 13 ft, plank deck, ridge 20 ft, steel-sash wired glazing at 70°. Pitch from S001 leaf 47 (measured 19.5-20.5 ft); heights are perspective estimates ±2 ft (magneto_location.md §2.2); glazing side estimated (N in the E-W blocks, E in the south-east block). Roof frames every 10 ft (lod0: 2 frames, lod1: 1): 6-in I rafter, 5-in I glazing post, 3-in double-angle bottom chord just under the valley, 4-panel Warren web of 2 1/2-in angles (lod0), four 5-in channel purlins (lod0); member sizes estimated (world/layout/dressing_se.json dimensions.sawtoothFrame, after R108, R006, R109). lod2 is the deck, glazing and one rafter.",
       "lightmapUV2": {
-        "atlasPx": 96,
+        "atlasPx": 80,
         "islands": 8,
-        "texelsPerMetre": 4.58,
-        "uvCoverage": 0.2343,
-        "minPadPx": 2,
+        "texelsPerMetre": 3.05,
+        "uvCoverage": 0.15,
+        "minPadPx": 3,
         "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 228,
@@ -1238,13 +1238,13 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local +Y",
       "instances": 6,
-      "bytes": 18336,
+      "bytes": 18348,
       "notes": "Canvas sheet 20 ft wide hung from bracket straps 1.75 ft off the girder line (clear of the 3-in pipe run and the girder flange) to about 6.5 ft, loose folds; double-sided cloth material (open sheet).",
       "lightmapUV2": {
-        "atlasPx": 96,
+        "atlasPx": 128,
         "islands": 4,
-        "texelsPerMetre": 13.97,
-        "uvCoverage": 0.1318,
+        "texelsPerMetre": 19.05,
+        "uvCoverage": 0.1379,
         "minPadPx": 3,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -1487,6 +1487,292 @@
         "pass": true
       },
       "lodNote": "lod2 is 19 % of lod0 (50 of 266 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
+      "id": "mach.bg.chain_elevator",
+      "file": "assets/mach/mach.bg.chain_elevator.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.48,
+          0,
+          -8.901
+        ],
+        "max": [
+          0.671,
+          3.901,
+          0.366
+        ]
+      },
+      "triangles": [
+        684,
+        500,
+        228
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R006"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point at the elevator boot; elevator rises and the chutes run towards local +Y",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.env.steel_dark",
+        "mat.mach.iron_cast"
+      ],
+      "footprint_ft": [
+        -1.575,
+        2.2,
+        -1.2,
+        29.202
+      ],
+      "height_ft": 12.8,
+      "bytes": 42528,
+      "notes": "State B tag, but the photograph is post-B (mid/late 1914, S001 p.285): inclined chain elevator of the combined transmission-and-magneto line with the upper 18 ft of its two gravity chutes and the switch pedal. Head at 11.9 ft so the chutes pass above the next girder row and under the roof-frame chords; the chute delivery end (R006 lower) is not modelled (position unknown, conflict C1). All sizes estimated. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 256,
+        "islands": 51,
+        "texelsPerMetre": 6.95,
+        "uvCoverage": 0.0236,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 17.898,
+        "pass": true
+      },
+      "lodNote": "lod2 is 33 % of lod0 (228 of 684): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "mach.bg.drill_press",
+      "file": "assets/mach/mach.bg.drill_press.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.351,
+          0,
+          -0.347
+        ],
+        "max": [
+          0.259,
+          1.951,
+          0.427
+        ]
+      },
+      "triangles": [
+        568,
+        328,
+        140
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R001",
+        "R113",
+        "R118"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the column; operator side local -Y",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.iron_cast",
+        "mat.mach.steel_shaft"
+      ],
+      "footprint_ft": [
+        -1.15,
+        0.85,
+        -1.4,
+        1.14
+      ],
+      "height_ft": 6.4,
+      "sockets_ft": {
+        "belt": [
+          -0.75,
+          0.72,
+          4
+        ],
+        "operator": [
+          0,
+          -2.2,
+          0
+        ]
+      },
+      "bytes": 42184,
+      "notes": "Generic upright drill press about 6.4 ft high (estimate): box base, round column, round table, head with spindle and quill, feed handwheel; drive by a horizontal shaft at the back at 4 ft with a three-step cone (socket \"belt\") and a vertical shaft to the head. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 6,
+        "texelsPerMetre": 37.07,
+        "uvCoverage": 0.278,
+        "minPadPx": 3,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 150,
+        "signedVolume_ft3": 4.661,
+        "pass": true
+      },
+      "lodNote": "lod2 is 25 % of lod0 (140 of 568): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "mach.bg.lathe",
+      "file": "assets/mach/mach.bg.lathe.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -1.234,
+          0,
+          -0.183
+        ],
+        "max": [
+          1.219,
+          1.372,
+          0.241
+        ]
+      },
+      "triangles": [
+        820,
+        496,
+        228
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R001",
+        "R113",
+        "R040"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the bed centre; bed along local X, operator side local -Y (glTF +Z)",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.iron_cast",
+        "mat.mach.steel_shaft"
+      ],
+      "footprint_ft": [
+        -4.05,
+        4,
+        -0.79,
+        0.6
+      ],
+      "height_ft": 4.5,
+      "sockets_ft": {
+        "belt": [
+          -3.3,
+          0,
+          4
+        ],
+        "operator": [
+          -0.4,
+          -2.05,
+          0
+        ]
+      },
+      "bytes": 56504,
+      "notes": "Generic engine lathe, about 18-in swing and 8-ft bed (estimate; not an identified make): cabinet legs, box-way bed, headstock with a three-step cone on the spindle at 4 ft, faceplate, work between centres, tailstock, carriage with apron and tool post, lead screw. Socket \"belt\" = the cone, placed on the end of a dressing belt drop (mach.shafting.belt_drop.d14, 8-in pulley at 4 ft); socket \"operator\" = feet of a background man. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 24,
+        "texelsPerMetre": 18.59,
+        "uvCoverage": 0.1868,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 140,
+        "signedVolume_ft3": 8.211,
+        "pass": true
+      },
+      "lodNote": "lod2 is 28 % of lod0 (228 of 820): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "mach.bg.miller",
+      "file": "assets/mach/mach.bg.miller.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.771,
+          0,
+          -0.829
+        ],
+        "max": [
+          0.771,
+          1.615,
+          0.488
+        ]
+      },
+      "triangles": [
+        784,
+        384,
+        144
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R001",
+        "R040"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the column front; operator side local -Y",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.iron_cast",
+        "mat.mach.steel_shaft"
+      ],
+      "footprint_ft": [
+        -2.53,
+        2.53,
+        -1.6,
+        2.72
+      ],
+      "height_ft": 5.3,
+      "sockets_ft": {
+        "belt": [
+          0,
+          2.3,
+          4
+        ],
+        "operator": [
+          0,
+          -2.35,
+          0
+        ]
+      },
+      "bytes": 49132,
+      "notes": "Generic plain column-and-knee milling machine (estimate): plinth, box column 5.3 ft, round overarm and arbor support, knee, saddle and 4.8-ft table with handwheels, arbor and cutter; drive cone at the back of the column at 4 ft (socket \"belt\"). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 8,
+        "texelsPerMetre": 22.12,
+        "uvCoverage": 0.2484,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 268,
+        "signedVolume_ft3": 21.837,
+        "pass": true
+      },
+      "lodNote": "lod2 is 18 % of lod0 (144 of 784): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "mach.magneto.chain.segment",
@@ -2207,15 +2493,15 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the line-shaft pulley; drop towards local +Y",
       "instances": 291,
-      "bytes": 17788,
+      "bytes": 17756,
       "notes": "Open 3-in leather belt from a 24-in shaft pulley to a 12-in machine pulley 3.5 ft above the floor, 1.5 ft offset; only over machining departments. The machine end is a placeholder until the machinery builder places the machines.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 8,
         "texelsPerMetre": 9.65,
         "uvCoverage": 0.0197,
-        "minPadPx": 2,
-        "borderPx": 3,
+        "minPadPx": 3,
+        "borderPx": 2,
         "overlapTexels": 0,
         "sharedTexelFaces": 6,
         "pass": true
@@ -2256,7 +2542,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the shaft pulley; drop towards local +Y",
       "instances": 625,
-      "bytes": 17312,
+      "bytes": 17288,
       "notes": "Open 2 1/2-in belt from a 14-in shaft pulley to a placeholder 8-in machine pulley at 4 ft, 2 ft offset; one under every d14 pulley (R001: belts drop nearly vertically to the benches and machines). Machine end is a placeholder.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -2305,7 +2591,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the countershaft centre; shaft along local X; the drive belt rises towards local -Y to the line shaft 10 ft away",
       "instances": 198,
-      "bytes": 60244,
+      "bytes": 60188,
       "notes": "Machine-tool countershaft: 1 7/16-in shaft at 7.5 ft on two drop hangers with stringers to the roof-frame bottom chords, 12-in tight-and-loose pulley pair, three-step cone (6/8/10 in), belt up to the line shaft, belt down to a placeholder machine pulley, belt-shifter rod to 6 ft. Sizes typical of the period, not measured (dressing_se.json dimensions.countershaft). One per line-shaft segment over the machining departments only (R038, R040); none over the assembly lines (R001-R004).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -2355,7 +2641,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end; shaft along local X at 8.25 ft",
       "instances": 351,
-      "bytes": 18644,
+      "bytes": 18636,
       "notes": "Shaft height lowered from 9 to 8.25 ft so the 36-in pulleys clear the girder underside (10 ft) by 3 in (plant.json lineShafting.layout.shaftHeight). Line-shaft segment Ø2 7/16 in with two drop hangers (5 and 15 ft) from the girder underside and a flange coupling; under every girder row of the south-east block. Height and size estimated (plant.json structure.bldg.shop.lineShafting).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -2402,7 +2688,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
       "instances": 625,
-      "bytes": 14972,
+      "bytes": 14944,
       "notes": "Small cast-iron spoked pulley Ø14 in, 4-in face (estimate: about half the large pulleys in R001). 2-4 per 20-ft segment on the shafts north of Y 155 ft, where R001 shows rows of small pulleys beyond the line (dressing_se.json rules.densePulleys).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -2450,7 +2736,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
       "instances": 504,
-      "bytes": 20040,
+      "bytes": 19976,
       "notes": "Cast-iron spoked pulley Ø24 in, 6 spokes; pulley sizes 1-3 ft from R001. Placed 1-3 per shaft segment by a deterministic hash.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -2498,7 +2784,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
       "instances": 193,
-      "bytes": 20052,
+      "bytes": 19964,
       "notes": "Cast-iron spoked pulley Ø36 in (about 30 % of the pulleys).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -6814,6 +7100,381 @@
       "bytes": 10916,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 25304
+    },
+    {
+      "id": "prop.bg.bench_flat",
+      "file": "assets/prop/prop.bg.bench_flat.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -2.134,
+          0,
+          -0.747
+        ],
+        "max": [
+          2.134,
+          1.179,
+          0.747
+        ]
+      },
+      "triangles": [
+        3012,
+        1604,
+        372
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R110",
+        "R111",
+        "R112"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the bench centre; bench along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.iron_cast",
+        "mat.mach.oiled_wood",
+        "mat.mach.sheet_steel",
+        "mat.mach.steel_shaft"
+      ],
+      "footprint_ft": [
+        -7,
+        7,
+        -2.45,
+        2.45
+      ],
+      "height_ft": 3.867,
+      "bytes": 145740,
+      "notes": "Flat-top sheet-metal covered bench 14 x 4 ft (S001 p.106, leaf 129, OCR) with vises 60 in apart (S001 p.109, page image) along both long edges; top at 35 in (estimate: S001 p.120 caption, the bench is of the line height); iron leg frames, low shelf with parts boxes; piston-and-rod assemblies in rows on the top (R110). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 30,
+        "texelsPerMetre": 13.89,
+        "uvCoverage": 0.2752,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 1038,
+        "signedVolume_ft3": 17.133,
+        "pass": true
+      },
+      "lodNote": "lod2 is 12 % of lod0 (372 of 3012): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "prop.bg.bench_motor",
+      "file": "assets/prop/prop.bg.bench_motor.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -2.134,
+          0,
+          -0.619
+        ],
+        "max": [
+          2.134,
+          0.889,
+          0.619
+        ]
+      },
+      "triangles": [
+        300,
+        300,
+        156
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R113",
+        "R114"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the bench centre; bench along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.iron_cast",
+        "mat.mach.oiled_wood",
+        "mat.mach.sheet_steel"
+      ],
+      "footprint_ft": [
+        -7,
+        7,
+        -2.03,
+        2.03
+      ],
+      "height_ft": 2.917,
+      "bytes": 29672,
+      "notes": "The same 14 x 4 ft flat-top bench without vises as a motor bench (R113, R114); cylinder blocks are separate instances (prop.bg.wip.cylinder_block). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 12,
+        "texelsPerMetre": 13.89,
+        "uvCoverage": 0.2714,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 78,
+        "signedVolume_ft3": 15.085,
+        "pass": true
+      },
+      "lodNote": "lod2 is 52 % of lod0 (156 of 300): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "prop.bg.pile_castings",
+      "file": "assets/prop/prop.bg.pile_castings.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.62,
+          0.001,
+          -0.587
+        ],
+        "max": [
+          0.68,
+          0.336,
+          0.556
+        ]
+      },
+      "triangles": [
+        408,
+        192,
+        12
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R041",
+        "R006"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the pile centre",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.iron_cast"
+      ],
+      "footprint_ft": [
+        -2.034,
+        2.231,
+        -1.825,
+        1.927
+      ],
+      "height_ft": 1.102,
+      "bytes": 29284,
+      "notes": "Floor pile of rough castings, about 5 x 4 ft and up to 1.6 ft high (R041 piled stock, R006 heaps); seeded random layout. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 12,
+        "texelsPerMetre": 11.47,
+        "uvCoverage": 0.0996,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 132,
+        "signedVolume_ft3": 6.843,
+        "pass": true
+      }
+    },
+    {
+      "id": "prop.bg.rack_flywheel",
+      "file": "assets/prop/prop.bg.rack_flywheel.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -1.067,
+          0,
+          -0.267
+        ],
+        "max": [
+          1.067,
+          2.057,
+          0.267
+        ]
+      },
+      "triangles": [
+        5532,
+        2460,
+        348
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R004"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the rack centre; rack along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.oiled_wood",
+        "mat.mach.painted_pipe",
+        "mat.mach.steel_shaft"
+      ],
+      "footprint_ft": [
+        -3.5,
+        3.5,
+        -0.875,
+        0.875
+      ],
+      "height_ft": 6.75,
+      "bytes": 239720,
+      "notes": "State B. Tall rack with finished flywheel magnetos stacked flat (R004 right), 7 x 1.75 x 6.75 ft, three shelves, four stacks of six per shelf; flywheel Ø16 in (D013 baseline). Static stock placed beyond the simulated finished racks (prop.rack.magneto_finished); it does not show any simulated quantity. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 30,
+        "texelsPerMetre": 12.94,
+        "uvCoverage": 0.1617,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 1164,
+        "signedVolume_ft3": 23.065,
+        "pass": true
+      }
+    },
+    {
+      "id": "prop.bg.rack_stock",
+      "file": "assets/prop/prop.bg.rack_stock.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -1.219,
+          0,
+          -0.305
+        ],
+        "max": [
+          1.219,
+          1.981,
+          0.305
+        ]
+      },
+      "triangles": [
+        1800,
+        1444,
+        144
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R114",
+        "R118",
+        "R002"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the rack centre; rack along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.iron_cast",
+        "mat.mach.oiled_wood",
+        "mat.mach.painted_pipe"
+      ],
+      "footprint_ft": [
+        -4,
+        4,
+        -1,
+        1
+      ],
+      "height_ft": 6.5,
+      "bytes": 105144,
+      "notes": "Open pipe-frame shelf rack 8 x 2 x 6.5 ft (estimate), four plank shelves with rough castings and boxes of parts (R114, R118, R002). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 10,
+        "texelsPerMetre": 21.24,
+        "uvCoverage": 0.4217,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 814,
+        "signedVolume_ft3": 27.563,
+        "pass": true
+      }
+    },
+    {
+      "id": "prop.bg.wip.cylinder_block",
+      "file": "assets/prop/prop.bg.wip.cylinder_block.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.329,
+          0,
+          -0.128
+        ],
+        "max": [
+          0.329,
+          0.37,
+          0.128
+        ]
+      },
+      "triangles": [
+        224,
+        128,
+        48
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R113",
+        "R114",
+        "R116"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "centre of the pan rail on its support",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.iron_cast",
+        "mat.mach.steel_shaft"
+      ],
+      "footprint_ft": [
+        -1.08,
+        1.08,
+        -0.42,
+        0.42
+      ],
+      "height_ft": 1.215,
+      "bytes": 16756,
+      "notes": "Model T cylinder block with upper crankcase as work in progress, about 26 x 10 x 15 in (estimate from the men in R113), four bores on the deck. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 2,
+        "texelsPerMetre": 30.42,
+        "uvCoverage": 0.2757,
+        "minPadPx": 4,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 68,
+        "signedVolume_ft3": 1.894,
+        "pass": true
+      },
+      "lodNote": "lod2 is 21 % of lod0 (48 of 224): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bin.trough",

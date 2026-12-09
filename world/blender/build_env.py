@@ -245,11 +245,14 @@ class MB:
             base = Vector(p0) + a * t
             c.append([base + s * sx * w / 2 + u * sy * h / 2 for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
         b, e = c
-        self.face([b[3], b[2], b[1], b[0]], mat)
-        self.face([e[0], e[1], e[2], e[3]], mat)
+        # (s, u, a) is left-handed, so these windings face outward (fixed 2026-12-09: before,
+        # every beam was wound inward; winding_selftest() guards it)
+        self.face([b[0], b[1], b[2], b[3]], mat)
+        self.face([e[3], e[2], e[1], e[0]], mat)
         for i in range(4):
             j = (i + 1) % 4
-            self.face([b[i], b[j], e[j], e[i]], mat)
+            self.face([e[i], e[j], b[j], b[i]], mat)
+        self.nbeam = getattr(self, "nbeam", 0) + 1
 
     def cyl(self, cx, cy, z0, z1, r, n, mat):
         ring = lambda z: [(cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n), z) for k in range(n)]
@@ -1699,7 +1702,35 @@ def signed_volume(mb):
     return v
 
 
+def winding_selftest():
+    """Every closed primitive of the builder must face outward: positive signed volume for a
+    unit box, beam (several directions), vertical and axial cylinders, tube and prism. Raises
+    on failure, so no asset is exported with inward faces."""
+    m = "mat.mach.iron_cast"
+    tests = {
+        "box": lambda mb: mb.box(0, 1, 0, 1, 0, 1, m),
+        "beam_x": lambda mb: mb.beam((0, 0, 0), (1, 0, 0), 0.5, 0.5, m),
+        "beam_tilt": lambda mb: mb.beam((0, 0, 0), (0.3, -1, 0.7), 0.5, 0.2, m, up=(0, 1, 1)),
+        "beam_z": lambda mb: mb.beam((0, 0, 0), (0, 0, 1), 0.5, 0.5, m),
+        "cyl": lambda mb: mb.cyl(0, 0, 0, 1, 0.5, 12, m),
+        "cyl_axis": lambda mb: cyl_axis(mb, (0, 2, 0), (0, -1, 0.4), 0.5, 12, m),
+        "tube": lambda mb: tube(mb, Vector((1, 0, 0)), Vector((0, 0, 0)), 0.5, 0.4, 12, m),
+        "prism_x": lambda mb: mb.prism_x([(0, 0), (1, 0), (1, 1), (0, 1)], 0, 1, [m] * 4),
+    }
+    out = {}
+    for k, f in tests.items():
+        mb = MB()
+        f(mb)
+        out[k] = round(signed_volume(mb), 4)
+    bad = {k: v for k, v in out.items() if v <= 0}
+    print(f"[env] winding self-test: {out}")
+    if bad:
+        raise RuntimeError(f"inward-wound primitives: {bad}")
+    return out
+
+
 def build_assets(mats):
+    winding_selftest()
     report = {}
     uv2 = {}
     lod_meshes = {}
@@ -1717,9 +1748,13 @@ def build_assets(mats):
             tris.append(sum(len(p.vertices) - 2 for p in ob.data.polygons))
             lod_meshes[(aid, lod)] = ob
             if lod == 0:
-                print(f"[env] {aid}: signed volume lod0 = {signed_volume(mb):.3f} ft3")
+                vol = signed_volume(mb)
+                print(f"[env] {aid}: signed volume lod0 = {vol:.3f} ft3, beams {getattr(mb, 'nbeam', 0)}")
                 info, minor = lightmap_pack(ob, px)
-                uv2[aid] = {"px": px, "baked": aid in LM_TEXELS, **info, **lightmap_check(ob, px, skip=minor)}
+                uv2[aid] = {"px": px, "baked": aid in LM_TEXELS, **info, **lightmap_check(ob, px, skip=minor),
+                            "signedVolume_ft3": round(vol, 3), "beams": getattr(mb, "nbeam", 0)}
+                if vol < 0:
+                    uv2[aid]["pass"] = False
             else:
                 lightmap_transfer(lod_meshes[(aid, 0)], ob)
         for nm, p in SOCKETS.get(aid, lambda: [])():
@@ -1987,4 +2022,7 @@ def main():
     render_to(os.path.join(RENDER_DIR, "interior_ne.png"))
 
 
-main()
+# Guarded so world/blender/build_background.py can import the mesh builder, materials and
+# lightmap packer without building the environment.
+if __name__ == "__main__":
+    main()

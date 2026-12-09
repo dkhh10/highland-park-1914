@@ -6,13 +6,13 @@
   "waypoints": [
     {"id": "W01", "state": "A", "position": {"X": 521, "Y": 146, "Z": 5.2}, "target": {"X": 560, "Y": 153, "Z": 2.5}, "hfov_deg": 60, "notes": "west end, bin side, looking downstream along the 1913 line"},
     {"id": "W02", "state": "A", "position": {"X": 545, "Y": 160, "Z": 5.2}, "target": {"X": 556, "Y": 151.5, "Z": 3.0}, "hfov_deg": 60, "notes": "behind the men, north side"},
-    {"id": "W03", "state": "A", "position": {"X": 555, "Y": 128, "Z": 14}, "target": {"X": 560, "Y": 152, "Z": 2.0}, "hfov_deg": 70, "notes": "raised overview from the south"},
+    {"id": "W03", "state": "A", "position": {"X": 562.4, "Y": 131.5, "Z": 8}, "target": {"X": 562, "Y": 151.5, "Z": 2.5}, "hfov_deg": 70, "notes": "raised view from the south at 8 ft (a man on a box, as the R110 camera), mid-bay between girder rows Y 121.5 and 141.5 and between two piston benches; until 2026-12-09 Z 14 ft at X 555, Y 128, which is above the 10-11.5 ft girders inside the sawtooth roof"},
     {"id": "W04", "state": "A", "position": {"X": 600, "Y": 156, "Z": 5.2}, "target": {"X": 560, "Y": 151.5, "Z": 3.0}, "hfov_deg": 60, "notes": "east end looking upstream"},
     {"id": "W05", "state": "A", "position": {"X": 560, "Y": 147.5, "Z": 4.5}, "target": {"X": 566, "Y": 152, "Z": 3.0}, "hfov_deg": 55, "notes": "close to the troughs and the work"},
-    {"id": "W06", "state": "B", "position": {"X": 521, "Y": 146, "Z": 5.2}, "target": {"X": 560, "Y": 153, "Z": 2.5}, "hfov_deg": 60, "notes": "west end of the 1914 chain line"},
+    {"id": "W06", "state": "B", "position": {"X": 614, "Y": 155.5, "Z": 5.2}, "target": {"X": 545, "Y": 151, "Z": 3.0}, "hfov_deg": 60, "notes": "east (far) end of the 1914 chain line beyond the drive, looking west along it; until 2026-12-09 the same pose as W01 (X 521, Y 146 towards X 560, Y 153)"},
     {"id": "W07", "state": "B", "position": {"X": 570, "Y": 159, "Z": 5.2}, "target": {"X": 560, "Y": 151.5, "Z": 3.0}, "hfov_deg": 60, "notes": "behind the men, north side"},
     {"id": "W08", "state": "B", "position": {"X": 595, "Y": 147, "Z": 5.0}, "target": {"X": 585, "Y": 152, "Z": 3.0}, "hfov_deg": 60, "notes": "chain drive end, close"},
-    {"id": "W09", "state": "B", "position": {"X": 520, "Y": 176, "Z": 15}, "target": {"X": 560, "Y": 151.5, "Z": 2.0}, "hfov_deg": 70, "notes": "raised overview from the north-west"},
+    {"id": "W09", "state": "B", "position": {"X": 520, "Y": 171.5, "Z": 8}, "target": {"X": 560, "Y": 151.5, "Z": 2.0}, "hfov_deg": 70, "notes": "raised view from the north-west at 8 ft, mid-bay between girder rows Y 161.5 and 181.5; until 2026-12-09 Z 15 ft at Y 176, which is inside the sawtooth roof above the girders"},
     {"id": "W10", "state": "B", "position": {"X": 540, "Y": 190, "Z": 5.2}, "target": {"X": 600, "Y": 120, "Z": 8.0}, "hfov_deg": 70, "notes": "shop interior across the bays towards the line"}
   ]
 }
