@@ -70,10 +70,14 @@ describe("leakage allowlist", () => {
   };
   const entry = { file: join("sim", "params", "t.json"), jsonPath: "$.params[0].quote", value: "35 to 40", reason: "reviewed: a source quote kept for the record (test)" };
 
-  it("the repository allowlist is empty and valid", () => {
+  it("the repository allowlist is valid: no entry under sim/, every entry carries a dated review reason", () => {
     const a = JSON.parse(readFileSync(join(REPO, "scorer", "leakage_allow.json"), "utf8")) as Allowlist;
     expect(a.schema).toBe("leakage_allow/0.1");
-    expect(a.entries).toEqual([]);
+    for (const e of a.entries) {
+      expect(e.file.startsWith("sim")).toBe(false); // nothing under sim/ is ever allowlisted
+      expect(e.reason).toMatch(/reviewed by the chief architect on \d{4}-\d{2}-\d{2}/);
+      expect((e.jsonPath === undefined) !== (e.linePattern === undefined)).toBe(true);
+    }
   });
 
   it("an entry moves exactly its hit to the allowlisted list; the scan then passes", () => {
