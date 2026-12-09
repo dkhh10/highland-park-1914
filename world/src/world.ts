@@ -656,10 +656,10 @@ export class World {
 
   // ---------------------------------------------------------------- load-time warm-up
 
-  /** Groups of objects to draw once, off screen, before their first real use (check 6). */
-  private warmQueue: THREE.Object3D[][] = [];
-  /** Warm-up frames, groups and objects drawn, and wall ms from the first to the last warm-up frame. */
-  readonly warmStats = { frames: 0, groups: 0, objects: 0, ms: 0 };
+  /** Objects to draw once, off screen, before their first real use (check 6). */
+  private warmQueue: THREE.Object3D[] = [];
+  /** Warm-up frames and objects drawn, wall ms from the first to the last warm-up frame, slowest warm-up render (ms). */
+  readonly warmStats = { frames: 0, objects: 0, ms: 0, maxRenderMs: 0 };
   private warmT0 = -1;
 
   /**
@@ -668,7 +668,7 @@ export class World {
    * the main thread (measured, scorer/ui/perf_profile.ts), and on a cold GPU shader cache a
    * pipeline compile on top. Every set that can appear is therefore created as soon as its asset
    * is in, and drawn once with one instance far below the floor during the streaming load stage
-   * (a few groups per frame, drawWarm); "complete" waits until the queue is empty. A real draw
+   * (an adaptive number per frame, drawWarm); "complete" waits until the queue is empty. A real draw
    * (rather than renderer.compileAsync, which built under other cache keys here: the first real
    * draw still rebuilt) also covers the shadow pass and the post pass's render context.
    */
@@ -683,17 +683,31 @@ export class World {
   }
 
   private queueWarm(objs: readonly THREE.Object3D[]): void {
-    if (objs.length) this.warmQueue.push([...objs]);
+    for (const o of objs) this.warmQueue.push(o);
   }
 
   /** Diagnosis only (`?warm=0`, scorer/ui/perf_profile.ts A/B runs): no load-time warm-up. */
   static warmOff = false;
 
-  /** Groups drawn per warm-up frame (each costs one node build per new material key, about 5 to 30 ms). */
-  private static readonly WARM_GROUPS_PER_FRAME = 3;
+  /**
+   * Objects drawn in the next warm-up frame, adapted to what the last one cost: a node build costs
+   * 5 to 30 ms per new material key on this Mac, several times that on a slower or busy machine and
+   * on a cold shader cache, and objects sharing a key cost almost nothing. Halved when a warm-up
+   * frame's render took over WARM_HIGH_MS, doubled under WARM_LOW_MS (1 to 32).
+   */
+  private warmPerFrame = 2;
+  private static readonly WARM_HIGH_MS = 30;
+  private static readonly WARM_LOW_MS = 12;
+
+  /** Called after a warm-up frame's render with its duration (ms). */
+  private warmCost(renderMs: number): void {
+    if (renderMs > World.WARM_HIGH_MS) this.warmPerFrame = Math.max(1, this.warmPerFrame >> 1);
+    else if (renderMs < World.WARM_LOW_MS) this.warmPerFrame = Math.min(32, this.warmPerFrame * 2);
+    if (renderMs > this.warmStats.maxRenderMs) this.warmStats.maxRenderMs = Math.round(renderMs);
+  }
 
   /**
-   * Makes the next warm-up groups drawable for this frame only: instanced meshes get one instance
+   * Makes the next warm-up objects drawable for this frame only: instanced meshes get one instance
    * 1 km below the floor, other meshes (templates kept for this purpose) and their hidden
    * ancestors are shown. Returns the function that restores what was changed.
    */
@@ -701,33 +715,29 @@ export class World {
     if (!this.warmQueue.length) return null;
     if (this.warmT0 < 0) this.warmT0 = performance.now();
     const undo: (() => void)[] = [];
-    const groups = this.warmQueue.splice(0, World.WARM_GROUPS_PER_FRAME);
-    for (const g of groups) {
-      for (const o of g) {
-        if (!o.parent) continue; // disposed meanwhile (scenario rebuild)
-        const m = o as THREE.InstancedMesh;
-        if (m.isInstancedMesh) {
-          const c = m.count;
-          if (c === 0) {
-            m.setMatrixAt(0, WARM_FAR);
-            m.instanceMatrix.needsUpdate = true;
-            m.count = 1;
-          }
-          undo.push(() => {
-            m.count = c;
-          });
+    for (const o of this.warmQueue.splice(0, this.warmPerFrame)) {
+      if (!o.parent) continue; // disposed meanwhile (scenario rebuild)
+      const m = o as THREE.InstancedMesh;
+      if (m.isInstancedMesh) {
+        const c = m.count;
+        if (c === 0) {
+          m.setMatrixAt(0, WARM_FAR);
+          m.instanceMatrix.needsUpdate = true;
+          m.count = 1;
         }
-        for (let x: THREE.Object3D | null = o; x && x !== this.scene; x = x.parent) {
-          if (x.visible) continue;
-          const y = x;
-          y.visible = true;
-          undo.push(() => {
-            y.visible = false;
-          });
-        }
-        this.warmStats.objects++;
+        undo.push(() => {
+          m.count = c;
+        });
       }
-      this.warmStats.groups++;
+      for (let x: THREE.Object3D | null = o; x && x !== this.scene; x = x.parent) {
+        if (x.visible) continue;
+        const y = x;
+        y.visible = true;
+        undo.push(() => {
+          y.visible = false;
+        });
+      }
+      this.warmStats.objects++;
     }
     this.warmStats.frames++;
     this.warmStats.ms = Math.round(performance.now() - this.warmT0);
@@ -1420,9 +1430,11 @@ export class World {
     this.lit.setFlash({ matched: this.flashFor, photo: this.photoOn, view: this.matchedId }, this.rig.camera);
     this.lit.uExposure.value = this.post.exposure.value;
     const unwarm = this.drawWarm();
+    const r0 = performance.now();
     prof.time("render", () => this.post.render(this.lastDt));
     if (unwarm) {
       unwarm();
+      this.warmCost(performance.now() - r0);
       prof.add("warm.frame", 1);
     }
     this.stats.drawCalls = info.render.drawCalls ?? info.render.calls ?? 0;
@@ -1511,8 +1523,8 @@ export class World {
     cameraPass: { triangles: number; drawCalls: number; castersTriangles: number };
     materials: { bound: Record<string, string>; unbound: string[]; clampedAlbedo: string[] };
     loadStage: "structure" | "streaming" | "complete";
-    /** Load-time warm-up (pumpWarm, drawWarm): frames, groups and objects drawn, ms, groups still queued. */
-    warm: { frames: number; groups: number; objects: number; ms: number; queued: number };
+    /** Load-time warm-up (pumpWarm, drawWarm): frames, objects drawn, ms, slowest warm-up render, objects still queued. */
+    warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number };
     dressing: { state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number> } | null;
     unboundStocks: { asset: string; drawn: string; why: string }[];
   } {

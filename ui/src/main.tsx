@@ -242,6 +242,14 @@ async function main(): Promise<void> {
   let last = performance.now();
   let lastCamSync = 0;
   let lastUrl = 0;
+  // Streaming indicator: later content (bodies, lightmaps, dressing, the load-time warm-up of
+  // materials) still arriving after the first view; the frame rate is not representative yet.
+  const streamEl = document.createElement("div");
+  streamEl.setAttribute("data-testid", "load-streaming");
+  streamEl.textContent = "Loading detail…";
+  streamEl.style.cssText = "position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:50;padding:3px 10px;border-radius:10px;background:rgba(20,18,14,0.7);color:#eadfc8;font:12px system-ui,sans-serif;pointer-events:none;display:none;";
+  document.body.appendChild(streamEl);
+  let lastStream = 0;
   const pipes = (renderer as unknown as { _pipelines?: { caches: Map<unknown, unknown>; programs: { vertex: Map<unknown, unknown>; fragment: Map<unknown, unknown> } } })._pipelines;
   const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
   let lastPipes = 0;
@@ -285,6 +293,11 @@ async function main(): Promise<void> {
       lastCamSync = now;
       const p = world.rig.position;
       S.camera.value = { ...S.camera.value, mode: world.rig.mode, position: [+p.x.toFixed(3), +p.y.toFixed(3), +p.z.toFixed(3)], yaw: +world.rig.yaw.toFixed(4), pitch: +world.rig.pitch.toFixed(4) };
+    }
+    if (now - lastStream > 250) {
+      lastStream = now;
+      const show = S.load.value.phase === "ready" && world.loadStage === "streaming" && !document.body.classList.contains("render-mode");
+      if ((streamEl.style.display !== "none") !== show) streamEl.style.display = show ? "block" : "none";
     }
     if (now - lastUrl > 2000 && S.load.value.phase === "ready") {
       lastUrl = now;

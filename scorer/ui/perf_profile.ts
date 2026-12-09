@@ -141,9 +141,13 @@ async function runTour(page: Page, label: string) {
   const k1 = Math.max(1, Math.round(dts.length * 0.01));
   const slow = dts.slice(-k1);
   const fpsSummary = dts.length ? { medianMs: +dts[Math.floor(dts.length / 2)].toFixed(2), low1Fps: +(1000 / (slow.reduce((a, b) => a + b, 0) / slow.length)).toFixed(2), maxMs: +dts[dts.length - 1].toFixed(2), shortShare: +(dts.filter((x) => x < 0.9 * (1000 / 60)).length / dts.length).toFixed(4) } : null;
+  // Load-time warm-up frames (whole profile, the load included): frame time and render ms of each.
+  const iWarm = prof.cols.indexOf("warm.frame");
+  const iRender = prof.cols.indexOf("render");
+  const warmFrames = iWarm < 0 ? [] : (prof.rows as number[][]).filter((r) => r[iWarm] > 0).map((r) => ({ dtMs: r[0], renderMs: r[iRender] }));
   const iPipe = cols.indexOf("new.pipelines");
   const pipelineFrames = iPipe < 0 ? [] : rows.map((r, i) => [i, r[iPipe], r[iDt]] as const).filter(([, p]) => p > 0).map(([i, p, d]) => ({ frame: i, pipelines: p, dtMs: d }));
-  return { label, atStart, fpsSummary, pipelineFrames, frames: n, longCount: long.length, typicalFrames: typical.length, typicalMeans, sums, long, traceLong };
+  return { label, atStart, fpsSummary, pipelineFrames, warmFrames, frames: n, longCount: long.length, typicalFrames: typical.length, typicalMeans, sums, long, traceLong };
 }
 
 const served = await buildAndServe({ skipBuild: args.includes("--skip-build") });
