@@ -557,7 +557,7 @@ export class World {
   private buildStation(s: StationGeom): void {
     const t = this.geom!.transports[s.transport];
     const len = s.zone ? s.zone.endM - s.zone.startM : 0.5;
-    const lateral = s.sideSign * (t.gaugeM / 2 + s.standOffM);
+    const lateral = s.sideSign * s.standOffM;
     const p = pointAlong(t, s.along, lateral / 2, 0.9);
     const pick = new THREE.Mesh(new THREE.BoxGeometry(Math.max(len, 0.45), 1.8, Math.abs(lateral) + 0.4), pickMat);
     pick.position.set(p[0], p[1], p[2]);
@@ -734,21 +734,14 @@ export class World {
   }
 
   /**
-   * Distance from the line centre to a man's feet. The clips are authored with the line centre
-   * at z = +standOff in front of him (char.worker.anim.json `frame`, `lineHeights`), so the real
-   * assets stand at the clip's stand-off and their hands meet the work; the layout file's own
-   * stand-off is kept for the capsule proxies. Differences are listed in `bindingMismatches`.
+   * Distance from the line centre to a man's root. Stand-off is defined (char.worker.anim.json
+   * `standOffDefinition`, anim_map.json `frame`) as the horizontal distance from the line centre
+   * to the midpoint of his ankle joints, which is the asset root; the layout's station stand-off
+   * uses the same definition, so the root (and the proxy and pick capsules) go straight to it.
+   * A clip set authored for another stand-off is listed in `bindingMismatches`, not hidden.
    */
-  private standOffFor(s: StationGeom, t: TransportGeom): { m: number; fromClip: boolean } {
-    const key = lineKeyFor(t.id, ANIM_MAP);
-    const lh = key ? CLIPS.lineHeights[key] : undefined;
-    // Never nearer the line centre than the layout's stand-off (measured from the line centre,
-    // as the clips' lineHeights are): on the 1914 line the clips' 0.381 m would put the man's
-    // feet inside the worker-side ledge with its troughs (0.24-0.47 m from the axis,
-    // mach.magneto.line_b.bay), which the layout's 2 ft keeps him behind. His hands then fall
-    // short of the line centre by the difference (listed in bindingMismatches).
-    if (lh) return { m: Math.max(lh.standOff_m, s.standOffM), fromClip: lh.standOff_m >= s.standOffM };
-    return { m: t.gaugeM / 2 + s.standOffM, fromClip: false };
+  private standOffFor(s: StationGeom): number {
+    return s.standOffM;
   }
 
   private workerPos(w: WorkerView, v: ViewState, T: number, mode: string): { p: V3; yaw: number; flow: [number, number]; t: TransportGeom } | null {
@@ -757,7 +750,7 @@ export class World {
     const s = g.stations[w.station];
     if (!s) return null;
     const t = g.transports[s.transport];
-    const lateral = s.sideSign * (this.crowd.ready ? this.standOffFor(s, t).m : t.gaugeM / 2 + s.standOffM);
+    const lateral = s.sideSign * this.standOffFor(s);
     let along = s.along;
     const sv = v.stations.find((x) => x.id === w.station);
     const k = sv ? sv.workers.indexOf(w.id) : 0;
@@ -788,18 +781,14 @@ export class World {
       const key = lineKeyFor(t.id, ANIM_MAP);
       const lh = key ? CLIPS.lineHeights[key] : undefined;
       if (!lh) {
-        if (!seen.has(t.id)) out.push(`${t.id}: no clip line height for this transport; men stand at gauge/2 + layout stand-off`);
+        if (!seen.has(t.id)) out.push(`${t.id}: no clip line height for this transport; men stand at the layout stand-off with clips made for another line`);
         seen.add(t.id);
         continue;
       }
       const tag = `${t.id}|${s.standOffM.toFixed(3)}`;
       if (Math.abs(lh.standOff_m - s.standOffM) > 0.01 && !seen.has(tag)) {
         seen.add(tag);
-        out.push(
-          lh.standOff_m < s.standOffM
-            ? `${t.id}: clips (${key}) are authored for a stand-off of ${lh.standOff_m} m from the line centre, the layout gives ${s.standOffM.toFixed(4)} m (station ${s.id}); men placed at the layout value so they stand behind the worker-side ledge and its troughs, so their hands fall ${(s.standOffM - lh.standOff_m).toFixed(3)} m short of the line centre (over the flywheel rim) until the clips are re-authored for the layout stand-off`
-            : `${t.id}: clips (${key}) are authored for a stand-off of ${lh.standOff_m} m from the line centre, the layout gives ${s.standOffM.toFixed(4)} m (station ${s.id}); men placed at the clip value so the hands meet the work`,
-        );
+        out.push(`${t.id}: clips (${key}) are authored for a stand-off of ${lh.standOff_m} m (line centre to ankle midpoint), the layout gives ${s.standOffM.toFixed(4)} m (station ${s.id}); men placed at the layout value, so their hands miss the work by about ${Math.abs(s.standOffM - lh.standOff_m).toFixed(3)} m`);
       }
       if (Math.abs(lh.rail_m - t.railHeightM) > 0.01 && !seen.has(`${t.id}|rail`)) {
         seen.add(`${t.id}|rail`);
@@ -961,7 +950,7 @@ export class World {
       if (s.kind === "station" && this.geom.stations[s.id]) {
         const st = this.geom.stations[s.id];
         const t = this.geom.transports[st.transport];
-        p = new THREE.Vector3(...pointAlong(t, st.along, st.sideSign * (t.gaugeM / 2 + st.standOffM), 0.03));
+        p = new THREE.Vector3(...pointAlong(t, st.along, st.sideSign * st.standOffM, 0.03));
       } else if (s.kind === "worker") {
         const i = this.workerIds.indexOf(s.id);
         if (i >= 0) {
@@ -995,7 +984,7 @@ export class World {
     for (const [id, el] of Object.entries(this.labelEls)) {
       const s = this.geom.stations[id];
       const t = this.geom.transports[s.transport];
-      v.set(...pointAlong(t, s.along, s.sideSign * (t.gaugeM / 2 + s.standOffM), 2.0)).project(this.rig.camera);
+      v.set(...pointAlong(t, s.along, s.sideSign * s.standOffM, 2.0)).project(this.rig.camera);
       const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
       el.style.display = vis ? "block" : "none";
       if (vis) el.style.transform = `translate(${((v.x + 1) / 2) * width}px, ${((1 - v.y) / 2) * height}px) translate(-50%, -100%)`;
@@ -1031,7 +1020,7 @@ export class World {
     if (kind === "station" && this.geom?.stations[id]) {
       const s = this.geom.stations[id];
       const t = this.geom.transports[s.transport];
-      p = new THREE.Vector3(...pointAlong(t, s.along, (s.sideSign * (t.gaugeM / 2 + s.standOffM)) / 2, 0.9));
+      p = new THREE.Vector3(...pointAlong(t, s.along, (s.sideSign * s.standOffM) / 2, 0.9));
     } else if (kind === "worker") {
       const i = this.workerIds.indexOf(id);
       if (i < 0) return null;

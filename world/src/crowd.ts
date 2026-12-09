@@ -21,6 +21,7 @@
 import * as THREE from "three/webgpu";
 import { attribute, float, int, ivec2, mix, normalLocal, positionLocal, select, textureLoad, uniform, uv, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import animCatRaw from "../../assets/char/char.worker.anim.json";
 import variantsRaw from "../../assets/char/char.worker.variants.json";
@@ -115,6 +116,15 @@ function lookNodes(look: THREE.DataTexture, row: N): { colour: N; shown: N } {
   return { colour, shown };
 }
 
+/**
+ * Per-vertex ambient occlusion baked by the crowd builder into TEXCOORD_0.y (rest pose,
+ * hemisphere rays; 1 = open; char_mh_build.py step 7). It occludes the indirect light (the probe
+ * term) only, as material AO does; the key light's own shadow handles the direct part.
+ */
+function bakedAO(): N {
+  return L.vertexStage(L.uv().y).clamp(0, 1);
+}
+
 /** Moves the vertices of a piece the worker does not wear out of the clip volume (variants.json `shader`). */
 function hidePieces(shown: N): void {
   posL.assign(L.select(shown.lessThan(0.5), L.vec3(0, -1.0e4, 0), posL));
@@ -133,6 +143,7 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.animNode = L.instancedDynamicBufferAttribute(anim, "vec4");
     const { colour, shown } = lookNodes(look, this.animNode.w);
     this.colorNode = colour;
+    this.aoNode = bakedAO();
     this.shownNode = shown;
   }
   override setupPosition(builder: Builder) {
@@ -174,6 +185,7 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.metalness = 0;
     const { colour, shown } = lookNodes(look, this.row);
     this.colorNode = colour;
+    this.aoNode = bakedAO();
     this.shown = shown;
   }
   override setupPosition(builder: Builder) {
@@ -204,7 +216,7 @@ export class Crowd {
   private readonly looks = new Map<string, WorkerLook>();
   private readonly bodies: Record<string, Body> = {};
   private loading: Promise<void> | null = null;
-  private loader = new GLTFLoader();
+  private loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); // worker glbs are Meshopt-packed (pack_char.ts)
   private tools: Record<string, { set: THREE.Group; asset: LoadedAsset | null; far: THREE.InstancedMesh[]; count: number; pieces: { geometry: THREE.BufferGeometry; material: THREE.Material; local: THREE.Matrix4 }[] }> = {};
   private toolErrors: string[] = [];
   /** Workers drawn as proxies this frame (their body is not loaded yet, or failed). */
