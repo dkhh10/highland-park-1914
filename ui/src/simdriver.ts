@@ -62,6 +62,8 @@ export class SimDriver {
   private lastKpiWall = 0;
   private kpiDirty = true;
   private viewT = -1;
+  /** The last command.applied event (sim_api v0.3: {command, args} as applied by the sim). */
+  private applied: { command: string; args: Record<string, unknown> } | null = null;
 
   constructor(private readonly client: SimClient, private readonly L: DriverListener) {
     client.onEvents((evs) => this.countEvents(evs));
@@ -92,7 +94,7 @@ export class SimDriver {
   load(scenarioId: string, seed: number): Promise<void> {
     return this.enqueue(async () => {
       const { scenario, params } = scenarioInputs(scenarioId);
-      const r = await this.client.load(scenario, params, seed, { events: { enabled: true, types: ["op.start", "op.end"] } });
+      const r = await this.client.load(scenario, params, seed, { events: { enabled: true, types: ["op.start", "op.end", "command.applied"] } });
       this.layout = r.layout;
       this.scenarioId = scenarioId;
       this.seed = seed;
@@ -253,14 +255,20 @@ export class SimDriver {
   /** Applies a command now. On success it is recorded; on error nothing is recorded and the sim's message is returned. */
   apply(command: Command): Promise<{ ok: true } | { ok: false; error: string }> {
     return this.enqueue(async () => {
+      this.applied = null;
       try {
         await this.client.apply(command);
       } catch (e) {
         return { ok: false as const, error: (e as Error).message };
       }
+      // Record the command as the sim applied it (command.applied carries the arguments since
+      // sim_api v0.3; events are flushed before the reply). Fall back to the request otherwise.
+      const a = this.applied as { command: string; args: Record<string, unknown> } | null;
+      // Key order matters: the sim keeps applied commands in its state and stateHash() hashes them as written.
+      const recorded = (a && a.command === command.type ? { type: a.command, ...a.args } : command) as Command;
       // A new branch: later recorded commands and snapshots belong to the old future.
       const dropped = this.commands.length - this.nextCmd;
-      this.commands = [...this.commands.slice(0, this.nextCmd), { ...command, atMs: this.now } as TimedCommand];
+      this.commands = [...this.commands.slice(0, this.nextCmd), { ...recorded, atMs: this.now } as TimedCommand];
       this.nextCmd = this.commands.length;
       this.snaps = this.snaps.filter((s) => s.t <= this.now);
       this.furthest = this.now;
@@ -305,6 +313,10 @@ export class SimDriver {
   private countEvents(evs: SimEvent[]): void {
     const st = this.stats;
     for (const e of evs) {
+      if (e.type === "command.applied") {
+        this.applied = { command: String(e.command), args: (e.args ?? {}) as Record<string, unknown> };
+        continue;
+      }
       const station = e.station as string;
       const key = `${station}|${String(e.unit)}`;
       if (e.type === "op.start") {

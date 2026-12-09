@@ -489,7 +489,10 @@ try {
     const nSt = (await page.$$('[data-testid^="kpi-station-"]')).length;
     check(c, "utilisation per station", nSt === 14, `${nSt} station bars`);
     const bn = await page.$$eval(".bar.bottleneck", (e) => e.length);
-    check(c, "bottleneck marked", bn === 1, `${bn} marked`);
+    // sim_api v0.3: a station bottleneck is outlined; a chain bottleneck (kind "transport") outlines no station bar and is named in the row.
+    const bk = (await hp(page, (h) => { const w = h.kpis().window; return w ? { kind: w.bottleneck.kind, t: w.bottleneck.transportId } : null; })) as { kind: string; t: string | null } | null;
+    const bnRow = await page.$eval('[data-testid="kpi-bottleneck"]', (e) => e.textContent ?? "");
+    check(c, "bottleneck marked", bk?.kind === "station" ? bn === 1 : bn === 0 && (bk?.kind !== "transport" || bnRow.includes(bk.t ?? "?")), `${bn} station bar(s) marked, kind ${bk?.kind}`);
     await page.selectOption('[data-testid="overlay-heatmap"]', "utilisation");
     await page.waitForTimeout(200);
     const ov = await hp(page, (h) => h.getState().overlays.heatmap);

@@ -10,6 +10,7 @@ import { ctx } from "./context";
 import { ParamIndex } from "./data/params";
 import { PARAM_TABLES, SCENARIOS, scenarioFor } from "./data/scenarios";
 import { buildInspector } from "./inspector";
+import { bottleneckId } from "./kpidefs";
 import { installHooks } from "./hooks";
 import { readUrl, writeUrl } from "./url";
 import { App } from "./panels/App";
@@ -77,7 +78,7 @@ async function main(): Promise<void> {
       }
       const last = k.history[k.history.length - 1];
       const history = !last || src.windowMs[1] - last.t >= 60000 || src.windowMs[1] < last.t
-        ? [...(src.windowMs[1] < (last?.t ?? 0) ? [] : k.history), { t: src.windowMs[1], perHour: src.throughput.perHour, wip: src.wip.mean, labourMinPerUnit: src.labourMinPerUnit, bottleneck: src.bottleneck.stationId }].slice(-240)
+        ? [...(src.windowMs[1] < (last?.t ?? 0) ? [] : k.history), { t: src.windowMs[1], perHour: src.throughput.perHour, wip: src.wip.mean, labourMinPerUnit: src.labourMinPerUnit, bottleneck: bottleneckId(src.bottleneck) }].slice(-240)
         : k.history;
       S.kpi.value = { ...k, report, window, history };
     },

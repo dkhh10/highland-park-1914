@@ -1,6 +1,6 @@
 import { S, live } from "../store";
 import { ctx } from "../context";
-import { KPI_DEFS, UTILISATION_DEF, fmt } from "../kpidefs";
+import { KPI_DEFS, UTILISATION_DEF, bottleneckLabel, fmt } from "../kpidefs";
 import { heatCss } from "./heat";
 
 export function KpiPanel() {
@@ -81,7 +81,7 @@ export function KpiPanel() {
         <span>0 %</span>
         <span class="ramp" />
         <span>100 %</span>
-        <span class="muted"> outlined: bottleneck ({src?.bottleneck.stationId ?? "none"})</span>
+        <span class="muted"> outlined: bottleneck ({bottleneckLabel(src?.bottleneck)})</span>
       </div>
     </section>
   );

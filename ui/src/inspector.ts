@@ -193,6 +193,9 @@ export function buildInspector(ctx: InspectorContext): InspectorModel | null {
       { key: "stops", label: `stops (last ${ctx.windowMin} min)`, value: tk ? String(tk.stops) : "n/a" },
       { key: "stopped", label: `stopped share (last ${ctx.windowMin} min)`, value: tk ? pct(tk.stoppedShare) : "n/a" },
     ];
+    // sim_api v0.3: when no station qualifies, the paced chain itself is the bottleneck (kind "transport").
+    if (ctx.report?.bottleneck.kind === "transport" && ctx.report.bottleneck.transportId === sel.id) live.push({ key: "bottleneck", label: "bottleneck (since start, sim rule)", value: "yes: the chain sets the rate" });
+    if (ctx.window?.bottleneck.kind === "transport" && ctx.window.bottleneck.transportId === sel.id) live.push({ key: "bottleneckWin", label: `bottleneck (last ${ctx.windowMin} min)`, value: "yes: the chain sets the rate" });
     return { kind: "transport", id: sel.id, title: `Line ${sel.id}`, subtitle: lt?.kind ?? "", operations: [], params: paramRefs(sj).map((r) => paramView(ctx.params.get(r.id), r.id, r.label)), live, gaps: [] };
   }
   const lb = layout.buffers.find((b) => b.id === sel.id);

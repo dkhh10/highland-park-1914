@@ -60,10 +60,24 @@ export const KPI_DEFS: KpiDef[] = [
   },
   {
     key: "bottleneck", label: "Bottleneck", unit: "", digits: 0,
-    definition: "Bottleneck rule of the sim (sim_api §5): the station with the highest utilisation among stations that are not starved more than they work; ties go upstream; if none qualifies, the paced chain sets the rate.",
-    value: (r) => r.bottleneck.stationId ?? "none",
+    definition: "Bottleneck rule of the sim (sim_api §5, v0.3): the station with the highest utilisation among stations that are not starved more than they work; ties go upstream; if none qualifies and the line has a paced chain, the chain sets the rate (shown as 'chain: <id>').",
+    value: (r) => bottleneckLabel(r.bottleneck),
   },
 ];
+
+/** Display text of the sim's bottleneck (sim_api v0.3 shape {kind, stationId, transportId, rule}). */
+export function bottleneckLabel(b: KpiReport["bottleneck"] | null | undefined): string {
+  if (!b) return "n/a";
+  if (b.kind === "station" && b.stationId) return b.stationId;
+  if (b.kind === "transport" && b.transportId) return `chain: ${b.transportId}`;
+  return "none";
+}
+
+/** The id the bottleneck points at (station or transport), for highlighting; null when none. */
+export function bottleneckId(b: KpiReport["bottleneck"] | null | undefined): string | null {
+  if (!b) return null;
+  return b.kind === "transport" ? b.transportId : b.stationId;
+}
 
 export const UTILISATION_DEF =
   "Utilisation per station: share of the assigned worker-time spent working in the window (sim KpiReport.stations). Blocked: finished but the unit cannot move on. Starved: nothing to work on. The bar colour is the heatmap scale.";
