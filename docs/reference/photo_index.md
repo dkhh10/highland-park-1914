@@ -52,7 +52,15 @@ Conventions
   sliding on two flat rails toward the far end; open bins of studs, screws and magnets under the
   rail on the near side; 12+ workers visible along the line (about 8 in the main row, more
   behind), flat caps, one knitted cap, striped shirt, aprons (canvas, bib), waistcoats, rolled
-  sleeves. Behind: a second bench line, overhead line-shafting with many pulleys and belts, roof
+  sleeves. *Correction 2026-12-09 (historian, layout review; see
+  `docs/research/magneto_A_layout_review.md`):* the bins hold bolts, washers, spool-shaped
+  supports and flat clamps; no magnets are seen in them (magnets are seen only on the flywheels).
+  Every man at this line stands on the **far** side; no man stands on the near (camera) side,
+  which is an open plank aisle. The bins stand on the near side, outboard of the near pipe legs,
+  in the first three leg bays only; the next two bays in view have no bins, only a low outer
+  pipe rail. About 9 to 10 men can be counted in the far-side row. The knitted-cap man (striped
+  shirt) has his right hand on the second flywheel and reaches down with his left hand between
+  the rails into the nearest bin. Behind: a second bench line, overhead line-shafting with many pulleys and belts, roof
   trusses, pendant lamps, tarpaulin hung at left. Wooden plank floor, oil-stained.
 - **Camera:** standing at the near (receiving?) end of the line, just left of the line, looking
   along it diagonally to the right. Lens about 1.5 m above floor (eye level of a standing person;
@@ -62,7 +70,10 @@ Conventions
   above, plus probable flash (bright white aprons in front). Compass: unknown (the line ran
   east-west per S001 p.110 captions "west end"/"eastern end"; from the bins this is likely the
   west end looking east, low confidence). Workers' hands blurred (exposure about 1/5 - 1 s).
-  Confidence: position medium, direction low.
+  Confidence: position medium, direction low. *Correction 2026-12-09:* the camera is on the
+  bin (aisle) side of the line, i.e. to the right of the line when facing downstream, not to
+  its left; it is at the start (receiving) end: the nearest flywheel is bare, the next two have
+  magnets laid in, and wheels further on carry supports and clamps (medium).
 - **Use:** people (clothing, posture, density), props (bins, flywheels), line geometry; the
   best single high-resolution interior image in the set. **Quality 5.**
 - **Room (added 2026-12-09, `docs/research/magneto_location.md`):** one-storey steel-framed
