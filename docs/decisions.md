@@ -212,3 +212,26 @@ Format: id, date, decision, options considered, evidence, who decided.
   roughly normal pace but exceeds the 1914 figure by a wide margin. One generic pace
   factor cannot fit both. The estimate was fixed before any scored run and will not be
   adjusted to close the gap; if round 02 misses State B, that is the finding.
+
+- **D008 (2026-12-09, chief architect): CAL-02 is not a calibration; the State B magneto
+  miss stands.** Evidence: `docs/qa/review-02-magneto-inputs.md` (independent QA review)
+  and `docs/qa/calibration-02.md`. (a) All three fitted worker parameters sit on their
+  bounds and compensate each other (high spread slows the 1913 line while low pace speeds
+  the 1914 line). CAL-02 is marked "not converged" and must not be carried to the chassis
+  line under D003 (d). Until a converged fit exists, the reference worker parameters for
+  any other line are the neutral ones (pace 1.0, spread and allowance to be set by the
+  next calibration); State A alone reproduces its sourced output at about pace 1.0.
+  (b) Correction of the round-02 diagnosis in `docs/status.md`: chain pitch does not bind
+  in the simulated State B (16 in instead of 18 in changes output by under 0.1 %). The
+  binding inconsistency is between inputs only: estimated work per flywheel (about 504 s)
+  divided by 14 men is about 36 s per man, while the chain presents a flywheel every
+  24.5 s. (c) No input is changed now. The review found evidence-based doubts that would
+  lower work content (lock-wiring and the gauge and inspection steps are inferences; the
+  44 flywheel rotations may not apply on the 1914 chain; one-handed sequential MTM method)
+  and a physical one about the sourced output itself (1,335 per 8 h at 44 in/min needs a
+  spacing of at most 15.8 in with the chain never stopping). These go back to the historian
+  as questions about the inputs; any revision needs its evidence written first, a D-entry,
+  and a fresh calibration round. (d) No state-specific pace factor will be introduced
+  without an outside source, although S001 itself attributes the 1914 gain partly to
+  pacing ("hurrying the slow men") and experience. Sources in tension: S001 (sourced
+  outputs and line description) against the bottom-up estimates built on S130 to S138.

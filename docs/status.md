@@ -69,13 +69,13 @@ Round 02 (`docs/qa/round-02.md`, commit `9b5ec66`, scope: magneto line, sim only
 | Overall (builders) | 40.0 | | |
 
 Calibration CAL-02 (`docs/qa/calibration-02.md`): all three worker parameters sit on a
-bound (pace 0.75, spread 0.5, allowance 0). That is a symptom, not a fit: the inputs for
-the 1914 line are inconsistent with its sourced output. Two causes, both in estimates:
-(1) the estimated chain pitch of 18 in at the sourced 44 in/min allows at most 1,173
-flywheels per 8 h, below the State B figure, so no worker parameter can reach it;
-(2) the bottom-up station times for 14 men (largest 43.4 s) are far longer than the slot
-time of 24.5 s, so the chain stops for almost every flywheel. State A alone would fit at
-about normal pace. Nothing has been adjusted (D007 e).
+bound (pace 0.75, spread 0.5, allowance 0). CAL-02 is marked "not converged" (D008) and is
+not to be carried to other lines. Diagnosis after the independent QA review
+(`docs/qa/review-02-magneto-inputs.md`): the 1914 inputs are inconsistent with each other.
+Estimated work per flywheel (about 504 s) over 14 men is about 36 s per man, but the chain
+presents a flywheel every 24.5 s, so the chain stops for almost every unit. Chain pitch
+does NOT bind (an earlier note here said it did; corrected). State A alone fits at about
+normal pace. Nothing has been adjusted (D007 e, D008).
 
 ## Handoff notes
 

@@ -110,12 +110,12 @@
       "kind": "sourced",
       "source": "S001",
       "locator": "pp.114-115 (leaves 137-138)",
-      "quote": "As soon as the men became accustomed to the automatically moving assembly 4 men were taken out of the line and the production was 160 in excess of previous performance; 14 men working 8 hours",
+      "quote": "4 men were taken out of the line ... 14 men working 8 hours",
       "ocr_verified": true,
       "confidence": "medium",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Date uncertain: after about March 1, 1914 and before the chapter was written (about May 1914). For April 1914 either 18 (magneto.B.crew.total_at_install) or 14 is defensible; recommend a decision (D-entry). The quote's output part ('160 in excess') is NOT an input; see kpi_evidence_magneto.md."
+      "notes": "Date uncertain: after about March 1, 1914 and before the chapter was written (about May 1914). For April 1914 either 18 (magneto.B.crew.total_at_install) or 14 is defensible; recommend a decision (D-entry). The quote's output part ('160 in excess') is NOT an input; see kpi_evidence_magneto.md. [Quote trimmed 2026-12-09 (QA review 02): the full sentence carries an output increment.]"
     },
     {
       "id": "magneto.B.crew.total_at_install",
