@@ -42,6 +42,25 @@ ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else None
 
 PLANT = json.load(open(os.path.join(ROOT, "world/layout/plant.json")))
 SHOP = PLANT["structure"]["bldg.shop"]
+DRESS = json.load(open(os.path.join(ROOT, "world/layout/dressing_se.json")))
+DIM = DRESS["dimensions"]
+LIGHTING = json.load(open(os.path.join(ROOT, "world/lighting/shop_se.json")))
+# lightmap texels per instance (inst atlas) and the shell atlas size, from the lighting definition
+LM_TEXELS = dict(LIGHTING["bakeSettings"]["atlases"]["inst"]["texelsPerInstance"])
+LM_SHELL_PX = LIGHTING["bakeSettings"]["atlases"]["shell"]["px"][0]
+LM_FLOOR = LIGHTING["bakeSettings"]["atlases"]["floor"]
+LM_PAD_PX = 2  # free texels required around every island at the bake resolution (world_scene.md §6: 2 texels)
+# Geometric spacing used by the packer: a triangle edge can reach about 1.2 texels into a texel
+# row it touches (conservative coverage, as the baker dilates), so the packer keeps islands
+# 2 x LM_PAD_PX + 4 texels apart and LM_PAD_PX + 2 from the border; lightmap_check() verifies
+# the free texels on the rasterised result.
+LM_GAP_PX = 2 * LM_PAD_PX + 4
+LM_EDGE_PX = LM_PAD_PX + 2
+# A small part may share the lightmap texels of the nearest packed surface only if it lies
+# within this distance of it (about two texels at the instance atlas densities); farther parts
+# get their own island.
+LM_BORROW_M = 0.25
+FLOOR_MATS = {"mat.env.wood_block", "mat.env.wood_plank", "mat.env.concrete"}  # = light_pass.py
 
 
 def ft(v):
@@ -87,6 +106,39 @@ CW_WIDTH = 56.0                                      # = CRANEWAY_WIDTH_FT in in
 RIDGE_Y = PITCH - RISE / math.tan(math.radians(GLAZE_DEG))
 BLOCKS = {b["id"]: b for b in SHOP["blocks"]}
 
+# ---- dressing and roof-frame numbers (world/layout/dressing_se.json "dimensions") ---------
+SF = DIM["sawtoothFrame"]
+FR_RAFTER_D, FR_RAFTER_F = ft(SF["rafterDepth"]), ft(SF["rafterFlange"])
+FR_POST_D, FR_POST_F = ft(SF["postDepth"]), ft(SF["postFlange"])
+FR_CHORD, FR_WEB = ft(SF["bottomChord"]), ft(SF["web"])
+FR_PURLIN_D, FR_PURLIN_F = ft(SF["purlinDepth"]), ft(SF["purlinFlange"])
+FR_PURLINS = int(SF["purlinCount"])
+FRAME_STEP = ft(SF["frameSpacing"])
+PR = DIM["pipeRun"]
+PIPE_STEAM_R, PIPE_AIR_R = ft(PR["steamDiameter"]) / 2, ft(PR["airDiameter"]) / 2
+PIPE_CLIP = ft(PR["clipSpacing"])
+PS = DIM["pulleySmall"]
+P14_R, P14_FACE = ft(PS["diameter"]) / 2, ft(PS["face"])
+BS_ = DIM["beltSmall"]
+B14_W, B14_MR, B14_MZ, B14_OFF = ft(BS_["width"]), ft(BS_["machinePulley"]) / 2, ft(BS_["machinePulleyHeight"]), ft(BS_["offset"])
+CS = DIM["countershaft"]
+CS_Z, CS_R, CS_L = ft(CS["height"]), ft(CS["shaftDiameter"]) / 2, ft(CS["length"])
+CS_TL_R, CS_TL_F = ft(CS["tightLoose"]) / 2, ft(CS["tightLooseFace"])
+CS_CONE = [d / 24.0 for d in CS["cone"]["in"]]
+CS_CONE_F = ft(CS["coneFace"])
+CS_TOP, CS_DIST, CS_SHIFT = ft(CS["hangerTop"]), ft(CS["lineShaftDistance"]), ft(CS["shifterBottom"])
+DC = DIM["dropCord"]
+DC_TOP, DC_BOT = ft(DC["top"]), ft(DC["bottom"])
+PB = DIM["pipeBench"]
+PB_H, PB_R, PB_LEG = ft(PB["railHeight"]), ft(PB["railDiameter"]) / 2, ft(PB["legSpacing"])
+PB_W, PB_TW, PB_TD, PB_TT = ft(PB["width"]), ft(PB["troughWidth"]), ft(PB["troughDepth"]), ft(PB["troughTop"])
+BR = DIM["barrel"]
+BR_H, BR_HEAD, BR_BILGE = ft(BR["height"]), ft(BR["headDiameter"]) / 2, ft(BR["bilgeDiameter"]) / 2
+CR_SIZE = [v / 12.0 for v in DIM["crate"]["size"]["in"]]
+CT = DIM["coats"]
+CT_HOOK, CT_LEN, CT_W = ft(CT["hookHeight"]), ft(CT["length"]), ft(CT["width"])
+TARP_OFF = 1.75  # sheet hung 1.75 ft off the girder line, clear of the 36-in pulleys (R 1.5 ft) on the shaft below
+
 
 def bld(i):
     return next(b for b in PLANT["buildings"] if b["id"] == i)["footprint"]
@@ -115,6 +167,12 @@ MATS = {
     "mat.mach.steel_shaft": ((0.25, 0.24, 0.22), 0.4, 0.8, 1.0, False),
     "mat.mach.iron_cast": ((0.09, 0.09, 0.085), 0.6, 0.2, 1.0, False),
     "mat.mach.belt_leather": ((0.12, 0.07, 0.04), 0.7, 0.0, 1.0, False),
+    "mat.mach.painted_pipe": ((0.45, 0.44, 0.40), 0.7, 0.0, 1.0, False),
+    "mat.mach.sheet_steel": ((0.10, 0.10, 0.095), 0.6, 0.3, 1.0, False),
+    "mat.mach.oiled_wood": ((0.16, 0.10, 0.055), 0.7, 0.0, 1.0, False),
+    "mat.mach.brass": ((0.55, 0.42, 0.18), 0.35, 1.0, 1.0, False),
+    "mat.wood_raw": ((0.32, 0.24, 0.15), 0.85, 0.0, 1.0, False),
+    "mat.parts_bulk": ((0.12, 0.12, 0.115), 0.55, 0.6, 1.0, False),
 }
 
 
@@ -228,7 +286,11 @@ class MB:
         return sum(len(ix) - 2 for ix, _ in self.f)
 
 
-def to_object(mb, name, mats, lightmap=True):
+def to_object(mb, name, mats):
+    """Mesh object from a builder, in metres. Coincident vertices are welded (the builder emits
+    one vertex set per face) so that lightmap islands are connected surfaces, not single faces;
+    flat shading keeps hard edges (the glTF exporter splits normals where needed). TEXCOORD_1
+    ('Lightmap') is created empty here and filled by lightmap_pack() / lightmap_transfer()."""
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
     verts = [bm.verts.new(v * FT) for v in mb.v]
@@ -241,6 +303,9 @@ def to_object(mb, name, mats, lightmap=True):
         except ValueError:
             continue
         f.material_index = names.index(m)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    # welding can leave zero-area faces where two builder faces collapsed onto each other
+    bmesh.ops.dissolve_degenerate(bm, dist=1e-5, edges=bm.edges)
     bm.normal_update()
     # UV0: box projection in metres (tiling materials, 1 UV unit = 1 m)
     uv0 = bm.loops.layers.uv.new("UVMap")
@@ -262,25 +327,470 @@ def to_object(mb, name, mats, lightmap=True):
         p.use_smooth = False
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)
-    if lightmap:
-        lightmap_unwrap(ob)
     return ob
 
 
-def lightmap_unwrap(ob):
-    """TEXCOORD_1: non-overlapping islands with margin, for baked lightmaps."""
+# ---- lightmap UVs (TEXCOORD_1) ------------------------------------------------------------
+def is_floor_face(ob, poly):
+    """Floor faces of the shell are baked into the planar floor atlas (light_pass.py split_shell
+    uses the same test): floor material, facing up, at floor level."""
+    nm = ob.data.materials[poly.material_index].name if ob.data.materials else ""
+    return nm in FLOOR_MATS and poly.normal.z > 0.99 and abs(poly.center.z) < 0.01
+
+
+def _select_only(ob):
     for o in bpy.context.selected_objects:
         o.select_set(False)
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
-    ob.data.uv_layers.active = ob.data.uv_layers["Lightmap"]
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.02, area_weight=0.0, scale_to_bounds=True)
-    bpy.ops.object.mode_set(mode="OBJECT")
-    ob.data.uv_layers.active = ob.data.uv_layers["UVMap"]
-    ob.data.uv_layers["UVMap"].active_render = True
+
+
+def _rasterize(tris, res):
+    """Centre-sampled coverage counts of 2D triangles (lists of three (u, v) in [0, res])."""
+    import numpy as np
+    cnt = np.zeros((res, res), np.int16)
+    for (ax, ay), (bx, by), (cx, cy) in tris:
+        x0, x1 = max(int(min(ax, bx, cx)), 0), min(int(max(ax, bx, cx)) + 1, res)
+        y0, y1 = max(int(min(ay, by, cy)), 0), min(int(max(ay, by, cy)) + 1, res)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        gx, gy = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+        d = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay)
+        if abs(d) < 1e-12:
+            continue
+        w1 = ((gx - ax) * (cy - ay) - (cx - ax) * (gy - ay)) / d
+        w2 = ((bx - ax) * (gy - ay) - (gx - ax) * (by - ay)) / d
+        m = (w1 > 1e-6) & (w2 > 1e-6) & (w1 + w2 < 1 - 1e-6)
+        cnt[y0:y1, x0:x1] += m
+    return cnt
+
+
+def _uv_islands(me, faces, uv):
+    """Islands = faces connected through edges whose two corners have equal UVs."""
+    parent = {i: i for i in faces}
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+    owner = {}
+    for i in faces:
+        p = me.polygons[i]
+        lis = list(p.loop_indices)
+        for k, li in enumerate(lis):
+            lj = lis[(k + 1) % len(lis)]
+            va, vb = me.loops[li].vertex_index, me.loops[lj].vertex_index
+            key = (min(va, vb), max(va, vb))
+            ua = (round(float(uv[li][0]), 6), round(float(uv[li][1]), 6))
+            ub = (round(float(uv[lj][0]), 6), round(float(uv[lj][1]), 6))
+            uvk = (ua, ub) if va < vb else (ub, ua)
+            if key in owner:
+                q, quv = owner[key]
+                if quv == uvk:
+                    parent[find(i)] = find(q)
+            else:
+                owner[key] = (i, uvk)
+    groups = {}
+    for i in faces:
+        groups.setdefault(find(i), []).append(i)
+    return list(groups.values())
+
+
+def _min_bbox_rotation(pts):
+    """Angle that puts a 2D point set into its minimum-area bounding box (hull edge directions)."""
+    import numpy as np
+    from mathutils.geometry import convex_hull_2d
+    if len(pts) < 3:
+        return 0.0
+    hull = [pts[i] for i in convex_hull_2d([tuple(p) for p in pts])]
+    best, ang = None, 0.0
+    for k in range(len(hull)):
+        d = hull[(k + 1) % len(hull)] - hull[k]
+        if math.hypot(d[0], d[1]) < 1e-12:
+            continue
+        a = -math.atan2(d[1], d[0])
+        c, s_ = math.cos(a), math.sin(a)
+        r = pts @ np.array([[c, s_], [-s_, c]])
+        area = np.ptp(r[:, 0]) * np.ptp(r[:, 1])
+        if best is None or area < best:
+            best, ang = area, a
+    return ang
+
+
+def _shelf_pack(sizes, W):
+    """Shelf packing of (w, h) items (gaps included) into a W x W square; returns positions or
+    None. Items are laid flat (w >= h) and sorted by height."""
+    order = sorted(range(len(sizes)), key=lambda i: -sizes[i][1])
+    pos = [None] * len(sizes)
+    x = y = shelf = 0.0
+    for i in order:
+        w, h = sizes[i]
+        if x + w > W:
+            x, y, shelf = 0.0, y + shelf, 0.0
+        if w > W or y + h > W:
+            return None
+        pos[i] = (x, y)
+        x += w
+        shelf = max(shelf, h)
+    return pos
+
+
+def lightmap_pack(ob, px, exclude_floor=False):
+    """TEXCOORD_1 for a baked lightmap of px x px texels, built for few, connected islands:
+      1. every welded connected part is cut into one disc along the edges that are NOT in a
+         minimum spanning tree of its faces (weights = dihedral angle, so flat neighbours stay
+         joined; folds above 91 deg are always cut), then unfolded (angle-based); a part whose
+         unfolding overlaps itself falls back to smart projection (66 deg);
+      2. islands are scaled to one common texel density (true metres), turned into their
+         minimum bounding box and shelf-packed at the largest density that fits, with
+         LM_GAP_PX texels between islands and LM_EDGE_PX to the border;
+      3. islands too small for about 3 x 3 texels of their own at this resolution, or beyond the
+         number the padding allows, are not packed: each of their corners takes the lightmap UV
+         of the nearest point on a packed island (they share its texels).
+    With exclude_floor the shell's floor faces are left out and get the planar floor-atlas
+    coordinates. Returns (info, set of polygon indices that borrow texels)."""
+    import numpy as np
+    from mathutils.bvhtree import BVHTree
+    from mathutils.interpolate import poly_3d_calc
+    me = ob.data
+    floor = {p.index for p in me.polygons if exclude_floor and is_floor_face(ob, p)}
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    comp_of = {}
+    comps = []
+    for f in bm.faces:
+        if f.index in floor or f.index in comp_of:
+            continue
+        cid = len(comps)
+        stack, members = [f], []
+        comp_of[f.index] = cid
+        while stack:
+            g = stack.pop()
+            members.append(g.index)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in floor and h.index not in comp_of:
+                        comp_of[h.index] = cid
+                        stack.append(h)
+        comps.append(members)
+    parent = {f.index: f.index for f in bm.faces}
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+    edges = []
+    for e in bm.edges:
+        e.seam = False
+        lf = [f for f in e.link_faces if f.index not in floor]
+        if len(lf) != 2:
+            e.seam = True
+            continue
+        edges.append((e.calc_face_angle(math.pi), e, lf[0].index, lf[1].index))
+    edges.sort(key=lambda t: t[0])
+    for ang, e, a, b in edges:
+        ra, rb = find(a), find(b)
+        if ra == rb or ang > math.radians(91):
+            e.seam = True
+        else:
+            parent[ra] = rb
+    area3 = np.array([f.calc_area() for f in bm.faces])
+    bm.to_mesh(me)
+    bm.free()
+    _select_only(ob)
+    me.uv_layers.active = me.uv_layers["Lightmap"]
+    def run(op, faces):
+        for p in me.polygons:
+            p.select = p.index in faces
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_mode(type="FACE")
+        op()
+        bpy.ops.object.mode_set(mode="OBJECT")
+    body = {i for c in comps for i in c}
+    run(lambda: bpy.ops.uv.unwrap(method="ANGLE_BASED", fill_holes=True, correct_aspect=True, margin=0.0), body)
+    def read_uv():
+        a = np.zeros(len(me.loops) * 2)
+        me.uv_layers["Lightmap"].data.foreach_get("uv", a)
+        return a.reshape(-1, 2)
+    uv = read_uv()
+    bad = set()
+    for c in comps:
+        tris = []
+        for i in c:
+            lis = list(me.polygons[i].loop_indices)
+            for j in range(1, len(lis) - 1):
+                tris.append((uv[lis[0]], uv[lis[j]], uv[lis[j + 1]]))
+        if not tris:
+            continue
+        allp = np.array([q for t in tris for q in t])
+        lo = allp.min(0)
+        sz = max(np.ptp(allp[:, 0]), np.ptp(allp[:, 1])) or 1.0
+        res = 160
+        cnt = _rasterize([tuple(tuple((q - lo) / sz * (res - 1)) for q in t) for t in tris], res)
+        if (cnt > 1).sum() > 0.01 * max((cnt > 0).sum(), 1):
+            bad.update(c)
+    if bad:
+        run(lambda: bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False), bad)
+        uv = read_uv()
+    islands = _uv_islands(me, sorted(body), uv)
+    ia3 = [float(sum(area3[i] for i in isl)) for isl in islands]
+    total = sum(ia3) or 1.0
+    gap = LM_GAP_PX
+    order = sorted(range(len(islands)), key=lambda k: -ia3[k])
+    shape_of = {}
+
+    def shape(k):
+        """Island k in metres, turned into its minimum bounding box, lying flat (w >= h)."""
+        if k in shape_of:
+            return shape_of[k]
+        lis = np.array([li for i in islands[k] for li in me.polygons[i].loop_indices])
+        pts = uv[lis]
+        a_uv = 0.0
+        for i in islands[k]:
+            l = list(me.polygons[i].loop_indices)
+            for j in range(1, len(l) - 1):
+                p0, p1, p2 = uv[l[0]], uv[l[j]], uv[l[j + 1]]
+                a_uv += abs((p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1])) / 2
+        sc = math.sqrt(ia3[k] / a_uv) if a_uv > 1e-14 else 1.0
+        q = (pts - pts.mean(0)) * sc
+        ang = _min_bbox_rotation(q)
+        c, s_ = math.cos(ang), math.sin(ang)
+        q = q @ np.array([[c, s_], [-s_, c]])
+        q -= q.min(0)
+        w, h = np.ptp(q[:, 0]), np.ptp(q[:, 1])
+        if h > w:
+            q = q[:, ::-1].copy()
+            w, h = h, w
+        shape_of[k] = (lis, q, max(w, 1e-6), max(h, 1e-6))
+        return shape_of[k]
+
+    W = (px - 2 * LM_EDGE_PX) + gap
+
+    def pack(keep):
+        shapes = [shape(k) for k in keep]
+        lo_t, hi_t = 0.0, (px - 2 * LM_EDGE_PX) / max(max(s_[2] for s_ in shapes), 1e-6)
+        best = None
+        for _ in range(36):
+            t = (lo_t + hi_t) / 2
+            pos = _shelf_pack([(s_[2] * t + gap, s_[3] * t + gap) for s_ in shapes], W)
+            if pos is None:
+                hi_t = t
+            else:
+                lo_t, best = t, pos
+        return lo_t, best
+
+    island_pts = [np.array([tuple(me.vertices[v].co) for i in isl for v in me.polygons[i].vertices]) for isl in islands]
+
+    def close_keep(keep):
+        """Adds every island that lies farther than LM_BORROW_M from the kept surface (it may
+        not borrow texels there: its light would come from somewhere else)."""
+        keep = list(keep)
+        while True:
+            ks = set(keep)
+            kf = [i for k in keep for i in islands[k]]
+            tree = BVHTree.FromPolygons([v.co for v in me.vertices], [list(me.polygons[i].vertices) for i in kf], epsilon=0.0)
+            far = None
+            for k in order:
+                if k in ks:
+                    continue
+                d = max(tree.find_nearest(Vector(p))[3] for p in island_pts[k])
+                if d > LM_BORROW_M:
+                    far = k
+                    break
+            if far is None:
+                return keep
+            keep.append(far)
+
+    # how many islands get their own texels: the count that maximises density x share of the
+    # surface lit by its own texels, after adding every island too far from the kept ones
+    choice = None
+    tried = set()
+    for n in sorted({1, 2, 3, 4, 6, 8, 12, 16, 24, 32, len(islands)}):
+        if n > len(islands):
+            continue
+        keep = close_keep(order[:n])
+        key = tuple(sorted(keep))
+        if key in tried:
+            continue
+        tried.add(key)
+        t, best = pack(keep)
+        if best is None:
+            continue
+        score = t * sum(ia3[k] for k in keep) / total
+        if choice is None or score > choice[0] * 1.0001:
+            choice = (score, t, best, keep)
+    if choice is None:
+        keep = close_keep(order[:1])
+        t, best = 1e-6, [(0.0, 0.0)] * len(keep)
+    else:
+        _, t, best, keep = choice
+    for k, (x, y) in zip(keep, best):
+        lis, q, w, h = shape(k)
+        uv[lis] = (np.array([LM_EDGE_PX + x, LM_EDGE_PX + y]) + q * t) / px
+    kept_faces = sorted(i for k in keep for i in islands[k])
+    minor = body - set(kept_faces)
+    if minor and kept_faces:
+        bvh = BVHTree.FromPolygons([v.co for v in me.vertices], [list(me.polygons[i].vertices) for i in kept_faces], epsilon=0.0)
+        new = {}
+        for i in minor:
+            for li in me.polygons[i].loop_indices:
+                co = me.vertices[me.loops[li].vertex_index].co
+                loc, nrm, fi, dist = bvh.find_nearest(co)
+                qp = me.polygons[kept_faces[fi]]
+                w_ = poly_3d_calc([me.vertices[v].co for v in qp.vertices], loc)
+                new[li] = sum((wi * uv[lj] for wi, lj in zip(w_, qp.loop_indices)), np.zeros(2))
+        for li, v in new.items():
+            uv[li] = v
+    if floor:
+        X0, Y0 = LM_FLOOR["X_ft"][0], LM_FLOOR["Y_ft"][0]
+        Wf, Hf = LM_FLOOR["X_ft"][1] - X0, LM_FLOOR["Y_ft"][1] - Y0
+        for pi in floor:
+            for li in me.polygons[pi].loop_indices:
+                co = me.vertices[me.loops[li].vertex_index].co
+                uv[li] = ((co.x / FT - X0) / Wf, (co.y / FT - Y0) / Hf)
+    me.uv_layers["Lightmap"].data.foreach_set("uv", uv.ravel())
+    me.uv_layers.active = me.uv_layers["UVMap"]
+    me.uv_layers["UVMap"].active_render = True
+    for p in me.polygons:
+        p.select = False
+    for e in me.edges:
+        e.use_seam = False
     ob.select_set(False)
+    return {"parts": len(comps), "unfoldIslands": len(islands), "packedIslands": len(keep), "borrowingFaces": len(minor),
+            "smartFallbackFaces": len(bad), "packDensity_px_per_m": round(t, 2)}, minor
+
+
+def lightmap_transfer(src, dst):
+    """TEXCOORD_1 of a lower LOD from lod0: each face takes the nearest lod0 face (by its
+    centre) and maps its corners through that face's plane, so one lightmapST rect serves every
+    LOD of an instance. Clamped to [0, 1]."""
+    from mathutils.bvhtree import BVHTree
+    from mathutils.interpolate import poly_3d_calc
+    s = src.data
+    suv = s.uv_layers["Lightmap"].data
+    bvh = BVHTree.FromPolygons([v.co for v in s.vertices], [list(p.vertices) for p in s.polygons], epsilon=0.0)
+    d = dst.data
+    duv = d.uv_layers["Lightmap"].data
+    for p in d.polygons:
+        loc, nrm, fi, dist = bvh.find_nearest(p.center)
+        if fi is None:
+            continue
+        sp = s.polygons[fi]
+        pts = [s.vertices[v].co for v in sp.vertices]
+        uvs = [suv[li].uv for li in sp.loop_indices]
+        n = sp.normal
+        for li in p.loop_indices:
+            co = d.vertices[d.loops[li].vertex_index].co
+            q = co - n * (co - pts[0]).dot(n)           # onto the lod0 face's plane
+            w = poly_3d_calc(pts, q)
+            u = sum(wi * uv.x for wi, uv in zip(w, uvs))
+            v = sum(wi * uv.y for wi, uv in zip(w, uvs))
+            duv[li].uv = (min(max(u, 0.0), 1.0), min(max(v, 0.0), 1.0))
+
+
+def lightmap_check(ob, px, exclude_floor=False, skip=frozenset()):
+    """Measures TEXCOORD_1 at px x px: islands (connected in UV), the smallest padding to another
+    island or the border (rasterised; >= LM_PAD_PX required), UV coverage and texel density.
+    Floor faces of the shell (planar atlas) are left out."""
+    import numpy as np
+    me = ob.data
+    lm = me.uv_layers["Lightmap"].data
+    polys = [p for p in me.polygons if not (exclude_floor and is_floor_face(ob, p)) and p.index not in skip]
+    # islands: union-find over faces sharing an edge with equal UVs on both corners
+    parent = {p.index: p.index for p in polys}
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+    edge_owner = {}
+    for p in polys:
+        lis = list(p.loop_indices)
+        for k, li in enumerate(lis):
+            lj = lis[(k + 1) % len(lis)]
+            a, b = me.loops[li].vertex_index, me.loops[lj].vertex_index
+            ua, ub = tuple(round(c, 6) for c in lm[li].uv), tuple(round(c, 6) for c in lm[lj].uv)
+            key = (min(a, b), max(a, b))
+            uvk = (ua, ub) if a < b else (ub, ua)
+            if key in edge_owner:
+                q, quv = edge_owner[key]
+                if quv == uvk:
+                    parent[find(p.index)] = find(q)
+            else:
+                edge_owner[key] = (p.index, uvk)
+    isl = {p.index: find(p.index) for p in polys}
+    ids = {r: i + 1 for i, r in enumerate(sorted(set(isl.values())))}
+    grid = np.zeros((px, px), np.int32)
+    clash = 0
+    area_uv = 0.0
+    area_3d = 0.0
+    for p in polys:
+        tag = ids[isl[p.index]]
+        uv = [lm[li].uv.copy() for li in p.loop_indices]
+        co = [me.vertices[v].co for v in p.vertices]
+        for k in range(1, len(uv) - 1):
+            a, b, c = uv[0], uv[k], uv[k + 1]
+            area_uv += abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2
+            area_3d += (co[k] - co[0]).cross(co[k + 1] - co[0]).length / 2
+            xs = [a.x * px, b.x * px, c.x * px]
+            ys = [a.y * px, b.y * px, c.y * px]
+            x0, x1 = max(int(min(xs)) - 1, 0), min(int(max(xs)) + 2, px)
+            y0, y1 = max(int(min(ys)) - 1, 0), min(int(max(ys)) + 2, px)
+            if x1 <= x0 or y1 <= y0:
+                continue
+            gx, gy = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+            # conservative: texel centre within 0.71 texel of the triangle
+            def side(p0x, p0y, p1x, p1y):
+                ex, ey = p1x - p0x, p1y - p0y
+                ln = math.hypot(ex, ey) or 1e-9
+                return ((gx - p0x) * ey - (gy - p0y) * ex) / ln
+            s0 = side(xs[0], ys[0], xs[1], ys[1])
+            s1 = side(xs[1], ys[1], xs[2], ys[2])
+            s2 = side(xs[2], ys[2], xs[0], ys[0])
+            # side() is negative inside a counter-clockwise triangle; flip for clockwise ones
+            if (xs[1] - xs[0]) * (ys[2] - ys[0]) - (xs[2] - xs[0]) * (ys[1] - ys[0]) < 0:
+                s0, s1, s2 = -s0, -s1, -s2
+            m = (s0 <= 0.71) & (s1 <= 0.71) & (s2 <= 0.71)
+            sub = grid[y0:y1, x0:x1]
+            other = (sub != 0) & (sub != tag) & m
+            clash += int(other.sum())
+            sub[m] = tag
+    # padding: distance from each island's texels to texels of any other island / the border
+    from collections import deque
+    min_pad = px
+    occ = grid != 0
+    if occ.any():
+        # multi-source BFS per island is costly; use dilation steps up to 2*pad+2
+        lim = 2 * LM_PAD_PX + 2
+        cur = grid.copy()
+        for step in range(1, lim + 1):
+            nxt = cur.copy()
+            for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                sh = np.zeros_like(cur)
+                ys = slice(max(dy, 0), px + min(dy, 0))
+                yd = slice(max(-dy, 0), px + min(-dy, 0))
+                xs_ = slice(max(dx, 0), px + min(dx, 0))
+                xd = slice(max(-dx, 0), px + min(-dx, 0))
+                sh[ys, xs_] = cur[yd, xd]
+                meet = (nxt != 0) & (sh != 0) & (nxt != sh)
+                if meet.any() and min_pad == px:
+                    min_pad = step - 1   # two fronts of `step` texels met: gap = 2*step-1 texels
+                fill = (nxt == 0) & (sh != 0)
+                nxt[fill] = sh[fill]
+            cur = nxt
+            if min_pad != px:
+                break
+        ysx, xsx = np.nonzero(occ)
+        border = int(min(ysx.min(), xsx.min(), px - 1 - ysx.max(), px - 1 - xsx.max()))
+    else:
+        border = px
+    gap_ok = min_pad >= LM_PAD_PX or min_pad == px
+    density = px * math.sqrt(area_uv / area_3d) if area_3d > 0 else 0.0
+    return {"islands": len(ids), "faces": len(polys), "uvCoverage": round(area_uv, 4),
+            "texelsPerMetre": round(density, 2), "area_m2": round(area_3d, 2),
+            "minPadPx": (None if min_pad == px else int(min_pad)), "borderPx": border,
+            "overlapTexels": clash, "pass": bool(gap_ok and border >= LM_PAD_PX and clash == 0)}
 
 
 # ---- extra primitives -------------------------------------------------------------------
@@ -430,6 +940,7 @@ def sawtooth_tile(lod):
     top = Vector((0, gt, zt)) + off
     bot = Vector((0, gb, zb)) + off
     if lod < 2:
+        # sash bars (T-bars at the pane width) and transoms; lod1 keeps every 4th bar
         step = PANE_W if lod == 0 else PANE_W * 4
         nm = int(round(W / step))
         for k in range(nm):
@@ -440,19 +951,56 @@ def sawtooth_tile(lod):
         for k in range(1, nt):
             p = bot + (top - bot) * (k / nt)
             mb.beam(p, p + Vector((W, 0, 0)), 0.08, 0.12, S, up=tuple(nrm))
-        # tooth frames: rafter under the deck + glazing post, every 10 ft (lod0) / 20 ft
-        for x in ((0.0, 10.0) if lod == 0 else (0.0,)):
-            mb.beam((x, 0.3, VALLEY - 0.1), (x, RIDGE_Y, RIDGE_Z - 0.2), 0.25, 0.45, S)
-            mb.beam((x, gb, zb), (x, gt, zt), 0.25, 0.3, S, up=tuple(nrm))
-            if lod == 0:  # tie from the rafter foot to the glazing post foot (light lattice look)
-                mb.beam((x, 1.0, VALLEY - 0.05), (x, gb - 0.3, VALLEY + 0.3), 0.15, 0.15, S)
-                mb.beam((x, RIDGE_Y * 0.5, VALLEY + RISE * 0.5 - 0.2), (x, gb - 0.3, VALLEY + 0.3), 0.12, 0.12, S)
+        # tooth frames (dressing_se.json dimensions.sawtoothFrame): 6-in I rafter under the deck,
+        # 5-in I glazing post, double-angle bottom chord at the valley line and a Warren web of
+        # light angles between chord and rafter (the lattice of R108); every FRAME_STEP along the
+        # ridge at lod0, one per tile at lod1 (rafter, post, chord only)
+        xs = [k * FRAME_STEP for k in range(int(round(W / FRAME_STEP)))] if lod == 0 else [0.0]
+        zc = VALLEY - 0.15                                   # bottom chord centre line
+        yr0, yr1 = 0.3, RIDGE_Y                              # rafter ends
+        zr = lambda y: VALLEY - 0.1 + (RIDGE_Z - 0.2 - (VALLEY - 0.1)) * (y - yr0) / (yr1 - yr0) - FR_RAFTER_D / 2
+        for x in xs:
+            ibeam(mb, (x, yr0, VALLEY - 0.1 - FR_RAFTER_D / 2), (x, yr1, RIDGE_Z - 0.2 - FR_RAFTER_D / 2), FR_RAFTER_F, FR_RAFTER_D, S, lod)
+            ibeam(mb, Vector((x, gb, zb)) - nrm * 0.25, Vector((x, gt, zt)) - nrm * 0.25, FR_POST_F, FR_POST_D, S, lod, up=tuple(nrm))
+            mb.beam((x, 0.6, zc), (x, gb - 0.2, zc), FR_CHORD, FR_CHORD, S)
+            if lod == 0:
+                # Warren web: panel points on the chord and on the rafter underside
+                n = 4
+                ya = [0.6 + (gb - 0.8) * k / n for k in range(n + 1)]
+                for k in range(n):
+                    lo_y = ya[k] if k % 2 == 0 else ya[k + 1]
+                    hi_y = ya[k + 1] if k % 2 == 0 else ya[k]
+                    hy = min(max(hi_y, yr0 + 0.5), yr1 - 0.5)
+                    mb.beam((x, lo_y, zc + FR_CHORD / 2), (x, hy, zr(hy) - FR_RAFTER_D / 2), FR_WEB, FR_WEB, S)
+        # purlins: channels under the deck, evenly between the eave and the ridge
         if lod == 0:
-            for t in (0.25, 0.5, 0.75):  # purlins under the deck
+            np_ = FR_PURLINS
+            for k in range(1, np_ + 1):
+                t = k / (np_ + 1)
                 y = y0 + (y1 - y0) * t
                 z = z0 + (z1 - z0) * t
-                mb.box(0, W, y - 0.12, y + 0.12, z - 0.35, z - 0.01, S)
+                mb.box(0, W, y - FR_PURLIN_F / 2, y + FR_PURLIN_F / 2, z - FR_PURLIN_D, z - 0.01, S)
     return mb
+
+
+def ibeam(mb, p0, p1, flange, depth, mat, lod, up=(0, 0, 1)):
+    """I-section member from p0 to p1 (flanges across `up`); a plain box at lod1."""
+    if lod > 0:
+        mb.beam(p0, p1, flange, depth, mat, up=up)
+        return
+    a, s, u, L = _frame(p0, p1)
+    upv = Vector(up)
+    if abs(a.dot(upv)) > 0.99:
+        upv = u
+    s = a.cross(upv).normalized()
+    u = s.cross(a).normalized()
+    tf = max(depth * 0.09, 0.03)
+    P0 = Vector(p0)
+    P1 = Vector(p1)
+    for sg in (-1, 1):  # flanges
+        off = u * sg * (depth / 2 - tf / 2)
+        mb.beam(P0 + off, P1 + off, flange, tf, mat, up=tuple(u))
+    mb.beam(P0, P1, 0.03, depth - 2 * tf, mat, up=tuple(u))  # web
 
 
 def lamp_pendant(lod):
@@ -460,10 +1008,22 @@ def lamp_pendant(lod):
     below the lamp; dome bottom (rim) at LAMP_BOTTOM; cord up to a short hanger bar at
     VALLEY - 0.5 (clipped to the roof steel)."""
     mb = MB()
-    n = {0: 16, 1: 8, 2: 6}[lod]
+    n = {0: 16, 1: 8, 2: 4}[lod]
     R = LAMP_D / 2
     zr = LAMP_BOTTOM
     h = 0.45
+    if lod == 2:
+        # beyond the lod2 distance (45 m on high) the 1/2-in cord is sub-pixel: closed dome
+        # silhouette only (square pyramid frustum, 4 sides), no cord or hanger
+        E = "mat.env.enamel_dome"
+        lo = [(R * math.cos(math.pi / 4 + k * math.pi / 2), R * math.sin(math.pi / 4 + k * math.pi / 2), zr) for k in range(4)]
+        hi = [(0.12 * math.cos(math.pi / 4 + k * math.pi / 2), 0.12 * math.sin(math.pi / 4 + k * math.pi / 2), zr + h) for k in range(4)]
+        for k in range(4):
+            j = (k + 1) % 4
+            mb.face([lo[k], lo[j], hi[j], hi[k]], E)
+        mb.face(list(reversed(lo)), E)
+        mb.face(hi, E)
+        return mb
     # dome: closed shell (outer cone-ish cap + inner surface + rim)
     prof = [(R, 0.0), (R * 0.75, h * 0.55), (R * 0.3, h * 0.9), (0.08, h)] if lod < 2 else [(R, 0.0), (0.08, h)]
     th = 0.03
@@ -495,18 +1055,22 @@ def tarpaulin(lod):
     double-sided material (world_scene.md §12)."""
     mb = MB()
     nx, nz = {0: (20, 4), 1: (8, 2), 2: (1, 1)}[lod]
-    z0, z1 = TARP_BOTTOM, G_UNDER - 0.05
+    z0, z1 = TARP_BOTTOM, G_UNDER - 0.25
+    yo = TARP_OFF
     def pt(i, j):
         x = TARP_W * i / nx
         z = z1 - (z1 - z0) * j / nz
         fold = 0.0 if lod == 2 else 0.25 * math.sin(i * math.pi * 0.9) * (j / nz) ** 0.7
         sag = 0.35 * math.sin(math.pi * i / nx) * (j / nz) if lod < 2 else 0.0
-        return (x, fold, z + sag * 0.3)
+        return (x, yo + fold, z + sag * 0.3)
     for i in range(nx):
         for j in range(nz):
             mb.face([pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j), pt(i, j)], "mat.env.canvas")
     if lod < 2:
-        mb.box(0, TARP_W, -0.04, 0.04, z1 - 0.05, z1 + 0.05, "mat.env.steel_dark")  # batten
+        mb.box(0, TARP_W, yo - 0.04, yo + 0.04, z1 - 0.05, z1 + 0.05, "mat.env.steel_dark")  # batten
+        for x in (1.0, TARP_W / 2, TARP_W - 1.0):  # bent-strap brackets from the girder flange
+            mb.box(x - 0.05, x + 0.05, 0.0, yo + 0.04, G_UNDER - 0.05, G_UNDER, "mat.env.steel_dark")
+            mb.box(x - 0.05, x + 0.05, yo - 0.04, yo + 0.04, z1, G_UNDER - 0.05, "mat.env.steel_dark")
     return mb
 
 
@@ -578,6 +1142,294 @@ def belt_drop(lod):
             q1 = top_c + Vector((0, math.cos(a1) * (R1 + t), math.sin(a1) * (R1 + t)))
             mb.beam(q0, q1, BELT_W, t, B, up=(0, 0, 1))
         cyl_axis(mb, bot_c - Vector((0.15, 0, 0)), bot_c + Vector((0.15, 0, 0)), R2, 10 if lod == 0 else 6, "mat.mach.iron_cast")
+    return mb
+
+
+def spoked_pulley(mb, c, R, face, lod, n0=14, spokes=4, mat="mat.mach.iron_cast"):
+    """Spoked pulley with axis along local X centred at c (closed parts)."""
+    n = {0: n0, 1: max(8, n0 // 2), 2: 6}[lod]
+    if lod == 2:
+        cyl_axis(mb, c - Vector((face / 2, 0, 0)), c + Vector((face / 2, 0, 0)), R, n, mat)
+        return
+    tube(mb, c - Vector((face / 2, 0, 0)), c + Vector((face / 2, 0, 0)), R, R - 0.04, n, mat)
+    hub = min(0.15, R * 0.35)
+    cyl_axis(mb, c - Vector((0.12, 0, 0)), c + Vector((0.12, 0, 0)), hub, 6, mat)
+    if lod == 0:
+        for k in range(spokes):
+            a = 2 * math.pi * k / spokes + 0.4
+            d = Vector((0, math.cos(a), math.sin(a)))
+            mb.beam(c + d * (hub - 0.02), c + d * (R - 0.03), 0.07, 0.05, mat, up=(1, 0, 0))
+
+
+def belt_strands(mb, top_c, r_top, bot_c, r_bot, width, lod, wrap=True):
+    """Open flat belt (two strands) between two pulleys with axes along local X; half wrap over
+    the upper pulley at lod0/1. Leather, closed thin boxes."""
+    B = "mat.mach.belt_leather"
+    t = 0.02
+    d = bot_c - top_c
+    for sg in (-1, 1):
+        # tangent points of an open belt, approximately the horizontal extremes of both pulleys
+        p0 = top_c + Vector((0, sg * r_top, 0))
+        p1 = bot_c + Vector((0, sg * r_bot, 0))
+        mb.beam(p0, p1, width, t, B, up=(0, 1, 0) if abs(d.y) < abs(d.z) else (0, 0, 1))
+    if wrap and lod < 2:
+        n = 5 if lod == 0 else 3
+        for k in range(n):
+            a0, a1 = math.pi * k / n, math.pi * (k + 1) / n
+            q0 = top_c + Vector((0, math.cos(a0) * (r_top + t), math.sin(a0) * (r_top + t)))
+            q1 = top_c + Vector((0, math.cos(a1) * (r_top + t), math.sin(a1) * (r_top + t)))
+            mb.beam(q0, q1, width, t, B, up=(0, 0, 1))
+
+
+def pulley_small(lod):
+    """mach.shafting.pulley.d14: 14-in spoked pulley on the line shaft (R001's rows of small
+    pulleys); axis along local X at SHAFT_Z, origin on the floor below the centre."""
+    mb = MB()
+    spoked_pulley(mb, Vector((0, 0, SHAFT_Z)), P14_R, P14_FACE, lod, n0=14, spokes=4)
+    return mb
+
+
+def belt_drop_small(lod):
+    """mach.shafting.belt_drop.d14: belt from a 14-in line-shaft pulley (origin axis, SHAFT_Z)
+    down to an 8-in machine/bench pulley at B14_MZ, B14_OFF towards local +Y (placeholder for the
+    driven machine)."""
+    mb = MB()
+    top_c = Vector((0, 0, SHAFT_Z))
+    bot_c = Vector((0, B14_OFF, B14_MZ))
+    belt_strands(mb, top_c, P14_R, bot_c, B14_MR, B14_W, lod)
+    if lod < 2:
+        cyl_axis(mb, bot_c - Vector((0.12, 0, 0)), bot_c + Vector((0.12, 0, 0)), B14_MR, 10 if lod == 0 else 6, "mat.mach.iron_cast")
+    return mb
+
+
+def countershaft(lod):
+    """mach.shafting.countershaft: overhead countershaft for one machine tool. Origin on the floor
+    below the shaft centre; shaft along local X at CS_Z, hung on two drop hangers from the roof
+    framing (CS_TOP); tight-and-loose pulley pair at -X driven by a belt from the line shaft
+    CS_DIST towards local -Y (at SHAFT_Z); three-step cone pulley at +X with a belt down to the
+    machine (placeholder pulley 1.5 ft above the floor); belt-shifter rod hanging to CS_SHIFT."""
+    mb = MB()
+    I = "mat.mach.iron_cast"
+    S = "mat.mach.steel_shaft"
+    D = "mat.env.steel_dark"
+    hl = CS_L / 2
+    n = {0: 8, 1: 6, 2: 4}[lod]
+    cyl_axis(mb, (-hl, 0, CS_Z), (hl, 0, CS_Z), max(CS_R, 0.06), n, S, caps=lod < 2)
+    if lod < 2:
+        for x in (-hl + 0.4, hl - 0.4):          # drop hangers: rod pair + bearing box
+            for sg in (-1, 1):
+                mb.beam((x, sg * 0.12, CS_TOP), (x, sg * 0.08, CS_Z + 0.15), 0.07, 0.05, D, up=(1, 0, 0))
+            mb.box(x - 0.15, x + 0.15, -0.1, 0.1, CS_Z - 0.12, CS_Z + 0.15, I)
+            mb.box(x - 0.3, x + 0.3, -0.18, 0.18, CS_TOP - 0.06, CS_TOP, D)
+            # stringer across to the roof frames' bottom chords (frames every ~10 ft along the
+            # ridge, so a chord lies within 5.5 ft either side)
+            mb.box(x - 0.1, x + 0.1, -5.5, 5.5, CS_TOP, VALLEY - 0.15 - FR_CHORD / 2, D)
+    else:
+        mb.box(-hl + 0.35, -hl + 0.45, -0.05, 0.05, CS_Z, CS_TOP, D)
+        mb.box(hl - 0.45, hl - 0.35, -0.05, 0.05, CS_Z, CS_TOP, D)
+    # tight and loose pulleys
+    xt = -hl + 1.0
+    xc = hl - 1.1
+    if lod < 2:
+        for dx in (-CS_TL_F / 2 - 0.01, CS_TL_F / 2 + 0.01):
+            spoked_pulley(mb, Vector((xt + dx, 0, CS_Z)), CS_TL_R, CS_TL_F, lod, n0=14, spokes=4)
+        # cone pulley (three steps)
+        for k, r in enumerate(CS_CONE):
+            a = xc + (k - 1) * CS_CONE_F
+            cyl_axis(mb, (a - CS_CONE_F / 2, 0, CS_Z), (a + CS_CONE_F / 2, 0, CS_Z), r, {0: 12, 1: 8}[lod], I)
+    else:   # far: the pulley pair and the cone as one open drum each
+        cyl_axis(mb, (xt - CS_TL_F - 0.01, 0, CS_Z), (xt + CS_TL_F + 0.01, 0, CS_Z), CS_TL_R, 5, I, caps=False)
+        cyl_axis(mb, (xc - 1.5 * CS_CONE_F, 0, CS_Z), (xc + 1.5 * CS_CONE_F, 0, CS_Z), CS_CONE[1], 5, I, caps=False)
+    # belt up to the line shaft (open belt, CS_DIST towards -Y, at the shaft height)
+    belt_strands(mb, Vector((xt, -CS_DIST, SHAFT_Z)), 0.5, Vector((xt, 0, CS_Z)), CS_TL_R, 0.25, lod, wrap=False)
+    # belt down to the machine (placeholder 8-in pulley at 1.5 ft above the floor, 1 ft towards +Y)
+    mz = 4.0
+    belt_strands(mb, Vector((xc, 0, CS_Z)), CS_CONE[1], Vector((xc, 1.0, mz)), 0.33, 0.2, lod, wrap=lod == 0)
+    if lod < 2:
+        cyl_axis(mb, (xc - 0.12, 1.0, mz), (xc + 0.12, 1.0, mz), 0.33, 8, I)
+        # belt shifter: fork bar along the shaft and a hanging rod with a handle
+        mb.beam((xt - 0.6, 0.45, CS_Z + 0.2), (xt + 0.6, 0.45, CS_Z + 0.2), 0.05, 0.05, D)
+        mb.beam((xt + 0.6, 0.45, CS_Z + 0.2), (xt + 0.6, 0.45, CS_SHIFT), 0.04, 0.04, D)
+        if lod == 0:
+            mb.box(xt + 0.45, xt + 0.75, 0.42, 0.48, CS_SHIFT - 0.04, CS_SHIFT, D)
+    return mb
+
+
+def pipe_run(lod):
+    """env.shop.pipe_run.20ft: two pipe runs (3-in and 1 1/4-in, dressing_se.json pipeRun) on the
+    girder bottom flange, one each side of the web, 20 ft along local X (same transform as
+    env.shop.girder.20ft), with coupling collars and clips every PIPE_CLIP. Painted light (R004)."""
+    mb = MB()
+    P = "mat.mach.painted_pipe"
+    L = PITCH
+    hf = G_FLANGE / 2
+    runs = [(hf - 0.02 + PIPE_STEAM_R, PIPE_STEAM_R), (-(hf - 0.02 + PIPE_AIR_R), PIPE_AIR_R)]
+    n = {0: 8, 1: 6, 2: 4}[lod]
+    for y, r in runs:
+        z = G_UNDER + 0.06 + r
+        cyl_axis(mb, (0, y, z), (L, y, z), r, n, P, caps=lod < 2)
+        if lod == 0:
+            for x in (PIPE_CLIP / 2, PIPE_CLIP / 2 + PIPE_CLIP):   # couplings
+                cyl_axis(mb, (x - 0.12, y, z), (x + 0.12, y, z), r + 0.03, n, P)
+            for x in [k * PIPE_CLIP + 1.0 for k in range(int(L / PIPE_CLIP))]:  # clips on the flange
+                mb.box(x - 0.05, x + 0.05, min(y, 0) - (r if y < 0 else 0) - 0.02, max(y, 0) + (r if y > 0 else 0) + 0.02, G_UNDER + 0.06 + 2 * r, G_UNDER + 0.08 + 2 * r, "mat.env.steel_dark")
+    return mb
+
+
+def drop_cord(lod):
+    """env.shop.drop_cord: electric drop cord from the roof framing (DC_TOP) to DC_BOT with a
+    brass key socket and a wire lamp guard (R001, R003). Origin on the floor below the cord."""
+    mb = MB()
+    C = "mat.env.cord"
+    if lod == 2:
+        mb.box(-0.02, 0.02, -0.02, 0.02, DC_BOT, DC_TOP, C)
+        return mb
+    cyl_axis(mb, (0, 0, DC_BOT + 0.3), (0, 0, DC_TOP), 0.02, 4, C)
+    cyl_axis(mb, (0, 0, DC_BOT + 0.15), (0, 0, DC_BOT + 0.3), 0.06, 6, "mat.mach.brass")
+    cyl_axis(mb, (0, 0, DC_BOT - 0.15), (0, 0, DC_BOT + 0.15), 0.12, 6 if lod == 0 else 4, "mat.env.lamp_glass")
+    if lod == 0:
+        for k in range(4):  # lamp-guard wires
+            a = math.pi * k / 2
+            p = (0.15 * math.cos(a), 0.15 * math.sin(a))
+            mb.beam((p[0], p[1], DC_BOT - 0.2), (p[0], p[1], DC_BOT + 0.15), 0.02, 0.02, "mat.env.steel_dark")
+    mb.box(-0.15, 0.15, -0.05, 0.05, DC_TOP - 0.05, DC_TOP, "mat.env.steel_dark")
+    return mb
+
+
+def pipe_bench(lod):
+    """prop.line.pipe_bench_20ft: 20 ft of a pipe-frame line like the 1913 magneto line (R001's
+    second line, R002's 'old pipe construction'): two pipe rails at PB_H on pipe legs every
+    PB_LEG, cross pipes, and a sheet-steel parts trough on the near side (local -Y) heaped with
+    small parts. Origin on the floor at the west end of the line axis; line along local X."""
+    mb = MB()
+    P = "mat.mach.painted_pipe"
+    T = "mat.mach.sheet_steel"
+    L = PITCH
+    hw = PB_W / 2
+    n = {0: 8, 1: 6, 2: 4}[lod]
+    if lod == 2:
+        mb.box(0, L, -hw, hw, PB_H - 0.15, PB_H + 0.15, P)
+        mb.box(0, L, -hw - PB_TW, -hw, PB_TT - PB_TD, PB_TT, T)
+        return mb
+    for y in (-hw, hw):
+        cyl_axis(mb, (0, y, PB_H), (L, y, PB_H), PB_R, n, P)
+    nl = int(round(L / PB_LEG))
+    for k in range(nl):
+        x = k * PB_LEG + PB_LEG / 2
+        for y in (-hw, hw):
+            cyl_axis(mb, (x, y, 0.02), (x, y, PB_H), PB_R * 0.9, n, P)
+            if lod == 0:
+                cyl_axis(mb, (x, y, 0.0), (x, y, 0.05), 0.25, 6, P)      # floor flange
+        cyl_axis(mb, (x, -hw - PB_TW, PB_TT - PB_TD - 0.05), (x, hw, PB_TT - PB_TD - 0.05), PB_R * 0.8, n, P)  # trough bearer
+        if lod == 0:
+            cyl_axis(mb, (x, -hw, PB_H - 0.1), (x, hw, PB_H - 0.1), PB_R * 0.8, n, P)  # cross pipe
+    # trough: open box (closed thin walls) on the near side
+    y0, y1 = -hw - PB_TW, -hw
+    zb, zt = PB_TT - PB_TD, PB_TT
+    t = 0.04
+    mb.box(0, L, y0, y1, zb, zb + t, T)
+    mb.box(0, L, y0, y0 + t, zb, zt, T)
+    mb.box(0, L, y1 - t, y1, zb, zt, T)
+    for x in (0, L - t):
+        mb.box(x, x + t, y0, y1, zb, zt, T)
+    # heaped parts: an undulating closed slab of bulk parts inside the trough
+    nx = 16 if lod == 0 else 6
+    hz = lambda i: zt - 0.22 + 0.08 * math.sin(i * 1.7) + 0.05 * math.sin(i * 0.6 + 1.0)
+    for i in range(nx):
+        xa, xb = L * i / nx + 0.05, L * (i + 1) / nx - 0.05
+        mb.box(xa, xb, y0 + t, y1 - t, zb + t, hz(i), "mat.parts_bulk")
+    return mb
+
+
+def coats_on_hook(lod):
+    """prop.clothing.coats_on_hook: an iron hook strap around a column with two work coats
+    hanging on the local +Y side (R108). Origin = column base centre; the coats hang at CT_HOOK."""
+    mb = MB()
+    D = "mat.env.steel_dark"
+    C = "mat.env.canvas"
+    r = COL_D / 2 + 0.03
+    if lod < 2:
+        tube(mb, (0, 0, CT_HOOK - 0.05), (0, 0, CT_HOOK + 0.05), r + 0.03, r, 8, D)
+        mb.box(-0.03, 0.03, r, r + 0.25, CT_HOOK - 0.03, CT_HOOK + 0.03, D)
+    # two coats: draped closed bodies (shoulders at the hook, widening to the hem), one in front
+    # of the other, slightly turned
+    nseg = {0: 6, 1: 3, 2: 1}[lod]
+    for k, (dx, dy, rot, s) in enumerate(((0.0, 0.0, 0.0, 1.0), (0.12, 0.18, 0.25, 0.92))):
+        top = CT_HOOK - 0.05
+        rings = []
+        for j in range(nseg + 1):
+            t = j / nseg
+            z = top - CT_LEN * s * t
+            w = CT_W * s * (0.35 + 0.65 * min(1.0, t * 2.5)) / 2
+            d = 0.12 + 0.18 * min(1.0, t * 2.0)
+            yc = r + 0.25 + d / 2 + dy
+            ca, sa = math.cos(rot), math.sin(rot)
+            pts = [(-w, -d / 2), (w, -d / 2), (w * 0.9, d / 2), (-w * 0.9, d / 2)]
+            rings.append([(dx + px * ca - py * sa, yc + px * sa + py * ca, z) for px, py in pts])
+        for j in range(nseg):
+            a, b = rings[j], rings[j + 1]
+            for i in range(4):
+                q = (i + 1) % 4
+                mb.face([b[i], b[q], a[q], a[i]], C)
+        mb.face(rings[0], C)
+        mb.face(list(reversed(rings[-1])), C)
+    return mb
+
+
+def barrel(lod):
+    """prop.barrel.parts: wooden stave barrel (dressing_se.json barrel) with iron hoops, open
+    top heaped with parts. Origin at the bottom centre."""
+    mb = MB()
+    W = "mat.mach.oiled_wood"
+    n = {0: 14, 1: 8, 2: 6}[lod]
+    prof = [(BR_HEAD, 0.0), (BR_BILGE, BR_H / 2), (BR_HEAD, BR_H)] if lod < 2 else [(BR_BILGE * 0.95, 0.0), (BR_BILGE * 0.95, BR_H)]
+    if lod == 0:
+        prof = [(BR_HEAD, 0.0), ((BR_HEAD + BR_BILGE) / 2 + 0.03, BR_H * 0.22), (BR_BILGE, BR_H / 2), ((BR_HEAD + BR_BILGE) / 2 + 0.03, BR_H * 0.78), (BR_HEAD, BR_H)]
+    rings = [[(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), z) for k in range(n)] for r, z in prof]
+    for a in range(len(rings) - 1):
+        for k in range(n):
+            j = (k + 1) % n
+            mb.face([rings[a][k], rings[a][j], rings[a + 1][j], rings[a + 1][k]], W)
+    mb.face(list(reversed(rings[0])), W)
+    # contents: a low cone of parts just below the rim
+    top = [(BR_HEAD * 0.97 * math.cos(2 * math.pi * k / n), BR_HEAD * 0.97 * math.sin(2 * math.pi * k / n), BR_H - 0.12) for k in range(n)]
+    if lod == 2:
+        mb.face(rings[-1], W)
+    else:
+        apex = (0.05, -0.03, BR_H - 0.02)
+        for k in range(n):
+            j = (k + 1) % n
+            mb.face([top[k], top[j], apex], "mat.parts_bulk")
+        for k in range(n):   # rim band between the staves and the parts
+            j = (k + 1) % n
+            mb.face([rings[-1][k], rings[-1][j], top[j], top[k]], W)
+    if lod == 0:  # hoops
+        for z in (0.12, BR_H * 0.3, BR_H * 0.7, BR_H - 0.12):
+            rr = BR_HEAD + (BR_BILGE - BR_HEAD) * math.sin(math.pi * z / BR_H) + 0.015
+            tube(mb, (0, 0, z - 0.04), (0, 0, z + 0.04), rr + 0.01, rr - 0.03, n, "mat.env.steel_dark")
+    return mb
+
+
+def crate(lod):
+    """prop.crate.parts: nailed board box with cleats (dressing_se.json crate), lid off and parts
+    inside. Origin at the bottom centre; long side along local X."""
+    mb = MB()
+    W = "mat.wood_raw"
+    lx, ly, lz = CR_SIZE[0] / 2, CR_SIZE[1] / 2, CR_SIZE[2]
+    t = 0.07
+    if lod == 2:
+        mb.box(-lx, lx, -ly, ly, 0, lz, W)
+        return mb
+    mb.box(-lx, lx, -ly, ly, 0, t, W)
+    mb.box(-lx, lx, -ly, -ly + t, t, lz, W)
+    mb.box(-lx, lx, ly - t, ly, t, lz, W)
+    mb.box(-lx, -lx + t, -ly + t, ly - t, t, lz, W)
+    mb.box(lx - t, lx, -ly + t, ly - t, t, lz, W)
+    mb.box(-lx + t, lx - t, -ly + t, ly - t, t, lz - 0.25, "mat.parts_bulk")
+    if lod == 0:
+        for x in (-lx + 0.25, lx - 0.25):  # cleats
+            for y in (-ly - 0.04, ly):
+                mb.box(x - 0.15, x + 0.15, y, y + 0.04, 0.05, lz - 0.05, W)
     return mb
 
 
@@ -718,8 +1570,21 @@ ASSETS = {
     "mach.shafting.pulley.d24": lambda lod: pulley(lod, 24),
     "mach.shafting.pulley.d36": lambda lod: pulley(lod, 36),
     "mach.shafting.belt_drop": belt_drop,
+    # dressing (world/layout/dressing_se.json, placed by world/tools/dressing.ts)
+    "env.shop.pipe_run.20ft": pipe_run,
+    "env.shop.drop_cord": drop_cord,
+    "mach.shafting.pulley.d14": pulley_small,
+    "mach.shafting.belt_drop.d14": belt_drop_small,
+    "mach.shafting.countershaft": countershaft,
+    "prop.line.pipe_bench_20ft": pipe_bench,
+    "prop.clothing.coats_on_hook": coats_on_hook,
+    "prop.barrel.parts": barrel,
+    "prop.crate.parts": crate,
 }
 SOCKETS = {"env.shop.girder.20ft": girder_sockets}
+# Lightmap resolution per instance for assets the lighting definition does not bake yet: a
+# nominal size so their TEXCOORD_1 is valid if they are added to a bake later.
+LM_NOMINAL_PX = 64
 
 
 def shell():
@@ -819,7 +1684,7 @@ def export_selection(root, path):
 
 
 def raw_path(aid):
-    return os.path.join(RAW_DIR_MACH if aid.startswith("mach.") else RAW_DIR, f"{aid}.glb")
+    return os.path.join(ROOT, "assets", aid.split(".")[0], "src", f"{aid}.glb")
 
 
 def signed_volume(mb):
@@ -836,21 +1701,27 @@ def signed_volume(mb):
 
 def build_assets(mats):
     report = {}
+    uv2 = {}
     lod_meshes = {}
     for aid, fn in ASSETS.items():
         root = bpy.data.objects.new(aid, None)
         bpy.context.scene.collection.objects.link(root)
-        root["state"] = "AB"
+        root["state"] = "A" if aid == "prop.line.pipe_bench_20ft" else "AB"
         tris = []
+        px = LM_TEXELS.get(aid, LM_NOMINAL_PX)
         for lod in (0, 1, 2):
             mb = fn(lod)
             ob = to_object(mb, f"{aid}_lod{lod}", mats)
             ob.parent = root
             ob["lod"] = lod
-            tris.append(mb.tris())
+            tris.append(sum(len(p.vertices) - 2 for p in ob.data.polygons))
             lod_meshes[(aid, lod)] = ob
             if lod == 0:
                 print(f"[env] {aid}: signed volume lod0 = {signed_volume(mb):.3f} ft3")
+                info, minor = lightmap_pack(ob, px)
+                uv2[aid] = {"px": px, "baked": aid in LM_TEXELS, **info, **lightmap_check(ob, px, skip=minor)}
+            else:
+                lightmap_transfer(lod_meshes[(aid, 0)], ob)
         for nm, p in SOCKETS.get(aid, lambda: [])():
             e = bpy.data.objects.new(f"{aid}_socket_{nm}", None)
             e.location = Vector(p) * FT
@@ -858,8 +1729,9 @@ def build_assets(mats):
             e.parent = root
         export_selection(root, raw_path(aid))
         report[aid] = tris
-        print(f"[env] {aid}: tris lod0/1/2 = {tris}")
-    # shell (unique, plant coordinates)
+        print(f"[env] {aid}: tris lod0/1/2 = {tris}; UV2 {uv2[aid]}")
+    # shell (unique, plant coordinates): non-floor faces packed alone into the shell atlas,
+    # floor faces carry the planar floor-atlas coordinates (baked separately)
     aid = "env.bldg.shop_se.shell"
     root = bpy.data.objects.new(aid, None)
     bpy.context.scene.collection.objects.link(root)
@@ -868,11 +1740,19 @@ def build_assets(mats):
     ob = to_object(mb, f"{aid}_lod0", mats)
     ob.parent = root
     ob["lod"] = 0
+    info, minor = lightmap_pack(ob, LM_SHELL_PX, exclude_floor=True)
+    uv2[aid] = {"px": LM_SHELL_PX, "baked": True, **info, **lightmap_check(ob, LM_SHELL_PX, exclude_floor=True, skip=minor),
+                "floorFaces": sum(1 for p in ob.data.polygons if is_floor_face(ob, p)),
+                "floorUV": "planar: TEXCOORD_1 = ((X_ft - %g) / %g, (Y_ft - %g) / %g) in Blender UV (glTF v = 1 - that)" % (
+                    LM_FLOOR["X_ft"][0], LM_FLOOR["X_ft"][1] - LM_FLOOR["X_ft"][0], LM_FLOOR["Y_ft"][0], LM_FLOOR["Y_ft"][1] - LM_FLOOR["Y_ft"][0])}
     lod_meshes[(aid, 0)] = ob
     export_selection(root, raw_path(aid))
-    report[aid] = [mb.tris()]
-    print(f"[env] {aid}: tris lod0 = {mb.tris()}")
+    report[aid] = [sum(len(p.vertices) - 2 for p in ob.data.polygons)]
+    print(f"[env] {aid}: tris lod0 = {report[aid][0]}; UV2 {uv2[aid]}")
     json.dump(report, open(os.path.join(RAW_DIR, "tris.json"), "w"), indent=1)
+    json.dump(uv2, open(os.path.join(RAW_DIR, "uv2_report.json"), "w"), indent=1)
+    bad = [a for a, r in uv2.items() if not r["pass"]]
+    print(f"[env] UV2 check: {len(uv2) - len(bad)} of {len(uv2)} pass" + (f"; FAIL: {bad}" if bad else ""))
     return lod_meshes
 
 
@@ -897,6 +1777,41 @@ def place_instances(lod_meshes):
     for (aid, lod), ob in lod_meshes.items():
         ob.hide_render = True
     print(f"[env] preview: {n} instances")
+
+
+def place_dressing(lod_meshes):
+    """Dressing instances (assets/env/src/dressing_instances.json) in one collection per state
+    tag; assets not built here (machinery props such as prop.box.tote) come from their shipped
+    files through render_line.py."""
+    sys.path.insert(0, os.path.join(ROOT, "world/blender"))
+    import render_line as RL
+    d = json.load(open(os.path.join(ROOT, "assets/env/src/dressing_instances.json")))
+    colls = {}
+    n = 0
+    for tag, assets in d["byState"].items():
+        coll = bpy.data.collections.new(f"dress_{tag}")
+        bpy.context.scene.collection.children.link(coll)
+        colls[tag] = coll
+        for aid, lst in assets.items():
+            for i, t in enumerate(lst):
+                loc = Vector((t["X"], t["Y"], t["Z"])) * FT
+                if (aid, 0) in lod_meshes:
+                    o = bpy.data.objects.new(f"{aid}#{tag}{i}", lod_meshes[(aid, 0)].data)
+                    o.location = loc
+                    o.rotation_euler = (0, 0, math.radians(t["rotZ"]))
+                    o.scale = (t["sx"], t["sy"], t["sz"])
+                    coll.objects.link(o)
+                else:
+                    before = set(bpy.data.objects)
+                    RL.place(aid, loc, t["rotZ"])
+                    for ob in bpy.data.objects:
+                        if ob not in before and not ob.hide_render:
+                            for c in list(ob.users_collection):
+                                c.objects.unlink(ob)
+                            coll.objects.link(ob)
+                n += 1
+    print(f"[env] dressing: {n} instances")
+    return colls
 
 
 def setup_render():
@@ -1036,6 +1951,7 @@ def main():
     if not DO_RENDER:
         return
     place_instances(lod_meshes)
+    dress = place_dressing(lod_meshes)
     lines = {"A": place_line("A"), "B": place_line("B")}
     setup_render()
     os.makedirs(RENDER_DIR, exist_ok=True)
@@ -1045,6 +1961,8 @@ def main():
         cfg = json.load(open(os.path.join(ROOT, f"world/cameras/{cid}.json")))
         for st, coll in lines.items():
             coll.hide_render = st != cfg["state"][0]
+        for tag, coll in dress.items():
+            coll.hide_render = tag not in ("AB", cfg["state"][0])
         camera_from(cfg, f"cam.{cid}")
         out = os.path.join(RENDER_DIR, f"{cid}_shell.png")
         render_to(out)
@@ -1055,6 +1973,8 @@ def main():
         return
     lines["A"].hide_render = True
     lines["B"].hide_render = False
+    for tag, coll in dress.items():
+        coll.hide_render = tag == "A"
     # overview from the south-west, above the Manchester wing, for proportions
     ov = {"position": {"X": 400, "Y": -60, "Z": 140}, "target": {"X": 560, "Y": 220, "Z": 10},
           "focalLength_mm_35eq": 28, "sensorAspect": 1.6}
