@@ -16,23 +16,25 @@
   "upperarm_L",
   "forearm_L",
   "hand_L",
-  "fingers_L",
-  "thumb_L",
   "clavicle_R",
   "upperarm_R",
   "forearm_R",
   "hand_R",
-  "fingers_R",
-  "thumb_R",
   "thigh_L",
   "shin_L",
   "foot_L",
-  "toe_L",
   "thigh_R",
   "shin_R",
   "foot_R",
-  "toe_R",
-  "prop"
+  "prop",
+  "fingers_L",
+  "fingers2_L",
+  "thumb_L",
+  "fingers_R",
+  "fingers2_R",
+  "thumb_R",
+  "toe_L",
+  "toe_R"
  ],
  "regions": [
   "skin_head",
@@ -64,7 +66,10 @@
   "cap_flat",
   "cap_knit",
   "hat_bowler",
-  "moustache"
+  "moustache",
+  "cap_flat_low",
+  "cap_flat_back",
+  "braces"
  ],
  "standOffDefinition": "the horizontal distance, perpendicular to the line, from the line centre to the midpoint of the worker's two ankle joints in his reference stance (frame 0 of a work clip). The skeleton puts the ankle joints on y = 0, so the asset root (the feet origin the runtime places) is that midpoint.",
  "lineHeights": {
@@ -140,7 +145,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 46.0,
+   "maxTrunkFlex_deg_b1": 0.0,
    "flowDependent": false,
    "notes": "standing at rest: weight shifts, hands on hips, wipes his hands down the front, looks round; worker.state idle/resting"
   },
@@ -187,7 +192,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 46.0,
+   "maxTrunkFlex_deg_b1": 32.0,
    "flowDependent": true,
    "notes": "blocked, starved or waiting for parts: hands on the rail, glances up the line, hands on hips, wipes his hands, looks up; flow-dependent so he looks upstream"
   },
@@ -211,7 +216,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 80.0,
+   "maxTrunkFlex_deg_b1": 36.2,
    "flowDependent": false,
    "notes": "spool or clamp: take one from the trough (State A: beyond the line, over the edge pipe; State B: on the worker-side ledge), set it at the screw circle and start the screw with the fingers"
   },
@@ -235,7 +240,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 50.0,
+   "maxTrunkFlex_deg_b1": 18.4,
    "flowDependent": false,
    "notes": "State A magnets: turn round to the board of magnets on the bench behind (layout bench + board), take a magnet, turn back and seat it with both hands"
   },
@@ -254,7 +259,7 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 80.0,
+   "maxTrunkFlex_deg_b1": 16.9,
    "flowDependent": true,
    "notes": "lift a flywheel (35 lb) from a stock skid at the worker's upstream side onto the rails; prop = unit while held"
   },
@@ -273,7 +278,7 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 80.0,
+   "maxTrunkFlex_deg_b1": 21.9,
    "flowDependent": true,
    "notes": "lift the finished flywheel magneto (about 47 lb) off the rails into a rack at the worker's downstream side"
   },
@@ -309,7 +314,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 2.0,
+   "maxTrunkFlex_deg_b1": 16.5,
    "flowDependent": false,
    "notes": "brace on two magnet bolts per cycle (r 4.05 in at 270.0 and 247.5 deg): tip on the head, the head sinks as it is run down"
   },
@@ -345,7 +350,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 0.0,
+   "maxTrunkFlex_deg_b1": 16.3,
    "flowDependent": false,
    "notes": "brace on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down"
   },
@@ -381,7 +386,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 2.0,
+   "maxTrunkFlex_deg_b1": 16.1,
    "flowDependent": false,
    "notes": "geared driver on two magnet bolts per cycle (r 4.05 in at 270.0 and 247.5 deg): tip on the head, the head sinks as it is run down"
   },
@@ -417,7 +422,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 0.0,
+   "maxTrunkFlex_deg_b1": 14.0,
    "flowDependent": false,
    "notes": "geared driver on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down"
   },
@@ -445,7 +450,7 @@
      "wrench.pull"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 36.0,
+   "maxTrunkFlex_deg_b1": 23.5,
    "flowDependent": false,
    "notes": "S-wrench on the magnet bolt at 270 deg: two pulls, left hand steadies the flywheel"
   },
@@ -469,7 +474,7 @@
      "wire.cut"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 26.0,
+   "maxTrunkFlex_deg_b1": 18.1,
    "flowDependent": false,
    "notes": "lock-wiring a bolt head (operation dropped from the scored model, D009 a; kept for sensitivity scenarios)"
   },
@@ -488,7 +493,7 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 36.0,
+   "maxTrunkFlex_deg_b1": 20.8,
    "flowDependent": false,
    "notes": "clamp-height gauge on the hub swept a quarter turn (operation dropped from the scored model, D009 b)"
   },
@@ -502,7 +507,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 40.0,
+   "maxTrunkFlex_deg_b1": 28.4,
    "flowDependent": true,
    "notes": "State A: slide the flywheel along the rails to the next man (downstream); the unit moves with the sim's push"
   },
@@ -516,7 +521,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 38.0,
+   "maxTrunkFlex_deg_b1": 32.0,
    "flowDependent": false,
    "notes": "fallback and hand-only work (aligning magnets, visual inspection): both hands on the flywheel"
   },
@@ -530,7 +535,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 46.0,
+   "maxTrunkFlex_deg_b1": 10.3,
    "flowDependent": true,
    "notes": "blocked, starved or waiting for parts: hands on the rail, glances up the line, hands on hips, wipes his hands, looks up; flow-dependent so he looks upstream"
   },
@@ -554,7 +559,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 6.0,
+   "maxTrunkFlex_deg_b1": 8.6,
    "flowDependent": false,
    "notes": "spool or clamp: take one from the trough (State A: beyond the line, over the edge pipe; State B: on the worker-side ledge), set it at the screw circle and start the screw with the fingers"
   },
@@ -578,7 +583,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 42.0,
+   "maxTrunkFlex_deg_b1": 9.2,
    "flowDependent": false,
    "notes": "State B magnets: take a magnet from the board on the worker-side ledge at his left with the left hand, seat it with both hands"
   },
@@ -597,7 +602,7 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 80.0,
+   "maxTrunkFlex_deg_b1": 18.7,
    "flowDependent": true,
    "notes": "lift a flywheel (35 lb) from a stock skid at the worker's upstream side onto the rails; prop = unit while held"
   },
@@ -616,7 +621,7 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 80.0,
+   "maxTrunkFlex_deg_b1": 21.9,
    "flowDependent": true,
    "notes": "lift the finished flywheel magneto (about 47 lb) off the rails into a rack at the worker's downstream side"
   },
@@ -652,7 +657,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 30.0,
+   "maxTrunkFlex_deg_b1": 9.1,
    "flowDependent": false,
    "notes": "brace on two magnet bolts per cycle (r 4.05 in at 270.0 and 247.5 deg): tip on the head, the head sinks as it is run down"
   },
@@ -688,7 +693,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 12.0,
+   "maxTrunkFlex_deg_b1": 7.7,
    "flowDependent": false,
    "notes": "brace on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down"
   },
@@ -724,7 +729,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 24.0,
+   "maxTrunkFlex_deg_b1": 10.3,
    "flowDependent": false,
    "notes": "geared driver on two magnet bolts per cycle (r 4.05 in at 270.0 and 247.5 deg): tip on the head, the head sinks as it is run down"
   },
@@ -788,7 +793,7 @@
      "wrench.pull"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 14.0,
+   "maxTrunkFlex_deg_b1": 9.8,
    "flowDependent": false,
    "notes": "S-wrench on the magnet bolt at 270 deg: two pulls, left hand steadies the flywheel"
   },
@@ -812,7 +817,7 @@
      "wire.cut"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 8.0,
+   "maxTrunkFlex_deg_b1": 8.8,
    "flowDependent": false,
    "notes": "lock-wiring a bolt head (operation dropped from the scored model, D009 a; kept for sensitivity scenarios)"
   },
@@ -831,7 +836,7 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 30.0,
+   "maxTrunkFlex_deg_b1": 14.7,
    "flowDependent": false,
    "notes": "clamp-height gauge on the hub swept a quarter turn (operation dropped from the scored model, D009 b)"
   },
@@ -845,7 +850,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 16.0,
+   "maxTrunkFlex_deg_b1": 10.1,
    "flowDependent": true,
    "notes": "State A: slide the flywheel along the rails to the next man (downstream); the unit moves with the sim's push"
   },
@@ -859,7 +864,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 10.0,
+   "maxTrunkFlex_deg_b1": 9.4,
    "flowDependent": false,
    "notes": "fallback and hand-only work (aligning magnets, visual inspection): both hands on the flywheel"
   }
@@ -870,39 +875,39 @@
    "stature_m": 1.7,
    "near": "assets/char/char.worker.b1.glb",
    "far": "assets/char/char.worker.b1.far.glb",
-   "farVertices": 1019,
+   "farVertices": 1059,
    "farTriangles": 1489,
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.75362,
-     -0.02813,
-     -0.92046
+     -0.74898,
+     -0.02791,
+     -0.80674
     ],
     "bboxMax": [
-     0.61243,
-     1.79059,
-     0.86827
+     0.58888,
+     1.79134,
+     0.85066
     ],
     "fps": 15,
     "sets": {
      "idle": {
       "file": "assets/char/vat/char.worker.b1.idle.vat.bin",
-      "width": 1019,
-      "height": 181,
+      "width": 1059,
+      "height": 91,
       "clips": {
        "idle.stand": {
         "row": 0,
-        "frames": 181,
+        "frames": 91,
         "duration_s": 12.0,
         "loop": true
        }
       },
-      "bytes": 1475512
+      "bytes": 770952
      },
      "walk": {
       "file": "assets/char/vat/char.worker.b1.walk.vat.bin",
-      "width": 1019,
+      "width": 1059,
       "height": 17,
       "clips": {
        "walk.loop": {
@@ -912,11 +917,11 @@
         "loop": true
        }
       },
-      "bytes": 138584
+      "bytes": 144024
      },
      "carry": {
       "file": "assets/char/vat/char.worker.b1.carry.vat.bin",
-      "width": 1019,
+      "width": 1059,
       "height": 18,
       "clips": {
        "carry.loop": {
@@ -926,31 +931,31 @@
         "loop": true
        }
       },
-      "bytes": 146736
+      "bytes": 152496
      },
      "wait": {
       "file": "assets/char/vat/char.worker.b1.wait.vat.bin",
-      "width": 1019,
-      "height": 482,
+      "width": 1059,
+      "height": 242,
       "clips": {
        "wait.h27": {
         "row": 0,
-        "frames": 241,
+        "frames": 121,
         "duration_s": 16.0,
         "loop": true
        },
        "wait.h35": {
-        "row": 241,
-        "frames": 241,
+        "row": 121,
+        "frames": 121,
         "duration_s": 16.0,
         "loop": true
        }
       },
-      "bytes": 3929264
+      "bytes": 2050224
      },
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b1.place.small_part.vat.bin",
-      "width": 1019,
+      "width": 1059,
       "height": 330,
       "clips": {
        "place.small_part.h27": {
@@ -978,11 +983,11 @@
         "loop": true
        }
       },
-      "bytes": 2690160
+      "bytes": 2795760
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b1.place.heavy_part.vat.bin",
-      "width": 1019,
+      "width": 1059,
       "height": 310,
       "clips": {
        "place.heavy_part.load.h27": {
@@ -1010,11 +1015,11 @@
         "loop": false
        }
       },
-      "bytes": 2527120
+      "bytes": 2626320
      },
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b1.fasten.brace.vat.bin",
-      "width": 1019,
+      "width": 1059,
       "height": 724,
       "clips": {
        "fasten.brace.bolt.h27": {
@@ -1042,11 +1047,11 @@
         "loop": true
        }
       },
-      "bytes": 5902048
+      "bytes": 6133728
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b1.fasten.geared_driver.vat.bin",
-      "width": 1019,
+      "width": 1059,
       "height": 316,
       "clips": {
        "fasten.geared_driver.bolt.h27": {
@@ -1074,11 +1079,11 @@
         "loop": true
        }
       },
-      "bytes": 2576032
+      "bytes": 2677152
      },
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b1.fasten.wrench.vat.bin",
-      "width": 1019,
+      "width": 1059,
       "height": 62,
       "clips": {
        "fasten.wrench.h27": {
@@ -1094,11 +1099,11 @@
         "loop": true
        }
       },
-      "bytes": 505424
+      "bytes": 525264
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b1.fasten.lockwire.vat.bin",
-      "width": 1019,
+      "width": 1059,
       "height": 74,
       "clips": {
        "fasten.lockwire.h27": {
@@ -1114,11 +1119,11 @@
         "loop": true
        }
       },
-      "bytes": 603248
+      "bytes": 626928
      },
      "inspect.gauge": {
       "file": "assets/char/vat/char.worker.b1.inspect.gauge.vat.bin",
-      "width": 1019,
+      "width": 1059,
       "height": 122,
       "clips": {
        "inspect.gauge.h27": {
@@ -1134,11 +1139,11 @@
         "loop": true
        }
       },
-      "bytes": 994544
+      "bytes": 1033584
      },
      "push.slide": {
       "file": "assets/char/vat/char.worker.b1.push.slide.vat.bin",
-      "width": 1019,
+      "width": 1059,
       "height": 38,
       "clips": {
        "push.slide.h27": {
@@ -1154,11 +1159,11 @@
         "loop": false
        }
       },
-      "bytes": 309776
+      "bytes": 321936
      },
      "work.generic": {
       "file": "assets/char/vat/char.worker.b1.work.generic.vat.bin",
-      "width": 1019,
+      "width": 1059,
       "height": 122,
       "clips": {
        "work.generic.h27": {
@@ -1174,143 +1179,175 @@
         "loop": true
        }
       },
-      "bytes": 994544
+      "bytes": 1033584
      }
     }
    },
    "bones": {
     "file": "assets/char/vat/char.worker.b1.bones.bin",
-    "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), joints in 'joints' order; use with the skinned lod2 mesh",
-    "width": 84,
-    "height": 2796,
+    "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
+    "joints": 22,
+    "width": 66,
+    "height": 2466,
     "fps": 15,
     "clips": {
      "idle.stand": {
       "row": 0,
-      "frames": 181
+      "frames": 91,
+      "fps": 7.5
      },
      "walk.loop": {
-      "row": 181,
-      "frames": 17
+      "row": 91,
+      "frames": 17,
+      "fps": 15
      },
      "carry.loop": {
-      "row": 198,
-      "frames": 18
+      "row": 108,
+      "frames": 18,
+      "fps": 15
      },
      "wait.h27": {
-      "row": 216,
-      "frames": 241
+      "row": 126,
+      "frames": 121,
+      "fps": 7.5
      },
      "place.small_part.h27": {
-      "row": 457,
-      "frames": 91
+      "row": 247,
+      "frames": 91,
+      "fps": 15
      },
      "place.small_part.magnet.h27": {
-      "row": 548,
-      "frames": 79
+      "row": 338,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.load.h27": {
-      "row": 627,
-      "frames": 79
+      "row": 417,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.unload.h27": {
-      "row": 706,
-      "frames": 76
+      "row": 496,
+      "frames": 76,
+      "fps": 15
      },
      "fasten.brace.bolt.h27": {
-      "row": 782,
-      "frames": 181
+      "row": 572,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.brace.screw.h27": {
-      "row": 963,
-      "frames": 181
+      "row": 753,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.geared_driver.bolt.h27": {
-      "row": 1144,
-      "frames": 79
+      "row": 934,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.geared_driver.screw.h27": {
-      "row": 1223,
-      "frames": 79
+      "row": 1013,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.wrench.h27": {
-      "row": 1302,
-      "frames": 31
+      "row": 1092,
+      "frames": 31,
+      "fps": 15
      },
      "fasten.lockwire.h27": {
-      "row": 1333,
-      "frames": 37
+      "row": 1123,
+      "frames": 37,
+      "fps": 15
      },
      "inspect.gauge.h27": {
-      "row": 1370,
-      "frames": 61
+      "row": 1160,
+      "frames": 61,
+      "fps": 15
      },
      "push.slide.h27": {
-      "row": 1431,
-      "frames": 19
+      "row": 1221,
+      "frames": 19,
+      "fps": 15
      },
      "work.generic.h27": {
-      "row": 1450,
-      "frames": 61
+      "row": 1240,
+      "frames": 61,
+      "fps": 15
      },
      "wait.h35": {
-      "row": 1511,
-      "frames": 241
+      "row": 1301,
+      "frames": 121,
+      "fps": 7.5
      },
      "place.small_part.h35": {
-      "row": 1752,
-      "frames": 91
+      "row": 1422,
+      "frames": 91,
+      "fps": 15
      },
      "place.small_part.magnet.h35": {
-      "row": 1843,
-      "frames": 69
+      "row": 1513,
+      "frames": 69,
+      "fps": 15
      },
      "place.heavy_part.load.h35": {
-      "row": 1912,
-      "frames": 79
+      "row": 1582,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.unload.h35": {
-      "row": 1991,
-      "frames": 76
+      "row": 1661,
+      "frames": 76,
+      "fps": 15
      },
      "fasten.brace.bolt.h35": {
-      "row": 2067,
-      "frames": 181
+      "row": 1737,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.brace.screw.h35": {
-      "row": 2248,
-      "frames": 181
+      "row": 1918,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.geared_driver.bolt.h35": {
-      "row": 2429,
-      "frames": 79
+      "row": 2099,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.geared_driver.screw.h35": {
-      "row": 2508,
-      "frames": 79
+      "row": 2178,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.wrench.h35": {
-      "row": 2587,
-      "frames": 31
+      "row": 2257,
+      "frames": 31,
+      "fps": 15
      },
      "fasten.lockwire.h35": {
-      "row": 2618,
-      "frames": 37
+      "row": 2288,
+      "frames": 37,
+      "fps": 15
      },
      "inspect.gauge.h35": {
-      "row": 2655,
-      "frames": 61
+      "row": 2325,
+      "frames": 61,
+      "fps": 15
      },
      "push.slide.h35": {
-      "row": 2716,
-      "frames": 19
+      "row": 2386,
+      "frames": 19,
+      "fps": 15
      },
      "work.generic.h35": {
-      "row": 2735,
-      "frames": 61
+      "row": 2405,
+      "frames": 61,
+      "fps": 15
      }
     },
-    "bytes": 1878912
+    "bytes": 1302048
    }
   },
   "b2": {
@@ -1318,39 +1355,39 @@
    "stature_m": 1.8,
    "near": "assets/char/char.worker.b2.glb",
    "far": "assets/char/char.worker.b2.far.glb",
-   "farVertices": 1013,
+   "farVertices": 1051,
    "farTriangles": 1489,
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.75484,
-     -0.03003,
-     -0.924
+     -0.75048,
+     -0.0305,
+     -0.85111
     ],
     "bboxMax": [
-     0.62669,
-     1.89315,
-     0.90654
+     0.58945,
+     1.89348,
+     0.85539
     ],
     "fps": 15,
     "sets": {
      "idle": {
       "file": "assets/char/vat/char.worker.b2.idle.vat.bin",
-      "width": 1013,
-      "height": 181,
+      "width": 1051,
+      "height": 91,
       "clips": {
        "idle.stand": {
         "row": 0,
-        "frames": 181,
+        "frames": 91,
         "duration_s": 12.0,
         "loop": true
        }
       },
-      "bytes": 1466824
+      "bytes": 765128
      },
      "walk": {
       "file": "assets/char/vat/char.worker.b2.walk.vat.bin",
-      "width": 1013,
+      "width": 1051,
       "height": 17,
       "clips": {
        "walk.loop": {
@@ -1360,11 +1397,11 @@
         "loop": true
        }
       },
-      "bytes": 137768
+      "bytes": 142936
      },
      "carry": {
       "file": "assets/char/vat/char.worker.b2.carry.vat.bin",
-      "width": 1013,
+      "width": 1051,
       "height": 18,
       "clips": {
        "carry.loop": {
@@ -1374,31 +1411,31 @@
         "loop": true
        }
       },
-      "bytes": 145872
+      "bytes": 151344
      },
      "wait": {
       "file": "assets/char/vat/char.worker.b2.wait.vat.bin",
-      "width": 1013,
-      "height": 482,
+      "width": 1051,
+      "height": 242,
       "clips": {
        "wait.h27": {
         "row": 0,
-        "frames": 241,
+        "frames": 121,
         "duration_s": 16.0,
         "loop": true
        },
        "wait.h35": {
-        "row": 241,
-        "frames": 241,
+        "row": 121,
+        "frames": 121,
         "duration_s": 16.0,
         "loop": true
        }
       },
-      "bytes": 3906128
+      "bytes": 2034736
      },
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b2.place.small_part.vat.bin",
-      "width": 1013,
+      "width": 1051,
       "height": 330,
       "clips": {
        "place.small_part.h27": {
@@ -1426,11 +1463,11 @@
         "loop": true
        }
       },
-      "bytes": 2674320
+      "bytes": 2774640
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b2.place.heavy_part.vat.bin",
-      "width": 1013,
+      "width": 1051,
       "height": 310,
       "clips": {
        "place.heavy_part.load.h27": {
@@ -1458,11 +1495,11 @@
         "loop": false
        }
       },
-      "bytes": 2512240
+      "bytes": 2606480
      },
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b2.fasten.brace.vat.bin",
-      "width": 1013,
+      "width": 1051,
       "height": 724,
       "clips": {
        "fasten.brace.bolt.h27": {
@@ -1490,11 +1527,11 @@
         "loop": true
        }
       },
-      "bytes": 5867296
+      "bytes": 6087392
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b2.fasten.geared_driver.vat.bin",
-      "width": 1013,
+      "width": 1051,
       "height": 316,
       "clips": {
        "fasten.geared_driver.bolt.h27": {
@@ -1522,11 +1559,11 @@
         "loop": true
        }
       },
-      "bytes": 2560864
+      "bytes": 2656928
      },
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b2.fasten.wrench.vat.bin",
-      "width": 1013,
+      "width": 1051,
       "height": 62,
       "clips": {
        "fasten.wrench.h27": {
@@ -1542,11 +1579,11 @@
         "loop": true
        }
       },
-      "bytes": 502448
+      "bytes": 521296
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b2.fasten.lockwire.vat.bin",
-      "width": 1013,
+      "width": 1051,
       "height": 74,
       "clips": {
        "fasten.lockwire.h27": {
@@ -1562,11 +1599,11 @@
         "loop": true
        }
       },
-      "bytes": 599696
+      "bytes": 622192
      },
      "inspect.gauge": {
       "file": "assets/char/vat/char.worker.b2.inspect.gauge.vat.bin",
-      "width": 1013,
+      "width": 1051,
       "height": 122,
       "clips": {
        "inspect.gauge.h27": {
@@ -1582,11 +1619,11 @@
         "loop": true
        }
       },
-      "bytes": 988688
+      "bytes": 1025776
      },
      "push.slide": {
       "file": "assets/char/vat/char.worker.b2.push.slide.vat.bin",
-      "width": 1013,
+      "width": 1051,
       "height": 38,
       "clips": {
        "push.slide.h27": {
@@ -1602,11 +1639,11 @@
         "loop": false
        }
       },
-      "bytes": 307952
+      "bytes": 319504
      },
      "work.generic": {
       "file": "assets/char/vat/char.worker.b2.work.generic.vat.bin",
-      "width": 1013,
+      "width": 1051,
       "height": 122,
       "clips": {
        "work.generic.h27": {
@@ -1622,143 +1659,175 @@
         "loop": true
        }
       },
-      "bytes": 988688
+      "bytes": 1025776
      }
     }
    },
    "bones": {
     "file": "assets/char/vat/char.worker.b2.bones.bin",
-    "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), joints in 'joints' order; use with the skinned lod2 mesh",
-    "width": 84,
-    "height": 2796,
+    "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
+    "joints": 22,
+    "width": 66,
+    "height": 2466,
     "fps": 15,
     "clips": {
      "idle.stand": {
       "row": 0,
-      "frames": 181
+      "frames": 91,
+      "fps": 7.5
      },
      "walk.loop": {
-      "row": 181,
-      "frames": 17
+      "row": 91,
+      "frames": 17,
+      "fps": 15
      },
      "carry.loop": {
-      "row": 198,
-      "frames": 18
+      "row": 108,
+      "frames": 18,
+      "fps": 15
      },
      "wait.h27": {
-      "row": 216,
-      "frames": 241
+      "row": 126,
+      "frames": 121,
+      "fps": 7.5
      },
      "place.small_part.h27": {
-      "row": 457,
-      "frames": 91
+      "row": 247,
+      "frames": 91,
+      "fps": 15
      },
      "place.small_part.magnet.h27": {
-      "row": 548,
-      "frames": 79
+      "row": 338,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.load.h27": {
-      "row": 627,
-      "frames": 79
+      "row": 417,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.unload.h27": {
-      "row": 706,
-      "frames": 76
+      "row": 496,
+      "frames": 76,
+      "fps": 15
      },
      "fasten.brace.bolt.h27": {
-      "row": 782,
-      "frames": 181
+      "row": 572,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.brace.screw.h27": {
-      "row": 963,
-      "frames": 181
+      "row": 753,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.geared_driver.bolt.h27": {
-      "row": 1144,
-      "frames": 79
+      "row": 934,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.geared_driver.screw.h27": {
-      "row": 1223,
-      "frames": 79
+      "row": 1013,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.wrench.h27": {
-      "row": 1302,
-      "frames": 31
+      "row": 1092,
+      "frames": 31,
+      "fps": 15
      },
      "fasten.lockwire.h27": {
-      "row": 1333,
-      "frames": 37
+      "row": 1123,
+      "frames": 37,
+      "fps": 15
      },
      "inspect.gauge.h27": {
-      "row": 1370,
-      "frames": 61
+      "row": 1160,
+      "frames": 61,
+      "fps": 15
      },
      "push.slide.h27": {
-      "row": 1431,
-      "frames": 19
+      "row": 1221,
+      "frames": 19,
+      "fps": 15
      },
      "work.generic.h27": {
-      "row": 1450,
-      "frames": 61
+      "row": 1240,
+      "frames": 61,
+      "fps": 15
      },
      "wait.h35": {
-      "row": 1511,
-      "frames": 241
+      "row": 1301,
+      "frames": 121,
+      "fps": 7.5
      },
      "place.small_part.h35": {
-      "row": 1752,
-      "frames": 91
+      "row": 1422,
+      "frames": 91,
+      "fps": 15
      },
      "place.small_part.magnet.h35": {
-      "row": 1843,
-      "frames": 69
+      "row": 1513,
+      "frames": 69,
+      "fps": 15
      },
      "place.heavy_part.load.h35": {
-      "row": 1912,
-      "frames": 79
+      "row": 1582,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.unload.h35": {
-      "row": 1991,
-      "frames": 76
+      "row": 1661,
+      "frames": 76,
+      "fps": 15
      },
      "fasten.brace.bolt.h35": {
-      "row": 2067,
-      "frames": 181
+      "row": 1737,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.brace.screw.h35": {
-      "row": 2248,
-      "frames": 181
+      "row": 1918,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.geared_driver.bolt.h35": {
-      "row": 2429,
-      "frames": 79
+      "row": 2099,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.geared_driver.screw.h35": {
-      "row": 2508,
-      "frames": 79
+      "row": 2178,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.wrench.h35": {
-      "row": 2587,
-      "frames": 31
+      "row": 2257,
+      "frames": 31,
+      "fps": 15
      },
      "fasten.lockwire.h35": {
-      "row": 2618,
-      "frames": 37
+      "row": 2288,
+      "frames": 37,
+      "fps": 15
      },
      "inspect.gauge.h35": {
-      "row": 2655,
-      "frames": 61
+      "row": 2325,
+      "frames": 61,
+      "fps": 15
      },
      "push.slide.h35": {
-      "row": 2716,
-      "frames": 19
+      "row": 2386,
+      "frames": 19,
+      "fps": 15
      },
      "work.generic.h35": {
-      "row": 2735,
-      "frames": 61
+      "row": 2405,
+      "frames": 61,
+      "fps": 15
      }
     },
-    "bytes": 1878912
+    "bytes": 1302048
    }
   },
   "b3": {
@@ -1766,39 +1835,39 @@
    "stature_m": 1.62,
    "near": "assets/char/char.worker.b3.glb",
    "far": "assets/char/char.worker.b3.far.glb",
-   "farVertices": 1023,
+   "farVertices": 1053,
    "farTriangles": 1489,
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.75239,
-     -0.0272,
-     -0.88128
+     -0.75305,
+     -0.02616,
+     -0.81363
     ],
     "bboxMax": [
-     0.60466,
-     1.70267,
-     0.86173
+     0.58665,
+     1.70587,
+     0.84712
     ],
     "fps": 15,
     "sets": {
      "idle": {
       "file": "assets/char/vat/char.worker.b3.idle.vat.bin",
-      "width": 1023,
-      "height": 181,
+      "width": 1053,
+      "height": 91,
       "clips": {
        "idle.stand": {
         "row": 0,
-        "frames": 181,
+        "frames": 91,
         "duration_s": 12.0,
         "loop": true
        }
       },
-      "bytes": 1481304
+      "bytes": 766584
      },
      "walk": {
       "file": "assets/char/vat/char.worker.b3.walk.vat.bin",
-      "width": 1023,
+      "width": 1053,
       "height": 17,
       "clips": {
        "walk.loop": {
@@ -1808,11 +1877,11 @@
         "loop": true
        }
       },
-      "bytes": 139128
+      "bytes": 143208
      },
      "carry": {
       "file": "assets/char/vat/char.worker.b3.carry.vat.bin",
-      "width": 1023,
+      "width": 1053,
       "height": 18,
       "clips": {
        "carry.loop": {
@@ -1822,31 +1891,31 @@
         "loop": true
        }
       },
-      "bytes": 147312
+      "bytes": 151632
      },
      "wait": {
       "file": "assets/char/vat/char.worker.b3.wait.vat.bin",
-      "width": 1023,
-      "height": 482,
+      "width": 1053,
+      "height": 242,
       "clips": {
        "wait.h27": {
         "row": 0,
-        "frames": 241,
+        "frames": 121,
         "duration_s": 16.0,
         "loop": true
        },
        "wait.h35": {
-        "row": 241,
-        "frames": 241,
+        "row": 121,
+        "frames": 121,
         "duration_s": 16.0,
         "loop": true
        }
       },
-      "bytes": 3944688
+      "bytes": 2038608
      },
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b3.place.small_part.vat.bin",
-      "width": 1023,
+      "width": 1053,
       "height": 330,
       "clips": {
        "place.small_part.h27": {
@@ -1874,11 +1943,11 @@
         "loop": true
        }
       },
-      "bytes": 2700720
+      "bytes": 2779920
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b3.place.heavy_part.vat.bin",
-      "width": 1023,
+      "width": 1053,
       "height": 310,
       "clips": {
        "place.heavy_part.load.h27": {
@@ -1906,11 +1975,11 @@
         "loop": false
        }
       },
-      "bytes": 2537040
+      "bytes": 2611440
      },
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b3.fasten.brace.vat.bin",
-      "width": 1023,
+      "width": 1053,
       "height": 724,
       "clips": {
        "fasten.brace.bolt.h27": {
@@ -1938,11 +2007,11 @@
         "loop": true
        }
       },
-      "bytes": 5925216
+      "bytes": 6098976
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b3.fasten.geared_driver.vat.bin",
-      "width": 1023,
+      "width": 1053,
       "height": 316,
       "clips": {
        "fasten.geared_driver.bolt.h27": {
@@ -1970,11 +2039,11 @@
         "loop": true
        }
       },
-      "bytes": 2586144
+      "bytes": 2661984
      },
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b3.fasten.wrench.vat.bin",
-      "width": 1023,
+      "width": 1053,
       "height": 62,
       "clips": {
        "fasten.wrench.h27": {
@@ -1990,11 +2059,11 @@
         "loop": true
        }
       },
-      "bytes": 507408
+      "bytes": 522288
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b3.fasten.lockwire.vat.bin",
-      "width": 1023,
+      "width": 1053,
       "height": 74,
       "clips": {
        "fasten.lockwire.h27": {
@@ -2010,11 +2079,11 @@
         "loop": true
        }
       },
-      "bytes": 605616
+      "bytes": 623376
      },
      "inspect.gauge": {
       "file": "assets/char/vat/char.worker.b3.inspect.gauge.vat.bin",
-      "width": 1023,
+      "width": 1053,
       "height": 122,
       "clips": {
        "inspect.gauge.h27": {
@@ -2030,11 +2099,11 @@
         "loop": true
        }
       },
-      "bytes": 998448
+      "bytes": 1027728
      },
      "push.slide": {
       "file": "assets/char/vat/char.worker.b3.push.slide.vat.bin",
-      "width": 1023,
+      "width": 1053,
       "height": 38,
       "clips": {
        "push.slide.h27": {
@@ -2050,11 +2119,11 @@
         "loop": false
        }
       },
-      "bytes": 310992
+      "bytes": 320112
      },
      "work.generic": {
       "file": "assets/char/vat/char.worker.b3.work.generic.vat.bin",
-      "width": 1023,
+      "width": 1053,
       "height": 122,
       "clips": {
        "work.generic.h27": {
@@ -2070,143 +2139,175 @@
         "loop": true
        }
       },
-      "bytes": 998448
+      "bytes": 1027728
      }
     }
    },
    "bones": {
     "file": "assets/char/vat/char.worker.b3.bones.bin",
-    "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), joints in 'joints' order; use with the skinned lod2 mesh",
-    "width": 84,
-    "height": 2796,
+    "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
+    "joints": 22,
+    "width": 66,
+    "height": 2466,
     "fps": 15,
     "clips": {
      "idle.stand": {
       "row": 0,
-      "frames": 181
+      "frames": 91,
+      "fps": 7.5
      },
      "walk.loop": {
-      "row": 181,
-      "frames": 17
+      "row": 91,
+      "frames": 17,
+      "fps": 15
      },
      "carry.loop": {
-      "row": 198,
-      "frames": 18
+      "row": 108,
+      "frames": 18,
+      "fps": 15
      },
      "wait.h27": {
-      "row": 216,
-      "frames": 241
+      "row": 126,
+      "frames": 121,
+      "fps": 7.5
      },
      "place.small_part.h27": {
-      "row": 457,
-      "frames": 91
+      "row": 247,
+      "frames": 91,
+      "fps": 15
      },
      "place.small_part.magnet.h27": {
-      "row": 548,
-      "frames": 79
+      "row": 338,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.load.h27": {
-      "row": 627,
-      "frames": 79
+      "row": 417,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.unload.h27": {
-      "row": 706,
-      "frames": 76
+      "row": 496,
+      "frames": 76,
+      "fps": 15
      },
      "fasten.brace.bolt.h27": {
-      "row": 782,
-      "frames": 181
+      "row": 572,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.brace.screw.h27": {
-      "row": 963,
-      "frames": 181
+      "row": 753,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.geared_driver.bolt.h27": {
-      "row": 1144,
-      "frames": 79
+      "row": 934,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.geared_driver.screw.h27": {
-      "row": 1223,
-      "frames": 79
+      "row": 1013,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.wrench.h27": {
-      "row": 1302,
-      "frames": 31
+      "row": 1092,
+      "frames": 31,
+      "fps": 15
      },
      "fasten.lockwire.h27": {
-      "row": 1333,
-      "frames": 37
+      "row": 1123,
+      "frames": 37,
+      "fps": 15
      },
      "inspect.gauge.h27": {
-      "row": 1370,
-      "frames": 61
+      "row": 1160,
+      "frames": 61,
+      "fps": 15
      },
      "push.slide.h27": {
-      "row": 1431,
-      "frames": 19
+      "row": 1221,
+      "frames": 19,
+      "fps": 15
      },
      "work.generic.h27": {
-      "row": 1450,
-      "frames": 61
+      "row": 1240,
+      "frames": 61,
+      "fps": 15
      },
      "wait.h35": {
-      "row": 1511,
-      "frames": 241
+      "row": 1301,
+      "frames": 121,
+      "fps": 7.5
      },
      "place.small_part.h35": {
-      "row": 1752,
-      "frames": 91
+      "row": 1422,
+      "frames": 91,
+      "fps": 15
      },
      "place.small_part.magnet.h35": {
-      "row": 1843,
-      "frames": 69
+      "row": 1513,
+      "frames": 69,
+      "fps": 15
      },
      "place.heavy_part.load.h35": {
-      "row": 1912,
-      "frames": 79
+      "row": 1582,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.unload.h35": {
-      "row": 1991,
-      "frames": 76
+      "row": 1661,
+      "frames": 76,
+      "fps": 15
      },
      "fasten.brace.bolt.h35": {
-      "row": 2067,
-      "frames": 181
+      "row": 1737,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.brace.screw.h35": {
-      "row": 2248,
-      "frames": 181
+      "row": 1918,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.geared_driver.bolt.h35": {
-      "row": 2429,
-      "frames": 79
+      "row": 2099,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.geared_driver.screw.h35": {
-      "row": 2508,
-      "frames": 79
+      "row": 2178,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.wrench.h35": {
-      "row": 2587,
-      "frames": 31
+      "row": 2257,
+      "frames": 31,
+      "fps": 15
      },
      "fasten.lockwire.h35": {
-      "row": 2618,
-      "frames": 37
+      "row": 2288,
+      "frames": 37,
+      "fps": 15
      },
      "inspect.gauge.h35": {
-      "row": 2655,
-      "frames": 61
+      "row": 2325,
+      "frames": 61,
+      "fps": 15
      },
      "push.slide.h35": {
-      "row": 2716,
-      "frames": 19
+      "row": 2386,
+      "frames": 19,
+      "fps": 15
      },
      "work.generic.h35": {
-      "row": 2735,
-      "frames": 61
+      "row": 2405,
+      "frames": 61,
+      "fps": 15
      }
     },
-    "bytes": 1878912
+    "bytes": 1302048
    }
   },
   "b4": {
@@ -2214,39 +2315,39 @@
    "stature_m": 1.73,
    "near": "assets/char/char.worker.b4.glb",
    "far": "assets/char/char.worker.b4.far.glb",
-   "farVertices": 1020,
+   "farVertices": 1052,
    "farTriangles": 1489,
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.75027,
-     -0.02683,
-     -0.92859
+     -0.75302,
+     -0.02859,
+     -0.85111
     ],
     "bboxMax": [
-     0.62544,
-     1.81598,
-     0.88567
+     0.58465,
+     1.81653,
+     0.84778
     ],
     "fps": 15,
     "sets": {
      "idle": {
       "file": "assets/char/vat/char.worker.b4.idle.vat.bin",
-      "width": 1020,
-      "height": 181,
+      "width": 1052,
+      "height": 91,
       "clips": {
        "idle.stand": {
         "row": 0,
-        "frames": 181,
+        "frames": 91,
         "duration_s": 12.0,
         "loop": true
        }
       },
-      "bytes": 1476960
+      "bytes": 765856
      },
      "walk": {
       "file": "assets/char/vat/char.worker.b4.walk.vat.bin",
-      "width": 1020,
+      "width": 1052,
       "height": 17,
       "clips": {
        "walk.loop": {
@@ -2256,11 +2357,11 @@
         "loop": true
        }
       },
-      "bytes": 138720
+      "bytes": 143072
      },
      "carry": {
       "file": "assets/char/vat/char.worker.b4.carry.vat.bin",
-      "width": 1020,
+      "width": 1052,
       "height": 18,
       "clips": {
        "carry.loop": {
@@ -2270,31 +2371,31 @@
         "loop": true
        }
       },
-      "bytes": 146880
+      "bytes": 151488
      },
      "wait": {
       "file": "assets/char/vat/char.worker.b4.wait.vat.bin",
-      "width": 1020,
-      "height": 482,
+      "width": 1052,
+      "height": 242,
       "clips": {
        "wait.h27": {
         "row": 0,
-        "frames": 241,
+        "frames": 121,
         "duration_s": 16.0,
         "loop": true
        },
        "wait.h35": {
-        "row": 241,
-        "frames": 241,
+        "row": 121,
+        "frames": 121,
         "duration_s": 16.0,
         "loop": true
        }
       },
-      "bytes": 3933120
+      "bytes": 2036672
      },
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b4.place.small_part.vat.bin",
-      "width": 1020,
+      "width": 1052,
       "height": 330,
       "clips": {
        "place.small_part.h27": {
@@ -2322,11 +2423,11 @@
         "loop": true
        }
       },
-      "bytes": 2692800
+      "bytes": 2777280
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b4.place.heavy_part.vat.bin",
-      "width": 1020,
+      "width": 1052,
       "height": 310,
       "clips": {
        "place.heavy_part.load.h27": {
@@ -2354,11 +2455,11 @@
         "loop": false
        }
       },
-      "bytes": 2529600
+      "bytes": 2608960
      },
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b4.fasten.brace.vat.bin",
-      "width": 1020,
+      "width": 1052,
       "height": 724,
       "clips": {
        "fasten.brace.bolt.h27": {
@@ -2386,11 +2487,11 @@
         "loop": true
        }
       },
-      "bytes": 5907840
+      "bytes": 6093184
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b4.fasten.geared_driver.vat.bin",
-      "width": 1020,
+      "width": 1052,
       "height": 316,
       "clips": {
        "fasten.geared_driver.bolt.h27": {
@@ -2418,11 +2519,11 @@
         "loop": true
        }
       },
-      "bytes": 2578560
+      "bytes": 2659456
      },
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b4.fasten.wrench.vat.bin",
-      "width": 1020,
+      "width": 1052,
       "height": 62,
       "clips": {
        "fasten.wrench.h27": {
@@ -2438,11 +2539,11 @@
         "loop": true
        }
       },
-      "bytes": 505920
+      "bytes": 521792
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b4.fasten.lockwire.vat.bin",
-      "width": 1020,
+      "width": 1052,
       "height": 74,
       "clips": {
        "fasten.lockwire.h27": {
@@ -2458,11 +2559,11 @@
         "loop": true
        }
       },
-      "bytes": 603840
+      "bytes": 622784
      },
      "inspect.gauge": {
       "file": "assets/char/vat/char.worker.b4.inspect.gauge.vat.bin",
-      "width": 1020,
+      "width": 1052,
       "height": 122,
       "clips": {
        "inspect.gauge.h27": {
@@ -2478,11 +2579,11 @@
         "loop": true
        }
       },
-      "bytes": 995520
+      "bytes": 1026752
      },
      "push.slide": {
       "file": "assets/char/vat/char.worker.b4.push.slide.vat.bin",
-      "width": 1020,
+      "width": 1052,
       "height": 38,
       "clips": {
        "push.slide.h27": {
@@ -2498,11 +2599,11 @@
         "loop": false
        }
       },
-      "bytes": 310080
+      "bytes": 319808
      },
      "work.generic": {
       "file": "assets/char/vat/char.worker.b4.work.generic.vat.bin",
-      "width": 1020,
+      "width": 1052,
       "height": 122,
       "clips": {
        "work.generic.h27": {
@@ -2518,143 +2619,175 @@
         "loop": true
        }
       },
-      "bytes": 995520
+      "bytes": 1026752
      }
     }
    },
    "bones": {
     "file": "assets/char/vat/char.worker.b4.bones.bin",
-    "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), joints in 'joints' order; use with the skinned lod2 mesh",
-    "width": 84,
-    "height": 2796,
+    "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
+    "joints": 22,
+    "width": 66,
+    "height": 2466,
     "fps": 15,
     "clips": {
      "idle.stand": {
       "row": 0,
-      "frames": 181
+      "frames": 91,
+      "fps": 7.5
      },
      "walk.loop": {
-      "row": 181,
-      "frames": 17
+      "row": 91,
+      "frames": 17,
+      "fps": 15
      },
      "carry.loop": {
-      "row": 198,
-      "frames": 18
+      "row": 108,
+      "frames": 18,
+      "fps": 15
      },
      "wait.h27": {
-      "row": 216,
-      "frames": 241
+      "row": 126,
+      "frames": 121,
+      "fps": 7.5
      },
      "place.small_part.h27": {
-      "row": 457,
-      "frames": 91
+      "row": 247,
+      "frames": 91,
+      "fps": 15
      },
      "place.small_part.magnet.h27": {
-      "row": 548,
-      "frames": 79
+      "row": 338,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.load.h27": {
-      "row": 627,
-      "frames": 79
+      "row": 417,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.unload.h27": {
-      "row": 706,
-      "frames": 76
+      "row": 496,
+      "frames": 76,
+      "fps": 15
      },
      "fasten.brace.bolt.h27": {
-      "row": 782,
-      "frames": 181
+      "row": 572,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.brace.screw.h27": {
-      "row": 963,
-      "frames": 181
+      "row": 753,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.geared_driver.bolt.h27": {
-      "row": 1144,
-      "frames": 79
+      "row": 934,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.geared_driver.screw.h27": {
-      "row": 1223,
-      "frames": 79
+      "row": 1013,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.wrench.h27": {
-      "row": 1302,
-      "frames": 31
+      "row": 1092,
+      "frames": 31,
+      "fps": 15
      },
      "fasten.lockwire.h27": {
-      "row": 1333,
-      "frames": 37
+      "row": 1123,
+      "frames": 37,
+      "fps": 15
      },
      "inspect.gauge.h27": {
-      "row": 1370,
-      "frames": 61
+      "row": 1160,
+      "frames": 61,
+      "fps": 15
      },
      "push.slide.h27": {
-      "row": 1431,
-      "frames": 19
+      "row": 1221,
+      "frames": 19,
+      "fps": 15
      },
      "work.generic.h27": {
-      "row": 1450,
-      "frames": 61
+      "row": 1240,
+      "frames": 61,
+      "fps": 15
      },
      "wait.h35": {
-      "row": 1511,
-      "frames": 241
+      "row": 1301,
+      "frames": 121,
+      "fps": 7.5
      },
      "place.small_part.h35": {
-      "row": 1752,
-      "frames": 91
+      "row": 1422,
+      "frames": 91,
+      "fps": 15
      },
      "place.small_part.magnet.h35": {
-      "row": 1843,
-      "frames": 69
+      "row": 1513,
+      "frames": 69,
+      "fps": 15
      },
      "place.heavy_part.load.h35": {
-      "row": 1912,
-      "frames": 79
+      "row": 1582,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.unload.h35": {
-      "row": 1991,
-      "frames": 76
+      "row": 1661,
+      "frames": 76,
+      "fps": 15
      },
      "fasten.brace.bolt.h35": {
-      "row": 2067,
-      "frames": 181
+      "row": 1737,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.brace.screw.h35": {
-      "row": 2248,
-      "frames": 181
+      "row": 1918,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.geared_driver.bolt.h35": {
-      "row": 2429,
-      "frames": 79
+      "row": 2099,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.geared_driver.screw.h35": {
-      "row": 2508,
-      "frames": 79
+      "row": 2178,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.wrench.h35": {
-      "row": 2587,
-      "frames": 31
+      "row": 2257,
+      "frames": 31,
+      "fps": 15
      },
      "fasten.lockwire.h35": {
-      "row": 2618,
-      "frames": 37
+      "row": 2288,
+      "frames": 37,
+      "fps": 15
      },
      "inspect.gauge.h35": {
-      "row": 2655,
-      "frames": 61
+      "row": 2325,
+      "frames": 61,
+      "fps": 15
      },
      "push.slide.h35": {
-      "row": 2716,
-      "frames": 19
+      "row": 2386,
+      "frames": 19,
+      "fps": 15
      },
      "work.generic.h35": {
-      "row": 2735,
-      "frames": 61
+      "row": 2405,
+      "frames": 61,
+      "fps": 15
      }
     },
-    "bytes": 1878912
+    "bytes": 1302048
    }
   },
   "b5": {
@@ -2662,39 +2795,39 @@
    "stature_m": 1.65,
    "near": "assets/char/char.worker.b5.glb",
    "far": "assets/char/char.worker.b5.far.glb",
-   "farVertices": 1012,
+   "farVertices": 1049,
    "farTriangles": 1489,
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.75167,
-     -0.02748,
-     -0.89702
+     -0.7486,
+     -0.02781,
+     -0.80398
     ],
     "bboxMax": [
-     0.60551,
-     1.73415,
-     0.84529
+     0.58695,
+     1.73476,
+     0.84896
     ],
     "fps": 15,
     "sets": {
      "idle": {
       "file": "assets/char/vat/char.worker.b5.idle.vat.bin",
-      "width": 1012,
-      "height": 181,
+      "width": 1049,
+      "height": 91,
       "clips": {
        "idle.stand": {
         "row": 0,
-        "frames": 181,
+        "frames": 91,
         "duration_s": 12.0,
         "loop": true
        }
       },
-      "bytes": 1465376
+      "bytes": 763672
      },
      "walk": {
       "file": "assets/char/vat/char.worker.b5.walk.vat.bin",
-      "width": 1012,
+      "width": 1049,
       "height": 17,
       "clips": {
        "walk.loop": {
@@ -2704,11 +2837,11 @@
         "loop": true
        }
       },
-      "bytes": 137632
+      "bytes": 142664
      },
      "carry": {
       "file": "assets/char/vat/char.worker.b5.carry.vat.bin",
-      "width": 1012,
+      "width": 1049,
       "height": 18,
       "clips": {
        "carry.loop": {
@@ -2718,31 +2851,31 @@
         "loop": true
        }
       },
-      "bytes": 145728
+      "bytes": 151056
      },
      "wait": {
       "file": "assets/char/vat/char.worker.b5.wait.vat.bin",
-      "width": 1012,
-      "height": 482,
+      "width": 1049,
+      "height": 242,
       "clips": {
        "wait.h27": {
         "row": 0,
-        "frames": 241,
+        "frames": 121,
         "duration_s": 16.0,
         "loop": true
        },
        "wait.h35": {
-        "row": 241,
-        "frames": 241,
+        "row": 121,
+        "frames": 121,
         "duration_s": 16.0,
         "loop": true
        }
       },
-      "bytes": 3902272
+      "bytes": 2030864
      },
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b5.place.small_part.vat.bin",
-      "width": 1012,
+      "width": 1049,
       "height": 330,
       "clips": {
        "place.small_part.h27": {
@@ -2770,11 +2903,11 @@
         "loop": true
        }
       },
-      "bytes": 2671680
+      "bytes": 2769360
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b5.place.heavy_part.vat.bin",
-      "width": 1012,
+      "width": 1049,
       "height": 310,
       "clips": {
        "place.heavy_part.load.h27": {
@@ -2802,11 +2935,11 @@
         "loop": false
        }
       },
-      "bytes": 2509760
+      "bytes": 2601520
      },
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b5.fasten.brace.vat.bin",
-      "width": 1012,
+      "width": 1049,
       "height": 724,
       "clips": {
        "fasten.brace.bolt.h27": {
@@ -2834,11 +2967,11 @@
         "loop": true
        }
       },
-      "bytes": 5861504
+      "bytes": 6075808
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b5.fasten.geared_driver.vat.bin",
-      "width": 1012,
+      "width": 1049,
       "height": 316,
       "clips": {
        "fasten.geared_driver.bolt.h27": {
@@ -2866,11 +2999,11 @@
         "loop": true
        }
       },
-      "bytes": 2558336
+      "bytes": 2651872
      },
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b5.fasten.wrench.vat.bin",
-      "width": 1012,
+      "width": 1049,
       "height": 62,
       "clips": {
        "fasten.wrench.h27": {
@@ -2886,11 +3019,11 @@
         "loop": true
        }
       },
-      "bytes": 501952
+      "bytes": 520304
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b5.fasten.lockwire.vat.bin",
-      "width": 1012,
+      "width": 1049,
       "height": 74,
       "clips": {
        "fasten.lockwire.h27": {
@@ -2906,11 +3039,11 @@
         "loop": true
        }
       },
-      "bytes": 599104
+      "bytes": 621008
      },
      "inspect.gauge": {
       "file": "assets/char/vat/char.worker.b5.inspect.gauge.vat.bin",
-      "width": 1012,
+      "width": 1049,
       "height": 122,
       "clips": {
        "inspect.gauge.h27": {
@@ -2926,11 +3059,11 @@
         "loop": true
        }
       },
-      "bytes": 987712
+      "bytes": 1023824
      },
      "push.slide": {
       "file": "assets/char/vat/char.worker.b5.push.slide.vat.bin",
-      "width": 1012,
+      "width": 1049,
       "height": 38,
       "clips": {
        "push.slide.h27": {
@@ -2946,11 +3079,11 @@
         "loop": false
        }
       },
-      "bytes": 307648
+      "bytes": 318896
      },
      "work.generic": {
       "file": "assets/char/vat/char.worker.b5.work.generic.vat.bin",
-      "width": 1012,
+      "width": 1049,
       "height": 122,
       "clips": {
        "work.generic.h27": {
@@ -2966,143 +3099,175 @@
         "loop": true
        }
       },
-      "bytes": 987712
+      "bytes": 1023824
      }
     }
    },
    "bones": {
     "file": "assets/char/vat/char.worker.b5.bones.bin",
-    "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), joints in 'joints' order; use with the skinned lod2 mesh",
-    "width": 84,
-    "height": 2796,
+    "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint (rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), the first 'joints' (count) entries of the catalogue's 'joints' order only (fingers, thumbs and toes are near-rig only; the lod2 mesh is skinned to these joints alone); frame rate per clip (clips.*.fps; idle and wait at half rate), frames span the clip duration, interpolate between rows; use with the skinned lod2 mesh",
+    "joints": 22,
+    "width": 66,
+    "height": 2466,
     "fps": 15,
     "clips": {
      "idle.stand": {
       "row": 0,
-      "frames": 181
+      "frames": 91,
+      "fps": 7.5
      },
      "walk.loop": {
-      "row": 181,
-      "frames": 17
+      "row": 91,
+      "frames": 17,
+      "fps": 15
      },
      "carry.loop": {
-      "row": 198,
-      "frames": 18
+      "row": 108,
+      "frames": 18,
+      "fps": 15
      },
      "wait.h27": {
-      "row": 216,
-      "frames": 241
+      "row": 126,
+      "frames": 121,
+      "fps": 7.5
      },
      "place.small_part.h27": {
-      "row": 457,
-      "frames": 91
+      "row": 247,
+      "frames": 91,
+      "fps": 15
      },
      "place.small_part.magnet.h27": {
-      "row": 548,
-      "frames": 79
+      "row": 338,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.load.h27": {
-      "row": 627,
-      "frames": 79
+      "row": 417,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.unload.h27": {
-      "row": 706,
-      "frames": 76
+      "row": 496,
+      "frames": 76,
+      "fps": 15
      },
      "fasten.brace.bolt.h27": {
-      "row": 782,
-      "frames": 181
+      "row": 572,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.brace.screw.h27": {
-      "row": 963,
-      "frames": 181
+      "row": 753,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.geared_driver.bolt.h27": {
-      "row": 1144,
-      "frames": 79
+      "row": 934,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.geared_driver.screw.h27": {
-      "row": 1223,
-      "frames": 79
+      "row": 1013,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.wrench.h27": {
-      "row": 1302,
-      "frames": 31
+      "row": 1092,
+      "frames": 31,
+      "fps": 15
      },
      "fasten.lockwire.h27": {
-      "row": 1333,
-      "frames": 37
+      "row": 1123,
+      "frames": 37,
+      "fps": 15
      },
      "inspect.gauge.h27": {
-      "row": 1370,
-      "frames": 61
+      "row": 1160,
+      "frames": 61,
+      "fps": 15
      },
      "push.slide.h27": {
-      "row": 1431,
-      "frames": 19
+      "row": 1221,
+      "frames": 19,
+      "fps": 15
      },
      "work.generic.h27": {
-      "row": 1450,
-      "frames": 61
+      "row": 1240,
+      "frames": 61,
+      "fps": 15
      },
      "wait.h35": {
-      "row": 1511,
-      "frames": 241
+      "row": 1301,
+      "frames": 121,
+      "fps": 7.5
      },
      "place.small_part.h35": {
-      "row": 1752,
-      "frames": 91
+      "row": 1422,
+      "frames": 91,
+      "fps": 15
      },
      "place.small_part.magnet.h35": {
-      "row": 1843,
-      "frames": 69
+      "row": 1513,
+      "frames": 69,
+      "fps": 15
      },
      "place.heavy_part.load.h35": {
-      "row": 1912,
-      "frames": 79
+      "row": 1582,
+      "frames": 79,
+      "fps": 15
      },
      "place.heavy_part.unload.h35": {
-      "row": 1991,
-      "frames": 76
+      "row": 1661,
+      "frames": 76,
+      "fps": 15
      },
      "fasten.brace.bolt.h35": {
-      "row": 2067,
-      "frames": 181
+      "row": 1737,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.brace.screw.h35": {
-      "row": 2248,
-      "frames": 181
+      "row": 1918,
+      "frames": 181,
+      "fps": 15
      },
      "fasten.geared_driver.bolt.h35": {
-      "row": 2429,
-      "frames": 79
+      "row": 2099,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.geared_driver.screw.h35": {
-      "row": 2508,
-      "frames": 79
+      "row": 2178,
+      "frames": 79,
+      "fps": 15
      },
      "fasten.wrench.h35": {
-      "row": 2587,
-      "frames": 31
+      "row": 2257,
+      "frames": 31,
+      "fps": 15
      },
      "fasten.lockwire.h35": {
-      "row": 2618,
-      "frames": 37
+      "row": 2288,
+      "frames": 37,
+      "fps": 15
      },
      "inspect.gauge.h35": {
-      "row": 2655,
-      "frames": 61
+      "row": 2325,
+      "frames": 61,
+      "fps": 15
      },
      "push.slide.h35": {
-      "row": 2716,
-      "frames": 19
+      "row": 2386,
+      "frames": 19,
+      "fps": 15
      },
      "work.generic.h35": {
-      "row": 2735,
-      "frames": 61
+      "row": 2405,
+      "frames": 61,
+      "fps": 15
      }
     },
-    "bytes": 1878912
+    "bytes": 1302048
    }
   }
  }

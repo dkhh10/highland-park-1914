@@ -32,7 +32,10 @@
   "cap_flat",
   "cap_knit",
   "hat_bowler",
-  "moustache"
+  "moustache",
+  "cap_flat_low",
+  "cap_flat_back",
+  "braces"
  ],
  "shader": "region = floor(TEXCOORD_0.x * 16); piece = TEXCOORD_1.y; a vertex whose piece bit is not set in the worker's piece mask is moved outside the clip volume (all its triangles are culled). Colours are sRGB hex; convert to linear.",
  "hash": "u(field) = fmix32(fnv1a32(utf8(workerId)) XOR (((fieldIndex + 1) * 0x9E3779B9) mod 2^32)) / 2^32; fnv1a32 offset 0x811C9DC5, prime 0x01000193; fmix32 = MurmurHash3 finaliser (h ^= h>>>16; h = imul(h, 0x85EBCA6B); h ^= h>>>13; h = imul(h, 0xC2B2AE35); h ^= h>>>16). pick(u, list) walks the cumulative normalised weights and returns the first entry with u < cumulative.",
@@ -136,12 +139,31 @@
    "shirt": "light",
    "rolled": true,
    "note": "R001/R053: shirt and waistcoat, sleeves rolled, no apron"
+  },
+  {
+   "id": "shirt_braces",
+   "weight": 0.12,
+   "pieces": [
+    "braces",
+    "cuff_roll"
+   ],
+   "shirt": "light",
+   "rolled": true,
+   "note": "shirt sleeves rolled, high-waisted trousers held by braces, no apron or waistcoat (estimate: the period norm for men in shirt sleeves; braces are not distinct in R001/R003 at their scale)"
   }
  ],
  "headwear": [
   [
    "cap_flat",
-   0.63
+   0.38
+  ],
+  [
+   "cap_flat_low",
+   0.14
+  ],
+  [
+   "cap_flat_back",
+   0.11
   ],
   [
    "cap_knit",
@@ -356,7 +378,7 @@
  "rules": [
   "shirt palette: shirtStripe if outfit.shirt == 'stripe' else shirtLight",
   "trousers palette: denim if outfit == 'overalls' else trousers",
-  "capColour palette by headwear: cap_flat->cap, cap_knit->knit, hat_bowler->bowler, none->cap (unused)",
+  "capColour palette by headwear: cap_flat, cap_flat_low, cap_flat_back->cap, cap_knit->knit, hat_bowler->bowler, none->cap (unused)",
   "torso colour = jacket if outfit.shirt == 'jacket' else shirt",
   "forearm_lower = skin if outfit.rolled else torso colour",
   "cap_band = #121110 for hat_bowler, else capColour; overall_bib = trousers; moustache = hair",
