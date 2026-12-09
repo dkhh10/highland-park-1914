@@ -30,6 +30,12 @@ import { lineKeyFor } from "./workerAnim";
 import { prof } from "./perf";
 import { buildBackground, inState, type BackgroundResult } from "./background";
 import { bindStocks, fillsOf, RACK_ASSET, StockParts, stockPartsOf, withoutParts, type StockBinding } from "./stocks";
+import staggerRaw from "../layout/crowd_stagger.json";
+
+/** D015 per-station posture variants (crowd builder, world/layout/crowd_stagger.json). */
+const STAGGER = staggerRaw as unknown as { lines: Record<string, { pattern: string[] }> };
+/** Least distance along the line between two men who follow units (coordinator request; shoulder width about 0.5 m). */
+export const FOLLOW_GAP_M = 0.55;
 
 /** Instance transform of a warm-up draw: 1 km below the floor, outside every view and shadow box. */
 const WARM_FAR = new THREE.Matrix4().makeTranslation(0, -1000, 0);
@@ -983,7 +989,75 @@ export class World {
     return s.standOffM;
   }
 
-  private workerPos(w: WorkerView, v: ViewState, T: number, mode: string): { p: V3; yaw: number; flow: [number, number]; t: TransportGeom } | null {
+  /** Station index along its line (0 = first from the entry), per geometry; D015 stagger pattern. */
+  private stationIndexOf(id: string): number {
+    const g = this.geom!;
+    if (this.stationIdxGeom !== g) {
+      this.stationIdxGeom = g;
+      this.stationIdx.clear();
+      const byT: Record<string, StationGeom[]> = {};
+      for (const s of Object.values(g.stations)) (byT[s.transport] ??= []).push(s);
+      for (const list of Object.values(byT)) list.sort((a, b) => a.along - b.along).forEach((s, i) => this.stationIdx.set(s.id, i));
+    }
+    return this.stationIdx.get(id) ?? -1;
+  }
+  private stationIdx = new Map<string, number>();
+  private stationIdxGeom: LineGeometry | null = null;
+  /** Follower spacing this frame (sceneInfo): men moved, largest move (m), pairs still closer than the minimum. */
+  private spacing = { moved: 0, maxShiftM: 0, unresolved: 0 };
+
+  /**
+   * Men who follow units keep at least FOLLOW_GAP_M between neighbours on the same side of a
+   * line (State B: at the 18 in unit pitch two followers would stand inside each other). Rule:
+   * walking from the downstream end, a pair closer than the gap is resolved by the man of the
+   * earlier station (lower station index; same station: the later man in the station's list keeps
+   * his place) giving way, away from his neighbour along the line; a man who does not follow a
+   * unit (anchored at his place) never moves, his neighbour gives way instead. Three passes.
+   */
+  private separateFollowers(placed: { w: WorkerView; pos: NonNullable<ReturnType<World["workerPos"]>> }[]): void {
+    const GAP = FOLLOW_GAP_M;
+    const groups = new Map<string, typeof placed>();
+    for (const x of placed) {
+      const key = `${x.pos.t.id}|${x.pos.station.sideSign}`;
+      let a = groups.get(key);
+      if (!a) groups.set(key, (a = []));
+      a.push(x);
+    }
+    let moved = 0;
+    let maxShift = 0;
+    let unresolved = 0;
+    const orig = new Map(placed.map((x) => [x, x.pos.along]));
+    for (const list of groups.values()) {
+      if (list.length < 2 || !list.some((x) => x.pos.follow)) continue;
+      const rank = (x: (typeof placed)[number]) => this.stationIndexOf(x.pos.station.id) * 64 + x.pos.k;
+      for (let pass = 0; pass < 3; pass++) {
+        list.sort((a, b) => b.pos.along - a.pos.along); // downstream first
+        for (let i = 0; i + 1 < list.length; i++) {
+          const a = list[i]; // downstream of b
+          const b = list[i + 1];
+          if (a.pos.along - b.pos.along >= GAP - 1e-6) continue;
+          // Who gives way: the earlier station (lower rank), unless he is anchored.
+          let mover = rank(b) <= rank(a) ? b : a;
+          if (!mover.pos.follow) mover = mover === a ? b : a;
+          if (!mover.pos.follow) continue;
+          if (mover === b) b.pos.along = a.pos.along - GAP;
+          else a.pos.along = b.pos.along + GAP;
+        }
+      }
+      list.sort((a, b) => b.pos.along - a.pos.along);
+      for (let i = 0; i + 1 < list.length; i++) if (list[i].pos.along - list[i + 1].pos.along < GAP - 1e-3) unresolved++;
+      for (const x of list) {
+        const d = Math.abs(x.pos.along - orig.get(x)!);
+        if (d < 1e-6) continue;
+        moved++;
+        maxShift = Math.max(maxShift, d);
+        x.pos.p = pointAlong(x.pos.t, x.pos.along, x.pos.lateral, 0);
+      }
+    }
+    this.spacing = { moved, maxShiftM: maxShift, unresolved };
+  }
+
+  private workerPos(w: WorkerView, v: ViewState, T: number, mode: string): { p: V3; yaw: number; flow: [number, number]; t: TransportGeom; along: number; lateral: number; follow: boolean; k: number; station: StationGeom } | null {
     const g = this.geom!;
     if (!w.station) return null;
     const s = g.stations[w.station];
@@ -995,18 +1069,22 @@ export class World {
     const k = sv ? sv.workers.indexOf(w.id) : 0;
     const nMen = sv ? sv.workers.length : 1;
     along += (k - (nMen - 1) / 2) * 0.55;
+    let follow = false;
     if (w.unit !== null && (s.zone || w.following)) {
       const u = v.units.find((x) => x.id === w.unit);
       if (u) {
         const a = this.unitAlong(u, T, v, mode);
-        if (a && a.t === t) along = a.along + (k - (nMen - 1) / 2) * 0.55;
+        if (a && a.t === t) {
+          along = a.along + (k - (nMen - 1) / 2) * 0.55;
+          follow = true;
+        }
       }
     }
     const p = pointAlong(t, along, lateral, 0);
     // Face the line: forward (-Z local) points from the man towards the rail.
     const fx = -t.side[0] * s.sideSign;
     const fz = -t.side[2] * s.sideSign;
-    return { p, yaw: Math.atan2(-fx, -fz), flow: [t.dir[0], t.dir[2]], t };
+    return { p, yaw: Math.atan2(-fx, -fz), flow: [t.dir[0], t.dir[2]], t, along, lateral, follow, k: Math.max(0, k), station: s };
   }
 
   /** Where the worker assets and the layout disagree (for the crowd builder; also in sceneInfo). */
@@ -1054,9 +1132,14 @@ export class World {
     }
     const list: CrowdWorker[] = [];
     if (v) {
+      const placed: { w: WorkerView; pos: NonNullable<ReturnType<World["workerPos"]>> }[] = [];
       for (const w of v.workers) {
         const pos = this.workerPos(w, v, T, mode);
-        if (!pos) continue;
+        if (pos) placed.push({ w, pos });
+      }
+      this.separateFollowers(placed);
+      const placedOf = new Map(placed.map((x) => [x.w.id, x.pos]));
+      for (const { w, pos } of placed) {
         tmpM.compose(tmpP.set(pos.p[0], 0, pos.p[2]), tmpQ.setFromAxisAngle(tmpV.set(0, 1, 0), pos.yaw), ONE);
         this.pickBodies.push(tmpM);
         this.workerIds.push(w.id);
@@ -1066,7 +1149,11 @@ export class World {
         tmpM.compose(tmpP.set(pos.p[0], 0.004, pos.p[2]), tmpQ.setFromAxisAngle(tmpV.set(0, 1, 0), pos.yaw), tmpS.set(0.9, 1, 0.7));
         this.contact.push(tmpM);
         // The asset faces +Z; the capsule's forward is -Z.
-        list.push({ w: { id: w.id, state: w.state, op: w.op, transport: pos.t.id }, pos: [pos.p[0], 0, pos.p[2]], yaw: pos.yaw + Math.PI, flow: pos.flow });
+        // D015 stagger: the variant of his station index on the line (crowd_stagger.json); else the hash rule.
+        const pat = STAGGER.lines[pos.t.id]?.pattern;
+        const si = this.stationIndexOf(pos.station.id);
+        const variant = pat && pat.length && si >= 0 ? pat[si % pat.length] : undefined;
+        list.push({ w: { id: w.id, state: w.state, op: w.op, transport: pos.t.id }, pos: [pos.p[0], 0, pos.p[2]], yaw: pos.yaw + Math.PI, flow: pos.flow, variant });
       }
       // Background men (D014): placed by the layer file, never linked to the sim; far crowd only.
       const bg = this.background;
@@ -1086,7 +1173,7 @@ export class World {
       const proxy = new Set(this.crowd.proxyIds);
       for (const w of v.workers) {
         if (!proxy.has(w.id)) continue;
-        const pos = this.workerPos(w, v, T, mode);
+        const pos = placedOf.get(w.id);
         if (!pos) continue;
         const h = hash(w.id);
         const busy = w.state === "working";
@@ -1663,7 +1750,7 @@ export class World {
     units: number; workers: number; chainDogs: number; stock: number; unitIds: number[]; workerIds: string[]; unitPositions: [number, number, number][];
     unitStages: Record<string, number>; transports: { id: string; start: V3; dir: V3; side: V3; lengthM: number; gaugeM: number }[];
     fromLayoutFile: boolean; estimates: string[]; gaps: string[]; built: boolean; stationAlong: Record<string, number>; trianglesBySet: Record<string, number>; assetErrors: string[]; envInstances: number; props: number; sprocketAngles: number[];
-    geometryVersion: number; added: LineGeometry["added"]; stations: number; crowd: Crowd["stats"]; bindingMismatches: string[];
+    geometryVersion: number; added: LineGeometry["added"]; stations: number; crowd: Crowd["stats"]; spacing: { moved: number; maxShiftM: number; unresolved: number }; bindingMismatches: string[];
     cameraPass: { triangles: number; drawCalls: number; castersTriangles: number };
     materials: { bound: Record<string, string>; unbound: string[]; clampedAlbedo: string[] };
     loadStage: "structure" | "streaming" | "complete";
@@ -1702,7 +1789,7 @@ export class World {
       ),
       built: this.built, envInstances: this.env?.instances ?? 0, props: this.geom?.props.length ?? 0, sprocketAngles: angles,
       geometryVersion: this.geom?.geometryVersion ?? 0, added: this.geom?.added ?? [], stations: Object.keys(this.geom?.stations ?? {}).length,
-      crowd: this.crowd.stats, bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
+      crowd: this.crowd.stats, spacing: { ...this.spacing }, bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
       materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], clampedAlbedo: [...CLAMPED_ALBEDO] },
       loadStage: this.loadStage,
       warm: { ...this.warmStats, queued: this.warmQueue.length },

@@ -63,6 +63,44 @@ export interface CrowdWorker {
    * far (instanced) crowd and counted there; never a near rig, never a proxy.
    */
   fixed?: { clip: string; phaseS: number; body: string };
+  /**
+   * Posture variant (D015 depth stagger, world/layout/crowd_stagger.json): pattern[i mod 4] of his
+   * station index on the line; absent = the hash rule of char.worker.anim.json `clipVariants`.
+   */
+  variant?: string;
+}
+
+function fnv1a32(s: string): number {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(s)) {
+    h ^= b;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function fmix32(h: number): number {
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+const VARIANT_NAMES = ["v0", "v1", "v2"];
+/** char.worker.anim.json clipVariants rule for a man with no station index: v = [v0,v1,v2][floor(u*3)], u = fmix32(fnv1a32(id) ^ 0x7F4A7C15) / 2^32. */
+export function hashVariant(workerId: string): string {
+  const u = fmix32((fnv1a32(workerId) ^ 0x7f4a7c15) >>> 0) / 4294967296;
+  return VARIANT_NAMES[Math.min(2, Math.floor(u * 3))];
+}
+
+type BodyVariants = Record<string, Record<string, string>>;
+/** The clip a body plays for `clip` in posture variant `v` (bodies.<b>.clipVariants), else the clip itself. */
+export function variantClip(bodyId: string, clip: string, v: string): string {
+  const cv = (CLIPS.bodies[bodyId] as unknown as { clipVariants?: BodyVariants } | undefined)?.clipVariants;
+  const name = cv?.[clip]?.[v];
+  return name && CLIPS.clips[name] && CLIPS.bodies[bodyId].bones.clips[name] ? name : clip;
 }
 
 interface Body {
@@ -141,7 +179,10 @@ function lookNodes(look: THREE.DataTexture, row: N): { colour: N; shown: N } {
   // Per vertex, then interpolated: a per-fragment floor(uv.x * 16) across a triangle spanning two
   // regions (neck 12 -> skin_head 0) walks through every region in between (dark rings).
   const region = L.int(L.uv().x.mul(N_REGIONS).floor());
-  const colour = L.vertexStage(L.textureLoad(look, L.ivec2(region, r)).rgb);
+  // Wear and grime per vertex (crowd builder, char_mh_build.py _wear: COLOR_0.a, 1 = clean down
+  // to 0.55) multiplies the region colour, near and far alike.
+  const wear = L.attribute("color", "vec4").w;
+  const colour = L.vertexStage(L.textureLoad(look, L.ivec2(region, r)).rgb.mul(wear));
   const piece = L.int(L.uv(1).y.add(0.5));
   const shown = L.textureLoad(look, L.ivec2(piece.add(N_REGIONS), r)).r;
   return { colour, shown };
@@ -238,6 +279,8 @@ export interface CrowdStats {
   /** Background-layer men drawn this frame (in `far`) and those waiting for their body. */
   background: number;
   backgroundPending: number;
+  /** Men playing a suffixed posture-variant clip this frame, by suffix (the unsuffixed clip is the body's own variant). */
+  variants: Record<string, number>;
   gaps: string[];
   loadLog: { body: string; ms: number; bytes: number }[];
 }
@@ -255,7 +298,7 @@ export class Crowd {
   private toolErrors: string[] = [];
   /** Workers drawn as proxies this frame (their body is not loaded yet, or failed). */
   proxyIds: string[] = [];
-  stats: CrowdStats = { near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundPending: 0, gaps: [], loadLog: [] };
+  stats: CrowdStats = { near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundPending: 0, variants: {}, gaps: [], loadLog: [] };
   maxNear = 24;
   nearDistM = 12;
   /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
@@ -423,7 +466,7 @@ export class Crowd {
 
   private makeFar(id: string, src: THREE.BufferGeometry, bones: THREE.DataTexture, mirrored: boolean): FarSet {
     const g = new THREE.BufferGeometry();
-    for (const k of ["position", "normal", "uv", "uv1", "skinIndex", "skinWeight"]) {
+    for (const k of ["position", "normal", "uv", "uv1", "color", "skinIndex", "skinWeight"]) {
       const a = src.getAttribute(k);
       if (a) g.setAttribute(k, a);
     }
@@ -548,7 +591,7 @@ export class Crowd {
    * Returns the ids drawn as proxies (body not ready).
    */
   update(list: CrowdWorker[], T: number, mode: "clip" | "pooled" | "pose", wallS: number, camera: THREE.Camera): void {
-    const st: CrowdStats = { ...this.stats, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundPending: 0, gaps: [], bodiesReady: Object.keys(this.bodies), bodiesFailed: this.stats.bodiesFailed };
+    const st: CrowdStats = { ...this.stats, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundPending: 0, variants: {}, gaps: [], bodiesReady: Object.keys(this.bodies), bodiesFailed: this.stats.bodiesFailed };
     this.proxyIds = [];
     for (const b of Object.values(this.bodies)) {
       for (const f of b.far) f.count = 0;
@@ -569,8 +612,18 @@ export class Crowd {
         else this.proxyIds.push(x.w.id);
         continue;
       }
-      const choice = x.fixed ? fixedClip(x.fixed, mode, wallS) : chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS);
+      let choice = x.fixed ? fixedClip(x.fixed, mode, wallS) : chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS);
       if (!choice) continue;
+      if (!x.fixed) {
+        // Posture variant: the offset and turn are in the clip; the root is not moved or turned.
+        const vc = variantClip(body.id, choice.clip, x.variant ?? hashVariant(x.w.id));
+        if (vc !== choice.clip) {
+          const dBase = CLIPS.clips[choice.clip].duration_s;
+          const dVar = CLIPS.clips[vc].duration_s;
+          choice = { ...choice, clip: vc, t: Math.abs(dBase - dVar) < 1e-6 ? choice.t : (choice.t / Math.max(1e-6, dBase)) * dVar };
+          st.variants[vc.slice(-2)] = (st.variants[vc.slice(-2)] ?? 0) + 1;
+        }
+      }
       if (choice.gap) gaps.add(choice.gap);
       st.clips[choice.clip] = (st.clips[choice.clip] ?? 0) + 1;
       if (choice.clamped) st.clamped++;
