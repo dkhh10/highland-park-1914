@@ -32,9 +32,13 @@ export function lensSigmaPx(r: number, W: number, p: Photo1914Params = PHOTO1914
   return (l.sigmaCentre_w + (l.sigmaEdge_w - l.sigmaCentre_w) * r * r) * W;
 }
 
-/** Halation source term (added back after blurring with radius_w · W). */
+/**
+ * Halation source term (added back after blurring with radius_w · W), saturating at
+ * sourceCap_rel · midIn above the threshold (pass 2: the glazing must not halate into a field).
+ */
 export function halationSource(y: number, p: Photo1914Params = PHOTO1914): number {
-  return Math.max(0, y - p.halation.threshold_rel * p.characteristicCurve.midIn);
+  const mid = p.characteristicCurve.midIn;
+  return Math.min(Math.max(0, y - p.halation.threshold_rel * mid), p.halation.sourceCap_rel * mid);
 }
 
 /** Characteristic curve: exposed luminance -> printed display value (sRGB-encoded, 0-1). */

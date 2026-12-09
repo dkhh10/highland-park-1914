@@ -1,9 +1,22 @@
 {
   "schema": "photo1914/0.1",
   "purpose": "Reference definition of the '1914 photo' look (world_scene.md §9): a post-process for fair comparison with period photographs, never a way to hide weak geometry. The frontend implements it as a GPU pass from these numbers; world/src/photo1914.ts is the CPU reference of the same maths (tests pin it); world/blender/light_pass.py applies it to the matched-camera renders. All image-space lengths are fractions of the image WIDTH so the look does not change with resolution.",
-  "order": ["orthochromaticResponse", "lensSoftness", "vignette", "halation", "exposure", "characteristicCurve", "grain", "printTone"],
+  "order": [
+    "orthochromaticResponse",
+    "lensSoftness",
+    "vignette",
+    "halation",
+    "exposure",
+    "characteristicCurve",
+    "grain",
+    "printTone"
+  ],
   "orthochromaticResponse": {
-    "weights_linearRGB": [0.06, 0.42, 0.52],
+    "weights_linearRGB": [
+      0.06,
+      0.42,
+      0.52
+    ],
     "reasoning": "Glass plates and cut film of 1913 were ordinary (blue-sensitive) or orthochromatic emulsions: sensitive from the near UV to about 560-580 nm, peaking in the blue, blind to red beyond about 600 nm. Projected onto the sRGB primaries this gives almost nothing for R (only its orange tail), a moderate share for G and the largest share for B. Consequences that the photographs show: red brick, red-oxide paint, brown oil-soaked wood and tanned skin print dark; blue sky and bluish skylight print near white; brass prints darker than the eye sees it. Weights sum to 1.0. Panchromatic plates existed (Wratten 1906) but were rare in industrial work; confidence medium.",
     "confidence": "medium"
   },
@@ -12,27 +25,33 @@
     "sigmaEdge_w": 0.0016,
     "reasoning": "View-camera lenses of the period (rapid rectilinear, early anastigmats) stopped down to f/16-f/32 are sharp in the centre but soft at the corners of a wide field; book halftones (S001) add more softness, the NARA print R001 less. Gaussian sigma grows with radius squared from centre to corner."
   },
-  "vignette": {"strength": 0.35, "power": 2.0, "reasoning": "cos^4-type fall-off of wide view lenses; multiply by 1 - strength * r^power, r = 1 at the corner."},
-  "halation": {
-    "threshold_rel": 2.5,
-    "radius_w": 0.006,
+  "vignette": {
     "strength": 0.35,
-    "reasoning": "Light passing through the emulsion reflects off the back of an un-backed glass plate and re-exposes a ring around bright sources (lamps, glazing, white aprons under flash). Threshold relative to the exposure key (mid-grey); Gaussian radius about 0.6 % of the width."
+    "power": 2.0,
+    "reasoning": "cos^4-type fall-off of wide view lenses; multiply by 1 - strength * r^power, r = 1 at the corner."
+  },
+  "halation": {
+    "threshold_rel": 2.8,
+    "radius_w": 0.004,
+    "strength": 0.25,
+    "sourceCap_rel": 3.6,
+    "reasoning": "Light passing through the emulsion reflects off the back of an un-backed glass plate and re-exposes a ring around bright sources (lamps, glazing, white aprons under flash). Threshold relative to midIn on the exposed value. Pass 2: the source is capped at sourceCap_rel x midIn above the threshold (halation saturates: the plate cannot re-expose more than the light it passed), the radius is smaller and the strength lower, so glazing prints as bright panes between dark bars with a soft fringe instead of a white field halating across the frame (renders/progress/08 R001, R108). The GPU pass must apply the cap (change request)."
   },
   "exposure": {
     "mode": "key",
     "keyPercentile": 50,
-    "keyValue": 0.12,
-    "reasoning": "The photographer exposes for the subject; we set the median orthochromatic luminance of the frame to 0.12 of the curve's mid exposure scale, which reproduces the dark, heavy interiors of R001-R004 without clipping the glazing. The frontend may use the scene's average luminance instead of a percentile."
+    "keyValue": 0.0475,
+    "region": "NEAR_FIELD of world/src/photo1914.constants.ts (x 15-85 %, y 50-95 % of the frame from the top: the lower-centre near field, where the photographer's subject is); light_pass.py mirrors it",
+    "reasoning": "Pass 2, re-derived from the one true print in the set: the median printed value of R001 (NARA scan) in the near-field region is 0.078 (lower centre: troughs, rail, floor, aprons). The characteristic curve below maps an exposed orthochromatic luminance of 0.0475 to 0.078, so keying the render's near-field median to 0.0475 reproduces the photographer's exposure; everything else in the frame (far field, overhead, glazing) then prints where the scene's lighting puts it, which is what the comparison tests. Pass 1 keyed the whole-frame median to 0.12, which printed the near field at about 0.25 (renders/progress/08: lower third 0.18-0.28) and made the room look bright and even. The book halftones (R003, R004, R006, R108) print the same region at 0.07-0.19 on a compressed range (paper white about 0.45); they are not used for the key."
   },
   "characteristicCurve": {
     "type": "log-logistic",
     "contrast": 1.7,
     "midIn": 0.18,
     "midOut": 0.38,
-    "blackOut": 0.035,
+    "blackOut": 0.02,
     "whiteOut": 0.93,
-    "reasoning": "Printed value = black + (white - black) / (1 + (x / midIn)^-contrast * (1 / midOut' - 1)) with midOut' the mid point between black and white; a toe and shoulder in log exposure like a plate developed for contrast and printed on gaslight paper. Black and white are the paper's limits (no pure black or white in a period print)."
+    "reasoning": "Printed value = black + (white - black) / (1 + (x / midIn)^-contrast * (1 / midOut' - 1)) with midOut' the mid point between black and white; a toe and shoulder in log exposure like a plate developed for contrast and printed on gaslight paper. Black and white are the paper's limits (no pure black or white in a period print). Pass 2: blackOut 0.035 -> 0.02: the NARA print R001 reaches 0.024 at its 5th percentile (measured on docs/reference/photos/NARA_1633486_magneto-line-1913.jpg)."
   },
   "grain": {
     "sigma": 0.018,
@@ -42,7 +61,15 @@
     "reasoning": "Silver grain plus the paper and halftone texture; strongest in the mid tones, weaker in the shadows and highlights. Size about 1 px at 1100 px width."
   },
   "printTone": {
-    "rgb": [1.0, 0.985, 0.95],
+    "rgb": [
+      1.0,
+      0.985,
+      0.95
+    ],
     "reasoning": "Slightly warm paper; R001 (NARA print) is nearly neutral, the S001 scans are grey-pink from the page."
+  },
+  "colourPreview": {
+    "keyValue": 0.06,
+    "reasoning": "Colour mode (not a period look): exposure x = L x keyValue / near-field median Rec.709 luminance, then the shoulder and gain of COLOUR_MAP (world/src/photo1914.constants.ts), sRGB. Pass 2 lowers the key 0.11 -> 0.06 so the colour view keeps the low-key interior of the photographs instead of lifting the near field to mid grey (change request: COLOUR_MAP.keyValue reads this value)."
   }
 }

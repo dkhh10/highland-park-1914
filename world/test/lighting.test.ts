@@ -7,7 +7,7 @@ import { decodeLightmap, lightmapSTArray, planarFloorUV, planarFloorUVTransform,
 import { ambientCubeToThreeSH, evalAmbientCube, sampleAmbientCube, threeSHIrradiance, validateProbeGrid, type AmbientCube, type ProbeGrid } from '../src/lighting/probes';
 import { dayOfYear, sunDirectionWorld, sunOnGlazing, sunPosition } from '../src/lighting/sun';
 import { baseMaterialName, loadLibrary, resolveMaterial, standardMaterialOptions, textureUrls } from '../src/materials/library';
-import { characteristicCurve, exposureScale, grainWeight, orthoLuminance, PHOTO1914, printPixel, vignette } from '../src/lighting/photo1914ref';
+import { characteristicCurve, exposureScale, grainWeight, halationSource, orthoLuminance, PHOTO1914, printPixel, vignette } from '../src/lighting/photo1914ref';
 
 const repo = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 const json = (p: string) => JSON.parse(readFileSync(repo(p), 'utf8'));
@@ -69,6 +69,16 @@ describe('photo1914 reference', () => {
     expect(grainWeight(0)).toBeCloseTo(1 - PHOTO1914.grain.midtoneWeight, 9);
     const px = printPixel([0.18, 0.18, 0.18]);
     expect(px[0]).toBeCloseTo(PHOTO1914.characteristicCurve.midOut * PHOTO1914.printTone.rgb[0], 6);
+  });
+  it('the exposure key prints the near field at R001s measured value (0.078)', () => {
+    expect(characteristicCurve(PHOTO1914.exposure.keyValue)).toBeCloseTo(0.078, 3);
+  });
+  it('halation source starts at the threshold and saturates at the cap', () => {
+    const mid = PHOTO1914.characteristicCurve.midIn;
+    const thr = PHOTO1914.halation.threshold_rel * mid;
+    expect(halationSource(thr * 0.99)).toBe(0);
+    expect(halationSource(thr + 0.01)).toBeCloseTo(0.01, 9);
+    expect(halationSource(1e3)).toBeCloseTo(PHOTO1914.halation.sourceCap_rel * mid, 9);
   });
 });
 
