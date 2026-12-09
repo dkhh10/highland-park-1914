@@ -1,0 +1,278 @@
+{
+ "schema": "tex-index/0.1",
+ "generator": "world/materials/gen_textures.py",
+ "rights": "Procedural (seeded numpy noise); no image input. CC BY 4.0 (repository licence).",
+ "slots": [
+  {
+   "id": "mat.env.wood_block",
+   "srcPx": 1024,
+   "shipPx": 1024,
+   "tile_m": 2.0,
+   "files": {
+    "albedo": "assets/tex/mat.env.wood_block.albedo.webp",
+    "normal": "assets/tex/mat.env.wood_block.normal.webp",
+    "orm": "assets/tex/mat.env.wood_block.orm.webp"
+   },
+   "bytes": 322792
+  },
+  {
+   "id": "mat.env.wood_plank",
+   "srcPx": 1024,
+   "shipPx": 1024,
+   "tile_m": 2.0,
+   "files": {
+    "albedo": "assets/tex/mat.env.wood_plank.albedo.webp",
+    "normal": "assets/tex/mat.env.wood_plank.normal.webp",
+    "orm": "assets/tex/mat.env.wood_plank.orm.webp"
+   },
+   "bytes": 75464
+  },
+  {
+   "id": "mat.env.steel_dark",
+   "srcPx": 1024,
+   "shipPx": 512,
+   "tile_m": 1.0,
+   "files": {
+    "albedo": "assets/tex/mat.env.steel_dark.albedo.webp",
+    "normal": "assets/tex/mat.env.steel_dark.normal.webp",
+    "orm": "assets/tex/mat.env.steel_dark.orm.webp"
+   },
+   "bytes": 96150
+  },
+  {
+   "id": "mat.env.deck_paint",
+   "srcPx": 1024,
+   "shipPx": 512,
+   "tile_m": 2.0,
+   "files": {
+    "albedo": "assets/tex/mat.env.deck_paint.albedo.webp",
+    "normal": "assets/tex/mat.env.deck_paint.normal.webp",
+    "orm": "assets/tex/mat.env.deck_paint.orm.webp"
+   },
+   "bytes": 12460
+  },
+  {
+   "id": "mat.env.paint_white",
+   "srcPx": 512,
+   "shipPx": 256,
+   "tile_m": 1.0,
+   "files": {
+    "albedo": "assets/tex/mat.env.paint_white.albedo.webp",
+    "normal": "assets/tex/mat.env.paint_white.normal.webp",
+    "orm": "assets/tex/mat.env.paint_white.orm.webp"
+   },
+   "bytes": 25780
+  },
+  {
+   "id": "mat.env.glass_wired",
+   "srcPx": 512,
+   "shipPx": 512,
+   "tile_m": 0.5,
+   "files": {
+    "albedo": "assets/tex/mat.env.glass_wired.albedo.webp",
+    "normal": "assets/tex/mat.env.glass_wired.normal.webp",
+    "orm": "assets/tex/mat.env.glass_wired.orm.webp"
+   },
+   "bytes": 141590
+  },
+  {
+   "id": "mat.env.glass_window",
+   "srcPx": 512,
+   "shipPx": 256,
+   "tile_m": 0.5,
+   "files": {
+    "albedo": "assets/tex/mat.env.glass_window.albedo.webp",
+    "normal": "assets/tex/mat.env.glass_window.normal.webp",
+    "orm": "assets/tex/mat.env.glass_window.orm.webp"
+   },
+   "bytes": 28006
+  },
+  {
+   "id": "mat.env.roofing",
+   "srcPx": 512,
+   "shipPx": 256,
+   "tile_m": 2.0,
+   "files": {
+    "albedo": "assets/tex/mat.env.roofing.albedo.webp",
+    "normal": "assets/tex/mat.env.roofing.normal.webp",
+    "orm": "assets/tex/mat.env.roofing.orm.webp"
+   },
+   "bytes": 39224
+  },
+  {
+   "id": "mat.env.brick",
+   "srcPx": 1024,
+   "shipPx": 512,
+   "tile_m": 1.6,
+   "files": {
+    "albedo": "assets/tex/mat.env.brick.albedo.webp",
+    "normal": "assets/tex/mat.env.brick.normal.webp",
+    "orm": "assets/tex/mat.env.brick.orm.webp"
+   },
+   "bytes": 90086
+  },
+  {
+   "id": "mat.env.concrete",
+   "srcPx": 1024,
+   "shipPx": 512,
+   "tile_m": 2.0,
+   "files": {
+    "albedo": "assets/tex/mat.env.concrete.albedo.webp",
+    "normal": "assets/tex/mat.env.concrete.normal.webp",
+    "orm": "assets/tex/mat.env.concrete.orm.webp"
+   },
+   "bytes": 57760
+  },
+  {
+   "id": "mat.env.belt_leather",
+   "srcPx": 512,
+   "shipPx": 256,
+   "tile_m": 0.5,
+   "files": {
+    "albedo": "assets/tex/mat.env.belt_leather.albedo.webp",
+    "normal": "assets/tex/mat.env.belt_leather.normal.webp",
+    "orm": "assets/tex/mat.env.belt_leather.orm.webp"
+   },
+   "bytes": 24092
+  },
+  {
+   "id": "mat.env.shaft_steel",
+   "srcPx": 512,
+   "shipPx": 256,
+   "tile_m": 0.5,
+   "files": {
+    "albedo": "assets/tex/mat.env.shaft_steel.albedo.webp",
+    "normal": "assets/tex/mat.env.shaft_steel.normal.webp",
+    "orm": "assets/tex/mat.env.shaft_steel.orm.webp"
+   },
+   "bytes": 10314
+  },
+  {
+   "id": "mat.env.enamel_dome",
+   "srcPx": 512,
+   "shipPx": 256,
+   "tile_m": 0.5,
+   "files": {
+    "albedo": "assets/tex/mat.env.enamel_dome.albedo.webp",
+    "normal": "assets/tex/mat.env.enamel_dome.normal.webp",
+    "orm": "assets/tex/mat.env.enamel_dome.orm.webp"
+   },
+   "bytes": 25528
+  },
+  {
+   "id": "mat.env.canvas",
+   "srcPx": 512,
+   "shipPx": 512,
+   "tile_m": 0.5,
+   "files": {
+    "albedo": "assets/tex/mat.env.canvas.albedo.webp",
+    "normal": "assets/tex/mat.env.canvas.normal.webp",
+    "orm": "assets/tex/mat.env.canvas.orm.webp"
+   },
+   "bytes": 66780
+  },
+  {
+   "id": "mat.mach.cast_iron",
+   "srcPx": 512,
+   "shipPx": 512,
+   "tile_m": 0.5,
+   "files": {
+    "albedo": "assets/tex/mat.mach.cast_iron.albedo.webp",
+    "normal": "assets/tex/mat.mach.cast_iron.normal.webp",
+    "orm": "assets/tex/mat.mach.cast_iron.orm.webp"
+   },
+   "bytes": 191866
+  },
+  {
+   "id": "mat.mach.machined_steel",
+   "srcPx": 512,
+   "shipPx": 512,
+   "tile_m": 0.25,
+   "files": {
+    "albedo": "assets/tex/mat.mach.machined_steel.albedo.webp",
+    "normal": "assets/tex/mat.mach.machined_steel.normal.webp",
+    "orm": "assets/tex/mat.mach.machined_steel.orm.webp"
+   },
+   "bytes": 30748
+  },
+  {
+   "id": "mat.mach.magnet_steel",
+   "srcPx": 512,
+   "shipPx": 256,
+   "tile_m": 0.25,
+   "files": {
+    "albedo": "assets/tex/mat.mach.magnet_steel.albedo.webp",
+    "normal": "assets/tex/mat.mach.magnet_steel.normal.webp",
+    "orm": "assets/tex/mat.mach.magnet_steel.orm.webp"
+   },
+   "bytes": 8730
+  },
+  {
+   "id": "mat.mach.brass",
+   "srcPx": 512,
+   "shipPx": 256,
+   "tile_m": 0.25,
+   "files": {
+    "albedo": "assets/tex/mat.mach.brass.albedo.webp",
+    "normal": "assets/tex/mat.mach.brass.normal.webp",
+    "orm": "assets/tex/mat.mach.brass.orm.webp"
+   },
+   "bytes": 10764
+  },
+  {
+   "id": "mat.mach.painted_pipe",
+   "srcPx": 512,
+   "shipPx": 256,
+   "tile_m": 0.5,
+   "files": {
+    "albedo": "assets/tex/mat.mach.painted_pipe.albedo.webp",
+    "normal": "assets/tex/mat.mach.painted_pipe.normal.webp",
+    "orm": "assets/tex/mat.mach.painted_pipe.orm.webp"
+   },
+   "bytes": 23954
+  },
+  {
+   "id": "mat.mach.oiled_wood",
+   "srcPx": 512,
+   "shipPx": 512,
+   "tile_m": 0.5,
+   "files": {
+    "albedo": "assets/tex/mat.mach.oiled_wood.albedo.webp",
+    "normal": "assets/tex/mat.mach.oiled_wood.normal.webp",
+    "orm": "assets/tex/mat.mach.oiled_wood.orm.webp"
+   },
+   "bytes": 90084
+  },
+  {
+   "id": "mat.mach.sheet_steel",
+   "srcPx": 512,
+   "shipPx": 256,
+   "tile_m": 0.5,
+   "files": {
+    "albedo": "assets/tex/mat.mach.sheet_steel.albedo.webp",
+    "normal": "assets/tex/mat.mach.sheet_steel.normal.webp",
+    "orm": "assets/tex/mat.mach.sheet_steel.orm.webp"
+   },
+   "bytes": 25768
+  },
+  {
+   "id": "mat.mach.canvas_belt",
+   "srcPx": 512,
+   "shipPx": 256,
+   "tile_m": 0.25,
+   "files": {
+    "albedo": "assets/tex/mat.mach.canvas_belt.albedo.webp",
+    "normal": "assets/tex/mat.mach.canvas_belt.normal.webp",
+    "orm": "assets/tex/mat.mach.canvas_belt.orm.webp"
+   },
+   "bytes": 29356
+  }
+ ],
+ "totalBytes": 1455002,
+ "macro": {
+  "id": "tex.macro.noise",
+  "file": "assets/tex/tex.macro.noise.webp",
+  "px": 512,
+  "bytes": 27706
+ }
+}
