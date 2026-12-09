@@ -21,9 +21,13 @@ const run = (result: Record<string, unknown> | null, problem: string | null = nu
 
 describe("check 5: interaction scored by the scorer", () => {
   it("score = share of required capabilities; pass = 100 %; excellent needs no errors and no long frame", () => {
-    const all = REQUIRED_CAPABILITIES.map((c) => cap(c.id));
+    // C4d/C4e must move a flow KPI row (not only parts-ledger rows) for excellent (scorer v0.4, N4.3)
+    const flow = { info: { kpiRowsChanged: ["kpi-throughput.window", "kpi-parts-stock-x.window"] } };
+    const all = REQUIRED_CAPABILITIES.map((c) => cap(c.id, true, c.id === "C4d" || c.id === "C4e" ? flow : {}));
     const s = scoreUiResult(uiResult(all));
     expect([s.score, s.pass, s.excellent]).toEqual([100, true, true]);
+    const ledgerOnly = scoreUiResult(uiResult(REQUIRED_CAPABILITIES.map((c) => cap(c.id))));
+    expect([ledgerOnly.score, ledgerOnly.pass, ledgerOnly.excellent]).toEqual([100, true, false]);
     expect(scoreUiResult(uiResult(all, { longFramesOver100ms: 1 })).excellent).toBe(false);
     expect(scoreUiResult(uiResult(all, { consoleErrors: ["boom"] })).excellent).toBe(false);
     expect(scoreUiResult(uiResult(all, { maxFrameMsLast600: 100.5 })).excellent).toBe(false);
@@ -169,7 +173,7 @@ function blindSet(root: string, items: { photo: string; render: string }[], real
     writeFileSync(join(root, img), `pair ${i}`);
     return { pair: `P0${i + 1}`, image: img, sha256: sha256(readFileSync(join(root, img))) };
   });
-  const key = JSON.stringify({ schema: KEY_SCHEMA, pairs: items.map((it, i) => ({ pair: `P0${i + 1}`, real: real[i], photo: it.photo, render: it.render, renderSha256: sha256(readFileSync(join(root, it.render))) })) });
+  const key = JSON.stringify({ schema: KEY_SCHEMA, pairs: items.map((it, i) => ({ pair: `P0${i + 1}`, real: real[i], photo: it.photo, photoCrop: [10, 10, 400, 300], render: it.render, renderSha256: sha256(readFileSync(join(root, it.render))) })) });
   writeFileSync(join(root, "docs", "key.json"), key);
   writeFileSync(join(root, "renders", "r", "blind", "pairs.json"), JSON.stringify({ schema: PAIRS_SCHEMA, pairs, keyFile: "docs/key.json", keySha256: sha256(Buffer.from(key)) }));
   return "renders/r/blind/pairs.json";

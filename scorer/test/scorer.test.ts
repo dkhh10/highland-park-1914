@@ -11,7 +11,7 @@ import type { ScorerContext } from "../lib/types";
 import { check1 } from "../checks/check1_fit";
 import {
   bottleneckSubtest, CAP_SHARE, causalArm, chainCap, check3, conservationLedger, conservationSubtest, determinismSubtest, littleRel, littleSubtest,
-  supplyCutSubtest, workerMonotonicitySubtest,
+  supplySubtest, workerMonotonicitySubtest,
 } from "../checks/check3_causal";
 import { leakageScan, literalRegex, type LeakagePatterns } from "../checks/leakage";
 import { parseDecisions, parseSourceIds } from "../checks/check7_sourcing";
@@ -98,7 +98,7 @@ describe("check 3 subtests on synthetic lines", () => {
       expect(littleSubtest(reports).score, `${id} little`).toBe(100);
       expect(conservationSubtest(reports).score, `${id} conservation`).toBe(100);
       expect(workerMonotonicitySubtest(m, [1, 2, 3]).score, `${id} worker`).toBe(100);
-      expect(supplyCutSubtest(m, 1).score, `${id} supply`).toBe(100);
+      expect(supplySubtest(m, 1).score, `${id} supply`).toBe(100);
       expect(determinismSubtest((seed) => createSimFromModel(m, { seed }), 1).score, `${id} determinism`).toBe(100);
       const b = bottleneckSubtest(m, 1);
       expect(b.score, `${id} bottleneck: ${b.failures.join("; ")}`).toBeGreaterThanOrEqual(90);
@@ -106,7 +106,7 @@ describe("check 3 subtests on synthetic lines", () => {
   }, 60_000);
 
   it("supply-cut test cannot pass on a line declared with unlimited supply", () => {
-    expect(supplyCutSubtest(fixtureModel("synthetic_unlimited"), 1).score).toBe(0);
+    expect(supplySubtest(fixtureModel("synthetic_unlimited"), 1).score).toBe(0);
   });
 
   it("BROKEN: a unit leak fails conservation", () => {

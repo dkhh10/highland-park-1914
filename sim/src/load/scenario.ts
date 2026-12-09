@@ -163,8 +163,56 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     allIds.push(x);
   };
 
+  /**
+   * Optional "basis": [{"param": id}, ...] on a buffer, supply, station, consumes entry or exit:
+   * parameters (text ones included) that state a structural choice the element encodes, such as
+   * a compartment rule or who replenishes. Resolved like every reference (unknown or gap = load
+   * error) and counted in paramRefs, so check 7 traces them; they carry no number.
+   */
+  const basis = (v: Json, where: string): void => {
+    if (v === undefined) return;
+    arr(v, where).forEach((r, j) => {
+      if (!isObj(r) || typeof r.param !== "string" || Object.keys(r).length !== 1) return err(`${where}[${j}]: expected {"param": id}`);
+      const pid = r.param;
+      if (!used.includes(pid)) used.push(pid);
+      const p = index[pid];
+      if (!p) refErr(pid, `${where}[${j}]: unknown parameter id "${pid}"`);
+      else if (p.kind === "gap") refErr(pid, `${where}[${j}]: parameter "${pid}" is kind "gap" in ${p.file}`);
+    });
+  };
+  /** A text/enum parameter's value (resolved, not gap), or null with the error recorded. */
+  const textParam = (ref: Json, where: string): string | null => {
+    if (!isObj(ref) || typeof ref.param !== "string") {
+      err(`${where}: expected {"param": id}`);
+      return null;
+    }
+    const pid = ref.param;
+    if (!used.includes(pid)) used.push(pid);
+    const p = index[pid];
+    if (!p) return refErr(pid, `${where}: unknown parameter id "${pid}"`), null;
+    if (p.kind === "gap") return refErr(pid, `${where}: parameter "${pid}" is kind "gap" in ${p.file}`), null;
+    if (typeof p.value !== "string") return err(`${where}: parameter "${pid}" must have a text value`), null;
+    return p.value;
+  };
+
   // ---- buffers
   const buffers: BufferDef[] = [];
+  /** Per buffer: sets one item holds (1 = counted in sets; null = not counted in sets; see consumes "one set"). */
+  const setsPer: (number | null)[] = [];
+  /** Sets -> items of buffer bi (an integer is required), NaN with the error recorded. */
+  const setsToItems = (bi: number, sets: number, where: string): number => {
+    const k = bi >= 0 ? setsPer[bi] : null;
+    if (k === null || k === undefined) {
+      err(`${where}: buffer "${bi >= 0 ? buffers[bi].id : "?"}" is not counted in sets (its capacity unit names no sets and it has no setsPerItem)`);
+      return NaN;
+    }
+    const items = sets / k;
+    if (Number.isFinite(sets) && !Number.isInteger(items)) {
+      err(`${where}: ${sets} sets is not a whole number of items of "${buffers[bi].id}" (${k} sets per item)`);
+      return NaN;
+    }
+    return items;
+  };
   const bufRaw = arr(scn.buffers, "buffers", false);
   bufRaw.forEach((b, i) => {
     const w = `buffers[${i}]`;
@@ -173,14 +221,28 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     claim(bid, w);
     const kind = b.kind;
     if (kind !== "parts" && kind !== "wip") return err(`${w}: kind must be "parts" or "wip"`);
+    // A line-exit buffer (sim v0.5, "fill": "line_exit") is filled by finished units only and
+    // starts empty: an "initial" is refused rather than read (state the empty start in "basis").
+    const exit = b.fill === "line_exit";
+    if (b.fill !== undefined && !exit) err(`${w}.fill: only "line_exit" is defined`);
+    if (exit && kind !== "parts") err(`${w}.fill: a line-exit buffer is of kind "parts"`);
+    if (exit && b.initial !== undefined) err(`${w}.initial: a line-exit buffer starts empty (finished units only enter it from the line); remove "initial"`);
+    // Counted in sets: the capacity parameter's unit names sets ("flywheel sets per compartment"),
+    // or "setsPerItem" gives how many sets one item holds (a tray holding one set of magnets).
+    let sets: number | null = null;
+    if (b.setsPerItem !== undefined) sets = num(b.setsPerItem, "count", `${w}.setsPerItem`, posInt);
+    else if (isObj(b.capacity) && typeof b.capacity.param === "string" && index[b.capacity.param] && /\bsets\b/.test(index[b.capacity.param].unit)) sets = 1;
+    setsPer.push(sets);
+    basis(b.basis, `${w}.basis`);
     buffers.push({
       id: bid,
       idx: buffers.length,
       kind,
       part: kind === "parts" ? str(b.part, `${w}.part`) : "unit",
       capacity: num(b.capacity, "count", `${w}.capacity`, nonNegInt),
-      initial: kind === "parts" ? num(b.initial, "count", `${w}.initial`, nonNegInt) : 0,
+      initial: kind === "parts" && !exit ? num(b.initial, "count", `${w}.initial`, nonNegInt) : 0,
       between: null,
+      role: kind === "wip" ? "wip" : exit ? "line_exit" : "parts",
     });
   });
   const bufIdx = (bid: Json, where: string, kind?: "parts" | "wip"): number => {
@@ -214,7 +276,25 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     const def: TransportDef = {
       id: tid, idx: transports.length, kind: kind as TransportDef["kind"], stations: [], entryBuf,
       speedMps: 0, pitchM: 0, lengthM: 0, policy: null, toleranceM: 0, fallback: null, repair: -1, pushOp: null, sideParam: null,
+      exitBuf: -1,
     };
+    // optional (sim v0.5): the line-exit buffer finished units go into. "whenFull" states what
+    // happens when it is full; the one rule implemented is that the line holds the unit (hand
+    // slide: the last man is blocked; paced chain: the chain stops), a parameter valued "yes"
+    // (e.g. magneto.both.stock.finished.last_man_blocks_when_full).
+    if (t.exit !== undefined) {
+      if (kind === "bench") err(`${w}.exit: a line-exit buffer on a bench line is not implemented`);
+      else if (!isObj(t.exit)) err(`${w}.exit: expected {"buffer": id, "whenFull": {"param": id}}`);
+      else {
+        const bi = bufIdx(t.exit.buffer, `${w}.exit.buffer`, "parts");
+        if (bi >= 0 && buffers[bi].role !== "line_exit") err(`${w}.exit.buffer: buffer "${buffers[bi].id}" needs "fill": "line_exit"`);
+        else if (bi >= 0 && transports.some((x) => x.exitBuf === bi)) err(`${w}.exit.buffer: buffer "${buffers[bi].id}" is the exit of two lines`);
+        const full = textParam(t.exit.whenFull, `${w}.exit.whenFull`);
+        if (full !== null && full !== "yes") err(`${w}.exit.whenFull: only "yes" (the line holds the unit until a place is free) is implemented, got ${JSON.stringify(full)}`);
+        basis(t.exit.basis, `${w}.exit.basis`);
+        def.exitBuf = bi;
+      }
+    }
     // optional: side of the line each work station's man works from (a list parameter, one entry
     // per work station in line order; categorical, so no unit conversion). View data only.
     trSides.push(null);
@@ -326,9 +406,16 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
         err(`${w}: work zone (+ tolerance) ends at ${end.toFixed(3)} m, beyond the line length ${tr.lengthM.toFixed(3)} m`);
       }
     }
+    basis(s.basis, `${w}.basis`);
     arr(s.consumes, `${w}.consumes`, false).forEach((c, j) => {
-      if (!isObj(c)) return err(`${w}.consumes[${j}]: expected an object`);
-      def.consumes.push({ buf: bufIdx(c.buffer, `${w}.consumes[${j}].buffer`, "parts"), qty: num(c.qty, "count", `${w}.consumes[${j}].qty`, nonNegInt) });
+      const cw = `${w}.consumes[${j}]`;
+      if (!isObj(c)) return err(`${cw}: expected an object`);
+      const bi = bufIdx(c.buffer, `${cw}.buffer`, "parts");
+      if (bi >= 0 && buffers[bi].role === "line_exit") err(`${cw}.buffer: "${buffers[bi].id}" is a line-exit buffer`);
+      basis(c.basis, `${cw}.basis`);
+      // "one set": by definition what one unit takes from a buffer counted in sets (sim v0.5)
+      const qty = c.qty === "one set" ? setsToItems(bi, 1, `${cw}.qty`) : num(c.qty, "count", `${cw}.qty`, nonNegInt);
+      def.consumes.push({ buf: bi, qty });
     });
     stations.push(def);
     if (tr) {
@@ -371,6 +458,7 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     if (t.kind === "paced_chain") {
       const pol = t.policy === "follow" ? t.fallback : t.policy;
       if (pol === "pass_on" && t.repair < 0) err(`transport "${t.id}": pass_on needs a station with "role": "repair" on this line`);
+      if (t.exitBuf >= 0 && t.repair >= 0) err(`transport "${t.id}": a line-exit buffer on a line with a repair station is not implemented`);
       for (let k = 1; k < t.stations.length; k++) {
         if (stations[t.stations[k]].atM < stations[t.stations[k - 1]].atM) err(`transport "${t.id}": stations must be listed in order of position.at`);
       }
@@ -395,18 +483,44 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     def.between = [a, c];
   });
 
+  // ---- buffer roles (sim v0.5): what feeds and drains each parts buffer
+  for (const t of transports) if (t.entryBuf >= 0 && buffers[t.entryBuf].role === "parts") buffers[t.entryBuf].role = "line_entry";
+  for (const d of stations) for (const c of d.consumes) if (c.buf >= 0 && buffers[c.buf].role === "parts") buffers[c.buf].role = "station_stock";
+  for (const b of buffers) if (b.role === "line_exit" && !transports.some((t) => t.exitBuf === b.idx)) err(`buffer "${b.id}": a line-exit buffer must be the "exit" of a transport`);
+
   // ---- supply
+  // kind "periodic" (default; a fixed batch at a fixed interval), "reorder" (continuous review:
+  // lot, reorderPoint and deliveryDelay, in sets for a buffer counted in sets) or "removal" (takes up
+  // to batch out of a line-exit buffer every interval). Sim v0.5.
   const supplies: SupplyDef[] = [];
   arr(scn.supply, "supply", false).forEach((s, i) => {
     const w = `supply[${i}]`;
     if (!isObj(s)) return err(`${w}: expected an object`);
     const sid = str(s.id, `${w}.id`);
     claim(sid, w);
-    supplies.push({
-      id: sid, idx: supplies.length, buf: bufIdx(s.buffer, `${w}.buffer`, "parts"),
-      intervalMs: Math.round(num(s.interval, "time", `${w}.interval`, positive) * 1000),
-      batch: num(s.batch, "count", `${w}.batch`, nonNegInt),
-    });
+    const kind = s.kind === undefined ? "periodic" : s.kind;
+    if (kind !== "periodic" && kind !== "reorder" && kind !== "removal") return err(`${w}.kind: "periodic", "reorder" or "removal"`);
+    const bi = bufIdx(s.buffer, `${w}.buffer`, "parts");
+    basis(s.basis, `${w}.basis`);
+    if (bi >= 0 && supplies.some((x) => x.buf === bi)) err(`${w}.buffer: buffer "${buffers[bi].id}" already has a supply`);
+    if (bi >= 0 && (kind === "removal") !== (buffers[bi].role === "line_exit")) {
+      err(kind === "removal" ? `${w}: a removal empties a line-exit buffer ("fill": "line_exit")` : `${w}: buffer "${buffers[bi].id}" is a line-exit buffer: only a "removal" may serve it`);
+    }
+    const def: SupplyDef = { id: sid, idx: supplies.length, buf: bi, kind, intervalMs: 0, batch: 0, reorderPoint: 0, delayMs: 0 };
+    if (kind === "reorder") {
+      for (const k of ["interval", "batch"]) if (s[k] !== undefined) err(`${w}.${k}: not used by a reorder supply (lot, reorderPoint, deliveryDelay)`);
+      const inSets = bi >= 0 && setsPer[bi] !== null;
+      const lot = num(s.lot, "count", `${w}.lot`, nonNegInt);
+      const rop = num(s.reorderPoint, "count", `${w}.reorderPoint`, nonNegInt);
+      def.batch = inSets ? setsToItems(bi, lot, `${w}.lot`) : lot;
+      def.reorderPoint = inSets ? setsToItems(bi, rop, `${w}.reorderPoint`) : rop;
+      def.delayMs = Math.round(num(s.deliveryDelay, "time", `${w}.deliveryDelay`, nonNeg) * 1000);
+    } else {
+      for (const k of ["lot", "reorderPoint", "deliveryDelay"]) if (s[k] !== undefined) err(`${w}.${k}: only for kind "reorder"`);
+      def.intervalMs = Math.round(num(s.interval, "time", `${w}.interval`, positive) * 1000);
+      def.batch = num(s.batch, "count", `${w}.batch`, nonNegInt);
+    }
+    supplies.push(def);
   });
 
   // ---- worker pools (reserve labour, not assigned to the line, not paid in the line's labour)

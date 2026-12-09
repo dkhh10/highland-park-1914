@@ -1,6 +1,7 @@
 // Round-report sections for checks 4 (visual), 5 (interaction) and 6 (performance).
 
 import type { CheckResult } from "./types";
+import { TOUR_DUP_TOL } from "../checks/check4_visual";
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const esc = (s: unknown) => String(s ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
@@ -26,7 +27,16 @@ export function renderCheck4(c: CheckResult): string[] {
     for (const w of d.tour as Any[]) L.push(`| ${w.waypoint} | ${w.render} | ${w.width ?? "?"} | ${f2(w.mean)} |`);
     L.push("");
   }
-  if (d.blind) {
+  const tr = d.tourReview as Any;
+  if (tr) {
+    const box = (b: Any) => (b ? `X ${b.X[0]}-${b.X[1]} ft, Y ${b.Y[0]}-${b.Y[1]} ft` : "n/a");
+    L.push(`Tour waypoints (check 4c, world/cameras/tour.json): ${tr.status === "ok" ? "approved" : tr.status === "not_run" ? "**4c not run**" : "**4c invalid**"}${tr.reason ? `: ${esc(tr.reason)}` : ""}. Approved by: ${esc(tr.approvedBy ?? "nobody")}. ${tr.waypoints} waypoints, bounding box ${box(tr.waypointBox)}; built slice (${(tr.sliceDepartments ?? []).join(", ") || "none found"}) ${box(tr.sliceBox)}; share of the slice's floor box inside the waypoint box ${tr.sliceCoverage === null ? "n/a" : `${(100 * tr.sliceCoverage).toFixed(1)} %`}; waypoints inside the slice box ${tr.waypointsInsideSlice} of ${tr.waypoints}. Same-pose pairs (within ${TOUR_DUP_TOL.m} m and ${TOUR_DUP_TOL.deg} deg): ${(tr.duplicates ?? []).length ? (tr.duplicates as Any[]).map((x) => `${x.a} = ${x.b}`).join(", ") : "none"}.`, "");
+  }
+  if ((d.renderCommits ?? []).length) {
+    L.push(`Build commits recorded by the scored renders: ${(d.renderCommits as Any[]).map((x) => `${x.commit === null ? "none recorded (rendered before scorer v0.4)" : x.commit.slice(0, 10) + (x.treeClean === false ? " (modified tracked files)" : "")}: ${x.renders}`).join("; ")}.`, "");
+  }
+  if (d.blind && !d.blind.valid) L.push(`Blind test INVALID: ${esc(d.blind.invalidReason)}. No fool rate is computed from it.`, "");
+  if (d.blind && d.blind.valid) {
     L.push(`Blind test: viewer ${esc(d.blind.viewer ?? "?")}, ${d.blind.blind ? "blind" : "NOT blind (had seen the images)"}; fooled ${d.blind.fooled} of ${d.blind.pairs}.`, "");
     L.push("| Pair | Photo | Pick | Confidence | Real | Fooled |", "|---|---|---|---|---|---|");
     for (const r of d.blind.rows as Any[]) L.push(`| ${r.pair} | ${r.photo} | ${r.pick} | ${r.confidence} | ${r.real} | ${r.fooled ? "yes" : "no"} |`);
@@ -80,5 +90,17 @@ export function renderCheck6(c: CheckResult): string[] {
   L.push("| Run | Speed | Frames | Median fps | 1 % low fps (mean slowest 1 %) | 99th pct fps | Max frame ms | Draw calls | Triangles (camera pass) |", "|---|---|---|---|---|---|---|---|---|");
   for (const r of d.runs as Any[]) L.push(`| ${r.backend} ${r.tier} | ${r.speed}x | ${r.rawFrames} | ${f2(r.scorer?.medianFps)} | ${f2(r.scorer?.low1Fps)} | ${f2(r.scorer?.p99Fps)} | ${f2(r.maxMs)} | ${r.drawCallsInfoMax} | ${r.trianglesCameraPassMax} |`);
   L.push("");
+  const hs = (d.runs as Any[]).filter((r) => r.hitches);
+  if (hs.length) {
+    const t = hs[0].hitches.thresholdMs;
+    const r3 = (x: Any, d = 1) => (x ? `${x.min.toFixed(d)} / ${x.median.toFixed(d)} / ${x.max.toFixed(d)}` : "n/a");
+    L.push(`Hitches per run (raw report for the frontend, not a budget): frames over ${t} ms, their duration, the gap between consecutive hitches (min / median / max), and how many of the frames faster than 0.9 x the 60 Hz period come right after a hitch (catch-up frames).`, "");
+    L.push(`| Run | Speed | Frames | Hitches (> ${t} ms) | Duration ms | Period, frames | Period, ms | Catch-up frames after a hitch | All frames < 0.9 x period | First hitch frames |`, "|---|---|---|---|---|---|---|---|---|---|");
+    for (const r of hs) {
+      const h = r.hitches;
+      L.push(`| ${r.backend} ${r.tier} | ${r.speed}x | ${h.frames} | ${h.count} | ${r3(h.durationsMs)} | ${r3(h.periodFrames, 0)} | ${r3(h.periodMs, 0)} | ${h.catchUpAfterHitch} | ${h.fasterThanCapTotal} | ${(h.indices as number[]).slice(0, 12).join(", ")}${h.indices.length > 12 ? ", ..." : ""} |`);
+    }
+    L.push("");
+  }
   return L;
 }

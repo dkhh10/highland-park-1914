@@ -40,6 +40,8 @@ const TABLE: Record<string, { dim: Dimension; factor: number }> = {
   flywheels: { dim: "count", factor: 1 },
   // descriptive count units used verbatim in the magneto tables
   "flywheels between adjacent men": { dim: "count", factor: 1 },
+  // a trough compartment counted in sets: one set = what one flywheel takes from it (magneto_stocks)
+  "flywheel sets per compartment": { dim: "count", factor: 1 },
   // dimensionless ratios
   factor: { dim: "ratio", factor: 1 },
   share: { dim: "ratio", factor: 1 },

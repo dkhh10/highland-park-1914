@@ -85,6 +85,55 @@ export function frameStats(times: number[]): FrameStats | null {
   };
 }
 
+/** A frame longer than this is a hitch in the raw report (information for the frontend; no budget uses it). */
+export const HITCH_MS = 25;
+
+export interface HitchAnalysis {
+  thresholdMs: number;
+  frames: number;
+  count: number;
+  /** Frame indices (0-based, in the run's order) of the hitches. */
+  indices: number[];
+  durationsMs: { min: number; median: number; max: number } | null;
+  /** Gap between consecutive hitches, in frames and in ms of summed frame time. */
+  periodFrames: { min: number; median: number; max: number } | null;
+  periodMs: { min: number; median: number; max: number } | null;
+  /** Frames shorter than 0.9 x the vsync period right after a hitch (catch-up frames), and all such frames. */
+  catchUpAfterHitch: number;
+  fasterThanCapTotal: number;
+}
+
+const mm = (xs: number[]) => {
+  if (!xs.length) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  const n = s.length;
+  return { min: s[0], median: n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2, max: s[n - 1] };
+};
+
+/**
+ * The hitch analysis the QA critic did by hand in round 05 (N6): count, period and duration of the
+ * frames over HITCH_MS in one run, and how many of the short frames that break the 60 Hz cap
+ * reading are catch-up frames directly after a hitch. Raw report only; no budget changes.
+ */
+export function hitchAnalysis(times: number[], thresholdMs = HITCH_MS): HitchAnalysis {
+  const t = times.filter((x) => Number.isFinite(x) && x > 0);
+  const idx: number[] = [];
+  t.forEach((x, i) => { if (x > thresholdMs) idx.push(i); });
+  const gapsF: number[] = [], gapsMs: number[] = [];
+  for (let k = 1; k < idx.length; k++) {
+    gapsF.push(idx[k] - idx[k - 1]);
+    let ms = 0;
+    for (let i = idx[k - 1]; i < idx[k]; i++) ms += t[i];
+    gapsMs.push(ms);
+  }
+  const fast = 0.9 * (1000 / VSYNC_HZ);
+  const catchUp = idx.filter((i) => i + 1 < t.length && t[i + 1] < fast).length;
+  return {
+    thresholdMs, frames: t.length, count: idx.length, indices: idx, durationsMs: mm(idx.map((i) => t[i])),
+    periodFrames: mm(gapsF), periodMs: mm(gapsMs), catchUpAfterHitch: catchUp, fasterThanCapTotal: t.filter((x) => x < fast).length,
+  };
+}
+
 export interface Budget { id: string; what: string; met: boolean; measured: boolean; value: string; detail: string }
 
 type Run = { speed?: number; tier?: string; backend?: string; frameTimesMs?: number[]; medianFps?: number; low1Fps?: number };
@@ -168,7 +217,7 @@ export function check6FromRuns(runs: ScriptRun[], reasonIfNone: string, waited: 
   const details = {
     attempts, ownChildrenBeforeRun: ownChildren, waitedForIdle: waited, measuredAt: r.measuredAt, browser: r.browser, machine: r.machine, viewport: r.viewport, bundleBytes: r.bundleBytes,
     budgets: s.budgets, desktop: s.desktop, desktopMet: s.desktopMet, excellent: s.excellent, scoreIfTrusted: s.score, busy,
-    runs: ((r.runs ?? []) as (Run & Record<string, unknown>)[]).map(({ frameTimesMs, samples, ...rest }) => ({ ...rest, rawFrames: Array.isArray(frameTimesMs) ? frameTimesMs.length : 0, scorer: Array.isArray(frameTimesMs) ? frameStats(frameTimesMs) : null })),
+    runs: ((r.runs ?? []) as (Run & Record<string, unknown>)[]).map(({ frameTimesMs, samples, ...rest }) => ({ ...rest, rawFrames: Array.isArray(frameTimesMs) ? frameTimesMs.length : 0, scorer: Array.isArray(frameTimesMs) ? frameStats(frameTimesMs) : null, hitches: Array.isArray(frameTimesMs) ? hitchAnalysis(frameTimesMs) : null })),
     load: r.load,
   };
   const failures = s.budgets.filter((b) => !b.met).map((b) => `${b.id} (${b.what}) not met: ${b.value}; ${b.detail}`);

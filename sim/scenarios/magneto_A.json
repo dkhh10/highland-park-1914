@@ -8,11 +8,13 @@
     "Structure: one man per operation (29 men, 29 operations, S001 p.112), one station per operation in the seq order of magneto_A.json operations: st01-st06 = op01-op06, st07-st12 = op07a, op07b, op08a, op08b, op09a, op09b (the three bolt run-downs split in halves to keep S001's 29 operations, D009 e), st13 = op10, st14-st27 = op11-op24, st28 = op28 (inspection), st29 = op29 (unload). Lock-wiring (old op25, op26) and the clamp gauge (old op27) are dropped (D009 a, b). Operation times are bottom-up estimates (MTM-1 normal time, no allowances), revised 2026-12-09 (docs/research/magneto_inputs_review.md items 1-4, 9).",
     "After every operation except the last the man pushes the flywheel along the rails to the next position (magneto.A.transfer.push_time_s, worked time, scaled by pace and variability like an operation). A man whose next position is occupied waits (blocked); one flywheel fits between two men (magneto.A.station.buffer_capacity).",
     "A second man at the same flywheel adds no speed on this one-sided line (magneto.A.station.max_effective_men = 1); relevant only for what-if changes.",
-    "Supply is modelled as ample (no source says the line waited for parts): flywheels come from a finite stock at the head of the line, refilled faster than any input of the line allows it to be used (see the notes of the flywheel_supply parameters), so check 3 can still cut it. Magnets, bolts, washers, supports, clamps and screws are not modelled as separate stocks: their bins along the line (200 sets per compartment, estimate) are assumed never to run empty within a shift."
+    "Supply is modelled as ample (no source says the line waited for parts): flywheels come from a finite stock at the head of the line, refilled faster than any input of the line allows it to be used (see the notes of the flywheel_supply parameters), so check 3 can still cut it. Magnets, bolts, washers, supports, clamps and screws are not modelled as separate stocks: their bins along the line (200 sets per compartment, estimate) are assumed never to run empty within a shift.",
+    "Line-side stocks (sim v0.5, magneto_stocks.json, accepted in D013): one trough compartment per loose part type per consuming station (magneto.both.stock.compartments.rule), counted in flywheel sets, full at shift start and refilled by continuous review (a lot of magneto.both.stock.replenish.lot_sets when stock plus on order falls to magneto.both.stock.replenish.reorder_point_sets, arriving magneto.both.stock.replenish.lead_time later); the magnet-tray stock at the station holding op02, one tray per flywheel; finished units go into the rack magneto.A.rack.finished (the last man, or the chain, holds the unit while it is full: magneto.both.stock.finished.last_man_blocks_when_full), emptied by a carrier taking magneto.both.stock.finished.removal_batch every magneto.both.stock.finished.removal_cycle. Estimates chosen from handling, not from any output figure; a station waiting for a part is in wait_part, and the KPI report's stocks section shows every level."
   ],
   "paramTables": [
     "magneto_A.json",
-    "worker_performance.json"
+    "worker_performance.json",
+    "magneto_stocks.json"
   ],
   "shift": {
     "hours": {
@@ -43,6 +45,12 @@
       },
       "maxEffectiveMen": {
         "param": "magneto.A.station.max_effective_men"
+      },
+      "exit": {
+        "buffer": "magneto.A.rack.finished",
+        "whenFull": {
+          "param": "magneto.both.stock.finished.last_man_blocks_when_full"
+        }
       }
     }
   ],
@@ -69,7 +77,21 @@
       },
       "position": {
         "line": "magneto.A.line"
-      }
+      },
+      "consumes": [
+        {
+          "buffer": "magneto.A.st02.tray.magnets",
+          "qty": "one set"
+        },
+        {
+          "buffer": "magneto.A.st02.trough.magnet_bolt",
+          "qty": "one set"
+        },
+        {
+          "buffer": "magneto.A.st02.trough.magnet_bolt_washer",
+          "qty": "one set"
+        }
+      ]
     },
     {
       "id": "magneto.A.st03",
@@ -81,7 +103,17 @@
       },
       "position": {
         "line": "magneto.A.line"
-      }
+      },
+      "consumes": [
+        {
+          "buffer": "magneto.A.st03.trough.magnet_bolt",
+          "qty": "one set"
+        },
+        {
+          "buffer": "magneto.A.st03.trough.magnet_bolt_washer",
+          "qty": "one set"
+        }
+      ]
     },
     {
       "id": "magneto.A.st04",
@@ -93,7 +125,17 @@
       },
       "position": {
         "line": "magneto.A.line"
-      }
+      },
+      "consumes": [
+        {
+          "buffer": "magneto.A.st04.trough.magnet_bolt",
+          "qty": "one set"
+        },
+        {
+          "buffer": "magneto.A.st04.trough.magnet_bolt_washer",
+          "qty": "one set"
+        }
+      ]
     },
     {
       "id": "magneto.A.st05",
@@ -105,7 +147,17 @@
       },
       "position": {
         "line": "magneto.A.line"
-      }
+      },
+      "consumes": [
+        {
+          "buffer": "magneto.A.st05.trough.magnet_bolt",
+          "qty": "one set"
+        },
+        {
+          "buffer": "magneto.A.st05.trough.magnet_bolt_washer",
+          "qty": "one set"
+        }
+      ]
     },
     {
       "id": "magneto.A.st06",
@@ -213,7 +265,13 @@
       },
       "position": {
         "line": "magneto.A.line"
-      }
+      },
+      "consumes": [
+        {
+          "buffer": "magneto.A.st14.trough.magnet_support",
+          "qty": "one set"
+        }
+      ]
     },
     {
       "id": "magneto.A.st15",
@@ -225,7 +283,13 @@
       },
       "position": {
         "line": "magneto.A.line"
-      }
+      },
+      "consumes": [
+        {
+          "buffer": "magneto.A.st15.trough.magnet_support",
+          "qty": "one set"
+        }
+      ]
     },
     {
       "id": "magneto.A.st16",
@@ -237,7 +301,17 @@
       },
       "position": {
         "line": "magneto.A.line"
-      }
+      },
+      "consumes": [
+        {
+          "buffer": "magneto.A.st16.trough.magnet_clamp",
+          "qty": "one set"
+        },
+        {
+          "buffer": "magneto.A.st16.trough.clamp_screw",
+          "qty": "one set"
+        }
+      ]
     },
     {
       "id": "magneto.A.st17",
@@ -249,7 +323,17 @@
       },
       "position": {
         "line": "magneto.A.line"
-      }
+      },
+      "consumes": [
+        {
+          "buffer": "magneto.A.st17.trough.magnet_clamp",
+          "qty": "one set"
+        },
+        {
+          "buffer": "magneto.A.st17.trough.clamp_screw",
+          "qty": "one set"
+        }
+      ]
     },
     {
       "id": "magneto.A.st18",
@@ -261,7 +345,17 @@
       },
       "position": {
         "line": "magneto.A.line"
-      }
+      },
+      "consumes": [
+        {
+          "buffer": "magneto.A.st18.trough.magnet_clamp",
+          "qty": "one set"
+        },
+        {
+          "buffer": "magneto.A.st18.trough.clamp_screw",
+          "qty": "one set"
+        }
+      ]
     },
     {
       "id": "magneto.A.st19",
@@ -273,7 +367,17 @@
       },
       "position": {
         "line": "magneto.A.line"
-      }
+      },
+      "consumes": [
+        {
+          "buffer": "magneto.A.st19.trough.magnet_clamp",
+          "qty": "one set"
+        },
+        {
+          "buffer": "magneto.A.st19.trough.clamp_screw",
+          "qty": "one set"
+        }
+      ]
     },
     {
       "id": "magneto.A.st20",
@@ -715,6 +819,555 @@
       "capacity": {
         "param": "magneto.A.station.buffer_capacity"
       }
+    },
+    {
+      "id": "magneto.A.st02.tray.magnets",
+      "kind": "parts",
+      "part": "magnet tray (one set of 16 charged magnets)",
+      "capacity": {
+        "param": "magneto.both.stock.magnet_tray.station_capacity"
+      },
+      "initial": {
+        "param": "magneto.both.stock.magnet_tray.station_capacity"
+      },
+      "setsPerItem": {
+        "param": "magneto.both.stock.magnet_tray.sets_per_tray"
+      },
+      "basis": [
+        {
+          "param": "magneto.A.stock.magnet.supply_form"
+        },
+        {
+          "param": "magneto.both.stock.magnet.per_unit"
+        },
+        {
+          "param": "magneto.both.stock.magnet_tray.consumed_at"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st02.trough.magnet_bolt",
+      "kind": "parts",
+      "part": "magnet bolt",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_bolt.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st02.trough.magnet_bolt_washer",
+      "kind": "parts",
+      "part": "magnet bolt washer",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_bolt_washer.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st03.trough.magnet_bolt",
+      "kind": "parts",
+      "part": "magnet bolt",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_bolt.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st03.trough.magnet_bolt_washer",
+      "kind": "parts",
+      "part": "magnet bolt washer",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_bolt_washer.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st04.trough.magnet_bolt",
+      "kind": "parts",
+      "part": "magnet bolt",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_bolt.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st04.trough.magnet_bolt_washer",
+      "kind": "parts",
+      "part": "magnet bolt washer",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_bolt_washer.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st05.trough.magnet_bolt",
+      "kind": "parts",
+      "part": "magnet bolt",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_bolt.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st05.trough.magnet_bolt_washer",
+      "kind": "parts",
+      "part": "magnet bolt washer",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_bolt_washer.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st14.trough.magnet_support",
+      "kind": "parts",
+      "part": "magnet support",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_support.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st15.trough.magnet_support",
+      "kind": "parts",
+      "part": "magnet support",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_support.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st16.trough.magnet_clamp",
+      "kind": "parts",
+      "part": "magnet clamp",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_clamp.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st16.trough.clamp_screw",
+      "kind": "parts",
+      "part": "clamp screw",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.clamp_screw.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st17.trough.magnet_clamp",
+      "kind": "parts",
+      "part": "magnet clamp",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_clamp.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st17.trough.clamp_screw",
+      "kind": "parts",
+      "part": "clamp screw",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.clamp_screw.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st18.trough.magnet_clamp",
+      "kind": "parts",
+      "part": "magnet clamp",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_clamp.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st18.trough.clamp_screw",
+      "kind": "parts",
+      "part": "clamp screw",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.clamp_screw.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st19.trough.magnet_clamp",
+      "kind": "parts",
+      "part": "magnet clamp",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.magnet_clamp.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st19.trough.clamp_screw",
+      "kind": "parts",
+      "part": "clamp screw",
+      "capacity": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "initial": {
+        "param": "magneto.A.parts.bin_capacity_sets"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.compartments.rule"
+        },
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.A.stock.compartments.count"
+        },
+        {
+          "param": "magneto.A.parts.bin_layout"
+        },
+        {
+          "param": "magneto.both.stock.clamp_screw.per_unit"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.rack.finished",
+      "kind": "parts",
+      "part": "finished flywheel magneto",
+      "fill": "line_exit",
+      "capacity": {
+        "param": "magneto.A.stock.finished.rack_capacity"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.initial_fill"
+        },
+        {
+          "param": "magneto.both.stock.finished.destination"
+        }
+      ]
     }
   ],
   "supply": [
@@ -727,6 +1380,443 @@
       "batch": {
         "param": "magneto.A.flywheel_supply.batch"
       }
+    },
+    {
+      "id": "magneto.A.st02.tray.magnets.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st02.tray.magnets",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st02.trough.magnet_bolt.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st02.trough.magnet_bolt",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st02.trough.magnet_bolt_washer.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st02.trough.magnet_bolt_washer",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st03.trough.magnet_bolt.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st03.trough.magnet_bolt",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st03.trough.magnet_bolt_washer.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st03.trough.magnet_bolt_washer",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st04.trough.magnet_bolt.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st04.trough.magnet_bolt",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st04.trough.magnet_bolt_washer.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st04.trough.magnet_bolt_washer",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st05.trough.magnet_bolt.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st05.trough.magnet_bolt",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st05.trough.magnet_bolt_washer.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st05.trough.magnet_bolt_washer",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st14.trough.magnet_support.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st14.trough.magnet_support",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st15.trough.magnet_support.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st15.trough.magnet_support",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st16.trough.magnet_clamp.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st16.trough.magnet_clamp",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st16.trough.clamp_screw.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st16.trough.clamp_screw",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st17.trough.magnet_clamp.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st17.trough.magnet_clamp",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st17.trough.clamp_screw.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st17.trough.clamp_screw",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st18.trough.magnet_clamp.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st18.trough.magnet_clamp",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st18.trough.clamp_screw.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st18.trough.clamp_screw",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st19.trough.magnet_clamp.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st19.trough.magnet_clamp",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.st19.trough.clamp_screw.replenish",
+      "kind": "reorder",
+      "buffer": "magneto.A.st19.trough.clamp_screw",
+      "lot": {
+        "param": "magneto.both.stock.replenish.lot_sets"
+      },
+      "reorderPoint": {
+        "param": "magneto.both.stock.replenish.reorder_point_sets"
+      },
+      "deliveryDelay": {
+        "param": "magneto.both.stock.replenish.lead_time"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.replenish.by"
+        },
+        {
+          "param": "magneto.both.stock.replenish.priority_rule"
+        }
+      ]
+    },
+    {
+      "id": "magneto.A.rack.finished.removal",
+      "kind": "removal",
+      "buffer": "magneto.A.rack.finished",
+      "interval": {
+        "param": "magneto.both.stock.finished.removal_cycle"
+      },
+      "batch": {
+        "param": "magneto.both.stock.finished.removal_batch"
+      },
+      "basis": [
+        {
+          "param": "magneto.both.stock.finished.removal_by"
+        },
+        {
+          "param": "magneto.both.stock.finished.destination"
+        }
+      ]
     }
   ],
   "workerPools": [],

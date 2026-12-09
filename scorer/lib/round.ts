@@ -64,14 +64,38 @@ export function nextRound(qaDir: string): number {
   return max + 1;
 }
 
-export function gitInfo(root: string): { commit: string; dirty: boolean } {
+/** The scorer version the round header names (docs/interfaces/scorer.md). */
+export const SCORER_VERSION = "v0.4";
+
+/** Tracked files with modifications (staged or not), from `git status --porcelain` lines; untracked ("??") excluded. */
+export function modifiedTrackedFrom(porcelain: string): string[] {
+  return porcelain.split("\n").filter((l) => l.length > 3 && !l.startsWith("??") && !l.startsWith("!!")).map((l) => l.slice(3).trim());
+}
+
+export function gitInfo(root: string): { commit: string; dirty: boolean; modifiedTracked: string[] } {
   try {
     const commit = execSync("git rev-parse HEAD", { cwd: root, encoding: "utf8" }).trim();
-    const dirty = execSync("git status --porcelain", { cwd: root, encoding: "utf8" }).trim().length > 0;
-    return { commit, dirty };
+    const porcelain = execSync("git status --porcelain", { cwd: root, encoding: "utf8" });
+    return { commit, dirty: porcelain.trim().length > 0, modifiedTracked: modifiedTrackedFrom(porcelain) };
   } catch {
-    return { commit: "unknown (not a git checkout)", dirty: true };
+    return { commit: "unknown (not a git checkout)", dirty: true, modifiedTracked: ["(not a git checkout)"] };
   }
+}
+
+/**
+ * `--round` scores a commit, so the tracked tree must be that commit (QA round 05 N4.10). Untracked
+ * files (the critic's inputs, renders) are allowed; a modified tracked file refuses the round.
+ */
+export function assertRoundTree(git: { commit: string; modifiedTracked: string[] }): void {
+  if (git.modifiedTracked.length) {
+    throw new Error(`--round refuses a working tree with modified tracked files (it would label uncommitted work with ${git.commit.slice(0, 10)}): ${git.modifiedTracked.join(", ")}. Commit or stash them, then run the round.`);
+  }
+}
+
+/** Commit and clean-tree flag for a render sidecar (scorer/ui/render.ts). */
+export function renderBuildInfo(root: string): { commit: string; treeClean: boolean; modifiedTracked: string[] } {
+  const g = gitInfo(root);
+  return { commit: g.commit, treeClean: g.modifiedTracked.length === 0, modifiedTracked: g.modifiedTracked };
 }
 
 export function overall(checks: CheckResult[]): number {
@@ -88,7 +112,7 @@ export function summaryTable(checks: CheckResult[], leakage: { pass: boolean; hi
     "| # | Check | Score | Pass | Note |",
     "|---|---|---|---|---|",
     ...rows,
-    `| | **Overall (builders: mean of 1, 3-7; check 2 judge only)** | **${f1(overall(checks))}** | | |`,
+    `| | **Overall (builders: mean of 1, 3-7; check 2 judge only)** | **${f1(overall(checks))}** | | ${leakage.pass ? "" : "**includes check 7 at 0: the leakage scan FAILED (guardrail 1 gates check 7)**"} |`,
     `| | Leakage scan (part of check 7) | ${leakage.hits.length} hit(s) | ${leakage.pass ? "PASS" : "FAIL"} | ${leakage.allowed?.length ?? 0} allowlisted hit(s)${leakage.stale?.length ? `; ${leakage.stale.length} STALE allowlist entr${leakage.stale.length === 1 ? "y" : "ies"}` : ""} |`,
   ].join("\n");
 }
@@ -107,7 +131,7 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
   L.push(`- Date: ${date}`);
   L.push(`- Scope: ${ctx.scope}`);
   L.push(`- Seeds: ${ctx.seeds.join(", ")}; protocol: warm-up 1 shift from an empty line, then 1 measured shift of the state's sourced length (D006)`);
-  L.push(`- Written by \`npm run score${kind === "round" ? " -- --round" : ""}\` (scorer v0.2). This file is generated; the QA critic adds notes in a separate section or file.`);
+  L.push(`- Written by \`npm run score${kind === "round" ? " -- --round" : ""}\` (scorer ${SCORER_VERSION}). This file is generated; the QA critic adds notes in a separate section or file.`);
   if (diag) {
     const bad = diag.fitted.filter((f) => f.notConverged);
     if (bad.length) {
@@ -181,10 +205,10 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
   }
   const arms = (d3.scenarios as string[]).map((sid) => [sid, d3.perScenario[sid]?.bottleneck?.detail?.causalArm] as [string, Any]).filter(([, a]) => a);
   if (arms.length) {
-    L.push("Causal arm of the bottleneck subtest (QA round 04 C7): relieve the bottleneck the detector names (seed 1) and compare mean units per shift over all seeds (common random numbers). It counts as one more prediction on lines that are not transport-capped; a paced line whose mean output reaches 99 % of the chain's slot rate (shift x speed / pitch) is transport-capped and reported here only.", "");
-    L.push("| Scenario | Named bottleneck | Relief | Chain cap (units/shift) | Capped | Units/shift before | After relief | Raised | Counted |", "|---|---|---|---|---|---|---|---|---|");
+    L.push("Causal arm of the bottleneck subtest (QA round 04 C7): relieve the bottleneck the detector names (seed 1) and compare mean units per shift over all seeds (common random numbers). It counts as one more prediction on lines that are not transport-capped; a paced line whose mean output reaches 99 % of the chain's slot rate (shift x speed / pitch) is transport-capped and reported here only. v0.4 (QA round 05 N4.7): \"raised\" needs a gain above run-to-run noise, the larger seed-to-seed standard deviation of units per shift of the base and the relieved runs.", "");
+    L.push("| Scenario | Named bottleneck | Relief | Chain cap (units/shift) | Capped | Units/shift before | After relief | Gain | Noise threshold (seed SD) | Raised | Counted |", "|---|---|---|---|---|---|---|---|---|---|---|");
     for (const [sid, a] of arms) {
-      L.push(`| ${sid} | ${a.named ?? "none"} (${a.kind}) | ${a.relief} | ${a.capUnitsPerShift === null ? "no chain" : `${f1(a.capUnitsPerShift)} (${a.capTransport})`} | ${a.capped ? "yes" : "no"} | ${f1(a.baseUnitsMean, 2)} | ${f1(a.relievedUnitsMean, 2)} | ${a.raised === null ? "n/a" : a.raised ? "yes" : "NO"} | ${a.counted ? "yes" : "no (reported separately)"} |`);
+      L.push(`| ${sid} | ${a.named ?? "none"} (${a.kind}) | ${a.relief} | ${a.capUnitsPerShift === null ? "no chain" : `${f1(a.capUnitsPerShift)} (${a.capTransport})`} | ${a.capped ? "yes" : "no"} | ${f1(a.baseUnitsMean, 2)} | ${f1(a.relievedUnitsMean, 2)} | ${f1(a.gain, 2)} | ${f1(a.noiseThreshold, 2)} | ${a.raised === null ? "n/a" : a.raised ? "yes" : "NO"} | ${a.counted ? "yes" : "no (reported separately)"} |`);
     }
     L.push("");
   }
@@ -199,7 +223,7 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
 
   // ---- check 7
   L.push("## Check 7: sourcing", "");
-  L.push(`Items passing: ${d7.items.passed} of ${d7.items.total} (score ${f1(c7.score)}; pass only at 100 %).`);
+  L.push(`Items passing: ${d7.items.passed} of ${d7.items.total} (item score ${f1(d7.itemScore ?? c7.score)}; pass only at 100 % and a clean leakage scan). ${d7.leakageGate && !d7.leakageGate.pass ? `**Check 7 score ${f1(c7.score)}: capped at 0 because the leakage scan fails (guardrail 1 gates check 7).**` : `Check 7 score ${f1(c7.score)}.`}`);
   L.push(`- Parameter references in scenarios: ${d7.scenarioRefs.resolved} of ${d7.scenarioRefs.total} resolve to a sourced or estimated value with a known source.`);
   L.push(`- Table entries with a value: ${d7.tableSources.resolved} of ${d7.tableSources.total} name a source id that resolves in docs/sources.md (${d7.sourceIdsKnown} source ids known).`);
   L.push(`- D-entries classified as source conflicts: ${(d7.conflictEntries as Any[]).map((c) => `${c.id} (${c.sources.join(", ")}: ${c.ok ? "names two or more" : "FAILS"})`).join("; ") || "none"}.`);

@@ -4,6 +4,46 @@ Status: v0.4 (2026-12-09; v0.3 and v0.2 Phase 2, v0.1 Phase 1). Owner: chief arc
 Change it only through the lead. Consumers: scorer (Node), Web Worker host (browser), 3D
 world, UI.
 
+## Proposed v0.5: line-side stocks (implemented by the sim engineer; pending the lead's acceptance)
+
+Implemented in `sim/src` for `magneto_stocks.json` (accepted in D013); every addition is
+optional in a scenario, so scenarios without stocks run exactly as before (magneto base KPIs
+identical, seeds 1-10).
+
+Scenario:
+- Parts buffer `"fill": "line_exit"` (a finished rack): no `initial` (starts empty), filled only
+  by the line exit. A transport's `"exit": {"buffer": id, "whenFull": {"param"}}` names it;
+  `whenFull` must be a parameter valued `"yes"` (the line holds the unit: hand slide, the last
+  man is blocked; paced chain, the chain stops). Not on a bench or a chain with a repair station.
+- A buffer is counted in sets when its capacity parameter's unit names sets ("flywheel sets per
+  compartment", new count unit) or it has `"setsPerItem": {"param"}`; a station's
+  `consumes` entry may then say `"qty": "one set"` (what one unit takes from it).
+- `supply[].kind`: `"periodic"` (default, as before), `"reorder"` (`lot`, `reorderPoint`,
+  `deliveryDelay`; continuous review: when stock + on order <= reorder point a lot is ordered
+  and arrives after the delay; in sets for a set-counted buffer) or `"removal"` (`interval`,
+  `batch`; takes up to batch out of a line-exit buffer). One supply per buffer.
+- `basis: [{"param"}]` on buffers, supplies, stations, consumes entries and exits: parameters
+  (text included) that state the structural choice; resolved and counted in paramRefs.
+
+Runtime: `setSupply` takes `batch` (the lot), `reorderPoint`, `deliveryDelayS` on a reorder
+supply (and refuses `intervalS`); `intervalS`/`batch` on periodic and removal supplies.
+`setBufferCapacity` below the stock of a parts buffer sends the surplus back (`part.return`,
+ledger `returned`). Events: `part.order` (part, qty, at, supply, dueAt); `part.return` (part,
+qty, at); `part.arrive` gains `unit` for a finished unit entering the rack; `part.consume` gains
+`by` (supply id) for a removal. `transport.state` reasons include `"exit:<unit>"`.
+
+KPI report: `conservation.parts[].returned`; `waitPartMin` (worker-minutes waiting for a part,
+all stations); `stocks[]` per parts buffer (role, consuming stations, capacity, level, level
+mean / min / max, empty and full shares, arrived and consumed in the window, `waitMin`
+holder-minutes waiting on it, supply totals). `transports[].stoppedShare` includes stops for a
+full exit; `stops` still counts line_stop holds only.
+
+Views: `layout().buffers[]` gains `role` (`line_entry`, `station_stock`, `line_exit`, `parts`,
+`wip`), `stations` (consumers) and `transport`; `view().buffers[]` gains `role`, `fill`
+(level / capacity), `waiting` and `supply {id, kind, onOrder}`; `view().transports[].stoppedBy[]`
+gains `reason` (`line_stop` | `exit_full`; `station` is null for `exit_full`). Snapshot state
+schema `simstate/0.3` (a v0.4 snapshot is refused by restore()).
+
 ## Changes since v0.3 (read this first if you build against v0.3)
 
 Breaking:

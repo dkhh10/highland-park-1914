@@ -33,7 +33,7 @@ function ledger(k: KpiReport): string[] {
   const c = k.conservation;
   const bad: string[] = [];
   if (c.unitsCreated !== c.unitsCompleted + c.unitsInProcess) bad.push(`units ${c.unitsCreated} != ${c.unitsCompleted} + ${c.unitsInProcess}`);
-  for (const p of c.parts) if (p.arrived !== p.consumed + p.inBuffers || p.inBuffers < 0) bad.push(`part ${p.part}`);
+  for (const p of c.parts) if (p.arrived !== p.consumed + p.returned + p.inBuffers || p.inBuffers < 0 || p.returned < 0) bad.push(`part ${p.part}`);
   if (c.workers.created !== c.workers.assigned + c.workers.reserve) bad.push(`workers ${c.workers.created} != ${c.workers.assigned} + ${c.workers.reserve}`);
   return bad;
 }
