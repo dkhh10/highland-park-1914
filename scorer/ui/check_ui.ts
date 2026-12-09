@@ -425,7 +425,8 @@ try {
 
   await cap("C4d", "What-if: buffer size", async (c) => {
     await clearWhatIf(page);
-    const r = await whatIfWithin2Min(page, T0, () => setCtl(page, "whatif-buffer", "magneto.B.buf.flywheel", 5));
+    // Sim v0.5 line-side stock: a trough of capacity 0 holds no bolts, so station s01 waits for parts (flow KPIs move, not only ledger rows).
+    const r = await whatIfWithin2Min(page, T0, () => setCtl(page, "whatif-buffer", "magneto.B.s01.trough.magnet_bolt", 0));
     check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? "ok");
     check(c, "simulation state diverges from the no-change run", r.hashBase !== r.hashAfter, `${r.hashBase} vs ${r.hashAfter}`);
     // Checklist 5: the KPI panel reflects the change within 2 simulated minutes (QA round 04, C3 of the critic's notes).
@@ -436,7 +437,27 @@ try {
 
   await cap("C4e", "What-if: parts delivery", async (c) => {
     await clearWhatIf(page);
-    const r = await whatIfWithin2Min(page, T0, () => setCtl(page, "whatif-supply", "magneto.B.supply.flywheel", 0));
+    // Sim v0.5 reorder supply: the delivery delay only bites while a stock is empty and on order.
+    // Set-up (in both runs, before t0): the s01 magnet tray reorders only when empty (reorder point 0);
+    // run until the tray is nearly empty; then t0 = now and the change is the delivery delay (30 s).
+    const TRAY = "magneto.B.s01.tray.magnets";
+    const SUP = `${TRAY}.replenish`;
+    const setSupply = async (field: string, v: number) => {
+      await page.selectOption('[data-testid="whatif-supply-target"]', SUP);
+      await page.selectOption('[data-testid="whatif-supply-field"]', field);
+      await page.fill('[data-testid="whatif-supply-value"]', String(v));
+      await page.click('[data-testid="whatif-supply-apply"]');
+    };
+    await scrub(page, T0);
+    await setSupply("reorderPoint", 0);
+    await idle(page);
+    const trayLevel = async () => ((await hp(page, (h) => h.kpis().report?.stocks?.find((s: any) => s.buffer === "magneto.B.s01.tray.magnets")?.level ?? -1)) as number);
+    for (let i = 0; i < 40 && (await trayLevel()) > 12; i++) await runTo(page, ((await hp(page, (h) => h.simNow())) as number) + 4 * 60000);
+    for (let i = 0; i < 12 && (await trayLevel()) > 3; i++) await stepMinutes(page, 1);
+    const t0e = (await hp(page, (h) => h.simNow())) as number;
+    const lvl0 = await trayLevel();
+    const r = await whatIfWithin2Min(page, t0e, () => setSupply("deliveryDelayS", 30));
+    check(c, "set-up: tray nearly empty at t0", lvl0 >= 0 && lvl0 <= 3, `tray level ${lvl0} at t0 = ${(t0e / 60000).toFixed(1)} min`);
     check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? "ok");
     check(c, "simulation state diverges from the no-change run", r.hashBase !== r.hashAfter, `${r.hashBase} vs ${r.hashAfter}`);
     check(c, "KPI panel differs from the no-change run after 2 min", r.changed.length > 0, r.changed.length ? `changed: ${r.changed.slice(0, 6).join(", ")}` : "no panel figure changed within 2 simulated minutes");

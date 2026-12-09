@@ -5,7 +5,7 @@
 import type { KpiReport } from "../../sim/src/index";
 import type { Actions } from "./actions";
 import type { SimDriver } from "./simdriver";
-import { S, getState, type UiState } from "./store";
+import { S, live, getState, type UiState } from "./store";
 import { prof, type FrameStats } from "../../world/src/perf";
 
 export interface Health {
@@ -24,7 +24,7 @@ export interface HpApi {
   whenIdle(timeoutMs?: number): Promise<void>;
   simNow(): number;
   kpis(): { report: KpiReport | null; window: KpiReport | null };
-  pick(kind: "station" | "worker" | "unit" | "transport" | "buffer", id: string): void;
+  pick(kind: "station" | "worker" | "unit" | "transport" | "buffer" | "background", id: string): void;
   teleport(position: [number, number, number], yaw: number, pitch: number): void;
   frameTimes(): number[];
   /** CPU ms of the last 600 frame callbacks (not part of ui_state §7; for check 6). */
@@ -37,6 +37,8 @@ export interface HpApi {
   render(): { drawCalls: number; triangles: number; backend: string; tier: string };
   timing(): { navToReadyMs: number | null; navToFirstFrameMs: number | null; navToWorldBuiltMs: number | null };
   scene(): unknown;
+  /** Camera-pass draw calls and triangles grouped by set name (World.drawList; budget diagnosis). */
+  drawList(): Record<string, { calls: number; triangles: number }>;
   pointerLocked(): boolean;
   /** The rig's live pose (not the 150 ms store copy) and, for a matched camera, the pose its file prescribes. */
   cameraPose(): CameraPoseInfo;
@@ -71,6 +73,9 @@ export function installHooks(deps: {
   renderInfo: () => { drawCalls: number; triangles: number };
   timing: { readyMs: number | null; firstFrameMs: number | null; builtMs: number | null };
   scene: () => unknown;
+  /** Sim time of the view the world last drew (World.lastViewTime). */
+  drawnViewT: () => number;
+  drawList: () => Record<string, { calls: number; triangles: number }>;
   cameraPose: () => CameraPoseInfo;
   setPoseFov: (position: [number, number, number], yaw: number, pitch: number, hfovDeg: number) => void;
   lighting: () => unknown;
@@ -96,9 +101,20 @@ export function installHooks(deps: {
     getState: () => JSON.parse(JSON.stringify(getState())) as UiState,
     whenIdle(timeoutMs = 30000) {
       const t0 = performance.now();
+      let idleAt: number | null = null;
       return new Promise<void>((resolve, reject) => {
         const poll = () => {
-          if (S.load.value.phase === "ready" && deps.driver.idle) return resolve();
+          // Idle = the driver queue is empty AND the world has drawn the view of the driver's tick
+          // AND the KPI report is of that same tick (C1a: scene() and the report compared on one
+          // tick). The sync wait is capped at 3 s after idle (no frames in a hidden tab).
+          if (S.load.value.phase === "ready" && deps.driver.idle) {
+            const vt = live.view.value?.t;
+            const rep = S.kpi.value.report;
+            const synced = vt === undefined || (deps.drawnViewT() === vt && (!rep || rep.windowMs[1] === vt));
+            if (synced) return resolve();
+            idleAt ??= performance.now();
+            if (performance.now() - idleAt > 3000) return resolve();
+          } else idleAt = null;
           if (performance.now() - t0 > timeoutMs) return reject(new Error(`whenIdle: timeout after ${timeoutMs} ms (queue ${deps.driver.queueLength})`));
           setTimeout(poll, 10);
         };
@@ -118,6 +134,7 @@ export function installHooks(deps: {
     render: () => ({ ...deps.renderInfo(), backend: S.quality.value.renderer, tier: S.quality.value.tier }),
     timing: () => ({ navToReadyMs: deps.timing.readyMs, navToFirstFrameMs: deps.timing.firstFrameMs, navToWorldBuiltMs: deps.timing.builtMs }),
     scene: () => JSON.parse(JSON.stringify(deps.scene())) as unknown,
+    drawList: () => deps.drawList(),
     pointerLocked: () => document.pointerLockElement !== null,
     cameraPose: () => JSON.parse(JSON.stringify(deps.cameraPose())) as CameraPoseInfo,
     setPoseFov: deps.setPoseFov,

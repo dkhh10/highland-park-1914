@@ -28,7 +28,7 @@ import variantsRaw from "../../assets/char/char.worker.variants.json";
 import animMapRaw from "../layout/anim_map.json";
 import { decodeWorker, type VariantTables, type WorkerLook } from "./workerVariant";
 import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
-import { gltfName, loadAsset, piecesAt, type LoadedAsset } from "./assets";
+import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
 import { clothingAlbedoMax } from "./lit/litConstants";
 import { prof } from "./perf";
 
@@ -45,6 +45,7 @@ const nearUrls = import.meta.glob(["../../assets/char/char.worker.b*.glb", "!../
 const boneUrls = import.meta.glob("../../assets/char/vat/*.bones.bin", { query: "?url", import: "default", eager: true }) as Record<string, string>;
 const urlEnding = (urls: Record<string, string>, tail: string) => Object.entries(urls).find(([k]) => k.endsWith(tail))?.[1] ?? null;
 
+const MANIFEST_IDS = new Set(MANIFEST.map((e) => e.id));
 const N_REGIONS = 16;
 const LOOK_W = N_REGIONS + 16; // 16 region colours, then one flag texel per piece (up to 16)
 const LOOK_ROWS = 1024;
@@ -57,6 +58,50 @@ export interface CrowdWorker {
   yaw: number;
   /** Flow direction of his line (world XZ), for mirroring flow-dependent clips. */
   flow: [number, number];
+  /**
+   * Background layer man (D014, not simulated): body given by the placement (not the id hash),
+   * one looping idle-safe clip on the decorative clock with a phase offset. Always drawn in the
+   * far (instanced) crowd and counted there; never a near rig, never a proxy.
+   */
+  fixed?: { clip: string; phaseS: number; body: string };
+  /**
+   * Posture variant (D015 depth stagger, world/layout/crowd_stagger.json): pattern[i mod 4] of his
+   * station index on the line; absent = the hash rule of char.worker.anim.json `clipVariants`.
+   */
+  variant?: string;
+}
+
+function fnv1a32(s: string): number {
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(s)) {
+    h ^= b;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function fmix32(h: number): number {
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b) >>> 0;
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35) >>> 0;
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+const VARIANT_NAMES = ["v0", "v1", "v2"];
+/** char.worker.anim.json clipVariants rule for a man with no station index: v = [v0,v1,v2][floor(u*3)], u = fmix32(fnv1a32(id) ^ 0x7F4A7C15) / 2^32. */
+export function hashVariant(workerId: string): string {
+  const u = fmix32((fnv1a32(workerId) ^ 0x7f4a7c15) >>> 0) / 4294967296;
+  return VARIANT_NAMES[Math.min(2, Math.floor(u * 3))];
+}
+
+type BodyVariants = Record<string, Record<string, string>>;
+/** The clip a body plays for `clip` in posture variant `v` (bodies.<b>.clipVariants), else the clip itself. */
+export function variantClip(bodyId: string, clip: string, v: string): string {
+  const cv = (CLIPS.bodies[bodyId] as unknown as { clipVariants?: BodyVariants } | undefined)?.clipVariants;
+  const name = cv?.[clip]?.[v];
+  return name && CLIPS.clips[name] && CLIPS.bodies[bodyId].bones.clips[name] ? name : clip;
 }
 
 interface Body {
@@ -91,6 +136,7 @@ interface NearMan {
   propHolder: THREE.Group;
   propId: string | null;
   inUse: boolean;
+  mirrored: boolean;
 }
 
 function halfToFloat(h: number): number {
@@ -100,6 +146,24 @@ function halfToFloat(h: number): number {
   if (e === 0) return (s ? -1 : 1) * Math.pow(2, -14) * (f / 1024);
   if (e === 0x1f) return f ? NaN : (s ? -1 : 1) * Infinity;
   return (s ? -1 : 1) * Math.pow(2, e - 15) * (1 + f / 1024);
+}
+
+/**
+ * Clip choice of a background-layer man (D014): his placement's looping clip on the decorative
+ * clock (stops while paused) with his phase offset; the fixed pose of world_scene §7 above 200x.
+ */
+function fixedClip(f: { clip: string; phaseS: number }, mode: "clip" | "pooled" | "pose", wallS: number): ClipChoice {
+  let name = f.clip;
+  let clip = CLIPS.clips[name];
+  let gap: string | null = null;
+  if (!clip || !clip.loop) {
+    gap = `background clip ${name} ${clip ? "does not loop" : "not in the catalogue"}: idle.stand`;
+    name = "idle.stand";
+    clip = CLIPS.clips[name];
+  }
+  const t = mode === "pose" ? clip.duration_s * 0.5 : (wallS + f.phaseS) % clip.duration_s;
+  const prop = clip.prop && clip.prop !== "unit" && clip.prop !== "part" ? clip.prop : null;
+  return { clip: name, t, prop, toolPart: null, propShown: !!prop && clip.propVisible.some(([a, b]) => t >= a && t <= b), flowDependent: false, rate: 1, clamped: false, op: null, gap };
 }
 
 /** Region colour and piece visibility for a look row; shared by the near and far materials. */
@@ -112,12 +176,17 @@ const L: Record<string, (...a: any[]) => N> = { attribute, float, int, ivec2, mi
 const posL = positionLocal as N;
 const norL = normalLocal as N;
 
-function lookNodes(look: THREE.DataTexture, row: N): { colour: N; shown: N } {
+function lookNodes(look: THREE.DataTexture, row: N, packedWear: boolean): { colour: N; shown: N } {
   const r = L.int(row);
   // Per vertex, then interpolated: a per-fragment floor(uv.x * 16) across a triangle spanning two
   // regions (neck 12 -> skin_head 0) walks through every region in between (dark rings).
   const region = L.int(L.uv().x.mul(N_REGIONS).floor());
-  const colour = L.vertexStage(L.textureLoad(look, L.ivec2(region, r)).rgb);
+  // Wear and grime per vertex (crowd builder, char_mh_build.py _wear: COLOR_0.a, 1 = clean down
+  // to 0.55) multiplies the region colour, near and far alike. The far crowd carries it in uv1.x
+  // (makeFar): a ninth vertex buffer (colour + instance matrix + anim) exceeds the 8 that WebGPU
+  // guarantees (mobile devices: pipeline creation fails).
+  const wear = packedWear ? L.uv(1).x : L.attribute("color", "vec4").w;
+  const colour = L.vertexStage(L.textureLoad(look, L.ivec2(region, r)).rgb.mul(wear));
   const piece = L.int(L.uv(1).y.add(0.5));
   const shown = L.textureLoad(look, L.ivec2(piece.add(N_REGIONS), r)).r;
   return { colour, shown };
@@ -148,7 +217,7 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.roughness = 0.88;
     this.metalness = 0;
     this.animNode = L.instancedDynamicBufferAttribute(anim, "vec4");
-    const { colour, shown } = lookNodes(look, this.animNode.w);
+    const { colour, shown } = lookNodes(look, this.animNode.w, true);
     this.colorNode = colour;
     this.aoNode = bakedAO();
     this.shownNode = shown;
@@ -182,15 +251,19 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   }
 }
 
-/** Near material: three's own skinning (SkinnedMesh), colours from the look row uniform. */
+/**
+ * Near material: three's own skinning (SkinnedMesh), colours from the look row. One material for
+ * every near man (row per object: mesh.userData.lookRow, read at draw time), so a man added to the
+ * pool mid-tour needs no new pipeline (colour or shadow pass).
+ */
 class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
-  readonly row: N = L.uniform(0);
+  readonly row: N = L.uniform(0).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => (object?.userData.lookRow as number | undefined) ?? 0);
   private readonly shown: N;
   constructor(look: THREE.DataTexture) {
     super();
     this.roughness = 0.85;
     this.metalness = 0;
-    const { colour, shown } = lookNodes(look, this.row);
+    const { colour, shown } = lookNodes(look, this.row, false);
     this.colorNode = colour;
     this.aoNode = bakedAO();
     this.shown = shown;
@@ -211,6 +284,11 @@ export interface CrowdStats {
   bodiesFailed: string[];
   clips: Record<string, number>;
   clamped: number;
+  /** Background-layer men drawn this frame (in `far`) and those waiting for their body. */
+  background: number;
+  backgroundPending: number;
+  /** Men playing a suffixed posture-variant clip this frame, by suffix (the unsuffixed clip is the body's own variant). */
+  variants: Record<string, number>;
   gaps: string[];
   loadLog: { body: string; ms: number; bytes: number }[];
 }
@@ -223,12 +301,13 @@ export class Crowd {
   private readonly looks = new Map<string, WorkerLook>();
   private readonly bodies: Record<string, Body> = {};
   private loading: Promise<void> | null = null;
+  private nearMat: NearCrowdMaterial | null = null;
   private loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); // worker glbs are Meshopt-packed (pack_char.ts)
   private tools: Record<string, { set: THREE.Group; asset: LoadedAsset | null; far: THREE.InstancedMesh[]; count: number; pieces: { geometry: THREE.BufferGeometry; material: THREE.Material; local: THREE.Matrix4 }[] }> = {};
   private toolErrors: string[] = [];
   /** Workers drawn as proxies this frame (their body is not loaded yet, or failed). */
   proxyIds: string[] = [];
-  stats: CrowdStats = { near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, gaps: [], loadLog: [] };
+  stats: CrowdStats = { near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundPending: 0, variants: {}, gaps: [], loadLog: [] };
   maxNear = 24;
   nearDistM = 12;
   /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
@@ -315,6 +394,23 @@ export class Crowd {
       const id = prop ? this.propAssetFor(prop, name) : null;
       if (id) out.add(id);
     }
+    // Tools and parts the operation rules put in the hand (anim_map.json `tool` / `prop`, e.g.
+    // part.magnet.v): created at load so their meshes join the warm-up (else first use mid-tour
+    // builds their pipelines).
+    const walk = (o: unknown, clip: string): void => {
+      if (Array.isArray(o)) for (const x of o) walk(x, clip);
+      else if (o && typeof o === "object") {
+        const r = o as Record<string, unknown>;
+        const c = typeof r.clip === "string" ? r.clip : clip;
+        for (const k of ["tool", "prop"]) {
+          const v = r[k];
+          const id = typeof v === "string" ? this.propAssetFor(v, c) : null;
+          if (id && MANIFEST_IDS.has(id)) out.add(id);
+        }
+        for (const v of Object.values(r)) walk(v, c);
+      }
+    };
+    walk(ANIM_MAP, "");
     return [...out];
   }
 
@@ -376,17 +472,21 @@ export class Crowd {
       body.ms = performance.now() - t0;
       body.ready = true;
       this.bodies[id] = body;
-      // Warm-up: both far sets and one near man (its lod0 skinned meshes) per body.
+      // Warm-up: both far sets and two near men per body, one plain and one mirrored (a mirrored
+      // mesh needs its own pipeline: front face clockwise).
       const group: THREE.Object3D[] = [body.far[0].mesh, body.far[1].mesh];
-      const man = this.nearMan(body);
-      // Drawn 1 km below the floor until update() first places him (an unused man is hidden).
-      man.root.matrixAutoUpdate = false;
-      man.root.matrix.makeTranslation(0, -1000, 0);
-      man.root.matrixWorldNeedsUpdate = true;
-      man.root.visible = false;
-      man.root.traverse((o) => {
-        if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name.endsWith("_lod0")) group.push(o);
-      });
+      for (const mirrored of [false, true]) {
+        const man = this.nearMan(body, mirrored);
+        // Drawn 1 km below the floor until update() first places him (an unused man is hidden).
+        man.root.matrixAutoUpdate = false;
+        man.root.matrix.makeTranslation(0, -1000, 0);
+        if (mirrored) man.root.matrix.scale(this.s.set(-1, 1, 1));
+        man.root.matrixWorldNeedsUpdate = true;
+        man.root.visible = false;
+        man.root.traverse((o) => {
+          if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name.endsWith("_lod0")) group.push(o);
+        });
+      }
       this.warmList.push(group);
       this.stats.loadLog.push({ body: id, ms: Math.round(body.ms), bytes: body.bytes });
     } catch (e) {
@@ -399,6 +499,18 @@ export class Crowd {
     for (const k of ["position", "normal", "uv", "uv1", "skinIndex", "skinWeight"]) {
       const a = src.getAttribute(k);
       if (a) g.setAttribute(k, a);
+    }
+    // uv1 = (wear = COLOR_0.a, piece): the wear rides in uv1.x (unused by the look), keeping the far
+    // crowd at 8 vertex buffers with the instance matrix and the anim attribute.
+    const col = src.getAttribute("color");
+    const u1 = src.getAttribute("uv1");
+    if (u1) {
+      const packed = new Float32Array(u1.count * 2);
+      for (let i = 0; i < u1.count; i++) {
+        packed[i * 2] = col && col.itemSize >= 4 ? col.getW(i) : 1;
+        packed[i * 2 + 1] = u1.getY(i);
+      }
+      g.setAttribute("uv1", new THREE.BufferAttribute(packed, 2));
     }
     const idx = src.getIndex();
     if (idx) {
@@ -423,13 +535,20 @@ export class Crowd {
     return { mesh, anim, count: 0 };
   }
 
-  private nearMan(body: Body): NearMan {
-    const free = body.nearPool.find((n) => !n.inUse);
+  /**
+   * A near man from the body's pool. Plain and mirrored men are separate pools: a man never flips
+   * between the two, because three keeps one pipeline per draw and a flip of the front face drops
+   * the old pipeline (when no other draw uses it) and compiles a new one mid-frame (the mid-tour
+   * pipelines of the performance block).
+   */
+  private nearMan(body: Body, mirrored: boolean): NearMan {
+    const free = body.nearPool.find((n) => !n.inUse && n.mirrored === mirrored);
     if (free) return free;
     prof.add("new.nearMan", 1);
     const root = cloneSkinned(body.scene);
     root.name = `crowd.near.${body.id}.${body.nearPool.length}`;
-    const mat = new NearCrowdMaterial(this.look);
+    const mat = (this.nearMat ??= new NearCrowdMaterial(this.look));
+    const lodMeshes: THREE.Object3D[] = [];
     let propBone: THREE.Object3D | null = null;
     const propName = gltfName(`char.worker.${body.id}/prop`);
     root.traverse((o) => {
@@ -439,6 +558,8 @@ export class Crowd {
       const keep = o.name.endsWith("_lod0");
       m.visible = keep;
       if (keep) {
+        lodMeshes.push(m);
+        m.userData.lookRow = 0;
         m.material = mat;
         m.castShadow = this.castShadowNear;
         m.receiveShadow = true;
@@ -448,7 +569,15 @@ export class Crowd {
     const propHolder = new THREE.Group();
     propHolder.name = "prop";
     (propBone as THREE.Object3D | null)?.add(propHolder);
-    const man: NearMan = { root, mixer: new THREE.AnimationMixer(root), actions: {}, current: null, lookRow: mat.row as unknown as { value: number }, propBone, propHolder, propId: null, inUse: false };
+    const lookRow = {
+      set value(r: number) {
+        for (const m of lodMeshes) m.userData.lookRow = r;
+      },
+      get value() {
+        return (lodMeshes[0]?.userData.lookRow as number | undefined) ?? 0;
+      },
+    };
+    const man: NearMan = { root, mixer: new THREE.AnimationMixer(root), actions: {}, current: null, lookRow, propBone, propHolder, propId: null, inUse: false, mirrored };
     this.group.add(root);
     body.nearPool.push(man);
     return man;
@@ -478,15 +607,19 @@ export class Crowd {
       }
       // Near-camera tool meshes (setNearProp: plain meshes of lod0, casting): one hidden template
       // per piece, only for the warm-up, so a man picking up the tool costs no node build.
+      // Plain and mirrored (a tool in a mirrored man's hand draws with the other front face).
       for (const p of piecesAt(a, 0)) {
-        const m = new THREE.Mesh(p.geometry, p.material);
-        m.name = `crowd.tool.${propId}.warm`;
-        m.castShadow = true;
-        m.visible = false;
-        m.frustumCulled = false;
-        m.position.y = -1000; // drawn only by the warm-up, below the floor
-        t.set.add(m);
-        group.push(m);
+        for (const sx of [1, -1]) {
+          const m = new THREE.Mesh(p.geometry, p.material);
+          m.name = `crowd.tool.${propId}.warm${sx < 0 ? ".mirrored" : ""}`;
+          m.castShadow = true;
+          m.visible = false;
+          m.frustumCulled = false;
+          m.position.y = -1000; // drawn only by the warm-up, below the floor
+          m.scale.x = sx;
+          t.set.add(m);
+          group.push(m);
+        }
       }
       this.warmList.push(group);
     });
@@ -521,7 +654,7 @@ export class Crowd {
    * Returns the ids drawn as proxies (body not ready).
    */
   update(list: CrowdWorker[], T: number, mode: "clip" | "pooled" | "pose", wallS: number, camera: THREE.Camera): void {
-    const st: CrowdStats = { ...this.stats, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, gaps: [], bodiesReady: Object.keys(this.bodies), bodiesFailed: this.stats.bodiesFailed };
+    const st: CrowdStats = { ...this.stats, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundPending: 0, variants: {}, gaps: [], bodiesReady: Object.keys(this.bodies), bodiesFailed: this.stats.bodiesFailed };
     this.proxyIds = [];
     for (const b of Object.values(this.bodies)) {
       for (const f of b.far) f.count = 0;
@@ -536,13 +669,24 @@ export class Crowd {
     const gaps = new Set<string>();
     for (const { x, d } of ranked) {
       const look = this.lookOf(x.w.id);
-      const body = this.bodies[look.body];
+      const body = this.bodies[x.fixed?.body ?? look.body];
       if (!body?.ready) {
-        this.proxyIds.push(x.w.id);
+        if (x.fixed) st.backgroundPending++;
+        else this.proxyIds.push(x.w.id);
         continue;
       }
-      const choice = chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS);
+      let choice = x.fixed ? fixedClip(x.fixed, mode, wallS) : chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS);
       if (!choice) continue;
+      if (!x.fixed) {
+        // Posture variant: the offset and turn are in the clip; the root is not moved or turned.
+        const vc = variantClip(body.id, choice.clip, x.variant ?? hashVariant(x.w.id));
+        if (vc !== choice.clip) {
+          const dBase = CLIPS.clips[choice.clip].duration_s;
+          const dVar = CLIPS.clips[vc].duration_s;
+          choice = { ...choice, clip: vc, t: Math.abs(dBase - dVar) < 1e-6 ? choice.t : (choice.t / Math.max(1e-6, dBase)) * dVar };
+          st.variants[vc.slice(-2)] = (st.variants[vc.slice(-2)] ?? 0) + 1;
+        }
+      }
       if (choice.gap) gaps.add(choice.gap);
       st.clips[choice.clip] = (st.clips[choice.clip] ?? 0) + 1;
       if (choice.clamped) st.clamped++;
@@ -552,9 +696,9 @@ export class Crowd {
       this.q.setFromAxisAngle(this.axisY, x.yaw);
       this.mtmp.compose(this.v.set(x.pos[0], x.pos[1], x.pos[2]), this.q, this.s.set(mirror ? -1 : 1, 1, 1));
       const propAsset = choice.prop && choice.propShown ? this.propAssetFor(choice.prop, choice.clip) : null;
-      if (nNear < this.maxNear && d <= this.nearDistM) {
+      if (!x.fixed && nNear < this.maxNear && d <= this.nearDistM) {
         nNear++;
-        const man = this.nearMan(body);
+        const man = this.nearMan(body, mirror);
         man.inUse = true;
         man.root.visible = true;
         man.root.matrixAutoUpdate = false;
@@ -587,6 +731,7 @@ export class Crowd {
       const r = this.bodyRows(body, choice);
       set.anim.setXYZW(i, r.a, r.b, r.bl, row);
       st.far++;
+      if (x.fixed) st.background++;
       if (propAsset && this.farTools) {
         const t = this.toolSet(propAsset);
         if (t.far.length && t.count < 64) {

@@ -4,7 +4,7 @@
 
 import type { AddSegmentCommand, Command } from "../../sim/src/index";
 import type { SimDriver } from "./simdriver";
-import { S, notify, type CameraMode, type Heatmap, type StateId, type Tier } from "./store";
+import { S, notify, type CameraMode, type Heatmap, type SelectionKind, type StateId, type Tier } from "./store";
 import { SLICES, scenarioFor } from "./data/scenarios";
 
 export const SPEED_PRESETS = [1, 10, 60, 200, 1000];
@@ -16,6 +16,7 @@ export interface WorldPort {
   setTier(tier: Tier): void;
   setPhoto(on: boolean): void;
   setPhotoFlash(on: boolean): boolean;
+  setBackground(on: boolean): void;
 }
 
 export type WhatIfResult = { ok: true } | { ok: false; error: string };
@@ -32,19 +33,20 @@ export interface Actions {
   reset(): Promise<void>;
   setCamera(mode: CameraMode, id?: string): void;
   teleport(position: [number, number, number], yaw: number, pitch: number): void;
-  select(kind: "station" | "worker" | "unit" | "transport" | "buffer", id: string): void;
+  select(kind: SelectionKind, id: string): void;
   clearSelection(): void;
   setWorkers(stationId: string, n: number): Promise<WhatIfResult>;
   setOpTimeFactor(opId: string, f: number): Promise<WhatIfResult>;
   setLineSpeed(transportId: string, v: number, unit?: string): Promise<WhatIfResult>;
   setBufferCapacity(bufferId: string, n: number): Promise<WhatIfResult>;
-  setSupply(supplyId: string, spec: { intervalS?: number; batch?: number }): Promise<WhatIfResult>;
+  /** Periodic and removal supplies: intervalS, batch; reorder supplies (sim v0.5): batch (the lot), reorderPoint, deliveryDelayS. */
+  setSupply(supplyId: string, spec: { intervalS?: number; batch?: number; reorderPoint?: number; deliveryDelayS?: number }): Promise<WhatIfResult>;
   /** sim_api v0.4 §3a: the command without its type (transport, after, length + unit or places, stations, id). */
   addSegment(spec: Omit<AddSegmentCommand, "type">): Promise<WhatIfResult>;
   removeSegment(id: string, takeOver?: string): Promise<WhatIfResult>;
   undoWhatIf(): Promise<void>;
   clearWhatIf(): Promise<void>;
-  setOverlay(key: "heatmap" | "labels" | "photo1914", value: Heatmap | boolean): void;
+  setOverlay(key: "heatmap" | "labels" | "photo1914" | "background", value: Heatmap | boolean): void;
   /**
    * Camera flash in the 1914 photo mode (world view option, not UI-store state: shop_se.json
    * flash.photoMode gives the default and strength). Returns the new state.
@@ -149,6 +151,11 @@ export function createActions(driver: SimDriver, world: WorldPort): Actions {
     setOverlay(key, value) {
       S.overlays.value = { ...S.overlays.value, [key]: value };
       if (key === "photo1914") world.setPhoto(value as boolean);
+      if (key === "background") {
+        world.setBackground(value as boolean);
+        const sel = S.selection.value;
+        if (!value && sel?.kind === "background") S.selection.value = null;
+      }
     },
     setPhotoFlash(on) {
       return world.setPhotoFlash(on);

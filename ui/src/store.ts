@@ -9,6 +9,7 @@ export type StateId = "A" | "B";
 export type CameraMode = "walk" | "fly" | "matched" | "tour";
 export type Tier = "high" | "medium" | "low";
 export type Heatmap = "off" | "utilisation" | "blocked" | "starved";
+export type SelectionKind = "station" | "worker" | "unit" | "transport" | "buffer" | "background";
 
 /** A what-if command with the simulated time it was applied at (needed for deterministic replay). */
 export type TimedCommand = Command & { atMs: number };
@@ -25,11 +26,13 @@ export interface UiState {
   scenario: { state: StateId; slice: string; scenarioIds: string[]; seed: number; scenarioId: string };
   time: { simMs: number; running: boolean; speed: number; clock: string; scrub: { minMs: number; maxMs: number } };
   camera: { mode: CameraMode; matchedId?: string; position: [number, number, number]; yaw: number; pitch: number };
-  selection: null | { kind: "station" | "worker" | "unit" | "transport" | "buffer"; id: string };
+  /** "background": an item of the background layer (D014, not simulated). */
+  selection: null | { kind: SelectionKind; id: string };
   inspector: null | InspectorModel;
   whatIf: { commands: TimedCommand[]; dirty: boolean; lastError: string | null };
   kpi: { report: KpiReport | null; window: KpiReport | null; history: KpiSample[]; windowMin: number };
-  overlays: { heatmap: Heatmap; labels: boolean; photo1914: boolean };
+  /** background: the background layer of D014 ("Surrounding shop (not simulated)"), default on, URL ?bg=0 turns it off. */
+  overlays: { heatmap: Heatmap; labels: boolean; photo1914: boolean; background: boolean };
   quality: { tier: Tier; renderer: "webgpu" | "webgl2" };
   load: { phase: string; progress: number; errors: string[] };
 }
@@ -41,7 +44,7 @@ export const S = {
   selection: signal<UiState["selection"]>(null),
   whatIf: signal<UiState["whatIf"]>({ commands: [], dirty: false, lastError: null }),
   kpi: signal<UiState["kpi"]>({ report: null, window: null, history: [], windowMin: 10 }),
-  overlays: signal<UiState["overlays"]>({ heatmap: "off", labels: false, photo1914: false }),
+  overlays: signal<UiState["overlays"]>({ heatmap: "off", labels: false, photo1914: false, background: true }),
   quality: signal<UiState["quality"]>({ tier: "high", renderer: "webgl2" }),
   load: signal<UiState["load"]>({ phase: "start", progress: 0, errors: [] }),
 };

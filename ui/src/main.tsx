@@ -49,6 +49,9 @@ async function main(): Promise<void> {
   if (new URLSearchParams(location.search).get("warm") === "0") World.warmOff = true; // diagnosis A/B only
   const world = new World(renderer, canvas, tier);
   world.applyTier(tier);
+  // Background layer (D014): on by default, ?bg=0 turns it off (before the layer streams in).
+  world.setBackgroundVisible(url.background);
+  S.overlays.value = { ...S.overlays.value, background: url.background };
   if (import.meta.env.DEV) (window as unknown as { __hpWorld: World }).__hpWorld = world; // dev server only (debugging)
   const frames = new FrameStats();
   const resize = () => world.resize(window.innerWidth, window.innerHeight);
@@ -165,6 +168,7 @@ async function main(): Promise<void> {
     setTier: (t) => world.applyTier(t),
     setPhoto: (on) => world.setPhoto(on),
     setPhotoFlash: (on) => world.setPhotoFlash(on),
+    setBackground: (on) => world.setBackgroundVisible(on),
   });
   ctx.actions = actions;
   world.rig.onPick = (x, y) => {
@@ -218,6 +222,8 @@ async function main(): Promise<void> {
     renderInfo: () => world.stats,
     timing,
     scene: () => world.sceneInfo(),
+    drawnViewT: () => world.lastViewTime,
+    drawList: () => world.drawList(),
     cameraPose: () => {
       const p = world.rig.position;
       const id = S.camera.value.matchedId ?? url.matched ?? null;
@@ -253,6 +259,22 @@ async function main(): Promise<void> {
   const pipes = (renderer as unknown as { _pipelines?: { caches: Map<unknown, unknown>; programs: { vertex: Map<unknown, unknown>; fragment: Map<unknown, unknown> } } })._pipelines;
   const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
   let lastPipes = 0;
+  // Diagnosis (?diag=pipes): which object made each new pipeline, and when (window.__pipeLog).
+  if (pipes && new URLSearchParams(location.search).get("diag") === "pipes") {
+    const p = pipes as unknown as { getForRender: (ro: { object?: { name?: string; parent?: { name?: string } | null }; material?: { type?: string; name?: string } }, ...a: unknown[]) => unknown; caches: Map<unknown, unknown> };
+    const orig = p.getForRender.bind(p);
+    const log: { t: number; sim: number; object: string; material: string; parent: string }[] = ((window as unknown as { __pipeLog: unknown[] }).__pipeLog = []) as never;
+    p.getForRender = (ro, ...a) => {
+      const n = p.caches.size;
+      const r = orig(ro, ...a);
+      if (p.caches.size > n) {
+        const keys = [...p.caches.keys()];
+        const o = ro.object as { name?: string; parent?: { name?: string } | null; id?: number; matrixWorld?: { determinant(): number } } | undefined;
+        log.push({ t: Math.round(performance.now()), sim: driver.now, object: `${o?.name ?? "?"}#${o?.id ?? ""}${o?.matrixWorld && o.matrixWorld.determinant() < 0 ? " mirrored" : ""}`, material: `${ro.material?.type}:${ro.material?.name ?? ""}`, parent: `${o?.parent?.name ?? ""} key ${String(keys[keys.length - 1]).slice(0, 24)}` });
+      }
+      return r;
+    };
+  }
   let lastProgs = 0;
   let lastHeap = 0;
   renderer.setAnimationLoop(() => {
@@ -302,7 +324,7 @@ async function main(): Promise<void> {
     if (now - lastUrl > 2000 && S.load.value.phase === "ready") {
       lastUrl = now;
       const sc = S.scenario.value;
-      writeUrl({ state: sc.state, slice: sc.slice, seed: sc.seed, tSec: driver.now / 1000, cam: S.camera.value.mode, tier: S.quality.value.tier });
+      writeUrl({ state: sc.state, slice: sc.slice, seed: sc.seed, tSec: driver.now / 1000, cam: S.camera.value.mode, tier: S.quality.value.tier, background: S.overlays.value.background });
     }
   });
 

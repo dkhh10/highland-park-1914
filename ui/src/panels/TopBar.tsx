@@ -75,6 +75,9 @@ export function TopBar() {
           <input type="checkbox" data-testid="overlay-flash" checked={photoFlash.value} onChange={(e) => (photoFlash.value = ctx.actions.setPhotoFlash((e.target as HTMLInputElement).checked))} /> flash
         </label>
       )}
+      <label class="group" title="Machines, benches, stock and men around the line taken from the period photographs (decision D014). Not simulated: no effect on any KPI, not in utilisation or the heatmap.">
+        <input type="checkbox" data-testid="overlay-background" checked={ov.background} onChange={(e) => ctx.actions.setOverlay("background", (e.target as HTMLInputElement).checked)} /> Surrounding shop (not simulated)
+      </label>
       <label class="group">
         Quality
         <select data-testid="quality-tier" value={q.tier} onChange={(e) => ctx.actions.setTier((e.target as HTMLSelectElement).value as Tier)}>

@@ -15,7 +15,8 @@ export interface ScenarioJson {
   transport: { id: string; kind: string }[];
   stations: { id: string; ops: string[] }[];
   buffers: { id: string; kind: string; part?: string }[];
-  supply?: { id: string; buffer: string; interval: { param: string }; batch: { param: string } }[];
+  /** kind (sim v0.5): periodic (default), reorder (lot, reorderPoint, deliveryDelay), removal (interval, batch). */
+  supply?: { id: string; buffer: string; kind?: "periodic" | "reorder" | "removal"; interval?: { param: string }; batch?: { param: string }; lot?: { param: string }; reorderPoint?: { param: string }; deliveryDelay?: { param: string } }[];
   notes?: string[];
 }
 
