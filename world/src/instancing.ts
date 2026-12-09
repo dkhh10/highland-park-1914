@@ -114,3 +114,4 @@ export class AssetInstances {
     return t * this.count;
   }
 }
+

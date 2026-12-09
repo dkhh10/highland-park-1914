@@ -886,7 +886,7 @@ export class World {
   sceneInfo(): {
     units: number; workers: number; chainDogs: number; stock: number; unitIds: number[]; workerIds: string[]; unitPositions: [number, number, number][];
     unitStages: Record<string, number>; transports: { id: string; start: V3; dir: V3; side: V3; lengthM: number; gaugeM: number }[];
-    fromLayoutFile: boolean; estimates: string[]; gaps: string[]; built: boolean; stationAlong: Record<string, number>; assetErrors: string[]; envInstances: number; props: number; sprocketAngles: number[];
+    fromLayoutFile: boolean; estimates: string[]; gaps: string[]; built: boolean; stationAlong: Record<string, number>; trianglesBySet: Record<string, number>; assetErrors: string[]; envInstances: number; props: number; sprocketAngles: number[];
   } {
     const pos: [number, number, number][] = [];
     const ids: number[] = [];
@@ -907,6 +907,10 @@ export class World {
       transports: Object.values(this.geom?.transports ?? {}).map((t) => ({ id: t.id, start: t.start, dir: t.dir, side: t.side, lengthM: t.lengthM, gaugeM: t.gaugeM })),
       fromLayoutFile: this.geom?.fromLayoutFile ?? false, estimates: this.geom?.estimates ?? [], gaps: [...this.gaps], assetErrors: [...this.assetErrors],
       stationAlong: Object.fromEntries(Object.values(this.geom?.stations ?? {}).map((s) => [s.id, +s.along.toFixed(4)])),
+      trianglesBySet: Object.fromEntries(
+        [...(this.env?.sets ?? []), ...this.staticSets, ...Object.values(this.stageSets), ...(this.stock ? [this.stock] : []), ...(this.chain ? [this.chain] : [])]
+          .map((x) => [x.name, Math.round(x.triangles())] as [string, number]).filter(([, n]) => n > 0).sort((p, q) => q[1] - p[1]),
+      ),
       built: this.built, envInstances: this.env?.instances ?? 0, props: this.geom?.props.length ?? 0, sprocketAngles: angles,
     };
   }
