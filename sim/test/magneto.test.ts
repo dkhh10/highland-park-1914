@@ -167,7 +167,13 @@ describe("magneto scenarios run: conservation, Little's law over a long window, 
         const sim = createSimFromModel(m, { seed });
         for (const t of [7919, 3_600_000, sim.shiftMs + 12345]) {
           sim.step(t);
+          const h = sim.stateHash();
+          const v = sim.view(); // renderer view: read-only, places every unit in process once
+          expect(sim.stateHash()).toBe(h);
           const c = sim.kpis().conservation;
+          expect(v.units.length).toBe(c.unitsInProcess);
+          expect(new Set(v.units.map((u) => u.id)).size).toBe(v.units.length);
+          expect(v.workers.filter((w) => w.station !== null).length).toBe(c.workers.assigned);
           expect(c.unitsCreated).toBe(c.unitsCompleted + c.unitsInProcess);
           for (const p of c.parts) expect(p.arrived).toBe(p.consumed + p.inBuffers);
           expect(c.workers.created).toBe(c.workers.assigned + c.workers.reserve);

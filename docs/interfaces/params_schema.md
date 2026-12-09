@@ -1,7 +1,11 @@
 # Interface: parameter tables (`sim/params/*.json`)
 
-Status: v0.1, Phase 0. Owner: chief architect. These files are **data, not code**. The
-simulation (Phase 1+) loads them unchanged; the sourcing check (checklist 7) validates them.
+Status: v0.2 (v0.1 was Phase 0). Owner: chief architect. These files are **data, not
+code**. The simulation (Phase 1+) loads them unchanged; the sourcing check (checklist 7)
+validates them. v0.2 adds kind `fitted` and the `CAL-NN` source (section "Fitted values"),
+and records how the loader reads tables (section "How the loader reads a table"). Both
+`"schema": "params/0.1"` and `"params/0.2"` are accepted; a table with a `fitted` entry
+declares `params/0.2`.
 
 ## Hard rules
 
@@ -62,9 +66,9 @@ simulation (Phase 1+) loads them unchanged; the sourcing check (checklist 7) val
 }
 ```
 
-- `kind` (v0.2 adds `fitted`, see D007 d: only in `worker_performance.json`, set only by
-  the calibration script, with `source: "CAL-<round>"` and the targets named in `notes`).
-  Otherwise: `sourced` (stated in the source), `derived` (arithmetic on sourced **inputs**
+- `kind` (v0.2 adds `fitted`, see D007 d and the section "Fitted values" below: only in
+  `worker_performance.json`, set only by the calibration script, with `source: "CAL-NN"`
+  and the targets named in `notes`). Otherwise: `sourced` (stated in the source), `derived` (arithmetic on sourced **inputs**
   only; show the formula in `notes`), `estimate` (reasoning in `notes`), `gap` (unknown).
 - `confidence`: `high` (explicit, unambiguous, legible), `medium` (explicit but ambiguous
   date, scope or OCR), `low` (inferred from a figure, a photo or a secondary source).
@@ -73,3 +77,38 @@ simulation (Phase 1+) loads them unchanged; the sourcing check (checklist 7) val
   A value from a later date used for State B needs `notes` saying so.
 - Ids: `<line>.<state>.<object>.<property>`, lower case, dots, stable once committed.
 - Units: keep the source's unit in `value`/`unit`; the loader converts to SI.
+
+## Fitted values (v0.2, D007 d, D008)
+
+- Kind `fitted` is allowed only in `sim/params/worker_performance.json`, a table with
+  `"line": "worker"`. The loader rejects a fitted entry in any other table; the leakage scan
+  (check 7) also reports a fitted value outside that file or without a `CAL-NN` source.
+- Only `scorer/calibrate.ts` writes fitted values, only on magneto (slice 1) targets.
+- `source` is the calibration run, `"CAL-NN"`; `locator` is its report,
+  `docs/qa/calibration-NN.md`. `CAL-NN` resolves in check 7 if and only if that report
+  exists; it is not an entry in `docs/sources.md`.
+- `notes` name the calibration commit, the targets used, seeds, search, bounds and, when a
+  fitted value sits on a bound, the words `BOUND HIT: ...` (written by the script).
+- A calibration run is treated as **not converged** when its notes say `BOUND HIT` or a
+  D-entry in `docs/decisions.md` names the run with the words "not converged" (D008 does so
+  for CAL-02). The round report then carries a warning in its header naming the fitted
+  values and the scenarios that use them. This flag is information; it changes no score.
+
+## How the loader reads a table (`sim/src/load/params.ts`, `scenario.ts`)
+
+- All tables a scenario lists in `paramTables` are indexed together; an id defined twice
+  is a load error.
+- Operation fields are addressable as parameters: `<op_id>.time_s` (unit `s`) and
+  `<op_id>.workers` (unit `men`). A scenario station that lists an operation id uses its
+  `time_s` implicitly.
+- A referenced parameter must have a finite numeric `value` and a kind other than `gap`;
+  otherwise the scenario does not load and the error names the id. Unreferenced gaps are
+  fine.
+- Units the loader converts (the list is in `sim/src/load/units.ts`): length `in`, `ft`,
+  `m`, `mm`; time `ms`, `s`, `min`, `h`; speed `in/min`, `ft/min`, `m/min`, `m/s`; mass
+  `lb`, `kg`; ratio `factor`, `share`, `ratio`, `%`; counts `men`, `workers`, `lines`,
+  `locations`, `operations`, `shifts`, `units`, `pieces`, `count`, `presses`, `braces`,
+  `stations`, `flywheels`, and one descriptive unit used verbatim in the magneto tables,
+  `flywheels between adjacent men`. A unit outside this list, or of the wrong dimension
+  for where it is used, is a load error. (Recommendation, not yet enforced: keep count
+  units to the short list and move descriptions to `notes`; see `sim_api.md` section 10.)
