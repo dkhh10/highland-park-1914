@@ -1,12 +1,27 @@
 {
   "photo": "R004",
   "state": "B",
-  "position": {"X": 599, "Y": 149.0, "Z": 5.2},
-  "target": {"X": 560, "Y": 151.5, "Z": 2.6},
+  "position": {
+    "X": 608,
+    "Y": 150.5,
+    "Z": 5.2
+  },
+  "target": {
+    "X": 568.1,
+    "Y": 152.6,
+    "Z": 3.1
+  },
   "hfov_deg": 55,
   "focalLength_mm_35eq": 34.6,
-  "sensorAspect": 1.88,
+  "sensorAspect": 1.89,
   "timeOfDay": "10:00",
   "confidence": "low",
-  "notes": "Photo index R004 (S001 p.110 lower): at the east end beyond the chain drive, looking west back along the line, lens about 1.6 m (5.2 ft), HFOV about 55 deg; aspect measured on the page halftone. Magneto line assumed on the E-W centre line of the TRANSMISSION ASSEMBLY bay (Y 151.5), X 535-595 (estimate, see R001.json). Plant-frame feet."
+  "photoFile": "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
+  "photoCrop": [
+    140,
+    838,
+    690,
+    365
+  ],
+  "notes": "Revised 2026-12-09. Photo index R004 (S001 p.110 lower): at the east end beyond the chain drive, looking west back along the line, lens about 1.6 m, HFOV about 55°. Moved east to X 608 so that the two near round columns of the photo (left and right) correspond to the grid columns at X ≈ 602, Y 141.5 and 161.5 (grid estimate). Finished-flywheel racks on the right = north side, as in magneto_B.json. Plant-frame feet."
 }
