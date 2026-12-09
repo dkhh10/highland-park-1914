@@ -32,7 +32,9 @@ FAIL = []
 
 def check_glb(bid, ctx):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    path = os.path.join(REPO, "assets", "char", "char.worker.%s.glb" % bid)
+    # the raw build output (Blender's importer does not decode EXT_meshopt_compression); the packed
+    # file differs only by lossless-in-position Meshopt and 8-12 bit normals/uv0/weights (pack_char.ts)
+    path = os.path.join(REPO, "assets", "char", "src", "char.worker.%s.glb" % bid)
     bpy.context.scene.render.fps = 30  # keys land on whole frames; walk/carry durations are not, so only
     bpy.context.scene.render.fps_base = 1.0  # sample indices on the 30 fps grid are compared below
     bpy.ops.import_scene.gltf(filepath=path)
@@ -93,7 +95,7 @@ def check_vat(bid):
     c = next(c for c in cc.make_clips(sk, ctx) if c.name == "fasten.brace.bolt.h35")
     info = st["clips"][c.name]
     ts, poses, _, _ = cb.sample(sk, sol, c, vat["fps"])
-    far = cr.Body(sk, 2).arrays()
+    far = cr.body_arrays(sk, 2)
     fr = cb.vat_frames(sk, far, [poses[5]])
     d = np.abs(pos[info["row"] + 5] - fr[0][0]).max()
     print("vat %s: max decode error %.5f m" % (bid, d))

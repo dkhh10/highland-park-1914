@@ -8,7 +8,7 @@ import math
 import struct
 
 import numpy as np
-from mathutils import Matrix, Quaternion
+from mathutils import Matrix, Quaternion, Vector
 
 import char_rig as cr
 
@@ -61,6 +61,22 @@ def sample(sk, solver, clip, fps):
     specs = [clip.fn(t) for t in ts]
     need = [solver.needed_lean(s) for s in specs]
     lean = _filter_lean(need, fps, clip.loop)
+    # hips into the work where the stoop alone does not reach (filtered like the stoop)
+    shifts = [solver.reach_shift(s, float(l)) for s, l in zip(specs, lean)]
+    mag = _filter_lean([v.length for v in shifts], fps, clip.loop)
+    # direction from the nearest frame (either side) that needed a shift: a man turning round
+    # must not carry a forward shift into a reach behind him
+    nz = [i for i, v in enumerate(shifts) if v.length > 1e-6]
+    dirs = [shifts[min(nz, key=lambda j: abs(j - i))].normalized() if nz else None for i in range(len(shifts))]
+    first = dirs[0] if nz else None
+    if first is not None:
+        out = []
+        for s, d, m in zip(specs, dirs, mag):
+            if m > 1e-5:
+                s = dict(s)
+                s["pelvis"] = tuple(Vector(s.get("pelvis", (0, 0, 0))) + d * float(m))
+            out.append(s)
+        specs = out
     poses, vis = [], []
     for s, l in zip(specs, lean):
         poses.append(solver.solve(s, lean=float(l)))
@@ -150,9 +166,11 @@ def colours_u8(arr, style):
 
 def primitive(g, arr, style, skinned, material=0):
     V = to_gltf_v(arr["V"]).astype(np.float32)
-    N = to_gltf_v(cr.vertex_normals(arr["V"], arr["F"])).astype(np.float32)
+    N = to_gltf_v(arr["N"] if "N" in arr else cr.vertex_normals(arr["V"], arr["F"])).astype(np.float32)
     n = len(V)
-    uv0 = np.stack([(arr["REG"] + 0.5) / 16.0, np.full(n, 0.5)], axis=1).astype(np.float32)
+    # uv0.y: baked ambient occlusion (1 = open) where the body provides it, else 0.5 (unused)
+    ao = arr["AO"] if "AO" in arr else np.full(n, 0.5)
+    uv0 = np.stack([(arr["REG"] + 0.5) / 16.0, ao], axis=1).astype(np.float32)
     uv1 = np.stack([np.arange(n, dtype=np.float64), arr["PIECE"].astype(np.float64)], axis=1).astype(np.float32)
     attrs = {"POSITION": g.accessor(V, FLOAT, "VEC3", 34962, minmax=True),
              "NORMAL": g.accessor(N, FLOAT, "VEC3", 34962),
@@ -275,7 +293,7 @@ def oct_encode(N):
 
 def vat_frames(sk, arr, poses):
     """Skinned positions and normals (glTF frame) for each pose."""
-    N0 = cr.vertex_normals(arr["V"], arr["F"])
+    N0 = arr["N"] if "N" in arr else cr.vertex_normals(arr["V"], arr["F"])
     out = []
     for P in poses:
         S = cr.skin_matrices(sk, P)

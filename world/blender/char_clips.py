@@ -524,12 +524,12 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             liftL = 0.05 * math.sin(math.pi * min(1, max(0, (t - 0.25) / 0.9))) + 0.05 * math.sin(math.pi * min(1, max(0, (t - 2.0) / 0.9)))
             liftR = 0.05 * math.sin(math.pi * min(1, max(0, (t - 0.45) / 0.85))) + 0.05 * math.sin(math.pi * min(1, max(0, (t - 2.3) / 0.7)))
             ft = feet(stagger=0.0, yawL=yl_, yawR=yr_, liftL=max(0.0, liftL), liftR=max(0.0, liftR),
-                      offL=(0.0, 0.28 * stp), offR=(0.0, 0.20 * stp))
+                      offL=(0.0, 0.36 * stp), offR=(0.0, 0.28 * stp))
             Rw = Rz(yaw)
             home = tgt_m + V(0.03, 0.05, 0.07)
             pick = Bp
             # hand carried in front of his body while he turns (follows the pelvis yaw), then onto the targets
-            front = (Rw @ V(-0.14, -0.30, 0.0).to_4d()).xyz + V(0, 0.22 * stp, 0.58 * H)
+            front = (Rw @ V(-0.14, -0.30, 0.0).to_4d()).xyz + V(0, 0.32 * stp, 0.58 * H)
             p0 = Vector(keys(t, [(0, tup(home)), (1.3, tup(pick + V(0, 0, 0.05))), (1.5, tup(pick)), (1.65, tup(pick)),
                                  (1.85, tup(pick + V(0, 0, 0.06))), (3.4, tup(tgt_m + V(0, 0, 0.05))),
                                  (3.7, tup(tgt_m)), (4.6, tup(tgt_m)), (5.2, tup(home))]))
@@ -539,7 +539,12 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             hands = {"R": {"p": p, "y": tup(fdir), "palm": (0.2, 0.1, -1), "curl": keys(t, [(0, 0.3), (1.4, 0.1), (1.6, 0.8), (3.6, 0.8), (3.9, 0.3), (5.2, 0.3)])}}
             lsteady = steady(305.0)
             hold = keys(t, [(0, 1), (0.3, 0), (3.2, 0), (3.7, 1), (5.2, 1)])
-            lp = blend_hand(hang_hand("L"), {**lsteady, "p": tup(tgt_m + V(0.08, 0.0, 0.0))}, hold)
+            # the free hand hangs at his side as he turns: rotate it with the body and carry it with the step
+            hl = dict(hang_hand("L"))
+            hl["p"] = tup((Rw @ Vector(hl["p"]).to_4d()).xyz + V(0, 0.32 * stp, 0))
+            if hl.get("y") is not None:
+                hl["y"] = tup((Rw @ Vector(hl["y"]).to_4d()).xyz)
+            lp = blend_hand(hl, {**lsteady, "p": tup(tgt_m + V(0.08, 0.0, 0.0))}, hold)
             hands["L"] = lp
             look = keys(t, [(0, tup(tgt_m)), (0.6, (-0.5, 0.5, 1.0)), (1.2, tup(pick)), (1.9, tup(pick)), (2.7, (0, yl, h)),
                             (3.4, tup(tgt_m)), (5.2, tup(tgt_m))])
@@ -551,7 +556,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                 contacts["L"] = C("magnet (second hand)", tgt_m + V(0.08, 0, 0))
             vis = 1.55 <= t <= 3.7
             return dict(hands=hands, feet=ft, look=look, pelvis_rot=(yaw * 0.95, 0, 0), twist=yaw * 0.05,
-                        pelvis=(0.0, 0.22 * stp, 0.0), crouch=0.03 * stp,
+                        pelvis=(0.0, 0.32 * stp, 0.0), crouch=0.03 * stp,
                         prop_attach="R" if vis else None, prop_visible=vis, contacts=contacts)
         clips.append(Clip("place.small_part.magnet." + hk, "place.small_part", 5.2, True, magnet, line=hk, prop="part",
                           events=[(3.7, "part.set")], key_times=[1.55, 3.7, 4.2],
