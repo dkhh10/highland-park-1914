@@ -89,6 +89,8 @@ export interface LoadedAsset {
   spins: SpinPart[];
   fillParts: string[];
   bytes: number;
+  /** SHA-256 (hex) of the .glb bytes as loaded (lightmap bake check, lit/bakeCheck.ts); null if not hashable. */
+  sha256: string | null;
 }
 
 /**
@@ -121,16 +123,32 @@ export function loadAsset(id: string, errors: string[]): Promise<LoadedAsset | n
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return r.arrayBuffer();
     })
-    .then((buf) => loader!.parseAsync(buf, "").then((g) => ({ g, bytes: buf.byteLength })))
-    .then(({ g, bytes }) => {
+    .then((buf) => Promise.all([loader!.parseAsync(buf, ""), sha256Hex(buf)]).then(([g, h]) => ({ g, bytes: buf.byteLength, h })))
+    .then(({ g, bytes, h }) => {
       assetLoadLog.push({ id, ms: performance.now() - t0, bytes });
-      return split(id, g.scene as unknown as THREE.Object3D, bytes);
+      const a = split(id, g.scene as unknown as THREE.Object3D, bytes);
+      a.sha256 = h;
+      return a;
     })
     .catch((err: unknown) => {
       errors.push(`asset ${id}: ${(err as Error).message}`);
       return null;
     });
   return cache[id];
+}
+
+/** SHA-256 of a buffer as hex (WebCrypto; null where it is unavailable, e.g. an insecure origin). */
+async function sha256Hex(buf: ArrayBuffer): Promise<string | null> {
+  const subtle = (globalThis.crypto as Crypto | undefined)?.subtle;
+  if (!subtle) return null;
+  try {
+    const d = new Uint8Array(await subtle.digest("SHA-256", buf));
+    let s = "";
+    for (const b of d) s += b.toString(16).padStart(2, "0");
+    return s;
+  } catch {
+    return null;
+  }
 }
 
 const LOD_RE = /_lod(\d)$/;
@@ -210,7 +228,7 @@ function split(id: string, scene: THREE.Object3D, bytes: number): LoadedAsset {
       for (const f of mine) if (f.lvl === use) lods[l].push(f.piece);
     }
   }
-  return { id, root, lods, sockets, spins, fillParts, bytes };
+  return { id, root, lods, sockets, spins, fillParts, bytes, sha256: null };
 }
 
 /** Pieces of the requested LOD level, or the nearest available lower-detail/higher-detail level. */

@@ -65,6 +65,11 @@ interface LoadResult {
   /** Bytes on the wire (encoded, CDP Network.loadingFinished) until the world was built, and requests. */
   transferredBytesAtBuilt: number;
   requestsAtBuilt: number;
+  /** The requests counted at world built (first interactive view), largest first: path and encoded bytes. */
+  requestListAtBuilt: { url: string; bytes: number }[];
+  /** Bytes until world.loadStage is "complete" (dressing, full lightmaps, all unit stages, bodies). */
+  transferredBytesAtComplete: number | null;
+  completeMs: number | null;
   /** Bytes until the worker bodies finished loading (progressive, after the world is built). */
   transferredBytesAtCrowd: number | null;
   crowdReadyMs: number | null;
@@ -84,18 +89,24 @@ async function loadTime(page: Page, url: string, throttleMbit: number | null): P
   if (throttleMbit) await cdp.send("Network.emulateNetworkConditions", { offline: false, latency, downloadThroughput: (throttleMbit * 1e6) / 8, uploadThroughput: (10 * 1e6) / 8 });
   let bytes = 0;
   let requests = 0;
-  cdp.on("Network.loadingFinished", (e: { encodedDataLength: number }) => {
+  const urls = new Map<string, string>();
+  let list: { url: string; bytes: number }[] = [];
+  cdp.on("Network.requestWillBeSent", (e: { requestId: string; request: { url: string } }) => urls.set(e.requestId, e.request.url));
+  cdp.on("Network.loadingFinished", (e: { requestId: string; encodedDataLength: number }) => {
     bytes += e.encodedDataLength;
     requests++;
+    list.push({ url: (urls.get(e.requestId) ?? "?").replace(/^https?:\/\/[^/]+/, "").replace(/\?.*$/, ""), bytes: e.encodedDataLength });
   });
   await page.goto("about:blank");
   bytes = 0;
   requests = 0;
+  list = [];
   await page.goto(url);
   await ready(page);
   await page.waitForFunction(() => window.__hp.timing().navToWorldBuiltMs !== null, null, { timeout: 300000 });
   const bytesAtBuilt = bytes;
   const reqAtBuilt = requests;
+  const listAtBuilt = [...list].sort((a, b) => b.bytes - a.bytes);
   const t = await page.evaluate(() => window.__hp.timing());
   // Worker bodies load progressively after the world is built.
   let crowdReadyMs: number | null = null;
@@ -110,13 +121,22 @@ async function loadTime(page: Page, url: string, throttleMbit: number | null): P
   } catch {
     /* crowd not complete within the timeout: left null */
   }
+  let completeMs: number | null = null;
+  let bytesAtComplete: number | null = null;
+  try {
+    await page.waitForFunction(() => window.__hp.lighting().loadStage === "complete", null, { timeout: 300000, polling: 250 });
+    completeMs = Math.round(await page.evaluate(() => performance.now()));
+    bytesAtComplete = bytes;
+  } catch {
+    /* not complete within the timeout: left null */
+  }
   if (throttleMbit) await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await cdp.detach();
   const minMs = throttleMbit ? Math.round((bytesAtBuilt * 8) / (throttleMbit * 1e6) * 1000) : null;
   const built = Math.round(t.navToWorldBuiltMs);
   return {
     throttleMbit, latencyMs: latency, readyMs: Math.round(t.navToReadyMs), firstFrameMs: Math.round(t.navToFirstFrameMs), worldBuiltMs: built,
-    transferredBytesAtBuilt: bytesAtBuilt, requestsAtBuilt: reqAtBuilt, transferredBytesAtCrowd: bytesAtCrowd, crowdReadyMs,
+    transferredBytesAtBuilt: bytesAtBuilt, requestsAtBuilt: reqAtBuilt, requestListAtBuilt: listAtBuilt, transferredBytesAtComplete: bytesAtComplete, completeMs, transferredBytesAtCrowd: bytesAtCrowd, crowdReadyMs,
     minTransferMsAtBuilt: minMs, physicallyConsistent: minMs === null ? null : built >= minMs, cacheDisabled: true,
   };
 }
@@ -166,6 +186,9 @@ try {
   const page = await ctx.newPage();
   const base = `${served.url}?state=B&slice=magneto&seed=1`;
   out.load = [await loadTime(page, base, null), await loadTime(page, base, 50)];
+  // Bytes at the first interactive view per tier (unthrottled, cache disabled).
+  out.loadByTier = {} as Record<string, LoadResult>;
+  for (const tier of ["high", "medium", "low"]) (out.loadByTier as Record<string, LoadResult>)[tier] = await loadTime(page, `${base}&tier=${tier}`, null);
   const runs: unknown[] = [];
   for (const [renderer, tiers] of [["", ["high", "medium", "low"]], ["&renderer=webgl2", ["medium"]]] as const) {
     for (const tier of tiers) {

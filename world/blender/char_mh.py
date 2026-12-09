@@ -1,0 +1,155 @@
+"""MakeHuman (CC0) base mesh for the worker bodies.
+
+Data: assets/char/src/makehuman/ (base.obj hm08 and macro targets, CC0 1.0; fetched by
+world/tools/fetch_makehuman.sh; licence note in that folder). Only data files are read here;
+no MakeHuman code is used.
+
+Frames: MakeHuman is Y up, decimetres, the figure faces +Z, his left is +X. The character
+frame here is Z up, metres, facing -Y, his left +X: (x, y, z)_MH -> 0.1 * (x, -z, y).
+
+This module is bpy-free (numpy + mathutils); the skinning and decimation that need Blender
+live in char_mh_build.py.
+"""
+import os
+
+import numpy as np
+from mathutils import Vector
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+SRC = os.path.join(REPO, "assets", "char", "src", "makehuman")
+
+# Body type -> macro target weights. The male young/old targets carry the male shape at
+# gender 1; the universal targets add weight and muscle; the height targets stretch the
+# figure (the final stature is set by scaling to the body type's H anyway, so the height
+# targets act on proportions: long legs and neck for tall men, compact for short).
+MIX = {
+    "b1": {"caucasian-male-young": 1.0},
+    "b2": {"caucasian-male-young": 1.0, "universal-male-young-averagemuscle-minweight": 0.7,
+           "male-young-averagemuscle-averageweight-maxheight": 0.6},
+    "b3": {"caucasian-male-young": 0.6, "caucasian-male-old": 0.4,
+           "universal-male-young-maxmuscle-averageweight": 0.7,
+           "universal-male-young-averagemuscle-maxweight": 0.35,
+           "male-young-averagemuscle-averageweight-minheight": 0.6},
+    "b4": {"caucasian-male-young": 0.3, "caucasian-male-old": 0.7,
+           "universal-male-old-averagemuscle-maxweight": 0.95},
+    "b5": {"caucasian-male-young": 1.0, "universal-male-young-minmuscle-averageweight": 0.6,
+           "universal-male-young-averagemuscle-minweight": 0.4},
+}
+
+
+def available():
+    return os.path.exists(os.path.join(SRC, "base.obj"))
+
+
+_OBJ = None
+
+
+def load_obj():
+    """-> dict(V (n,3) MH units, faces per group {group: [(v...)]}, groups list)."""
+    global _OBJ
+    if _OBJ is not None:
+        return _OBJ
+    V, groups, cur = [], {}, None
+    with open(os.path.join(SRC, "base.obj")) as f:
+        for line in f:
+            if line.startswith("v "):
+                V.append([float(x) for x in line.split()[1:4]])
+            elif line.startswith("g "):
+                cur = line.split()[1]
+                groups.setdefault(cur, [])
+            elif line.startswith("f "):
+                groups[cur].append(tuple(int(t.split("/")[0]) - 1 for t in line.split()[1:]))
+    _OBJ = dict(V=np.array(V, dtype=np.float64), groups=groups)
+    return _OBJ
+
+
+_TGT = {}
+
+
+def load_target(name):
+    if name not in _TGT:
+        idx, d = [], []
+        with open(os.path.join(SRC, name + ".target")) as f:
+            for line in f:
+                if not line.strip() or line.startswith("#"):
+                    continue
+                p = line.split()
+                idx.append(int(p[0]))
+                d.append([float(x) for x in p[1:4]])
+        _TGT[name] = (np.array(idx, dtype=np.int64), np.array(d, dtype=np.float64))
+    return _TGT[name]
+
+
+def to_char(V):
+    """MH (n,3) -> character frame metres."""
+    return 0.1 * np.stack([V[:, 0], -V[:, 2], V[:, 1]], axis=1)
+
+
+def morphed(bid):
+    """Morphed vertex positions (MH units) for a body type."""
+    o = load_obj()
+    V = o["V"].copy()
+    for name, w in MIX[bid].items():
+        idx, d = load_target(name)
+        V[idx] += w * d
+    return V
+
+
+def group_verts(group):
+    o = load_obj()
+    return sorted({i for f in o["groups"][group] for i in f})
+
+
+def joint(Vc, name):
+    return Vector(Vc[group_verts("joint-" + name)].mean(axis=0))
+
+
+def fitted(bid, H):
+    """Character-frame vertices scaled to stature H, ankle midpoint at x = y = 0, soles at z = 0.
+    Returns (Vc, joints dict name -> Vector)."""
+    Vc = to_char(morphed(bid))
+    body = group_verts("body")
+    zmin, zmax = Vc[body, 2].min(), Vc[body, 2].max()
+    Vc = (Vc - np.array([0, 0, zmin])) * (H / (zmax - zmin))
+    am = 0.5 * (np.array(joint(Vc, "l-ankle")) + np.array(joint(Vc, "r-ankle")))
+    Vc = Vc - np.array([am[0], am[1], 0.0])
+    names = sorted({g[len("joint-"):] for g in load_obj()["groups"] if g.startswith("joint-")})
+    return Vc, {n: joint(Vc, n) for n in names}
+
+
+# our bone -> (MH joint at the head, MH joint at the tail); side bones use l-/r-
+BONE_JOINTS = {
+    "hips": ("pelvis", "spine-3"), "spine": ("spine-3", "spine-2"), "spine1": ("spine-2", "spine-1"),
+    "chest": ("spine-1", "neck"), "neck": ("neck", "head"), "head": ("head", "head-2"),
+    "clavicle": ("%s-clavicle", "%s-shoulder"), "upperarm": ("%s-shoulder", "%s-elbow"),
+    "forearm": ("%s-elbow", "%s-hand"), "hand": ("%s-hand", "%s-finger-3-1"),
+    "fingers": ("%s-finger-3-1", "%s-finger-3-4"), "thumb": ("%s-finger-1-1", "%s-finger-1-4"),
+    "thigh": ("%s-upper-leg", "%s-knee"), "shin": ("%s-knee", "%s-ankle"),
+    "foot": ("%s-ankle", "%s-foot-1"), "toe": ("%s-foot-1", "%s-foot-2"),
+}
+
+_FIT = {}
+
+
+def fit(bid, H):
+    key = (bid, round(H, 4))
+    if key not in _FIT:
+        _FIT[key] = fitted(bid, H)
+    return _FIT[key]
+
+
+def bone_points(bid, H):
+    """{bone: (head, tail)} in the character frame for our bone set (no root/prop)."""
+    _, J = fit(bid, H)
+    out = {}
+    for b, (h, t) in BONE_JOINTS.items():
+        if "%s" in h:
+            for s, m in (("L", "l"), ("R", "r")):
+                out[b + "_" + s] = (J[h % m].copy(), J[t % m].copy())
+        else:
+            out[b] = (J[h].copy(), J[t].copy())
+    # the finger chain ends at the last joint, not the nail tip: extend by a phalanx
+    for s in "LR":
+        h, t = out["fingers_" + s]
+        out["fingers_" + s] = (h, t + (t - h) * 0.18)
+    return out

@@ -132,6 +132,8 @@ try {
       }
       // Every texture decoded, then frames until the exposure has been keyed twice on this view.
       // (Strings, not functions: tsx would inject its __name helper into a named inner function.)
+      // Progressive load (world.ts loadStage): unit stages, full lightmaps, dressing and worker bodies all in.
+      await page.waitForFunction(() => window.__hp.lighting().loadStage === "complete", null, { timeout: 300000, polling: 250 });
       await page.waitForFunction(() => window.__hp.lighting().pendingTextures === 0, null, { timeout: 180000 });
       await page.evaluate("new Promise((ok) => { let n = 0; const f = () => (++n >= 40 ? ok(null) : requestAnimationFrame(f)); requestAnimationFrame(f); })");
       await page.waitForFunction(() => window.__hp.lighting().settled, null, { timeout: 60000 });

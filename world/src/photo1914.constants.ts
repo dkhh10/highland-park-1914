@@ -9,6 +9,17 @@ export const PHOTO_PARAMS_SOURCE = "world/src/photo1914.params.json";
 export const REC709: [number, number, number] = [0.2126, 0.7152, 0.0722];
 /** Colour preview mapping of the lighting agent (light_pass.py display_color). */
 export const COLOUR_MAP = { keyValue: 0.11, shoulder: 4.0, gain: 1.25 } as const;
+/**
+ * Scene-linear value that the colour mapping (x = L * exposure, m = gain * x / (1 + x / shoulder),
+ * then sRGB) turns into the given linear display value m (0..1): x = m / (gain - m / shoulder).
+ * Debug overlays (heatmap, worker-state discs, selection) are drawn with it so they show their
+ * true colours whatever the exposure is.
+ */
+export function sceneLinearForDisplay(m: number, exposure: number): number {
+  const c = Math.max(0, Math.min(1, m));
+  return c / (COLOUR_MAP.gain - c / COLOUR_MAP.shoulder) / Math.max(exposure, 1e-9);
+}
+
 /** Near-field region for the exposure key (screen fractions, y from the top). */
 export const NEAR_FIELD = { x: [0.15, 0.85], y: [0.5, 0.95] } as const;
 

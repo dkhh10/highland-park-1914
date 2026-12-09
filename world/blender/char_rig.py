@@ -3,7 +3,10 @@
 Pure Python + mathutils + numpy (runs inside Blender's Python; no bpy needed here), so the
 same code produces the near-camera skinned glb, the far-crowd vertex animation textures and
 the preview renders. Everything is generated from the tables below; nothing is scanned,
-downloaded or captured (rights are clean by construction).
+downloaded or captured (rights are clean by construction). When the MakeHuman CC0 data is
+present (assets/char/src/makehuman, see char_mh.py) the skeleton joints come from the
+MakeHuman body instead and char_mh_build.py builds the mesh; CHAR_PROCEDURAL=1 forces the
+procedural body.
 
 Character frame (Blender convention, metres): Z up, the man faces -Y, his left side is +X.
 glTF output converts (x, y, z) -> (x, z, -y), so he faces glTF +Z ("front towards +Z",
@@ -11,6 +14,7 @@ world_scene.md sec.6) and his right hand is at glTF -X.
 """
 
 import math
+import os
 
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
@@ -23,15 +27,15 @@ UP = Vector((0, 0, 1))
 # typical of American industrial workers born 1870-1895 (mean about 1.70 m). Five builds
 # seen in R001/R003/R053: average, tall and lean, short and stocky, heavy, and a youth.
 BODY_TYPES = {
-    "b1": dict(label="average", H=1.70, girth=1.00, shoulder=1.00, hip=1.00, belly=0.000,
+    "b1": dict(id="b1", label="average", H=1.70, girth=1.00, shoulder=1.00, hip=1.00, belly=0.000,
                limb=1.00, head=1.00, neck=1.00),
-    "b2": dict(label="tall_lean", H=1.80, girth=0.88, shoulder=0.97, hip=0.95, belly=0.000,
+    "b2": dict(id="b2", label="tall_lean", H=1.80, girth=0.88, shoulder=0.97, hip=0.95, belly=0.000,
                limb=0.88, head=0.97, neck=1.05),
-    "b3": dict(label="short_stocky", H=1.62, girth=1.12, shoulder=1.07, hip=1.05, belly=0.006,
+    "b3": dict(id="b3", label="short_stocky", H=1.62, girth=1.12, shoulder=1.07, hip=1.05, belly=0.006,
                limb=1.13, head=1.04, neck=0.85),
-    "b4": dict(label="heavy", H=1.73, girth=1.15, shoulder=1.03, hip=1.10, belly=0.028,
+    "b4": dict(id="b4", label="heavy", H=1.73, girth=1.15, shoulder=1.03, hip=1.10, belly=0.028,
                limb=1.10, head=1.02, neck=0.92),
-    "b5": dict(label="youth", H=1.65, girth=0.86, shoulder=0.93, hip=0.93, belly=0.000,
+    "b5": dict(id="b5", label="youth", H=1.65, girth=0.86, shoulder=0.93, hip=0.93, belly=0.000,
                limb=0.86, head=1.04, neck=1.00),
 }
 
@@ -90,6 +94,21 @@ for s in "LR":
                    "toe_" + s: "foot_" + s})
 
 
+def mh_available():
+    if os.environ.get("CHAR_PROCEDURAL"):
+        return False
+    import char_mh
+    return char_mh.available()
+
+
+def body_arrays(sk, lod):
+    """Rest mesh arrays of one body at one LOD: MakeHuman-based when available."""
+    if sk.mh:
+        import char_mh_build
+        return char_mh_build.body_arrays(sk, lod)
+    return Body(sk, lod).arrays()
+
+
 def side_sign(s):
     return 1.0 if s == "L" else -1.0
 
@@ -136,14 +155,29 @@ class Skeleton:
             b["thumb_" + s] = (th_h, th_t, FRONT)
             hipj = vec(sg * 0.050 * H * hp, 0.0, hipz)
             knee = vec(sg * 0.047 * H * hp, -0.004 * H, 0.285 * H)
-            ank = vec(sg * 0.046 * H * hp, 0.006 * H, 0.046 * H)
-            ball = vec(sg * 0.050 * H * hp, -0.086 * H, 0.013 * H)
-            ttip = vec(sg * 0.050 * H * hp, -0.118 * H, 0.010 * H)
+            # ankle joints on y = 0: the root (feet origin) is the ankle midpoint, the reference
+            # point of the stand-off (distance line centre -> ankle midpoint, see char_clips.py)
+            ank = vec(sg * 0.046 * H * hp, 0.0, 0.046 * H)
+            ball = vec(sg * 0.050 * H * hp, -0.092 * H, 0.013 * H)
+            ttip = vec(sg * 0.050 * H * hp, -0.124 * H, 0.010 * H)
             b["thigh_" + s] = (hipj, knee, FRONT)
             b["shin_" + s] = (knee, ank, FRONT)
             b["foot_" + s] = (ank, ball, UP)
             b["toe_" + s] = (ball, ttip, UP)
         b["prop"] = (vec(0, 0, 0), vec(0, 0.1, 0), UP)
+        self.mh = False
+        if bt.get("id") and mh_available():
+            # MakeHuman body (CC0): joints from its joint helpers, morphed and scaled to H
+            import char_mh
+            for n, (h, t) in char_mh.bone_points(bt["id"], H).items():
+                b[n] = (h, t, b[n][2])
+            self.mh = True
+            hipz = b["hips"][0].z
+            self.head_top = H
+            self.Lu = (b["upperarm_L"][1] - b["upperarm_L"][0]).length
+            self.Lf = (b["forearm_L"][1] - b["forearm_L"][0]).length
+            self.Lp = (b["hand_L"][1] - b["hand_L"][0]).length
+            self.Lfi = (b["fingers_L"][1] - b["fingers_L"][0]).length
         self.bones = b
         self.rest = {}
         for n in BONE_ORDER:
@@ -723,6 +757,7 @@ class Body:
         sk, H, res = self.sk, self.sk.H, self.res
         n = res["piece"]
         nv = max(4, n // 2)
+        nc = 9 if self.lod == 0 else 5   # apron columns: the rounder MakeHuman chest needs more
         # --- long bib apron (R001 foreground, R003 row of men): chest to below the knee
         grid = []
         top, bot = 0.755, 0.300
@@ -731,8 +766,8 @@ class Body:
             half = 0.060 + (0.105 - 0.060) * min(1, max(0, (0.70 - zH) / 0.12))
             half += 0.020 * max(0, (0.47 - zH) / 0.17)
             row = []
-            for j in range(5):
-                x = (-half + 2 * half * j / 4) * H * sk.bt["girth"] ** 0.5
+            for j in range(nc):
+                x = (-half + 2 * half * j / (nc - 1)) * H * sk.bt["girth"] ** 0.5
                 # the thigh tops bulge forward around the hip crease (zH 0.43-0.57): stand clear of them
                 bump = max(0.0, 1.0 - abs(zH - 0.49) / 0.09)
                 row.append(self.front_surface(x, zH * H, 0.010 + 0.004 * (zH < 0.47) + 0.028 * bump))
@@ -747,8 +782,8 @@ class Body:
             zH = top + (bot - top) * i / (nv - 1)
             half = 0.095 + 0.02 * max(0, (0.47 - zH) / 0.14)
             bump = max(0.0, 1.0 - abs(zH - 0.49) / 0.09)
-            row = [self.front_surface((-half + 2 * half * j / 4) * H * sk.bt["girth"] ** 0.5, zH * H,
-                                      0.012 + 0.028 * bump) for j in range(5)]
+            row = [self.front_surface((-half + 2 * half * j / (nc - 1)) * H * sk.bt["girth"] ** 0.5, zH * H,
+                                      0.012 + 0.028 * bump) for j in range(nc)]
             grid.append(row)
         self.sheet(grid, self.apron_weights, R["apron"], PC["apron_half"])
         # --- waistcoat: a shell over the torso from the waist to the chest, open V at the front
@@ -1046,11 +1081,21 @@ class Solver:
         P = {}
         P["root"] = Matrix.Identity(4)
         yaw, pitch, roll = spec.get("pelvis_rot", (0, 0, 0))
-        pel_pitch = pitch + 0.55 * lean
+        pel_pitch = pitch + 0.50 * lean
         trunk_len = 0.30 * sk.H
         po = Vector(spec.get("pelvis", (0, 0, 0)))
-        po = po + Vector((0, 0.28 * trunk_len * math.sin(math.radians(0.55 * lean)),
-                          -0.05 * trunk_len * (1 - math.cos(math.radians(0.55 * lean)))))
+        # stooping: the hips go back and down and the knees give (a stiff-legged hinge at one
+        # hip angle reads as a mannequin); 'crouch' adds a deliberate knee bend (metres)
+        sl = math.sin(math.radians(0.5 * lean))
+        drop = spec.get("crouch", 0.0) + 0.045 * sk.H / 1.7 * sl
+        # hips go back relative to the way the pelvis faces (yawed when he turns round)
+        back = rot_axis((0, 0, 1), yaw) @ Vector((0, 0.24 * trunk_len * sl, 0, 0))
+        po = po + Vector((back.x, back.y, -drop))
+        # weight shift: pelvis over one leg (+ = towards his left) with a matching roll
+        shift = spec.get("shift", 0.0)
+        if shift:
+            po = po + Vector((shift, 0, -abs(shift) * 0.15))
+            roll = roll - shift * 120.0
         Ryaw = rot_axis((0, 0, 1), yaw)
         po_r = po.copy()
         rest_h = sk.rest["hips"]
@@ -1059,11 +1104,12 @@ class Solver:
         M = R @ Matrix.Translation(-rest_h.col[3].xyz) @ rest_h
         M.translation = hp
         P["hips"] = M
-        flex = spec.get("flex", 0.0) + 0.45 * lean
+        flex = spec.get("flex", 0.0) + 0.50 * lean
         twist = spec.get("twist", 0.0)
-        side = spec.get("side", 0.0)
-        for bn, f in (("spine", 0.30), ("spine1", 0.33), ("chest", 0.37)):
-            P[bn] = P[PARENT[bn]] @ sk.rest_rel[bn] @ local_rot(flex * f, twist * f, side * f)
+        side = spec.get("side", 0.0) + shift * 60.0   # the trunk leans back over the standing leg
+        hunch = spec.get("hunch", 0.0) + 0.12 * lean   # rounded upper back when stooping
+        for bn, f, hf in (("spine", 0.24, 0.0), ("spine1", 0.34, 0.35), ("chest", 0.42, 0.65)):
+            P[bn] = P[PARENT[bn]] @ sk.rest_rel[bn] @ local_rot(flex * f + hunch * hf, twist * f, side * f)
         breath = spec.get("breath", 0.0)
         if breath:
             P["chest"] = P["chest"] @ local_rot(-breath, 0, 0)
@@ -1092,6 +1138,10 @@ class Solver:
 
     def shoulder(self, P, s):
         return (P["clavicle_" + s] @ self.sk.rest_rel["upperarm_" + s]).col[3].xyz
+
+    def grip_point(self, P, s):
+        """Grip point of a solved hand (where a held handle or a picked part sits)."""
+        return (P["hand_" + s] @ self.grip_off[s].to_4d()).xyz
 
     def wrist_target(self, s, hs):
         Rh = hand_frame_from(s, hs["y"], thumb=hs.get("z"), palm=hs.get("palm"))
@@ -1215,6 +1265,28 @@ class Solver:
             P["prop"] = Matrix.Identity(4)
         return P
 
+    def reach_shift(self, spec, lean, limit=0.965, max_shift=0.16):
+        """Horizontal hip shift (feet planted) that brings a hand target still out of reach at
+        this stoop within reach: men lean their hips into the bench rather than overreach."""
+        hands = spec.get("hands", {})
+        wts = {s: self.wrist_target(s, hs)[0] for s, hs in hands.items() if hs is not None}
+        if not wts:
+            return Vector((0, 0, 0))
+        P = self.clavicles(self.trunk(spec, lean), spec)
+        best = Vector((0, 0, 0))
+        for s, W in wts.items():
+            S = self.shoulder(P, s)
+            v = W - S
+            e = v.length - limit * (self.sk.length["upperarm_" + s] + self.sk.length["forearm_" + s])
+            hv = Vector((v.x, v.y, 0.0))
+            if e <= 0 or hv.length < 1e-6:
+                continue
+            frac = max(0.5, hv.length / v.length)
+            sh = hv.normalized() * min(max_shift, 1.15 * e / frac)
+            if sh.length > best.length:
+                best = sh
+        return best
+
     def needed_lean(self, spec, limit=0.965, max_lean=80.0):
         """Smallest extra trunk flexion (deg) that puts every hand target within reach.
         Stops early when bending further does not bring the hands closer."""
@@ -1232,16 +1304,15 @@ class Solver:
                 S = self.shoulder(P, s)
                 e = max(e, (W - S).length - limit * (sk.length["upperarm_" + s] + sk.length["forearm_" + s]))
             return e
+        # scan the whole range (an early stop on a local plateau left hands short on turned bodies);
+        # first lean that reaches, else the lean that comes closest
+        best, best_e = 0.0, None
         lean = 0.0
-        prev = excess(lean)
-        if prev <= 0:
-            return 0.0
-        while lean < max_lean:
-            e = excess(lean + 2.0)
+        while lean <= max_lean + 1e-6:
+            e = excess(lean)
             if e <= 0:
-                return lean + 2.0
-            if e > prev - 1e-4:
                 return lean
+            if best_e is None or e < best_e - 1e-4:
+                best, best_e = lean, e
             lean += 2.0
-            prev = e
-        return max_lean
+        return best

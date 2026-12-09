@@ -4,16 +4,18 @@ Run headless from the repository root (one Blender process, no rendering, no Cyc
 
     blender -b --factory-startup -P world/blender/build_workers.py -- [--only b1]
 
-Writes
-  assets/char/char.worker.<body>.glb          skinned, 3 LODs, every clip (30 fps)
-  assets/char/char.worker.<body>.far.glb      far-crowd mesh (= lod2 geometry, unskinned)
+Writes (raw glbs go to assets/char/src/, git-ignored; world/tools/pack_char.ts packs them with
+Meshopt into the shipped assets/char/<id>.glb and sets bytes in the manifest)
+  assets/char/src/char.worker.<body>.glb      skinned, 3 LODs, every clip (30 fps)
+  assets/char/src/char.worker.<body>.far.glb  far-crowd mesh (= lod2 geometry, unskinned)
   assets/char/vat/char.worker.<body>.<set>.vat.bin   vertex animation texture per clip set (15 fps)
   assets/char/vat/char.worker.<body>.bones.bin       bone-matrix texture, all clips (15 fps)
   assets/char/char.worker.anim.json           clip catalogue + texture layout
   assets/char/char.worker.variants.json       worker-id -> appearance tables
 and merges manifest entries into assets/manifest.json.
 
-Deterministic: no random numbers; everything comes from char_rig / char_clips / char_style.
+Deterministic: everything comes from char_rig / char_clips / char_style and, when present, the
+MakeHuman CC0 base mesh and targets (char_mh.py, char_mh_build.py; fixed-seed AO rays).
 """
 
 import json
@@ -33,11 +35,15 @@ import char_style as cs  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(REPO, "assets", "char")
-GEN = "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py)"
+GEN = ("world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, "
+       "char_mh.py, char_mh_build.py) + world/tools/pack_char.ts")
 FPS_NEAR, FPS_FAR = 30, 15
-RIGHTS = ("Procedural body, clothing and motion authored by script (no scans, no motion capture, no "
-          "third-party models); no photograph or restricted source is embedded or used as texture input. "
-          "Reference photos were looked at for clothing and posture only.")
+RIGHTS = ("Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/"
+          "makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see "
+          "assets/char/src/makehuman/LICENSE_NOTE.txt); MakeHuman code and rig not used. Skin weights, "
+          "clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or "
+          "restricted source is embedded or used as texture input. Reference photos were looked at for "
+          "clothing and posture only.")
 PHOTOS = ["R001", "R002", "R003", "R004", "R053", "R054"]
 
 
@@ -64,13 +70,17 @@ def main():
     only = argv[argv.index("--only") + 1] if "--only" in argv else None
     os.makedirs(os.path.join(OUT, "vat"), exist_ok=True)
     ctx = cc.build_context()
+    cc.make_clips(cr.Skeleton(cr.BODY_TYPES["b1"]), ctx)   # fills ctx heights[*].source_info
     style = cs.default_style()
     meta = {"schema": "char-anim/0.1", "generator": GEN, "fpsNear": FPS_NEAR, "fpsFar": FPS_FAR,
             "frame": "glTF: metres, +Y up, the worker faces +Z, his right hand is -X; line centre at "
                      "z = +standOff in front of him, material flows to his right (-X)",
             "joints": cr.BONE_ORDER, "regions": cr.REGIONS, "pieces": cr.PIECES,
+            "standOffDefinition": cc.__doc__.split("Stand-off (definition proposed for docs/interfaces/world_scene.md): ")[1]
+                                     .split("\n\n")[0].replace("\n", " "),
             "lineHeights": {k: {"rail_m": round(v["h"], 4), "standOff_m": round(v["so"], 4), "param": v["param"],
-                                "standOffFrom": v["layout"]} for k, v in ctx["heights"].items()},
+                                "standOffFrom": v["layout"], "partsSources": v.get("source_info")}
+                            for k, v in ctx["heights"].items()},
             "clips": {}, "bodies": {}}
     entries = []
     for bid in cs.BODY_IDS:
@@ -79,7 +89,7 @@ def main():
         t0 = time.time()
         bt = cr.BODY_TYPES[bid]
         sk = cr.Skeleton(bt)
-        lods = [cr.Body(sk, l).arrays() for l in (0, 1, 2)]
+        lods = [cr.body_arrays(sk, l) for l in (0, 1, 2)]
         far = lods[2]
         solver = cr.Solver(sk)
         clips = cc.make_clips(sk, ctx)
@@ -94,15 +104,17 @@ def main():
                     "propVisible": cb.prop_ranges(ts, vis) if c.prop else [],
                     "rootSpeed_mps": round(c.root_speed, 4), "events": [[round(t, 3), e] for t, e in c.events],
                     "maxTrunkFlex_deg_b1": round(float(max(lean)), 1),
-                    "flowDependent": c.set in ("push.slide", "place.heavy_part"), "notes": c.notes}
+                    "flowDependent": bool(c.flow), "notes": c.notes}
             fts, fposes, _, _ = cb.sample(sk, solver, c, FPS_FAR)
             far_baked.append((c, fts, fposes))
         aid = "char.worker." + bid
         extras = {"assetId": aid, "state": "AB", "bodyType": bid, "label": bt["label"], "stature_m": bt["H"],
                   "joints": cr.BONE_ORDER, "regions": cr.REGIONS, "pieces": cr.PIECES,
                   "clipCatalogue": "assets/char/char.worker.anim.json"}
-        near_path = os.path.join(OUT, aid + ".glb")
-        nbytes = cb.write_near_glb(near_path, aid, sk, lods, style, near_baked, extras)
+        near_path = os.path.join(OUT, aid + ".glb")          # shipped (packed) path
+        near_raw = os.path.join(OUT, "src", aid + ".glb")
+        os.makedirs(os.path.dirname(near_raw), exist_ok=True)
+        nbytes = cb.write_near_glb(near_raw, aid, sk, lods, style, near_baked, extras)
         # far crowd: VAT per clip set + bone texture
         frames_all = {}
         for c, fts, fposes in far_baked:
@@ -139,7 +151,7 @@ def main():
         bdata.tofile(bpath)
         far_id = aid + ".far"
         far_path = os.path.join(OUT, far_id + ".glb")
-        fbytes = cb.write_far_glb(far_path, far_id, far, style,
+        fbytes = cb.write_far_glb(os.path.join(OUT, "src", far_id + ".glb"), far_id, far, style,
                                   {"assetId": far_id, "state": "AB", "bodyType": bid,
                                    "vat": "assets/char/char.worker.anim.json#bodies.%s.vat" % bid})
         meta["bodies"][bid] = {
@@ -157,13 +169,13 @@ def main():
                       "bytes": os.path.getsize(bpath)}}
         tris = [int(len(a["F"])) for a in lods]
         common = {"textures": [], "state": "AB", "sources": [], "photoRefs": PHOTOS, "rights": RIGHTS,
-                  "generator": GEN, "compression": "none (EXT_meshopt_compression pending: no meshopt encoder on the build machine)",
+                  "generator": GEN, "compression": "pending: run world/tools/pack_char.ts",
                   "materials": "one material mat.char.worker; colours per region from the outfit palette "
                                "(assets/char/char.worker.variants.json), COLOR_0 holds a default outfit"}
         entries.append(dict(common, id=aid, file=rel(near_path), **{"class": "char"},
                             bbox_m=_bbox(lods[0]), triangles=tris,
                             trianglesVisibleMax=[max_visible(a) for a in lods],
-                            bytes=nbytes, skinned=True, joints=len(cr.BONE_ORDER),
+                            bytes=nbytes, bytesRaw=nbytes, skinned=True, joints=len(cr.BONE_ORDER),
                             clips=[c.name for c in clips],
                             notes="Near-camera worker, body type %s (%s, stature %.2f m). Triangle counts include every "
                                   "optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. "
@@ -171,7 +183,7 @@ def main():
                                   "tool or held part." % (bid, bt["label"], bt["H"], aid)))
         entries.append(dict(common, id=far_id, file=rel(far_path), **{"class": "char"},
                             bbox_m=_bbox(far), triangles=[len(far["F"])] * 3,
-                            trianglesVisibleMax=[max_visible(far)] * 3, bytes=fbytes,
+                            trianglesVisibleMax=[max_visible(far)] * 3, bytes=fbytes, bytesRaw=fbytes,
                             vatFiles=[v["file"] for v in vat_meta.values()], vatBytes=vat_bytes,
                             boneTexture=rel(bpath), boneTextureBytes=os.path.getsize(bpath),
                             notes="Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all "
