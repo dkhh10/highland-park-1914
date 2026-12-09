@@ -803,6 +803,463 @@ Co., numbered columns "D27/D28"): not Highland Park (a 1920s Ford branch buildin
 
 ---
 
+## J. Ford Factory Facts (1915), S147
+
+Source: Ford Motor Co., "Ford Factory Facts", 34 spread scans (about 1700 x 1240 px, two printed
+pages per spread) in `docs/reference/periodicals/ford-factory-facts-1915/`, from the Old Car
+Brochures gallery. Printed pp.32-33 and 48-49 are missing from the scan set. Every photograph
+below was opened and inspected (enlarged crops) by the historian on 2026-12-09.
+
+**Date of this copy:** the title page (p.1) says "Copyright, 1915", but the text cites sales
+"during the month of March, 1916" (p.25), the persons engaged "in 1916" (p.59) and "the
+minimum production planned for this year (Aug. 1, 1915, to Aug. 1, 1916)" (p.59). This copy was
+therefore printed in spring or summer 1916 (a revised 1915 booklet). Photographs carry no dates
+except R105 (5 July 1915) and R107 ("In 1913"). All others are marked **post-B**: they may date
+from 1914 to early 1916, and many show the new six-storey buildings (W and X, completed about
+August 1914) or the enlarged power house.
+
+**Rights (all entries):** PD-ship. US publication of 1915/1916, before 1931; source S147. The
+pictures are halftones in a scan of about 830 px per page, so each photograph is 450-1000 px
+wide: good for layout, people and props, weak for texture.
+
+**Skipped (not plant references):** p.5 portrait of Henry Ford; pp.42-47 seven
+"Sociological Department" home pictures (basement sleeping quarters, improved bedroom, family
+in poverty, dining room before/after, house exterior, advisor with housewife); p.50 "First Ford
+English Class" and p.52 "Ford Employes' English Class" (group portraits, useful only for
+clothing); p.56 "Assembling Ford Animated Weekly Motion Picture Films" (film-lab interior);
+pp.55-57 film-strip borders and the "Animated Weekly" emblem; p.60 "Ford Motor Band"; pp.62-63
+thirty miniature views of branch factories (other cities); p.41 Ford logo.
+
+### R058 S147 covers (wrap-around photograph, no caption): crowd of Ford employees in front of the plant
+- **File:** `docs/reference/periodicals/ford-factory-facts-1915/FactoryFacts_spread_pp66-00.jpg`,
+  left page (back cover) + right page (front cover), one continuous photograph. Single-page
+  copies: `..._pp66.jpg` (back) and `..._pp00.jpg` (front). Title lettering is printed over the sky.
+- **Caption:** none.
+- **Date:** **post-B.** Not dated. The power house shows five stacks (compare R052 and the p.2
+  drawing, R060), i.e. after the power-house enlargement.
+- **Shows:** a solid crowd of several thousand men (flat caps, a few boaters and bowlers, white
+  shirts, dark jackets) filling the whole lower third. Behind them, from left to right: the power
+  house with five tall stacks and a water tank; the end of a 4-storey brick-faced building with
+  striped awnings on every window and a flagpole; a low connecting block; then a long 4-storey
+  concrete-frame building with steel sash and awnings. Its roof carries the letters "FORD MOTOR
+  COMPANY" around a Ford-script water tank. A brick corner stair tower with a flagpole stands at
+  the right end.
+- **Camera:** elevated about 5-8 m over the crowd, level. A swing-lens panoramic camera: the
+  straight roofline prints as a curve across the wrap. Total HFOV about 100-120 deg. Sun from the
+  front-left; sky blown out. Compass **unknown**. Which streets and building ends are shown must
+  be fixed against the plan (compare R046, R049, R053). Confidence: low.
+- **What differs from April 1914:** stack count and possibly the roof sign/tank. Check against
+  R051/R052 before using this for State B massing.
+- **Use:** crowd density and clothing variety (thousands of figures), facade massing, awnings,
+  roof sign, stacks. **Quality 3.**
+
+### R059 S147 p.1: "Photograph of Miniature Model of Ford Factory, showing entire Plant, Receiving and Loading Docks, Power-House and Administration Buildings. This model is some 9 x 16 feet. ..."
+- **File:** `..._pp00a-01.jpg`, right page (title page).
+- **Date:** **post-B** (model built c.1915). It appears to include the two new six-storey
+  buildings with their crane-way (right rear); not verified against the plan.
+- **Shows:** bird's-eye view of the whole plant as a model. Front left: the power house with five
+  stacks and two water tanks. Front centre: the Administration Building with lawns and a drive.
+  Behind it: the long 4-storey front building with a roof sign. Further back: the main block,
+  with glazed crane-way roofs, sawtooth/monitor roofs and an inner court. Rear: the railway yard
+  with track loops and long open storage bins. Right rear: a long pair of parallel multi-storey
+  buildings with track between them. Model freight cars and automobiles throughout.
+- **Camera:** looking at the model from its front (street) edge, about 35-45 deg down, centred.
+  HFOV about 35 deg; the base appears as a trapezoid. The front edge is the Woodward Avenue side:
+  per p.7 the Administration Building is on Woodward and the power house "just north" of it, so
+  the view looks roughly east, with north to the left. Confidence: medium.
+- **Use:** site layout and massing cross-check (relative position of power house,
+  Administration Building, front building, main block, yard, new buildings). Model accuracy is
+  unknown: **never use as a dimension source.** **Quality 3.**
+
+### R060 S147 p.2: "General View of the New Power House"
+- **File:** `..._pp02-03.jpg`, left page (printed sideways).
+- **Nature:** a wash drawing or heavily retouched image (no grain, idealised sky), not a straight
+  photograph. Do not use it in a "which is real" test.
+- **Date:** **post-B** (new power house; p.7 describes six 6,000 h.p. gas-steam engines).
+- **Shows:** the power house as a tall glazed hall with pilasters, five tall stacks with the
+  letters F-O-R-D on them, two elevated water tanks with ball bottoms, a lower annex at the right
+  and Model Ts in the street.
+- **Camera:** street level at a building corner, two-point perspective, HFOV about 50 deg.
+  Compass unknown. Confidence: low.
+- **Use:** power-house massing, stack lettering, tanks. **Quality 2.**
+
+### R061 S147 p.4: "The Power House Equipment Includes the Largest Direct Current Control Board in the World"
+- **File:** `..._pp04-05.jpg`, left page (printed sideways).
+- **Date:** **post-B** (new power house).
+- **Shows:** a long switchboard seen end-on along its face: rows of circular meters, knife
+  switches and handles, and a wall of panels.
+- **Camera:** close to one end of the board, looking along it, HFOV about 40 deg. Confidence: low.
+- **Use:** power-house prop detail. **Quality 2.**
+
+### R062 S147 p.6 (upper): "6,000 h. p. Engine—Showing Starting Devices"
+- **File:** `..._pp06-07.jpg`, left page, upper photograph.
+- **Date:** **post-B.** The 6,000 h.p. gas-steam units are the new power house. Early 1914 had the
+  5,000 h.p. gas engine (R051).
+- **Shows:** engine-room floor with railed platforms. Two men in overcoats and hats stand by the
+  starting gear; big flywheel and generator behind; engine frames left and right; tiled floor;
+  high windows at the back.
+- **Camera:** on the engine-room floor, lens about 1.6 m, looking along the engine row, HFOV
+  about 60 deg. Daylight plus flash. Confidence: low-medium.
+- **Use:** power-house interior, engine scale with people. **Quality 3.**
+
+### R063 S147 p.6 (lower): "Cylinders of 6,000 h. p. Gas-Steam Engine"
+- **File:** `..._pp06-07.jpg`, left page, lower photograph.
+- **Date:** **post-B.**
+- **Shows:** a long engine hall with a row of engine cylinders, valve gear and railings, and a
+  railed pit in the centre. An overhead travelling crane crosses the hall; its girder is lettered
+  "SHAW" (probably the crane maker). Windows on both sides.
+- **Camera:** floor level, lens about 1.6 m, looking along the hall axis, HFOV about 65 deg.
+  Confidence: low-medium.
+- **Use:** power-house hall geometry, crane. **Quality 3.**
+
+### R064 S147 p.7 (upper): "6,000 h. p. Gas-Steam Engine—Showing Flywheel and Electric Generator"
+- **File:** `..._pp06-07.jpg`, right page, upper photograph.
+- **Date:** **post-B.**
+- **Shows:** the full length of the engine hall. A huge flywheel and generator fill the left
+  foreground, with the row of engines receding beyond. Fully glazed side walls, a clerestory, a
+  tiled floor and columns at the right.
+- **Camera:** slightly elevated (about 3 m, on a platform), looking down the hall, HFOV about
+  70 deg. Daylight. Confidence: medium.
+- **Use:** best power-house hall overview (compare R051, early 1914 hall). **Quality 3.**
+
+### R065 S147 p.7 (lower): "Steam Cylinders of 6,000 h. p. Engine"
+- **File:** `..._pp06-07.jpg`, right page, lower photograph.
+- **Date:** **post-B.**
+- **Shows:** close view of a steam-cylinder end and cross-head guide with a hand-wheel valve
+  stand and railings; engines beyond. **Camera:** floor level, about 1.5 m, HFOV about 55 deg.
+- **Use:** engine prop shapes. **Quality 2.**
+
+### R066 S147 p.8 (upper): "Gas Cylinders of 6,000 h. p. Engine"
+- **File:** `..._pp08-09.jpg`, left page, upper photograph.
+- **Date:** **post-B.**
+- **Shows:** the gas-cylinder end of an engine with its cross-head trough in the foreground,
+  piping and railings, and large windows behind. **Camera:** floor level, about 1.5 m, oblique,
+  HFOV about 55 deg. Daylight.
+- **Use:** engine prop shapes, window wall. **Quality 2.**
+
+### R067 S147 p.8 (lower): "Lobby in Main Office—Showing Information Desk on Right"
+- **File:** `..._pp08-09.jpg`, left page, lower photograph.
+- **Date:** **post-B** (undated). The Administration Building already stood in 1914, so the room
+  may not have changed.
+- **Shows:** marble staircase at left, a square pillar, a carved information desk, patterned
+  floor and display cases. **Camera:** about 1.6 m, HFOV about 60 deg, flash.
+- **Use:** Administration Building interior. Low priority (offices are exterior context only).
+  **Quality 2.**
+
+### R068 S147 p.9: "The Garage"
+- **File:** `..._pp08-09.jpg`, right page, upper photograph.
+- **Date:** **post-B** (undated). The cars look like 1914-16 Model Ts; not checked in detail.
+- **Shows:** a long garage under a glass roof carried on steel arch trusses. Two rows of
+  automobiles are parked nose-in on either side of a central aisle; one man at the right. Per
+  p.8 the garage is entered from the Administration Building lobby, 13,400 sq ft, room for 64 cars.
+- **Camera:** centre of the aisle, lens about 1.5 m, level, one-point perspective, HFOV about
+  60 deg. Daylight from the roof glazing. Confidence: medium.
+- **Use:** garage structure (arches, glazing), car parking. **Quality 3.**
+
+### R069 S147 p.10: "Crank Shaft Grinding Department"
+- **File:** `..._pp10-11.jpg`, left page (printed sideways).
+- **Date:** **post-B** (undated).
+- **Shows:** dense rows of grinding machines under overhead line shafting with a forest of belts.
+  Crankshafts sit on racks and trucks in a central aisle; columns; windows along one wall.
+- **Camera:** in the aisle, lens about 2 m, looking along the machine rows, HFOV about 55 deg.
+  Daylight. Building and floor unknown.
+- **Use:** machine-shop belting density, machine spacing, aisle width. **Quality 3.**
+
+### R070 S147 p.11 (upper): "Automatic Screw and Bolt Machines"
+- **File:** `..._pp10-11.jpg`, right page, upper photograph.
+- **Date:** **post-B** (undated).
+- **Shows:** a wide, low machine floor with rows of automatic screw machines and benches. Slim
+  columns, a flat ceiling with shafting and belts, a pendant lamp and a worn wood-block floor.
+  Few people.
+- **Camera:** about 1.7 m, level, HFOV about 60 deg. Daylight from the far side.
+- **Use:** machine-shop interior, ceiling height, floor. **Quality 3.**
+
+### R071 S147 p.11 (lower): "Overhead Monorail System"
+- **File:** `..._pp10-11.jpg`, right page, lower photograph.
+- **Date:** **post-B** (undated).
+- **Shows:** a steel lattice truss spanning the view, carrying monorail hoists with hanging
+  boxes and trays. Behind it are a tall multi-storey window wall (left) and machines and stock at
+  floor level. Per p.13: more than 1½ miles of I-beam track, nine cars, each with two 2-ton hoists.
+- **Camera:** floor level, about 1.6 m, level, HFOV about 60 deg. Location unknown (probably a
+  crane-way). Confidence: low.
+- **Use:** monorail hardware (compare R042). **Quality 2.**
+
+### R072 S147 p.12: "Pressed Steel Department—Small Parts"
+- **File:** `..._pp12-13.jpg`, left page (printed sideways).
+- **Date:** **post-B** (undated).
+- **Shows:** a long row of punch presses with large flywheels and belt drives from overhead
+  shafting, a bright floor and few workers.
+- **Camera:** about 1.5 m, oblique along the row, HFOV about 55 deg.
+- **Use:** press shapes and spacing. **Quality 3.**
+
+### R073 S147 p.13: "Section of Main Hospital"
+- **File:** `..._pp12-13.jpg`, right page, lower photograph.
+- **Date:** **post-B.** Shows: doctors in white coats treating workers; white chairs, tables.
+  Per p.13 the hospital is near the pay office at the Manchester Avenue entrance.
+- **Use:** low priority interior; worker clothing. **Quality 2.**
+
+### R074 S147 p.14: "Watchman's Office"
+- **File:** `..._pp14-15.jpg`, left page, lower photograph.
+- **Date:** **post-B.** Shows: banks of steel filing drawers, desks, three men, steel sash windows.
+- **Use:** low priority interior. **Quality 2.**
+
+### R075 S147 p.15: "Employment Office"
+- **File:** `..._pp14-15.jpg`, right page, upper photograph.
+- **Date:** **post-B.** Shows: pipe railings and counters, bentwood chairs, men waiting in hats
+  and coats, a round column with a flared capital, a large window wall.
+- **Use:** low priority interior; clothing. **Quality 2.**
+
+### R076 S147 p.16: "Main Crane-Way—Where Rough Stock is Handled and Stored"
+- **File:** `..._pp16-17.jpg`, left page (printed sideways).
+- **Date:** **post-B** (undated). The crane-way existed before 1914, so the structure is
+  probably as in State A/B. Stock and fittings may differ.
+- **Shows:** a long glass-roofed crane-way with steel roof trusses, clerestory glazing and crane
+  runway girders on both sides. Piles of rough stock (bars, castings, crates, barrels) line a
+  central aisle. A box car stands at the right foreground (track on the crane-way floor), with
+  pipes and hoods at the right. Per p.15: "over 67,000 square feet", two 5-ton electric cranes.
+- **Camera:** elevated about 5-6 m (crane or gallery), looking along the crane-way, tilt about
+  15 deg down, HFOV about 60 deg. Daylight from the roof. Compass unknown. Confidence: medium.
+- **Use:** crane-way geometry, roof glazing, stock piling (compare R041 S001 "Main Craneway").
+  **Quality 3.**
+
+### R077 S147 p.17: "Rear Axle Assembly"
+- **File:** `..._pp16-17.jpg`, right page, upper photograph.
+- **Date:** **post-B** (undated).
+- **Shows:** about 8 workers at a line of pipe-frame stands carrying rear-axle housings, with
+  columns and overhead belts. **Camera:** about 1.6 m, along the line, HFOV about 55 deg, flash.
+- **Use:** rear-axle sub-line props and people (slice 3/4). **Quality 3.**
+
+### R078 S147 p.18: "Piston Machining Department"
+- **File:** `..._pp18-19.jpg`, left page (printed sideways).
+- **Date:** **post-B.**
+- **Shows:** huge stacks of pistons in trays in the foreground; machines with overhead belting;
+  windows. **Camera:** elevated about 2-3 m, tilt down, HFOV about 55 deg.
+- **Use:** stock piling, machine density. **Quality 3.**
+
+### R079 S147 p.19 (upper): "Cylinder Machining Department"
+- **File:** `..._pp18-19.jpg`, right page, upper photograph.
+- **Date:** **post-B.**
+- **Shows:** cylinder blocks stacked on low trucks, multi-spindle drilling machines, overhead
+  belts, columns. **Camera:** elevated about 2.5 m, HFOV about 60 deg.
+- **Use:** engine-block machining props (compare R038). **Quality 3.**
+
+### R080 S147 p.19 (lower): "Motor Block Test"
+- **File:** `..._pp18-19.jpg`, right page, lower photograph.
+- **Date:** **post-B.**
+- **Shows:** rows of motors on test stands, each driven by an electric motor; steel columns; an
+  open truss roof with skylight glazing. **Camera:** about 1.7 m, HFOV about 60 deg, daylight.
+- **Use:** test-block layout (compare R033). **Quality 3.**
+
+### R081 S147 p.20: "Motor Assembly"
+- **File:** `..._pp20-21.jpg`, left page (printed sideways).
+- **Date:** **post-B** (undated).
+- **Shows:** long parallel motor-assembly ways with motors in a row, benches and parts racks.
+  Belt-driven electric motors hang from the ceiling structure (one numbered). Glazed roof light
+  and few workers.
+- **Camera:** elevated about 3 m, looking along the line, tilt about 20 deg down, HFOV about
+  60 deg. Daylight. Confidence: low-medium.
+- **Use:** motor line layout (compare R029-R031). **Quality 3.**
+
+### R082 S147 p.21: "Transmission Cover Department"
+- **File:** `..._pp20-21.jpg`, right page, upper photograph.
+- **Date:** **post-B.** Shows: high stacks of transmission covers along both sides of an aisle,
+  with machines beyond. **Use:** stock piling. **Quality 2.**
+
+### R083 S147 p.22 (upper): "Front Axle Assembly"
+- **File:** `..._pp22-23.jpg`, left page, upper photograph.
+- **Date:** **post-B** (undated).
+- **Shows:** a long belt conveyor with a drum drive in the left foreground, about 8 workers,
+  axles on the line, and a steel-sash window wall behind.
+- **Camera:** about 1.6 m at the drive end, looking along the conveyor, HFOV about 55 deg.
+  Daylight plus flash.
+- **Use:** front-axle line (compare R034). **Quality 3.**
+
+### R084 S147 p.22 (lower): "Inspection of Front Axle after Machining"
+- **File:** `..._pp22-23.jpg`, left page, lower photograph.
+- **Date:** **post-B.** Shows: two inspectors at racks of front axles, machines behind.
+  **Use:** props and people. **Quality 2.**
+
+### R085 S147 p.23: "Installing Motor on Final Assembly Line"
+- **File:** `..._pp22-23.jpg`, right page, upper photograph.
+- **Date:** **post-B** (undated; could be 1914).
+- **Shows:** two men in overalls guide a motor hanging from a chain hoist into a chassis frame
+  on the elevated rails. Mushroom columns; a row of white gasoline tanks on a platform behind
+  (compare R007, tank platform); low beamed ceiling; more workers beyond.
+- **Camera:** beside the line, about 1.5 m, HFOV about 55 deg. Flash. Compass unknown.
+- **Use:** motor-drop station (slice 2): hoist, rail height, people. **Quality 3.**
+
+### R086 S147 p.24: "Final Assembly"
+- **File:** `..._pp24-25.jpg`, left page (printed sideways; turn clockwise).
+- **Date:** **post-B** (undated). The high-rail lines are the State B design, from February
+  1914 (see section B note). The booklet text of the same period gives a different line speed
+  (8 ft/min, p.22) from S001's 6 ft/min, so this may show a later regime.
+- **Shows:** high oblique view down onto two parallel high-rail chassis lines. Axle-and-frame
+  assemblies stand at the start (foreground), with progressively built chassis (steering wheels,
+  motors) beyond. About 12 workers. Bundles of rods and parts and boxes of small parts lie on
+  the floor between the lines; a further chassis line at the right. Mushroom columns with arched
+  capitals, a pendant lamp, windows at the far wall.
+- **Camera:** elevated about 3.5-4 m (platform or ladder), tilt about 35 deg down, looking along
+  the lines, HFOV about 60 deg. Daylight plus flash. Compass unknown. Very similar vantage to
+  R011. Confidence: medium.
+- **Use:** **slice 2 layout** (line spacing, material placement between lines, people density).
+  **Quality 3.**
+
+### R087 S147 p.25: "Mechanical Starter—End of Final Assembly"
+- **File:** `..._pp24-25.jpg`, right page, upper photograph.
+- **Date:** **post-B.**
+- **Shows:** a finished chassis (white tyres, steering wheel, driver seated) with its rear
+  wheels in grooved driven rollers sunk in the floor (described p.23-25). About 5 workers, a
+  square column with a painted dado, overhead belts and pulleys, a second chassis at the right.
+- **Camera:** beside the chassis, about 1.4 m, HFOV about 55 deg, flash.
+- **Use:** run-off/start station (compare R016, R019). **Quality 3.**
+
+### R088 S147 p.26 (upper): "Final Test Line"
+- **File:** `..._pp26-27.jpg`, left page, upper photograph.
+- **Date:** **post-B.**
+- **Shows:** a row of about 15 finished chassis parked along the outside wall of a 4-storey
+  concrete-frame building: steel sash, pivoting vents, canvas awnings, a downpipe. A bridge or
+  gantry crosses the yard in the distance.
+- **Camera:** ground level, about 1.6 m, close to the wall, looking along it, HFOV about 55 deg.
+  Hazy daylight. Compass unknown.
+- **Use:** exterior facade detail, chassis drive-off/test line (slice 5). **Quality 3.**
+
+### R089 S147 p.26 (lower): "Part of New Six-Story Building—Showing the Body Chute"
+- **File:** `..._pp26-27.jpg`, left page, lower photograph.
+- **Date:** **post-B** (new six-storey building, about August 1914 or later).
+- **Shows:** a gabled timber chute house open at ground level, with an inclined chute rising to
+  an upper floor of the six-storey building behind (steel sash, concrete frame). About 10
+  chassis are lined up in front; one man stands at the left.
+- **What differs from April 1914:** in State B the body drop was the John R Street chute (R021).
+  This post-August-1914 chute is on the new building (compare R050).
+- **Camera:** ground level, about 1.6 m, oblique, HFOV about 55 deg. Daylight. Compass unknown.
+- **Use:** slice 5 body-drop massing (later state). **Quality 3.**
+
+### R090 S147 p.27: "Shipping Platforms"
+- **File:** `..._pp26-27.jpg`, right page, upper photograph.
+- **Date:** **post-B.**
+- **Shows:** four men lifting a body into a box car through its side door; a chassis on the
+  platform; a row of box cars receding; a platform canopy.
+- **Camera:** on the platform, about 1.5 m, close, HFOV about 60 deg. Daylight.
+- **Use:** shipping end, people at work, box cars. **Quality 3.**
+
+### R091 S147 p.28: "Crane-Way in New Six-Story Building—Showing Loading Platforms"
+- **File:** `..._pp28-29.jpg`, left page (printed sideways).
+- **Date:** **post-B** (buildings completed about August 1914).
+- **Shows:** the 40 ft crane-way between the two new buildings (per p.25), seen down its length.
+  Railway box cars on a track on the crane-way floor; cantilevered loading platforms with
+  railings at every floor on both sides; steel sash; an overhead travelling crane with a hoist
+  at the far end; pipes along both walls. Beam marks read "X6-?" on the left and "W5-?" on the
+  right (last characters illegible), consistent with buildings X (left) and W (right).
+- **Camera:** elevated at about the 3rd-4th floor level (about 12-15 m), near the crane-way
+  centre line, looking along it; tilt about 15 deg down; HFOV about 60 deg. Daylight from the
+  glazed far end and roof. Compass unknown. Confidence: medium.
+- **Use:** **new-building crane-way geometry** (platform rhythm, floor heights, track, crane).
+  Slice 5, later state. **Quality 3.**
+
+### R092 S147 p.29 (upper): "Roof Heating System"
+- **File:** `..._pp28-29.jpg`, right page, upper photograph.
+- **Date:** **post-B.**
+- **Shows:** a flat roof with a row of fan/coil penthouses and large rectangular ducts. Per p.26,
+  air is forced over steam coils "located in pent houses on the roofs" and down through the
+  hollow columns.
+- **Camera:** on the roof, about 1.6 m, looking along it, HFOV about 60 deg.
+- **Use:** roofscape for aerial views. **Quality 2.**
+
+### R093 S147 p.29 (lower): "General View Factory Yard"
+- **File:** `..._pp28-29.jpg`, right page, lower photograph.
+- **Date:** **post-B.**
+- **Shows:** elevated panorama over the yard: railway tracks, long open storage bins on
+  trestles, stock piles, and a long dark multi-storey building with many windows on the right
+  (probably the new buildings). Flat land to the horizon.
+- **Camera:** from a roof, about 20 m, looking along the yard, HFOV about 80 deg. Haze.
+  Confidence: low.
+- **Use:** yard layout (compare R059 rear). **Quality 2.**
+
+### R094 S147 p.30: "Foundry Cupolas"
+- **File:** `..._pp30-31.jpg`, left page (printed sideways).
+- **Date:** **post-B.** Shows: the cupola charging floor with heavy timber and steel framing, an
+  overhead track, a cupola shell and a wheel. Very light, washed-out print. **Quality 1.**
+
+### R095 S147 p.31: "Making Cylinder Moulds"
+- **File:** `..._pp30-31.jpg`, right page, upper photograph.
+- **Date:** **post-B.** Shows: moulders at a moulding machine beside a mould conveyor, wooden
+  horses, flasks, columns, haze. **Use:** foundry props. **Quality 2.**
+
+### R096 S147 p.34: "Tumbling Cylinder"
+- **File:** `..._pp34-35.jpg`, left page. **Date:** post-B. Shows: close-up of a wire-mesh tumbling
+  barrel with castings. **Use:** prop detail. **Quality 2.**
+
+### R097 S147 p.35: "Breaking the Cylinder Moulds"
+- **File:** `..._pp34-35.jpg`, right page, lower photograph. **Date:** post-B. Shows: men
+  shaking out moulds at a conveyor in steam and smoke. **Use:** foundry atmosphere. **Quality 2.**
+
+### R098 S147 p.36: "Quenching Steel Forgings in Heat-Treatment Operation"
+- **File:** `..._pp36-37.jpg`, left page (printed sideways). **Date:** post-B. Shows: a steam
+  cloud over a quench tank, a worker in white, chains and pulleys, crates of forgings.
+  **Use:** heat-treat atmosphere. **Quality 2.**
+
+### R099 S147 p.37: "Carbonizing Furnaces"
+- **File:** `..._pp36-37.jpg`, right page, upper photograph. **Date:** post-B. Shows: two workers
+  at furnace doors with a pot, a dark interior. **Quality 2.**
+
+### R100 S147 p.38 (upper): "Restriking or Straightening Crank Shafts on Steam Hammers"
+- **File:** `..._pp38-39.jpg`, left page, upper photograph. **Date:** post-B.
+- **Shows:** two steam hammers, five men with tongs and aprons, a wheelbarrow, roof trusses and
+  skylights. **Camera:** about 1.6 m, HFOV about 55 deg, daylight plus flash.
+- **Use:** forge props and people. **Quality 3.**
+
+### R101 S147 p.38 (lower): "Cyanide Pots and Quenching Tanks"
+- **File:** `..._pp38-39.jpg`, left page, lower photograph. **Date:** post-B. Shows: hooded
+  cyanide pots, round tanks, three workers, piping. **Quality 2.**
+
+### R102 S147 p.39 (upper): "Pyrometers from which the Temperatures of the Furnaces are Regulated"
+- **File:** `..._pp38-39.jpg`, right page, upper photograph. **Date:** post-B. Shows: operators
+  seated at a large instrument switchboard (p.37: "located in a separate building").
+  **Quality 2.**
+
+### R103 S147 p.39 (lower): "Snagging Wheels"
+- **File:** `..._pp38-39.jpg`, right page, lower photograph. **Date:** post-B. Shows: grinding
+  wheels, barrels of castings, workers, tall windows. **Quality 2.**
+
+### R104 S147 p.40: "This Belt Carries the Finished Steel Parts and Scrap from the Punch Presses"
+- **File:** `..._pp40-41.jpg`, left page.
+- **Date:** **post-B.** Ceiling beams are marked "X 7" and "X 6", i.e. probably building X, one
+  of the new six-storey buildings.
+- **Shows:** a belt conveyor running between two rows of punch presses with large flywheels,
+  two men sorting parts at the belt, overhead belts and pulleys, and a beamed concrete ceiling.
+- **Camera:** at the belt end, about 1.5 m, looking along it, HFOV about 50 deg. Flash.
+- **Use:** pressed-steel department layout (later state), column marks. **Quality 3.**
+
+### R105 S147 p.54: "6,000 Foreign-born Employes of the Ford Factory sing 'America' in front of Detroit City Hall on 'Americanization Day,' July 5, 1915"
+- **File:** `..._pp54-55.jpg`, left page (printed sideways).
+- **Date:** **5 July 1915** (caption). post-B. **Not at the plant.**
+- **Shows:** a dense crowd of men in summer clothes (boaters, caps, shirts) filling a downtown
+  street with streetcar tracks; commercial buildings with signs.
+- **Camera:** elevated about 10-15 m, looking along the street, HFOV about 60 deg. Sun.
+- **Use:** **clothing and crowd** reference for Ford workers (summer 1915). **Quality 3.**
+
+### R106 S147 p.55: "Taking Industrial Motion Pictures. Operator Suspended from Traveling Crane"
+- **File:** `..._pp54-55.jpg`, right page, upper photograph.
+- **Date:** **post-B.** Shows: a cameraman with a tripod on a platform slung from crane hooks,
+  in a crane-way with floor platforms on both sides (like R091). **Quality 2.**
+
+### R107 S147 p.58: "1,000 Assembled Chassis—In 1913, this was a Record Daily Output. Since then Ford Production has Mounted as High as 2768 Cars in a Single Day"
+- **File:** `..._pp58-59.jpg`, left page (printed sideways; turn clockwise).
+- **Date:** **1913** (caption; month not given): **State A era.** Probably the same event as L04
+  (The Henry Ford, "1,000 Model T chassis, one shift's output, Aug 1913"; not compared side by
+  side). This is a public-domain printing of that subject.
+- **Shows:** about 1,000 bare chassis (no bodies) packed in rows on the yard beside a long
+  concrete-frame factory building: at least 4 storeys, steel sash with pivoting vents, a few
+  awnings, ground-floor doors. Open ground and a distant structure on the horizon; people at the
+  far right.
+- **Camera:** elevated about 10-12 m (a roof or upper window), looking along the facade, tilt
+  about 20 deg down, HFOV about 60 deg. Daylight, overcast. Building and compass unknown: fix
+  against the plan. Confidence: low.
+- **Use:** **State A exterior**: facade rhythm, sash, yard surface, chassis appearance in 1913.
+  The output figure in the caption is an OUTPUT, not a sim input. **Quality 3.**
+
+---
+
 ## Coverage against the brief
 
 | Category (minimum) | Entries | Count | State A (Sep 1913) | State B (Apr 1914) |
