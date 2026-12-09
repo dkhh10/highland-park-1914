@@ -332,3 +332,33 @@ Format: id, date, decision, options considered, evidence, who decided.
   Two of them (buffer size, parts delivery) pass through a parts-stock row in the KPI
   panel; the flow KPIs do not move within two simulated minutes. Recorded as measured;
   the round report lists which rows changed.
+
+## D013 (2026-12-09): reference cameras, flywheel diameter conflict, magnet supply form
+
+- **Which photographs can be scored (check 4).** The historian lists 28 public-domain
+  photographs; none has a plant-frame camera position of medium confidence, because the
+  subjects' own positions in the plant are estimates. Ruling: a matched camera is
+  defined relative to the modelled subject (line, bench, machine group), which is what
+  the comparison tests; the plant-frame position is recorded with its own confidence
+  and does not gate scoring. A photograph is scored once its subject is built and its
+  subject-relative camera is at least low-medium. Photographs of subjects not yet built
+  stay in the set and are scored as they render (D012).
+- **Flywheel diameter (F1).** S154 (American Machinist, 28 Aug 1913: "perhaps 18 in.")
+  against 16 in scaled from a drawing (S135, low confidence). Both are weak: one is a
+  journalist's guess by its own wording, the other a scaled figure. The diameter sets
+  the minimum unit pitch and through it the chain cap, so it is not changed on either
+  of these alone and not chosen by its effect on any output. Resolution: the historian
+  finds a dimensioned source (Ford parts drawing, service manual or a measured
+  surviving flywheel in a published reference); until then 16 in stays as the baseline
+  and 18 in runs as a named sensitivity (pitch about 20 in). Whatever the dimensioned
+  source says is adopted, in either direction.
+- **Magnet supply form (F2).** Sourced trays (S144 p.313) replace the estimated "boards"
+  in the tables and the models.
+- **Who sets the magnets (F3).** Low-confidence hint only; no change. Logged for the
+  July 1914 photograph protocol and the next input review.
+- **Stocks.** `sim/params/magneto_stocks.json` is accepted as input for trough and rack
+  stocks; it is mostly estimates, declared as such, and by the historian's input-only
+  check it does not bind the line in the base case.
+- **Allowance (F5).** The ILO wording is corrected at source; the recommendation for
+  the chassis line stays 9 % (share 0.083) with sensitivities at 11 % and 0 %, spread
+  from CV 0.20 (low confidence). These are fixed here, before any chassis run (D010 d).
