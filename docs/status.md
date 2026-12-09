@@ -111,6 +111,19 @@ Slice 1 gate: not passed (checks 4 and 6).
 - Owner inputs on record: MakeHuman download approved; phone run offered (ask when the
   viewer is worth measuring).
 
+### Suspension, 2026-12-09 late evening
+
+Four agents were interrupted after round 05 and told to checkpoint with a WIP commit
+and a `HANDOFF.md` in their worktrees (`git worktree list`; branches
+`worktree-agent-<id>`): a5495c10a1670d26e sim engineer (scorer fixes from round 05,
+leakage gates check 7, blind-pair crop, tour approval, trough and rack stocks);
+a629000574ef5b2fd crowd (faces, waiting poses, stagger data, worn clothing);
+a20710e2530147d97 environment (D014 background layer); a033e99925a70868f frontend
+(periodic frame hitch, stalls, tiers, phone-run setup). On resume: read each HANDOFF,
+continue or relaunch, merge with tests. Local `main` is ahead of GitHub (`a97de5b`);
+the repository is about 400 MB: reduce render history before the next push. The live
+preview (port 5180) and the keep-awake were stopped.
+
 ## Next steps
 1. Land the instance-lightmap fix; snapshot 11; then QA round 05 by the critic with
    `--round` on a quiet machine (formal visual round with blind pairs from
