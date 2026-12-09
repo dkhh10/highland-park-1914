@@ -143,6 +143,7 @@ async function main(): Promise<void> {
     },
     setTier: (t) => world.applyTier(t),
     setPhoto: (on) => world.setPhoto(on),
+    setPhotoFlash: (on) => world.setPhotoFlash(on),
   });
   ctx.actions = actions;
   world.rig.onPick = (x, y) => {
@@ -211,6 +212,8 @@ async function main(): Promise<void> {
     },
     lighting: () => world.exposureInfo(),
     photoTest: (o) => world.photoTest(o),
+    lightTest: (o) => world.lightTest(o),
+    lightPoints: (o) => world.lightPoints(o),
   });
 
   // --------------------------------------------------------------- frame loop

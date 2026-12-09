@@ -15,6 +15,7 @@ export interface WorldPort {
   setCameraPose(position: [number, number, number], yaw: number, pitch: number): void;
   setTier(tier: Tier): void;
   setPhoto(on: boolean): void;
+  setPhotoFlash(on: boolean): boolean;
 }
 
 export type WhatIfResult = { ok: true } | { ok: false; error: string };
@@ -44,6 +45,11 @@ export interface Actions {
   undoWhatIf(): Promise<void>;
   clearWhatIf(): Promise<void>;
   setOverlay(key: "heatmap" | "labels" | "photo1914", value: Heatmap | boolean): void;
+  /**
+   * Camera flash in the 1914 photo mode (world view option, not UI-store state: shop_se.json
+   * flash.photoMode gives the default and strength). Returns the new state.
+   */
+  setPhotoFlash(on: boolean): boolean;
   setTier(t: Tier): void;
 }
 
@@ -143,6 +149,9 @@ export function createActions(driver: SimDriver, world: WorldPort): Actions {
     setOverlay(key, value) {
       S.overlays.value = { ...S.overlays.value, [key]: value };
       if (key === "photo1914") world.setPhoto(value as boolean);
+    },
+    setPhotoFlash(on) {
+      return world.setPhotoFlash(on);
     },
     setTier(t) {
       world.setTier(t);

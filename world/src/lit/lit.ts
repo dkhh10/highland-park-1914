@@ -21,28 +21,39 @@
 //    unshadowed irradiance is subtracted from the probe and baked irradiance of the same
 //    surfaces, so it adds no energy: it only moves part of the existing light into a direction
 //    and lets near objects (men, units, the line, floor props) shadow the floor and each other.
-//    Direction: the probes' dominant direction at the camera when the probe file carries one,
-//    else shop_se.json keyLight when present, else KEY_DEFAULT (documented below).
+//    Direction and share: shop_se.json keyLight (the glazing band seen from the line, 49° up,
+//    4° south of plant east; pass 2). Shadow map size, PCF radius and normal bias per tier from
+//    keyLight.tiers. The probes' per-probe dominant direction is no longer used for it.
 //  - Probes: the ambient-cube grid (assets/light/shop_se.probes.json) as six 3D textures,
 //    evaluated per fragment by a custom light (ProbeGridLight) that every lit material sees:
 //    diffuse irradiance pi x cube(n) for everything not lightmapped, and a rough specular
 //    radiance cube(reflect) for every material (lightmapped ones too, so metal is not black).
+//    The diffuse part enters ONCE, through iblIrradiance (three's PhysicalLightingModel turns
+//    iblIrradiance into diffuse as well as multi-scatter specular; adding it to `irradiance` too
+//    counted the probe light twice on men and machines, and added it on top of the lightmap on
+//    baked surfaces: frontend pass 3, fixed-point comparison).
 //  - Lamps: the enamel-dome lamp glass is emissive (shop_se.json lamps.bulbRadiance_rel); a few
 //    real point lights at the lamps nearest the camera (high 3, medium 1, low 0) carry the lamp
-//    flux (lamps.power_rel). Matched-camera renders add the photographer's flash
-//    (shop_se.json flash.perCamera) and nothing else.
+//    flux (lamps.power_rel). The globes' exposed radiance is capped at lamps.globeCap_midIn x
+//    midIn (they bloomed into soft balls). Matched-camera renders add the photographer's flash
+//    (shop_se.json flash.perCamera); the visitor's 1914 photo mode has a flash toggle
+//    (flash.photoMode default and strength).
 //  - Glazing: diffusing ribbed wired glass (sunPatchJudgement): an unlit panel whose radiance is
 //    transmission x E/pi of the overcast sky on the pane (sky.ts). No sun, no environment map.
-//  - Haze: height-dependent extinction of shop_se.json `haze` as a fog node (Simpson rule along
-//    the view ray), in-scattered radiance from the probes at the camera.
+//  - Haze: height-dependent extinction of shop_se.json `haze` over the whole shop, integrated
+//    along the view ray in a few steps (analytic single scattering, all tiers). The source at
+//    each step is the probe light at that height: the isotropic remainder of the ambient cube
+//    plus the dominant lobe (probes dominantLobe) scattered with the Henyey-Greenstein phase
+//    towards the camera along the key (glazing) direction, so looking towards the glazing and
+//    far down the bay the haze lifts as in the photographs. The flash does not light the haze.
 //
 // Units: everything is in the bake's relative radiance (overcast zenith = 1.0). The exposure is
 // keyed on the rendered near field by the post pass (photo1914.ts), never a fixed constant.
 
 import * as THREE from "three/webgpu";
 import {
-  Fn, abs, attribute, cameraPosition, clamp, exp, float, fog, length, max, mix, normalMap, normalWorld, positionWorld,
-  pow, reflectVector, roughness as roughnessProp, select, smoothstep, texture, texture3D, uniform, uv, vec2, vec3, dot,
+  Fn, abs, attribute, cameraPosition, clamp, exp, float, fog, fwidth, length, max, min, mix, normalMap, normalWorld, positionWorld,
+  pow, reflectVector, roughness as roughnessProp, select, smoothstep, texture, texture3D, uniform, uv, vec2, vec3, vec4, dot,
 } from "three/tsl";
 import libraryRaw from "../../materials/library.json";
 import { MANIFEST } from "../assets";
@@ -53,9 +64,10 @@ import { loadLibrary, resolveMaterial, srgbToLinear, type GrimeModel, type Index
 import { planarFloorUVTransform, validateLightmapMeta, type LightmapMeta } from "../lighting/lightmap";
 import { sampleAmbientCube, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
 import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
-import { checkBake, probeDirections, type BakeCheck } from "./bakeCheck";
-import { plantToWorld } from "../frame";
+import { checkBake, type BakeCheck } from "./bakeCheck";
 import { KEY_CASTER_TOP_M, shadowRegion } from "../instancing";
+import { edgeWearConstants, flashConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "./litConstants";
+import { photoConstants } from "../photo1914.constants";
 
 type N = any; // TSL node (the typings of three/tsl are too narrow for chained swizzles here)
 
@@ -82,36 +94,31 @@ export const LIGHTING = lightingRaw as unknown as {
   keyLight?: { direction_plant?: { X: number; Y: number; Z: number }; elevation_deg?: number; azimuthPlant_deg?: number; share?: number };
 };
 
-/**
- * Key light default while world/lighting/shop_se.json has no `keyLight` (estimate, frontend):
- * daylight reaches the floor through the east-facing sawtooth glazing (plant.json, south-east
- * block; glass sloping 70°, so its normal points 20° above the plant-east horizon) from the
- * overcast sky, whose radiance rises towards the zenith (CIE overcast: zenith 3x horizon); the
- * mean arrival direction is taken as 60° above plant east. share: the part of the probe
- * irradiance along that direction that the key light carries instead of the probes (0.35,
- * estimate: overcast light under sawtooth glazing is mostly diffuse; enough to ground the men
- * with a soft shadow, not enough to read as sun).
- */
 /** Layer of shadow-only proxies (world.ts unit shadow discs): seen by the key light's shadow camera only. */
 export const SHADOW_ONLY_LAYER = 5;
 
-export const KEY_DEFAULT = { elevation_deg: 60, azimuthPlant_deg: 0, share: 0.35 };
+/** Key light, flash, lamps, line AO, macro and edge wear: data numbers (litConstants.ts). */
+export const KEY = keyLightConstants();
+export const FLASH = flashConstants();
+const LAMP = lampConstants();
+const LINE_AO = lineAOConstants();
+const MACRO = macroConstants();
+const EDGE = edgeWearConstants();
+const ORTHO = photoConstants().ortho;
 
-/** Dominant light direction per probe (x, y, z, w; world frame, towards the light) if the probe file has one. */
-const PROBE_DIRS = probeDirections(probesRaw, (probesRaw as unknown as ProbeGrid).dims.reduce((a, b) => a * b, 1));
-let dirGrid: ProbeGrid | null = null;
-
-/** Trilinear sample of a per-probe vec4 (x, y, z, w) at a world point, with the probe grid's own interpolation. */
-function sampleProbeVec4(g: ProbeGrid, v: Float32Array, p: THREE.Vector3): THREE.Vector3 | null {
-  if (!dirGrid) {
-    const n = v.length / 4;
-    const data = new Array(n * 18).fill(0);
-    for (let i = 0; i < n; i++) for (let c = 0; c < 4; c++) data[i * 18 + c] = v[i * 4 + c];
-    dirGrid = { ...g, data } as ProbeGrid;
-  }
-  const c = sampleAmbientCube(dirGrid, [p.x, p.y, p.z]);
-  return new THREE.Vector3(c[0][0], c[0][1], c[0][2]);
-}
+/**
+ * Dominant lobe per probe (probes.json dominantLobe: direction towards the light, then Ld rgb),
+ * packed as a grid of 6 values so sampleAmbientCube interpolates it like the cubes (haze source).
+ */
+const LOBE_GRID: ProbeGrid | null = (() => {
+  const raw = (probesRaw as unknown as { dominantLobe?: { data?: number[] } }).dominantLobe?.data;
+  const g = probesRaw as unknown as ProbeGrid;
+  const n = g.dims.reduce((a, b) => a * b, 1);
+  if (!raw || raw.length !== n * 6) return null;
+  const data = new Array(n * 18).fill(0);
+  for (let i = 0; i < n; i++) for (let c = 0; c < 6; c++) data[i * 18 + c] = raw[i * 6 + c];
+  return { ...g, data } as ProbeGrid;
+})();
 /** Glass slope of the sawtooth glazing (shop_se.json sunPatchJudgement.geometry: "the glass sloping 70°"). */
 export const SAWTOOTH_GLASS_SLOPE_DEG = 70;
 
@@ -214,10 +221,13 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     const r: N = roughnessProp;
     const dir = mix(reflectVector, normalWorld, r.mul(r)).normalize();
     builder.context.radiance.addAssign(lit.probeCube(positionWorld, dir).mul(lit.uProbeGain));
-    const irr = lit.probeCube(positionWorld, normalWorld).mul(Math.PI).mul(lit.uProbeGain);
-    builder.context.iblIrradiance.addAssign(irr);
-    // The key light carries part of this light (lit.ts header): its unshadowed share leaves the probe term.
-    if (!ud.hpLightmapped) builder.context.irradiance.addAssign(max(irr.sub(lit.keyTerm(normalWorld)), vec3(0)));
+    // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
+    // surfaces, whose diffuse light is the bake (setupLightMap -> irradiance). The key light
+    // carries part of this light: its unshadowed share leaves the probe term.
+    if (!ud.hpLightmapped) {
+      const irr = lit.probeCube(positionWorld, normalWorld).mul(Math.PI).mul(lit.uProbeGain);
+      builder.context.iblIrradiance.addAssign(max(irr.sub(lit.keyTerm(normalWorld)), vec3(0)));
+    }
   }
 }
 ProbeGridLight.registerNode(ProbeGridLightNode as never);
@@ -244,37 +254,35 @@ class BakedMaterial extends THREE.MeshStandardNodeMaterial {
 export interface BindReport {
   bound: Record<string, string>;
   unbound: string[];
-  /** Names bound through PENDING_ALIASES (change request to library.json). */
-  pendingAliases: string[];
 }
-
-/**
- * Material names the machinery assets use that library.json has no alias for yet (found by
- * tools/inspect_glb_materials.mjs). Bound to the nearest existing alias here and reported as a
- * change request to the lighting agent, who owns library.json; remove an entry once the library
- * carries it.
- */
-export const PENDING_ALIASES: Record<string, string> = {
-  "mat.cast_iron": "mat.cast_iron_raw",
-  "mat.steel_rolled": "mat.sheet_steel",
-  "mat.magnet_steel_bright": "mat.magnet_steel",
-};
 
 export class Lighting {
   /** Debug override (URL ?lightmaps=unverified): use a bake that fails the check, with a warning. */
   static forceUnverified = false;
   readonly tex: Record<string, { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture }> = {};
-  readonly lm: { floor: THREE.Texture; inst: THREE.Texture; shell: THREE.Texture; floorMask: THREE.Texture; macro: THREE.Texture };
+  readonly lm: { floor: THREE.Texture; inst: THREE.Texture; shell: THREE.Texture; floorMask: THREE.Texture; macro: THREE.Texture; lineAO: Record<string, THREE.Texture>; lineAOActive: THREE.Texture };
+  /** 1 once the active state's line AO has arrived. */
+  readonly uLineAO = uniform(0);
+  private lineState: "A" | "B" = "B";
+  /** Exposure of the post pass (set per frame by world.ts): caps the lamp globes' exposed radiance. */
+  readonly uExposure = uniform(1);
+  /** Haze source per probe level (Z_ft): isotropic remainder and dominant lobe Ld (rgb), set per frame. */
+  readonly uHazeIso = [uniform(new THREE.Color()), uniform(new THREE.Color()), uniform(new THREE.Color())];
+  readonly uHazeLobe = [uniform(new THREE.Color()), uniform(new THREE.Color()), uniform(new THREE.Color())];
+  /** Test: the Blender baked-preview configuration (no lamp lights, key light or flash). */
+  debugBakedOnly = false;
+  /** Test: 1 = every library slot drawn with albedo 1 (the picture is then the decoded light itself). */
+  readonly uDebugWhite = uniform(0);
+  /** Visitor's flash toggle in the 1914 photo mode (shop_se.json flash.photoMode.default). */
+  photoFlash = FLASH.photoModeOn;
   /** 1 once an atlas's texture (low or full resolution) has arrived; until then its faces take the probes. */
   readonly uLm = { floor: uniform(0), inst: uniform(0), shell: uniform(0) };
   readonly probeTex: THREE.Data3DTexture[];
   readonly light: ProbeGridLight;
   readonly errors: string[] = [...LIT_DATA_ERRORS];
-  readonly report: BindReport = { bound: {}, unbound: [], pendingAliases: [] };
+  readonly report: BindReport = { bound: {}, unbound: [] };
   /** Multiplier on the probe light (1 = the bake); kept as a uniform for debugging only. */
   readonly uProbeGain = uniform(1);
-  /** Haze in-scatter radiance (probes at the camera), updated per frame. */
-  readonly uHazeL = uniform(new THREE.Color(0.1, 0.1, 0.1));
   readonly lampLights: THREE.PointLight[] = [];
   readonly flash: THREE.PointLight;
   /** Near-field key light (lit.ts header); off on low. */
@@ -320,7 +328,18 @@ export class Lighting {
       shell: blank(),
       floorMask: maskUrl ? loadBitmapTexture(maskUrl, { srgb: false, flip: true, mipmaps: false, repeat: false }, err) : blank(),
       macro: macroUrl ? loadBitmapTexture(macroUrl, { srgb: false, flip: false, mipmaps: true, repeat: true }, err) : new THREE.Texture(),
+      lineAO: {},
+      lineAOActive: blank(),
     };
+    // Per-state line AO (planar, rows north-up like the floor atlas: decoded with a vertical flip).
+    for (const [st, file] of Object.entries(LINE_AO?.files ?? {})) {
+      const u = urlOf(file);
+      if (!u) {
+        err(`line AO ${file} not shipped`);
+        continue;
+      }
+      this.lm.lineAO[st] = loadBitmapTexture(u, { srgb: false, flip: true, mipmaps: false, repeat: false }, err, undefined, () => this.applyLineAO());
+    }
     this.probeTex = makeProbeTextures(PROBES);
     this.light = new ProbeGridLight(this);
     const lampCol = new THREE.Color(...LIGHTING.lamps.color_linear);
@@ -340,8 +359,7 @@ export class Lighting {
     // The shadow camera also sees SHADOW_ONLY_LAYER (shadow proxies the main camera never draws);
     // with a layer beyond 0 set, ShadowNode keeps this mask instead of copying the camera's.
     this.key.shadow.camera.layers.enable(SHADOW_ONLY_LAYER);
-    this.key.shadow.normalBias = 0.03;
-    this.key.shadow.radius = 3;
+
     this.key.visible = false;
     this.setTier(tier);
   }
@@ -411,8 +429,14 @@ export class Lighting {
    * Tier switch: lamp light count, the key light and its shadow box (half-size m, 0 = off) and
    * map size, and the lightmaps re-decoded at full or half resolution.
    */
-  setTier(tier: LitTier, keyShadowHalfM = tier === "low" ? 0 : tier === "medium" ? 7 : 9, shadowMapSize = tier === "high" ? 2048 : 1024): void {
+  setTier(tier: LitTier, keyShadowHalfM = tier === "low" ? 0 : tier === "medium" ? 7 : 9, shadowMapSize?: number): void {
     this.tier = tier;
+    // Shadow map size, PCF radius and normal bias: shop_se.json keyLight.tiers; off where the data says so.
+    const kt = KEY.tiers[tier];
+    if (!kt.on) keyShadowHalfM = 0;
+    shadowMapSize = kt.shadowMapPx || shadowMapSize || 1024;
+    this.key.shadow.radius = kt.pcfRadius_px;
+    this.key.shadow.normalBias = kt.normalBias;
     const n = Lighting.lampCount(tier);
     this.lampLights.forEach((l, i) => (l.visible = i < n));
     this.keyHalfM = keyShadowHalfM;
@@ -518,12 +542,7 @@ export class Lighting {
     const key = `${src.uuid}|${mode}`;
     const hit = this.cache.get(key);
     if (hit) return hit;
-    let r = resolveMaterial(LIBRARY, src.name || "");
-    const pending = PENDING_ALIASES[src.name];
-    if (!r && pending) {
-      r = resolveMaterial(LIBRARY, pending);
-      if (r && !this.report.pendingAliases.includes(src.name)) this.report.pendingAliases.push(src.name);
-    }
+    const r = resolveMaterial(LIBRARY, src.name || "");
     let m: THREE.Material;
     if (!r) {
       if (!this.report.unbound.includes(src.name)) this.report.unbound.push(src.name);
@@ -558,8 +577,12 @@ export class Lighting {
     if (f.emissive) {
       // Lamp glass: unlit, radiance = lamp colour x bulbRadiance_rel (shop_se.json lamps).
       const m = new THREE.MeshBasicNodeMaterial();
-      const on = LIGHTING.lamps.on ? LIGHTING.lamps.bulbRadiance_rel * f.emissive.strength_rel : 0;
-      m.colorNode = vec3(...LIGHTING.lamps.color_linear).mul(on);
+      // Exposed orthochromatic radiance capped at lamps.globeCap_midIn x midIn (litConstants.ts).
+      const col = LAMP.color_linear;
+      const on = LAMP.radiance * f.emissive.strength_rel;
+      const yCol = col[0] * ORTHO[0] + col[1] * ORTHO[1] + col[2] * ORTHO[2];
+      const capL = float(LAMP.capExposed / Math.max(yCol, 1e-6)).div(max(this.uExposure, 1e-6));
+      m.colorNode = vec3(...col).mul(min(float(on), capL));
       return m;
     }
     const m = new BakedMaterial();
@@ -641,8 +664,11 @@ export class Lighting {
         otherAO = mix(float(1), sh.ao, this.uLm.shell);
       }
       const onFloor = isFloorFrag.mul(this.uLm.floor);
-      m.bakedIrradiance = mix(other, d.L, onFloor).mul(Math.PI);
-      bakedAO = mix(otherAO, d.ao, onFloor);
+      // Per-state line AO (lightmap.json lineAO `use`): floor fragments inside the rect take
+      // baked irradiance x lineAO and AO grime from min(bakedAO, lineAO); 1 outside.
+      const la = this.lineAOTerm().mul(onFloor).add(float(1).sub(onFloor));
+      m.bakedIrradiance = mix(other, d.L, onFloor).mul(la).mul(Math.PI);
+      bakedAO = min(mix(otherAO, d.ao, onFloor), la);
       m.userData.hpLightmapped = true;
     }
     m.keyTerm = this.keyTerm(normalWorld);
@@ -653,8 +679,28 @@ export class Lighting {
     const splash = float(1).sub(smoothstep(0, G.heightGrime.floorSplash_m, h)).mul(G.heightGrime.floorSplashDarken).mul(float(1).sub(isFloorFrag));
     albedo = mix(albedo, albedo.mul(vec3(0.35, 0.3, 0.25)), splash);
     albedo = mix(albedo, albedo.mul(0.25), smoothstep(G.heightGrime.sootFrom_m, G.heightGrime.sootTo_m, h).mul(G.heightGrime.sootDarken));
-    const macro = texture(this.lm.macro, vec2(positionWorld.x, positionWorld.z).div(G.macro.scale_m));
-    albedo = albedo.mul(macro.r.mul(2).sub(1).mul(G.macro.amplitude).add(1));
+    const macro = texture(this.lm.macro, vec2(positionWorld.x, positionWorld.z).div(MACRO.scale_m));
+    albedo = albedo.mul(macro.r.mul(2).sub(1).mul(MACRO.amplitude).add(1));
+    if (MACRO.large) {
+      // Second, larger octave (library.json grimeModel.macro.large): another channel of the same texture.
+      const big = texture(this.lm.macro, vec2(positionWorld.x, positionWorld.z).div(MACRO.large.scale_m));
+      const ch = [big.r, big.g, big.b, big.a][MACRO.large.channel];
+      albedo = albedo.mul(ch.mul(2).sub(1).mul(MACRO.large.amplitude).add(1));
+    }
+    // Cavity from the packed AO channel on the albedo, 0.5 + 0.5 x ORM.r, as the Blender
+    // reference (light_pass.py build_slot_material); not three's aoNode, which took the full
+    // ORM.r off all indirect light (6-13 % darker than the reference on the main slots).
+    albedo = albedo.mul(orm.r.mul(0.5).add(0.5));
+    if (EDGE && mode === "probe" && (s.id.startsWith("mat.mach.") || r.name !== s.id)) {
+      // Edge wear (library.json grimeModel.edgeWear): the bevel-normal distance of the Blender
+      // reference approximated from screen-space derivatives: normal change per metre x the
+      // bevel radius. Cavity darkening is left to GTAO (high tier).
+      const curv = length(fwidth(normalWorld)).div(max(length(fwidth(positionWorld)), 1e-5));
+      const edge = smoothstep(EDGE.edgeFrom, EDGE.edgeTo, curv.mul(EDGE.bevelRadius_m));
+      const metal = s.recipe === "metal" || s.recipe === "castIron";
+      albedo = mix(albedo, vec3(...(metal ? EDGE.target.metal : EDGE.target.other)), edge.mul(metal ? EDGE.lighten.metal : EDGE.lighten.other));
+      rough = rough.add(edge.mul(EDGE.edgeRoughnessAdd));
+    }
     if (mode === "floor") {
       const mask = texture(this.lm.floorMask, this.floorUV());
       const oil = mask.r.mul(isFloorFrag);
@@ -663,10 +709,9 @@ export class Lighting {
       albedo = float(1).sub(float(1).sub(albedo).mul(float(1).sub(wear.mul(G.floorMask.wearLighten).mul(vec3(0.55, 0.5, 0.45)))));
       rough = rough.add(oil.mul(G.floorMask.oilRoughness)).add(wear.mul(G.floorMask.wearRoughness));
     }
-    m.colorNode = albedo;
+    m.colorNode = mix(albedo, vec3(1), this.uDebugWhite); // uDebugWhite: test hook (World.lightTest white), 0 in use
     m.roughnessNode = clamp(rough, 0.04, 1);
     m.metalnessNode = orm.b;
-    m.aoNode = orm.r;
     m.normalNode = normalMap(texture(t.normal, uvT), vec2(nScale, nScale));
     m.userData.slot = s.id;
     return m;
@@ -674,7 +719,20 @@ export class Lighting {
 
   // -------------------------------------------------------------- haze
 
-  /** Fog node for scene.fogNode: height-dependent extinction (shop_se.json haze). */
+  /** Haze integration steps along the view ray (midpoint rule; the source varies with height). */
+  static readonly HAZE_STEPS = 6;
+
+  /**
+   * Fog node for scene.fogNode (lit.ts header): single scattering in the height haze of
+   * shop_se.json `haze`, integrated along the view ray. Extinction sigma(y) rises from the floor
+   * to the roof value (heightFalloff) and stops above top_ft; scattering = singleScatterAlbedo x
+   * sigma. Source radiance at height y: S(y) = iso(y) + Ld(y) x HG(cos) / 4, with iso the
+   * isotropic remainder of the probes' ambient cube and Ld the dominant lobe (E/pi of the
+   * glazing band), both interpolated over the probe levels (clamped above the top level: under
+   * a wide sawtooth roof the light from above changes little with height), and cos the angle
+   * between the light's travel (away from keyLight) and the ray towards the camera. Returned as
+   * fog(colour, 1 - T): three blends surface x T + colour x (1 - T), so colour = L_in / (1 - T).
+   */
   hazeFogNode(): N {
     const hz = LIGHTING.haze;
     const sFloor = hz.extinction_per_m.floor;
@@ -684,21 +742,89 @@ export class Lighting {
       const s = mix(float(sFloor), float(sRoof), smoothstep(hz.heightFalloff.from_ft, hz.heightFalloff.to_ft, yft));
       return select(yft.greaterThan(hz.top_ft), float(0), s);
     };
-    const factor = Fn(() => {
+    const Z = PROBES.Z_ft;
+    const level = (u: N[], yft: N): N => {
+      // Piecewise-linear over the probe levels, clamped at both ends.
+      let v: N = u[0];
+      for (let k = 0; k + 1 < Z.length; k++) v = mix(v, u[k + 1], clamp(yft.sub(Z[k]).div(Z[k + 1] - Z[k]), 0, 1));
+      return v;
+    };
+    const g = hz.anisotropy_g;
+    const n = Lighting.HAZE_STEPS;
+    const node = Fn(() => {
       const p = positionWorld;
       const c = cameraPosition;
-      const d = length(p.sub(c));
-      const tau = d.mul(sigma(c.y).add(sigma(c.y.add(p.y).mul(0.5)).mul(4)).add(sigma(p.y))).div(6);
-      return float(1).sub(exp(tau.negate()));
+      const ray = p.sub(c);
+      const d = length(ray);
+      const view = ray.div(max(d, 1e-4));
+      // Light travels along -keyDir; towards the camera is -view: cos = keyDir . view.
+      const cosT = dot(this.uKeyDirData, view);
+      const hg = float(1 - g * g).div(pow(max(float(1 + g * g).sub(cosT.mul(2 * g)), 1e-4), 1.5));
+      const iso = this.uHazeIso.map((u) => u as N);
+      const lobe = this.uHazeLobe.map((u) => u as N);
+      const dt = d.div(n);
+      let tau: N = float(0);
+      let Lin: N = vec3(0);
+      for (let i = 0; i < n; i++) {
+        const y = c.y.add(ray.y.mul((i + 0.5) / n));
+        const sg = sigma(y);
+        const yft = y.div(FT);
+        const src = level(iso, yft).add(level(lobe, yft).mul(hg).mul(0.25));
+        const half = sg.mul(dt).mul(0.5);
+        Lin = Lin.add(src.mul(sg.mul(hz.singleScatterAlbedo).mul(dt)).mul(exp(tau.add(half).negate())));
+        tau = tau.add(sg.mul(dt));
+      }
+      const T = exp(tau.negate());
+      const f = float(1).sub(T);
+      return vec4(Lin.mul(vec3(...hz.color_linear)).div(max(f, 1e-5)), f);
     })();
-    // Forward-scattering dust (g): brighter looking up towards the glazing (light comes down).
-    const g = hz.anisotropy_g;
-    const view = positionWorld.sub(cameraPosition).normalize();
-    const cosT = view.y; // looking up = small scattering angle for light travelling down
-    const hg = float(1 - g * g).div(pow(max(float(1 + g * g).sub(cosT.mul(2 * g)), 1e-3), 1.5));
-    const phase = hg.mul(0.5).add(0.5); // half isotropic, half from above (estimate)
-    const col = vec3(...hz.color_linear).mul(hz.singleScatterAlbedo).mul(this.uHazeL).mul(phase);
-    return fog(col, factor);
+    return fog(node.rgb, node.a);
+  }
+
+  /** Per-state line AO factor at the fragment (1 outside the lineAO rect or without data). */
+  lineAOTerm(): N {
+    const la = LINE_AO;
+    if (!la) return float(1);
+    const X = positionWorld.x.div(FT);
+    const Y = positionWorld.z.negate().div(FT);
+    const inside = X.greaterThan(la.rect_ft.X[0]).and(X.lessThan(la.rect_ft.X[1])).and(Y.greaterThan(la.rect_ft.Y[0])).and(Y.lessThan(la.rect_ft.Y[1]));
+    // Rows north-up decoded with a vertical flip: texture v = (Y - Y0) / H.
+    const st = vec2(positionWorld.x.mul(la.uv.ax).add(la.uv.cx), positionWorld.z.mul(la.uv.az).add(la.uv.cz));
+    // One bound texture whose image is the active state's (the floor material is at the
+    // 16-sampled-texture limit of WebGPU's default device; two bindings went over it).
+    const v = mix(float(1), texture(this.lm.lineAOActive, st).r, this.uLineAO);
+    return select(inside, v, float(1));
+  }
+
+  /** Active state for the per-state line AO. */
+  setLineState(state: "A" | "B"): void {
+    this.lineState = state;
+    this.applyLineAO();
+  }
+
+  /** Test: the Blender baked-preview configuration (lamps, key, flash and the line AO off). */
+  setDebugBakedOnly(on: boolean): void {
+    this.debugBakedOnly = on;
+    this.applyLineAO();
+  }
+
+  private applyLineAO(): void {
+    if (this.debugBakedOnly) {
+      this.uLineAO.value = 0;
+      return;
+    }
+    const src = this.lm.lineAO[this.lineState];
+    const img = src?.image as ImageBitmap | undefined;
+    const t = this.lm.lineAOActive;
+    if (!src || !img || !(img.width > 0)) {
+      this.uLineAO.value = 0;
+      return;
+    }
+    if (t.image !== img) {
+      t.image = img;
+      t.needsUpdate = true;
+    }
+    this.uLineAO.value = 1;
   }
 
   // -------------------------------------------------------------- per frame
@@ -712,50 +838,63 @@ export class Lighting {
 
   update(camera: THREE.Camera): void {
     const cp = this.tmpV.setFromMatrixPosition(camera.matrixWorld);
-    const cube = this.cubeAt(cp);
-    const avg = [0, 1, 2].map((ch) => cube.reduce((a, f) => a + f[ch], 0) / 6);
-    this.uHazeL.value.setRGB(avg[0], avg[1], avg[2], THREE.LinearSRGBColorSpace);
+    this.updateHaze(cp);
     // Lamp lights at the nearest lamps (flux power_rel, isotropic: I = Phi / 4 pi).
     if (this.lampLights.length && this.lampPositions.length) {
       const near = this.lampPositions
         .map((p) => [p, p.distanceToSquared(cp)] as const)
         .sort((a, b) => a[1] - b[1])
         .slice(0, Lighting.lampCount(this.tier));
-      const I = LIGHTING.lamps.on ? LIGHTING.lamps.power_rel / (4 * Math.PI) : 0;
+      const I = LIGHTING.lamps.on && !this.debugBakedOnly ? LIGHTING.lamps.power_rel / (4 * Math.PI) : 0;
       this.lampLights.forEach((l, i) => {
         const n = near[i];
         if (n) l.position.copy(n[0]);
         l.intensity = n ? I : 0;
       });
     }
-    if (this.key.visible) this.updateKey(camera, cp);
-    else shadowRegion.on = false;
+    if (this.key.visible && !this.debugBakedOnly) this.updateKey(camera, cp);
+    else {
+      shadowRegion.on = false;
+      this.uKeyE.value.setRGB(0, 0, 0);
+      this.key.intensity = 0;
+    }
   }
 
   private readonly keyL = new THREE.Vector3();
   private readonly keyT = new THREE.Vector3();
   private readonly keyFwd = new THREE.Vector3();
 
-  /** Direction towards the key light (world, unit) at a point, and where it came from. */
-  keyDirectionAt(p: THREE.Vector3, out: THREE.Vector3): string {
-    if (PROBE_DIRS) {
-      const d = sampleProbeVec4(PROBES, PROBE_DIRS, p);
-      if (d && d.lengthSq() > 1e-8) {
-        out.copy(d).normalize();
-        return "probe dominant direction";
+  /** Direction towards the key light (world, unit): shop_se.json keyLight (litConstants.ts). */
+  keyDirectionAt(_p: THREE.Vector3, out: THREE.Vector3): string {
+    out.set(...KEY.dirWorld).normalize();
+    return "shop_se.json keyLight";
+  }
+
+  /** keyLight direction (world, towards the light) for the haze phase function. */
+  readonly uKeyDirData = uniform(new THREE.Vector3(...KEY.dirWorld).normalize());
+
+  /**
+   * Haze source per probe level at the camera's plan position: the dominant lobe Ld and the
+   * isotropic remainder (mean of the six faces minus the lobe's share of them).
+   */
+  private updateHaze(cp: THREE.Vector3): void {
+    const Z = PROBES.Z_ft;
+    for (let k = 0; k < Z.length && k < this.uHazeIso.length; k++) {
+      const p: [number, number, number] = [cp.x, Z[k] * FT, cp.z];
+      const cube = sampleAmbientCube(PROBES, p);
+      let Ld = [0, 0, 0];
+      let share = 0;
+      if (LOBE_GRID) {
+        const l = sampleAmbientCube(LOBE_GRID, p);
+        const dir = [l[0][0], l[0][1], l[0][2]];
+        const dn = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+        Ld = [l[1][0], l[1][1], l[1][2]];
+        share = (Math.abs(dir[0]) + Math.abs(dir[1]) + Math.abs(dir[2])) / dn / 6;
       }
+      const iso = [0, 1, 2].map((ch) => Math.max(0, cube.reduce((a, f) => a + f[ch], 0) / 6 - Ld[ch] * share));
+      this.uHazeIso[k].value.setRGB(iso[0], iso[1], iso[2], THREE.LinearSRGBColorSpace);
+      this.uHazeLobe[k].value.setRGB(Ld[0], Ld[1], Ld[2], THREE.LinearSRGBColorSpace);
     }
-    const k = LIGHTING.keyLight;
-    if (k?.direction_plant) {
-      const w = plantToWorld(k.direction_plant);
-      out.set(w.x, w.y, w.z).normalize();
-      return "shop_se.json keyLight";
-    }
-    const el = ((k?.elevation_deg ?? KEY_DEFAULT.elevation_deg) * Math.PI) / 180;
-    const az = ((k?.azimuthPlant_deg ?? KEY_DEFAULT.azimuthPlant_deg) * Math.PI) / 180;
-    // Plant (X east, Y north, Z up) to world (x = X, y = Z, z = -Y).
-    out.set(Math.cos(el) * Math.cos(az), Math.sin(el), -Math.cos(el) * Math.sin(az)).normalize();
-    return k ? "shop_se.json keyLight" : "default (KEY_DEFAULT, lit.ts)";
   }
 
   /**
@@ -773,7 +912,7 @@ export class Lighting {
     t.x = Math.round(t.x / texel) * texel;
     t.z = Math.round(t.z / texel) * texel;
     this.keySource = this.keyDirectionAt(this.tmpV2.copy(t).setY(1), this.keyL);
-    const share = LIGHTING.keyLight?.share ?? KEY_DEFAULT.share;
+    const share = KEY.share;
     const cube = this.cubeAt(this.tmpV2.copy(t).setY(1));
     const L = this.keyL;
     const w = [L.x > 0 ? 0 : 1, L.y > 0 ? 2 : 3, L.z > 0 ? 4 : 5];
@@ -796,12 +935,20 @@ export class Lighting {
   private readonly tmpV2 = new THREE.Vector3();
 
   /**
-   * Photographer's flash for a matched-camera render (shop_se.json flash): strength 1.0 lights a
-   * subject 3 m away as strongly as the bay's daylight, taken as pi x the mean of the four
-   * horizontal probe faces at the camera. Point source at the camera plus offset_m.
+   * Photographer's flash (shop_se.json flash): strength s lights a surface facing the camera
+   * 3 m away with s x eDay, eDay = pi x the mean luminance of the four horizontal probe faces at
+   * the camera. Point source at the camera plus offset_m, inverse-square falloff (decay 2, no
+   * cutoff): at 1.5 m a subject gets four times the 3 m value, as in the photographs where the
+   * near men are several times brighter than those 6-8 m off. Strength: `matched` (a matched
+   * render) takes that photograph's perCamera strength; otherwise, in the 1914 photo mode, the
+   * visitor's toggle (photoFlash, default flash.photoMode.default) gives the matched camera's
+   * strength or flash.photoMode.strength; never in the colour view.
    */
-  setFlash(cameraId: string | null, camera: THREE.Camera): number {
-    const s = cameraId ? LIGHTING.flash.perCamera?.[cameraId]?.strength ?? LIGHTING.flash.default?.strength ?? 0 : 0;
+  setFlash(o: { matched: string | null; photo: boolean; view: string | null }, camera: THREE.Camera): number {
+    let s = 0;
+    if (this.debugBakedOnly) s = 0;
+    else if (o.matched) s = FLASH.perCamera[o.matched] ?? FLASH.defaultStrength;
+    else if (o.photo && this.photoFlash) s = o.view ? FLASH.perCamera[o.view] ?? FLASH.photoModeStrength : FLASH.photoModeStrength;
     this.flash.visible = s > 0;
     if (s <= 0) {
       this.flash.intensity = 0;
@@ -812,9 +959,9 @@ export class Lighting {
     const cube = this.cubeAt(cp);
     const lum = (c: number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     const eDay = (Math.PI * (lum(cube[0]) + lum(cube[1]) + lum(cube[4]) + lum(cube[5]))) / 4;
-    const o = LIGHTING.flash.offset_m;
-    this.flash.position.set(cp.x + o[0], cp.y + o[2], cp.z - o[1]);
-    this.flash.intensity = s * eDay * 9;
+    const off = FLASH.offset_m;
+    this.flash.position.set(cp.x + off[0], cp.y + off[2], cp.z - off[1]);
+    this.flash.intensity = s * eDay * FLASH.referenceDistance_m * FLASH.referenceDistance_m;
     return this.flash.intensity;
   }
 

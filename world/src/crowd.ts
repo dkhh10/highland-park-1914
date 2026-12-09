@@ -29,6 +29,12 @@ import animMapRaw from "../layout/anim_map.json";
 import { decodeWorker, type VariantTables, type WorkerLook } from "./workerVariant";
 import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
 import { gltfName, loadAsset, piecesAt, type LoadedAsset } from "./assets";
+import { clothingAlbedoMax } from "./lit/litConstants";
+
+/** Linear albedo ceiling for clothing and every look colour (litConstants.ts clothingAlbedoMax). */
+const ALBEDO_MAX = clothingAlbedoMax();
+/** Palette colours clamped at load ("region #hex -> linear lum"), for the crowd builder; noted once on the console. */
+export const CLAMPED_ALBEDO: string[] = [];
 
 export const ANIM_MAP = animMapRaw as unknown as AnimMap;
 export const CLIPS = animCatRaw as unknown as ClipCatalogue;
@@ -265,7 +271,19 @@ export class Crowd {
     const c = new THREE.Color();
     const base = r * LOOK_W * 4;
     CLIPS.regions.forEach((name, i) => {
-      c.setStyle(l.colours[name] ?? "#808080", THREE.SRGBColorSpace); // stored linear (texelFetch, no conversion)
+      const hex = l.colours[name] ?? "#808080";
+      c.setStyle(hex, THREE.SRGBColorSpace); // stored linear (texelFetch, no conversion)
+      // Albedo above the whitewash of the library prints paper-white under the flash: scaled
+      // down to ALBEDO_MAX (hue kept) and listed for the crowd builder's palette.
+      const lum = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+      if (lum > ALBEDO_MAX) {
+        c.multiplyScalar(ALBEDO_MAX / lum);
+        const note = `${name} ${hex} (linear lum ${lum.toFixed(3)})`;
+        if (!CLAMPED_ALBEDO.includes(note)) {
+          CLAMPED_ALBEDO.push(note);
+          console.info(`[crowd] clothing albedo ${note} above ${ALBEDO_MAX.toFixed(3)} (library whitewash): clamped at load; palette change request for the crowd builder`);
+        }
+      }
       this.lookData.set([c.r, c.g, c.b, 1], base + i * 4);
     });
     VARIANTS.pieces.forEach((p, i) => this.lookData.set([l.pieces.includes(p) ? 1 : 0, 0, 0, 1], base + (N_REGIONS + i) * 4));

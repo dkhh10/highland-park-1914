@@ -1,0 +1,26 @@
+{
+  "schema": "hp-fixed-points/1",
+  "note": "World points (glTF world frame, metres) on baked surfaces of the matched views, picked once with `npx tsx scorer/ui/fixed_points.ts --pick <camera> fx,fy ...` in the baked-only view (scorer/ui/fixed_points.ts). The surface names are what the ray hit (material); `screen` is where they were picked, for orientation only.",
+  "cameras": {
+    "R001": [
+      { "id": "floor_line_near", "surface": "floor under the line, 3.7 m (mat.env.wood_plank)", "screen": [0.55, 0.75], "world": [163.7537, -0.0015, -46.349] },
+      { "id": "floor_mid", "surface": "floor beside the line, 8 m (mat.env.wood_plank)", "screen": [0.3, 0.45], "world": [167.0667, -0.0015, -50.0353] },
+      { "id": "column_near", "surface": "near column face, 6 m (mat.env.steel_dark)", "screen": [0.235, 0.45], "world": [165.2742, 0.3731, -49.1874] },
+      { "id": "column_mid", "surface": "column face, 11 m (mat.env.steel_dark)", "screen": [0.57, 0.25], "world": [171.3433, 1.1224, -49.158] },
+      { "id": "tarpaulin", "surface": "tarpaulin under the deck, 8 m (mat.env.canvas)", "screen": [0.3, 0.03], "world": [166.9227, 2.4727, -49.7799] },
+      { "id": "girder", "surface": "deck girder, 17 m (mat.env.steel_dark)", "screen": [0.75, 0.02], "world": [177.3883, 3.7157, -48.2419] },
+      { "id": "far_wall", "surface": "far end wall, 65 m (mat.env.brick)", "screen": [0.955, 0.23], "world": [225.8572, 0.4688, -44.1569] },
+      { "id": "far_floor", "surface": "far floor, 52 m (mat.env.wood_block)", "screen": [0.98, 0.25], "world": [212.2726, -0.0015, -43.1824] }
+    ],
+    "R003": [
+      { "id": "floor_near", "surface": "floor in front of the camera, 6 m (mat.env.wood_plank)", "screen": [0.5, 0.85], "world": [168.7194, -0.0015, -45.2363] },
+      { "id": "floor_line", "surface": "floor under the line, 13 m (mat.env.wood_plank)", "screen": [0.3, 0.6], "world": [161.209, -0.0015, -44.2637] },
+      { "id": "column_near", "surface": "near column face, 9 m (mat.env.steel_dark)", "screen": [0.18, 0.45], "world": [165.4641, 1.2226, -43.1169] },
+      { "id": "column_right", "surface": "column face, 10 m (mat.env.steel_dark)", "screen": [0.79, 0.45], "world": [165.3706, 1.1749, -49.1249] },
+      { "id": "whitewash", "surface": "whitewashed pier, 10 m (mat.env.paint_white)", "screen": [0.8, 0.3], "world": [165.4608, 1.9999, -49.1691] },
+      { "id": "deck_near", "surface": "deck soffit, 15 m (mat.env.deck_paint)", "screen": [0.27, 0.06], "world": [159.8112, 4.0813, -43.9279] },
+      { "id": "deck_mid", "surface": "deck soffit, 21 m (mat.env.deck_paint)", "screen": [0.35, 0.15], "world": [154.0214, 4.1905, -45.5461] },
+      { "id": "deck_far", "surface": "deck soffit, 54 m (mat.env.deck_paint)", "screen": [0.2, 0.3], "world": [120.2961, 4.1478, -40.2816] }
+    ]
+  }
+}

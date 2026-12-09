@@ -1,0 +1,192 @@
+// Every number the runtime lighting (lit.ts, photo1914.ts, crowd.ts) takes from the lighting and
+// material data, read in one place without three.js so a Node test can pin the mapping
+// (world/test/litConstants.test.ts). lit.ts must not carry literal copies of these values.
+//
+// Sources: world/lighting/shop_se.json (keyLight, flash, haze, ambientOcclusion, lamps),
+// assets/light/shop_se.lightmap.json (lineAO), world/materials/library.json (grimeModel macro and
+// edgeWear, mat.env.paint_white), world/src/photo1914.params.json (halation cap, colour key).
+//
+// Values the data does not carry yet are read defensively with a documented fallback and listed
+// in RUNTIME_LIGHT_CHANGE_REQUESTS (the lighting agent owns those files).
+
+import lightingRaw from "../../lighting/shop_se.json";
+import lightmapRaw from "../../../assets/light/shop_se.lightmap.json";
+import libraryRaw from "../../materials/library.json";
+import photoRaw from "../photo1914.params.json";
+
+type RGB = [number, number, number];
+const FT = 0.3048;
+
+interface KeyLightData {
+  elevation_deg: number;
+  azimuthPlant_deg: number;
+  direction_plant?: { X: number; Y: number; Z: number };
+  share: number;
+  tiers?: Record<string, { shadowMapPx?: number; pcfRadius_px?: number; normalBias?: number; on?: boolean }>;
+}
+interface FlashData {
+  offset_m: [number, number, number];
+  perCamera: Record<string, { strength: number }>;
+  default?: { strength: number };
+  photoMode?: { default?: string; strength?: number };
+  /** Change request (optional): radius of the flash-powder cloud, m. */
+  sourceRadius_m?: number;
+}
+interface AoTier {
+  method: string;
+  radius_m?: number;
+  distanceExponent?: number;
+  thickness_m?: number;
+  scale?: number;
+  samples?: number;
+  resolution?: string;
+  intensity?: number;
+}
+
+const L = lightingRaw as unknown as {
+  keyLight: KeyLightData;
+  flash: FlashData;
+  ambientOcclusion: { high: AoTier; medium: AoTier; low: AoTier };
+  lamps: { bulbRadiance_rel: number; color_linear: RGB; on: boolean; globeCap_midIn?: number };
+};
+const LM = lightmapRaw as unknown as {
+  lineAO?: { planar: { X0_ft: number; Y0_ft: number; W_ft: number; H_ft: number }; states: Record<string, { file: string }> };
+};
+const LIB = libraryRaw as unknown as {
+  grimeModel: {
+    macro: { scale_m: number; amplitude: number; large?: { scale_m: number; amplitude: number; channel: string } };
+    edgeWear?: {
+      bevelRadius_m: number; edgeFrom: number; edgeTo: number; lighten: { metal: number; other: number };
+      edgeRoughnessAdd: number; cavityDarken: number; cavityAoDistance_m: number;
+      target?: { metal: RGB; other: RGB };
+    };
+  };
+  slots: { id: string; params: { color?: RGB } }[];
+};
+
+/** Change requests to the data files for values the runtime needs but the data does not carry. */
+export const RUNTIME_LIGHT_CHANGE_REQUESTS: string[] = [];
+
+/** Fallback for shop_se.json lamps.globeCap_midIn (task brief: lamp globe emissive capped at about 4 x midIn). */
+const LAMP_GLOBE_CAP_FALLBACK = 4;
+if (L.lamps.globeCap_midIn === undefined)
+  RUNTIME_LIGHT_CHANGE_REQUESTS.push(`world/lighting/shop_se.json lamps.globeCap_midIn = ${LAMP_GLOBE_CAP_FALLBACK} (exposed orthochromatic radiance cap of the lamp globes, in midIn units; runtime uses the fallback)`);
+/**
+ * Edge-wear target colours (linear): mirror of world/blender/light_pass.py build_slot_material
+ * (metal 0.5/0.5/0.48, other 0.62/0.58/0.52) until library.json edgeWear carries `target`.
+ */
+const EDGE_TARGET_FALLBACK = { metal: [0.5, 0.5, 0.48] as RGB, other: [0.62, 0.58, 0.52] as RGB };
+if (LIB.grimeModel.edgeWear && !LIB.grimeModel.edgeWear.target)
+  RUNTIME_LIGHT_CHANGE_REQUESTS.push("world/materials/library.json grimeModel.edgeWear.target = {metal: [0.5, 0.5, 0.48], other: [0.62, 0.58, 0.52]} (now a literal in light_pass.py and mirrored in litConstants.ts)");
+
+function rad(d: number) {
+  return (d * Math.PI) / 180;
+}
+
+/** Key light (shop_se.json keyLight): direction TOWARDS the light in the world frame (x = X, y = Z, z = -Y). */
+export function keyLightConstants() {
+  const k = L.keyLight;
+  let dir: RGB;
+  if (k.direction_plant) {
+    const d = k.direction_plant;
+    const n = Math.hypot(d.X, d.Y, d.Z);
+    dir = [d.X / n, d.Z / n, -d.Y / n];
+  } else {
+    const el = rad(k.elevation_deg);
+    const az = rad(k.azimuthPlant_deg);
+    dir = [Math.cos(el) * Math.cos(az), Math.sin(el), -Math.cos(el) * Math.sin(az)];
+  }
+  const tier = (t: "high" | "medium" | "low") => {
+    const d = k.tiers?.[t];
+    return { on: d ? d.on !== false : t !== "low", shadowMapPx: d?.shadowMapPx ?? 0, pcfRadius_px: d?.pcfRadius_px ?? 0, normalBias: d?.normalBias ?? 0 };
+  };
+  return { dirWorld: dir, elevation_deg: k.elevation_deg, azimuthPlant_deg: k.azimuthPlant_deg, share: k.share, tiers: { high: tier("high"), medium: tier("medium"), low: tier("low") } };
+}
+
+/** Flash: per-camera strength (matched renders), photo-mode toggle default and strength. */
+export function flashConstants() {
+  const f = L.flash;
+  return {
+    offset_m: f.offset_m,
+    perCamera: Object.fromEntries(Object.entries(f.perCamera).map(([k, v]) => [k, v.strength])) as Record<string, number>,
+    defaultStrength: f.default?.strength ?? 0,
+    photoModeOn: (f.photoMode?.default ?? "off") === "on",
+    photoModeStrength: f.photoMode?.strength ?? f.default?.strength ?? 0,
+    /** eDay definition (shop_se.json flash.description): strength s lights a surface 3 m away with s x eDay. */
+    referenceDistance_m: 3,
+  };
+}
+
+/** GTAO (shop_se.json ambientOcclusion.high); medium and low carry no screen-space AO. */
+export function gtaoConstants() {
+  const h = L.ambientOcclusion.high;
+  return {
+    on: h.method === "GTAO",
+    radius_m: h.radius_m ?? 0,
+    distanceExponent: h.distanceExponent ?? 1,
+    thickness_m: h.thickness_m ?? 0,
+    scale: h.scale ?? 1,
+    samples: h.samples ?? 0,
+    resolutionScale: h.resolution === "half" ? 0.5 : 1,
+    intensity: h.intensity ?? 0,
+  };
+}
+
+/** Per-state line AO (lightmap.json lineAO): plant rect in feet and the world-space UV transform. */
+export function lineAOConstants() {
+  const la = LM.lineAO;
+  if (!la) return null;
+  const p = la.planar;
+  // u = (X - X0) / W, v = (Y - Y0) / H with X = x / FT, Y = -z / FT; decoded with a vertical flip
+  // (rows north-up), so texture v = (Y - Y0) / H directly.
+  return {
+    rect_ft: { X: [p.X0_ft, p.X0_ft + p.W_ft] as [number, number], Y: [p.Y0_ft, p.Y0_ft + p.H_ft] as [number, number] },
+    uv: { ax: 1 / (p.W_ft * FT), cx: -p.X0_ft / p.W_ft, az: -1 / (p.H_ft * FT), cz: -p.Y0_ft / p.H_ft },
+    files: Object.fromEntries(Object.entries(la.states).map(([s, v]) => [s, v.file])) as Record<string, string>,
+  };
+}
+
+/** Macro tone noise (library.json grimeModel.macro): base octave and the second, large octave. */
+export function macroConstants() {
+  const m = LIB.grimeModel.macro;
+  const lg = m.large;
+  return {
+    scale_m: m.scale_m,
+    amplitude: m.amplitude,
+    large: lg ? { scale_m: lg.scale_m, amplitude: lg.amplitude, channel: (["R", "G", "B", "A"].indexOf(lg.channel.toUpperCase()) as 0 | 1 | 2 | 3) } : null,
+  };
+}
+
+/** Edge wear (library.json grimeModel.edgeWear). */
+export function edgeWearConstants() {
+  const e = LIB.grimeModel.edgeWear;
+  if (!e) return null;
+  return { ...e, target: e.target ?? EDGE_TARGET_FALLBACK };
+}
+
+/** Lamp globes: emissive radiance and the exposed cap (globeCap_midIn x midIn). */
+export function lampConstants() {
+  const P = photoRaw as unknown as { characteristicCurve: { midIn: number } };
+  return {
+    radiance: L.lamps.on ? L.lamps.bulbRadiance_rel : 0,
+    color_linear: L.lamps.color_linear,
+    capExposed: (L.lamps.globeCap_midIn ?? LAMP_GLOBE_CAP_FALLBACK) * P.characteristicCurve.midIn,
+  };
+}
+
+function srgb1(v: number) {
+  return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+}
+
+/**
+ * Clothing albedo ceiling: no cloth is whiter than the library's whitewash (mat.env.paint_white
+ * base colour, linear Rec. 709 luminance). A worn white apron beside a whitewashed column mark
+ * should read about alike under the same light (frontend brief); the crowd builder's palette is
+ * clamped to this at load and the offending colours are listed (console note, scene report).
+ */
+export function clothingAlbedoMax(): number {
+  const w = LIB.slots.find((s) => s.id === "mat.env.paint_white")?.params.color;
+  if (!w) return 1;
+  const l = w.map(srgb1);
+  return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+}

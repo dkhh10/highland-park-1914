@@ -12,7 +12,12 @@
 // is checked to be zero within the tolerance). Blocks: the centre (r about 0) and one near a
 // corner (r about 0.9, vignette). Tolerance 0.012 in display value (8-bit step 0.004, grain
 // mean over the block about 0.0005, sRGB 8-bit quantisation of the canvas).
-// Writes scorer/out/check_photo.json; exit 1 on a mismatch.
+//
+// Second check (fixed points, scorer/ui/fixed_points.ts): for R001 and R003 the runtime's
+// baked-only view is compared with the Blender baked preview (renders/dev/light/<id>_baked_color.png)
+// at fixed world points (scorer/ui/fixed_points.json), each image normalised by its own
+// near-field median; a point passes when runtime/Blender is within 1 +- 0.2 (log-symmetric).
+// Writes scorer/out/check_photo.json; exit 1 on a mismatch in either check.
 
 declare const window: any;
 declare const document: any;
@@ -22,6 +27,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { characteristicCurve, halationSource, orthoLuminance, PHOTO1914, vignette } from "../../world/src/lighting/photo1914ref";
 import { buildAndServe, launchChrome, REPO } from "./harness";
+import { compareFixedPoints } from "./fixed_points";
 
 const args = process.argv.slice(2);
 const renderer = args.includes("--renderer") ? args[args.indexOf("--renderer") + 1] : null;
@@ -61,6 +67,7 @@ const served = await buildAndServe({ skipBuild: args.includes("--skip-build") })
 const { browser, how } = await launchChrome();
 const results: { colour: number[]; block: string; got: number[]; want: number[]; maxErr: number; pass: boolean }[] = [];
 let backend = "";
+let fixed: Awaited<ReturnType<typeof compareFixedPoints>> | null = null;
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const q = new URLSearchParams({ state: "B", slice: "magneto", seed: "1", render: "1", photo: "1" });
@@ -104,15 +111,23 @@ try {
     }
   }
   await page.evaluate(() => window.__hp.photoTest({ exposure: 0, grain: true, field: null }));
+  await page.close();
+  if (!args.includes("--no-fixed-points")) fixed = await compareFixedPoints(browser, served.url, resolve(REPO, "scorer", "out"));
 } finally {
   await browser.close();
   await served.close();
 }
-const pass = results.length > 0 && results.every((r) => r.pass);
-const out = { schema: "hp-check-photo/1", measuredAt: new Date().toISOString(), browser: how, backend, tolerance: TOL, params: "world/src/photo1914.params.json", reference: "world/src/lighting/photo1914ref.ts", pass, results };
+const curvePass = results.length > 0 && results.every((r) => r.pass);
+const pass = curvePass && (fixed ? fixed.pass : true);
+const out = { schema: "hp-check-photo/2", measuredAt: new Date().toISOString(), browser: how, backend, tolerance: TOL, params: "world/src/photo1914.params.json", reference: "world/src/lighting/photo1914ref.ts", pass, curvePass, results, fixedPoints: fixed };
 const f = resolve(REPO, "scorer", "out", `check_photo${renderer ? `_${renderer}` : ""}.json`);
 mkdirSync(dirname(f), { recursive: true });
 writeFileSync(f, JSON.stringify(out, null, 2) + "\n");
 for (const r of results) console.log(`${r.pass ? "ok  " : "FAIL"} ${r.block.padEnd(6)} rgb ${JSON.stringify(r.colour).padEnd(18)} got ${r.got.join(" ")}  want ${r.want.join(" ")}  |err| ${r.maxErr}`);
-console.log(`check:photo ${pass ? "PASS" : "FAIL"} (${results.filter((r) => r.pass).length}/${results.length}, backend ${backend}) -> ${f}`);
+console.log(`curve ${curvePass ? "PASS" : "FAIL"} (${results.filter((r) => r.pass).length}/${results.length}, backend ${backend})`);
+if (fixed) {
+  for (const [id, c] of Object.entries(fixed.cameras)) for (const p of c.baked) console.log(`${p.pass === null ? "n/a " : p.pass ? "ok  " : "FAIL"} fixed ${id} ${p.id.padEnd(16)} ratio ${p.ratio}${p.clipped ? " (clipped)" : ""}${p.visible ? "" : " (hidden)"}`);
+  console.log(`fixed points ${fixed.pass ? "PASS" : "FAIL"} (tolerance ${fixed.tolerance})`);
+}
+console.log(`check:photo ${pass ? "PASS" : "FAIL"} -> ${f}`);
 process.exit(pass ? 0 : 1);

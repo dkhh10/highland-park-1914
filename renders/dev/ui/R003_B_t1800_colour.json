@@ -13,8 +13,8 @@
   "simNowMs": 1800000,
   "stateHash": "584f32b7e7b9ead1",
   "renderer": {
-    "drawCalls": 209,
-    "triangles": 894648,
+    "drawCalls": 215,
+    "triangles": 896536,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -53,55 +53,58 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 40.314376029478105,
+    "exposure": 84.38143810421194,
     "key": {
-      "colour": 0.0027285551913185354,
-      "ortho": 0.0023947946157420507,
-      "readbacks": 18,
+      "colour": 0.0007110568550147176,
+      "ortho": 0.000579073040888649,
+      "readbacks": 14,
       "samples": 704
     },
     "settled": true,
     "pendingTextures": 0,
-    "flashIntensity": 0.7344208716157195,
+    "flashIntensity": 0.48504719553810166,
     "lightmapScale": 1,
     "lampLights": 3,
     "mode": "colour",
     "bake": {
-      "status": "rejected",
+      "status": "verified",
       "bakeId": "overcast_forenoon",
-      "reasons": [
-        "the lightmap file records no asset hashes, so it cannot be shown to match the loaded UV2 layouts"
-      ],
+      "reasons": [],
       "assets": {
-        "env.shop.sawtooth_tile": "no-hash",
-        "env.shop.girder.20ft": "no-hash",
-        "env.shop.column": "no-hash",
-        "env.shop.column_mark": "no-hash",
-        "env.shop.tarpaulin": "no-hash",
-        "env.craneway.bay": "no-hash",
-        "env.wall.bay_2storey": "no-hash",
-        "env.wall.bay_4storey": "no-hash"
+        "env.shop.sawtooth_tile": "match",
+        "env.shop.girder.20ft": "match",
+        "env.shop.column": "match",
+        "env.shop.column_mark": "match",
+        "env.shop.tarpaulin": "match",
+        "env.craneway.bay": "match",
+        "env.wall.bay_2storey": "match",
+        "env.wall.bay_4storey": "match",
+        "env.bldg.shop_se.shell": "match"
       },
-      "lowRes": {}
+      "lowRes": {
+        "floor": "assets/light/shop_se.floor.lm.low.webp",
+        "shell": "assets/light/shop_se.shell.lm.low.webp",
+        "inst": "assets/light/shop_se.inst.lm.low.webp"
+      }
     },
     "lightmaps": {
-      "floor": "none",
-      "inst": "none",
-      "shell": "none",
-      "shellBaked": false
+      "floor": "full",
+      "inst": "full",
+      "shell": "full",
+      "shellBaked": true
     },
     "keyLight": {
       "on": true,
-      "source": "default (KEY_DEFAULT, lit.ts)",
+      "source": "shop_se.json keyLight",
       "dirToLight": [
-        0.5,
-        0.866,
-        0
+        0.6568,
+        0.7527,
+        0.045
       ],
       "irradiance": [
-        0.02358,
-        0.02731,
-        0.02421
+        0.01391,
+        0.01375,
+        0.01184
       ],
       "shadowMap": 2048,
       "boxHalfM": 6
@@ -121,7 +124,6 @@
     "part.flywheel.bare": 12
   },
   "gaps": [
-    "lighting: lightmaps not used, everything lit by the probes: the lightmap file records no asset hashes, so it cannot be shown to match the loaded UV2 layouts",
     "finished-flywheel racks drawn empty: the sim has no finished-goods stock (a completed unit leaves the model; view() buffers are parts and wip only, and nothing empties a rack)"
   ],
   "assetErrors": [],
@@ -152,27 +154,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 628,
+        "ms": 254,
         "bytes": 3282868
       },
       {
         "body": "b2",
-        "ms": 425,
+        "ms": 190,
         "bytes": 3239380
       },
       {
         "body": "b5",
-        "ms": 114,
+        "ms": 920,
         "bytes": 3268420
       },
       {
         "body": "b3",
-        "ms": 88,
+        "ms": 81,
         "bytes": 3293952
       },
       {
         "body": "b4",
-        "ms": 1470,
+        "ms": 36,
         "bytes": 3304320
       }
     ]
@@ -181,7 +183,7 @@
   "cameraPass": {
     "triangles": 582310,
     "drawCalls": 160,
-    "castersTriangles": 318784
+    "castersTriangles": 319264
   },
   "materials": {
     "bound": {
@@ -208,10 +210,10 @@
       "mat.cast_iron_machined": "mat.mach.machined_steel",
       "mat.steel_machined": "mat.mach.machined_steel",
       "mat.hole_dark": "mat.hole_dark",
-      "mat.pipe_painted": "mat.mach.painted_pipe",
-      "mat.steel_rolled": "mat.mach.sheet_steel",
       "mat.cast_iron": "mat.mach.cast_iron",
       "mat.cast_iron_painted": "mat.mach.painted_pipe",
+      "mat.steel_rolled": "mat.mach.sheet_steel",
+      "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.wood_oiled": "mat.mach.oiled_wood",
       "mat.parts_bulk": "mat.mach.machined_steel",
@@ -224,13 +226,19 @@
       "mat.mach.sheet_steel": "mat.mach.sheet_steel"
     },
     "unbound": [],
-    "pendingAliases": [
-      "mat.steel_rolled",
-      "mat.cast_iron",
-      "mat.magnet_steel_bright"
+    "clampedAlbedo": [
+      "torso_upper #d6cdb5 (linear lum 0.613)",
+      "sleeve_upper #d6cdb5 (linear lum 0.613)",
+      "torso_upper #dcd8cc (linear lum 0.687)",
+      "sleeve_upper #dcd8cc (linear lum 0.687)",
+      "apron #e6e1d4 (linear lum 0.754)",
+      "apron #d9d2bf (linear lum 0.646)",
+      "torso_upper #cfccc2 (linear lum 0.603)",
+      "sleeve_upper #cfccc2 (linear lum 0.603)",
+      "forearm_lower #d6cdb5 (linear lum 0.613)"
     ]
   },
-  "pngSha256": "0b8747c3e97090022cbf413592139397e30547a85df0a74a4615c729558d0f01",
+  "pngSha256": "5e0a63b2dfdde947654e079a77d98526084a2245fe962e184aa3a502f2ab1ee8",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }
