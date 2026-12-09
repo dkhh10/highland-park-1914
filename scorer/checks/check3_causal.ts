@@ -8,7 +8,11 @@
 //   monotonicity   +1 worker at the bottleneck never lowers throughput (every seed, common
 //                  random numbers); cutting all parts supply starves the line
 //   determinism    same seed -> same stateHash and KPIs in Node, also across snapshot/restore;
-//                  browser parity scores 0 until the Web Worker host exists
+//                  browser parity: the same plan in Node and in a real browser Web Worker must
+//                  give identical hashes at every checkpoint, KPI report, event stream and
+//                  snapshot replay (scorer/lib/browser_parity.ts; asynchronous, so it is run
+//                  by `npm run score` before this check and passed in; 0 with a reason when
+//                  it was not run or no browser could be launched)
 // Pass: every subtest >= 90.
 
 import { createSimFromModel, type Command, type KpiReport, type Model, type Sim } from "../../sim/src/index";
@@ -182,12 +186,17 @@ export function determinismSubtest(factory: (seed: number) => Sim, seed: number)
 // ---------------------------------------------------------------- check
 const SUBTESTS = ["bottleneck", "little", "conservation", "monotonicity_worker", "monotonicity_supply", "determinism_node", "determinism_browser"] as const;
 
-export function check3(ctx: ScorerContext): CheckResult {
+/** Browser-parity results per scenario id, from scorer/lib/browser_parity.ts. */
+export type BrowserParityResults = { info: unknown; perScenario: Record<string, Subtest> };
+
+export function check3(ctx: ScorerContext, parity?: BrowserParityResults): CheckResult {
   const ids = listScenarioIds(ctx.scenarioDir).filter((id) => inScope(ctx, id));
   const perScenario: Record<string, Record<string, Subtest>> = {};
   const failures: string[] = [];
-  const browser: Subtest = { score: 0, detail: null, failures: ["browser parity: Web Worker host not built yet"] };
+  const notRun: Subtest = { score: 0, detail: null, failures: ["browser parity not run in this invocation (it needs a browser; `npm run score` runs it)"] };
+  const browserOf = (id: string): Subtest => parity?.perScenario[id] ?? (parity ? { score: 0, detail: null, failures: [`browser parity has no result for ${id}`] } : notRun);
   for (const id of ids) {
+    const browser = browserOf(id);
     const loaded = loadModel(id, ctx.scenarioDir, ctx.paramDir);
     if (!loaded.ok) {
       const no: Subtest = { score: 0, detail: { errors: loaded.errors }, failures: [`${id} does not load`] };
@@ -222,6 +231,6 @@ export function check3(ctx: ScorerContext): CheckResult {
     pass: ids.length > 0 && minPerScenario >= 90,
     status: "scored",
     failures: [...new Set(failures)],
-    details: { scenarios: ids, subScores, perScenario: Object.fromEntries(ids.map((id) => [id, Object.fromEntries(SUBTESTS.map((s) => [s, { score: perScenario[id][s].score, detail: perScenario[id][s].detail }]))])) },
+    details: { scenarios: ids, subScores, browser: parity ? parity.info : null, perScenario: Object.fromEntries(ids.map((id) => [id, Object.fromEntries(SUBTESTS.map((s) => [s, { score: perScenario[id][s].score, detail: perScenario[id][s].detail }]))])) },
   };
 }
