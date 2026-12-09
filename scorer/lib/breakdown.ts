@@ -36,6 +36,6 @@ export function breakdownOf(ks: KpiReport[]): Breakdown {
     stops: tr((t) => t.stops),
     stoppedShare: tr((t) => t.stoppedShare),
     follows: tr((t) => t.follows),
-    bottleneck: ks[0]?.bottleneck.stationId ?? null,
+    bottleneck: ks[0] ? (ks[0].bottleneck.stationId ?? ks[0].bottleneck.transportId) : null,
   };
 }

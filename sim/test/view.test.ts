@@ -186,7 +186,7 @@ describe("view() details", () => {
       expect(crew.filter((w) => w.state === "working").length).toBe(cap);
       expect(crew.filter((w) => w.state === "idle").length).toBe(2);
       // the last event per man of this crew carries the same state
-      for (const w of crew) if (last[w.id] !== undefined) expect(last[w.id]).toBe(w.state === "working" ? "work" : "idle");
+      for (const w of crew) if (last[w.id] !== undefined) expect(last[w.id]).toBe(w.state);
       checked = true;
     }
     expect(checked).toBe(true);
@@ -202,5 +202,54 @@ describe("view() details", () => {
     a.step(6_000_000);
     b.step(6_000_000);
     expect(JSON.stringify(b.view())).toBe(JSON.stringify(a.view()));
+  });
+});
+
+describe("one worker-state vocabulary for events and view() (sim_api.md section 4)", () => {
+  for (const id of FIXTURE_IDS) {
+    it(`${id}: the last worker.state event of every worker equals view(), also after staffing changes`, () => {
+      const sim = fixtureSim(id, 5);
+      const last: Record<string, string> = {};
+      sim.on((e) => {
+        if (e.type === "worker.state") last[e.worker as string] = e.state as string;
+      });
+      const stations = sim.layout().stations.filter((s) => s.role === "work");
+      const st0 = stations[0], st1 = stations[stations.length - 1];
+      const plan: [number, () => void][] = [
+        [600_000, () => sim.apply({ type: "setWorkers", stationId: st0.id, n: st0.workersInitial + 2 })],
+        [1_800_000, () => sim.apply({ type: "setWorkers", stationId: st1.id, n: 0 })],
+        [2_400_000, () => sim.apply({ type: "setWorkers", stationId: st1.id, n: st1.workersInitial + 1 })],
+        [4_000_000, () => sim.apply({ type: "setWorkers", stationId: st0.id, n: st0.workersInitial })],
+      ];
+      let k = 0;
+      const vocab = new Set(["working", "blocked", "starved", "waiting_part", "resting", "idle", "walking", "off"]);
+      for (let t = 0; t <= 6_000_000; t += 7_919) {
+        sim.step(t);
+        while (k < plan.length && plan[k][0] <= t) plan[k++][1]();
+        for (const w of sim.view().workers) {
+          if (last[w.id] === undefined) continue; // initial crews: no event until their first phase change
+          expect(vocab.has(last[w.id])).toBe(true);
+          expect(last[w.id], `${w.id} at t=${t}`).toBe(w.state);
+        }
+      }
+    });
+  }
+});
+
+describe("command.applied carries the command's arguments", () => {
+  it("setWorkers, setOpTimeFactor and setSupply", () => {
+    const sim = fixtureSim("synthetic_slide", 1);
+    const seen: unknown[] = [];
+    sim.on((e) => {
+      if (e.type === "command.applied") seen.push({ command: e.command, args: e.args });
+    });
+    const st = sim.layout().stations[0];
+    sim.step(1000);
+    sim.apply({ type: "setWorkers", stationId: st.id, n: 3 });
+    sim.apply({ type: "setOpTimeFactor", opId: st.ops[0], factor: 1.5 });
+    expect(seen).toEqual([
+      { command: "setWorkers", args: { stationId: st.id, n: 3 } },
+      { command: "setOpTimeFactor", args: { opId: st.ops[0], factor: 1.5 } },
+    ]);
   });
 });

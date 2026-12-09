@@ -169,7 +169,10 @@ describe("bottleneck detector", () => {
   it("names the chain when every station is starved more than it works", () => {
     const s = fixtureSim("synthetic_chain_stop");
     for (const op of ["synthetic.op1", "synthetic.op2", "synthetic.op3"]) s.apply({ type: "setOpTimeFactor", opId: op, factor: 0.5 });
-    expect(shiftKpis(s).bottleneck.stationId).toBe("syn.chain");
+    const b = shiftKpis(s).bottleneck;
+    expect(b.kind).toBe("transport");
+    expect(b.transportId).toBe("syn.chain");
+    expect(b.stationId).toBeNull();
   });
 });
 

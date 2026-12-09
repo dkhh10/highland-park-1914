@@ -16,7 +16,7 @@ export type Command =
   | { type: "addSegment"; spec: unknown }
   | { type: "removeSegment"; id: string };
 
-/** Commands listed in sim_api.md that v0.1 does not implement (apply() throws). */
+/** Commands listed in sim_api.md that are not implemented yet (apply() throws; docs/interfaces/notes_segments.md). */
 export const NOT_IMPLEMENTED_COMMANDS = ["addSegment", "removeSegment"] as const;
 
 export interface StationKpi {
@@ -40,7 +40,12 @@ export interface KpiReport {
   wip: { mean: number };
   workersAssigned: number; // input echo, never a target
   stations: StationKpi[];
-  bottleneck: { stationId: string | null; rule: string };
+  /**
+   * kind "station": stationId names the station (transportId null); kind "transport": every
+   * station is starved more than it works on a line with a paced chain, which sets the rate
+   * (transportId names it, stationId null); kind "none": no station qualifies and no chain.
+   */
+  bottleneck: { kind: "station" | "transport" | "none"; stationId: string | null; transportId: string | null; rule: string };
   conservation: {
     unitsCreated: number;
     unitsCompleted: number;
@@ -114,6 +119,22 @@ export interface Layout {
  * between locations (stationary_gang, carrier; no v0.1 kind produces it); off: reserve pool.
  */
 export type WorkerViewState = "working" | "blocked" | "starved" | "waiting_part" | "resting" | "idle" | "walking" | "off";
+
+/**
+ * Payload of the "worker.state" event: the same vocabulary as WorkerView.state, and always the
+ * state view() reports for that worker right after the event.
+ */
+export interface WorkerStateEvent {
+  worker: string;
+  state: WorkerViewState;
+  station: string | null;
+}
+
+/** Payload of the "command.applied" event: the command type and its arguments as applied. */
+export interface CommandAppliedEvent {
+  command: Command["type"];
+  args: Record<string, unknown>;
+}
 
 export interface OpView {
   id: string; // operation id, or "repair"

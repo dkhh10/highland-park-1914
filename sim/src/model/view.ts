@@ -18,7 +18,24 @@ import type {
   BufferView, Layout, StationView, TransportView, UnitPlace, UnitView, ViewState, WorkerView, WorkerViewState, OpView,
 } from "../types";
 
-const STATE_OF: Record<Phase, WorkerViewState> = { work: "working", done: "blocked", idle: "starved", wait_part: "waiting_part", rest: "resting" };
+export const STATE_OF: Record<Phase, WorkerViewState> = { work: "working", done: "blocked", idle: "starved", wait_part: "waiting_part", rest: "resting" };
+
+/**
+ * The one worker-state vocabulary (sim_api.md section 4 and 6): the state of worker w as view()
+ * reports it. The runtime calls this for every "worker.state" event, so the last event per
+ * worker always equals view(). Team station: the first min(crew, maxEffectiveMen) men share the
+ * crew's phase while it works, the rest are "idle"; bench: the man's own phase; reserve: "off".
+ */
+export function workerState(m: Model, s: SimState, w: number): WorkerViewState {
+  const si = s.wk[w].st;
+  if (si < 0) return "off";
+  const d = m.stations[si];
+  if (d.mode !== "team") return STATE_OF[s.wk[w].job.phase];
+  const st = s.st[si];
+  const eff = st.job.phase === "work" ? Math.min(st.workers.length, d.maxMen) : st.workers.length;
+  const k = st.workers.indexOf(w);
+  return k >= 0 && k < eff ? STATE_OF[st.job.phase] : "idle";
+}
 
 function odometer(c: ChainRt, now: number): number {
   return c.running ? c.odo0 + (c.speed * (now - c.t0)) / 1000 : c.odo0;
