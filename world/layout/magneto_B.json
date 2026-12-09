@@ -93,11 +93,11 @@
     },
     {
       "id": "magneto.B.s03",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B.stations.side_14",
         "index": 2
@@ -116,11 +116,11 @@
     },
     {
       "id": "magneto.B.s04",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B.stations.side_14",
         "index": 3
@@ -162,11 +162,11 @@
     },
     {
       "id": "magneto.B.s06",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B.stations.side_14",
         "index": 5
@@ -208,11 +208,11 @@
     },
     {
       "id": "magneto.B.s08",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B.stations.side_14",
         "index": 7
@@ -254,11 +254,11 @@
     },
     {
       "id": "magneto.B.s10",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B.stations.side_14",
         "index": 9
@@ -346,11 +346,11 @@
     },
     {
       "id": "magneto.B.s14",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B.stations.side_14",
         "index": 13

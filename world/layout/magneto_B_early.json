@@ -93,11 +93,11 @@
     },
     {
       "id": "magneto.B_early.s03",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 2
@@ -116,11 +116,11 @@
     },
     {
       "id": "magneto.B_early.s04",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 3
@@ -162,11 +162,11 @@
     },
     {
       "id": "magneto.B_early.s06",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 5
@@ -208,11 +208,11 @@
     },
     {
       "id": "magneto.B_early.s08",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 7
@@ -277,11 +277,11 @@
     },
     {
       "id": "magneto.B_early.s11",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 10
@@ -369,11 +369,11 @@
     },
     {
       "id": "magneto.B_early.s15",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 14
@@ -415,11 +415,11 @@
     },
     {
       "id": "magneto.B_early.s17",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 16
@@ -947,8 +947,8 @@
       "magneto.B_early.station.s02": "part.flywheel.magnets08",
       "magneto.B_early.station.s03": "part.flywheel.magnets12",
       "magneto.B_early.station.s04": "part.flywheel.magnets16",
-      "magneto.B_early.station.s05": "part.flywheel.boltsdown08",
-      "magneto.B_early.station.s06": "part.flywheel.boltsdown16",
+      "magneto.B_early.station.s05": "part.flywheel.boltsdown04",
+      "magneto.B_early.station.s06": "part.flywheel.boltsdown12",
       "magneto.B_early.station.s07": "part.flywheel.supports08",
       "magneto.B_early.station.s08": "part.flywheel.supports16",
       "magneto.B_early.station.s09": "part.flywheel.clamps04",
@@ -977,7 +977,9 @@
     "magneto.B_early.station.s06": [
       "prop.tool.geared_driver"
     ],
-    "magneto.B_early.station.s07": [],
+    "magneto.B_early.station.s07": [
+      "prop.tool.geared_driver"
+    ],
     "magneto.B_early.station.s08": [],
     "magneto.B_early.station.s09": [],
     "magneto.B_early.station.s10": [],
