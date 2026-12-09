@@ -3,6 +3,681 @@
   "note": "One entry per shipped asset; see docs/interfaces/world_scene.md sec.6.",
   "assets": [
     {
+      "textures": [],
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R053",
+        "R054"
+      ],
+      "rights": "Procedural body, clothing and motion authored by script (no scans, no motion capture, no third-party models); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
+      "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder on the build machine)",
+      "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
+      "id": "char.worker.b1",
+      "file": "assets/char/char.worker.b1.glb",
+      "class": "char",
+      "bbox_m": {
+        "min": [
+          -0.2981,
+          0.0,
+          -0.1661
+        ],
+        "max": [
+          0.2981,
+          1.774,
+          0.2057
+        ]
+      },
+      "triangles": [
+        8222,
+        2848,
+        1171
+      ],
+      "trianglesVisibleMax": [
+        6772,
+        2226,
+        845
+      ],
+      "bytes": 1959532,
+      "skinned": true,
+      "joints": 28,
+      "clips": [
+        "idle.stand",
+        "walk.loop",
+        "carry.loop",
+        "wait.h27",
+        "place.small_part.h27",
+        "place.heavy_part.load.h27",
+        "place.heavy_part.unload.h27",
+        "fasten.brace.h27",
+        "fasten.geared_driver.h27",
+        "fasten.wrench.h27",
+        "fasten.lockwire.h27",
+        "inspect.gauge.h27",
+        "push.slide.h27",
+        "work.generic.h27",
+        "wait.h35",
+        "place.small_part.h35",
+        "place.heavy_part.load.h35",
+        "place.heavy_part.unload.h35",
+        "fasten.brace.h35",
+        "fasten.geared_driver.h35",
+        "fasten.wrench.h35",
+        "fasten.lockwire.h35",
+        "inspect.gauge.h35",
+        "push.slide.h35",
+        "work.generic.h35"
+      ],
+      "notes": "Near-camera worker, body type b1 (average, stature 1.70 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b1/prop' carries the tool or held part."
+    },
+    {
+      "textures": [],
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R053",
+        "R054"
+      ],
+      "rights": "Procedural body, clothing and motion authored by script (no scans, no motion capture, no third-party models); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
+      "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder on the build machine)",
+      "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
+      "id": "char.worker.b1.far",
+      "file": "assets/char/char.worker.b1.far.glb",
+      "class": "char",
+      "bbox_m": {
+        "min": [
+          -0.2981,
+          0.0,
+          -0.1657
+        ],
+        "max": [
+          0.2865,
+          1.774,
+          0.2057
+        ]
+      },
+      "triangles": [
+        1171,
+        1171,
+        1171
+      ],
+      "trianglesVisibleMax": [
+        845,
+        845,
+        845
+      ],
+      "bytes": 41656,
+      "vatFiles": [
+        "assets/char/vat/char.worker.b1.idle.vat.bin",
+        "assets/char/vat/char.worker.b1.walk.vat.bin",
+        "assets/char/vat/char.worker.b1.carry.vat.bin",
+        "assets/char/vat/char.worker.b1.wait.vat.bin",
+        "assets/char/vat/char.worker.b1.place.small_part.vat.bin",
+        "assets/char/vat/char.worker.b1.place.heavy_part.vat.bin",
+        "assets/char/vat/char.worker.b1.fasten.brace.vat.bin",
+        "assets/char/vat/char.worker.b1.fasten.geared_driver.vat.bin",
+        "assets/char/vat/char.worker.b1.fasten.wrench.vat.bin",
+        "assets/char/vat/char.worker.b1.fasten.lockwire.vat.bin",
+        "assets/char/vat/char.worker.b1.inspect.gauge.vat.bin",
+        "assets/char/vat/char.worker.b1.push.slide.vat.bin",
+        "assets/char/vat/char.worker.b1.work.generic.vat.bin"
+      ],
+      "vatBytes": 8295520,
+      "boneTexture": "assets/char/vat/char.worker.b1.bones.bin",
+      "boneTextureBytes": 934080,
+      "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
+    },
+    {
+      "textures": [],
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R053",
+        "R054"
+      ],
+      "rights": "Procedural body, clothing and motion authored by script (no scans, no motion capture, no third-party models); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
+      "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder on the build machine)",
+      "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
+      "id": "char.worker.b2",
+      "file": "assets/char/char.worker.b2.glb",
+      "class": "char",
+      "bbox_m": {
+        "min": [
+          -0.2994,
+          0.0,
+          -0.1684
+        ],
+        "max": [
+          0.2994,
+          1.8767,
+          0.2178
+        ]
+      },
+      "triangles": [
+        8222,
+        2848,
+        1171
+      ],
+      "trianglesVisibleMax": [
+        6772,
+        2226,
+        845
+      ],
+      "bytes": 1959504,
+      "skinned": true,
+      "joints": 28,
+      "clips": [
+        "idle.stand",
+        "walk.loop",
+        "carry.loop",
+        "wait.h27",
+        "place.small_part.h27",
+        "place.heavy_part.load.h27",
+        "place.heavy_part.unload.h27",
+        "fasten.brace.h27",
+        "fasten.geared_driver.h27",
+        "fasten.wrench.h27",
+        "fasten.lockwire.h27",
+        "inspect.gauge.h27",
+        "push.slide.h27",
+        "work.generic.h27",
+        "wait.h35",
+        "place.small_part.h35",
+        "place.heavy_part.load.h35",
+        "place.heavy_part.unload.h35",
+        "fasten.brace.h35",
+        "fasten.geared_driver.h35",
+        "fasten.wrench.h35",
+        "fasten.lockwire.h35",
+        "inspect.gauge.h35",
+        "push.slide.h35",
+        "work.generic.h35"
+      ],
+      "notes": "Near-camera worker, body type b2 (tall_lean, stature 1.80 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b2/prop' carries the tool or held part."
+    },
+    {
+      "textures": [],
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R053",
+        "R054"
+      ],
+      "rights": "Procedural body, clothing and motion authored by script (no scans, no motion capture, no third-party models); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
+      "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder on the build machine)",
+      "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
+      "id": "char.worker.b2.far",
+      "file": "assets/char/char.worker.b2.far.glb",
+      "class": "char",
+      "bbox_m": {
+        "min": [
+          -0.2994,
+          0.0,
+          -0.1684
+        ],
+        "max": [
+          0.2927,
+          1.8767,
+          0.2178
+        ]
+      },
+      "triangles": [
+        1171,
+        1171,
+        1171
+      ],
+      "trianglesVisibleMax": [
+        845,
+        845,
+        845
+      ],
+      "bytes": 41656,
+      "vatFiles": [
+        "assets/char/vat/char.worker.b2.idle.vat.bin",
+        "assets/char/vat/char.worker.b2.walk.vat.bin",
+        "assets/char/vat/char.worker.b2.carry.vat.bin",
+        "assets/char/vat/char.worker.b2.wait.vat.bin",
+        "assets/char/vat/char.worker.b2.place.small_part.vat.bin",
+        "assets/char/vat/char.worker.b2.place.heavy_part.vat.bin",
+        "assets/char/vat/char.worker.b2.fasten.brace.vat.bin",
+        "assets/char/vat/char.worker.b2.fasten.geared_driver.vat.bin",
+        "assets/char/vat/char.worker.b2.fasten.wrench.vat.bin",
+        "assets/char/vat/char.worker.b2.fasten.lockwire.vat.bin",
+        "assets/char/vat/char.worker.b2.inspect.gauge.vat.bin",
+        "assets/char/vat/char.worker.b2.push.slide.vat.bin",
+        "assets/char/vat/char.worker.b2.work.generic.vat.bin"
+      ],
+      "vatBytes": 8295520,
+      "boneTexture": "assets/char/vat/char.worker.b2.bones.bin",
+      "boneTextureBytes": 934080,
+      "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
+    },
+    {
+      "textures": [],
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R053",
+        "R054"
+      ],
+      "rights": "Procedural body, clothing and motion authored by script (no scans, no motion capture, no third-party models); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
+      "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder on the build machine)",
+      "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
+      "id": "char.worker.b3",
+      "file": "assets/char/char.worker.b3.glb",
+      "class": "char",
+      "bbox_m": {
+        "min": [
+          -0.3069,
+          0.0,
+          -0.1732
+        ],
+        "max": [
+          0.3069,
+          1.6863,
+          0.196
+        ]
+      },
+      "triangles": [
+        8222,
+        2848,
+        1171
+      ],
+      "trianglesVisibleMax": [
+        6772,
+        2226,
+        845
+      ],
+      "bytes": 1959552,
+      "skinned": true,
+      "joints": 28,
+      "clips": [
+        "idle.stand",
+        "walk.loop",
+        "carry.loop",
+        "wait.h27",
+        "place.small_part.h27",
+        "place.heavy_part.load.h27",
+        "place.heavy_part.unload.h27",
+        "fasten.brace.h27",
+        "fasten.geared_driver.h27",
+        "fasten.wrench.h27",
+        "fasten.lockwire.h27",
+        "inspect.gauge.h27",
+        "push.slide.h27",
+        "work.generic.h27",
+        "wait.h35",
+        "place.small_part.h35",
+        "place.heavy_part.load.h35",
+        "place.heavy_part.unload.h35",
+        "fasten.brace.h35",
+        "fasten.geared_driver.h35",
+        "fasten.wrench.h35",
+        "fasten.lockwire.h35",
+        "inspect.gauge.h35",
+        "push.slide.h35",
+        "work.generic.h35"
+      ],
+      "notes": "Near-camera worker, body type b3 (short_stocky, stature 1.62 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b3/prop' carries the tool or held part."
+    },
+    {
+      "textures": [],
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R053",
+        "R054"
+      ],
+      "rights": "Procedural body, clothing and motion authored by script (no scans, no motion capture, no third-party models); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
+      "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder on the build machine)",
+      "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
+      "id": "char.worker.b3.far",
+      "file": "assets/char/char.worker.b3.far.glb",
+      "class": "char",
+      "bbox_m": {
+        "min": [
+          -0.3069,
+          0.0,
+          -0.1726
+        ],
+        "max": [
+          0.2938,
+          1.6863,
+          0.196
+        ]
+      },
+      "triangles": [
+        1171,
+        1171,
+        1171
+      ],
+      "trianglesVisibleMax": [
+        845,
+        845,
+        845
+      ],
+      "bytes": 41656,
+      "vatFiles": [
+        "assets/char/vat/char.worker.b3.idle.vat.bin",
+        "assets/char/vat/char.worker.b3.walk.vat.bin",
+        "assets/char/vat/char.worker.b3.carry.vat.bin",
+        "assets/char/vat/char.worker.b3.wait.vat.bin",
+        "assets/char/vat/char.worker.b3.place.small_part.vat.bin",
+        "assets/char/vat/char.worker.b3.place.heavy_part.vat.bin",
+        "assets/char/vat/char.worker.b3.fasten.brace.vat.bin",
+        "assets/char/vat/char.worker.b3.fasten.geared_driver.vat.bin",
+        "assets/char/vat/char.worker.b3.fasten.wrench.vat.bin",
+        "assets/char/vat/char.worker.b3.fasten.lockwire.vat.bin",
+        "assets/char/vat/char.worker.b3.inspect.gauge.vat.bin",
+        "assets/char/vat/char.worker.b3.push.slide.vat.bin",
+        "assets/char/vat/char.worker.b3.work.generic.vat.bin"
+      ],
+      "vatBytes": 8295520,
+      "boneTexture": "assets/char/vat/char.worker.b3.bones.bin",
+      "boneTextureBytes": 934080,
+      "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
+    },
+    {
+      "textures": [],
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R053",
+        "R054"
+      ],
+      "rights": "Procedural body, clothing and motion authored by script (no scans, no motion capture, no third-party models); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
+      "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder on the build machine)",
+      "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
+      "id": "char.worker.b4",
+      "file": "assets/char/char.worker.b4.glb",
+      "class": "char",
+      "bbox_m": {
+        "min": [
+          -0.3191,
+          0.0,
+          -0.1881
+        ],
+        "max": [
+          0.3191,
+          1.8027,
+          0.2227
+        ]
+      },
+      "triangles": [
+        8222,
+        2848,
+        1171
+      ],
+      "trianglesVisibleMax": [
+        6772,
+        2226,
+        845
+      ],
+      "bytes": 1959536,
+      "skinned": true,
+      "joints": 28,
+      "clips": [
+        "idle.stand",
+        "walk.loop",
+        "carry.loop",
+        "wait.h27",
+        "place.small_part.h27",
+        "place.heavy_part.load.h27",
+        "place.heavy_part.unload.h27",
+        "fasten.brace.h27",
+        "fasten.geared_driver.h27",
+        "fasten.wrench.h27",
+        "fasten.lockwire.h27",
+        "inspect.gauge.h27",
+        "push.slide.h27",
+        "work.generic.h27",
+        "wait.h35",
+        "place.small_part.h35",
+        "place.heavy_part.load.h35",
+        "place.heavy_part.unload.h35",
+        "fasten.brace.h35",
+        "fasten.geared_driver.h35",
+        "fasten.wrench.h35",
+        "fasten.lockwire.h35",
+        "inspect.gauge.h35",
+        "push.slide.h35",
+        "work.generic.h35"
+      ],
+      "notes": "Near-camera worker, body type b4 (heavy, stature 1.73 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b4/prop' carries the tool or held part."
+    },
+    {
+      "textures": [],
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R053",
+        "R054"
+      ],
+      "rights": "Procedural body, clothing and motion authored by script (no scans, no motion capture, no third-party models); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
+      "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder on the build machine)",
+      "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
+      "id": "char.worker.b4.far",
+      "file": "assets/char/char.worker.b4.far.glb",
+      "class": "char",
+      "bbox_m": {
+        "min": [
+          -0.3191,
+          0.0,
+          -0.1874
+        ],
+        "max": [
+          0.3054,
+          1.8027,
+          0.2216
+        ]
+      },
+      "triangles": [
+        1171,
+        1171,
+        1171
+      ],
+      "trianglesVisibleMax": [
+        845,
+        845,
+        845
+      ],
+      "bytes": 41656,
+      "vatFiles": [
+        "assets/char/vat/char.worker.b4.idle.vat.bin",
+        "assets/char/vat/char.worker.b4.walk.vat.bin",
+        "assets/char/vat/char.worker.b4.carry.vat.bin",
+        "assets/char/vat/char.worker.b4.wait.vat.bin",
+        "assets/char/vat/char.worker.b4.place.small_part.vat.bin",
+        "assets/char/vat/char.worker.b4.place.heavy_part.vat.bin",
+        "assets/char/vat/char.worker.b4.fasten.brace.vat.bin",
+        "assets/char/vat/char.worker.b4.fasten.geared_driver.vat.bin",
+        "assets/char/vat/char.worker.b4.fasten.wrench.vat.bin",
+        "assets/char/vat/char.worker.b4.fasten.lockwire.vat.bin",
+        "assets/char/vat/char.worker.b4.inspect.gauge.vat.bin",
+        "assets/char/vat/char.worker.b4.push.slide.vat.bin",
+        "assets/char/vat/char.worker.b4.work.generic.vat.bin"
+      ],
+      "vatBytes": 8295520,
+      "boneTexture": "assets/char/vat/char.worker.b4.bones.bin",
+      "boneTextureBytes": 934080,
+      "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
+    },
+    {
+      "textures": [],
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R053",
+        "R054"
+      ],
+      "rights": "Procedural body, clothing and motion authored by script (no scans, no motion capture, no third-party models); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
+      "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder on the build machine)",
+      "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
+      "id": "char.worker.b5",
+      "file": "assets/char/char.worker.b5.glb",
+      "class": "char",
+      "bbox_m": {
+        "min": [
+          -0.2665,
+          0.0,
+          -0.1641
+        ],
+        "max": [
+          0.2665,
+          1.7287,
+          0.1997
+        ]
+      },
+      "triangles": [
+        8222,
+        2848,
+        1171
+      ],
+      "trianglesVisibleMax": [
+        6772,
+        2226,
+        845
+      ],
+      "bytes": 1959560,
+      "skinned": true,
+      "joints": 28,
+      "clips": [
+        "idle.stand",
+        "walk.loop",
+        "carry.loop",
+        "wait.h27",
+        "place.small_part.h27",
+        "place.heavy_part.load.h27",
+        "place.heavy_part.unload.h27",
+        "fasten.brace.h27",
+        "fasten.geared_driver.h27",
+        "fasten.wrench.h27",
+        "fasten.lockwire.h27",
+        "inspect.gauge.h27",
+        "push.slide.h27",
+        "work.generic.h27",
+        "wait.h35",
+        "place.small_part.h35",
+        "place.heavy_part.load.h35",
+        "place.heavy_part.unload.h35",
+        "fasten.brace.h35",
+        "fasten.geared_driver.h35",
+        "fasten.wrench.h35",
+        "fasten.lockwire.h35",
+        "inspect.gauge.h35",
+        "push.slide.h35",
+        "work.generic.h35"
+      ],
+      "notes": "Near-camera worker, body type b5 (youth, stature 1.65 m). Triangle counts include every optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. Hide pieces by TEXCOORD_1.y (see variants file). Prop joint 'char.worker.b5/prop' carries the tool or held part."
+    },
+    {
+      "textures": [],
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R053",
+        "R054"
+      ],
+      "rights": "Procedural body, clothing and motion authored by script (no scans, no motion capture, no third-party models); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
+      "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder on the build machine)",
+      "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
+      "id": "char.worker.b5.far",
+      "file": "assets/char/char.worker.b5.far.glb",
+      "class": "char",
+      "bbox_m": {
+        "min": [
+          -0.2665,
+          0.0,
+          -0.1641
+        ],
+        "max": [
+          0.2613,
+          1.7287,
+          0.1997
+        ]
+      },
+      "triangles": [
+        1171,
+        1171,
+        1171
+      ],
+      "trianglesVisibleMax": [
+        845,
+        845,
+        845
+      ],
+      "bytes": 41656,
+      "vatFiles": [
+        "assets/char/vat/char.worker.b5.idle.vat.bin",
+        "assets/char/vat/char.worker.b5.walk.vat.bin",
+        "assets/char/vat/char.worker.b5.carry.vat.bin",
+        "assets/char/vat/char.worker.b5.wait.vat.bin",
+        "assets/char/vat/char.worker.b5.place.small_part.vat.bin",
+        "assets/char/vat/char.worker.b5.place.heavy_part.vat.bin",
+        "assets/char/vat/char.worker.b5.fasten.brace.vat.bin",
+        "assets/char/vat/char.worker.b5.fasten.geared_driver.vat.bin",
+        "assets/char/vat/char.worker.b5.fasten.wrench.vat.bin",
+        "assets/char/vat/char.worker.b5.fasten.lockwire.vat.bin",
+        "assets/char/vat/char.worker.b5.inspect.gauge.vat.bin",
+        "assets/char/vat/char.worker.b5.push.slide.vat.bin",
+        "assets/char/vat/char.worker.b5.work.generic.vat.bin"
+      ],
+      "vatBytes": 8295520,
+      "boneTexture": "assets/char/vat/char.worker.b5.bones.bin",
+      "boneTextureBytes": 934080,
+      "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
+    },
+    {
       "id": "env.bldg.shop_se",
       "file": "assets/env/env.bldg.shop_se.glb",
       "class": "env",
@@ -40,7 +715,7 @@
       ],
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
-      "origin": "plant origin; world frame per world_scene.md §2",
+      "origin": "plant origin; world frame per world_scene.md \u00a72",
       "notes": "Assembled south-east machine-shop block with surroundings: every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
       "bytes": 423128
     },
@@ -151,7 +826,7 @@
       "origin": "base centre on the floor",
       "instances": 208,
       "bytes": 10436,
-      "notes": "Round steel column Ø10 in, 18 ft to the valley-truss top; type and diameter read off halftones, low confidence."
+      "notes": "Round steel column \u00d810 in, 18 ft to the valley-truss top; type and diameter read off halftones, low confidence."
     },
     {
       "id": "env.shop.sawtooth_tile",
@@ -189,7 +864,7 @@
       "origin": "south-west corner of the tooth at floor level; glazing faces local +Y (plant north)",
       "instances": 738,
       "bytes": 31552,
-      "notes": "Sawtooth roof sourced (S001 p.23-24, leaf 47); ridge direction from the 1917 postcard (S005); pitch 20 ft, valley 18 ft, rise 9 ft, glazing 70° and north orientation are estimates (plant.json structure.bldg.shop.roof)."
+      "notes": "Sawtooth roof sourced (S001 p.23-24, leaf 47); ridge direction from the 1917 postcard (S005); pitch 20 ft, valley 18 ft, rise 9 ft, glazing 70\u00b0 and north orientation are estimates (plant.json structure.bldg.shop.roof)."
     },
     {
       "id": "env.shop.valley_truss.20ft",

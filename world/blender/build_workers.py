@@ -1,0 +1,211 @@
+"""Slice 1 workers: near-camera skinned glbs, far-crowd meshes, vertex animation textures.
+
+Run headless from the repository root (one Blender process, no rendering, no Cycles):
+
+    blender -b --factory-startup -P world/blender/build_workers.py -- [--only b1]
+
+Writes
+  assets/char/char.worker.<body>.glb          skinned, 3 LODs, every clip (30 fps)
+  assets/char/char.worker.<body>.far.glb      far-crowd mesh (= lod2 geometry, unskinned)
+  assets/char/vat/char.worker.<body>.<set>.vat.bin   vertex animation texture per clip set (15 fps)
+  assets/char/vat/char.worker.<body>.bones.bin       bone-matrix texture, all clips (15 fps)
+  assets/char/char.worker.anim.json           clip catalogue + texture layout
+  assets/char/char.worker.variants.json       worker-id -> appearance tables
+and merges manifest entries into assets/manifest.json.
+
+Deterministic: no random numbers; everything comes from char_rig / char_clips / char_style.
+"""
+
+import json
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import numpy as np  # noqa: E402
+
+import char_bake as cb  # noqa: E402
+import char_clips as cc  # noqa: E402
+import char_rig as cr  # noqa: E402
+import char_style as cs  # noqa: E402
+
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+OUT = os.path.join(REPO, "assets", "char")
+GEN = "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py)"
+FPS_NEAR, FPS_FAR = 30, 15
+RIGHTS = ("Procedural body, clothing and motion authored by script (no scans, no motion capture, no "
+          "third-party models); no photograph or restricted source is embedded or used as texture input. "
+          "Reference photos were looked at for clothing and posture only.")
+PHOTOS = ["R001", "R002", "R003", "R004", "R053", "R054"]
+
+
+def rel(p):
+    return os.path.relpath(p, REPO)
+
+
+def visible_tris(arr, pieces):
+    keep = np.isin(arr["PIECE"], [cr.PC[p] for p in pieces])
+    return int(keep[arr["F"]].all(axis=1).sum())
+
+
+def max_visible(arr):
+    best = 0
+    for o in cs.OUTFITS:
+        for hw, _ in cs.HEADWEAR:
+            pcs = ["body", "face_detail"] + o["pieces"] + ([hw] if hw != "none" else []) + ["moustache"]
+            best = max(best, visible_tris(arr, pcs))
+    return best
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    only = argv[argv.index("--only") + 1] if "--only" in argv else None
+    os.makedirs(os.path.join(OUT, "vat"), exist_ok=True)
+    ctx = cc.build_context()
+    style = cs.default_style()
+    meta = {"schema": "char-anim/0.1", "generator": GEN, "fpsNear": FPS_NEAR, "fpsFar": FPS_FAR,
+            "frame": "glTF: metres, +Y up, the worker faces +Z, his right hand is -X; line centre at "
+                     "z = +standOff in front of him, material flows to his right (-X)",
+            "joints": cr.BONE_ORDER, "regions": cr.REGIONS, "pieces": cr.PIECES,
+            "lineHeights": {k: {"rail_m": round(v["h"], 4), "standOff_m": round(v["so"], 4), "param": v["param"],
+                                "standOffFrom": v["layout"]} for k, v in ctx["heights"].items()},
+            "clips": {}, "bodies": {}}
+    entries = []
+    for bid in cs.BODY_IDS:
+        if only and bid != only:
+            continue
+        t0 = time.time()
+        bt = cr.BODY_TYPES[bid]
+        sk = cr.Skeleton(bt)
+        lods = [cr.Body(sk, l).arrays() for l in (0, 1, 2)]
+        far = lods[2]
+        solver = cr.Solver(sk)
+        clips = cc.make_clips(sk, ctx)
+        near_baked, far_baked = [], []
+        for c in clips:
+            ts, poses, vis, lean = cb.sample(sk, solver, c, FPS_NEAR)
+            near_baked.append((c, ts, poses))
+            if bid == "b1" or c.name not in meta["clips"]:
+                meta["clips"][c.name] = {
+                    "set": c.set, "duration_s": round(c.duration, 4), "loop": c.loop,
+                    "nominal_s": round(c.nominal, 4), "line": c.line, "prop": c.prop,
+                    "propVisible": cb.prop_ranges(ts, vis) if c.prop else [],
+                    "rootSpeed_mps": round(c.root_speed, 4), "events": [[round(t, 3), e] for t, e in c.events],
+                    "maxTrunkFlex_deg_b1": round(float(max(lean)), 1),
+                    "flowDependent": c.set in ("push.slide", "place.heavy_part"), "notes": c.notes}
+            fts, fposes, _, _ = cb.sample(sk, solver, c, FPS_FAR)
+            far_baked.append((c, fts, fposes))
+        aid = "char.worker." + bid
+        extras = {"assetId": aid, "state": "AB", "bodyType": bid, "label": bt["label"], "stature_m": bt["H"],
+                  "joints": cr.BONE_ORDER, "regions": cr.REGIONS, "pieces": cr.PIECES,
+                  "clipCatalogue": "assets/char/char.worker.anim.json"}
+        near_path = os.path.join(OUT, aid + ".glb")
+        nbytes = cb.write_near_glb(near_path, aid, sk, lods, style, near_baked, extras)
+        # far crowd: VAT per clip set + bone texture
+        frames_all = {}
+        for c, fts, fposes in far_baked:
+            frames_all[c.name] = (c, fts, cb.vat_frames(sk, far, fposes), fposes)
+        allp = np.concatenate([np.concatenate([p for p, n in fr]) for _, _, fr, _ in frames_all.values()])
+        bmin = allp.min(axis=0) - 0.01
+        bmax = allp.max(axis=0) + 0.01
+        sets = {}
+        for name, (c, fts, fr, _) in frames_all.items():
+            sets.setdefault(c.set, []).append((name, c, fts, fr))
+        vat_meta = {}
+        vat_bytes = 0
+        for sname, items in sets.items():
+            rows, clipinfo, row = [], {}, 0
+            for name, c, fts, fr in items:
+                enc = cb.vat_encode(fr, bmin, bmax)
+                rows.append(enc)
+                clipinfo[name] = {"row": row, "frames": len(fts), "duration_s": round(c.duration, 4), "loop": c.loop}
+                row += len(fts)
+            data = np.concatenate(rows).astype("<u2")
+            path = os.path.join(OUT, "vat", "%s.%s.vat.bin" % (aid, sname))
+            data.tofile(path)
+            vat_bytes += os.path.getsize(path)
+            vat_meta[sname] = {"file": rel(path), "width": int(data.shape[1]), "height": int(data.shape[0]),
+                               "clips": clipinfo, "bytes": os.path.getsize(path)}
+        brows, binfo, row = [], {}, 0
+        for name, (c, fts, fr, fposes) in frames_all.items():
+            br = cb.bone_rows(sk, fposes)
+            brows.append(br)
+            binfo[name] = {"row": row, "frames": len(fts)}
+            row += len(fts)
+        bdata = np.concatenate(brows).astype("<f2")
+        bpath = os.path.join(OUT, "vat", "%s.bones.bin" % aid)
+        bdata.tofile(bpath)
+        far_id = aid + ".far"
+        far_path = os.path.join(OUT, far_id + ".glb")
+        fbytes = cb.write_far_glb(far_path, far_id, far, style,
+                                  {"assetId": far_id, "state": "AB", "bodyType": bid,
+                                   "vat": "assets/char/char.worker.anim.json#bodies.%s.vat" % bid})
+        meta["bodies"][bid] = {
+            "label": bt["label"], "stature_m": bt["H"], "near": rel(near_path), "far": rel(far_path),
+            "farVertices": int(len(far["V"])), "farTriangles": int(len(far["F"])),
+            "vat": {"encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); "
+                                "RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), "
+                                "A = octahedral normal, x in the low byte, y in the high byte",
+                    "bboxMin": [round(float(x), 5) for x in bmin], "bboxMax": [round(float(x), 5) for x in bmax],
+                    "fps": FPS_FAR, "sets": vat_meta},
+            "bones": {"file": rel(bpath), "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint "
+                                                      "(rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), "
+                                                      "joints in 'joints' order; use with the skinned lod2 mesh",
+                      "width": int(bdata.shape[1]), "height": int(bdata.shape[0]), "fps": FPS_FAR, "clips": binfo,
+                      "bytes": os.path.getsize(bpath)}}
+        tris = [int(len(a["F"])) for a in lods]
+        common = {"textures": [], "state": "AB", "sources": [], "photoRefs": PHOTOS, "rights": RIGHTS,
+                  "generator": GEN, "compression": "none (EXT_meshopt_compression pending: no meshopt encoder on the build machine)",
+                  "materials": "one material mat.char.worker; colours per region from the outfit palette "
+                               "(assets/char/char.worker.variants.json), COLOR_0 holds a default outfit"}
+        entries.append(dict(common, id=aid, file=rel(near_path), **{"class": "char"},
+                            bbox_m=_bbox(lods[0]), triangles=tris,
+                            trianglesVisibleMax=[max_visible(a) for a in lods],
+                            bytes=nbytes, skinned=True, joints=len(cr.BONE_ORDER),
+                            clips=[c.name for c in clips],
+                            notes="Near-camera worker, body type %s (%s, stature %.2f m). Triangle counts include every "
+                                  "optional clothing piece; trianglesVisibleMax is the largest outfit actually shown. "
+                                  "Hide pieces by TEXCOORD_1.y (see variants file). Prop joint '%s/prop' carries the "
+                                  "tool or held part." % (bid, bt["label"], bt["H"], aid)))
+        entries.append(dict(common, id=far_id, file=rel(far_path), **{"class": "char"},
+                            bbox_m=_bbox(far), triangles=[len(far["F"])] * 3,
+                            trianglesVisibleMax=[max_visible(far)] * 3, bytes=fbytes,
+                            vatFiles=[v["file"] for v in vat_meta.values()], vatBytes=vat_bytes,
+                            boneTexture=rel(bpath), boneTextureBytes=os.path.getsize(bpath),
+                            notes="Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all "
+                                  "LOD slots identical; drawn only beyond the near radius."))
+        print("built %s: near %d B tris %s, far %d tris, VAT %d B, bones %d B, %.1f s" %
+              (bid, nbytes, tris, len(far["F"]), vat_bytes, os.path.getsize(bpath), time.time() - t0))
+    if not only:
+        with open(os.path.join(OUT, "char.worker.anim.json"), "w") as f:
+            json.dump(meta, f, indent=1)
+            f.write("\n")
+        with open(os.path.join(OUT, "char.worker.variants.json"), "w") as f:
+            json.dump(dict(schema="char-variants/0.1", generator="world/blender/char_style.py",
+                           reference="world/src/workerVariant.ts implements decode(); keep both in step",
+                           regions=cr.REGIONS, pieces=cr.PIECES,
+                           shader=("region = floor(TEXCOORD_0.x * 16); piece = TEXCOORD_1.y; a vertex whose piece "
+                                   "bit is not set in the worker's piece mask is moved outside the clip volume "
+                                   "(all its triangles are culled). Colours are sRGB hex; convert to linear."),
+                           **cs.tables()), f, indent=1)
+            f.write("\n")
+    mpath = os.path.join(REPO, "assets", "manifest.json")
+    man = json.load(open(mpath))
+    byid = {a["id"]: a for a in man["assets"]}
+    for e in entries:
+        byid[e["id"]] = e
+    man["assets"] = sorted(byid.values(), key=lambda a: a["id"])
+    with open(mpath, "w") as f:
+        json.dump(man, f, indent=2)
+        f.write("\n")
+
+
+def _bbox(arr):
+    P = cb.to_gltf_v(arr["V"])
+    return {"min": [round(float(x), 4) for x in P.min(axis=0)], "max": [round(float(x), 4) for x in P.max(axis=0)]}
+
+
+if __name__ == "__main__":
+    main()
