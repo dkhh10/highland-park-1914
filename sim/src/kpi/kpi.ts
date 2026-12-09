@@ -9,7 +9,7 @@
 
 import type { Model } from "../model/types";
 import type { KpiReport, StationKpi, TransportKpi } from "../types";
-import { CHAIN_LOG_STRIDE, LOG_STRIDE, NPH, PH_INDEX, type ChainRt, type SimState, type StationRt } from "../model/state";
+import { CHAIN_LOG_STRIDE, DONE_LOG_STRIDE, LOG_STRIDE, NPH, PH_INDEX, type ChainRt, type SimState, type StationRt } from "../model/state";
 
 /** [stoppedMs, stops, follows, incompletes] cumulative at time t. */
 function chainAt(c: ChainRt, t: number): number[] {
@@ -46,6 +46,30 @@ function stationCumAt(st: StationRt, t: number): number[] {
   return out;
 }
 
+/**
+ * Jobs done at a station strictly before t (the window is half-open like unit completions), their
+ * summed job ms, and the duration of the last of them. Entries hold "before" sums, so the first
+ * entry at or after t gives the answer exactly even when the log has been trimmed.
+ */
+function doneBefore(st: StationRt, t: number): { n: number; ms: number; last: number | null } {
+  if (t <= 0) return { n: 0, ms: 0, last: null };
+  const log = st.done, S = DONE_LOG_STRIDE;
+  const n = log.length / S;
+  let lo = 0, hi = n - 1, j = n; // first entry with time >= t
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (log[mid * S] >= t) {
+      j = mid;
+      hi = mid - 1;
+    } else lo = mid + 1;
+  }
+  const last = j > 0 ? log[(j - 1) * S + 5] : null;
+  if (j < n) return { n: log[j * S + 1], ms: log[j * S + 2], last };
+  if (n === 0) return { n: 0, ms: 0, last: null };
+  const b = (n - 1) * S;
+  return { n: log[b + 1] + log[b + 3], ms: log[b + 2] + log[b + 4], last };
+}
+
 function wipCumAt(log: number[], t: number): number {
   const n = log.length / 3;
   let lo = 0, hi = n - 1, idx = -1;
@@ -73,6 +97,8 @@ export function computeKpis(m: Model, s: SimState, from: number, to: number): Kp
 
   // ---- stations
   let labourMs = 0;
+  // Removed stations (sim v0.4 segments) stay listed with active: false: their worker-minutes
+  // before removal are paid labour of the line (D001 def. 1).
   const stations: StationKpi[] = m.stations.map((d) => {
     const a = stationCumAt(s.st[d.idx], from);
     const b = stationCumAt(s.st[d.idx], to);
@@ -81,14 +107,20 @@ export function computeKpis(m: Model, s: SimState, from: number, to: number): Kp
     for (const x of v) total += x;
     labourMs += total;
     const sh = (k: number) => (total > 0 ? v[k] / total : 0);
+    const da = doneBefore(s.st[d.idx], from), db = doneBefore(s.st[d.idx], to);
+    const done = db.n - da.n;
     return {
       id: d.id,
+      active: !d.removed,
       utilisation: sh(PH_INDEX.work),
       blockedShare: sh(PH_INDEX.done),
       starvedShare: sh(PH_INDEX.idle),
       waitPartShare: sh(PH_INDEX.wait_part),
       allowanceShare: sh(PH_INDEX.rest),
       workerMinutes: total / 60000,
+      unitsDone: done,
+      cycleMeanS: done > 0 ? (db.ms - da.ms) / done / 1000 : null,
+      cycleLastS: done > 0 && db.last !== null ? db.last / 1000 : null,
     };
   });
 
@@ -110,7 +142,7 @@ export function computeKpis(m: Model, s: SimState, from: number, to: number): Kp
   // ---- bottleneck (rule v0.1, sim_api.md section 5)
   let best = -1;
   stations.forEach((k, i) => {
-    if (k.workerMinutes <= 0 || k.starvedShare > k.utilisation) return;
+    if (!k.active || k.workerMinutes <= 0 || k.starvedShare > k.utilisation) return;
     if (best < 0 || k.utilisation > stations[best].utilisation) best = i;
   });
   let bottleneck: KpiReport["bottleneck"];

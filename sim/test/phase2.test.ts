@@ -139,11 +139,28 @@ describe("log retention option (logRetainMs)", () => {
       ring.step(end);
       const win = { fromMs: end - m.shiftMs, toMs: end };
       expect(JSON.stringify(ring.kpis(win))).toBe(JSON.stringify(full.kpis(win)));
-      expect(() => ring.kpis({ fromMs: 0, toMs: end })).toThrow(/retained log history/);
+      expect(() => ring.kpis({ fromMs: 1, toMs: end })).toThrow(/retained log history/);
+      // since start is always exact (cumulative logs; unit records are kept)
+      expect(JSON.stringify(ring.kpis())).toBe(JSON.stringify(full.kpis()));
       const len = (sim: typeof full) => JSON.stringify((sim.snapshot().state as { st: { log: number[] }[] }).st.map((s) => s.log.length));
       expect(len(ring) < len(full) || JSON.stringify(ring.snapshot()).length < JSON.stringify(full.snapshot()).length).toBe(true);
     });
   }
+  it("bounds snapshot growth over a long live session: only unit records grow (frontend report, v0.4)", () => {
+    for (const id of ["synthetic_slide", "synthetic_chain_stop"]) {
+      const m = fixtureModel(id);
+      const ring = createSimFromModel(m, { seed: 5, logRetainMs: 2 * 3_600_000 });
+      const sizes = (t: number) => {
+        ring.step(t);
+        const st = ring.snapshot().state as Record<string, unknown>;
+        const units = JSON.stringify(st.units).length;
+        return { rest: JSON.stringify(st).length - units, units };
+      };
+      const a = sizes(4 * m.shiftMs), b = sizes(12 * m.shiftMs);
+      expect(b.rest, id).toBeLessThan(1.2 * a.rest);
+      expect(b.units, id).toBeLessThan(4 * a.units); // about linear in units made (3x the time)
+    }
+  });
   it("rejects a bad option", () => {
     expect(() => createSimFromModel(fixtureModel("synthetic_slide"), { seed: 1, logRetainMs: -1 })).toThrow();
   });

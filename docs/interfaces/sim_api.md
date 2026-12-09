@@ -1,9 +1,54 @@
 # Interface: simulation core (`sim/`)
 
-Status: v0.3 (2026-12-09; v0.2 Phase 2, v0.1 Phase 1). Owner: chief architect. Change it
-only through the lead. Consumers: scorer (Node), Web Worker host (browser), 3D world, UI.
+Status: v0.4 (2026-12-09; v0.3 and v0.2 Phase 2, v0.1 Phase 1). Owner: chief architect.
+Change it only through the lead. Consumers: scorer (Node), Web Worker host (browser), 3D
+world, UI.
 
-## Changes since v0.2 (read this first if you build against v0.2)
+## Changes since v0.3 (read this first if you build against v0.3)
+
+Breaking:
+
+1. **Segments exist** (`addSegment`, `removeSegment`, section 3a). The geometry is now part of
+   the state, so **`layout()` is a function of the state**: schema `layout/0.2`, with
+   `geometryVersion` and `segments[]`. It changes only when `geometryVersion` changes;
+   `view()` (schema `view/0.2`) reports `geometryVersion` and `segments[]` in every frame,
+   and every change emits `segment.state`. A renderer re-reads `layout()` when the version
+   it holds differs. Removed stations and buffers disappear from `layout()` and `view()`.
+2. **Snapshots are `simstate/0.2` inside `snapshot/0.1`.** `restore()` refuses a snapshot
+   taken by a v0.3 engine (clear error). State hashes differ from v0.3 for every run (the
+   state holds the geometry, and the extra `worker.state` events at t = 0 advance the event
+   sequence).
+3. **`worker.state` for every worker at t = 0**, initial crews and the reserve pool alike
+   (frontend request): the special case "initial crews get their first event at their first
+   phase change" is gone. After every event the last `worker.state` of each worker equals his
+   `view()` state, from the first event on (tested, also across segment commands).
+4. **`KpiReport.stations[]` entries gain `active`** (false for a station removed with its
+   segment; its worker-minutes before removal still count as the line's paid labour, D001
+   def. 1) and the bottleneck is chosen among active stations only.
+5. **`StationView.op` / `WorkerView.op` and the `op.start`/`op.end` operation ids follow the
+   unit's routing** (the operations a unit gets at a station are fixed when it enters the
+   line; section 3a). With no segment command this is the station's operation list as before.
+
+Additive:
+
+6. KPI per station: `unitsDone`, `cycleMeanS`, `cycleLastS` (section 5).
+7. `layout().stations[]`: `side` (1 or 2, from the transport's `sides` list parameter; null
+   if not stated), `sideParam`, `segment`; `layout().shiftStartClockMs` from the optional
+   scenario field `shift.startClock` (a parameter reference; the value is a historian
+   matter, null until stated).
+8. `line.slot_empty` carries `reason`: `"no_stock"` (as before) or `"segment_closing"` with
+   `segment` (the line entry is closed while a chain stretch closes; such slots are not
+   counted as stock-outs).
+9. `kpis({fromMs: 0, ...})` is always allowed, also under `logRetainMs` (the logs are
+   cumulative, so a window from t = 0 is exact). With retention, a snapshot grows only by one
+   unit record per unit made (section 10 item 1).
+10. Scenario field `sensitivity` (optional) is read by the scorer only; the sim ignores it
+    (`docs/interfaces/scorer.md`).
+
+Unchanged: the command list of v0.3, the event types of v0.3 (plus `segment.state`), the
+worker message protocol `simworker/0.1`.
+
+## Changes from v0.2 to v0.3
 
 Breaking:
 
@@ -19,7 +64,7 @@ Breaking:
    the state he has at once (`working` if he joins a working crew within
    `maxEffectiveMen`, `idle` beyond it, the crew's state otherwise; `starved` at a bench
    until his first unit). Initial crews still get their first event at their first phase
-   change; read `view()` on load.
+   change; read `view()` on load. *(Superseded in v0.4: every worker gets an event at t = 0.)*
 2. **`KpiReport.bottleneck` is `{kind, stationId, transportId, rule}`** (section 10 item 3
    resolved). `stationId` only ever holds a station id; when every station is starved
    more than it works on a line with a paced chain, `kind` is `"transport"`,
@@ -36,8 +81,7 @@ Additive:
 Unchanged: state hashes. The changes alter event content, not the state or the number of
 events, so `stateHash()` at every checkpoint of the browser-parity plan is identical to
 v0.2 (measured on magneto_A, magneto_B, magneto_B_early; event digests differ, as
-expected). `addSegment` / `removeSegment` still throw; why, and a design, are in
-`docs/interfaces/notes_segments.md`.
+expected). `addSegment` / `removeSegment` still threw in v0.3 (implemented in v0.4).
 
 ## Changes from v0.1 to v0.2
 
@@ -84,7 +128,8 @@ should NOT bless.
   "schema": "scenario/0.1",
   "id": "magneto_B", "line": "magneto", "state": "B", "unit": "flywheel_magneto",
   "paramTables": ["magneto_B.json", "worker_performance.json"],
-  "shift": {"hours": {"param": "magneto.B.shift.hours_per_day"}},
+  "shift": {"hours": {"param": "magneto.B.shift.hours_per_day"},
+            "startClock": {"param": "..."}},           // optional (v0.4): clock time of the shift start
   "workerPerformance": {"pace": {"param": "worker.both.pace.factor"},
                         "spread": {"param": "worker.both.variability.spread"},
                         "allowance": {"param": "worker.both.allowance.share"}},
@@ -94,7 +139,8 @@ should NOT bless.
      "speed": {"param": "..."}, "pitch": {"param": "..."}, "length": {"param": "..."},
      "zones": {"start": {"param": "..."}, "length": {"param": "..."}},
      "incompletePolicy": {"kind": "follow", "tolerance": {"param": "..."}, "fallback": "line_stop"},
-     "maxEffectiveMen": {"param": "..."}}
+     "maxEffectiveMen": {"param": "..."},
+     "sides": {"param": "magneto.B.stations.side_14"}}  // optional (v0.4): list, one side per work station
   ],
   "stations": [
     {"id": "magneto.B.s01", "ops": ["magneto.B.st01"], "workers": {"param": "magneto.B.st01.workers"},
@@ -106,7 +152,8 @@ should NOT bless.
               {"id": "...", "kind": "wip", "capacity": {"param": "..."}, "between": ["stA", "stB"]}],
   "supply": [{"id": "...", "buffer": "...", "interval": {"param": "..."}, "batch": {"param": "..."}}],
   "workerPools": [{"id": "...", "size": {"param": "..."}}],
-  "boundary": {"start": "line.enter", "end": "line.exit"}
+  "boundary": {"start": "line.enter", "end": "line.exit"},
+  "sensitivity": [{"id": "...", "basis": "...", "replace": {"magneto_B.json": "sensitivity/..."}}]  // scorer only
 }
 ```
 
@@ -137,6 +184,12 @@ should NOT bless.
 - `workerPerformance`: pace multiplies every operation time; spread is the half-width of
   the triangular factor r (min 1 - spread, mode 1, max 1 + spread); allowance is the share
   of paid time owed as personal rest, taken from waiting time first.
+- `sides` (v0.4, optional, not on a bench): a list parameter of integers >= 1, one per work
+  station in line order; reported as `layout().stations[].side`. Display only: no model rule
+  reads it.
+- `shift.startClock` (v0.4, optional): a time parameter in [0, 24 h), the clock time at
+  which each shift starts; reported as `layout().shiftStartClockMs` for the UI clock. No
+  default: omitted means not stated (null).
 - Designed, not implemented: `stationary_gang`, `carrier`
   (`docs/interfaces/notes_slice2_model.md`); the loader rejects them by name.
 
@@ -174,9 +227,72 @@ Commands (capability 4 in CLAUDE.md); they are part of the determinism input:
 | `setSpeed {transportId, value, unit}` | paced_chain only | `unit` must be a speed unit of params_schema |
 | `setBufferCapacity {bufferId, n}` | parts or WIP buffer | |
 | `setSupply {supplyId, intervalS?, batch?}` | supply rate | `batch: 0` cuts supply |
-| `addSegment`, `removeSegment` | not implemented: `apply()` throws | listed in `NOT_IMPLEMENTED_COMMANDS`; design and open decisions in `notes_segments.md` |
+| `addSegment {transport, after, length?, unit?, places?, stations?, id?}` | inserts a segment (section 3a) | paced_chain and hand_slide only |
+| `removeSegment {id, takeOver?}` | closes a segment, then removes it once empty (section 3a) | an original segment needs `takeOver` if it carries operations |
 
-Every applied command emits `command.applied {command, args}` (section 4).
+Every applied command emits `command.applied {command, args}` (section 4); for `addSegment`
+the args include the segment `id` (generated as `<transport>.seg<n>` when not given). A
+refused command throws a readable error and changes nothing. `NOT_IMPLEMENTED_COMMANDS` is
+empty.
+
+## 3a. Segments (v0.4)
+
+A **segment** is a contiguous stretch of one transport between two positions, with the work
+positions it carries. Every segment has an id and appears in `layout().segments[]` and
+`view().segments[]` as `{id, transport, kind, origin, status, startM, endM, places, buffer,
+stations, between, addedT, closingT}`.
+
+- Original segments (`origin: "original"`): on a paced chain, each work station's zone,
+  id `<station>.seg` (`startM`/`endM` = the zone); on a hand slide, each WIP buffer between
+  two positions, id `<buffer>.seg` (`places` = its capacity less places added by other
+  segments). Bench lines have none.
+- `addSegment` on a **paced_chain**: `length` with a length `unit` (params_schema units) is
+  inserted at the end of the zone of station `after`, at the end of segment `after`, or at
+  the entry (`after: null`); never inside a zone or a segment. Downstream zones, the line
+  length and units not yet past the insertion point move by the length (their lead time rises
+  by length / speed); units past it are unaffected. With `stations`, the new positions share
+  the stretch in equal zones.
+- `addSegment` on a **hand_slide**: `places` WIP places between station `after` and its
+  successor (added to an existing WIP buffer there, or a new buffer `<id>.wip`), and/or new
+  positions right after `after` (`after: null`: at the entry, positions only). With both,
+  the places form a new buffer between `after` and the first new position, and a WIP
+  buffer that followed `after` now follows the last new position. A hand-slide
+  push operation is done after every position but the last, so a new position adds one push
+  per unit (transport work, not station work).
+- **New positions** `stations: [{id, ops, from, workers}]`: each takes over the named
+  operations of station `from` on the same transport (whole operations; an operation is never
+  split), so the line's work content is unchanged. `workers` men come from the reserve pool
+  (new men are created when it is empty); `maxEffectiveMen` and `side` are those of `from`.
+  Parts consumption moves with the operations only when `from` gives up all its work.
+  Ids must be new (ids of removed stations stay reserved).
+- **Routing.** The operations a unit gets at each station are fixed when it enters the line
+  (its routing version). Units already on the line when a segment is added or begins
+  closing finish under their old routing, so no operation is done twice or skipped (tested:
+  every completed unit has each operation exactly once). Stations that have nothing to do on
+  a unit let it pass.
+- `removeSegment {id, takeOver?}`: the segment goes to `status: "closing"` at once; new units
+  get its operations at the station they came from (or at `takeOver`); it is removed when
+  empty and `segment.state` reports `removed`. Removal is never instantaneous with units on
+  the stretch:
+  - paced_chain: the line entry is closed (slots pass empty, `line.slot_empty` with
+    `reason: "segment_closing"`) while the chain keeps moving; the stretch is removed when
+    every unit on the line has passed its end. Downstream zones and the line length shrink by
+    its length.
+  - hand_slide: the segment still admits every unit created before it began closing (in
+    line order) and no later one; later units wait upstream. It is removed when its positions
+    and places are empty and no unit it admits is upstream. Its men go back to the reserve
+    pool; its WIP buffer is removed (or its places are taken off a shared buffer).
+  - An original segment that carries operations (a chain zone) is refused without
+    `takeOver` (a work station of the same transport outside the segment). Also refused:
+    a closing segment; any segment while another one of the same transport is closing
+    (one closing per transport at a time; `addSegment` likewise waits); removing the last
+    position; a removal that would leave a WIP buffer before the first or after the last
+    position or two WIP stretches between the same positions (the error names the segment
+    to remove first); an original WIP stretch while another segment holds places in it.
+- Not in scope (ruling): converting a stretch from one transport kind to another (slide to
+  chain). Segments on bench lines, `stationary_gang` and `carrier` do not exist.
+- Conservation: no unit, part or worker appears or vanishes (tested at every step around
+  add, closing and removal, with snapshot/restore across a geometry change).
 
 ## 4. Events
 
@@ -199,7 +315,8 @@ over the run (and restored by `restore()`). Types emitted by v0.3:
 | `part.consume` | part, qty, at | |
 | `buffer.level` | buffer, level | parts stock or WIP count |
 | `transport.state` | transport, state, speed, reasons? | `running` / `stopped`; `reasons` = `"<stationIndex>:<unit>"` holds |
-| `line.slot_empty` | transport | a chain slot passed the entry with no stock |
+| `line.slot_empty` | transport, reason, segment? | a chain slot passed the entry without a unit: `reason` `"no_stock"` (counted as a stock-out) or `"segment_closing"` (v0.4; `segment` names it) |
+| `segment.state` | segment, transport, status, geometryVersion | v0.4: a segment was added (`open`), began `closing`, or was `removed`; re-read `layout()` |
 | `command.applied` | command, args | command type, and its arguments as applied (the command without `type`) |
 
 The event stream plus `layout()` is sufficient to draw the world; `view()` (section 6)
@@ -219,8 +336,12 @@ interface KpiReport {
   leadTimeMin: {mean: number | null; p90: number | null; n: number};  // units whose boundary end is in the window; p90 nearest rank
   wip: {mean: number};               // time average in the window
   workersAssigned: number;           // at now; input echo, never a target
-  stations: {id: string; utilisation: number; blockedShare: number; starvedShare: number;
-             waitPartShare: number; allowanceShare: number; workerMinutes: number}[];  // repair station included
+  stations: {id: string; active: boolean;                 // active: false = removed with its segment (v0.4)
+             utilisation: number; blockedShare: number; starvedShare: number;
+             waitPartShare: number; allowanceShare: number; workerMinutes: number;
+             unitsDone: number;                        // v0.4: units whose work here ended in [from, to)
+             cycleMeanS: number | null;                // v0.4: mean work time per unit here (s)
+             cycleLastS: number | null}[];             // v0.4: that of the last unit done in the window; repair station included
   bottleneck: {kind: "station" | "transport" | "none"; stationId: string | null; transportId: string | null; rule: string};
   conservation: {unitsCreated: number; unitsCompleted: number; unitsInProcess: number;   // at now
                  parts: {part: string; buffer: string; arrived: number; consumed: number; inBuffers: number}[];
@@ -231,8 +352,14 @@ interface KpiReport {
 }
 ```
 
-Bottleneck rule v0.1 (unchanged; the field layout changed in v0.3): the station with the
-highest utilisation among stations that are not starved more than they work; ties to the
+Station cycle (v0.4): the work time of one unit at a station, from the start of its first
+operation to the end of its last (a hand-slide push included; rest and waiting for parts
+before the first operation excluded); `unitsDone` counts units whose work there ended in
+the window (work passed on as incomplete is not counted). Exact under `logRetainMs`.
+
+Bottleneck rule v0.1 (unchanged; the field layout changed in v0.3; since v0.4 among active
+stations only): the station with the highest utilisation among stations that are not
+starved more than they work; ties to the
 upstream station (`kind: "station"`, `stationId`). If no station qualifies, `kind:
 "transport"` with `transportId` = the first paced chain's id ("the chain sets the rate"),
 or `kind: "none"`; `stationId` is then null. The rule is part of the sim, the scorer only
@@ -250,7 +377,8 @@ operation id; per station its transport, ordinal in line order (-1 for repair), 
 operations, initial workers, `maxEffectiveMen`, and the work zone `{startM, endM}` on a
 paced chain; per buffer kind, part, initial capacity and the stations it lies between.
 
-`view(): ViewState` (a frame at `t = now`):
+`view(): ViewState` (schema `view/0.2`, a frame at `t = now`; carries `geometryVersion` and
+`segments[]`, and lists live stations and buffers only):
 
 - `units[]`: every unit in process (exactly the units the conservation ledger counts),
   each with a stable `id` (creation order, the id used in every event), its transport,
@@ -280,8 +408,10 @@ other motion waits for an event or the next frame.
 
 ## 7. Snapshot
 
-`{schema: "snapshot/0.1", scenario, state}`. `state` is the internal state, opaque to every
-consumer except `restore()`; its shape is not an interface (section 10).
+`{schema: "snapshot/0.1", scenario, state}`. `state` is the internal state (`simstate/0.2`
+since v0.4, including the live geometry and routing versions), opaque to every consumer
+except `restore()`; its shape is not an interface (section 10). `restore()` refuses a state
+of another schema with a clear error.
 
 ## 8. Web Worker host and message protocol (new in v0.2)
 
@@ -332,8 +462,13 @@ views, slice-2 shapes), `sim/src/kpi/`, `sim/src/load/` (params, scenario, units
 
 1. **The shape of `Snapshot.state`.** It is the engine's internal state (heap, trigger
    lists, change logs) and changes whenever the engine does. Consumers must use `view()`.
-   It also keeps every unit ever created, so snapshots grow linearly over a live session
-   (`logRetainMs` trims only the KPI logs).
+   Snapshot growth over a live session (frontend report, v0.4 measurement, magneto, seed 1,
+   25 simulated hours): without `logRetainMs` a snapshot is 5.8 MB (magneto_B) and 14.8 MB
+   (magneto_A) of JSON, over 90 % of it the per-station change logs; with `logRetainMs` =
+   2 h it is 1.05 MB and 2.2 MB and stays there except for the unit records (about 13 to
+   16 KB of JSON per simulated hour; one record per unit made, never trimmed, because the
+   since-start KPIs need them). A live client should pass `logRetainMs` (at least its
+   longest KPI window other than "since start", which is always available).
 2. **`unit.move.arriveAt` has two meanings.** On hand slides and buffers it is the time of
    the move (instant); on chain entry it is the predicted exit time, which becomes wrong as
    soon as the chain stops. A renderer should use `view()` positions or `transport.state`,
@@ -350,9 +485,7 @@ views, slice-2 shapes), `sim/src/kpi/`, `sim/src/load/` (params, scenario, units
 7. **Synthetic operation ids** `<transportId>.push` (hand_slide `push`) exist in no
    parameter table; `setOpTimeFactor` accepts them. Fine for now; the namespace should be
    stated if the UI lists operations.
-8. **`addSegment` / `removeSegment`** are in the `Command` type but throw. The type should
-   not advertise them until they exist. Design and the decisions they need:
-   `notes_segments.md`.
+8. *(Resolved in v0.4: `addSegment` / `removeSegment` are implemented, section 3a.)*
 9. **Units vocabulary in code.** `sim/src/load/units.ts` accepts descriptive count units
    such as "flywheels between adjacent men"; the unit list belongs in `params_schema.md`
    as a closed list, with descriptions moved to `notes`.
@@ -360,3 +493,6 @@ views, slice-2 shapes), `sim/src/kpi/`, `sim/src/load/` (params, scenario, units
 11. **`createSimFromModel` and the `Model` type are exported** and the scorer clones and
     edits compiled models for diagnostics (policy variants). `Model` is internal; only the
     scenario JSON is the interface.
+12. **New positions copy `maxEffectiveMen` and `side` from the station they take operations
+    from**, and a segment's positions on a chain share its length in equal zones. Engine
+    rules, not data; a historian value per added position does not exist.

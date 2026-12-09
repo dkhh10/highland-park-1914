@@ -2,7 +2,8 @@
 // (sim_api.md section 6). Pure functions of (model, state): nothing here writes to the state,
 // draws a random number or schedules an event, so calling them never changes stateHash().
 //
-// layout() is static (one call per scenario load); view() is a frame of the current state.
+// layout() describes the live geometry: it changes only when the geometry version changes
+// (segments, sim v0.4); view() is a frame of the current state and reports that version.
 // Together they let a renderer place every entity without guessing:
 //   - a unit on a paced chain is at distanceM metres along that transport from its entry
 //     (the transport's own 1-D axis, in metres) and s = distanceM / lengthM in 0..1;
@@ -13,7 +14,8 @@
 //     operation he is working on with its start and expected end time.
 
 import type { Model, StationDef } from "./types";
-import type { ChainRt, Job, Phase, SimState } from "./state";
+import { routeStep, type ChainRt, type Job, type Phase, type SimState } from "./state";
+import { segmentOfStation, segmentView } from "./geometry";
 import type {
   BufferView, Layout, StationView, TransportView, UnitPlace, UnitView, ViewState, WorkerView, WorkerViewState, OpView,
 } from "../types";
@@ -41,14 +43,18 @@ function odometer(c: ChainRt, now: number): number {
   return c.running ? c.odo0 + (c.speed * (now - c.t0)) / 1000 : c.odo0;
 }
 
-export function buildLayout(m: Model): Layout {
+export function buildLayout(m: Model, s: SimState): Layout {
+  const g = s.geo;
   return {
-    schema: "layout/0.1",
+    schema: "layout/0.2",
     scenario: m.id,
     line: m.line,
     state: m.state,
     unitKind: m.unitKind,
     shiftMs: m.shiftMs,
+    shiftStartClockMs: m.shiftStartClockMs,
+    geometryVersion: g.version,
+    segments: g.segments.map((x) => segmentView(m, s, x)),
     transports: m.transports.map((t) => ({
       id: t.id,
       kind: t.kind,
@@ -63,9 +69,10 @@ export function buildLayout(m: Model): Layout {
       followFallback: t.fallback,
       pushOp: t.pushOp,
     })),
-    stations: m.stations.map((d) => {
+    stations: m.stations.filter((d) => !d.removed).map((d) => {
       const tr = m.transports[d.line];
       const zoned = tr.kind === "paced_chain" && d.role === "work";
+      const seg = segmentOfStation(g, d.idx);
       return {
         id: d.id,
         transport: tr.id,
@@ -76,9 +83,12 @@ export function buildLayout(m: Model): Layout {
         workersInitial: d.workers,
         maxEffectiveMen: d.mode === "team" ? d.maxMen : null,
         zone: zoned ? { startM: d.atM, endM: d.atM + d.zoneM } : null,
+        side: d.side,
+        sideParam: d.sideParam,
+        segment: seg ? seg.id : null,
       };
     }),
-    buffers: m.buffers.map((b) => ({
+    buffers: m.buffers.filter((b) => !b.removed).map((b) => ({
       id: b.id,
       kind: b.kind,
       part: b.part,
@@ -88,9 +98,16 @@ export function buildLayout(m: Model): Layout {
   };
 }
 
-function opOf(d: StationDef, job: Job): OpView | null {
+/** The operation a job is working on, by the routing of its unit (sim v0.4: per-unit routing). */
+function opOf(s: SimState, d: StationDef, job: Job): OpView | null {
   if (job.phase !== "work" || job.unit < 0) return null;
-  return { id: d.role === "repair" ? "repair" : d.ops[job.opIdx], startT: job.opStart, endT: job.opEnd };
+  return { id: d.role === "repair" ? "repair" : (jobOp(s, d, job) as string), startT: job.opStart, endT: job.opEnd };
+}
+
+function jobOp(s: SimState, d: StationDef, job: Job): string | null {
+  if (job.unit < 0 || d.role === "repair") return null;
+  const ops = routeStep(s, job.unit, d.idx).o;
+  return job.opIdx < ops.length ? ops[job.opIdx] : null;
 }
 
 /** Where a unit held by station d goes when its push operation ends (hand_slide only). */
@@ -128,7 +145,7 @@ export function buildView(m: Model, s: SimState): ViewState {
 
   // ---- stations and workers
   const workers: WorkerView[] = s.wk.map((w) => ({ id: w.id, station: null, transport: null, state: "off", unit: null, op: null, following: false }));
-  const stations: StationView[] = m.stations.map((d) => {
+  const stations: StationView[] = m.stations.filter((d) => !d.removed).map((d) => {
     const st = s.st[d.idx];
     const tr = m.transports[d.line];
     const zoneEnd = d.atM + d.zoneM;
@@ -144,7 +161,7 @@ export function buildView(m: Model, s: SimState): ViewState {
     if (d.mode === "team") {
       const job = st.job;
       const eff = job.phase === "work" ? Math.min(st.workers.length, d.maxMen) : st.workers.length;
-      const op = opOf(d, job);
+      const op = opOf(s, d, job);
       st.workers.forEach((w, k) => {
         const v = workers[w];
         if (k < eff) {
@@ -156,7 +173,7 @@ export function buildView(m: Model, s: SimState): ViewState {
       });
       // Units held at the station (hand_slide position, repair queue); chain units are placed above.
       if (job.unit >= 0 && place[job.unit] === null) {
-        const pushing = tr.pushOp !== null && job.phase === "work" && d.ops[job.opIdx] === tr.pushOp;
+        const pushing = tr.pushOp !== null && job.phase === "work" && jobOp(s, d, job) === tr.pushOp;
         place[job.unit] = {
           kind: "station", station: d.id, worker: null,
           state: job.phase === "done" ? "done" : job.phase === "work" ? "in_work" : "waiting",
@@ -175,7 +192,7 @@ export function buildView(m: Model, s: SimState): ViewState {
       const v = workers[w];
       v.state = STATE_OF[job.phase];
       v.unit = job.unit >= 0 ? job.unit : null;
-      v.op = opOf(d, job);
+      v.op = opOf(s, d, job);
       if (job.unit >= 0 && place[job.unit] === null) {
         place[job.unit] = { kind: "station", station: d.id, worker: s.wk[w].id, state: job.phase === "work" ? "in_work" : "waiting", motion: null };
       }
@@ -184,7 +201,7 @@ export function buildView(m: Model, s: SimState): ViewState {
   });
 
   // ---- buffers
-  const buffers: BufferView[] = m.buffers.map((b) => {
+  const buffers: BufferView[] = m.buffers.filter((b) => !b.removed).map((b) => {
     const r = s.buf[b.idx];
     if (b.kind === "wip") r.items.forEach((u, k) => { if (place[u] === null) place[u] = { kind: "buffer", buffer: b.id, index: k }; });
     return { id: b.id, kind: b.kind, part: b.part, level: b.kind === "wip" ? r.items.length : r.level, capacity: r.cap, units: b.kind === "wip" ? r.items.slice() : [] };
@@ -197,5 +214,6 @@ export function buildView(m: Model, s: SimState): ViewState {
     if (p === null) continue; // completed: no longer in the model
     units.push({ id: u.id, transport: m.transports[u.ln].id, createdT: u.cr, place: p, incompleteOps: u.inc });
   }
-  return { schema: "view/0.1", t: now, units, workers, stations, transports, buffers };
+  const segments = s.geo.segments.map((x) => segmentView(m, s, x));
+  return { schema: "view/0.2", t: now, geometryVersion: s.geo.version, segments, units, workers, stations, transports, buffers };
 }

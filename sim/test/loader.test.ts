@@ -33,6 +33,19 @@ describe("unit conversion to SI", () => {
 });
 
 describe("scenario loader", () => {
+  it("shift.startClock: optional time-of-day parameter, reported by layout(); never a default", () => {
+    const f = fixtureFiles("synthetic_slide");
+    expect(compileScenario(f.scenario, f.tables).shiftStartClockMs).toBeNull();
+    const scn = clone(f.scenario) as { shift: Record<string, unknown> };
+    scn.shift.startClock = { param: "synthetic.both.shift.start_clock" };
+    expect(compileScenario(scn, f.tables).shiftStartClockMs).toBe(7 * 3_600_000);
+    scn.shift.startClock = { param: "synthetic.both.shift.hours" }; // 8 h: a valid time of day
+    expect(compileScenario(scn, f.tables).shiftStartClockMs).toBe(8 * 3_600_000);
+    scn.shift.startClock = { param: "synthetic.both.chain.length" }; // a length
+    expect(loadErrors(scn, f.tables).join(" ")).toMatch(/shift.startClock.*expected a time/);
+    scn.shift.startClock = 7;
+    expect(loadErrors(scn, f.tables).join(" ")).toMatch(/numeric literal|shift.startClock/);
+  });
   it("loads every synthetic fixture", () => {
     for (const id of ["synthetic_bench", "synthetic_slide", "synthetic_chain_stop", "synthetic_chain_passon", "synthetic_chain_follow", "synthetic_unlimited"]) {
       const f = fixtureFiles(id);

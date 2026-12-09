@@ -21,7 +21,7 @@ export type { Model } from "./model/types";
 export type {
   Sim, SimEvent, Command, KpiReport, StationKpi, TransportKpi, Snapshot,
   Layout, ViewState, UnitView, UnitPlace, WorkerView, WorkerViewState, StationView, TransportView, BufferView, OpView,
-  WorkerStateEvent, CommandAppliedEvent,
+  WorkerStateEvent, CommandAppliedEvent, SegmentView, AddSegmentCommand, NewPosition, SegmentStateEvent,
 } from "./types";
 export { NOT_IMPLEMENTED_COMMANDS } from "./types";
 export { toSI, unitInfo } from "./load/units";

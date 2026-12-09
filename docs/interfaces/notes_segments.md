@@ -1,8 +1,19 @@
-# Design note: `addSegment` / `removeSegment` (not implemented yet)
+# Design note: `addSegment` / `removeSegment`
 
-Status: design note, 2026-12-09, sim engineer. Owner of the decision: chief architect.
-The two commands still throw in `apply()` (sim v0.3). This note says why they were not built in
-this block, what is already solved, and what needs a decision first.
+Status: **implemented in sim v0.4 (2026-12-09)**; the interface is `sim_api.md` section 3a.
+This note is kept as the design record. The chief architect's rulings that settled the open
+points below: a segment is a contiguous stretch of one transport between two positions with
+the work positions it carries (readings a and b together; c, kind conversion, out of scope);
+geometry lives in the state and `layout()` is state-dependent with a geometry version;
+removal goes through `closing` (option 3 below) and never removes units on the stretch; an
+original segment is removed only with a named `takeOver` station. Implemented for
+`paced_chain` and `hand_slide`. What the implementation added beyond this note: per-unit
+routing versions (so operations moved between positions are done exactly once per unit), a
+closing chain stretch closes the line entry until every unit has passed its end, a closing
+hand-slide segment admits only units created before it began closing (so it empties in line
+order without a deadlock on units that predate it), and one closing at a time per transport.
+
+The text below is the pre-implementation note of the same day (sim v0.3).
 
 ## Why not in this block
 

@@ -1,5 +1,10 @@
-// Leakage scan (part of check 7, reported on its own line). Greps sim/, ui/, world/ for target
-// values, headline output figures, KPI-like keys in config, and imports of scorer files.
+// Leakage scan (part of check 7, reported on its own line). Greps the scan directories of
+// scorer/leakage_patterns.json (sim/, ui/, world/, assets/) for target values, headline output
+// figures, KPI-like keys in config, and imports of scorer files. Binary glTF (.glb): only the
+// JSON chunk is scanned (scene names, extras, metadata); .gltf is scanned as text.
+// Reviewed exceptions live in scorer/leakage_allow.json: every entry names the file, a JSON path
+// or a line pattern, the matched value and the reason; allowlisted hits are reported every
+// round, and an entry that matches no hit (stale) fails the scan.
 // Parameters of kind "fitted" (D004 d, D007 d) are the one declared exception: in
 // sim/params/worker_performance.json, with source "CAL-<NN>", they are listed as
 // "calibrated on slice 1 (allowed, D004 d)" (and any pattern hit inside such an entry is moved
@@ -19,13 +24,31 @@ export interface LeakagePatterns {
 
 export interface LeakHit {
   file: string;
-  line: number;
+  line: number; // 1-based; for a .glb, the line within its JSON chunk; 0 for a config key
   kind: "value" | "text" | "config_key" | "import" | "fitted";
   pattern: string;
   excerpt: string;
 }
 
-const TEXT_EXT = [".ts", ".js", ".mjs", ".cjs", ".json", ".md", ".txt", ".html", ".css", ".glsl", ".wgsl"];
+export interface AllowedHit {
+  hit: LeakHit;
+  entry: number; // index in the allowlist
+  reason: string;
+}
+
+export interface LeakageResult {
+  hits: LeakHit[]; // not allowlisted: each one fails the scan
+  filesScanned: number;
+  valuePatterns: string[];
+  calibrated: CalibratedEntry[];
+  allowed: AllowedHit[];
+  stale: { entry: number; allow: AllowEntry }[];
+  allowErrors: string[];
+  pass: boolean;
+}
+
+const TEXT_EXT = [".ts", ".tsx", ".js", ".mjs", ".cjs", ".json", ".gltf", ".md", ".txt", ".html", ".css", ".glsl", ".wgsl"];
+const GLB_EXT = ".glb";
 
 function walk(dir: string, out: string[]): void {
   if (!existsSync(dir)) return;
@@ -33,8 +56,67 @@ function walk(dir: string, out: string[]): void {
     if (name === "node_modules" || name === ".git" || name === "dist") continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p, out);
-    else if (TEXT_EXT.some((e) => name.endsWith(e))) out.push(p);
+    else if (TEXT_EXT.some((e) => name.endsWith(e)) || name.endsWith(GLB_EXT)) out.push(p);
   }
+}
+
+/** The JSON chunk of a binary glTF (the first chunk, type "JSON"), or null if the file is not a valid GLB. */
+export function glbJson(buf: Buffer): string | null {
+  if (buf.length < 20 || buf.toString("latin1", 0, 4) !== "glTF") return null;
+  const len = buf.readUInt32LE(12);
+  const type = buf.readUInt32LE(16);
+  if (type !== 0x4e4f534a || 20 + len > buf.length) return null;
+  return buf.toString("utf8", 20, 20 + len);
+}
+
+/** A reviewed exception (scorer/leakage_allow.json). Exactly one of jsonPath and linePattern. */
+export interface AllowEntry {
+  file: string;
+  jsonPath?: string;
+  linePattern?: string;
+  value: string;
+  reason: string;
+}
+
+export interface Allowlist {
+  schema: string;
+  note?: string;
+  entries: AllowEntry[];
+}
+
+/** Value at a simple JSON path such as $.a.b[2].c (undefined if absent). */
+export function atJsonPath(root: unknown, path: string): unknown {
+  if (!path.startsWith("$")) return undefined;
+  let cur: unknown = root;
+  for (const m of path.slice(1).matchAll(/\.([^.[\]]+)|\[(\d+)\]/g)) {
+    if (cur === null || typeof cur !== "object") return undefined;
+    cur = m[1] !== undefined ? (cur as Record<string, unknown>)[m[1]] : (cur as unknown[])[Number(m[2])];
+  }
+  return cur;
+}
+
+export function validateAllowlist(a: unknown): string[] {
+  const errs: string[] = [];
+  if (!a || typeof a !== "object" || (a as Allowlist).schema !== "leakage_allow/0.1" || !Array.isArray((a as Allowlist).entries)) {
+    return ['scorer/leakage_allow.json: expected {"schema": "leakage_allow/0.1", "entries": [...]}'];
+  }
+  (a as Allowlist).entries.forEach((e, i) => {
+    const w = `scorer/leakage_allow.json entries[${i}]`;
+    if (!e || typeof e !== "object") return errs.push(`${w}: expected an object`);
+    if (typeof e.file !== "string" || !e.file) errs.push(`${w}.file: required`);
+    if (typeof e.value !== "string" || !e.value) errs.push(`${w}.value: required (the matched value or pattern, as the scan reports it)`);
+    if (typeof e.reason !== "string" || e.reason.trim().length < 10) errs.push(`${w}.reason: a reviewed reason is required`);
+    const hasPath = typeof e.jsonPath === "string" && e.jsonPath.length > 0, hasLine = typeof e.linePattern === "string" && e.linePattern.length > 0;
+    if (hasPath === hasLine) errs.push(`${w}: give exactly one of jsonPath and linePattern`);
+    if (hasLine) {
+      try {
+        new RegExp(e.linePattern as string);
+      } catch {
+        errs.push(`${w}.linePattern: not a valid regular expression`);
+      }
+    }
+  });
+  return errs;
 }
 
 function escapeRe(s: string): string {
@@ -96,7 +178,15 @@ export function entryLines(lines: string[], id: string): [number, number] {
   return [a + 1, b + 1];
 }
 
-export function leakageScan(root: string, pat: LeakagePatterns, targetValues: number[]): { hits: LeakHit[]; filesScanned: number; valuePatterns: string[]; calibrated: CalibratedEntry[] } {
+function excerptOf(line: string, re: RegExp): string {
+  const t = line.trim();
+  if (t.length <= 160) return t;
+  const m = re.exec(line);
+  const at = m ? m.index : 0;
+  return (at > 60 ? "..." : "") + line.slice(Math.max(0, at - 60), at + 100).trim() + "...";
+}
+
+export function leakageScan(root: string, pat: LeakagePatterns, targetValues: number[], allow: Allowlist = { schema: "leakage_allow/0.1", entries: [] }): LeakageResult {
   const files: string[] = [];
   for (const d of pat.scanDirs) walk(join(root, d), files);
   const valuePats = [...new Set(targetValues.flatMap(valueForms))];
@@ -107,16 +197,61 @@ export function leakageScan(root: string, pat: LeakagePatterns, targetValues: nu
     ...pat.forbiddenText.map((p) => ({ kind: "text" as const, pattern: p, re: new RegExp(escapeRe(p), "i") })),
   ];
   const keyRes = pat.configKeyPatterns.map((p) => new RegExp(p, "i"));
+  const allowErrors = validateAllowlist(allow);
+  const entries = allowErrors.length ? [] : allow.entries;
+  const used = new Array<boolean>(entries.length).fill(false);
+  const allowed: AllowedHit[] = [];
   const hits: LeakHit[] = [];
   const calibrated: CalibratedEntry[] = [];
+  const jsonCache: Record<string, unknown> = {};
+  /** Index of the allowlist entry that covers hit h (line text `ln`, file JSON text `jt`), or -1. */
+  const allowedBy = (h: LeakHit, ln: string, jt: string | null): number => {
+    for (let k = 0; k < entries.length; k++) {
+      const e = entries[k];
+      if (e.file !== h.file || e.value !== h.pattern) continue;
+      if (e.linePattern !== undefined && e.linePattern !== "") {
+        if (new RegExp(e.linePattern).test(ln)) return k;
+        continue;
+      }
+      if (h.kind === "config_key") {
+        if (h.excerpt === e.jsonPath) return k;
+        continue;
+      }
+      if (jt === null) continue;
+      if (!(h.file in jsonCache)) {
+        try {
+          jsonCache[h.file] = JSON.parse(jt);
+        } catch {
+          jsonCache[h.file] = undefined;
+        }
+      }
+      const v = atJsonPath(jsonCache[h.file], e.jsonPath as string);
+      if (typeof v !== "string" && typeof v !== "number") continue;
+      const lit = typeof v === "string" ? JSON.stringify(v).slice(1, -1) : String(v);
+      if (literalRegex(h.pattern).test(String(v)) && ln.includes(lit)) return k;
+    }
+    return -1;
+  };
+  const settle = (h: LeakHit, ln: string, jt: string | null) => {
+    const k = allowedBy(h, ln, jt);
+    if (k < 0) return hits.push(h);
+    used[k] = true;
+    allowed.push({ hit: h, entry: k, reason: entries[k].reason });
+  };
   for (const f of files) {
     const rel = relative(root, f);
-    const text = readFileSync(f, "utf8");
+    const glb = f.endsWith(GLB_EXT);
+    const text = glb ? glbJson(readFileSync(f)) : readFileSync(f, "utf8");
+    if (text === null) {
+      hits.push({ file: rel, line: 0, kind: "text", pattern: "(unreadable .glb)", excerpt: "not a binary glTF with a JSON chunk: cannot be scanned" });
+      continue;
+    }
+    const isJson = glb || f.endsWith(".json") || f.endsWith(".gltf");
     const lines = text.split("\n");
-    const fileHits: LeakHit[] = [];
+    const fileHits: { h: LeakHit; ln: string }[] = [];
     lines.forEach((ln, i) => {
       for (const c of checks) {
-        if (c.re.test(ln)) fileHits.push({ file: rel, line: i + 1, kind: c.kind, pattern: c.pattern, excerpt: ln.trim().slice(0, 160) });
+        if (c.re.test(ln)) fileHits.push({ h: { file: rel, line: i + 1, kind: c.kind, pattern: c.pattern, excerpt: excerptOf(ln, c.re) }, ln });
       }
     });
     // fitted values: allowed only in the worker table with a CAL-<NN> source
@@ -132,14 +267,15 @@ export function leakageScan(root: string, pat: LeakagePatterns, targetValues: nu
         if (p.kind !== "fitted") continue;
         const span = entryLines(lines, String(p.id));
         const why = rel !== FITTED_FILE ? `fitted value outside ${FITTED_FILE}` : tj?.line !== "worker" ? "fitted value in a table that is not the worker table" : !/^CAL-\d+$/.test(String(p.source)) ? "fitted value without a CAL-<NN> source" : null;
-        if (why) fileHits.push({ file: rel, line: span[0], kind: "fitted", pattern: why, excerpt: `${String(p.id)} = ${JSON.stringify(p.value)}` });
+        if (why) fileHits.push({ h: { file: rel, line: span[0], kind: "fitted", pattern: why, excerpt: `${String(p.id)} = ${JSON.stringify(p.value)}` }, ln: lines[span[0] - 1] ?? "" });
         else fittedHere.push({ file: rel, id: String(p.id), value: p.value, source: p.source, label: CALIBRATED_LABEL, lines: span, allowedHits: [] });
       }
     }
-    for (const h of fileHits) {
+    for (const { h, ln } of fileHits) {
       const owner = fittedHere.find((e) => h.kind !== "fitted" && h.line >= e.lines[0] && h.line <= e.lines[1]);
       if (owner) owner.allowedHits.push(h);
-      else hits.push(h);
+      else if (h.kind === "fitted") hits.push(h); // a misplaced fitted value is never allowlisted
+      else settle(h, ln, isJson ? text : null);
     }
     calibrated.push(...fittedHere);
     const isConfig = f.endsWith(".json") && (rel.startsWith(join("sim", "params")) || rel.startsWith(join("sim", "scenarios")));
@@ -152,8 +288,9 @@ export function leakageScan(root: string, pat: LeakagePatterns, targetValues: nu
       }
       const kh: { path: string; key: string; re: string }[] = [];
       keyHits(json, "$", keyRes, kh);
-      for (const h of kh) hits.push({ file: rel, line: 0, kind: "config_key", pattern: h.re, excerpt: h.path });
+      for (const h of kh) settle({ file: rel, line: 0, kind: "config_key", pattern: h.re, excerpt: h.path }, "", text);
     }
   }
-  return { hits, filesScanned: files.length, valuePatterns: valuePats, calibrated };
+  const stale = entries.map((allowEntry, entry) => ({ entry, allow: allowEntry })).filter((x) => !used[x.entry]);
+  return { hits, filesScanned: files.length, valuePatterns: valuePats, calibrated, allowed, stale, allowErrors, pass: hits.length === 0 && stale.length === 0 && allowErrors.length === 0 };
 }

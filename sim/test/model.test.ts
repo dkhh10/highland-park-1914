@@ -237,10 +237,10 @@ describe("commands and events", () => {
     expect(ledgerOk(k)).toBe(true);
   });
 
-  it("addSegment/removeSegment are declared not implemented", () => {
+  it("bad commands throw readable errors (segments: sim/test/segments.test.ts)", () => {
     const s = fixtureSim("synthetic_slide");
-    expect(() => s.apply({ type: "addSegment", spec: {} })).toThrow(/not implemented/);
-    expect(() => s.apply({ type: "removeSegment", id: "x" })).toThrow(/not implemented/);
+    expect(() => s.apply({ type: "addSegment", transport: "nope", after: null })).toThrow(/unknown transport/);
+    expect(() => s.apply({ type: "removeSegment", id: "x" })).toThrow(/unknown segment/);
     expect(() => s.apply({ type: "setWorkers", stationId: "nope", n: 1 })).toThrow(/unknown station/);
   });
 
