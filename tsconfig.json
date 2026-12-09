@@ -13,6 +13,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["sim/**/*.ts", "scorer/**/*.ts"],
+  "include": ["sim/**/*.ts", "scorer/**/*.ts", "world/**/*.ts"],
   "exclude": ["node_modules"]
 }
