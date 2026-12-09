@@ -15,7 +15,8 @@ import { nextUnit } from "../engine/prng";
 import { cloneJson, hashValue } from "../engine/hash";
 import { toSI } from "../load/units";
 import type { Model } from "./types";
-import type { Command, KpiReport, Sim, SimEvent, Snapshot } from "../types";
+import type { Command, KpiReport, Layout, Sim, SimEvent, Snapshot, ViewState } from "../types";
+import { buildLayout, buildView } from "./view";
 import {
   CHAIN_LOG_STRIDE, LOG_STRIDE, NPH, PH_INDEX, isWaiting, newJob,
   type ChainRt, type Job, type Phase, type SimState, type Trig,
@@ -169,6 +170,14 @@ class SimImpl implements Sim {
 
   stateHash(): string {
     return hashValue(this.s);
+  }
+
+  layout(): Layout {
+    return buildLayout(this.m);
+  }
+
+  view(): ViewState {
+    return buildView(this.m, this.s);
   }
 
   // ------------------------------------------------------------------ set-up
@@ -350,9 +359,12 @@ class SimImpl implements Sim {
     if (si >= 0) this.recount(si);
     // Always emit (even without listeners): event seq numbers are part of the state.
     const station = si >= 0 ? this.m.stations[si].id : null;
-    for (const w of this.holderWorkers(h)) {
-      this.emit("worker.state", { worker: this.s.wk[w].id, state: WORKER_STATE[ph], station, ...(ph === "rest" ? { reason: "allowance" } : {}) });
-    }
+    // Men beyond the divisor cap are reported idle while the crew works, as recount() counts them.
+    const ws = this.holderWorkers(h);
+    const cap = ph === "work" ? this.divisor(h) : ws.length;
+    ws.forEach((w, k) => {
+      this.emit("worker.state", { worker: this.s.wk[w].id, state: k < cap ? WORKER_STATE[ph] : "idle", station, ...(ph === "rest" ? { reason: "allowance" } : {}) });
+    });
   }
 
   private wipChange(delta: number): void {
