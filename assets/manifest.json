@@ -10,7 +10,7 @@
         "min": [
           81.686,
           0,
-          -234.696
+          -259.08
         ],
         "max": [
           225.857,
@@ -19,9 +19,9 @@
         ]
       },
       "triangles": [
-        456506,
-        206848,
-        94944
+        1164742,
+        605878,
+        199774
       ],
       "textures": [],
       "state": "AB",
@@ -29,20 +29,23 @@
         "S106",
         "S001",
         "S004",
-        "S005"
+        "S107",
+        "S147"
       ],
       "photoRefs": [
         "R001",
+        "R003",
         "R004",
         "R006",
         "R039",
-        "R040"
+        "R108",
+        "R109"
       ],
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
-      "notes": "Assembled south-east machine-shop block with surroundings: every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 423128
+      "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
+      "bytes": 777152
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -52,7 +55,7 @@
         "min": [
           81.686,
           0,
-          -235.001
+          -259.385
         ],
         "max": [
           225.857,
@@ -61,13 +64,15 @@
         ]
       },
       "triangles": [
-        1874
+        2012
       ],
       "textures": [],
       "state": "AB",
       "sources": [
         "S106",
-        "S001"
+        "S001",
+        "S107",
+        "S147"
       ],
       "photoRefs": [
         "R001"
@@ -76,8 +81,8 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin (geometry in plant coordinates)",
       "instances": 1,
-      "bytes": 48312,
-      "notes": "Unique geometry: wood plank floors (S001 p.23; planks per R001), concrete craneway floor with flush siding rails, craneway end walls, wing end walls. lod0 only."
+      "bytes": 56684,
+      "notes": "Unique geometry: wood-block shop floors (S147 p.11 photo), plank floor along the line in the transmission bay (R001), concrete craneway floors with flush siding rails, Craneway No. 1 end walls, Craneway No. 2 east end wall and the roofed strip X 734-741, wing end walls. lod0 only."
     },
     {
       "id": "env.craneway.bay",
@@ -112,9 +117,10 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "craneway axis at the bay south end, floor level; local X across (56 ft), local Y along (20 ft)",
-      "instances": 51,
-      "bytes": 48492,
-      "notes": "Craneway No. 1 width scaled from S106 p.20; heights (rail 30, eaves 42, ridge 52 ft) estimated from R039; glazed ridge zone per S001 p.24 and R039. Craneway No. 2 uses the same asset scaled."
+      "instances": 55,
+      "bytes": 48384,
+      "notes": "Craneway No. 1 width scaled from S106 p.20; heights (rail 30, eaves 42, ridge 52 ft) estimated from R039; glazed ridge zone per S001 p.24 and R039. Craneway No. 2 uses the same asset scaled (53 ft wide, at its plan position Y 568-621).",
+      "lodNote": "lod2 is 27 % of lod0 (172 of 628 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "env.shop.column",
@@ -122,20 +128,59 @@
       "class": "env",
       "bbox_m": {
         "min": [
-          -0.253,
+          -0.943,
           0,
-          -0.253
+          -0.183
         ],
         "max": [
-          0.253,
-          5.486,
-          0.253
+          0.943,
+          3.067,
+          0.183
         ]
       },
       "triangles": [
-        82,
-        50,
+        90,
+        74,
         10
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107"
+      ],
+      "photoRefs": [
+        "R001",
+        "R004"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "base centre on the floor; knee braces along local X (instances turn X onto the girder direction)",
+      "instances": 688,
+      "bytes": 11908,
+      "notes": "Slender round steel pipe column Ø8 in (6-10 in read off R004/R001) to the girder top (11.5 ft), knee braces with 3-ft legs to the girder underside at 10 ft; heights are perspective estimates (plant.json structure.bldg.shop).",
+      "lodNote": "lod2 is 11 % of lod0 (10 of 90 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
+      "id": "env.shop.column_mark",
+      "file": "assets/env/env.shop.column_mark.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          -0.111,
+          1.829,
+          -0.111
+        ],
+        "max": [
+          0.111,
+          2.286,
+          0.111
+        ]
+      },
+      "triangles": [
+        96,
+        64,
+        32
       ],
       "textures": [],
       "state": "AB",
@@ -143,15 +188,91 @@
         "S001"
       ],
       "photoRefs": [
-        "R004",
-        "R040"
+        "R001"
       ],
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
-      "origin": "base centre on the floor",
-      "instances": 208,
-      "bytes": 10436,
-      "notes": "Round steel column Ø10 in, 18 ft to the valley-truss top; type and diameter read off halftones, low confidence."
+      "origin": "column base centre on the floor (same transform as the column)",
+      "instances": 688,
+      "bytes": 13360,
+      "notes": "White painted band at 6-7.5 ft for the sectional marks of S001 p.36; the instance list carries the label (e.g. \"S7-3\"); glyphs are left to the materials agent (texture atlas on UV0).",
+      "lodNote": "lod2 is 33 % of lod0 (32 of 96 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
+      "id": "env.shop.girder.20ft",
+      "file": "assets/env/env.shop.girder.20ft.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          3.048,
+          -0.089
+        ],
+        "max": [
+          6.096,
+          3.505,
+          0.089
+        ]
+      },
+      "triangles": [
+        108,
+        36,
+        12
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R001",
+        "R004"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the girder start; girder along local X, centred on local Y = 0",
+      "instances": 734,
+      "bytes": 11352,
+      "notes": "Shallow I-girder 18 in deep (15-24 in estimate), underside 10 ft, between columns across the valleys. Sockets *_socket_hanger_a/b at 5 and 15 ft on the bottom flange for line-shaft drop hangers. Replaces the pass-one 4-ft lattice truss (env.shop.valley_truss.20ft, retired).",
+      "lodNote": "lod2 is 11 % of lod0 (12 of 108 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
+      "id": "env.shop.lamp_pendant",
+      "file": "assets/env/env.shop.lamp_pendant.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          -0.305,
+          2.429,
+          -0.229
+        ],
+        "max": [
+          0.305,
+          3.84,
+          0.229
+        ]
+      },
+      "triangles": [
+        296,
+        160,
+        56
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S107"
+      ],
+      "photoRefs": [
+        "R001",
+        "R004"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the lamp",
+      "instances": 802,
+      "bytes": 31952,
+      "notes": "Enamelled dome reflector Ø18 in, rim at 8 ft, single lamp, drop cord to a hanger bar at 12.5 ft; from R001 (two-socket variants not modelled).",
+      "lodNote": "lod2 is 19 % of lod0 (56 of 296 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "env.shop.sawtooth_tile",
@@ -159,58 +280,20 @@
       "class": "env",
       "bbox_m": {
         "min": [
-          -0.046,
-          5.435,
-          -6.048
+          -0.038,
+          3.505,
+          -6.072
         ],
         "max": [
           6.096,
-          8.336,
+          6.187,
           0.213
         ]
       },
       "triangles": [
-        314,
-        122,
-        50
-      ],
-      "textures": [],
-      "state": "AB",
-      "sources": [
-        "S001",
-        "S005"
-      ],
-      "photoRefs": [
-        "R006",
-        "R040"
-      ],
-      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
-      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
-      "origin": "south-west corner of the tooth at floor level; glazing faces local +Y (plant north)",
-      "instances": 738,
-      "bytes": 31552,
-      "notes": "Sawtooth roof sourced (S001 p.23-24, leaf 47); ridge direction from the 1917 postcard (S005); pitch 20 ft, valley 18 ft, rise 9 ft, glazing 70° and north orientation are estimates (plant.json structure.bldg.shop.roof)."
-    },
-    {
-      "id": "env.shop.valley_truss.20ft",
-      "file": "assets/env/env.shop.valley_truss.20ft.glb",
-      "class": "env",
-      "bbox_m": {
-        "min": [
-          -0.046,
-          4.267,
-          -0.091
-        ],
-        "max": [
-          6.096,
-          5.486,
-          0.091
-        ]
-      },
-      "triangles": [
-        72,
-        48,
-        24
+        362,
+        134,
+        62
       ],
       "textures": [],
       "state": "AB",
@@ -218,14 +301,57 @@
         "S001"
       ],
       "photoRefs": [
-        "R006"
+        "R108",
+        "R006",
+        "R109",
+        "R004"
       ],
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
-      "origin": "floor point below the west end; truss centred on local Y = 0",
-      "instances": 772,
-      "bytes": 11144,
-      "notes": "20-ft segment of the E-W valley truss (60-ft spans by analogy with the foundry plan, S001 leaf 361); depth 4 ft estimate. Sockets *_socket_hanger_a/b on the bottom chord for line-shaft drop hangers."
+      "origin": "corner of the tooth at floor level; local X along the ridge, glazing faces local +Y (plant north with rotZ 0, plant east with rotZ -90)",
+      "instances": 783,
+      "bytes": 33700,
+      "notes": "One 20-ft tooth: valley beam and gutter at 13 ft, plank deck on purlins and rafters, ridge 20 ft, steel-sash wired glazing at 70°. Pitch from S001 leaf 47 (measured 19.5-20.5 ft); heights are perspective estimates ±2 ft (magneto_location.md §2.2); glazing side estimated (N in the E-W blocks, E in the south-east block).",
+      "lodNote": "lod2 is 17 % of lod0 (62 of 362 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
+      "id": "env.shop.tarpaulin",
+      "file": "assets/env/env.shop.tarpaulin.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          1.981,
+          -0.076
+        ],
+        "max": [
+          6.096,
+          3.048,
+          0.076
+        ]
+      },
+      "triangles": [
+        172,
+        44,
+        2
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S107",
+        "S001"
+      ],
+      "photoRefs": [
+        "R001",
+        "R003",
+        "R108"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the west end of the sheet; sheet along local X in the plane local Y ≈ 0",
+      "instances": 6,
+      "bytes": 16448,
+      "notes": "Canvas sheet 20 ft wide hung from the girder underside to about 6.5 ft, loose folds; double-sided cloth material (open sheet)."
     },
     {
       "id": "env.wall.bay_2storey",
@@ -259,8 +385,9 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "left end of the bay on the facade plane at floor level; facade faces local +Y",
       "instances": 42,
-      "bytes": 18120,
-      "notes": "Manchester wing north face and the shop north end wall; storeys, openings and materials estimated (plant.json structure.bldg.shop.southWall)."
+      "bytes": 18044,
+      "notes": "Manchester wing north face and the shop north walls (Y 850 west half, Y 775 east half); storeys, openings and materials estimated (plant.json structure.bldg.shop.southWall).",
+      "lodNote": "lod2 is 65 % of lod0 (68 of 104 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "env.wall.bay_4storey",
@@ -293,9 +420,10 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "left end of the bay on the facade plane at floor level; facade faces local +Y",
-      "instances": 74,
-      "bytes": 21044,
-      "notes": "John R building west face and Building A east strip face; 20-ft bays (S106 p.672), concrete piers with brick spandrels (S004), storey heights estimated."
+      "instances": 78,
+      "bytes": 20968,
+      "notes": "John R building west face and Building A east strip face; 20-ft bays (S106 p.672), concrete piers with brick spandrels (S004), storey heights estimated.",
+      "lodNote": "lod2 is 52 % of lod0 (92 of 176 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "env.wall.sash.14x10",
@@ -331,8 +459,9 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "bottom-left corner of the opening on the facade plane",
       "instances": 84,
-      "bytes": 21920,
-      "notes": "Steel sash 14 x 10 ft, 10 x 8 panes (estimate); S001 p.24 \"75 per cent of glass, double strength, in steel sash\"."
+      "bytes": 21900,
+      "notes": "Steel sash 14 x 10 ft, 10 x 8 panes (estimate); S001 p.24 \"75 per cent of glass, double strength, in steel sash\".",
+      "lodNote": "lod2 is 21 % of lod0 (50 of 242 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "env.wall.sash.16x11_5",
@@ -365,9 +494,10 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "bottom-left corner of the opening on the facade plane",
-      "instances": 74,
-      "bytes": 23572,
-      "notes": "Ground-storey sash of the 4-storey bay, 15 x 7 panes (estimate)."
+      "instances": 78,
+      "bytes": 23552,
+      "notes": "Ground-storey sash of the 4-storey bay, 15 x 7 panes (estimate).",
+      "lodNote": "lod2 is 17 % of lod0 (50 of 290 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "env.wall.sash.16x8_5",
@@ -399,9 +529,10 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "bottom-left corner of the opening on the facade plane",
-      "instances": 222,
-      "bytes": 22484,
-      "notes": "Upper-storey sash, 15 x 5 = 75 panes per S004 (\"75 panes of glass\", typescript OCR, to verify on a photo)."
+      "instances": 234,
+      "bytes": 22464,
+      "notes": "Upper-storey sash, 15 x 5 = 75 panes per S004 (\"75 panes of glass\", typescript OCR, to verify on a photo).",
+      "lodNote": "lod2 is 19 % of lod0 (50 of 266 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "mach.magneto.chain.segment",
@@ -484,7 +615,7 @@
       "bbox_m": {
         "min": [
           -0.8255,
-          0.0,
+          0,
           -0.4953
         ],
         "max": [
@@ -544,7 +675,7 @@
         },
         {
           "name": "standard spacing (bay length)",
-          "value": 60.0,
+          "value": 60,
           "unit": "in",
           "source": "estimate",
           "reason": "R004 shows standards a few feet apart; not measurable at the scan resolution"
@@ -588,7 +719,7 @@
       "bbox_m": {
         "min": [
           -0.762,
-          0.0,
+          0,
           -0.6223
         ],
         "max": [
@@ -693,7 +824,7 @@
       "bbox_m": {
         "min": [
           -0.9017,
-          0.0,
+          0,
           -0.3081
         ],
         "max": [
@@ -781,7 +912,7 @@
       "bbox_m": {
         "min": [
           -0.2159,
-          0.0,
+          0,
           -0.3302
         ],
         "max": [
@@ -850,7 +981,7 @@
       "bbox_m": {
         "min": [
           -0.9017,
-          0.0,
+          0,
           -0.3081
         ],
         "max": [
@@ -909,7 +1040,7 @@
         },
         {
           "name": "rail gauge",
-          "value": 10.0,
+          "value": 10,
           "unit": "in",
           "source": "estimate",
           "reason": "two angle rails under a 16 in flywheel (R001), centres 10 in"
@@ -923,7 +1054,7 @@
         },
         {
           "name": "leg pair spread",
-          "value": 12.0,
+          "value": 12,
           "unit": "in",
           "source": "estimate",
           "reason": "R001: legs under the rails, floor flanges"
@@ -946,7 +1077,7 @@
       "bbox_m": {
         "min": [
           -0.0635,
-          0.0,
+          0,
           -0.2794
         ],
         "max": [
@@ -986,7 +1117,7 @@
         },
         {
           "name": "rail gauge",
-          "value": 10.0,
+          "value": 10,
           "unit": "in",
           "source": "estimate",
           "reason": "two angle rails under a 16 in flywheel (R001), centres 10 in"
@@ -1000,7 +1131,7 @@
         },
         {
           "name": "leg pair spread",
-          "value": 12.0,
+          "value": 12,
           "unit": "in",
           "source": "estimate",
           "reason": "R001: legs under the rails, floor flanges"
@@ -1024,13 +1155,163 @@
       "notes": "End leg pair and end stop of the 1913 slide; origin at the leg pair. Use at both ends."
     },
     {
+      "id": "mach.shafting.belt_drop",
+      "file": "assets/mach/mach.shafting.belt_drop.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.046,
+          0.922,
+          -0.613
+        ],
+        "max": [
+          0.046,
+          3.057,
+          0.314
+        ]
+      },
+      "triangles": [
+        132,
+        80,
+        24
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R001",
+        "R040"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the line-shaft pulley; drop towards local +Y",
+      "instances": 291,
+      "bytes": 17736,
+      "notes": "Open 3-in leather belt from a 24-in shaft pulley to a 12-in machine pulley 3.5 ft above the floor, 1.5 ft offset; only over machining departments. The machine end is a placeholder until the machinery builder places the machines.",
+      "lodNote": "lod2 is 18 % of lod0 (24 of 132 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
+      "id": "mach.shafting.line_shaft.20ft",
+      "file": "assets/mach/mach.shafting.line_shaft.20ft.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.037,
+          2.642,
+          -0.107
+        ],
+        "max": [
+          6.096,
+          3.048,
+          0.107
+        ]
+      },
+      "triangles": [
+        160,
+        116,
+        8
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R001",
+        "R038",
+        "R040"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the west end; shaft along local X at 9 ft",
+      "instances": 351,
+      "bytes": 18684,
+      "notes": "Line-shaft segment Ø2 7/16 in with two drop hangers (5 and 15 ft) from the girder underside and a flange coupling; under every girder row of the south-east block. Height and size estimated (plant.json structure.bldg.shop.lineShafting)."
+    },
+    {
+      "id": "mach.shafting.pulley.d24",
+      "file": "assets/mach/mach.shafting.pulley.d24.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.061,
+          2.438,
+          -0.305
+        ],
+        "max": [
+          0.061,
+          3.048,
+          0.305
+        ]
+      },
+      "triangles": [
+        260,
+        164,
+        28
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the pulley centre; axis along local X at shaft height",
+      "instances": 504,
+      "bytes": 22300,
+      "notes": "Cast-iron spoked pulley Ø24 in, 6 spokes; pulley sizes 1-3 ft from R001. Placed 1-3 per shaft segment by a deterministic hash.",
+      "lodNote": "lod2 is 11 % of lod0 (28 of 260 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
+      "id": "mach.shafting.pulley.d36",
+      "file": "assets/mach/mach.shafting.pulley.d36.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.069,
+          2.286,
+          -0.457
+        ],
+        "max": [
+          0.069,
+          3.2,
+          0.457
+        ]
+      },
+      "triangles": [
+        260,
+        164,
+        28
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the pulley centre; axis along local X at shaft height",
+      "instances": 193,
+      "bytes": 22220,
+      "notes": "Cast-iron spoked pulley Ø36 in (about 30 % of the pulleys).",
+      "lodNote": "lod2 is 11 % of lod0 (28 of 260 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
       "id": "part.bolt.magnet",
       "file": "assets/part/part.bolt.magnet.glb",
       "class": "part",
       "bbox_m": {
         "min": [
           -0.0071,
-          0.0,
+          0,
           -0.0082
         ],
         "max": [
@@ -1084,7 +1365,7 @@
       "bbox_m": {
         "min": [
           -0.007,
-          0.0,
+          0,
           -0.0197
         ],
         "max": [
@@ -1128,7 +1409,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -1213,7 +1494,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -1293,7 +1574,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -1378,7 +1659,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -1458,7 +1739,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -1543,7 +1824,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -1623,7 +1904,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -1708,7 +1989,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -1788,7 +2069,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -1873,7 +2154,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -1953,7 +2234,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -2038,7 +2319,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -2118,7 +2399,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -2203,7 +2484,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -2283,7 +2564,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -2368,7 +2649,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -2448,7 +2729,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -2533,7 +2814,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -2613,7 +2894,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -2698,7 +2979,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -2778,7 +3059,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -2863,7 +3144,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -2943,7 +3224,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -3028,7 +3309,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -3108,7 +3389,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -3193,7 +3474,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -3273,7 +3554,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -3358,7 +3639,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -3438,7 +3719,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -3523,7 +3804,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -3603,7 +3884,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -3688,7 +3969,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -3768,7 +4049,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -3853,7 +4134,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -3933,7 +4214,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -4018,7 +4299,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -4098,7 +4379,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -4183,7 +4464,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -4263,7 +4544,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -4348,7 +4629,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -4428,7 +4709,7 @@
       "bbox_m": {
         "min": [
           -0.2032,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -4513,7 +4794,7 @@
         },
         {
           "name": "outer (clamp screw) hole circle",
-          "value": 14.0,
+          "value": 14,
           "unit": "in",
           "source": "S135",
           "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
@@ -4593,7 +4874,7 @@
       "bbox_m": {
         "min": [
           -0.0557,
-          0.0,
+          0,
           -0.0285
         ],
         "max": [
@@ -4655,7 +4936,7 @@
       "bbox_m": {
         "min": [
           -0.0053,
-          0.0,
+          0,
           -0.0051
         ],
         "max": [
@@ -4702,7 +4983,7 @@
       "bbox_m": {
         "min": [
           -0.0061,
-          0.0,
+          0,
           -0.0058
         ],
         "max": [
@@ -4746,7 +5027,7 @@
       "bbox_m": {
         "min": [
           -0.0111,
-          0.0,
+          0,
           -0.0106
         ],
         "max": [
@@ -4790,12 +5071,12 @@
       "bbox_m": {
         "min": [
           -0.0508,
-          0.0,
+          0,
           -0.0023
         ],
         "max": [
           0.0508,
-          1.0,
+          1,
           0.0023
         ]
       },
@@ -4835,7 +5116,7 @@
       "bbox_m": {
         "min": [
           -1.2192,
-          0.0,
+          0,
           -0.381
         ],
         "max": [
@@ -4938,7 +5219,7 @@
       "bbox_m": {
         "min": [
           -0.254,
-          0.0,
+          0,
           -0.1143
         ],
         "max": [
@@ -5000,7 +5281,7 @@
       "bbox_m": {
         "min": [
           -0.3063,
-          0.0,
+          0,
           -0.2032
         ],
         "max": [
@@ -5045,7 +5326,7 @@
       "bbox_m": {
         "min": [
           -0.762,
-          0.0,
+          0,
           -0.254
         ],
         "max": [
@@ -5100,7 +5381,7 @@
       "bbox_m": {
         "min": [
           -0.4826,
-          0.0,
+          0,
           -0.2286
         ],
         "max": [
@@ -5204,7 +5485,7 @@
         },
         {
           "name": "sweep",
-          "value": 10.0,
+          "value": 10,
           "unit": "in",
           "source": "estimate",
           "reason": "MTM element 'crank, 10 in' used in magneto_estimates.md sec.3.1; common period brace sweep"
@@ -5232,7 +5513,7 @@
       "bbox_m": {
         "min": [
           -0.0152,
-          0.0,
+          0,
           -0.0145
         ],
         "max": [
@@ -5329,7 +5610,7 @@
       "bbox_m": {
         "min": [
           -0.0381,
-          0.0,
+          0,
           -0.0159
         ],
         "max": [
@@ -5413,7 +5694,7 @@
       "bbox_m": {
         "min": [
           -0.1028,
-          0.0,
+          0,
           -0.0199
         ],
         "max": [
@@ -5455,7 +5736,7 @@
       "bbox_m": {
         "min": [
           -0.268,
-          -0.0,
+          0,
           -0.2286
         ],
         "max": [
@@ -5499,7 +5780,7 @@
       "bbox_m": {
         "min": [
           -0.6096,
-          -0.0,
+          0,
           -0.3759
         ],
         "max": [
