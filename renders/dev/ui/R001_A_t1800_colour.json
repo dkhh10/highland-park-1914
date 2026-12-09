@@ -53,10 +53,10 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 58.99961673600814,
+    "exposure": 60.793347735605735,
     "key": {
-      "colour": 0.001016955758686841,
-      "ortho": 0.0008580832691435479,
+      "colour": 0.000986950089686522,
+      "ortho": 0.0008322352422098614,
       "readbacks": 14,
       "samples": 704
     },
@@ -159,28 +159,28 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 417,
-        "bytes": 3282868
+        "ms": 301,
+        "bytes": 2737404
       },
       {
         "body": "b2",
-        "ms": 208,
-        "bytes": 3239380
+        "ms": 235,
+        "bytes": 2703984
       },
       {
         "body": "b5",
-        "ms": 125,
-        "bytes": 3268420
+        "ms": 121,
+        "bytes": 2714904
       },
       {
         "body": "b3",
-        "ms": 767,
-        "bytes": 3293952
+        "ms": 808,
+        "bytes": 2711388
       },
       {
         "body": "b4",
-        "ms": 56,
-        "bytes": 3304320
+        "ms": 88,
+        "bytes": 2744948
       }
     ]
   },
@@ -192,35 +192,35 @@
   },
   "materials": {
     "bound": {
-      "mat.env.steel_dark": "mat.env.steel_dark",
-      "mat.env.roofing": "mat.env.roofing",
-      "mat.env.deck_paint": "mat.env.deck_paint",
-      "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.wood_block": "mat.env.wood_block",
       "mat.env.wood_plank": "mat.env.wood_plank",
       "mat.env.concrete": "mat.env.concrete",
       "mat.env.steel_rail": "mat.env.shaft_steel",
       "mat.env.brick": "mat.env.brick",
       "mat.env.glass_window": "mat.env.glass_window",
-      "mat.env.paint_white": "mat.env.paint_white",
+      "mat.env.steel_dark": "mat.env.steel_dark",
+      "mat.env.roofing": "mat.env.roofing",
+      "mat.env.deck_paint": "mat.env.deck_paint",
+      "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.mach.steel_shaft": "mat.env.shaft_steel",
       "mat.mach.iron_cast": "mat.mach.cast_iron",
+      "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
       "mat.mach.belt_leather": "mat.env.belt_leather",
       "mat.env.canvas": "mat.env.canvas",
       "mat.env.interior_dark": "mat.env.interior_dark",
-      "mat.parts_bulk": "mat.mach.machined_steel",
+      "mat.cast_iron_machined": "mat.mach.machined_steel",
       "mat.steel_machined": "mat.mach.machined_steel",
-      "mat.steel_rolled": "mat.mach.sheet_steel",
-      "mat.brass": "mat.mach.brass",
-      "mat.sheet_steel": "mat.mach.sheet_steel",
+      "mat.hole_dark": "mat.hole_dark",
       "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.cast_iron": "mat.mach.cast_iron",
+      "mat.steel_rolled": "mat.mach.sheet_steel",
+      "mat.parts_bulk": "mat.mach.machined_steel",
+      "mat.brass": "mat.mach.brass",
+      "mat.sheet_steel": "mat.mach.sheet_steel",
       "mat.wood_oiled": "mat.mach.oiled_wood",
-      "mat.cast_iron_machined": "mat.mach.machined_steel",
-      "mat.hole_dark": "mat.hole_dark",
       "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.mach.painted_pipe": "mat.mach.painted_pipe",
@@ -230,19 +230,18 @@
     },
     "unbound": [],
     "clampedAlbedo": [
-      "apron #e6e1d4 (linear lum 0.754)",
       "torso_upper #cfccc2 (linear lum 0.603)",
       "sleeve_upper #cfccc2 (linear lum 0.603)",
+      "apron #e6e1d4 (linear lum 0.754)",
       "apron #d9d2bf (linear lum 0.646)",
       "torso_upper #d6cdb5 (linear lum 0.613)",
       "sleeve_upper #d6cdb5 (linear lum 0.613)",
       "torso_upper #dcd8cc (linear lum 0.687)",
       "sleeve_upper #dcd8cc (linear lum 0.687)",
-      "forearm_lower #cfccc2 (linear lum 0.603)",
-      "forearm_lower #d6cdb5 (linear lum 0.613)"
+      "forearm_lower #cfccc2 (linear lum 0.603)"
     ]
   },
-  "pngSha256": "c3bac8505aba1ddf8810ba0bb52dcd6dc0e36ea0d97686c9c282a558f6bcabc2",
+  "pngSha256": "489056404c487837116bdfdd517278743a3bf1ec065042514a635115956562e7",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

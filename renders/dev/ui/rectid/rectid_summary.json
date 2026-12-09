@@ -1,0 +1,124 @@
+{
+ "R001": {
+  "grid": [
+   120,
+   75
+  ],
+  "gpuRectPixels": 343373,
+  "gpuUnknownCodePixels": 37453,
+  "lightmaps": {
+   "floor": "full",
+   "inst": "full",
+   "shell": "full",
+   "shellBaked": true
+  },
+  "lightmapScale": 1,
+  "hits": 1827,
+  "gpuEqAttr": 1681,
+  "attrEqBake": 1827,
+  "gpuEqBake": 1681,
+  "gpuNone": 5,
+  "byAsset": {
+   "env.shop.tarpaulin": {
+    "hits": 525,
+    "gpuEqBake": 514,
+    "attrEqBake": 525,
+    "gpuEqAttr": 514
+   },
+   "env.shop.column": {
+    "hits": 486,
+    "gpuEqBake": 443,
+    "attrEqBake": 486,
+    "gpuEqAttr": 443
+   },
+   "env.shop.sawtooth_tile": {
+    "hits": 369,
+    "gpuEqBake": 338,
+    "attrEqBake": 369,
+    "gpuEqAttr": 338
+   },
+   "env.shop.girder.20ft": {
+    "hits": 219,
+    "gpuEqBake": 185,
+    "attrEqBake": 219,
+    "gpuEqAttr": 185
+   },
+   "env.shop.column_mark": {
+    "hits": 76,
+    "gpuEqBake": 70,
+    "attrEqBake": 76,
+    "gpuEqAttr": 70
+   },
+   "env.wall.bay_4storey": {
+    "hits": 152,
+    "gpuEqBake": 131,
+    "attrEqBake": 152,
+    "gpuEqAttr": 131
+   }
+  }
+ },
+ "R003": {
+  "grid": [
+   120,
+   75
+  ],
+  "gpuRectPixels": 531303,
+  "gpuUnknownCodePixels": 40019,
+  "lightmaps": {
+   "floor": "full",
+   "inst": "full",
+   "shell": "full",
+   "shellBaked": true
+  },
+  "lightmapScale": 1,
+  "hits": 3734,
+  "gpuEqAttr": 3494,
+  "attrEqBake": 3734,
+  "gpuEqBake": 3494,
+  "gpuNone": 56,
+  "byAsset": {
+   "env.shop.column_mark": {
+    "hits": 99,
+    "gpuEqBake": 92,
+    "attrEqBake": 99,
+    "gpuEqAttr": 92
+   },
+   "env.shop.sawtooth_tile": {
+    "hits": 1489,
+    "gpuEqBake": 1384,
+    "attrEqBake": 1489,
+    "gpuEqAttr": 1384
+   },
+   "env.shop.girder.20ft": {
+    "hits": 524,
+    "gpuEqBake": 483,
+    "attrEqBake": 524,
+    "gpuEqAttr": 483
+   },
+   "env.shop.column": {
+    "hits": 755,
+    "gpuEqBake": 710,
+    "attrEqBake": 755,
+    "gpuEqAttr": 710
+   },
+   "env.shop.tarpaulin": {
+    "hits": 463,
+    "gpuEqBake": 442,
+    "attrEqBake": 463,
+    "gpuEqAttr": 442
+   },
+   "env.craneway.bay": {
+    "hits": 255,
+    "gpuEqBake": 251,
+    "attrEqBake": 255,
+    "gpuEqAttr": 251
+   },
+   "env.wall.bay_4storey": {
+    "hits": 149,
+    "gpuEqBake": 132,
+    "attrEqBake": 149,
+    "gpuEqAttr": 132
+   }
+  }
+ }
+}

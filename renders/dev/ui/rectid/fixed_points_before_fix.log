@@ -1,0 +1,53 @@
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/fixed_points.ts --json .scratch/fp_revert.json
+R001  exposure baked 205.415/205.415/205.415  full 59.343/59.343/59.343
+  decode floor_line_near  runtime L 0.009499  lightmap L 0.01002  ratio 0.948  (repeats 0.948 0.948 0.948)
+  decode floor_mid        runtime L 0.008621  lightmap L 0.007356  ratio 1.172  (repeats 1.172 1.172 1.172)
+  decode column_near      runtime L 0.000004338  lightmap L 0.001473  ratio 0.003  (repeats 0.003 0.003 0.003)
+  decode column_mid       runtime L 0.001967  lightmap L 0.0002973  ratio 6.616  (repeats 6.616 6.616 6.616)
+  decode tarpaulin        runtime L 0.0002895  lightmap L 0.001496  ratio 0.194  (repeats 0.194 0.194 0.194)
+  decode girder           runtime L 0.001498  lightmap L 0.003324  ratio 0.451  (repeats 0.451 0.451 0.451)
+  decode far_wall         runtime L 0.2559  lightmap L 0.1115  ratio 2.295  (repeats 2.295 2.295 2.295)
+  decode far_floor        runtime L 0.06834  lightmap L 0.002984  ratio 22.899  (repeats 22.899 22.899 22.899)
+  baked floor_line_near  mat.env.wood_plank   vis y  rt 0.6259  bl 0.5968  ratio 1.049 [1.049 1.049 1.049] spread 0 cover 1  ok
+  baked floor_mid        mat.env.wood_plank   vis y  rt 0.6623  bl 0.8032  ratio 0.825 [0.825 0.825 0.825] spread 0 cover 1  FAIL
+  baked column_near      mat.env.steel_dark   vis y  rt 0  bl 0.06  ratio 0 [0 0 0] spread null cover 1  FAIL (unstable)
+  baked column_mid       mat.env.steel_dark   vis y  rt 0.0429  bl 0.0214  ratio 2.009 [2.009 2.009 2.009] spread 0 cover 1  FAIL
+  baked tarpaulin        mat.env.canvas       vis y  rt 0.0682  bl 1.0535  ratio 0.065 [0.065 0.065 0.065] spread 0 cover 1  FAIL
+  baked girder           mat.env.steel_dark   vis y  rt 0.0363  bl 0.0356  ratio 1.02 [1.02 1.02 1.02] spread 0 cover 1  ok
+  baked far_wall         mat.env.brick        vis y  rt 14.0248  bl 12.3435  ratio 1.136 [1.136 1.136 1.136] spread 0 cover 1 CLIPPED rt 1 bl 0.694
+  baked far_floor        mat.env.wood_block   vis y  rt 2.685  bl 0.1916  ratio 14.011 [14.011 14.011 14.011] spread 0 cover 0.111  FAIL
+  full  floor_line_near  mat.brass            vis n  rt 0.7431  bl 0.8389  ratio 0.886 [0.886 0.886 0.886] spread 0 cover 0
+  full  floor_mid        mat.sheet_steel      vis n  rt 1.1579  bl 1.9036  ratio 0.608 [0.608 0.608 0.608] spread 0 cover 0
+  full  column_near      mat.sheet_steel      vis n  rt 1.2468  bl 2.4642  ratio 0.506 [0.506 0.506 0.506] spread 0 cover 0
+  full  column_mid                            vis n  rt 4.2135  bl 0.1421  ratio 29.651 [29.651 29.651 29.651] spread 0 cover 0
+  full  tarpaulin        mat.env.canvas       vis y  rt 0.6407  bl 1.9252  ratio 0.333 [0.333 0.333 0.333] spread 0 cover 1  FAIL
+  full  girder           mat.env.steel_dark   vis y  rt 1.314  bl 3.5175  ratio 0.374 [0.374 0.374 0.374] spread 0 cover 1  FAIL
+  full  far_wall         mat.env.brick        vis y  rt 5.0103  bl 0.0728  ratio 68.812 [68.812 68.812 68.812] spread 0 cover 1  FAIL
+  full  far_floor        mat.env.wood_block   vis y  rt 2.8441  bl 0.8143  ratio 3.493 [3.493 3.493 3.493] spread 0 cover 0.111  FAIL
+R003  exposure baked 312.184/312.184/312.184  full 85.142/85.142/85.142
+  decode floor_near       runtime L 0.01171  lightmap L 0.006945  ratio 1.687  (repeats 1.687 1.687 1.687)
+  decode floor_line       runtime L 0.009367  lightmap L 0.007322  ratio 1.279  (repeats 1.279 1.279 1.279)
+  decode column_near      runtime L 0.000006329  lightmap L 0.005626  ratio 0.001  (repeats 0.001 0.001 0.001)
+  decode column_right     runtime L 0.000004338  lightmap L 0.002778  ratio 0.002  (repeats 0.002 0.002 0.002)
+  decode whitewash        runtime L 9.999e-7  lightmap L 0.003973  ratio 0  (repeats 0 0 0)
+  decode deck_near        runtime L 0.008542  lightmap L 0.001335  ratio 6.399  (repeats 6.399 6.399 6.399)
+  decode deck_mid         runtime L 0.0007793  lightmap L 0.001197  ratio 0.651  (repeats 0.651 0.651 0.651)
+  decode deck_far         runtime L 0.000006604  lightmap L 0.002704  ratio 0.002  (repeats 0.002 0.002 0.002)
+  baked floor_near       mat.env.wood_plank   vis y  rt 3.8475  bl 2.9217  ratio 1.317 [1.317 1.317 1.317] spread 0 cover 1  FAIL
+  baked floor_line       mat.env.wood_plank   vis y  rt 1.7673  bl 1.751  ratio 1.009 [1.009 1.009 1.009] spread 0 cover 1  ok
+  baked column_near      mat.env.steel_dark   vis y  rt 0  bl 0.829  ratio 0 [0 0 0] spread null cover 1  FAIL (unstable)
+  baked column_right     mat.env.steel_dark   vis y  rt 0.7092  bl 2.9765  ratio 0.238 [0.238 0.238 0.238] spread 0 cover 0.778 CLIPPED rt 0 bl 0.102
+  baked whitewash        mat.env.paint_white  vis y  rt 0  bl 4.1179  ratio 0 [0 0 0] spread null cover 1  FAIL (unstable)
+  baked deck_near        mat.env.deck_paint   vis y  rt 13.1558  bl 3.1124  ratio 4.227 [4.227 4.227 4.227] spread 0 cover 1 CLIPPED rt 0.025 bl 0
+  baked deck_mid         mat.env.deck_paint   vis y  rt 4.0069  bl 8.7152  ratio 0.46 [0.46 0.46 0.46] spread 0 cover 0.309 CLIPPED rt 0.222 bl 0.51
+  baked deck_far         mat.env.deck_paint   vis y  rt 0.1443  bl 2.5126  ratio 0.057 [0.057 0.057 0.057] spread 0 cover 0.148 CLIPPED rt 0 bl 0.102
+  full  floor_near       mat.env.wood_plank   vis y  rt 1.6881  bl 1.8886  ratio 0.894 [0.894 0.894 0.894] spread 0 cover 1  ok
+  full  floor_line       mat.env.wood_plank   vis y  rt 1.4528  bl 1.0481  ratio 1.386 [1.386 1.386 1.386] spread 0 cover 1  FAIL
+  full  column_near      mat.env.steel_dark   vis y  rt 0.764  bl 2.189  ratio 0.349 [0.349 0.349 0.349] spread 0 cover 1  FAIL
+  full  column_right                          vis n  rt 9.6888  bl 3.3176  ratio 2.92 [2.92 2.92 2.92] spread 0 cover 0
+  full  whitewash        mat.env.paint_white  vis y  rt 1.1402  bl 6.1033  ratio 0.187 [0.187 0.187 0.187] spread 0 cover 1  FAIL
+  full  deck_near        mat.env.deck_paint   vis y  rt 3.5402  bl 4.8825  ratio 0.725 [0.725 0.725 0.725] spread 0 cover 1  FAIL
+  full  deck_mid         mat.env.deck_paint   vis y  rt 1.6715  bl 2.5589  ratio 0.653 [0.653 0.653 0.653] spread 0 cover 0.309  FAIL
+  full  deck_far         mat.env.deck_paint   vis y  rt 1.756  bl 16.6817  ratio 0.105 [0.105 0.105 0.105] spread 0 cover 0.148 CLIPPED rt 0 bl 1
+fixed points vs Blender baked preview (tolerance 0.2, 3 repeats within 0.03): FAIL

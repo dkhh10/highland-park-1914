@@ -53,10 +53,10 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 27.30136078517613,
+    "exposure": 29.14316846794953,
     "key": {
-      "colour": 0.002197692652469481,
-      "ortho": 0.0016240938495484627,
+      "colour": 0.0020588015358036843,
+      "ortho": 0.0015779022493815536,
       "readbacks": 17,
       "samples": 704
     },
@@ -154,28 +154,28 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 220,
-        "bytes": 3282868
+        "ms": 198,
+        "bytes": 2737404
       },
       {
         "body": "b2",
-        "ms": 147,
-        "bytes": 3239380
+        "ms": 124,
+        "bytes": 2703984
       },
       {
         "body": "b5",
-        "ms": 250,
-        "bytes": 3268420
+        "ms": 41,
+        "bytes": 2714904
       },
       {
         "body": "b3",
-        "ms": 102,
-        "bytes": 3293952
+        "ms": 298,
+        "bytes": 2711388
       },
       {
         "body": "b4",
-        "ms": 36,
-        "bytes": 3304320
+        "ms": 90,
+        "bytes": 2744948
       }
     ]
   },
@@ -188,19 +188,19 @@
   "materials": {
     "bound": {
       "mat.belt_canvas": "mat.mach.canvas_belt",
-      "mat.env.steel_dark": "mat.env.steel_dark",
-      "mat.env.roofing": "mat.env.roofing",
-      "mat.env.deck_paint": "mat.env.deck_paint",
-      "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.wood_block": "mat.env.wood_block",
       "mat.env.wood_plank": "mat.env.wood_plank",
       "mat.env.concrete": "mat.env.concrete",
       "mat.env.steel_rail": "mat.env.shaft_steel",
       "mat.env.brick": "mat.env.brick",
       "mat.env.glass_window": "mat.env.glass_window",
-      "mat.env.paint_white": "mat.env.paint_white",
+      "mat.env.steel_dark": "mat.env.steel_dark",
+      "mat.env.roofing": "mat.env.roofing",
+      "mat.env.deck_paint": "mat.env.deck_paint",
+      "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.mach.steel_shaft": "mat.env.shaft_steel",
       "mat.mach.iron_cast": "mat.mach.cast_iron",
+      "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
@@ -227,18 +227,17 @@
     },
     "unbound": [],
     "clampedAlbedo": [
-      "torso_upper #d6cdb5 (linear lum 0.613)",
-      "sleeve_upper #d6cdb5 (linear lum 0.613)",
       "apron #d9d2bf (linear lum 0.646)",
       "torso_upper #cfccc2 (linear lum 0.603)",
       "sleeve_upper #cfccc2 (linear lum 0.603)",
-      "torso_upper #dcd8cc (linear lum 0.687)",
-      "sleeve_upper #dcd8cc (linear lum 0.687)",
       "apron #e6e1d4 (linear lum 0.754)",
-      "forearm_lower #d6cdb5 (linear lum 0.613)"
+      "torso_upper #d6cdb5 (linear lum 0.613)",
+      "sleeve_upper #d6cdb5 (linear lum 0.613)",
+      "torso_upper #dcd8cc (linear lum 0.687)",
+      "sleeve_upper #dcd8cc (linear lum 0.687)"
     ]
   },
-  "pngSha256": "8085497c29b354bf91010d7ddb20be738b69e960b959239f92e2ef734317605d",
+  "pngSha256": "1edf126134f8a6b972b58d6d4b832a4b46feb55bf71b27ed24f55517226ef86e",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }
