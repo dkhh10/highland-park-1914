@@ -13,6 +13,7 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["sim/**/*.ts", "scorer/**/*.ts", "world/**/*.ts"],
+  "//": "world/src is browser code with DOM types and is checked by ui/tsconfig.json; its platform-free modules are reached through world/test and world/tools.",
+  "include": ["sim/**/*.ts", "scorer/**/*.ts", "world/tools/**/*.ts", "world/test/**/*.ts"],
   "exclude": ["node_modules"]
 }

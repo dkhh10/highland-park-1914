@@ -1,0 +1,53 @@
+// URL state (ui_state.md §8): ?state=B&slice=magneto&seed=1&t=3600&cam=fly&tier=medium
+// (t in simulated seconds). Extra dev keys: renderer=webgl2, scenario=<id>.
+
+import type { CameraMode, StateId, Tier } from "./store";
+
+export interface UrlState {
+  state: StateId;
+  slice: string;
+  seed: number;
+  t: number | null;
+  cam: CameraMode | null;
+  tier: Tier | null;
+  forceWebGL: boolean;
+  scenario: string | null;
+  /** Render entry keys (scorer/ui/render.ts): matched camera id, 1914 photo mode, render mode (no UI, frozen grain). */
+  matched: string | null;
+  photo: boolean;
+  render: boolean;
+}
+
+export function readUrl(search = location.search): UrlState {
+  const q = new URLSearchParams(search);
+  const st = q.get("state");
+  const cam = q.get("cam");
+  const tier = q.get("tier");
+  const seed = Number(q.get("seed"));
+  const t = q.get("t");
+  return {
+    state: st === "A" ? "A" : "B",
+    slice: q.get("slice") ?? "magneto",
+    seed: Number.isInteger(seed) && seed > 0 ? seed : 1,
+    t: t !== null && Number.isFinite(Number(t)) ? Number(t) : null,
+    cam: cam === "walk" || cam === "fly" || cam === "tour" || cam === "matched" ? cam : null,
+    tier: tier === "high" || tier === "medium" || tier === "low" ? tier : null,
+    matched: q.get("matched"),
+    photo: q.get("photo") === "1",
+    render: q.get("render") === "1",
+    forceWebGL: q.get("renderer") === "webgl2",
+    scenario: q.get("scenario"),
+  };
+}
+
+export function writeUrl(s: { state: StateId; slice: string; seed: number; tSec: number; cam: CameraMode; tier: Tier }): void {
+  const q = new URLSearchParams(location.search);
+  q.set("state", s.state);
+  q.set("slice", s.slice);
+  q.set("seed", String(s.seed));
+  q.set("t", String(Math.floor(s.tSec)));
+  q.set("cam", s.cam);
+  q.set("tier", s.tier);
+  const url = `${location.pathname}?${q.toString()}`;
+  if (url !== `${location.pathname}${location.search}`) history.replaceState(null, "", url);
+}

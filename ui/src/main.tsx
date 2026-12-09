@@ -1,0 +1,223 @@
+// Entry point: renderer, world, simulation worker, store wiring, panels and test hooks.
+
+import { render } from "preact";
+import { effect } from "@preact/signals";
+import { spawnSimWorker } from "../../sim/worker/spawn";
+import { SimDriver } from "./simdriver";
+import { S, live, notify, setInspectorBuilder, shiftClock } from "./store";
+import { createActions, SPEED_PRESETS } from "./actions";
+import { ctx } from "./context";
+import { ParamIndex } from "./data/params";
+import { PARAM_TABLES, SCENARIOS, scenarioFor } from "./data/scenarios";
+import { buildInspector } from "./inspector";
+import { bottleneckId } from "./kpidefs";
+import { installHooks } from "./hooks";
+import { readUrl, writeUrl } from "./url";
+import { App } from "./panels/App";
+import { createRenderer, defaultTier } from "../../world/src/renderer";
+import { World } from "../../world/src/world";
+import { buildGeometry } from "../../world/src/lineLayout";
+import { FrameStats } from "../../world/src/perf";
+import { MATCHED_CAMERAS } from "../../world/src/cameras";
+
+// readyMs: sim loaded and UI interactive; builtMs: the first scenario's assets placed in the world.
+const timing = { readyMs: null as number | null, firstFrameMs: null as number | null, builtMs: null as number | null };
+
+async function main(): Promise<void> {
+  const url = readUrl();
+  const canvas = document.getElementById("world") as HTMLCanvasElement;
+  const params = new ParamIndex(PARAM_TABLES);
+  ctx.params = params;
+  S.scenario.value = { ...S.scenario.value, state: url.state, slice: url.slice, seed: url.seed };
+  render(<App />, document.getElementById("ui")!);
+
+  S.load.value = { phase: "starting renderer", progress: 0.1, errors: [] };
+  const { renderer, backend, note } = await createRenderer(canvas, url.forceWebGL);
+  if (note) console.info(`[renderer] ${note}`);
+  const tier = url.tier ?? defaultTier(backend);
+  S.quality.value = { tier, renderer: backend };
+  const world = new World(renderer, canvas);
+  world.applyTier(tier);
+  const frames = new FrameStats();
+  const resize = () => world.resize(window.innerWidth, window.innerHeight);
+  resize();
+  window.addEventListener("resize", resize);
+
+  S.load.value = { ...S.load.value, phase: "starting simulation worker", progress: 0.3 };
+  const client = spawnSimWorker("sim");
+  let viewWall = performance.now();
+  let firstLoad = true;
+  const driver = new SimDriver(client, {
+    onLoaded(layout, scenarioId) {
+      live.layout.value = layout;
+      const geom = buildGeometry(layout, params);
+      if (geom.estimates.length) console.info(`[world] ${scenarioId}: placeholder placement\n- ${geom.estimates.join("\n- ")}`);
+      frames.quietUntil = performance.now() + 500;
+      void world.setGeometry(geom, layout).then(() => {
+        if (timing.builtMs === null && world.built) timing.builtMs = performance.now();
+        if (firstLoad) {
+          firstLoad = false;
+          const p = world.defaultPose();
+          actions.teleport(p.position, p.yaw, p.pitch);
+          if (url.cam) actions.setCamera(url.cam);
+        }
+      });
+    },
+    onView(view, now) {
+      live.view.value = view;
+      viewWall = performance.now();
+      S.time.value = { ...S.time.value, simMs: now, clock: shiftClock(now, live.layout.value?.shiftMs ?? 0) };
+    },
+    onTime(now, furthest, minMs) {
+      S.time.value = { ...S.time.value, simMs: now, clock: shiftClock(now, live.layout.value?.shiftMs ?? 0), scrub: { minMs, maxMs: furthest } };
+    },
+    onKpis(report, window) {
+      const k = S.kpi.value;
+      const src = window ?? report;
+      if (!src) {
+        S.kpi.value = { ...k, report: null, window: null, history: [] };
+        return;
+      }
+      const last = k.history[k.history.length - 1];
+      const history = !last || src.windowMs[1] - last.t >= 60000 || src.windowMs[1] < last.t
+        ? [...(src.windowMs[1] < (last?.t ?? 0) ? [] : k.history), { t: src.windowMs[1], perHour: src.throughput.perHour, wip: src.wip.mean, labourMinPerUnit: src.labourMinPerUnit, bottleneck: bottleneckId(src.bottleneck) }].slice(-240)
+        : k.history;
+      S.kpi.value = { ...k, report, window, history };
+    },
+    onStats(byStation) {
+      live.stationStats.value = { ...byStation };
+    },
+    onCommands(commands) {
+      S.whatIf.value = { ...S.whatIf.value, commands: [...commands], dirty: commands.length > 0 };
+    },
+    onError(where, message) {
+      notify(`${where}: ${message}`, "error");
+    },
+  });
+  driver.windowMin = S.kpi.value.windowMin;
+
+  const actions = createActions(driver, {
+    setCameraMode: (mode, id) => {
+      const c = mode === "matched" ? MATCHED_CAMERAS[id ?? ""] ?? Object.values(MATCHED_CAMERAS)[0] : null;
+      if (c) world.rig.setMatched(c.position, c.yaw, c.pitch, c.hfovDeg);
+      else {
+        world.rig.hfovDeg = null;
+        world.rig.setMode(mode === "matched" ? "fly" : mode);
+        world.rig.apply();
+      }
+    },
+    setCameraPose: (p, yaw, pitch) => world.rig.setPose(p, yaw, pitch),
+    setTier: (t) => world.applyTier(t),
+    setPhoto: (on) => world.setPhoto(on),
+  });
+  ctx.actions = actions;
+  world.rig.onPick = (x, y) => {
+    const hit = world.pick(x, y, window.innerWidth, window.innerHeight);
+    if (hit) actions.select(hit.kind, hit.id);
+    else actions.clearSelection();
+  };
+
+  setInspectorBuilder(() => {
+    const sel = S.selection.value;
+    const layout = live.layout.value;
+    const sc = SCENARIOS[S.scenario.value.scenarioId];
+    if (!sel || !layout || !sc) return null;
+    return buildInspector({
+      selection: sel, layout, view: live.view.value, report: S.kpi.value.report, window: S.kpi.value.window,
+      windowMin: S.kpi.value.windowMin, stats: live.stationStats.value, scenario: sc, params,
+    });
+  });
+
+  effect(() => {
+    const ov = S.overlays.value;
+    const k = S.kpi.value;
+    world.heat = ov.heatmap;
+    world.labelsOn = ov.labels;
+    const src = k.window ?? k.report;
+    const vals: Record<string, number> = {};
+    if (src && ov.heatmap !== "off") for (const s of src.stations) vals[s.id] = ov.heatmap === "utilisation" ? s.utilisation : ov.heatmap === "blocked" ? s.blockedShare : s.starvedShare;
+    world.heatValues = vals;
+  });
+  effect(() => {
+    world.selection = S.selection.value;
+  });
+
+  window.addEventListener("keydown", (e) => {
+    const t = e.target as HTMLElement;
+    if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      actions.togglePlay();
+    } else if (e.code === "KeyF") actions.setCamera(S.camera.value.mode === "walk" ? "fly" : "walk");
+    else if (e.code === "KeyH") {
+      const order = ["off", "utilisation", "blocked", "starved"] as const;
+      actions.setOverlay("heatmap", order[(order.indexOf(S.overlays.value.heatmap) + 1) % order.length]);
+    } else if (e.code === "KeyP") actions.setOverlay("photo1914", !S.overlays.value.photo1914);
+    else if (/^Digit[1-5]$/.test(e.code)) actions.setSpeed(SPEED_PRESETS[Number(e.code.slice(5)) - 1]);
+  });
+
+  installHooks({
+    driver, actions, frames,
+    screenOf: (kind, id) => world.screenOf(kind, id, window.innerWidth, window.innerHeight),
+    renderInfo: () => world.stats,
+    timing,
+    scene: () => world.sceneInfo(),
+  });
+
+  // --------------------------------------------------------------- frame loop
+  let last = performance.now();
+  let lastCamSync = 0;
+  let lastUrl = 0;
+  renderer.setAnimationLoop(() => {
+    const now = performance.now();
+    const dt = (now - last) / 1000;
+    last = now;
+    frames.mark(now);
+    driver.tick(dt);
+    const view = live.view.value;
+    const running = S.time.value.running;
+    const speed = S.time.value.speed;
+    const vt = view ? view.t : 0;
+    const T = running ? Math.min(Math.max(driver.target, vt), vt + (now - viewWall) * speed) : vt;
+    world.rig.update(dt);
+    world.update({ view, t: T, speed, running, dt, unitOps: driver.unitOps });
+    world.render();
+    world.updateLabels(window.innerWidth, window.innerHeight);
+    frames.markWork(performance.now() - now);
+    if (timing.firstFrameMs === null && S.load.value.phase === "ready" && view) timing.firstFrameMs = now;
+    if (now - lastCamSync > 150) {
+      lastCamSync = now;
+      const p = world.rig.position;
+      S.camera.value = { ...S.camera.value, mode: world.rig.mode, position: [+p.x.toFixed(3), +p.y.toFixed(3), +p.z.toFixed(3)], yaw: +world.rig.yaw.toFixed(4), pitch: +world.rig.pitch.toFixed(4) };
+    }
+    if (now - lastUrl > 2000 && S.load.value.phase === "ready") {
+      lastUrl = now;
+      const sc = S.scenario.value;
+      writeUrl({ state: sc.state, slice: sc.slice, seed: sc.seed, tSec: driver.now / 1000, cam: S.camera.value.mode, tier: S.quality.value.tier });
+    }
+  });
+
+  // --------------------------------------------------------------- first scenario
+  const first = url.scenario && SCENARIOS[url.scenario] ? url.scenario : scenarioFor(url.slice, url.state);
+  try {
+    if (first === scenarioFor(url.slice, url.state)) await actions.setState(url.state);
+    else await actions.setScenario(first);
+    if (url.t && url.t > 0) await actions.stepBy(url.t * 1000);
+    if (url.matched) actions.setCamera("matched", url.matched);
+    if (url.render) {
+      document.body.classList.add("render-mode");
+      world.freezePhotoGrain(url.seed);
+      world.roots.dbg.visible = false; // dbg is never in QA renders (world_scene.md §5)
+    }
+    if (url.photo) actions.setOverlay("photo1914", true);
+    timing.readyMs = performance.now();
+  } catch (e) {
+    S.load.value = { ...S.load.value, phase: "failed", errors: [...S.load.value.errors, (e as Error).message] };
+    console.error(e);
+  }
+}
+
+void main().catch((e: unknown) => {
+  S.load.value = { phase: "failed", progress: 0, errors: [String((e as Error)?.message ?? e)] };
+  console.error(e);
+});

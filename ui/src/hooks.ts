@@ -1,0 +1,86 @@
+// window.__hp: the read-only test API of ui_state.md §7. It never bypasses the store: pick and
+// teleport call the same actions as the controls. Extra read-only helpers (screenOf, render,
+// timing) exist for the check 5 and check 6 scripts.
+
+import type { KpiReport } from "../../sim/src/index";
+import type { Actions } from "./actions";
+import type { SimDriver } from "./simdriver";
+import { S, getState, type UiState } from "./store";
+import type { FrameStats } from "../../world/src/perf";
+
+export interface Health {
+  consoleErrors: string[];
+  longFrames: number;
+  frames: number;
+}
+
+export interface HpApi {
+  getState(): UiState;
+  whenIdle(timeoutMs?: number): Promise<void>;
+  simNow(): number;
+  kpis(): { report: KpiReport | null; window: KpiReport | null };
+  pick(kind: "station" | "worker" | "unit" | "transport" | "buffer", id: string): void;
+  teleport(position: [number, number, number], yaw: number, pitch: number): void;
+  frameTimes(): number[];
+  /** CPU ms of the last 600 frame callbacks (not part of ui_state §7; for check 6). */
+  frameWork(): number[];
+  stateHash(): Promise<string>;
+  health(): Health;
+  screenOf(kind: "station" | "worker", id: string): [number, number] | null;
+  render(): { drawCalls: number; triangles: number; backend: string; tier: string };
+  timing(): { navToReadyMs: number | null; navToFirstFrameMs: number | null; navToWorldBuiltMs: number | null };
+  scene(): unknown;
+  pointerLocked(): boolean;
+}
+
+export function installHooks(deps: {
+  driver: SimDriver;
+  actions: Actions;
+  frames: FrameStats;
+  screenOf: (kind: "station" | "worker", id: string) => [number, number] | null;
+  renderInfo: () => { drawCalls: number; triangles: number };
+  timing: { readyMs: number | null; firstFrameMs: number | null; builtMs: number | null };
+  scene: () => unknown;
+}): void {
+  // Bounded: the first 200 messages are kept (a repeating error must not grow the heap).
+  const consoleErrors: string[] = [];
+  const keep = (m: string) => {
+    if (consoleErrors.length < 200) consoleErrors.push(m);
+  };
+  const origError = console.error.bind(console);
+  console.error = (...args: unknown[]) => {
+    keep(args.map((a) => (a instanceof Error ? a.message : String(a))).join(" "));
+    origError(...args);
+  };
+  window.addEventListener("error", (e) => keep(`uncaught: ${e.message}`));
+  window.addEventListener("unhandledrejection", (e) => keep(`unhandled rejection: ${String((e as PromiseRejectionEvent).reason)}`));
+
+  const api: HpApi = {
+    getState: () => JSON.parse(JSON.stringify(getState())) as UiState,
+    whenIdle(timeoutMs = 30000) {
+      const t0 = performance.now();
+      return new Promise<void>((resolve, reject) => {
+        const poll = () => {
+          if (S.load.value.phase === "ready" && deps.driver.idle) return resolve();
+          if (performance.now() - t0 > timeoutMs) return reject(new Error(`whenIdle: timeout after ${timeoutMs} ms (queue ${deps.driver.queueLength})`));
+          setTimeout(poll, 10);
+        };
+        poll();
+      });
+    },
+    simNow: () => deps.driver.now,
+    kpis: () => ({ report: S.kpi.value.report, window: S.kpi.value.window }),
+    pick: (kind, id) => deps.actions.select(kind, id),
+    teleport: (p, yaw, pitch) => deps.actions.teleport(p, yaw, pitch),
+    frameTimes: () => deps.frames.times(),
+    frameWork: () => deps.frames.workTimes(),
+    stateHash: async () => (await deps.driver.stateHash()).hash,
+    health: () => ({ consoleErrors: [...consoleErrors], longFrames: deps.frames.longFrames, frames: deps.frames.frames }),
+    screenOf: deps.screenOf,
+    render: () => ({ ...deps.renderInfo(), backend: S.quality.value.renderer, tier: S.quality.value.tier }),
+    timing: () => ({ navToReadyMs: deps.timing.readyMs, navToFirstFrameMs: deps.timing.firstFrameMs, navToWorldBuiltMs: deps.timing.builtMs }),
+    scene: () => JSON.parse(JSON.stringify(deps.scene())) as unknown,
+    pointerLocked: () => document.pointerLockElement !== null,
+  };
+  (window as unknown as { __hp: HpApi }).__hp = api;
+}

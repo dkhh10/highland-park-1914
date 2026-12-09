@@ -1,0 +1,935 @@
+// The 3D world as a view of the simulation (world_scene.md §1, §5, §7). Scene root children in
+// the interface order: env, mach, flow, crowd, fx, light, dbg. Everything the simulation
+// models is drawn from the sim's view() frame plus interpolation between event times; nothing
+// moves without a sim state behind it.
+//
+// Assets (assets/manifest.json): the building shell and its instanced components (envBuild.ts),
+// the line's machinery and props placed by world/layout/<line>_<state>.json, units drawn as the
+// visual stage after their last completed operation (stage table in the layout file), the
+// flywheel stock on the skid sockets from the parts buffer level, chain segments and sprockets
+// moved by the chain's odometer. Workers are still capsule proxies (assets/char pending).
+// When an asset is missing, a proxy sized from the parameters is drawn and the gap is listed.
+
+import * as THREE from "three/webgpu";
+import type { Layout, UnitView, ViewState, WorkerView } from "../../sim/src/index";
+import { CameraRig, EYE_HEIGHT, type Waypoint } from "./camera";
+import { pointAlong, stageFor, type LineGeometry, type StationGeom, type TransportGeom, type V3 } from "./lineLayout";
+import { loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
+import { AssetInstances } from "./instancing";
+import { buildEnv, type EnvResult } from "./envBuild";
+import { tierSettings, type Tier, type TierSettings } from "./renderer";
+import { PhotoPass } from "./photo1914";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+export type HeatKind = "off" | "utilisation" | "blocked" | "starved";
+export type PickKind = "station" | "worker" | "unit" | "transport" | "buffer";
+
+export interface FrameInput {
+  view: ViewState | null;
+  /** Simulated time being displayed (ms): view.t plus the extrapolation allowed by §7. */
+  t: number;
+  speed: number;
+  running: boolean;
+  dt: number; // wall seconds since the last frame
+  /** Completed operation ids per unit, in order (from op.end events; restored with snapshots). */
+  unitOps?: Record<number, readonly string[]>;
+}
+
+/** Thinning rules of world_scene.md §7 by time scale. */
+export function motionMode(speed: number): "clip" | "pooled" | "pose" {
+  if (speed > 200) return "pose";
+  if (speed > 20) return "pooled";
+  return "clip";
+}
+
+const WORKER_STATE_COLOUR: Record<string, number> = {
+  working: 0x4caf50, blocked: 0xe53935, starved: 0x1e88e5, waiting_part: 0xfb8c00,
+  resting: 0x9e9d24, idle: 0x9e9e9e, walking: 0x8e24aa, off: 0x424242,
+};
+// Period work clothing proxies: dark cloth tones (appearance only, hashed from the worker id).
+const CLOTH = [0x3b3a36, 0x4a4033, 0x2f3540, 0x50483c, 0x3d3d3d, 0x5a5246, 0x2b2b30];
+
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+/** Instanced primitive geometry (worker capsules, fallback proxies). */
+class Instances {
+  mesh: THREE.InstancedMesh;
+  count = 0;
+  constructor(private readonly geometry: THREE.BufferGeometry, private readonly material: THREE.Material, private cap: number, private readonly parent: THREE.Object3D, name: string, castShadow = true) {
+    this.mesh = this.make(name, castShadow);
+  }
+  private make(name: string, castShadow: boolean): THREE.InstancedMesh {
+    const m = new THREE.InstancedMesh(this.geometry, this.material, this.cap);
+    m.name = name;
+    m.castShadow = castShadow;
+    m.receiveShadow = true;
+    m.frustumCulled = false;
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    m.setColorAt(0, new THREE.Color(1, 1, 1));
+    m.count = 0;
+    this.parent.add(m);
+    return m;
+  }
+  begin(): void {
+    this.count = 0;
+  }
+  push(mat: THREE.Matrix4, color?: THREE.Color): number {
+    if (this.count >= this.cap) {
+      const old = this.mesh;
+      this.cap *= 2;
+      this.mesh = this.make(old.name, old.castShadow);
+      this.mesh.userData = old.userData;
+      for (let i = 0; i < old.count; i++) {
+        old.getMatrixAt(i, tmpM);
+        this.mesh.setMatrixAt(i, tmpM);
+        if (old.instanceColor) {
+          old.getColorAt(i, tmpC);
+          this.mesh.setColorAt(i, tmpC);
+        }
+      }
+      this.parent.remove(old);
+      old.dispose();
+    }
+    const i = this.count++;
+    this.mesh.setMatrixAt(i, mat);
+    if (color) this.mesh.setColorAt(i, color);
+    return i;
+  }
+  end(): void {
+    this.mesh.count = this.count;
+    this.mesh.instanceMatrix.needsUpdate = true;
+    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+  }
+  dispose(): void {
+    this.parent.remove(this.mesh);
+    this.mesh.dispose();
+  }
+}
+
+const tmpM = new THREE.Matrix4();
+const tmpM2 = new THREE.Matrix4();
+const tmpC = new THREE.Color();
+const tmpQ = new THREE.Quaternion();
+const tmpE = new THREE.Euler();
+const tmpS = new THREE.Vector3(1, 1, 1);
+const tmpP = new THREE.Vector3();
+const tmpV = new THREE.Vector3();
+const ONE = new THREE.Vector3(1, 1, 1);
+
+function mat(color: number, rough = 0.8, metal = 0): THREE.MeshStandardNodeMaterial {
+  const m = new THREE.MeshStandardNodeMaterial();
+  m.color = new THREE.Color(color);
+  m.roughness = rough;
+  m.metalness = metal;
+  return m;
+}
+
+/** A prop drawn as its own object because parts of it move (spin) with the simulation. */
+interface AnimatedProp {
+  id: string;
+  group: THREE.Group;
+  spins: { mesh: THREE.Mesh; base: THREE.Matrix4; axis: THREE.Vector3; rate: number; transport: string }[];
+}
+
+export class World {
+  readonly scene = new THREE.Scene();
+  readonly roots: Record<"env" | "mach" | "flow" | "crowd" | "fx" | "light" | "dbg", THREE.Group>;
+  readonly rig: CameraRig;
+  geom: LineGeometry | null = null;
+  layout: Layout | null = null;
+  tier: Tier = "high";
+  settings: TierSettings = tierSettings("high");
+  heat: HeatKind = "off";
+  heatValues: Record<string, number> = {};
+  selection: { kind: PickKind; id: string } | null = null;
+  labelsOn = false;
+  assetErrors: string[] = [];
+  /** Gaps the binding knows about (asset missing, no sim state behind a visual), for the QA round. */
+  gaps: string[] = [];
+  stats = { drawCalls: 0, triangles: 0 };
+  private sun: THREE.DirectionalLight;
+  private env: EnvResult | null = null;
+  private envPromise: Promise<void> | null = null;
+  private stageSets: Record<string, AssetInstances> = {};
+  private stageAssets: Record<string, LoadedAsset> = {};
+  private stock: AssetInstances | null = null;
+  private chain: AssetInstances | null = null;
+  private chainDrop = 0.019; // rail top to chain line (m); replaced by the assets' sockets when present
+  private chainReturnDrop = 0.2; // chain line to return strand (m); replaced by the sprocket size when present
+  private staticSets: AssetInstances[] = [];
+  private animated: AnimatedProp[] = [];
+  private propMatrix: Record<string, THREE.Matrix4> = {};
+  private propAsset: Record<string, LoadedAsset> = {};
+  private fallbackUnits: Instances | null = null;
+  private bodies!: Instances;
+  private heads!: Instances;
+  private arms!: Instances;
+  private discs!: Instances;
+  private workerIds: string[] = [];
+  private unitPos = new Map<number, THREE.Vector3>();
+  /** Reused position vectors per unit id (no per-frame allocation); pruned to the units in process. */
+  private unitPosPool = new Map<number, THREE.Vector3>();
+  private heatMeshes: Record<string, THREE.Mesh> = {};
+  private selMarker: THREE.Mesh;
+  private labelsEl: HTMLDivElement;
+  private labelEls: Record<string, HTMLDivElement> = {};
+  private animClock = 0;
+  private lastView: ViewState | null = null;
+  private pickables: THREE.Object3D[] = [];
+  private readonly raycaster = new THREE.Raycaster();
+  private buildSeq = 0;
+  private photo: PhotoPass | null = null;
+  photoOn = false;
+  /** True once the current scenario's assets are loaded and placed. */
+  built = false;
+
+  constructor(private readonly renderer: THREE.WebGPURenderer, canvas: HTMLCanvasElement) {
+    this.roots = {} as World["roots"];
+    for (const k of ["env", "mach", "flow", "crowd", "fx", "light", "dbg"] as const) {
+      const g = new THREE.Group();
+      g.name = k;
+      this.scene.add(g);
+      this.roots[k] = g;
+    }
+    // Daylight through the sawtooth glazing is not baked yet (lighting agent): a sky-coloured
+    // background, a hemisphere fill and one sun with near shadows stand in.
+    this.scene.background = new THREE.Color(0xbfb8a8);
+    this.scene.fog = new THREE.Fog(0xbfb8a8, 60, 260);
+    this.rig = new CameraRig(canvas, window.innerWidth / Math.max(1, window.innerHeight));
+
+    const hemi = new THREE.HemisphereLight(0xf4efe4, 0x5c5246, 1.9);
+    hemi.name = "light.sky";
+    this.roots.light.add(hemi);
+    this.sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+    this.sun.name = "light.sun";
+    this.sun.castShadow = true;
+    this.sun.shadow.bias = -0.0005;
+    this.sun.shadow.normalBias = 0.02;
+    this.roots.light.add(this.sun, this.sun.target);
+    // A neutral room environment for reflections: metallic PBR (machined iron, steel) renders
+    // black without one. Placeholder until the lighting agent's probes (world_scene.md §9).
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.55;
+
+    this.selMarker = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.035, 8, 32), new THREE.MeshBasicNodeMaterial({ color: 0xffd54f }));
+    this.selMarker.rotation.x = -Math.PI / 2;
+    this.selMarker.name = "dbg.selection";
+    this.selMarker.visible = false;
+    this.roots.dbg.add(this.selMarker);
+
+    this.labelsEl = document.createElement("div");
+    this.labelsEl.className = "world-labels";
+    document.body.appendChild(this.labelsEl);
+    this.makeWorkerMeshes();
+  }
+
+  private makeWorkerMeshes(): void {
+    // Capsule proxies until assets/char/* and world/src/workerVariant.ts are bound (world_scene.md §8).
+    const capsule = new THREE.CapsuleGeometry(0.19, 1.0, 4, 10);
+    capsule.translate(0, 0.69, 0);
+    const head = new THREE.SphereGeometry(0.11, 12, 8);
+    head.translate(0, 1.6, 0);
+    const arms = new THREE.BoxGeometry(0.46, 0.08, 0.55);
+    arms.translate(0, 0, -0.27);
+    const disc = new THREE.CircleGeometry(0.32, 20);
+    disc.rotateX(-Math.PI / 2);
+    this.bodies = new Instances(capsule, mat(0xffffff, 0.9), 64, this.roots.crowd, "crowd.bodies");
+    this.bodies.mesh.userData.pick = "worker";
+    this.heads = new Instances(head, mat(0xc89f7c, 0.7), 64, this.roots.crowd, "crowd.heads");
+    this.arms = new Instances(arms, mat(0xffffff, 0.9), 64, this.roots.crowd, "crowd.arms");
+    this.discs = new Instances(disc, new THREE.MeshBasicNodeMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }), 64, this.roots.dbg, "dbg.worker_state", false);
+  }
+
+  private lodLevel(): number {
+    return this.tier === "low" ? 1 : 0;
+  }
+
+  /** The building is the same in both states: built once, kept across scenario switches. */
+  private ensureEnv(): Promise<void> {
+    this.envPromise ??= buildEnv(this.roots.env, this.lodLevel(), this.assetErrors).then((r) => {
+      this.env = r;
+      if (r.bounds) this.rig.bounds = { min: [r.bounds.min[0] + 0.5, r.bounds.min[1] + 0.5], max: [r.bounds.max[0] - 0.5, r.bounds.max[1] - 0.5] };
+      if (!r.shell.length) this.gaps.push("env: shell asset missing; no floor or perimeter");
+    });
+    return this.envPromise;
+  }
+
+  /** (Re)builds line-bound content for a scenario. */
+  async setGeometry(geom: LineGeometry, layout: Layout): Promise<void> {
+    const seq = ++this.buildSeq;
+    this.built = false;
+    this.geom = geom;
+    this.layout = layout;
+    for (const k of ["mach", "flow", "dbg"] as const) {
+      for (const c of [...this.roots[k].children]) {
+        if (c === this.selMarker || c === this.discs?.mesh) continue;
+        this.roots[k].remove(c);
+      }
+    }
+    for (const s of [...this.staticSets, ...Object.values(this.stageSets)]) s.dispose();
+    this.stock?.dispose();
+    this.chain?.dispose();
+    this.fallbackUnits?.dispose();
+    this.staticSets = [];
+    this.stageSets = {};
+    this.stageAssets = {};
+    this.stock = null;
+    this.chain = null;
+    this.fallbackUnits = null;
+    this.animated = [];
+    this.propMatrix = {};
+    this.propAsset = {};
+    this.unitPos.clear();
+    this.unitPosPool.clear();
+    this.pickables = [];
+    this.heatMeshes = {};
+    this.labelsEl.innerHTML = "";
+    this.labelEls = {};
+    this.rig.colliders = [];
+    this.gaps = this.gaps.filter((g) => g.startsWith("env:"));
+
+    this.placeSun(geom);
+    const lvl = this.lodLevel();
+    const stageIds = geom.stages ? [...new Set([geom.stages.initial, ...Object.values(geom.stages.afterOp)])] : [];
+    const propIds = [...new Set(geom.props.map((p) => p.asset))];
+    const chainIds = Object.values(geom.transports).flatMap((t) => (t.chain ? [t.chain.asset] : []));
+    const [, loaded] = await Promise.all([
+      this.ensureEnv(),
+      Promise.all([...stageIds, ...propIds, ...chainIds].map(async (id) => [id, await loadAsset(id, this.assetErrors)] as const)),
+    ]);
+    if (seq !== this.buildSeq) return; // a newer scenario was requested while loading
+    const A: Record<string, LoadedAsset> = {};
+    for (const [id, a] of loaded) if (a) A[id] = a;
+
+    this.buildProps(geom, A, lvl);
+    for (const id of stageIds) if (A[id]) this.stageAssets[id] = A[id];
+    for (const id of stageIds) if (!A[id]) this.gaps.push(`stage asset ${id} missing: units at that stage drawn as the nearest loaded stage`);
+    const initial = geom.stages ? A[geom.stages.initial] : undefined;
+    if (initial) this.stock = new AssetInstances(initial, lvl, this.roots.flow, "flow.stock", 48);
+    if (!Object.keys(this.stageAssets).length) {
+      const r = geom.unitDiameterM / 2;
+      const g = new THREE.CylinderGeometry(r, r, geom.unitThicknessM, 28);
+      g.translate(0, geom.unitThicknessM / 2, 0);
+      this.fallbackUnits = new Instances(g, mat(0x8a8a8a, 0.45, 0.6), 64, this.roots.flow, "flow.units.proxy");
+      this.fallbackUnits.mesh.userData.pick = "unit";
+      this.gaps.push("no unit stage assets: flywheels drawn as cylinders");
+    }
+    for (const t of Object.values(geom.transports)) {
+      this.buildTransport(t);
+      if (t.chain && A[t.chain.asset]) this.chain = new AssetInstances(A[t.chain.asset], lvl, this.roots.mach, `mach.${t.id}.chain`, 96, { castShadow: true });
+    }
+    for (const s of Object.values(geom.stations)) this.buildStation(s);
+    for (const b of Object.values(geom.buffers)) this.buildBuffer(b);
+    // Rail top to chain line from the machinery's own sockets (world_scene.md §5 sockets).
+    for (const a of Object.values(A)) {
+      if (a.sockets.railtop && a.sockets.chainline) {
+        this.chainDrop = tmpV.setFromMatrixPosition(a.sockets.railtop).y - tmpP.setFromMatrixPosition(a.sockets.chainline).y;
+        break;
+      }
+    }
+    // Return strand: one sprocket diameter below the chain line (sprocket centre from the spin part).
+    for (const a of Object.values(A)) {
+      const sp = a.spins[0];
+      const piece = sp ? a.lods[0]?.find((p) => p.part === sp.part) : undefined;
+      if (piece && a.sockets.chainline) {
+        this.chainReturnDrop = 2 * (tmpP.setFromMatrixPosition(a.sockets.chainline).y - tmpV.setFromMatrixPosition(piece.local).y);
+        break;
+      }
+    }
+    if (geom.props.some((p) => p.asset === "prop.bin.trough")) this.gaps.push("parts troughs drawn full: the sim has no small-parts buffers for magnets, bolts, clamps and screws (only the flywheel stock)");
+    this.setupCamera(geom);
+    this.applyTier(this.tier);
+    this.built = true;
+  }
+
+  private placeSun(geom: LineGeometry): void {
+    this.sun.position.set(geom.centre[0] + 25, 40, geom.centre[2] + 18);
+    this.sun.target.position.set(geom.centre[0], 0, geom.centre[2]);
+    const sc = this.sun.shadow.camera as THREE.OrthographicCamera;
+    sc.left = -40; sc.right = 40; sc.top = 40; sc.bottom = -40; sc.near = 1; sc.far = 140;
+    sc.updateProjectionMatrix();
+  }
+
+  private buildProps(geom: LineGeometry, A: Record<string, LoadedAsset>, lvl: number): void {
+    const byAsset: Record<string, typeof geom.props> = {};
+    for (const p of geom.props) (byAsset[p.asset] ??= []).push(p);
+    for (const [assetId, list] of Object.entries(byAsset)) {
+      const a = A[assetId];
+      if (!a) {
+        this.gaps.push(`prop asset ${assetId} missing (${list.length} placements not drawn)`);
+        continue;
+      }
+      const mats = list.map((p) => {
+        const m = new THREE.Matrix4().compose(new THREE.Vector3(...p.position), new THREE.Quaternion(...p.quaternion), new THREE.Vector3(...p.scale));
+        this.propMatrix[p.id] = m;
+        this.propAsset[p.id] = a;
+        return { p, m };
+      });
+      if (a.spins.length) {
+        // Spinning parts turn with the chain: one object per placement.
+        for (const { p, m } of mats) {
+          const g = new THREE.Group();
+          g.name = p.id;
+          g.matrixAutoUpdate = false;
+          g.matrix.copy(m);
+          const spins: AnimatedProp["spins"] = [];
+          for (const piece of piecesAt(a, lvl)) {
+            const mesh = new THREE.Mesh(piece.geometry, piece.material);
+            mesh.name = piece.name;
+            mesh.matrixAutoUpdate = false;
+            mesh.matrix.copy(piece.local);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            g.add(mesh);
+            const sp = a.spins.find((s) => s.part === piece.part);
+            const tr = Object.values(geom.transports).find((t) => t.chain);
+            if (sp && tr) spins.push({ mesh, base: piece.local.clone(), axis: sp.axis, rate: sp.radiansPerChainMetre, transport: tr.id });
+          }
+          this.roots.mach.add(g);
+          this.animated.push({ id: p.id, group: g, spins });
+        }
+      } else {
+        const set = new AssetInstances(a, lvl, this.roots.mach, `mach.${assetId}`, list.length);
+        set.begin();
+        for (const { p, m } of mats) set.push(m, p.id);
+        set.end();
+        this.staticSets.push(set);
+      }
+    }
+  }
+
+  private buildTransport(t: TransportGeom): void {
+    const L = t.lengthM;
+    const yaw = Math.atan2(-t.dir[2], t.dir[0]);
+    if (!this.geom!.props.length) {
+      // No layout props: proxy rails so the line is visible.
+      const railM = mat(0x2d2d2d, 0.55, 0.7);
+      for (const s of [-1, 1]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(L, 0.04, 0.05), railM);
+        const p = pointAlong(t, L / 2, (s * t.gaugeM) / 2, t.railHeightM - 0.02);
+        rail.position.set(p[0], p[1], p[2]);
+        rail.rotation.y = yaw;
+        rail.name = "mach.line.rail.proxy";
+        this.roots.mach.add(rail);
+      }
+      this.gaps.push(`${t.id}: no props in the layout file; proxy rails`);
+    }
+    const lineBox = new THREE.Box3().setFromCenterAndSize(
+      new THREE.Vector3(...pointAlong(t, L / 2, 0, t.railHeightM / 2)),
+      new THREE.Vector3(Math.abs(t.dir[0]) * L + Math.abs(t.dir[2]) * (t.gaugeM + 0.5), t.railHeightM, Math.abs(t.dir[2]) * L + Math.abs(t.dir[0]) * (t.gaugeM + 0.5)),
+    );
+    this.rig.colliders.push(lineBox);
+    const pick = new THREE.Mesh(new THREE.BoxGeometry(L, 0.12, t.gaugeM + 0.1), pickMat);
+    const pp = pointAlong(t, L / 2, 0, t.railHeightM);
+    pick.position.set(pp[0], pp[1], pp[2]);
+    pick.rotation.y = yaw;
+    pick.name = `${t.id}_pick`;
+    pick.userData = { pick: "transport", id: t.id };
+    this.roots.dbg.add(pick);
+    this.pickables.push(pick);
+  }
+
+  private buildBuffer(b: LineGeometry["buffers"][string]): void {
+    const t = this.geom!.transports[b.transport];
+    let centre: THREE.Vector3;
+    let size: THREE.Vector3;
+    if (b.slots.length) {
+      const box = new THREE.Box3();
+      for (const s of b.slots) {
+        const m = this.slotMatrix(s.prop, s.socket);
+        if (m) box.expandByPoint(tmpV.setFromMatrixPosition(m));
+      }
+      centre = box.getCenter(new THREE.Vector3()).setY(0.4);
+      size = box.getSize(new THREE.Vector3()).addScalar(0.5).setY(0.8);
+    } else {
+      const p = pointAlong(t, b.along, 0, b.kind === "parts" ? 0.5 : t.railHeightM + 0.1);
+      centre = new THREE.Vector3(...p);
+      size = new THREE.Vector3(b.kind === "parts" ? 0.9 : 0.4, b.kind === "parts" ? 1.0 : 0.2, b.kind === "parts" ? 0.9 : 0.4);
+    }
+    const box = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), pickMat);
+    box.position.copy(centre);
+    box.name = `${b.id}_pick`;
+    box.userData = { pick: "buffer", id: b.id };
+    this.roots.dbg.add(box);
+    this.pickables.push(box);
+  }
+
+  private slotMatrix(prop: string, socket: string): THREE.Matrix4 | null {
+    const pm = this.propMatrix[prop];
+    const a = this.propAsset[prop];
+    const sm = a?.sockets[socket];
+    if (!pm || !sm) return null;
+    return tmpM2.multiplyMatrices(pm, sm);
+  }
+
+  private buildStation(s: StationGeom): void {
+    const t = this.geom!.transports[s.transport];
+    const len = s.zone ? s.zone.endM - s.zone.startM : 0.5;
+    const lateral = s.sideSign * (t.gaugeM / 2 + s.standOffM);
+    const p = pointAlong(t, s.along, lateral / 2, 0.9);
+    const pick = new THREE.Mesh(new THREE.BoxGeometry(Math.max(len, 0.45), 1.8, Math.abs(lateral) + 0.4), pickMat);
+    pick.position.set(p[0], p[1], p[2]);
+    pick.rotation.y = Math.atan2(-t.dir[2], t.dir[0]);
+    pick.name = `${s.id}_pick`;
+    pick.userData = { pick: "station", id: s.id };
+    this.roots.dbg.add(pick);
+    this.pickables.push(pick);
+    const hp = pointAlong(t, s.along, lateral * 0.6, 0.012);
+    const heat = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(len, 0.45) * 0.95, Math.abs(lateral) + 0.8), new THREE.MeshBasicNodeMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, depthWrite: false }));
+    heat.rotation.set(-Math.PI / 2, 0, Math.atan2(-t.dir[2], t.dir[0]));
+    heat.position.set(hp[0], hp[1], hp[2]);
+    heat.name = `dbg.heat.${s.id}`;
+    heat.visible = false;
+    this.roots.dbg.add(heat);
+    this.heatMeshes[s.id] = heat;
+    const label = document.createElement("div");
+    label.className = "world-label";
+    label.textContent = s.id.split(".").pop() ?? s.id;
+    this.labelsEl.appendChild(label);
+    this.labelEls[s.id] = label;
+  }
+
+  private setupCamera(geom: LineGeometry): void {
+    const first = Object.values(geom.transports)[0];
+    const lc = first ? pointAlong(first, first.lengthM / 2, 0, 0) : geom.centre;
+    const tour: Waypoint[] = [];
+    const R = 11;
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const pos: V3 = [lc[0] + Math.sin(a) * R, i % 2 === 0 ? EYE_HEIGHT : 4.5, lc[2] + Math.cos(a) * R * 0.6];
+      tour.push({ position: pos, yaw: a, pitch: i % 2 === 0 ? -0.1 : -0.35 });
+    }
+    this.rig.tour = tour;
+  }
+
+  defaultPose(): { position: [number, number, number]; yaw: number; pitch: number } {
+    const g = this.geom!;
+    const first = Object.values(g.transports)[0];
+    const lc = pointAlong(first, first.lengthM / 2, 0, 0);
+    // Inside the bay, on the men's side, looking across the line towards its middle.
+    const s = first.side;
+    const pos: [number, number, number] = [lc[0] - first.dir[0] * 6 + s[0] * 4.2, 3.0, lc[2] - first.dir[2] * 6 + s[2] * 4.2];
+    const dx = lc[0] - pos[0];
+    const dz = lc[2] - pos[2];
+    return { position: pos, yaw: Math.atan2(-dx, -dz), pitch: -Math.atan2(pos[1] - first.railHeightM, Math.hypot(dx, dz)) };
+  }
+
+  applyTier(tier: Tier): void {
+    this.tier = tier;
+    this.settings = tierSettings(tier);
+    this.renderer.setPixelRatio(this.settings.pixelRatio);
+    this.renderer.shadowMap.enabled = this.settings.shadows;
+    this.sun.castShadow = this.settings.shadows;
+    // Resize the existing shadow map in place: disposing it destroys a texture the WebGPU
+    // shadow node still references ("Destroyed texture used in a submit").
+    const size = this.settings.shadowMapSize;
+    if (this.sun.shadow.mapSize.x !== size) {
+      this.sun.shadow.mapSize.set(size, size);
+      this.sun.shadow.map?.setSize(size, size);
+    }
+    this.arms.mesh.visible = this.settings.workerDetail === "full";
+    this.heads.mesh.visible = true;
+  }
+
+  resize(w: number, h: number): void {
+    this.renderer.setSize(w, h, false);
+    this.rig.camera.aspect = w / Math.max(1, h);
+    this.rig.camera.updateProjectionMatrix();
+    this.rig.apply();
+  }
+
+  // ---------------------------------------------------------------- per frame
+
+  update(f: FrameInput): void {
+    const g = this.geom;
+    if (!g) return;
+    if (f.running) this.animClock += f.dt; // decorative motion stops when paused (§1)
+    const v = f.view;
+    this.lastView = v;
+    const mode = motionMode(f.speed);
+    const T = mode === "pose" || !v ? (v ? v.t : 0) : f.t;
+    this.updateUnits(v, T, mode, f.unitOps ?? {});
+    this.updateWorkers(v, T, mode);
+    this.updateStock(v);
+    this.updateChain(v, T, mode);
+    this.updateHeat();
+    this.updateSelection();
+  }
+
+  private chainOdometer(v: ViewState, id: string, T: number, mode: string): number | null {
+    const tv = v.transports.find((x) => x.id === id);
+    if (!tv || tv.odometerM === null) return null;
+    let odo = tv.odometerM;
+    if (mode !== "pose" && tv.running && tv.speedMps) odo += tv.speedMps * Math.max(0, (T - v.t) / 1000);
+    return odo;
+  }
+
+  private unitAlong(u: UnitView, T: number, v: ViewState, mode: string): { t: TransportGeom; along: number; up: number } | null {
+    const g = this.geom!;
+    const p = u.place;
+    if (p.kind === "transport") {
+      const t = g.transports[p.transport];
+      if (!t) return null;
+      const tv = v.transports.find((x) => x.id === p.transport);
+      let along = p.distanceM;
+      if (mode !== "pose" && tv?.running && tv.speedMps) along = Math.min(t.lengthM, along + tv.speedMps * Math.max(0, (T - v.t) / 1000));
+      return { t, along, up: 0 };
+    }
+    if (p.kind === "station") {
+      const s = g.stations[p.station];
+      if (!s) return null;
+      const t = g.transports[s.transport];
+      let along = s.along;
+      if (p.motion && mode !== "pose") {
+        const to = p.motion.to === "exit" ? t.lengthM : g.stations[p.motion.to]?.along ?? g.buffers[p.motion.to]?.along ?? s.along;
+        const span = Math.max(1, p.motion.endT - p.motion.startT);
+        const x = Math.max(0, Math.min(1, (T - p.motion.startT) / span));
+        along = s.along + (to - s.along) * x;
+      }
+      return { t, along, up: 0 };
+    }
+    const b = g.buffers[p.buffer];
+    if (!b) return null;
+    const t = g.transports[b.transport];
+    return { t, along: b.along - p.index * 0.05, up: p.index * this.geom!.unitThicknessM };
+  }
+
+  private stageSet(id: string): AssetInstances | null {
+    const s = this.stageSets[id];
+    if (s) return s;
+    const a = this.stageAssets[id];
+    if (!a) return null;
+    return (this.stageSets[id] = new AssetInstances(a, this.lodLevel(), this.roots.flow, `flow.unit.${id}`, 16, { pick: "unit" }));
+  }
+
+  private updateUnits(v: ViewState | null, T: number, mode: string, unitOps: Record<number, readonly string[]>): void {
+    for (const s of Object.values(this.stageSets)) s.begin();
+    this.fallbackUnits?.begin();
+    this.unitPos.clear();
+    const g = this.geom!;
+    if (v) {
+      for (const u of v.units) {
+        const a = this.unitAlong(u, T, v, mode);
+        if (!a) continue;
+        const p = pointAlong(a.t, a.along, 0, a.t.railHeightM + a.up);
+        tmpP.set(p[0], p[1], p[2]);
+        const keep = this.unitPosPool.get(u.id) ?? new THREE.Vector3();
+        this.unitPosPool.set(u.id, keep);
+        this.unitPos.set(u.id, keep.copy(tmpP));
+        tmpM.compose(tmpP, tmpQ.identity(), ONE);
+        const stage = stageFor(g.stages, unitOps[u.id]);
+        const set = stage ? this.stageSet(stage) ?? this.stageSet(g.stages!.initial) : null;
+        if (set) set.push(tmpM, u.id);
+        else this.fallbackUnits?.push(tmpM);
+      }
+    }
+    for (const s of Object.values(this.stageSets)) s.end();
+    this.fallbackUnits?.end();
+    if (this.unitPosPool.size > this.unitPos.size + 64) for (const id of [...this.unitPosPool.keys()]) if (!this.unitPos.has(id)) this.unitPosPool.delete(id);
+  }
+
+  private workerPos(w: WorkerView, v: ViewState, T: number, mode: string): { p: V3; yaw: number } | null {
+    const g = this.geom!;
+    if (!w.station) return null;
+    const s = g.stations[w.station];
+    if (!s) return null;
+    const t = g.transports[s.transport];
+    const lateral = s.sideSign * (t.gaugeM / 2 + s.standOffM);
+    let along = s.along;
+    const sv = v.stations.find((x) => x.id === w.station);
+    const k = sv ? sv.workers.indexOf(w.id) : 0;
+    const nMen = sv ? sv.workers.length : 1;
+    along += (k - (nMen - 1) / 2) * 0.55;
+    if (w.unit !== null && (s.zone || w.following)) {
+      const u = v.units.find((x) => x.id === w.unit);
+      if (u) {
+        const a = this.unitAlong(u, T, v, mode);
+        if (a && a.t === t) along = a.along + (k - (nMen - 1) / 2) * 0.55;
+      }
+    }
+    const p = pointAlong(t, along, lateral, 0);
+    // Face the line: forward (-Z local) points from the man towards the rail.
+    const fx = -t.side[0] * s.sideSign;
+    const fz = -t.side[2] * s.sideSign;
+    return { p, yaw: Math.atan2(-fx, -fz) };
+  }
+
+  private updateWorkers(v: ViewState | null, T: number, mode: "clip" | "pooled" | "pose"): void {
+    this.bodies.begin();
+    this.heads.begin();
+    this.arms.begin();
+    this.discs.begin();
+    this.workerIds = [];
+    if (v) {
+      for (const w of v.workers) {
+        const pos = this.workerPos(w, v, T, mode);
+        if (!pos) continue;
+        const h = hash(w.id);
+        const busy = w.state === "working";
+        let armPitch = -1.25; // arms down
+        let lean = 0;
+        if (busy) {
+          if (mode === "pose") armPitch = -0.25;
+          else if (mode === "pooled") armPitch = -0.35 + 0.22 * Math.sin(this.animClock * 7.5 + (h % 628) / 100);
+          else if (w.op) {
+            // Per-operation clip proxy: a reach-and-turn cycle time-warped to the sampled duration.
+            const dur = Math.max(1, w.op.endT - w.op.startT);
+            const x = Math.max(0, Math.min(1, (T - w.op.startT) / dur));
+            const cycles = Math.max(1, Math.round(dur / 2500));
+            armPitch = -0.4 + 0.3 * Math.sin(x * cycles * Math.PI * 2);
+          }
+          lean = 0.12;
+        } else if (w.state === "blocked" || w.state === "waiting_part") armPitch = -0.9;
+        tmpP.set(pos.p[0], 0, pos.p[2]);
+        tmpQ.setFromEuler(tmpE.set(lean, pos.yaw, 0, "YXZ"));
+        tmpM.compose(tmpP, tmpQ, tmpS.set(1, 0.94 + ((h >> 4) % 13) / 100, 1));
+        this.bodies.push(tmpM, tmpC.setHex(CLOTH[h % CLOTH.length]));
+        this.workerIds.push(w.id);
+        this.heads.push(tmpM);
+        const shoulder = tmpV.set(0, 1.36, -0.05).applyQuaternion(tmpQ).add(tmpP);
+        tmpQ.setFromEuler(tmpE.set(armPitch, pos.yaw, 0, "YXZ"));
+        tmpM.compose(shoulder, tmpQ, tmpS.set(1, 1, 1));
+        this.arms.push(tmpM, tmpC.setHex(CLOTH[h % CLOTH.length]).multiplyScalar(0.85));
+        tmpM.compose(tmpP.set(pos.p[0], 0.01, pos.p[2]), tmpQ.identity(), tmpS.set(1, 1, 1));
+        this.discs.push(tmpM, tmpC.setHex(WORKER_STATE_COLOUR[w.state] ?? 0xffffff));
+      }
+    }
+    this.bodies.end();
+    this.heads.end();
+    this.arms.end();
+    this.discs.end();
+  }
+
+  /** Parts stock: the buffer level fills the layout's stock slots (skid sockets) in order. */
+  private updateStock(v: ViewState | null): void {
+    if (!this.stock) return;
+    this.stock.begin();
+    if (v && this.geom) {
+      for (const b of v.buffers) {
+        if (b.kind !== "parts") continue;
+        const bg = this.geom.buffers[b.id];
+        if (!bg || !bg.slots.length) continue;
+        const n = Math.min(b.level, bg.slots.length);
+        for (let i = 0; i < n; i++) {
+          const m = this.slotMatrix(bg.slots[i].prop, bg.slots[i].socket);
+          if (m) this.stock.push(m);
+        }
+      }
+    }
+    this.stock.end();
+  }
+
+  /** Chain segments (top and return strand) and sprockets follow the chain's odometer. */
+  private updateChain(v: ViewState | null, T: number, mode: string): void {
+    if (v) {
+      for (const a of this.animated) {
+        for (const s of a.spins) {
+          const odo = this.chainOdometer(v, s.transport, T, mode);
+          s.mesh.matrix.copy(s.base).multiply(tmpM.makeRotationAxis(s.axis, odo === null ? 0 : (odo * s.rate) % (Math.PI * 2)));
+        }
+      }
+    }
+    if (!this.chain) return;
+    this.chain.begin();
+    if (v && this.geom && this.settings.maxChainLinks > 0) {
+      for (const t of Object.values(this.geom.transports)) {
+        if (!t.chain) continue;
+        const odo = this.chainOdometer(v, t.id, T, mode);
+        if (odo === null) continue;
+        const pitch = t.chain.pitchM;
+        const phase = ((odo % pitch) + pitch) % pitch;
+        const n = Math.min(this.settings.maxChainLinks / 2, Math.ceil(t.lengthM / pitch) + 1);
+        const yaw = Math.atan2(-t.dir[2], t.dir[0]);
+        const yTop = t.railHeightM - this.chainDrop;
+        for (let i = 0; i < n; i++) {
+          // Top strand: a segment's unit seat sits at a multiple of the pitch from the chain's phase.
+          const along = phase + i * pitch;
+          if (along > t.lengthM + 1e-6) break;
+          const p = pointAlong(t, along, 0, yTop);
+          tmpM.compose(tmpP.set(p[0], p[1], p[2]), tmpQ.setFromAxisAngle(tmpV.set(0, 1, 0), yaw), ONE);
+          this.chain.push(tmpM);
+        }
+        // Return strand under the sprocket centres, running back (segment turned 180 deg about the line axis).
+        const yRet = yTop - this.chainReturnDrop;
+        for (let i = 0; i < n; i++) {
+          const along = t.lengthM - phase - i * pitch;
+          if (along < -1e-6) break;
+          const p = pointAlong(t, along, 0, yRet);
+          tmpQ.setFromEuler(tmpE.set(Math.PI, yaw + Math.PI, 0, "YXZ"));
+          tmpM.compose(tmpP.set(p[0], p[1], p[2]), tmpQ, ONE);
+          this.chain.push(tmpM);
+        }
+      }
+    }
+    this.chain.end();
+  }
+
+  private updateHeat(): void {
+    for (const [id, m] of Object.entries(this.heatMeshes)) {
+      m.visible = this.heat !== "off";
+      if (!m.visible) continue;
+      const x = this.heatValues[id];
+      (m.material as THREE.MeshBasicNodeMaterial).color.copy(heatColour(x));
+    }
+  }
+
+  private updateSelection(): void {
+    const s = this.selection;
+    let p: THREE.Vector3 | null = null;
+    if (s && this.geom) {
+      if (s.kind === "station" && this.geom.stations[s.id]) {
+        const st = this.geom.stations[s.id];
+        const t = this.geom.transports[st.transport];
+        p = new THREE.Vector3(...pointAlong(t, st.along, st.sideSign * (t.gaugeM / 2 + st.standOffM), 0.03));
+      } else if (s.kind === "worker") {
+        const i = this.workerIds.indexOf(s.id);
+        if (i >= 0) {
+          this.bodies.mesh.getMatrixAt(i, tmpM);
+          p = new THREE.Vector3().setFromMatrixPosition(tmpM).setY(0.03);
+        }
+      } else if (s.kind === "unit") {
+        const u = this.unitPos.get(Number(s.id));
+        if (u) p = u.clone().add(new THREE.Vector3(0, 0.1, 0));
+      } else if (s.kind === "buffer" && this.geom.buffers[s.id]) {
+        const b = this.geom.buffers[s.id];
+        p = new THREE.Vector3(...pointAlong(this.geom.transports[b.transport], b.along, 0, 0.03));
+      } else if (s.kind === "transport" && this.geom.transports[s.id]) {
+        const t = this.geom.transports[s.id];
+        p = new THREE.Vector3(...pointAlong(t, 0, 0, 0.03));
+      }
+    }
+    this.selMarker.visible = !!p;
+    if (p) this.selMarker.position.copy(p);
+  }
+
+  /** Positions station labels over the canvas (overlays.labels). */
+  updateLabels(width: number, height: number): void {
+    this.labelsEl.style.display = this.labelsOn ? "block" : "none";
+    if (!this.labelsOn || !this.geom) return;
+    const v = new THREE.Vector3();
+    for (const [id, el] of Object.entries(this.labelEls)) {
+      const s = this.geom.stations[id];
+      const t = this.geom.transports[s.transport];
+      v.set(...pointAlong(t, s.along, s.sideSign * (t.gaugeM / 2 + s.standOffM), 2.0)).project(this.rig.camera);
+      const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1;
+      el.style.display = vis ? "block" : "none";
+      if (vis) el.style.transform = `translate(${((v.x + 1) / 2) * width}px, ${((1 - v.y) / 2) * height}px) translate(-50%, -100%)`;
+    }
+  }
+
+  /** Nearest pickable under a screen point (the `_pick` proxies and the instanced workers and units). */
+  pick(x: number, y: number, width: number, height: number): { kind: PickKind; id: string } | null {
+    const ndc = new THREE.Vector2((x / width) * 2 - 1, -(y / height) * 2 + 1);
+    this.raycaster.setFromCamera(ndc, this.rig.camera);
+    this.bodies.mesh.computeBoundingSphere();
+    const unitMeshes = Object.values(this.stageSets).flatMap((s) => s.meshes.filter((m) => m.count > 0));
+    for (const m of unitMeshes) m.computeBoundingSphere();
+    const hits = this.raycaster.intersectObjects([this.bodies.mesh, ...unitMeshes, ...this.pickables], false);
+    for (const h of hits) {
+      const o = h.object;
+      if (o === this.bodies.mesh && h.instanceId !== undefined) return { kind: "worker", id: this.workerIds[h.instanceId] };
+      const set = o.userData.instances as AssetInstances | undefined;
+      if (set && h.instanceId !== undefined && set.ids[h.instanceId] !== undefined) return { kind: "unit", id: String(set.ids[h.instanceId]) };
+      if (o.userData.pick && o.userData.id) return { kind: o.userData.pick as PickKind, id: o.userData.id as string };
+    }
+    return null;
+  }
+
+  /** Screen position of an entity (used by the test script to click real pixels). */
+  screenOf(kind: PickKind, id: string, width: number, height: number): [number, number] | null {
+    let p: THREE.Vector3 | null = null;
+    if (kind === "station" && this.geom?.stations[id]) {
+      const s = this.geom.stations[id];
+      const t = this.geom.transports[s.transport];
+      p = new THREE.Vector3(...pointAlong(t, s.along, (s.sideSign * (t.gaugeM / 2 + s.standOffM)) / 2, 0.9));
+    } else if (kind === "worker") {
+      const i = this.workerIds.indexOf(id);
+      if (i < 0) return null;
+      this.bodies.mesh.getMatrixAt(i, tmpM);
+      p = new THREE.Vector3().setFromMatrixPosition(tmpM).setY(1.0);
+    }
+    if (!p) return null;
+    p.project(this.rig.camera);
+    if (p.z > 1) return null;
+    return [((p.x + 1) / 2) * width, ((1 - p.y) / 2) * height];
+  }
+
+  /** "1914 photo" mode (world_scene.md §9): the post-process of photo1914.ts on the final image. */
+  setPhoto(on: boolean): void {
+    this.photoOn = on;
+    this.roots.dbg.visible = !on; // never in photo renders (§5)
+    this.labelsEl.style.visibility = on ? "hidden" : "";
+    if (on && !this.photo) this.photo = new PhotoPass(this.renderer, this.scene, this.rig.camera);
+  }
+
+  /** Deterministic photo renders: grain seed fixed (render entry, QA rounds). */
+  freezePhotoGrain(seed = 0): void {
+    if (!this.photo) this.photo = new PhotoPass(this.renderer, this.scene, this.rig.camera);
+    this.photo.frozen = true;
+    this.photo.seed.value = seed;
+  }
+
+  render(): void {
+    const info = this.renderer.info as unknown as { render: { drawCalls?: number; calls?: number; triangles: number } };
+    if (this.photoOn && this.photo) this.photo.render();
+    else this.renderer.render(this.scene, this.rig.camera);
+    this.stats.drawCalls = info.render.drawCalls ?? info.render.calls ?? 0;
+    this.stats.triangles = info.render.triangles;
+  }
+
+  /** Read-only summary for tests: drawn instance counts, a sample unit position, line geometry. */
+  sceneInfo(): {
+    units: number; workers: number; chainDogs: number; stock: number; unitIds: number[]; workerIds: string[]; unitPositions: [number, number, number][];
+    unitStages: Record<string, number>; transports: { id: string; start: V3; dir: V3; side: V3; lengthM: number; gaugeM: number }[];
+    fromLayoutFile: boolean; estimates: string[]; gaps: string[]; built: boolean; stationAlong: Record<string, number>; trianglesBySet: Record<string, number>; assetErrors: string[]; envInstances: number; props: number; sprocketAngles: number[];
+  } {
+    const pos: [number, number, number][] = [];
+    const ids: number[] = [];
+    for (const [id, v] of this.unitPos) {
+      ids.push(id);
+      pos.push([+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)]);
+    }
+    const stages: Record<string, number> = {};
+    for (const [k, s] of Object.entries(this.stageSets)) if (s.count) stages[k] = s.count;
+    const angles: number[] = [];
+    for (const a of this.animated) for (const s of a.spins) {
+      tmpQ.setFromRotationMatrix(tmpM.copy(s.base).invert().multiply(s.mesh.matrix));
+      angles.push(+(2 * Math.acos(Math.min(1, Math.abs(tmpQ.w)))).toFixed(4));
+    }
+    return {
+      units: ids.length, workers: this.bodies.count, chainDogs: this.chain?.count ?? 0, stock: this.stock?.count ?? 0,
+      unitIds: ids, unitPositions: pos, unitStages: stages, workerIds: [...this.workerIds],
+      transports: Object.values(this.geom?.transports ?? {}).map((t) => ({ id: t.id, start: t.start, dir: t.dir, side: t.side, lengthM: t.lengthM, gaugeM: t.gaugeM })),
+      fromLayoutFile: this.geom?.fromLayoutFile ?? false, estimates: this.geom?.estimates ?? [], gaps: [...this.gaps], assetErrors: [...this.assetErrors],
+      stationAlong: Object.fromEntries(Object.values(this.geom?.stations ?? {}).map((s) => [s.id, +s.along.toFixed(4)])),
+      trianglesBySet: Object.fromEntries(
+        [...(this.env?.sets ?? []), ...this.staticSets, ...Object.values(this.stageSets), ...(this.stock ? [this.stock] : []), ...(this.chain ? [this.chain] : [])]
+          .map((x) => [x.name, Math.round(x.triangles())] as [string, number]).filter(([, n]) => n > 0).sort((p, q) => q[1] - p[1]),
+      ),
+      built: this.built, envInstances: this.env?.instances ?? 0, props: this.geom?.props.length ?? 0, sprocketAngles: angles,
+    };
+  }
+
+  get lastViewTime(): number {
+    return this.lastView ? this.lastView.t : -1;
+  }
+
+  assetStatus(): string {
+    return MANIFEST.length ? `${MANIFEST.length} manifest entries` : "no assets/manifest.json: proxy geometry";
+  }
+}
+
+const pickMat = new THREE.MeshBasicNodeMaterial({ color: 0xff00ff });
+pickMat.visible = false;
+
+const HEAT_STOPS = [new THREE.Color(0x2c7bb6), new THREE.Color(0xffffbf), new THREE.Color(0xd7191c)];
+export function heatColour(x: number | undefined): THREE.Color {
+  if (x === undefined || !Number.isFinite(x)) return new THREE.Color(0x777777);
+  const v = Math.max(0, Math.min(1, x));
+  return v < 0.5 ? HEAT_STOPS[0].clone().lerp(HEAT_STOPS[1], v * 2) : HEAT_STOPS[1].clone().lerp(HEAT_STOPS[2], (v - 0.5) * 2);
+}

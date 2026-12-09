@@ -1,0 +1,121 @@
+// The UI's sim driver against the real worker host (loopback, Node): its snapshot/replay logic
+// must give exactly the state a direct sim run gives with the same commands at the same times.
+
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { createSim, type Command } from "../../sim/src/index";
+import { SimClient } from "../../sim/worker/client";
+import { loopbackWorker } from "../../sim/worker/loopback";
+import { SimDriver, type DriverListener } from "../src/simdriver";
+import { scenarioInputs } from "../src/data/scenarios";
+import { parseSources } from "../build/sources_plugin";
+import { ParamIndex } from "../src/data/params";
+import { PARAM_TABLES } from "../src/data/scenarios";
+
+const MIN = 60000;
+const quiet: DriverListener = { onLoaded() {}, onView() {}, onTime() {}, onKpis() {}, onStats() {}, onCommands() {}, onError() {} };
+
+function direct(id: string, until: number, cmds: { atMs: number; command: Command }[]): string {
+  const { scenario, params } = scenarioInputs(id);
+  const sim = createSim(scenario, params, { seed: 1 });
+  for (const c of cmds) {
+    sim.step(c.atMs);
+    sim.apply(c.command);
+  }
+  sim.step(until);
+  return sim.stateHash();
+}
+
+async function driver(id: string): Promise<SimDriver> {
+  const d = new SimDriver(new SimClient(loopbackWorker()), quiet);
+  await d.load(id, 1);
+  return d;
+}
+
+describe("SimDriver", () => {
+  const cmd: Command = { type: "setWorkers", stationId: "magneto.B.s07", n: 2 };
+
+  it("live run with a command equals a direct run", async () => {
+    const d = await driver("magneto_B");
+    await d.stepBy(20 * MIN);
+    expect((await d.apply(cmd)).ok).toBe(true);
+    await d.stepBy(15 * MIN);
+    expect((await d.stateHash()).hash).toBe(direct("magneto_B", 35 * MIN, [{ atMs: 20 * MIN, command: cmd }]));
+  });
+
+  it("scrub back and forth replays the recorded command identically", async () => {
+    const d = await driver("magneto_B");
+    await d.stepBy(20 * MIN);
+    await d.apply(cmd);
+    await d.stepBy(15 * MIN);
+    const h35 = (await d.stateHash()).hash;
+    await d.scrubTo(17 * MIN + 1234);
+    expect(d.now).toBe(17 * MIN + 1234);
+    expect((await d.stateHash()).hash).toBe(direct("magneto_B", 17 * MIN + 1234, []));
+    await d.scrubTo(35 * MIN);
+    expect((await d.stateHash()).hash).toBe(h35);
+  });
+
+  it("undo recomputes the run without the command; reset returns to the initial state", async () => {
+    const d = await driver("magneto_B");
+    const h0 = (await d.stateHash()).hash;
+    await d.stepBy(12 * MIN);
+    await d.apply(cmd);
+    await d.stepBy(8 * MIN);
+    await d.rewindWithout(0);
+    expect(d.now).toBe(20 * MIN);
+    expect((await d.stateHash()).hash).toBe(direct("magneto_B", 20 * MIN, []));
+    await d.reset();
+    expect(d.now).toBe(0);
+    expect((await d.stateHash()).hash).toBe(h0);
+  });
+
+  it("a refused command (addSegment) is reported and not recorded", async () => {
+    const d = await driver("magneto_A");
+    const r = await d.apply({ type: "addSegment", spec: {} });
+    expect(r.ok).toBe(false);
+    expect(d.commands.length).toBe(0);
+  });
+});
+
+describe("citations", () => {
+  it("every source id cited by the magneto parameters resolves in docs/sources.md", () => {
+    const ledger = parseSources(readFileSync("docs/sources.md", "utf8"));
+    const idx = new ParamIndex(PARAM_TABLES);
+    const ids = new Set<string>();
+    for (const p of Object.values(idx.params)) if (p.file.startsWith("magneto") || p.file.startsWith("worker")) ids.add(p.source ?? "(none)");
+    for (const o of Object.values(idx.ops)) if (o.file.startsWith("magneto")) for (const f of [o.time, o.workers]) if (f) ids.add(f.source ?? "(none)");
+    const missing = [...ids].flatMap((s) => s.split(/[;,]\s*/)).filter((s) => !/^CAL-\d+$/.test(s) && !ledger[s]);
+    expect(missing).toEqual([]);
+  });
+});
+
+describe("SimDriver: scrub sequence of check:ui C5", () => {
+  // Regression for the C5 mismatch: driven by tick() at 1000x with fractional frame times, so the
+  // end time is an arbitrary millisecond; the driver must return to exactly that state.
+  it("scrub back 17 min and forward to the exact end restores the end state", async () => {
+    const d = await driver("magneto_B");
+    d.speed = 1000;
+    d.setRunning(true);
+    for (let k = 0; d.now < 31 * MIN; k++) {
+      d.tick(0.0166667 + ((k * 7919) % 13) / 1000.37);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    d.setRunning(false);
+    while (!d.idle) {
+      d.tick(0);
+      await new Promise((r) => setTimeout(r, 1));
+    }
+    const now = d.now;
+    expect(now % 1000).not.toBe(0);
+    const hEnd = (await d.stateHash()).hash;
+    const tBack = Math.floor((now - 17 * MIN) / 1000) * 1000;
+    await d.scrubTo(tBack);
+    const hBack = (await d.stateHash()).hash;
+    await d.scrubTo(now);
+    expect(d.now).toBe(now);
+    expect((await d.stateHash()).hash).toBe(hEnd);
+    await d.scrubTo(tBack);
+    expect((await d.stateHash()).hash).toBe(hBack);
+  }, 60000);
+});
