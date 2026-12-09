@@ -3,7 +3,10 @@
 // reports pass or fail per capability. A capability passes only if its assertions hold in this
 // run; an exception, a timeout or a refusal by the simulation is a failure with the reason.
 //
-// Usage: npm run check:ui [-- --json <file>] [--skip-build] [--headed]
+// Usage: npm run check:ui [-- --json <file>] [--skip-build] [--headed] [--run-id <id> --commit <sha>]
+// (--run-id and --commit are set by the scorer, which runs this script itself and accepts only a
+// result carrying the run id it generated; allPass and passed here are informative, the scorer
+// recomputes every capability from its checks.)
 // Exit code 0 when every capability passes, 1 otherwise.
 
 // Browser globals inside page.evaluate callbacks (this file is type-checked without the DOM library).
@@ -26,6 +29,9 @@ interface CapResult {
 
 const args = process.argv.slice(2);
 const jsonOut = args.includes("--json") ? args[args.indexOf("--json") + 1] : null;
+// Set by the scorer (scorer/checks/check5_interaction.ts): binds the result file to its invocation.
+const runId = args.includes("--run-id") ? args[args.indexOf("--run-id") + 1] : null;
+const commitArg = args.includes("--commit") ? args[args.indexOf("--commit") + 1] : null;
 if (args.includes("--headed")) process.env.HP_HEADED = "1";
 
 type Hp = {
@@ -396,7 +402,7 @@ try {
     check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? `${r.commands} command recorded`);
     check(c, "KPI panel differs from the no-change run after 2 min", r.changed.length > 0, `changed: ${r.changed.slice(0, 6).join(", ")}${r.changed.length > 6 ? " …" : ""}`);
     check(c, "panel equals the sim's KpiReport", r.match.pass, r.match.detail);
-    c.info = { station: bn, utilisationBefore: r.baseline[`kpi-station-${bn}`], utilisationAfter: r.after[`kpi-station-${bn}`] };
+    c.info = { station: bn, utilisationBefore: r.baseline[`kpi-station-${bn}`], utilisationAfter: r.after[`kpi-station-${bn}`], kpiRowsChanged: r.changed };
   });
 
   await cap("C4b", "What-if: operation time factor", async (c) => {
@@ -405,6 +411,7 @@ try {
     check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? "ok");
     check(c, "KPI panel differs after 2 min", r.changed.length > 0, `changed: ${r.changed.slice(0, 6).join(", ")}`);
     check(c, "panel equals the sim's KpiReport", r.match.pass, r.match.detail);
+    c.info = { kpiRowsChanged: r.changed };
   });
 
   await cap("C4c", "What-if: line speed", async (c) => {
@@ -413,8 +420,7 @@ try {
     check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? "ok");
     check(c, "KPI panel differs after 2 min", r.changed.length > 0, `changed: ${r.changed.slice(0, 6).join(", ")}`);
     check(c, "panel equals the sim's KpiReport", r.match.pass, r.match.detail);
-    const sp = await hp(page, (h) => h.scene());
-    void sp;
+    c.info = { kpiRowsChanged: r.changed };
   });
 
   await cap("C4d", "What-if: buffer size", async (c) => {
@@ -425,6 +431,7 @@ try {
     // Checklist 5: the KPI panel reflects the change within 2 simulated minutes (QA round 04, C3 of the critic's notes).
     check(c, "KPI panel differs from the no-change run after 2 min", r.changed.length > 0, r.changed.length ? `changed: ${r.changed.slice(0, 6).join(", ")}` : "no panel figure changed within 2 simulated minutes");
     check(c, "panel equals the sim's KpiReport", r.match.pass, r.match.detail);
+    c.info = { kpiRowsChanged: r.changed };
   });
 
   await cap("C4e", "What-if: parts delivery", async (c) => {
@@ -434,6 +441,7 @@ try {
     check(c, "simulation state diverges from the no-change run", r.hashBase !== r.hashAfter, `${r.hashBase} vs ${r.hashAfter}`);
     check(c, "KPI panel differs from the no-change run after 2 min", r.changed.length > 0, r.changed.length ? `changed: ${r.changed.slice(0, 6).join(", ")}` : "no panel figure changed within 2 simulated minutes");
     check(c, "panel equals the sim's KpiReport", r.match.pass, r.match.detail);
+    c.info = { kpiRowsChanged: r.changed };
   });
 
   await cap("C4f", "What-if: add and remove a conveyor segment (world redrawn from the new layout)", async (c) => {
@@ -493,7 +501,7 @@ try {
     const sc2 = await hp(page, (h) => h.scene());
     const L2 = (sc2.transports.find((t: { id: string }) => t.id === LINE)?.lengthM ?? NaN) as number;
     check(c, "stretch removed after closing; the line is redrawn at its old length", (status2 === "removed" || status2 === "gone") && Math.abs(L2 - L0) < 1e-3, `status ${status2}; length ${L2.toFixed(4)} m (was ${L0.toFixed(4)})`);
-    c.info = { segment: segId, newPosition: newPos[0] ?? null, refusal: ref.lastError };
+    c.info = { segment: segId, newPosition: newPos[0] ?? null, refusal: ref.lastError, kpiRowsChanged: r.changed };
   });
 
   await cap("C5", "Time controls: pause, 1x to 1000x, scrub, reset", async (c) => {
@@ -584,6 +592,8 @@ try {
   const summary = {
     schema: "hp-check5-ui/1",
     check: 5,
+    runId,
+    commit: commitArg,
     measuredAt: new Date().toISOString(),
     browser: how,
     backend,
@@ -605,7 +615,7 @@ try {
   console.log(`\ncheck 5: ${passed}/${results.length} capabilities pass (${summary.seconds} s, ${how}, renderer ${backend})`);
   console.log(`console errors: ${summary.excellent.consoleErrors?.length ?? "n/a"}, page errors: ${pageErrors.length}, frames > 100 ms: ${summary.excellent.longFramesOver100ms} of ${summary.excellent.framesSeen}, max frame ${summary.excellent.maxFrameMsLast600?.toFixed(1)} ms (last 600 per page load)`);
   // Machine-readable result for the scorer: always scorer/out/check5_ui.json; --json <file> and --round NN
-  // (docs/qa/round-NN.ui.json) in addition. Schema hp-check5-ui/1: { schema, check: 5, measuredAt, browser,
+  // (docs/qa/round-NN.ui.json) in addition. Schema hp-check5-ui/1: { schema, check: 5, runId, commit, measuredAt, browser,
   // backend, url, capabilities: [{ id, capability, pass, checks: [{ name, pass, detail }], error?, info? }],
   // passed, total, allPass, excellent: { consoleErrors, pageErrors, longFramesOver100ms, framesSeen, maxFrameMsLast600 }, seconds }.
   const text = JSON.stringify(summary, null, 2) + "\n";

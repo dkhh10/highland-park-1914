@@ -1,14 +1,109 @@
-// Check 5, interaction. Runs the Playwright suite if ui/ exists; until then 0 "not built".
+// Check 5, interaction (docs/quality_checklist.md section 5). The scorer runs the Playwright
+// capability script (scorer/ui/check_ui.ts) itself, in this invocation, and accepts only the
+// result file carrying the run id it generated and the scored commit (scorer/lib/ui_runs.ts).
+//
+// Score = share of the required capabilities that pass, each recomputed here from its checks
+// (a capability passes only if it has at least one check, every check passed and it raised no
+// error; a required capability missing from the result fails). Pass = 100 %. Excellent = pass,
+// plus no console error, no page error and no frame over 100 ms during the script.
+// No ui/ directory: 0 "not built". No browser: 0 with the reason.
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { CheckResult, ScorerContext } from "../lib/types";
+import { browserLaunchFailed, runMeasurementScript, type ScriptRun } from "../lib/ui_runs";
 
-export function check5(ctx: ScorerContext): CheckResult {
-  const ui = join(ctx.root, "ui");
-  if (!existsSync(ui)) {
-    return { check: 5, name: "Interaction", score: 0, pass: false, status: "not_run", reason: "not built: no ui/ directory", failures: [], details: null };
+export const UI_SCHEMA = "hp-check5-ui/1";
+
+/** The capabilities of CLAUDE.md section 1 the script must cover (ids of scorer/ui/check_ui.ts). */
+export const REQUIRED_CAPABILITIES: { id: string; what: string }[] = [
+  { id: "C1a", what: "watch production" },
+  { id: "C1b", what: "walk in first person" },
+  { id: "C1c", what: "fly over the plant" },
+  { id: "C2", what: "switch State A / B" },
+  { id: "C3", what: "inspect a station and a worker (citation shown)" },
+  { id: "C4a", what: "change staffing" },
+  { id: "C4b", what: "change operation times" },
+  { id: "C4c", what: "change line speed" },
+  { id: "C4d", what: "change buffer sizes" },
+  { id: "C4e", what: "change parts delivery" },
+  { id: "C4f", what: "add and remove a conveyor segment" },
+  { id: "C5", what: "time controls" },
+  { id: "C6", what: "KPI panel updates" },
+];
+
+/** Excellent: no frame longer than this during the script (checklist 5). */
+export const EXCELLENT_MAX_FRAME_MS = 100;
+
+interface UiCheck { name: string; pass: boolean; detail: string }
+interface UiCap { id: string; capability: string; pass: boolean; checks: UiCheck[]; error?: string; info?: Record<string, unknown> }
+
+export interface CapRow {
+  id: string;
+  capability: string;
+  pass: boolean;
+  declaredPass: boolean | null;
+  reason: string | null;
+  checks: UiCheck[];
+  kpiRowsChanged: string[] | null;
+}
+
+/** Pure scoring of a hp-check5-ui/1 result (already bound to this run). */
+export function scoreUiResult(r: Record<string, unknown>): { score: number; pass: boolean; excellent: boolean; rows: CapRow[]; excellentDetail: Record<string, unknown>; failures: string[] } {
+  const caps = (Array.isArray(r.capabilities) ? r.capabilities : []) as UiCap[];
+  const rows: CapRow[] = REQUIRED_CAPABILITIES.map(({ id, what }) => {
+    const c = caps.find((x) => x && x.id === id);
+    if (!c) return { id, capability: what, pass: false, declaredPass: null, reason: "missing from the result", checks: [], kpiRowsChanged: null };
+    const checks = Array.isArray(c.checks) ? c.checks : [];
+    const failed = checks.filter((x) => x.pass !== true);
+    const pass = !c.error && checks.length > 0 && failed.length === 0;
+    const reason = c.error ? `error: ${c.error}` : checks.length === 0 ? "no checks recorded" : failed.length ? failed.map((x) => `${x.name}: ${x.detail}`).join("; ") : null;
+    const changed = c.info && Array.isArray(c.info.kpiRowsChanged) ? (c.info.kpiRowsChanged as string[]) : null;
+    return { id, capability: c.capability ?? what, pass, declaredPass: typeof c.pass === "boolean" ? c.pass : null, reason, checks, kpiRowsChanged: changed };
+  });
+  const extra = caps.filter((c) => c && !REQUIRED_CAPABILITIES.some((q) => q.id === c.id)).map((c) => c.id);
+  const passed = rows.filter((x) => x.pass).length;
+  const score = (100 * passed) / REQUIRED_CAPABILITIES.length;
+  const pass = passed === REQUIRED_CAPABILITIES.length;
+  const ex = (r.excellent ?? {}) as { consoleErrors?: unknown; pageErrors?: unknown; longFramesOver100ms?: unknown; framesSeen?: unknown; maxFrameMsLast600?: unknown; note?: unknown };
+  const consoleErrors = Array.isArray(ex.consoleErrors) ? (ex.consoleErrors as string[]) : null;
+  const pageErrors = Array.isArray(ex.pageErrors) ? (ex.pageErrors as string[]) : null;
+  const longFrames = typeof ex.longFramesOver100ms === "number" ? ex.longFramesOver100ms : null;
+  const maxFrame = typeof ex.maxFrameMsLast600 === "number" ? ex.maxFrameMsLast600 : null;
+  const excellent = pass && consoleErrors !== null && consoleErrors.length === 0 && pageErrors !== null && pageErrors.length === 0 && longFrames === 0 && maxFrame !== null && maxFrame <= EXCELLENT_MAX_FRAME_MS;
+  const failures = rows.filter((x) => !x.pass).map((x) => `${x.id} (${x.capability}) fails: ${x.reason}`);
+  for (const x of rows) if (x.declaredPass !== null && x.declaredPass !== x.pass) failures.push(`${x.id}: the script declared pass=${x.declaredPass}, its own checks say ${x.pass} (the scorer uses its checks)`);
+  return {
+    score, pass, excellent, rows, failures,
+    excellentDetail: { consoleErrors, pageErrors, longFramesOver100ms: longFrames, framesSeen: ex.framesSeen ?? null, maxFrameMsLast600: maxFrame, measurementNote: ex.note ?? null, extraCapabilities: extra },
+  };
+}
+
+export function check5FromRun(run: ScriptRun | null, reasonIfNone: string): CheckResult {
+  const base = { check: 5, name: "Interaction" } as const;
+  if (!run) return { ...base, score: 0, pass: false, status: "not_run", reason: reasonIfNone, failures: [], details: null };
+  const meta = { runId: run.runId, commit: run.commit, exitCode: run.exitCode, seconds: run.seconds };
+  if (!run.result) {
+    const why = browserLaunchFailed(`${run.problem} ${run.stderrTail}`) ? `no browser could be launched: ${run.problem}` : `no valid result: ${run.problem}`;
+    return { ...base, score: 0, pass: false, status: "not_run", reason: why, failures: [], details: { ...meta, stderrTail: run.stderrTail } };
   }
-  // The Playwright runner is added with the frontend (Phase 2+); a ui/ without it cannot be scored.
-  return { check: 5, name: "Interaction", score: 0, pass: false, status: "not_run", reason: "ui/ exists but the Playwright suite is not wired into the scorer yet", failures: [], details: null };
+  const s = scoreUiResult(run.result);
+  const r = run.result;
+  return {
+    ...base,
+    score: s.score,
+    pass: s.pass,
+    status: "scored",
+    reason: `${s.rows.filter((x) => x.pass).length} of ${s.rows.length} capabilities pass${s.pass ? (s.excellent ? "; excellent (no console error, no frame over 100 ms)" : "; not excellent") : ""}`,
+    failures: s.failures,
+    details: { ...meta, measuredAt: r.measuredAt, browser: r.browser, backend: r.backend, capabilities: s.rows, excellent: s.excellent, excellentDetail: s.excellentDetail, file: run.file },
+  };
+}
+
+/** Runs the capability script in this invocation and scores it. */
+export async function check5(ctx: ScorerContext, commit: string, opts: { skip?: string } = {}): Promise<{ result: CheckResult; run: ScriptRun | null }> {
+  if (!existsSync(join(ctx.root, "ui"))) return { result: check5FromRun(null, "not built: no ui/ directory"), run: null };
+  if (opts.skip) return { result: check5FromRun(null, `not run: ${opts.skip}`), run: null };
+  const run = await runMeasurementScript(ctx.root, "scorer/ui/check_ui.ts", UI_SCHEMA, commit);
+  return { result: check5FromRun(run, ""), run };
 }
