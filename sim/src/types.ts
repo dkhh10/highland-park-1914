@@ -59,6 +59,12 @@ export interface StationKpi {
   waitPartShare: number;
   allowanceShare: number; // personal allowance (rest) taken while work was waiting
   workerMinutes: number; // assigned worker-minutes in the window
+  /** Units whose work at this station ended in the window (passed-on incomplete work not counted). */
+  unitsDone: number;
+  /** Cycle = work time per unit here: start of its first operation to end of its last (hand-slide push included), in s; mean over unitsDone. */
+  cycleMeanS: number | null;
+  /** Cycle of the last unit done in the window, in s. */
+  cycleLastS: number | null;
 }
 
 export interface KpiReport {
@@ -120,6 +126,8 @@ export interface Layout {
   state: string;
   unitKind: string;
   shiftMs: number;
+  /** Clock time at which each shift starts, ms since midnight (scenario shift.startClock, a parameter); null = not stated. */
+  shiftStartClockMs: number | null;
   geometryVersion: number; // 0 = as loaded; +1 on every segment add, closing and removal
   segments: SegmentView[];
   transports: {

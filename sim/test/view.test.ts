@@ -227,7 +227,7 @@ describe("one worker-state vocabulary for events and view() (sim_api.md section 
         sim.step(t);
         while (k < plan.length && plan[k][0] <= t) plan[k++][1]();
         for (const w of sim.view().workers) {
-          if (last[w.id] === undefined) continue; // initial crews: no event until their first phase change
+          expect(last[w.id], `${w.id}: every worker has a worker.state event from t = 0 (v0.4)`).toBeDefined();
           expect(vocab.has(last[w.id])).toBe(true);
           expect(last[w.id], `${w.id} at t=${t}`).toBe(w.state);
         }

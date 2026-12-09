@@ -39,7 +39,14 @@ export interface StationRt {
   counts: number[]; // workers per phase
   cum: number[]; // worker-ms per phase since t = 0
   log: number[]; // flat entries of LOG_STRIDE
+  /**
+   * Jobs done, one entry per distinct time (flat, DONE_LOG_STRIDE):
+   * [t, jobs before t, job ms before t, jobs at t, job ms at t, ms of the last job at t].
+   */
+  done: number[];
 }
+
+export const DONE_LOG_STRIDE = 6;
 
 export interface WorkerRt {
   id: string;
@@ -132,6 +139,7 @@ export interface SegmentRt {
   dest: number[]; // closing: per carried station, the station that takes its operations
   addedT: number; // -1 = original
   closingT: number; // -1 = not closing
+  rvClose: number; // closing: first routing version without the segment's work; units of older versions may still enter it
 }
 
 /**
@@ -148,6 +156,7 @@ export interface GeoState {
   routes: RouteStep[][]; // routes[v][stationIdx]; a unit uses routes[unit.rv]
   segments: SegmentRt[]; // open and closing segments (removed ones are dropped)
   segSeq: number;
+  closing: number; // segments now closing (fast path: 0 almost always)
 }
 
 export interface SimState {

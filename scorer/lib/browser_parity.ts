@@ -36,6 +36,30 @@ export interface ParityRun {
 }
 
 /** Plan for one scenario: checkpoints across warm-up and measured shift, two what-if commands. */
+/**
+ * One segment added at 3/4 of the first shift and removed at 7/4: on a paced chain a stretch of
+ * one pitch after the middle station with a new position that takes over the operations of the
+ * station after it; on a hand slide one WIP place and a new position likewise. Plan values, not
+ * model inputs.
+ */
+function segmentCommands(model: Model, S: number): { atMs: number; command: Command }[] {
+  const t = model.transports.find((x) => x.kind === "paced_chain" || x.kind === "hand_slide");
+  if (!t || t.stations.length < 3) return [];
+  const mid = model.stations[t.stations[Math.floor(t.stations.length / 2) - 1]];
+  const next = model.stations[t.stations[Math.floor(t.stations.length / 2)]];
+  const ops = next.ops.filter((o) => o !== t.pushOp);
+  if (ops.length === 0) return [];
+  const id = `${t.id}.parity_seg`;
+  const pos = { id: `${t.id}.parity_pos`, ops, from: next.id, workers: 1 };
+  const add: Command = t.kind === "paced_chain"
+    ? { type: "addSegment", transport: t.id, after: mid.id, length: t.pitchM, unit: "m", id, stations: [pos] }
+    : { type: "addSegment", transport: t.id, after: mid.id, places: 1, id, stations: [pos] };
+  return [
+    { atMs: Math.floor((3 * S) / 4), command: add },
+    { atMs: Math.floor((7 * S) / 4), command: { type: "removeSegment", id } },
+  ];
+}
+
 export function parityInput(model: Model, scenario: unknown, params: ParityInput["params"], seed: number): ParityInput {
   const S = model.shiftMs;
   const work = model.stations.filter((s) => s.role === "work" && s.ops.length > 0);
@@ -45,6 +69,11 @@ export function parityInput(model: Model, scenario: unknown, params: ParityInput
     const last = work[work.length - 1];
     commands.push({ atMs: Math.floor((5 * S) / 4), command: { type: "setWorkers", stationId: last.id, n: last.workers + 1 } });
   }
+  // Segments (sim v0.4): added before the snapshot, removed after it, so the snapshot carries a
+  // changed geometry and the replay crosses a closing and a removal.
+  const seg = segmentCommands(model, S);
+  commands.push(...seg);
+  commands.sort((a, b) => a.atMs - b.atMs);
   return {
     scenario, params, seed,
     checkpoints: [Math.floor(S / 4), Math.floor(S / 2), S, Math.floor((3 * S) / 2), 2 * S],

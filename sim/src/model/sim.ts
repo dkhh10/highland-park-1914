@@ -22,7 +22,7 @@ import type { BufferDef, Model, StationDef } from "./types";
 import type { AddSegmentCommand, Command, KpiReport, Layout, Sim, SimEvent, Snapshot, ViewState } from "../types";
 import { buildLayout, buildView, workerState } from "./view";
 import {
-  CHAIN_LOG_STRIDE, LOG_STRIDE, NPH, PH_INDEX, currentStep, isWaiting, newJob, routeStep,
+  CHAIN_LOG_STRIDE, DONE_LOG_STRIDE, LOG_STRIDE, NPH, PH_INDEX, currentStep, isWaiting, newJob, routeStep,
   type ChainRt, type Job, type Phase, type RouteStep, type SegmentRt, type SimState, type Trig,
 } from "./state";
 import { EPS_M, initGeo, liveModel, mergeConsumes, newSegment, opRanks, routeOf, sortOps, workOps } from "./geometry";
@@ -37,8 +37,10 @@ export interface SimOptions {
   /**
    * Log retention (ring-buffer option for long live runs): the change logs behind kpis() keep
    * at least this many ms of history; older entries are dropped in amortised batches, and
-   * kpis() refuses a window that starts before the retained history. Omitted = keep all
-   * (the scorer's setting). Unit records and the command list are not trimmed.
+   * kpis() refuses a window that starts before the retained history, except one from t = 0
+   * (exact: the logs are cumulative). Omitted = keep all (the scorer's setting). Unit records,
+   * the command list and the routing versions are not trimmed: with retention a snapshot grows
+   * only by about one unit record per unit made.
    */
   logRetainMs?: number;
 }
@@ -177,7 +179,9 @@ class SimImpl implements Sim {
     const from = win ? win.fromMs : 0;
     const to = win ? win.toMs : this.s.now;
     if (!(from >= 0 && to > from && to <= this.s.now)) throw new Error(`kpis(): measuring span [${from}, ${to}] must lie within [0, now=${this.s.now}] and be non-empty`);
-    if (from < this.s.logFloor) throw new Error(`kpis(): measuring span starts at ${from} ms, before the retained log history (${this.s.logFloor} ms; logRetainMs option)`);
+    // A window from t = 0 is always exact: the logs hold cumulative integrals and counts (zero at
+    // t = 0) and unit records are never trimmed. Any other window must lie in the retained history.
+    if (from !== 0 && from < this.s.logFloor) throw new Error(`kpis(): measuring span starts at ${from} ms, before the retained log history (${this.s.logFloor} ms; logRetainMs option); a span from 0 is always allowed`);
     return computeKpis(this.m, this.s, from, to);
   }
 
@@ -213,7 +217,7 @@ class SimImpl implements Sim {
     const m = this.m;
     for (const b of m.buffers) s.buf.push({ level: 0, items: [], cap: b.capacity, waiters: [], arrived: 0, consumed: 0 });
     for (const d of m.stations) {
-      s.st.push({ workers: [], target: d.workers, job: newJob(), queue: [], stopFor: [], lastT: 0, counts: zeros(), cum: zeros(), log: [] });
+      s.st.push({ workers: [], target: d.workers, job: newJob(), queue: [], stopFor: [], lastT: 0, counts: zeros(), cum: zeros(), log: [], done: [] });
     }
     for (const p of m.pools) for (let k = 0; k < p.size; k++) s.reserve.push(this.newWorker(-1));
     for (const d of m.stations) {
@@ -605,10 +609,26 @@ class SimImpl implements Sim {
     job.restOwed += ((this.s.now - job.jobStart) * a) / (1 - a);
   }
 
+  /** Station log of jobs done (kpis: units done and cycle time per station). */
+  private logDone(si: number, ms: number): void {
+    const L = this.s.st[si].done;
+    const b = L.length - DONE_LOG_STRIDE;
+    if (b >= 0 && L[b] === this.s.now) {
+      L[b + 3] += 1;
+      L[b + 4] += ms;
+      L[b + 5] = ms;
+      return;
+    }
+    const nb = b >= 0 ? L[b + 1] + L[b + 3] : 0, mb = b >= 0 ? L[b + 2] + L[b + 4] : 0;
+    L.push(this.s.now, nb, mb, 1, ms, ms);
+    this.trimLog(L, DONE_LOG_STRIDE);
+  }
+
   private jobDone(h: string, si: number): void {
     const s = this.s, d = this.m.stations[si], tr = this.m.transports[d.line];
     const job = this.job(h);
     const u = job.unit;
+    this.logDone(si, s.now - job.jobStart);
     this.addAllowance(job);
     if (d.role === "repair") {
       job.unit = -1;
@@ -641,6 +661,7 @@ class SimImpl implements Sim {
   private entryCap(bi: number): number {
     const s = this.s;
     let cap = s.buf[bi].cap;
+    if (s.geo.closing === 0) return cap;
     for (const x of s.geo.segments) {
       if (x.status !== "closing" || x.buf !== bi || x.stations.length > 0) continue;
       cap -= x.origin === "original" ? s.buf[bi].cap : x.places;
@@ -648,22 +669,30 @@ class SimImpl implements Sim {
     return Math.max(0, cap);
   }
 
-  /** True if unit u has work (other than the push) at a station of segment x. */
-  private needsSegment(x: SegmentRt, u: number): boolean {
-    const push = this.m.transports[x.tr].pushOp;
-    for (const si of x.stations) for (const o of routeStep(this.s, u, si).o) if (o !== push) return true;
+  /**
+   * Closing hand-slide segment with positions: it still admits every unit created before it
+   * began closing (they carry its work in their routing, or pass through it in line order), and
+   * no later unit (u = -1: a unit about to be created). Later units wait upstream until it is
+   * removed, so the positions empty in line order and nobody overtakes on the slide.
+   */
+  private admits(x: SegmentRt, u: number): boolean {
+    return u >= 0 && this.s.units[u].rv < x.rvClose;
+  }
+
+  /** A unit may not enter WIP buffer bi: it is the entry place of a closing segment that does not admit it. */
+  private gateBuffer(ti: number, bi: number, u: number): boolean {
+    if (this.s.geo.closing === 0) return false;
+    for (const x of this.s.geo.segments) {
+      if (x.tr === ti && x.status === "closing" && x.stations.length > 0 && x.ownBuf && x.buf === bi && !this.admits(x, u)) return true;
+    }
     return false;
   }
 
-  /**
-   * A closing segment with positions admits only the units that still need its work. Its entry
-   * place is its own WIP buffer (if it has places) or its first position.
-   */
-  private gated(ti: number, buf: number, station: number, u: number): boolean {
+  /** A unit may not enter station si: it is the first position of a closing segment (without own places) that does not admit it. */
+  private gateStation(ti: number, si: number, u: number): boolean {
+    if (this.s.geo.closing === 0) return false;
     for (const x of this.s.geo.segments) {
-      if (x.tr !== ti || x.status !== "closing" || x.stations.length === 0) continue;
-      const entersHere = x.ownBuf && x.buf >= 0 ? x.buf === buf : x.stations[0] === station;
-      if (entersHere && !this.needsSegment(x, u)) return true;
+      if (x.tr === ti && x.status === "closing" && x.stations.length > 0 && !x.ownBuf && x.stations[0] === si && !this.admits(x, u)) return true;
     }
     return false;
   }
@@ -688,7 +717,7 @@ class SimImpl implements Sim {
     const bi = this.wipAfter(si);
     if (bi >= 0) {
       const b = s.buf[bi];
-      if (this.gated(d.line, bi, -1, u) || b.items.length >= this.entryCap(bi)) return;
+      if (this.gateBuffer(d.line, bi, u) || b.items.length >= this.entryCap(bi)) return;
       b.items.push(u);
       st.job.unit = -1;
       this.emit("unit.move", { unit: u, from: d.id, to: m.buffers[bi].id, arriveAt: s.now });
@@ -699,7 +728,7 @@ class SimImpl implements Sim {
       return;
     }
     const nst = s.st[ni];
-    if (nst.job.unit >= 0 || this.gated(d.line, -1, ni, u)) return;
+    if (nst.job.unit >= 0 || this.gateStation(d.line, ni, u)) return;
     st.job.unit = -1;
     this.setPhase(h, "idle");
     nst.job.unit = u;
@@ -723,7 +752,7 @@ class SimImpl implements Sim {
         this.waitFor(tr.entryBuf, h);
         return;
       }
-      if (st.workers.length === 0) return this.setPhase(h, "idle");
+      if (st.workers.length === 0 || this.gateStation(d.line, si, -1)) return this.setPhase(h, "idle");
       const u = this.createUnit(d.line);
       st.job.unit = u;
       this.emit("unit.move", { unit: u, from: "entry", to: d.id, arriveAt: s.now });
@@ -734,7 +763,7 @@ class SimImpl implements Sim {
     const bi = this.wipAfter(pi);
     if (bi >= 0) {
       const b = s.buf[bi];
-      if (b.items.length === 0) {
+      if (b.items.length === 0 || this.gateStation(d.line, si, b.items[0])) {
         if (st.job.phase !== "rest") this.setPhase(h, "idle");
         return;
       }
@@ -818,6 +847,7 @@ class SimImpl implements Sim {
   }
 
   private chainClosing(ti: number): SegmentRt | null {
+    if (this.s.geo.closing === 0) return null;
     for (const x of this.s.geo.segments) if (x.tr === ti && x.status === "closing") return x;
     return null;
   }
@@ -1071,6 +1101,8 @@ class SimImpl implements Sim {
       if (cmd.after === null) {
         if (n === 0 || places > 0) throw new Error(`${W}: at the entry (after: null) a hand-slide segment starts with a new position and has no places`);
       } else k = this.workStationOn(cmd.after, ti, `${W}: after`);
+      const inside = g.segments.find((y) => y.tr === ti && y.stations.includes(k) && y.stations[y.stations.length - 1] !== k);
+      if (inside) throw new Error(`${W}: "${m.stations[k].id}" lies inside segment "${inside.id}"; add after its last position "${m.stations[inside.stations[inside.stations.length - 1]].id}"`);
       const pos = tr.stations.indexOf(k);
       if (n === 0 && pos === tr.stations.length - 1) throw new Error(`${W}: WIP places after the last position feed nothing; add a position too`);
       if (places > 0 && this.idTaken(`${id}.wip`)) throw new Error(`${W}: buffer id "${id}.wip" is already used`);
@@ -1095,7 +1127,7 @@ class SimImpl implements Sim {
       }
       from.ops = from.ops.filter((o) => !p.ops.includes(o));
       g.stations.push(def);
-      s.st.push({ workers: [], target: 0, job: newJob(), queue: [], stopFor: [], lastT: s.now, counts: zeros(), cum: zeros(), log: [] });
+      s.st.push({ workers: [], target: 0, job: newJob(), queue: [], stopFor: [], lastT: s.now, counts: zeros(), cum: zeros(), log: [], done: [] });
       this.recount(idx, true);
       seg.stations.push(idx);
       seg.from.push(fi);
@@ -1186,29 +1218,36 @@ class SimImpl implements Sim {
       if (tr.stations.every((si) => x.stations.includes(si))) throw new Error(`${W}: "${tr.id}" would be left without a work position`);
     }
     if (tr.kind === "hand_slide") {
-      if (x.origin === "original") {
+      if (x.buf >= 0 && (x.origin === "original" || x.ownBuf)) {
         const sharing = g.segments.find((y) => y !== x && y.buf === x.buf);
         if (sharing) throw new Error(`${W}: segment "${sharing.id}" holds places in the same WIP buffer; remove it first`);
       }
       if (x.stations.length > 0) {
-        // after removal the positions before and after the segment meet: at most one WIP buffer may lie between them
+        // after removal the positions before and after the segment meet: at most one WIP stretch
+        // may lie between them, none before the first position and none after the last
         const a = tr.stations.indexOf(x.stations[0]);
+        const z = tr.stations.indexOf(x.stations[x.stations.length - 1]);
         const pred = a > 0 ? tr.stations[a - 1] : -1;
         const before = pred >= 0 ? this.wipAfter(pred) : -1;
         const after = this.wipAfter(x.stations[x.stations.length - 1]);
         const beforeKept = before >= 0 && !(x.ownBuf && x.buf === before);
         const owner = (bi: number) => g.segments.find((y) => y !== x && y.buf === bi);
-        if (after >= 0 && (beforeKept || pred < 0)) {
-          const o = owner(beforeKept ? before : after);
-          throw new Error(`${W}: removing "${x.id}" would put two WIP stretches between the same positions${o ? `; remove segment "${o.id}" first` : ""}`);
-        }
+        const hint = (bi: number) => {
+          const o = owner(bi);
+          return o ? `; remove segment "${o.id}" first` : "";
+        };
+        if (after >= 0 && beforeKept) throw new Error(`${W}: removing "${x.id}" would put two WIP stretches between the same positions${hint(before)}`);
+        if (after >= 0 && pred < 0) throw new Error(`${W}: removing "${x.id}" would leave a WIP stretch before the first position${hint(after)}`);
+        if (beforeKept && z === tr.stations.length - 1) throw new Error(`${W}: removing "${x.id}" would leave a WIP stretch after the last position${hint(before)}`);
       }
     }
 
     // ---- closing: operations go back now for units that enter the line from now on
     x.status = "closing";
+    g.closing++;
     x.closingT = s.now;
     x.dest = dest;
+    x.rvClose = g.routes.length; // the version newRoute() adds below
     x.stations.forEach((si, i) => {
       const d = m.stations[si], dd = m.stations[dest[i]];
       dd.ops = sortOps([...workOps(dd, tr.pushOp), ...workOps(d, tr.pushOp)], this.rank);
@@ -1225,6 +1264,7 @@ class SimImpl implements Sim {
   /** Removes every closing segment that has emptied (called after each event and command). */
   private checkClosing(): void {
     const g = this.s.geo;
+    if (g.closing === 0) return;
     for (let i = 0; i < g.segments.length; i++) {
       const x = g.segments[i];
       if (x.status !== "closing" || !this.segmentEmpty(x)) continue;
@@ -1258,14 +1298,14 @@ class SimImpl implements Sim {
       } else if (b.items.length > Math.max(0, b.cap - x.places)) return false;
     }
     if (x.stations.length > 0) {
-      // no unit that still needs the segment's work is upstream of it
+      // no unit it still admits (created before the closing) is upstream of it
       const first = tr.stations.indexOf(x.stations[0]);
       for (let p = 0; p < first; p++) {
         const si = tr.stations[p];
         const u = s.st[si].job.unit;
-        if (u >= 0 && this.needsSegment(x, u)) return false;
+        if (u >= 0 && this.admits(x, u)) return false;
         const bi = this.wipAfter(si);
-        if (bi >= 0) for (const v of s.buf[bi].items) if (this.needsSegment(x, v)) return false;
+        if (bi >= 0) for (const v of s.buf[bi].items) if (this.admits(x, v)) return false;
       }
     }
     return true;
@@ -1302,13 +1342,18 @@ class SimImpl implements Sim {
           m.buffers[x.buf].between = null;
         } else s.buf[x.buf].cap = Math.max(0, s.buf[x.buf].cap - x.places);
       }
-      // a WIP stretch that followed the removed positions now follows the position before them
+      // a WIP stretch that followed the removed positions now follows the position before them;
+      // one that led into them now leads to the position after them (removeSegment refused the
+      // cases where either does not exist)
+      const succ = first >= 0 && first < tr.stations.length ? tr.stations[first] : -1;
       for (const b of m.buffers) {
         if (b.removed || b.between === null) continue;
         if (x.stations.includes(b.between[0])) b.between[0] = pred;
+        if (x.stations.includes(b.between[1])) b.between[1] = succ;
       }
     }
     g.segments.splice(g.segments.indexOf(x), 1);
+    g.closing--;
     g.version++;
     this.segmentEvent(x, "removed");
     if (tr.kind === "paced_chain") this.chainSchedule(x.tr);

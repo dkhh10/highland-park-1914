@@ -140,6 +140,11 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
   const unitKind = str(scn.unit, "unit");
   if (!Array.isArray(scn.paramTables)) err("paramTables: expected an array of file names");
   const shiftS = num(isObj(scn.shift) ? scn.shift.hours : undefined, "time", "shift.hours", positive);
+  // optional: clock time at which the shift starts (time since midnight, a time parameter such as
+  // 7 h); only the UI's clock reads it. Omitted = not stated (null), never a default.
+  const startRef = isObj(scn.shift) ? scn.shift.startClock : undefined;
+  const dayS = 24 * 3600;
+  const startClockS = startRef === undefined ? null : num(startRef, "time", "shift.startClock", (x) => (x >= 0 && x < dayS ? null : "must be a time of day in [0, 24 h)"));
   const wp = isObj(scn.workerPerformance) ? scn.workerPerformance : {};
   if (!isObj(scn.workerPerformance)) err("workerPerformance: required (pace, spread, allowance); no defaults");
   const pace = num(wp.pace, "ratio", "workerPerformance.pace", positive);
@@ -420,6 +425,7 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
   return {
     id, line, state, unitKind,
     shiftMs: Math.round(shiftS * 1000),
+    shiftStartClockMs: startClockS === null ? null : Math.round(startClockS * 1000),
     perf: { pace, spread, allowance },
     ops, stations, transports, buffers, supplies, pools,
     boundary: { start: "line.enter", end: "line.exit" },

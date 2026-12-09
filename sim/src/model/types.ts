@@ -74,6 +74,8 @@ export interface Model {
   state: string;
   unitKind: string;
   shiftMs: number;
+  /** Clock time of the shift start, ms since midnight (scenario shift.startClock); null = not stated. */
+  shiftStartClockMs: number | null;
   perf: { pace: number; spread: number; allowance: number };
   ops: Record<string, { id: string; baseS: number }>;
   stations: StationDef[];

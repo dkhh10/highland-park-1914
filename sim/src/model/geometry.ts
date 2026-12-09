@@ -28,6 +28,7 @@ export function initGeo(m: Model): GeoState {
     routes: [],
     segments: [],
     segSeq: 0,
+    closing: 0,
   };
   g.routes.push(routeOf(g));
   // Original segments. paced_chain: each work station's zone. hand_slide: each WIP buffer.
@@ -50,7 +51,7 @@ export function initGeo(m: Model): GeoState {
 export function newSegment(id: string, tr: number, origin: SegmentRt["origin"], f: Partial<SegmentRt>): SegmentRt {
   return {
     id, tr, origin, status: "open", startM: 0, lengthM: 0, places: 0, buf: -1, ownBuf: false, stations: [], from: [], dest: [],
-    addedT: -1, closingT: -1, ...f,
+    addedT: -1, closingT: -1, rvClose: -1, ...f,
   };
 }
 
