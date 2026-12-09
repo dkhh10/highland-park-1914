@@ -1987,4 +1987,7 @@ def main():
     render_to(os.path.join(RENDER_DIR, "interior_ne.png"))
 
 
-main()
+# Guarded so world/blender/build_background.py can import the mesh builder, materials and
+# lightmap packer without building the environment.
+if __name__ == "__main__":
+    main()
