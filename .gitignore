@@ -9,3 +9,5 @@ docs/reference/restricted/
 eval_private/
 .claude/worktrees/
 __pycache__/
+# Raw Blender exports, packed into assets/env/*.glb by world/tools/pack_env.ts
+assets/**/src/

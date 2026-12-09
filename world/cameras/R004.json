@@ -1,0 +1,12 @@
+{
+  "photo": "R004",
+  "state": "B",
+  "position": {"X": 599, "Y": 149.0, "Z": 5.2},
+  "target": {"X": 560, "Y": 151.5, "Z": 2.6},
+  "hfov_deg": 55,
+  "focalLength_mm_35eq": 34.6,
+  "sensorAspect": 1.88,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "notes": "Photo index R004 (S001 p.110 lower): at the east end beyond the chain drive, looking west back along the line, lens about 1.6 m (5.2 ft), HFOV about 55 deg; aspect measured on the page halftone. Magneto line assumed on the E-W centre line of the TRANSMISSION ASSEMBLY bay (Y 151.5), X 535-595 (estimate, see R001.json). Plant-frame feet."
+}
