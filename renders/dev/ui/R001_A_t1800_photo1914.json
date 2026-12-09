@@ -1,0 +1,61 @@
+{
+  "camera": "R001",
+  "pose": null,
+  "state": "A",
+  "seed": 1,
+  "tSec": 1800,
+  "mode": "photo1914",
+  "width": 1600,
+  "height": 1154,
+  "tier": "high",
+  "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+  "simNowMs": 1800000,
+  "stateHash": "504665ad7bbf755f",
+  "renderer": {
+    "drawCalls": 328,
+    "triangles": 2869569,
+    "backend": "webgpu",
+    "tier": "high"
+  },
+  "cameraState": {
+    "mode": "matched",
+    "position": [
+      160.63,
+      1.494,
+      -45.11
+    ],
+    "yaw": -1.1351,
+    "pitch": -0.2258,
+    "matchedId": "R001"
+  },
+  "units": 37,
+  "workers": 29,
+  "unitStages": {
+    "part.flywheel.screwsdown16": 5,
+    "part.flywheel.screwsdown12": 1,
+    "part.flywheel.screwsdown08": 1,
+    "part.flywheel.screwsdown04": 2,
+    "part.flywheel.clamps16": 2,
+    "part.flywheel.clamps12": 2,
+    "part.flywheel.clamps08": 1,
+    "part.flywheel.clamps04": 1,
+    "part.flywheel.supports08": 1,
+    "part.flywheel.boltsdown16": 1,
+    "part.flywheel.boltsdown12": 2,
+    "part.flywheel.boltsdown08": 4,
+    "part.flywheel.boltsdown04": 5,
+    "part.flywheel.magnets16": 2,
+    "part.flywheel.magnets12": 1,
+    "part.flywheel.magnets08": 1,
+    "part.flywheel.magnets04": 2,
+    "part.flywheel.bare": 3
+  },
+  "gaps": [
+    "parts troughs drawn full: the sim has no small-parts buffers for magnets, bolts, clamps and screws (only the flywheel stock)"
+  ],
+  "assetErrors": [],
+  "pageErrors": [],
+  "pngSha256": "283621a14526e3e7948b911684b3f1ffa6116d5cce792c1b2fb0bdb2f6b4aadf",
+  "repeats": 2,
+  "identicalAcrossRepeats": true
+}
