@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { check5FromRun, REQUIRED_CAPABILITIES, scoreUiResult } from "../checks/check5_interaction";
-import { BUSY_LOAD_PER_CORE, check6FromRuns, frameStats, machineBusy, scorePerfResult } from "../checks/check6_perf";
+import { BUSY_COMPETING_CORES, check6FromRuns, frameStats, machineBusy, pendingChildren, scorePerfResult } from "../checks/check6_perf";
 import { CRITERIA, expectedPose, KEY_SCHEMA, PAIRS_SCHEMA, scoreVisual, sha256, VISUAL_SCHEMA } from "../checks/check4_visual";
 import type { ScriptRun } from "../lib/ui_runs";
 
@@ -58,13 +58,13 @@ describe("check 5: interaction scored by the scorer", () => {
 const P = 1000 / 60;
 const vsynced = (n: number, slow: number[] = []) => [...Array.from({ length: n }, (_, i) => P + (i % 2 ? 0.3 : -0.3)), ...slow];
 const perf = (frames: number[], o: Record<string, unknown> = {}) => ({
-  schema: "hp-check6-perf/1", runId: "r", commit: "c", viewport: "2560x1440 @1x",
+  schema: "hp-check6-perf/2", runId: "r", commit: "c", viewport: "2560x1440 @1x",
   runs: [{ speed: 60, tier: "high", backend: "webgpu", frameTimesMs: frames }],
   load: [
     { throttleMbit: null, readyMs: 400, firstFrameMs: 450, worldBuiltMs: 700, transferredBytesAtBuilt: 5e6, transferredBytesAtCrowd: 7e6, physicallyConsistent: null, minTransferMsAtBuilt: null },
     { throttleMbit: 50, readyMs: 900, firstFrameMs: 950, worldBuiltMs: 1500, transferredBytesAtBuilt: 5e6, transferredBytesAtCrowd: 7e6, physicallyConsistent: true, minTransferMsAtBuilt: 800 },
   ],
-  machineLoad: { samples: [{ load1PerCore: 0.2 }, { load1PerCore: 0.3 }] },
+  machineLoad: { samples: [{ competingCores: 0.2, load1PerCore: 0.9 }, { competingCores: 0.3, load1PerCore: 0.9 }] },
   ...o,
 });
 
@@ -102,7 +102,7 @@ describe("check 6: performance budgets applied by the scorer", () => {
   });
 
   it("a busy machine scores 0 with the numbers reported; busy is recomputed from the raw samples", () => {
-    const busy = perf(vsynced(1000), { machineLoad: { samples: [{ load1PerCore: 0.2 }, { load1PerCore: BUSY_LOAD_PER_CORE + 0.01 }] }, trustworthy: true });
+    const busy = perf(vsynced(1000), { machineLoad: { samples: [{ competingCores: 0.2 }, { competingCores: BUSY_COMPETING_CORES + 0.01 }] }, trustworthy: true });
     expect(machineBusy(busy).busy).toBe(true);
     const r = check6FromRuns([run(busy)], "");
     expect([r.score, r.pass]).toEqual([0, false]);
@@ -112,6 +112,28 @@ describe("check 6: performance budgets applied by the scorer", () => {
     expect(ok.score).toBeCloseTo((100 * 4) / 6, 6);
     // a declared score or pass in the file is ignored
     expect(scorePerfResult(perf([], { score: 100, pass: true })).pass).toBe(false);
+  });
+
+  it("before the run the scorer waits for its children, except the ps probe and the resident esbuild service", () => {
+    const row = (pid: number, ppid: number, comm: string) => ({ pid, ppid, cpuS: 0, comm });
+    const kids = [row(11, 10, "/path/node_modules/@esbuild/darwin-arm64/bin/esbuild"), row(12, 10, "ps"), row(13, 10, "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"), row(14, 13, "Google Chrome Helper (GPU)")];
+    expect(pendingChildren(kids, 10).map((r) => r.pid)).toEqual([13, 14]);
+    expect(pendingChildren(kids.slice(0, 2), 10)).toEqual([]);
+    // an esbuild deeper in the tree (a build still running) is waited for
+    expect(pendingChildren([row(20, 13, "esbuild")], 10).map((r) => r.pid)).toEqual([20]);
+  });
+
+  it("trust is judged on competing load (D012), not on the load average; no samples means trust cannot be shown", () => {
+    // high load average from the run's own browser, little competing load: trusted
+    expect(machineBusy(perf(vsynced(1000))).busy).toBe(false);
+    // a /1-style result with only load-average samples: no competing-load samples, untrustworthy
+    expect(machineBusy(perf(vsynced(1000), { machineLoad: { samples: [{ load1PerCore: 0.1 }] } })).busy).toBe(true);
+    expect(machineBusy(perf(vsynced(1000), { machineLoad: undefined })).detail).toMatch(/trust cannot be shown/);
+    // exactly at the threshold is not busy; the peak decides, not the mean
+    expect(machineBusy(perf(vsynced(1000), { machineLoad: { samples: [{ competingCores: BUSY_COMPETING_CORES }] } })).busy).toBe(false);
+    const spike = machineBusy(perf(vsynced(1000), { machineLoad: { samples: [...Array(20).fill({ competingCores: 0 }), { competingCores: BUSY_COMPETING_CORES + 0.5 }] } }));
+    expect(spike.busy).toBe(true);
+    expect(spike.mean!).toBeLessThan(BUSY_COMPETING_CORES);
   });
 });
 
