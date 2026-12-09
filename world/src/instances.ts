@@ -1,11 +1,14 @@
 /**
  * Expands the structural data of plant.json into instance transforms for the instanced
- * environment assets (columns, roof tiles, trusses, craneway bays, wall bays, sash).
- * One truth: the Blender preview, the glTF packer and the runtime all use this function.
+ * environment assets (columns, roof tiles, girders, craneway bays, wall bays, sash, lamps,
+ * tarpaulins, column marks) and the line shafting (mach.shafting.*), which is structural to
+ * the look of the room. One truth: the Blender preview, the glTF packer and the runtime all
+ * use this function.
  *
  * Instance transforms are in the plant frame (feet): position of the asset origin, rotation
- * about plant +Z in degrees (counter-clockwise from above), scale along plant X, Y, Z of the
- * asset's local axes (assets are authored with local +X east, +Y north, +Z up before rotation).
+ * about plant +Z in degrees (counter-clockwise from above), scale along the asset's local
+ * X, Y, Z axes (assets are authored with local +X east, +Y north, +Z up before rotation).
+ * Rotation r maps local (lx, ly) to plant (lx cos r − ly sin r, lx sin r + ly cos r).
  */
 import { lengthToFeet } from './frame';
 import { building, type PlantLayout } from './layout';
@@ -18,6 +21,8 @@ export interface Instance {
   sx: number;
   sy: number;
   sz: number;
+  /** optional per-instance text, e.g. the sectional mark painted on a column */
+  label?: string;
 }
 
 export interface InstanceSet {
@@ -29,8 +34,11 @@ export interface InstanceSet {
 /** Asset ids (docs/interfaces/world_scene.md §5). */
 export const ENV_ASSETS = {
   column: 'env.shop.column',
+  mark: 'env.shop.column_mark',
   tile: 'env.shop.sawtooth_tile',
-  truss: 'env.shop.valley_truss.20ft',
+  girder: 'env.shop.girder.20ft',
+  lamp: 'env.shop.lamp_pendant',
+  tarp: 'env.shop.tarpaulin',
   craneBay: 'env.craneway.bay',
   wall2: 'env.wall.bay_2storey',
   wall4: 'env.wall.bay_4storey',
@@ -39,19 +47,49 @@ export const ENV_ASSETS = {
   sash16x8: 'env.wall.sash.16x8_5',
 } as const;
 
-/** Nominal module of the instanced roof tile, truss segment, craneway bay and wall bay (ft). */
+/** Line shafting, class mach (world_scene.md §5: line shafts belong under `mach`). */
+export const SHAFT_ASSETS = {
+  shaft: 'mach.shafting.line_shaft.20ft',
+  pulley24: 'mach.shafting.pulley.d24',
+  pulley36: 'mach.shafting.pulley.d36',
+  belt: 'mach.shafting.belt_drop',
+} as const;
+
+/** Ids retired by the second pass (removed from the manifest by the packer). */
+export const RETIRED_ASSETS = ['env.shop.valley_truss.20ft'];
+
+/** Nominal module of the instanced roof tile, girder, craneway bay and wall bay (ft). */
 export const MODULE_FT = 20;
 /** Nominal width of the craneway bay asset (ft), equal to Craneway No. 1 (X 427-483). */
 export const CRANEWAY_WIDTH_FT = 56;
+/** Interface rule (world_scene.md §12): instance scale within ±10 % of 1. */
+export const MAX_SCALE_DEV = 0.1;
 
 /** Wall-bay geometry needed to place the sash in its openings (ft, asset-local). */
 export const WALL2 = { pier: 3, sill: 3.5, storeys: [16, 14], parapet: 3, sash: { w: 14, h: 10 } };
 export const WALL4 = { pier: 2, sill: 3, storeys: [16, 13, 13, 13], parapet: 4, sashGround: { w: 16, h: 11.5 }, sashUpper: { w: 16, h: 8.5 } };
 
+/** Departments of the south-east block whose line shafting drives machines (belt drops). */
+export const MACHINING_DEPTS = [
+  'bldg.shop.cylinder_machining', 'bldg.shop.cylinder_head', 'bldg.shop.piston', 'bldg.shop.brake_band',
+  'bldg.shop.piston_ring', 'bldg.shop.differential_case', 'bldg.shop.differential_gear',
+  'bldg.shop.differential_gears', 'bldg.shop.pressed_steel', 'bldg.shop.tool_room',
+];
+
+export interface ShopBlock {
+  id: string;
+  X: [number, number];
+  Y: [number, number];
+  ridgeDirection: 'E-W' | 'N-S';
+  glazingFaces: 'N' | 'E';
+}
+
 const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
-const inst = (X: number, Y: number, rotZ = 0, sx = 1, sy = 1, sz = 1, Z = 0): Instance => ({
-  X: r6(X), Y: r6(Y), Z: r6(Z), rotZ, sx: r6(sx), sy: r6(sy), sz: r6(sz),
-});
+const inst = (X: number, Y: number, rotZ = 0, sx = 1, sy = 1, sz = 1, Z = 0, label?: string): Instance => {
+  const i: Instance = { X: r6(X), Y: r6(Y), Z: r6(Z), rotZ, sx: r6(sx), sy: r6(sy), sz: r6(sz) };
+  if (label !== undefined) i.label = label;
+  return i;
+};
 
 /** Splits [a, b] into n modules of about `mod` ft; returns start positions and the common scale. */
 export function divide(a: number, b: number, mod = MODULE_FT): { starts: number[]; scale: number } {
@@ -62,84 +100,137 @@ export function divide(a: number, b: number, mod = MODULE_FT): { starts: number[
   return { starts: Array.from({ length: n }, (_, i) => a + i * len), scale: len / mod };
 }
 
-function overlaps(a0: number, a1: number, b0: number, b1: number): boolean {
-  return a0 < b1 - 1e-6 && b0 < a1 - 1e-6;
+/** Deterministic hash in [0, 1) of integers (stable pulley layout across runs). */
+export function hash01(...k: number[]): number {
+  let h = 2166136261;
+  for (const v of k) {
+    h ^= v + 0x9e3779b9 + (h << 6) + (h >>> 2);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return (h >>> 0) / 4294967296;
 }
+
+export function shopBlocks(plant: PlantLayout): ShopBlock[] {
+  const b = plant.structure['bldg.shop'].blocks as ShopBlock[];
+  if (!Array.isArray(b) || b.length === 0) throw new Error('structure.bldg.shop.blocks missing');
+  return b;
+}
+
+const inside = (x: number, y: number, fp: { X: number[]; Y: number[] }) => x >= fp.X[0] && x <= fp.X[1] && y >= fp.Y[0] && y <= fp.Y[1];
 
 export function expandEnvInstances(plant: PlantLayout): InstanceSet {
   const shop = plant.structure['bldg.shop'];
-  const grid = shop.columnGrid;
   const pitch = lengthToFeet(shop.roof.toothPitch);
   if (Math.abs(pitch - MODULE_FT) > 1e-9) throw new Error(`tooth pitch ${pitch} ft differs from the tile module ${MODULE_FT} ft; regenerate the tile asset`);
+  const blocks = shopBlocks(plant);
   const cw1 = building(plant, 'bldg.craneway1').footprint;
   const cw2 = building(plant, 'bldg.craneway2').footprint;
   const johnR = building(plant, 'bldg.johnR').footprint;
-
-  // Y lines (valleys) from the south wall to the last full tooth before yEnd.
-  const yLines: number[] = [];
-  for (let y = grid.yStart; y <= grid.yEnd + 1e-9; y += grid.yPitch) yLines.push(y);
-  const ySouth = yLines[0];
-  const yNorth = yLines[yLines.length - 1];
-
-  // Craneway No. 2 occupies whole teeth: snap its footprint to the nearest Y lines
-  // (568-621 on the plan -> 570-630; the 9-ft shift at the north side exceeds the ±5 ft scaling error, see report).
-  const nearest = (v: number) => yLines.reduce((b, y) => (Math.abs(y - v) < Math.abs(b - v) ? y : b), yLines[0]);
-  const c2y0 = nearest(cw2.Y[0]);
-  const c2y1 = nearest(cw2.Y[1]);
-  const c2x0 = cw1.X[1];
-  const c2x1 = johnR.X[0];
-
-  // X lines of the two shop halves.
-  const east = [...grid.xLines_east].sort((a: number, b: number) => a - b).concat([grid.xEnd_east]);
-  const west = [grid.xEnd_west, ...[...grid.xLines_west].sort((a: number, b: number) => a - b)];
-  const halves = [east, west];
+  const se = blocks.find((b) => b.id === 'se')!;
+  const west = blocks.find((b) => b.id === 'west')!;
+  const ne = blocks.find((b) => b.id === 'ne')!;
+  const rowStart = shop.columnGrid.se.rowStart as number;
+  const rowPitch = shop.columnGrid.se.rowPitch as number;
+  const lineBay = shop.floor.lineFinish.area as { X: [number, number]; Y: [number, number] };
+  const depts = plant.departments.filter((d) => MACHINING_DEPTS.includes(d.id));
 
   const A: Record<string, Instance[]> = {};
   const push = (id: string, i: Instance) => (A[id] ??= []).push(i);
 
-  const inCw2 = (x0: number, x1: number, y0: number, y1: number) => overlaps(x0, x1, c2x0, c2x1) && overlaps(y0, y1, c2y0, c2y1);
-
-  for (const lines of halves) {
-    // roof tiles and truss segments per span between X lines
-    for (let s = 0; s + 1 < lines.length; s++) {
-      const { starts, scale } = divide(lines[s], lines[s + 1]);
-      for (const x0 of starts) {
-        const x1 = x0 + scale * MODULE_FT;
-        for (let k = 0; k + 1 < yLines.length; k++) {
-          const y0 = yLines[k];
-          if (inCw2(x0, x1, y0, y0 + pitch)) continue;
-          push(ENV_ASSETS.tile, inst(x0, y0, 0, scale));
-        }
-        for (const y of yLines) {
-          // trusses strictly inside craneway No. 2 are omitted; its edge lines keep theirs
-          if (inCw2(x0, x1, y, y) && y > c2y0 && y < c2y1) continue;
-          push(ENV_ASSETS.truss, inst(x0, y, 0, scale));
+  for (const b of blocks) {
+    const letter = b.id === 'west' ? 'W' : b.id === 'se' ? 'S' : 'N';
+    if (b.ridgeDirection === 'E-W') {
+      // teeth across Y (valleys E-W), tiles along X; glazing faces local +Y = plant north
+      const dx = divide(b.X[0], b.X[1]);
+      const dy = divide(b.Y[0], b.Y[1]);
+      const lx = dx.scale * MODULE_FT;
+      const ly = dy.scale * MODULE_FT;
+      for (const x of dx.starts) for (const y of dy.starts) push(ENV_ASSETS.tile, inst(x, y, 0, dx.scale, dy.scale));
+      // girder rows run N-S on the interior X lines, one segment per tooth (rotZ 90: local +X -> plant +Y)
+      const xLines = dx.starts.slice(1);
+      const yValleys = dy.starts.slice(1);
+      xLines.forEach((x, i) => {
+        for (const y of dy.starts) push(ENV_ASSETS.girder, inst(x, y, 90, dy.scale));
+        yValleys.forEach((y, j) => {
+          push(ENV_ASSETS.column, inst(x, y, 90));
+          push(ENV_ASSETS.mark, inst(x, y, 90, 1, 1, 1, 0, `${letter}${j + 1}-${i + 1}`));
+        });
+      });
+      // one lamp per bay centre
+      for (const x of dx.starts) for (const y of dy.starts) push(ENV_ASSETS.lamp, inst(x + lx / 2, y + ly / 2));
+    } else {
+      // teeth across X (valleys N-S), tiles along Y; rotZ −90: local +Y (glazing) -> plant +X (east),
+      // local +X -> plant −Y, so the origin sits at the north end of the tile
+      const dx = divide(b.X[0], b.X[1]);
+      const dy = divide(b.Y[0], b.Y[1]);
+      const lx = dx.scale * MODULE_FT;
+      const ly = dy.scale * MODULE_FT;
+      for (const x of dx.starts) for (const y of dy.starts) push(ENV_ASSETS.tile, inst(x, y + ly, -90, dy.scale, dx.scale));
+      const rows: number[] = [];
+      for (let y = rowStart; y < b.Y[1] - 1e-9; y += rowPitch) if (y > b.Y[0]) rows.push(y);
+      const xValleys = dx.starts.slice(1);
+      rows.forEach((y, j) => {
+        for (const x of dx.starts) push(ENV_ASSETS.girder, inst(x, y, 0, dx.scale));
+        xValleys.forEach((x, i) => {
+          push(ENV_ASSETS.column, inst(x, y, 0));
+          push(ENV_ASSETS.mark, inst(x, y, 0, 1, 1, 1, 0, `${letter}${j + 1}-${i + 1}`));
+        });
+      });
+      // lamps: one per bay centre between girder rows (and the walls), except along the
+      // transmission-assembly bay, which gets a row every 10 ft on its centre line instead
+      const yEdges = [b.Y[0], ...rows, b.Y[1]];
+      const lineY = (lineBay.Y[0] + lineBay.Y[1]) / 2;
+      for (let k = 0; k + 1 < yEdges.length; k++) {
+        const yc = (yEdges[k] + yEdges[k + 1]) / 2;
+        for (const x of dx.starts) {
+          const xc = x + lx / 2;
+          if (b === se && inside(xc, yc, lineBay)) continue;
+          push(ENV_ASSETS.lamp, inst(xc, yc));
         }
       }
-    }
-    // interior columns: X lines that are not craneway lines or end walls, Y lines that are not walls
-    const interiorX = lines.filter((x) => x !== grid.xEnd_east && x !== grid.xEnd_west && x !== cw1.X[0] && x !== cw1.X[1]);
-    for (const x of interiorX) {
-      for (const y of yLines) {
-        if (y === ySouth || y === yNorth) continue;
-        if (x > c2x0 && x < c2x1 && y > c2y0 && y < c2y1) continue;
-        push(ENV_ASSETS.column, inst(x, y));
+      if (b === se) {
+        for (let x = lineBay.X[0] + 5; x < lineBay.X[1]; x += 10) push(ENV_ASSETS.lamp, inst(x, lineY));
+        // line shafting under every girder row of the south-east block
+        rows.forEach((y, j) => {
+          dx.starts.forEach((x, i) => {
+            push(SHAFT_ASSETS.shaft, inst(x, y, 0, dx.scale));
+            // pulleys: 1-3 per segment on slots clear of the two drop hangers (at 5 and 15 ft)
+            const slots = [2.5, 8, 11, 12.5, 17.5];
+            const n = 1 + Math.floor(hash01(j, i, 1) * 3);
+            const start = Math.floor(hash01(j, i, 2) * slots.length);
+            for (let k = 0; k < n; k++) {
+              const s = slots[(start + k * 2) % slots.length] * dx.scale;
+              const px = x + s;
+              const big = hash01(j, i, k, 3) < 0.3;
+              push(big ? SHAFT_ASSETS.pulley36 : SHAFT_ASSETS.pulley24, inst(px, y));
+              if (!big && depts.some((d) => inside(px, y, d.footprint))) {
+                push(SHAFT_ASSETS.belt, inst(px, y, hash01(j, i, k, 4) < 0.5 ? 0 : 180));
+              }
+            }
+          });
+        });
+        // tarpaulins hung from the girder row north of the line, across the transmission bay
+        const tRow = rows.find((y) => y > lineY)!;
+        for (const x of divide(lineBay.X[0], lineBay.X[1]).starts) push(ENV_ASSETS.tarp, inst(x, tRow, 0, divide(lineBay.X[0], lineBay.X[1]).scale));
       }
     }
   }
 
-  // Craneway No. 1: bays along Y, centred on the craneway axis, one module south of the shop.
+  // Craneway No. 1: bays along Y, centred on the craneway axis, one module south of the shop,
+  // as far north as the west half of the shop.
+  const ySouth = Math.min(...blocks.map((b) => b.Y[0]));
+  const yNorthMax = Math.max(...blocks.map((b) => b.Y[1]));
   const cw1Axis = (cw1.X[0] + cw1.X[1]) / 2;
   const cw1Across = (cw1.X[1] - cw1.X[0]) / CRANEWAY_WIDTH_FT;
   const cw1y0 = ySouth - MODULE_FT;
-  // modelled only as far as the shop's north wall (end wall in the shell asset); beyond it is out of view
-  const cw1y1 = Math.min(cw1.Y[1], yNorth);
+  const cw1y1 = Math.min(cw1.Y[1], yNorthMax);
   const d1 = divide(cw1y0, cw1y1);
   for (const y of d1.starts) push(ENV_ASSETS.craneBay, inst(cw1Axis, y, 0, cw1Across, d1.scale));
-  // Craneway No. 2: bays along X (rotated −90°: local +Y -> plant +X, local +X -> plant −Y).
-  const cw2Axis = (c2y0 + c2y1) / 2;
-  const cw2Across = (c2y1 - c2y0) / CRANEWAY_WIDTH_FT;
-  const d2 = divide(c2x0, c2x1);
+  // Craneway No. 2 at its plan position: bays along X (rotZ −90: local +Y -> plant +X,
+  // local +X -> plant −Y), from the Craneway No. 1 column line to its plan east end.
+  const cw2Axis = (cw2.Y[0] + cw2.Y[1]) / 2;
+  const cw2Across = (cw2.Y[1] - cw2.Y[0]) / CRANEWAY_WIDTH_FT;
+  const d2 = divide(cw1.X[1], cw2.X[1]);
   for (const x of d2.starts) push(ENV_ASSETS.craneBay, inst(x, cw2Axis, -90, cw2Across, d2.scale));
 
   // Wall bays. Local frame of a wall bay: X [0, 20] along the wall, facade plane at Y = 0 facing +Y.
@@ -158,7 +249,6 @@ export function expandEnvInstances(plant: PlantLayout): InstanceSet {
     const ay = ly * w.sy;
     return inst(w.X + ax * Math.cos(t) - ay * Math.sin(t), w.Y + ax * Math.sin(t) + ay * Math.cos(t), w.rotZ, w.sx, 1, 1, w.Z + lz);
   };
-  // Sash asset origin: bottom-left corner of the opening on the facade plane; scaled with its bay.
   const sash2 = (w: Instance) => {
     let z = 0;
     for (const h of WALL2.storeys) {
@@ -174,18 +264,14 @@ export function expandEnvInstances(plant: PlantLayout): InstanceSet {
       z += h;
     });
   };
-  // Manchester wing north face, both shop halves (faces +Y, rotZ 0).
-  for (const [a, b] of [[west[0], cw1.X[0]], [cw1.X[1], east[east.length - 1]]]) {
-    wallRun(a, b, (s, sc) => inst(s, ySouth, 0, sc), ENV_ASSETS.wall2, sash2);
-  }
-  // North end wall of the shop (faces −Y, rotZ 180: local X runs west, so start at the east end).
-  for (const [a, b] of [[west[0], cw1.X[0]], [cw1.X[1], east[east.length - 1]]]) {
-    wallRun(a, b, (s, sc) => inst(s + sc * MODULE_FT, yNorth, 180, sc), ENV_ASSETS.wall2, sash2);
-  }
-  // John R building west face (faces −X, rotZ 90: local X runs north).
-  wallRun(ySouth, yNorth, (s, sc) => inst(johnR.X[0], s, 90, sc), ENV_ASSETS.wall4, sash4);
-  // Building A east strip, east face (faces +X, rotZ −90: local X runs south).
-  wallRun(ySouth, yNorth, (s, sc) => inst(west[0], s + sc * MODULE_FT, -90, sc), ENV_ASSETS.wall4, sash4);
+  // Manchester wing north face along the south edge of the west half and the south-east block (faces +Y).
+  for (const b of [west, se]) wallRun(b.X[0], b.X[1], (s, sc) => inst(s, b.Y[0], 0, sc), ENV_ASSETS.wall2, sash2);
+  // North walls of the west half and the north-east block (face −Y, rotZ 180: local X runs west).
+  for (const b of [west, ne]) wallRun(b.X[0], b.X[1], (s, sc) => inst(s + sc * MODULE_FT, b.Y[1], 180, sc), ENV_ASSETS.wall2, sash2);
+  // John R building west face (faces −X, rotZ 90: local X runs north), along the east blocks.
+  wallRun(se.Y[0], ne.Y[1], (s, sc) => inst(johnR.X[0], s, 90, sc), ENV_ASSETS.wall4, sash4);
+  // Building A east strip, east face (faces +X, rotZ −90: local X runs south), along the west half.
+  wallRun(west.Y[0], west.Y[1], (s, sc) => inst(west.X[0], s + sc * MODULE_FT, -90, sc), ENV_ASSETS.wall4, sash4);
 
   return { schema: 'instances/0.1', generatedFrom: 'world/layout/plant.json', assets: A };
 }

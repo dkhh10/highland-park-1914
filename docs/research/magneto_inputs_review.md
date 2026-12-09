@@ -445,3 +445,83 @@ were.
 6. **Lock wire before April 1913**: the bench method (`prior_bench`) is treated as wire-free too,
    since the January 1913 list already omits wire. If the pre-line baseline is meant to be 1912
    practice, that would add one lock-wire pass back for the bench only.
+
+## 12. D010 (b): one-sided working restored as the scored baseline (2026-12-09)
+
+Brief: D010 (b) withdraws D009 (d) as the scored baseline. All other D009 changes stay: items 1-2 (no lock wire, no gauge) and item 4 (MTM corrections, simultaneous motions). Method:
+- Every re-presentation of the 1913 method is charged: ops 02-05, 07-10, 13-20 one each; ops 11-12 and 21-24 two each; ops 06 and 28 four each.
+- Each station also gets one tool pick-up per tool kind (30.3 TMU) and the 1.40 s return walk.
+- Ranges: x0.8-1.3 on everything except the run-downs, which take x0.75-1.7.
+- Grouping: the D007 (a) rule, contiguous stations that minimise the largest station time.
+- Tie rule: keep the committed grouping if it attains the minimum. Otherwise take, among the minimisers, the grouping whose station times sorted from largest down are smallest in order (lexicographic minimax).
+  Honest note: I fixed this rule after I had listed the tied groupings, though before any run and with no output in view. It keeps the 14-station ids and contents that D010 and the QA notes refer to, and nothing simulated was compared.
+  The other 14-station minimisers have sums of 406.7 to 408.9 s.
+
+Script: `docs/research/d010_scripts/regroup.py` and `apply.py`, which work on exact TMU. On the D009 both-sides case they reproduce 13 of the 14 committed station values. st06 comes out 23.1 s against the committed 23.0 s, and a few ranges differ by 0.1 s. These are rounding differences in the unrecovered D009 script. The both-sides table is kept as committed, not recomputed.
+
+No output figure, score or target was used to size any value here.
+
+### 14 stations (`magneto.B.st01`-`st14`): grouping unchanged
+
+The committed grouping attains the one-sided minimum of the largest station: 36.3 s at st11, with 37 groupings tied.
+
+| St | Ops | Re-presentations | Tools | One side s | Range s | Both sides s (sensitivity) |
+|---|---|---|---|---|---|---|
+| 1 | op01, op02 | 1 | - | 29.4 | 23.5-38.2 | 28.4 |
+| 2 | op03 | 1 | - | 24.1 | 19.3-31.4 | 23.2 |
+| 3 | op04 | 1 | - | 24.1 | 19.3-31.4 | 23.2 |
+| 4 | op05 | 1 | - | 24.1 | 19.3-31.4 | 23.2 |
+| 5 | op06, op07, op08 | 6 | driver | 33.4 | 25.7-51.6 | 29.4 |
+| 6 | op09, op10 | 2 | driver | 25.0 | 19.0-40.8 | 23 |
+| 7 | op11 | 2 | - | 19.3 | 15.4-25.1 | 17.3 |
+| 8 | op12 | 2 | - | 19.3 | 15.4-25.1 | 17.3 |
+| 9 | op13, op14 | 2 | - | 36.2 | 28.9-47.0 | 34.2 |
+| 10 | op15, op16 | 2 | - | 36.2 | 28.9-47.0 | 34.2 |
+| 11 | op17, op18, op19 | 3 | driver | 36.3 | 27.5-59.5 | 34.3 |
+| 12 | op20, op21 | 3 | driver, wrench | 30.7 | 24.0-44.0 | 28.7 |
+| 13 | op22, op23 | 4 | wrench | 34.1 | 27.3-44.3 | 32.1 |
+| 14 | op24, op28, op29 | 6 | wrench | 35.6 | 28.5-46.3 | 31.6 |
+
+Sum **407.8 s** (range 322-563). The D009 both-sides sum was 380.0 s.
+
+### 18 stations (`magneto.B_early.station.s01`-`s18`): regrouped
+
+With one-sided content the D009 grouping gives a largest station of 33.4 s (op06+07+08). The minimum is 31.7 s, so the rule regroups.
+Two groupings attain 31.7 s. They differ only at the end: `op24 | op28+op29` against `op24+op28 | op29`. The tie rule picks the first.
+
+| St | Ops | Re-presentations | Tools | One side s | Range s | D009 both sides s (old grouping) |
+|---|---|---|---|---|---|---|
+| s01 | op01, op02 | 1 | - | 29.4 | 23.5-38.2 | 28.4 |
+| s02 | op03 | 1 | - | 24.1 | 19.3-31.4 | 23.2 |
+| s03 | op04 | 1 | - | 24.1 | 19.3-31.4 | 23.2 |
+| s04 | op05 | 1 | - | 24.1 | 19.3-31.4 | 23.2 |
+| s05 | op06, op07 | 5 | driver | 22.1 | 17.1-32.8 | 29.4 |
+| s06 | op08, op09 | 2 | driver | 25.0 | 19.0-40.8 | 23 |
+| s07 | op10, op11 | 3 | driver | 31.7 | 24.8-45.3 | 17.3 |
+| s08 | op12 | 2 | - | 19.3 | 15.4-25.1 | 17.3 |
+| s09 | op13 | 1 | - | 18.8 | 15.0-24.4 | 17.8 |
+| s10 | op14 | 1 | - | 18.8 | 15.0-24.4 | 17.8 |
+| s11 | op15 | 1 | - | 18.8 | 15.0-24.4 | 17.8 |
+| s12 | op16, op17 | 2 | driver | 31.2 | 24.4-44.6 | 30.2 |
+| s13 | op18, op19 | 2 | driver | 25.0 | 19.0-40.8 | 24 |
+| s14 | op20, op21 | 3 | driver, wrench | 30.7 | 24.0-44.0 | 28.7 |
+| s15 | op22 | 2 | wrench | 18.3 | 14.6-23.8 | 16.3 |
+| s16 | op23 | 2 | wrench | 18.3 | 14.6-23.8 | 16.3 |
+| s17 | op24 | 2 | wrench | 18.3 | 14.6-23.8 | 16.3 |
+| s18 | op28, op29 | 4 | - | 18.7 | 15.0-24.3 | 16.7 |
+
+Sum **416.7 s** (sum of rounded values; unrounded 416.71, range 329-575). The D009 both-sides sum was 386.8 s.
+
+### Files changed
+
+`sim/params/magneto_B.json`:
+- `magneto.B.workers.side_of_line` changes to `one_side`.
+- `side_14` and `side_18` are all 1.
+- `grouping_18` is the new grouping above. `grouping_14` keeps its value with new notes.
+- The values and notes of the st01-st14, op_all and s01-s18 entries, and `work_content_total_s`.
+- The notes of `max_effective_men`, the gaps entry on sides, and the `crew.total` notes (leak phrase removed, D010 e).
+
+`sim/params/sensitivity/magneto_B_bothsides.json`:
+- This is the complete D009 table with the same ids, a `status` header and the same leak fix.
+- It sits in a subfolder because check 7 (b) indexes every `*.json` in `sim/params/` together and rejects duplicate ids. The chief architect accepted this path.
+- A scenario loads it instead of `magneto_B.json`, never together with it.

@@ -1,0 +1,361 @@
+{
+ "schema": "char-variants/0.1",
+ "generator": "world/blender/char_style.py",
+ "reference": "world/src/workerVariant.ts implements decode(); keep both in step",
+ "regions": [
+  "skin_head",
+  "skin_hands",
+  "forearm_lower",
+  "torso_upper",
+  "sleeve_upper",
+  "trousers",
+  "boots",
+  "hair",
+  "cap",
+  "apron",
+  "waistcoat",
+  "moustache",
+  "neck",
+  "overall_bib",
+  "eyes",
+  "cap_band"
+ ],
+ "pieces": [
+  "body",
+  "face_detail",
+  "cuff_roll",
+  "apron_long",
+  "apron_half",
+  "waistcoat",
+  "overall_bib",
+  "jacket_hem",
+  "cap_flat",
+  "cap_knit",
+  "hat_bowler",
+  "moustache"
+ ],
+ "shader": "region = floor(TEXCOORD_0.x * 16); piece = TEXCOORD_1.y; a vertex whose piece bit is not set in the worker's piece mask is moved outside the clip volume (all its triangles are culled). Colours are sRGB hex; convert to linear.",
+ "hash": "u(field) = fmix32(fnv1a32(utf8(workerId)) XOR (((fieldIndex + 1) * 0x9E3779B9) mod 2^32)) / 2^32; fnv1a32 offset 0x811C9DC5, prime 0x01000193; fmix32 = MurmurHash3 finaliser (h ^= h>>>16; h = imul(h, 0x85EBCA6B); h ^= h>>>13; h = imul(h, 0xC2B2AE35); h ^= h>>>16). pick(u, list) walks the cumulative normalised weights and returns the first entry with u < cumulative.",
+ "fields": [
+  "body",
+  "outfit",
+  "shirt",
+  "trousers",
+  "apron",
+  "headwear",
+  "capColour",
+  "skin",
+  "hair",
+  "moustache",
+  "jacket",
+  "waistcoat"
+ ],
+ "bodies": [
+  [
+   "b1",
+   0.34
+  ],
+  [
+   "b2",
+   0.18
+  ],
+  [
+   "b3",
+   0.18
+  ],
+  [
+   "b4",
+   0.12
+  ],
+  [
+   "b5",
+   0.18
+  ]
+ ],
+ "outfits": [
+  {
+   "id": "shirt_apron",
+   "weight": 0.25,
+   "pieces": [
+    "apron_long",
+    "cuff_roll"
+   ],
+   "shirt": "light",
+   "rolled": true,
+   "note": "R003: light collarless shirt, sleeves rolled, long canvas apron, dark trousers"
+  },
+  {
+   "id": "waistcoat_apron",
+   "weight": 0.18,
+   "pieces": [
+    "waistcoat",
+    "apron_half"
+   ],
+   "shirt": "light",
+   "rolled": false,
+   "note": "R001 centre: dark waistcoat over a light long-sleeved shirt, waist apron"
+  },
+  {
+   "id": "stripe_bib_apron",
+   "weight": 0.12,
+   "pieces": [
+    "apron_long"
+   ],
+   "shirt": "stripe",
+   "rolled": false,
+   "note": "R001 foreground: striped shirt, white bib apron"
+  },
+  {
+   "id": "overalls",
+   "weight": 0.13,
+   "pieces": [
+    "overall_bib",
+    "cuff_roll"
+   ],
+   "shirt": "light",
+   "rolled": true,
+   "note": "R053: bib overalls over a light shirt"
+  },
+  {
+   "id": "jacket",
+   "weight": 0.15,
+   "pieces": [
+    "jacket_hem"
+   ],
+   "shirt": "jacket",
+   "rolled": false,
+   "note": "R001 left and far right: dark work jacket"
+  },
+  {
+   "id": "waistcoat_rolled",
+   "weight": 0.17,
+   "pieces": [
+    "waistcoat",
+    "cuff_roll"
+   ],
+   "shirt": "light",
+   "rolled": true,
+   "note": "R001/R053: shirt and waistcoat, sleeves rolled, no apron"
+  }
+ ],
+ "headwear": [
+  [
+   "cap_flat",
+   0.68
+  ],
+  [
+   "cap_knit",
+   0.07
+  ],
+  [
+   "hat_bowler",
+   0.08
+  ],
+  [
+   "none",
+   0.17
+  ]
+ ],
+ "moustacheProbability": 0.4,
+ "palettes": {
+  "skin": [
+   [
+    "#e6b899",
+    3
+   ],
+   [
+    "#d8a582",
+    4
+   ],
+   [
+    "#c88f6c",
+    4
+   ],
+   [
+    "#b47c5a",
+    3
+   ],
+   [
+    "#8f5c3e",
+    1.2
+   ],
+   [
+    "#603d29",
+    0.6
+   ]
+  ],
+  "hair": [
+   [
+    "#1b1512",
+    4
+   ],
+   [
+    "#2d211a",
+    4
+   ],
+   [
+    "#46321f",
+    3
+   ],
+   [
+    "#6a4e34",
+    1.5
+   ],
+   [
+    "#8b857c",
+    1.2
+   ]
+  ],
+  "shirtLight": [
+   [
+    "#dcd8cc",
+    4
+   ],
+   [
+    "#cfccc2",
+    3
+   ],
+   [
+    "#bcc2c6",
+    2
+   ],
+   [
+    "#d6cdb5",
+    2
+   ]
+  ],
+  "shirtStripe": [
+   [
+    "#8d939a",
+    2
+   ],
+   [
+    "#7f858c",
+    1
+   ]
+  ],
+  "trousers": [
+   [
+    "#2e2c29",
+    4
+   ],
+   [
+    "#3b3631",
+    3
+   ],
+   [
+    "#2a2e35",
+    2
+   ],
+   [
+    "#45403a",
+    1
+   ]
+  ],
+  "denim": [
+   [
+    "#2b3441",
+    3
+   ],
+   [
+    "#38404c",
+    2
+   ],
+   [
+    "#252a30",
+    1
+   ]
+  ],
+  "jacket": [
+   [
+    "#33302b",
+    3
+   ],
+   [
+    "#3e3a33",
+    2
+   ],
+   [
+    "#2a2a2c",
+    2
+   ],
+   [
+    "#4a4338",
+    1
+   ]
+  ],
+  "waistcoat": [
+   [
+    "#26241f",
+    3
+   ],
+   [
+    "#34302a",
+    2
+   ],
+   [
+    "#2b2a2e",
+    1
+   ]
+  ],
+  "apron": [
+   [
+    "#d9d2bf",
+    3
+   ],
+   [
+    "#c4bba6",
+    3
+   ],
+   [
+    "#a9a08c",
+    2
+   ]
+  ],
+  "cap": [
+   [
+    "#3a3631",
+    3
+   ],
+   [
+    "#2b2926",
+    3
+   ],
+   [
+    "#4b4338",
+    2
+   ],
+   [
+    "#5a564e",
+    1.5
+   ]
+  ],
+  "knit": [
+   [
+    "#2e2b28",
+    2
+   ],
+   [
+    "#45403a",
+    1
+   ]
+  ],
+  "bowler": [
+   [
+    "#1c1b1a",
+    1
+   ]
+  ],
+  "boots": "#1f1813",
+  "eyes": "#2b1e18"
+ },
+ "rules": [
+  "shirt palette: shirtStripe if outfit.shirt == 'stripe' else shirtLight",
+  "trousers palette: denim if outfit == 'overalls' else trousers",
+  "capColour palette by headwear: cap_flat->cap, cap_knit->knit, hat_bowler->bowler, none->cap (unused)",
+  "torso colour = jacket if outfit.shirt == 'jacket' else shirt",
+  "forearm_lower = skin if outfit.rolled else torso colour",
+  "cap_band = #121110 for hat_bowler, else capColour; overall_bib = trousers; moustache = hair",
+  "pieces = body, face_detail, outfit.pieces, headwear (unless none), moustache (if u < p)"
+ ]
+}

@@ -1,0 +1,166 @@
+"""Worker appearance tables and the worker-id -> appearance rule.
+
+Pure Python (no bpy). The same tables are written to assets/char/char.worker.variants.json
+and implemented in world/src/workerVariant.ts; tests compare the two.
+
+Photo basis (docs/reference/photo_index.md): R001 (1913 magneto line: eight-piece flat caps,
+one knitted cap, striped shirt under a white bib apron, dark waistcoat over a light long-sleeved
+shirt, dark work jackets, one man with spectacles), R003 (1914: long light aprons over dark
+trousers, light shirts with rolled sleeves, caps and bare heads), R053/R054 (1915-17 shift
+change: flat caps, bowlers, boaters, white shirts, waistcoats, overalls). Colours are estimates
+(the photographs are black and white); they are chosen as plausible dyed cotton, wool and canvas
+of the period and are marked as such in the manifest.
+"""
+
+REGIONS_N = 16
+
+SKIN = [  # estimate: range for a largely European-born workforce; darkest tones rare
+    ("#e6b899", 3), ("#d8a582", 4), ("#c88f6c", 4), ("#b47c5a", 3), ("#8f5c3e", 1.2), ("#603d29", 0.6)]
+HAIR = [("#1b1512", 4), ("#2d211a", 4), ("#46321f", 3), ("#6a4e34", 1.5), ("#8b857c", 1.2)]
+SHIRT_LIGHT = [("#dcd8cc", 4), ("#cfccc2", 3), ("#bcc2c6", 2), ("#d6cdb5", 2)]   # white, off-white, chambray, unbleached
+SHIRT_STRIPE = [("#8d939a", 2), ("#7f858c", 1)]                                 # pinstripe reads mid grey at distance
+TROUSERS = [("#2e2c29", 4), ("#3b3631", 3), ("#2a2e35", 2), ("#45403a", 1)]
+DENIM = [("#2b3441", 3), ("#38404c", 2), ("#252a30", 1)]
+JACKET = [("#33302b", 3), ("#3e3a33", 2), ("#2a2a2c", 2), ("#4a4338", 1)]
+WAISTCOAT = [("#26241f", 3), ("#34302a", 2), ("#2b2a2e", 1)]
+APRON = [("#d9d2bf", 3), ("#c4bba6", 3), ("#a9a08c", 2)]                         # canvas, worn canvas, dirty
+CAP = [("#3a3631", 3), ("#2b2926", 3), ("#4b4338", 2), ("#5a564e", 1.5)]
+KNIT = [("#2e2b28", 2), ("#45403a", 1)]
+BOWLER = [("#1c1b1a", 1)]
+BOOTS = "#1f1813"
+EYES = "#2b1e18"
+
+OUTFITS = [
+    # id, weight, pieces, region colour sources, rolled sleeves
+    dict(id="shirt_apron", weight=0.25, pieces=["apron_long", "cuff_roll"], shirt="light", rolled=True,
+         note="R003: light collarless shirt, sleeves rolled, long canvas apron, dark trousers"),
+    dict(id="waistcoat_apron", weight=0.18, pieces=["waistcoat", "apron_half"], shirt="light", rolled=False,
+         note="R001 centre: dark waistcoat over a light long-sleeved shirt, waist apron"),
+    dict(id="stripe_bib_apron", weight=0.12, pieces=["apron_long"], shirt="stripe", rolled=False,
+         note="R001 foreground: striped shirt, white bib apron"),
+    dict(id="overalls", weight=0.13, pieces=["overall_bib", "cuff_roll"], shirt="light", rolled=True,
+         note="R053: bib overalls over a light shirt"),
+    dict(id="jacket", weight=0.15, pieces=["jacket_hem"], shirt="jacket", rolled=False,
+         note="R001 left and far right: dark work jacket"),
+    dict(id="waistcoat_rolled", weight=0.17, pieces=["waistcoat", "cuff_roll"], shirt="light", rolled=True,
+         note="R001/R053: shirt and waistcoat, sleeves rolled, no apron"),
+]
+HEADWEAR = [("cap_flat", 0.68), ("cap_knit", 0.07), ("hat_bowler", 0.08), ("none", 0.17)]
+MOUSTACHE_P = 0.40
+
+BODY_IDS = ["b1", "b2", "b3", "b4", "b5"]
+BODY_WEIGHTS = [0.34, 0.18, 0.18, 0.12, 0.18]
+
+# field order is part of the rule: never reorder, only append
+FIELDS = ["body", "outfit", "shirt", "trousers", "apron", "headwear", "capColour", "skin", "hair",
+          "moustache", "jacket", "waistcoat"]
+
+
+def fnv1a32(s):
+    h = 0x811C9DC5
+    for b in s.encode("utf-8"):
+        h ^= b
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    return h
+
+
+def fmix32(h):
+    h ^= h >> 16
+    h = (h * 0x85EBCA6B) & 0xFFFFFFFF
+    h ^= h >> 13
+    h = (h * 0xC2B2AE35) & 0xFFFFFFFF
+    h ^= h >> 16
+    return h
+
+
+def unit(worker_id, field):
+    """Uniform number in [0, 1) for one field of one worker."""
+    i = FIELDS.index(field)
+    h = fmix32(fnv1a32(worker_id) ^ ((i + 1) * 0x9E3779B9 & 0xFFFFFFFF))
+    return h / 4294967296.0
+
+
+def pick(u, weighted):
+    tot = sum(w for _, w in weighted)
+    acc = 0.0
+    for v, w in weighted:
+        acc += w / tot
+        if u < acc:
+            return v
+    return weighted[-1][0]
+
+
+def decode(worker_id):
+    """Appearance of a worker from his id (stable across runs and states)."""
+    body = pick(unit(worker_id, "body"), list(zip(BODY_IDS, BODY_WEIGHTS)))
+    outfit = pick(unit(worker_id, "outfit"), [(o["id"], o["weight"]) for o in OUTFITS])
+    o = next(x for x in OUTFITS if x["id"] == outfit)
+    head = pick(unit(worker_id, "headwear"), HEADWEAR)
+    skin = pick(unit(worker_id, "skin"), SKIN)
+    hair = pick(unit(worker_id, "hair"), HAIR)
+    shirt = pick(unit(worker_id, "shirt"), SHIRT_STRIPE if o["shirt"] == "stripe" else SHIRT_LIGHT)
+    trousers = pick(unit(worker_id, "trousers"), DENIM if outfit == "overalls" else TROUSERS)
+    apron = pick(unit(worker_id, "apron"), APRON)
+    jacket = pick(unit(worker_id, "jacket"), JACKET)
+    waistcoat = pick(unit(worker_id, "waistcoat"), WAISTCOAT)
+    capc = pick(unit(worker_id, "capColour"), {"cap_flat": CAP, "cap_knit": KNIT, "hat_bowler": BOWLER,
+                                                 "none": CAP}[head])
+    must = unit(worker_id, "moustache") < MOUSTACHE_P
+    torso = jacket if o["shirt"] == "jacket" else shirt
+    colours = {
+        "skin_head": skin, "skin_hands": skin, "neck": skin,
+        "forearm_lower": skin if o["rolled"] else torso,
+        "torso_upper": torso, "sleeve_upper": torso,
+        "trousers": trousers, "boots": BOOTS, "hair": hair, "moustache": hair,
+        "cap": capc, "cap_band": capc if head != "hat_bowler" else "#121110",
+        "apron": apron, "waistcoat": waistcoat, "overall_bib": trousers, "eyes": EYES,
+    }
+    pieces = ["body", "face_detail"] + list(o["pieces"])
+    if head != "none":
+        pieces.append(head)
+    if must:
+        pieces.append("moustache")
+    return dict(id=worker_id, body=body, outfit=outfit, headwear=head, moustache=must,
+                pieces=pieces, colours=colours)
+
+
+def default_style():
+    """Fixed appearance baked into COLOR_0 for stand-alone viewing (shirt, apron, flat cap)."""
+    o = OUTFITS[0]
+    skin = SKIN[1][0]
+    colours = {
+        "skin_head": skin, "skin_hands": skin, "neck": skin, "forearm_lower": skin,
+        "torso_upper": SHIRT_LIGHT[0][0], "sleeve_upper": SHIRT_LIGHT[0][0], "trousers": TROUSERS[0][0],
+        "boots": BOOTS, "hair": HAIR[1][0], "moustache": HAIR[1][0], "cap": CAP[0][0], "cap_band": CAP[0][0],
+        "apron": APRON[0][0], "waistcoat": WAISTCOAT[0][0], "overall_bib": DENIM[0][0], "eyes": EYES,
+    }
+    return dict(id="default", body=None, outfit=o["id"], headwear="cap_flat", moustache=True,
+                pieces=["body", "face_detail"] + o["pieces"] + ["cap_flat", "moustache"], colours=colours)
+
+
+def tables():
+    """Everything the frontend needs to implement decode() itself."""
+    return dict(
+        hash=("u(field) = fmix32(fnv1a32(utf8(workerId)) XOR (((fieldIndex + 1) * 0x9E3779B9) mod 2^32)) / 2^32; "
+              "fnv1a32 offset 0x811C9DC5, prime 0x01000193; fmix32 = MurmurHash3 finaliser "
+              "(h ^= h>>>16; h = imul(h, 0x85EBCA6B); h ^= h>>>13; h = imul(h, 0xC2B2AE35); h ^= h>>>16). "
+              "pick(u, list) walks the cumulative normalised weights and returns the first entry with u < cumulative."),
+        fields=FIELDS, bodies=[list(x) for x in zip(BODY_IDS, BODY_WEIGHTS)],
+        outfits=OUTFITS, headwear=HEADWEAR, moustacheProbability=MOUSTACHE_P,
+        palettes=dict(skin=SKIN, hair=HAIR, shirtLight=SHIRT_LIGHT, shirtStripe=SHIRT_STRIPE, trousers=TROUSERS,
+                      denim=DENIM, jacket=JACKET, waistcoat=WAISTCOAT, apron=APRON, cap=CAP, knit=KNIT,
+                      bowler=BOWLER, boots=BOOTS, eyes=EYES),
+        rules=["shirt palette: shirtStripe if outfit.shirt == 'stripe' else shirtLight",
+               "trousers palette: denim if outfit == 'overalls' else trousers",
+               "capColour palette by headwear: cap_flat->cap, cap_knit->knit, hat_bowler->bowler, none->cap (unused)",
+               "torso colour = jacket if outfit.shirt == 'jacket' else shirt",
+               "forearm_lower = skin if outfit.rolled else torso colour",
+               "cap_band = #121110 for hat_bowler, else capColour; overall_bib = trousers; moustache = hair",
+               "pieces = body, face_detail, outfit.pieces, headwear (unless none), moustache (if u < p)"],
+    )
+
+
+def hex_to_linear(h):
+    h = h.lstrip("#")
+    c = [int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)

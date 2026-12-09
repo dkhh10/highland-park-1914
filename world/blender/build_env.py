@@ -1,17 +1,20 @@
 """
 Headless Blender build of the slice-1 environment (machine shop, south-east sawtooth block and
-surroundings). Reproducible: geometry is generated from numbers in this file that mirror
-world/layout/plant.json (structure.bldg.shop etc.) and placed from
+surroundings) and of the line shafting (mach.shafting.*). Reproducible: geometry is generated
+from numbers read from world/layout/plant.json (structure.bldg.shop etc.) and placed from
 assets/env/src/env_instances.json (written by world/tools/expand_instances.ts).
 
 Run from the repository root:
     npx tsx world/tools/expand_instances.ts
-    blender -b --factory-startup -P world/blender/build_env.py -- [--no-render] [--engine eevee|cycles]
+    blender -b --factory-startup -P world/blender/build_env.py -- [--no-render] [--engine eevee|cycles] [--samples N] [--only R001,R004]
     npx tsx world/tools/pack_env.ts
 
 Outputs:
-    assets/env/src/<assetId>.glb   raw exports (git-ignored; packed by pack_env.ts)
-    renders/dev/env/*.png          verification renders and side-by-sides with the photos
+    assets/env/src/<assetId>.glb, assets/mach/src/<assetId>.glb   raw exports (git-ignored; packed by pack_env.ts)
+    renders/dev/env/*.png          verification renders and side-by-sides with the photos; the
+                                   matched-camera views load the magneto line from
+                                   world/layout/magneto_<state>.json and the shipped
+                                   assets/mach, assets/part, assets/prop files (render_line.py)
 
 Units: geometry is written in plant feet (local asset frame: +X east, +Y north, +Z up) and
 converted to metres here; the glTF exporter turns Blender Z-up into glTF Y-up, which gives
@@ -30,9 +33,12 @@ FT = 0.3048
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ROOT = os.getcwd()
 RAW_DIR = os.path.join(ROOT, "assets/env/src")
+RAW_DIR_MACH = os.path.join(ROOT, "assets/mach/src")
 RENDER_DIR = os.path.join(ROOT, "renders/dev/env")
 DO_RENDER = "--no-render" not in ARGS
 ENGINE = ARGS[ARGS.index("--engine") + 1] if "--engine" in ARGS else "cycles"
+SAMPLES = int(ARGS[ARGS.index("--samples") + 1]) if "--samples" in ARGS else 24
+ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else None
 
 PLANT = json.load(open(os.path.join(ROOT, "world/layout/plant.json")))
 SHOP = PLANT["structure"]["bldg.shop"]
@@ -47,41 +53,74 @@ def ft(v):
 # ---- structural numbers (from plant.json; see provenance there) -------------------------
 ROOF = SHOP["roof"]
 PITCH = ft(ROOF["toothPitch"])                       # 20 ft
-VALLEY = ft(ROOF["valleyHeight"])                    # 18 ft (top of valley truss)
-RISE = ft(ROOF["ridgeRise"])                         # 9 ft
+VALLEY = ft(ROOF["valleyHeight"])                    # 13 ft (gutter line)
+RIDGE_Z = ft(ROOF["ridgeHeight"])                    # 20 ft
+RISE = RIDGE_Z - VALLEY                              # 7 ft
 GLAZE_DEG = ROOF["glazingSlope"]["deg"]              # 70 deg
 PANE_W = ft(ROOF["glazing"]["paneWidth"])            # 20 in
 PANE_H = ft(ROOF["glazing"]["paneHeight"])           # 24 in
-COL_D = ft(SHOP["column"]["diameter"])               # 10 in
-TRUSS_DEPTH = ft(SHOP["valleyTruss"]["depth"])       # 4 ft
-TRUSS_PANEL = ft(SHOP["valleyTruss"]["panel"])       # 10 ft
+COL_D = ft(SHOP["column"]["diameter"])               # 8 in
+BRACE_LEG = ft(SHOP["column"]["kneeBrace"]["leg"])   # 3 ft
+BRACE_SEC = ft(SHOP["column"]["kneeBrace"]["section"])  # 3 in
+G_UNDER = ft(SHOP["girder"]["underside"])            # 10 ft
+G_DEPTH = ft(SHOP["girder"]["depth"])                # 18 in
+G_FLANGE = ft(SHOP["girder"]["flangeWidth"])         # 7 in
+G_TOP = G_UNDER + G_DEPTH                            # 11.5 ft
+VB_DEPTH = ft(SHOP["valleyBeam"]["depth"])           # 10 in
+SH = SHOP["lineShafting"]["layout"]
+SHAFT_Z = ft(SH["shaftHeight"])                      # 9 ft
+SHAFT_R = ft(SH["shaftDiameter"]) / 2                # 2 7/16 in shaft
+HANGER_STEP = ft(SH["hangerSpacing"])                # 10 ft
+BELT_W = ft(SH["beltWidth"])                         # 3 in
+LAMP_D = ft(SHOP["lighting"]["diameter"])            # 18 in
+LAMP_BOTTOM = ft(SHOP["lighting"]["bottomHeight"])   # 8 ft
+TARP_BOTTOM = ft(SHOP["tarpaulins"]["bottomHeight"])  # 6.5 ft
+TARP_W = ft(SHOP["tarpaulins"]["width"])             # 20 ft
+MARK = SHOP["markings"]["band"]
+MARK_Z0 = ft(MARK["bottom"])                         # 6 ft
+MARK_H = ft(MARK["height"])                          # 1.5 ft
 CW = PLANT["structure"]["bldg.craneway1"]
 CW_RAIL = ft(CW["craneRailHeight"])                  # 30 ft
 CW_EAVES = ft(CW["eavesHeight"])                     # 42 ft
 CW_RIDGE = ft(CW["ridgeHeight"])                     # 52 ft
 CW_WIDTH = 56.0                                      # = CRANEWAY_WIDTH_FT in instances.ts
-RIDGE_Z = VALLEY + RISE
 RIDGE_Y = PITCH - RISE / math.tan(math.radians(GLAZE_DEG))
+BLOCKS = {b["id"]: b for b in SHOP["blocks"]}
+
+
+def bld(i):
+    return next(b for b in PLANT["buildings"] if b["id"] == i)["footprint"]
+
 
 # ---- materials (first pass; the lighting and materials agent refines) -------------------
+# name: (base colour linear RGB, roughness, metallic, alpha, double-sided)
+# Double-sided only for open sheet surfaces (glass, cloth): world_scene.md §12.
 MATS = {
-    # name: (base colour linear RGB, roughness, metallic, alpha)
-    "mat.env.wood_floor": ((0.20, 0.135, 0.08), 0.75, 0.0, 1.0),
-    "mat.env.steel_dark": ((0.075, 0.075, 0.07), 0.55, 0.0, 1.0),
-    "mat.env.deck_paint": ((0.50, 0.49, 0.45), 0.85, 0.0, 1.0),
-    "mat.env.roofing": ((0.04, 0.04, 0.04), 0.95, 0.0, 1.0),
-    "mat.env.glass_wired": ((0.80, 0.83, 0.80), 0.35, 0.0, 0.45),
-    "mat.env.glass_window": ((0.70, 0.75, 0.75), 0.10, 0.0, 0.25),
-    "mat.env.brick": ((0.30, 0.13, 0.085), 0.85, 0.0, 1.0),
-    "mat.env.concrete": ((0.48, 0.46, 0.42), 0.90, 0.0, 1.0),
-    "mat.env.interior_dark": ((0.02, 0.02, 0.02), 1.0, 0.0, 1.0),
-    "mat.env.steel_rail": ((0.18, 0.17, 0.16), 0.45, 0.6, 1.0),
+    "mat.env.wood_plank": ((0.20, 0.135, 0.08), 0.75, 0.0, 1.0, False),
+    "mat.env.wood_block": ((0.16, 0.11, 0.07), 0.85, 0.0, 1.0, False),
+    "mat.env.steel_dark": ((0.075, 0.075, 0.07), 0.55, 0.0, 1.0, False),
+    "mat.env.deck_paint": ((0.58, 0.57, 0.53), 0.85, 0.0, 1.0, False),
+    "mat.env.roofing": ((0.04, 0.04, 0.04), 0.95, 0.0, 1.0, False),
+    "mat.env.glass_wired": ((0.80, 0.83, 0.80), 0.35, 0.0, 0.45, True),
+    "mat.env.glass_window": ((0.70, 0.75, 0.75), 0.10, 0.0, 0.25, True),
+    "mat.env.brick": ((0.30, 0.13, 0.085), 0.85, 0.0, 1.0, False),
+    "mat.env.concrete": ((0.48, 0.46, 0.42), 0.90, 0.0, 1.0, False),
+    "mat.env.interior_dark": ((0.02, 0.02, 0.02), 1.0, 0.0, 1.0, False),
+    "mat.env.steel_rail": ((0.18, 0.17, 0.16), 0.45, 0.6, 1.0, False),
+    "mat.env.paint_white": ((0.70, 0.69, 0.64), 0.8, 0.0, 1.0, False),
+    "mat.env.enamel_dome": ((0.62, 0.62, 0.58), 0.3, 0.0, 1.0, False),
+    "mat.env.lamp_glass": ((0.85, 0.82, 0.70), 0.2, 0.0, 1.0, False),
+    "mat.env.cord": ((0.03, 0.03, 0.03), 0.8, 0.0, 1.0, False),
+    "mat.env.canvas": ((0.42, 0.40, 0.34), 0.95, 0.0, 1.0, True),
+    "mat.mach.steel_shaft": ((0.25, 0.24, 0.22), 0.4, 0.8, 1.0, False),
+    "mat.mach.iron_cast": ((0.09, 0.09, 0.085), 0.6, 0.2, 1.0, False),
+    "mat.mach.belt_leather": ((0.12, 0.07, 0.04), 0.7, 0.0, 1.0, False),
 }
 
 
 def make_materials():
     out = {}
-    for name, (col, rough, metal, alpha) in MATS.items():
+    for name, (col, rough, metal, alpha, double) in MATS.items():
         m = bpy.data.materials.get(name) or bpy.data.materials.new(name)
         try:
             m.use_nodes = True
@@ -93,9 +132,8 @@ def make_materials():
         bsdf.inputs["Metallic"].default_value = metal
         bsdf.inputs["Alpha"].default_value = alpha
         m.diffuse_color = (*col, alpha)
-        # double-sided everywhere for now (glTF doubleSided): procedural quads (glass, floor,
-        # cards) are open surfaces; the materials agent may switch solids to single-sided.
-        m.use_backface_culling = False
+        # glTF doubleSided follows use_backface_culling
+        m.use_backface_culling = not double
         if alpha < 1.0:
             try:
                 m.surface_render_method = "BLENDED"
@@ -171,7 +209,8 @@ class MB:
         for i in range(n):
             j = (i + 1) % n
             (y0, z0), (y1, z1) = prof[i], prof[j]
-            self.face([(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1)], mats[i])
+            # (pass one wound these inward; reversed so the closed prism faces outward)
+            self.face([(x0, y1, z1), (x1, y1, z1), (x1, y0, z0), (x0, y0, z0)], mats[i])
         self.face([(x0, y, z) for (y, z) in reversed(prof)], mats[-1])
         self.face([(x1, y, z) for (y, z) in prof], mats[-1])
 
@@ -244,19 +283,115 @@ def lightmap_unwrap(ob):
     ob.select_set(False)
 
 
+# ---- extra primitives -------------------------------------------------------------------
+def _frame(p0, p1):
+    a = Vector(p1) - Vector(p0)
+    L = a.length
+    a.normalize()
+    ref = Vector((0, 0, 1)) if abs(a.z) < 0.9 else Vector((1, 0, 0))
+    s = a.cross(ref).normalized()
+    u = s.cross(a).normalized()
+    return a, s, u, L
+
+
+def cyl_axis(mb, p0, p1, r, n, mat, caps=True):
+    """Closed cylinder of radius r from p0 to p1 (outward normals)."""
+    a, s, u, L = _frame(p0, p1)
+    P0, P1 = Vector(p0), Vector(p1)
+    ring = lambda c: [c + (s * math.cos(2 * math.pi * k / n) + u * math.sin(2 * math.pi * k / n)) * r for k in range(n)]
+    lo, hi = ring(P0), ring(P1)
+    for k in range(n):
+        j = (k + 1) % n
+        mb.face([lo[k], lo[j], hi[j], hi[k]][::-1] if _cw(a, s, u) else [lo[k], lo[j], hi[j], hi[k]], mat)
+    if caps:
+        mb.face(lo if _cw(a, s, u) else list(reversed(lo)), mat)
+        mb.face(list(reversed(hi)) if _cw(a, s, u) else hi, mat)
+
+
+def _cw(a, s, u):
+    # ring runs s -> u; outward normal of side faces is (t x a) with t the ring tangent; for
+    # a right-handed (s, u, a) frame the face order lo k, lo j, hi j is outward.
+    return s.cross(u).dot(a) < 0
+
+
+def tube(mb, p0, p1, ro, ri, n, mat):
+    """Closed annular tube (pulley rim, band): outer and inner walls and two annulus ends."""
+    a, s, u, L = _frame(p0, p1)
+    P0, P1 = Vector(p0), Vector(p1)
+    flip = _cw(a, s, u)
+    ring = lambda c, r: [c + (s * math.cos(2 * math.pi * k / n) + u * math.sin(2 * math.pi * k / n)) * r for k in range(n)]
+    o0, o1, i0, i1 = ring(P0, ro), ring(P1, ro), ring(P0, ri), ring(P1, ri)
+    for k in range(n):
+        j = (k + 1) % n
+        q = [o0[k], o0[j], o1[j], o1[k]]
+        mb.face(q[::-1] if flip else q, mat)                       # outer wall
+        q = [i0[k], i0[j], i1[j], i1[k]]
+        mb.face(q if flip else q[::-1], mat)                       # inner wall (faces the axis)
+        q = [o0[k], i0[k], i0[j], o0[j]]
+        mb.face(q[::-1] if flip else q, mat)                       # end at p0
+        q = [o1[k], o1[j], i1[j], i1[k]]
+        mb.face(q[::-1] if flip else q, mat)                       # end at p1
+
+
 # ---- asset geometry (local frames documented per asset) ---------------------------------
 def column(lod):
-    """env.shop.column: origin at the base centre on the floor; round column, base and cap plates."""
+    """env.shop.column: origin at the base centre on the floor. Slender round pipe column to
+    the girder top, base and cap plates, knee braces to the girder underside on both sides
+    along local X (the instance turns X onto the girder direction)."""
     mb = MB()
     r = COL_D / 2
-    n = {0: 16, 1: 8, 2: 4}[lod]
+    n = {0: 12, 1: 8, 2: 4}[lod]
+    S = "mat.env.steel_dark"
     if lod < 2:
-        mb.box(-0.83, 0.83, -0.83, 0.83, 0, 0.083, "mat.env.steel_dark", skip=("-z",))
-        mb.box(-0.6, 0.6, -0.6, 0.6, VALLEY - 0.083, VALLEY, "mat.env.steel_dark")
-        mb.cyl(0, 0, 0.083, VALLEY - 0.083, r, n, "mat.env.steel_dark")
+        mb.box(-0.6, 0.6, -0.6, 0.6, 0, 0.06, S, skip=("-z",))
+        mb.box(-0.45, 0.45, -0.45, 0.45, G_UNDER - 0.06, G_UNDER, S)
+        mb.cyl(0, 0, 0.06, G_UNDER - 0.06, r, n, S)
     else:
-        mb.box(-r, r, -r, r, 0, VALLEY, "mat.env.steel_dark", skip=("-z",))
+        mb.box(-r, r, -r, r, 0, G_UNDER, S, skip=("-z",))
+    # knee braces: from the column face at G_UNDER - leg to the girder underside at leg
+    if lod < 2:
+        w = BRACE_SEC
+        for sg in (-1, 1):
+            p0 = (sg * r, 0, G_UNDER - BRACE_LEG)
+            p1 = (sg * BRACE_LEG, 0, G_UNDER - 0.02)
+            mb.beam(p0, p1, w, w * (1.0 if lod == 0 else 0.8), S, up=(0, 1, 0))
     return mb
+
+
+def column_mark(lod):
+    """env.shop.column_mark: white painted band on a column at eye level; closed thin ring
+    just outside the column. The sectional label is per instance (Instance.label); glyphs are
+    for the materials agent (UV0 wraps U around the column, V up the band)."""
+    mb = MB()
+    n = {0: 12, 1: 8, 2: 4}[lod]
+    tube(mb, (0, 0, MARK_Z0), (0, 0, MARK_Z0 + MARK_H), COL_D / 2 + 0.03, COL_D / 2 + 0.005, n, "mat.env.paint_white")
+    return mb
+
+
+def girder(lod):
+    """env.shop.girder.20ft: 20-ft girder segment between two columns, I-section, centred on
+    local Y = 0, local X along the girder, underside at G_UNDER. Sockets for line-shaft drop
+    hangers at 5 and 15 ft."""
+    mb = MB()
+    L = PITCH
+    S = "mat.env.steel_dark"
+    tf = 0.06
+    hf = G_FLANGE / 2
+    if lod == 2:
+        mb.box(0, L, -hf, hf, G_UNDER, G_TOP, S)
+        return mb
+    mb.box(0, L, -hf, hf, G_UNDER, G_UNDER + tf, S)                 # bottom flange
+    mb.box(0, L, -hf, hf, G_TOP - tf, G_TOP, S)                     # top flange
+    mb.box(0, L, -0.03, 0.03, G_UNDER + tf, G_TOP - tf, S)          # web
+    if lod == 0:
+        for x in (0.4, L / 2, L - 0.4):                             # stiffeners
+            for sg in (-1, 1):
+                mb.box(x - 0.03, x + 0.03, sg * 0.03, sg * (hf - 0.01), G_UNDER + tf, G_TOP - tf, S)
+    return mb
+
+
+def girder_sockets():
+    return [("hanger_a", (5.0, 0, G_UNDER)), ("hanger_b", (15.0, 0, G_UNDER))]
 
 
 def glazing_line(z):
@@ -265,28 +400,33 @@ def glazing_line(z):
 
 
 def sawtooth_tile(lod):
-    """env.shop.sawtooth_tile: one tooth, 20 ft (X) by 20 ft (Y). Origin at the south-west
-    corner on the floor (Z = 0); south valley on Y = 0, ridge at Y = RIDGE_Y, glazed face
-    falling to the north valley at Y = 20. Glazing faces +Y (plant north)."""
+    """env.shop.sawtooth_tile: one tooth, 20 ft along the ridge (local X) by 20 ft across
+    (local Y). Origin at the corner on the floor (Z = 0); valley beam and gutter on Y = 0,
+    ridge at Y = RIDGE_Y, glazed face falling to the next valley at Y = 20. Glazing faces
+    local +Y: plant north with rotZ 0, plant east with rotZ -90 (south-east block)."""
     mb = MB()
     W = PITCH
-    deck_t = 0.35
-    # valley gutter on the south valley line
-    mb.box(0, W, -0.7, 0.7, VALLEY, VALLEY + 0.5, "mat.env.steel_dark", top="mat.env.roofing")
+    deck_t = 0.3
+    D = "mat.env.deck_paint"
+    S = "mat.env.steel_dark"
+    # valley beam (bears on the girders at the columns) and gutter
+    vb0 = G_TOP
+    vb1 = VALLEY - 0.45
+    mb.box(0, W, -0.25, 0.25, vb0, vb1, S)
+    mb.box(0, W, -0.7, 0.7, vb1, VALLEY + 0.05, S, top="mat.env.roofing")
     # opaque back slope: plank deck + roofing
-    y0, z0 = 0.7, VALLEY + 0.3
+    y0, z0 = 0.7, VALLEY
     y1, z1 = RIDGE_Y, RIDGE_Z
     prof = [(y0, z0), (y1, z1), (y1, z1 + deck_t), (y0, z0 + deck_t)]
-    mb.prism_x(prof, 0, W, ["mat.env.deck_paint", "mat.env.deck_paint", "mat.env.roofing", "mat.env.deck_paint"])
-    # ridge member and glazing head / sill
-    mb.box(0, W, RIDGE_Y - 0.25, RIDGE_Y + 0.25, RIDGE_Z - 0.45, RIDGE_Z + deck_t, "mat.env.steel_dark", top="mat.env.roofing")
-    zt, zb = RIDGE_Z - 0.45, VALLEY + 0.95
+    mb.prism_x(prof, 0, W, [D, D, "mat.env.roofing", D])
+    # ridge member, glazing curb and glass
+    mb.box(0, W, RIDGE_Y - 0.2, RIDGE_Y + 0.2, RIDGE_Z - 0.4, RIDGE_Z + deck_t, S, top="mat.env.roofing")
+    zt, zb = RIDGE_Z - 0.4, VALLEY + 0.6
     gt, gb = glazing_line(zt), glazing_line(zb)
-    mb.box(0, W, gb - 0.15, PITCH - 0.6, VALLEY + 0.5, zb, "mat.env.steel_dark", top="mat.env.roofing")  # curb
-    # glass
+    mb.box(0, W, gb - 0.12, PITCH - 0.7, VALLEY + 0.05, zb, S, top="mat.env.roofing")  # curb
     mb.face([(0, gb, zb), (W, gb, zb), (W, gt, zt), (0, gt, zt)], "mat.env.glass_wired")
     nrm = Vector((0, math.sin(math.radians(GLAZE_DEG)), math.cos(math.radians(GLAZE_DEG))))
-    off = -nrm * 0.12
+    off = -nrm * 0.1
     top = Vector((0, gt, zt)) + off
     bot = Vector((0, gb, zb)) + off
     if lod < 2:
@@ -294,49 +434,151 @@ def sawtooth_tile(lod):
         nm = int(round(W / step))
         for k in range(nm):
             x = k * W / nm
-            mb.beam(bot + Vector((x, 0, 0)), top + Vector((x, 0, 0)), 0.12 if lod == 0 else 0.2, 0.2, "mat.env.steel_dark", up=tuple(nrm))
+            mb.beam(bot + Vector((x, 0, 0)), top + Vector((x, 0, 0)), 0.1 if lod == 0 else 0.18, 0.15, S, up=tuple(nrm))
         slope = (top - bot).length
         nt = max(1, int(round(slope / PANE_H))) if lod == 0 else 2
         for k in range(1, nt):
             p = bot + (top - bot) * (k / nt)
-            mb.beam(p, p + Vector((W, 0, 0)), 0.1, 0.15, "mat.env.steel_dark", up=tuple(nrm))
-        # tooth frames (rafter under the deck + glazing post) every 10 ft
+            mb.beam(p, p + Vector((W, 0, 0)), 0.08, 0.12, S, up=tuple(nrm))
+        # tooth frames: rafter under the deck + glazing post, every 10 ft (lod0) / 20 ft
         for x in ((0.0, 10.0) if lod == 0 else (0.0,)):
-            mb.beam((x, 0.7, VALLEY + 0.05), (x, RIDGE_Y, RIDGE_Z - 0.25), 0.3, 0.5, "mat.env.steel_dark")
-            mb.beam((x, gb, zb), (x, gt, zt), 0.3, 0.4, "mat.env.steel_dark", up=tuple(nrm))
+            mb.beam((x, 0.3, VALLEY - 0.1), (x, RIDGE_Y, RIDGE_Z - 0.2), 0.25, 0.45, S)
+            mb.beam((x, gb, zb), (x, gt, zt), 0.25, 0.3, S, up=tuple(nrm))
+            if lod == 0:  # tie from the rafter foot to the glazing post foot (light lattice look)
+                mb.beam((x, 1.0, VALLEY - 0.05), (x, gb - 0.3, VALLEY + 0.3), 0.15, 0.15, S)
+                mb.beam((x, RIDGE_Y * 0.5, VALLEY + RISE * 0.5 - 0.2), (x, gb - 0.3, VALLEY + 0.3), 0.12, 0.12, S)
         if lod == 0:
-            # purlins under the deck
-            for t in (0.25, 0.5, 0.75):
+            for t in (0.25, 0.5, 0.75):  # purlins under the deck
                 y = y0 + (y1 - y0) * t
                 z = z0 + (z1 - z0) * t
-                mb.box(0, W, y - 0.15, y + 0.15, z - 0.45, z - 0.02, "mat.env.steel_dark")
+                mb.box(0, W, y - 0.12, y + 0.12, z - 0.35, z - 0.01, S)
     return mb
 
 
-def valley_truss(lod):
-    """env.shop.valley_truss.20ft: 20-ft segment of the E-W lattice truss under a valley.
-    Origin on the floor below its west end, truss centred on Y = 0; panel points every 10 ft.
-    Sockets for line-shaft drop hangers at mid-panel on the bottom chord."""
+def lamp_pendant(lod):
+    """env.shop.lamp_pendant: enamelled dome reflector on a drop cord. Origin on the floor
+    below the lamp; dome bottom (rim) at LAMP_BOTTOM; cord up to a short hanger bar at
+    VALLEY - 0.5 (clipped to the roof steel)."""
+    mb = MB()
+    n = {0: 16, 1: 8, 2: 6}[lod]
+    R = LAMP_D / 2
+    zr = LAMP_BOTTOM
+    h = 0.45
+    # dome: closed shell (outer cone-ish cap + inner surface + rim)
+    prof = [(R, 0.0), (R * 0.75, h * 0.55), (R * 0.3, h * 0.9), (0.08, h)] if lod < 2 else [(R, 0.0), (0.08, h)]
+    th = 0.03
+    rings_o = [[(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n), zr + z) for k in range(n)] for r, z in prof]
+    rings_i = [[(max(r - th, 0.04) * math.cos(2 * math.pi * k / n), max(r - th, 0.04) * math.sin(2 * math.pi * k / n), zr + z - th) for k in range(n)] for r, z in prof]
+    E = "mat.env.enamel_dome"
+    for a in range(len(prof) - 1):
+        for k in range(n):
+            j = (k + 1) % n
+            mb.face([rings_o[a][k], rings_o[a][j], rings_o[a + 1][j], rings_o[a + 1][k]], E)
+            mb.face([rings_i[a][k], rings_i[a + 1][k], rings_i[a + 1][j], rings_i[a][j]], E)
+    for k in range(n):  # rim and top closure
+        j = (k + 1) % n
+        mb.face([rings_o[0][k], rings_i[0][k], rings_i[0][j], rings_o[0][j]], E)
+    mb.face(list(reversed(rings_i[-1])), E)
+    mb.face(rings_o[-1], E)
+    if lod < 2:
+        mb.cyl(0, 0, zr + 0.05, zr + 0.3, 0.12, 6 if lod == 0 else 4, "mat.env.lamp_glass")  # lamp
+    ztop = VALLEY - 0.5
+    mb.box(-0.02, 0.02, -0.02, 0.02, zr + h, ztop, "mat.env.cord")
+    if lod < 2:
+        mb.box(-1.0, 1.0, -0.05, 0.05, ztop, ztop + 0.1, "mat.env.steel_dark")
+    return mb
+
+
+def tarpaulin(lod):
+    """env.shop.tarpaulin: canvas sheet hung from a girder, 20 ft along local X, top at the
+    girder underside, lower edge at TARP_BOTTOM, loose vertical folds. Open sheet:
+    double-sided material (world_scene.md §12)."""
+    mb = MB()
+    nx, nz = {0: (20, 4), 1: (8, 2), 2: (1, 1)}[lod]
+    z0, z1 = TARP_BOTTOM, G_UNDER - 0.05
+    def pt(i, j):
+        x = TARP_W * i / nx
+        z = z1 - (z1 - z0) * j / nz
+        fold = 0.0 if lod == 2 else 0.25 * math.sin(i * math.pi * 0.9) * (j / nz) ** 0.7
+        sag = 0.35 * math.sin(math.pi * i / nx) * (j / nz) if lod < 2 else 0.0
+        return (x, fold, z + sag * 0.3)
+    for i in range(nx):
+        for j in range(nz):
+            mb.face([pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j), pt(i, j)], "mat.env.canvas")
+    if lod < 2:
+        mb.box(0, TARP_W, -0.04, 0.04, z1 - 0.05, z1 + 0.05, "mat.env.steel_dark")  # batten
+    return mb
+
+
+# ---- line shafting (class mach) -----------------------------------------------------------
+def line_shaft(lod):
+    """mach.shafting.line_shaft.20ft: 20-ft line-shaft segment along local X at SHAFT_Z,
+    centred on local Y = 0, with two drop hangers (at 5 and 15 ft) from the girder underside
+    and a flange coupling at its west end. Origin on the floor below the west end."""
     mb = MB()
     L = PITCH
-    zt1 = VALLEY
-    zt0 = VALLEY - 0.45
-    zb0 = VALLEY - TRUSS_DEPTH
-    zb1 = zb0 + 0.4
-    mb.box(0, L, -0.3, 0.3, zt0, zt1, "mat.env.steel_dark")
-    mb.box(0, L, -0.3, 0.3, zb0, zb1, "mat.env.steel_dark")
+    n = {0: 8, 1: 6, 2: 4}[lod]
+    cyl_axis(mb, (0, 0, SHAFT_Z), (L, 0, SHAFT_Z), SHAFT_R, n, "mat.mach.steel_shaft", caps=lod < 2)
     if lod < 2:
-        for x in (0.0, TRUSS_PANEL):
-            mb.box(x - 0.15, x + 0.15, -0.2, 0.2, zb1, zt0, "mat.env.steel_dark")
-    if lod == 0:
-        for x in (0.0, TRUSS_PANEL):
-            mb.beam((x + 0.15, 0, zt0), (x + TRUSS_PANEL - 0.15, 0, zb1), 0.3, 0.25, "mat.env.steel_dark", up=(0, 1, 0))
+        I = "mat.mach.iron_cast"
+        for x in (L * 0.25, L * 0.75):
+            mb.box(x - 0.35, x + 0.35, -0.25, 0.25, G_UNDER - 0.08, G_UNDER, I)      # base plate
+            for sg in (-1, 1):                                                    # yoke legs
+                mb.beam((x, sg * 0.18, G_UNDER - 0.08), (x, sg * 0.12, SHAFT_Z + 0.25), 0.12, 0.08, I, up=(1, 0, 0))
+            mb.box(x - 0.25, x + 0.25, -0.17, 0.17, SHAFT_Z - 0.22, SHAFT_Z + 0.25, I)  # bearing box
+        if lod == 0:
+            cyl_axis(mb, (-0.12, 0, SHAFT_Z), (0.12, 0, SHAFT_Z), 0.35, 10, I)          # coupling
     return mb
 
 
-def truss_sockets():
-    zb0 = VALLEY - TRUSS_DEPTH
-    return [("hanger_a", (TRUSS_PANEL / 2, 0, zb0)), ("hanger_b", (TRUSS_PANEL * 1.5, 0, zb0))]
+def pulley(lod, d_in):
+    """mach.shafting.pulley.d<NN>: split cast-iron spoked pulley, axis along local X at
+    SHAFT_Z; origin on the floor below the pulley centre."""
+    mb = MB()
+    R = d_in / 24.0
+    face = 0.35 if d_in <= 24 else 0.45
+    n = {0: 20, 1: 12, 2: 8}[lod]
+    I = "mat.mach.iron_cast"
+    c = Vector((0, 0, SHAFT_Z))
+    if lod == 2:
+        cyl_axis(mb, c - Vector((face / 2, 0, 0)), c + Vector((face / 2, 0, 0)), R, n, I)
+        return mb
+    tube(mb, c - Vector((face / 2, 0, 0)), c + Vector((face / 2, 0, 0)), R, R - 0.06, n, I)  # rim
+    cyl_axis(mb, c - Vector((0.2, 0, 0)), c + Vector((0.2, 0, 0)), 0.2, 8 if lod == 0 else 6, I)  # hub
+    ns = 6 if lod == 0 else 4
+    for k in range(ns):
+        a = 2 * math.pi * k / ns + 0.3
+        dvec = Vector((0, math.cos(a), math.sin(a)))
+        mb.beam(c + dvec * 0.18, c + dvec * (R - 0.05), 0.12, 0.07, I, up=(1, 0, 0))
+    return mb
+
+
+def belt_drop(lod):
+    """mach.shafting.belt_drop: open flat leather belt from a 24-in line-shaft pulley (at the
+    origin's axis, SHAFT_Z) down to a 12-in machine pulley 3.5 ft above the floor, offset
+    1.5 ft towards local +Y. Placeholder for the machine drive (machinery builder)."""
+    mb = MB()
+    R1, R2 = 1.0, 0.5
+    zb = 3.5
+    yb = 1.5
+    t = 0.02
+    B = "mat.mach.belt_leather"
+    top_c = Vector((0, 0, SHAFT_Z))
+    bot_c = Vector((0, yb, zb))
+    for sg in (-1, 1):  # the two strands, tangent left and right
+        p0 = top_c + Vector((0, sg * R1, 0))
+        p1 = bot_c + Vector((0, sg * R2, 0))
+        mb.beam(p0, p1, BELT_W, t, B, up=(0, 1, 0))
+    if lod < 2:
+        # wrap over the top pulley (half ring of flat segments)
+        n = 6 if lod == 0 else 3
+        for k in range(n):
+            a0, a1 = math.pi * k / n, math.pi * (k + 1) / n
+            q0 = top_c + Vector((0, math.cos(a0) * (R1 + t), math.sin(a0) * (R1 + t)))
+            q1 = top_c + Vector((0, math.cos(a1) * (R1 + t), math.sin(a1) * (R1 + t)))
+            mb.beam(q0, q1, BELT_W, t, B, up=(0, 0, 1))
+        cyl_axis(mb, bot_c - Vector((0.15, 0, 0)), bot_c + Vector((0.15, 0, 0)), R2, 10 if lod == 0 else 6, "mat.mach.iron_cast")
+    return mb
 
 
 def craneway_bay(lod):
@@ -460,8 +702,11 @@ def sash(lod, w, h, cols, rows):
 
 ASSETS = {
     "env.shop.column": column,
+    "env.shop.column_mark": column_mark,
     "env.shop.sawtooth_tile": sawtooth_tile,
-    "env.shop.valley_truss.20ft": valley_truss,
+    "env.shop.girder.20ft": girder,
+    "env.shop.lamp_pendant": lamp_pendant,
+    "env.shop.tarpaulin": tarpaulin,
     "env.craneway.bay": craneway_bay,
     "env.wall.bay_2storey": lambda lod: wall_bay(lod, **WALL2),
     "env.wall.bay_4storey": lambda lod: wall_bay(lod, **WALL4),
@@ -469,53 +714,80 @@ ASSETS = {
     "env.wall.sash.14x10": lambda lod: sash(lod, 14, 10, 10, 8),
     "env.wall.sash.16x11_5": lambda lod: sash(lod, 16, 11.5, 15, 7),
     "env.wall.sash.16x8_5": lambda lod: sash(lod, 16, 8.5, 15, 5),
+    "mach.shafting.line_shaft.20ft": line_shaft,
+    "mach.shafting.pulley.d24": lambda lod: pulley(lod, 24),
+    "mach.shafting.pulley.d36": lambda lod: pulley(lod, 36),
+    "mach.shafting.belt_drop": belt_drop,
 }
+SOCKETS = {"env.shop.girder.20ft": girder_sockets}
 
 
 def shell():
     """env.bldg.shop_se.shell: unique (non-repeating) geometry, plant-frame coordinates in feet
-    with the origin at the plant origin: floors, craneway rails, craneway end walls, wing ends."""
-    inst = json.load(open(os.path.join(ROOT, "assets/env/src/env_instances.json")))
+    with the origin at the plant origin: floors (wood block, planks in the transmission bay,
+    concrete in the craneways), craneway end walls, the strip east of Craneway No. 2, wing
+    end walls."""
     mb = MB()
-    grid = SHOP["columnGrid"]
-    y0, y1 = grid["yStart"], grid["yStart"] + grid["yPitch"] * int((grid["yEnd"] - grid["yStart"]) // grid["yPitch"])
-    xw0, xw1 = grid["xEnd_west"], 427.0
-    xe0, xe1 = 483.0, grid["xEnd_east"]
+    west, se, ne = BLOCKS["west"], BLOCKS["se"], BLOCKS["ne"]
+    cw1, cw2 = bld("bldg.craneway1"), bld("bldg.craneway2")
+    lf = SHOP["floor"]["lineFinish"]["area"]
 
-    def floor(xa, xb, ya, yb, mat, step=20.0):
-        nx = max(1, int(round((xb - xa) / step)))
-        ny = max(1, int(round((yb - ya) / step)))
-        for i in range(nx):
-            for j in range(ny):
-                a, b = xa + (xb - xa) * i / nx, xa + (xb - xa) * (i + 1) / nx
-                c, d = ya + (yb - ya) * j / ny, ya + (yb - ya) * (j + 1) / ny
-                mb.face([(a, c, 0), (b, c, 0), (b, d, 0), (a, d, 0)], mat)
+    def floor(xa, xb, ya, yb, mat_of, step=20.0):
+        xs = sorted({xa, xb, *[v for v in lf["X"] if xa < v < xb]})
+        ys = sorted({ya, yb, *[v for v in lf["Y"] if ya < v < yb]})
+        def sub(a, b):
+            n = max(1, int(round((b - a) / step)))
+            return [a + (b - a) * i / n for i in range(n + 1)]
+        gx = sorted({v for i in range(len(xs) - 1) for v in sub(xs[i], xs[i + 1])})
+        gy = sorted({v for i in range(len(ys) - 1) for v in sub(ys[i], ys[i + 1])})
+        for i in range(len(gx) - 1):
+            for j in range(len(gy) - 1):
+                a, b, c, d = gx[i], gx[i + 1], gy[j], gy[j + 1]
+                mb.face([(a, c, 0), (b, c, 0), (b, d, 0), (a, d, 0)], mat_of((a + b) / 2, (c + d) / 2))
 
-    floor(xw0, xw1, y0, y1, "mat.env.wood_floor")
-    floor(xe0, xe1, y0, y1, "mat.env.wood_floor")
-    cwy0 = min(i["Y"] for i in inst["assets"]["env.craneway.bay"] if i["rotZ"] == 0)
-    floor(xw1, xe0, cwy0, y1, "mat.env.concrete")
+    def wood(x, y):
+        inside = lf["X"][0] <= x <= lf["X"][1] and lf["Y"][0] <= y <= lf["Y"][1]
+        return "mat.env.wood_plank" if inside else "mat.env.wood_block"
+
+    conc = lambda x, y: "mat.env.concrete"
+    for b in (west, se, ne):
+        floor(b["X"][0], b["X"][1], b["Y"][0], b["Y"][1], wood)
+    xw1, xe0 = cw1["X"][0], cw1["X"][1]
+    cwy0 = se["Y"][0] - PITCH
+    y1 = max(b["Y"][1] for b in (west, se, ne))
+    floor(xw1, xe0, cwy0, y1, conc)
+    floor(xe0, se["X"][1], se["Y"][1], ne["Y"][0], conc)          # Craneway No. 2 and the strip east of it
     # railway siding on the craneway axis, flush rails (gauge 4 ft 8.5 in)
     xs = PLANT["structure"]["bldg.craneway1"]["siding"]["X"]
     g = 56.5 / 12 / 2
     for sx in (-1, 1):
         x = xs + sx * g
         mb.box(x - 0.1, x + 0.1, cwy0, y1, 0, 0.12, "mat.env.steel_rail", skip=("-z",))
-    # craneway end walls (south at cwy0, north at y1): brick to the rail, sash band, gable
-    hw = CW_WIDTH / 2
+    # Craneway No. 1 end walls (south at cwy0, north at y1): brick to the rail, sash band, gable
     for yw, sgn in ((cwy0, -1), (y1, 1)):
         ya, yb = (yw - 1.0, yw) if sgn < 0 else (yw, yw + 1.0)
         mb.box(xw1, xe0, ya, yb, 0, CW_RAIL + 1.0, "mat.env.brick", skip=("-z",))
         mb.box(xw1, xe0, ya, yb, CW_EAVES - 1.0, CW_EAVES, "mat.env.brick")
         gy = yw + sgn * 0.5
-        mb.face([(xw1 + 1, gy, CW_RAIL + 1.0), (xe0 - 1, gy, CW_RAIL + 1.0), (xe0 - 1, gy, CW_EAVES - 1.0), (xw1 + 1, gy, CW_EAVES - 1.0)], "mat.env.glass_window")
+        q = [(xw1 + 1, gy, CW_RAIL + 1.0), (xe0 - 1, gy, CW_RAIL + 1.0), (xe0 - 1, gy, CW_EAVES - 1.0), (xw1 + 1, gy, CW_EAVES - 1.0)]
+        mb.face(q if sgn > 0 else q[::-1], "mat.env.glass_window")
         xc = (xw1 + xe0) / 2
         tri = [(xw1, yw, CW_EAVES), (xe0, yw, CW_EAVES), (xc, yw, CW_RIDGE)]
         mb.face(tri if sgn > 0 else tri[::-1], "mat.env.brick")
         mb.face([(p[0], yw + sgn * 1.0, p[2]) for p in (tri[::-1] if sgn > 0 else tri)], "mat.env.brick")
+    # Craneway No. 2 east end wall at its plan end (X = cw2 X max), gable to the craneway roof
+    xe = cw2["X"][1]
+    c2y0, c2y1 = cw2["Y"]
+    mb.box(xe, xe + 1.0, c2y0, c2y1, 0, CW_EAVES, "mat.env.brick", skip=("-z",))
+    yc = (c2y0 + c2y1) / 2
+    tri = [(xe, c2y0, CW_EAVES), (xe, yc, CW_RIDGE), (xe, c2y1, CW_EAVES)]
+    mb.face(tri, "mat.env.brick")
+    mb.face([(xe + 1.0, p[1], p[2]) for p in tri[::-1]], "mat.env.brick")
+    # strip between Craneway No. 2 and the John R building: flat roof at the shop ridge height
+    mb.box(xe + 1.0, se["X"][1], c2y0, c2y1, RIDGE_Z - 0.6, RIDGE_Z, "mat.env.steel_dark", top="mat.env.roofing")
     # Manchester wing end walls where Craneway No. 1 crosses it (X 427 and 483, Y cwy0..y0)
     for x in (xw1, xe0):
-        mb.box(x - 0.5, x + 0.5, cwy0, y0, 0, 33.0, "mat.env.brick", skip=("-z",))
+        mb.box(x - 0.5, x + 0.5, cwy0, se["Y"][0], 0, 33.0, "mat.env.brick", skip=("-z",))
     return mb
 
 
@@ -546,6 +818,22 @@ def export_selection(root, path):
     )
 
 
+def raw_path(aid):
+    return os.path.join(RAW_DIR_MACH if aid.startswith("mach.") else RAW_DIR, f"{aid}.glb")
+
+
+def signed_volume(mb):
+    """Sum of signed tetra volumes (ft^3) of the closed parts: > 0 when faces point outward."""
+    v = 0.0
+    for ix, m in mb.f:
+        if MATS[m][4]:  # open double-sided sheets (glass, cloth) are not closed parts
+            continue
+        p0 = mb.v[ix[0]]
+        for k in range(1, len(ix) - 1):
+            v += p0.dot(mb.v[ix[k]].cross(mb.v[ix[k + 1]])) / 6.0
+    return v
+
+
 def build_assets(mats):
     report = {}
     lod_meshes = {}
@@ -561,13 +849,14 @@ def build_assets(mats):
             ob["lod"] = lod
             tris.append(mb.tris())
             lod_meshes[(aid, lod)] = ob
-        if aid == "env.shop.valley_truss.20ft":
-            for nm, p in truss_sockets():
-                e = bpy.data.objects.new(f"{aid}_socket_{nm}", None)
-                e.location = Vector(p) * FT
-                bpy.context.scene.collection.objects.link(e)
-                e.parent = root
-        export_selection(root, os.path.join(RAW_DIR, f"{aid}.glb"))
+            if lod == 0:
+                print(f"[env] {aid}: signed volume lod0 = {signed_volume(mb):.3f} ft3")
+        for nm, p in SOCKETS.get(aid, lambda: [])():
+            e = bpy.data.objects.new(f"{aid}_socket_{nm}", None)
+            e.location = Vector(p) * FT
+            bpy.context.scene.collection.objects.link(e)
+            e.parent = root
+        export_selection(root, raw_path(aid))
         report[aid] = tris
         print(f"[env] {aid}: tris lod0/1/2 = {tris}")
     # shell (unique, plant coordinates)
@@ -580,7 +869,7 @@ def build_assets(mats):
     ob.parent = root
     ob["lod"] = 0
     lod_meshes[(aid, 0)] = ob
-    export_selection(root, os.path.join(RAW_DIR, f"{aid}.glb"))
+    export_selection(root, raw_path(aid))
     report[aid] = [mb.tris()]
     print(f"[env] {aid}: tris lod0 = {mb.tris()}")
     json.dump(report, open(os.path.join(RAW_DIR, "tris.json"), "w"), indent=1)
@@ -605,7 +894,6 @@ def place_instances(lod_meshes):
     sh = lod_meshes[("env.bldg.shop_se.shell", 0)]
     o = bpy.data.objects.new("shell", sh.data)
     coll.objects.link(o)
-    # hide the asset templates themselves
     for (aid, lod), ob in lod_meshes.items():
         ob.hide_render = True
     print(f"[env] preview: {n} instances")
@@ -622,7 +910,7 @@ def setup_render():
                 continue
     else:
         sc.render.engine = "CYCLES"
-        sc.cycles.samples = 64
+        sc.cycles.samples = SAMPLES
         sc.cycles.use_denoising = True
         try:
             prefs = bpy.context.preferences.addons["cycles"].preferences
@@ -635,7 +923,7 @@ def setup_render():
             print("[env] cycles GPU not available:", ex)
         sc.cycles.max_bounces = 6
     sc.view_settings.view_transform = "AgX" if "AgX" in [i.identifier for i in sc.view_settings.bl_rna.properties["view_transform"].enum_items] else "Filmic"
-    sc.view_settings.exposure = 1.5  # interior check renders; the lighting agent owns exposure
+    sc.view_settings.exposure = 2.5  # interior check renders, exposed so the structure reads; the lighting agent owns exposure
     w = bpy.data.worlds.new("sky")
     sc.world = w
     try:
@@ -644,14 +932,16 @@ def setup_render():
         pass
     bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
     bg.inputs["Color"].default_value = (0.55, 0.62, 0.75, 1)
-    bg.inputs["Strength"].default_value = 1.2
+    bg.inputs["Strength"].default_value = 1.5
     # sun: 9 April 1914 about 10:00 local solar time, 42.4 N: altitude ~44 deg, true azimuth ~131 deg
     # (rough, for the check render only; the lighting agent owns the sun model)
     alt, az_true = 44.0, 131.0
     az = math.radians(az_true + 15.0)  # plant-frame azimuth (plant north is 15 deg west of true north)
     d = Vector((math.sin(az) * math.cos(math.radians(alt)), math.cos(az) * math.cos(math.radians(alt)), math.sin(math.radians(alt))))
     sun = bpy.data.lights.new("sun", "SUN")
-    sun.energy = 4.0
+    # Default: overcast (no direct sun). The reference photographs show diffuse roof light and
+    # no sun patches; with east glazing a 10:00 sun would throw hard patches on the floor.
+    sun.energy = 4.0 if "--sun" in ARGS else 0.0
     sun.angle = math.radians(0.53)
     so = bpy.data.objects.new("sun", sun)
     so.rotation_euler = d.to_track_quat("Z", "Y").to_euler()
@@ -664,7 +954,7 @@ def camera_from(cfg, name):
     cam.sensor_fit = "HORIZONTAL"
     cam.sensor_width = 36
     cam.lens = cfg["focalLength_mm_35eq"]
-    cam.clip_start = 0.1
+    cam.clip_start = 0.05
     cam.clip_end = 600
     co = bpy.data.objects.new(name, cam)
     sc.collection.objects.link(co)
@@ -674,7 +964,7 @@ def camera_from(cfg, name):
     co.location = pos
     co.rotation_euler = (tgt - pos).to_track_quat("-Z", "Y").to_euler()
     sc.camera = co
-    W = 1200
+    W = cfg.get("renderWidth", 1200)
     sc.render.resolution_x = W
     sc.render.resolution_y = int(round(W / cfg["sensorAspect"]))
     sc.render.resolution_percentage = 100
@@ -687,16 +977,20 @@ def render_to(path):
     bpy.ops.render.render(write_still=True)
 
 
-def side_by_side(render_path, photo_path, out_path):
-    """Photo (left) and render converted to luminance (right), same height."""
+def side_by_side(render_path, photo_path, out_path, crop=None):
+    """Photo (left, cropped to crop = [x, y, w, h] in top-left pixel coordinates) and the render
+    converted to luminance (right), same height."""
     import numpy as np
     r = bpy.data.images.load(render_path)
     p = bpy.data.images.load(photo_path)
     rw, rh = r.size
     pw, ph = p.size
     rp = np.array(r.pixels[:]).reshape(rh, rw, 4)
-    pp = np.array(p.pixels[:]).reshape(ph, pw, 4)
-    # nearest-neighbour resize of the photo to the render height
+    pp = np.array(p.pixels[:]).reshape(ph, pw, 4)   # rows bottom-up
+    if crop:
+        x, y, w, h = crop
+        pp = pp[ph - (y + h): ph - y, x: x + w]
+        ph, pw = pp.shape[0], pp.shape[1]
     sy = np.clip((np.arange(rh) * ph / rh).astype(int), 0, ph - 1)
     nw = int(round(pw * rh / ph))
     sx = np.clip((np.arange(nw) * pw / nw).astype(int), 0, pw - 1)
@@ -712,6 +1006,29 @@ def side_by_side(render_path, photo_path, out_path):
     img.save()
 
 
+def place_line(state):
+    """Load the magneto line of a state (layout + shipped mach/part/prop assets) into its own
+    collection, via render_line.py; returns the collection."""
+    sys.path.insert(0, os.path.join(ROOT, "world/blender"))
+    import render_line as RL
+    before = set(bpy.data.objects)
+    layout = json.load(open(os.path.join(ROOT, f"world/layout/magneto_{state}.json")))
+    RL.build(layout)
+    coll = bpy.data.collections.new(f"line_{state}")
+    bpy.context.scene.collection.children.link(coll)
+    for o in bpy.data.objects:
+        if o in before or o.hide_render:
+            continue
+        for c in list(o.users_collection):
+            c.objects.unlink(o)
+        coll.objects.link(o)
+    print(f"[env] line {state}: {len(coll.objects)} objects")
+    return coll
+
+
+CAMERAS = ["R001", "R003", "R004", "R006", "R108"]
+
+
 def main():
     reset()
     mats = make_materials()
@@ -719,26 +1036,32 @@ def main():
     if not DO_RENDER:
         return
     place_instances(lod_meshes)
+    lines = {"A": place_line("A"), "B": place_line("B")}
     setup_render()
     os.makedirs(RENDER_DIR, exist_ok=True)
-    photos = {
-        "R001": "docs/reference/photos/NARA_1633486_magneto-line-1913.jpg",
-        "R004": "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
-    }
-    for cid in ("R001", "R004"):
+    for cid in CAMERAS:
+        if ONLY and cid not in ONLY:
+            continue
         cfg = json.load(open(os.path.join(ROOT, f"world/cameras/{cid}.json")))
+        for st, coll in lines.items():
+            coll.hide_render = st != cfg["state"][0]
         camera_from(cfg, f"cam.{cid}")
         out = os.path.join(RENDER_DIR, f"{cid}_shell.png")
         render_to(out)
-        if cid == "R001":
-            side_by_side(out, os.path.join(ROOT, photos[cid]), os.path.join(RENDER_DIR, f"{cid}_side_by_side.png"))
+        ph = cfg.get("photoFile")
+        if ph:
+            side_by_side(out, os.path.join(ROOT, ph), os.path.join(RENDER_DIR, f"{cid}_side_by_side.png"), cfg.get("photoCrop"))
+    if ONLY and "overview" not in ONLY:
+        return
+    lines["A"].hide_render = True
+    lines["B"].hide_render = False
     # overview from the south-west, above the Manchester wing, for proportions
     ov = {"position": {"X": 400, "Y": -60, "Z": 140}, "target": {"X": 560, "Y": 220, "Z": 10},
           "focalLength_mm_35eq": 28, "sensorAspect": 1.6}
     camera_from(ov, "cam.overview")
     render_to(os.path.join(RENDER_DIR, "overview_sw.png"))
-    # interior general view along the transmission bay looking north-east (roof proportions)
-    iv = {"position": {"X": 500, "Y": 120, "Z": 5.5}, "target": {"X": 640, "Y": 260, "Z": 16},
+    # interior general view across the transmission bay looking north-east (roof proportions)
+    iv = {"position": {"X": 510, "Y": 120, "Z": 5.5}, "target": {"X": 640, "Y": 200, "Z": 14},
           "focalLength_mm_35eq": 20, "sensorAspect": 1.6}
     camera_from(iv, "cam.interior")
     render_to(os.path.join(RENDER_DIR, "interior_ne.png"))

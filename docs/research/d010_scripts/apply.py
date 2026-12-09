@@ -1,5 +1,5 @@
 import json, sys, copy, os
-sys.path.insert(0,'/private/tmp/claude-501/s/727385340958/scratchpad')
+sys.path.insert(0,'/Users/dk/Projects/First Ford Factory 3D/docs/research/d010_scripts')
 from regroup import station, ORDER
 ROOT='/Users/dk/Projects/First Ford Factory 3D'
 SRC=ROOT+'/sim/params/magneto_B.json'

@@ -11,3 +11,5 @@ eval_private/
 __pycache__/
 # Raw Blender exports, packed into assets/env/*.glb by world/tools/pack_env.ts
 assets/**/src/
+# Per-vertex animation textures: large, rebuilt by world/blender/build_workers.py; the bone-matrix textures are shipped instead
+assets/char/vat/*.vat.bin
