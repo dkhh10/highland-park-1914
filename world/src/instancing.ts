@@ -157,16 +157,24 @@ export class AssetInstances {
   }
 }
 
-/** Distance LOD bands of a tier: level 0 nearer than lod1M, level 1 nearer than lod2M, else level 2; nothing beyond maxM. */
+/**
+ * Distance LOD bands of a tier: level 0 nearer than lod1M, level 1 nearer than lod2M, else level 2;
+ * nothing beyond maxM. Small-object culling: an instance whose bounding radius over its distance
+ * is below cullAngle (radians, about its angular size) is not drawn (0 = off).
+ */
 export interface LodBands {
   minLevel: number;
   lod1M: number;
   lod2M: number;
   maxM: number;
+  cullAngle?: number;
 }
 
 const sph = new THREE.Sphere();
 const camPos = new THREE.Vector3();
+
+/** Static sets whose asset top is below this height (m) cast key-light shadows by default (CulledInstances). */
+export const KEY_CASTER_TOP_M = 2.2;
 
 /**
  * A static instanced set (building components, repeated machinery) with per-instance frustum
@@ -183,6 +191,8 @@ export class CulledInstances {
   private readonly localSphere: THREE.Sphere;
   private lastKey = "";
   drawn = 0;
+  /** False: nothing drawn (state-dependent dressing of the other state). */
+  private on = true;
 
   private readonly extras: (Float32Array | null)[] = [];
 
@@ -195,6 +205,15 @@ export class CulledInstances {
     }
     this.localSphere = box.isEmpty() ? new THREE.Sphere(new THREE.Vector3(), 1) : box.getBoundingSphere(new THREE.Sphere());
     for (let l = 0; l < 3; l++) this.levels.push(null);
+    // Key-light shadows (lit.ts): only things standing on the floor below head height cast
+    // (KEY_CASTER_TOP_M); roofs, girders, shafting and belts overhead would shade the whole
+    // near field from a light that stands for the glazing above them.
+    if (opts.castShadow === undefined) this.opts = { ...opts, castShadow: !box.isEmpty() && box.max.y < KEY_CASTER_TOP_M };
+  }
+
+  /** Whether the set casts key-light shadows. */
+  get castShadow(): boolean {
+    return this.opts.castShadow ?? false;
   }
 
   add(m: THREE.Matrix4, id?: string | number, extra?: ArrayLike<number>): void {
@@ -218,24 +237,38 @@ export class CulledInstances {
     return s;
   }
 
+  get enabled(): boolean {
+    return this.on;
+  }
+
+  /** Shows or hides the whole set (takes effect at the next update). */
+  set enabled(v: boolean) {
+    if (v === this.on) return;
+    this.on = v;
+    this.lastKey = "";
+  }
+
   /** Re-buckets the instances when the camera moved, turned or the bands changed. */
   update(camera: THREE.Camera, frustum: THREE.Frustum, bands: LodBands): void {
     camPos.setFromMatrixPosition(camera.matrixWorld);
     const e = camera.matrixWorld.elements;
-    const key = `${camPos.x.toFixed(1)},${camPos.y.toFixed(1)},${camPos.z.toFixed(1)},${e[8].toFixed(3)},${e[9].toFixed(3)},${e[10].toFixed(3)},${(camera as THREE.PerspectiveCamera).fov ?? 0},${bands.minLevel},${bands.lod1M},${bands.lod2M},${bands.maxM}`;
+    const key = `${this.on},${camPos.x.toFixed(1)},${camPos.y.toFixed(1)},${camPos.z.toFixed(1)},${e[8].toFixed(3)},${e[9].toFixed(3)},${e[10].toFixed(3)},${(camera as THREE.PerspectiveCamera).fov ?? 0},${bands.minLevel},${bands.lod1M},${bands.lod2M},${bands.maxM},${bands.cullAngle ?? 0}`;
     if (key === this.lastKey) return;
     this.lastKey = key;
     const used = [false, false, false];
     for (let l = 0; l < 3; l++) this.levels[l]?.begin();
     let n = 0;
-    for (let i = 0; i < this.mats.length; i++) {
+    const minAngle = bands.cullAngle ?? 0;
+    for (let i = 0; i < this.mats.length && this.on; i++) {
       const c = this.centres[i];
       const r = this.radii[i];
       sph.center.copy(c);
       sph.radius = r;
       if (!frustum.intersectsSphere(sph)) continue;
-      const d = Math.max(0, c.distanceTo(camPos) - r);
+      const dc = c.distanceTo(camPos);
+      const d = Math.max(0, dc - r);
       if (d > bands.maxM) continue;
+      if (minAngle > 0 && dc > r && r / dc < minAngle) continue;
       const lvl = Math.max(bands.minLevel, d < bands.lod1M ? 0 : d < bands.lod2M ? 1 : 2);
       used[lvl] = true;
       this.set(lvl).push(this.mats[i], this.ids[i], this.extras[i] ?? undefined);

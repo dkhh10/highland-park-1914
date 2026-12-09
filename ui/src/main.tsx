@@ -17,6 +17,7 @@ import { readUrl, writeUrl } from "./url";
 import { App } from "./panels/App";
 import { createRenderer, defaultTier } from "../../world/src/renderer";
 import { World } from "../../world/src/world";
+import { Lighting } from "../../world/src/lit/lit";
 import { buildGeometry } from "../../world/src/lineLayout";
 import { FrameStats } from "../../world/src/perf";
 import { MATCHED_CAMERAS } from "../../world/src/cameras";
@@ -37,8 +38,11 @@ async function main(): Promise<void> {
   if (note) console.info(`[renderer] ${note}`);
   const tier = url.tier ?? defaultTier(backend);
   S.quality.value = { tier, renderer: backend };
+  // ?lightmaps=unverified (debugging the lighting data only): draw a bake that fails its check.
+  if (new URLSearchParams(location.search).get("lightmaps") === "unverified") Lighting.forceUnverified = true;
   const world = new World(renderer, canvas);
   world.applyTier(tier);
+  if (import.meta.env.DEV) (window as unknown as { __hpWorld: World }).__hpWorld = world; // dev server only (debugging)
   const frames = new FrameStats();
   const resize = () => world.resize(window.innerWidth, window.innerHeight);
   resize();
@@ -62,6 +66,7 @@ async function main(): Promise<void> {
       const geom = buildGeometry(layout, params, layout);
       if (geom.estimates.length) console.info(`[world] ${scenarioId}: placeholder placement\n- ${geom.estimates.join("\n- ")}`);
       frames.quietUntil = performance.now() + 500;
+      world.setDressingState(S.scenario.value.state);
       void world.setGeometry(geom, layout).then(() => {
         if (timing.builtMs === null && world.built) timing.builtMs = performance.now();
         if (firstLoad) {
@@ -122,6 +127,7 @@ async function main(): Promise<void> {
   const actions = createActions(driver, {
     setCameraMode: (mode, id) => {
       const c = mode === "matched" ? MATCHED_CAMERAS[id ?? ""] ?? Object.values(MATCHED_CAMERAS)[0] : null;
+      world.matchedId = c ? c.id : null;
       if (c) cameraChosen = true;
       if (c) world.rig.setMatched(c.position, c.yaw, c.pitch, c.hfovDeg);
       else {
@@ -132,6 +138,7 @@ async function main(): Promise<void> {
     },
     setCameraPose: (p, yaw, pitch) => {
       cameraChosen = true;
+      world.matchedId = null;
       world.rig.setPose(p, yaw, pitch);
     },
     setTier: (t) => world.applyTier(t),

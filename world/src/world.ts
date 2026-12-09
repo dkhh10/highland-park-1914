@@ -12,14 +12,16 @@
 // When an asset is missing, a proxy sized from the parameters is drawn and the gap is listed.
 
 import * as THREE from "three/webgpu";
+import { Fn, float, length, smoothstep, uv, vec3 } from "three/tsl";
 import type { Layout, UnitView, ViewState, WorkerView } from "../../sim/src/index";
 import { CameraRig, EYE_HEIGHT, type Waypoint } from "./camera";
 import { pointAlong, stageFor, type LineGeometry, type StationGeom, type TransportGeom, type V3 } from "./lineLayout";
 import { loadAsset, MANIFEST, piecesAt, setMaterialBinder, type LoadedAsset } from "./assets";
 import { AssetInstances, CulledInstances } from "./instancing";
-import { buildEnv, type EnvResult } from "./envBuild";
+import { buildDressing, buildEnv, type DressingResult, type EnvResult } from "./envBuild";
 import { tierSettings, type Tier, type TierSettings } from "./renderer";
 import { PostPass } from "./photo1914";
+import { sceneLinearForDisplay } from "./photo1914.constants";
 import { Lighting, LIGHTMAP_META, pendingTextures } from "./lit/lit";
 import { Crowd, CLIPS, ANIM_MAP, type CrowdWorker } from "./crowd";
 import { lineKeyFor } from "./workerAnim";
@@ -86,6 +88,8 @@ class Instances {
       this.cap *= 2;
       this.mesh = this.make(old.name, old.castShadow);
       this.mesh.userData = old.userData;
+      this.mesh.receiveShadow = old.receiveShadow;
+      this.mesh.renderOrder = old.renderOrder;
       for (let i = 0; i < old.count; i++) {
         old.getMatrixAt(i, tmpM);
         this.mesh.setMatrixAt(i, tmpM);
@@ -194,9 +198,22 @@ export class World {
   private post: PostPass;
   private lastDt = 0.016;
   private flashFor: string | null = null;
+  /** Matched camera in use (the visitor's matched view), for the flash in photo mode. */
+  matchedId: string | null = null;
   photoOn = false;
   /** True once the current scenario's assets are loaded and placed. */
   built = false;
+  /** Dressing (dressing_se.json), streamed after the first view; kept across scenario switches. */
+  private dressing: DressingResult | null = null;
+  private dressingPromise: Promise<void> | null = null;
+  private dressState: "A" | "B" = "B";
+  /** Mach-class dressing lives here so a scenario rebuild (which clears `mach`) keeps it. */
+  private readonly dressMach = new THREE.Group();
+  /** Unit stage assets still streaming for the current scenario (deferred after the first view). */
+  private pendingStages = 0;
+  private crowdDone = false;
+  /** Contact shadows under the men (all tiers; also in photo renders). */
+  private contact!: Instances;
 
   constructor(private readonly renderer: THREE.WebGPURenderer, canvas: HTMLCanvasElement) {
     this.roots = {} as World["roots"];
@@ -216,11 +233,14 @@ export class World {
     this.lit = new Lighting("high", 8);
     setMaterialBinder((m) => this.lit.bind(m, "probe"));
     this.scene.fogNode = this.lit.hazeFogNode();
-    this.roots.light.add(this.lit.light, ...this.lit.lampLights, this.lit.flash);
+    this.roots.light.add(this.lit.light, ...this.lit.lampLights, this.lit.flash, this.lit.key, this.lit.key.target);
     renderer.shadowMap.enabled = false;
+    renderer.shadowMap.type = THREE.PCFShadowMap; // soft via shadow.radius (PCFSoftShadowMap is gone in WebGPURenderer)
     this.post = new PostPass(renderer, this.scene, this.rig.camera);
+    this.dressMach.name = "mach.dressing";
+    this.roots.mach.add(this.dressMach);
 
-    this.selMarker = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.035, 8, 32), new THREE.MeshBasicNodeMaterial({ color: 0xffd54f }));
+    this.selMarker = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.035, 8, 32), trueColourMaterial(0xffd54f));
     this.selMarker.rotation.x = -Math.PI / 2;
     this.selMarker.name = "dbg.selection";
     this.selMarker.visible = false;
@@ -250,7 +270,26 @@ export class World {
     this.bodies = new Instances(capsule, mat(0xffffff, 0.9), 64, this.roots.crowd, "crowd.bodies");
     this.heads = new Instances(head, mat(0xc89f7c, 0.7), 64, this.roots.crowd, "crowd.heads");
     this.arms = new Instances(arms, mat(0xffffff, 0.9), 64, this.roots.crowd, "crowd.arms");
-    this.discs = new Instances(disc, new THREE.MeshBasicNodeMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }), 64, this.roots.dbg, "dbg.worker_state", false);
+    const discMat = trueColourMaterial(0xffffff, 0.75);
+    this.discs = new Instances(disc, discMat, 64, this.roots.dbg, "dbg.worker_state", false);
+    this.discs.mesh.receiveShadow = false;
+    // Contact shadow: a soft dark ellipse on the floor under each man (estimate: about 55 %
+    // darkening at the feet falling to nothing at 0.5 m; the probes cannot resolve it and the
+    // key light's shadow is too soft and too far to the side to ground a standing figure).
+    const cg = new THREE.PlaneGeometry(1, 1);
+    cg.rotateX(-Math.PI / 2);
+    const cm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    cm.fog = false;
+    cm.colorNode = vec3(0, 0, 0);
+    cm.opacityNode = Fn(() => {
+      const r = length(uv().sub(0.5).mul(2));
+      return float(1).sub(smoothstep(0.15, 1, r)).pow(1.6).mul(CONTACT_SHADOW_STRENGTH);
+    })();
+    cm.polygonOffset = true;
+    cm.polygonOffsetFactor = -2;
+    this.contact = new Instances(cg, cm, 64, this.roots.crowd, "crowd.contact_shadow", false);
+    this.contact.mesh.receiveShadow = false;
+    this.contact.mesh.renderOrder = 1;
   }
 
   private lodLevel(): number {
@@ -263,7 +302,6 @@ export class World {
       this.env = r;
       if (r.bounds) this.rig.bounds = { min: [r.bounds.min[0] + 0.5, r.bounds.min[1] + 0.5], max: [r.bounds.max[0] - 0.5, r.bounds.max[1] - 0.5] };
       if (!r.shell.length) this.gaps.push("env: shell asset missing; no floor or perimeter");
-      this.gaps.push("env: shell lightmap unused (atlas coverage 0.4 %): the shell's non-floor faces are lit by the probes until it is repacked");
       for (const e of this.lit.errors) this.gaps.push(`env: lighting data: ${e}`);
     });
     return this.envPromise;
@@ -277,7 +315,7 @@ export class World {
     this.layout = layout;
     for (const k of ["mach", "flow", "dbg"] as const) {
       for (const c of [...this.roots[k].children]) {
-        if (c === this.selMarker || c === this.discs?.mesh) continue;
+        if (c === this.selMarker || c === this.discs?.mesh || c === this.dressMach) continue;
         this.roots[k].remove(c);
       }
     }
@@ -301,23 +339,36 @@ export class World {
     this.labelsEl.innerHTML = "";
     this.labelEls = {};
     this.rig.colliders = [];
-    this.gaps = this.gaps.filter((g) => g.startsWith("env:"));
+    this.gaps = this.gaps.filter((g) => /^(env:|lighting:|dressing)/.test(g)); // scenario-independent gaps stay
 
     const lvl = this.lodLevel();
     const stageIds = geom.stages ? [...new Set([geom.stages.initial, ...Object.values(geom.stages.afterOp)])] : [];
+    // Progressive: the first view needs the structure, the line and the initial unit stage; the
+    // later build stages stream in after it (units show the initial stage until theirs arrives).
+    const firstStages = geom.stages ? [geom.stages.initial] : [];
+    const laterStages = stageIds.filter((id) => !firstStages.includes(id));
     const propIds = [...new Set(geom.props.map((p) => p.asset))];
     const chainIds = Object.values(geom.transports).flatMap((t) => (t.chain ? [t.chain.asset] : []));
     const [, loaded] = await Promise.all([
       this.ensureEnv(),
-      Promise.all([...stageIds, ...propIds, ...chainIds].map(async (id) => [id, await loadAsset(id, this.assetErrors)] as const)),
+      Promise.all([...firstStages, ...propIds, ...chainIds].map(async (id) => [id, await loadAsset(id, this.assetErrors)] as const)),
     ]);
     if (seq !== this.buildSeq) return; // a newer scenario was requested while loading
     const A: Record<string, LoadedAsset> = {};
     for (const [id, a] of loaded) if (a) A[id] = a;
 
     this.buildProps(geom, A, lvl);
-    for (const id of stageIds) if (A[id]) this.stageAssets[id] = A[id];
-    for (const id of stageIds) if (!A[id]) this.gaps.push(`stage asset ${id} missing: units at that stage drawn as the nearest loaded stage`);
+    for (const id of firstStages) if (A[id]) this.stageAssets[id] = A[id];
+    for (const id of firstStages) if (!A[id]) this.gaps.push(`stage asset ${id} missing: units at that stage drawn as the nearest loaded stage`);
+    this.pendingStages = laterStages.length;
+    for (const id of laterStages) {
+      void loadAsset(id, this.assetErrors).then((a) => {
+        if (seq !== this.buildSeq) return;
+        this.pendingStages--;
+        if (a) this.stageAssets[id] = a;
+        else this.gaps.push(`stage asset ${id} missing: units at that stage drawn as the nearest loaded stage`);
+      });
+    }
     const initial = geom.stages ? A[geom.stages.initial] : undefined;
     if (initial) this.stock = new AssetInstances(initial, lvl, this.roots.flow, "flow.stock", 48);
     if (!Object.keys(this.stageAssets).length) {
@@ -355,6 +406,41 @@ export class World {
     this.setupCamera(geom);
     this.applyTier(this.tier);
     this.built = true;
+    this.startStreaming();
+  }
+
+  /**
+   * Second stage of the progressive load, after the first view: full-resolution lightmaps (if the
+   * bake passed its check) and the dressing. Worker bodies start from updateWorkers once the
+   * line is built; later unit stages from setGeometry.
+   */
+  private startStreaming(): void {
+    this.lit.loadLightmaps("full");
+    this.dressingPromise ??= buildDressing(this.roots.env, this.dressMach, this.assetErrors, this.gaps)
+      .then((d) => {
+        this.dressing = d;
+        d.setState(this.dressState);
+      })
+      .catch((e: unknown) => {
+        this.gaps.push(`dressing not drawn: ${(e as Error).message}`);
+      });
+  }
+
+  /** State-dependent dressing (dressing_se.json "A" and "B" sets) follows the state switch. */
+  setDressingState(state: "A" | "B"): void {
+    this.dressState = state;
+    this.dressing?.setState(state);
+  }
+
+  /**
+   * "structure": loading the first view; "streaming": interactive, later content still arriving
+   * (unit stages, lightmaps, dressing, worker bodies, textures); "complete": all of it is in.
+   */
+  get loadStage(): "structure" | "streaming" | "complete" {
+    if (!this.built) return "structure";
+    const lmPending = this.lit.bakeUsable && (["floor", "inst"] as const).some((k) => this.lit.lmState[k] !== "full");
+    const done = !!this.dressing && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending;
+    return done ? "complete" : "streaming";
   }
 
   private buildProps(geom: LineGeometry, A: Record<string, LoadedAsset>, lvl: number): void {
@@ -481,7 +567,7 @@ export class World {
     this.roots.dbg.add(pick);
     this.pickables.push(pick);
     const hp = pointAlong(t, s.along, lateral * 0.6, 0.012);
-    const heat = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(len, 0.45) * 0.95, Math.abs(lateral) + 0.8), new THREE.MeshBasicNodeMaterial({ color: 0xffffff, transparent: true, opacity: 0.7, depthWrite: false }));
+    const heat = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(len, 0.45) * 0.95, Math.abs(lateral) + 0.8), trueColourMaterial(0xffffff, 0.85));
     heat.rotation.set(-Math.PI / 2, 0, Math.atan2(-t.dir[2], t.dir[0]));
     heat.position.set(hp[0], hp[1], hp[2]);
     heat.name = `dbg.heat.${s.id}`;
@@ -524,9 +610,10 @@ export class World {
     this.tier = tier;
     this.settings = tierSettings(tier);
     this.renderer.setPixelRatio(this.settings.pixelRatio);
-    // Overcast: no shadow-casting light at all (the bake carries the occlusion of the shell).
-    this.renderer.shadowMap.enabled = false;
-    this.lit.setTier(tier);
+    // One near-field key light casts (high, medium; lit.ts); the bake and the probes carry the rest.
+    this.renderer.shadowMap.enabled = this.settings.keyShadowM > 0;
+    this.lit.setTier(tier, this.settings.keyShadowM, this.settings.shadowMapSize);
+    this.post.setAO(this.settings.gtao);
     this.arms.mesh.visible = this.settings.workerDetail === "full";
     this.crowd.maxNear = this.settings.nearWorkers;
     this.crowd.nearDistM = this.settings.nearWorkerM;
@@ -571,6 +658,7 @@ export class World {
     this.frustum.setFromProjectionMatrix(this.projView, cam.coordinateSystem);
     for (const s of this.env?.sets ?? []) s.update(cam, this.frustum, this.settings.lod);
     for (const s of this.staticSets) s.update(cam, this.frustum, this.settings.lod);
+    for (const d of this.dressing?.sets ?? []) d.set.update(cam, this.frustum, this.settings.lod);
   }
 
   private chainOdometer(v: ViewState, id: string, T: number, mode: string): number | null {
@@ -726,12 +814,13 @@ export class World {
     this.heads.begin();
     this.arms.begin();
     this.discs.begin();
+    this.contact.begin();
     this.pickBodies.begin();
     this.workerIds = [];
     if (v && this.built && !this.crowdLoading) {
       // Progressive: the bodies load after the line is built, the most-used body first.
       this.crowdLoading = true;
-      void this.crowd.load(v.workers.map((w) => w.id));
+      void this.crowd.load(v.workers.map((w) => w.id)).finally(() => (this.crowdDone = true));
     }
     const list: CrowdWorker[] = [];
     if (v) {
@@ -742,7 +831,10 @@ export class World {
         this.pickBodies.push(tmpM);
         this.workerIds.push(w.id);
         tmpM.compose(tmpP.set(pos.p[0], 0.01, pos.p[2]), tmpQ.identity(), ONE);
-        this.discs.push(tmpM, tmpC.setHex(WORKER_STATE_COLOUR[w.state] ?? 0xffffff));
+        this.discs.push(tmpM, trueColour(tcTmp.setHex(WORKER_STATE_COLOUR[w.state] ?? 0xffffff), this.post.exposure.value, tmpC));
+        // Contact shadow: ellipse 0.9 m across the shoulders, 0.7 m front to back, at the feet.
+        tmpM.compose(tmpP.set(pos.p[0], 0.004, pos.p[2]), tmpQ.setFromAxisAngle(tmpV.set(0, 1, 0), pos.yaw), tmpS.set(0.9, 1, 0.7));
+        this.contact.push(tmpM);
         // The asset faces +Z; the capsule's forward is -Z.
         list.push({ w: { id: w.id, state: w.state, op: w.op, transport: pos.t.id }, pos: [pos.p[0], 0, pos.p[2]], yaw: pos.yaw + Math.PI, flow: pos.flow });
       }
@@ -784,6 +876,7 @@ export class World {
     this.heads.end();
     this.arms.end();
     this.discs.end();
+    this.contact.end();
   }
 
   /** Parts stock: the buffer level fills the layout's stock slots (skid sockets) in order. */
@@ -856,7 +949,8 @@ export class World {
       m.visible = this.heat !== "off";
       if (!m.visible) continue;
       const x = this.heatValues[id];
-      (m.material as THREE.MeshBasicNodeMaterial).color.copy(heatColour(x));
+      // True colours: the heat scale must read the same at any exposure.
+      trueColour(heatColour(x), this.post.exposure.value, (m.material as THREE.MeshBasicNodeMaterial).color);
     }
   }
 
@@ -886,7 +980,11 @@ export class World {
       }
     }
     this.selMarker.visible = !!p;
-    if (p) this.selMarker.position.copy(p);
+    if (p) {
+      this.selMarker.position.copy(p);
+      const sm = this.selMarker.material as THREE.MeshBasicNodeMaterial;
+      trueColour(tcTmp.setHex(sm.userData.displayHex as number), this.post.exposure.value, sm.color);
+    }
   }
 
   /** Positions station labels over the canvas (overlays.labels). */
@@ -972,11 +1070,20 @@ export class World {
   }
 
   /** Exposure state of the post pass (tests, render sidecars). */
-  exposureInfo(): { exposure: number; key: PostPass["key"]; settled: boolean; pendingTextures: number; flashIntensity: number; lightmapScale: number; lampLights: number; mode: string } {
+  exposureInfo() {
+    const k = this.lit.key;
     return {
       exposure: this.post.exposure.value, key: { ...this.post.key }, settled: this.post.settled, pendingTextures: pendingTextures.n,
       flashIntensity: this.lit.flash.visible ? this.lit.flash.intensity : 0, lightmapScale: this.lit.lightmapScale,
       lampLights: this.lit.lampLights.filter((l) => l.visible).length, mode: this.photoOn ? "photo1914" : "colour",
+      /** Bake check (lit/bakeCheck.ts): verified, rejected (probes only) or forced; reasons and per-asset hash results. */
+      bake: this.lit.bake ? { ...this.lit.bake } : null,
+      lightmaps: { ...this.lit.lmState, shellBaked: this.lit.shellBaked },
+      keyLight: k.visible
+        ? { on: true, source: this.lit.keySource, dirToLight: k.position.clone().sub(k.target.position).normalize().toArray().map((x) => +x.toFixed(4)), irradiance: this.lit.uKeyE.value.toArray().map((x) => +x.toFixed(5)), shadowMap: k.shadow.mapSize.x, boxHalfM: k.shadow.camera.right }
+        : { on: false },
+      gtao: this.settings.gtao,
+      loadStage: this.loadStage,
     };
   }
 
@@ -1005,7 +1112,10 @@ export class World {
     const info = this.renderer.info as unknown as { render: { drawCalls?: number; calls?: number; triangles: number } };
     this.rig.camera.updateMatrixWorld();
     this.lit.update(this.rig.camera);
-    this.lit.setFlash(this.flashFor, this.rig.camera);
+    // Flash: matched-camera renders (that photograph's flash) and the visitor's photo mode (the
+    // matched camera's flash, or shop_se.json flash.perCamera.photoMode / flash.default for a
+    // free camera, if present); never in the colour view.
+    this.lit.setFlash(this.flashFor ?? (this.photoOn ? this.matchedId ?? "photoMode" : null), this.rig.camera);
     this.post.render(this.lastDt);
     this.stats.drawCalls = info.render.drawCalls ?? info.render.calls ?? 0;
     this.stats.triangles = info.render.triangles;
@@ -1051,6 +1161,39 @@ export class World {
     return { triangles: Math.round(tris), drawCalls: calls, castersTriangles: Math.round(casters) };
   }
 
+  /** Camera-pass draw calls and triangles grouped by set name (debugging the budgets). */
+  drawList(): Record<string, { calls: number; triangles: number }> {
+    const out: Record<string, { calls: number; triangles: number }> = {};
+    const cam = this.rig.camera;
+    cam.updateMatrixWorld();
+    this.projView.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    this.frustum.setFromProjectionMatrix(this.projView, cam.coordinateSystem);
+    const walk = (o: THREE.Object3D) => {
+      if (!o.visible) return;
+      const m = o as THREE.InstancedMesh;
+      if (m.isMesh && m.material && (m.material as THREE.Material).visible !== false) {
+        const g = m.geometry;
+        let per = (g.index ? g.index.count : g.attributes.position?.count ?? 0) / 3;
+        if (m.isInstancedMesh) per *= m.count;
+        let inView = true;
+        if (o.frustumCulled && !m.isInstancedMesh) {
+          if (!g.boundingSphere) g.computeBoundingSphere();
+          sphTmp.copy(g.boundingSphere!).applyMatrix4(o.matrixWorld);
+          inView = this.frustum.intersectsSphere(sphTmp);
+        }
+        if (per > 0 && inView) {
+          const k = o.name.split("|")[0] || o.parent?.name || "?";
+          const e = (out[k] ??= { calls: 0, triangles: 0 });
+          e.calls++;
+          e.triangles += Math.round(per);
+        }
+      }
+      for (const c of o.children) walk(c);
+    };
+    walk(this.scene);
+    return out;
+  }
+
   /** Read-only summary for tests: drawn instance counts, a sample unit position, line geometry. */
   sceneInfo(): {
     units: number; workers: number; chainDogs: number; stock: number; unitIds: number[]; workerIds: string[]; unitPositions: [number, number, number][];
@@ -1059,6 +1202,9 @@ export class World {
     geometryVersion: number; added: LineGeometry["added"]; stations: number; crowd: Crowd["stats"]; bindingMismatches: string[];
     cameraPass: { triangles: number; drawCalls: number; castersTriangles: number };
     materials: { bound: Record<string, string>; unbound: string[]; pendingAliases: string[] };
+    loadStage: "structure" | "streaming" | "complete";
+    dressing: { state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number> } | null;
+    unboundStocks: { asset: string; drawn: string; why: string }[];
   } {
     const pos: [number, number, number][] = [];
     const ids: number[] = [];
@@ -1082,14 +1228,29 @@ export class World {
       fromLayoutFile: this.geom?.fromLayoutFile ?? false, estimates: this.geom?.estimates ?? [], gaps: [...this.gaps], assetErrors: [...this.assetErrors],
       stationAlong: Object.fromEntries(Object.values(this.geom?.stations ?? {}).map((s) => [s.id, +s.along.toFixed(4)])),
       trianglesBySet: Object.fromEntries(
-        [...(this.env?.sets ?? []), ...this.staticSets, ...Object.values(this.stageSets), ...(this.stock ? [this.stock] : []), ...(this.chain ? [this.chain] : [])]
+        [...(this.env?.sets ?? []), ...(this.dressing?.sets.map((d) => d.set) ?? []), ...this.staticSets, ...Object.values(this.stageSets), ...(this.stock ? [this.stock] : []), ...(this.chain ? [this.chain] : [])]
           .map((x) => [x.name, Math.round(x.triangles())] as [string, number]).filter(([, n]) => n > 0).sort((p, q) => q[1] - p[1]),
       ),
       built: this.built, envInstances: this.env?.instances ?? 0, props: this.geom?.props.length ?? 0, sprocketAngles: angles,
       geometryVersion: this.geom?.geometryVersion ?? 0, added: this.geom?.added ?? [], stations: Object.keys(this.geom?.stations ?? {}).length,
       crowd: this.crowd.stats, bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
       materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], pendingAliases: [...this.lit.report.pendingAliases] },
+      loadStage: this.loadStage,
+      dressing: this.dressing
+        ? { state: this.dressState, instances: { ...this.dressing.instances }, drawn: Object.fromEntries(this.dressing.sets.map((d) => [`${d.tag}:${d.set.asset.id}`, d.set.enabled ? d.set.drawn : 0])) }
+        : null,
+      // Stocks the layout shows but the sim does not expose (sim/params/magneto_stocks.json is
+      // not loaded by the sim today): drawn as a fixed picture, listed here and in gaps.
+      unboundStocks: this.unboundStocks(),
     };
+  }
+
+  private unboundStocks(): { asset: string; drawn: string; why: string }[] {
+    const out: { asset: string; drawn: string; why: string }[] = [];
+    const props = new Set(this.geom?.props.map((p) => p.asset) ?? []);
+    for (const id of ["prop.bin.trough", "prop.bin.trough.short"]) if (props.has(id)) out.push({ asset: id, drawn: "full", why: "no small-parts buffer (magnets, bolts, clamps, screws) in view(); magneto_stocks.json is not a sim input" });
+    if (props.has("prop.rack.magneto_finished")) out.push({ asset: "prop.rack.magneto_finished", drawn: "empty", why: "no finished-goods stock in view(): a completed unit leaves the model" });
+    return out;
   }
 
   get lastViewTime(): number {
@@ -1103,6 +1264,27 @@ export class World {
 
 const pickMat = new THREE.MeshBasicNodeMaterial({ color: 0xff00ff });
 pickMat.visible = false;
+
+/** Peak darkening of the contact shadow under a man (estimate, see makeWorkerMeshes). */
+const CONTACT_SHADOW_STRENGTH = 0.55;
+
+/**
+ * Material for debug overlays whose colour must reach the screen unchanged: unlit, no haze,
+ * colour set per frame through trueColour() against the post pass's exposure.
+ */
+function trueColourMaterial(hex: number, opacity = 1): THREE.MeshBasicNodeMaterial {
+  const m = new THREE.MeshBasicNodeMaterial({ color: hex, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
+  m.fog = false;
+  m.userData.displayHex = hex;
+  return m;
+}
+
+/** Scene-linear colour that the colour mapping shows as the sRGB colour `src` at this exposure. */
+function trueColour(src: THREE.Color, exposure: number, out: THREE.Color): THREE.Color {
+  // THREE.Color holds linear values (ColorManagement): those are the display-linear targets.
+  return out.setRGB(sceneLinearForDisplay(src.r, exposure), sceneLinearForDisplay(src.g, exposure), sceneLinearForDisplay(src.b, exposure), THREE.LinearSRGBColorSpace);
+}
+const tcTmp = new THREE.Color();
 
 const HEAT_STOPS = [new THREE.Color(0x2c7bb6), new THREE.Color(0xffffbf), new THREE.Color(0xd7191c)];
 export function heatColour(x: number | undefined): THREE.Color {

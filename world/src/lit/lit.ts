@@ -10,8 +10,19 @@
 //    irradiance pi x L through NodeMaterial.setupLightMap, so three's Lambert term gives
 //    albedo x L, the lighting agent's preview. Three atlases: the planar floor map (plant feet,
 //    image rows north-up: loaded with a vertical flip), the per-instance atlas (lightmapST per
-//    instance, glTF v-down, no flip) and the shell atlas, which is NOT used (0.4 % coverage: the
-//    shell's non-floor faces take the probes until the environment builder repacks it).
+//    instance, glTF v-down, no flip) and the optional shell atlas (TEXCOORD_1 of the shell's
+//    non-floor faces; used when the bake ships one with real coverage).
+//  - A bake is used only when it is shown to belong to the loaded assets (bakeCheck.ts: bake id
+//    and per-asset SHA-256 of the .glb). Otherwise everything is lit by the probes, the console
+//    warns once and lighting().bake says why: a stale bake never silently lights wrong texels.
+//    Accepted bakes stream in after the first view (an optional low-resolution atlas first);
+//    until a texture has arrived its faces take the probes (one uniform per atlas, no recompile).
+//  - Key light (high, medium): one shadow-casting directional light over the near field. Its
+//    unshadowed irradiance is subtracted from the probe and baked irradiance of the same
+//    surfaces, so it adds no energy: it only moves part of the existing light into a direction
+//    and lets near objects (men, units, the line, floor props) shadow the floor and each other.
+//    Direction: the probes' dominant direction at the camera when the probe file carries one,
+//    else shop_se.json keyLight when present, else KEY_DEFAULT (documented below).
 //  - Probes: the ambient-cube grid (assets/light/shop_se.probes.json) as six 3D textures,
 //    evaluated per fragment by a custom light (ProbeGridLight) that every lit material sees:
 //    diffuse irradiance pi x cube(n) for everything not lightmapped, and a rough specular
@@ -31,9 +42,10 @@
 import * as THREE from "three/webgpu";
 import {
   Fn, abs, attribute, cameraPosition, clamp, exp, float, fog, length, max, mix, normalMap, normalWorld, positionWorld,
-  pow, reflectVector, roughness as roughnessProp, select, smoothstep, texture, texture3D, uniform, uv, vec2, vec3,
+  pow, reflectVector, roughness as roughnessProp, select, smoothstep, texture, texture3D, uniform, uv, vec2, vec3, dot,
 } from "three/tsl";
 import libraryRaw from "../../materials/library.json";
+import { MANIFEST } from "../assets";
 import lightmapRaw from "../../../assets/light/shop_se.lightmap.json";
 import probesRaw from "../../../assets/light/shop_se.probes.json";
 import lightingRaw from "../../lighting/shop_se.json";
@@ -41,6 +53,8 @@ import { loadLibrary, resolveMaterial, srgbToLinear, type GrimeModel, type Index
 import { planarFloorUVTransform, validateLightmapMeta, type LightmapMeta } from "../lighting/lightmap";
 import { sampleAmbientCube, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
 import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
+import { checkBake, probeDirections, type BakeCheck } from "./bakeCheck";
+import { plantToWorld } from "../frame";
 
 type N = any; // TSL node (the typings of three/tsl are too narrow for chained swizzles here)
 
@@ -59,12 +73,49 @@ export const LIBRARY: IndexedLibrary = loadLibrary(libraryRaw);
 export const LIGHTMAP_META = lightmapRaw as unknown as LightmapMeta & { bake: { sky: SkySpec } };
 export const PROBES = probesRaw as unknown as ProbeGrid;
 export const LIGHTING = lightingRaw as unknown as {
+  bakes?: { id: string }[];
   lamps: { asset: string; power_rel: number; bulbRadiance_rel: number; color_linear: RGB; on: boolean };
   haze: LightmapMeta["haze"];
-  flash: { unitPower_rel: number; offset_m: [number, number, number]; perCamera: Record<string, { strength: number }> };
+  flash: { unitPower_rel: number; offset_m: [number, number, number]; perCamera: Record<string, { strength: number }>; default?: { strength: number } };
+  /** Optional (read defensively): the near-field key light. */
+  keyLight?: { direction_plant?: { X: number; Y: number; Z: number }; elevation_deg?: number; azimuthPlant_deg?: number; share?: number };
 };
+
+/**
+ * Key light default while world/lighting/shop_se.json has no `keyLight` (estimate, frontend):
+ * daylight reaches the floor through the east-facing sawtooth glazing (plant.json, south-east
+ * block; glass sloping 70°, so its normal points 20° above the plant-east horizon) from the
+ * overcast sky, whose radiance rises towards the zenith (CIE overcast: zenith 3x horizon); the
+ * mean arrival direction is taken as 60° above plant east. share: the part of the probe
+ * irradiance along that direction that the key light carries instead of the probes (0.35,
+ * estimate: overcast light under sawtooth glazing is mostly diffuse; enough to ground the men
+ * with a soft shadow, not enough to read as sun).
+ */
+export const KEY_DEFAULT = { elevation_deg: 60, azimuthPlant_deg: 0, share: 0.35 };
+
+/** Dominant light direction per probe (x, y, z, w; world frame, towards the light) if the probe file has one. */
+const PROBE_DIRS = probeDirections(probesRaw, (probesRaw as unknown as ProbeGrid).dims.reduce((a, b) => a * b, 1));
+let dirGrid: ProbeGrid | null = null;
+
+/** Trilinear sample of a per-probe vec4 (x, y, z, w) at a world point, with the probe grid's own interpolation. */
+function sampleProbeVec4(g: ProbeGrid, v: Float32Array, p: THREE.Vector3): THREE.Vector3 | null {
+  if (!dirGrid) {
+    const n = v.length / 4;
+    const data = new Array(n * 18).fill(0);
+    for (let i = 0; i < n; i++) for (let c = 0; c < 4; c++) data[i * 18 + c] = v[i * 4 + c];
+    dirGrid = { ...g, data } as ProbeGrid;
+  }
+  const c = sampleAmbientCube(dirGrid, [p.x, p.y, p.z]);
+  return new THREE.Vector3(c[0][0], c[0][1], c[0][2]);
+}
 /** Glass slope of the sawtooth glazing (shop_se.json sunPatchJudgement.geometry: "the glass sloping 70°"). */
 export const SAWTOOTH_GLASS_SLOPE_DEG = 70;
+
+/** Manifest entries that name the bake that lit them (`lightmapBakeId`, optional). */
+const MANIFEST_BAKE_IDS: [string, string][] = MANIFEST.flatMap((e) => {
+  const b = (e as unknown as { lightmapBakeId?: unknown }).lightmapBakeId;
+  return typeof b === "string" ? [[e.id, b] as [string, string]] : [];
+});
 
 /** Errors found when validating the lighting data at load (shown as gaps, never thrown). */
 export const LIT_DATA_ERRORS: string[] = [...validateLightmapMeta(LIGHTMAP_META), ...validateProbeGrid(PROBES)];
@@ -83,7 +134,7 @@ interface BitmapOpts {
 /** Textures still being fetched and decoded (the render entry waits for 0). */
 export const pendingTextures = { n: 0 };
 
-function loadBitmapTexture(url: string, o: BitmapOpts, onError: (m: string) => void, into?: THREE.Texture): THREE.Texture {
+function loadBitmapTexture(url: string, o: BitmapOpts, onError: (m: string) => void, into?: THREE.Texture, onLoad?: () => void): THREE.Texture {
   const t = into ?? new THREE.Texture();
   t.flipY = false; // orientation is fixed at decode time (imageOrientation), the same on both backends
   t.colorSpace = o.srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
@@ -109,6 +160,7 @@ function loadBitmapTexture(url: string, o: BitmapOpts, onError: (m: string) => v
       t.image = bmp;
       t.needsUpdate = true;
       if (old && typeof (old as ImageBitmap).close === "function") (old as ImageBitmap).close();
+      onLoad?.();
     })
     .catch((e: Error) => onError(`texture ${url}: ${e.message}`))
     .finally(() => pendingTextures.n--);
@@ -160,7 +212,8 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     builder.context.radiance.addAssign(lit.probeCube(positionWorld, dir).mul(lit.uProbeGain));
     const irr = lit.probeCube(positionWorld, normalWorld).mul(Math.PI).mul(lit.uProbeGain);
     builder.context.iblIrradiance.addAssign(irr);
-    if (!ud.hpLightmapped) builder.context.irradiance.addAssign(irr);
+    // The key light carries part of this light (lit.ts header): its unshadowed share leaves the probe term.
+    if (!ud.hpLightmapped) builder.context.irradiance.addAssign(max(irr.sub(lit.keyTerm(normalWorld)), vec3(0)));
   }
 }
 ProbeGridLight.registerNode(ProbeGridLightNode as never);
@@ -170,11 +223,16 @@ ProbeGridLight.registerNode(ProbeGridLightNode as never);
 /** Standard node material whose baked irradiance comes in through the light-map slot. */
 class BakedMaterial extends THREE.MeshStandardNodeMaterial {
   bakedIrradiance: N = null;
+  /** Unshadowed key-light irradiance on this surface (subtracted: the key light carries it). */
+  keyTerm: N = null;
   override setupLightMap(): N {
-    return this.bakedIrradiance ? new THREE.IrradianceNode(this.bakedIrradiance) : null;
+    if (!this.bakedIrradiance) return null;
+    const e = this.keyTerm ? max(this.bakedIrradiance.sub(this.keyTerm), vec3(0)) : this.bakedIrradiance;
+    return new THREE.IrradianceNode(e);
   }
   copyBaked(src: BakedMaterial): this {
     this.bakedIrradiance = src.bakedIrradiance;
+    this.keyTerm = src.keyTerm;
     return this;
   }
 }
@@ -199,8 +257,12 @@ export const PENDING_ALIASES: Record<string, string> = {
 };
 
 export class Lighting {
+  /** Debug override (URL ?lightmaps=unverified): use a bake that fails the check, with a warning. */
+  static forceUnverified = false;
   readonly tex: Record<string, { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture }> = {};
-  readonly lm: { floor: THREE.Texture; inst: THREE.Texture; floorMask: THREE.Texture; macro: THREE.Texture };
+  readonly lm: { floor: THREE.Texture; inst: THREE.Texture; shell: THREE.Texture; floorMask: THREE.Texture; macro: THREE.Texture };
+  /** 1 once an atlas's texture (low or full resolution) has arrived; until then its faces take the probes. */
+  readonly uLm = { floor: uniform(0), inst: uniform(0), shell: uniform(0) };
   readonly probeTex: THREE.Data3DTexture[];
   readonly light: ProbeGridLight;
   readonly errors: string[] = [...LIT_DATA_ERRORS];
@@ -211,6 +273,19 @@ export class Lighting {
   readonly uHazeL = uniform(new THREE.Color(0.1, 0.1, 0.1));
   readonly lampLights: THREE.PointLight[] = [];
   readonly flash: THREE.PointLight;
+  /** Near-field key light (lit.ts header); off on low. */
+  readonly key: THREE.DirectionalLight;
+  /** Key irradiance (E, relative units) and unit direction towards the light, set per frame. */
+  readonly uKeyE = uniform(new THREE.Color(0, 0, 0));
+  readonly uKeyDir = uniform(new THREE.Vector3(0, 1, 0));
+  /** Result of the bake check (null until the environment assets have loaded). */
+  bake: BakeCheck | null = null;
+  /** The shell atlas lights the shell's non-floor faces. */
+  shellBaked = false;
+  /** What each atlas currently draws: nothing (probes), the low-resolution file or the full one. */
+  readonly lmState: Record<"floor" | "inst" | "shell", "none" | "low" | "full"> = { floor: "none", inst: "none", shell: "none" };
+  keySource = "off";
+  private keyHalfM = 0;
   private lampPositions: THREE.Vector3[] = [];
   private cache = new Map<string, THREE.Material>();
   private lmScale: number;
@@ -223,24 +298,23 @@ export class Lighting {
     this.grime = LIBRARY.raw.grimeModel;
     const err = (m: string) => this.errors.push(m);
     this.lmScale = tier === "low" ? 0.5 : 1;
-    const A = LIGHTMAP_META.atlases;
-    const lmTex = (file: string, flip: boolean) => {
-      const u = urlOf(file);
-      if (!u) {
-        err(`lightmap ${file} not shipped`);
-        return new THREE.Texture();
-      }
-      const t = loadBitmapTexture(u, { srgb: false, flip, scale: this.lmScale, mipmaps: false, repeat: false }, err);
-      this.lmSources.push({ tex: t, url: u, flip });
+    // Lightmaps are not fetched here: verifyBake() decides whether the bake belongs to the loaded
+    // assets and loadLightmaps() streams them. The floor mask is plant-frame data (no UV2):
+    // loaded now. Planar maps: image rows run north-up, so they are decoded with a vertical flip.
+    const blank = () => {
+      const t = new THREE.Texture();
+      t.flipY = false;
+      t.colorSpace = THREE.NoColorSpace;
       return t;
     };
-    // Planar floor map and floor mask: image rows run north-up, uv v runs north (flipY = true in
-    // the bake's three.js convention), so they are decoded with a vertical flip.
     const macroUrl = urlOf(`assets/tex/${this.grime.macro.texture}.webp`);
+    const maskUrl = urlOf(LIGHTMAP_META.floorMask.file);
+    if (!maskUrl) err(`floor mask ${LIGHTMAP_META.floorMask.file} not shipped`);
     this.lm = {
-      floor: lmTex(A.floor.file, true),
-      inst: lmTex(A.inst.file, false),
-      floorMask: lmTex(LIGHTMAP_META.floorMask.file, true),
+      floor: blank(),
+      inst: blank(),
+      shell: blank(),
+      floorMask: maskUrl ? loadBitmapTexture(maskUrl, { srgb: false, flip: true, mipmaps: false, repeat: false }, err) : blank(),
       macro: macroUrl ? loadBitmapTexture(macroUrl, { srgb: false, flip: false, mipmaps: true, repeat: true }, err) : new THREE.Texture(),
     };
     this.probeTex = makeProbeTextures(PROBES);
@@ -255,7 +329,70 @@ export class Lighting {
     this.flash = new THREE.PointLight(0xffffff, 0, 0, 2);
     this.flash.name = "light.flash";
     this.flash.visible = false;
+    this.key = new THREE.DirectionalLight(0xffffff, 0);
+    this.key.name = "light.key";
+    this.key.castShadow = true;
+    this.key.shadow.bias = -0.0005;
+    this.key.shadow.normalBias = 0.03;
+    this.key.shadow.radius = 3;
+    this.key.visible = false;
     this.setTier(tier);
+  }
+
+  /**
+   * Decides whether the lightmap file belongs to the loaded assets (bakeCheck.ts). `loaded`: the
+   * SHA-256 of each loaded environment asset; `shellHasUV2`: the shell geometry has TEXCOORD_1.
+   * A rejected bake leaves every atlas off (probes) and warns once on the console.
+   */
+  verifyBake(loaded: Record<string, string | null>, shellHasUV2: boolean): BakeCheck {
+    const shellAtlas = (LIGHTMAP_META.atlases as Partial<LightmapMeta["atlases"]>).shell as (LightmapMeta["atlases"]["shell"] & { stats?: { coverage?: number } }) | undefined;
+    const cov = shellAtlas?.stats?.coverage;
+    // The shell atlas is used when it exists, the shell has UV2 and the bake does not report a
+    // token coverage (the first bake's shell atlas covered 0.4 %).
+    const wantShell = !!shellAtlas?.file && shellHasUV2 && !(typeof cov === "number" && cov < 0.05);
+    const knownBakeIds = (LIGHTING.bakes ?? []).map((b) => b.id).filter((x): x is string => typeof x === "string");
+    const r = checkBake(LIGHTMAP_META, {
+      knownBakeIds, loaded, shellAsset: wantShell ? shellAtlas?.asset ?? null : null, manifestBakeIds: Object.fromEntries(MANIFEST_BAKE_IDS), force: Lighting.forceUnverified,
+    });
+    this.bake = r;
+    this.shellBaked = r.status !== "rejected" && wantShell;
+    if (r.status === "rejected") console.warn(`[lighting] lightmaps not used, probes only: ${r.reasons.join("; ")}`);
+    else if (r.status === "forced") console.warn(`[lighting] lightmaps used although the bake check failed (?lightmaps=unverified): ${r.reasons.join("; ")}`);
+    return r;
+  }
+
+  /** True when the bake may be drawn (verified, or forced for debugging). */
+  get bakeUsable(): boolean {
+    return !!this.bake && this.bake.status !== "rejected";
+  }
+
+  /**
+   * Streams the atlases of an accepted bake: "low" fetches the low-resolution files the bake
+   * ships, if any (first view); "full" the full ones (after the first view). Each texture swaps in
+   * when decoded; its faces take the probes until then.
+   */
+  loadLightmaps(stage: "low" | "full"): void {
+    if (!this.bakeUsable) return;
+    const A = LIGHTMAP_META.atlases as Partial<LightmapMeta["atlases"]>;
+    const order: ["floor" | "inst" | "shell", boolean][] = [["floor", true], ["inst", false], ["shell", false]];
+    for (const [k, flip] of order) {
+      if (k === "shell" && !this.shellBaked) continue;
+      if (this.lmState[k] === "full" || (stage === "low" && this.lmState[k] !== "none")) continue;
+      const file = stage === "low" ? this.bake!.lowRes[k] : A[k]?.file;
+      if (!file) continue;
+      const u = urlOf(file);
+      if (!u) {
+        this.errors.push(`lightmap ${file} not shipped`);
+        continue;
+      }
+      const scale = stage === "low" ? 1 : this.lmScale;
+      loadBitmapTexture(u, { srgb: false, flip, scale, mipmaps: false, repeat: false }, (m) => this.errors.push(m), this.lm[k], () => {
+        if (stage === "low" && this.lmState[k] === "full") return;
+        this.lmState[k] = stage;
+        this.uLm[k].value = 1;
+      });
+      if (stage === "full") this.lmSources.push({ tex: this.lm[k], url: u, flip });
+    }
   }
 
   /** Real-time lamp lights per tier (high 3, medium 1, low 0). */
@@ -263,15 +400,43 @@ export class Lighting {
     return tier === "high" ? 3 : tier === "medium" ? 1 : 0;
   }
 
-  /** Tier switch: lamp light count, and the lightmaps re-decoded at full or half resolution. */
-  setTier(tier: LitTier): void {
+  /**
+   * Tier switch: lamp light count, the key light and its shadow box (half-size m, 0 = off) and
+   * map size, and the lightmaps re-decoded at full or half resolution.
+   */
+  setTier(tier: LitTier, keyShadowHalfM = tier === "low" ? 0 : tier === "medium" ? 7 : 9, shadowMapSize = tier === "high" ? 2048 : 1024): void {
     this.tier = tier;
     const n = Lighting.lampCount(tier);
     this.lampLights.forEach((l, i) => (l.visible = i < n));
+    this.keyHalfM = keyShadowHalfM;
+    this.key.visible = keyShadowHalfM > 0;
+    if (!this.key.visible) {
+      this.uKeyE.value.setRGB(0, 0, 0);
+      this.key.intensity = 0;
+      this.keySource = "off";
+    }
+    if (this.key.shadow.mapSize.x !== shadowMapSize) {
+      this.key.shadow.mapSize.set(shadowMapSize, shadowMapSize);
+      if (this.key.shadow.map) {
+        this.key.shadow.map.dispose();
+        (this.key.shadow as { map: unknown }).map = null;
+      }
+    }
+    const cam = this.key.shadow.camera;
+    cam.left = cam.bottom = -Math.max(1, keyShadowHalfM);
+    cam.right = cam.top = Math.max(1, keyShadowHalfM);
+    cam.near = 0.5;
+    cam.far = 60;
+    cam.updateProjectionMatrix();
     const scale = tier === "low" ? 0.5 : 1;
     if (scale === this.lmScale) return;
     this.lmScale = scale;
     for (const s of this.lmSources) loadBitmapTexture(s.url, { srgb: false, flip: s.flip, scale, mipmaps: false, repeat: false }, (m) => this.errors.push(m), s.tex);
+  }
+
+  /** Unshadowed key-light irradiance on a surface of world normal n (subtracted from the ambient terms). */
+  keyTerm(n: N): N {
+    return (this.uKeyE as N).mul(max(dot(n, this.uKeyDir), 0));
   }
 
   /** World positions of the pendant lamps (bulb centre), from the env instance expansion. */
@@ -446,22 +611,34 @@ export class Lighting {
     // Baked irradiance and AO by mode.
     let bakedAO: N = float(1);
     let isFloorFrag: N = float(0);
+    // Until an atlas has arrived (uLm = 0) its faces take the probes: same irradiance as the
+    // probe light would give, AO 1.
     if (mode === "inst") {
       const st = attribute("lightmapST", "vec4");
       const lmUV = uv(1).mul(st.xy).add(st.zw);
       const d = this.decode(this.lm.inst, LIGHTMAP_META.atlases.inst.range, lmUV);
-      m.bakedIrradiance = d.L.mul(Math.PI);
-      bakedAO = d.ao;
+      const probe = this.probeCube(positionWorld, normalWorld).mul(this.uProbeGain);
+      m.bakedIrradiance = mix(probe, d.L, this.uLm.inst).mul(Math.PI);
+      bakedAO = mix(float(1), d.ao, this.uLm.inst);
       m.userData.hpLightmapped = true;
     } else if (mode === "floor") {
       const d = this.decode(this.lm.floor, LIGHTMAP_META.atlases.floor.range, this.floorUV());
-      // Floor faces only (horizontal, at floor level); other shell faces take the probes.
+      // Floor faces (horizontal, at floor level) take the planar floor map; the other shell faces
+      // the shell atlas when the bake has a usable one, else the probes.
       isFloorFrag = select(normalWorld.y.greaterThan(0.7).and(abs(h).lessThan(0.15)), float(1), float(0));
-      const probe = this.probeCube(positionWorld, normalWorld);
-      m.bakedIrradiance = mix(probe, d.L, isFloorFrag).mul(Math.PI);
-      bakedAO = mix(float(1), d.ao, isFloorFrag);
+      let other: N = this.probeCube(positionWorld, normalWorld).mul(this.uProbeGain);
+      let otherAO: N = float(1);
+      if (this.shellBaked) {
+        const sh = this.decode(this.lm.shell, LIGHTMAP_META.atlases.shell.range, uv(1));
+        other = mix(other, sh.L, this.uLm.shell);
+        otherAO = mix(float(1), sh.ao, this.uLm.shell);
+      }
+      const onFloor = isFloorFrag.mul(this.uLm.floor);
+      m.bakedIrradiance = mix(other, d.L, onFloor).mul(Math.PI);
+      bakedAO = mix(otherAO, d.ao, onFloor);
       m.userData.hpLightmapped = true;
     }
+    m.keyTerm = this.keyTerm(normalWorld);
     // Grime model (library.json grimeModel; GRIME_GLSL in library.ts is the same maths).
     const occ = pow(float(1).sub(bakedAO).clamp(0, 1), G.aoGrime.power);
     albedo = albedo.mul(float(1).sub(occ.mul(G.aoGrime.darken)));
@@ -544,7 +721,67 @@ export class Lighting {
         l.intensity = n ? I : 0;
       });
     }
+    if (this.key.visible) this.updateKey(camera, cp);
   }
+
+  private readonly keyL = new THREE.Vector3();
+  private readonly keyT = new THREE.Vector3();
+  private readonly keyFwd = new THREE.Vector3();
+
+  /** Direction towards the key light (world, unit) at a point, and where it came from. */
+  keyDirectionAt(p: THREE.Vector3, out: THREE.Vector3): string {
+    if (PROBE_DIRS) {
+      const d = sampleProbeVec4(PROBES, PROBE_DIRS, p);
+      if (d && d.lengthSq() > 1e-8) {
+        out.copy(d).normalize();
+        return "probe dominant direction";
+      }
+    }
+    const k = LIGHTING.keyLight;
+    if (k?.direction_plant) {
+      const w = plantToWorld(k.direction_plant);
+      out.set(w.x, w.y, w.z).normalize();
+      return "shop_se.json keyLight";
+    }
+    const el = ((k?.elevation_deg ?? KEY_DEFAULT.elevation_deg) * Math.PI) / 180;
+    const az = ((k?.azimuthPlant_deg ?? KEY_DEFAULT.azimuthPlant_deg) * Math.PI) / 180;
+    // Plant (X east, Y north, Z up) to world (x = X, y = Z, z = -Y).
+    out.set(Math.cos(el) * Math.cos(az), Math.sin(el), -Math.cos(el) * Math.sin(az)).normalize();
+    return k ? "shop_se.json keyLight" : "default (KEY_DEFAULT, lit.ts)";
+  }
+
+  /**
+   * Key light over the near field: its box centred a little ahead of the camera on the floor,
+   * snapped to shadow texels; its irradiance = share x pi x the probe cube towards the light at
+   * that point (the same light the probes carry, moved into one direction).
+   */
+  private updateKey(camera: THREE.Camera, cp: THREE.Vector3): void {
+    const half = this.keyHalfM;
+    const fwd = this.keyFwd.set(0, 0, -1).transformDirection(camera.matrixWorld).setY(0);
+    if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, -1);
+    fwd.normalize();
+    const texel = (2 * half) / this.key.shadow.mapSize.x;
+    const t = this.keyT.copy(cp).addScaledVector(fwd, half * 0.55).setY(0);
+    t.x = Math.round(t.x / texel) * texel;
+    t.z = Math.round(t.z / texel) * texel;
+    this.keySource = this.keyDirectionAt(this.tmpV2.copy(t).setY(1), this.keyL);
+    const share = LIGHTING.keyLight?.share ?? KEY_DEFAULT.share;
+    const cube = this.cubeAt(this.tmpV2.copy(t).setY(1));
+    const L = this.keyL;
+    const w = [L.x > 0 ? 0 : 1, L.y > 0 ? 2 : 3, L.z > 0 ? 4 : 5];
+    const c = [0, 1, 2].map((ch) => cube[w[0]][ch] * L.x * L.x + cube[w[1]][ch] * L.y * L.y + cube[w[2]][ch] * L.z * L.z);
+    const k = share * Math.PI * this.uProbeGain.value;
+    this.uKeyE.value.setRGB(c[0] * k, c[1] * k, c[2] * k, THREE.LinearSRGBColorSpace);
+    this.uKeyDir.value.copy(L);
+    this.key.color.copy(this.uKeyE.value);
+    this.key.intensity = 1;
+    this.key.target.position.copy(t);
+    this.key.position.copy(t).addScaledVector(L, 30);
+    this.key.target.updateMatrixWorld();
+    this.key.updateMatrixWorld();
+  }
+
+  private readonly tmpV2 = new THREE.Vector3();
 
   /**
    * Photographer's flash for a matched-camera render (shop_se.json flash): strength 1.0 lights a
@@ -552,7 +789,7 @@ export class Lighting {
    * horizontal probe faces at the camera. Point source at the camera plus offset_m.
    */
   setFlash(cameraId: string | null, camera: THREE.Camera): number {
-    const s = cameraId ? LIGHTING.flash.perCamera[cameraId]?.strength ?? 0 : 0;
+    const s = cameraId ? LIGHTING.flash.perCamera?.[cameraId]?.strength ?? LIGHTING.flash.default?.strength ?? 0 : 0;
     this.flash.visible = s > 0;
     if (s <= 0) {
       this.flash.intensity = 0;
