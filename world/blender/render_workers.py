@@ -102,6 +102,32 @@ def sheet_outfits():
     rr.save_rgb(rr.sheet(tiles, len(cs.HEADWEAR)), os.path.join(OUT, "outfits.png"))
 
 
+def sheet_heads(fname="heads.png", ids=None):
+    """Head close-ups (front three-quarter and back three-quarter) of one decoded worker per body,
+    bareheaded and capped, for faces, eyes, brows, hair edge and cap fit; then full backs and
+    feet (decals, cuffs, boots)."""
+    ids = ids or ["magneto.w%d" % i for i in (3, 11, 27, 40, 5, 8, 14, 19)]
+    tiles = []
+    for wid in ids:
+        d = cs.decode(wid)
+        sk, sol, arr = body(d["body"])
+        c = next(c for c in cc.make_clips(sk, ctx) if c.name == "idle.stand")
+        P = sol.solve(c.fn(1.0), 0.0)
+        hd = P["head"].translation + Vector((0, 0, 0.06))
+        for cam, lab in (((0.35, -0.55, 0.05), "FRONT"), ((-0.40, 0.50, 0.08), "BACK")):
+            rr.reset()
+            rr.add_worker("w", arr, sk, P, d)
+            img = tile((300, 300), tuple(hd + Vector(cam)), tuple(hd), lens=60)
+            tiles.append(rr.label(img, "%s %s %s %s" % (d["body"], d["headwear"], d["outfit"][:10], lab), scale=1))
+        rr.reset()
+        rr.add_worker("w", arr, sk, P, d)
+        img = tile((300, 300), (-1.0, 2.2, 1.0), (0, 0, 0.75), lens=40)
+        tiles.append(rr.label(img, "BACK", scale=1))
+        img = tile((300, 300), (0.5, -0.9, 0.35), (0, 0, 0.08), lens=40)
+        tiles.append(rr.label(img, "FEET", scale=1))
+    rr.save_rgb(rr.sheet(tiles, 8), os.path.join(OUT, fname))
+
+
 def sheet_lods():
     tiles = []
     st = cs.default_style()
@@ -333,6 +359,8 @@ def main():
         sheet_outfits()
     if run("lods"):
         sheet_lods()
+    if run("heads"):
+        sheet_heads()
     if run("clips"):
         sheet_clips(["idle.stand", "walk.loop", "carry.loop"], "clips_common.png")
         for hk in ("h27", "h35"):

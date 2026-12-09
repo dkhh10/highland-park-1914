@@ -342,8 +342,122 @@ def check_footprint(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), fps=15):
     return out, shoulders
 
 
+def check_neighbours(ctx, body_l="b3", body_r="b4", lod=2, n_t=24, step=3, phases=(0, 8, 16)):
+    """Neighbour interpenetration at the layout spacing, with and without the D015 stagger
+    (world/layout/crowd_stagger.json). For every ordered pair of the at-line clips of a line height
+    (left man station i, right man station i+1 one spacing downstream along -X), both men posed
+    at n_t/step frames and len(phases) phase offsets, the depth by which a vertex of one man
+    (all pieces) lies inside the other man's body surface (skin piece, nearest triangle and its
+    normal). Clothing stands off the skin by 1 to 3 cm, so a depth of 0 can still show cloth
+    touching cloth. Writes renders/dev/char/neighbours.json and returns the rows."""
+    from mathutils.bvhtree import BVHTree
+    IN = 0.0254
+    with open(os.path.join(REPO, "world", "layout", "crowd_stagger.json")) as f:
+        stag = json.load(f)
+    pat = stag["lines"]["magneto.A.line"]["pattern"]
+    cases = [("A h27 22 in", "h27", 22 * IN), ("B h35 36 in", "h35", 36 * IN), ("B h35 18 in (unit pitch)", "h35", 18 * IN)]
+    cache = {}
+
+    def posed(bid, clip_name, var):
+        key = (bid, clip_name, var)
+        if key in cache:
+            return cache[key]
+        sk = cr.Skeleton(cr.BODY_TYPES[bid])
+        sk.variant = var
+        sol = cr.Solver(sk)
+        arr = cr.body_arrays(sk, lod)
+        body_f = arr["F"][(arr["PIECE"][arr["F"]] == cr.PC["body"]).all(axis=1)]
+        c = [c for c in cc.make_clips(sk, ctx) if c.name == clip_name][0]
+        fps = n_t / c.duration
+        ts, poses, _, _ = cb.sample(sk, sol, c, fps)
+        out = []
+        for k in range(n_t):
+            i = min(len(ts) - 1, int(round(k * (len(ts) - 1) / n_t)))
+            X, _ = cr.lbs(arr, cr.skin_matrices(sk, poses[i]))
+            out.append(np.asarray(X, dtype=float))
+        sk.variant = None
+        cache[key] = (out, body_f)
+        return cache[key]
+
+    def depth(Xa, fa, Xb):
+        """deepest vertex of Xb inside the skin of Xa (m), 0 if none"""
+        lo = np.maximum(Xa.min(0), Xb.min(0)) - 0.01
+        hi = np.minimum(Xa.max(0), Xb.max(0)) + 0.01
+        if (hi < lo).any():
+            return 0.0, 0
+        sel = np.where(((Xb >= lo) & (Xb <= hi)).all(axis=1))[0]
+        if not len(sel):
+            return 0.0, 0
+        tree = BVHTree.FromPolygons([tuple(v) for v in Xa], [tuple(int(i) for i in f) for f in fa])
+
+        def parity(v, axis):
+            hits, o = 0, v.copy()
+            for _ in range(12):
+                q, _, _, _ = tree.ray_cast(o, axis)
+                if q is None:
+                    break
+                hits += 1
+                o = q + axis * 1e-4
+            return hits % 2 == 1
+
+        d, cnt = 0.0, 0
+        for i in sel:
+            v = Vector(Xb[i])
+            q, n, _, dist = tree.find_nearest(v, 0.30)
+            if q is None or (v - q).dot(n) >= 0:
+                continue
+            # the skin is decimated and not watertight everywhere: confirm by ray parity both ways
+            if parity(v, Vector((0, 0, 1))) and parity(v, Vector((1, 0, 0))):
+                d = max(d, dist)
+                cnt += 1
+        return d, cnt
+
+    rows = []
+    for label, hk, spacing in cases:
+        names = sorted({c.name for c in cc.make_clips(cr.Skeleton(cr.BODY_TYPES[body_l]), ctx)
+                        if c.name.endswith("." + hk) and c.name.startswith(cr.STAGGER_CLIPS)})
+        for mode in ("stagger", "none"):
+            pairs = [(pat[i % len(pat)], pat[(i + 1) % len(pat)]) for i in range(len(pat))] if mode == "stagger" \
+                else [(cr.BODY_VARIANT[body_l], cr.BODY_VARIANT[body_r])]
+            for a in names:
+                for b in names:
+                    worst, at, hit, nf = 0.0, None, 0, 0
+                    for va, vb in pairs:
+                        XA, fA = posed(body_l, a, va)
+                        XB, fB = posed(body_r, b, vb)
+                        for ph in phases:
+                            for k in range(0, n_t, step):
+                                xa = XA[k]
+                                xb = XB[(k + ph) % n_t] + np.array([-spacing, 0.0, 0.0])
+                                d1, n1 = depth(xa, fA, xb)
+                                d2, n2 = depth(xb, fB, xa)
+                                nf += 1
+                                if n1 + n2:
+                                    hit += 1
+                                if max(d1, d2) > worst:
+                                    worst, at = max(d1, d2), "%s/%s u=%.2f phase=%.2f" % (va, vb, k / n_t, ph / n_t)
+                    rows.append({"case": label, "mode": mode, "left": a, "right": b, "depth_m": round(worst, 3),
+                                 "framesInside": round(hit / max(1, nf), 2), "at": at})
+    out = {"note": check_neighbours.__doc__.strip(), "bodies": [body_l, body_r], "lod": lod, "rows": rows}
+    with open(os.path.join(REPO, "renders", "dev", "char", "neighbours.json"), "w") as f:
+        json.dump(out, f, indent=1)
+    for label, _, _ in cases:
+        for mode in ("stagger", "none"):
+            rs = [r for r in rows if r["case"] == label and r["mode"] == mode]
+            bad = [r for r in rs if r["depth_m"] > 0.0]
+            print("%-26s %-8s pairs %3d, interpenetrating %3d, worst %.3f m, mean share of frames inside %.2f" % (
+                label, mode, len(rs), len(bad), max([r["depth_m"] for r in rs] or [0]),
+                sum(r["framesInside"] for r in rs) / max(1, len(rs))))
+            for r in sorted(rs, key=lambda r: (-r["depth_m"], -r["framesInside"]))[:6]:
+                print("    %-32s | %-32s %.3f m  frames %.2f  %s" % (r["left"], r["right"], r["depth_m"], r["framesInside"], r["at"]))
+    return rows
+
+
 if __name__ == "__main__":
     ctx = cc.build_context()
+    if "--neighbours" in sys.argv:
+        check_neighbours(ctx)
+        sys.exit(0)
     if "--measure" in sys.argv:
         # posture, penetration and footprint only (no glb round trip); writes renders/dev/char/measure_<tag>.json
         tag = sys.argv[sys.argv.index("--measure") + 1] if len(sys.argv) > sys.argv.index("--measure") + 1 else "now"

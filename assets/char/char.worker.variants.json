@@ -121,13 +121,35 @@
   },
   {
    "id": "jacket",
-   "weight": 0.12,
+   "weight": 0.18,
    "pieces": [
     "jacket_hem"
    ],
    "shirt": "jacket",
    "rolled": false,
-   "note": "R001 left and far right: dark work jacket"
+   "note": "R001 left and far right, R108 every man: dark work jacket"
+  },
+  {
+   "id": "jacket_apron",
+   "weight": 0.1,
+   "pieces": [
+    "jacket_hem",
+    "apron_half"
+   ],
+   "shirt": "jacket",
+   "rolled": false,
+   "note": "R108, R001 background: dark jacket with a waist apron over it"
+  },
+  {
+   "id": "stripe_rolled",
+   "weight": 0.08,
+   "pieces": [
+    "apron_half",
+    "cuff_roll"
+   ],
+   "shirt": "stripe",
+   "rolled": true,
+   "note": "R001 foreground: striped shirt, sleeves turned back, waist apron"
   },
   {
    "id": "waistcoat_rolled",
@@ -167,11 +189,11 @@
   ],
   [
    "cap_knit",
-   0.07
+   0.1
   ],
   [
    "hat_bowler",
-   0.11
+   0.08
   ],
   [
    "none",
@@ -230,29 +252,29 @@
   ],
   "shirtLight": [
    [
-    "#dcd8cc",
+    "#bab6ab",
     4
    ],
    [
-    "#cfccc2",
+    "#b0ada4",
     3
    ],
    [
-    "#bcc2c6",
+    "#a3a9ad",
     2
    ],
    [
-    "#d6cdb5",
+    "#b2aa96",
     2
    ]
   ],
   "shirtStripe": [
    [
-    "#8d939a",
+    "#6f757c",
     2
    ],
    [
-    "#7f858c",
+    "#62686f",
     1
    ]
   ],
@@ -322,19 +344,19 @@
   ],
   "apron": [
    [
-    "#e6e1d4",
+    "#c0baac",
     4
    ],
    [
-    "#d9d2bf",
+    "#b6ae9b",
     3
    ],
    [
-    "#c4bba6",
+    "#a49c89",
     2
    ],
    [
-    "#a9a08c",
+    "#8d8573",
     1
    ]
   ],
@@ -373,7 +395,7 @@
    ]
   ],
   "boots": "#1f1813",
-  "eyes": "#2b1e18"
+  "eyes": "#857869"
  },
  "rules": [
   "shirt palette: shirtStripe if outfit.shirt == 'stripe' else shirtLight",

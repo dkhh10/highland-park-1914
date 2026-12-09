@@ -1,0 +1,20 @@
+{
+ "schema": "crowd-stagger/0.1",
+ "generatedBy": "hand-written by the crowd builder (QA round 05, item 3)",
+ "purpose": "Per-station depth and yaw stagger of the men at their places on a line (D015). Each station index i gets pattern[i mod len(pattern)]. The offset and yaw are baked into the named clip variants <clip>.<variant> of every body (world/blender/char_rig.py VARIANTS back/turn, applied to the clip families in char_rig.STAGGER_CLIPS), so the hands keep their contacts with the rail, the flywheel and the tools. The runtime must therefore NOT move or turn the root itself: it plays the variant clip named here. The back and turn values below are documentation of what each variant does, for the inspector and for checks.",
+ "frame": "back_m: feet and pelvis moved away from the line (+) from the layout standOff; turn_deg: body turned about the vertical, + = towards his left (upstream, material flows to his right, see anim_map.json frame)",
+ "source": "estimate",
+ "reason": "D015 and docs/research/magneto_A_layout_review.md (photographs R001 = NARA 1633486 and R108 = S001 p.19, reference only): on the one working side the 1913 men stand staggered in depth and turned; M2 leans far over the rail, M3 stands back with his arm past M2's shoulder, several torsos turned obliquely to the line, outlines overlapping. Depth read from those views by eye (the man standing back is about a forearm behind his neighbour, 15 to 20 cm), confidence low. The cycle v2, v1, v0, v1 puts every neighbour pair 12 to 17 cm apart in depth (0.16 m was tried and left the right hand 3.2 cm short of the trough and the geared-driver crank; 0.12 keeps every hand contact within 3.4 mm). Yaw: the photographs show turned torsos, but every turn tried (3 to 10 deg, with and without depth) raised the measured neighbour interpenetration at 22 in (world/blender/check_workers.py --neighbours), because a turned man with his hands on fixed targets swings an elbow into his neighbour; the turn is therefore 0 and the torso turn is left to the clips (twist).",
+ "confidence": "low",
+ "variants": {
+  "v0": {"back_m": 0.0, "turn_deg": 0.0, "reads_as": "square to the line at the stand-off"},
+  "v1": {"back_m": 0.12, "turn_deg": 0.0, "reads_as": "stands back and reaches further over, past his neighbour's shoulder"},
+  "v2": {"back_m": -0.05, "turn_deg": 0.0, "reads_as": "close in, leaning over the rail"}
+ },
+ "lines": {
+  "magneto.A.line": {"pattern": ["v2", "v1", "v0", "v1"], "spacing_param": "magneto.A.station.spacing", "note": "29 stations at 22 in (State A)"},
+  "magneto.B.line": {"pattern": ["v2", "v1", "v0", "v1"], "spacing_param": "magneto.B.station.zone_length", "note": "zones of 36 in; men who follow units can come as close as the 18 in unit pitch"}
+ },
+ "fallback": "a worker with no station index (walking, carrying, relief men) plays the clip of his body's own posture variant (char.worker.anim.json bodies.<b>.postureVariant)",
+ "check": "world/blender/check_workers.py --neighbours (renders/dev/char/neighbours.json)"
+}

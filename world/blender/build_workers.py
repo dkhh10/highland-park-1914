@@ -47,6 +47,14 @@ RIGHTS = ("Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com
 PHOTOS = ["R001", "R002", "R003", "R004", "R053", "R054"]
 
 
+# Named posture variants (QA round 05 item 6): every body also carries the other two posture
+# variants (char_rig.VARIANTS: stance foot, stagger, lean, head set, hip) of these clip families
+# as <clip>.<v>, so the runtime can pick a variant per worker or per station instead of per body
+# (world/layout/crowd_stagger.json). All clips a man plays at his place on the line carry them,
+# because the variants also hold the D015 depth/yaw stagger (char_rig.STAGGER_CLIPS).
+VARIANT_CLIPS = cr.STAGGER_CLIPS
+
+
 def far_fps(c):
     """Far-crowd sampling rate per clip: the slow standing clips (idle, wait: weight shifts, hands to
     the hips) at half rate; the runtime interpolates between rows and reads each clip's frame count
@@ -88,6 +96,11 @@ def main():
             "lineHeights": {k: {"rail_m": round(v["h"], 4), "standOff_m": round(v["so"], 4), "param": v["param"],
                                 "standOffFrom": v["layout"], "partsSources": v.get("source_info")}
                             for k, v in ctx["heights"].items()},
+            "clipVariants": ("bodies.<b>.clipVariants maps a clip name to its posture variants {v0, v1, v2: clip "
+                             "name} for that body (the body's own variant, bodies.<b>.postureVariant, is the "
+                             "unsuffixed clip). Proposed runtime rule: v = ['v0','v1','v2'][floor(u * 3)] with "
+                             "u = fmix32(fnv1a32(workerId) ^ 0x7F4A7C15) / 2^32; play clipVariants[clip][v] when "
+                             "the entry exists, else the clip itself"),
             "clips": {}, "bodies": {}}
     entries = []
     for bid in cs.BODY_IDS:
@@ -114,6 +127,27 @@ def main():
                     "flowDependent": bool(c.flow), "notes": c.notes}
             fts, fposes, _, _ = cb.sample(sk, solver, c, far_fps(c))
             far_baked.append((c, fts, fposes))
+        base_var = cr.variant_name(sk)
+        variant_map = {}
+        for v in sorted(cr.VARIANTS):
+            if v == base_var:
+                continue
+            sk.variant = v
+            for c in cc.make_clips(sk, ctx):
+                if not c.name.startswith(VARIANT_CLIPS) or c.posture is None:
+                    continue
+                base = c.name
+                c.name = "%s.%s" % (base, v)
+                clips.append(c)
+                ts, poses, vis, lean = cb.sample(sk, solver, c, FPS_NEAR)
+                near_baked.append((c, ts, poses))
+                if c.name not in meta["clips"]:
+                    meta["clips"][c.name] = dict(meta["clips"][base], variantOf=base, variant=v,
+                                                 maxTrunkFlex_deg_b1=round(float(max(lean)), 1))
+                fts, fposes, _, _ = cb.sample(sk, solver, c, far_fps(c))
+                far_baked.append((c, fts, fposes))
+                variant_map.setdefault(base, {base_var: base})[v] = c.name
+            sk.variant = None
         aid = "char.worker." + bid
         extras = {"assetId": aid, "state": "AB", "bodyType": bid, "label": bt["label"], "stature_m": bt["H"],
                   "joints": cr.BONE_ORDER, "regions": cr.REGIONS, "pieces": cr.PIECES,
@@ -163,6 +197,8 @@ def main():
                                    "vat": "assets/char/char.worker.anim.json#bodies.%s.vat" % bid})
         meta["bodies"][bid] = {
             "label": bt["label"], "stature_m": bt["H"], "near": rel(near_path), "far": rel(far_path),
+            "postureVariant": base_var,
+            "clipVariants": {k: dict(sorted(m.items())) for k, m in sorted(variant_map.items())},
             "farVertices": int(len(far["V"])), "farTriangles": int(len(far["F"])),
             "vat": {"encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); "
                                 "RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), "
