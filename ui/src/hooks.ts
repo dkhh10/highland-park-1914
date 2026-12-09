@@ -31,6 +31,17 @@ export interface HpApi {
   timing(): { navToReadyMs: number | null; navToFirstFrameMs: number | null; navToWorldBuiltMs: number | null };
   scene(): unknown;
   pointerLocked(): boolean;
+  /** The rig's live pose (not the 150 ms store copy) and, for a matched camera, the pose its file prescribes. */
+  cameraPose(): CameraPoseInfo;
+}
+
+export interface CameraPoseInfo {
+  mode: string;
+  position: [number, number, number];
+  yaw: number;
+  pitch: number;
+  hfovDeg: number | null;
+  matched: { id: string; position: [number, number, number]; yaw: number; pitch: number; hfovDeg: number } | null;
 }
 
 export function installHooks(deps: {
@@ -41,6 +52,7 @@ export function installHooks(deps: {
   renderInfo: () => { drawCalls: number; triangles: number };
   timing: { readyMs: number | null; firstFrameMs: number | null; builtMs: number | null };
   scene: () => unknown;
+  cameraPose: () => CameraPoseInfo;
 }): void {
   // Bounded: the first 200 messages are kept (a repeating error must not grow the heap).
   const consoleErrors: string[] = [];
@@ -81,6 +93,7 @@ export function installHooks(deps: {
     timing: () => ({ navToReadyMs: deps.timing.readyMs, navToFirstFrameMs: deps.timing.firstFrameMs, navToWorldBuiltMs: deps.timing.builtMs }),
     scene: () => JSON.parse(JSON.stringify(deps.scene())) as unknown,
     pointerLocked: () => document.pointerLockElement !== null,
+    cameraPose: () => JSON.parse(JSON.stringify(deps.cameraPose())) as CameraPoseInfo,
   };
   (window as unknown as { __hp: HpApi }).__hp = api;
 }

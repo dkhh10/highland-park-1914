@@ -44,6 +44,16 @@ function urlFor(file: string): string | null {
   return null;
 }
 
+/**
+ * The node name GLTFLoader gives a glTF node: PropertyBinding.sanitizeNodeName drops ".", "/",
+ * ":", "[" and "]" and turns whitespace into "_" ("mach.magneto.line_b.drive/sprocket_lod0.geom"
+ * arrives as "machmagnetoline_bdrivesprocket_lod0geom"). Every lookup of an asset id, child part,
+ * socket or joint by its authored name goes through this one helper.
+ */
+export function gltfName(authored: string): string {
+  return THREE.PropertyBinding.sanitizeNodeName(authored);
+}
+
 /** One drawable piece of an asset: geometry + material and its transform relative to the asset root. */
 export interface Piece {
   name: string;
@@ -52,6 +62,14 @@ export interface Piece {
   geometry: THREE.BufferGeometry;
   material: THREE.Material;
   local: THREE.Matrix4;
+  /**
+   * Machinery pass 2: a `spin` or `fill` child is a pivot node (`<part>_lodN`, the extras) with
+   * the mesh in a `<part>_lodN.geom` child, so the pivot sits on the turning axis or the trough
+   * floor. `pivot` = the pivot relative to the asset root, `inPivot` = the mesh relative to the
+   * pivot (local = pivot x inPivot). Absent for meshes without a tagged pivot.
+   */
+  pivot?: THREE.Matrix4;
+  inPivot?: THREE.Matrix4;
 }
 
 export interface SpinPart {
@@ -111,7 +129,7 @@ function split(id: string, scene: THREE.Object3D, bytes: number): LoadedAsset {
   scene.updateMatrixWorld(true);
   // GLTFLoader sanitises node names (PropertyBinding.sanitizeNodeName drops ".", "/", ":", "[", "]"),
   // so "prop.skid.flywheel_socket_slot_00" arrives as "propskidflywheel_socket_slot_00".
-  const sid = THREE.PropertyBinding.sanitizeNodeName(id);
+  const sid = gltfName(id);
   const root = scene.getObjectByName(sid) ?? scene;
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   const lods: Piece[][] = [];
@@ -146,16 +164,25 @@ function split(id: string, scene: THREE.Object3D, bytes: number): LoadedAsset {
     // LOD level and part from the nearest ancestor (or self) named <part>_lodN; meshes outside any LOD node are level 0.
     let lvl = 0;
     let part = name;
+    let pivotNode: THREE.Object3D | null = null;
     for (let p: THREE.Object3D | null = o; p && p !== root; p = p.parent) {
       const k = LOD_RE.exec(p.name);
       if (k) {
         lvl = Number(k[1]);
         part = p.name.replace(LOD_RE, "");
+        const pud = p.userData as { spin?: unknown; fill?: unknown };
+        if (p !== o && (pud.spin || pud.fill)) pivotNode = p;
         break;
       }
       if (p.name.endsWith("_pick")) return;
     }
-    found.push({ part, lvl, piece: { name, part, geometry: mesh.geometry, material: Array.isArray(mesh.material) ? mesh.material[0] : mesh.material, local: new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld) } });
+    const local = new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld);
+    const piece: Piece = { name, part, geometry: mesh.geometry, material: Array.isArray(mesh.material) ? mesh.material[0] : mesh.material, local };
+    if (pivotNode) {
+      piece.pivot = new THREE.Matrix4().multiplyMatrices(inv, pivotNode.matrixWorld);
+      piece.inPivot = new THREE.Matrix4().copy(pivotNode.matrixWorld).invert().multiply(mesh.matrixWorld);
+    }
+    found.push({ part, lvl, piece });
   });
   // Level l holds every part at its best level <= l (a child part with fewer LODs than the body,
   // e.g. a trough's fill with lod0 only, stays visible at the coarser levels).

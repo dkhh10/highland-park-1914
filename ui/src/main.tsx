@@ -3,6 +3,7 @@
 import { render } from "preact";
 import { effect } from "@preact/signals";
 import { spawnSimWorker } from "../../sim/worker/spawn";
+import type { Layout } from "../../sim/src/index";
 import { SimDriver } from "./simdriver";
 import { S, live, notify, setInspectorBuilder, shiftClock } from "./store";
 import { createActions, SPEED_PRESETS } from "./actions";
@@ -47,29 +48,54 @@ async function main(): Promise<void> {
   const client = spawnSimWorker("sim");
   let viewWall = performance.now();
   let firstLoad = true;
+  /** Set once a camera mode or pose was applied by the URL, a test hook or the visitor. */
+  let cameraChosen = false;
+  // The layout as loaded (geometry version 0): the world maps the layout file's places through
+  // the live segments relative to it (sim_api v0.4 §3a).
+  let loadedLayout: Layout | null = null;
+  const clockOf = (t: number) => shiftClock(t, live.layout.value?.shiftMs ?? 0, live.layout.value?.shiftStartClockMs ?? null);
   const driver = new SimDriver(client, {
     onLoaded(layout, scenarioId) {
       live.layout.value = layout;
-      const geom = buildGeometry(layout, params);
+      live.segmentLog.value = [];
+      loadedLayout = layout;
+      const geom = buildGeometry(layout, params, layout);
       if (geom.estimates.length) console.info(`[world] ${scenarioId}: placeholder placement\n- ${geom.estimates.join("\n- ")}`);
       frames.quietUntil = performance.now() + 500;
       void world.setGeometry(geom, layout).then(() => {
         if (timing.builtMs === null && world.built) timing.builtMs = performance.now();
         if (firstLoad) {
           firstLoad = false;
-          const p = world.defaultPose();
-          actions.teleport(p.position, p.yaw, p.pitch);
-          if (url.cam) actions.setCamera(url.cam);
+          // The default pose only when nobody chose a camera yet: setGeometry resolves after the
+          // scenario promise, so a matched camera from the URL (or a user's move) may already be
+          // applied, and must not be overridden (QA round 04, C1: renders used the default pose).
+          if (!cameraChosen && !url.matched) {
+            const p = world.defaultPose();
+            actions.teleport(p.position, p.yaw, p.pitch);
+            if (url.cam) actions.setCamera(url.cam);
+          } else if (url.matched && !cameraChosen) actions.setCamera("matched", url.matched);
         }
       });
+    },
+    onGeometry(layout) {
+      // A segment was added, began closing or was removed (or a restore crossed one): the world
+      // redraws line length, stations, men and the props that follow them from the new layout.
+      live.layout.value = layout;
+      const geom = buildGeometry(layout, params, loadedLayout ?? layout);
+      frames.quietUntil = performance.now() + 500;
+      void world.setGeometry(geom, layout);
+    },
+    onSegment(e) {
+      live.segmentLog.value = [...live.segmentLog.value.filter((x) => x.t <= e.t), { t: e.t, segment: e.segment, status: e.status }].slice(-50);
+      if (e.fresh && e.status !== "open") notify(e.status === "closing" ? `Segment ${e.segment} is closing: no new units enter it; it goes once the units on it have passed.` : `Segment ${e.segment} removed at ${(e.t / 60000).toFixed(1)} min; the line is redrawn.`, "info");
     },
     onView(view, now) {
       live.view.value = view;
       viewWall = performance.now();
-      S.time.value = { ...S.time.value, simMs: now, clock: shiftClock(now, live.layout.value?.shiftMs ?? 0) };
+      S.time.value = { ...S.time.value, simMs: now, clock: clockOf(now) };
     },
     onTime(now, furthest, minMs) {
-      S.time.value = { ...S.time.value, simMs: now, clock: shiftClock(now, live.layout.value?.shiftMs ?? 0), scrub: { minMs, maxMs: furthest } };
+      S.time.value = { ...S.time.value, simMs: now, clock: clockOf(now), scrub: { minMs, maxMs: furthest } };
     },
     onKpis(report, window) {
       const k = S.kpi.value;
@@ -84,9 +110,6 @@ async function main(): Promise<void> {
         : k.history;
       S.kpi.value = { ...k, report, window, history };
     },
-    onStats(byStation) {
-      live.stationStats.value = { ...byStation };
-    },
     onCommands(commands) {
       S.whatIf.value = { ...S.whatIf.value, commands: [...commands], dirty: commands.length > 0 };
     },
@@ -99,6 +122,7 @@ async function main(): Promise<void> {
   const actions = createActions(driver, {
     setCameraMode: (mode, id) => {
       const c = mode === "matched" ? MATCHED_CAMERAS[id ?? ""] ?? Object.values(MATCHED_CAMERAS)[0] : null;
+      if (c) cameraChosen = true;
       if (c) world.rig.setMatched(c.position, c.yaw, c.pitch, c.hfovDeg);
       else {
         world.rig.hfovDeg = null;
@@ -106,7 +130,10 @@ async function main(): Promise<void> {
         world.rig.apply();
       }
     },
-    setCameraPose: (p, yaw, pitch) => world.rig.setPose(p, yaw, pitch),
+    setCameraPose: (p, yaw, pitch) => {
+      cameraChosen = true;
+      world.rig.setPose(p, yaw, pitch);
+    },
     setTier: (t) => world.applyTier(t),
     setPhoto: (on) => world.setPhoto(on),
   });
@@ -124,7 +151,7 @@ async function main(): Promise<void> {
     if (!sel || !layout || !sc) return null;
     return buildInspector({
       selection: sel, layout, view: live.view.value, report: S.kpi.value.report, window: S.kpi.value.window,
-      windowMin: S.kpi.value.windowMin, stats: live.stationStats.value, scenario: sc, params,
+      windowMin: S.kpi.value.windowMin, scenario: sc, params,
     });
   });
 
@@ -162,6 +189,15 @@ async function main(): Promise<void> {
     renderInfo: () => world.stats,
     timing,
     scene: () => world.sceneInfo(),
+    cameraPose: () => {
+      const p = world.rig.position;
+      const id = S.camera.value.matchedId ?? url.matched ?? null;
+      const c = world.rig.mode === "matched" && id ? MATCHED_CAMERAS[id] : undefined;
+      return {
+        mode: world.rig.mode, position: [p.x, p.y, p.z], yaw: world.rig.yaw, pitch: world.rig.pitch, hfovDeg: world.rig.hfovDeg,
+        matched: c ? { id: c.id, position: c.position, yaw: c.yaw, pitch: c.pitch, hfovDeg: c.hfovDeg } : null,
+      };
+    },
   });
 
   // --------------------------------------------------------------- frame loop
