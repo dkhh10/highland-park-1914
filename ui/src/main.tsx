@@ -49,6 +49,9 @@ async function main(): Promise<void> {
   if (new URLSearchParams(location.search).get("warm") === "0") World.warmOff = true; // diagnosis A/B only
   const world = new World(renderer, canvas, tier);
   world.applyTier(tier);
+  // Background layer (D014): on by default, ?bg=0 turns it off (before the layer streams in).
+  world.setBackgroundVisible(url.background);
+  S.overlays.value = { ...S.overlays.value, background: url.background };
   if (import.meta.env.DEV) (window as unknown as { __hpWorld: World }).__hpWorld = world; // dev server only (debugging)
   const frames = new FrameStats();
   const resize = () => world.resize(window.innerWidth, window.innerHeight);
@@ -165,6 +168,7 @@ async function main(): Promise<void> {
     setTier: (t) => world.applyTier(t),
     setPhoto: (on) => world.setPhoto(on),
     setPhotoFlash: (on) => world.setPhotoFlash(on),
+    setBackground: (on) => world.setBackgroundVisible(on),
   });
   ctx.actions = actions;
   world.rig.onPick = (x, y) => {
@@ -218,6 +222,7 @@ async function main(): Promise<void> {
     renderInfo: () => world.stats,
     timing,
     scene: () => world.sceneInfo(),
+    drawnViewT: () => world.lastViewTime,
     cameraPose: () => {
       const p = world.rig.position;
       const id = S.camera.value.matchedId ?? url.matched ?? null;
@@ -302,7 +307,7 @@ async function main(): Promise<void> {
     if (now - lastUrl > 2000 && S.load.value.phase === "ready") {
       lastUrl = now;
       const sc = S.scenario.value;
-      writeUrl({ state: sc.state, slice: sc.slice, seed: sc.seed, tSec: driver.now / 1000, cam: S.camera.value.mode, tier: S.quality.value.tier });
+      writeUrl({ state: sc.state, slice: sc.slice, seed: sc.seed, tSec: driver.now / 1000, cam: S.camera.value.mode, tier: S.quality.value.tier, background: S.overlays.value.background });
     }
   });
 

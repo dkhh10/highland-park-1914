@@ -56,8 +56,20 @@ export function InspectorPanel() {
           {o.workers && <Param p={o.workers} />}
         </div>
       ))}
-      <h3>Live (from the simulation)</h3>
-      <table class="live" data-testid="inspector-live">
+      {m.provenance && (
+        <table class="live" data-testid="inspector-provenance">
+          <tbody>
+            {m.provenance.map((s) => (
+              <tr data-testid={`inspector-prov-${s.label.replace(/\s+/g, "-")}`}>
+                <th>{s.label}</th>
+                <td>{s.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {m.kind !== "background" && <h3>Live (from the simulation)</h3>}
+      {m.kind !== "background" && <table class="live" data-testid="inspector-live">
         <tbody>
           {m.live.map((s) => (
             <tr data-testid={`inspector-live-${s.key}`}>
@@ -66,7 +78,7 @@ export function InspectorPanel() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table>}
       {m.params.length > 0 && (
         <details open={m.kind !== "worker"}>
           <summary>Other inputs ({m.params.length})</summary>

@@ -9,6 +9,7 @@ import type { ParamIndex, ParamKind, ParamRecord } from "./data/params";
 import type { ScenarioJson } from "./data/scenarios";
 import { resolveSource, type ResolvedSource } from "./data/sources";
 import { longWindowLabel } from "./kpidefs";
+import { backgroundItem } from "../../world/src/background";
 import type { UiState } from "./store";
 
 export interface InspectorParam {
@@ -39,7 +40,7 @@ export interface LiveStat {
 }
 
 export interface InspectorModel {
-  kind: "station" | "worker" | "unit" | "transport" | "buffer";
+  kind: "station" | "worker" | "unit" | "transport" | "buffer" | "background";
   id: string;
   title: string;
   subtitle: string;
@@ -47,6 +48,8 @@ export interface InspectorModel {
   params: InspectorParam[];
   live: LiveStat[];
   gaps: string[];
+  /** Background layer item (D014): provenance instead of parameters and live figures. */
+  provenance?: { label: string; value: string }[];
 }
 
 export interface InspectorContext {
@@ -142,8 +145,35 @@ function stationParams(ctx: InspectorContext, stationId: string): InspectorParam
   return refs.map((r) => paramView(ctx.params.get(r.id), r.id, r.label));
 }
 
+/**
+ * An item of the background layer (D014): what it is, that it is not simulated, and the
+ * photographs and confidence it comes from. No parameter and no live figure: it has no link to
+ * the simulation, so the inspector shows no station stats for it.
+ */
+export function backgroundInspector(id: string): InspectorModel | null {
+  const b = backgroundItem(id);
+  if (!b) return null;
+  const g = b.group;
+  const prov: { label: string; value: string }[] = [
+    { label: "simulated", value: "no: not yet simulated (background layer, decision D014); no effect on any KPI" },
+    { label: "photograph", value: b.photo.join(", ") },
+    { label: "confidence", value: b.confidence },
+    { label: "shown in", value: b.state === "AB" ? "both states" : `State ${b.state} only` },
+  ];
+  if (b.asset) prov.push({ label: "asset", value: b.asset });
+  if (b.clip) prov.push({ label: "motion", value: `${b.clip} (illustrative loop, not linked to the simulation)` });
+  if (g) {
+    prov.push({ label: "group", value: `${g.id}: ${g.what}` });
+    prov.push({ label: "why here", value: g.why });
+    if (g.period) prov.push({ label: "period", value: g.period });
+  }
+  if (b.note) prov.push({ label: "note", value: b.note });
+  return { kind: "background", id, title: b.name, subtitle: "Not yet simulated: background layer from the period photographs", operations: [], params: [], live: [], gaps: [], provenance: prov };
+}
+
 export function buildInspector(ctx: InspectorContext): InspectorModel | null {
   const { selection: sel, layout, view } = ctx;
+  if (sel.kind === "background") return backgroundInspector(sel.id);
   if (sel.kind === "station") {
     const ls = layout.stations.find((s) => s.id === sel.id);
     if (!ls) return null;
@@ -220,6 +250,22 @@ export function buildInspector(ctx: InspectorContext): InspectorModel | null {
     live: [
       { key: "level", label: "level", value: bv ? String(bv.level) : "n/a" },
       { key: "capacity", label: "capacity (live)", value: bv ? String(bv.capacity) : "n/a" },
+      ...(bv && bv.kind === "parts"
+        ? [
+            { key: "fill", label: "fill", value: `${(bv.fill * 100).toFixed(0)} %` },
+            { key: "waiting", label: "men waiting for this part", value: String(bv.waiting) },
+            ...(bv.supply ? [{ key: "onOrder", label: `on order (${bv.supply.kind} supply ${bv.supply.id})`, value: String(bv.supply.onOrder) }] : []),
+          ]
+        : []),
+      ...((): LiveStat[] => {
+        const sk = ctx.window?.stocks?.find((x) => x.buffer === sel.id);
+        if (!sk) return [];
+        return [
+          { key: "levelMean", label: `mean level (last ${ctx.windowMin} min)`, value: sk.levelMean.toFixed(1) },
+          { key: "emptyShare", label: `empty share (last ${ctx.windowMin} min)`, value: `${(sk.emptyShare * 100).toFixed(1)} %` },
+          { key: "waitMin", label: `worker-minutes waiting for it (last ${ctx.windowMin} min)`, value: sk.waitMin.toFixed(1) },
+        ];
+      })(),
     ],
     gaps: [],
   };

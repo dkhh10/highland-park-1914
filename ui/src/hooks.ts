@@ -5,7 +5,7 @@
 import type { KpiReport } from "../../sim/src/index";
 import type { Actions } from "./actions";
 import type { SimDriver } from "./simdriver";
-import { S, getState, type UiState } from "./store";
+import { S, live, getState, type UiState } from "./store";
 import { prof, type FrameStats } from "../../world/src/perf";
 
 export interface Health {
@@ -24,7 +24,7 @@ export interface HpApi {
   whenIdle(timeoutMs?: number): Promise<void>;
   simNow(): number;
   kpis(): { report: KpiReport | null; window: KpiReport | null };
-  pick(kind: "station" | "worker" | "unit" | "transport" | "buffer", id: string): void;
+  pick(kind: "station" | "worker" | "unit" | "transport" | "buffer" | "background", id: string): void;
   teleport(position: [number, number, number], yaw: number, pitch: number): void;
   frameTimes(): number[];
   /** CPU ms of the last 600 frame callbacks (not part of ui_state §7; for check 6). */
@@ -71,6 +71,8 @@ export function installHooks(deps: {
   renderInfo: () => { drawCalls: number; triangles: number };
   timing: { readyMs: number | null; firstFrameMs: number | null; builtMs: number | null };
   scene: () => unknown;
+  /** Sim time of the view the world last drew (World.lastViewTime). */
+  drawnViewT: () => number;
   cameraPose: () => CameraPoseInfo;
   setPoseFov: (position: [number, number, number], yaw: number, pitch: number, hfovDeg: number) => void;
   lighting: () => unknown;
@@ -96,9 +98,20 @@ export function installHooks(deps: {
     getState: () => JSON.parse(JSON.stringify(getState())) as UiState,
     whenIdle(timeoutMs = 30000) {
       const t0 = performance.now();
+      let idleAt: number | null = null;
       return new Promise<void>((resolve, reject) => {
         const poll = () => {
-          if (S.load.value.phase === "ready" && deps.driver.idle) return resolve();
+          // Idle = the driver queue is empty AND the world has drawn the view of the driver's tick
+          // AND the KPI report is of that same tick (C1a: scene() and the report compared on one
+          // tick). The sync wait is capped at 3 s after idle (no frames in a hidden tab).
+          if (S.load.value.phase === "ready" && deps.driver.idle) {
+            const vt = live.view.value?.t;
+            const rep = S.kpi.value.report;
+            const synced = vt === undefined || (deps.drawnViewT() === vt && (!rep || rep.windowMs[1] === vt));
+            if (synced) return resolve();
+            idleAt ??= performance.now();
+            if (performance.now() - idleAt > 3000) return resolve();
+          } else idleAt = null;
           if (performance.now() - t0 > timeoutMs) return reject(new Error(`whenIdle: timeout after ${timeoutMs} ms (queue ${deps.driver.queueLength})`));
           setTimeout(poll, 10);
         };

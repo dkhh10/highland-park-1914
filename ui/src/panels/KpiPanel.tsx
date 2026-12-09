@@ -69,8 +69,56 @@ export function KpiPanel() {
               </tr>
             ));
           })}
+          {/* Wait for parts (sim v0.5, KpiReport.waitPartMin): worker-minutes lost to empty troughs and trays. */}
+          {r && (
+            <tr data-testid="kpi-waitPartMin" data-window={w ? String(w.waitPartMin) : ""} data-total={String(r.waitPartMin)} title="Worker-minutes spent waiting for a part, all stations (sim KpiReport.waitPartMin)">
+              <th>
+                <span class="def" tabIndex={0} aria-label="Waiting for parts: worker-minutes spent waiting for a part, all stations (sim KpiReport.waitPartMin)">
+                  Waiting for parts
+                  <span class="tip" role="tooltip">Worker-minutes spent waiting for a part, all stations (sim KpiReport.waitPartMin). Troughs, trays and the flywheel stock that run empty show here.</span>
+                </span>
+              </th>
+              <td class="num">{w ? `${w.waitPartMin.toFixed(1)} man-min` : "–"}</td>
+              <td class="num">{r.waitPartMin.toFixed(1)} man-min</td>
+            </tr>
+          )}
         </tbody>
       </table>
+      {/* Line-side stocks (sim v0.5, KpiReport.stocks): level now, mean, empty share and waiting, per buffer. */}
+      {(src?.stocks?.length ?? 0) > 0 && (
+        <details class="stocks" data-testid="kpi-stocks">
+          <summary>
+            <span class="def" tabIndex={0}>
+              Line-side stocks ({src!.stocks.length}, {w ? `last ${k.windowMin} min` : "since start"})
+              <span class="tip" role="tooltip">Every parts buffer from the sim (KpiReport.stocks): level now / capacity, mean level, share of the time empty, and worker-minutes waiting for it. Click a row to inspect the buffer.</span>
+            </span>
+          </summary>
+          <table>
+            <thead>
+              <tr>
+                <th>buffer</th>
+                <th>level</th>
+                <th>mean</th>
+                <th>empty</th>
+                <th>wait</th>
+              </tr>
+            </thead>
+            <tbody>
+              {src!.stocks.map((s) => (
+                <tr data-testid={`kpi-stock-${s.buffer}`} data-level={String(s.level)} data-empty={String(s.emptyShare)} data-wait={String(s.waitMin)} title={`${s.buffer}: ${s.part} (${s.role}); supply ${s.supply ? `${s.supply.id} (${s.supply.kind}, ${s.supply.orders} orders, ${s.supply.onOrder} on order)` : "none"}`} onClick={() => ctx.actions.select("buffer", s.buffer)} class={sel?.kind === "buffer" && sel.id === s.buffer ? "selected" : ""}>
+                  <th>{s.buffer.split(".").slice(2).join(".")}</th>
+                  <td class="num">
+                    {s.level}/{s.capacity}
+                  </td>
+                  <td class="num">{s.levelMean.toFixed(0)}</td>
+                  <td class="num">{(s.emptyShare * 100).toFixed(0)} %</td>
+                  <td class="num">{s.waitMin.toFixed(1)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
       {hist.length > 1 && (
         <svg class="spark" viewBox={`0 0 ${hist.length} 30`} preserveAspectRatio="none" aria-label="units per hour, rolling window, history">
           <polyline fill="none" stroke="currentColor" stroke-width="0.8" vector-effect="non-scaling-stroke" points={hist.map((h, i) => `${i},${30 - (h.perHour / maxH) * 28}`).join(" ")} />
