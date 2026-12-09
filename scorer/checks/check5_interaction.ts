@@ -5,7 +5,9 @@
 // Score = share of the required capabilities that pass, each recomputed here from its checks
 // (a capability passes only if it has at least one check, every check passed and it raised no
 // error; a required capability missing from the result fails). Pass = 100 %. Excellent = pass,
-// plus no console error, no page error and no frame over 100 ms during the script.
+// plus no console error, no page error and no frame over 100 ms during the script, and (v0.4)
+// no "ledger rows only" flag: C4d (buffer size) and C4e (parts delivery) must be shown to move a
+// KPI panel row other than the parts ledger (kpi-parts-*), else the summary line flags them.
 // No ui/ directory: 0 "not built". No browser: 0 with the reason.
 
 import { existsSync } from "node:fs";
@@ -49,7 +51,7 @@ export interface CapRow {
 }
 
 /** Pure scoring of a hp-check5-ui/1 result (already bound to this run). */
-export function scoreUiResult(r: Record<string, unknown>): { score: number; pass: boolean; excellent: boolean; rows: CapRow[]; excellentDetail: Record<string, unknown>; failures: string[] } {
+export function scoreUiResult(r: Record<string, unknown>): { score: number; pass: boolean; excellent: boolean; rows: CapRow[]; excellentDetail: Record<string, unknown>; failures: string[]; ledgerOnly: string[] } {
   const caps = (Array.isArray(r.capabilities) ? r.capabilities : []) as UiCap[];
   const rows: CapRow[] = REQUIRED_CAPABILITIES.map(({ id, what }) => {
     const c = caps.find((x) => x && x.id === id);
@@ -70,13 +72,25 @@ export function scoreUiResult(r: Record<string, unknown>): { score: number; pass
   const pageErrors = Array.isArray(ex.pageErrors) ? (ex.pageErrors as string[]) : null;
   const longFrames = typeof ex.longFramesOver100ms === "number" ? ex.longFramesOver100ms : null;
   const maxFrame = typeof ex.maxFrameMsLast600 === "number" ? ex.maxFrameMsLast600 : null;
-  const excellent = pass && consoleErrors !== null && consoleErrors.length === 0 && pageErrors !== null && pageErrors.length === 0 && longFrames === 0 && maxFrame !== null && maxFrame <= EXCELLENT_MAX_FRAME_MS;
+  // v0.4 (QA round 05 N4.3, D012): buffer size and parts delivery that move only parts-ledger rows
+  // of the KPI panel are flagged; the pass stands as recorded, "excellent" is withheld.
+  const ledgerOnly = rows.filter((x) => LEDGER_CHECKED.includes(x.id) && x.pass && ledgerRowsOnly(x.kpiRowsChanged)).map((x) => x.id);
+  const excellent = pass && ledgerOnly.length === 0 && consoleErrors !== null && consoleErrors.length === 0 && pageErrors !== null && pageErrors.length === 0 && longFrames === 0 && maxFrame !== null && maxFrame <= EXCELLENT_MAX_FRAME_MS;
   const failures = rows.filter((x) => !x.pass).map((x) => `${x.id} (${x.capability}) fails: ${x.reason}`);
   for (const x of rows) if (x.declaredPass !== null && x.declaredPass !== x.pass) failures.push(`${x.id}: the script declared pass=${x.declaredPass}, its own checks say ${x.pass} (the scorer uses its checks)`);
   return {
-    score, pass, excellent, rows, failures,
-    excellentDetail: { consoleErrors, pageErrors, longFramesOver100ms: longFrames, framesSeen: ex.framesSeen ?? null, maxFrameMsLast600: maxFrame, measurementNote: ex.note ?? null, extraCapabilities: extra },
+    score, pass, excellent, rows, failures, ledgerOnly,
+    excellentDetail: { consoleErrors, pageErrors, longFramesOver100ms: longFrames, framesSeen: ex.framesSeen ?? null, maxFrameMsLast600: maxFrame, measurementNote: ex.note ?? null, extraCapabilities: extra, ledgerRowsOnly: ledgerOnly },
   };
+}
+
+/** What-if capabilities whose evidence is checked for parts-ledger-only KPI rows (v0.4). */
+export const LEDGER_CHECKED = ["C4d", "C4e"];
+/** KPI panel rows of the parts ledger (stock level, parts arrived): not flow KPIs. */
+export const LEDGER_ROW = /^kpi-parts-/;
+/** True when no flow row is shown to have moved: no list recorded, or every changed row is a parts-ledger row. */
+export function ledgerRowsOnly(changed: string[] | null): boolean {
+  return changed === null || changed.every((r) => LEDGER_ROW.test(r));
 }
 
 export function check5FromRun(run: ScriptRun | null, reasonIfNone: string): CheckResult {
@@ -94,7 +108,7 @@ export function check5FromRun(run: ScriptRun | null, reasonIfNone: string): Chec
     score: s.score,
     pass: s.pass,
     status: "scored",
-    reason: `${s.rows.filter((x) => x.pass).length} of ${s.rows.length} capabilities pass${s.pass ? (s.excellent ? "; excellent (no console error, no frame over 100 ms)" : "; not excellent") : ""}`,
+    reason: `${s.rows.filter((x) => x.pass).length} of ${s.rows.length} capabilities pass${s.ledgerOnly.length ? `; FLAG: ${s.ledgerOnly.join(", ")} pass on parts-ledger rows only (no flow KPI moved; excellent withheld)` : ""}${s.pass ? (s.excellent ? "; excellent (no console error, no frame over 100 ms)" : "; not excellent") : ""}`,
     failures: s.failures,
     details: { ...meta, measuredAt: r.measuredAt, browser: r.browser, backend: r.backend, capabilities: s.rows, excellent: s.excellent, excellentDetail: s.excellentDetail, file: run.file },
   };

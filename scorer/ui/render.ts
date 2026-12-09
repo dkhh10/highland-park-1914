@@ -13,7 +13,8 @@
 // deterministic, the view is paused, the photo grain seed is fixed (photo1914.params.json), the
 // exposure comes from the paused frame. Writes <out>/<name>.png and a .json sidecar with the sim
 // time, state hash, camera, the VERIFIED final pose, renderer backend, lighting (exposure, key,
-// flash), draw calls and the binding's gaps.
+// flash), draw calls and the binding's gaps, and (v0.4) the git commit of the build with
+// treeClean (false when tracked files were modified) and the list of modified tracked files.
 // Waypoints (world/cameras/tour.json) render with the waypoint's state, pose and hfov at
 // --width 3840 by default; the final pose is checked against the file (1 mm, 1e-4 rad, 1e-3 deg).
 // Options: --seed (1), --width (1600, tour 3840; height from the camera's aspect, tour 16:9),
@@ -25,6 +26,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { plantToWorld } from "../../world/src/frame";
+import { renderBuildInfo } from "../lib/round";
 import { buildAndServe, launchChrome, REPO } from "./harness";
 
 function arg(name: string, def: string | null = null): string | null {
@@ -102,6 +104,10 @@ if (tourAll || waypointArg) {
   jobs.push({ name: `${camera ?? "pose"}_${state}_t${tSec}_${mode}`, state, camera, waypoint: null, pose, width, height: Math.round(width / aspect) });
 }
 
+// The build that rendered (scorer v0.4, QA round 05 N4.6): commit and whether tracked files were modified.
+const build = renderBuildInfo(REPO);
+if (!build.treeClean) console.warn(`note: tracked files are modified (${build.modifiedTracked.slice(0, 5).join(", ")}${build.modifiedTracked.length > 5 ? ", ..." : ""}); the sidecars record treeClean: false`);
+
 const served = await buildAndServe({ skipBuild: process.argv.includes("--skip-build") });
 const { browser, how } = await launchChrome();
 mkdirSync(outDir, { recursive: true });
@@ -167,6 +173,7 @@ try {
         const sc = info.scene as { gaps: string[]; assetErrors: string[]; units: number; workers: number; unitStages: Record<string, number>; crowd?: unknown; bindingMismatches?: string[]; cameraPass?: unknown; materials?: unknown };
         meta = {
           camera: job.camera, waypoint: job.waypoint, pose: job.pose, state: job.state, seed, tSec, mode, width: job.width, height: job.height, tier, browser: how,
+          commit: build.commit, treeClean: build.treeClean, modifiedTracked: build.modifiedTracked,
           simNowMs: info.now, stateHash, renderer: info.render, cameraState: info.cam, cameraPose: poseAfter, cameraPoseVerified: !!(job.camera || job.waypoint),
           lighting: info.lighting,
           units: sc.units, workers: sc.workers, unitStages: sc.unitStages, gaps: sc.gaps, assetErrors: sc.assetErrors, pageErrors: errors,

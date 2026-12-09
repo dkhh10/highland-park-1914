@@ -7,7 +7,9 @@
 //       part of the baseline index and its duplicate-id rule);
 //   (c) every D-entry in docs/decisions.md about a source conflict names at least two sources.
 // Score = 100 x passing items / items; pass only at 100 %. The estimate and derived shares are
-// reported separately, as is the leakage scan.
+// reported separately, as is the leakage scan. v0.4 (chief architect's ruling on QA round 05
+// N4.1): a failing leakage scan (any hit, a stale allowlist entry, an invalid allowlist) FAILS
+// check 7 and caps its score at 0; the item score is kept in details.itemScore.
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -174,17 +176,29 @@ export function check7(ctx: ScorerContext): CheckResult {
 
   const items = [...scenarioRows.map((r) => r.ok), ...tableItems.map((t) => t.ok), ...conflictItems.map((c) => c.ok)];
   const passed = items.filter(Boolean).length;
-  const score = items.length ? (100 * passed) / items.length : 0;
+  const itemScore = items.length ? (100 * passed) / items.length : 0;
+  // Guardrail 1 gates check 7 (chief architect's ruling on QA round 05 N4.1): any leakage hit, a
+  // stale allowlist entry or an invalid allowlist fails the check and caps its score at 0.
+  const score = leak.pass ? itemScore : 0;
+  let reason: string | undefined;
+  if (!leak.pass) {
+    const parts = [leak.hits.length ? `${leak.hits.length} hit(s)` : null, leak.stale.length ? `${leak.stale.length} stale allowlist entr${leak.stale.length === 1 ? "y" : "ies"}` : null, leak.allowErrors.length ? `${leak.allowErrors.length} allowlist error(s)` : null].filter(Boolean);
+    reason = `FAIL, capped at 0: the leakage scan fails (${parts.join(", ")}); sourcing items alone would score ${itemScore.toFixed(1)}`;
+    failures.unshift(`leakage scan fails (${parts.join(", ")}): check 7 is capped at 0 until it is clean (guardrail 1)`);
+  }
   const usedIds = new Set(scenarioRows.map((r) => r.id));
   return {
     check: 7,
     name: "Sourcing",
     score,
-    pass: items.length > 0 && passed === items.length,
+    pass: leak.pass && items.length > 0 && passed === items.length,
     status: "scored",
+    reason,
     failures,
     details: {
       items: { total: items.length, passed },
+      itemScore,
+      leakageGate: { pass: leak.pass, capped: !leak.pass },
       scenarioRefs: { total: scenarioRows.length, resolved: scenarioRows.length - unresolvedRefs.length, rows: scenarioRows },
       tableSources: { total: tableItems.length, resolved: tableItems.filter((t) => t.ok).length },
       conflictEntries: conflictItems,

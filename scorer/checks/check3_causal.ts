@@ -99,6 +99,12 @@ export interface CausalArm {
   capTransport: string | null;
   baseUnitsMean: number;
   relievedUnitsMean: number | null;
+  /** relieved - base mean units per shift. */
+  gain: number | null;
+  /** The gain must exceed this: max(seed SD of base units, seed SD of relieved units) (v0.4). */
+  noiseThreshold: number;
+  sdBase: number;
+  sdRelieved: number;
   raised: boolean | null;
   counted: boolean;
   seeds: number[];
@@ -133,12 +139,27 @@ export function causalArm(model: Model, seeds: number[]): CausalArm {
       relief = `${t.id} ${RELIEF} x faster`;
     }
   }
-  const relievedMean = commands ? mean(seeds.map((seed) => runShift(model, seed, commands!).kpis.throughput.units)) : null;
-  const raised = relievedMean === null ? null : relievedMean > baseMean;
+  const relievedUnits = commands ? seeds.map((seed) => runShift(model, seed, commands!).kpis.throughput.units) : null;
+  const relievedMean = relievedUnits ? mean(relievedUnits) : null;
+  // v0.4 (QA round 05 N4.7): a gain counts only above run-to-run noise, the larger seed-to-seed
+  // standard deviation of units per shift of the base and the relieved runs (what two single
+  // runs of the same line typically differ by).
+  const sdBase = sampleSd(base.map((k) => k.throughput.units));
+  const sdRelieved = relievedUnits ? sampleSd(relievedUnits) : 0;
+  const noise = Math.max(sdBase, sdRelieved);
+  const gain = relievedMean === null ? null : relievedMean - baseMean;
+  const raised = gain === null ? null : gain > noise;
   return {
     named: bn.stationId ?? bn.transportId, kind: bn.kind, relief, capped, capUnitsPerShift: cap?.units ?? null, capTransport: cap?.transport ?? null,
-    baseUnitsMean: baseMean, relievedUnitsMean: relievedMean, raised, counted: !capped && commands !== null, seeds,
+    baseUnitsMean: baseMean, relievedUnitsMean: relievedMean, gain, noiseThreshold: noise, sdBase, sdRelieved, raised, counted: !capped && commands !== null, seeds,
   };
+}
+
+/** Sample standard deviation (n - 1); 0 for fewer than two values. */
+export function sampleSd(xs: number[]): number {
+  if (xs.length < 2) return 0;
+  const m = mean(xs);
+  return Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / (xs.length - 1));
 }
 
 export function bottleneckSubtest(model: Model, seed: number, armSeeds: number[] = [seed]): Subtest {
@@ -174,7 +195,7 @@ export function bottleneckSubtest(model: Model, seed: number, armSeeds: number[]
   if (arm.counted) {
     n++;
     if (arm.raised) correct++;
-    else failures.push(`causal arm: relieving the named bottleneck ${arm.named} (${arm.relief}) did not raise throughput: ${arm.baseUnitsMean.toFixed(2)} -> ${arm.relievedUnitsMean?.toFixed(2)} units per shift (mean of seeds ${arm.seeds.join(",")}); the named bottleneck is not what limits the line`);
+    else failures.push(`causal arm: relieving the named bottleneck ${arm.named} (${arm.relief}) did not raise throughput above run-to-run noise: ${arm.baseUnitsMean.toFixed(2)} -> ${arm.relievedUnitsMean?.toFixed(2)} units per shift (gain ${arm.gain?.toFixed(2)}, noise threshold ${arm.noiseThreshold.toFixed(2)} = larger seed SD; mean of seeds ${arm.seeds.join(",")}); the named bottleneck is not what limits the line`);
   }
   return { score: n === 0 ? 0 : (100 * correct) / n, detail: { seed, baselineBottleneck: b0 ?? base.bottleneck.transportId, rows, causalArm: arm }, failures: n === 0 ? ["no work station"] : failures };
 }

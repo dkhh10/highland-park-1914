@@ -20,7 +20,19 @@
 // - blind: the pair set written by scorer/visual/blind_pairs.ts (manifest + key committed by
 //   SHA-256), every pair picked exactly once, every pair image and render unchanged, every
 //   render one of the scored photo renders;
-// - tour renders: sidecar with the pose, SHA-256 match, width >= 3840 (4K).
+// - tour renders (v0.4): the sidecar written by `npm run render -- --tour` names the waypoint,
+//   records the pose as an object {position [x,y,z] m, yaw, pitch rad, hfovDeg} and the verified
+//   final cameraPose; both equal (same tolerance as the matched cameras) the pose the scorer
+//   recomputes from world/cameras/tour.json; state = the waypoint's state; SHA-256 match;
+//   width >= 3840 (4K).
+// Tour provenance and spread (v0.4, QA round 05 N4.2): check 4c is "not run" (tour excluded from
+// every figure, its gate not met) unless tour.json carries `approvedBy` naming the chief architect
+// or the QA critic; it is "invalid" (excluded, gate not met) when two waypoints share a pose
+// (positions within TOUR_DUP_TOL.m and view directions within TOUR_DUP_TOL.deg). The bounding box
+// of the waypoints and the share of the built slice's floor box it covers are reported.
+// Blind pairs (v0.4, QA round 05 N4.5): only a pair set of hp-blind-pairs/2 (photo plate crop from
+// the camera file, the same grain-free resize on both sides) is valid; an older set is marked
+// invalid (no fool rate, its gates not met).
 //
 // Figures: photo rubric average (mean over photos of the six-criterion mean), tour rubric average,
 // fool rate = share of pairs picked wrong or with confidence under 0.6.
@@ -38,8 +50,17 @@ import { plantToWorld } from "../../world/src/frame";
 import type { CheckResult, ScorerContext } from "../lib/types";
 
 export const VISUAL_SCHEMA = "hp-check4-visual/1";
-export const PAIRS_SCHEMA = "hp-blind-pairs/1";
-export const KEY_SCHEMA = "hp-blind-key/1";
+/** v2 (scorer v0.4): plate crop from the camera file, identical grain-free resize on both sides. */
+export const PAIRS_SCHEMA = "hp-blind-pairs/2";
+export const KEY_SCHEMA = "hp-blind-key/2";
+/** Pair sets made before the plate-crop fix: whole book-page scans as "the photograph" (QA round 05 N4.5). */
+export const INVALID_PAIRS_SCHEMAS: Record<string, string> = {
+  "hp-blind-pairs/1": "made before the plate-crop fix (scorer v0.4): the photo side could be a whole book-page scan whose printed text names the real side; regenerate with `npm run blind:pairs`",
+};
+/** Two waypoints closer than this in position AND in view direction are the same pose (method choice, v0.4). */
+export const TOUR_DUP_TOL = { m: 1.0, deg: 10 } as const;
+/** Who may approve the tour waypoints (QA round 05 N3, frontend item 1): never the builder who chose them. */
+export const TOUR_APPROVERS = /\b(chief architect|qa critic|critic)\b/i;
 export const CRITERIA = ["geometry", "materials", "lighting", "people", "props", "period"] as const;
 export const MIN_PHOTOS = 20;
 export const TOUR_WAYPOINTS = 10;
@@ -50,7 +71,7 @@ const POSE_TOL = { m: 1e-3, rad: 1e-4, deg: 1e-3 };
 export const sha256 = (buf: Buffer): string => createHash("sha256").update(buf).digest("hex");
 
 type Rubric = Record<(typeof CRITERIA)[number], number>;
-interface CameraFile { photo: string; state: string; position: { X: number; Y: number; Z: number }; target: { X: number; Y: number; Z: number }; hfov_deg?: number; focalLength_mm_35eq?: number }
+interface CameraFile { photo?: string; id?: string; state: string; position: { X: number; Y: number; Z: number }; target: { X: number; Y: number; Z: number }; hfov_deg?: number; focalLength_mm_35eq?: number }
 
 /** The matched pose of world/src/cameras.ts toMatched(), recomputed (same frame conversion). */
 export function expectedPose(c: CameraFile): { position: [number, number, number]; yaw: number; pitch: number; hfovDeg: number } {
@@ -120,9 +141,14 @@ export function verifyRender(root: string, render: string, photo: string | null)
 
 export interface VisualScore {
   problems: string[];
-  photos: { photo: string; render: string; mean: number; rubric: Rubric }[];
-  tour: { waypoint: string; render: string; mean: number; rubric: Rubric; width: number | null }[];
-  blind: { pairs: number; fooled: number; foolRate: number | null; blind: boolean | null; viewer: string | null; rows: { pair: string; pick: string; confidence: number; real: string; photo: string; fooled: boolean }[] } | null;
+  photos: { photo: string; render: string; mean: number; rubric: Rubric; commit: string | null }[];
+  tour: { waypoint: string; render: string; mean: number; rubric: Rubric; width: number | null; commit: string | null }[];
+  /** 4c provenance and spread (v0.4): status "ok" only when tour.json is approved and has no duplicate pose. */
+  tourReview: TourReview;
+  /** valid false: the pair set has an invalid schema (made before the plate-crop fix); no fool rate is computed. */
+  blind: { valid: boolean; invalidReason: string | null; schema: string | null; pairs: number; fooled: number; foolRate: number | null; blind: boolean | null; viewer: string | null; rows: { pair: string; pick: string; confidence: number; real: string; photo: string; fooled: boolean }[] } | null;
+  /** Build commits recorded in the scored renders' sidecars (v0.4); null = the sidecar records none (made before v0.4). */
+  renderCommits: { commit: string | null; treeClean: boolean | null; renders: number }[];
   photoAvg: number | null;
   tourAvg: number | null;
   allAvg: number | null;
@@ -151,10 +177,14 @@ export function scoreVisual(root: string, v: Record<string, unknown>): VisualSco
     const r = verifyRender(root, String(p.render), typeof p.photo === "string" ? p.photo : null);
     problems.push(...r.problems);
     if (r.pngSha) renderShaByPhoto[id] = r.pngSha;
-    if (rp.length === 0) photos.push({ photo: id, render: String(p.render), rubric: p.rubric as Rubric, mean: rubricMean(p.rubric as Rubric) });
+    if (rp.length === 0) photos.push({ photo: id, render: String(p.render), rubric: p.rubric as Rubric, mean: rubricMean(p.rubric as Rubric), commit: commitOf(r.sidecar) });
   }
-  const tourIn = v.tour === undefined ? [] : Array.isArray(v.tour) ? (v.tour as Record<string, unknown>[]) : null;
-  if (tourIn === null) problems.push("tour must be an array when present");
+  const tourInRaw = v.tour === undefined ? [] : Array.isArray(v.tour) ? (v.tour as Record<string, unknown>[]) : null;
+  if (tourInRaw === null) problems.push("tour must be an array when present");
+  // 4c provenance and spread (v0.4): an unapproved or degenerate waypoint set is not scored at all.
+  const tourFile = readTour(root);
+  const review = tourReview(root, tourFile.ok ? tourFile.tour : null, tourFile.ok ? null : tourFile.why);
+  const tourIn = review.status === "ok" ? tourInRaw : [];
   const tour: VisualScore["tour"] = [];
   for (const [i, w] of (tourIn ?? []).entries()) {
     const id = typeof w.waypoint === "string" ? w.waypoint : `tour[${i}]`;
@@ -163,9 +193,9 @@ export function scoreVisual(root: string, v: Record<string, unknown>): VisualSco
     const r = verifyRender(root, String(w.render), null);
     problems.push(...r.problems);
     const width = r.sidecar && typeof r.sidecar.width === "number" ? r.sidecar.width : null;
-    if (r.sidecar && (typeof r.sidecar.pose !== "string" || r.sidecar.pose.length === 0)) problems.push(`${id}: sidecar records no pose`);
+    if (r.sidecar) problems.push(...verifyTourSidecar(r.sidecar, id, tourFile.ok ? tourFile.tour : null).map((x) => `${String(w.render)}: ${x}`));
     if (tour.some((x) => x.waypoint === id)) problems.push(`${id}: scored twice`);
-    if (rp.length === 0) tour.push({ waypoint: id, render: String(w.render), rubric: w.rubric as Rubric, mean: rubricMean(w.rubric as Rubric), width });
+    if (rp.length === 0) tour.push({ waypoint: id, render: String(w.render), rubric: w.rubric as Rubric, mean: rubricMean(w.rubric as Rubric), width, commit: commitOf(r.sidecar) });
   }
   // blind test
   let blind: VisualScore["blind"] = null;
@@ -173,11 +203,14 @@ export function scoreVisual(root: string, v: Record<string, unknown>): VisualSco
   if (b !== undefined) {
     const man = readJson(join(root, String(b.pairs)));
     if (!man.ok) problems.push(`blind.pairs ${String(b.pairs)}: ${man.why}`);
-    else if (man.v.schema !== PAIRS_SCHEMA) problems.push(`blind.pairs: schema must be ${PAIRS_SCHEMA}`);
+    else if (typeof man.v.schema === "string" && INVALID_PAIRS_SCHEMAS[man.v.schema]) {
+      const why = `${String(b.pairs)} is ${man.v.schema}, ${INVALID_PAIRS_SCHEMAS[man.v.schema]}`;
+      blind = { valid: false, invalidReason: why, schema: man.v.schema, pairs: 0, fooled: 0, foolRate: null, blind: null, viewer: typeof b.viewer === "string" ? b.viewer : null, rows: [] };
+    } else if (man.v.schema !== PAIRS_SCHEMA) problems.push(`blind.pairs: schema must be ${PAIRS_SCHEMA}`);
     else {
       const keyPath = join(root, String(man.v.keyFile));
       const keyBuf = existsSync(keyPath) ? readFileSync(keyPath) : null;
-      let key: { schema?: string; pairs?: { pair: string; real: string; photo: string; render: string; renderSha256: string }[] } | null = null;
+      let key: { schema?: string; pairs?: { pair: string; real: string; photo: string; render: string; renderSha256: string; photoCrop?: unknown }[] } | null = null;
       try {
         key = keyBuf ? JSON.parse(keyBuf.toString("utf8")) : null;
       } catch {
@@ -196,6 +229,7 @@ export function scoreVisual(root: string, v: Record<string, unknown>): VisualSco
           const k = (key.pairs ?? []).find((x) => x.pair === p.pair);
           const mine = picks.filter((x) => x.pair === p.pair);
           if (!k) { problems.push(`blind ${p.pair}: not in the key`); continue; }
+          if (!isCrop(k.photoCrop)) problems.push(`blind ${p.pair}: the key records no photo plate crop for ${k.photo} (hp-blind-pairs/2 pairs cropped plates only)`);
           if (mine.length !== 1) { problems.push(`blind ${p.pair}: ${mine.length} picks (exactly one needed)`); continue; }
           const pk = mine[0];
           if (pk.pick !== "left" && pk.pick !== "right") problems.push(`blind ${p.pair}: pick must be "left" or "right"`);
@@ -209,7 +243,7 @@ export function scoreVisual(root: string, v: Record<string, unknown>): VisualSco
         if (unknown.length) problems.push(`blind: picks for unknown pairs ${unknown.map((x) => String(x.pair)).join(", ")}`);
         if (typeof b.viewerSawImagesBefore !== "boolean") problems.push("blind.viewerSawImagesBefore must be true or false");
         const fooled = rows.filter((x) => x.fooled).length;
-        blind = { pairs: rows.length, fooled, foolRate: rows.length ? fooled / rows.length : null, blind: typeof b.viewerSawImagesBefore === "boolean" ? !b.viewerSawImagesBefore : null, viewer: typeof b.viewer === "string" ? b.viewer : null, rows };
+        blind = { valid: true, invalidReason: null, schema: PAIRS_SCHEMA, pairs: rows.length, fooled, foolRate: rows.length ? fooled / rows.length : null, blind: typeof b.viewerSawImagesBefore === "boolean" ? !b.viewerSawImagesBefore : null, viewer: typeof b.viewer === "string" ? b.viewer : null, rows };
       }
     }
   }
@@ -222,12 +256,16 @@ export function scoreVisual(root: string, v: Record<string, unknown>): VisualSco
   const F = fool === null ? 0 : 100 * Math.min(1, fool / THRESH.excFool);
   const camDir = join(root, "world", "cameras");
   const matchedCamerasAvailable = existsSync(camDir) ? readdirSync(camDir).filter((f) => /^R\d+\.json$/.test(f)).length : 0;
-  const tourComplete = tour.length >= TOUR_WAYPOINTS && tour.every((x) => x.width !== null && x.width >= TOUR_MIN_WIDTH);
+  const tourComplete = review.status === "ok" && tour.length >= TOUR_WAYPOINTS && tour.every((x) => x.width !== null && x.width >= TOUR_MIN_WIDTH);
+  const tourDetail = review.status !== "ok"
+    ? `${review.status === "not_run" ? "4c not run" : "4c invalid"}: ${review.reason}`
+    : `${tour.length} waypoints${tour.some((x) => (x.width ?? 0) < TOUR_MIN_WIDTH) ? ", some below 4K" : ""}; rubric ${tourAvg === null ? "n/a" : tourAvg.toFixed(2)}`;
+  const blindNote = blind === null ? "no blind test" : !blind.valid ? `pair set invalid: ${blind.invalidReason}` : null;
   const gate = (rubric: number, foolMin: number) => [
     { name: `photo rubric >= ${rubric}`, ok: photoAvg !== null && photoAvg >= rubric, detail: photoAvg === null ? "no photo scored" : photoAvg.toFixed(2) },
-    { name: `tour complete (${TOUR_WAYPOINTS} waypoints at >= ${TOUR_MIN_WIDTH} px) with rubric >= ${rubric}`, ok: tourComplete && tourAvg !== null && tourAvg >= rubric, detail: `${tour.length} waypoints${tour.some((x) => (x.width ?? 0) < TOUR_MIN_WIDTH) ? ", some below 4K" : ""}; rubric ${tourAvg === null ? "n/a" : tourAvg.toFixed(2)}` },
-    { name: `fool rate >= ${100 * foolMin} %`, ok: fool !== null && fool >= foolMin, detail: fool === null ? "no blind test" : `${(100 * fool).toFixed(1)} % (${blind!.fooled} of ${blind!.pairs})` },
-    { name: "blind test was blind", ok: blind?.blind === true, detail: blind === null ? "no blind test" : blind.blind ? `viewer ${blind.viewer ?? "?"} had not seen the images` : `viewer ${blind.viewer ?? "?"} had seen the images before: not blind` },
+    { name: `tour complete (${TOUR_WAYPOINTS} waypoints at >= ${TOUR_MIN_WIDTH} px) with rubric >= ${rubric}`, ok: tourComplete && tourAvg !== null && tourAvg >= rubric, detail: tourDetail },
+    { name: `fool rate >= ${100 * foolMin} %`, ok: fool !== null && fool >= foolMin, detail: blindNote ?? (fool === null ? "no pair picked" : `${(100 * fool).toFixed(1)} % (${blind!.fooled} of ${blind!.pairs})`) },
+    { name: "blind test was blind", ok: blind?.valid === true && blind.blind === true, detail: blindNote ?? (blind!.blind ? `viewer ${blind!.viewer ?? "?"} had not seen the images` : `viewer ${blind!.viewer ?? "?"} had seen the images before: not blind`) },
   ];
   const countGate = { name: `at least ${MIN_PHOTOS} reference photos scored (checklist 4)`, ok: photos.length >= MIN_PHOTOS, detail: `${photos.length} scored; ${matchedCamerasAvailable} matched cameras in world/cameras/ (per-slice reading pending the chief architect)` };
   const passGates = gate(THRESH.passRubric, THRESH.passFool);
@@ -242,7 +280,149 @@ export function scoreVisual(root: string, v: Record<string, unknown>): VisualSco
     passIgnoringPhotoCount,
     gates: [...passGates, countGate],
     matchedCamerasAvailable,
+    tourReview: review,
+    renderCommits: commitsOf([...photos, ...tour].map((x) => x.commit)),
   };
+}
+
+/** Commit (and clean-tree flag) a render sidecar records (render.ts v0.4); null before v0.4. */
+function commitOf(sc: Record<string, unknown> | null): string | null {
+  if (!sc || typeof sc.commit !== "string") return null;
+  return `${sc.commit}${sc.treeClean === false ? " (tree had modified tracked files)" : ""}`;
+}
+
+function commitsOf(xs: (string | null)[]): VisualScore["renderCommits"] {
+  const out: VisualScore["renderCommits"] = [];
+  for (const c of xs) {
+    const e = out.find((o) => o.commit === c);
+    if (e) e.renders++;
+    else out.push({ commit: c, treeClean: c === null ? null : !c.includes("modified tracked"), renders: 1 });
+  }
+  return out;
+}
+
+export const isCrop = (c: unknown): c is [number, number, number, number] =>
+  Array.isArray(c) && c.length === 4 && c.every((x) => typeof x === "number" && Number.isFinite(x) && x >= 0) && (c[2] as number) > 0 && (c[3] as number) > 0;
+
+// ------------------------------------------------------------------ tour (check 4c), v0.4
+export interface TourWaypoint { id: string; state: string; position: { X: number; Y: number; Z: number }; target: { X: number; Y: number; Z: number }; hfov_deg: number }
+export interface TourFile { schema?: string; approvedBy?: unknown; waypoints: TourWaypoint[] }
+
+export function readTour(root: string): { ok: true; tour: TourFile } | { ok: false; why: string } {
+  const t = readJson(join(root, "world", "cameras", "tour.json"));
+  if (!t.ok) return { ok: false, why: `world/cameras/tour.json ${t.why}` };
+  if (!Array.isArray(t.v.waypoints)) return { ok: false, why: "world/cameras/tour.json has no waypoints array" };
+  return { ok: true, tour: t.v as unknown as TourFile };
+}
+
+type PoseRec = { position: number[]; yaw: number; pitch: number; hfovDeg: number };
+const isPose = (p: unknown): p is PoseRec => {
+  if (!p || typeof p !== "object") return false;
+  const q = p as Record<string, unknown>;
+  return Array.isArray(q.position) && q.position.length === 3 && q.position.every((x) => typeof x === "number" && Number.isFinite(x))
+    && [q.yaw, q.pitch, q.hfovDeg].every((x) => typeof x === "number" && Number.isFinite(x));
+};
+
+/**
+ * A tour render's sidecar against tour.json (QA round 05 N4.4). The pose is the object render.ts
+ * writes, {position [x, y, z] in m, yaw, pitch in rad, hfovDeg}; it and the verified final
+ * cameraPose must equal the pose recomputed from the waypoint (1 mm, 1e-4 rad, 1e-3 deg).
+ */
+export function verifyTourSidecar(sc: Record<string, unknown>, waypoint: string, tour: TourFile | null): string[] {
+  const out: string[] = [];
+  if (sc.waypoint !== waypoint) out.push(`sidecar waypoint ${JSON.stringify(sc.waypoint ?? null)}, expected ${waypoint}`);
+  if (sc.cameraPoseVerified !== true) out.push(`sidecar has no cameraPoseVerified: true (render it with \`npm run render -- --waypoint ${waypoint}\`)`);
+  if (!isPose(sc.pose)) out.push(`sidecar records no pose (expected {position: [x, y, z], yaw, pitch, hfovDeg}, got ${JSON.stringify(sc.pose ?? null)})`);
+  if (!isPose(sc.cameraPose)) out.push("sidecar has no recorded final camera pose (cameraPose)");
+  if (!tour) return [...out, "no world/cameras/tour.json to check the waypoint against"];
+  const wp = tour.waypoints.find((w) => w && w.id === waypoint);
+  if (!wp) return [...out, `waypoint ${waypoint} is not in world/cameras/tour.json`];
+  if (sc.state !== wp.state) out.push(`rendered state ${JSON.stringify(sc.state)}, the waypoint is state ${wp.state}`);
+  const want = expectedPose(wp);
+  for (const [name, p] of [["pose", sc.pose], ["final cameraPose", sc.cameraPose]] as const) {
+    if (!isPose(p)) continue;
+    const dPos = Math.hypot(p.position[0] - want.position[0], p.position[1] - want.position[1], p.position[2] - want.position[2]);
+    const dAng = Math.max(angDiff(p.yaw, want.yaw), Math.abs(p.pitch - want.pitch));
+    const dFov = Math.abs(p.hfovDeg - want.hfovDeg);
+    if (dPos > POSE_TOL.m || dAng > POSE_TOL.rad || dFov > POSE_TOL.deg) out.push(`${name} differs from ${waypoint} in world/cameras/tour.json: |dp| ${dPos.toFixed(4)} m, |dang| ${dAng.toFixed(5)} rad, |dhfov| ${dFov.toFixed(4)} deg`);
+  }
+  return out;
+}
+
+export type Box = { X: [number, number]; Y: [number, number] };
+export interface TourReview {
+  status: "ok" | "not_run" | "invalid";
+  reason: string | null;
+  approvedBy: string | null;
+  duplicates: { a: string; b: string; distM: number; angleDeg: number }[];
+  /** Plant-frame feet (X east, Y north) of the waypoint positions. */
+  waypointBox: Box | null;
+  /** Union box of the departments the slice's layouts name (world/layout/magneto_*.json "building"). */
+  sliceBox: Box | null;
+  sliceDepartments: string[];
+  /** Share of the slice box's floor area inside the waypoint box (information, not a gate). */
+  sliceCoverage: number | null;
+  waypointsInsideSlice: number;
+  waypoints: number;
+}
+
+/** The built slice: the departments named by world/layout/<line>_*.json, as one plant-frame box. */
+export function sliceFootprint(root: string, line = "magneto"): { box: Box | null; departments: string[] } {
+  const dir = join(root, "world", "layout");
+  if (!existsSync(dir)) return { box: null, departments: [] };
+  const deps: string[] = [];
+  for (const f of readdirSync(dir).filter((x) => x.startsWith(`${line}_`) && x.endsWith(".json")).sort()) {
+    const j = readJson(join(dir, f));
+    if (j.ok && typeof j.v.building === "string" && !deps.includes(j.v.building)) deps.push(j.v.building);
+  }
+  const plant = readJson(join(dir, "plant.json"));
+  if (!plant.ok) return { box: null, departments: deps };
+  const all = [...((plant.v.departments ?? []) as { id: string; footprint?: Box }[]), ...((plant.v.buildings ?? []) as { id: string; footprint?: Box }[])];
+  let box: Box | null = null;
+  for (const id of deps) {
+    const fp = all.find((d) => d.id === id)?.footprint;
+    if (!fp) continue;
+    box = box ? { X: [Math.min(box.X[0], fp.X[0]), Math.max(box.X[1], fp.X[1])], Y: [Math.min(box.Y[0], fp.Y[0]), Math.max(box.Y[1], fp.Y[1])] } : { X: [fp.X[0], fp.X[1]], Y: [fp.Y[0], fp.Y[1]] };
+  }
+  return { box, departments: deps };
+}
+
+/** Provenance (approvedBy) and spread of the tour waypoints (QA round 05 N4.2). */
+export function tourReview(root: string, tour: TourFile | null, why: string | null = null): TourReview {
+  const slice = sliceFootprint(root);
+  if (!tour) return { status: "not_run", reason: why ?? "no world/cameras/tour.json", approvedBy: null, duplicates: [], waypointBox: null, sliceBox: slice.box, sliceDepartments: slice.departments, sliceCoverage: null, waypointsInsideSlice: 0, waypoints: 0 };
+  const wps = tour.waypoints.filter((w) => w && w.position && w.target);
+  const poses = wps.map((w) => ({ id: w.id, p: expectedPose(w) }));
+  // view direction of the rig (yaw about +Y, forward -Z at yaw 0)
+  const dir = (y: number, pt: number) => [-Math.sin(y) * Math.cos(pt), Math.sin(pt), -Math.cos(y) * Math.cos(pt)];
+  const duplicates: TourReview["duplicates"] = [];
+  for (let i = 0; i < poses.length; i++) {
+    for (let j = i + 1; j < poses.length; j++) {
+      const a = poses[i].p, b = poses[j].p;
+      const d = Math.hypot(a.position[0] - b.position[0], a.position[1] - b.position[1], a.position[2] - b.position[2]);
+      const u = dir(a.yaw, a.pitch), v = dir(b.yaw, b.pitch);
+      const ang = (Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]))) * 180) / Math.PI;
+      if (d < TOUR_DUP_TOL.m && ang < TOUR_DUP_TOL.deg) duplicates.push({ a: poses[i].id, b: poses[j].id, distM: d, angleDeg: ang });
+    }
+  }
+  const xs = wps.map((w) => w.position.X), ys = wps.map((w) => w.position.Y);
+  const waypointBox: Box | null = wps.length ? { X: [Math.min(...xs), Math.max(...xs)], Y: [Math.min(...ys), Math.max(...ys)] } : null;
+  let sliceCoverage: number | null = null;
+  let inside = 0;
+  if (slice.box && waypointBox) {
+    const sb = slice.box;
+    const ix = Math.max(0, Math.min(sb.X[1], waypointBox.X[1]) - Math.max(sb.X[0], waypointBox.X[0]));
+    const iy = Math.max(0, Math.min(sb.Y[1], waypointBox.Y[1]) - Math.max(sb.Y[0], waypointBox.Y[0]));
+    sliceCoverage = (ix * iy) / ((sb.X[1] - sb.X[0]) * (sb.Y[1] - sb.Y[0]));
+    inside = wps.filter((w) => w.position.X >= sb.X[0] && w.position.X <= sb.X[1] && w.position.Y >= sb.Y[0] && w.position.Y <= sb.Y[1]).length;
+  }
+  const approvedBy = typeof tour.approvedBy === "string" && tour.approvedBy.trim().length > 0 ? tour.approvedBy : null;
+  const base = { approvedBy, duplicates, waypointBox, sliceBox: slice.box, sliceDepartments: slice.departments, sliceCoverage, waypointsInsideSlice: inside, waypoints: wps.length };
+  if (!approvedBy || !TOUR_APPROVERS.test(approvedBy)) {
+    return { ...base, status: "not_run", reason: approvedBy ? `tour.json approvedBy ${JSON.stringify(approvedBy)} names neither the chief architect nor the QA critic` : "world/cameras/tour.json carries no approvedBy (the chief architect or the QA critic approves the waypoints, not the builder who chose them)" };
+  }
+  if (duplicates.length) return { ...base, status: "invalid", reason: `waypoints with the same pose: ${duplicates.map((d) => `${d.a} = ${d.b} (${d.distM.toFixed(2)} m apart, ${d.angleDeg.toFixed(1)} deg)`).join("; ")}` };
+  return { ...base, status: "ok", reason: null };
 }
 
 export function check4(ctx: ScorerContext): CheckResult {
@@ -263,7 +443,7 @@ export function check4(ctx: ScorerContext): CheckResult {
   const failures = s.gates.filter((g) => !g.ok).map((g) => `${g.name}: ${g.detail}`);
   return {
     ...base, score: s.score, pass: s.pass, status: "scored",
-    reason: `photo rubric ${f1(s.photoAvg)} (${s.photos.length} photos), tour rubric ${f1(s.tourAvg)} (${s.tour.length} waypoints), fool rate ${s.blind?.foolRate === null || !s.blind ? "n/a" : `${(100 * s.blind.foolRate).toFixed(1)} %`}${s.photos.length < MIN_PHOTOS ? `; FLAG: ${s.photos.length} < ${MIN_PHOTOS} reference photos` : ""}`,
+    reason: `photo rubric ${f1(s.photoAvg)} (${s.photos.length} photos), tour ${s.tourReview.status === "ok" ? `rubric ${f1(s.tourAvg)} (${s.tour.length} waypoints)` : s.tourReview.status === "not_run" ? "4c NOT RUN (waypoints not approved)" : "4c INVALID (duplicate waypoint poses)"}, fool rate ${!s.blind ? "n/a (no blind test)" : !s.blind.valid ? "n/a (pair set INVALID: made before the plate-crop fix)" : s.blind.foolRate === null ? "n/a" : `${(100 * s.blind.foolRate).toFixed(1)} %`}${s.photos.length < MIN_PHOTOS ? `; FLAG: ${s.photos.length} < ${MIN_PHOTOS} reference photos` : ""}`,
     failures, details: s,
   };
 }

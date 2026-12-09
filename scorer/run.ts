@@ -19,7 +19,7 @@ import { check4 } from "./checks/check4_visual";
 import { check5 } from "./checks/check5_interaction";
 import { check6 } from "./checks/check6_perf";
 import { check7 } from "./checks/check7_sourcing";
-import { gitInfo, nextRound, overall, renderRound, summaryTable, writeRound, writeScratch } from "./lib/round";
+import { assertRoundTree, gitInfo, nextRound, overall, renderRound, SCORER_VERSION, summaryTable, writeRound, writeScratch } from "./lib/round";
 import type { CheckResult, ScorerContext } from "./lib/types";
 
 export function defaultContext(root = REPO_ROOT, scope: ScorerContext["scope"] = "all"): ScorerContext {
@@ -82,6 +82,7 @@ async function main(argv: string[]): Promise<void> {
   if (round && skipUi) throw new Error("--skip-ui is for scratch runs only; a QA round runs checks 5 and 6");
   const ctx = defaultContext(REPO_ROOT, scope);
   const git = gitInfo(ctx.root);
+  if (round) assertRoundTree(git);
   const t0 = performance.now();
   const { checks, rawFiles } = await runAll(ctx, { commit: git.commit, skipUi: skipUi ? "skipped by --skip-ui (scratch run)" : undefined });
   const diag = diagnostics(ctx); // information only: not part of any check or of the overall
@@ -90,7 +91,7 @@ async function main(argv: string[]): Promise<void> {
   const leak = (checks[6].details as { leakage: { pass: boolean; hits: unknown[]; allowed: unknown[]; stale: unknown[] } }).leakage;
   const md = renderRound(ctx, git, date, checks, diag, round ? "round" : "scratch");
   const json = {
-    schema: "scores/0.2", kind: round ? "round" : "scratch", round: round ? ctx.round : null, commit: git.commit, dirty: git.dirty, date, scope, seeds: ctx.seeds, runtimeS: secs,
+    schema: "scores/0.2", scorerVersion: SCORER_VERSION, kind: round ? "round" : "scratch", round: round ? ctx.round : null, commit: git.commit, dirty: git.dirty, modifiedTracked: git.modifiedTracked, date, scope, seeds: ctx.seeds, runtimeS: secs,
     overall: overall(checks), leakage: { pass: leak.pass, hits: leak.hits.length, allowlisted: leak.allowed.length, stale: leak.stale.length }, checks, diagnostics: diag,
   };
   console.log(`${round ? `Round ${String(ctx.round).padStart(2, "0")}` : "Scratch run (not a QA round)"} (commit ${git.commit.slice(0, 10)}${git.dirty ? ", dirty" : ""}, scope ${scope}, ${secs.toFixed(1)} s)\n`);
