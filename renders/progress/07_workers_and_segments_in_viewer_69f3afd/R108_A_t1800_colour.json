@@ -1,0 +1,143 @@
+{
+  "camera": "R108",
+  "pose": null,
+  "state": "A",
+  "seed": 1,
+  "tSec": 1800,
+  "mode": "colour",
+  "width": 1600,
+  "height": 1270,
+  "tier": "high",
+  "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+  "simNowMs": 1800000,
+  "stateHash": "75b60433dd102fc9",
+  "renderer": {
+    "drawCalls": 441,
+    "triangles": 1177393,
+    "backend": "webgpu",
+    "tier": "high"
+  },
+  "cameraState": {
+    "mode": "matched",
+    "position": [
+      160.325,
+      1.585,
+      -44.958
+    ],
+    "yaw": -1.1866,
+    "pitch": -0.0524,
+    "matchedId": "R108"
+  },
+  "cameraPose": {
+    "mode": "matched",
+    "position": [
+      160.3248,
+      1.5849600000000001,
+      -44.958000000000006
+    ],
+    "yaw": -1.1865776697518722,
+    "pitch": -0.052428791216180784,
+    "hfovDeg": 55,
+    "matched": {
+      "id": "R108",
+      "position": [
+        160.3248,
+        1.5849600000000001,
+        -44.958000000000006
+      ],
+      "yaw": -1.1865776697518722,
+      "pitch": -0.052428791216180784,
+      "hfovDeg": 55
+    }
+  },
+  "cameraPoseVerified": true,
+  "units": 37,
+  "workers": 29,
+  "unitStages": {
+    "part.flywheel.screwsdown16": 5,
+    "part.flywheel.screwsdown12": 1,
+    "part.flywheel.screwsdown08": 1,
+    "part.flywheel.screwsdown04": 2,
+    "part.flywheel.clamps16": 2,
+    "part.flywheel.clamps12": 2,
+    "part.flywheel.clamps08": 1,
+    "part.flywheel.clamps04": 1,
+    "part.flywheel.supports08": 1,
+    "part.flywheel.boltsdown16": 1,
+    "part.flywheel.boltsdown12": 2,
+    "part.flywheel.boltsdown08": 4,
+    "part.flywheel.boltsdown04": 5,
+    "part.flywheel.magnets16": 2,
+    "part.flywheel.magnets12": 1,
+    "part.flywheel.magnets08": 1,
+    "part.flywheel.magnets04": 2,
+    "part.flywheel.bare": 3
+  },
+  "gaps": [
+    "finished-flywheel racks drawn empty: the sim has no finished-goods stock (a completed unit leaves the model; view() buffers are parts and wip only, and nothing empties a rack)",
+    "parts troughs drawn full: the sim has no small-parts buffers for magnets, bolts, clamps and screws (only the flywheel stock)"
+  ],
+  "assetErrors": [],
+  "pageErrors": [],
+  "crowd": {
+    "near": 17,
+    "far": 12,
+    "mirrored": 3,
+    "proxies": 0,
+    "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+    ],
+    "bodiesFailed": [],
+    "clips": {
+      "wait.h27": 4,
+      "place.small_part.h27": 8,
+      "work.generic.h27": 2,
+      "push.slide.h27": 2,
+      "fasten.brace.h27": 11,
+      "fasten.wrench.h27": 1,
+      "place.heavy_part.unload.h27": 1
+    },
+    "clamped": 0,
+    "gaps": [],
+    "loadLog": [
+      {
+        "body": "b1",
+        "ms": 170,
+        "bytes": 2893612
+      },
+      {
+        "body": "b2",
+        "ms": 158,
+        "bytes": 2893584
+      },
+      {
+        "body": "b5",
+        "ms": 169,
+        "bytes": 2893640
+      },
+      {
+        "body": "b3",
+        "ms": 128,
+        "bytes": 2893632
+      },
+      {
+        "body": "b4",
+        "ms": 149,
+        "bytes": 2893616
+      }
+    ]
+  },
+  "bindingMismatches": [],
+  "cameraPass": {
+    "triangles": 596926,
+    "drawCalls": 226,
+    "castersTriangles": 580164
+  },
+  "pngSha256": "575a984cbd86f4bac329636c54f42b9c08b74a40bee3d2f1f9599233576cf0e2",
+  "repeats": 1,
+  "identicalAcrossRepeats": true
+}
