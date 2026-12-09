@@ -1,0 +1,261 @@
+{
+  "camera": "R003",
+  "waypoint": null,
+  "pose": null,
+  "state": "B",
+  "seed": 1,
+  "tSec": 1800,
+  "mode": "photo1914",
+  "width": 1600,
+  "height": 858,
+  "tier": "high",
+  "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+  "commit": "72ba9efe08f11d2e2af6ebdf2dba3d10d8bcba68",
+  "treeClean": true,
+  "modifiedTracked": [],
+  "simNowMs": 1800000,
+  "stateHash": "c39f759fcee72b71",
+  "renderer": {
+    "drawCalls": 252,
+    "triangles": 899047,
+    "backend": "webgpu",
+    "tier": "high"
+  },
+  "cameraState": {
+    "mode": "matched",
+    "position": [
+      174.346,
+      1.494,
+      -43.891
+    ],
+    "yaw": 1.3361,
+    "pitch": -0.0599,
+    "matchedId": "R003"
+  },
+  "cameraPose": {
+    "mode": "matched",
+    "position": [
+      174.34560000000002,
+      1.4935200000000002,
+      -43.891200000000005
+    ],
+    "yaw": 1.3361265768142756,
+    "pitch": -0.059933760730262346,
+    "hfovDeg": 55,
+    "matched": {
+      "id": "R003",
+      "position": [
+        174.34560000000002,
+        1.4935200000000002,
+        -43.891200000000005
+      ],
+      "yaw": 1.3361265768142756,
+      "pitch": -0.059933760730262346,
+      "hfovDeg": 55
+    }
+  },
+  "cameraPoseVerified": true,
+  "lighting": {
+    "exposure": 83.61621879068471,
+    "key": {
+      "colour": 0.0007056122439938071,
+      "ortho": 0.0005680716096348015,
+      "readbacks": 21,
+      "samples": 704
+    },
+    "settled": true,
+    "pendingTextures": 0,
+    "flashIntensity": 0.48504719553810166,
+    "lightmapScale": 1,
+    "lampLights": 3,
+    "mode": "photo1914",
+    "bake": {
+      "status": "rejected",
+      "bakeId": "overcast_forenoon",
+      "reasons": [
+        "baked for other files than the loaded ones: env.shop.sawtooth_tile, env.shop.column, env.shop.tarpaulin, env.craneway.bay, env.bldg.shop_se.shell"
+      ],
+      "assets": {
+        "env.shop.sawtooth_tile": "mismatch",
+        "env.shop.girder.20ft": "match",
+        "env.shop.column": "mismatch",
+        "env.shop.column_mark": "match",
+        "env.shop.tarpaulin": "mismatch",
+        "env.craneway.bay": "mismatch",
+        "env.wall.bay_2storey": "match",
+        "env.wall.bay_4storey": "match",
+        "env.bldg.shop_se.shell": "mismatch"
+      },
+      "lowRes": {
+        "floor": "assets/light/shop_se.floor.lm.low.webp",
+        "shell": "assets/light/shop_se.shell.lm.low.webp",
+        "inst": "assets/light/shop_se.inst.lm.low.webp"
+      }
+    },
+    "lightmaps": {
+      "floor": "none",
+      "inst": "none",
+      "shell": "none",
+      "shellBaked": false
+    },
+    "keyLight": {
+      "on": true,
+      "source": "shop_se.json keyLight",
+      "dirToLight": [
+        0.6568,
+        0.7527,
+        0.045
+      ],
+      "irradiance": [
+        0.01391,
+        0.01375,
+        0.01184
+      ],
+      "shadowMap": 2048,
+      "boxHalfM": 6
+    },
+    "gtao": true,
+    "loadStage": "complete"
+  },
+  "units": 39,
+  "workers": 14,
+  "unitStages": {
+    "part.flywheel.bare": 12,
+    "part.flywheel.screwsdown16": 15,
+    "part.flywheel.screwsdown12": 1,
+    "part.flywheel.clamps08": 4,
+    "part.flywheel.supports16": 3,
+    "part.flywheel.supports08": 2,
+    "part.flywheel.boltsdown16": 2
+  },
+  "gaps": [
+    "lighting: lightmaps not used, everything lit by the probes: baked for other files than the loaded ones: env.shop.sawtooth_tile, env.shop.column, env.shop.tarpaulin, env.craneway.bay, env.bldg.shop_se.shell",
+    "stock prop.bin.trough.short drawn full: 6 trough(s) with no station-stock buffer in the sim (magneto.B.s05.prop.trough, magneto.B.s06.prop.trough, magneto.B.s11.prop.trough, magneto.B.s12.prop.trough, magneto.B.s13.prop.trough, magneto.B.s14.prop.trough)",
+    "stock prop.board.magnets16 drawn from the tray stock: all 4 boards show the one tray buffer magneto.B.s01.tray.magnets (each board = 1/4 of its capacity); the boards at other stations have no buffer of their own"
+  ],
+  "assetErrors": [],
+  "pageErrors": [
+    "THREE.WebGPURenderer: Render pipeline creation failed (renderPipeline_MeshStandardNodeMaterial_751): Vertex buffer count (9) exceeds the maximum number of vertex buffers (8).\n - While validating vertex state.\n - While calling [Device].CreateRenderPipeline([RenderPipelineDescriptor \"\"renderPipeline_MeshStandardNodeMaterial_751\"\"]).\n",
+    "THREE.WebGPURenderer: Uncaptured WebGPU GPUValidationError: [Invalid RenderPipeline \"renderPipeline_MeshStandardNodeMaterial_751\"] is invalid due to a previous error.\n - While encoding [RenderPassEncoder (unlabeled)].SetPipeline([Invalid RenderPipeline \"renderPipeline_MeshStandardNodeMaterial_751\"]).\n - While finishing [CommandEncoder \"renderContext_6\"].\n",
+    "THREE.WebGPURenderer: Uncaptured WebGPU GPUValidationError: [Invalid CommandBuffer from CommandEncoder \"renderContext_6\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer from CommandEncoder \"renderContext_6\"]])\n",
+    "THREE.WebGPURenderer: Uncaptured WebGPU GPUValidationError: [Invalid RenderPipeline \"renderPipeline_MeshStandardNodeMaterial_751\"] is invalid due to a previous error.\n - While encoding [RenderPassEncoder (unlabeled)].SetPipeline([Invalid RenderPipeline \"renderPipeline_MeshStandardNodeMaterial_751\"]).\n - While finishing [CommandEncoder \"renderContext_6\"].\n",
+    "THREE.WebGPURenderer: Uncaptured WebGPU GPUValidationError: [Invalid CommandBuffer from CommandEncoder \"renderContext_6\"] is invalid due to a previous error.\n - While calling [Queue].Submit([[Invalid CommandBuffer from CommandEncoder \"renderContext_6\"]])\n"
+  ],
+  "crowd": {
+    "near": 14,
+    "far": 61,
+    "mirrored": 7,
+    "proxies": 0,
+    "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+    ],
+    "bodiesFailed": [],
+    "clips": {
+      "fasten.brace.screw.h35": 13,
+      "fasten.wrench.h35": 7,
+      "fasten.brace.screw.h35.v2": 1,
+      "place.small_part.h35": 12,
+      "place.small_part.h35.v1": 1,
+      "fasten.geared_driver.screw.h35.v1": 1,
+      "fasten.geared_driver.screw.h35.v0": 1,
+      "work.generic.h35": 23,
+      "place.small_part.h35.v2": 1,
+      "wait.h35": 6,
+      "fasten.geared_driver.bolt.h35.v2": 1,
+      "idle.stand": 7,
+      "wait.h35.v1": 1
+    },
+    "clamped": 0,
+    "background": 61,
+    "backgroundPending": 0,
+    "variants": {
+      "v2": 3,
+      "v1": 3,
+      "v0": 1
+    },
+    "gaps": [],
+    "loadLog": [
+      {
+        "body": "b1",
+        "ms": 1707,
+        "bytes": 6564472
+      },
+      {
+        "body": "b2",
+        "ms": 320,
+        "bytes": 6543360
+      },
+      {
+        "body": "b5",
+        "ms": 211,
+        "bytes": 6562356
+      },
+      {
+        "body": "b3",
+        "ms": 155,
+        "bytes": 6582856
+      },
+      {
+        "body": "b4",
+        "ms": 207,
+        "bytes": 6567440
+      }
+    ]
+  },
+  "bindingMismatches": [],
+  "cameraPass": {
+    "triangles": 694410,
+    "drawCalls": 189,
+    "castersTriangles": 297178
+  },
+  "materials": {
+    "bound": {
+      "mat.belt_canvas": "mat.mach.canvas_belt",
+      "mat.env.wood_block": "mat.env.wood_block",
+      "mat.env.wood_plank": "mat.env.wood_plank",
+      "mat.env.concrete": "mat.env.concrete",
+      "mat.env.steel_rail": "mat.env.shaft_steel",
+      "mat.env.brick": "mat.env.brick",
+      "mat.env.glass_window": "mat.env.glass_window",
+      "mat.env.steel_dark": "mat.env.steel_dark",
+      "mat.env.roofing": "mat.env.roofing",
+      "mat.env.deck_paint": "mat.env.deck_paint",
+      "mat.env.glass_wired": "mat.env.glass_wired",
+      "mat.env.paint_white": "mat.env.paint_white",
+      "mat.mach.steel_shaft": "mat.env.shaft_steel",
+      "mat.mach.iron_cast": "mat.mach.cast_iron",
+      "mat.env.enamel_dome": "mat.env.enamel_dome",
+      "mat.env.lamp_glass": "mat.env.lamp_glass",
+      "mat.env.cord": "mat.env.cord",
+      "mat.mach.belt_leather": "mat.env.belt_leather",
+      "mat.env.interior_dark": "mat.env.interior_dark",
+      "mat.env.canvas": "mat.env.canvas",
+      "mat.cast_iron_machined": "mat.mach.machined_steel",
+      "mat.steel_machined": "mat.mach.machined_steel",
+      "mat.hole_dark": "mat.hole_dark",
+      "mat.cast_iron": "mat.mach.cast_iron",
+      "mat.cast_iron_painted": "mat.mach.painted_pipe",
+      "mat.steel_rolled": "mat.mach.sheet_steel",
+      "mat.pipe_painted": "mat.mach.painted_pipe",
+      "mat.wood_raw": "mat.mach.oiled_wood",
+      "mat.wood_oiled": "mat.mach.oiled_wood",
+      "mat.parts_bulk": "mat.mach.machined_steel",
+      "mat.brass": "mat.mach.brass",
+      "mat.sheet_steel": "mat.mach.sheet_steel",
+      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
+      "mat.mach.painted_pipe": "mat.mach.painted_pipe",
+      "mat.mach.brass": "mat.mach.brass",
+      "mat.mach.oiled_wood": "mat.mach.oiled_wood",
+      "mat.mach.sheet_steel": "mat.mach.sheet_steel"
+    },
+    "unbound": [],
+    "clampedAlbedo": []
+  },
+  "pngSha256": "fe0aa0ecbc2155621648957916e6875917718a48c6cdacb2b1badea5bb3b7308",
+  "repeats": 1,
+  "identicalAcrossRepeats": true
+}
