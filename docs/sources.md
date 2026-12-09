@@ -270,7 +270,15 @@ and period periodicals (S142-S148). Source reports: `docs/research/magneto_estim
 - **S144 Colvin, F. H., "Methods Employed in Making the Ford Magneto," American Machinist v.39
   no.8, 21 Aug 1913, pp.311-316.** Public domain. Same Internet Archive item as S143 (leaves
   316-321). Good for: magnet and coil making, field assembly, test rigs (slice 1 props).
-  Confidence: high.
+  Confidence: high. Added 2026-12-09 (read on the page images n318-n319 = pp.313-314; local
+  copies in `docs/reference/periodicals/american-machinist/AM1913-08-21_p313_*` and `_p314_*`):
+  p.311 synopsis "16 permanent magnets which revolve with the flywheel" (OCR only); p.313, after
+  charging the magnets "are then placed in trays ... in their proper position with regard to the
+  polarity of the magnets, each tray holding a set of magnets for one motor. The magnets are kept
+  in this position until they are assembled on the flywheel"; p.313-314, field coils assembled
+  "in the assembling blocks A ... and the nuts screwed on by means of the bit-brace nut wrenches
+  as shown at C" (Fig. 8, two bit braces on the bench). Photographs Figs. 8 and 11 are photo
+  index R119 and R120 (PD-ship).
 - **S145 Colvin, F. H., Ford machining series, American Machinist v.38-39 (May-Sep 1913):**
   cylinders (22 May), crankshafts and rods (26 Jun), camshafts (3 Jul), crank cases and
   transmission covers (10 Jul), transmissions (17 Jul), milling and grinding (Aug). Public
@@ -339,6 +347,34 @@ Added 2026-12-09 (magneto input re-examination, `docs/research/magneto_inputs_re
   catalogue text names no building, floor or department (only "Highland Park Plant"); checked
   for `docs/research/magneto_location.md`. THF96001 (S103, artifact 31264) likewise names no
   location. Confidence: high as a negative result for these two records only.
+
+Added 2026-12-09 (historian work block: slice-1 photo set, magneto stocks, flywheel diameter,
+allowances; report `docs/research/magneto_stocks_and_tools.md`):
+
+- **S154 Colvin, F. H., "Special Machines for Making Pistons," American Machinist v.39 no.9,
+  28 Aug 1913, pp.349-352 (the second half covers machining the Ford flywheel and the magnet
+  supports).** Public domain (US, 1913); figures may be shipped. archive.org
+  `sim_american-machinist_july-3-december-25-1913_39` (p.351 = page image n368; p.339 = n356).
+  Local page image:
+  `docs/reference/periodicals/american-machinist/AM1913-08-28_p351_figs7-8_flywheel-drilling-tapping.jpg`.
+  Good for: p.351, read on the page image: "the flywheel of the Ford motor is practically a thin
+  cast-iron disk, perhaps 18 in. in diameter, which only requires to be turned, bored, drilled
+  and tapped for the magnets"; Figs. 7-8 (16-spindle drilling and tapping heads over bare
+  flywheels); p.352 Fig. 9 (three triple-gear shafts pressed into the flywheel; OCR only). Confidence:
+  medium for the diameter (an eyewitness engineer's round figure, hedged "perhaps"); high for
+  the process description.
+- **S155 International Labour Office, "Introduction to Work Study," ed. G. Kanawaty, 4th
+  (revised) edition, Geneva 1992 (ISBN 92-2-107108-1), chapter on allowances.** Copyrighted
+  (ILO); cite and paraphrase only. Read 2026-12-09 through the archive.org search-inside text of
+  the lending copy `introductiontowo0000unse_t8e5` (OCR paragraphs with leaf numbers; page
+  images not seen). Leaf 352 (printed page about 332, not checked on the image): personal needs
+  allowance, "Common figures applied by many enterprises range from 5 to 7 per cent"; basic
+  fatigue allowance, "always a constant ... A common figure is 4 per cent of basic time",
+  adequate for seated light work in good conditions. Leaves 396-397: the book's worked example
+  adds "5 per cent personal needs allowance". Good for: the constant (personal plus basic
+  fatigue) allowance of the chassis worker parameters (D010 d). Confidence: medium (text
+  verified, page number inferred). The ILO web page `https://www.ilo.org/media/310396/download`
+  is a one-page description only.
 
 ## Not yet consulted (would settle open questions)
 
