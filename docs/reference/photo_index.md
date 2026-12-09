@@ -1317,6 +1317,225 @@ thirty miniature views of branch factories (other cities); p.41 Ford logo.
 
 ---
 
+## K. Slice-1 matched-camera set (check 4), added 2026-12-09
+
+Purpose: the checklist (check 4) needs at least 20 period photographs with an estimated camera.
+This section selects 28 public-domain photographs of the slice-1 scene and its surroundings
+(magneto line, the motor-and-transmission assembling department it stood in, the one-storey
+machine shop around it, shafting and belts, men at benches and machines, roof views) and adds
+11 new entries (R110-R120). Every new image was opened and inspected by the historian on
+2026-12-09; captions were read on the page images.
+
+**Two confidences per camera.** *Relative* = camera relative to the subject in the photo (the
+line, the bench, the machine row), judged from the image and caption. *Plant frame* = the same
+camera in plant coordinates; it can be no better than the plant position of the subject. The
+subject positions are all estimates: the magneto line X 530-590, Y 151.5 is placed in the
+Feb 1914 TRANSMISSION ASSEMBLY bay at confidence low-medium (`docs/research/magneto_location.md`
+§0 1b); the piston-and-rod benches, the motor lines and the cylinder machines have no plan
+position finer than a department footprint (`world/layout/plant.json` departments). **So no
+photo in this set reaches a plant-frame camera confidence of medium, and no new camera file
+was written** (rule of the task: files only at medium or better). If the chief architect
+rules that the relative confidence is what counts for a matched render of the *modelled*
+subject, R002 (relative medium) could get a camera file at once, and the existing low files
+R001, R003, R004 and R108 stay as they are.
+
+**Compass.** Directions in S001 captions ("looking east", "west end") are taken as plant
+directions (plant north is the plan's north, about 15 deg west of true north). Three captions
+in this set give a direction (R002, R004, R110/R111); R041 gives one for the craneway.
+
+**Built?** = what the world shows today (2026-12-09, from `world/src/instances.ts` and the
+layout files): `line` = magneto line built (capsule people); `shell` = the shop block's
+columns, girders, sawtooth roof, line shafting and belt drops are built, but not the benches,
+lines or machines in the photo; `no` = not built.
+
+| # | Id | Photo (source, page/fig) | State | Date evidence | Rights | Shows | Camera relative (conf.) | Plant frame: position, direction (conf.) | Camera file | Built? |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | R001 | NARA 1633486 (S107) | A | THF "April 1913"; pipe line | PD-ship | magneto line 1913, troughs, men, shafting | medium | X 527 Y 148 Z 4.9 ft, looking E (low-medium) | yes (low, existing) | line |
+| 2 | R108 | S001 p.19, leaf 40 | A | low pipe line, stooping men (1913 hardware) | PD-ship | magneto line, sloping roof glazing | low-medium | X 526 Y 147.5, looking E (low) | yes (low, existing) | line |
+| 3 | R002 | S001 p.109, leaf 132 | B (A hardware at W end) | caption: old pipe construction "yet remains"; spring 1914 | PD-ship | W end of the line, pipe stand, men on both sides | medium (end-on, caption) | W end of line about X 525, Y 151.5, looking E (low-medium) | no | line |
+| 4 | R003 | S001 p.110 upper, leaf 133 | B | gray-iron line, chain (Mar 1914 on) | PD-ship | middle of the line, men with geared drivers | low-medium | X 572 Y 144, looking W (low) | yes (low, existing; note stale, see below) | line |
+| 5 | R004 | S001 p.110 lower, leaf 133 | B | chain drive, east end | PD-ship | drive end, round columns, finished racks | medium (caption) | X 608 Y 150.5, looking W (low-medium) | yes (low, existing) | line |
+| 6 | R006 | S001 p.285, leaf 308 | post-B | combined line, mid/late 1914 | PD-ship | chain elevator, chutes, glazed roof | low | unresolved (conflict C1) | yes (low, existing) | shell (no elevator) |
+| 7 | R109 | S001 p.284, leaf 307 | post-B | caption "Installed, August, 1914" | PD-ship | roof glazing of the motor-assembling floor, chute | low | motor-assembling floor, unknown (low) | no | shell |
+| 8 | R028 | S001 p.111, leaf 134 | B | spring 1914 text | PD-ship | transmission-casing benches, overhead shafting | low-medium | TRANSMISSION ASSEMBLY bay X 503-627, Y 133-170 (low) | no | shell |
+| 9 | R029 | S001 p.113 upper, leaf 136 | B | motor list "May 8, 1914" (p.117) | PD-ship | babbitting station, furnace hood | low-medium | MOTOR ASSEMBLY X 484-627, Y 62-133 (low) | no | shell |
+| 10 | R030 | S001 p.113 lower, leaf 136 | B | as R029 | PD-ship | cylinder cleansing wheel, cylinder racks | low-medium | MOTOR ASSEMBLY (low) | no | shell |
+| 11 | R031 | S001 p.122, leaf 145 | B | as R029 | PD-ship | motor benches and ways, "Electric Drill" op 72 | low-medium | MOTOR ASSEMBLY (low) | no | shell |
+| 12 | R110 | S001 p.105, leaf 128 (new) | B | text: changed "within the last two months" (spring 1914) | PD-ship | piston-and-rod bench, about 10 men, both sides | medium (caption: "South bench, looking east") | assembling department, bench position unknown; looking E (direction medium, position low) | no | shell |
+| 13 | R111 | S001 p.107 upper, leaf 130 (new) | B | as R110 | PD-ship | north piston bench from its SW corner | medium (caption) | as R110; looking NE to E (low) | no | shell |
+| 14 | R112 | S001 p.107 lower, leaf 130 (new) | B | as R110 | PD-ship | north bench, four shelves, inspector | low-medium | as R110, direction unknown | no | shell |
+| 15 | R113 | S001 p.118, leaf 141 (new) | B | motor list of May 1914 | PD-ship | second motor line start, crankshaft rack | low-medium | MOTOR ASSEMBLY (low) | no | shell |
+| 16 | R114 | S001 p.120 upper, leaf 143 (new) | B | as R113 | PD-ship | gray-iron flat-top bench, motors in a row, parts racks | low-medium | MOTOR ASSEMBLY (low) | no | shell |
+| 17 | R115 | S001 p.120 lower, leaf 143 (new) | B | as R113 | PD-ship | motor line ops 48-57, pipe-frame benches | low-medium | MOTOR ASSEMBLY (low) | no | shell |
+| 18 | R116 | S001 p.124, leaf 147 (new) | B | as R113 | PD-ship | end of motor line, wooden roller stand, drums | low | MOTOR ASSEMBLY (low) | no | shell |
+| 19 | R117 | S001 p.80, leaf 103 (new) | A/B | chapter II, early 1914; machine type unchanged | PD-ship | Foote-Burt 45-hole driller, pipe ways, roof purlins and belts | medium (single machine) | Cylinder Machining X 484-582, Y 225-428 (low) | no | shell (no machines) |
+| 20 | R118 | S001 p.81, leaf 104 (new) | A/B | as R117 | PD-ship | row of four multi-spindle drills, belts, girders | low-medium | Cylinder Machining (low) | no | shell (no machines) |
+| 21 | R038 | S001 p.5, leaf 26 | A/B | early 1914 | PD-ship | 49-hole driller, forest of belts, roller ways | medium (single machine) | probably Cylinder Machining (low) | no | shell (no machines) |
+| 22 | R039 | S001 p.419 lower, leaf 444 | B | 1914 | PD-ship | aisle between machine rows, belts, glazed roof | low-medium | machine shop, block unknown (low) | no | shell (no machines) |
+| 23 | R040 | S001 p.420, leaf 445 | B | 1914 | PD-ship | close machine grouping, belts, roof glazing | low-medium | machine shop, block unknown (low) | no | shell (no machines) |
+| 24 | R041 | S001 p.419 upper, leaf 444 | B | 1914 | PD-ship | main craneway, looking north, piled stock | medium (caption, centre line) | if Craneway No. 1: X about 455, Y unknown, elevated, looking N (low-medium); "main craneway" = No. 1 not confirmed | no | shell (Craneway No. 1) |
+| 25 | R070 | S147 p.11 upper | post-B | Factory Facts c.1915-16 | PD-ship | automatic screw machines, knee-braced columns, wood-block floor | low-medium | west half, Automatic Screw Machines X 271-429, Y 776-846 (low) | no | shell (no machines) |
+| 26 | R080 | S147 p.19 lower | post-B | Factory Facts | PD-ship | motor block test stands, truss roof with skylights | low | Block Test X 627-691, Y 62-160 (low) | no | shell |
+| 27 | R119 | American Machinist v.39 p.314, Fig. 8 (new) | A | issue of 21 Aug 1913 | PD-ship | field-coil assembling with bit-brace nut wrenches | medium (close-up) | room unknown (none) | no | no |
+| 28 | R120 | American Machinist v.39 p.314, Fig. 11 (new) | A | issue of 21 Aug 1913 | PD-ship | field-coil insulating room, tanks, ovens | low | room unknown (none) | no | no |
+
+**Confidence breakdown (plant-frame camera position):** medium or better 0; low-medium 4 (R001,
+R002, R004, R041); low 22; none (room unknown) 2 (R119, R120). Relative to the subject: medium
+9 (R001, R002, R004, R110, R111, R117, R038, R041, R119), low-medium 14, low 5.
+**By state:** A 4 (R001, R108, R119, R120); B 17; A/B 3 (R117, R118, R038); post-B 4
+(R006, R109, R070, R080) (R002 counted in B).
+
+**R003 camera note is stale (report, not edited).** `world/cameras/R003.json` notes say "The
+workers stand on the south side facing north (magneto_B stations side S) and appear in profile
+facing right, so the camera looks west". The current layout (`world/layout/magneto_B.json`
+`sides`, commit 6c1d075) has the men on the NORTH side facing south. Re-read on the 300-ppi
+intern scan (leaf 133 upper): the main working row (men bent over the work with box-headed
+geared drivers) stands on the FAR side and faces the camera; two dark figures stand on the near
+side with their backs to the camera; four men in light aprons at the left stand in profile
+facing LEFT, not right. The camera geometry in the file (Y 144, south of the line axis at Y
+151.5) is therefore consistent with the current layout (far side = north); only the note's
+side statement and its "facing right" argument are wrong. The direction "west" rests on the
+layout's glazing argument (opaque overhead = back of the sawtooth, glazing faces east, itself an
+estimate), not on the people. Recommendation for the environment builder: replace the note
+text; no evidence moves the geometry.
+
+### R110 S001 p.105 (leaf 128): "Piston-and-Rod-Assembling Bench with Men at Work. South bench, looking east; inspector at left front." (added 2026-12-09)
+- **File:** `photos/S001_leaf128_piston-rod-bench-south-looking-east.jpg` (page image, photo in
+  the lower half).
+- **Date:** spring 1914: the text above says the work was "changed within the last two months"
+  (Engineering Magazine July 1914 printing of the same chapter). **State B.**
+- **Rights:** S001 (1915), PD-ship.
+- **Room:** "this same assembling department" as the magneto line (S001 p.111, leaf 134; see
+  `magneto_location.md` T1); the bench is the "flat-top sheet-metal covered" bench, "14 feet long
+  and 4 feet wide" with vises "60 inches apart" (S001 pp.106, 109, leaves 129, 132; the 60 in
+  was read on the page image of p.109, the 14 x 4 ft only in the OCR of leaf 129).
+- **Shows:** a steep view down onto the sheet-metal bench top with piston-and-rod assemblies in
+  rows and the inclined work-slide along the bench; about 10 men on both sides, caps and
+  waistcoats, a man at left front (the inspector) in a dark waistcoat; dense overhead structure
+  and lamps beyond.
+- **Camera:** at the west end of the south bench, a little above head height (lens about
+  2.0-2.3 m, possibly standing on a box), tilt about 30 deg down, looking east along the bench;
+  HFOV about 60 deg; flash. Relative: medium (caption gives end and direction). Plant frame: the
+  bench's position in the department is not known (low).
+- **Use:** men at benches (posture, clothing, density), bench and slide props, the department's
+  overhead. **Quality 3.** **Built:** shell only.
+
+### R111 S001 p.107 upper (leaf 130): "North Bench for Piston and Rod Assembling. Looking from the southwest corner; inspector at the left front." (added 2026-12-09)
+- **File:** `photos/S001_leaf130_piston-rod-north-bench-two-views.jpg` (upper photo).
+- **Date / rights / room:** as R110. **State B.**
+- **Shows:** the north bench seen obliquely from its south-west corner, about 8 men, braces
+  (suspenders) and aprons, a bright window or glazed panel at the top right, parts boxes on the
+  bench, very dark surroundings.
+- **Camera:** at the SW corner of the north bench, lens about 1.8 m, tilt about 20 deg down,
+  looking north-east to east along the bench; HFOV about 60 deg; flash plus a little daylight.
+  Relative: medium (caption). Plant frame: low (bench position unknown). **Quality 2.**
+  **Built:** shell only.
+
+### R112 S001 p.107 lower (leaf 130): "Another View of the North Bench for Piston and Rod Assembling. Showing four assembling shelves at the left; the inspector, also at the left, is trying the stiffness of the rod movement" (added 2026-12-09)
+- **File:** as R111 (lower photo).
+- **Date / rights / room:** as R110. **State B.**
+- **Shows:** close oblique view along the bench, 8-10 men, the inspector in a light jacket at
+  left, the four sorting shelves, overhead lamps and a large horizontal duct or reflector at the
+  top, line shafting beyond.
+- **Camera:** lens about 1.7 m, about 2 m from the bench end, tilt about 15 deg down, HFOV about
+  60 deg; flash. Direction not given. Relative: low-medium. **Quality 2.** **Built:** shell only.
+
+### R113 S001 p.118 (leaf 141): "Operations 29 to 34, Inclusive - Beginning of Second Assembly Line; Placing the Crank Shafts" (added 2026-12-09)
+- **File:** `photos/S001_leaf141_motor-second-line-ops29-34.jpg` (photo in the lower half; the
+  upper half is the "FIRST ASSEMBLING LINE" operation table, men and seconds per operation).
+- **Date:** spring 1914: the operation list is that of May 1914 (S001 p.117, leaf 140: "now, May
+  8, 1914"). **State B.**
+- **Rights:** PD-ship.
+- **Shows:** six men at a motor bench with cylinder blocks; a rack of crankshafts hanging under
+  the bench front; a small side table with a labelled box; overhead belts and a vertical drill at
+  right; aprons, caps, rolled sleeves.
+- **Camera:** about 2.5 m from the bench, lens about 1.5 m, nearly level, HFOV about 55 deg;
+  flash. Relative: low-medium. Plant frame: MOTOR ASSEMBLY footprint only (low). **Quality 3.**
+  **Built:** shell only.
+
+### R114 S001 p.120 upper (leaf 143): "Operations 44-47 - Placing the Cam-Shaft and Gear Assembly. This operation is performed on a Ford gray-iron flat-top bench of the same height as the assembly line." (added 2026-12-09)
+- **File:** `photos/S001_leaf143_motor-camshaft-bench-and-line-ops48-57.jpg` (upper photo).
+- **Date / rights:** as R113. **State B.**
+- **Shows:** a young man in overalls at the gray-iron flat-top bench; motors in a row along the
+  bench (right); open shelf rack of small parts at left; overhead pipes and a hanging air or
+  electric hose; machines and men beyond. Good for the "same height" gray-iron line furniture
+  of 1914, which is the construction S001 p.110 names for the 1914 magneto line.
+- **Camera:** about 2 m from the bench, lens about 1.6 m, oblique along the bench at about
+  30 deg, HFOV about 55 deg; flash. Relative: low-medium. **Quality 3.** **Built:** shell only.
+
+### R115 S001 p.120 lower (leaf 143): "Operations 48 to 57 - Ford Motor-Assembling Line" (added 2026-12-09)
+- **File:** as R114 (lower photo).
+- **Date / rights:** as R113. **State B.**
+- **Shows:** six men at pipe-frame benches with motors, a foreman or inspector in a cap at right
+  looking at the camera; overhead ducts; floor dark.
+- **Camera:** lens about 1.5 m, about 3 m from the line, nearly level, HFOV about 55 deg; flash.
+  Relative: low-medium. **Quality 2.** **Built:** shell only.
+
+### R116 S001 p.124 (leaf 147): "Operation 84 - Paint the Motor and Remove it from the End of the Assembly Line to a Small Wooden Stand on Rollers" (added 2026-12-09)
+- **File:** `photos/S001_leaf147_motor-line-end-op84.jpg` (upper photo; the table below lists
+  motor operations 56-71, including "63. Put on magneto coil" and "66. Hand transmission").
+- **Date / rights:** as R113. **State B.**
+- **Shows:** the finish end of a motor line: men in aprons, paint drums, a low wooden stand on
+  rollers in the foreground, very dark background.
+- **Camera:** lens about 1.5 m, 3-4 m away, tilt about 10 deg down, HFOV about 55 deg; flash.
+  Relative: low. **Quality 2.** **Built:** shell only.
+
+### R117 S001 p.80 (leaf 103): "Operation 18 on Cylinder Casting. Drill 45 Holes at Once from Four Directions. Foote-Burt machine. Note steel-pipe ways for sliding cylinders, lower left corner" (added 2026-12-09)
+- **File:** `photos/S001_leaf103_cylinder-op18-drill-45-holes.jpg`.
+- **Date:** chapter "How the Work Is Done" (S001 ch. II, magazine printing spring 1914); the
+  special machine tools did not change between the states, so it serves **A and B** (low).
+- **Rights:** PD-ship.
+- **Shows:** a four-way multi-spindle drill with a cylinder block in the fixture; one older man
+  (moustache, cap, long apron) at right; steel-pipe ways on the floor (left); behind and above:
+  slanting belts, line shafting, light roof purlins and rafters with bright glazed bands, i.e.
+  the sawtooth roof of the one-storey shop seen from below; worn wood floor.
+- **Camera:** about 2.5 m from the machine, lens about 1.3 m, tilt about 5-10 deg up, HFOV about
+  45 deg (portrait); flash plus roof daylight. Relative: medium (one machine). Plant frame:
+  Cylinder Machining footprint (low). **Quality 3.** **Built:** shell (no machine).
+
+### R118 S001 p.81 (leaf 104): "Drill and Counter-Bore Intake and Exhaust Port-Holes. Operation 21 on cylinder casting. Foote-Burt machine" (added 2026-12-09)
+- **File:** `photos/S001_leaf104_cylinder-op21-port-holes-drill-row.jpg`.
+- **Date / rights:** as R117. **A/B.**
+- **Shows:** a row of four tall multi-spindle drills receding to the left, each driven by flat
+  belts from overhead line shafting; three men in overalls and caps; cylinder blocks on
+  pipe-frame racks at left foreground; girders and shafting hangers overhead; dark floor.
+- **Camera:** in the aisle at the end of the row, lens about 1.6 m, tilt about 10 deg up,
+  HFOV about 45 deg (portrait); flash. Relative: low-medium. **Quality 3.**
+  **Use:** belting density and machine spacing for the shop around the magneto line.
+  **Built:** shell (belt drops end at placeholder pulleys; no machines).
+
+### R119 American Machinist v.39 no.8, 21 Aug 1913, p.314, Fig. 8: "Assembling the Field Windings" (added 2026-12-09)
+- **File:** `periodicals/american-machinist/AM1913-08-21_p314_figs8-11_field-assembly-and-insulating.jpg`
+  (archive.org `sim_american-machinist_july-3-december-25-1913_39`, page image n319).
+- **Source:** S144 (Colvin, "Methods Employed in Making the Ford Magneto"). Text p.313-314:
+  coils on their pole pieces are placed "in the assembling blocks A ... and the nuts screwed on
+  by means of the bit-brace nut wrenches as shown at C" (read on the page images).
+- **Date:** published 21 Aug 1913, so photographed by August 1913. **State A.**
+- **Rights:** US publication 1913, public domain. PD-ship.
+- **Shows:** a sheet-topped bench with two field rings in assembling blocks, two bit braces with
+  socket ends lying between them, a parts box at the back, a panelled wall behind.
+- **Camera:** close, lens about 1.4 m, tilt about 25 deg down, HFOV about 50 deg; flash.
+  Relative: medium. Plant frame: none (the field department's room is not named).
+- **Use:** State A tool evidence (bit-brace nut wrenches in magneto work, 1913) and props.
+  **Quality 3.** **Built:** no.
+
+### R120 American Machinist v.39 no.8, 21 Aug 1913, p.314, Fig. 11: "Where the Field Coils Are Insulated" (added 2026-12-09)
+- **File:** as R119 (lower photo).
+- **Date / rights:** as R119. **State A.**
+- **Shows:** a room with dipping tank A, impregnating tanks C, oven doors D, piles of field rings
+  on the floor and benches; plank wall, pipes, a bright floor. No people.
+- **Camera:** lens about 1.6 m, level, HFOV about 60 deg. Room unknown. Relative: low.
+  **Quality 2.** **Built:** no.
+
+Props-only reference (not a matched-camera candidate): American Machinist v.39 no.9, 28 Aug
+1913, p.351, Figs. 7-8 "Drilling Flywheels for Magnets" and "Multiple Tapping Heads for
+Flywheel Work" (file `periodicals/american-machinist/AM1913-08-28_p351_figs7-8_flywheel-drilling-tapping.jpg`,
+source S154): bare flywheels under 16-spindle heads; the text on the same page gives the only
+printed flywheel diameter found so far ("perhaps 18 in."; see
+`docs/research/magneto_stocks_and_tools.md` §2).
+
+---
+
 ## Coverage against the brief
 
 | Category (minimum) | Entries | Count | State A (Sep 1913) | State B (Apr 1914) |
