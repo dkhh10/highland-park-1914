@@ -1,0 +1,406 @@
+{
+  "schema": "manifest/0.1",
+  "assets": [
+    {
+      "id": "env.bldg.shop_se",
+      "file": "assets/env/env.bldg.shop_se.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          81.686,
+          0,
+          -234.696
+        ],
+        "max": [
+          225.857,
+          18.166,
+          -3.048
+        ]
+      },
+      "triangles": [
+        456506,
+        206848,
+        94944
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S106",
+        "S001",
+        "S004",
+        "S005"
+      ],
+      "photoRefs": [
+        "R001",
+        "R004",
+        "R006",
+        "R039",
+        "R040"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "plant origin; world frame per world_scene.md §2",
+      "notes": "Assembled south-east machine-shop block with surroundings: every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
+      "bytes": 423128
+    },
+    {
+      "id": "env.bldg.shop_se.shell",
+      "file": "assets/env/env.bldg.shop_se.shell.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          81.686,
+          0,
+          -235.001
+        ],
+        "max": [
+          225.857,
+          15.85,
+          -2.743
+        ]
+      },
+      "triangles": [
+        1874
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S106",
+        "S001"
+      ],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "plant origin (geometry in plant coordinates)",
+      "instances": 1,
+      "bytes": 48312,
+      "notes": "Unique geometry: wood plank floors (S001 p.23; planks per R001), concrete craneway floor with flush siding rails, craneway end walls, wing end walls. lod0 only."
+    },
+    {
+      "id": "env.craneway.bay",
+      "file": "assets/env/env.craneway.bay.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          -8.717,
+          0,
+          -6.096
+        ],
+        "max": [
+          8.717,
+          16.002,
+          0.244
+        ]
+      },
+      "triangles": [
+        628,
+        244,
+        172
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S106",
+        "S001"
+      ],
+      "photoRefs": [
+        "R039"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "craneway axis at the bay south end, floor level; local X across (56 ft), local Y along (20 ft)",
+      "instances": 51,
+      "bytes": 48492,
+      "notes": "Craneway No. 1 width scaled from S106 p.20; heights (rail 30, eaves 42, ridge 52 ft) estimated from R039; glazed ridge zone per S001 p.24 and R039. Craneway No. 2 uses the same asset scaled."
+    },
+    {
+      "id": "env.shop.column",
+      "file": "assets/env/env.shop.column.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          -0.253,
+          0,
+          -0.253
+        ],
+        "max": [
+          0.253,
+          5.486,
+          0.253
+        ]
+      },
+      "triangles": [
+        82,
+        50,
+        10
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R004",
+        "R040"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "base centre on the floor",
+      "instances": 208,
+      "bytes": 10436,
+      "notes": "Round steel column Ø10 in, 18 ft to the valley-truss top; type and diameter read off halftones, low confidence."
+    },
+    {
+      "id": "env.shop.sawtooth_tile",
+      "file": "assets/env/env.shop.sawtooth_tile.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          -0.046,
+          5.435,
+          -6.048
+        ],
+        "max": [
+          6.096,
+          8.336,
+          0.213
+        ]
+      },
+      "triangles": [
+        314,
+        122,
+        50
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S005"
+      ],
+      "photoRefs": [
+        "R006",
+        "R040"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "south-west corner of the tooth at floor level; glazing faces local +Y (plant north)",
+      "instances": 738,
+      "bytes": 31552,
+      "notes": "Sawtooth roof sourced (S001 p.23-24, leaf 47); ridge direction from the 1917 postcard (S005); pitch 20 ft, valley 18 ft, rise 9 ft, glazing 70° and north orientation are estimates (plant.json structure.bldg.shop.roof)."
+    },
+    {
+      "id": "env.shop.valley_truss.20ft",
+      "file": "assets/env/env.shop.valley_truss.20ft.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          -0.046,
+          4.267,
+          -0.091
+        ],
+        "max": [
+          6.096,
+          5.486,
+          0.091
+        ]
+      },
+      "triangles": [
+        72,
+        48,
+        24
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R006"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the west end; truss centred on local Y = 0",
+      "instances": 772,
+      "bytes": 11144,
+      "notes": "20-ft segment of the E-W valley truss (60-ft spans by analogy with the foundry plan, S001 leaf 361); depth 4 ft estimate. Sockets *_socket_hanger_a/b on the bottom chord for line-shaft drop hangers."
+    },
+    {
+      "id": "env.wall.bay_2storey",
+      "file": "assets/env/env.wall.bay_2storey.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          -0.076
+        ],
+        "max": [
+          6.096,
+          10.241,
+          7.62
+        ]
+      },
+      "triangles": [
+        104,
+        68,
+        68
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S106",
+        "S001"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "left end of the bay on the facade plane at floor level; facade faces local +Y",
+      "instances": 42,
+      "bytes": 18120,
+      "notes": "Manchester wing north face and the shop north end wall; storeys, openings and materials estimated (plant.json structure.bldg.shop.southWall)."
+    },
+    {
+      "id": "env.wall.bay_4storey",
+      "file": "assets/env/env.wall.bay_4storey.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          -0.076
+        ],
+        "max": [
+          6.096,
+          18.166,
+          12.192
+        ]
+      },
+      "triangles": [
+        176,
+        92,
+        92
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S106",
+        "S004"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "left end of the bay on the facade plane at floor level; facade faces local +Y",
+      "instances": 74,
+      "bytes": 21044,
+      "notes": "John R building west face and Building A east strip face; 20-ft bays (S106 p.672), concrete piers with brick spandrels (S004), storey heights estimated."
+    },
+    {
+      "id": "env.wall.sash.14x10",
+      "file": "assets/env/env.wall.sash.14x10.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          0.098
+        ],
+        "max": [
+          4.267,
+          3.048,
+          0.146
+        ]
+      },
+      "triangles": [
+        242,
+        122,
+        50
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R005",
+        "R036"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "bottom-left corner of the opening on the facade plane",
+      "instances": 84,
+      "bytes": 21920,
+      "notes": "Steel sash 14 x 10 ft, 10 x 8 panes (estimate); S001 p.24 \"75 per cent of glass, double strength, in steel sash\"."
+    },
+    {
+      "id": "env.wall.sash.16x11_5",
+      "file": "assets/env/env.wall.sash.16x11_5.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          0.098
+        ],
+        "max": [
+          4.877,
+          3.505,
+          0.146
+        ]
+      },
+      "triangles": [
+        290,
+        134,
+        50
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S004"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "bottom-left corner of the opening on the facade plane",
+      "instances": 74,
+      "bytes": 23572,
+      "notes": "Ground-storey sash of the 4-storey bay, 15 x 7 panes (estimate)."
+    },
+    {
+      "id": "env.wall.sash.16x8_5",
+      "file": "assets/env/env.wall.sash.16x8_5.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          0.098
+        ],
+        "max": [
+          4.877,
+          2.591,
+          0.146
+        ]
+      },
+      "triangles": [
+        266,
+        122,
+        50
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S004"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "bottom-left corner of the opening on the facade plane",
+      "instances": 222,
+      "bytes": 22484,
+      "notes": "Upper-storey sash, 15 x 5 = 75 panes per S004 (\"75 panes of glass\", typescript OCR, to verify on a photo)."
+    }
+  ]
+}

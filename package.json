@@ -11,10 +11,16 @@
     "test": "vitest run",
     "score": "tsx scorer/run.ts",
     "typecheck": "tsc -p tsconfig.json && tsc -p sim/tsconfig.json",
-    "calibrate": "tsx scorer/calibrate.ts"
+    "calibrate": "tsx scorer/calibrate.ts",
+    "build:env": "tsx world/tools/expand_instances.ts && blender -b --factory-startup -P world/blender/build_env.py -- --no-render && tsx world/tools/pack_env.ts",
+    "render:env": "blender -b --factory-startup -P world/blender/build_env.py"
   },
   "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@types/node": "^26.6.11",
+    "meshoptimizer": "^1.3.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
