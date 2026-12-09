@@ -15,12 +15,12 @@ import * as THREE from "three/webgpu";
 import type { Layout, UnitView, ViewState, WorkerView } from "../../sim/src/index";
 import { CameraRig, EYE_HEIGHT, type Waypoint } from "./camera";
 import { pointAlong, stageFor, type LineGeometry, type StationGeom, type TransportGeom, type V3 } from "./lineLayout";
-import { loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
+import { loadAsset, MANIFEST, piecesAt, setMaterialBinder, type LoadedAsset } from "./assets";
 import { AssetInstances, CulledInstances } from "./instancing";
 import { buildEnv, type EnvResult } from "./envBuild";
 import { tierSettings, type Tier, type TierSettings } from "./renderer";
-import { PhotoPass } from "./photo1914";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { PostPass } from "./photo1914";
+import { Lighting, LIGHTMAP_META, pendingTextures } from "./lit/lit";
 import { Crowd, CLIPS, ANIM_MAP, type CrowdWorker } from "./crowd";
 import { lineKeyFor } from "./workerAnim";
 
@@ -156,7 +156,7 @@ export class World {
   /** Gaps the binding knows about (asset missing, no sim state behind a visual), for the QA round. */
   gaps: string[] = [];
   stats = { drawCalls: 0, triangles: 0 };
-  private sun: THREE.DirectionalLight;
+  readonly lit: Lighting;
   private env: EnvResult | null = null;
   private envPromise: Promise<void> | null = null;
   private stageSets: Record<string, AssetInstances> = {};
@@ -191,7 +191,9 @@ export class World {
   private pickables: THREE.Object3D[] = [];
   private readonly raycaster = new THREE.Raycaster();
   private buildSeq = 0;
-  private photo: PhotoPass | null = null;
+  private post: PostPass;
+  private lastDt = 0.016;
+  private flashFor: string | null = null;
   photoOn = false;
   /** True once the current scenario's assets are loaded and placed. */
   built = false;
@@ -204,26 +206,19 @@ export class World {
       this.scene.add(g);
       this.roots[k] = g;
     }
-    // Daylight through the sawtooth glazing is not baked yet (lighting agent): a sky-coloured
-    // background, a hemisphere fill and one sun with near shadows stand in.
-    this.scene.background = new THREE.Color(0xbfb8a8);
-    this.scene.fog = new THREE.Fog(0xbfb8a8, 60, 260);
+    // Baked overcast daylight (lit/lit.ts): lightmaps on the static shell, the probe grid for
+    // everything else, emissive lamps plus a few real lamp lights near the camera, diffusing
+    // glazing, height haze. No sun (overcast forenoon, shop_se.json), no environment map.
+    const sky = LIGHTMAP_META.bake.sky;
+    const horizon = sky.zenithRadiance * sky.horizonRatio;
+    this.scene.background = new THREE.Color().setRGB(sky.color_linear[0] * horizon, sky.color_linear[1] * horizon, sky.color_linear[2] * horizon, THREE.LinearSRGBColorSpace);
     this.rig = new CameraRig(canvas, window.innerWidth / Math.max(1, window.innerHeight));
-
-    const hemi = new THREE.HemisphereLight(0xf4efe4, 0x5c5246, 1.9);
-    hemi.name = "light.sky";
-    this.roots.light.add(hemi);
-    this.sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
-    this.sun.name = "light.sun";
-    this.sun.castShadow = true;
-    this.sun.shadow.bias = -0.0005;
-    this.sun.shadow.normalBias = 0.02;
-    this.roots.light.add(this.sun, this.sun.target);
-    // A neutral room environment for reflections: metallic PBR (machined iron, steel) renders
-    // black without one. Placeholder until the lighting agent's probes (world_scene.md §9).
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.55;
+    this.lit = new Lighting("high", 8);
+    setMaterialBinder((m) => this.lit.bind(m, "probe"));
+    this.scene.fogNode = this.lit.hazeFogNode();
+    this.roots.light.add(this.lit.light, ...this.lit.lampLights, this.lit.flash);
+    renderer.shadowMap.enabled = false;
+    this.post = new PostPass(renderer, this.scene, this.rig.camera);
 
     this.selMarker = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.035, 8, 32), new THREE.MeshBasicNodeMaterial({ color: 0xffd54f }));
     this.selMarker.rotation.x = -Math.PI / 2;
@@ -264,10 +259,12 @@ export class World {
 
   /** The building is the same in both states: built once, kept across scenario switches. */
   private ensureEnv(): Promise<void> {
-    this.envPromise ??= buildEnv(this.roots.env, this.assetErrors).then((r) => {
+    this.envPromise ??= buildEnv(this.roots.env, this.assetErrors, this.lit, this.gaps).then((r) => {
       this.env = r;
       if (r.bounds) this.rig.bounds = { min: [r.bounds.min[0] + 0.5, r.bounds.min[1] + 0.5], max: [r.bounds.max[0] - 0.5, r.bounds.max[1] - 0.5] };
       if (!r.shell.length) this.gaps.push("env: shell asset missing; no floor or perimeter");
+      this.gaps.push("env: shell lightmap unused (atlas coverage 0.4 %): the shell's non-floor faces are lit by the probes until it is repacked");
+      for (const e of this.lit.errors) this.gaps.push(`env: lighting data: ${e}`);
     });
     return this.envPromise;
   }
@@ -306,7 +303,6 @@ export class World {
     this.rig.colliders = [];
     this.gaps = this.gaps.filter((g) => g.startsWith("env:"));
 
-    this.placeSun(geom);
     const lvl = this.lodLevel();
     const stageIds = geom.stages ? [...new Set([geom.stages.initial, ...Object.values(geom.stages.afterOp)])] : [];
     const propIds = [...new Set(geom.props.map((p) => p.asset))];
@@ -359,14 +355,6 @@ export class World {
     this.setupCamera(geom);
     this.applyTier(this.tier);
     this.built = true;
-  }
-
-  private placeSun(geom: LineGeometry): void {
-    this.sun.position.set(geom.centre[0] + 25, 40, geom.centre[2] + 18);
-    this.sun.target.position.set(geom.centre[0], 0, geom.centre[2]);
-    const sc = this.sun.shadow.camera as THREE.OrthographicCamera;
-    sc.left = -40; sc.right = 40; sc.top = 40; sc.bottom = -40; sc.near = 1; sc.far = 140;
-    sc.updateProjectionMatrix();
   }
 
   private buildProps(geom: LineGeometry, A: Record<string, LoadedAsset>, lvl: number): void {
@@ -536,15 +524,9 @@ export class World {
     this.tier = tier;
     this.settings = tierSettings(tier);
     this.renderer.setPixelRatio(this.settings.pixelRatio);
-    this.renderer.shadowMap.enabled = this.settings.shadows;
-    this.sun.castShadow = this.settings.shadows;
-    // Resize the existing shadow map in place: disposing it destroys a texture the WebGPU
-    // shadow node still references ("Destroyed texture used in a submit").
-    const size = this.settings.shadowMapSize;
-    if (this.sun.shadow.mapSize.x !== size) {
-      this.sun.shadow.mapSize.set(size, size);
-      this.sun.shadow.map?.setSize(size, size);
-    }
+    // Overcast: no shadow-casting light at all (the bake carries the occlusion of the shell).
+    this.renderer.shadowMap.enabled = false;
+    this.lit.setTier(tier);
     this.arms.mesh.visible = this.settings.workerDetail === "full";
     this.crowd.maxNear = this.settings.nearWorkers;
     this.crowd.nearDistM = this.settings.nearWorkerM;
@@ -564,6 +546,7 @@ export class World {
     const g = this.geom;
     if (!g) return;
     if (f.running) this.animClock += f.dt; // decorative motion stops when paused (§1)
+    this.lastDt = f.dt;
     const v = f.view;
     this.lastView = v;
     const mode = motionMode(f.speed);
@@ -671,7 +654,12 @@ export class World {
   private standOffFor(s: StationGeom, t: TransportGeom): { m: number; fromClip: boolean } {
     const key = lineKeyFor(t.id, ANIM_MAP);
     const lh = key ? CLIPS.lineHeights[key] : undefined;
-    if (lh) return { m: lh.standOff_m, fromClip: true };
+    // Never nearer the line centre than the layout's stand-off (measured from the line centre,
+    // as the clips' lineHeights are): on the 1914 line the clips' 0.381 m would put the man's
+    // feet inside the worker-side ledge with its troughs (0.24-0.47 m from the axis,
+    // mach.magneto.line_b.bay), which the layout's 2 ft keeps him behind. His hands then fall
+    // short of the line centre by the difference (listed in bindingMismatches).
+    if (lh) return { m: Math.max(lh.standOff_m, s.standOffM), fromClip: lh.standOff_m >= s.standOffM };
     return { m: t.gaugeM / 2 + s.standOffM, fromClip: false };
   }
 
@@ -719,7 +707,11 @@ export class World {
       const tag = `${t.id}|${s.standOffM.toFixed(3)}`;
       if (Math.abs(lh.standOff_m - s.standOffM) > 0.01 && !seen.has(tag)) {
         seen.add(tag);
-        out.push(`${t.id}: clips (${key}) are authored for a stand-off of ${lh.standOff_m} m from the line centre, the layout gives ${s.standOffM.toFixed(4)} m (station ${s.id}); men placed at the clip value so the hands meet the work`);
+        out.push(
+          lh.standOff_m < s.standOffM
+            ? `${t.id}: clips (${key}) are authored for a stand-off of ${lh.standOff_m} m from the line centre, the layout gives ${s.standOffM.toFixed(4)} m (station ${s.id}); men placed at the layout value so they stand behind the worker-side ledge and its troughs, so their hands fall ${(s.standOffM - lh.standOff_m).toFixed(3)} m short of the line centre (over the flywheel rim) until the clips are re-authored for the layout stand-off`
+            : `${t.id}: clips (${key}) are authored for a stand-off of ${lh.standOff_m} m from the line centre, the layout gives ${s.standOffM.toFixed(4)} m (station ${s.id}); men placed at the clip value so the hands meet the work`,
+        );
       }
       if (Math.abs(lh.rail_m - t.railHeightM) > 0.01 && !seen.has(`${t.id}|rail`)) {
         seen.add(`${t.id}|rail`);
@@ -959,20 +951,62 @@ export class World {
     this.photoOn = on;
     this.roots.dbg.visible = !on; // never in photo renders (§5)
     this.labelsEl.style.visibility = on ? "hidden" : "";
-    if (on && !this.photo) this.photo = new PhotoPass(this.renderer, this.scene, this.rig.camera);
+    this.post.setMode(on);
+    if (this.post.frozen) this.post.remeasure();
   }
 
-  /** Deterministic photo renders: grain seed fixed (render entry, QA rounds). */
+  /**
+   * Deterministic renders (render entry, QA rounds): grain seed fixed at the params' seed,
+   * exposure set straight from the near-field key. `seed` is the simulation seed and does not
+   * change the grain (photo1914.params.json fixes it).
+   */
   freezePhotoGrain(seed = 0): void {
-    if (!this.photo) this.photo = new PhotoPass(this.renderer, this.scene, this.rig.camera);
-    this.photo.frozen = true;
-    this.photo.seed.value = seed;
+    void seed;
+    this.post.frozen = true;
+    this.post.seed.value = this.post.C.grainSeed;
+  }
+
+  /** Matched-camera render: the photographer's flash of that photo (shop_se.json flash), else none. */
+  setFlash(cameraId: string | null): void {
+    this.flashFor = cameraId;
+  }
+
+  /** Exposure state of the post pass (tests, render sidecars). */
+  exposureInfo(): { exposure: number; key: PostPass["key"]; settled: boolean; pendingTextures: number; flashIntensity: number; lightmapScale: number; lampLights: number; mode: string } {
+    return {
+      exposure: this.post.exposure.value, key: { ...this.post.key }, settled: this.post.settled, pendingTextures: pendingTextures.n,
+      flashIntensity: this.lit.flash.visible ? this.lit.flash.intensity : 0, lightmapScale: this.lit.lightmapScale,
+      lampLights: this.lit.lampLights.filter((l) => l.visible).length, mode: this.photoOn ? "photo1914" : "colour",
+    };
+  }
+
+  private savedBackground: THREE.Color | null = null;
+
+  /**
+   * Test hook (scorer/ui/check_photo.ts): a fixed exposure instead of the key, grain on or off,
+   * and optionally a uniform field of one scene-linear colour (every root hidden, the background
+   * set to it) so reference pixels can be compared with photo1914ref.ts. field null restores.
+   */
+  photoTest(o: { exposure: number; grain: boolean; field?: [number, number, number] | null }): void {
+    this.post.fixedExposure = o.exposure;
+    this.post.grainOn.value = o.grain ? 1 : 0;
+    if (o.field) {
+      this.savedBackground ??= (this.scene.background as THREE.Color).clone();
+      for (const g of Object.values(this.roots)) g.visible = g === this.roots.light;
+      this.scene.background = new THREE.Color().setRGB(o.field[0], o.field[1], o.field[2], THREE.LinearSRGBColorSpace);
+    } else if (o.field === null && this.savedBackground) {
+      for (const g of Object.values(this.roots)) g.visible = g !== this.roots.dbg || !this.photoOn;
+      this.scene.background = this.savedBackground;
+      this.savedBackground = null;
+    }
   }
 
   render(): void {
     const info = this.renderer.info as unknown as { render: { drawCalls?: number; calls?: number; triangles: number } };
-    if (this.photoOn && this.photo) this.photo.render();
-    else this.renderer.render(this.scene, this.rig.camera);
+    this.rig.camera.updateMatrixWorld();
+    this.lit.update(this.rig.camera);
+    this.lit.setFlash(this.flashFor, this.rig.camera);
+    this.post.render(this.lastDt);
     this.stats.drawCalls = info.render.drawCalls ?? info.render.calls ?? 0;
     this.stats.triangles = info.render.triangles;
   }
@@ -1024,6 +1058,7 @@ export class World {
     fromLayoutFile: boolean; estimates: string[]; gaps: string[]; built: boolean; stationAlong: Record<string, number>; trianglesBySet: Record<string, number>; assetErrors: string[]; envInstances: number; props: number; sprocketAngles: number[];
     geometryVersion: number; added: LineGeometry["added"]; stations: number; crowd: Crowd["stats"]; bindingMismatches: string[];
     cameraPass: { triangles: number; drawCalls: number; castersTriangles: number };
+    materials: { bound: Record<string, string>; unbound: string[]; pendingAliases: string[] };
   } {
     const pos: [number, number, number][] = [];
     const ids: number[] = [];
@@ -1053,6 +1088,7 @@ export class World {
       built: this.built, envInstances: this.env?.instances ?? 0, props: this.geom?.props.length ?? 0, sprocketAngles: angles,
       geometryVersion: this.geom?.geometryVersion ?? 0, added: this.geom?.added ?? [], stations: Object.keys(this.geom?.stations ?? {}).length,
       crowd: this.crowd.stats, bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
+      materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], pendingAliases: [...this.lit.report.pendingAliases] },
     };
   }
 

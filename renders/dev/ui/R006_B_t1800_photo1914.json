@@ -1,5 +1,6 @@
 {
   "camera": "R006",
+  "waypoint": null,
   "pose": null,
   "state": "B",
   "seed": 1,
@@ -12,8 +13,8 @@
   "simNowMs": 1800000,
   "stateHash": "584f32b7e7b9ead1",
   "renderer": {
-    "drawCalls": 262,
-    "triangles": 783203,
+    "drawCalls": 138,
+    "triangles": 399554,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -51,6 +52,21 @@
     }
   },
   "cameraPoseVerified": true,
+  "lighting": {
+    "exposure": 46.94406982302426,
+    "key": {
+      "colour": 0.0027285551913185354,
+      "ortho": 0.002556233416752985,
+      "readbacks": 16,
+      "samples": 704
+    },
+    "settled": true,
+    "pendingTextures": 0,
+    "flashIntensity": 0,
+    "lightmapScale": 1,
+    "lampLights": 3,
+    "mode": "photo1914"
+  },
   "units": 39,
   "workers": 14,
   "unitStages": {
@@ -68,6 +84,7 @@
     "part.flywheel.bare": 2
   },
   "gaps": [
+    "env: shell lightmap unused (atlas coverage 0.4 %): the shell's non-floor faces are lit by the probes until it is repacked",
     "finished-flywheel racks drawn empty: the sim has no finished-goods stock (a completed unit leaves the model; view() buffers are parts and wip only, and nothing empties a rack)"
   ],
   "assetErrors": [],
@@ -97,40 +114,83 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 107,
+        "ms": 153,
         "bytes": 2893612
       },
       {
         "body": "b2",
-        "ms": 44,
+        "ms": 284,
         "bytes": 2893584
       },
       {
         "body": "b5",
-        "ms": 41,
+        "ms": 63,
         "bytes": 2893640
       },
       {
         "body": "b3",
-        "ms": 37,
+        "ms": 36,
         "bytes": 2893632
       },
       {
         "body": "b4",
-        "ms": 34,
+        "ms": 26,
         "bytes": 2893616
       }
     ]
   },
   "bindingMismatches": [
-    "magneto.B.line: clips (h35) are authored for a stand-off of 0.381 m from the line centre, the layout gives 0.6096 m (station magneto.B.s01); men placed at the clip value so the hands meet the work"
+    "magneto.B.line: clips (h35) are authored for a stand-off of 0.381 m from the line centre, the layout gives 0.6096 m (station magneto.B.s01); men placed at the layout value so they stand behind the worker-side ledge and its troughs, so their hands fall 0.229 m short of the line centre (over the flywheel rim) until the clips are re-authored for the layout stand-off"
   ],
   "cameraPass": {
     "triangles": 399546,
     "drawCalls": 130,
     "castersTriangles": 383496
   },
-  "pngSha256": "1bde0da84710a97469f5b2d6138064b54d6bb1a2f09879ff7f3a49ea4f61d420",
+  "materials": {
+    "bound": {
+      "mat.belt_canvas": "mat.mach.canvas_belt",
+      "mat.env.wood_block": "mat.env.wood_block",
+      "mat.env.wood_plank": "mat.env.wood_plank",
+      "mat.env.concrete": "mat.env.concrete",
+      "mat.env.steel_rail": "mat.env.shaft_steel",
+      "mat.env.brick": "mat.env.brick",
+      "mat.env.glass_window": "mat.env.glass_window",
+      "mat.env.steel_dark": "mat.env.steel_dark",
+      "mat.env.roofing": "mat.env.roofing",
+      "mat.env.deck_paint": "mat.env.deck_paint",
+      "mat.env.glass_wired": "mat.env.glass_wired",
+      "mat.env.paint_white": "mat.env.paint_white",
+      "mat.env.enamel_dome": "mat.env.enamel_dome",
+      "mat.env.lamp_glass": "mat.env.lamp_glass",
+      "mat.env.cord": "mat.env.cord",
+      "mat.mach.steel_shaft": "mat.env.shaft_steel",
+      "mat.mach.iron_cast": "mat.mach.cast_iron",
+      "mat.mach.belt_leather": "mat.env.belt_leather",
+      "mat.env.canvas": "mat.env.canvas",
+      "mat.env.interior_dark": "mat.env.interior_dark",
+      "mat.cast_iron_machined": "mat.mach.machined_steel",
+      "mat.steel_machined": "mat.mach.machined_steel",
+      "mat.hole_dark": "mat.hole_dark",
+      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
+      "mat.brass": "mat.mach.brass",
+      "mat.steel_rolled": "mat.mach.sheet_steel",
+      "mat.cast_iron": "mat.mach.cast_iron",
+      "mat.cast_iron_painted": "mat.mach.painted_pipe",
+      "mat.pipe_painted": "mat.mach.painted_pipe",
+      "mat.wood_raw": "mat.mach.oiled_wood",
+      "mat.wood_oiled": "mat.mach.oiled_wood",
+      "mat.parts_bulk": "mat.mach.machined_steel",
+      "mat.sheet_steel": "mat.mach.sheet_steel"
+    },
+    "unbound": [],
+    "pendingAliases": [
+      "mat.magnet_steel_bright",
+      "mat.steel_rolled",
+      "mat.cast_iron"
+    ]
+  },
+  "pngSha256": "a56885aa34067c3f9e21f7700d2448adb4967d66e90249164c83c096654d94c2",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

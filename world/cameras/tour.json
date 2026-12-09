@@ -1,0 +1,18 @@
+{
+  "schema": "tour/0.1",
+  "purpose": "The 10 fixed free-camera waypoints of check 4c (docs/quality_checklist.md, docs/interfaces/scorer.md v0.3). Rendered at 3840 px by `npm run render -- --tour` (or --waypoint W0x). Plant-frame feet like the matched cameras; hfov in degrees. Chosen by the frontend agent for neutral coverage of slice 1 (both line ends, both sides, close and overview, each state), not to flatter the model; the chief architect or the QA critic may replace them before a round. Eye height 5.2 ft = 1.58 m.",
+  "source": "estimate",
+  "reason": "No source fixes tour poses; the magneto line axis (X 530-590, Y 151.5) is taken from world/layout/magneto_A.json and magneto_B.json.",
+  "waypoints": [
+    {"id": "W01", "state": "A", "position": {"X": 521, "Y": 146, "Z": 5.2}, "target": {"X": 560, "Y": 153, "Z": 2.5}, "hfov_deg": 60, "notes": "west end, bin side, looking downstream along the 1913 line"},
+    {"id": "W02", "state": "A", "position": {"X": 545, "Y": 160, "Z": 5.2}, "target": {"X": 556, "Y": 151.5, "Z": 3.0}, "hfov_deg": 60, "notes": "behind the men, north side"},
+    {"id": "W03", "state": "A", "position": {"X": 555, "Y": 128, "Z": 14}, "target": {"X": 560, "Y": 152, "Z": 2.0}, "hfov_deg": 70, "notes": "raised overview from the south"},
+    {"id": "W04", "state": "A", "position": {"X": 600, "Y": 156, "Z": 5.2}, "target": {"X": 560, "Y": 151.5, "Z": 3.0}, "hfov_deg": 60, "notes": "east end looking upstream"},
+    {"id": "W05", "state": "A", "position": {"X": 560, "Y": 147.5, "Z": 4.5}, "target": {"X": 566, "Y": 152, "Z": 3.0}, "hfov_deg": 55, "notes": "close to the troughs and the work"},
+    {"id": "W06", "state": "B", "position": {"X": 521, "Y": 146, "Z": 5.2}, "target": {"X": 560, "Y": 153, "Z": 2.5}, "hfov_deg": 60, "notes": "west end of the 1914 chain line"},
+    {"id": "W07", "state": "B", "position": {"X": 570, "Y": 159, "Z": 5.2}, "target": {"X": 560, "Y": 151.5, "Z": 3.0}, "hfov_deg": 60, "notes": "behind the men, north side"},
+    {"id": "W08", "state": "B", "position": {"X": 595, "Y": 147, "Z": 5.0}, "target": {"X": 585, "Y": 152, "Z": 3.0}, "hfov_deg": 60, "notes": "chain drive end, close"},
+    {"id": "W09", "state": "B", "position": {"X": 520, "Y": 176, "Z": 15}, "target": {"X": 560, "Y": 151.5, "Z": 2.0}, "hfov_deg": 70, "notes": "raised overview from the north-west"},
+    {"id": "W10", "state": "B", "position": {"X": 540, "Y": 190, "Z": 5.2}, "target": {"X": 600, "Y": 120, "Z": 8.0}, "hfov_deg": 70, "notes": "shop interior across the bays towards the line"}
+  ]
+}

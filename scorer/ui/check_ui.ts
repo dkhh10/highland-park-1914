@@ -43,7 +43,7 @@ type Hp = {
   teleport(p: [number, number, number], yaw: number, pitch: number): void;
   frameTimes(): number[];
   stateHash(): Promise<string>;
-  health(): { consoleErrors: string[]; longFrames: number; frames: number };
+  health(): { consoleErrors: string[]; longFrames: number; longFramesAll?: number; maxFrameMsAll?: number; frames: number };
   screenOf(kind: string, id: string): [number, number] | null;
   scene(): any;
   pointerLocked(): boolean;
@@ -201,7 +201,7 @@ const pageErrors: string[] = [];
 page.on("pageerror", (e) => pageErrors.push(e.message));
 const tStart = Date.now();
 let backend = "unknown";
-let healthBeforeReload: { consoleErrors: string[]; longFrames: number; frames: number } | null = null;
+let healthBeforeReload: { consoleErrors: string[]; longFrames: number; longFramesAll?: number; maxFrameMsAll?: number; frames: number } | null = null;
 let maxFrameBeforeReload = 0;
 
 try {
@@ -587,7 +587,7 @@ try {
   const ft = await page.evaluate(() => (window as any).__hp?.frameTimes()).catch(() => []);
   await browser.close();
   await served.close();
-  const hb = healthBeforeReload as { consoleErrors: string[]; longFrames: number; frames: number } | null;
+  const hb = healthBeforeReload as { consoleErrors: string[]; longFrames: number; longFramesAll?: number; maxFrameMsAll?: number; frames: number } | null;
   const passed = results.filter((r) => r.pass).length;
   const summary = {
     schema: "hp-check5-ui/1",
@@ -605,19 +605,22 @@ try {
     excellent: {
       consoleErrors: [...(hb?.consoleErrors ?? []), ...(health?.consoleErrors ?? [])],
       pageErrors,
-      longFramesOver100ms: (hb?.longFrames ?? 0) + (health?.longFrames ?? 0),
+      // Whole script, loads and scenario rebuilds included (scorer v0.3 request): every frame of both page loads.
+      longFramesOver100ms: (hb?.longFramesAll ?? hb?.longFrames ?? 0) + (health?.longFramesAll ?? health?.longFrames ?? 0),
+      longFramesOver100msExcludingLoads: (hb?.longFrames ?? 0) + (health?.longFrames ?? 0),
       framesSeen: (hb?.frames ?? 0) + (health?.frames ?? 0),
+      maxFrameMsAll: Math.max(hb?.maxFrameMsAll ?? 0, health?.maxFrameMsAll ?? 0),
       maxFrameMsLast600: Math.max(maxFrameBeforeReload, ...(ft.length ? ft : [0])),
-      note: "frames > 100 ms are counted by the page (ui_state §7) and summed over the two page loads of the script; loading and scenario rebuilds are excluded for 500 ms",
+      note: "frames > 100 ms counted by the page over the whole life of both page loads of the script, loading and scenario rebuilds INCLUDED (longFramesOver100ms, maxFrameMsAll); the ui_state §7 figure that excludes 500 ms after a load or rebuild is longFramesOver100msExcludingLoads; maxFrameMsLast600 is the largest of the last 600 frames per page load",
     },
     seconds: Math.round((Date.now() - tStart) / 1000),
   };
   console.log(`\ncheck 5: ${passed}/${results.length} capabilities pass (${summary.seconds} s, ${how}, renderer ${backend})`);
-  console.log(`console errors: ${summary.excellent.consoleErrors?.length ?? "n/a"}, page errors: ${pageErrors.length}, frames > 100 ms: ${summary.excellent.longFramesOver100ms} of ${summary.excellent.framesSeen}, max frame ${summary.excellent.maxFrameMsLast600?.toFixed(1)} ms (last 600 per page load)`);
+  console.log(`console errors: ${summary.excellent.consoleErrors?.length ?? "n/a"}, page errors: ${pageErrors.length}, frames > 100 ms: ${summary.excellent.longFramesOver100ms} of ${summary.excellent.framesSeen} incl. loads (${summary.excellent.longFramesOver100msExcludingLoads} excl.), max frame ${summary.excellent.maxFrameMsAll.toFixed(1)} ms over all frames, ${summary.excellent.maxFrameMsLast600?.toFixed(1)} ms over the last 600 per page load`);
   // Machine-readable result for the scorer: always scorer/out/check5_ui.json; --json <file> and --round NN
   // (docs/qa/round-NN.ui.json) in addition. Schema hp-check5-ui/1: { schema, check: 5, runId, commit, measuredAt, browser,
   // backend, url, capabilities: [{ id, capability, pass, checks: [{ name, pass, detail }], error?, info? }],
-  // passed, total, allPass, excellent: { consoleErrors, pageErrors, longFramesOver100ms, framesSeen, maxFrameMsLast600 }, seconds }.
+  // passed, total, allPass, excellent: { consoleErrors, pageErrors, longFramesOver100ms (whole script, loads included), longFramesOver100msExcludingLoads, framesSeen, maxFrameMsAll, maxFrameMsLast600 }, seconds }.
   const text = JSON.stringify(summary, null, 2) + "\n";
   const roundArg = args.includes("--round") ? args[args.indexOf("--round") + 1] : null;
   for (const f of [resolve(REPO, "scorer", "out", "check5_ui.json"), ...(jsonOut ? [resolve(jsonOut)] : []), ...(roundArg ? [resolve(REPO, "docs", "qa", `round-${String(roundArg).padStart(2, "0")}.ui.json`)] : [])]) {

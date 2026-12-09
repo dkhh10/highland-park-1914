@@ -1,0 +1,40 @@
+// The numbers of the "1914 photo" pass and of the colour mapping, without three.js, so a Node
+// test can pin them against world/src/photo1914.params.json (world/test/photo1914.test.ts).
+import params from "./photo1914.params.json";
+
+export const PHOTO_PARAMS = params;
+export const PHOTO_PARAMS_SOURCE = "world/src/photo1914.params.json";
+
+/** Rec. 709 luminance weights for the colour-mode exposure key. */
+export const REC709: [number, number, number] = [0.2126, 0.7152, 0.0722];
+/** Colour preview mapping of the lighting agent (light_pass.py display_color). */
+export const COLOUR_MAP = { keyValue: 0.11, shoulder: 4.0, gain: 1.25 } as const;
+/** Near-field region for the exposure key (screen fractions, y from the top). */
+export const NEAR_FIELD = { x: [0.15, 0.85], y: [0.5, 0.95] } as const;
+
+/**
+ * Every number the GPU pass uses, taken from the params file (the test pins this mapping:
+ * world/test/photo1914.test.ts). Kernel sizes are fixed; sigmas are reached through the blur
+ * direction uniforms (sigma_px / kernel sigma), recomputed on resize.
+ */
+export function photoConstants(p = PHOTO_PARAMS) {
+  return {
+    ortho: p.orthochromaticResponse.weights_linearRGB as [number, number, number],
+    lensSigmaCentre_w: p.lensSoftness.sigmaCentre_w,
+    lensSigmaEdge_w: p.lensSoftness.sigmaEdge_w,
+    vignetteStrength: p.vignette.strength,
+    vignettePower: p.vignette.power,
+    halationThreshold: p.halation.threshold_rel * p.characteristicCurve.midIn,
+    halationRadius_w: p.halation.radius_w,
+    halationStrength: p.halation.strength,
+    keyValue: p.exposure.keyValue,
+    curve: { ...p.characteristicCurve },
+    grainSigma: p.grain.sigma,
+    grainSize_w: p.grain.size_w,
+    grainMidtoneWeight: p.grain.midtoneWeight,
+    grainSeed: p.grain.seed,
+    printTone: p.printTone.rgb as [number, number, number],
+  };
+}
+export type PhotoConstants = ReturnType<typeof photoConstants>;
+

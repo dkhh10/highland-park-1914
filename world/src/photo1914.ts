@@ -1,89 +1,205 @@
-// "1914 photo" mode (world_scene.md §9): one post-process used by the visitor (P key) and by the
-// headless matched-camera renders (scorer/ui/render.ts), so QA images and the live view agree.
-// First honest version, every constant a look choice (estimate), not a measured film property:
+// Post-processing for both view modes (world_scene.md §9). The scene renders in the bake's
+// relative radiance (lit/lit.ts); this pass turns it into display values:
 //
-//  - orthochromatic response: plates of the period were blue/green sensitive and almost blind
-//    to red, so reds print dark and blues light. Channel weights ORTHO below (estimate; a
-//    panchromatic luminance would be about 0.21/0.72/0.07).
-//  - lens softness: a mix of the image with a small gaussian blur of itself.
-//  - halation: light scattered back from the plate base around highlights, a wide blur of the
-//    bright part added on top.
-//  - vignetting: radial fall-off of a period lens towards the corners.
-//  - grain: per-pixel noise in display space; its seed is a uniform, fixed for QA renders so a
-//    render is deterministic for a fixed seed and simulated time, advanced per frame live.
-//  - print tone: a neutral grey, low-key print (QA round 04: the period halftones of the
-//    1915 book are neutral grey, not sepia, and dark overall), black point and white point below.
-// The lighting agent owns the final look: world/src/photo1914.params.json, when present, overrides
-// any of PHOTO_DEFAULTS (same keys) without a code change; the parameters are uniforms for that purpose.
+//  - Exposure keyed on the NEAR FIELD: the median luminance of the lower-centre part of the frame
+//    (screen x 0.15-0.85, y 0.5-0.95 from the top: the floor, the line and the men in front of
+//    the camera), read back from a 64 x 36 copy of the scene pass every few frames. Colour mode
+//    keys Rec. 709 luminance, photo mode the orthochromatic luminance. A frozen view (paused QA
+//    render) converges in two readbacks and is deterministic; the live view eases towards it.
+//  - Colour mode: the lighting agent's preview mapping (world/blender/light_pass.py
+//    display_color): x = L * 0.11 / key, x / (1 + x / 4) * 1.25, sRGB encoding.
+//  - "1914 photo" mode: world/src/photo1914.params.json implemented exactly, in its `order`:
+//    orthochromatic weights, lens softness (gaussian sigma from centre to edge with r^2),
+//    vignette 1 - s r^p, halation (threshold x midIn on the exposed value, gaussian radius_w),
+//    exposure (key -> keyValue), log-logistic characteristic curve, grain (sigma, cell size_w,
+//    mid-tone weighting, fixed seed), print tone. All image lengths are fractions of the width.
+//    world/src/lighting/photo1914ref.ts is the CPU reference; scorer/ui/check_photo.ts renders
+//    reference pixels through this pass and compares them with it.
+// Grain: seed 1914 from the params, fixed in QA renders (render=1); the live view advances it per
+// frame (moving film grain), which is the only departure from the params and is not in renders.
 
 import * as THREE from "three/webgpu";
-import { Fn, clamp, dot, float, fract, length, mix, pass, pow, sin, smoothstep, uniform, uv, vec2, vec3, vec4, max, screenSize } from "three/tsl";
+import { Fn, clamp, dot, float, floor, fract, length, max, mix, pass, pow, screenSize, screenUV, select, sin, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
 import { gaussianBlur } from "three/examples/jsm/tsl/display/GaussianBlurNode.js";
+import { COLOUR_MAP, NEAR_FIELD, PHOTO_PARAMS, REC709, photoConstants, type PhotoConstants } from "./photo1914.constants";
 
-const BUILT_IN = {
-  ortho: [0.06, 0.44, 0.5] as [number, number, number],
-  exposure: 0.55,
-  softness: 0.35,
-  halation: 0.2,
-  vignette: 0.45,
-  grain: 0.045,
-  tint: [1.0, 1.0, 1.0] as [number, number, number],
-  /** Display value of the darkest and the lightest print tone (paper base, ink density). */
-  blackPoint: 0.035,
-  whitePoint: 0.86,
-};
+type N = any; // TSL node
 
-// Optional drop-in from the lighting agent (absent file = built-in look).
-const dropIn = Object.values(import.meta.glob("./photo1914.params.json", { eager: true, import: "default" }))[0] as Partial<typeof BUILT_IN> | undefined;
-export const PHOTO_DEFAULTS: typeof BUILT_IN = { ...BUILT_IN, ...(dropIn ?? {}) };
-export const PHOTO_PARAMS_SOURCE = dropIn ? "world/src/photo1914.params.json" : "built-in (photo1914.ts)";
+export { PHOTO_PARAMS, PHOTO_PARAMS_SOURCE, REC709, COLOUR_MAP, NEAR_FIELD, photoConstants, type PhotoConstants } from "./photo1914.constants";
 
-export class PhotoPass {
+// GaussianBlurNode: kernel = 3 + 2 S taps with gaussian sigma (3 + 2 S) / 3 steps of `direction` texels.
+const kernelSigma = (S: number) => (3 + 2 * S) / 3;
+const LENS_S = 3;
+const HAL_S = 6;
+const HAL_SCALE = 0.5;
+
+export class PostPass {
   readonly pipeline: THREE.RenderPipeline;
-  readonly seed = uniform(0);
-  readonly grain = uniform(PHOTO_DEFAULTS.grain);
-  readonly vignette = uniform(PHOTO_DEFAULTS.vignette);
-  readonly softness = uniform(PHOTO_DEFAULTS.softness);
-  readonly halation = uniform(PHOTO_DEFAULTS.halation);
-  readonly exposure = uniform(PHOTO_DEFAULTS.exposure);
-  /** When true the grain seed stays fixed (deterministic renders). */
+  readonly C: PhotoConstants = photoConstants();
+  /** 0 = colour, 1 = photo1914. */
+  readonly mode = uniform(0);
+  readonly exposure = uniform(1);
+  readonly seed = uniform(PHOTO_PARAMS.grain.seed);
+  readonly grainOn = uniform(1);
+  /** Exposure override for tests (> 0: used instead of the key). */
+  fixedExposure = 0;
+  /** Freeze: grain seed fixed, exposure set directly from the key (deterministic renders). */
   frozen = false;
+  /** Last measured near-field keys (colour, ortho) and the number of readbacks. */
+  key = { colour: NaN, ortho: NaN, readbacks: 0, samples: 0 };
+  private readonly dirLensC = uniform(new THREE.Vector2(1, 1));
+  private readonly dirLensE = uniform(new THREE.Vector2(1, 1));
+  private readonly dirHal = uniform(new THREE.Vector2(1, 1));
+  private readonly keyRT: THREE.RenderTarget;
+  private readonly keyQuad: THREE.QuadMesh;
+  private pending = false;
+  private frame = 0;
+  private width = 0;
 
-  constructor(renderer: THREE.WebGPURenderer, scene: THREE.Scene, camera: THREE.Camera) {
+  constructor(private readonly renderer: THREE.WebGPURenderer, scene: THREE.Scene, camera: THREE.Camera) {
+    const C = this.C;
     const scenePass = pass(scene, camera);
-    const colour = scenePass.getTextureNode("output");
-    const ortho = vec3(...PHOTO_DEFAULTS.ortho);
-    const soft = gaussianBlur(colour, vec2(1, 1), 2);
-    const wide = gaussianBlur(colour, vec2(1, 1), 8, { resolutionScale: 0.5 });
-    const tint = vec3(...PHOTO_DEFAULTS.tint);
-    const out = Fn(() => {
-      const p = uv();
-      // Plate exposure in linear light: sharp/soft mix, then the orthochromatic channel weights.
-      const lin = mix(colour.rgb, soft.rgb, this.softness);
-      const y = dot(lin, ortho).mul(this.exposure).toVar();
-      // Halation: the bright part of a wide blur bleeds back onto the plate.
-      const hy = dot(wide.rgb, ortho);
-      y.addAssign(max(hy.sub(0.8), 0).mul(this.halation));
-      // Vignetting.
-      const r = length(p.sub(0.5).mul(vec2(1.3, 1.0)));
-      y.mulAssign(float(1).sub(smoothstep(0.35, 0.85, r).mul(this.vignette)));
-      // Print: filmic shoulder, lifted blacks (paper base), display gamma.
-      const v = y.div(y.add(0.55)).mul(1.35).toVar();
-      const bp = PHOTO_DEFAULTS.blackPoint;
-      const disp = pow(clamp(v, 0, 1), float(1 / 2.2)).mul(PHOTO_DEFAULTS.whitePoint - bp).add(bp).toVar();
-      // Grain in display space; seed per frame live, fixed for QA renders.
-      const px = p.mul(screenSize);
-      const n = fract(sin(dot(px.add(this.seed), vec2(12.9898, 78.233))).mul(43758.5453)).sub(0.5);
-      disp.addAssign(n.mul(this.grain));
-      return vec4(clamp(disp, 0, 1).mul(tint), 1);
+    const colour: N = scenePass.getTextureNode("output");
+    const blurC: N = gaussianBlur(colour, this.dirLensC, LENS_S);
+    const blurE: N = gaussianBlur(colour, this.dirLensE, LENS_S);
+    const ortho = vec3(...C.ortho);
+    // r: 0 at the centre, 1 at the corner.
+    const rNode: () => N = Fn(() => {
+      const p = uv().sub(0.5).mul(screenSize);
+      return length(p).div(length(screenSize.mul(0.5)));
+    });
+    const vig = (r: N) => float(1).sub(pow(r, C.vignettePower).mul(C.vignetteStrength));
+    // Exposed orthochromatic luminance after lens softness and vignette (before halation).
+    const yExposed: () => N = Fn(() => {
+      const r = rNode();
+      const lin: N = mix(blurC.rgb, blurE.rgb, r.mul(r));
+      return dot(lin, ortho).mul(vig(r)).mul(this.exposure);
+    });
+    const halSrc = Fn(() => vec4(max(yExposed().sub(C.halationThreshold), 0), 0, 0, 1))();
+    const halBlur: N = gaussianBlur(halSrc, this.dirHal, HAL_S, { resolutionScale: HAL_SCALE });
+    const cv = C.curve;
+    const curve = (y: N) => {
+      const m = (cv.midOut - cv.blackOut) / (cv.whiteOut - cv.blackOut);
+      const k = 1 / m - 1;
+      const t = float(1).div(float(1).add(pow(max(y, 1e-6).div(cv.midIn), -cv.contrast).mul(k)));
+      return t.mul(cv.whiteOut - cv.blackOut).add(cv.blackOut);
+    };
+    const hash = (p: N) => fract(sin(dot(p, vec2(12.9898, 78.233))).mul(43758.5453));
+    const photo = Fn(() => {
+      const y = yExposed().add(halBlur.r.mul(C.halationStrength));
+      const v = curve(y).toVar();
+      // Grain: one gaussian value per grain cell (size_w of the width), 4-uniform sum.
+      const cell = floor(uv().mul(screenSize).div(max(screenSize.x.mul(C.grainSize_w), 1)));
+      const s = vec2(this.seed.mul(0.618), this.seed.mul(0.381));
+      const n = hash(cell.add(s)).add(hash(cell.add(s).add(17.3))).add(hash(cell.add(s).add(41.7))).add(hash(cell.add(s).add(73.1))).sub(2).mul(Math.sqrt(3));
+      const w = float(1 - C.grainMidtoneWeight).add(v.mul(float(1).sub(v)).mul(4 * C.grainMidtoneWeight));
+      v.addAssign(n.mul(C.grainSigma).mul(w).mul(this.grainOn));
+      return vec4(vec3(...C.printTone).mul(clamp(v, 0, 1)), 1);
     })();
+    const srgb = (x: N) => select(x.lessThanEqual(0.0031308), x.mul(12.92), pow(x, 1 / 2.4).mul(1.055).sub(0.055));
+    const col = Fn(() => {
+      const x: N = colour.rgb.mul(this.exposure).toVar();
+      const m: N = x.div(x.div(COLOUR_MAP.shoulder).add(1)).mul(COLOUR_MAP.gain);
+      const c: N = clamp(m, 0, 1);
+      return vec4(srgb(c.r), srgb(c.g), srgb(c.b), 1);
+    })();
+    const out = select(this.mode.greaterThan(0.5), photo, col);
     this.pipeline = new THREE.RenderPipeline(renderer, out);
-    // The node chain above already produces display values.
     this.pipeline.outputColorTransform = false;
+
+    // Near-field key: log-encoded luminance of the region into a small RGBA8 target; 0 = outside.
+    this.keyRT = new THREE.RenderTarget(64, 36, { type: THREE.UnsignedByteType, depthBuffer: false });
+    const keyMat = new THREE.MeshBasicNodeMaterial();
+    keyMat.colorNode = Fn(() => {
+      const s = screenUV;
+      const inside = s.x.greaterThan(NEAR_FIELD.x[0]).and(s.x.lessThan(NEAR_FIELD.x[1])).and(s.y.greaterThan(NEAR_FIELD.y[0])).and(s.y.lessThan(NEAR_FIELD.y[1]));
+      const c = texture(colour.value, uv()).rgb;
+      const encC = clamp(log2(max(dot(c, vec3(...REC709)), 1e-6)).add(20).div(24), 1 / 255, 1);
+      const encO = clamp(log2(max(dot(c, ortho), 1e-6)).add(20).div(24), 1 / 255, 1);
+      return vec4(select(inside, encC, float(0)), select(inside, encO, float(0)), 0, 1);
+    })();
+    this.keyQuad = new THREE.QuadMesh(keyMat);
   }
 
-  render(): void {
-    if (!this.frozen) this.seed.value = (this.seed.value + 17.13) % 1000;
+  private updateSizes(): void {
+    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    if (size.x === this.width) return;
+    this.width = size.x;
+    const W = size.x;
+    const C = this.C;
+    this.dirLensC.value.setScalar((C.lensSigmaCentre_w * W) / kernelSigma(LENS_S));
+    this.dirLensE.value.setScalar((C.lensSigmaEdge_w * W) / kernelSigma(LENS_S));
+    this.dirHal.value.setScalar((C.halationRadius_w * W * HAL_SCALE) / kernelSigma(HAL_S));
+  }
+
+  setMode(photo: boolean): void {
+    this.mode.value = photo ? 1 : 0;
+  }
+
+  /** Exposure for the current mode from the measured key (null before the first readback). */
+  private target(): number | null {
+    if (this.fixedExposure > 0) return this.fixedExposure;
+    const photo = this.mode.value > 0.5;
+    const k = photo ? this.key.ortho : this.key.colour;
+    if (!Number.isFinite(k) || k <= 0) return null;
+    return (photo ? this.C.keyValue : COLOUR_MAP.keyValue) / k;
+  }
+
+  render(dt: number): void {
+    this.updateSizes();
+    if (!this.frozen) this.seed.value = PHOTO_PARAMS.grain.seed + (this.frame % 997);
+    this.frame++;
+    const t = this.target();
+    if (t !== null) {
+      if (this.frozen || this.fixedExposure > 0 || this.key.readbacks <= 1) this.exposure.value = t;
+      else this.exposure.value *= Math.pow(t / this.exposure.value, 1 - Math.exp(-dt / 0.6));
+    }
     this.pipeline.render();
+    // Key readback every 8th frame on WebGPU, every 32nd on WebGL2 (its readback stalls the
+    // pipeline: check:perf webgl2 medium 1 % low 11 fps at every 8th); every frame until two
+    // readbacks have arrived.
+    const every = (this.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 8 : 32;
+    if (!this.pending && (this.key.readbacks < 2 || this.frame % every === 0)) this.measure();
+  }
+
+  private measure(): void {
+    const r = this.renderer;
+    const prev = r.getRenderTarget();
+    r.setRenderTarget(this.keyRT);
+    this.keyQuad.render(r);
+    r.setRenderTarget(prev);
+    this.pending = true;
+    r.readRenderTargetPixelsAsync(this.keyRT, 0, 0, 64, 36)
+      .then((px) => {
+        const a = px as Uint8Array;
+        const cs: number[] = [];
+        const os: number[] = [];
+        for (let i = 0; i < a.length; i += 4) {
+          if (a[i] > 0) cs.push(a[i]);
+          if (a[i + 1] > 0) os.push(a[i + 1]);
+        }
+        const med = (v: number[]) => {
+          if (!v.length) return NaN;
+          v.sort((x, y) => x - y);
+          return Math.pow(2, (v[Math.floor(v.length / 2)] / 255) * 24 - 20);
+        };
+        this.key = { colour: med(cs), ortho: med(os), readbacks: this.key.readbacks + 1, samples: cs.length };
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        this.pending = false;
+      });
+  }
+
+  /** True once the exposure has been set from at least two readbacks of the current view. */
+  get settled(): boolean {
+    return this.key.readbacks >= 2 || this.fixedExposure > 0;
+  }
+
+  /** Re-measures from scratch (after a camera jump or a mode switch in a frozen render). */
+  remeasure(): void {
+    this.key = { ...this.key, readbacks: 0 };
   }
 }
+
+const log2 = (x: N) => (x as N).log2();
