@@ -1,8 +1,13 @@
+import { signal } from "@preact/signals";
 import { S, live } from "../store";
+import { FLASH } from "../../../world/src/lit/lit";
 import { ctx } from "../context";
 import { SLICES, SCENARIOS } from "../data/scenarios";
 import type { CameraMode, Heatmap, Tier } from "../store";
 import { MATCHED_CAMERAS } from "../../../world/src/cameras";
+
+/** Photo-mode flash toggle (view option; default shop_se.json flash.photoMode.default). */
+const photoFlash = signal(FLASH.photoModeOn);
 
 const STATE_LABEL = { A: "State A: September 1913 (hand-pushed line)", B: "State B: April 1914 (chain-driven line)" };
 
@@ -65,6 +70,11 @@ export function TopBar() {
       <label class="group">
         <input type="checkbox" data-testid="overlay-photo" checked={ov.photo1914} onChange={(e) => ctx.actions.setOverlay("photo1914", (e.target as HTMLInputElement).checked)} /> 1914 photo
       </label>
+      {ov.photo1914 && (
+        <label class="group" title="Magnesium flash at the camera, as many period photographs were taken (strength: the matched photograph's, else shop_se.json flash.photoMode)">
+          <input type="checkbox" data-testid="overlay-flash" checked={photoFlash.value} onChange={(e) => (photoFlash.value = ctx.actions.setPhotoFlash((e.target as HTMLInputElement).checked))} /> flash
+        </label>
+      )}
       <label class="group">
         Quality
         <select data-testid="quality-tier" value={q.tier} onChange={(e) => ctx.actions.setTier((e.target as HTMLSelectElement).value as Tier)}>

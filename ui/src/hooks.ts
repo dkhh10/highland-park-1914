@@ -44,6 +44,10 @@ export interface HpApi {
   lighting(): unknown;
   /** Test hook for scorer/ui/check_photo.ts: fixed exposure, grain on or off. */
   photoTest(o: { exposure: number; grain: boolean; field?: [number, number, number] | null }): void;
+  /** Test hook (check:photo fixed points): the Blender baked-preview configuration on or off. */
+  lightTest(o: { bakedOnly: boolean; white?: boolean }): void;
+  /** Test hook: screen position and visibility of world points, or ray picks at screen fractions. */
+  lightPoints(o: { points?: [number, number, number][]; pick?: [number, number][] }): { screen?: [number, number]; visible?: boolean; point?: [number, number, number]; material: string | null; distance: number | null; instAtlasUV?: [number, number] | null }[];
 }
 
 export interface CameraPoseInfo {
@@ -67,6 +71,8 @@ export function installHooks(deps: {
   setPoseFov: (position: [number, number, number], yaw: number, pitch: number, hfovDeg: number) => void;
   lighting: () => unknown;
   photoTest: (o: { exposure: number; grain: boolean; field?: [number, number, number] | null }) => void;
+  lightTest: (o: { bakedOnly: boolean; white?: boolean }) => void;
+  lightPoints: (o: { points?: [number, number, number][]; pick?: [number, number][] }) => { screen?: [number, number]; visible?: boolean; point?: [number, number, number]; material: string | null; distance: number | null; instAtlasUV?: [number, number] | null }[];
 }): void {
   // Bounded: the first 200 messages are kept (a repeating error must not grow the heap).
   const consoleErrors: string[] = [];
@@ -111,6 +117,8 @@ export function installHooks(deps: {
     setPoseFov: deps.setPoseFov,
     lighting: () => JSON.parse(JSON.stringify(deps.lighting())) as unknown,
     photoTest: deps.photoTest,
+    lightTest: deps.lightTest,
+    lightPoints: (o) => JSON.parse(JSON.stringify(deps.lightPoints(o))) as ReturnType<HpApi["lightPoints"]>,
   };
   (window as unknown as { __hp: HpApi }).__hp = api;
 }
