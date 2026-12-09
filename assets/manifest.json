@@ -1525,9 +1525,7 @@
       "layer": "background",
       "materials": [
         "mat.env.steel_dark",
-        "mat.mach.iron_cast",
-        "mat.mach.sheet_steel",
-        "mat.mach.steel_shaft"
+        "mat.mach.iron_cast"
       ],
       "footprint_ft": [
         -1.575,
@@ -1536,7 +1534,7 @@
         29.202
       ],
       "height_ft": 12.8,
-      "bytes": 43828,
+      "bytes": 42528,
       "notes": "State B tag, but the photograph is post-B (mid/late 1914, S001 p.285): inclined chain elevator of the combined transmission-and-magneto line with the upper 18 ft of its two gravity chutes and the switch pedal. Head at 11.9 ft so the chutes pass above the next girder row and under the roof-frame chords; the chute delivery end (R006 lower) is not modelled (position unknown, conflict C1). All sizes estimated. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 256,
@@ -7143,9 +7141,7 @@
         "mat.mach.iron_cast",
         "mat.mach.oiled_wood",
         "mat.mach.sheet_steel",
-        "mat.mach.steel_shaft",
-        "mat.parts_bulk",
-        "mat.wood_raw"
+        "mat.mach.steel_shaft"
       ],
       "footprint_ft": [
         -7,
@@ -7154,7 +7150,7 @@
         2.45
       ],
       "height_ft": 3.867,
-      "bytes": 141660,
+      "bytes": 145740,
       "notes": "Flat-top sheet-metal covered bench 14 x 4 ft (S001 p.106, leaf 129, OCR) with vises 60 in apart (S001 p.109, page image) along both long edges; top at 35 in (estimate: S001 p.120 caption, the bench is of the line height); iron leg frames, low shelf with parts boxes; piston-and-rod assemblies in rows on the top (R110). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -7208,9 +7204,7 @@
       "materials": [
         "mat.mach.iron_cast",
         "mat.mach.oiled_wood",
-        "mat.mach.sheet_steel",
-        "mat.parts_bulk",
-        "mat.wood_raw"
+        "mat.mach.sheet_steel"
       ],
       "footprint_ft": [
         -7,
@@ -7219,7 +7213,7 @@
         2.03
       ],
       "height_ft": 2.917,
-      "bytes": 28616,
+      "bytes": 29672,
       "notes": "The same 14 x 4 ft flat-top bench without vises as a motor bench (R113, R114); cylinder blocks are separate instances (prop.bg.wip.cylinder_block). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -7330,10 +7324,9 @@
       "simulated": false,
       "layer": "background",
       "materials": [
-        "mat.mach.iron_cast",
+        "mat.mach.oiled_wood",
         "mat.mach.painted_pipe",
-        "mat.mach.steel_shaft",
-        "mat.wood_raw"
+        "mat.mach.steel_shaft"
       ],
       "footprint_ft": [
         -3.5,
@@ -7342,7 +7335,7 @@
         0.875
       ],
       "height_ft": 6.75,
-      "bytes": 241544,
+      "bytes": 239720,
       "notes": "State B. Tall rack with finished flywheel magnetos stacked flat (R004 right), 7 x 1.75 x 6.75 ft, three shelves, four stacks of six per shelf; flywheel Ø16 in (D013 baseline). Static stock placed beyond the simulated finished racks (prop.rack.magneto_finished); it does not show any simulated quantity. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -7395,9 +7388,8 @@
       "layer": "background",
       "materials": [
         "mat.mach.iron_cast",
-        "mat.mach.painted_pipe",
-        "mat.parts_bulk",
-        "mat.wood_raw"
+        "mat.mach.oiled_wood",
+        "mat.mach.painted_pipe"
       ],
       "footprint_ft": [
         -4,
@@ -7406,7 +7398,7 @@
         1
       ],
       "height_ft": 6.5,
-      "bytes": 108692,
+      "bytes": 105144,
       "notes": "Open pipe-frame shelf rack 8 x 2 x 6.5 ft (estimate), four plank shelves with rough castings and boxes of parts (R114, R118, R002). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,

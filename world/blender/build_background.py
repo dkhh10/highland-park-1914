@@ -44,7 +44,10 @@ ROOT = BE.ROOT
 # Belt drop end (dressing_se.json dimensions.beltSmall): the machines' drive pulleys sit there.
 BELT_Z = BE.B14_MZ                      # 4 ft
 IRON, SHEET, STEEL = "mat.mach.iron_cast", "mat.mach.sheet_steel", "mat.mach.steel_shaft"
-WOOD, RAW, BULK, PIPE, LEATHER = "mat.mach.oiled_wood", "mat.wood_raw", "mat.parts_bulk", "mat.mach.painted_pipe", "mat.mach.belt_leather"
+WOOD, PIPE = "mat.mach.oiled_wood", "mat.mach.painted_pipe"
+# Merged materials (draw calls, world_scene.md §11): box wood and bulk fill share the bench wood
+# and the cast iron; at background distances the difference does not read.
+RAW, BULK = WOOD, IRON
 
 
 def seg(lod, n0):
@@ -352,7 +355,7 @@ def rack_flywheel(lod):
                 z0 = z + 0.1 + j * 0.21
                 vcyl(mb, x + (0.03 if j % 2 else -0.02), 0, z0, z0 + 0.19, r, nw, STEEL)
                 if lod == 0 and j == 5:
-                    vcyl(mb, x, 0, z0 + 0.19, z0 + 0.27, 0.2, 10, IRON)   # hub on top
+                    vcyl(mb, x, 0, z0 + 0.19, z0 + 0.27, 0.2, 10, STEEL)   # hub on top
     return mb
 
 
@@ -412,7 +415,7 @@ def chain_elevator(lod):
             mb.beam((-w + 0.25, y + 0.15, z + 0.25), (w - 0.25, y + 0.15, z + 0.25), 0.12, 0.1, IRON)  # flight
     if lod < 2:
         for x in (-0.35, 0.35):                          # chain strands
-            mb.beam((x, -0.3, z0 + 0.35), (x, y1, z1 + 0.35), 0.06, 0.06, STEEL, up=(0, -1, 1))
+            mb.beam((x, -0.3, z0 + 0.35), (x, y1, z1 + 0.35), 0.06, 0.06, IRON, up=(0, -1, 1))
         cyl_axis(mb, (-w - 0.3, y1, z1 + 0.2), (w + 0.3, y1, z1 + 0.2), 0.45, seg(lod, 14), IRON)   # head sprocket
         cyl_axis(mb, (-w - 0.2, 0.0, z0 + 0.2), (w + 0.2, 0.0, z0 + 0.2), 0.35, seg(lod, 12), IRON)  # boot sprocket
     for t in (0.35, 0.75):                               # bents
@@ -430,9 +433,9 @@ def chain_elevator(lod):
     for xc in (-0.85, 0.85):
         ya, za = y1 + 0.8, z1 - 0.1
         yb, zb = ya + Lc * math.cos(a), za - Lc * math.sin(a)
-        mb.beam((xc, ya, za), (xc, yb, zb), 1.4, 0.06, SHEET, up=(0, math.sin(a), math.cos(a)))
+        mb.beam((xc, ya, za), (xc, yb, zb), 1.4, 0.06, D, up=(0, math.sin(a), math.cos(a)))
         for sx in (-0.7, 0.7):
-            mb.beam((xc + sx, ya, za + 0.3), (xc + sx, yb, zb + 0.3), 0.05, 0.6, SHEET, up=(0, math.sin(a), math.cos(a)))
+            mb.beam((xc + sx, ya, za + 0.3), (xc + sx, yb, zb + 0.3), 0.05, 0.6, D, up=(0, math.sin(a), math.cos(a)))
         if lod < 2:
             for t in (0.3, 0.65, 0.98):                   # hanger rods to the roof framing
                 y, z = ya + t * (yb - ya), za + t * (zb - za)
