@@ -21,6 +21,7 @@ async function main(argv: string[]): Promise<void> {
   const r = await browserParity(ids, scenarioDir, paramDir, ctx.seeds[0]);
   console.log(`Browser: ${r.info.launched ? `${r.info.how} ${r.info.version}` : `NOT launched: ${r.info.how}`}`);
   if (r.info.userAgent) console.log(`User agent: ${r.info.userAgent}`);
+  console.log(`WebKit: ${r.webkit?.available ? `${r.webkit.how} ${r.webkit.version} (${r.webkit.userAgent})` : r.webkit?.how ?? "not tried"}`);
   for (const id of ids) {
     const s = r.perScenario[id];
     const d = s.detail as {
@@ -32,6 +33,8 @@ async function main(argv: string[]): Promise<void> {
     };
     console.log(`\n${id}: score ${s.score}`);
     for (const c of d.checkpoints ?? []) console.log(`  t=${c.t} ms  node ${c.node}  browser ${c.browser}  ${c.equal ? "equal" : "DIFFERENT"}`);
+    const w = (d as { webkit?: { score: number; detail: { checkpoints?: { equal: boolean }[]; eventsEqual?: boolean; kpisEqual?: boolean; replayEqual?: boolean } } }).webkit;
+    if (w) console.log(`  webkit: score ${w.score}; checkpoints equal ${(w.detail.checkpoints ?? []).filter((c) => c.equal).length} of ${(w.detail.checkpoints ?? []).length}; KPI report equal ${w.detail.kpisEqual}; events equal ${w.detail.eventsEqual}; replay equal ${w.detail.replayEqual}`);
     if (d.events) console.log(`  events: node ${d.events.count} (${d.events.digest}), browser ${d.eventsBrowser?.count} (${d.eventsBrowser?.digest})`);
     if (d.kpisEqual !== undefined) console.log(`  final KPI report equal: ${d.kpisEqual}; snapshot/restore replay equal: ${d.replayEqual}`);
     for (const f of s.failures) console.log(`  FAIL: ${f}`);

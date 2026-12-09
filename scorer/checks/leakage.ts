@@ -9,6 +9,9 @@
 // sim/params/worker_performance.json, with source "CAL-<NN>", they are listed as
 // "calibrated on slice 1 (allowed, D004 d)" (and any pattern hit inside such an entry is moved
 // to that list); a fitted value anywhere else, or without a CAL-<NN> source, is a hit.
+// A .glb that uses a glTF extension outside GLB_STRUCTURAL_EXTENSIONS is a hit (QA round 04, C4):
+// the JSON-chunk scan reads strings and extras only, so authored numbers must not hide in
+// extension objects; a new extension is reviewed and added to the list, never allowlisted.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -25,7 +28,7 @@ export interface LeakagePatterns {
 export interface LeakHit {
   file: string;
   line: number; // 1-based; for a .glb, the line within its JSON chunk; 0 for a config key
-  kind: "value" | "text" | "config_key" | "import" | "fitted";
+  kind: "value" | "text" | "config_key" | "import" | "fitted" | "glb_extension";
   pattern: string;
   excerpt: string;
 }
@@ -58,6 +61,40 @@ function walk(dir: string, out: string[]): void {
     if (statSync(p).isDirectory()) walk(p, out);
     else if (TEXT_EXT.some((e) => name.endsWith(e)) || name.endsWith(GLB_EXT)) out.push(p);
   }
+}
+
+/**
+ * glTF extensions whose JSON objects hold only container structure (buffer-view and accessor
+ * references, byte layout, compression modes), never authored values. Any other extension in a
+ * .glb fails the leakage scan until it is reviewed and added here.
+ */
+export const GLB_STRUCTURAL_EXTENSIONS = [
+  "EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_draco_mesh_compression", "EXT_mesh_gpu_instancing",
+  "KHR_texture_basisu", "EXT_texture_webp", "EXT_texture_avif",
+] as const;
+
+/** Every extension a .glb names: extensionsUsed, extensionsRequired and the keys of every `extensions` object. */
+export function glbExtensions(buf: Buffer): string[] | null {
+  if (buf.length < 20 || buf.toString("latin1", 0, 4) !== "glTF") return null;
+  const len = buf.readUInt32LE(12);
+  if (buf.readUInt32LE(16) !== 0x4e4f534a || 20 + len > buf.length) return null;
+  let doc: unknown;
+  try { doc = JSON.parse(buf.toString("utf8", 20, 20 + len)); } catch { return null; }
+  const out = new Set<string>();
+  const d = doc as { extensionsUsed?: unknown; extensionsRequired?: unknown };
+  for (const k of ["extensionsUsed", "extensionsRequired"] as const) if (Array.isArray(d[k])) for (const e of d[k] as unknown[]) out.add(String(e));
+  const visit = (v: unknown): void => {
+    if (Array.isArray(v)) v.forEach(visit);
+    else if (v && typeof v === "object") {
+      for (const [k, c] of Object.entries(v as Record<string, unknown>)) {
+        if (k === "extras") continue;
+        if (k === "extensions" && c && typeof c === "object" && !Array.isArray(c)) for (const e of Object.keys(c)) out.add(e);
+        visit(c);
+      }
+    }
+  };
+  visit(doc);
+  return [...out].sort();
 }
 
 /** The JSON chunk of a binary glTF (the first chunk, type "JSON"), or null if the file is not a valid GLB. */
@@ -268,10 +305,17 @@ export function leakageScan(root: string, pat: LeakagePatterns, targetValues: nu
   for (const f of files) {
     const rel = relative(root, f);
     const glb = f.endsWith(GLB_EXT);
-    const text = glb ? glbJson(readFileSync(f)) : readFileSync(f, "utf8");
+    const raw = glb ? readFileSync(f) : null;
+    const text = raw ? glbJson(raw) : readFileSync(f, "utf8");
     if (text === null) {
       hits.push({ file: rel, line: 0, kind: "text", pattern: "(unreadable .glb)", excerpt: "not a binary glTF with a JSON chunk: cannot be scanned" });
       continue;
+    }
+    if (raw) {
+      const known: readonly string[] = GLB_STRUCTURAL_EXTENSIONS;
+      for (const e of glbExtensions(raw) ?? []) {
+        if (!known.includes(e)) hits.push({ file: rel, line: 0, kind: "glb_extension", pattern: "(unknown glTF extension)", excerpt: `${e}: not a reviewed structural extension (scorer/checks/leakage.ts GLB_STRUCTURAL_EXTENSIONS); its values are not scanned` });
+      }
     }
     const isJson = f.endsWith(".json") || f.endsWith(".gltf");
     const lines = text.split("\n");
