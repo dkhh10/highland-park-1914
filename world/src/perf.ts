@@ -6,6 +6,9 @@ export class FrameStats {
   private n = 0;
   private last = -1;
   longFrames = 0;
+  /** Long frames over the whole page life, the quiet windows included. */
+  longFramesAll = 0;
+  maxFrameMsAll = 0;
   frames = 0;
   /** Long frames are not counted during loading or right after a scenario rebuild. */
   quietUntil = 0;
@@ -18,6 +21,8 @@ export class FrameStats {
       this.n++;
       this.frames++;
       if (dt > 100 && now > this.quietUntil) this.longFrames++;
+      if (dt > 100) this.longFramesAll++;
+      if (dt > this.maxFrameMsAll) this.maxFrameMsAll = dt;
     }
     return dt;
   }

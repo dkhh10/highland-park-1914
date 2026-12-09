@@ -10,7 +10,12 @@ import type { FrameStats } from "../../world/src/perf";
 
 export interface Health {
   consoleErrors: string[];
+  /** Frames over 100 ms outside the 500 ms quiet window after a load or rebuild (ui_state.md §7). */
   longFrames: number;
+  /** Frames over 100 ms over the whole page life, loads included (scorer v0.3 request). */
+  longFramesAll: number;
+  /** Largest frame time over the whole page life, ms. */
+  maxFrameMsAll: number;
   frames: number;
 }
 
@@ -33,6 +38,12 @@ export interface HpApi {
   pointerLocked(): boolean;
   /** The rig's live pose (not the 150 ms store copy) and, for a matched camera, the pose its file prescribes. */
   cameraPose(): CameraPoseInfo;
+  /** A fixed pose with a horizontal field of view (render CLI waypoints); not a user control. */
+  setPoseFov(position: [number, number, number], yaw: number, pitch: number, hfovDeg: number): void;
+  /** Exposure, key, flash and lightmap state of the lighting pass (render sidecars, tests). */
+  lighting(): unknown;
+  /** Test hook for scorer/ui/check_photo.ts: fixed exposure, grain on or off. */
+  photoTest(o: { exposure: number; grain: boolean; field?: [number, number, number] | null }): void;
 }
 
 export interface CameraPoseInfo {
@@ -53,6 +64,9 @@ export function installHooks(deps: {
   timing: { readyMs: number | null; firstFrameMs: number | null; builtMs: number | null };
   scene: () => unknown;
   cameraPose: () => CameraPoseInfo;
+  setPoseFov: (position: [number, number, number], yaw: number, pitch: number, hfovDeg: number) => void;
+  lighting: () => unknown;
+  photoTest: (o: { exposure: number; grain: boolean; field?: [number, number, number] | null }) => void;
 }): void {
   // Bounded: the first 200 messages are kept (a repeating error must not grow the heap).
   const consoleErrors: string[] = [];
@@ -87,13 +101,16 @@ export function installHooks(deps: {
     frameTimes: () => deps.frames.times(),
     frameWork: () => deps.frames.workTimes(),
     stateHash: async () => (await deps.driver.stateHash()).hash,
-    health: () => ({ consoleErrors: [...consoleErrors], longFrames: deps.frames.longFrames, frames: deps.frames.frames }),
+    health: () => ({ consoleErrors: [...consoleErrors], longFrames: deps.frames.longFrames, longFramesAll: deps.frames.longFramesAll, maxFrameMsAll: deps.frames.maxFrameMsAll, frames: deps.frames.frames }),
     screenOf: deps.screenOf,
     render: () => ({ ...deps.renderInfo(), backend: S.quality.value.renderer, tier: S.quality.value.tier }),
     timing: () => ({ navToReadyMs: deps.timing.readyMs, navToFirstFrameMs: deps.timing.firstFrameMs, navToWorldBuiltMs: deps.timing.builtMs }),
     scene: () => JSON.parse(JSON.stringify(deps.scene())) as unknown,
     pointerLocked: () => document.pointerLockElement !== null,
     cameraPose: () => JSON.parse(JSON.stringify(deps.cameraPose())) as CameraPoseInfo,
+    setPoseFov: deps.setPoseFov,
+    lighting: () => JSON.parse(JSON.stringify(deps.lighting())) as unknown,
+    photoTest: deps.photoTest,
   };
   (window as unknown as { __hp: HpApi }).__hp = api;
 }

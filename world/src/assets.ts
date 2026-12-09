@@ -91,6 +91,16 @@ export interface LoadedAsset {
   bytes: number;
 }
 
+/**
+ * Material binding (lit/lit.ts): every loaded material goes through this hook once, so assets,
+ * machinery, props, parts and tools in hands get the library material bound by name. Set by
+ * the World before the first load; null leaves the authored glTF materials.
+ */
+let materialBinder: ((m: THREE.Material) => THREE.Material) | null = null;
+export function setMaterialBinder(fn: ((m: THREE.Material) => THREE.Material) | null): void {
+  materialBinder = fn;
+}
+
 let loader: GLTFLoader | null = null;
 const cache: Record<string, Promise<LoadedAsset | null>> = {};
 export const assetLoadLog: { id: string; ms: number; bytes: number }[] = [];
@@ -177,7 +187,10 @@ function split(id: string, scene: THREE.Object3D, bytes: number): LoadedAsset {
       if (p.name.endsWith("_pick")) return;
     }
     const local = new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld);
-    const piece: Piece = { name, part, geometry: mesh.geometry, material: Array.isArray(mesh.material) ? mesh.material[0] : mesh.material, local };
+    const authored = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+    const material = materialBinder ? materialBinder(authored) : authored;
+    if (material !== authored) mesh.material = material; // clones of the template root (near crowd tools) see the bound one
+    const piece: Piece = { name, part, geometry: mesh.geometry, material, local };
     if (pivotNode) {
       piece.pivot = new THREE.Matrix4().multiplyMatrices(inv, pivotNode.matrixWorld);
       piece.inPivot = new THREE.Matrix4().copy(pivotNode.matrixWorld).invert().multiply(mesh.matrixWorld);

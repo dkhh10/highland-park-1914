@@ -9,6 +9,28 @@ import { piecesAt, type LoadedAsset, type Piece } from "./assets";
 
 const tmp = new THREE.Matrix4();
 
+export interface InstanceOpts {
+  castShadow?: boolean;
+  receiveShadow?: boolean;
+  pick?: string;
+  /** Replaces a piece's material (lighting-mode variants, lit/lit.ts). */
+  materialFor?: (piece: Piece) => THREE.Material;
+  /** Per-instance vec4 attribute (e.g. `lightmapST`), written by push(..., extra). */
+  attr4?: string;
+}
+
+/** A new geometry object sharing the attribute and index buffers of g. */
+function shallowClone(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const c = new THREE.BufferGeometry();
+  for (const [k, a] of Object.entries(g.attributes)) c.setAttribute(k, a);
+  if (g.index) c.setIndex(g.index);
+  for (const gr of g.groups) c.addGroup(gr.start, gr.count, gr.materialIndex);
+  c.boundingBox = g.boundingBox;
+  c.boundingSphere = g.boundingSphere;
+  c.name = g.name;
+  return c;
+}
+
 export class AssetInstances {
   readonly meshes: THREE.InstancedMesh[] = [];
   /** Entity id per instance index (for picking); unused for static sets. */
@@ -23,14 +45,17 @@ export class AssetInstances {
     private readonly parent: THREE.Object3D,
     readonly name: string,
     initialCap = 16,
-    opts: { castShadow?: boolean; receiveShadow?: boolean; pick?: string } = {},
+    private readonly opts: InstanceOpts = {},
   ) {
     this.cap = Math.max(1, initialCap);
     this.pieces = piecesAt(asset, level);
     for (const p of this.pieces) {
-      const m = new THREE.InstancedMesh(p.geometry, p.material, this.cap);
+      // With a per-instance attribute each mesh needs its own geometry object (buffers shared).
+      const geom = opts.attr4 ? shallowClone(p.geometry) : p.geometry;
+      if (opts.attr4) geom.setAttribute(opts.attr4, new THREE.InstancedBufferAttribute(new Float32Array(this.cap * 4), 4));
+      const m = new THREE.InstancedMesh(geom, opts.materialFor ? opts.materialFor(p) : p.material, this.cap);
       m.name = `${name}|${p.name}`;
-      const glass = /glass/i.test(p.material.name);
+      const glass = /glass/i.test(p.material.name) || (m.material as THREE.Material).userData?.glass === true;
       m.castShadow = (opts.castShadow ?? true) && !glass;
       m.receiveShadow = opts.receiveShadow ?? true;
       m.frustumCulled = false;
@@ -52,12 +77,20 @@ export class AssetInstances {
     this.ids.length = 0;
   }
 
-  push(instance: THREE.Matrix4, id?: string | number): void {
+  push(instance: THREE.Matrix4, id?: string | number, extra?: ArrayLike<number>): void {
     if (this.count >= this.cap) this.grow();
     const i = this.count++;
     for (let k = 0; k < this.pieces.length; k++) {
       tmp.multiplyMatrices(instance, this.pieces[k].local);
       this.meshes[k].setMatrixAt(i, tmp);
+      if (extra && this.opts.attr4) {
+        const a = this.meshes[k].geometry.getAttribute(this.opts.attr4) as THREE.InstancedBufferAttribute;
+        const arr = a.array as Float32Array;
+        arr[i * 4] = extra[0];
+        arr[i * 4 + 1] = extra[1];
+        arr[i * 4 + 2] = extra[2];
+        arr[i * 4 + 3] = extra[3];
+      }
     }
     if (id !== undefined) this.ids[i] = id;
   }
@@ -67,6 +100,7 @@ export class AssetInstances {
       m.count = this.count;
       m.visible = this.count > 0;
       m.instanceMatrix.needsUpdate = true;
+      if (this.opts.attr4) m.geometry.getAttribute(this.opts.attr4).needsUpdate = true;
     }
   }
 
@@ -74,7 +108,15 @@ export class AssetInstances {
     const cap = this.cap * 2;
     for (let k = 0; k < this.meshes.length; k++) {
       const old = this.meshes[k];
-      const m = new THREE.InstancedMesh(old.geometry, old.material, cap);
+      let geom = old.geometry;
+      if (this.opts.attr4) {
+        const oa = old.geometry.getAttribute(this.opts.attr4) as THREE.InstancedBufferAttribute;
+        geom = shallowClone(old.geometry);
+        const na = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
+        (na.array as Float32Array).set(oa.array as Float32Array);
+        geom.setAttribute(this.opts.attr4, na);
+      }
+      const m = new THREE.InstancedMesh(geom, old.material, cap);
       m.name = old.name;
       m.castShadow = old.castShadow;
       m.receiveShadow = old.receiveShadow;
@@ -142,7 +184,9 @@ export class CulledInstances {
   private lastKey = "";
   drawn = 0;
 
-  constructor(readonly asset: LoadedAsset, private readonly parent: THREE.Object3D, readonly name: string, private readonly opts: { castShadow?: boolean; receiveShadow?: boolean; pick?: string } = {}) {
+  private readonly extras: (Float32Array | null)[] = [];
+
+  constructor(readonly asset: LoadedAsset, private readonly parent: THREE.Object3D, readonly name: string, private readonly opts: InstanceOpts = {}) {
     const box = new THREE.Box3();
     const b = new THREE.Box3();
     for (const p of piecesAt(asset, 0)) {
@@ -153,8 +197,9 @@ export class CulledInstances {
     for (let l = 0; l < 3; l++) this.levels.push(null);
   }
 
-  add(m: THREE.Matrix4, id?: string | number): void {
+  add(m: THREE.Matrix4, id?: string | number, extra?: ArrayLike<number>): void {
     this.mats.push(m.clone());
+    this.extras.push(extra ? Float32Array.from(extra) : null);
     const s = sph.copy(this.localSphere).applyMatrix4(m);
     this.centres.push(s.center.clone());
     this.radii.push(s.radius);
@@ -193,7 +238,7 @@ export class CulledInstances {
       if (d > bands.maxM) continue;
       const lvl = Math.max(bands.minLevel, d < bands.lod1M ? 0 : d < bands.lod2M ? 1 : 2);
       used[lvl] = true;
-      this.set(lvl).push(this.mats[i], this.ids[i]);
+      this.set(lvl).push(this.mats[i], this.ids[i], this.extras[i] ?? undefined);
       n++;
     }
     for (let l = 0; l < 3; l++) if (used[l] || this.levels[l]) this.levels[l]?.end();

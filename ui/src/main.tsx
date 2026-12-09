@@ -198,6 +198,12 @@ async function main(): Promise<void> {
         matched: c ? { id: c.id, position: c.position, yaw: c.yaw, pitch: c.pitch, hfovDeg: c.hfovDeg } : null,
       };
     },
+    setPoseFov: (position, yaw, pitch, hfovDeg) => {
+      world.rig.setMatched(position, yaw, pitch, hfovDeg);
+      S.camera.value = { ...S.camera.value, mode: "matched", matchedId: undefined, position, yaw, pitch };
+    },
+    lighting: () => world.exposureInfo(),
+    photoTest: (o) => world.photoTest(o),
   });
 
   // --------------------------------------------------------------- frame loop
@@ -243,6 +249,8 @@ async function main(): Promise<void> {
     if (url.render) {
       document.body.classList.add("render-mode");
       world.freezePhotoGrain(url.seed);
+      // The photographer's flash belongs to the photograph, so only matched renders carry it.
+      if (url.matched) world.setFlash(url.matched);
       world.roots.dbg.visible = false; // dbg is never in QA renders (world_scene.md §5)
     }
     if (url.photo) actions.setOverlay("photo1914", true);
