@@ -155,10 +155,42 @@ def _finger_weights(sk, Vc, used, W):
     return W / W.sum(axis=1, keepdims=True)
 
 
+# Hairline (QA round 05: "hair is jagged cut-out cards"). The hair is no longer a region of the
+# decimated head (its border followed the triangles); it is a thin shell clipped at the smooth
+# zero line of this field and tapered into the scalp (_hair_shell). Field: height above the eye
+# line minus the hairline height at the azimuth round the skull (0 = front, pi/2 = side, pi =
+# back), metres at H 1.7 (estimate: short back and sides of the period, a sideburn to mid-ear,
+# the hair kept above the ear and down to the nape; R001, R003, R108 bareheaded men).
+HAIRLINE = [(0.0, 0.072), (0.5, 0.068), (1.0, 0.046), (1.25, 0.004), (1.42, -0.028), (1.58, 0.030),
+            (1.95, 0.030), (2.30, -0.036), (math.pi, -0.074)]
+RECEDE = {"b4": 0.020, "b3": 0.007}   # receding front hairline (older and heavier men), m at H 1.7
+HAIR_DEEP = 0.022                     # scalp coloured as hair only this far inside the line (hidden)
+
+
+def hair_field(P, J, bid, H):
+    """Signed distance-like hair field (m): > 0 on the scalp under the hair."""
+    s = H / 1.7
+    E = 0.5 * (J["l-eye"].z + J["r-eye"].z)
+    yc = J["l-eye"].y + 0.068 * s
+    P = np.asarray(P)
+    x, y, z = P[:, 0], P[:, 1], P[:, 2]
+    th = np.arctan2(np.abs(x), -(y - yc))
+    hl = np.interp(th, [a for a, _ in HAIRLINE], [b for _, b in HAIRLINE]) * s
+    hl = hl + RECEDE.get(bid, 0.0) * s * np.clip(np.cos(th), 0.0, 1.0) ** 2
+    c = (z - E) - hl
+    zr = (z - E) / s
+    ear = (np.abs(x) > 0.064 * s) & (zr > -0.05) & (zr < 0.034) & (np.abs(y - (yc + 0.02 * s)) < 0.034 * s)
+    c = np.where(ear, np.minimum(c, -0.012 * s), c)
+    c = np.where(z < J["neck"].z + 0.02 * s, -1.0, c)
+    return c
+
+
 def _regions(sk, J, V, W, eye_mask):
     H = sk.H
     R = cr.R
     dom = np.array(cr.BONE_ORDER)[W.argmax(axis=1)]
+    hf = hair_field(V, J, sk.bt["id"], H)
+    eye_c = {sd: J["%s-eye" % sd] for sd in "lr"}
     eye_z = 0.5 * (J["l-eye"].z + J["r-eye"].z)
     eye_y = J["l-eye"].y
     head_c_y = J["head"].y
@@ -168,13 +200,14 @@ def _regions(sk, J, V, W, eye_mask):
     for i, (p, b) in enumerate(zip(V, dom)):
         x, y, z = p
         if eye_mask[i]:
-            r = R["eyes"]
+            # sclera ("eyes") and a dark iris disc facing forward (hair colour: brown to black)
+            ec = eye_c["l" if x > 0 else "r"]
+            d = Vector(p) - ec
+            r = R["hair"] if d.length > 1e-6 and (-d.y / d.length) > math.cos(math.radians(24)) else R["eyes"]
+        elif b in ("head", "neck") and hf[i] > HAIR_DEEP * H / 1.7:
+            r = R["hair"]
         elif b == "head":
-            hair = z > eye_z + 0.052 * H / 1.7 + 0.25 * max(0.0, y - eye_y) * 0.0
-            hair = hair or (y > head_c_y + 0.012 and z > J["mouth"].z - 0.01)
-            if abs(x) > 0.062 * H / 1.7 and z < eye_z + 0.02 and y < head_c_y + 0.035:
-                hair = False  # ears
-            r = R["hair"] if hair else R["skin_head"]
+            r = R["skin_head"]
         elif b == "neck":
             r = R["neck"] if z > J["neck"].z + 0.018 * H / 1.7 else R["torso_upper"]
         elif b.startswith(("hand_", "fingers_", "fingers2_", "thumb_")):
@@ -204,10 +237,15 @@ def _clothe(sk, J, V, faces, reg, nb):
     R = cr.R
     V = V.copy()
     # boots: smooth the feet (toes merge into a boot toe), then inflate and flatten the sole
+    # (QA round 05: "men in socks": ten plain passes left the toes; Taubin lambda/mu passes take
+    # the toes out without shrinking the foot, and the toe box is rounded and raised a little)
     boot = reg == R["boots"]
-    for _ in range(10):
+    foot = boot & (V[:, 2] < J["l-ankle"].z)
+    for k in range(60):
         avg = np.array([V[n].mean(axis=0) if len(n) else V[i] for i, n in enumerate(nb)])
-        V[boot] = 0.5 * V[boot] + 0.5 * avg[boot]
+        lam = 0.62 if k % 2 == 0 else -0.64
+        sel = foot if k < 50 else boot
+        V[sel] = V[sel] + lam * (avg[sel] - V[sel])
     # cloth bridges anatomy (nipples, navel, collar bones, kneecaps): relax the cloth regions
     cloth = np.isin(reg, [R["torso_upper"], R["sleeve_upper"], R["trousers"]])
     for _ in range(6):
@@ -217,7 +255,7 @@ def _clothe(sk, J, V, faces, reg, nb):
     base = np.zeros(len(V))
     s = H / 1.7
     off = {R["torso_upper"]: 0.011, R["sleeve_upper"]: 0.015, R["trousers"]: 0.021,
-           R["boots"]: 0.011, R["hair"]: 0.006}
+           R["boots"]: 0.011}
     for r, o in off.items():
         base[reg == r] = o * s
     base = _smooth_scalar(base, nb, 4)
@@ -280,8 +318,13 @@ def _base(sk):
     W[eye_mask, hi] = 1.0
     reg = _regions(sk, J, V, W, eye_mask)
     Vd = _clothe(sk, J, V, bf + ef, reg, nb_all)
-    # eyes sit a little proud of the lids so they read at a distance
-    _BASE[bid] = dict(V=Vd, W=W, reg=reg, bf=bf, ef=ef, J=J)
+    # upper lash line (MakeHuman eyelash helper strips, CC0): a dark line along each upper lid gives
+    # the eye its shape at a distance (QA round 05: "black eye sockets")
+    lash_f = o["groups"]["helper-l-eyelashes-2"] + o["groups"]["helper-r-eyelashes-2"]
+    lu = sorted({i for f in lash_f for i in f})
+    lr = {g: k for k, g in enumerate(lu)}
+    lash = dict(V=Vc[lu], F=[tuple(lr[i] for i in f) for f in lash_f])
+    _BASE[bid] = dict(V=Vd, W=W, reg=reg, bf=bf, ef=ef, J=J, lash=lash)
     return _BASE[bid]
 
 
@@ -310,13 +353,27 @@ def _decimated(sk, lod, target_tris):
             g.add([int(i)], float(b["W"][i, bi]), "REPLACE")
     # uniform collapse: the MakeHuman hands are very dense (about a quarter of the vertices), so
     # a uniform ratio already moves triangles from the hands to the rest; a protecting vertex
-    # group froze the face and hands outright and starved the clothes (tested, rejected)
+    # group at full strength froze the face and hands outright and starved the clothes (tested,
+    # rejected). The face alone (front of the head, brow to chin) is weighted at a low factor so
+    # it keeps more of its shape than the back of the head (QA round 05: "faceted doll faces").
     ntri = sum(len(f) - 2 for f in faces)
     if target_tris < ntri:
+        J = b["J"]
+        s = sk.H / 1.7
+        E = 0.5 * (J["l-eye"].z + J["r-eye"].z)
+        Vb = b["V"]
+        face = (Vb[:, 1] < J["l-eye"].y + 0.035 * s) & (Vb[:, 2] > E - 0.095 * s) & (Vb[:, 2] < E + 0.05 * s) & \
+               (np.abs(Vb[:, 0]) < 0.075 * s)
+        kg = ob.vertex_groups.new(name="keep_face")
+        for i in np.where(face)[0]:
+            kg.add([int(i)], 1.0, "REPLACE")
         m = ob.modifiers.new("dec", "DECIMATE")
         m.decimate_type = "COLLAPSE"
         m.ratio = target_tris / ntri
         m.use_collapse_triangulate = True
+        if lod < 2:
+            m.vertex_group = "keep_face"
+            m.vertex_group_factor = FACE_KEEP[lod]
     dg = bpy.context.evaluated_depsgraph_get()
     ev = ob.evaluated_get(dg)
     em = ev.to_mesh()
@@ -348,6 +405,9 @@ def _decimated(sk, lod, target_tris):
     Wf = np.where(s > 1e-8, Wf / np.maximum(s, 1e-8), 0.0)
     Wf[s[:, 0] <= 1e-8, cr.BONE_ORDER.index("hips")] = 1.0
     return V, N, tris, preg[tpoly], Wf
+
+
+FACE_KEEP = {0: 4.0, 1: 2.0}
 
 
 def _split(V, N, tris, treg, Wf):
@@ -428,7 +488,8 @@ def _pieces(sk, lod, Vbody, Fbody, head, Wbody=None):
         if P[i] in head_pcs or P[i] == cr.PC["moustache"]:
             q, n, _, _ = bvh.find_nearest(Vector(newV[i]))
             h = (Vector(newV[i]) - q).dot(n)
-            clear = 0.002 if P[i] == cr.PC["moustache"] else 0.005
+            # headwear stands clear of the hair shell (about 4.6 mm over the scalp, _hair_shell)
+            clear = 0.002 if P[i] == cr.PC["moustache"] else 0.0085
             if h < clear:
                 newV[i] = np.array(Vector(newV[i]) + n * (clear - h))
             continue
@@ -447,6 +508,29 @@ def _pieces(sk, lod, Vbody, Fbody, head, Wbody=None):
             h = (pv_ - q).dot(n)
             if h < clear:
                 newV[i] = np.array(pv_ + n * (clear - h))
+    # the same clearance at face centres and edge midpoints: a coarse piece face spans the shirt's
+    # curve as a chord and the shirt showed through it in jagged patches (QA round 05: "white
+    # decal patches on backs", the waistcoat back and the apron straps)
+    cloth_f = [f for f in np.asarray(Fp) if not np.isin(P[f], head_pcs + [cr.PC["moustache"]]).any()]
+    for _ in range(3):
+        push = {}
+        for f in cloth_f:
+            clear = CLEAR.get(int(P[f[0]]), 0.010) * 0.8
+            pts = [newV[f].mean(axis=0)] + [0.5 * (newV[f[k]] + newV[f[(k + 1) % len(f)]]) for k in range(len(f))]
+            for p_ in pts:
+                q, n, _, _ = bvh.find_nearest(Vector(p_))
+                if q is None:
+                    continue
+                h = (Vector(p_) - q).dot(n)
+                if h < clear:
+                    dv = np.array(n) * (clear - h)
+                    for i in f:
+                        if i not in push or np.linalg.norm(dv) > np.linalg.norm(push[i]):
+                            push[i] = dv
+        if not push:
+            break
+        for i, dv in push.items():
+            newV[i] = newV[i] + dv
     # layering: where an apron and the waistcoat overlap (waistcoat_apron outfit), the apron lies
     # over the waistcoat's lower edge, 6 mm outside it, measured along the body normal
     wf = [f for f in np.asarray(Fp) if (P[f] == cr.PC["waistcoat"]).all()]
@@ -600,6 +684,237 @@ def _ao(V, N, F, rays=12, dist=0.22):
     return ao
 
 
+
+def _dense_w(bone):
+    w = np.zeros(len(cr.BONE_ORDER))
+    w[cr.BONE_ORDER.index(bone)] = 1.0
+    return w
+
+
+def _part(V, F, Wd, region, layer=1):
+    """Arrays of an extra body part (piece 'body') from dense weights (n, nbones)."""
+    V = np.asarray(V, dtype=np.float64)
+    F = np.asarray(F, dtype=np.int64).reshape(-1, 3)
+    J4, W4 = _top4(np.asarray(Wd))
+    return dict(V=V, F=F, N=cr.vertex_normals(V, F), J=J4, W=W4, REG=np.full(len(V), region, dtype=np.int64),
+                PIECE=np.full(len(V), cr.PC["body"], dtype=np.int64), LAYER=np.full(len(V), layer, dtype=np.int64))
+
+
+def _hair_shell(sk, J, V, N, F, Wf, REG):
+    """Hair as a thin shell over the scalp, clipped at the zero line of hair_field (a smooth
+    curve across the triangles, not a staircase of them) and tapered to the scalp at its edge."""
+    s = sk.H / 1.7
+    R = cr.R
+    c = hair_field(V, J, sk.bt["id"], sk.H)
+    head = np.isin(REG, [R["skin_head"], R["hair"], R["neck"]])
+    sel = np.where(head[F].all(axis=1) & (c[F] > 0).any(axis=1))[0]
+    P, Nn, Wd, C, out = [], [], [], [], []
+    vmap, emap = {}, {}
+
+    def vo(i):
+        if i not in vmap:
+            vmap[i] = len(P)
+            P.append(V[i])
+            Nn.append(N[i])
+            Wd.append(Wf[i])
+            C.append(c[i])
+        return vmap[i]
+
+    def ve(i, j):
+        k = (min(i, j), max(i, j))
+        if k not in emap:
+            t = c[i] / (c[i] - c[j])
+            emap[k] = len(P)
+            P.append(V[i] + (V[j] - V[i]) * t)
+            nn = N[i] + (N[j] - N[i]) * t
+            Nn.append(nn / max(np.linalg.norm(nn), 1e-9))
+            Wd.append(Wf[i] + (Wf[j] - Wf[i]) * t)
+            C.append(0.0)
+        return emap[k]
+
+    for t in sel:
+        tri = [int(v) for v in F[t]]
+        poly = []
+        for k in range(3):
+            a, b = tri[k], tri[(k + 1) % 3]
+            if c[a] >= 0:
+                poly.append(vo(a))
+            if (c[a] >= 0) != (c[b] >= 0):
+                poly.append(ve(a, b))
+        for k in range(1, len(poly) - 1):
+            out.append((poly[0], poly[k], poly[k + 1]))
+    if not out:
+        return None
+    P, Nn, C = np.array(P), np.array(Nn), np.array(C)
+    u = np.clip(C / (0.014 * s), 0.0, 1.0)
+    thick = 0.0006 + 0.0040 * s * u * u * (3 - 2 * u)     # cropped hair, about 4 mm, feathered to the scalp
+    return _part(P + Nn * thick[:, None], out, np.array(Wd), R["hair"])
+
+
+BROW = {"b1": (1.0, 0.0), "b2": (0.8, 0.002), "b3": (1.15, -0.002), "b4": (1.35, -0.003), "b5": (0.9, 0.001)}
+
+
+def _brows(sk, J, bvh):
+    """Eyebrows: a low ridge on the brow line, three rows ray-cast onto the face (hair colour)."""
+    s = sk.H / 1.7
+    bushy, dz = BROW.get(sk.bt["id"], (1.0, 0.0))
+    E = 0.5 * (J["l-eye"].z + J["r-eye"].z)
+    V, F = [], []
+    for sd in (1.0, -1.0):
+        ex = abs(J["l-eye"].x) * sd
+        cols = []
+        for k in range(7):
+            u = k / 6.0
+            x = ex - sd * 0.017 * s + sd * 0.040 * s * u
+            zc = E + (0.018 + 0.008 * math.sin(math.pi * min(1.0, u * 1.1)) - 0.004 * u) * s + dz * s
+            w = (0.0062 - 0.0026 * u) * s * bushy
+            col = []
+            for dzr, off in ((-0.5, 0.0005), (0.0, 0.0018 * bushy + 0.0006), (0.5, 0.0005)):
+                o = Vector((x, -1.0, zc + dzr * w))
+                hit, nrm, _, _ = bvh.ray_cast(o, Vector((0, 1, 0)), 2.0)
+                q = (hit + nrm * off) if hit is not None else Vector((x, J["l-eye"].y - 0.02, zc))
+                col.append(len(V))
+                V.append(tuple(q))
+            cols.append(col)
+        for k in range(6):
+            for r in range(2):
+                a, b, c_, d = cols[k][r], cols[k + 1][r], cols[k + 1][r + 1], cols[k][r + 1]
+                tri1, tri2 = (a, b, c_), (a, c_, d)
+                n = np.cross(np.subtract(V[b], V[a]), np.subtract(V[c_], V[a]))
+                if n[1] > 0:     # face forward (-Y)
+                    tri1, tri2 = (a, c_, b), (a, d, c_)
+                F += [tri1, tri2]
+    return _part(V, F, [_dense_w("head")] * len(V), cr.R["hair"])
+
+
+def _lashes(sk, b):
+    L = b["lash"]
+    F = []
+    for f in L["F"]:
+        F.append((f[0], f[1], f[2]))
+        if len(f) == 4:
+            F.append((f[0], f[2], f[3]))
+    F2 = F + [(a, c_, b_) for a, b_, c_ in F]   # both faces (the strips are open sheets)
+    return _part(L["V"], F2, [_dense_w("head")] * len(L["V"]), cr.R["hair"])
+
+
+def _hull2d(pts):
+    pts = sorted(set(map(tuple, np.round(pts, 5))))
+    if len(pts) < 3:
+        return pts
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, hi = [], []
+    for p in pts:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
+            lo.pop()
+        lo.append(p)
+    for p in reversed(pts):
+        while len(hi) >= 2 and cross(hi[-2], hi[-1], p) <= 0:
+            hi.pop()
+        hi.append(p)
+    return lo[:-1] + hi[:-1]
+
+
+def _resample_loop(poly, n):
+    poly = np.asarray(poly, dtype=np.float64)
+    seg = np.linalg.norm(np.roll(poly, -1, axis=0) - poly, axis=1)
+    L = np.concatenate([[0.0], np.cumsum(seg)])
+    out = []
+    for t in np.linspace(0, L[-1], n, endpoint=False):
+        k = min(int(np.searchsorted(L, t, side="right") - 1), len(poly) - 1)
+        u = (t - L[k]) / max(seg[k], 1e-9)
+        out.append(poly[k] + (poly[(k + 1) % len(poly)] - poly[k]) * u)
+    return np.array(out)
+
+
+def _soles(sk, J, V, Wf, REG, lod):
+    """Boot soles and heels (QA round 05: "men in socks"): a welt round each foot at the ground
+    and a heel block at the back, so the foot reads as a laced work boot, not a stockinged foot."""
+    s = sk.H / 1.7
+    parts = []
+    for sd in "lr":
+        a = J["%s-ankle" % sd]
+        side = np.sign(a.x)
+        sel = (REG == cr.R["boots"]) & (np.sign(V[:, 0]) == side) & (V[:, 2] < 0.04 * s)
+        if sel.sum() < 6:
+            continue
+        idx = np.where(sel)[0]
+        n = 18 if lod == 0 else 10
+        ring = _resample_loop(_hull2d(V[idx, :2]), n)
+        cen = ring.mean(axis=0)
+        rad = ring - cen
+        rad /= np.maximum(np.linalg.norm(rad, axis=1, keepdims=True), 1e-9)
+        heel_y = a.y + 0.012 * s          # behind this (towards +y, his back) the heel block
+        kd = KDTree(len(idx))
+        for k, i in enumerate(idx):
+            kd.insert(Vector(V[i]), k)
+        kd.balance()
+        Vp, Wd = [], []
+        for zfix, out in ((0.0005, 0.0065), (None, 0.0065), (None, -0.004)):
+            for p2, rd in zip(ring, rad):
+                heel = 1.0 / (1.0 + math.exp(-(p2[1] - heel_y) / (0.006 * s)))
+                z = zfix if zfix is not None else (0.011 + 0.015 * heel) * s
+                q = Vector((p2[0] + rd[0] * out, p2[1] + rd[1] * out, z))
+                _, k, _ = kd.find(q)
+                Vp.append(tuple(q))
+                Wd.append(Wf[idx[k]])
+        F = []
+        for r in range(2):
+            for k in range(n):
+                k2 = (k + 1) % n
+                F += [(r * n + k, r * n + k2, (r + 1) * n + k2), (r * n + k, (r + 1) * n + k2, (r + 1) * n + k)]
+        Vp = np.array(Vp)
+        f0 = F[0]
+        nrm = np.cross(Vp[f0[1]] - Vp[f0[0]], Vp[f0[2]] - Vp[f0[0]])
+        if np.dot(nrm[:2], Vp[f0[0], :2] - cen) < 0:     # side wall faces outward
+            F = [(a_, c_, b_) for a_, b_, c_ in F]
+        parts.append(_part(Vp, F, Wd, cr.R["boots"]))
+    return parts
+
+
+def _wear(sk, J, arr):
+    """Wear and grime per vertex (1 = clean, down to 0.55): greasy apron fronts below the waist
+    and at the hips where the hands are wiped, dark cuffs and sleeve ends, knees and trouser hems,
+    a rubbed shirt front where the man leans on the rail, grimy hands. Estimate from the
+    photographs (R001, R003: aprons and sleeves visibly soiled); stored in COLOR_0.a."""
+    s = sk.H / 1.7
+    H = sk.H
+    R = cr.R
+    V, REG, PCS = arr["V"], arr["REG"], arr["PIECE"]
+    x, y, z = V[:, 0], V[:, 1], V[:, 2]
+    nz = 0.5 + 0.25 * np.sin(x * 61.0 + z * 23.0) * np.sin(y * 47.0 - z * 31.0) + 0.25 * np.sin(z * 89.0 + x * 37.0)
+    w = np.ones(len(V))
+    ap = REG == R["apron"]
+    lowfront = np.clip((0.56 * H - z) / (0.20 * H), 0.0, 1.0) * np.exp(-(x / (0.11 * s)) ** 2)
+    hip = np.exp(-((z - 0.52 * H) / (0.05 * H)) ** 2) * np.clip((np.abs(x) - 0.04 * s) / (0.06 * s), 0, 1)
+    w[ap] -= (0.22 * lowfront + 0.20 * hip + 0.10 * nz)[ap]
+    sl = np.isin(REG, [R["sleeve_upper"], R["forearm_lower"], R["torso_upper"]]) & (PCS != cr.PC["jacket_hem"])
+    for sd in "lr":
+        dw = np.linalg.norm(V - np.array(J["%s-hand" % sd]), axis=1)
+        de = np.linalg.norm(V - np.array(J["%s-elbow" % sd]), axis=1)
+        cuff = np.exp(-(dw / (0.09 * s)) ** 2) * 0.26 + np.exp(-(de / (0.07 * s)) ** 2) * 0.10
+        w[sl] -= cuff[sl]
+    cf = PCS == cr.PC["cuff_roll"]
+    w[cf] -= 0.18 + 0.08 * nz[cf]
+    belly = (REG == R["torso_upper"]) & (y < 0) & (PCS == cr.PC["body"])
+    w[belly] -= (0.12 * np.exp(-((z - 0.58 * H) / (0.05 * H)) ** 2) * (0.6 + 0.4 * nz))[belly]
+    tr = np.isin(REG, [R["trousers"], R["overall_bib"]])
+    for sd in "lr":
+        dk = np.linalg.norm(V - np.array(J["%s-knee" % sd]), axis=1)
+        w[tr] -= (0.14 * np.exp(-(dk / (0.07 * s)) ** 2))[tr]
+    w[tr] -= (0.12 * np.clip((0.12 * H - z) / (0.08 * H), 0, 1))[tr]
+    hands = REG == R["skin_hands"]
+    w[hands] -= 0.12 + 0.08 * nz[hands]
+    cap = REG == R["cap"]
+    w[cap] -= (0.10 * nz)[cap]
+    return np.clip(w, 0.55, 1.0)
+
+
+EXTRA_RESERVE = {0: 1100, 1: 380, 2: 90}   # hair shell, brows, lashes, soles (see the build log)
+
+
 def body_arrays(sk, lod):
     key = (sk.bt["id"], lod)
     if key in _LOD:
@@ -619,7 +934,7 @@ def body_arrays(sk, lod):
                 crown_depth=b["V"][hm][:, 2].max() - eye_z)
     pcs = _pieces(sk, lod, tmp_V, np.array(tris), head, Wbody=b["W"])
     band_tris = {0: 2 * (20 + 24 + 2 * 14), 1: 2 * (12 + 16 + 2 * 8), 2: 2 * (8 + 12)}[lod]
-    target = BUDGET[lod] - len(pcs["F"]) - band_tris   # every piece counts: hidden ones are still drawn (masked)
+    target = BUDGET[lod] - len(pcs["F"]) - band_tris - EXTRA_RESERVE[lod]   # every piece counts: hidden ones are still drawn (masked)
     V, N, tris, treg, Wf = _decimated(sk, lod, target)
     V, N, F, Wf, REG = _split(V, N, tris, treg, Wf)
     Jb, Wb = _top4(Wf)
@@ -627,6 +942,14 @@ def body_arrays(sk, lod):
                   LAYER=np.zeros(len(V), dtype=np.int64))]
     for bd in _bands(sk, b["J"], V, F, Jb, Wb, lod):
         parts.append(dict(bd, LAYER=np.ones(len(bd["V"]), dtype=np.int64)))
+    hs = _hair_shell(sk, b["J"], V, N, F, Wf, REG)
+    if hs is not None:
+        parts.append(hs)
+    if lod < 2:
+        dense = BVHTree.FromPolygons([tuple(v) for v in b["V"]], [tuple(int(i) for i in f) for f in b["bf"]])
+        parts.append(_brows(sk, b["J"], dense))
+        parts.append(_lashes(sk, b))
+        parts += _soles(sk, b["J"], V, Wf, REG, lod)
     parts.append(dict(pcs, LAYER=np.full(len(pcs["V"]), 2, dtype=np.int64)))
     out = {k: [] for k in ("V", "F", "N", "J", "W", "REG", "PIECE", "LAYER")}
     off = 0
@@ -638,5 +961,7 @@ def body_arrays(sk, lod):
     if lod == 2:
         out = cr.far_skin(out)   # the far crowd skins with the first FAR_JOINTS joints only
     out["AO"] = _ao(out["V"], out["N"], out["F"], rays=12 if lod < 2 else 6)
+    out["WEAR"] = _wear(sk, b["J"], out)
+    print("body %s lod%d: %d triangles (budget %d)" % (sk.bt["id"], lod, len(out["F"]), BUDGET[lod]))
     _LOD[key] = out
     return out

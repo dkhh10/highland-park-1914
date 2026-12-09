@@ -815,7 +815,7 @@ class Body:
             grid.append(row)
         self.sheet(grid, self.apron_weights, R["apron"], PC["apron_long"])
         # neck strap
-        self.strap(PC["apron_long"], R["apron"], 0.050, 0.755)
+        self.strap(PC["apron_long"], R["apron"], 0.050, 0.755, neck_loop=True)
         # --- half (waist) apron
         grid = []
         top, bot = 0.590, 0.330
@@ -917,18 +917,27 @@ class Body:
                         continue
                 geo.quad(ids[i][j], ids[i + 1][j], ids[i + 1][j2], ids[i][j2])
 
-    def strap(self, piece, region, x_half_H, z_top_H, width=0.016):
+    def strap(self, piece, region, x_half_H, z_top_H, width=0.016, neck_loop=False):
         """Two straps from the top corners of a front panel over the shoulders to the back."""
         H, geo = self.sk.H, self.geo
         for sg in (1, -1):
             pts = []
             x = sg * x_half_H * H
-            for zH, yoff in ((z_top_H, None), (0.796, None), (0.811, 0.0), (0.800, 1.0), (0.760, 1.0)):
+            # an apron's strap loops round the back of the neck (period bib aprons); the overall
+            # straps run down the back. A strap ending flat on the shoulder blade read as a white
+            # decal patch on the back (QA round 05)
+            path = ((z_top_H, None), (0.796, None), (0.811, 0.0), (0.800, 1.0), (0.760, 1.0)) if not neck_loop else \
+                ((z_top_H, None), (0.796, None), (0.818, 0.0), (0.818, 2.0), (0.812, 3.0))
+            for zH, yoff in path:
                 rx, ry, yc, e = self.torso_row(zH)
                 if yoff is None:
                     p = self.front_surface(x, zH * H, 0.008)
                 elif yoff == 0.0:
                     p = vec(sg * (x_half_H + 0.008) * H, yc * H, zH * H + 0.010)
+                elif yoff == 2.0:
+                    p = vec(sg * 0.036 * H, (yc + 0.55 * ry) * H + 0.008, zH * H + 0.006)
+                elif yoff == 3.0:
+                    p = vec(sg * 0.004 * H, (yc + 0.62 * ry) * H + 0.008, zH * H + 0.004)
                 else:
                     p = vec(x * 1.1, (yc + ry) * H + 0.008, zH * H)
                 pts.append(p)
@@ -1039,14 +1048,18 @@ class Body:
         front_y = nh.y + (-0.010 - 0.055) * H * hb
         z = self.hz(0.077)
         nseg = 4 if self.res["detail"] else 2
+        # moustache shape per body (QA round 05: variety): half-width, half-depth, droop at the
+        # ends, fractions of H (estimate after R001 and R053: clipped, full, walrus, drooping)
+        hw, hd, dr = MOUSTACHE.get(self.sk.bt.get("id"), (0.024, 0.004, 0.006))
         top, bot = [], []
         for k in range(nseg + 1):
             t = -1 + 2 * k / nseg
-            x = t * 0.024 * H
+            x = t * hw * H
             y = front_y + 0.010 * H * t * t - 0.004 * H
-            droop = 0.006 * H * t * t
-            top.append(geo.vert(vec(x, y, z + 0.004 * H - droop), w, R["moustache"], PC["moustache"]))
-            bot.append(geo.vert(vec(x, y - 0.003 * H, z - 0.004 * H - droop * 1.3), w, R["moustache"], PC["moustache"]))
+            droop = dr * H * t * t
+            taper = 1.0 - 0.45 * t * t
+            top.append(geo.vert(vec(x, y, z + hd * H * taper - droop), w, R["moustache"], PC["moustache"]))
+            bot.append(geo.vert(vec(x, y - 0.003 * H, z - hd * H * taper - droop * 1.3), w, R["moustache"], PC["moustache"]))
         for k in range(nseg):
             geo.quad(top[k], bot[k], bot[k + 1], top[k + 1])
             geo.quad(top[k], top[k + 1], bot[k + 1], bot[k])
@@ -1067,6 +1080,10 @@ class Body:
         Wt /= Wt.sum(axis=1, keepdims=True)
         assert J.max() < nb
         return dict(V=V, F=F, J=J, W=Wt, REG=np.array(geo.REG), PIECE=np.array(geo.PIECE))
+
+
+MOUSTACHE = {"b1": (0.020, 0.0032, 0.004), "b2": (0.014, 0.0022, 0.002), "b3": (0.026, 0.0046, 0.009),
+             "b4": (0.028, 0.0050, 0.011), "b5": (0.021, 0.0030, 0.006)}
 
 
 def vertex_normals(V, F):

@@ -38,6 +38,23 @@ MIX = {
 }
 
 
+# Face variants (QA round 05: "doll-like uniform faces"): MakeHuman CC0 face targets
+# (assets/char/src/makehuman/face/, fetch_makehuman.sh) mixed per body type so the five bodies
+# carry five distinct faces; weights are estimates chosen for plain, weathered working faces
+# (longer or broader noses, stronger chins and jaws, lower brows), not portraits of anyone.
+FACE = {
+    "b1": {"face/nose-hump-incr": 0.45, "face/chin-prominent-incr": 0.35, "face/eyebrows-trans-down": 0.4},
+    "b2": {"face/head-oval": 0.6, "face/nose-scale-vert-incr": 0.6, "face/l-cheek-bones-incr": 0.6,
+           "face/r-cheek-bones-incr": 0.6},
+    "b3": {"face/head-square": 0.7, "face/chin-width-incr": 0.6, "face/nose-scale-horiz-incr": 0.5,
+           "face/mouth-scale-horiz-incr": 0.35, "face/eyebrows-trans-down": 0.5},
+    "b4": {"face/nose-scale-horiz-incr": 0.6, "face/nose-hump-incr": 0.5, "face/eyebrows-trans-down": 0.7,
+           "face/chin-width-incr": 0.35, "face/head-square": 0.3},
+    "b5": {"face/nose-scale-vert-incr": 0.45, "face/chin-prominent-incr": 0.6, "face/l-cheek-bones-incr": 0.4,
+           "face/r-cheek-bones-incr": 0.4, "face/head-oval": 0.3},
+}
+
+
 def available():
     return os.path.exists(os.path.join(SRC, "base.obj"))
 
@@ -70,10 +87,16 @@ _TGT = {}
 def load_target(name):
     if name not in _TGT:
         idx, d = [], []
+        cc0 = False
         with open(os.path.join(SRC, name + ".target")) as f:
             for line in f:
-                if not line.strip() or line.startswith("#"):
+                if line.startswith("#"):
+                    cc0 = cc0 or "released as CC0" in line
                     continue
+                if not line.strip():
+                    continue
+                if not cc0:
+                    raise RuntimeError("%s.target: header does not state CC0; refused" % name)
                 p = line.split()
                 idx.append(int(p[0]))
                 d.append([float(x) for x in p[1:4]])
@@ -90,7 +113,10 @@ def morphed(bid):
     """Morphed vertex positions (MH units) for a body type."""
     o = load_obj()
     V = o["V"].copy()
-    for name, w in MIX[bid].items():
+    mix = dict(MIX[bid])
+    if os.path.isdir(os.path.join(SRC, "face")):
+        mix.update(FACE.get(bid, {}))
+    for name, w in mix.items():
         idx, d = load_target(name)
         V[idx] += w * d
     return V
