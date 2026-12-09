@@ -24,26 +24,29 @@ IN = 0.0254  # metres per inch
 
 # ---------------------------------------------------------------- materials
 
-# First-pass metallic-roughness factors only (no textures yet). The lighting
-# and materials agent replaces these with textured materials of the same name.
+# Material slots shared by every machinery, prop and part asset. Factor-only
+# placeholders: the lighting and materials agent replaces them with textured
+# materials OF THE SAME NAME (the slot name is the contract).
+# UV0 on every asset is in metres (1 UV unit = 1 m), so texel density is a property of
+# the texture (world_scene.md sec.6: 512 px per unit near paths, 256 elsewhere).
 MATERIALS = {
     # name: (base RGB linear, metallic, roughness)
-    "mat.cast_iron_machined": ((0.40, 0.40, 0.39), 1.0, 0.42),
-    "mat.cast_iron_raw": ((0.16, 0.16, 0.155), 0.85, 0.75),
-    "mat.cast_iron_painted": ((0.035, 0.035, 0.033), 0.0, 0.55),
-    "mat.steel_machined": ((0.55, 0.55, 0.54), 1.0, 0.30),
-    "mat.steel_dark": ((0.09, 0.09, 0.09), 0.9, 0.55),
-    "mat.magnet_steel": ((0.30, 0.30, 0.31), 1.0, 0.38),
-    "mat.brass": ((0.72, 0.53, 0.25), 1.0, 0.35),
+    "mat.cast_iron": ((0.16, 0.16, 0.155), 0.85, 0.75),          # raw castings: sprockets, wheels, chain
+    "mat.cast_iron_painted": ((0.035, 0.035, 0.033), 0.0, 0.55),  # painted gray-iron standards, housings
+    "mat.cast_iron_machined": ((0.40, 0.40, 0.39), 1.0, 0.42),    # machined flywheel faces
+    "mat.steel_machined": ((0.55, 0.55, 0.54), 1.0, 0.30),        # bolts, shafts, washers, tools
+    "mat.steel_rolled": ((0.09, 0.09, 0.09), 0.9, 0.55),          # angle and flat bars, straps, rails
+    "mat.magnet_steel_bright": ((0.62, 0.62, 0.63), 1.0, 0.22),   # ground, bright magnet bars
+    "mat.brass": ((0.72, 0.53, 0.25), 1.0, 0.35),                 # clamp screws, support spools
     "mat.copper": ((0.75, 0.40, 0.25), 1.0, 0.40),
-    "mat.wood_oiled": ((0.30, 0.18, 0.09), 0.0, 0.60),
-    "mat.wood_raw": ((0.45, 0.33, 0.20), 0.0, 0.80),
-    "mat.pipe_painted": ((0.05, 0.05, 0.048), 0.0, 0.50),
-    "mat.sheet_steel": ((0.13, 0.13, 0.125), 0.7, 0.60),
-    "mat.leather": ((0.22, 0.12, 0.06), 0.0, 0.55),
-    "mat.hole_dark": ((0.01, 0.01, 0.01), 0.0, 0.90),
-    "mat.parts_bulk": ((0.20, 0.20, 0.19), 0.8, 0.55),
-    "mat.pick": ((1.0, 0.0, 1.0), 0.0, 1.0),
+    "mat.pipe_painted": ((0.05, 0.05, 0.048), 0.0, 0.50),         # pipe frames, legs, flanges
+    "mat.wood_oiled": ((0.30, 0.18, 0.09), 0.0, 0.60),            # handles, bench tops, truck frames
+    "mat.wood_raw": ((0.45, 0.33, 0.20), 0.0, 0.80),              # skids, racks, boxes, boards
+    "mat.sheet_steel": ((0.13, 0.13, 0.125), 0.7, 0.60),          # parts troughs, bench covers
+    "mat.belt_canvas": ((0.42, 0.38, 0.30), 0.0, 0.85),           # stitched canvas drive belt
+    "mat.parts_bulk": ((0.20, 0.20, 0.19), 0.8, 0.55),            # base mound under heaped parts
+    "mat.hole_dark": ((0.01, 0.01, 0.01), 0.0, 0.90),             # drilled/tapped hole markers
+    "mat.pick": ((1.0, 0.0, 1.0), 0.0, 1.0),                      # picking proxies (not rendered)
 }
 
 
@@ -75,24 +78,28 @@ class MeshBuilder:
     def __init__(self):
         self.verts = []
         self.faces = []  # (indices, material name)
+        self.uvs = []    # per face: list of (u, v) in inches, or None = box projection
 
     # -- core
-    def add(self, verts, faces, mat, mtx=None):
+    def add(self, verts, faces, mat, mtx=None, uvs=None):
+        """uvs: optional per-face list of per-corner (u, v) in inches (local frame)."""
         base = len(self.verts)
         for v in verts:
             v = Vector(v)
             if mtx is not None:
                 v = mtx @ v
             self.verts.append(v)
-        for f in faces:
+        for k, f in enumerate(faces):
             self.faces.append(([base + i for i in f], mat))
+            self.uvs.append(uvs[k] if uvs is not None else None)
 
     def extend(self, other, mtx=None):
         base = len(self.verts)
         for v in other.verts:
             self.verts.append(mtx @ v if mtx is not None else v.copy())
-        for f, m in other.faces:
+        for (f, m), uv in zip(other.faces, other.uvs):
             self.faces.append(([base + i for i in f], m))
+            self.uvs.append(uv)
 
     def tris(self):
         return sum(len(f) - 2 for f, _ in self.faces)
@@ -115,7 +122,9 @@ class MeshBuilder:
 
     def lathe(self, profile, seg, mat, mtx=None, cap_top=True, cap_bottom=True,
               a0=0.0, a1=2 * math.pi):
-        """Revolve a (r, z) profile around Z. Profile from bottom to top."""
+        """Revolve a (r, z) profile around Z. Profile from bottom to top.
+        UV0: walls (steeper than 45 deg) are unrolled (u = arc length at the segment's mean
+        radius, v = profile length); flat rings and caps are projected on the XY plane."""
         full = abs(a1 - a0 - 2 * math.pi) < 1e-6
         n = seg if full else seg + 1
         verts = []
@@ -125,33 +134,51 @@ class MeshBuilder:
             for r, z in profile:
                 verts.append((r * ca, r * sa, z))
         p = len(profile)
-        faces = []
+        plen = [0.0]
+        for j in range(1, p):
+            plen.append(plen[-1] + math.hypot(profile[j][0] - profile[j - 1][0],
+                                              profile[j][1] - profile[j - 1][1]))
+        faces, uvs = [], []
+
+        def planar(i, j):
+            a = a0 + (a1 - a0) * i / seg
+            r = profile[j][0]
+            return (r * math.cos(a), r * math.sin(a))
+
         for i in range(seg):
             i2 = (i + 1) % n if full else i + 1
             for j in range(p - 1):
                 a, b = i * p + j, i2 * p + j
+                (r0, z0), (r1, z1) = profile[j], profile[j + 1]
+                if abs(z1 - z0) >= abs(r1 - r0):
+                    rm = max(0.5 * (r0 + r1), 1e-3)
+                    ua = (a0 + (a1 - a0) * i / seg) * rm
+                    ub = (a0 + (a1 - a0) * (i + 1) / seg) * rm
+                    uv = [(ua, plen[j]), (ub, plen[j]), (ub, plen[j + 1]), (ua, plen[j + 1])]
+                else:
+                    uv = [planar(i, j), planar(i + 1, j), planar(i + 1, j + 1), planar(i, j + 1)]
                 faces.append((a, b, b + 1, a + 1))
+                uvs.append(uv)
         if full:
             if cap_bottom and profile[0][0] > 1e-6:
                 faces.append(tuple(i * p for i in reversed(range(seg))))
+                uvs.append([planar(i, 0) for i in reversed(range(seg))])
             if cap_top and profile[-1][0] > 1e-6:
                 faces.append(tuple(i * p + p - 1 for i in range(seg)))
-        # drop degenerate quads on the axis
-        clean = []
-        for f in faces:
-            pts = [verts[i] for i in f]
-            if len(f) == 4 and (pts[0] == pts[1] or pts[2] == pts[3]
-                                or pts[1] == pts[2] or pts[0] == pts[3]):
-                f = tuple(dict.fromkeys(f))  # remove duplicate index
-                uniq = []
-                for i in f:
-                    if all(verts[i] != verts[k] for k in uniq):
-                        uniq.append(i)
-                if len(uniq) < 3:
-                    continue
-                f = tuple(uniq)
-            clean.append(f)
-        self.add(verts, clean, mat, mtx)
+                uvs.append([planar(i, p - 1) for i in range(seg)])
+        # drop degenerate corners on the axis (keep the matching UVs)
+        clean, cuv = [], []
+        for f, uv in zip(faces, uvs):
+            keep_i, keep_uv = [], []
+            for idx, t in zip(f, uv):
+                if all(verts[idx] != verts[k] for k in keep_i):
+                    keep_i.append(idx)
+                    keep_uv.append(t)
+            if len(keep_i) < 3:
+                continue
+            clean.append(tuple(keep_i))
+            cuv.append(keep_uv)
+        self.add(verts, clean, mat, mtx, cuv)
 
     def cyl(self, r, h, seg, mat, mtx=None, z0=0.0, caps=True):
         self.lathe([(r, z0), (r, z0 + h)], seg, mat, mtx, caps, caps)
@@ -161,14 +188,19 @@ class MeshBuilder:
                     (r_in, z0)], seg, mat, mtx, False, False)
 
     def prism(self, poly, h, mat, mtx=None, z0=0.0):
-        """Extrude a convex-or-simple CCW polygon (x, y) along +Z."""
+        """Extrude a simple CCW polygon (x, y) along +Z. UV0: caps planar, sides unrolled."""
         n = len(poly)
         verts = [(x, y, z0) for x, y in poly] + [(x, y, z0 + h) for x, y in poly]
         faces = [tuple(reversed(range(n))), tuple(range(n, 2 * n))]
+        uvs = [[poly[i] for i in reversed(range(n))], [poly[i] for i in range(n)]]
+        per = 0.0
         for i in range(n):
             j = (i + 1) % n
+            L = math.hypot(poly[j][0] - poly[i][0], poly[j][1] - poly[i][1])
             faces.append((i, j, n + j, n + i))
-        self.add(verts, faces, mat, mtx)
+            uvs.append([(per, z0), (per + L, z0), (per + L, z0 + h), (per, z0 + h)])
+            per += L
+        self.add(verts, faces, mat, mtx, uvs)
 
     def rod(self, a, b, r, seg, mat, caps=True):
         """Cylinder between points a and b (inches)."""
@@ -185,7 +217,7 @@ class MeshBuilder:
         """Single upward-facing n-gon (used for hole markers)."""
         verts = [(r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n), z)
                  for i in range(n)]
-        self.add(verts, [tuple(range(n))], mat, mtx)
+        self.add(verts, [tuple(range(n))], mat, mtx, [[(v[0], v[1]) for v in verts]])
 
     def hexagon(self, af, h, mat, mtx=None, z0=0.0, seg=6):
         """Hex prism with width across flats `af`."""
@@ -222,13 +254,19 @@ class MeshBuilder:
         n = len(poly)
         verts = [(0, 0, z0), (0, 0, z0 + h)]
         verts += [(x, y, z0) for x, y in poly] + [(x, y, z0 + h) for x, y in poly]
-        faces = []
+        faces, uvs = [], []
+        per = 0.0
         for i in range(n):
             j = (i + 1) % n
+            L = math.hypot(poly[j][0] - poly[i][0], poly[j][1] - poly[i][1])
             faces.append((0, 2 + j, 2 + i))
+            uvs.append([(0, 0), poly[j], poly[i]])
             faces.append((1, 2 + n + i, 2 + n + j))
+            uvs.append([(0, 0), poly[i], poly[j]])
             faces.append((2 + i, 2 + j, 2 + n + j, 2 + n + i))
-        self.add(verts, faces, mat, mtx)
+            uvs.append([(per, z0), (per + L, z0), (per + L, z0 + h), (per, z0 + h)])
+            per += L
+        self.add(verts, faces, mat, mtx, uvs)
 
 
 def rotz(deg):
@@ -258,7 +296,7 @@ def clear_scene():
 
 def to_object(name, mb, parent=None):
     """Convert a MeshBuilder (inches) to a Blender mesh object (metres) with
-    one material slot per material, and cube-projected UV0 (1 UV unit = 1 m)."""
+    one material slot per material and UV0 in metres (1 UV unit = 1 m)."""
     mesh = bpy.data.meshes.new(name)
     verts = [(v.x * IN, v.y * IN, v.z * IN) for v in mb.verts]
     faces = [f for f, _ in mb.faces]
@@ -273,9 +311,15 @@ def to_object(name, mb, parent=None):
     for poly, (_, m) in zip(mesh.polygons, mb.faces):
         poly.material_index = idx[m]
         poly.use_smooth = False
-    # cube-projected UVs
+    # UV0 in metres: primitives that carry their own unwrap (lathe, prism, gear, disc)
+    # use it; boxes and anything else get a box projection in the asset frame. Both give
+    # the same texel density everywhere (1 UV unit = 1 m).
     uv = mesh.uv_layers.new(name="UVMap")
-    for poly in mesh.polygons:
+    for poly, fuv in zip(mesh.polygons, mb.uvs):
+        if fuv is not None and len(fuv) == poly.loop_total:
+            for li, t in zip(poly.loop_indices, fuv):
+                uv.data[li].uv = (t[0] * IN, t[1] * IN)
+            continue
         n = poly.normal
         ax = max(range(3), key=lambda k: abs(n[k]))
         for li in poly.loop_indices:

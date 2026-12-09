@@ -21,6 +21,14 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(REPO, "renders", "dev", "mach")
 
 
+def asset_path(aid):
+    """Raw Blender export (assets/<cls>/src/, git-ignored) if present, else the shipped file.
+    The shipped files are Meshopt-compressed, which Blender's glTF importer may not read."""
+    cls = aid.split(".")[0]
+    src = os.path.join(REPO, "assets", cls, "src", aid + ".glb")
+    return src if os.path.exists(src) else os.path.join(REPO, "assets", cls, aid + ".glb")
+
+
 def clear():
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
@@ -69,8 +77,7 @@ def world_bbox(objs):
 
 def render_asset(entry):
     clear()
-    path = os.path.join(REPO, entry["file"])
-    bpy.ops.import_scene.gltf(filepath=path)
+    bpy.ops.import_scene.gltf(filepath=asset_path(entry["id"]))
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     for o in list(bpy.data.objects):
         if o.type != "MESH" or o.name.endswith("_pick"):
@@ -138,7 +145,7 @@ def main():
     with open(os.path.join(REPO, "assets", "manifest.json")) as f:
         man = json.load(f)
     for e in man["assets"]:
-        if e.get("generator") != "world/blender/build_magneto.py":
+        if "build_magneto.py" not in e.get("generator", ""):
             continue
         if only and not e["id"].startswith(only):
             continue
