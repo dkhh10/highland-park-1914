@@ -17,7 +17,8 @@ import type { Layout, UnitView, ViewState, WorkerView } from "../../sim/src/inde
 import { CameraRig, EYE_HEIGHT, type Waypoint } from "./camera";
 import { pointAlong, stageFor, type LineGeometry, type StationGeom, type TransportGeom, type V3 } from "./lineLayout";
 import { loadAsset, MANIFEST, piecesAt, setMaterialBinder, type LoadedAsset } from "./assets";
-import { AssetInstances, CulledInstances } from "./instancing";
+import { AssetInstances, CulledInstances, inShadowRegion } from "./instancing";
+import { SHADOW_ONLY_LAYER } from "./lit/lit";
 import { buildDressing, buildEnv, type DressingResult, type EnvResult } from "./envBuild";
 import { tierSettings, type Tier, type TierSettings } from "./renderer";
 import { PostPass } from "./photo1914";
@@ -90,6 +91,7 @@ class Instances {
       this.mesh.userData = old.userData;
       this.mesh.receiveShadow = old.receiveShadow;
       this.mesh.renderOrder = old.renderOrder;
+      this.mesh.layers.mask = old.layers.mask;
       for (let i = 0; i < old.count; i++) {
         old.getMatrixAt(i, tmpM);
         this.mesh.setMatrixAt(i, tmpM);
@@ -174,6 +176,14 @@ export class World {
   private propMatrix: Record<string, THREE.Matrix4> = {};
   private propAsset: Record<string, LoadedAsset> = {};
   private fallbackUnits: Instances | null = null;
+  /**
+   * Key-light shadow of the units: one flat disc per unit in the shadow region, drawn only in the
+   * shadow pass (layer SHADOW_ONLY_LAYER). The stage sets themselves do not cast: drawn exactly
+   * they cost one shadow draw per piece per stage (about 50 in State A). Their own small parts
+   * (magnets, bolts, clamps) therefore cast no key-light shadow onto the flywheel.
+   */
+  private unitShadow: Instances | null = null;
+  private unitShadowY = 0;
   private bodies!: Instances;
   private heads!: Instances;
   private arms!: Instances;
@@ -323,6 +333,8 @@ export class World {
     this.stock?.dispose();
     this.chain?.dispose();
     this.fallbackUnits?.dispose();
+    this.unitShadow?.dispose();
+    this.unitShadow = null;
     this.staticSets = [];
     this.stageSets = {};
     this.stageAssets = {};
@@ -419,6 +431,7 @@ export class World {
     this.dressingPromise ??= buildDressing(this.roots.env, this.dressMach, this.assetErrors, this.gaps)
       .then((d) => {
         this.dressing = d;
+        d.setLowTier(this.tier === "low");
         d.setState(this.dressState);
       })
       .catch((e: unknown) => {
@@ -617,6 +630,8 @@ export class World {
     this.arms.mesh.visible = this.settings.workerDetail === "full";
     this.crowd.maxNear = this.settings.nearWorkers;
     this.crowd.nearDistM = this.settings.nearWorkerM;
+    this.crowd.farTools = this.tier !== "low";
+    this.dressing?.setLowTier(this.tier === "low");
     this.heads.mesh.visible = true;
   }
 
@@ -699,6 +714,46 @@ export class World {
     return { t, along: b.along - p.index * 0.05, up: p.index * this.geom!.unitThicknessM };
   }
 
+  /** Coarse stage for distant units (tier stageDetailM): initial, middle or last stage at or before this one. */
+  private updateUnitShadow(at: THREE.Vector3[]): void {
+    const g = this.geom;
+    const a = g?.stages ? this.stageAssets[g.stages.initial] : undefined;
+    if (!this.unitShadow && a) {
+      const box = new THREE.Box3();
+      const b = new THREE.Box3();
+      for (const p of piecesAt(a, 0)) {
+        if (!p.geometry.boundingBox) p.geometry.computeBoundingBox();
+        box.union(b.copy(p.geometry.boundingBox!).applyMatrix4(p.local));
+      }
+      const r = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2;
+      const h = Math.min(0.03, box.max.y - box.min.y);
+      const geo = new THREE.CylinderGeometry(r, r, h, 24).translate(0, h / 2, 0);
+      this.unitShadowY = box.min.y;
+      this.unitShadow = new Instances(geo, new THREE.MeshBasicNodeMaterial(), 32, this.roots.flow, "flow.units.shadow", true);
+      this.unitShadow.mesh.layers.set(SHADOW_ONLY_LAYER);
+      this.unitShadow.mesh.receiveShadow = false;
+    }
+    const s = this.unitShadow;
+    if (!s) return;
+    s.begin();
+    for (const p of at) s.push(tmpM.compose(tmpP.set(p.x, p.y + this.unitShadowY, p.z), tmpQ.identity(), ONE));
+    s.end();
+  }
+
+  private readonly unitTodo: { id: number; p: THREE.Vector3; d2: number; stage: string | null }[] = [];
+
+  private coarseStage(id: string): string {
+    const st = this.geom?.stages;
+    if (!st) return id;
+    const order = [...new Set([st.initial, ...Object.values(st.afterOp)])];
+    const i = order.indexOf(id);
+    if (i < 0) return id;
+    const keys = [0, Math.floor((order.length - 1) / 2), order.length - 1];
+    let k = 0;
+    for (const j of keys) if (j <= i) k = j;
+    return order[k];
+  }
+
   private stageSet(id: string): AssetInstances | null {
     const s = this.stageSets[id];
     if (s) return s;
@@ -712,22 +767,44 @@ export class World {
     this.fallbackUnits?.begin();
     this.unitPos.clear();
     const g = this.geom!;
+    const cam = this.rig.camera.position;
+    const detailM2 = this.settings.stageDetailM ** 2;
+    const maxExact = this.settings.stageDetailMax;
+    const todo = this.unitTodo;
+    todo.length = 0;
     if (v) {
       for (const u of v.units) {
         const a = this.unitAlong(u, T, v, mode);
         if (!a) continue;
         const p = pointAlong(a.t, a.along, 0, a.t.railHeightM + a.up);
-        tmpP.set(p[0], p[1], p[2]);
         const keep = this.unitPosPool.get(u.id) ?? new THREE.Vector3();
         this.unitPosPool.set(u.id, keep);
-        this.unitPos.set(u.id, keep.copy(tmpP));
-        tmpM.compose(tmpP, tmpQ.identity(), ONE);
-        const stage = stageFor(g.stages, unitOps[u.id]);
-        const set = stage ? this.stageSet(stage) ?? this.stageSet(g.stages!.initial) : null;
-        if (set) set.push(tmpM, u.id);
-        else this.fallbackUnits?.push(tmpM);
+        this.unitPos.set(u.id, keep.set(p[0], p[1], p[2]));
+        todo.push({ id: u.id, p: keep, d2: keep.distanceToSquared(cam), stage: stageFor(g.stages, unitOps[u.id]) });
       }
     }
+    // Stage detail (tier): the nearest units keep their own stage, up to stageDetailMax distinct
+    // stages within stageDetailM; the rest draw a coarse stage (one draw call per piece per stage).
+    const limited = detailM2 < Infinity || maxExact < Infinity;
+    if (limited) todo.sort((x, y) => x.d2 - y.d2);
+    const exact = new Set<string>();
+    const shaded: THREE.Vector3[] = [];
+    for (const e of todo) {
+      let stage = e.stage;
+      if (stage && limited) {
+        const ok = e.d2 <= detailM2 && (exact.has(stage) || exact.size < maxExact);
+        if (ok) exact.add(stage);
+        else stage = this.coarseStage(stage);
+      }
+      tmpM.compose(e.p, tmpQ.identity(), ONE);
+      const set = stage ? this.stageSet(stage) ?? this.stageSet(g.stages!.initial) : null;
+      if (set) {
+        set.push(tmpM, e.id);
+        if (inShadowRegion(e.p.x, e.p.z, 0.3)) shaded.push(e.p);
+      } else this.fallbackUnits?.push(tmpM);
+    }
+    for (const s of Object.values(this.stageSets)) s.setCastShadow(false);
+    this.updateUnitShadow(shaded);
     for (const s of Object.values(this.stageSets)) s.end();
     this.fallbackUnits?.end();
     if (this.unitPosPool.size > this.unitPos.size + 64) for (const id of [...this.unitPosPool.keys()]) if (!this.unitPos.has(id)) this.unitPosPool.delete(id);

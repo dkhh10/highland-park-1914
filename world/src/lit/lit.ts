@@ -55,6 +55,7 @@ import { sampleAmbientCube, validateProbeGrid, type AmbientCube, type ProbeGrid 
 import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
 import { checkBake, probeDirections, type BakeCheck } from "./bakeCheck";
 import { plantToWorld } from "../frame";
+import { KEY_CASTER_TOP_M, shadowRegion } from "../instancing";
 
 type N = any; // TSL node (the typings of three/tsl are too narrow for chained swizzles here)
 
@@ -91,6 +92,9 @@ export const LIGHTING = lightingRaw as unknown as {
  * estimate: overcast light under sawtooth glazing is mostly diffuse; enough to ground the men
  * with a soft shadow, not enough to read as sun).
  */
+/** Layer of shadow-only proxies (world.ts unit shadow discs): seen by the key light's shadow camera only. */
+export const SHADOW_ONLY_LAYER = 5;
+
 export const KEY_DEFAULT = { elevation_deg: 60, azimuthPlant_deg: 0, share: 0.35 };
 
 /** Dominant light direction per probe (x, y, z, w; world frame, towards the light) if the probe file has one. */
@@ -333,6 +337,9 @@ export class Lighting {
     this.key.name = "light.key";
     this.key.castShadow = true;
     this.key.shadow.bias = -0.0005;
+    // The shadow camera also sees SHADOW_ONLY_LAYER (shadow proxies the main camera never draws);
+    // with a layer beyond 0 set, ShadowNode keeps this mask instead of copying the camera's.
+    this.key.shadow.camera.layers.enable(SHADOW_ONLY_LAYER);
     this.key.shadow.normalBias = 0.03;
     this.key.shadow.radius = 3;
     this.key.visible = false;
@@ -722,6 +729,7 @@ export class Lighting {
       });
     }
     if (this.key.visible) this.updateKey(camera, cp);
+    else shadowRegion.on = false;
   }
 
   private readonly keyL = new THREE.Vector3();
@@ -777,6 +785,10 @@ export class Lighting {
     this.key.intensity = 1;
     this.key.target.position.copy(t);
     this.key.position.copy(t).addScaledVector(L, 30);
+    // Casters that can reach the map: inside the box (half-diagonal) or up to KEY_CASTER_TOP_M
+    // tall just outside it, whose shadow falls in along the light's horizontal direction.
+    const reach = (KEY_CASTER_TOP_M * Math.hypot(L.x, L.z)) / Math.max(L.y, 0.2);
+    Object.assign(shadowRegion, { x: t.x, z: t.z, r: half * Math.SQRT2 + reach, on: true });
     this.key.target.updateMatrixWorld();
     this.key.updateMatrixWorld();
   }

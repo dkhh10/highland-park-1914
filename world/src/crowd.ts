@@ -224,6 +224,8 @@ export class Crowd {
   stats: CrowdStats = { near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, gaps: [], loadLog: [] };
   maxNear = 24;
   nearDistM = 12;
+  /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
+  farTools = true;
   castShadowNear = true;
   /** Resolves "unit" props and stage ids (set by world.ts); null = not drawn. */
   propAssetFor: (prop: string, clip: string) => string | null = (p) => (p === "unit" || p === "part" ? null : p);
@@ -510,7 +512,7 @@ export class Crowd {
       const r = this.bodyRows(body, choice);
       set.anim.setXYZW(i, r.a, r.b, r.bl, row);
       st.far++;
-      if (propAsset) {
+      if (propAsset && this.farTools) {
         const t = this.toolSet(propAsset);
         if (t.far.length && t.count < 64) {
           this.propMatrix(body, r.a, r.b, r.bl, this.mtmp2).premultiply(this.mtmp);

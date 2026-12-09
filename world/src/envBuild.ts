@@ -115,7 +115,14 @@ export interface DressingResult {
   instances: Record<"AB" | "A" | "B", number>;
   /** Shows the A or B set; AB stays. */
   setState(state: "A" | "B"): void;
+  /**
+   * Low tier: sets of at most CLUTTER_MAX instances (scattered clutter: barrels, crates, coats,
+   * cords, totes) are not drawn; each costs one draw call per piece for a handful of objects.
+   */
+  setLowTier(low: boolean): void;
 }
+
+export const CLUTTER_MAX = 8;
 
 /**
  * The dressing of world/layout/dressing_se.json as culled instanced sets: env.* assets under
@@ -150,11 +157,21 @@ export async function buildDressing(envParent: THREE.Object3D, machParent: THREE
       count[tag] += list.length;
     }
   }
+  let st: "A" | "B" = "B";
+  let low = false;
+  const apply = () => {
+    for (const s of out) s.set.enabled = (s.tag === "AB" || s.tag === st) && !(low && s.set.size <= CLUTTER_MAX);
+  };
   return {
     sets: out,
     instances: count,
     setState(state) {
-      for (const s of out) s.set.enabled = s.tag === "AB" || s.tag === state;
+      st = state;
+      apply();
+    },
+    setLowTier(l) {
+      low = l;
+      apply();
     },
   };
 }
