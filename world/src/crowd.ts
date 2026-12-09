@@ -57,6 +57,12 @@ export interface CrowdWorker {
   yaw: number;
   /** Flow direction of his line (world XZ), for mirroring flow-dependent clips. */
   flow: [number, number];
+  /**
+   * Background layer man (D014, not simulated): body given by the placement (not the id hash),
+   * one looping idle-safe clip on the decorative clock with a phase offset. Always drawn in the
+   * far (instanced) crowd and counted there; never a near rig, never a proxy.
+   */
+  fixed?: { clip: string; phaseS: number; body: string };
 }
 
 interface Body {
@@ -100,6 +106,24 @@ function halfToFloat(h: number): number {
   if (e === 0) return (s ? -1 : 1) * Math.pow(2, -14) * (f / 1024);
   if (e === 0x1f) return f ? NaN : (s ? -1 : 1) * Infinity;
   return (s ? -1 : 1) * Math.pow(2, e - 15) * (1 + f / 1024);
+}
+
+/**
+ * Clip choice of a background-layer man (D014): his placement's looping clip on the decorative
+ * clock (stops while paused) with his phase offset; the fixed pose of world_scene §7 above 200x.
+ */
+function fixedClip(f: { clip: string; phaseS: number }, mode: "clip" | "pooled" | "pose", wallS: number): ClipChoice {
+  let name = f.clip;
+  let clip = CLIPS.clips[name];
+  let gap: string | null = null;
+  if (!clip || !clip.loop) {
+    gap = `background clip ${name} ${clip ? "does not loop" : "not in the catalogue"}: idle.stand`;
+    name = "idle.stand";
+    clip = CLIPS.clips[name];
+  }
+  const t = mode === "pose" ? clip.duration_s * 0.5 : (wallS + f.phaseS) % clip.duration_s;
+  const prop = clip.prop && clip.prop !== "unit" && clip.prop !== "part" ? clip.prop : null;
+  return { clip: name, t, prop, toolPart: null, propShown: !!prop && clip.propVisible.some(([a, b]) => t >= a && t <= b), flowDependent: false, rate: 1, clamped: false, op: null, gap };
 }
 
 /** Region colour and piece visibility for a look row; shared by the near and far materials. */
@@ -211,6 +235,9 @@ export interface CrowdStats {
   bodiesFailed: string[];
   clips: Record<string, number>;
   clamped: number;
+  /** Background-layer men drawn this frame (in `far`) and those waiting for their body. */
+  background: number;
+  backgroundPending: number;
   gaps: string[];
   loadLog: { body: string; ms: number; bytes: number }[];
 }
@@ -228,7 +255,7 @@ export class Crowd {
   private toolErrors: string[] = [];
   /** Workers drawn as proxies this frame (their body is not loaded yet, or failed). */
   proxyIds: string[] = [];
-  stats: CrowdStats = { near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, gaps: [], loadLog: [] };
+  stats: CrowdStats = { near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundPending: 0, gaps: [], loadLog: [] };
   maxNear = 24;
   nearDistM = 12;
   /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
@@ -521,7 +548,7 @@ export class Crowd {
    * Returns the ids drawn as proxies (body not ready).
    */
   update(list: CrowdWorker[], T: number, mode: "clip" | "pooled" | "pose", wallS: number, camera: THREE.Camera): void {
-    const st: CrowdStats = { ...this.stats, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, gaps: [], bodiesReady: Object.keys(this.bodies), bodiesFailed: this.stats.bodiesFailed };
+    const st: CrowdStats = { ...this.stats, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundPending: 0, gaps: [], bodiesReady: Object.keys(this.bodies), bodiesFailed: this.stats.bodiesFailed };
     this.proxyIds = [];
     for (const b of Object.values(this.bodies)) {
       for (const f of b.far) f.count = 0;
@@ -536,12 +563,13 @@ export class Crowd {
     const gaps = new Set<string>();
     for (const { x, d } of ranked) {
       const look = this.lookOf(x.w.id);
-      const body = this.bodies[look.body];
+      const body = this.bodies[x.fixed?.body ?? look.body];
       if (!body?.ready) {
-        this.proxyIds.push(x.w.id);
+        if (x.fixed) st.backgroundPending++;
+        else this.proxyIds.push(x.w.id);
         continue;
       }
-      const choice = chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS);
+      const choice = x.fixed ? fixedClip(x.fixed, mode, wallS) : chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS);
       if (!choice) continue;
       if (choice.gap) gaps.add(choice.gap);
       st.clips[choice.clip] = (st.clips[choice.clip] ?? 0) + 1;
@@ -552,7 +580,7 @@ export class Crowd {
       this.q.setFromAxisAngle(this.axisY, x.yaw);
       this.mtmp.compose(this.v.set(x.pos[0], x.pos[1], x.pos[2]), this.q, this.s.set(mirror ? -1 : 1, 1, 1));
       const propAsset = choice.prop && choice.propShown ? this.propAssetFor(choice.prop, choice.clip) : null;
-      if (nNear < this.maxNear && d <= this.nearDistM) {
+      if (!x.fixed && nNear < this.maxNear && d <= this.nearDistM) {
         nNear++;
         const man = this.nearMan(body);
         man.inUse = true;
@@ -587,6 +615,7 @@ export class Crowd {
       const r = this.bodyRows(body, choice);
       set.anim.setXYZW(i, r.a, r.b, r.bl, row);
       st.far++;
+      if (x.fixed) st.background++;
       if (propAsset && this.farTools) {
         const t = this.toolSet(propAsset);
         if (t.far.length && t.count < 64) {

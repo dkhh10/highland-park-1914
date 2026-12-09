@@ -1,0 +1,201 @@
+// Background layer around the magneto line (decision D014): world/layout/background_se.json.
+// NOT simulated: nothing here has a station id or any link to the simulation, it changes no KPI
+// and is never part of utilisation or the heatmap. Placements are drawn as culled instanced sets
+// (distance LOD, frustum culling) by state tag; the men are drawn by the crowd (crowd.ts) from
+// their placement only, with a looping idle-safe clip on the decorative clock and a phase offset.
+// The layer is switchable as a whole (UI toggle, URL ?bg=0) and streams in after the first view.
+
+import * as THREE from "three/webgpu";
+import backgroundRaw from "../layout/background_se.json";
+import { loadAsset, type LoadedAsset } from "./assets";
+import { CulledInstances } from "./instancing";
+import { instanceMatrix } from "./envBuild";
+import { plantToWorld } from "./frame";
+
+export type BgState = "A" | "B" | "AB";
+
+export interface BgPlacement {
+  id: string;
+  asset: string;
+  at: { X: number; Y: number; Z: number };
+  rotZ: number;
+  state: BgState;
+  simulated: false;
+  photo: string[];
+  confidence: string;
+  group: string;
+  note?: string;
+}
+
+export interface BgMan {
+  id: string;
+  at: { X: number; Y: number; Z: number };
+  rotZ: number;
+  body: string;
+  clip: string;
+  state: BgState;
+  simulated: false;
+  illustrative: true;
+  photo: string[];
+  confidence: string;
+  group: string;
+}
+
+export interface BgGroup {
+  id: string;
+  photo: string[];
+  confidence: string;
+  state: BgState;
+  what: string;
+  why: string;
+  period?: string;
+}
+
+export interface BgAsset {
+  id: string;
+  file: string;
+  simulated: false;
+  own: boolean;
+  photo: string[];
+  confidence: string;
+  triangles: number[];
+  note?: string;
+}
+
+export interface BackgroundFile {
+  schema: "background/0.1";
+  rules: { simulated: false; idleSafeClips: string[] };
+  assets: BgAsset[];
+  groups: BgGroup[];
+  placements: BgPlacement[];
+  men: BgMan[];
+}
+
+export const BACKGROUND = backgroundRaw as unknown as BackgroundFile;
+
+/** What the inspector shows for a layer item (a placement or a man): provenance only, no live figures. */
+export interface BgItemInfo {
+  id: string;
+  kind: "placement" | "man";
+  name: string;
+  asset: string | null;
+  state: BgState;
+  photo: string[];
+  confidence: string;
+  group: BgGroup | null;
+  note: string | null;
+  clip: string | null;
+}
+
+const groupsById = new Map(BACKGROUND.groups.map((g) => [g.id, g]));
+const assetsById = new Map(BACKGROUND.assets.map((a) => [a.id, a]));
+
+/** A readable name of an asset id ("mach.bg.drill_press" -> "drill press"). */
+function assetName(id: string): string {
+  const last = id.replace(/^(mach|prop|env)\.(bg\.)?/, "").split(".");
+  return last.join(" ").replace(/_/g, " ");
+}
+
+export function backgroundItem(id: string): BgItemInfo | null {
+  const p = BACKGROUND.placements.find((x) => x.id === id);
+  if (p) {
+    const a = assetsById.get(p.asset);
+    return { id, kind: "placement", name: assetName(p.asset), asset: p.asset, state: p.state, photo: p.photo, confidence: p.confidence, group: groupsById.get(p.group) ?? null, note: p.note ?? a?.note ?? null, clip: null };
+  }
+  const m = BACKGROUND.men.find((x) => x.id === id);
+  if (m) return { id, kind: "man", name: "workman (illustrative)", asset: `char.worker.${m.body}`, state: m.state, photo: m.photo, confidence: m.confidence, group: groupsById.get(m.group) ?? null, note: null, clip: m.clip };
+  return null;
+}
+
+/** Shown in state `s` ("A" or "B")? */
+export const inState = (tag: BgState, s: "A" | "B") => tag === "AB" || tag === s;
+
+/** Validation of the rules the frontend relies on (world/test/background.test.ts checks the file itself). */
+export function validateBackground(f: BackgroundFile): string[] {
+  const e: string[] = [];
+  if (f.schema !== "background/0.1") e.push(`schema ${String(f.schema)} (expected background/0.1)`);
+  for (const x of [...f.placements, ...f.men]) if (x.simulated !== false) e.push(`${x.id}: not marked simulated: false`);
+  for (const m of f.men) if (!f.rules.idleSafeClips.includes(m.clip)) e.push(`${m.id}: clip ${m.clip} is not idle-safe`);
+  return e;
+}
+
+export interface BackgroundResult {
+  sets: { tag: BgState; set: CulledInstances }[];
+  /** Men with their world placement (feet) and crowd yaw (the asset faces +Z; rotZ 0 faces plant -Y = world +Z). */
+  men: (BgMan & { pos: [number, number, number]; yaw: number; phaseS: number })[];
+  instances: Record<BgState, number>;
+  /** Shows the A or B items; AB stays. */
+  setState(state: "A" | "B"): void;
+  /** The whole layer on or off (UI toggle, URL ?bg=0, World.lightTest bakedOnly). */
+  setVisible(on: boolean): void;
+  readonly visible: boolean;
+  readonly state: "A" | "B";
+}
+
+function hash01(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0) / 4294967296;
+}
+
+/**
+ * Builds the layer: one culled instanced set per (state tag, asset) under `parent` (mach-class
+ * objects, world_scene.md §5), ids = placement ids for picking. Missing assets are reported in
+ * `errors` and `gaps` and skipped; the rest is drawn.
+ */
+export async function buildBackground(parent: THREE.Object3D, errors: string[], gaps: string[], initial: { state: "A" | "B"; visible: boolean }): Promise<BackgroundResult> {
+  const v = validateBackground(BACKGROUND);
+  if (v.length) gaps.push(`background_se.json: ${v.join("; ")}`);
+  const ids = [...new Set(BACKGROUND.placements.map((p) => p.asset))];
+  const loaded = await Promise.all(ids.map((id) => loadAsset(id, errors)));
+  const A: Record<string, LoadedAsset> = {};
+  ids.forEach((id, k) => {
+    if (loaded[k]) A[id] = loaded[k]!;
+  });
+  const sets: BackgroundResult["sets"] = [];
+  const count: Record<BgState, number> = { AB: 0, A: 0, B: 0 };
+  const m = new THREE.Matrix4();
+  for (const tag of ["AB", "A", "B"] as const) {
+    const byAsset = new Map<string, BgPlacement[]>();
+    for (const p of BACKGROUND.placements) if (p.state === tag) (byAsset.get(p.asset) ?? byAsset.set(p.asset, []).get(p.asset)!).push(p);
+    for (const [id, list] of byAsset) {
+      const a = A[id];
+      if (!a) {
+        gaps.push(`background asset ${id} missing (${list.length} placements not drawn)`);
+        continue;
+      }
+      const set = new CulledInstances(a, parent, `bg.${tag}.${id}`, { pick: "background" });
+      for (const p of list) set.add(instanceMatrix({ X: p.at.X, Y: p.at.Y, Z: p.at.Z ?? 0, rotZ: p.rotZ, sx: 1, sy: 1, sz: 1 }, m), p.id);
+      sets.push({ tag, set });
+      count[tag] += list.length;
+    }
+  }
+  const men = BACKGROUND.men.map((x) => {
+    const w = plantToWorld({ X: x.at.X, Y: x.at.Y, Z: 0 });
+    const clip = x.clip;
+    return { ...x, pos: [w.x, 0, w.z] as [number, number, number], yaw: (x.rotZ * Math.PI) / 180, phaseS: hash01(x.id) * 60 + (clip.length % 7) };
+  });
+  let st = initial.state;
+  let vis = initial.visible;
+  const apply = () => {
+    for (const s of sets) s.set.enabled = vis && inState(s.tag, st);
+  };
+  apply();
+  return {
+    sets, men, instances: count,
+    setState(s) {
+      st = s;
+      apply();
+    },
+    setVisible(on) {
+      vis = on;
+      apply();
+    },
+    get visible() {
+      return vis;
+    },
+    get state() {
+      return st;
+    },
+  };
+}

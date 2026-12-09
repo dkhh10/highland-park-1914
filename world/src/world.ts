@@ -28,12 +28,15 @@ import { CLAMPED_ALBEDO } from "./crowd";
 import { Crowd, CLIPS, ANIM_MAP, type CrowdWorker } from "./crowd";
 import { lineKeyFor } from "./workerAnim";
 import { prof } from "./perf";
+import { buildBackground, inState, type BackgroundResult } from "./background";
+import { bindStocks, fillsOf, RACK_ASSET, StockParts, stockPartsOf, withoutParts, type StockBinding } from "./stocks";
 
 /** Instance transform of a warm-up draw: 1 km below the floor, outside every view and shadow box. */
 const WARM_FAR = new THREE.Matrix4().makeTranslation(0, -1000, 0);
 
 export type HeatKind = "off" | "utilisation" | "blocked" | "starved";
-export type PickKind = "station" | "worker" | "unit" | "transport" | "buffer";
+/** "background": an item of the background layer (D014, not simulated; world/src/background.ts). */
+export type PickKind = "station" | "worker" | "unit" | "transport" | "buffer" | "background";
 
 export interface FrameInput {
   view: ViewState | null;
@@ -181,6 +184,12 @@ export class World {
   private propMatrix: Record<string, THREE.Matrix4> = {};
   private propAsset: Record<string, LoadedAsset> = {};
   private fallbackUnits: Instances | null = null;
+  /** Stock child parts (trough heaps, magnet boards) per asset, drawn from the sim's buffer fills (stocks.ts). */
+  private stockParts: Record<string, StockParts> = {};
+  private stockBind: StockBinding | null = null;
+  /** Finished units on the rack seats (line-exit buffer level), lod1 near and lod2 far. */
+  private rackSets: [AssetInstances, AssetInstances] | null = null;
+  private stockWarmed = new Set<object>();
   /**
    * Key-light shadow of the units: one flat disc per unit in the shadow region, drawn only in the
    * shadow pass (layer SHADOW_ONLY_LAYER). The stage sets themselves do not cast: drawn exactly
@@ -229,6 +238,13 @@ export class World {
   private crowdDone = false;
   /** Contact shadows under the men (all tiers; also in photo renders). */
   private contact!: Instances;
+  /** Background layer (D014, world/layout/background_se.json): streamed after the first view, kept across scenario switches. */
+  private background: BackgroundResult | null = null;
+  private backgroundPromise: Promise<void> | null = null;
+  private bgOn = true;
+  /** Hidden pick capsules at the background men (their crowd meshes are skinned on the GPU). */
+  private bgPick!: Instances;
+  private bgPickIds: string[] = [];
 
   /**
    * `initialTier`: the tier the page loads with; it fixes the scene pass's multisampling (on for
@@ -281,6 +297,8 @@ export class World {
     pickCapsule.translate(0, 0.86, 0);
     this.pickBodies = new Instances(pickCapsule, pickMat, 64, this.roots.crowd, "crowd.pick", false);
     this.pickBodies.mesh.userData.pick = "worker";
+    this.bgPick = new Instances(pickCapsule, pickMat, 64, this.roots.crowd, "crowd.bg.pick", false);
+    this.bgPick.mesh.userData.pick = "background";
     const head = new THREE.SphereGeometry(0.11, 12, 8);
     head.translate(0, 1.6, 0);
     const arms = new THREE.BoxGeometry(0.46, 0.08, 0.55);
@@ -345,6 +363,11 @@ export class World {
     this.fallbackUnits?.dispose();
     this.unitShadow?.dispose();
     this.unitShadow = null;
+    for (const sp of Object.values(this.stockParts)) sp.dispose();
+    this.stockParts = {};
+    this.stockBind = null;
+    for (const r of this.rackSets ?? []) r.dispose();
+    this.rackSets = null;
     this.staticSets = [];
     this.stageSets = {};
     this.stageAssets = {};
@@ -423,8 +446,9 @@ export class World {
         break;
       }
     }
-    if (geom.props.some((p) => p.asset === "prop.rack.magneto_finished")) this.gaps.push("finished-flywheel racks drawn empty: the sim has no finished-goods stock (a completed unit leaves the model; view() buffers are parts and wip only, and nothing empties a rack)");
-    if (geom.props.some((p) => p.asset === "prop.bin.trough")) this.gaps.push("parts troughs drawn full: the sim has no small-parts buffers for magnets, bolts, clamps and screws (only the flywheel stock)");
+    // Line-side stocks (sim v0.5): trough heaps, magnet boards and finished racks follow view().buffers.
+    this.stockBind = bindStocks(geom, layout, new Set(Object.values(this.stockParts).filter((sp) => sp.mode === "scale").map((sp) => sp.asset.id)));
+    for (const u of this.unboundStocks()) this.gaps.push(`stock ${u.asset} drawn ${u.drawn}: ${u.why}`);
     this.setupCamera(geom);
     this.applyTier(this.tier);
     this.built = true;
@@ -447,12 +471,34 @@ export class World {
       .catch((e: unknown) => {
         this.gaps.push(`dressing not drawn: ${(e as Error).message}`);
       });
+    this.backgroundPromise ??= buildBackground(this.roots.mach, this.assetErrors, this.gaps, { state: this.dressState, visible: this.bgOn })
+      .then((b) => {
+        this.background = b;
+        b.setState(this.dressState);
+        b.setVisible(this.bgOn && !this.bakedOnly);
+      })
+      .catch((e: unknown) => {
+        this.gaps.push(`background layer not drawn: ${(e as Error).message}`);
+        this.backgroundFailed = true;
+      });
+  }
+  private backgroundFailed = false;
+
+  /** Background layer (D014) on or off: UI toggle "Surrounding shop (not simulated)", URL ?bg=0. */
+  setBackgroundVisible(on: boolean): void {
+    this.bgOn = on;
+    this.background?.setVisible(on && !this.bakedOnly);
+  }
+
+  get backgroundVisible(): boolean {
+    return this.bgOn;
   }
 
   /** State-dependent dressing (dressing_se.json "A" and "B" sets) follows the state switch. */
   setDressingState(state: "A" | "B"): void {
     this.dressState = state;
     this.dressing?.setState(state);
+    this.background?.setState(state);
     this.lit.setLineState(state); // per-state line AO on the floor (lightmap.json lineAO)
   }
 
@@ -464,7 +510,7 @@ export class World {
     if (!this.built) return "structure";
     const lmPending = this.lit.bakeUsable && (["floor", "inst"] as const).some((k) => this.lit.lmState[k] !== "full");
     const warming = this.warmQueue.length > 0;
-    const done = !!this.dressing && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending && !warming;
+    const done = !!this.dressing && (!!this.background || this.backgroundFailed) && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending && !warming;
     return done ? "complete" : "streaming";
   }
 
@@ -508,9 +554,12 @@ export class World {
           this.animated.push({ id: p.id, group: g, spins });
         }
       } else {
-        const set = new CulledInstances(a, this.roots.mach, `mach.${assetId}`);
+        // Stock child parts (a trough's heap, a board's magnets) are drawn per frame from the sim (stocks.ts).
+        const sp = stockPartsOf(a);
+        const set = new CulledInstances(withoutParts(a, sp.parts), this.roots.mach, `mach.${assetId}`);
         for (const { p, m } of mats) set.add(m, p.id);
         this.staticSets.push(set);
+        if (sp.parts.length) this.stockParts[assetId] = new StockParts(a, sp.parts, sp.mode, this.roots.flow, `flow.stock.${assetId}`, list.length);
       }
     }
   }
@@ -678,6 +727,12 @@ export class World {
     for (const s of this.env?.sets ?? []) this.queueWarm(s.prepareLevels(lvl));
     for (const s of this.staticSets) this.queueWarm(s.prepareLevels(lvl));
     for (const d of this.dressing?.sets ?? []) this.queueWarm(d.set.prepareLevels(lvl));
+    for (const b of this.background?.sets ?? []) this.queueWarm(b.set.prepareLevels(lvl));
+    for (const o of [...Object.values(this.stockParts), ...(this.rackSets ?? [])]) {
+      if (this.stockWarmed.has(o)) continue;
+      this.stockWarmed.add(o);
+      this.queueWarm(o.meshes);
+    }
     if (this.built) for (const id of Object.keys(this.stageAssets)) if (!this.stageSets[id]) this.queueWarm(this.stageSet(id)?.meshes ?? []);
     for (const g of this.crowd.takeWarm()) this.queueWarm(g);
   }
@@ -779,6 +834,7 @@ export class World {
     for (const s of this.env?.sets ?? []) s.update(cam, this.frustum, this.settings.lod);
     for (const s of this.staticSets) s.update(cam, this.frustum, this.settings.lod);
     for (const d of this.dressing?.sets ?? []) d.set.update(cam, this.frustum, this.settings.lod);
+    for (const b of this.background?.sets ?? []) b.set.update(cam, this.frustum, this.settings.lod);
   }
 
   private chainOdometer(v: ViewState, id: string, T: number, mode: string): number | null {
@@ -988,6 +1044,8 @@ export class World {
     this.discs.begin();
     this.contact.begin();
     this.pickBodies.begin();
+    this.bgPick.begin();
+    this.bgPickIds = [];
     this.workerIds = [];
     if (v && this.built && !this.crowdLoading) {
       // Progressive: the bodies load after the line is built, the most-used body first.
@@ -1009,6 +1067,20 @@ export class World {
         this.contact.push(tmpM);
         // The asset faces +Z; the capsule's forward is -Z.
         list.push({ w: { id: w.id, state: w.state, op: w.op, transport: pos.t.id }, pos: [pos.p[0], 0, pos.p[2]], yaw: pos.yaw + Math.PI, flow: pos.flow });
+      }
+      // Background men (D014): placed by the layer file, never linked to the sim; far crowd only.
+      const bg = this.background;
+      if (bg && bg.visible) {
+        for (const m of bg.men) {
+          if (!inState(m.state, bg.state)) continue;
+          tmpQ.setFromAxisAngle(tmpV.set(0, 1, 0), m.yaw);
+          tmpM.compose(tmpP.set(m.pos[0], 0, m.pos[2]), tmpQ, ONE);
+          this.bgPick.push(tmpM);
+          this.bgPickIds.push(m.id);
+          tmpM.compose(tmpP.set(m.pos[0], 0.004, m.pos[2]), tmpQ, tmpS.set(0.9, 1, 0.7));
+          this.contact.push(tmpM);
+          list.push({ w: { id: m.id, state: "idle", op: null, transport: null }, pos: m.pos, yaw: m.yaw, flow: [1, 0], fixed: { clip: m.clip, phaseS: m.phaseS, body: m.body } });
+        }
       }
       prof.time("upd.crowd", () => this.crowd.update(list, T, mode, this.animClock, this.rig.camera));
       const proxy = new Set(this.crowd.proxyIds);
@@ -1044,6 +1116,7 @@ export class World {
       }
     }
     this.pickBodies.end();
+    this.bgPick.end();
     this.bodies.end();
     this.heads.end();
     this.arms.end();
@@ -1051,23 +1124,88 @@ export class World {
     this.contact.end();
   }
 
-  /** Parts stock: the buffer level fills the layout's stock slots (skid sockets) in order. */
+  /**
+   * Parts stock: the line-entry buffer level fills the layout's stock slots (skid sockets) in
+   * order; trough heaps and magnet boards follow their buffers' fill; the line-exit buffer level
+   * fills the racks' unit seats (sim v0.5 stocks; stocks.ts).
+   */
   private updateStock(v: ViewState | null): void {
-    if (!this.stock) return;
-    this.stock.begin();
-    if (v && this.geom) {
-      for (const b of v.buffers) {
-        if (b.kind !== "parts") continue;
-        const bg = this.geom.buffers[b.id];
-        if (!bg || !bg.slots.length) continue;
-        const n = Math.min(b.level, bg.slots.length);
-        for (let i = 0; i < n; i++) {
-          const m = this.slotMatrix(bg.slots[i].prop, bg.slots[i].socket);
-          if (m) this.stock.push(m);
+    if (this.stock) {
+      this.stock.begin();
+      if (v && this.geom) {
+        for (const b of v.buffers) {
+          if (b.kind !== "parts") continue;
+          const bg = this.geom.buffers[b.id];
+          if (!bg || !bg.slots.length) continue;
+          const n = Math.min(b.level, bg.slots.length);
+          for (let i = 0; i < n; i++) {
+            const m = this.slotMatrix(bg.slots[i].prop, bg.slots[i].socket);
+            if (m) this.stock.push(m);
+          }
         }
       }
+      this.stock.end();
     }
-    this.stock.end();
+    const bind = this.stockBind;
+    if (!bind) return;
+    const fills = fillsOf(v);
+    const cam = this.rig.camera;
+    const bands = this.settings.lod;
+    for (const sp of Object.values(this.stockParts)) sp.begin();
+    // Troughs: mean fill of the bound compartments; unbound troughs keep the authored (full) heap.
+    for (const t of bind.troughs) {
+      const sp = this.stockParts[t.asset];
+      const m = this.propMatrix[t.prop];
+      if (!sp || !m) continue;
+      let f = 1;
+      if (t.buffers.length) {
+        f = 0;
+        for (const id of t.buffers) f += fills.get(id)?.fill ?? 0;
+        f /= t.buffers.length;
+      }
+      sp.push(m, f, cam, bands);
+    }
+    // Magnet boards: the first ceil(fill x boards) show their magnets.
+    const sb = bind.boards.asset ? this.stockParts[bind.boards.asset] : undefined;
+    if (sb) {
+      const n = bind.boards.props.length;
+      const shown = bind.boards.buffer ? Math.ceil((fills.get(bind.boards.buffer)?.fill ?? 0) * n - 1e-9) : n;
+      bind.boards.props.forEach((id, k) => {
+        const m = this.propMatrix[id];
+        if (m && k < shown) sb.push(m, 1, cam, bands);
+      });
+    }
+    for (const sp of Object.values(this.stockParts)) sp.end();
+    this.updateRacks(bind, fills);
+  }
+
+  /** Finished units on the rack seats: the line-exit buffer level, nearest rack to the line end first. */
+  private updateRacks(bind: StockBinding, fills: ReturnType<typeof fillsOf>): void {
+    const st = this.geom?.stages;
+    if (!st || !bind.racks.buffer || !bind.racks.props.length) return;
+    if (!this.rackSets) {
+      const order = [...new Set([st.initial, ...Object.values(st.afterOp)])];
+      const a = this.stageAssets[order[order.length - 1]];
+      if (!a) return; // the finished stage streams in after the first view
+      this.rackSets = [new AssetInstances(a, 1, this.roots.flow, "flow.rack.lod1", 16, { pick: "buffer" }), new AssetInstances(a, 2, this.roots.flow, "flow.rack.lod2", 16, { pick: "buffer" })];
+    }
+    const [near, far] = this.rackSets;
+    near.begin();
+    far.begin();
+    let n = fills.get(bind.racks.buffer)?.level ?? 0;
+    const cam = this.rig.camera.position;
+    const lod2M = this.settings.lod.lod2M;
+    for (const prop of bind.racks.props) {
+      for (let k = 0; n > 0; k++) {
+        const m = this.slotMatrix(prop, `slot_${String(k).padStart(2, "0")}`);
+        if (!m) break;
+        tmpV.setFromMatrixPosition(m);
+        (tmpV.distanceTo(cam) < lod2M ? near : far).push(m, bind.racks.buffer);
+        n--;
+      }
+    }
+    near.end();
+    far.end();
   }
 
   /** Chain segments (top and return strand) and sprockets follow the chain's odometer. */
@@ -1181,7 +1319,11 @@ export class World {
     this.pickBodies.mesh.computeBoundingSphere();
     const unitMeshes = Object.values(this.stageSets).flatMap((s) => s.meshes.filter((m) => m.count > 0));
     for (const m of unitMeshes) m.computeBoundingSphere();
-    const hits = this.raycaster.intersectObjects([this.pickBodies.mesh, ...unitMeshes, ...this.pickables], false);
+    // Background layer (D014): its instanced sets and the pick capsules of its men.
+    const bgMeshes = this.background?.visible ? this.background.sets.flatMap((b) => (b.set.enabled ? b.set.meshes.filter((m) => m.visible && m.count > 0) : [])) : [];
+    for (const m of bgMeshes) m.computeBoundingSphere();
+    if (this.bgPick.count) this.bgPick.mesh.computeBoundingSphere();
+    const hits = this.raycaster.intersectObjects([this.pickBodies.mesh, ...unitMeshes, ...this.pickables, ...bgMeshes, ...(this.bgPick.count ? [this.bgPick.mesh] : [])], false);
     // A man stands inside his station's pick volume: a hit on his body within 1.5 m of the first
     // hit wins over the station, transport or buffer volume around him (QA round 04, C3).
     const d0 = hits[0]?.distance ?? 0;
@@ -1190,8 +1332,9 @@ export class World {
     for (const h of hits) {
       const o = h.object;
       if (o === this.pickBodies.mesh && h.instanceId !== undefined) return { kind: "worker", id: this.workerIds[h.instanceId] };
+      if (o === this.bgPick.mesh && h.instanceId !== undefined) return { kind: "background", id: this.bgPickIds[h.instanceId] };
       const set = o.userData.instances as AssetInstances | undefined;
-      if (set && h.instanceId !== undefined && set.ids[h.instanceId] !== undefined) return { kind: "unit", id: String(set.ids[h.instanceId]) };
+      if (set && h.instanceId !== undefined && set.ids[h.instanceId] !== undefined) return { kind: (o.userData.pick as PickKind | undefined) ?? "unit", id: String(set.ids[h.instanceId]) };
       if (o.userData.pick && o.userData.id) return { kind: o.userData.pick as PickKind, id: o.userData.id as string };
     }
     return null;
@@ -1290,6 +1433,7 @@ export class World {
     this.bakedOnly = o.bakedOnly;
     for (const k of ["mach", "flow", "crowd", "dbg"] as const) this.roots[k].visible = !o.bakedOnly && (k !== "dbg" || !this.photoOn);
     this.dressing?.setVisible(!o.bakedOnly);
+    this.background?.setVisible(this.bgOn && !o.bakedOnly);
     if (o.bakedOnly) {
       this.savedFog = this.scene.fogNode;
       this.scene.fogNode = null;
@@ -1526,7 +1670,10 @@ export class World {
     /** Load-time warm-up (pumpWarm, drawWarm): frames, objects drawn, ms, slowest warm-up render, objects still queued. */
     warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number };
     dressing: { state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number> } | null;
+    /** Background layer (D014): on/off, state, placements per state tag, instances drawn per set, men drawn. */
+    background: { visible: boolean; state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number>; men: number; menPending: number } | null;
     unboundStocks: { asset: string; drawn: string; why: string }[];
+    stocks: ReturnType<World["stockInfo"]>;
   } {
     const pos: [number, number, number][] = [];
     const ids: number[] = [];
@@ -1550,7 +1697,7 @@ export class World {
       fromLayoutFile: this.geom?.fromLayoutFile ?? false, estimates: this.geom?.estimates ?? [], gaps: [...this.gaps], assetErrors: [...this.assetErrors],
       stationAlong: Object.fromEntries(Object.values(this.geom?.stations ?? {}).map((s) => [s.id, +s.along.toFixed(4)])),
       trianglesBySet: Object.fromEntries(
-        [...(this.env?.sets ?? []), ...(this.dressing?.sets.map((d) => d.set) ?? []), ...this.staticSets, ...Object.values(this.stageSets), ...(this.stock ? [this.stock] : []), ...(this.chain ? [this.chain] : [])]
+        [...(this.env?.sets ?? []), ...(this.dressing?.sets.map((d) => d.set) ?? []), ...(this.background?.sets.map((b) => b.set) ?? []), ...this.staticSets, ...Object.values(this.stageSets), ...Object.values(this.stockParts), ...(this.rackSets ?? []), ...(this.stock ? [this.stock] : []), ...(this.chain ? [this.chain] : [])]
           .map((x) => [x.name, Math.round(x.triangles())] as [string, number]).filter(([, n]) => n > 0).sort((p, q) => q[1] - p[1]),
       ),
       built: this.built, envInstances: this.env?.instances ?? 0, props: this.geom?.props.length ?? 0, sprocketAngles: angles,
@@ -1562,18 +1709,39 @@ export class World {
       dressing: this.dressing
         ? { state: this.dressState, instances: { ...this.dressing.instances }, drawn: Object.fromEntries(this.dressing.sets.map((d) => [`${d.tag}:${d.set.asset.id}`, d.set.enabled ? d.set.drawn : 0])) }
         : null,
+      background: this.background
+        ? { visible: this.background.visible, state: this.background.state, instances: { ...this.background.instances }, drawn: Object.fromEntries(this.background.sets.map((b) => [`${b.tag}:${b.set.asset.id}`, b.set.enabled ? b.set.drawn : 0])), men: this.crowd.stats.background, menPending: this.crowd.stats.backgroundPending }
+        : null,
       // Stocks the layout shows but the sim does not expose (sim/params/magneto_stocks.json is
       // not loaded by the sim today): drawn as a fixed picture, listed here and in gaps.
       unboundStocks: this.unboundStocks(),
+      stocks: this.stockInfo(),
     };
   }
 
+  /** Stocks the layout shows that no sim buffer stands behind (drawn as the authored picture). */
   private unboundStocks(): { asset: string; drawn: string; why: string }[] {
     const out: { asset: string; drawn: string; why: string }[] = [];
-    const props = new Set(this.geom?.props.map((p) => p.asset) ?? []);
-    for (const id of ["prop.bin.trough", "prop.bin.trough.short"]) if (props.has(id)) out.push({ asset: id, drawn: "full", why: "no small-parts buffer (magnets, bolts, clamps, screws) in view(); magneto_stocks.json is not a sim input" });
-    if (props.has("prop.rack.magneto_finished")) out.push({ asset: "prop.rack.magneto_finished", drawn: "empty", why: "no finished-goods stock in view(): a completed unit leaves the model" });
+    const b = this.stockBind;
+    if (!b) return out;
+    const unbound = b.troughs.filter((t) => !t.buffers.length);
+    if (unbound.length) out.push({ asset: unbound[0].asset, drawn: "full", why: `${unbound.length} trough(s) with no station-stock buffer in the sim (${unbound.map((t) => t.prop).join(", ")})` });
+    if (b.boards.props.length && !b.boards.buffer) out.push({ asset: b.boards.asset ?? "boards", drawn: "full", why: "no magnet-tray buffer in the sim" });
+    if (b.boards.props.length && b.boards.buffer) out.push({ asset: b.boards.asset ?? "boards", drawn: "from the tray stock", why: `all ${b.boards.props.length} boards show the one tray buffer ${b.boards.buffer} (each board = 1/${b.boards.props.length} of its capacity); the boards at other stations have no buffer of their own` });
+    if (this.geom?.props.some((p) => p.asset === RACK_ASSET) && !b.racks.buffer) out.push({ asset: RACK_ASSET, drawn: "empty", why: "no line-exit buffer in the sim" });
+    if (b.unplaced.length) out.push({ asset: "trough", drawn: "not drawn", why: `station stocks with no trough prop: ${b.unplaced.join(", ")}` });
     return out;
+  }
+
+  /** Stock binding as drawn (tests): trough fills, boards shown, units on the racks. */
+  stockInfo(): { troughs: { prop: string; buffers: string[] }[]; boards: { props: string[]; buffer: string | null }; racks: { props: string[]; buffer: string | null }; drawn: Record<string, number>; rackUnits: number } | null {
+    const b = this.stockBind;
+    if (!b) return null;
+    return {
+      troughs: b.troughs.map((t) => ({ prop: t.prop, buffers: [...t.buffers] })), boards: { props: [...b.boards.props], buffer: b.boards.buffer }, racks: { props: [...b.racks.props], buffer: b.racks.buffer },
+      drawn: Object.fromEntries(Object.entries(this.stockParts).map(([k, sp]) => [k, sp.drawn])),
+      rackUnits: (this.rackSets?.[0].count ?? 0) + (this.rackSets?.[1].count ?? 0),
+    };
   }
 
   get lastViewTime(): number {
