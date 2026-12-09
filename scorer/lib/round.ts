@@ -4,6 +4,41 @@ import { existsSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { join } from "node:path";
 import type { CheckResult, ScorerContext } from "./types";
+import type { Diagnostics } from "./diagnostics";
+
+/** The diagnostics section: information only, never part of a score. */
+export function renderDiagnostics(diag: Diagnostics): string[] {
+  const L: string[] = [];
+  const r2 = (x: number | null) => (x === null ? "n/a (no men)" : x.toFixed(2));
+  const s1 = (x: number | null) => (x === null ? "n/a" : x.toFixed(1));
+  L.push("## Diagnostics (information only, not scored)", "");
+  L.push("### Input consistency of paced lines (inputs only, no simulation)", "");
+  if (diag.consistency.length === 0) L.push("No paced line in scope.", "");
+  else {
+    L.push("Slot = pitch / speed, the time between units the chain presents. Work content = sum of the nominal operation times (pace 1) of the line's work stations. A ratio above 1 means the inputs cannot be balanced at that speed and pitch: the chain must stop, or work must leave unfinished. \"At pace\" multiplies by the scenario's worker pace factor (an input; see the header if it is fitted).", "");
+    L.push("| Scenario | Transport | Slot (s) | Men | Work content (s/unit) | Per man (s) | Per man / slot | At pace | Largest station (s) | Largest / slot | At pace |", "|---|---|---|---|---|---|---|---|---|---|---|");
+    for (const c of diag.consistency) {
+      const ms = c.maxStation;
+      L.push(`| ${c.scenario} | ${c.transport} | ${c.slotS.toFixed(2)} | ${c.menAssigned} | ${c.workContentS.toFixed(1)} | ${s1(c.perManS)} | ${r2(c.perManRatio)} | ${r2(c.perManAtPaceRatio)} (x${c.pace}) | ${ms.id}: ${s1(ms.timeS)} (${ms.effectiveMen} eff. men) | ${r2(ms.ratio)} | ${r2(c.maxStationAtPaceRatio)} |`);
+    }
+    L.push("");
+  }
+  L.push("### Incomplete-work policies side by side (check-1 protocol, mean over seeds)", "");
+  if (diag.policies.length === 0) L.push("No paced line in scope.", "");
+  else {
+    L.push("The scenario's own setting is marked. A policy needing structure the scenario does not declare is not available; the scorer does not invent it.", "");
+    L.push("| Scenario | Policy | Units/shift | Labour min/unit | Chain stopped | Line stops | Follow events | Incomplete events | Units repaired |", "|---|---|---|---|---|---|---|---|---|");
+    for (const p of diag.policies) {
+      for (const r of p.rows) {
+        const name = `${r.policy}${r.scenarioSetting ? " (scenario)" : ""}`;
+        if (!r.available) L.push(`| ${p.scenario} | ${name} | not available: ${r.reason} | | | | | | |`);
+        else L.push(`| ${p.scenario} | ${name} | ${s1(r.units ?? null)} | ${r.labourMinPerUnit === null || r.labourMinPerUnit === undefined ? "n/a" : r.labourMinPerUnit.toFixed(2)} | ${(100 * (r.stoppedShare ?? 0)).toFixed(1)} % | ${s1(r.stops ?? null)} | ${s1(r.follows ?? null)} | ${s1(r.incompletes ?? null)} | ${s1(r.unitsRepaired ?? null)} |`);
+      }
+    }
+    L.push("");
+  }
+  return L;
+}
 
 export function nextRound(qaDir: string): number {
   if (!existsSync(qaDir)) return 1;
@@ -46,7 +81,7 @@ export function summaryTable(checks: CheckResult[], leakage: { pass: boolean; hi
 
 type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: boolean }, date: string, checks: CheckResult[]): string {
+export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: boolean }, date: string, checks: CheckResult[], diag?: Diagnostics): string {
   const byNo = (n: number) => checks.find((c) => c.check === n) as CheckResult;
   const c1 = byNo(1), c3 = byNo(3), c7 = byNo(7);
   const d1 = c1.details as Any, d3 = c3.details as Any, d7 = c7.details as Any;
@@ -56,7 +91,14 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
   L.push(`- Date: ${date}`);
   L.push(`- Scope: ${ctx.scope}`);
   L.push(`- Seeds: ${ctx.seeds.join(", ")}; protocol: warm-up 1 shift from an empty line, then 1 measured shift of the state's sourced length (D006)`);
-  L.push(`- Written by \`npm run score\` (scorer v0.1). This file is generated; the QA critic adds notes in a separate section or file.`, "");
+  L.push(`- Written by \`npm run score\` (scorer v0.1). This file is generated; the QA critic adds notes in a separate section or file.`);
+  if (diag) {
+    const bad = diag.fitted.filter((f) => f.notConverged);
+    if (bad.length) {
+      L.push(`- **WARNING: fitted values from a calibration flagged NOT CONVERGED are in use.** Every KPI of a scenario that uses them inherits this. ${bad.map((f) => `\`${f.id}\` = ${JSON.stringify(f.value)} (${f.source}, used by ${f.usedBy.join(", ") || "no scenario in scope"}): ${f.reasons.join("; ")}`).join(". ")}.`);
+    } else if (diag.fitted.length) L.push(`- Fitted values in use: ${diag.fitted.map((f) => `\`${f.id}\` (${f.source})`).join(", ")}; none flagged not converged.`);
+  }
+  L.push("");
   L.push("## Summary", "", summaryTable(checks, d7.leakage), "");
 
   // ---- check 1
@@ -100,7 +142,17 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
     for (const sid of d3.scenarios as string[]) L.push(`| ${sid} | ${subs.map((s) => f1(d3.perScenario[sid][s].score)).join(" | ")} |`);
     L.push(`| **mean** | ${subs.map((s) => f1(d3.subScores[s])).join(" | ")} |`, "");
   }
-  L.push("Pass rule: every subtest >= 90 in every scenario. Little's law is tested over a window of 10 measured shifts after the warm-up (edge bias about lead time / window). Browser parity scores 0 until the Web Worker host exists.", "");
+  L.push("Pass rule: every subtest >= 90 in every scenario. Little's law is tested over a window of 10 measured shifts after the warm-up (edge bias about lead time / window). Browser parity: the same scenario, seed and commands run headless in Node and in a real browser Web Worker (Vite bundle of sim/worker, Playwright); state hashes at every checkpoint, the final KPI report, the event stream (count and digest) and a snapshot/restore replay must all be identical, else 0.", "");
+  const bi = d3.browser as { launched: boolean; how: string; version: string | null; userAgent: string | null } | null | undefined;
+  L.push(bi ? (bi.launched ? `Browser used for parity: ${bi.how} ${bi.version ?? ""}${bi.userAgent ? ` (${bi.userAgent})` : ""}.` : `Browser parity not measured: ${bi.how}.`) : "Browser parity was not run in this invocation.", "");
+  const pr = (d3.scenarios as string[]).map((sid) => [sid, d3.perScenario[sid]?.determinism_browser?.detail] as [string, Any]).filter(([, d]) => d && d.checkpoints);
+  if (pr.length) {
+    L.push("| Scenario | Seed | Checkpoints equal | KPI report equal | Events (Node / browser) | Snapshot replay equal |", "|---|---|---|---|---|---|");
+    for (const [sid, d] of pr) {
+      L.push(`| ${sid} | ${d.seed} | ${(d.checkpoints as Any[]).filter((c) => c.equal).length} of ${d.checkpoints.length} | ${d.kpisEqual ? "yes" : "NO"} | ${d.events.count} / ${d.eventsBrowser.count}${d.eventsEqual ? " (same digest)" : " (DIFFERENT)"} | ${d.replayEqual ? "yes" : "NO"} |`);
+    }
+    L.push("");
+  }
   if (c3.failures.length) {
     L.push("Failures:", "");
     for (const f of c3.failures) L.push(`- ${f}`);
@@ -137,6 +189,8 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
     for (const h of d7.leakage.hits as Any[]) L.push(`| ${h.file} | ${h.line} | ${h.kind} | \`${h.pattern}\` | ${String(h.excerpt).replace(/\|/g, "\\|")} |`);
     L.push("");
   }
+
+  if (diag) L.push(...renderDiagnostics(diag));
 
   // ---- failures in plain words
   L.push("## Failures in plain words", "");
