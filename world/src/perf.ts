@@ -50,6 +50,84 @@ export class FrameStats {
   }
 }
 
+/**
+ * Per-frame breakdown (check 6 diagnosis, `__hp.frameProfile()`): CPU ms per named section of the
+ * frame callback, work done between two frames outside it (worker messages, store updates, panel
+ * renders), and counters of one-off work that can stall a frame (new GPU pipelines and shader
+ * programs, new meshes or materials created on first use, asset uploads, JS heap drops = GC).
+ * Fixed columns in preallocated typed arrays: no allocation per frame.
+ */
+export class FrameProfiler {
+  static readonly CAP = 4096;
+  static readonly MAX_COLS = 40;
+  readonly cols: string[] = ["dt"];
+  private readonly col = new Map<string, number>([["dt", 0]]);
+  private readonly data = new Float32Array(FrameProfiler.CAP * FrameProfiler.MAX_COLS);
+  private readonly cur = new Float64Array(FrameProfiler.MAX_COLS);
+  private n = 0;
+  /** performance.now() of the frame start of each record (for matching with traces). */
+  private readonly at = new Float64Array(FrameProfiler.CAP);
+
+  private c(name: string): number {
+    let i = this.col.get(name);
+    if (i === undefined) {
+      if (this.cols.length >= FrameProfiler.MAX_COLS) return FrameProfiler.MAX_COLS - 1;
+      i = this.cols.length;
+      this.cols.push(name);
+      this.col.set(name, i);
+    }
+    return i;
+  }
+
+  /** Adds ms (or a count) to a column of the frame being recorded. */
+  add(name: string, v: number): void {
+    this.cur[this.c(name)] += v;
+  }
+
+  /** Times fn under a column. */
+  time<T>(name: string, fn: () => T): T {
+    const t0 = performance.now();
+    try {
+      return fn();
+    } finally {
+      this.cur[this.c(name)] += performance.now() - t0;
+    }
+  }
+
+  /** Closes the current frame record (called at the start of the next frame callback). */
+  commit(frameStart: number, dt: number): void {
+    this.cur[0] = dt;
+    const k = this.n % FrameProfiler.CAP;
+    const M = FrameProfiler.MAX_COLS;
+    for (let i = 0; i < M; i++) this.data[k * M + i] = this.cur[i];
+    this.at[k] = frameStart;
+    this.cur.fill(0);
+    this.n++;
+  }
+
+  reset(): void {
+    this.n = 0;
+    this.cur.fill(0);
+  }
+
+  /** The last `last` records (default all kept), oldest first: { cols, at, rows }. */
+  dump(last = FrameProfiler.CAP): { cols: string[]; at: number[]; rows: number[][] } {
+    const k = Math.min(this.n, FrameProfiler.CAP, last);
+    const M = FrameProfiler.MAX_COLS;
+    const rows: number[][] = [];
+    const at: number[] = [];
+    for (let j = this.n - k; j < this.n; j++) {
+      const r = j % FrameProfiler.CAP;
+      rows.push(Array.from(this.data.subarray(r * M, r * M + this.cols.length), (x) => +x.toFixed(3)));
+      at.push(+this.at[r].toFixed(2));
+    }
+    return { cols: [...this.cols], at, rows };
+  }
+}
+
+/** The page's frame profiler (one per page; world, crowd and UI code add to it). */
+export const prof = new FrameProfiler();
+
 /** Median fps and 1 % low fps (fps at the 99th percentile frame time) of a list of frame durations. */
 export function fpsSummary(times: number[]): { frames: number; medianFps: number; low1Fps: number; p99Ms: number; medianMs: number } {
   const s = [...times].filter((x) => x > 0).sort((a, b) => a - b);

@@ -265,6 +265,23 @@ export class CulledInstances {
     return s;
   }
 
+  /**
+   * Creates the instanced sets of every level this tier can draw (minLevel to 2) before they are
+   * needed and returns those not handed out before, for the load-time warm-up (check 6: the first
+   * draw of a new level otherwise builds its node materials in the frame that needs it).
+   */
+  prepareLevels(minLevel: number): THREE.InstancedMesh[] {
+    const out: THREE.InstancedMesh[] = [];
+    for (let l = Math.max(0, minLevel); l < 3; l++) {
+      const fresh = !this.levels[l];
+      const s = this.set(l);
+      if (fresh || !this.prepared[l]) out.push(...s.meshes);
+      this.prepared[l] = true;
+    }
+    return out;
+  }
+  private readonly prepared = [false, false, false];
+
   get enabled(): boolean {
     return this.on;
   }
