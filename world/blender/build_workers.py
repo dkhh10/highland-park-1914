@@ -47,6 +47,13 @@ RIGHTS = ("Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com
 PHOTOS = ["R001", "R002", "R003", "R004", "R053", "R054"]
 
 
+def far_fps(c):
+    """Far-crowd sampling rate per clip: the slow standing clips (idle, wait: weight shifts, hands to
+    the hips) at half rate; the runtime interpolates between rows and reads each clip's frame count
+    (world/src/crowd.ts bodyRows), so the rate may differ per clip."""
+    return FPS_FAR / 2 if c.set in ("idle", "wait") else FPS_FAR
+
+
 def rel(p):
     return os.path.relpath(p, REPO)
 
@@ -105,7 +112,7 @@ def main():
                     "rootSpeed_mps": round(c.root_speed, 4), "events": [[round(t, 3), e] for t, e in c.events],
                     "maxTrunkFlex_deg_b1": round(float(max(lean)), 1),
                     "flowDependent": bool(c.flow), "notes": c.notes}
-            fts, fposes, _, _ = cb.sample(sk, solver, c, FPS_FAR)
+            fts, fposes, _, _ = cb.sample(sk, solver, c, far_fps(c))
             far_baked.append((c, fts, fposes))
         aid = "char.worker." + bid
         extras = {"assetId": aid, "state": "AB", "bodyType": bid, "label": bt["label"], "stature_m": bt["H"],
@@ -144,7 +151,7 @@ def main():
         for name, (c, fts, fr, fposes) in frames_all.items():
             br = cb.bone_rows(sk, fposes)
             brows.append(br)
-            binfo[name] = {"row": row, "frames": len(fts)}
+            binfo[name] = {"row": row, "frames": len(fts), "fps": far_fps(c)}
             row += len(fts)
         bdata = np.concatenate(brows).astype("<f2")
         bpath = os.path.join(OUT, "vat", "%s.bones.bin" % aid)
@@ -164,7 +171,12 @@ def main():
                     "fps": FPS_FAR, "sets": vat_meta},
             "bones": {"file": rel(bpath), "encoding": "RGBA16F little-endian, row = frame, 3 texels per joint "
                                                       "(rows 0-2 of the 3x4 skinning matrix pose*inverse(bind), glTF frame), "
-                                                      "joints in 'joints' order; use with the skinned lod2 mesh",
+                                                      "the first 'joints' (count) entries of the catalogue's 'joints' "
+                                                      "order only (fingers, thumbs and toes are near-rig only; the lod2 "
+                                                      "mesh is skinned to these joints alone); frame rate per clip "
+                                                      "(clips.*.fps; idle and wait at half rate), frames span the clip "
+                                                      "duration, interpolate between rows; use with the skinned lod2 mesh",
+                      "joints": cr.FAR_JOINTS,
                       "width": int(bdata.shape[1]), "height": int(bdata.shape[0]), "fps": FPS_FAR, "clips": binfo,
                       "bytes": os.path.getsize(bpath)}}
         tris = [int(len(a["F"])) for a in lods]

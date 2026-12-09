@@ -10,6 +10,7 @@ frame here is Z up, metres, facing -Y, his left +X: (x, y, z)_MH -> 0.1 * (x, -z
 This module is bpy-free (numpy + mathutils); the skinning and decimation that need Blender
 live in char_mh_build.py.
 """
+import math
 import os
 
 import numpy as np
@@ -104,6 +105,76 @@ def joint(Vc, name):
     return Vector(Vc[group_verts("joint-" + name)].mean(axis=0))
 
 
+def _seg_dist(P, a, b):
+    """Distance of points P (n,3) to segment a-b and the signed progress past a along it (metres)."""
+    d = b - a
+    L = np.linalg.norm(d)
+    u = (P - a) @ (d / L)
+    q = a + np.clip(u, 0.0, L)[:, None] * (d / L)
+    return np.linalg.norm(P - q, axis=1), u
+
+
+def finger_of(Vc, side, idx):
+    """Nearest finger (2..5) of each vertex in idx, its distance to that finger's MCP-tip line and
+    its progress past the MCP and past the PIP joint (metres)."""
+    best_d = np.full(len(idx), 1e9)
+    best_k = np.zeros(len(idx), dtype=np.int64)
+    s1 = np.zeros(len(idx))
+    s2 = np.zeros(len(idx))
+    P = Vc[idx]
+    for k in (2, 3, 4, 5):
+        m = np.array(joint(Vc, "%s-finger-%d-1" % (side, k)))
+        p = np.array(joint(Vc, "%s-finger-%d-2" % (side, k)))
+        t = np.array(joint(Vc, "%s-finger-%d-4" % (side, k)))
+        t = t + (t - p) * 0.3
+        d, u = _seg_dist(P, m, t)
+        u2 = (P - p) @ ((t - p) / np.linalg.norm(t - p))
+        sel = d < best_d
+        best_d[sel], best_k[sel], s1[sel], s2[sel] = d[sel], k, u[sel], u2[sel]
+    return best_k, best_d, s1, s2
+
+
+def _ramp(x, a, b):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+# how much of each finger's spread from the middle finger is closed (MakeHuman's rest hand is
+# open; a working hand at rest holds the fingers nearly together)
+CLOSE = 0.75
+
+
+def close_fingers(Vc, H):
+    """Bring the index, ring and little fingers towards the middle finger (rotation about each
+    finger's knuckle, blended in over the knuckle) so a relaxed hand is not splayed."""
+    from mathutils import Matrix
+    Vc = Vc.copy()
+    for side in "lr":
+        hand = np.array(joint(Vc, side + "-hand"))
+        idx = np.where(np.linalg.norm(Vc - hand, axis=1) < 0.16 * H / 1.7)[0]
+        k, d, s1, _ = finger_of(Vc, side, idx)
+        m3 = np.array(joint(Vc, side + "-finger-3-1"))
+        d3 = np.array(joint(Vc, side + "-finger-3-4")) - m3
+        d3 /= np.linalg.norm(d3)
+        new = Vc[idx].copy()
+        for kk in (2, 4, 5):
+            m = np.array(joint(Vc, "%s-finger-%d-1" % (side, kk)))
+            dk = np.array(joint(Vc, "%s-finger-%d-4" % (side, kk))) - m
+            dk /= np.linalg.norm(dk)
+            ang = math.acos(max(-1.0, min(1.0, float(dk @ d3))))
+            ax = np.cross(dk, d3)
+            if np.linalg.norm(ax) < 1e-6:
+                continue
+            R = np.array(Matrix.Rotation(CLOSE * ang, 3, Vector(ax / np.linalg.norm(ax))))
+            sel = (k == kk) & (d < 0.014 * H / 1.7)
+            w = _ramp(s1[sel], -0.006 * H / 1.7, 0.010 * H / 1.7)
+            P = Vc[idx[sel]]
+            rot = (P - m) @ R.T + m
+            new[sel] = P + w[:, None] * (rot - P)
+        Vc[idx] = new
+    return Vc
+
+
 def fitted(bid, H):
     """Character-frame vertices scaled to stature H, ankle midpoint at x = y = 0, soles at z = 0.
     Returns (Vc, joints dict name -> Vector)."""
@@ -113,6 +184,7 @@ def fitted(bid, H):
     Vc = (Vc - np.array([0, 0, zmin])) * (H / (zmax - zmin))
     am = 0.5 * (np.array(joint(Vc, "l-ankle")) + np.array(joint(Vc, "r-ankle")))
     Vc = Vc - np.array([am[0], am[1], 0.0])
+    Vc = close_fingers(Vc, H)
     names = sorted({g[len("joint-"):] for g in load_obj()["groups"] if g.startswith("joint-")})
     return Vc, {n: joint(Vc, n) for n in names}
 
@@ -123,7 +195,8 @@ BONE_JOINTS = {
     "chest": ("spine-1", "neck"), "neck": ("neck", "head"), "head": ("head", "head-2"),
     "clavicle": ("%s-clavicle", "%s-shoulder"), "upperarm": ("%s-shoulder", "%s-elbow"),
     "forearm": ("%s-elbow", "%s-hand"), "hand": ("%s-hand", "%s-finger-3-1"),
-    "fingers": ("%s-finger-3-1", "%s-finger-3-4"), "thumb": ("%s-finger-1-1", "%s-finger-1-4"),
+    "fingers": ("%s-finger-3-1", "%s-finger-3-2"), "fingers2": ("%s-finger-3-2", "%s-finger-3-4"),
+    "thumb": ("%s-finger-1-1", "%s-finger-1-4"),
     "thigh": ("%s-upper-leg", "%s-knee"), "shin": ("%s-knee", "%s-ankle"),
     "foot": ("%s-ankle", "%s-foot-1"), "toe": ("%s-foot-1", "%s-foot-2"),
 }
@@ -150,6 +223,6 @@ def bone_points(bid, H):
             out[b] = (J[h].copy(), J[t].copy())
     # the finger chain ends at the last joint, not the nail tip: extend by a phalanx
     for s in "LR":
-        h, t = out["fingers_" + s]
-        out["fingers_" + s] = (h, t + (t - h) * 0.18)
+        h, t = out["fingers2_" + s]
+        out["fingers2_" + s] = (h, t + (t - h) * 0.28)
     return out

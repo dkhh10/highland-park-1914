@@ -222,8 +222,9 @@ def tup(v):
 
 class Clip:
     def __init__(self, name, set_, duration, loop, fn, nominal=None, prop=None, line=None, events=None,
-                 notes="", root_speed=0.0, flow=False, key_times=None):
+                 notes="", root_speed=0.0, flow=False, key_times=None, posture=None):
         self.name = name
+        self.posture = posture            # char_rig.PROFILES key (stance search), None = as authored
         self.set = set_
         self.duration = duration
         self.loop = loop
@@ -260,20 +261,23 @@ def make_clips(sk, ctx):
             out[s] = {"p": (p.x, p.y, az + lift), "yaw": yw + sg * toe}
         return out
 
+    var = cr.variant_of(sk)
     rest_feet = feet(stagger=0.0)
-    work_feet = feet()
+    # the work stance of this body's posture variant: lead foot, stagger, stance width
+    work_feet = feet(lead=var["lead"], stagger=var["stagger"], width=2 * hipx + 0.02 + var["width"])
 
     # ------------------------------------------------------------ idle.stand (12 s)
+    # free hands (hanging, on the hips, wiping) do not drive the stance search ("free": True)
     def hips_hand(s, t_out=0.0):
         sg = cr.side_sign(s)
         return {"p": (sg * (0.112 * H * sk.bt["girth"] ** 0.5 + 0.02), 0.02, 0.585 * H), "y": (-sg * 0.25, 0.45, -1),
-                "palm": (-sg, 0.0, 0.2), "curl": 0.75, "pole": (sg * 1.0, 0.5, 0.0)}
+                "palm": (-sg, 0.0, 0.2), "g": cr.GRIPS["rail"], "pole": (sg * 1.0, 0.5, 0.0), "free": True}
 
     def wipe_hand(s, u):
         sg = cr.side_sign(s)
         z = (0.56 - 0.10 * u) * H
         return {"p": (sg * 0.055 * H, -0.125 * H * sk.bt["girth"] - 0.02, z), "y": (sg * 0.2, -0.15, -1),
-                "palm": (0, 1, 0.1), "curl": 0.2, "pole": (sg * 0.6, 0.6, -0.3)}
+                "palm": (0, 1, 0.1), "g": cr.GRIPS["flat"], "pole": (sg * 0.6, 0.6, -0.3), "free": True}
 
     def blend_hand(a, b, u):
         if a is None or b is None:
@@ -282,13 +286,16 @@ def make_clips(sk, ctx):
         for k in ("p", "y", "palm", "pole"):
             if k in a and k in b:
                 out[k] = tuple(x + (y - x) * u for x, y in zip(a[k], b[k]))
-        out["curl"] = a.get("curl", 0.3) + (b.get("curl", 0.3) - a.get("curl", 0.3)) * u
+        ga, gb = cr.grip_angles(a), cr.grip_angles(b)
+        out["g"] = tuple(x + (y - x) * u for x, y in zip(ga, gb))
+        out.pop("grip", None)
+        out["free"] = bool(a.get("free")) if u < 0.5 else bool(b.get("free"))
         return out
 
     def hang_hand(s, sw=0.0):
         sg = cr.side_sign(s)
         return {"p": (sg * (0.125 * H * sk.bt["shoulder"] + 0.012), 0.005 - sw, 0.425 * H), "y": (0, -0.1, -1),
-                "palm": (-sg, 0.1, 0), "curl": 0.35, "pole": (sg * 0.15, 1.0, -0.2)}
+                "palm": (-sg, 0.1, 0), "grip": "relaxed", "pole": (sg * 0.15, 1.0, -0.2), "free": True}
 
     def idle(t):
         w = 2 * math.pi * t / 12.0
@@ -365,7 +372,7 @@ def make_clips(sk, ctx):
         for s in "LR":
             sg = cr.side_sign(s)
             p = c + V(sg * (fr - 0.004), -th, 0.04)
-            spec.setdefault("hands", {})[s] = {"p": p, "y": (-sg * 0.25, -0.35, -1), "palm": (-sg, 0, 0), "curl": 0.8,
+            spec.setdefault("hands", {})[s] = {"p": p, "y": (-sg * 0.25, -0.35, -1), "palm": (-sg, 0, 0), "grip": "hook",
                                                "pole": (sg * 0.5, 0.6, -0.4)}
         spec["flex"] = -5.0
         spec["pelvis_rot"] = (spec["pelvis_rot"][0] * 0.6, -3.0, spec["pelvis_rot"][2])
@@ -378,6 +385,10 @@ def make_clips(sk, ctx):
 
     for hk, hc in ctx["heights"].items():
         line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hips_hand, wipe_hand, blend_hand)
+    # posture profile of the stance search (char_rig.PROFILES): the line's height, or a lift
+    for c in clips:
+        if c.line:
+            c.posture = "lift" if c.set == "place.heavy_part" else c.line
     return clips
 
 
@@ -399,6 +410,7 @@ def source_point(hc, asset, prefer_dx=None):
 def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hips_hand, wipe_hand, blend_hand):
     H = sk.H
     F_ = FLYWHEEL
+    G = cr.GRIPS
     h, so = hc["h"], hc["so"]
     yl = -so
     tools = ctx["tools"]
@@ -432,7 +444,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
     wf = work_feet
 
     def steady(theta=300.0):
-        return {"p": tup(rim(theta)), "y": (0.25, -1, -0.45), "palm": (0, 0, -1), "curl": 0.35}
+        return {"p": tup(rim(theta)), "y": (0.25, -1, -0.45), "palm": (0, 0, -1), "grip": "flat"}
 
     def C(label, p):
         return (label, Vector(p))
@@ -441,7 +453,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
     def wait(t):
         w = 2 * math.pi * t / 16.0
         rail = {s: {"p": (cr.side_sign(s) * 0.17, yl + fr * 0.55, h + 0.03), "y": (0, -1, -0.45),
-                    "palm": (0, 0.2, -1), "curl": 0.25} for s in "LR"}
+                    "palm": (0, 0.2, -1), "grip": "rail"} for s in "LR"}
         # 0-3.2 hands on the rail, glance up the line; 3.2-4.2 straighten; 4.2-8 hands on hips,
         # watching for the next flywheel; 8.2-10.6 wipe the hands; 10.6-12.4 arms hang, look up;
         # 12.4-16 back to the rail, eyes on the work place
@@ -482,10 +494,12 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             ks = [(0, tup(W0)), (1.15, tup(S + V(0, 0, 0.05))), (1.4, tup(S)), (1.6, tup(S)), (1.8, tup(S + V(0, 0, 0.05))),
                   (3.0, tup(tgt + V(0, 0, 0.04))), (3.3, tup(tgt)), (4.8, tup(tgt)), (6.0, tup(W0))]
         p = keys(t, ks)
-        curl = keys(t, [(0, 0.3), (1.2, 0.05), (1.55, 0.8), (3.2, 0.75), (3.4, 0.6), (4.8, 0.7), (5.4, 0.3), (6.0, 0.3)])
+        # open towards the trough, pinch the part, hold it, roll the screw between the fingers, let go
+        g = keys(t, [(0, G["relaxed"]), (1.2, G["flat"]), (1.55, G["pinch"]), (3.4, G["pinch"]), (4.8, G["pinch"]),
+                     (5.4, G["relaxed"]), (6.0, G["relaxed"])])
         tw = 35 * math.sin(2 * math.pi * (t - 3.4) / 0.47) if 3.4 < t < 4.8 else 0.0
         fing = Rz(tw) @ V(0.25, -0.6, -1).to_4d()
-        hands = {"R": {"p": p, "y": tup(fing.xyz), "palm": (0.3, 0.2, -1), "curl": curl}, "L": steady(300.0)}
+        hands = {"R": {"p": p, "y": tup(fing.xyz), "palm": (0.3, 0.2, -1), "g": g}, "L": steady(300.0)}
         look = keys(t, [(0, tup(tgt)), (0.8, tup(S)), (1.8, tup(S)), (2.6, tup(tgt)), (6.0, tup(tgt))])
         vis = 1.55 <= t <= 3.3
         contacts = {"L": C("flywheel rim (steady)", steady(300.0)["p"])}
@@ -499,13 +513,18 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             lift = 0.04 * math.sin(math.pi * min(1, max(0, (t - 0.4) / 0.6))) + 0.04 * math.sin(math.pi * min(1, max(0, (t - 2.0) / 0.7)))
             ft = feet(offL=(0.03 * st, -0.17 * st), liftL=max(0.0, lift))
             crouch = 0.07 * st
-            pel = (0.0, -0.06 * st, 0.0)
+            pel = (0.0, -0.08 * st, 0.0)
+            # the trough is 0.8 m out beyond the line (layout): turn the right shoulder into the reach
+            # (pelvis and trunk turned towards his left) instead of folding deeper at the hips
+            tw = keys(t, [(0, 0), (0.8, 0), (1.35, 24), (1.95, 24), (2.6, 0), (6, 0)])
+            prot = (keys(t, [(0, 0), (0.8, 0), (1.35, 12), (1.95, 12), (2.6, 0), (6, 0)]), 0, 0)
         else:
             st = keys(t, [(0, 0), (0.7, 0), (1.2, 1), (1.8, 1), (2.6, 0), (6, 0)])
             ft, crouch, pel = wf, 0.11 * st, (0.0, -0.03 * st, 0.0)
+            tw = keys(t, [(0, 0), (1.2, -6), (1.8, -6), (2.8, 0), (6, 0)])
+            prot = (0, 0, 0)
         return dict(hands=hands, feet=ft, look=look, prop_attach="R" if vis else None, prop_visible=vis,
-                    twist=keys(t, [(0, 0), (1.2, -6), (1.8, -6), (2.8, 0), (6, 0)]), contacts=contacts,
-                    shift=-0.012, crouch=crouch, pelvis=pel)
+                    twist=tw, pelvis_rot=prot, contacts=contacts, shift=-0.012, crouch=crouch, pelvis=pel)
     clips.append(Clip("place.small_part." + hk, "place.small_part", 6.0, True, small, line=hk, prop="part",
                       events=[(3.3, "part.set")], key_times=[1.55, 3.3, 4.0],
                       notes="spool or clamp: take one from the trough (State A: beyond the line, over the edge pipe; State B: on the worker-side ledge), set it at the screw circle and start the screw with the fingers"))
@@ -529,14 +548,18 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             home = tgt_m + V(0.03, 0.05, 0.07)
             pick = Bp
             # hand carried in front of his body while he turns (follows the pelvis yaw), then onto the targets
-            front = (Rw @ V(-0.14, -0.30, 0.0).to_4d()).xyz + V(0, 0.32 * stp, 0.58 * H)
+            # (close in front of the chest: a hand swung wide while turning sweeps into the neighbour's
+            # place at 22 in spacing)
+            front = (Rw @ V(-0.07, -0.21, 0.0).to_4d()).xyz + V(0, 0.32 * stp, 0.60 * H)
             p0 = Vector(keys(t, [(0, tup(home)), (1.3, tup(pick + V(0, 0, 0.05))), (1.5, tup(pick)), (1.65, tup(pick)),
                                  (1.85, tup(pick + V(0, 0, 0.06))), (3.4, tup(tgt_m + V(0, 0, 0.05))),
                                  (3.7, tup(tgt_m)), (4.6, tup(tgt_m)), (5.2, tup(home))]))
             free = keys(t, [(0, 0), (0.3, 1), (1.05, 1), (1.4, 0), (1.9, 0), (2.2, 1), (2.9, 1), (3.3, 0), (5.2, 0)])
             p = tup(p0.lerp(front, free))
             fdir = (Rw @ V(0.1, -0.7, -1).to_4d()).xyz
-            hands = {"R": {"p": p, "y": tup(fdir), "palm": (0.2, 0.1, -1), "curl": keys(t, [(0, 0.3), (1.4, 0.1), (1.6, 0.8), (3.6, 0.8), (3.9, 0.3), (5.2, 0.3)])}}
+            hands = {"R": {"p": p, "y": tup(fdir), "palm": (0.2, 0.1, -1),
+                           "g": keys(t, [(0, G["flat"]), (1.3, G["flat"]), (1.6, G["pinch"]), (3.6, G["pinch"]), (3.9, G["flat"]),
+                                         (4.6, G["flat"]), (5.2, G["flat"])])}}
             lsteady = steady(305.0)
             hold = keys(t, [(0, 1), (0.3, 0), (3.2, 0), (3.7, 1), (5.2, 1)])
             # the free hand hangs at his side as he turns: rotate it with the body and carry it with the step
@@ -569,10 +592,11 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             p = keys(t, [(0, tup(home)), (1.0, tup(Bp + V(0, 0, 0.05))), (1.2, tup(Bp)), (1.35, tup(Bp)), (1.55, tup(Bp + V(0, 0, 0.06))),
                          (2.6, tup(tgt_m + V(0, 0, 0.05))), (2.9, tup(tgt_m)), (3.8, tup(tgt_m)), (4.5, tup(home))])
             hands = {"L": {"p": p, "y": (-0.2, -0.7, -1), "palm": (-0.2, 0.1, -1),
-                           "curl": keys(t, [(0, 0.3), (1.1, 0.1), (1.3, 0.8), (2.8, 0.8), (3.1, 0.3), (4.5, 0.3)])}}
+                           "g": keys(t, [(0, G["flat"]), (1.1, G["flat"]), (1.3, G["pinch"]), (2.8, G["pinch"]), (3.1, G["flat"]),
+                                         (3.8, G["flat"]), (4.5, G["flat"])])}}
             r_on = keys(t, [(0, 1), (0.5, 1), (1.2, 0), (2.4, 0), (2.9, 1), (4.5, 1)])
             hands["R"] = blend_hand(hang_hand("R"), {"p": tup(tgt_m + V(-0.07, 0.0, 0.0)), "y": (-0.2, -1, -0.5),
-                                                      "palm": (0, 0, -1), "curl": 0.4}, r_on)
+                                                      "palm": (0, 0, -1), "grip": "flat"}, r_on)
             look = keys(t, [(0, tup(tgt_m)), (0.7, tup(Bp)), (1.6, tup(Bp)), (2.3, tup(tgt_m)), (4.5, tup(tgt_m))])
             contacts = {}
             if 1.2 <= t <= 1.35:
@@ -623,7 +647,8 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             grip = cen + V(0, 0, fwt * 0.5) + lat * (fr + 0.005) + fwd * 0.02
             p = grip + lat * rel + V(0, 0, rel * 0.6)
             p = p.lerp(V(sg * 0.17, yl + fr * 0.55, h + 0.03), nb)
-            hands[s] = {"p": p, "y": tup(-lat * 0.4 + V(0, 0, -1)), "palm": tup(-lat), "curl": 0.85 if rel < 0.02 else 0.3,
+            hands[s] = {"p": p, "y": tup(-lat * 0.4 + V(0, 0, -1)), "palm": tup(-lat),
+                        "g": tuple(a + (b - a) * min(1.0, rel / 0.12) for a, b in zip(G["hook"], G["relaxed"])),
                         "pole": (sg * 0.6, 0.4, -0.5)}
             if held and rel < 0.001:
                 contacts[s] = C("flywheel rim (held)", grip)
@@ -661,9 +686,9 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                 M = place_on(sockets, "tip", at, Rz(phi + 90))
                 head = pt(M, sockets["grip_head"])
                 crank = pt(M, sockets["grip_crank"])
-                hands = {"L": {"p": head, "y": (0.1, -1, -0.4), "palm": (0, 0, -1), "curl": 0.55},
+                hands = {"L": {"p": head, "y": (0.1, -1, -0.4), "palm": (0, 0, -1), "grip": "power"},
                          "R": {"p": crank, "y": tup(V(0.25, -1, 0) - (crank - at).normalized() * 0.3), "z": (0, 0, 1),
-                               "curl": 0.85, "pole": (-0.9, 0.5, -0.3)}}
+                               "grip": "power", "pole": (-0.9, 0.5, -0.3)}}
             else:
                 turns = 3.0
                 phi = -360.0 * turns * prog
@@ -673,14 +698,14 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                 loc = shaft + (Matrix.Rotation(math.radians(phi), 3, "Y") @ (gc - shaft))
                 crank = pt(M, loc)
                 head = pt(M, sockets["grip_head"])
-                hands = {"L": {"p": head, "y": (-1, -0.2, -0.5), "palm": (0, 0, -1), "curl": 0.7},
-                         "R": {"p": crank, "y": (0.6, -0.8, -0.2), "palm": (0.2, 0, -1), "curl": 0.85,
+                hands = {"L": {"p": head, "y": (-1, -0.2, -0.5), "palm": (0, 0, -1), "grip": "power"},
+                         "R": {"p": crank, "y": (0.6, -0.8, -0.2), "palm": (0.2, 0, -1), "grip": "power",
                                "pole": (-0.9, 0.6, -0.3)}}
             contacts = {"L": C("tool head grip", head), "R": C("tool crank grip", crank)}
             if seated:
                 contacts["tip"] = C("%s head at %.1f deg (tool tip)" % (kind, th_a), F)
             return dict(hands=hands, feet=work_feet, look=tup(F), prop=M, contacts=contacts,
-                        pelvis=(0.006 * math.sin(math.radians(phi)), 0, 0), twist=2.0 * math.cos(math.radians(phi)),
+                        pelvis=(0.006 * math.sin(math.radians(phi)), 0, 0), twist=2.0 * math.cos(math.radians(phi)) - 10.0,  # left shoulder turned in over the tool head
                         shift=0.01 * math.sin(2 * math.pi * t / (2 * Tf)))
         return fn, 2 * Tf
 
@@ -706,7 +731,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         psi = keys(t, [(0, 0), (0.35, 0), (0.85, -38), (0.95, -38), (1.1, 0), (1.6, -38), (2.0, 0)])
         M = place_on(ws, "tip", F + V(0, 0, up - 0.006), Rz(-90 + psi))
         g = pt(M, ws["grip"])
-        hands = {"R": {"p": g, "y": (1, -0.2, -0.6), "palm": (0, 0, -1), "curl": 0.8}, "L": steady(300.0)}
+        hands = {"R": {"p": g, "y": (1, -0.2, -0.6), "palm": (0, 0, -1), "grip": "power"}, "L": steady(300.0)}
         contacts = {"R": C("wrench grip", g), "L": C("flywheel rim (steady)", steady(300.0)["p"])}
         return dict(hands=hands, feet=work_feet, look=tup(F), prop=M, contacts=contacts)
     clips.append(Clip("fasten.wrench." + hk, "fasten.wrench", 2.0, True, wrench, line=hk, prop="prop.tool.wrench",
@@ -723,8 +748,8 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         R = Rz(-90) @ Ry(25) @ Rx(roll)
         M = place_on(ps_, "tip", F + V(0, pull * 0.5, 0.01 + pull * 0.3), R)
         g = pt(M, ps_["grip"])
-        hands = {"R": {"p": g, "y": (0.8, -0.3, -0.5), "palm": (0, 0.2, -1), "curl": 0.85},
-                 "L": {"p": F + V(0.06, 0.02, 0.02), "y": (-0.6, -0.8, -0.5), "palm": (0.2, 0, -1), "curl": 0.75}}
+        hands = {"R": {"p": g, "y": (0.8, -0.3, -0.5), "palm": (0, 0.2, -1), "grip": "power"},
+                 "L": {"p": F + V(0.06, 0.02, 0.02), "y": (-0.6, -0.8, -0.5), "palm": (0.2, 0, -1), "grip": "pinch"}}
         return dict(hands=hands, feet=work_feet, look=tup(F), prop=M, contacts={"R": C("pliers grip", g)})
     clips.append(Clip("fasten.lockwire." + hk, "fasten.lockwire", 2.4, True, lockwire, line=hk, prop="prop.tool.pliers",
                       events=[(1.9, "wire.cut")], key_times=[1.0],
@@ -739,8 +764,8 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         hub = V(0, yl, h + F_["face_top"] + up)
         M = place_on(gg, "centre", hub, Rz(90 + psi))
         g = pt(M, gg["grip"])
-        hands = {"R": {"p": g, "y": (0.7, -0.7, -0.6), "palm": (0, 0, -1), "curl": 0.7},
-                 "L": {"p": tup(rim(310)), "y": (0.3, -1, -0.4), "palm": (0, 0, -1), "curl": 0.35}}
+        hands = {"R": {"p": g, "y": (0.7, -0.7, -0.6), "palm": (0, 0, -1), "grip": "power"},
+                 "L": {"p": tup(rim(310)), "y": (0.3, -1, -0.4), "palm": (0, 0, -1), "grip": "flat"}}
         return dict(hands=hands, feet=work_feet, look=tup(hub), prop=M, contacts={"R": C("gauge grip", g), "L": C("flywheel rim", rim(310))})
     clips.append(Clip("inspect.gauge." + hk, "inspect.gauge", 4.0, True, gauge, line=hk, prop="prop.tool.gauge_clamp", key_times=[1.5],
                       notes="clamp-height gauge on the hub swept a quarter turn (operation dropped from the scored model, D009 b)"))
@@ -750,8 +775,8 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         d = keys(t, [(0, 0.0), (0.2, 0.0), (0.85, 0.30), (1.2, 0.0)])
         on = keys(t, [(0, 0.03), (0.2, 0.0), (0.85, 0.0), (1.0, 0.04), (1.2, 0.03)])
         pL, pR = rim(250) + V(-d, 0, on), rim(210) + V(-d, 0, on)
-        hands = {"L": {"p": pL, "y": (-0.5, -0.7, -0.5), "palm": (-0.6, 0, -0.8), "curl": 0.3},
-                 "R": {"p": pR, "y": (-0.3, -0.9, -0.5), "palm": (-0.5, 0, -0.8), "curl": 0.3}}
+        hands = {"L": {"p": pL, "y": (-0.5, -0.7, -0.5), "palm": (-0.6, 0, -0.8), "grip": "flat"},
+                 "R": {"p": pR, "y": (-0.3, -0.9, -0.5), "palm": (-0.5, 0, -0.8), "grip": "flat"}}
         contacts = {"L": C("flywheel rim (moving with it)", pL), "R": C("flywheel rim (moving with it)", pR)} if on < 0.001 else {}
         return dict(hands=hands, feet=work_feet, pelvis=(-0.4 * d, -0.05 * d / 0.3, 0), pelvis_rot=(-6 * d / 0.3, 0, 0),
                     look=tup(V(-0.4, yl, h)), twist=-8 * d / 0.3, contacts=contacts, shift=-0.05 * d / 0.3, crouch=0.04 * d / 0.3)
@@ -765,8 +790,8 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         b = 285 + 18 * math.sin(w + 2.0)
         pL = rim(b, 0.012 * max(0, math.sin(3 * w)))
         pR = rim(a, 0.012 * max(0, math.sin(3 * w + 1.5)))
-        hands = {"L": {"p": pL, "y": (0.2, -1, -0.6), "palm": (0, 0, -1), "curl": 0.5},
-                 "R": {"p": pR, "y": (-0.2, -1, -0.6), "palm": (0, 0, -1), "curl": 0.5}}
+        hands = {"L": {"p": pL, "y": (0.2, -1, -0.6), "palm": (0, 0, -1), "grip": "flat"},
+                 "R": {"p": pR, "y": (-0.2, -1, -0.6), "palm": (0, 0, -1), "grip": "relaxed"}}
         return dict(hands=hands, feet=work_feet, look=(0, yl, h), head_yaw_add=5 * math.sin(w),
                     contacts={"L": C("flywheel face", rim(b)), "R": C("flywheel face", rim(a))} if math.sin(3 * w) <= 0 and math.sin(3 * w + 1.5) <= 0 else {})
     clips.append(Clip("work.generic." + hk, "work.generic", 4.0, True, generic, line=hk, key_times=[],

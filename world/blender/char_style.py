@@ -44,8 +44,14 @@ OUTFITS = [
          note="R001 left and far right: dark work jacket"),
     dict(id="waistcoat_rolled", weight=0.16, pieces=["waistcoat", "cuff_roll"], shirt="light", rolled=True,
          note="R001/R053: shirt and waistcoat, sleeves rolled, no apron"),
+    dict(id="shirt_braces", weight=0.12, pieces=["braces", "cuff_roll"], shirt="light", rolled=True,
+         note="shirt sleeves rolled, high-waisted trousers held by braces, no apron or waistcoat (estimate: "
+              "the period norm for men in shirt sleeves; braces are not distinct in R001/R003 at their scale)"),
 ]
-HEADWEAR = [("cap_flat", 0.63), ("cap_knit", 0.07), ("hat_bowler", 0.11), ("none", 0.19)]
+# the flat cap worn level, pulled down to the brows, or pushed back (R001 shows all three);
+# a few bowlers (R053 foremen and older men); some bareheaded
+HEADWEAR = [("cap_flat", 0.38), ("cap_flat_low", 0.14), ("cap_flat_back", 0.11), ("cap_knit", 0.07),
+            ("hat_bowler", 0.11), ("none", 0.19)]
 MOUSTACHE_P = 0.45
 
 BODY_IDS = ["b1", "b2", "b3", "b4", "b5"]
@@ -104,7 +110,7 @@ def decode(worker_id):
     jacket = pick(unit(worker_id, "jacket"), JACKET)
     waistcoat = pick(unit(worker_id, "waistcoat"), WAISTCOAT)
     capc = pick(unit(worker_id, "capColour"), {"cap_flat": CAP, "cap_knit": KNIT, "hat_bowler": BOWLER,
-                                                 "none": CAP}[head])
+                                                 "cap_flat_low": CAP, "cap_flat_back": CAP, "none": CAP}[head])
     must = unit(worker_id, "moustache") < MOUSTACHE_P
     torso = jacket if o["shirt"] == "jacket" else shirt
     colours = {
@@ -152,7 +158,7 @@ def tables():
                       bowler=BOWLER, boots=BOOTS, eyes=EYES),
         rules=["shirt palette: shirtStripe if outfit.shirt == 'stripe' else shirtLight",
                "trousers palette: denim if outfit == 'overalls' else trousers",
-               "capColour palette by headwear: cap_flat->cap, cap_knit->knit, hat_bowler->bowler, none->cap (unused)",
+               "capColour palette by headwear: cap_flat, cap_flat_low, cap_flat_back->cap, cap_knit->knit, hat_bowler->bowler, none->cap (unused)",
                "torso colour = jacket if outfit.shirt == 'jacket' else shirt",
                "forearm_lower = skin if outfit.rolled else torso colour",
                "cap_band = #121110 for hat_bowler, else capColour; overall_bib = trousers; moustache = hair",

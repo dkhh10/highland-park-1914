@@ -58,7 +58,7 @@
    }
   }
  },
- "worst_m": 0.0106,
+ "worst_m": 0.005,
  "rows": [
   {
    "clip": "fasten.brace.bolt.h27",
@@ -225,7 +225,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 10.0
+   "maxLean_deg": 20.2
   },
   {
    "clip": "fasten.brace.bolt.h27",
@@ -392,7 +392,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 10.0
+   "maxLean_deg": 20.2
   },
   {
    "clip": "fasten.brace.bolt.h27",
@@ -509,7 +509,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 10.0
+   "maxLean_deg": 20.2
   },
   {
    "clip": "fasten.brace.bolt.h27",
@@ -576,13 +576,13 @@
      ]
     ]
    ],
-   "maxLean_deg": 10.0
+   "maxLean_deg": 20.2
   },
   {
    "clip": "fasten.brace.bolt.h35",
    "hand": "L",
    "target": "tool head grip",
-   "worst_m": 0.0,
+   "worst_m": 0.005,
    "frames": 1805,
    "bodies": [
     "b1",
@@ -743,7 +743,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 34.0
+   "maxLean_deg": 16.4
   },
   {
    "clip": "fasten.brace.bolt.h35",
@@ -910,7 +910,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 34.0
+   "maxLean_deg": 16.4
   },
   {
    "clip": "fasten.brace.bolt.h35",
@@ -1027,7 +1027,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 34.0
+   "maxLean_deg": 15.2
   },
   {
    "clip": "fasten.brace.bolt.h35",
@@ -1094,7 +1094,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 34.0
+   "maxLean_deg": 16.1
   },
   {
    "clip": "fasten.brace.screw.h27",
@@ -1261,7 +1261,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 6.0
+   "maxLean_deg": 19.9
   },
   {
    "clip": "fasten.brace.screw.h27",
@@ -1428,7 +1428,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 6.0
+   "maxLean_deg": 19.9
   },
   {
    "clip": "fasten.brace.screw.h27",
@@ -1545,7 +1545,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 0.0
+   "maxLean_deg": 15.3
   },
   {
    "clip": "fasten.brace.screw.h27",
@@ -1612,7 +1612,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 6.0
+   "maxLean_deg": 19.9
   },
   {
    "clip": "fasten.brace.screw.h35",
@@ -1779,7 +1779,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 32.0
+   "maxLean_deg": 14.5
   },
   {
    "clip": "fasten.brace.screw.h35",
@@ -1946,7 +1946,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 32.0
+   "maxLean_deg": 14.5
   },
   {
    "clip": "fasten.brace.screw.h35",
@@ -2063,7 +2063,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 26.0
+   "maxLean_deg": 13.7
   },
   {
    "clip": "fasten.brace.screw.h35",
@@ -2130,7 +2130,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 32.0
+   "maxLean_deg": 13.1
   },
   {
    "clip": "fasten.geared_driver.bolt.h27",
@@ -2297,7 +2297,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 10.0
+   "maxLean_deg": 20.1
   },
   {
    "clip": "fasten.geared_driver.bolt.h27",
@@ -2464,7 +2464,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 10.0
+   "maxLean_deg": 20.1
   },
   {
    "clip": "fasten.geared_driver.bolt.h27",
@@ -2581,7 +2581,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 10.0
+   "maxLean_deg": 19.8
   },
   {
    "clip": "fasten.geared_driver.bolt.h27",
@@ -2648,7 +2648,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 10.0
+   "maxLean_deg": 20.1
   },
   {
    "clip": "fasten.geared_driver.bolt.h35",
@@ -2815,7 +2815,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 42.0
+   "maxLean_deg": 15.5
   },
   {
    "clip": "fasten.geared_driver.bolt.h35",
@@ -2982,7 +2982,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 42.0
+   "maxLean_deg": 15.5
   },
   {
    "clip": "fasten.geared_driver.bolt.h35",
@@ -3099,7 +3099,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 40.0
+   "maxLean_deg": 15.2
   },
   {
    "clip": "fasten.geared_driver.bolt.h35",
@@ -3166,7 +3166,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 42.0
+   "maxLean_deg": 15.5
   },
   {
    "clip": "fasten.geared_driver.screw.h27",
@@ -3333,7 +3333,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 0.0
+   "maxLean_deg": 16.0
   },
   {
    "clip": "fasten.geared_driver.screw.h27",
@@ -3500,7 +3500,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 0.0
+   "maxLean_deg": 16.0
   },
   {
    "clip": "fasten.geared_driver.screw.h27",
@@ -3617,7 +3617,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 0.0
+   "maxLean_deg": 15.5
   },
   {
    "clip": "fasten.geared_driver.screw.h27",
@@ -3684,7 +3684,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 0.0
+   "maxLean_deg": 16.0
   },
   {
    "clip": "fasten.geared_driver.screw.h35",
@@ -3851,7 +3851,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 30.0
+   "maxLean_deg": 13.0
   },
   {
    "clip": "fasten.geared_driver.screw.h35",
@@ -4018,7 +4018,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 30.0
+   "maxLean_deg": 13.0
   },
   {
    "clip": "fasten.geared_driver.screw.h35",
@@ -4135,7 +4135,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 29.8
+   "maxLean_deg": 12.8
   },
   {
    "clip": "fasten.geared_driver.screw.h35",
@@ -4202,7 +4202,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 26.1
+   "maxLean_deg": 13.0
   },
   {
    "clip": "fasten.lockwire.h27",
@@ -4269,7 +4269,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 36.0
+   "maxLean_deg": 22.5
   },
   {
    "clip": "fasten.lockwire.h35",
@@ -4336,7 +4336,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 16.0
+   "maxLean_deg": 13.2
   },
   {
    "clip": "fasten.wrench.h27",
@@ -4453,7 +4453,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 48.0
+   "maxLean_deg": 32.0
   },
   {
    "clip": "fasten.wrench.h27",
@@ -4570,7 +4570,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 48.0
+   "maxLean_deg": 32.0
   },
   {
    "clip": "fasten.wrench.h35",
@@ -4687,7 +4687,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 22.0
+   "maxLean_deg": 13.2
   },
   {
    "clip": "fasten.wrench.h35",
@@ -4804,7 +4804,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 22.0
+   "maxLean_deg": 13.2
   },
   {
    "clip": "inspect.gauge.h27",
@@ -4871,7 +4871,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 46.0
+   "maxLean_deg": 32.0
   },
   {
    "clip": "inspect.gauge.h27",
@@ -4938,7 +4938,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 46.0
+   "maxLean_deg": 32.0
   },
   {
    "clip": "inspect.gauge.h35",
@@ -5005,7 +5005,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 38.0
+   "maxLean_deg": 21.8
   },
   {
    "clip": "inspect.gauge.h35",
@@ -5072,7 +5072,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 38.0
+   "maxLean_deg": 21.8
   },
   {
    "clip": "place.heavy_part.load.h27",
@@ -5189,7 +5189,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 80.0
+   "maxLean_deg": 26.5
   },
   {
    "clip": "place.heavy_part.load.h27",
@@ -5306,7 +5306,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 80.0
+   "maxLean_deg": 26.5
   },
   {
    "clip": "place.heavy_part.load.h35",
@@ -5423,7 +5423,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 80.0
+   "maxLean_deg": 35.0
   },
   {
    "clip": "place.heavy_part.load.h35",
@@ -5540,7 +5540,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 80.0
+   "maxLean_deg": 35.0
   },
   {
    "clip": "place.heavy_part.unload.h27",
@@ -5657,7 +5657,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 80.0
+   "maxLean_deg": 38.5
   },
   {
    "clip": "place.heavy_part.unload.h27",
@@ -5774,7 +5774,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 80.0
+   "maxLean_deg": 38.5
   },
   {
    "clip": "place.heavy_part.unload.h35",
@@ -5891,7 +5891,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 80.0
+   "maxLean_deg": 38.5
   },
   {
    "clip": "place.heavy_part.unload.h35",
@@ -6008,7 +6008,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 80.0
+   "maxLean_deg": 38.5
   },
   {
    "clip": "place.small_part.h27",
@@ -6225,13 +6225,13 @@
      ]
     ]
    ],
-   "maxLean_deg": 80.0
+   "maxLean_deg": 45.8
   },
   {
    "clip": "place.small_part.h27",
    "hand": "R",
    "target": "parts trough",
-   "worst_m": 0.0106,
+   "worst_m": 0.0,
    "frames": 30,
    "bodies": [
     "b1",
@@ -6274,7 +6274,7 @@
     [
      "b4",
      1.567,
-     0.0106,
+     0.0,
      [
       0.0,
       -0.788,
@@ -6292,7 +6292,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 80.0
+   "maxLean_deg": 45.8
   },
   {
    "clip": "place.small_part.h27",
@@ -6409,7 +6409,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 44.0
+   "maxLean_deg": 32.0
   },
   {
    "clip": "place.small_part.h35",
@@ -6626,7 +6626,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 14.0
+   "maxLean_deg": 12.4
   },
   {
    "clip": "place.small_part.h35",
@@ -6743,7 +6743,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 4.4
+   "maxLean_deg": 9.1
   },
   {
    "clip": "place.small_part.h35",
@@ -6860,7 +6860,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 14.0
+   "maxLean_deg": 12.4
   },
   {
    "clip": "place.small_part.magnet.h27",
@@ -6977,7 +6977,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 43.4
+   "maxLean_deg": 30.6
   },
   {
    "clip": "place.small_part.magnet.h27",
@@ -7094,7 +7094,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 55.6
+   "maxLean_deg": 21.9
   },
   {
    "clip": "place.small_part.magnet.h27",
@@ -7211,7 +7211,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 43.4
+   "maxLean_deg": 30.6
   },
   {
    "clip": "place.small_part.magnet.h35",
@@ -7328,7 +7328,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 47.0
+   "maxLean_deg": 9.5
   },
   {
    "clip": "place.small_part.magnet.h35",
@@ -7445,7 +7445,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 29.5
+   "maxLean_deg": 14.0
   },
   {
    "clip": "place.small_part.magnet.h35",
@@ -7562,7 +7562,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 29.5
+   "maxLean_deg": 14.0
   },
   {
    "clip": "push.slide.h27",
@@ -7629,7 +7629,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 52.0
+   "maxLean_deg": 32.0
   },
   {
    "clip": "push.slide.h27",
@@ -7696,7 +7696,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 52.0
+   "maxLean_deg": 32.0
   },
   {
    "clip": "push.slide.h35",
@@ -7763,7 +7763,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 26.0
+   "maxLean_deg": 14.4
   },
   {
    "clip": "push.slide.h35",
@@ -7830,7 +7830,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 26.0
+   "maxLean_deg": 14.4
   },
   {
    "clip": "wait.h27",
@@ -7947,7 +7947,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 50.0
+   "maxLean_deg": 32.0
   },
   {
    "clip": "wait.h27",
@@ -8064,7 +8064,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 50.0
+   "maxLean_deg": 32.0
   },
   {
    "clip": "wait.h35",
@@ -8181,7 +8181,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 26.0
+   "maxLean_deg": 14.1
   },
   {
    "clip": "wait.h35",
@@ -8298,7 +8298,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 26.0
+   "maxLean_deg": 14.1
   },
   {
    "clip": "work.generic.h27",
@@ -8314,7 +8314,7 @@
     "b5"
    ],
    "key": [],
-   "maxLean_deg": 50.0
+   "maxLean_deg": 32.0
   },
   {
    "clip": "work.generic.h27",
@@ -8330,7 +8330,7 @@
     "b5"
    ],
    "key": [],
-   "maxLean_deg": 50.0
+   "maxLean_deg": 32.0
   },
   {
    "clip": "work.generic.h35",
@@ -8346,7 +8346,7 @@
     "b5"
    ],
    "key": [],
-   "maxLean_deg": 20.0
+   "maxLean_deg": 13.5
   },
   {
    "clip": "work.generic.h35",
@@ -8362,7 +8362,7 @@
     "b5"
    ],
    "key": [],
-   "maxLean_deg": 20.0
+   "maxLean_deg": 13.5
   }
  ]
 }

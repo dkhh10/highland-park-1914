@@ -28,6 +28,9 @@ import char_rig as cr  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 FAIL = []
+# cloth penetration budget, vertices more than 2 mm inside per posed frame (all clips, five bodies):
+# 2026-12-09 measured 27.3 (35,806 over 1,312 frames; before the cloth pass 125); a regression guard
+PEN_BUDGET = 32.0
 
 
 def check_glb(bid, ctx):
@@ -157,8 +160,208 @@ def check_grips(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), fps=30):
     return out
 
 
+def _angle(a, b):
+    a, b = Vector(a), Vector(b)
+    if a.length < 1e-9 or b.length < 1e-9:
+        return 0.0
+    return math.degrees(a.angle(b))
+
+
+def posture_metrics(sk, sol, P):
+    """Torso lean (deg from vertical, pelvis joint -> neck joint), face-down angle (deg below the
+    horizontal of the head's forward axis), neck flexion relative to the chest (deg), and the
+    interior elbow angles (deg, 180 = straight)."""
+    hip = P["hips"].translation
+    neck = P["neck"].translation
+    lean = _angle(neck - hip, (0, 0, 1))
+    fwd = P["head"].col[2].xyz.normalized()
+    face_down = math.degrees(math.asin(max(-1.0, min(1.0, -fwd.z))))
+    neck_flex = _angle(P["head"].col[1].xyz, P["chest"].col[1].xyz)
+    elbows = {}
+    for s in "LR":
+        S = P["upperarm_" + s].translation
+        E = P["forearm_" + s].translation
+        W = P["hand_" + s].translation
+        elbows[s] = _angle(S - E, W - E)
+    return lean, face_down, neck_flex, elbows
+
+
+def check_posture(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), fps=15):
+    """Maximum torso lean, face-down angle and neck flexion per clip over all bodies, and the
+    elbow angle while a hand is on a contact (median and minimum extension)."""
+    out = {}
+    for bid in bodies:
+        sk = cr.Skeleton(cr.BODY_TYPES[bid])
+        sol = cr.Solver(sk)
+        for c in cc.make_clips(sk, ctx):
+            ts, poses, _, _ = cb.sample(sk, sol, c, fps)
+            r = out.setdefault(c.name, {"clip": c.name, "maxLean_deg": 0.0, "meanLean_deg": [], "maxFaceDown_deg": -90.0,
+                                        "maxNeckFlex_deg": 0.0, "elbowAtContact_deg": [], "worstBody": None})
+            for t, P in zip(ts, poses):
+                lean, fd, nf, el = posture_metrics(sk, sol, P)
+                if lean > r["maxLean_deg"]:
+                    r["maxLean_deg"], r["worstBody"] = lean, "%s t=%.2f" % (bid, t)
+                r["meanLean_deg"].append(lean)
+                r["maxFaceDown_deg"] = max(r["maxFaceDown_deg"], fd)
+                r["maxNeckFlex_deg"] = max(r["maxNeckFlex_deg"], nf)
+                for who in (c.fn(t).get("contacts") or {}):
+                    if who in "LR":
+                        r["elbowAtContact_deg"].append(el[who])
+    rows = []
+    for r in out.values():
+        e = sorted(r["elbowAtContact_deg"])
+        rows.append({"clip": r["clip"], "maxLean_deg": round(r["maxLean_deg"], 1),
+                     "meanLean_deg": round(float(np.mean(r["meanLean_deg"])), 1), "worst": r["worstBody"],
+                     "maxFaceDown_deg": round(r["maxFaceDown_deg"], 1), "maxNeckFlex_deg": round(r["maxNeckFlex_deg"], 1),
+                     "elbowAtContact_median_deg": round(e[len(e) // 2], 1) if e else None,
+                     "elbowAtContact_max_deg": round(e[-1], 1) if e else None})
+    rows.sort(key=lambda r: r["clip"])
+    for r in rows:
+        print("%-36s lean max %5.1f mean %5.1f  face-down %5.1f  neck %5.1f  elbow@contact med %s max %s  (%s)" % (
+            r["clip"], r["maxLean_deg"], r["meanLean_deg"], r["maxFaceDown_deg"], r["maxNeckFlex_deg"],
+            r["elbowAtContact_median_deg"], r["elbowAtContact_max_deg"], r["worst"]))
+    return rows
+
+
+def _pose_frames(sk, sol, c, fps=15, n_even=6):
+    """Extreme frames of a clip: key times, the frame of deepest lean, and n_even spread frames."""
+    ts, poses, _, lean = cb.sample(sk, sol, c, fps)
+    idx = set(int(round(i * (len(ts) - 1) / max(1, n_even - 1))) for i in range(n_even))
+    idx.add(int(np.argmax(lean)))
+    for k in c.key_times:
+        idx.add(min(range(len(ts)), key=lambda i: abs(ts[i] - k)))
+    return [(ts[i], poses[i]) for i in sorted(idx)]
+
+
+def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=0.002):
+    """Cloth penetration at the extreme frames of every clip: a vertex of a clothing piece that lies
+    more than `inside` metres under the posed body surface (nearest body triangle, its normal),
+    and apron vertices under a waistcoat worn with it. Returns (total count, rows)."""
+    from mathutils.bvhtree import BVHTree
+    rows = {}
+    total = 0
+    frames_checked = 0
+    for bid in bodies:
+        sk = cr.Skeleton(cr.BODY_TYPES[bid])
+        sol = cr.Solver(sk)
+        arr = cr.body_arrays(sk, lod)
+        P_ = arr["PIECE"]
+        F = arr["F"]
+        body_f = F[(P_[F] == cr.PC["body"]).all(axis=1)]
+        wc_f = F[(P_[F] == cr.PC["waistcoat"]).all(axis=1)]
+        test = {}
+        for name in ("apron_long", "apron_half", "waistcoat", "overall_bib", "jacket_hem", "cuff_roll") + \
+                tuple(p for p in ("braces",) if p in cr.PC):
+            test[name] = np.where(P_ == cr.PC[name])[0]
+        for c in cc.make_clips(sk, ctx):
+            for t, P in _pose_frames(sk, sol, c):
+                S = cr.skin_matrices(sk, P)
+                X, _ = cr.lbs(arr, S)
+                frames_checked += 1
+                bvh = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in body_f])
+                bvh_w = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in wc_f]) if len(wc_f) else None
+                checks = [(n, idx, bvh) for n, idx in test.items()]
+                if bvh_w is not None:
+                    checks.append(("apron_half/waistcoat", test["apron_half"], bvh_w))
+                for name, idx, tree in checks:
+                    bad = 0
+                    for i in idx:
+                        v = Vector(X[i])
+                        if tree is bvh:
+                            q, n, _, _ = tree.find_nearest(v)
+                            if q is not None and (v - q).dot(n) < -inside:
+                                bad += 1
+                            continue
+                        # layering: the waistcoat is a two-sided sheet, so its face normal is no
+                        # guide; compare heights above the body along the body normal, for apron
+                        # vertices that lie under the waistcoat (within 1 cm across the surface)
+                        qw, _, _, _ = tree.find_nearest(v, 0.06)
+                        qb, n, _, _ = bvh.find_nearest(v)
+                        if qw is None or qb is None:
+                            continue
+                        dv = qw - v
+                        if (dv - n * dv.dot(n)).length > 0.01:
+                            continue
+                        if (v - qb).dot(n) < (qw - qb).dot(n) - inside:
+                            bad += 1
+                    if bad:
+                        r = rows.setdefault((c.name, name), {"clip": c.name, "piece": name, "count": 0, "frames": 0,
+                                                             "worst": 0, "at": None})
+                        r["count"] += bad
+                        r["frames"] += 1
+                        if bad > r["worst"]:
+                            r["worst"], r["at"] = bad, "%s t=%.2f" % (bid, t)
+                        total += bad
+    out = sorted(rows.values(), key=lambda r: -r["count"])
+    by_piece = {}
+    for r in out:
+        by_piece[r["piece"]] = by_piece.get(r["piece"], 0) + r["count"]
+    print("penetration: %d piece vertex-frames more than %.0f mm inside, over %d posed frames (%s)" % (
+        total, inside * 1000, frames_checked, ", ".join("%s %d" % kv for kv in sorted(by_piece.items()))))
+    for r in out[:25]:
+        print("  %-36s %-22s %6d over %3d frames, worst %d at %s" % (r["clip"], r["piece"], r["count"], r["frames"], r["worst"], r["at"]))
+    return total, frames_checked, by_piece, out
+
+
+def check_footprint(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), fps=15):
+    """How far each clip's body reaches along the line (character X: + = his left, upstream for
+    right-flowing clips) over all frames, from the skinned far mesh; and each body's rest shoulder
+    width. Compared with the layout's man-to-man spacing by the caller."""
+    rows = {}
+    shoulders = {}
+    for bid in bodies:
+        sk = cr.Skeleton(cr.BODY_TYPES[bid])
+        sol = cr.Solver(sk)
+        arr = cr.body_arrays(sk, 2)
+        body = arr["PIECE"] == cr.PC["body"]
+        V0 = arr["V"][body]
+        zs = sk.bones["upperarm_L"][0].z
+        band = V0[np.abs(V0[:, 2] - zs) < 0.06]
+        shoulders[bid] = round(float(band[:, 0].max() - band[:, 0].min()), 3)
+        for c in cc.make_clips(sk, ctx):
+            ts, poses, _, _ = cb.sample(sk, sol, c, fps)
+            r = rows.setdefault(c.name, {"clip": c.name, "left_m": 0.0, "right_m": 0.0, "back_m": 0.0, "worst": {}})
+            for t, P in zip(ts, poses):
+                X, _ = cr.lbs(arr, cr.skin_matrices(sk, P))
+                Xb = X[body]
+                # torso and limbs above the knees: men pass knees and boots, not shoulders
+                Xb = Xb[Xb[:, 2] > 0.45]
+                lft, rgt, back = float(Xb[:, 0].max()), float(-Xb[:, 0].min()), float(Xb[:, 1].max())
+                if lft > r["left_m"]:
+                    r["left_m"], r["worst"]["left"] = lft, "%s t=%.2f" % (bid, t)
+                if rgt > r["right_m"]:
+                    r["right_m"], r["worst"]["right"] = rgt, "%s t=%.2f" % (bid, t)
+                r["back_m"] = max(r["back_m"], back)
+    out = []
+    for r in sorted(rows.values(), key=lambda r: r["clip"]):
+        r = dict(r, left_m=round(r["left_m"], 3), right_m=round(r["right_m"], 3), back_m=round(r["back_m"], 3))
+        out.append(r)
+        print("%-36s reach along the line: left %.3f m, right %.3f m; back %.3f m  %s" % (
+            r["clip"], r["left_m"], r["right_m"], r["back_m"], r["worst"]))
+    print("rest shoulder width (above-knee body, at shoulder height): %s" % shoulders)
+    return out, shoulders
+
+
 if __name__ == "__main__":
     ctx = cc.build_context()
+    if "--measure" in sys.argv:
+        # posture, penetration and footprint only (no glb round trip); writes renders/dev/char/measure_<tag>.json
+        tag = sys.argv[sys.argv.index("--measure") + 1] if len(sys.argv) > sys.argv.index("--measure") + 1 else "now"
+        bodies = tuple(sys.argv[sys.argv.index("--bodies") + 1].split(",")) if "--bodies" in sys.argv else \
+            ("b1", "b2", "b3", "b4", "b5")
+        res = {"bodies": bodies, "posture": check_posture(ctx, bodies)}
+        if "--no-pen" not in sys.argv:
+            tot, nfr, byp, rows = check_penetration(ctx, bodies)
+            res["penetration"] = {"total": tot, "frames": nfr, "byPiece": byp, "rows": rows[:60]}
+        if "--no-foot" not in sys.argv:
+            fp, sh = check_footprint(ctx, bodies)
+            res["footprint"] = {"clips": fp, "shoulders_m": sh}
+        if "--grips" in sys.argv:
+            check_grips(ctx, bodies)
+        os.makedirs(os.path.join(REPO, "renders", "dev", "char"), exist_ok=True)
+        with open(os.path.join(REPO, "renders", "dev", "char", "measure_%s.json" % tag), "w") as f:
+            json.dump(res, f, indent=1)
+        sys.exit(0)
     if "--reach-only" not in sys.argv:
         for bid in ("b1", "b4"):
             check_glb(bid, ctx)
@@ -167,6 +370,14 @@ if __name__ == "__main__":
         for c in cc.make_clips(cr.Skeleton(cr.BODY_TYPES["b1"]), ctx):
             pass
     rep = check_grips(ctx)
+    if "--reach-only" not in sys.argv:
+        # cloth: piece vertices more than 2 mm inside the posed body, over key, extreme and even frames
+        # of every clip and body; reported as a count, failing above a budget per posed frame
+        tot, nfr, byp, _ = check_penetration(ctx)
+        rate = tot / max(1, nfr)
+        print("penetration count %d over %d posed frames (%.1f per frame, budget %.0f)" % (tot, nfr, rate, PEN_BUDGET))
+        if rate > PEN_BUDGET:
+            FAIL.append("cloth penetration %.1f vertices per posed frame > %.0f" % (rate, PEN_BUDGET))
     if FAIL:
         print("FAIL:\n  " + "\n  ".join(FAIL))
         sys.exit(1)
