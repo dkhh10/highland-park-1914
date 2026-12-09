@@ -49,14 +49,18 @@ in archive.org full text `TaylorShopManagementGood`) gives no variability figure
 
 | # | Source | Value | Applicability | Rights / verification |
 |---|---|---|---|---|
-| 2.1 | ILO, *Introduction to Work Study* (ed. G. Kanawaty), 4th ed., Geneva 1992, chapter on allowances, "constant allowances" | Personal needs **5 %** (men) or 7 % (women), plus basic fatigue **4 %**, so **9 %** for men, added to basic time. Variable allowances (standing, abnormal posture, weights, light, atmosphere, monotony) come on top. Standing is commonly listed at 2 %; not verified in the ILO text. | Intended for any manual work under good conditions. The constant part applies to every job; the variable part needs job-specific judgement. | Copyrighted (ILO). Verified only through secondary reproductions (an Indian lecture note quoting "11 per cent. for women (7 per cent. for personal needs plus 4 per cent. basic fatigue allowance)", a Scribd summary "constant portion of basic fatigue allowance is 4 per cent", and an ergonomics paper table "Personal allowance 5 ILO guideline; Basic fatigue allowance 4 ILO guideline", Phatrabuddha 2018). **The ILO book itself and its page number were not read**; this must be checked before citing in `sources.md`. |
+| 2.1 | ILO, *Introduction to Work Study* (ed. G. Kanawaty), 4th (revised) ed., Geneva 1992, chapter on allowances (source **S155**) | Personal needs: the book gives a **range of 5 to 7 %** "applied by many enterprises", with **no split by sex** in this edition. Basic fatigue: a constant, "a common figure" **4 % of basic time**, adequate for seated light work in good conditions. So the constant allowance is **9 to 11 %** of basic time. Variable allowances come on top. The book's own worked example uses 5 % personal needs. Standing 2 % is not in the passages read. | Intended for any manual work under good conditions. The constant part applies to every job; the variable part needs job-specific judgement. Standing line work is slightly heavier than the seated light work the 4 % is written for. | Copyrighted (ILO); cited and paraphrased. **Verified 2026-12-09** in the archive.org search-inside text of the lending copy `introductiontowo0000unse_t8e5`, leaf 352 (printed page about 332, inferred from the index entry "relaxation allowances 331-333"; page image not seen) and leaves 396-397 (worked example). The "5 % men / 7 % women" reading in earlier notes came from secondary reproductions and may reflect an earlier edition; it is not in the 4th edition passage. |
 | 2.2 | Freivalds, A. and Niebel, B., *Niebel's Methods, Standards, and Work Design* (McGraw-Hill, various editions) | Reproduces the ILO recommended allowances as a table (a homework-site snippet calls it "Table 11.9 ILO Recommended Allowances", with constant personal and basic fatigue allowances). | Same values as 2.1; textbook standard in US industrial engineering. | Copyrighted; not read; edition and table number unverified. |
 | 2.3 | Barnes, R. M., *Motion and Time Study* | Commonly cited personal allowance of about 5 % for light work. | Same order as 2.1. | **Not verified in this run, do not cite** until it is read. |
 | 2.4 | Taylor, F. W., *Shop Management* (1903; reissued 1911), pp.48-49 of the archive.org edition | No general percentage. Taylor writes that "the most difficult elements to time and decide upon ... are the percentage of the day required for rest, and the time to allow for accidental or unavoidable delays", and later tells the time student to sum unit times "allowing the proper per cent. of rest" (p.166). | Period-correct; shows Taylor set rest per job and gave no general rule. | Public domain. Read in the djvu text, not the page image. |
 | 2.5 | Taylor, *The Principles of Scientific Management* (1911), ch. 2 | Pig-iron handlers carrying 92-lb pigs were under load about 42 % of the day and resting 58 %. For a half-pig of 46 lb, 58 % under load and 42 % rest. | Very heavy carrying; not applicable to chassis assembly (light to medium bench and line work). Listed only to exclude it. | Public domain; snippet of the marxists.org transcription. |
+| 2.6 | S001 (Arnold and Faurote 1915), whole OCR searched for fatigue, rest, rest period, allowance, stop-watch, time study | No allowance figure. p.106 (leaf 129): a foreman's stop-watch study of the piston-and-rod work found "4 hours out of the 9-hour day were spent in walking" (a reason for the 1914 re-arrangement, not an allowance). Fatigue and rest otherwise appear only in a safety context near p.419. | Confirms no Ford allowance practice is printed for 1913-14. | Public domain. Quote from the OCR, consistent with the page read in this run's photo work; the sentence itself not re-read on the image. |
 
-**Not found:** any allowance figure from Ford or Highland Park in 1913-14. S001 was not re-searched
-for this; it describes rest only through the shift schedule.
+**Not found:** any allowance figure from Ford or Highland Park in 1913-14. S001 was searched on
+2026-12-09 (2.6). Gilbreth, Barth and Merrick were not searched in this run; Taylor (2.4, 2.5) gives
+no general number. The ILO book also notes rest pauses of 10-15 minutes mid-morning and
+mid-afternoon as common practice (leaf 353, paraphrased); no such pause is documented for
+Highland Park in 1913-14.
 
 ## 3. Recommendations (reasons do not refer to any fit)
 
@@ -76,24 +80,29 @@ for this; it describes rest only through the shift schedule.
   argue for a higher value. Using one value for both states is simpler and follows the D003 (d)
   rule that worker parameters are generic.
 
-**Allowance: ILO constant allowance 9 % of basic time (men), so `allowance.share`
-= 0.09 / 1.09 = 0.083. Sensitivity at 11 % (constant plus standing 2 %, share 0.099) and 0 %.**
+**Allowance: ILO constant allowance at the low end, 9 % of basic time (personal 5 % plus basic
+fatigue 4 %, S155), so `allowance.share` = 0.09 / 1.09 = 0.083. Sensitivity at 11 % (top of
+the ILO personal range, share 0.099) and 0 %. Confidence: medium for the ILO figures as a
+modern standard; low for their fit to 1914 practice (no period figure exists).**
 - The ILO constant allowance is the international work-study standard and is meant to apply to
   all manual work regardless of job.
 - The chassis operation times are estimates of normal (basic) time, so the standard practice is
   to add exactly this allowance.
 - Variable allowances need job-by-job judgement that the project has no evidence for. Leaving
   them out keeps the value conservative and blind.
-- Women's 7 % does not apply: the 1914 chassis line workforce was male.
+- The low end of the personal range (5 %) matches the book's own worked example; the high end
+  (7 %) is the sensitivity case. (Earlier notes read 7 % as a women's figure; the 4th edition
+  text does not say so.)
 - Taylor (2.4) gives no general number, so there is no period-correct alternative.
-- **Condition:** the ILO percentages must be confirmed in the ILO book itself (page number) before
-  this goes into `docs/sources.md`. If that check fails, the fallback is 0 with the reason stated,
-  as D010 (d) allows.
+- **Condition met 2026-12-09:** the percentages were read in the ILO 4th edition text (S155 in
+  `docs/sources.md`). The printed page number (about 332) is inferred and should be checked on the
+  page image if the lending copy can be borrowed.
 
 ## 4. Open points
 
-- Verify 2.1 on the ILO text (any edition 1969-1992; constant allowances unchanged across
-  editions, to be confirmed) and record the page.
+- 2.1 verified on the 4th edition text (2026-12-09); printed page inferred. Whether the 1969 and
+  1979 editions split personal needs by sex is not checked.
+- Gilbreth, Barth and Merrick (pre-1920 allowance practice) not searched.
 - Read Knott and Sury (1987) and Dudley (1963) in the original if the library route is available.
   They would supply measured CVs and skew.
 - Sim engineer: a positively skewed variability distribution, such as a lognormal with the same
