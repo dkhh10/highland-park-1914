@@ -1,0 +1,53 @@
+{
+  "camera": "R006",
+  "pose": "170.6880,1.3106,-33.8328,-1.4831,0.4898",
+  "state": "B",
+  "seed": 1,
+  "tSec": 1800,
+  "mode": "photo1914",
+  "width": 1600,
+  "height": 2778,
+  "tier": "high",
+  "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+  "simNowMs": 1800000,
+  "stateHash": "584f32b7e7b9ead1",
+  "renderer": {
+    "drawCalls": 271,
+    "triangles": 3106381,
+    "backend": "webgpu",
+    "tier": "high"
+  },
+  "cameraState": {
+    "mode": "matched",
+    "position": [
+      170.688,
+      1.311,
+      -33.833
+    ],
+    "yaw": -1.4831,
+    "pitch": 0.4898,
+    "matchedId": "R006"
+  },
+  "units": 39,
+  "workers": 14,
+  "unitStages": {
+    "part.flywheel.screwsdown16": 15,
+    "part.flywheel.screwsdown12": 1,
+    "part.flywheel.clamps08": 4,
+    "part.flywheel.supports16": 3,
+    "part.flywheel.supports08": 2,
+    "part.flywheel.boltsdown16": 2,
+    "part.flywheel.boltsdown08": 1,
+    "part.flywheel.magnets16": 3,
+    "part.flywheel.magnets12": 2,
+    "part.flywheel.magnets08": 2,
+    "part.flywheel.magnets04": 2,
+    "part.flywheel.bare": 2
+  },
+  "gaps": [],
+  "assetErrors": [],
+  "pageErrors": [],
+  "pngSha256": "5bdbb96ca8f2971f290fc1d58aeba5bc7e1cb26172666e4ec8a69ace47667ce3",
+  "repeats": 1,
+  "identicalAcrossRepeats": true
+}

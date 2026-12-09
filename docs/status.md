@@ -67,23 +67,20 @@ from inside the session; read it from the session cost report.
 
 ## Latest scores
 
-Round 03 (`docs/qa/round-03.md`, scope: magneto line, sim only), next to round 02:
+Round 04 (`docs/qa/round-04.md`, magneto line; one-sided 1914 baseline per D010 b):
 
-| Check | Round 02 | Round 03 | Note |
-|---|---|---|---|
-| 1 Historical fit (average / lowest KPI) | 54.5 / 0 FAIL | 82.2 / 62.1 PASS | weak pass, see below |
-| 2 Holdout | judge only | judge only | |
-| 3 Causal plausibility | 85.7 FAIL | 100 PASS | browser parity measured in Chrome, seed 1 only |
-| 4 Visuals, 5 Interaction, 6 Performance | 0 | 0 | not built |
-| 7 Sourcing | 100 | 100 | 420 of 420; estimates 70.5 %; leakage 0 hits |
-| Overall (builders) | 40.0 | 47.0 | |
+| Check | R02 | R03 | R04 | Note |
+|---|---|---|---|---|
+| 1 Historical fit (average / lowest KPI) | 54.5 / 0 FAIL | 82.2 / 62.1 PASS | 77.0 / 55.1 PASS | fragile: CAL-04 on all three bounds; fails at pace 0.80; the March 1914 scores only test the pitch estimate; the six informative KPIs average 65.4 |
+| 3 Causal plausibility | 85.7 FAIL | 100 PASS | 100 PASS | parity in Chrome only |
+| 4 Visuals | 0 | 0 | 0 | preliminary rubric 1.70 of 5 (pass 3.5), fool rate 0 % |
+| 5 Interaction | 0 | 0 | 0 | not wired in; `check:ui` 11 of 13 (segments on old API; click on a worker) |
+| 6 Performance | 0 | 0 | 0 | not wired in; median 59.9 fps, 1 % low 13.6 under machine load (not trustworthy) |
+| 7 Sourcing | 100 | 100 | 100 | estimates 71.0 %; leakage 0 hits, 5 allowlisted |
+| Overall (builders) | 40.0 | 47.0 | 46.2 | |
 
-Why the check-1 pass is weak (D010): CAL-03 sits on all three bounds like CAL-02 (not
-converged); at neutral pace the fit would fail; the March 1914 scores of 100 only reflect
-the estimated 18 in pitch; with that pitch State B cannot reach its sourced output; A is
-+25 % and B is -17 % at the fitted pace. Round 03 was scored WITH both-sides working in
-1914; D010 (b) withdraws that as the baseline, so the next round will score lower.
-Slice 1 gate: not passed (checks 4 to 6).
+Both-sides sensitivity: State B 1,106 per shift against 1,044 one-sided; sourced 1,335.
+Slice 1 gate: not passed (checks 4, 5, 6).
 
 ## Handoff notes (state at suspension, 2026-12-09)
 
