@@ -1,0 +1,292 @@
+/**
+ * Generates world/layout/background_se.json, the background layer of decision D014: what the
+ * slice-1 photographs show around the magneto line (within about 80 ft), as NON-simulated
+ * placements of objects and illustrative background men. Deterministic; re-run after any change
+ * to the tables below, to plant.json, dressing_se.json, the magneto layouts or the manifest:
+ *     npx tsx world/tools/make_background.ts
+ *
+ * Rules (D014), enforced here and by world/test/background.test.ts:
+ *  - every asset entry, placement and man carries simulated: false and the photograph(s) it
+ *    comes from with a confidence; men also carry illustrative: true;
+ *  - nothing carries a station id, worker id, unit id or any other simulation link;
+ *  - State A and B variants only where the photographs differ (state "A" | "B" | "AB").
+ * Machines are put on the lower ends of the dressing's small belt drops (dressing_se.json
+ * rules.densePulleys), so every placed machine is driven by a belt from the line shaft; a belt
+ * whose machine would collide with a column, another belt, another machine or the line keeps its
+ * placeholder pulley (counted in the summary).
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expandDressing } from './dressing';
+import { expandEnvInstances, hash01, type Instance } from '../src/instances';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const J = (p: string) => JSON.parse(readFileSync(join(root, p), 'utf8'));
+const plant = J('world/layout/plant.json');
+const dressing = J('world/layout/dressing_se.json');
+const manifest = J('assets/manifest.json');
+const variants = J('assets/char/char.worker.variants.json');
+const anim = J('assets/char/char.worker.anim.json');
+const man = new Map<string, any>(manifest.assets.map((a: any) => [a.id, a]));
+
+type State = 'A' | 'B' | 'AB';
+type Conf = 'low' | 'low-medium' | 'medium';
+interface P { X: number; Y: number; Z: number }
+interface Placement { id: string; asset: string; at: P; rotZ: number; state: State; simulated: false; photo: string[]; confidence: Conf; group: string; note?: string }
+interface Man { id: string; at: P; rotZ: number; body: string; clip: string; state: State; simulated: false; illustrative: true; photo: string[]; confidence: Conf; group: string }
+interface Group { id: string; photo: string[]; confidence: Conf; state: State; what: string; why: string; period?: string }
+
+const r3 = (v: number) => Math.round(v * 1000) / 1000;
+const rot = (x: number, y: number, deg: number) => {
+  const a = (deg * Math.PI) / 180;
+  return { x: x * Math.cos(a) - y * Math.sin(a), y: x * Math.sin(a) + y * Math.cos(a) };
+};
+
+// ---- idle-safe clips (looping, not flow-dependent, from assets/char/char.worker.anim.json) ----
+const IDLE_SAFE = ['idle.stand', 'work.generic.h35', 'fasten.wrench.h35', 'place.small_part.h35', 'fasten.brace.screw.h35'];
+for (const c of IDLE_SAFE) {
+  const k = anim.clips[c];
+  if (!k || !k.loop || k.flowDependent) throw new Error(`clip ${c} is not idle-safe`);
+}
+const BENCH_CLIPS = ['work.generic.h35', 'fasten.wrench.h35', 'place.small_part.h35', 'fasten.brace.screw.h35'];
+const bodies: [string, number][] = variants.bodies;
+const pickBody = (u: number) => {
+  const tot = bodies.reduce((s, b) => s + b[1], 0);
+  let c = 0;
+  for (const [b, w] of bodies) if (u < (c += w / tot)) return b;
+  return bodies[bodies.length - 1][0];
+};
+
+// ---- obstacles ---------------------------------------------------------------------------
+interface Box { x0: number; x1: number; y0: number; y1: number; tag: string }
+const obstacles: Box[] = [];
+const hit = (b: Box, ignore?: string) => obstacles.find((o) => o.tag !== ignore && b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0);
+const env = expandEnvInstances(plant);
+for (const c of env.assets['env.shop.column'] ?? []) obstacles.push({ x0: c.X - 0.6, x1: c.X + 0.6, y0: c.Y - 0.6, y1: c.Y + 0.6, tag: 'column' });
+// the magneto line, its stations, troughs, skids, racks and trucks (both states): one envelope
+obstacles.push({ x0: 518, x1: 606.5, y0: 146.5, y1: 157.2, tag: 'line' });
+obstacles.push({ x0: 596, x1: 607, y0: 157.2, y1: 161, tag: 'line' });          // platform truck A/B
+const dress = expandDressing(plant, dressing);
+for (const p of dressing.placements) obstacles.push({ x0: p.at.X - 1.4, x1: p.at.X + 1.4, y0: p.at.Y - 1.4, y1: p.at.Y + 1.4, tag: 'dress' });
+obstacles.push({ x0: 505, x1: 545, y0: 158.4, y1: 160.6, tag: 'line2' });          // State A second line (dressing)
+// belt drops as thin strips from the shaft row to the belt end
+const belts: { X: number; Y: number; end: P; s: number; tag: string }[] = [];
+(dress.byState.AB['mach.shafting.belt_drop.d14'] ?? []).forEach((b: Instance, i: number) => {
+  const s = Math.abs(b.rotZ) < 1 ? 1 : -1;
+  const off = 2.0; // dressing_se.json dimensions.beltSmall.offset
+  const tag = `belt${i}`;
+  belts.push({ X: b.X, Y: b.Y, s, end: { X: b.X, Y: b.Y + s * off, Z: 4 }, tag });
+  obstacles.push({ x0: b.X - 0.4, x1: b.X + 0.4, y0: Math.min(b.Y, b.Y + s * off) - 0.3, y1: Math.max(b.Y, b.Y + s * off) + 0.3, tag });
+});
+const aisles = plant.departments.filter((d: any) => d.id.startsWith('bldg.shop.aisle'));
+const inAisle = (x: number, y: number) => aisles.some((d: any) => x >= d.footprint.X[0] && x <= d.footprint.X[1] && y >= d.footprint.Y[0] && y <= d.footprint.Y[1]);
+
+const fp = (asset: string, X: number, Y: number, rotZ: number, margin = 0.4): Box => {
+  const f = man.get(asset)?.footprint_ft as number[] | undefined;
+  let x0: number, x1: number, y0: number, y1: number;
+  if (f) [x0, x1, y0, y1] = f;
+  else {
+    const b = man.get(asset).bbox_m; // glTF metres: x = X, z = -Y
+    [x0, x1, y0, y1] = [b.min[0] / 0.3048, b.max[0] / 0.3048, -b.max[2] / 0.3048, -b.min[2] / 0.3048];
+  }
+  const cs = [rot(x0, y0, rotZ), rot(x1, y0, rotZ), rot(x0, y1, rotZ), rot(x1, y1, rotZ)];
+  return { x0: X + Math.min(...cs.map((c) => c.x)) - margin, x1: X + Math.max(...cs.map((c) => c.x)) + margin, y0: Y + Math.min(...cs.map((c) => c.y)) - margin, y1: Y + Math.max(...cs.map((c) => c.y)) + margin, tag: '' };
+};
+
+// ---- output ----------------------------------------------------------------------------
+const groups: Group[] = [];
+const placements: Placement[] = [];
+const men: Man[] = [];
+const skipped: string[] = [];
+const place = (g: Group, asset: string, X: number, Y: number, rotZ: number, Z = 0, opts: { check?: boolean; note?: string } = {}) => {
+  if (!man.has(asset)) throw new Error(`asset ${asset} not in manifest`);
+  const id = `bg.${g.id}.${String(placements.filter((p) => p.group === g.id).length + 1).padStart(2, '0')}`;
+  if (opts.check !== false) {
+    const b = { ...fp(asset, X, Y, rotZ), tag: id };
+    const o = hit(b);
+    if (o) {
+      skipped.push(`${id} ${asset} at (${r3(X)}, ${r3(Y)}) hits ${o.tag}`);
+      return null;
+    }
+    obstacles.push(b);
+  }
+  const p: Placement = { id, asset, at: { X: r3(X), Y: r3(Y), Z: r3(Z) }, rotZ: r3(rotZ), state: g.state, simulated: false, photo: g.photo, confidence: g.confidence, group: g.id, ...(opts.note ? { note: opts.note } : {}) };
+  placements.push(p);
+  return p;
+};
+const person = (g: Group, X: number, Y: number, rotZ: number, clip: string) => {
+  const id = `bg.man.${g.id}.${String(men.filter((m) => m.group === g.id).length + 1).padStart(2, '0')}`;
+  const u = hash01(...[...id].map((c) => c.charCodeAt(0)));
+  men.push({ id, at: { X: r3(X), Y: r3(Y), Z: 0 }, rotZ: r3(rotZ), body: pickBody(u), clip, state: g.state, simulated: false, illustrative: true, photo: g.photo, confidence: g.confidence, group: g.id });
+  obstacles.push({ x0: X - 0.9, x1: X + 0.9, y0: Y - 0.9, y1: Y + 0.9, tag: id });
+};
+const clipFor = (k: number, salt: number) => BENCH_CLIPS[Math.floor(hash01(k, salt, 3) * BENCH_CLIPS.length)];
+
+// A man with rotZ 0 faces plant -Y (the worker asset faces glTF +Z, world_scene.md §2/§8).
+const FACE_S = 0, FACE_N = 180, FACE_W = -90;
+
+// 1. Bench rows ------------------------------------------------------------------------------
+const BENCH_HALF_W = 2.0;     // 4-ft bench (S001 p.106)
+const STAND = 1.25;           // ankles to the bench edge for the h35 clips (anim.json lineHeights.h35 standOff 2 ft from the work line)
+const VISE_X = [-5, 0, 5];    // vises 60 in apart (S001 p.109): one man per vise
+const benchRow = (g: Group, asset: string, xs: number[], Y: number, perSideN: number[], perSideS: number[], wipBlocks = false) => {
+  xs.forEach((X, i) => {
+    if (!place(g, asset, X, Y, 0)) return;
+    if (wipBlocks) for (const dx of [-4.5, 0, 4.5]) place(g, 'prop.bg.wip.cylinder_block', X + dx, Y, hash01(i, dx, 5) < 0.5 ? 0 : 180, 35 / 12, { check: false });
+    VISE_X.slice(0, perSideN[i] ?? 0).forEach((dx, k) => person(g, X + dx + (k === 1 ? 0.6 : 0), Y + BENCH_HALF_W + STAND, FACE_S, clipFor(i * 10 + k, 1)));
+    VISE_X.slice(0, perSideS[i] ?? 0).forEach((dx, k) => person(g, X + dx - 0.8, Y - BENCH_HALF_W - STAND, FACE_N, clipFor(i * 10 + k, 2)));
+  });
+};
+// bench centres midway between the column lines (X = 483 + 19.846 n) so the 14-ft benches clear the columns
+const COLX = [...new Set((env.assets['env.shop.column'] ?? []).map((c: Instance) => r3(c.X)))].sort((a, b) => a - b);
+const mid = (a: number) => {
+  const i = COLX.findIndex((x) => x > a);
+  return (COLX[i - 1] + COLX[i]) / 2;
+};
+
+const gNorthBench: Group = { id: 'north_bench', photo: ['R001'], confidence: 'low', state: 'AB', what: 'bench row north of the magneto line, behind the tarpaulins, men at vises on both sides', why: 'R001 centre and left background: men at benches beyond the line facing the camera (a man with a moustache holding two rods), work on bench tops; bench type and size from S001 pp.106/109 (14 x 4 ft, vises 60 in) as in the same department (R110); row position estimated (between the tarpaulin line and the machine rows).' };
+groups.push(gNorthBench);
+benchRow(gNorthBench, 'prop.bg.bench_flat', [mid(530), mid(550), mid(570)], 167.5, [3, 3, 2], [2, 1, 1]);
+
+const gPiston: Group = { id: 'piston_bench', photo: ['R110', 'R111', 'R112', 'R003', 'R004'], confidence: 'low', state: 'AB', what: 'piston-and-rod assembling benches south of the line (motor assembly), men on both sides', why: 'R110-R112 show the piston-and-rod benches of "this same assembling department" (S001 p.111) with about 10 men per bench on both sides; R003 left and R004 left show men and dark mass south of the line. Bench positions in the department are not known (estimate: mid-bay row Y 131.5). Photographs are spring 1914; the same bench work is assumed in Sept 1913 (no State A photograph).' };
+groups.push(gPiston);
+benchRow(gPiston, 'prop.bg.bench_flat', [mid(530), mid(550), mid(570), mid(590)], 131.5, [3, 3, 3, 2], [3, 3, 2, 2]);
+
+const gMotor: Group = { id: 'motor_bench', photo: ['R113', 'R114', 'R115'], confidence: 'low', state: 'AB', what: 'motor benches with cylinder blocks further south (motor assembly)', why: 'R113-R115: men at flat-top or pipe-frame benches with cylinder blocks in a row. Position estimated (row Y 111.5, west of the R006 elevator); photographs are May 1914, the same bench work assumed for Sept 1913 (low).' };
+groups.push(gMotor);
+benchRow(gMotor, 'prop.bg.bench_motor', [mid(530), mid(550)], 111.5, [2, 2], [2, 1], true);
+
+// 2. Machine tools on the belt ends north of the line -----------------------------------
+const gMach: Group = { id: 'machines', photo: ['R001', 'R038', 'R040', 'R118'], confidence: 'low', state: 'AB', what: 'generic machine tools (lathes, upright drills, millers) on the lower ends of the small belt drops north of the line, some with an operator', why: 'R001: dense shafting with rows of small pulleys and belts dropping to machines and benches beyond the line; R038, R040, R118: machine tools in close rows each driven by a flat belt from overhead. Machine types are generic period types (not identified); the department north of the transmission bay is Transmission Cover (S106 plan). One machine per belt end where it fits.' };
+groups.push(gMach);
+const TYPES = ['mach.bg.lathe', 'mach.bg.drill_press', 'mach.bg.miller'];
+let beltsTotal = 0, beltsUsed = 0;
+belts
+  // within about 80 ft of the line (X 530-590, Y 151.5), not in the monorail aisles
+  .filter((b) => b.Y > 155 && b.Y < 215 && Math.hypot(Math.max(0, 530 - b.X, b.X - 590), b.end.Y - 151.5) < 76 && !inAisle(b.end.X, b.end.Y))
+  .sort((a, b) => a.Y - b.Y || a.X - b.X)
+  .forEach((b, k) => {
+    beltsTotal++;
+    const rotZ = b.s > 0 ? 180 : 0;               // the machine body away from the shaft row
+    const first = Math.floor(hash01(Math.round(b.X * 10), Math.round(b.Y), 11) * 3);
+    for (let t = 0; t < 3; t++) {
+      const asset = TYPES[(first + t) % 3];
+      const so = man.get(asset).sockets_ft as Record<string, number[]>;
+      const s = rot(so.belt[0], so.belt[1], rotZ);
+      const X = b.end.X - s.x, Y = b.end.Y - s.y;
+      const box = { ...fp(asset, X, Y, rotZ, 0.3), tag: `m${k}` };
+      const o = obstacles.find((q) => q.tag !== b.tag && box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0);
+      if (o) continue;
+      const op = rot(so.operator[0], so.operator[1], rotZ);
+      const opBox = { x0: X + op.x - 0.8, x1: X + op.x + 0.8, y0: Y + op.y - 0.8, y1: Y + op.y + 0.8, tag: '' };
+      const withMan = hash01(k, 17, 4) < 0.45 && !obstacles.some((q) => opBox.x0 < q.x1 && opBox.x1 > q.x0 && opBox.y0 < q.y1 && opBox.y1 > q.y0);
+      obstacles.push(box);
+      placements.push({ id: `bg.machines.${String(placements.filter((p) => p.group === 'machines').length + 1).padStart(2, '0')}`, asset, at: { X: r3(X), Y: r3(Y), Z: 0 }, rotZ, state: 'AB', simulated: false, photo: gMach.photo, confidence: 'low', group: 'machines', note: `driven by the belt drop at shaft (${r3(b.X)}, ${r3(b.Y)})` });
+      if (withMan) person(gMach, X + op.x, Y + op.y, rotZ + 180, hash01(k, 5, 6) < 0.7 ? 'work.generic.h35' : 'idle.stand');
+      beltsUsed++;
+      return;
+    }
+    skipped.push(`belt end (${r3(b.end.X)}, ${r3(b.end.Y)}): no machine fits`);
+  });
+
+// 3. State A second line: men (the line itself is in dressing_se.json) ---------------------
+const gLine2: Group = { id: 'line2_men', photo: ['R001'], confidence: 'low', state: 'A', what: 'men at the second pipe line behind the magneto line, backs to the camera', why: 'R001 left: a man in a jacket works at the second line with his back to the camera, another beyond him (dressing_se.json placements dress.line2a/b).' };
+groups.push(gLine2);
+for (const X of [511.5, 519.5, 531]) person(gLine2, X, 157.6, FACE_N, clipFor(Math.round(X), 7));
+
+// 4. R004: static flywheel stock racks beyond the simulated finished racks (State B) --------
+const gFly: Group = { id: 'flywheel_racks', photo: ['R004'], confidence: 'low', state: 'B', what: 'tall racks stacked with flywheels at the east end, north of the line', why: 'R004 right: racks stacked high with flywheels behind the drive end and one more beyond the right-hand column. The simulated finished racks (magneto_B.json, prop.rack.magneto_finished at Y 156) stay as they are; these static racks stand behind them and show no simulated quantity.' };
+groups.push(gFly);
+place(gFly, 'prop.bg.rack_flywheel', 583.5, 159.2, 0);
+place(gFly, 'prop.bg.rack_flywheel', 591.6, 159.2, 0);
+place(gFly, 'prop.bg.rack_flywheel', 597.0, 165.6, 0);
+
+// 5. R006: chain elevator, the pipe line in front of it, the man at the pedal, heaps (B) ----
+const gR006: Group = { id: 'r006_elevator', photo: ['R006'], confidence: 'low', state: 'B', period: 'post-B (mid/late 1914): S001 p.285; shown with State B as the nearest modelled state', what: 'inclined chain elevator with two gravity chutes, the pipe-frame line in front, a workman at the switch pedal, heaps beside the line', why: 'R006 upper (S001 p.285). Plant position unknown (conflict C1); placed relative to the matched camera world/cameras/R006.json (looking east and up from X 560, Y 111): the elevator rises to the north (left in the photo) and the chutes run north towards the motor lines (S001 p.285 text).' };
+groups.push(gR006);
+place(gR006, 'prop.line.pipe_bench_20ft', 571.0, 100.0, 90, 0, { note: 'the line in front of the workman (R006); asset of the dressing reused' });
+place(gR006, 'mach.bg.chain_elevator', 577.0, 109.5, 0, 0, { check: false, note: 'foot 12 ft south of girder row Y 121.5 so the chutes clear it (asset notes)' });
+obstacles.push({ x0: 575.2, x1: 578.8, y0: 108.0, y1: 140, tag: 'elevator' });
+person(gR006, 573.6, 110.5, FACE_W, 'idle.stand');
+place(gR006, 'prop.bg.pile_castings', 576.0, 103.0, 90);
+
+// 6. Stock racks, piles, totes, barrels, trucks -------------------------------------------
+const gStock: Group = { id: 'stock', photo: ['R002', 'R109', 'R114', 'R118', 'R041'], confidence: 'low', state: 'AB', what: 'stock racks, floor piles, tote stacks, barrels and hand trucks around the benches', why: 'R002 (stacked parts on shelves at the west end), R109 (barrels and boxes of parts on the floor of the motor-assembling department), R114/R118 (parts racks, pipe-frame racks), R041 (piled stock). Positions estimated.' };
+groups.push(gStock);
+place(gStock, 'prop.bg.rack_stock', 512.8, 126.0, 0);
+place(gStock, 'prop.bg.rack_stock', 592.2, 122.6, 0);
+place(gStock, 'prop.bg.rack_stock', 510.5, 166.5, 90);
+place(gStock, 'prop.bg.pile_castings', 516.0, 139.0, 20);
+place(gStock, 'prop.bg.pile_castings', 606.5, 136.0, 70);
+for (const [X, Y] of [[542.5, 131.0], [562.4, 132.0], [582.2, 131.2], [542.5, 170.6], [612.5, 168.0]] as [number, number][]) {
+  const p = place(gStock, 'prop.box.tote', X, Y, hash01(X, Y, 1) * 20 - 10);
+  if (p) for (let k = 1; k < 3; k++) place(gStock, 'prop.box.tote', X + 0.03 * k, Y, p.rotZ + (k % 2 ? 4 : -3), k * 0.667, { check: false });
+}
+for (const [X, Y] of [[523.5, 116.0], [521.5, 112.5], [561.8, 116.2], [604.5, 131.0]] as [number, number][]) place(gStock, 'prop.barrel.parts', X, Y, hash01(X, Y, 2) * 90);
+for (const [X, Y, r] of [[566.0, 124.0, 30], [507.0, 136.0, 90], [604.0, 117.0, -20]] as [number, number, number][]) place(gStock, 'prop.truck.hand', X, Y, r);
+place(gStock, 'prop.truck.platform', 540.0, 121.5 - 3.5, 0);
+place(gStock, 'prop.crate.parts', 586.0, 112.0, 10);
+place(gStock, 'prop.crate.parts', 586.1, 112.0, 13, 1.667, { check: false });
+
+// ---- camera counts (frustum test of the object centre; no occlusion) -------------------
+function inFrame(cam: any, p: P, h: number) {
+  const c = cam.position, t = cam.target;
+  const f = [t.X - c.X, t.Y - c.Y, t.Z - c.Z];
+  const fl = Math.hypot(...f);
+  const fw = f.map((v) => v / fl);
+  const up = [0, 0, 1];
+  const rgt = [fw[1] * up[2] - fw[2] * up[1], fw[2] * up[0] - fw[0] * up[2], fw[0] * up[1] - fw[1] * up[0]];
+  const rl = Math.hypot(...rgt);
+  const r = rgt.map((v) => v / rl);
+  const u = [r[1] * fw[2] - r[2] * fw[1], r[2] * fw[0] - r[0] * fw[2], r[0] * fw[1] - r[1] * fw[0]];
+  const d = [p.X - c.X, p.Y - c.Y, p.Z + h - c.Z];
+  const z = d[0] * fw[0] + d[1] * fw[1] + d[2] * fw[2];
+  if (z < 1 || z > 200) return false;
+  const tx = Math.tan(((cam.hfov_deg ?? 55) * Math.PI) / 360);
+  const ty = tx / (cam.sensorAspect ?? 1.5);
+  const x = (d[0] * r[0] + d[1] * r[1] + d[2] * r[2]) / z;
+  const y = (d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / z;
+  return Math.abs(x) <= tx && Math.abs(y) <= ty;
+}
+const cameras: Record<string, { state: string; objects: number; men: number }> = {};
+for (const id of ['R001', 'R003', 'R004', 'R006', 'R108']) {
+  const cam = J(`world/cameras/${id}.json`);
+  const st = cam.state[0];
+  const vis = (s: State) => s === 'AB' || s === st;
+  cameras[id] = {
+    state: st,
+    objects: placements.filter((p) => vis(p.state) && inFrame(cam, p.at, Math.min(3, (man.get(p.asset).height_ft ?? 3) / 2))).length,
+    men: men.filter((m) => vis(m.state) && inFrame(cam, m.at, 3)).length,
+  };
+}
+
+const assets = [...new Set(placements.map((p) => p.asset))].sort().map((id) => {
+  const m = man.get(id);
+  return { id, file: m.file, simulated: false as const, own: id.includes('.bg.'), photo: m.photoRefs, confidence: 'low' as Conf, triangles: m.triangles, ...(id.includes('.bg.') ? {} : { note: 'existing asset of another layer, reused; placed here only' }) };
+});
+
+const out = {
+  schema: 'background/0.1',
+  about: 'Background layer around the magneto line (decision D014): what the slice-1 photographs show within about 80 ft of the line, as placements that are NOT simulated. Nothing here has a station id or any link to the simulation; it has no effect on any KPI and must be excluded from utilisation and heatmap displays; the inspector shows "not yet simulated". The layer is switchable as a whole and is replaced group by group when a slice simulates that area.',
+  generator: 'world/tools/make_background.ts (do not edit by hand: change the generator and re-run). Assets: world/blender/build_background.py + world/tools/pack_background.ts.',
+  frame: 'plant frame, feet (world_scene.md §2): X east, Y north, Z up; rotZ in degrees counter-clockwise seen from above, applied to the asset as in world/src/instances.ts; asset origin and local axes per its manifest entry.',
+  fields: {
+    assets: '{id, file, simulated: false, own (true = built for this layer, ids mach.bg.* / prop.bg.*), photo: photograph ids the form comes from, confidence, triangles [lod0, lod1, lod2]}',
+    groups: '{id, photo, confidence, state, what, why, period?}: provenance of a set of placements and men; period marks items photographed outside the two modelled states',
+    placements: '{id (bg.<group>.<nn>), asset, at {X, Y, Z} feet, rotZ, state "A" | "B" | "AB", simulated: false, photo, confidence, group, note?}',
+    men: '{id (bg.man.<group>.<nn>), at {X, Y, Z: 0} = feet (ankle midpoint, anim.json standOffDefinition), rotZ (a man with rotZ 0 faces plant -Y, i.e. south), body (b1-b5, char.worker.<body>), clip (idle-safe: looping and not flow-dependent in char.worker.anim.json), state, simulated: false, illustrative: true, photo, confidence, group}. Appearance: decode the id with world/src/workerVariant.ts decodeWorker() but keep the body given here.',
+    cameras: 'per matched camera: layer objects and men whose centre lies in the camera frustum (no occlusion test), computed by the generator',
+  },
+  rules: { simulated: false, idleSafeClips: IDLE_SAFE, statesOnlyWherePhotosDiffer: true },
+  summary: { placements: placements.length, men: men.length, beltEnds: beltsTotal, beltEndsWithMachine: beltsUsed, skipped },
+  cameras,
+  assets,
+  groups,
+  placements,
+  men,
+};
+writeFileSync(join(root, 'world/layout/background_se.json'), JSON.stringify(out, null, 1) + '\n');
+console.log(`background_se.json: ${placements.length} placements, ${men.length} men; belt ends ${beltsUsed}/${beltsTotal} with a machine; skipped ${skipped.length}`);
+for (const s of skipped) console.log('  skipped', s);
+console.log(JSON.stringify(cameras));

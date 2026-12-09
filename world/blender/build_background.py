@@ -37,18 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_env as BE  # noqa: E402  (main() is guarded; only the toolkit is used)
 
-class MB(BE.MB):
-    """build_env.MB with outward-facing beams. build_env.MB.beam winds its six faces inwards
-    (signed volume of a unit beam is negative; measured 2026-12-09, reported to the lead: the
-    environment's own beams need the same fix together with a lightmap re-bake). Boxes,
-    cylinders, tubes and prisms of build_env are outward and are used unchanged."""
-
-    def beam(self, p0, p1, w, h, mat, up=(0, 0, 1)):
-        i0 = len(self.f)
-        super().beam(p0, p1, w, h, mat, up)
-        self.f[i0:] = [(list(reversed(ix)), m) for ix, m in self.f[i0:]]
-
-
+MB = BE.MB   # outward-wound primitives (build_env.winding_selftest)
 cyl_axis = BE.cyl_axis
 tube = BE.tube
 ROOT = BE.ROOT
@@ -391,14 +380,17 @@ def pile_castings(lod):
 
 
 # ---- R006: inclined chain elevator with the heads of two gravity chutes (class mach) -------
-ELEV = {"foot": (0.0, 0.0), "top_y": 10.5, "top_z": 12.6, "chute_len": 22.0, "chute_deg": 7.0, "width": 1.6}
+# Head at 11.9 ft and 18-ft chutes: the chutes cross the next girder row (top 11.5 ft) above it
+# and stay under the roof-frame bottom chords (about 12.7 ft) when the foot is 12 ft south of a
+# girder row (layer placement).
+ELEV = {"foot": (0.0, 0.0), "top_y": 10.5, "top_z": 11.9, "chute_len": 18.0, "chute_deg": 7.0, "width": 1.6}
 
 
 def chain_elevator(lod):
     """mach.bg.chain_elevator: inclined chain elevator of the combined transmission and magneto
     line (R006 upper, S001 p.285: 'an inclined chain elevator ... two gravity chutes'), mid or
     late 1914 (post-B). Two channel stringers from a boot at the floor up local +Y at about 50 deg
-    to a head frame at 12.6 ft, chain with flights, two supporting bents, and the upper 22 ft of
+    to a head frame at 11.9 ft, chain with flights, two supporting bents, and the upper 18 ft of
     the two chutes descending along +Y at 7 deg (the rest of the chutes and their delivery end,
     R006 lower, is not modelled: its position is unknown, conflict C1). A switch pedal on the
     floor at the boot (S001 p.285 text). All sizes estimated."""
@@ -490,6 +482,7 @@ LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.benc
 
 def main():
     BE.reset()
+    BE.winding_selftest()
     mats = BE.make_materials()
     report = {}
     for aid, fn in ASSETS.items():
@@ -513,6 +506,8 @@ def main():
                 vol = BE.signed_volume(mb)
                 info, minor = BE.lightmap_pack(ob, px)
                 uv2 = {"px": px, **info, **BE.lightmap_check(ob, px, skip=minor), "signedVolume_ft3": round(vol, 3)}
+                if vol < 0:
+                    uv2["pass"] = False   # inward faces (build_env.winding_selftest)
                 xs = [v.x for v in mb.v]
                 ys = [v.y for v in mb.v]
                 zs = [v.z for v in mb.v]
