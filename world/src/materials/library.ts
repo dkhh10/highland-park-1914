@@ -1,0 +1,184 @@
+/**
+ * Shared PBR material library, bound to glTF materials BY NAME (world/materials/library.json).
+ * No three.js import: resolveMaterial() returns a plain description and
+ * standardMaterialOptions() the options object for `new THREE.MeshStandardMaterial(opts)` once
+ * the frontend has loaded the textures. Machinery, part and prop assets keep their own glTF
+ * material names; the alias table maps them onto library slots.
+ *
+ * API
+ *   loadLibrary(raw)                      validate + index library.json
+ *   resolveMaterial(lib, gltfName)        -> ResolvedMaterial | null (null: leave as authored)
+ *   textureUrls(resolved)                 -> { albedo, normal, orm } shipped files
+ *   standardMaterialOptions(resolved, tex) -> MeshStandardMaterial options (side: 0 front, 2 double)
+ *   GRIME_GLSL                            fragment snippet of the geometry-driven grime model
+ */
+
+export type RGB = [number, number, number];
+
+export interface SlotDef {
+  id: string;
+  recipe: string;
+  tile_m: number;
+  px: number;
+  shipPx: number;
+  params: Record<string, unknown>;
+  alphaMode?: 'OPAQUE' | 'BLEND' | 'MASK';
+  doubleSided?: boolean;
+  transmissive?: boolean;
+  heightMask?: { dadoTop_m: number; below: { color: RGB; roughness: number }; above: { color: RGB; roughness: number; keepNormal?: number } };
+  src: unknown;
+}
+
+export interface FactorDef {
+  id: string;
+  color?: RGB;
+  roughness?: number;
+  metalness?: number;
+  emissive?: { color: RGB; strength_rel: number };
+  hidden?: boolean;
+  src: unknown;
+}
+
+export interface AliasDef {
+  slot: string;
+  tint?: RGB;
+  roughnessAdd?: number;
+}
+
+export interface MaterialLibrary {
+  schema: 'materials/0.1';
+  slots: SlotDef[];
+  factorOnly: FactorDef[];
+  aliases: Record<string, AliasDef>;
+  grimeModel: GrimeModel;
+}
+
+export interface GrimeModel {
+  aoGrime: { darken: number; roughnessAdd: number; power: number };
+  heightGrime: { floorSplash_m: number; floorSplashDarken: number; sootFrom_m: number; sootTo_m: number; sootDarken: number };
+  floorMask: { oilDarken: number; oilRoughness: number; wearLighten: number; wearRoughness: number };
+  macro: { texture: string; scale_m: number; amplitude: number };
+}
+
+export interface IndexedLibrary {
+  raw: MaterialLibrary;
+  slots: Map<string, SlotDef>;
+  factors: Map<string, FactorDef>;
+}
+
+export type ResolvedMaterial =
+  | { kind: 'slot'; name: string; slot: SlotDef; tint: RGB; roughnessAdd: number; uvScale: number; isFloor: boolean }
+  | { kind: 'factor'; name: string; factor: FactorDef };
+
+export const FLOOR_SLOTS = new Set(['mat.env.wood_block', 'mat.env.wood_plank', 'mat.env.concrete']);
+
+export function loadLibrary(raw: unknown): IndexedLibrary {
+  const lib = raw as MaterialLibrary;
+  const errors = validateLibrary(lib);
+  if (errors.length) throw new Error(`materials library invalid:\n${errors.join('\n')}`);
+  return { raw: lib, slots: new Map(lib.slots.map((s) => [s.id, s])), factors: new Map(lib.factorOnly.map((f) => [f.id, f])) };
+}
+
+export function validateLibrary(lib: MaterialLibrary): string[] {
+  const e: string[] = [];
+  if (!lib || lib.schema !== 'materials/0.1') return ['schema must be materials/0.1'];
+  const ids = new Set<string>();
+  for (const s of lib.slots) {
+    if (ids.has(s.id)) e.push(`duplicate slot ${s.id}`);
+    ids.add(s.id);
+    if (!(s.tile_m > 0)) e.push(`${s.id}: tile_m must be > 0`);
+    if (s.shipPx > s.px) e.push(`${s.id}: shipPx > px`);
+    if ((s.px & (s.px - 1)) !== 0 || (s.shipPx & (s.shipPx - 1)) !== 0) e.push(`${s.id}: sizes must be powers of two`);
+    if (!s.src) e.push(`${s.id}: missing src`);
+  }
+  for (const f of lib.factorOnly) {
+    if (ids.has(f.id)) e.push(`duplicate id ${f.id}`);
+    ids.add(f.id);
+    if (!f.src) e.push(`${f.id}: missing src`);
+  }
+  for (const [name, a] of Object.entries(lib.aliases)) {
+    if (!lib.slots.some((s) => s.id === a.slot)) e.push(`alias ${name} -> unknown slot ${a.slot}`);
+    if (ids.has(name)) e.push(`alias ${name} shadows a slot`);
+  }
+  return e;
+}
+
+/** Blender/glTF duplicate suffixes (".001") are ignored. */
+export function baseMaterialName(name: string): string {
+  return name.replace(/\.\d{3}$/, '');
+}
+
+export function resolveMaterial(lib: IndexedLibrary, gltfName: string): ResolvedMaterial | null {
+  const name = baseMaterialName(gltfName);
+  const f = lib.factors.get(name);
+  if (f) return { kind: 'factor', name, factor: f };
+  const alias = lib.raw.aliases[name];
+  const slot = lib.slots.get(alias ? alias.slot : name);
+  if (!slot) return null;
+  return {
+    kind: 'slot', name, slot,
+    tint: alias?.tint ?? [1, 1, 1],
+    roughnessAdd: alias?.roughnessAdd ?? 0,
+    uvScale: 1 / slot.tile_m,
+    isFloor: FLOOR_SLOTS.has(slot.id),
+  };
+}
+
+export function textureUrls(r: ResolvedMaterial, base = ''): { albedo: string; normal: string; orm: string } | null {
+  if (r.kind !== 'slot') return null;
+  const s = r.slot.id;
+  return { albedo: `${base}assets/tex/${s}.albedo.webp`, normal: `${base}assets/tex/${s}.normal.webp`, orm: `${base}assets/tex/${s}.orm.webp` };
+}
+
+/**
+ * Options for THREE.MeshStandardMaterial. `tex` holds loaded textures (albedo in sRGB, the
+ * others linear; RepeatWrapping; repeat = uvScale because UV0 is in metres). The ORM map feeds
+ * aoMap (R), roughnessMap (G) and metalnessMap (B), as in glTF.
+ */
+export function standardMaterialOptions<T>(r: ResolvedMaterial, tex?: { albedo: T; normal: T; orm: T }): Record<string, unknown> {
+  if (r.kind === 'factor') {
+    const f = r.factor;
+    if (f.hidden) return { visible: false };
+    const o: Record<string, unknown> = { color: srgbToLinear(f.color ?? [1, 1, 1]), roughness: f.roughness ?? 1, metalness: f.metalness ?? 0 };
+    if (f.emissive) Object.assign(o, { emissive: f.emissive.color, emissiveIntensity: f.emissive.strength_rel });
+    return o;
+  }
+  const s = r.slot;
+  const o: Record<string, unknown> = {
+    color: r.tint,
+    roughness: 1,
+    metalness: 1,
+    side: s.doubleSided ? 2 : 0,
+    transparent: s.alphaMode === 'BLEND',
+    depthWrite: s.alphaMode !== 'BLEND',
+    userData: { slot: s.id, uvScale: r.uvScale, roughnessAdd: r.roughnessAdd, isFloor: r.isFloor, heightMask: s.heightMask ?? null, transmissive: !!s.transmissive },
+  };
+  if (tex) Object.assign(o, { map: tex.albedo, normalMap: tex.normal, roughnessMap: tex.orm, metalnessMap: tex.orm, aoMap: tex.orm });
+  return o;
+}
+
+export function srgbToLinear(c: RGB): RGB {
+  return c.map((v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))) as RGB;
+}
+
+/**
+ * Geometry-driven grime (library.json grimeModel), as a fragment snippet to splice after
+ * <map_fragment> with onBeforeCompile. Inputs: bakedAO (lightmap alpha, 1 for unbaked
+ * meshes), vWorldPos (metres), floorMask (texture sampled with the planar floor UV, floors
+ * only), macro (tex.macro.noise sampled at vWorldPos.xz / scale_m). Uniform names are the
+ * contract; values come from grimeModel.
+ */
+export const GRIME_GLSL = /* glsl */ `
+// uniforms: uAoDarken, uAoPower, uSplashM, uSplashDarken, uSootFrom, uSootTo, uSootDarken,
+//           uOilDarken, uWearLighten, uMacroAmp, uIsFloor
+float occ = pow(1.0 - bakedAO, uAoPower);
+diffuseColor.rgb *= 1.0 - uAoDarken * occ;
+float h = vWorldPos.y;
+if (uIsFloor < 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.35, 0.3, 0.25), uSplashDarken * (1.0 - smoothstep(0.0, uSplashM, h)));
+diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.25, uSootDarken * smoothstep(uSootFrom, uSootTo, h));
+diffuseColor.rgb *= 1.0 + uMacroAmp * (2.0 * macro.r - 1.0);
+if (uIsFloor > 0.5) {
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.25, 0.22, 0.2), uOilDarken * floorMask.r);
+  diffuseColor.rgb = 1.0 - (1.0 - diffuseColor.rgb) * (1.0 - uWearLighten * floorMask.g * vec3(0.55, 0.5, 0.45));
+}
+`;
