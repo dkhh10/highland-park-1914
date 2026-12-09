@@ -10,16 +10,26 @@
   "scripts": {
     "test": "vitest run",
     "score": "tsx scorer/run.ts",
-    "typecheck": "tsc -p tsconfig.json && tsc -p sim/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p sim/tsconfig.json && tsc -p ui/tsconfig.json",
     "calibrate": "tsx scorer/calibrate.ts",
-    "parity": "tsx scorer/parity.ts"
+    "parity": "tsx scorer/parity.ts",
+    "dev": "vite --config ui/vite.config.ts",
+    "build:ui": "vite build --config ui/vite.config.ts",
+    "check:ui": "tsx scorer/ui/check_ui.ts",
+    "check:perf": "tsx scorer/ui/check_perf.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
     "playwright-core": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.11.4",
+    "preact": "^11.3.0",
+    "three": "^0.187.0"
   }
 }
