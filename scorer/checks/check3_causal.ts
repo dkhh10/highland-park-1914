@@ -84,8 +84,8 @@ function opFactorCommands(model: Model, stationId: string, factor: number): Comm
  */
 export function bottleneckSubtest(model: Model, seed: number): Subtest {
   const base = runShift(model, seed).kpis;
-  const b0 = base.bottleneck.stationId;
-  const b0IsStation = base.stations.some((s) => s.id === b0);
+  const b0 = base.bottleneck.stationId; // null when the paced chain (or nothing) sets the rate
+  const b0IsStation = b0 !== null && base.stations.some((s) => s.id === b0);
   const baseMax = Math.max(...base.stations.map((s) => s.utilisation));
   const rows: unknown[] = [];
   const failures: string[] = [];
@@ -96,6 +96,7 @@ export function bottleneckSubtest(model: Model, seed: number): Subtest {
     const us = k.stations.find((x) => x.id === st.id)?.utilisation ?? 0;
     const ref = b0IsStation ? (k.stations.find((x) => x.id === b0)?.utilisation ?? 0) : baseMax;
     const detector = k.bottleneck.stationId;
+    const detectorName = detector ?? k.bottleneck.transportId;
     let ok: boolean, predicted: string;
     if (st.id === b0) {
       predicted = `stays at ${b0}`;
@@ -107,10 +108,10 @@ export function bottleneckSubtest(model: Model, seed: number): Subtest {
     }
     n++;
     if (ok) correct++;
-    else failures.push(`slowing ${st.id}: predicted ${predicted} (util ${us.toFixed(3)} vs ref ${ref.toFixed(3)}), detector says ${detector}`);
-    rows.push({ station: st.id, utilisation: us, reference: ref, detector, predicted, ok, throughput: k.throughput.units });
+    else failures.push(`slowing ${st.id}: predicted ${predicted} (util ${us.toFixed(3)} vs ref ${ref.toFixed(3)}), detector says ${detectorName}`);
+    rows.push({ station: st.id, utilisation: us, reference: ref, detector: detectorName, predicted, ok, throughput: k.throughput.units });
   }
-  return { score: n === 0 ? 0 : (100 * correct) / n, detail: { seed, baselineBottleneck: b0, rows }, failures: n === 0 ? ["no work station"] : failures };
+  return { score: n === 0 ? 0 : (100 * correct) / n, detail: { seed, baselineBottleneck: b0 ?? base.bottleneck.transportId, rows }, failures: n === 0 ? ["no work station"] : failures };
 }
 
 export function workerMonotonicitySubtest(model: Model, seeds: number[]): Subtest {

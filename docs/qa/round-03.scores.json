@@ -1,0 +1,3226 @@
+{
+  "schema": "scores/0.1",
+  "round": 3,
+  "commit": "cc2b629f237006930d76a92a2dedac2b5d482305",
+  "dirty": false,
+  "date": "2026-12-09T08:39:34.047Z",
+  "scope": "all",
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "runtimeS": 46.964946499999996,
+  "overall": 47.037050074898055,
+  "leakage": {
+    "pass": true,
+    "hits": 0
+  },
+  "checks": [
+    {
+      "check": 1,
+      "name": "Historical fit",
+      "score": 82.22230044938834,
+      "pass": true,
+      "status": "scored",
+      "failures": [],
+      "details": {
+        "rows": [
+          {
+            "target": "magneto.A.throughput_per_shift",
+            "scenario": "magneto_A",
+            "kpi": "throughput.perShift",
+            "targetValue": 1188,
+            "unit": "units per 9-h shift",
+            "mean": 1487.1,
+            "min": 1484,
+            "max": 1490,
+            "sd": 2.3781411975649296,
+            "perSeed": [
+              1489,
+              1485,
+              1489,
+              1489,
+              1490,
+              1485,
+              1484,
+              1489,
+              1487,
+              1484
+            ],
+            "relDev": 0.2517676767676767,
+            "score": 62.05808080808082
+          },
+          {
+            "target": "magneto.A.labour_min_per_unit",
+            "scenario": "magneto_A",
+            "kpi": "labourMinPerUnit",
+            "targetValue": 13.17,
+            "unit": "min",
+            "mean": 10.530587086484184,
+            "min": 10.51006711409396,
+            "max": 10.55256064690027,
+            "sd": 0.01684617403703541,
+            "perSeed": [
+              10.517125587642713,
+              10.545454545454545,
+              10.517125587642713,
+              10.517125587642713,
+              10.51006711409396,
+              10.545454545454545,
+              10.55256064690027,
+              10.517125587642713,
+              10.531271015467384,
+              10.55256064690027
+            ],
+            "relDev": 0.2004110033041622,
+            "score": 74.89724917395945
+          },
+          {
+            "target": "magneto.A.interval_s",
+            "scenario": "magneto_A",
+            "kpi": "intervalS",
+            "targetValue": 27.27,
+            "unit": "s",
+            "mean": 21.78742155824314,
+            "min": 21.74496644295302,
+            "max": 21.83288409703504,
+            "sd": 0.03485415318007254,
+            "perSeed": [
+              21.759570181329753,
+              21.818181818181817,
+              21.759570181329753,
+              21.759570181329753,
+              21.74496644295302,
+              21.818181818181817,
+              21.83288409703504,
+              21.759570181329753,
+              21.788836583725622,
+              21.83288409703504
+            ],
+            "relDev": 0.20104798099585114,
+            "score": 74.73800475103721
+          },
+          {
+            "target": "magneto.B.throughput_per_shift",
+            "scenario": "magneto_B",
+            "kpi": "throughput.perShift",
+            "targetValue": 1335,
+            "unit": "units per 8-h shift",
+            "mean": 1106,
+            "min": 1095,
+            "max": 1119,
+            "sd": 6.306962642808167,
+            "perSeed": [
+              1107,
+              1112,
+              1105,
+              1102,
+              1119,
+              1107,
+              1103,
+              1104,
+              1095,
+              1106
+            ],
+            "relDev": 0.17153558052434456,
+            "score": 82.11610486891384
+          },
+          {
+            "target": "magneto.B.labour_min_per_unit",
+            "scenario": "magneto_B",
+            "kpi": "labourMinPerUnit",
+            "targetValue": 5.03,
+            "unit": "min",
+            "mean": 6.076126765889384,
+            "min": 6.005361930294906,
+            "max": 6.136986301369863,
+            "sd": 0.03456667483738886,
+            "perSeed": [
+              6.070460704607046,
+              6.043165467625899,
+              6.081447963800905,
+              6.098003629764065,
+              6.005361930294906,
+              6.070460704607046,
+              6.092475067996373,
+              6.086956521739131,
+              6.136986301369863,
+              6.075949367088608
+            ],
+            "relDev": 0.20797748824838647,
+            "score": 73.00562793790338
+          },
+          {
+            "target": "magneto.B.interval_s",
+            "scenario": "magneto_B",
+            "kpi": "intervalS",
+            "targetValue": 21.57,
+            "unit": "s",
+            "mean": 26.040543282383076,
+            "min": 25.737265415549597,
+            "max": 26.301369863013697,
+            "sd": 0.1481428921602378,
+            "perSeed": [
+              26.016260162601625,
+              25.899280575539567,
+              26.063348416289593,
+              26.134301270417424,
+              25.737265415549597,
+              26.016260162601625,
+              26.11060743427017,
+              26.08695652173913,
+              26.301369863013697,
+              26.039783001808317
+            ],
+            "relDev": 0.20725745398159834,
+            "score": 73.18563650460041
+          },
+          {
+            "target": "magneto.B_early.throughput_per_shift",
+            "scenario": "magneto_B_early",
+            "kpi": "throughput.perShift",
+            "targetValue": 1175,
+            "unit": "units per 8-h shift",
+            "mean": 1173,
+            "min": 1173,
+            "max": 1173,
+            "sd": 0,
+            "perSeed": [
+              1173,
+              1173,
+              1173,
+              1173,
+              1173,
+              1173,
+              1173,
+              1173,
+              1173,
+              1173
+            ],
+            "relDev": 0.001702127659574468,
+            "score": 100
+          },
+          {
+            "target": "magneto.B_early.labour_min_per_unit",
+            "scenario": "magneto_B_early",
+            "kpi": "labourMinPerUnit",
+            "targetValue": 7.35,
+            "unit": "min",
+            "mean": 7.365728900255755,
+            "min": 7.365728900255754,
+            "max": 7.365728900255754,
+            "sd": 9.362222582871203e-16,
+            "perSeed": [
+              7.365728900255754,
+              7.365728900255754,
+              7.365728900255754,
+              7.365728900255754,
+              7.365728900255754,
+              7.365728900255754,
+              7.365728900255754,
+              7.365728900255754,
+              7.365728900255754,
+              7.365728900255754
+            ],
+            "relDev": 0.0021399864293544847,
+            "score": 100
+          },
+          {
+            "target": "magneto.B_early.interval_s",
+            "scenario": "magneto_B_early",
+            "kpi": "intervalS",
+            "targetValue": 24.51,
+            "unit": "s",
+            "mean": 24.552429667519185,
+            "min": 24.55242966751918,
+            "max": 24.55242966751918,
+            "sd": 3.744889033148481e-15,
+            "perSeed": [
+              24.55242966751918,
+              24.55242966751918,
+              24.55242966751918,
+              24.55242966751918,
+              24.55242966751918,
+              24.55242966751918,
+              24.55242966751918,
+              24.55242966751918,
+              24.55242966751918,
+              24.55242966751918
+            ],
+            "relDev": 0.0017311165858499922,
+            "score": 100
+          }
+        ],
+        "scenarios": {
+          "magneto_A": {
+            "loads": true,
+            "seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "info": {
+              "leadTimeMeanMin": 16.656000469776423,
+              "leadTimeP90Min": 17.183143333333334,
+              "wipMean": 45.87082703703704,
+              "workersAssigned": 29,
+              "bottleneck": "magneto.A.st20"
+            },
+            "breakdown": {
+              "units": 1487.1,
+              "work": 0.6442504560451257,
+              "blocked": 0.25173887931034483,
+              "starved": 0.10401066464452957,
+              "waitPart": 0,
+              "allowance": 0,
+              "stops": 0,
+              "stoppedShare": 0,
+              "follows": 0,
+              "bottleneck": "magneto.A.st20"
+            }
+          },
+          "magneto_B": {
+            "loads": true,
+            "seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "info": {
+              "leadTimeMeanMin": 17.37408338823541,
+              "leadTimeP90Min": 17.914511666666666,
+              "wipMean": 40.05546858333334,
+              "workersAssigned": 14,
+              "bottleneck": "magneto.B.s10"
+            },
+            "breakdown": {
+              "units": 1106,
+              "work": 0.7821489146825397,
+              "blocked": 0,
+              "starved": 0.2178510853174603,
+              "waitPart": 0,
+              "allowance": 0,
+              "stops": 398.1,
+              "stoppedShare": 0.0570954375,
+              "follows": 1830.7,
+              "bottleneck": "magneto.B.s10"
+            }
+          },
+          "magneto_B_early": {
+            "loads": true,
+            "seeds": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "info": {
+              "leadTimeMeanMin": 16.363636359760854,
+              "leadTimeP90Min": 16.363650000000003,
+              "wipMean": 40,
+              "workersAssigned": 18,
+              "bottleneck": "magneto.B_early.s12"
+            },
+            "breakdown": {
+              "units": 1173,
+              "work": 0.656167697337963,
+              "blocked": 0,
+              "starved": 0.34383230266203696,
+              "waitPart": 0,
+              "allowance": 0,
+              "stops": 0,
+              "stoppedShare": 0,
+              "follows": 8,
+              "bottleneck": "magneto.B_early.s12"
+            }
+          }
+        },
+        "average": 82.22230044938834,
+        "minimum": 62.05808080808082,
+        "untargetedScenarios": [],
+        "protocol": "warm-up 1 shift, then 1 measured shift; seeds 1,2,3,4,5,6,7,8,9,10"
+      }
+    },
+    {
+      "check": 2,
+      "name": "Holdout prediction",
+      "score": null,
+      "pass": false,
+      "status": "judge_only",
+      "reason": "judge only: chassis targets live outside the builders' reach (D003); not run by builders",
+      "failures": [],
+      "details": null
+    },
+    {
+      "check": 3,
+      "name": "Causal plausibility",
+      "score": 100,
+      "pass": true,
+      "status": "scored",
+      "failures": [],
+      "details": {
+        "scenarios": [
+          "magneto_A",
+          "magneto_B",
+          "magneto_B_early"
+        ],
+        "subScores": {
+          "bottleneck": 100,
+          "little": 100,
+          "conservation": 100,
+          "monotonicity_worker": 100,
+          "monotonicity_supply": 100,
+          "determinism_node": 100,
+          "determinism_browser": 100
+        },
+        "browser": {
+          "launched": true,
+          "how": "playwright channel chrome",
+          "version": "158.0.8127.108",
+          "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+        },
+        "perScenario": {
+          "magneto_A": {
+            "bottleneck": {
+              "score": 100,
+              "detail": {
+                "seed": 1,
+                "baselineBottleneck": "magneto.A.st20",
+                "rows": [
+                  {
+                    "station": "magneto.A.st01",
+                    "utilisation": 0.3226387037037037,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st01",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st02",
+                    "utilisation": 1,
+                    "reference": 0.7951793827160494,
+                    "detector": "magneto.A.st02",
+                    "predicted": "moves to magneto.A.st02",
+                    "ok": true,
+                    "throughput": 1208
+                  },
+                  {
+                    "station": "magneto.A.st03",
+                    "utilisation": 1,
+                    "reference": 0.7960155864197531,
+                    "detector": "magneto.A.st03",
+                    "predicted": "moves to magneto.A.st03",
+                    "ok": true,
+                    "throughput": 1207
+                  },
+                  {
+                    "station": "magneto.A.st04",
+                    "utilisation": 1,
+                    "reference": 0.7872952160493827,
+                    "detector": "magneto.A.st04",
+                    "predicted": "moves to magneto.A.st04",
+                    "ok": true,
+                    "throughput": 1196
+                  },
+                  {
+                    "station": "magneto.A.st05",
+                    "utilisation": 1,
+                    "reference": 0.7952792901234568,
+                    "detector": "magneto.A.st05",
+                    "predicted": "moves to magneto.A.st05",
+                    "ok": true,
+                    "throughput": 1208
+                  },
+                  {
+                    "station": "magneto.A.st06",
+                    "utilisation": 0.47785351851851854,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st06",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st07",
+                    "utilisation": 0.7284277469135803,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st07",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st08",
+                    "utilisation": 0.7885143518518518,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st08",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st09",
+                    "utilisation": 0.7313464197530865,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st09",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st10",
+                    "utilisation": 0.7798408333333333,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st10",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st11",
+                    "utilisation": 0.7350312962962963,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st11",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st12",
+                    "utilisation": 0.7823604629629629,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st12",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st13",
+                    "utilisation": 1,
+                    "reference": 0.686272098765432,
+                    "detector": "magneto.A.st13",
+                    "predicted": "moves to magneto.A.st13",
+                    "ok": true,
+                    "throughput": 1040
+                  },
+                  {
+                    "station": "magneto.A.st14",
+                    "utilisation": 0.9715788271604938,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st14",
+                    "predicted": "moves to magneto.A.st14",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st15",
+                    "utilisation": 0.971235524691358,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st15",
+                    "predicted": "moves to magneto.A.st15",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st16",
+                    "utilisation": 0.9428355555555555,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st16",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st17",
+                    "utilisation": 0.9441178703703703,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st17",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st18",
+                    "utilisation": 0.9486362654320988,
+                    "reference": 0.9641916049382716,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st18",
+                    "ok": true,
+                    "throughput": 1460
+                  },
+                  {
+                    "station": "magneto.A.st19",
+                    "utilisation": 0.9421692283950617,
+                    "reference": 0.9615769135802469,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st19",
+                    "ok": true,
+                    "throughput": 1456
+                  },
+                  {
+                    "station": "magneto.A.st20",
+                    "utilisation": 1,
+                    "reference": 1,
+                    "detector": "magneto.A.st20",
+                    "predicted": "stays at magneto.A.st20",
+                    "ok": true,
+                    "throughput": 1030
+                  },
+                  {
+                    "station": "magneto.A.st21",
+                    "utilisation": 1,
+                    "reference": 0.6859618827160494,
+                    "detector": "magneto.A.st21",
+                    "predicted": "moves to magneto.A.st21",
+                    "ok": true,
+                    "throughput": 1039
+                  },
+                  {
+                    "station": "magneto.A.st22",
+                    "utilisation": 1,
+                    "reference": 0.6821867283950618,
+                    "detector": "magneto.A.st22",
+                    "predicted": "moves to magneto.A.st22",
+                    "ok": true,
+                    "throughput": 1032
+                  },
+                  {
+                    "station": "magneto.A.st23",
+                    "utilisation": 1,
+                    "reference": 0.6884866049382716,
+                    "detector": "magneto.A.st23",
+                    "predicted": "moves to magneto.A.st23",
+                    "ok": true,
+                    "throughput": 1043
+                  },
+                  {
+                    "station": "magneto.A.st24",
+                    "utilisation": 0.9094203086419753,
+                    "reference": 0.964824413580247,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st24",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st25",
+                    "utilisation": 0.922480061728395,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st25",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st26",
+                    "utilisation": 0.923853549382716,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st26",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st27",
+                    "utilisation": 0.9136845987654321,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st27",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st28",
+                    "utilisation": 0.6795807098765432,
+                    "reference": 0.9650612654320988,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st28",
+                    "ok": true,
+                    "throughput": 1461
+                  },
+                  {
+                    "station": "magneto.A.st29",
+                    "utilisation": 0.2574835802469136,
+                    "reference": 0.9620095061728395,
+                    "detector": "magneto.A.st20",
+                    "predicted": "does not move to magneto.A.st29",
+                    "ok": true,
+                    "throughput": 1489
+                  }
+                ]
+              }
+            },
+            "little": {
+              "score": 100,
+              "detail": [
+                {
+                  "seed": 1,
+                  "L": 45.86015757098765,
+                  "lambdaW": 45.85971965123459,
+                  "rel": 0.000009549024169470068
+                },
+                {
+                  "seed": 2,
+                  "L": 45.855503682098764,
+                  "lambdaW": 45.849437861111156,
+                  "rel": 0.00013228119855929318
+                },
+                {
+                  "seed": 3,
+                  "L": 45.795216830246915,
+                  "lambdaW": 45.79214029629626,
+                  "rel": 0.00006718024640124514
+                },
+                {
+                  "seed": 4,
+                  "L": 45.89361022530864,
+                  "lambdaW": 45.89106966666677,
+                  "rel": 0.00005535756784868286
+                },
+                {
+                  "seed": 5,
+                  "L": 45.83292237345679,
+                  "lambdaW": 45.83174048456759,
+                  "rel": 0.000025786897889014452
+                },
+                {
+                  "seed": 6,
+                  "L": 45.84249762962963,
+                  "lambdaW": 45.84399032716072,
+                  "rel": 0.000032561435529782244
+                },
+                {
+                  "seed": 7,
+                  "L": 45.86920583950617,
+                  "lambdaW": 45.86943555246919,
+                  "rel": 0.0000050079995677945025
+                },
+                {
+                  "seed": 8,
+                  "L": 45.922077049382715,
+                  "lambdaW": 45.919494416666794,
+                  "rel": 0.00005623945783514092
+                },
+                {
+                  "seed": 9,
+                  "L": 45.8227242654321,
+                  "lambdaW": 45.82794023765445,
+                  "rel": 0.00011382937845725144
+                },
+                {
+                  "seed": 10,
+                  "L": 45.90791625925926,
+                  "lambdaW": 45.906695138889155,
+                  "rel": 0.000026599342109280657
+                }
+              ]
+            },
+            "conservation": {
+              "score": 100,
+              "detail": [
+                {
+                  "seed": 1,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 2,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 3,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 4,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 5,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 6,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 7,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 8,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 9,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 10,
+                  "ok": true,
+                  "problems": []
+                }
+              ]
+            },
+            "monotonicity_worker": {
+              "score": 100,
+              "detail": [
+                {
+                  "seed": 1,
+                  "station": "magneto.A.st20",
+                  "workersBefore": 1,
+                  "throughputBefore": 1489,
+                  "throughputAfter": 1489,
+                  "ok": true
+                },
+                {
+                  "seed": 2,
+                  "station": "magneto.A.st23",
+                  "workersBefore": 1,
+                  "throughputBefore": 1485,
+                  "throughputAfter": 1485,
+                  "ok": true
+                },
+                {
+                  "seed": 3,
+                  "station": "magneto.A.st21",
+                  "workersBefore": 1,
+                  "throughputBefore": 1489,
+                  "throughputAfter": 1489,
+                  "ok": true
+                },
+                {
+                  "seed": 4,
+                  "station": "magneto.A.st21",
+                  "workersBefore": 1,
+                  "throughputBefore": 1489,
+                  "throughputAfter": 1489,
+                  "ok": true
+                },
+                {
+                  "seed": 5,
+                  "station": "magneto.A.st22",
+                  "workersBefore": 1,
+                  "throughputBefore": 1490,
+                  "throughputAfter": 1490,
+                  "ok": true
+                },
+                {
+                  "seed": 6,
+                  "station": "magneto.A.st20",
+                  "workersBefore": 1,
+                  "throughputBefore": 1485,
+                  "throughputAfter": 1485,
+                  "ok": true
+                },
+                {
+                  "seed": 7,
+                  "station": "magneto.A.st21",
+                  "workersBefore": 1,
+                  "throughputBefore": 1484,
+                  "throughputAfter": 1484,
+                  "ok": true
+                },
+                {
+                  "seed": 8,
+                  "station": "magneto.A.st23",
+                  "workersBefore": 1,
+                  "throughputBefore": 1489,
+                  "throughputAfter": 1489,
+                  "ok": true
+                },
+                {
+                  "seed": 9,
+                  "station": "magneto.A.st22",
+                  "workersBefore": 1,
+                  "throughputBefore": 1487,
+                  "throughputAfter": 1487,
+                  "ok": true
+                },
+                {
+                  "seed": 10,
+                  "station": "magneto.A.st20",
+                  "workersBefore": 1,
+                  "throughputBefore": 1484,
+                  "throughputAfter": 1484,
+                  "ok": true
+                }
+              ]
+            },
+            "monotonicity_supply": {
+              "score": 100,
+              "detail": {
+                "seed": 1,
+                "unitsFirstHourAfterCut": 87,
+                "unitsLastHour": 0
+              }
+            },
+            "determinism_node": {
+              "score": 100,
+              "detail": {
+                "seed": 1,
+                "hashes": [
+                  "f4da4b45b0e1ad53",
+                  "f4da4b45b0e1ad53",
+                  "f4da4b45b0e1ad53"
+                ]
+              }
+            },
+            "determinism_browser": {
+              "score": 100,
+              "detail": {
+                "seed": 1,
+                "browser": "playwright channel chrome 158.0.8127.108",
+                "plan": {
+                  "checkpoints": [
+                    8100000,
+                    16200000,
+                    32400000,
+                    48600000,
+                    64800000
+                  ],
+                  "commands": [
+                    {
+                      "atMs": 16200000,
+                      "command": {
+                        "type": "setOpTimeFactor",
+                        "opId": "magneto.op01",
+                        "factor": 1.25
+                      }
+                    },
+                    {
+                      "atMs": 40500000,
+                      "command": {
+                        "type": "setWorkers",
+                        "stationId": "magneto.A.st29",
+                        "n": 2
+                      }
+                    }
+                  ],
+                  "window": {
+                    "fromMs": 32400000,
+                    "toMs": 64800000
+                  },
+                  "snapshotAtMs": 32400000
+                },
+                "ok": true,
+                "checkpoints": [
+                  {
+                    "t": 8100000,
+                    "node": "8f66afa49bebccee",
+                    "browser": "8f66afa49bebccee",
+                    "equal": true
+                  },
+                  {
+                    "t": 16200000,
+                    "node": "905686d75e9bbba1",
+                    "browser": "905686d75e9bbba1",
+                    "equal": true
+                  },
+                  {
+                    "t": 32400000,
+                    "node": "2d463e1c13b85a02",
+                    "browser": "2d463e1c13b85a02",
+                    "equal": true
+                  },
+                  {
+                    "t": 40500000,
+                    "node": "b779e345dd06c0d3",
+                    "browser": "b779e345dd06c0d3",
+                    "equal": true
+                  },
+                  {
+                    "t": 48600000,
+                    "node": "5a13d512208de784",
+                    "browser": "5a13d512208de784",
+                    "equal": true
+                  },
+                  {
+                    "t": 64800000,
+                    "node": "ee8c672224ea315c",
+                    "browser": "ee8c672224ea315c",
+                    "equal": true
+                  }
+                ],
+                "kpisEqual": true,
+                "eventsEqual": true,
+                "replayEqual": true,
+                "problems": [],
+                "events": {
+                  "count": 957222,
+                  "digest": "be5b322a8e442058"
+                },
+                "eventsBrowser": {
+                  "count": 957222,
+                  "digest": "be5b322a8e442058"
+                },
+                "replayHashBrowser": "ee8c672224ea315c"
+              }
+            }
+          },
+          "magneto_B": {
+            "bottleneck": {
+              "score": 100,
+              "detail": {
+                "seed": 1,
+                "baselineBottleneck": "magneto.B.s10",
+                "rows": [
+                  {
+                    "station": "magneto.B.s01",
+                    "utilisation": 1,
+                    "reference": 0.8038619097222223,
+                    "detector": "magneto.B.s01",
+                    "predicted": "moves to magneto.B.s01",
+                    "ok": true,
+                    "throughput": 894
+                  },
+                  {
+                    "station": "magneto.B.s02",
+                    "utilisation": 0.9945795833333333,
+                    "reference": 0.9718015972222223,
+                    "detector": "magneto.B.s02",
+                    "predicted": "moves to magneto.B.s02",
+                    "ok": true,
+                    "throughput": 1089
+                  },
+                  {
+                    "station": "magneto.B.s03",
+                    "utilisation": 0.9855198611111111,
+                    "reference": 0.9783088541666667,
+                    "detector": "magneto.B.s03",
+                    "predicted": "moves to magneto.B.s03",
+                    "ok": true,
+                    "throughput": 1094
+                  },
+                  {
+                    "station": "magneto.B.s04",
+                    "utilisation": 0.9975905902777777,
+                    "reference": 0.9733688541666666,
+                    "detector": "magneto.B.s04",
+                    "predicted": "moves to magneto.B.s04",
+                    "ok": true,
+                    "throughput": 1090
+                  },
+                  {
+                    "station": "magneto.B.s05",
+                    "utilisation": 1,
+                    "reference": 0.7842353125,
+                    "detector": "magneto.B.s05",
+                    "predicted": "moves to magneto.B.s05",
+                    "ok": true,
+                    "throughput": 874
+                  },
+                  {
+                    "station": "magneto.B.s06",
+                    "utilisation": 0.9885485763888889,
+                    "reference": 0.9853401041666666,
+                    "detector": "magneto.B.s06",
+                    "predicted": "moves to magneto.B.s06",
+                    "ok": true,
+                    "throughput": 1105
+                  },
+                  {
+                    "station": "magneto.B.s07",
+                    "utilisation": 0.7390572569444445,
+                    "reference": 0.9878195833333333,
+                    "detector": "magneto.B.s10",
+                    "predicted": "does not move to magneto.B.s07",
+                    "ok": true,
+                    "throughput": 1107
+                  },
+                  {
+                    "station": "magneto.B.s08",
+                    "utilisation": 0.7413552777777778,
+                    "reference": 0.9878195833333333,
+                    "detector": "magneto.B.s10",
+                    "predicted": "does not move to magneto.B.s08",
+                    "ok": true,
+                    "throughput": 1107
+                  },
+                  {
+                    "station": "magneto.B.s09",
+                    "utilisation": 1,
+                    "reference": 0.6766018055555556,
+                    "detector": "magneto.B.s09",
+                    "predicted": "moves to magneto.B.s09",
+                    "ok": true,
+                    "throughput": 752
+                  },
+                  {
+                    "station": "magneto.B.s10",
+                    "utilisation": 1,
+                    "reference": 1,
+                    "detector": "magneto.B.s10",
+                    "predicted": "stays at magneto.B.s10",
+                    "ok": true,
+                    "throughput": 740
+                  },
+                  {
+                    "station": "magneto.B.s11",
+                    "utilisation": 1,
+                    "reference": 0.6806506944444445,
+                    "detector": "magneto.B.s11",
+                    "predicted": "moves to magneto.B.s11",
+                    "ok": true,
+                    "throughput": 757
+                  },
+                  {
+                    "station": "magneto.B.s12",
+                    "utilisation": 1,
+                    "reference": 0.7936561458333333,
+                    "detector": "magneto.B.s12",
+                    "predicted": "moves to magneto.B.s12",
+                    "ok": true,
+                    "throughput": 885
+                  },
+                  {
+                    "station": "magneto.B.s13",
+                    "utilisation": 1,
+                    "reference": 0.7144036805555556,
+                    "detector": "magneto.B.s13",
+                    "predicted": "moves to magneto.B.s13",
+                    "ok": true,
+                    "throughput": 797
+                  },
+                  {
+                    "station": "magneto.B.s14",
+                    "utilisation": 1,
+                    "reference": 0.7317742361111111,
+                    "detector": "magneto.B.s14",
+                    "predicted": "moves to magneto.B.s14",
+                    "ok": true,
+                    "throughput": 813
+                  }
+                ]
+              }
+            },
+            "little": {
+              "score": 100,
+              "detail": [
+                {
+                  "seed": 1,
+                  "L": 40.034013243055554,
+                  "lambdaW": 40.03016809027789,
+                  "rel": 0.00009604714756723497
+                },
+                {
+                  "seed": 2,
+                  "L": 40.03543903472222,
+                  "lambdaW": 40.031722923610936,
+                  "rel": 0.00009282054102279396
+                },
+                {
+                  "seed": 3,
+                  "L": 40.03492761111111,
+                  "lambdaW": 40.03173290277782,
+                  "rel": 0.00007979802946871954
+                },
+                {
+                  "seed": 4,
+                  "L": 40.03489058680555,
+                  "lambdaW": 40.03203305902755,
+                  "rel": 0.00007137593574307733
+                },
+                {
+                  "seed": 5,
+                  "L": 40.03247867708333,
+                  "lambdaW": 40.02625211805579,
+                  "rel": 0.00015553768423313445
+                },
+                {
+                  "seed": 6,
+                  "L": 40.03466738888889,
+                  "lambdaW": 40.03566149652773,
+                  "rel": 0.000024831170175141065
+                },
+                {
+                  "seed": 7,
+                  "L": 40.032819208333336,
+                  "lambdaW": 40.03243348958343,
+                  "rel": 0.000009635063368791719
+                },
+                {
+                  "seed": 8,
+                  "L": 40.034742243055554,
+                  "lambdaW": 40.03193626041665,
+                  "rel": 0.00007008869001500058
+                },
+                {
+                  "seed": 9,
+                  "L": 40.03563082986111,
+                  "lambdaW": 40.03570628472214,
+                  "rel": 0.0000018846926965298135
+                },
+                {
+                  "seed": 10,
+                  "L": 40.03464183333333,
+                  "lambdaW": 40.034955781250304,
+                  "rel": 0.000007841906473868239
+                }
+              ]
+            },
+            "conservation": {
+              "score": 100,
+              "detail": [
+                {
+                  "seed": 1,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 2,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 3,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 4,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 5,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 6,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 7,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 8,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 9,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 10,
+                  "ok": true,
+                  "problems": []
+                }
+              ]
+            },
+            "monotonicity_worker": {
+              "score": 100,
+              "detail": [
+                {
+                  "seed": 1,
+                  "station": "magneto.B.s10",
+                  "workersBefore": 1,
+                  "throughputBefore": 1107,
+                  "throughputAfter": 1113,
+                  "ok": true
+                },
+                {
+                  "seed": 2,
+                  "station": "magneto.B.s10",
+                  "workersBefore": 1,
+                  "throughputBefore": 1112,
+                  "throughputAfter": 1127,
+                  "ok": true
+                },
+                {
+                  "seed": 3,
+                  "station": "magneto.B.s11",
+                  "workersBefore": 1,
+                  "throughputBefore": 1105,
+                  "throughputAfter": 1109,
+                  "ok": true
+                },
+                {
+                  "seed": 4,
+                  "station": "magneto.B.s10",
+                  "workersBefore": 1,
+                  "throughputBefore": 1102,
+                  "throughputAfter": 1107,
+                  "ok": true
+                },
+                {
+                  "seed": 5,
+                  "station": "magneto.B.s11",
+                  "workersBefore": 1,
+                  "throughputBefore": 1119,
+                  "throughputAfter": 1125,
+                  "ok": true
+                },
+                {
+                  "seed": 6,
+                  "station": "magneto.B.s10",
+                  "workersBefore": 1,
+                  "throughputBefore": 1107,
+                  "throughputAfter": 1116,
+                  "ok": true
+                },
+                {
+                  "seed": 7,
+                  "station": "magneto.B.s10",
+                  "workersBefore": 1,
+                  "throughputBefore": 1103,
+                  "throughputAfter": 1109,
+                  "ok": true
+                },
+                {
+                  "seed": 8,
+                  "station": "magneto.B.s09",
+                  "workersBefore": 1,
+                  "throughputBefore": 1104,
+                  "throughputAfter": 1108,
+                  "ok": true
+                },
+                {
+                  "seed": 9,
+                  "station": "magneto.B.s11",
+                  "workersBefore": 1,
+                  "throughputBefore": 1095,
+                  "throughputAfter": 1104,
+                  "ok": true
+                },
+                {
+                  "seed": 10,
+                  "station": "magneto.B.s10",
+                  "workersBefore": 1,
+                  "throughputBefore": 1106,
+                  "throughputAfter": 1114,
+                  "ok": true
+                }
+              ]
+            },
+            "monotonicity_supply": {
+              "score": 100,
+              "detail": {
+                "seed": 1,
+                "unitsFirstHourAfterCut": 79,
+                "unitsLastHour": 0
+              }
+            },
+            "determinism_node": {
+              "score": 100,
+              "detail": {
+                "seed": 1,
+                "hashes": [
+                  "b8ebfbca05fe6204",
+                  "b8ebfbca05fe6204",
+                  "b8ebfbca05fe6204"
+                ]
+              }
+            },
+            "determinism_browser": {
+              "score": 100,
+              "detail": {
+                "seed": 1,
+                "browser": "playwright channel chrome 158.0.8127.108",
+                "plan": {
+                  "checkpoints": [
+                    7200000,
+                    14400000,
+                    28800000,
+                    43200000,
+                    57600000
+                  ],
+                  "commands": [
+                    {
+                      "atMs": 14400000,
+                      "command": {
+                        "type": "setOpTimeFactor",
+                        "opId": "magneto.B.st01",
+                        "factor": 1.25
+                      }
+                    },
+                    {
+                      "atMs": 36000000,
+                      "command": {
+                        "type": "setWorkers",
+                        "stationId": "magneto.B.s14",
+                        "n": 2
+                      }
+                    }
+                  ],
+                  "window": {
+                    "fromMs": 28800000,
+                    "toMs": 57600000
+                  },
+                  "snapshotAtMs": 28800000
+                },
+                "ok": true,
+                "checkpoints": [
+                  {
+                    "t": 7200000,
+                    "node": "2b8cc9409102db02",
+                    "browser": "2b8cc9409102db02",
+                    "equal": true
+                  },
+                  {
+                    "t": 14400000,
+                    "node": "76821073c191f41d",
+                    "browser": "76821073c191f41d",
+                    "equal": true
+                  },
+                  {
+                    "t": 28800000,
+                    "node": "1188497802ac65f6",
+                    "browser": "1188497802ac65f6",
+                    "equal": true
+                  },
+                  {
+                    "t": 36000000,
+                    "node": "296d956a099b6204",
+                    "browser": "296d956a099b6204",
+                    "equal": true
+                  },
+                  {
+                    "t": 43200000,
+                    "node": "670edfbc86db36ca",
+                    "browser": "670edfbc86db36ca",
+                    "equal": true
+                  },
+                  {
+                    "t": 57600000,
+                    "node": "b940c72fd21bbaf1",
+                    "browser": "b940c72fd21bbaf1",
+                    "equal": true
+                  }
+                ],
+                "kpisEqual": true,
+                "eventsEqual": true,
+                "replayEqual": true,
+                "problems": [],
+                "events": {
+                  "count": 145005,
+                  "digest": "a7b90fac909dacca"
+                },
+                "eventsBrowser": {
+                  "count": 145005,
+                  "digest": "a7b90fac909dacca"
+                },
+                "replayHashBrowser": "b940c72fd21bbaf1"
+              }
+            }
+          },
+          "magneto_B_early": {
+            "bottleneck": {
+              "score": 100,
+              "detail": {
+                "seed": 1,
+                "baselineBottleneck": "magneto.B_early.s12",
+                "rows": [
+                  {
+                    "station": "magneto.B_early.s01",
+                    "utilisation": 1,
+                    "reference": 0.7110712847222223,
+                    "detector": "magneto.B_early.s01",
+                    "predicted": "moves to magneto.B_early.s01",
+                    "ok": true,
+                    "throughput": 907
+                  },
+                  {
+                    "station": "magneto.B_early.s02",
+                    "utilisation": 0.9999152083333334,
+                    "reference": 0.8676921180555556,
+                    "detector": "magneto.B_early.s02",
+                    "predicted": "moves to magneto.B_early.s02",
+                    "ok": true,
+                    "throughput": 1100
+                  },
+                  {
+                    "station": "magneto.B_early.s03",
+                    "utilisation": 1,
+                    "reference": 0.8721554861111112,
+                    "detector": "magneto.B_early.s03",
+                    "predicted": "moves to magneto.B_early.s03",
+                    "ok": true,
+                    "throughput": 1106
+                  },
+                  {
+                    "station": "magneto.B_early.s04",
+                    "utilisation": 0.9997216666666666,
+                    "reference": 0.8763866319444444,
+                    "detector": "magneto.B_early.s04",
+                    "predicted": "moves to magneto.B_early.s04",
+                    "ok": true,
+                    "throughput": 1111
+                  },
+                  {
+                    "station": "magneto.B_early.s05",
+                    "utilisation": 1,
+                    "reference": 0.6834269791666666,
+                    "detector": "magneto.B_early.s05",
+                    "predicted": "moves to magneto.B_early.s05",
+                    "ok": true,
+                    "throughput": 871
+                  },
+                  {
+                    "station": "magneto.B_early.s06",
+                    "utilisation": 0.9999623958333334,
+                    "reference": 0.8761175,
+                    "detector": "magneto.B_early.s06",
+                    "predicted": "moves to magneto.B_early.s06",
+                    "ok": true,
+                    "throughput": 1112
+                  },
+                  {
+                    "station": "magneto.B_early.s07",
+                    "utilisation": 0.7853575694444445,
+                    "reference": 0.9255394791666667,
+                    "detector": "magneto.B_early.s12",
+                    "predicted": "does not move to magneto.B_early.s07",
+                    "ok": true,
+                    "throughput": 1173
+                  },
+                  {
+                    "station": "magneto.B_early.s08",
+                    "utilisation": 0.7879111458333333,
+                    "reference": 0.9255394791666667,
+                    "detector": "magneto.B_early.s12",
+                    "predicted": "does not move to magneto.B_early.s08",
+                    "ok": true,
+                    "throughput": 1173
+                  },
+                  {
+                    "station": "magneto.B_early.s09",
+                    "utilisation": 0.8240444097222223,
+                    "reference": 0.9255394791666667,
+                    "detector": "magneto.B_early.s12",
+                    "predicted": "does not move to magneto.B_early.s09",
+                    "ok": true,
+                    "throughput": 1173
+                  },
+                  {
+                    "station": "magneto.B_early.s10",
+                    "utilisation": 0.8194188541666667,
+                    "reference": 0.9255394791666667,
+                    "detector": "magneto.B_early.s12",
+                    "predicted": "does not move to magneto.B_early.s10",
+                    "ok": true,
+                    "throughput": 1173
+                  },
+                  {
+                    "station": "magneto.B_early.s11",
+                    "utilisation": 0.8191370486111111,
+                    "reference": 0.9255394791666667,
+                    "detector": "magneto.B_early.s12",
+                    "predicted": "does not move to magneto.B_early.s11",
+                    "ok": true,
+                    "throughput": 1173
+                  },
+                  {
+                    "station": "magneto.B_early.s12",
+                    "utilisation": 1,
+                    "reference": 1,
+                    "detector": "magneto.B_early.s12",
+                    "predicted": "stays at magneto.B_early.s12",
+                    "ok": true,
+                    "throughput": 850
+                  },
+                  {
+                    "station": "magneto.B_early.s13",
+                    "utilisation": 0.9997280555555556,
+                    "reference": 0.8434870833333333,
+                    "detector": "magneto.B_early.s13",
+                    "predicted": "moves to magneto.B_early.s13",
+                    "ok": true,
+                    "throughput": 1071
+                  },
+                  {
+                    "station": "magneto.B_early.s14",
+                    "utilisation": 1,
+                    "reference": 0.6965999652777778,
+                    "detector": "magneto.B_early.s14",
+                    "predicted": "moves to magneto.B_early.s14",
+                    "ok": true,
+                    "throughput": 885
+                  },
+                  {
+                    "station": "magneto.B_early.s15",
+                    "utilisation": 0.7458360416666666,
+                    "reference": 0.9255394791666667,
+                    "detector": "magneto.B_early.s12",
+                    "predicted": "does not move to magneto.B_early.s15",
+                    "ok": true,
+                    "throughput": 1173
+                  },
+                  {
+                    "station": "magneto.B_early.s16",
+                    "utilisation": 0.7451934375,
+                    "reference": 0.9255394791666667,
+                    "detector": "magneto.B_early.s12",
+                    "predicted": "does not move to magneto.B_early.s16",
+                    "ok": true,
+                    "throughput": 1173
+                  },
+                  {
+                    "station": "magneto.B_early.s17",
+                    "utilisation": 0.7413624305555555,
+                    "reference": 0.9255394791666667,
+                    "detector": "magneto.B_early.s12",
+                    "predicted": "does not move to magneto.B_early.s17",
+                    "ok": true,
+                    "throughput": 1173
+                  },
+                  {
+                    "station": "magneto.B_early.s18",
+                    "utilisation": 0.7635258680555556,
+                    "reference": 0.9255394791666667,
+                    "detector": "magneto.B_early.s12",
+                    "predicted": "does not move to magneto.B_early.s18",
+                    "ok": true,
+                    "throughput": 1173
+                  }
+                ]
+              }
+            },
+            "little": {
+              "score": 100,
+              "detail": [
+                {
+                  "seed": 1,
+                  "L": 40.00000000347222,
+                  "lambdaW": 39.99886363888821,
+                  "rel": 0.00002840911459787017
+                },
+                {
+                  "seed": 2,
+                  "L": 40.00000000347222,
+                  "lambdaW": 39.99886363888821,
+                  "rel": 0.00002840911459787017
+                },
+                {
+                  "seed": 3,
+                  "L": 40.00000000347222,
+                  "lambdaW": 39.99886363888821,
+                  "rel": 0.00002840911459787017
+                },
+                {
+                  "seed": 4,
+                  "L": 40.00000000347222,
+                  "lambdaW": 39.99886363888821,
+                  "rel": 0.00002840911459787017
+                },
+                {
+                  "seed": 5,
+                  "L": 40.00000000347222,
+                  "lambdaW": 39.99886363888821,
+                  "rel": 0.00002840911459787017
+                },
+                {
+                  "seed": 6,
+                  "L": 40.00000000347222,
+                  "lambdaW": 39.99886363888821,
+                  "rel": 0.00002840911459787017
+                },
+                {
+                  "seed": 7,
+                  "L": 40.00000000347222,
+                  "lambdaW": 39.99886363888821,
+                  "rel": 0.00002840911459787017
+                },
+                {
+                  "seed": 8,
+                  "L": 40.00000000347222,
+                  "lambdaW": 39.99886363888821,
+                  "rel": 0.00002840911459787017
+                },
+                {
+                  "seed": 9,
+                  "L": 40.00000000347222,
+                  "lambdaW": 39.99886363888821,
+                  "rel": 0.00002840911459787017
+                },
+                {
+                  "seed": 10,
+                  "L": 40.00000000347222,
+                  "lambdaW": 39.99886363888821,
+                  "rel": 0.00002840911459787017
+                }
+              ]
+            },
+            "conservation": {
+              "score": 100,
+              "detail": [
+                {
+                  "seed": 1,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 2,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 3,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 4,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 5,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 6,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 7,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 8,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 9,
+                  "ok": true,
+                  "problems": []
+                },
+                {
+                  "seed": 10,
+                  "ok": true,
+                  "problems": []
+                }
+              ]
+            },
+            "monotonicity_worker": {
+              "score": 100,
+              "detail": [
+                {
+                  "seed": 1,
+                  "station": "magneto.B_early.s12",
+                  "workersBefore": 1,
+                  "throughputBefore": 1173,
+                  "throughputAfter": 1173,
+                  "ok": true
+                },
+                {
+                  "seed": 2,
+                  "station": "magneto.B_early.s12",
+                  "workersBefore": 1,
+                  "throughputBefore": 1173,
+                  "throughputAfter": 1173,
+                  "ok": true
+                },
+                {
+                  "seed": 3,
+                  "station": "magneto.B_early.s12",
+                  "workersBefore": 1,
+                  "throughputBefore": 1173,
+                  "throughputAfter": 1173,
+                  "ok": true
+                },
+                {
+                  "seed": 4,
+                  "station": "magneto.B_early.s12",
+                  "workersBefore": 1,
+                  "throughputBefore": 1173,
+                  "throughputAfter": 1173,
+                  "ok": true
+                },
+                {
+                  "seed": 5,
+                  "station": "magneto.B_early.s12",
+                  "workersBefore": 1,
+                  "throughputBefore": 1173,
+                  "throughputAfter": 1173,
+                  "ok": true
+                },
+                {
+                  "seed": 6,
+                  "station": "magneto.B_early.s12",
+                  "workersBefore": 1,
+                  "throughputBefore": 1173,
+                  "throughputAfter": 1173,
+                  "ok": true
+                },
+                {
+                  "seed": 7,
+                  "station": "magneto.B_early.s12",
+                  "workersBefore": 1,
+                  "throughputBefore": 1173,
+                  "throughputAfter": 1173,
+                  "ok": true
+                },
+                {
+                  "seed": 8,
+                  "station": "magneto.B_early.s12",
+                  "workersBefore": 1,
+                  "throughputBefore": 1173,
+                  "throughputAfter": 1173,
+                  "ok": true
+                },
+                {
+                  "seed": 9,
+                  "station": "magneto.B_early.s12",
+                  "workersBefore": 1,
+                  "throughputBefore": 1173,
+                  "throughputAfter": 1173,
+                  "ok": true
+                },
+                {
+                  "seed": 10,
+                  "station": "magneto.B_early.s12",
+                  "workersBefore": 1,
+                  "throughputBefore": 1173,
+                  "throughputAfter": 1173,
+                  "ok": true
+                }
+              ]
+            },
+            "monotonicity_supply": {
+              "score": 100,
+              "detail": {
+                "seed": 1,
+                "unitsFirstHourAfterCut": 80,
+                "unitsLastHour": 0
+              }
+            },
+            "determinism_node": {
+              "score": 100,
+              "detail": {
+                "seed": 1,
+                "hashes": [
+                  "fd4c0cde65f893f4",
+                  "fd4c0cde65f893f4",
+                  "fd4c0cde65f893f4"
+                ]
+              }
+            },
+            "determinism_browser": {
+              "score": 100,
+              "detail": {
+                "seed": 1,
+                "browser": "playwright channel chrome 158.0.8127.108",
+                "plan": {
+                  "checkpoints": [
+                    7200000,
+                    14400000,
+                    28800000,
+                    43200000,
+                    57600000
+                  ],
+                  "commands": [
+                    {
+                      "atMs": 14400000,
+                      "command": {
+                        "type": "setOpTimeFactor",
+                        "opId": "magneto.B_early.station.s01",
+                        "factor": 1.25
+                      }
+                    },
+                    {
+                      "atMs": 36000000,
+                      "command": {
+                        "type": "setWorkers",
+                        "stationId": "magneto.B_early.s18",
+                        "n": 2
+                      }
+                    }
+                  ],
+                  "window": {
+                    "fromMs": 28800000,
+                    "toMs": 57600000
+                  },
+                  "snapshotAtMs": 28800000
+                },
+                "ok": true,
+                "checkpoints": [
+                  {
+                    "t": 7200000,
+                    "node": "1b951a420aa4b3b0",
+                    "browser": "1b951a420aa4b3b0",
+                    "equal": true
+                  },
+                  {
+                    "t": 14400000,
+                    "node": "3195dd2ebdf9884c",
+                    "browser": "3195dd2ebdf9884c",
+                    "equal": true
+                  },
+                  {
+                    "t": 28800000,
+                    "node": "20af000b02afb7c1",
+                    "browser": "20af000b02afb7c1",
+                    "equal": true
+                  },
+                  {
+                    "t": 36000000,
+                    "node": "a3c6a02a81a3676c",
+                    "browser": "a3c6a02a81a3676c",
+                    "equal": true
+                  },
+                  {
+                    "t": 43200000,
+                    "node": "98f8e4d664ded8e4",
+                    "browser": "98f8e4d664ded8e4",
+                    "equal": true
+                  },
+                  {
+                    "t": 57600000,
+                    "node": "aaef858ba56cc4f9",
+                    "browser": "aaef858ba56cc4f9",
+                    "equal": true
+                  }
+                ],
+                "kpisEqual": true,
+                "eventsEqual": true,
+                "replayEqual": true,
+                "problems": [],
+                "events": {
+                  "count": 179830,
+                  "digest": "bbd00896b6fb8228"
+                },
+                "eventsBrowser": {
+                  "count": 179830,
+                  "digest": "bbd00896b6fb8228"
+                },
+                "replayHashBrowser": "aaef858ba56cc4f9"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "check": 4,
+      "name": "Lifelike visuals",
+      "score": 0,
+      "pass": false,
+      "status": "not_run",
+      "reason": "not run: no docs/qa/round-03.visual.json (critic rubric and blind test not done; no 3D world yet)",
+      "failures": [],
+      "details": null
+    },
+    {
+      "check": 5,
+      "name": "Interaction",
+      "score": 0,
+      "pass": false,
+      "status": "not_run",
+      "reason": "not built: no ui/ directory",
+      "failures": [],
+      "details": null
+    },
+    {
+      "check": 6,
+      "name": "Performance",
+      "score": 0,
+      "pass": false,
+      "status": "not_run",
+      "reason": "not built: no 3D client and no perf run output",
+      "failures": [],
+      "details": null
+    },
+    {
+      "check": 7,
+      "name": "Sourcing",
+      "score": 100,
+      "pass": true,
+      "status": "scored",
+      "failures": [],
+      "details": {
+        "items": {
+          "total": 420,
+          "passed": 420
+        },
+        "scenarioRefs": {
+          "total": 146,
+          "resolved": 146,
+          "rows": [
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.shift.hours_per_day",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "worker.both.pace.factor",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "worker.both.variability.spread",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "worker.both.allowance.share",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.transfer.push_time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.station.max_effective_men",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op01.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op02.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op03.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op04.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op05.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op06.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op07a.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op07b.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op08a.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op08b.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op09a.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op09b.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op10.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op11.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op12.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op13.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op14.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op15.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op16.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op17.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op18.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op19.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op20.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op21.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op22.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op23.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op24.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op28.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op29.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.flywheel_stock.capacity",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.flywheel_stock.initial",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.station.buffer_capacity",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.flywheel_supply.interval",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.A.flywheel_supply.batch",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op01.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op02.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op03.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op04.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op05.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op06.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op07a.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op07b.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op08a.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op08b.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op09a.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op09b.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op10.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op11.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op12.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op13.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op14.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op15.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op16.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op17.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op18.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op19.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op20.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op21.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op22.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op23.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op24.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op28.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_A",
+              "id": "magneto.op29.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.shift.hours_per_day",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "worker.both.pace.factor",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "worker.both.variability.spread",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "worker.both.allowance.share",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.conveyor.speed",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.work.pitch",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.line.length",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.line.entry_length",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.station.zone_length",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.incomplete.follow_tolerance",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.station.max_effective_men",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st01.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st02.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st03.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st04.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st05.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st06.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st07.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st08.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st09.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st10.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st11.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st12.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st13.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st14.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.flywheel_stock.capacity",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.flywheel_stock.initial",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.flywheel_supply.interval",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.flywheel_supply.batch",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st01.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st02.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st03.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st04.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st05.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st06.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st07.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st08.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st09.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st10.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st11.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st12.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st13.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B",
+              "id": "magneto.B.st14.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.shift.hours_per_day",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "worker.both.pace.factor",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "worker.both.variability.spread",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "worker.both.allowance.share",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.conveyor.speed",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.work.pitch",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.line.length",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.line.entry_length",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.station.zone_length",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.incomplete.follow_tolerance",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.station.max_effective_men",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.workers",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.flywheel_stock.capacity",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.flywheel_stock.initial",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.flywheel_supply.interval",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B.flywheel_supply.batch",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s01.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s02.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s03.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s04.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s05.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s06.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s07.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s08.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s09.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s10.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s11.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s12.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s13.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s14.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s15.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s16.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s17.time_s",
+              "status": "ok",
+              "ok": true
+            },
+            {
+              "scenario": "magneto_B_early",
+              "id": "magneto.B_early.station.s18.time_s",
+              "status": "ok",
+              "ok": true
+            }
+          ]
+        },
+        "tableSources": {
+          "total": 273,
+          "resolved": 273
+        },
+        "conflictEntries": [
+          {
+            "id": "D001",
+            "sources": [
+              "S001",
+              "S010"
+            ],
+            "ok": true
+          }
+        ],
+        "decisionEntriesClassified": [
+          {
+            "id": "D000",
+            "conflict": false,
+            "sources": []
+          },
+          {
+            "id": "D002",
+            "conflict": false,
+            "sources": [
+              "S001"
+            ]
+          },
+          {
+            "id": "D003",
+            "conflict": false,
+            "sources": []
+          },
+          {
+            "id": "D001",
+            "conflict": true,
+            "sources": [
+              "S001",
+              "S010"
+            ]
+          },
+          {
+            "id": "D004",
+            "conflict": false,
+            "sources": [
+              "S001"
+            ]
+          },
+          {
+            "id": "D005",
+            "conflict": false,
+            "sources": []
+          },
+          {
+            "id": "D006",
+            "conflict": false,
+            "sources": []
+          },
+          {
+            "id": "D007",
+            "conflict": false,
+            "sources": [
+              "S001"
+            ]
+          },
+          {
+            "id": "D008",
+            "conflict": false,
+            "sources": [
+              "S001",
+              "S130",
+              "S138"
+            ]
+          },
+          {
+            "id": "D009",
+            "conflict": false,
+            "sources": [
+              "S001",
+              "S130",
+              "S131",
+              "S134",
+              "S149",
+              "S150",
+              "S151",
+              "S152"
+            ]
+          }
+        ],
+        "gapsUsedByScenarios": {},
+        "shares": {
+          "allTables": {
+            "entries": 345,
+            "byKind": {
+              "sourced": 134,
+              "gap": 72,
+              "derived": 6,
+              "estimate": 130,
+              "fitted": 3
+            },
+            "estimateShareOfAll": 0.37681159420289856,
+            "estimateShareOfValued": 0.47619047619047616,
+            "derivedShareOfValued": 0.02197802197802198
+          },
+          "usedByScenarios": {
+            "entries": 129,
+            "byKind": {
+              "sourced": 32,
+              "estimate": 91,
+              "derived": 3,
+              "fitted": 3
+            },
+            "estimateShareOfAll": 0.7054263565891473,
+            "estimateShareOfValued": 0.7054263565891473,
+            "derivedShareOfValued": 0.023255813953488372
+          }
+        },
+        "sourceIdsKnown": 59,
+        "leakage": {
+          "pass": true,
+          "hits": [],
+          "calibrated": [
+            {
+              "file": "sim/params/worker_performance.json",
+              "id": "worker.both.pace.factor",
+              "value": 0.75,
+              "source": "CAL-03",
+              "label": "calibrated on slice 1 (allowed, D004 d)",
+              "lines": [
+                8,
+                21
+              ],
+              "allowedHits": []
+            },
+            {
+              "file": "sim/params/worker_performance.json",
+              "id": "worker.both.variability.spread",
+              "value": 0.5,
+              "source": "CAL-03",
+              "label": "calibrated on slice 1 (allowed, D004 d)",
+              "lines": [
+                22,
+                35
+              ],
+              "allowedHits": []
+            },
+            {
+              "file": "sim/params/worker_performance.json",
+              "id": "worker.both.allowance.share",
+              "value": 0,
+              "source": "CAL-03",
+              "label": "calibrated on slice 1 (allowed, D004 d)",
+              "lines": [
+                36,
+                49
+              ],
+              "allowedHits": []
+            }
+          ],
+          "filesScanned": 61,
+          "valuePatterns": [
+            "1188",
+            "1,188",
+            "13.17",
+            "27.27",
+            "1175",
+            "1,175",
+            "7.35",
+            "24.51",
+            "1335",
+            "1,335",
+            "5.03",
+            "21.57"
+          ],
+          "textPatterns": 36
+        },
+        "calibrationRuns": [
+          "CAL-02",
+          "CAL-03"
+        ]
+      }
+    }
+  ],
+  "diagnostics": {
+    "consistency": [
+      {
+        "scenario": "magneto_B",
+        "transport": "magneto.B.line",
+        "pitchM": 0.4572,
+        "speedMps": 0.018626666666666666,
+        "slotS": 24.545454545454547,
+        "stations": 14,
+        "menAssigned": 14,
+        "workContentS": 380.1000000000001,
+        "perManS": 27.150000000000006,
+        "perManRatio": 1.1061111111111113,
+        "maxStation": {
+          "id": "magneto.B.s11",
+          "men": 1,
+          "effectiveMen": 1,
+          "timeS": 34.3,
+          "ratio": 1.3974074074074072
+        },
+        "pace": 0.75,
+        "perManAtPaceRatio": 0.8295833333333335,
+        "maxStationAtPaceRatio": 1.0480555555555555
+      },
+      {
+        "scenario": "magneto_B_early",
+        "transport": "magneto.B.line",
+        "pitchM": 0.4572,
+        "speedMps": 0.018626666666666666,
+        "slotS": 24.545454545454547,
+        "stations": 18,
+        "menAssigned": 18,
+        "workContentS": 386.9000000000001,
+        "perManS": 21.49444444444445,
+        "perManRatio": 0.8756995884773665,
+        "maxStation": {
+          "id": "magneto.B_early.s12",
+          "men": 1,
+          "effectiveMen": 1,
+          "timeS": 30.2,
+          "ratio": 1.2303703703703703
+        },
+        "pace": 0.75,
+        "perManAtPaceRatio": 0.6567746913580248,
+        "maxStationAtPaceRatio": 0.9227777777777777
+      }
+    ],
+    "policies": [
+      {
+        "scenario": "magneto_B",
+        "rows": [
+          {
+            "policy": "line_stop",
+            "scenarioSetting": false,
+            "available": true,
+            "units": 1091.9,
+            "labourMinPerUnit": 6.15458755347103,
+            "stoppedShare": 0.06953739930555555,
+            "stops": 487.1,
+            "follows": 0,
+            "incompletes": 487.1,
+            "unitsRepaired": 0
+          },
+          {
+            "policy": "follow, then line_stop",
+            "scenarioSetting": true,
+            "available": true,
+            "units": 1106,
+            "labourMinPerUnit": 6.076126765889384,
+            "stoppedShare": 0.0570954375,
+            "stops": 398.1,
+            "follows": 1830.7,
+            "incompletes": 398.1,
+            "unitsRepaired": 0
+          },
+          {
+            "policy": "pass_on",
+            "scenarioSetting": false,
+            "available": false,
+            "reason": "no repair station on magneto.B.line (adding one would add an unsourced worker)"
+          },
+          {
+            "policy": "follow, then pass_on",
+            "scenarioSetting": false,
+            "available": false,
+            "reason": "no repair station on magneto.B.line (adding one would add an unsourced worker)"
+          }
+        ]
+      },
+      {
+        "scenario": "magneto_B_early",
+        "rows": [
+          {
+            "policy": "line_stop",
+            "scenarioSetting": false,
+            "available": true,
+            "units": 1172.8,
+            "labourMinPerUnit": 7.366985850580031,
+            "stoppedShare": 0.00037951388888888887,
+            "stops": 4.9,
+            "follows": 0,
+            "incompletes": 4.9,
+            "unitsRepaired": 0
+          },
+          {
+            "policy": "follow, then line_stop",
+            "scenarioSetting": true,
+            "available": true,
+            "units": 1173,
+            "labourMinPerUnit": 7.365728900255755,
+            "stoppedShare": 0,
+            "stops": 0,
+            "follows": 8,
+            "incompletes": 0,
+            "unitsRepaired": 0
+          },
+          {
+            "policy": "pass_on",
+            "scenarioSetting": false,
+            "available": false,
+            "reason": "no repair station on magneto.B.line (adding one would add an unsourced worker)"
+          },
+          {
+            "policy": "follow, then pass_on",
+            "scenarioSetting": false,
+            "available": false,
+            "reason": "no repair station on magneto.B.line (adding one would add an unsourced worker)"
+          }
+        ]
+      }
+    ],
+    "fitted": [
+      {
+        "id": "worker.both.pace.factor",
+        "value": 0.75,
+        "source": "CAL-03",
+        "file": "worker_performance.json",
+        "notConverged": true,
+        "reasons": [
+          "calibration notes: \"BOUND HIT: pace at its lower bound 0.75; spread at its upper bound 0.5; allowance at its lower bound 0\""
+        ],
+        "usedBy": [
+          "magneto_A",
+          "magneto_B",
+          "magneto_B_early"
+        ]
+      },
+      {
+        "id": "worker.both.variability.spread",
+        "value": 0.5,
+        "source": "CAL-03",
+        "file": "worker_performance.json",
+        "notConverged": true,
+        "reasons": [
+          "calibration notes: \"BOUND HIT: pace at its lower bound 0.75; spread at its upper bound 0.5; allowance at its lower bound 0\""
+        ],
+        "usedBy": [
+          "magneto_A",
+          "magneto_B",
+          "magneto_B_early"
+        ]
+      },
+      {
+        "id": "worker.both.allowance.share",
+        "value": 0,
+        "source": "CAL-03",
+        "file": "worker_performance.json",
+        "notConverged": true,
+        "reasons": [
+          "calibration notes: \"BOUND HIT: pace at its lower bound 0.75; spread at its upper bound 0.5; allowance at its lower bound 0\""
+        ],
+        "usedBy": [
+          "magneto_A",
+          "magneto_B",
+          "magneto_B_early"
+        ]
+      }
+    ]
+  }
+}

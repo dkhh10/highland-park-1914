@@ -1,0 +1,12 @@
+{
+  "photo": "R001",
+  "state": "A",
+  "position": {"X": 531, "Y": 155.5, "Z": 4.9},
+  "target": {"X": 575, "Y": 152.0, "Z": -2.8},
+  "hfov_deg": 57,
+  "focalLength_mm_35eq": 33.2,
+  "sensorAspect": 1.386,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "notes": "Photo index R001: at the west end, just north (left) of the line, looking east along it, lens about 1.5 m (4.9 ft), tilt about 10 deg down, HFOV 55-60 deg; direction low confidence. Magneto line assumed on the E-W centre line of the TRANSMISSION ASSEMBLY bay (Y 151.5), 60 ft long (magneto.A.line.length, estimate), centred in the bay at X 535-595 (estimate; architecture.md §3 and §6 item 9: the exact position is unknown). Plant-frame feet."
+}

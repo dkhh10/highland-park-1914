@@ -290,6 +290,56 @@ and period periodicals (S142-S148). Source reports: `docs/research/magneto_estim
   summary of a company statement; OCR only). Lead: Iron Age 1 Jan 1914 article on the Ford
   October 1913 labour system (`sim_chiltons-iron-age_1914-01-01_93_1`), not read.
 
+Added 2026-12-09 (magneto input re-examination, `docs/research/magneto_inputs_review.md`):
+
+- **S149 Harris, C. E., "Improved Methods and Facilities for Packing Broilers," USDA Agricultural
+  Marketing Service, Marketing Research Report No. 1143 (May 1986), pp.22-26: reproduction of the
+  "Methods-Time Measurement MTM-1 Application Data" card (MTMA 101) with the supplementary MTM
+  data (crank table, position table).** archive.org `improvedmethodsf1143harr`,
+  https://archive.org/details/improvedmethodsf1143harr (PDF p.32 holds Table IX body motions,
+  Table X simultaneous motions and Supplementary Table 2 crank). Rights: the report is a US
+  government work (public domain); the card it reproduces carries the notice "Copyrighted by the
+  MTM Association for Standards and Research. No reprint permission without written consent",
+  so numeric values are cited as facts and the card is not copied. Good for: checking every MTM-1
+  unit value used in `docs/research/magneto_estimates.md`, the weight-allowance rows, crank and
+  side-step values, and the simultaneous-motion rules. Read on the page images (2026-12-09).
+  Confidence: high (printed card, legible).
+- **S150 King Saud University (faculty course material), "Table 4 (a)-(k): Normal Time Values for
+  MTM-1" (undated PDF, 9 pp.).**
+  https://faculty.ksu.edu.sa/sites/default/files/normal_time_values_for_mtm.pdf . Copyrighted
+  course material reproducing the standard MTM-1 values; cite values only. Used as a second,
+  independent check of S149 for Reach, Move (with weight allowance), Grasp, Position, Release,
+  Turn, Apply Pressure, Eye and Body motions. Text layer read (2026-12-09). Confidence: medium
+  (secondary reproduction; agrees with S149 on every value checked).
+- **S151 Ford Motor Company, "Price List of Parts" for the Model T (dealer parts lists), editions
+  "In effect August 1, 1909" (with instruction book), September 1912 ("Fifth Edition"), "Prices in
+  effect January 1, 1913", "Prices in effect October 1, 1913", "Prices in effect April 1, 1914",
+  February 1915.** 1909: archive.org `ford-price-list-model-t-1909` (file 1909plaug.pdf, PDF p.10).
+  1912-1915: Cimorelli Model T Digital Library, https://www.cimorelli.com/mtdl/1912/1912plsep.pdf ,
+  .../1913/1913pljan.pdf , .../1913/1913ploct.pdf , .../1914/1914plapr.pdf ,
+  .../1915/1915plfeb.pdf (image-only scans). Rights: Ford publications before 1931, US public
+  domain (PD-ship). Magneto sections read on the page images (Sept 1912 printed p.25 and April 1914
+  printed p.22 checked by the historian; the others by a research agent, 2026-12-09). Good for:
+  magneto parts and counts per car by date; "3258/3259 Magnet clamp screw wire" (48 1/2 in and
+  30 in, 1 per car) listed in 1909 and Sept 1912 and absent from January 1913 on; "3254 Magnet
+  bolt ... 3/8 x 1 1/2 ... 16"; "3277B Magnet clamp 1913-14"; "3269C Fly wheel ... Used on cars
+  over 20500". No flywheel dimensions. Confidence: high for what is listed; absence of a part is
+  medium evidence (the lists omit some wires, e.g. for the transmission driving-plate screws).
+- **S152 Ford Motor Company, "Ford Manual for Owners and Operators of Ford Cars" (1914).**
+  archive.org `ford-manual-1914` (text file 1914owners_djvu.txt), Answer No. 84, printed
+  pp.55-56. Rights: US public domain (1914). Quote: "To take out the old magnets, simply remove the
+  cap screw and bronze screw which holds each in place." (no wire mentioned; the same sentence is
+  in Pagé 1915 and 1917, S131 pp.257-258). Read in the text layer by a research agent
+  (2026-12-09), not on the page image. Confidence: medium.
+- **S153 The Henry Ford, photograph THF135160, "Static Assembly of Magnetos in the Ford Motor
+  Company Highland Park Plant, circa 1913"** (object ID 00.1334.74.05371, gift of Ford Motor
+  Company), https://www.thehenryford.org/collections/explore/artifact/446664 . Record read
+  2026-12-09 (image not downloaded). Rights: no item-specific statement; page credit "From the
+  Collections of The Henry Ford"; reference only, do not ship (S002 rule). Good for: the
+  catalogue text names no building, floor or department (only "Highland Park Plant"); checked
+  for `docs/research/magneto_location.md`. THF96001 (S103, artifact 31264) likewise names no
+  location. Confidence: high as a negative result for these two records only.
+
 ## Not yet consulted (would settle open questions)
 
 - **S127 Benson Ford Research Center, Acc. 922 "Model T

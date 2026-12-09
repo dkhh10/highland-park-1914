@@ -1,0 +1,5540 @@
+{
+  "schema": "manifest/0.1",
+  "note": "One entry per shipped asset; see docs/interfaces/world_scene.md sec.6.",
+  "assets": [
+    {
+      "id": "env.bldg.shop_se",
+      "file": "assets/env/env.bldg.shop_se.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          81.686,
+          0,
+          -234.696
+        ],
+        "max": [
+          225.857,
+          18.166,
+          -3.048
+        ]
+      },
+      "triangles": [
+        456506,
+        206848,
+        94944
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S106",
+        "S001",
+        "S004",
+        "S005"
+      ],
+      "photoRefs": [
+        "R001",
+        "R004",
+        "R006",
+        "R039",
+        "R040"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "plant origin; world frame per world_scene.md §2",
+      "notes": "Assembled south-east machine-shop block with surroundings: every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
+      "bytes": 423128
+    },
+    {
+      "id": "env.bldg.shop_se.shell",
+      "file": "assets/env/env.bldg.shop_se.shell.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          81.686,
+          0,
+          -235.001
+        ],
+        "max": [
+          225.857,
+          15.85,
+          -2.743
+        ]
+      },
+      "triangles": [
+        1874
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S106",
+        "S001"
+      ],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "plant origin (geometry in plant coordinates)",
+      "instances": 1,
+      "bytes": 48312,
+      "notes": "Unique geometry: wood plank floors (S001 p.23; planks per R001), concrete craneway floor with flush siding rails, craneway end walls, wing end walls. lod0 only."
+    },
+    {
+      "id": "env.craneway.bay",
+      "file": "assets/env/env.craneway.bay.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          -8.717,
+          0,
+          -6.096
+        ],
+        "max": [
+          8.717,
+          16.002,
+          0.244
+        ]
+      },
+      "triangles": [
+        628,
+        244,
+        172
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S106",
+        "S001"
+      ],
+      "photoRefs": [
+        "R039"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "craneway axis at the bay south end, floor level; local X across (56 ft), local Y along (20 ft)",
+      "instances": 51,
+      "bytes": 48492,
+      "notes": "Craneway No. 1 width scaled from S106 p.20; heights (rail 30, eaves 42, ridge 52 ft) estimated from R039; glazed ridge zone per S001 p.24 and R039. Craneway No. 2 uses the same asset scaled."
+    },
+    {
+      "id": "env.shop.column",
+      "file": "assets/env/env.shop.column.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          -0.253,
+          0,
+          -0.253
+        ],
+        "max": [
+          0.253,
+          5.486,
+          0.253
+        ]
+      },
+      "triangles": [
+        82,
+        50,
+        10
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R004",
+        "R040"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "base centre on the floor",
+      "instances": 208,
+      "bytes": 10436,
+      "notes": "Round steel column Ø10 in, 18 ft to the valley-truss top; type and diameter read off halftones, low confidence."
+    },
+    {
+      "id": "env.shop.sawtooth_tile",
+      "file": "assets/env/env.shop.sawtooth_tile.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          -0.046,
+          5.435,
+          -6.048
+        ],
+        "max": [
+          6.096,
+          8.336,
+          0.213
+        ]
+      },
+      "triangles": [
+        314,
+        122,
+        50
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S005"
+      ],
+      "photoRefs": [
+        "R006",
+        "R040"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "south-west corner of the tooth at floor level; glazing faces local +Y (plant north)",
+      "instances": 738,
+      "bytes": 31552,
+      "notes": "Sawtooth roof sourced (S001 p.23-24, leaf 47); ridge direction from the 1917 postcard (S005); pitch 20 ft, valley 18 ft, rise 9 ft, glazing 70° and north orientation are estimates (plant.json structure.bldg.shop.roof)."
+    },
+    {
+      "id": "env.shop.valley_truss.20ft",
+      "file": "assets/env/env.shop.valley_truss.20ft.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          -0.046,
+          4.267,
+          -0.091
+        ],
+        "max": [
+          6.096,
+          5.486,
+          0.091
+        ]
+      },
+      "triangles": [
+        72,
+        48,
+        24
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R006"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the west end; truss centred on local Y = 0",
+      "instances": 772,
+      "bytes": 11144,
+      "notes": "20-ft segment of the E-W valley truss (60-ft spans by analogy with the foundry plan, S001 leaf 361); depth 4 ft estimate. Sockets *_socket_hanger_a/b on the bottom chord for line-shaft drop hangers."
+    },
+    {
+      "id": "env.wall.bay_2storey",
+      "file": "assets/env/env.wall.bay_2storey.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          -0.076
+        ],
+        "max": [
+          6.096,
+          10.241,
+          7.62
+        ]
+      },
+      "triangles": [
+        104,
+        68,
+        68
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S106",
+        "S001"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "left end of the bay on the facade plane at floor level; facade faces local +Y",
+      "instances": 42,
+      "bytes": 18120,
+      "notes": "Manchester wing north face and the shop north end wall; storeys, openings and materials estimated (plant.json structure.bldg.shop.southWall)."
+    },
+    {
+      "id": "env.wall.bay_4storey",
+      "file": "assets/env/env.wall.bay_4storey.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          -0.076
+        ],
+        "max": [
+          6.096,
+          18.166,
+          12.192
+        ]
+      },
+      "triangles": [
+        176,
+        92,
+        92
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S106",
+        "S004"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "left end of the bay on the facade plane at floor level; facade faces local +Y",
+      "instances": 74,
+      "bytes": 21044,
+      "notes": "John R building west face and Building A east strip face; 20-ft bays (S106 p.672), concrete piers with brick spandrels (S004), storey heights estimated."
+    },
+    {
+      "id": "env.wall.sash.14x10",
+      "file": "assets/env/env.wall.sash.14x10.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          0.098
+        ],
+        "max": [
+          4.267,
+          3.048,
+          0.146
+        ]
+      },
+      "triangles": [
+        242,
+        122,
+        50
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R005",
+        "R036"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "bottom-left corner of the opening on the facade plane",
+      "instances": 84,
+      "bytes": 21920,
+      "notes": "Steel sash 14 x 10 ft, 10 x 8 panes (estimate); S001 p.24 \"75 per cent of glass, double strength, in steel sash\"."
+    },
+    {
+      "id": "env.wall.sash.16x11_5",
+      "file": "assets/env/env.wall.sash.16x11_5.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          0.098
+        ],
+        "max": [
+          4.877,
+          3.505,
+          0.146
+        ]
+      },
+      "triangles": [
+        290,
+        134,
+        50
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S004"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "bottom-left corner of the opening on the facade plane",
+      "instances": 74,
+      "bytes": 23572,
+      "notes": "Ground-storey sash of the 4-storey bay, 15 x 7 panes (estimate)."
+    },
+    {
+      "id": "env.wall.sash.16x8_5",
+      "file": "assets/env/env.wall.sash.16x8_5.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          0.098
+        ],
+        "max": [
+          4.877,
+          2.591,
+          0.146
+        ]
+      },
+      "triangles": [
+        266,
+        122,
+        50
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S004"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "bottom-left corner of the opening on the facade plane",
+      "instances": 222,
+      "bytes": 22484,
+      "notes": "Upper-storey sash, 15 x 5 = 75 panes per S004 (\"75 panes of glass\", typescript OCR, to verify on a photo)."
+    },
+    {
+      "id": "mach.magneto.chain.segment",
+      "file": "assets/mach/mach.magneto.chain.segment.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.4572,
+          -0.0076,
+          -0.017
+        ],
+        "max": [
+          0.0095,
+          0.0508,
+          0.017
+        ]
+      },
+      "triangles": [
+        480,
+        408,
+        24
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "B",
+      "sources": [
+        "S001",
+        "S135"
+      ],
+      "photoRefs": [
+        "R002",
+        "R003",
+        "R004"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 63628,
+      "dimensions": [
+        {
+          "name": "segment length = work pitch",
+          "value": 18,
+          "unit": "in",
+          "param": "magneto.B.work.pitch",
+          "source": "S135",
+          "locator": "flywheel OD (magneto.A.flywheel.diameter) + 2 in for a pusher lug",
+          "confidence": "low"
+        },
+        {
+          "name": "chain speed (runtime motion)",
+          "value": 44,
+          "unit": "in/min",
+          "param": "magneto.B.conveyor.speed",
+          "source": "S001",
+          "locator": "p.114 (leaf 137); p.140 (leaf 163)",
+          "confidence": "high"
+        },
+        {
+          "name": "chain",
+          "value": "detachable-link, 2.0 in link pitch, 12-tooth sprockets",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "type not stated in S001; detachable malleable chain was the common conveyor chain of the period"
+        },
+        {
+          "name": "lug (pusher dog)",
+          "value": "0.75 x 1.2, top 1.25 in above rail",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "carrier design not visible (magneto_estimates.md sec.6); a dog pushing the rim fits the pitch estimate"
+        }
+      ],
+      "dimensionsEstimated": "2 of 4",
+      "notes": "One work pitch of chain with one pusher lug, origin on the chain pitch line at the lug. The runtime instances it every pitch along the top strand (and upside down along the return strand) at the simulated chain distance. Socket 'unit' is the flywheel seat (bottom centre) pushed by this lug; the chain runs towards +X."
+    },
+    {
+      "id": "mach.magneto.line_b.bay",
+      "file": "assets/mach/mach.magneto.line_b.bay.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.8255,
+          0.0,
+          -0.4953
+        ],
+        "max": [
+          0.762,
+          0.889,
+          0.3302
+        ]
+      },
+      "triangles": [
+        276,
+        276,
+        168
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "B",
+      "sources": [
+        "S001",
+        "S135"
+      ],
+      "photoRefs": [
+        "R002",
+        "R003",
+        "R004"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 56064,
+      "dimensions": [
+        {
+          "name": "rail top height",
+          "value": 35,
+          "unit": "in",
+          "param": "magneto.B.line.height",
+          "source": "S001",
+          "locator": "p.111 (leaf 134)",
+          "confidence": "high"
+        },
+        {
+          "name": "construction",
+          "value": "gray_iron_and_angle_bar; west_end_pipe",
+          "unit": "enum",
+          "param": "magneto.B.line.construction",
+          "source": "S001",
+          "locator": "p.110 caption (leaf 133); p.109 caption (leaf 132)",
+          "confidence": "high"
+        },
+        {
+          "name": "work pitch (lug spacing)",
+          "value": 18,
+          "unit": "in",
+          "param": "magneto.B.work.pitch",
+          "source": "S135",
+          "locator": "flywheel OD (magneto.A.flywheel.diameter) + 2 in for a pusher lug",
+          "confidence": "low"
+        },
+        {
+          "name": "standard spacing (bay length)",
+          "value": 60.0,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R004 shows standards a few feet apart; not measurable at the scan resolution"
+        },
+        {
+          "name": "standard form",
+          "value": "cast frame with panel opening, 22 in spread at the feet",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "R004 lower right: framed cast standards; R003 caption 'gray-iron and angle-bar construction'"
+        },
+        {
+          "name": "rail section",
+          "value": "2 x 2 x 1/4 angle, gauge 10 in",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "same flywheel support as 1913"
+        },
+        {
+          "name": "chain",
+          "value": "detachable-link, 2.0 in link pitch, 12-tooth sprockets",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "type not stated in S001; detachable malleable chain was the common conveyor chain of the period"
+        },
+        {
+          "name": "return strand height",
+          "value": 26.52,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "directly under the top strand around the sprockets; R003 caption mentions 'the bottom line of the driving chain'"
+        }
+      ],
+      "dimensionsEstimated": "5 of 8",
+      "notes": "One repeating bay of the 1914 high line: gray-iron standard at x = -L/2, angle-bar rails, chain guide and return guide. The chain itself is mach.magneto.chain.segment, placed by the runtime from the simulated chain position."
+    },
+    {
+      "id": "mach.magneto.line_b.drive",
+      "file": "assets/mach/mach.magneto.line_b.drive.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.762,
+          0.0,
+          -0.6223
+        ],
+        "max": [
+          0.5207,
+          0.9393,
+          0.3302
+        ]
+      },
+      "triangles": [
+        2184,
+        1528,
+        1080
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "B",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R004"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 286648,
+      "dimensions": [
+        {
+          "name": "drive arrangement",
+          "value": "chain belt-driven to a worm shaft, worm gear on the outside (rear) end of the sprocket shaft",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.110 lower caption (leaf 133)",
+          "confidence": "high"
+        },
+        {
+          "name": "rail top height",
+          "value": 35,
+          "unit": "in",
+          "param": "magneto.B.line.height",
+          "source": "S001",
+          "locator": "p.111 (leaf 134)",
+          "confidence": "high"
+        },
+        {
+          "name": "chain speed",
+          "value": 44,
+          "unit": "in/min",
+          "param": "magneto.B.conveyor.speed",
+          "source": "S001",
+          "locator": "p.114 (leaf 137); p.140 (leaf 163)",
+          "confidence": "high"
+        },
+        {
+          "name": "chain",
+          "value": "detachable-link, 2.0 in link pitch, 12-tooth sprockets",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "type not stated in S001; detachable malleable chain was the common conveyor chain of the period"
+        },
+        {
+          "name": "worm gear",
+          "value": "40 teeth, 13 in dia; single-start worm",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "ratio chosen so a period line-shaft pulley speed (about 70 rpm) gives 44 in/min; not sourced"
+        },
+        {
+          "name": "belt pulleys",
+          "value": "fast and loose, 12 in dia x 4 in face",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period practice for starting and stopping a belt-driven machine; not visible in R004"
+        },
+        {
+          "name": "frame",
+          "value": "cast bed on two standards, 30 in long",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R004 shows a dark housing at the line end"
+        }
+      ],
+      "dimensionsEstimated": "4 of 7",
+      "notes": "East (head) end: drive sprocket on a cross shaft, worm wheel on its rear end, worm shaft with fast and loose pulleys belted from the overhead line shaft. Rotating children carry extras.spin so the runtime turns them with the simulated chain (sprocket) or the line shaft (pulley). Socket 'belt' is the top of the driven pulley.",
+      "childParts": {
+        "sprocket": [
+          956,
+          596,
+          444
+        ],
+        "worm": [
+          736,
+          440,
+          240
+        ]
+      }
+    },
+    {
+      "id": "mach.magneto.line_b.pipe_bay",
+      "file": "assets/mach/mach.magneto.line_b.pipe_bay.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.9017,
+          0.0,
+          -0.3081
+        ],
+        "max": [
+          0.8382,
+          0.889,
+          0.2642
+        ]
+      },
+      "triangles": [
+        760,
+        488,
+        272
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "B",
+      "sources": [
+        "S001",
+        "S107"
+      ],
+      "photoRefs": [
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 101816,
+      "dimensions": [
+        {
+          "name": "rail top height",
+          "value": 35,
+          "unit": "in",
+          "param": "magneto.B.line.height",
+          "source": "S001",
+          "locator": "p.111 (leaf 134)",
+          "confidence": "high"
+        },
+        {
+          "name": "construction (west end pipe)",
+          "value": "gray_iron_and_angle_bar; west_end_pipe",
+          "unit": "enum",
+          "param": "magneto.B.line.construction",
+          "source": "S001",
+          "locator": "p.110 caption (leaf 133); p.109 caption (leaf 132)",
+          "confidence": "high"
+        },
+        {
+          "name": "bay length = pipe-leg spacing (1913 value reused)",
+          "value": 5.5,
+          "unit": "ft",
+          "param": "magneto.A.line.pipe_leg_spacing",
+          "source": "S107",
+          "locator": "NARA 1633486, pipe legs with floor flanges at full-res x about 3060, 3450, 3690, 3870 (y 1500-2000)",
+          "confidence": "low"
+        },
+        {
+          "name": "diagonal bracing",
+          "value": "cross braces in the leg plane",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "R002: vertical tubes with diagonal cross bracing"
+        },
+        {
+          "name": "rail section",
+          "value": "2 x 2 x 1/4 angle, gauge 10 in",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "same flywheel support as 1913"
+        },
+        {
+          "name": "chain",
+          "value": "detachable-link, 2.0 in link pitch, 12-tooth sprockets",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "type not stated in S001; detachable malleable chain was the common conveyor chain of the period"
+        }
+      ],
+      "dimensionsEstimated": "3 of 6",
+      "notes": "The 'old pipe construction' that S001 p.109 says remained at the west end, raised to the 1914 rail height, with the chain guide. Same frame as the 1913 bay plus bracing."
+    },
+    {
+      "id": "mach.magneto.line_b.tail",
+      "file": "assets/mach/mach.magneto.line_b.tail.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.2159,
+          0.0,
+          -0.3302
+        ],
+        "max": [
+          0.4572,
+          0.889,
+          0.3302
+        ]
+      },
+      "triangles": [
+        628,
+        604,
+        448
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "B",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 117376,
+      "dimensions": [
+        {
+          "name": "rail top height",
+          "value": 35,
+          "unit": "in",
+          "param": "magneto.B.line.height",
+          "source": "S001",
+          "locator": "p.111 (leaf 134)",
+          "confidence": "high"
+        },
+        {
+          "name": "chain",
+          "value": "detachable-link, 2.0 in link pitch, 12-tooth sprockets",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "type not stated in S001; detachable malleable chain was the common conveyor chain of the period"
+        },
+        {
+          "name": "take-up",
+          "value": "screw take-up bearings, 6 in travel",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "needed for any chain conveyor; not visible in photos"
+        }
+      ],
+      "dimensionsEstimated": "2 of 3",
+      "notes": "West (tail) end of the chain: idler sprocket in screw take-up bearings on a gray-iron standard. Rotating child 'sprocket' turns with the chain.",
+      "childParts": {
+        "sprocket": [
+          272,
+          248,
+          232
+        ]
+      }
+    },
+    {
+      "id": "mach.magneto.slide_a.bay",
+      "file": "assets/mach/mach.magneto.slide_a.bay.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.9017,
+          0.0,
+          -0.3081
+        ],
+        "max": [
+          0.8382,
+          0.6858,
+          0.2642
+        ]
+      },
+      "triangles": [
+        688,
+        448,
+        224
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "A",
+      "sources": [
+        "S001",
+        "S107"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 93024,
+      "dimensions": [
+        {
+          "name": "rail top height",
+          "value": 27,
+          "unit": "in",
+          "param": "magneto.A.line.height",
+          "source": "S001",
+          "locator": "p.111 (leaf 134)",
+          "confidence": "medium"
+        },
+        {
+          "name": "bay length = pipe-leg spacing",
+          "value": 5.5,
+          "unit": "ft",
+          "param": "magneto.A.line.pipe_leg_spacing",
+          "source": "S107",
+          "locator": "NARA 1633486, pipe legs with floor flanges at full-res x about 3060, 3450, 3690, 3870 (y 1500-2000)",
+          "confidence": "low"
+        },
+        {
+          "name": "construction",
+          "value": "pipe_frame_rails",
+          "unit": "enum",
+          "param": "magneto.A.line.construction",
+          "source": "S001",
+          "locator": "p.109 caption (leaf 132); p.281 (leaf 304)",
+          "confidence": "medium"
+        },
+        {
+          "name": "rail gauge",
+          "value": 10.0,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "two angle rails under a 16 in flywheel (R001), centres 10 in"
+        },
+        {
+          "name": "pipe sizes",
+          "value": "1-1/2 and 2 in nominal",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "scaled from R001 against the 16 in flywheel"
+        },
+        {
+          "name": "leg pair spread",
+          "value": 12.0,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: legs under the rails, floor flanges"
+        },
+        {
+          "name": "angle rail section",
+          "value": "1-1/2 x 1-1/2 x 3/16",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 scale"
+        }
+      ],
+      "dimensionsEstimated": "4 of 7",
+      "notes": "One repeating bay of the 1913 hand-slide (pipe construction): leg pair at the bay's west end (x = -L/2), rails and stringers to the next bay. Instance along the line; finish with mach.magneto.slide_a.end. Worker side is the asset front (+Z glTF). Bins: prop.bin.trough."
+    },
+    {
+      "id": "mach.magneto.slide_a.end",
+      "file": "assets/mach/mach.magneto.slide_a.end.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.0635,
+          0.0,
+          -0.2794
+        ],
+        "max": [
+          0.0635,
+          0.7366,
+          0.2413
+        ]
+      },
+      "triangles": [
+        460,
+        284,
+        140
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "A",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 60064,
+      "dimensions": [
+        {
+          "name": "rail top height",
+          "value": 27,
+          "unit": "in",
+          "param": "magneto.A.line.height",
+          "source": "S001",
+          "locator": "p.111 (leaf 134)",
+          "confidence": "medium"
+        },
+        {
+          "name": "rail gauge",
+          "value": 10.0,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "two angle rails under a 16 in flywheel (R001), centres 10 in"
+        },
+        {
+          "name": "pipe sizes",
+          "value": "1-1/2 and 2 in nominal",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "scaled from R001 against the 16 in flywheel"
+        },
+        {
+          "name": "leg pair spread",
+          "value": 12.0,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: legs under the rails, floor flanges"
+        },
+        {
+          "name": "angle rail section",
+          "value": "1-1/2 x 1-1/2 x 3/16",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 scale"
+        },
+        {
+          "name": "end stop",
+          "value": "4 x 12 x 2",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not visible in R001; a stop is needed at the slide ends"
+        }
+      ],
+      "dimensionsEstimated": "5 of 6",
+      "notes": "End leg pair and end stop of the 1913 slide; origin at the leg pair. Use at both ends."
+    },
+    {
+      "id": "part.bolt.magnet",
+      "file": "assets/part/part.bolt.magnet.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.0071,
+          0.0,
+          -0.0082
+        ],
+        "max": [
+          0.0071,
+          0.0254,
+          0.0082
+        ]
+      },
+      "triangles": [
+        72,
+        40,
+        32
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 13332,
+      "dimensions": [
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        }
+      ],
+      "dimensionsEstimated": "1 of 2",
+      "notes": ""
+    },
+    {
+      "id": "part.clamp.magnet",
+      "file": "assets/part/part.clamp.magnet.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.007,
+          0.0,
+          -0.0197
+        ],
+        "max": [
+          0.007,
+          0.003,
+          0.0197
+        ]
+      },
+      "triangles": [
+        12,
+        12,
+        12
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 5092,
+      "dimensions": [
+        {
+          "name": "clamp plate",
+          "value": "1.55 x 0.55 x 0.12",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "bridges two magnet ends; S134 item 3277 'clamp (plate), small'"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": ""
+    },
+    {
+      "id": "part.flywheel.bare",
+      "file": "assets/part/part.flywheel.bare.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        1520,
+        720,
+        144
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 103640,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.boltsdown04",
+      "file": "assets/part/part.flywheel.boltsdown04.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        4224,
+        2192,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 380564,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.boltsdown08",
+      "file": "assets/part/part.flywheel.boltsdown08.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        4112,
+        2192,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 373748,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.boltsdown12",
+      "file": "assets/part/part.flywheel.boltsdown12.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        4000,
+        2192,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 366932,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.boltsdown16",
+      "file": "assets/part/part.flywheel.boltsdown16.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        3888,
+        2192,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 360116,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.clamps04",
+      "file": "assets/part/part.flywheel.clamps04.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        6704,
+        2640,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 529580,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.clamps08",
+      "file": "assets/part/part.flywheel.clamps08.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        7024,
+        2768,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 558104,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.clamps12",
+      "file": "assets/part/part.flywheel.clamps12.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        7344,
+        2896,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 586616,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.clamps16",
+      "file": "assets/part/part.flywheel.clamps16.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        7664,
+        3024,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 615132,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.lockwired08",
+      "file": "assets/part/part.flywheel.lockwired08.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        7440,
+        3024,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 601528,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.lockwired16",
+      "file": "assets/part/part.flywheel.lockwired16.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        7536,
+        3024,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 608248,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.magnets04",
+      "file": "assets/part/part.flywheel.magnets04.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        2224,
+        1088,
+        240
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 176244,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.magnets08",
+      "file": "assets/part/part.flywheel.magnets08.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        2928,
+        1456,
+        336
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 246624,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.magnets12",
+      "file": "assets/part/part.flywheel.magnets12.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        3632,
+        1824,
+        432
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 316988,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.magnets16",
+      "file": "assets/part/part.flywheel.magnets16.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        4336,
+        2192,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 387356,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.screwsdown04",
+      "file": "assets/part/part.flywheel.screwsdown04.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        7584,
+        3024,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 610084,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.screwsdown08",
+      "file": "assets/part/part.flywheel.screwsdown08.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        7504,
+        3024,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 604996,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.screwsdown12",
+      "file": "assets/part/part.flywheel.screwsdown12.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        7424,
+        3024,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 599908,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.screwsdown16",
+      "file": "assets/part/part.flywheel.screwsdown16.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        7344,
+        3024,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 594820,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.supports08",
+      "file": "assets/part/part.flywheel.supports08.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        5136,
+        2352,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 430640,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.flywheel.supports16",
+      "file": "assets/part/part.flywheel.supports16.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.2032,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.2032,
+          0.066,
+          0.2032
+        ]
+      },
+      "triangles": [
+        6384,
+        2512,
+        528
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001",
+        "S107",
+        "S132",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 499500,
+      "dimensions": [
+        {
+          "name": "flywheel outside diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness (axial)",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "triple-gear pin diameter",
+          "value": 0.6755,
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.277 (leaf 300) ops 6-8, three .6755 holes bored",
+          "confidence": "high"
+        },
+        {
+          "name": "magnet bolt thread",
+          "value": "3/8-24",
+          "unit": "in",
+          "source": "S001",
+          "locator": "p.278 op 9, p.279 op 13 (leaves 301-302)",
+          "confidence": "high"
+        },
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        },
+        {
+          "name": "outer (clamp screw) hole circle",
+          "value": 14.0,
+          "unit": "in",
+          "source": "S135",
+          "locator": "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in",
+          "confidence": "low"
+        },
+        {
+          "name": "magnet bolt hole circle",
+          "value": 7.9,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "not on the partial drawing; placed inside the V apex and clear of the triple-gear pins"
+        },
+        {
+          "name": "triple-gear pin circle radius",
+          "value": 2.85,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pins must clear a transmission driven gear of about 1.5 in radius; photo R001 shows them close to the hub"
+        },
+        {
+          "name": "pin projection above face",
+          "value": 1.6,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 bare flywheel, scaled against the 16 in OD"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        },
+        {
+          "name": "magnet V geometry",
+          "value": "apex r 3.45, legs to r 7.20, +/-6 deg",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "radial V pattern in R001; ends must leave room for a support spool between neighbours"
+        },
+        {
+          "name": "bolt head",
+          "value": "hex 9/16 AF x 1/4",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period US-standard heads were larger (11/16); reduced to fit inside the V"
+        },
+        {
+          "name": "started fastener rise",
+          "value": 0.417,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "(revs_to_seat - 2 finger revolutions) / 24 tpi; revs_to_seat from magneto.A.fastener.revs_to_seat"
+        },
+        {
+          "name": "lock wire",
+          "value": "pairs of bolt heads",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "INFERENCE ONLY from drilled heads (S134); no text or photo shows lock wire on the line"
+        }
+      ],
+      "dimensionsEstimated": "9 of 16",
+      "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp)."
+    },
+    {
+      "id": "part.magnet.v",
+      "file": "assets/part/part.magnet.v.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.0557,
+          0.0,
+          -0.0285
+        ],
+        "max": [
+          0.0485,
+          0.0159,
+          0.0285
+        ]
+      },
+      "triangles": [
+        24,
+        24,
+        24
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S132"
+      ],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 7484,
+      "dimensions": [
+        {
+          "name": "magnets per flywheel",
+          "value": 16,
+          "unit": "magnets per flywheel",
+          "param": "magneto.A.magnet.count",
+          "source": "S132",
+          "locator": "p.52 (Q&A); p.36",
+          "confidence": "medium"
+        },
+        {
+          "name": "magnet face recess below rim top",
+          "value": 0.75,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001: magnets sit about flush with the rim; rim lip visible on the bare flywheel"
+        },
+        {
+          "name": "magnet bar section",
+          "value": "0.750 x 0.625",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"
+        }
+      ],
+      "dimensionsEstimated": "2 of 3",
+      "notes": ""
+    },
+    {
+      "id": "part.screw.clamp_brass",
+      "file": "assets/part/part.screw.clamp_brass.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.0053,
+          0.0,
+          -0.0051
+        ],
+        "max": [
+          0.0053,
+          0.0274,
+          0.0051
+        ]
+      },
+      "triangles": [
+        68,
+        40,
+        32
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 12872,
+      "dimensions": [
+        {
+          "name": "clamp screw thread",
+          "value": "No.14-24",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.278 op 10, p.279 op 14",
+          "confidence": "high"
+        }
+      ],
+      "dimensionsEstimated": "0 of 1",
+      "notes": ""
+    },
+    {
+      "id": "part.spool.support",
+      "file": "assets/part/part.spool.support.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.0061,
+          0.0,
+          -0.0058
+        ],
+        "max": [
+          0.0061,
+          0.0159,
+          0.0058
+        ]
+      },
+      "triangles": [
+        156,
+        20,
+        20
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 12576,
+      "dimensions": [
+        {
+          "name": "spool",
+          "value": "0.48 dia x magnet thickness",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "must fit between neighbouring magnet ends; brass per S132 p.52"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": ""
+    },
+    {
+      "id": "part.washer.magnet",
+      "file": "assets/part/part.washer.magnet.glb",
+      "class": "part",
+      "bbox_m": {
+        "min": [
+          -0.0111,
+          0.0,
+          -0.0106
+        ],
+        "max": [
+          0.0111,
+          0.0017,
+          0.0106
+        ]
+      },
+      "triangles": [
+        80,
+        48,
+        48
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 12056,
+      "dimensions": [
+        {
+          "name": "washer",
+          "value": "7/8 OD x 0.065",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "standard washer for a 3/8 bolt"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": ""
+    },
+    {
+      "id": "prop.belt.flat",
+      "file": "assets/prop/prop.belt.flat.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.0508,
+          0.0,
+          -0.0023
+        ],
+        "max": [
+          0.0508,
+          1.0,
+          0.0023
+        ]
+      },
+      "triangles": [
+        12,
+        12,
+        12
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "B",
+      "sources": [],
+      "photoRefs": [
+        "R001",
+        "R004"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 4996,
+      "dimensions": [
+        {
+          "name": "belt",
+          "value": "4 in leather, single ply, 3/16 in",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 and R004 show overhead line shafting with flat belts; width estimated for a light drive"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": "Unit-length (1 m) flat leather belt strip along +Y (glTF up): the runtime scales Y to span from a pulley socket to the line shaft."
+    },
+    {
+      "id": "prop.bench.work",
+      "file": "assets/prop/prop.bench.work.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -1.2192,
+          0.0,
+          -0.381
+        ],
+        "max": [
+          1.2192,
+          0.8649,
+          0.381
+        ]
+      },
+      "triangles": [
+        96,
+        96,
+        84
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 25304,
+      "dimensions": [
+        {
+          "name": "bench",
+          "value": "96 x 30 x 34 in, 2 in plank top with sheet-steel cover, 4x4 legs",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S138 (reference only) shows a sheet-metal topped bench for the pre-line magneto job; R001 background shows long benches. Height is the period bench norm, not sourced."
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": ""
+    },
+    {
+      "id": "prop.bin.trough",
+      "file": "assets/prop/prop.bin.trough.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.8011,
+          -0.2032,
+          -0.1303
+        ],
+        "max": [
+          0.8011,
+          0.0038,
+          0.1303
+        ]
+      },
+      "triangles": [
+        364,
+        84,
+        84
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S107"
+      ],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 30452,
+      "dimensions": [
+        {
+          "name": "layout",
+          "value": "sheet-metal troughs under the near rail, 2-3 compartments per bay",
+          "unit": "-",
+          "source": "S107",
+          "locator": "magneto.A.parts.bin_layout (NARA 1633486, lower half)",
+          "confidence": "medium"
+        },
+        {
+          "name": "compartment",
+          "value": "21 x 10 x 8",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "magneto_estimates.md sec.6 gives about 24 x 10 x 8; length cut to fit three per 5.5 ft bay between the legs"
+        }
+      ],
+      "dimensionsEstimated": "1 of 2",
+      "notes": "Three-compartment sheet-steel parts trough, hung from the near stringer (socket 'bin' of the bay assets). Child '/fill' is a heap surface per compartment: the runtime scales it in Y (0..1) from part.arrive / part.consume; the content material is generic bulk parts.",
+      "childParts": {
+        "fill": [
+          240
+        ]
+      }
+    },
+    {
+      "id": "prop.board.magnets16",
+      "file": "assets/prop/prop.board.magnets16.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.254,
+          0.0,
+          -0.1143
+        ],
+        "max": [
+          0.254,
+          0.0381,
+          0.1143
+        ]
+      },
+      "triangles": [
+        396,
+        396,
+        396
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S130"
+      ],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 83860,
+      "dimensions": [
+        {
+          "name": "supply form",
+          "value": "boards of 16 in assembly order",
+          "unit": "text",
+          "param": "magneto.A.magnet.supply_form",
+          "source": "S130",
+          "locator": "par.284, p.78",
+          "confidence": "low"
+        },
+        {
+          "name": "board",
+          "value": "20 x 9 x 0.875 in, two rows of 8 magnets",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "no 1913 picture of a board; S138 shows trays of magnets beside the bench (reference only)"
+        }
+      ],
+      "dimensionsEstimated": "1 of 2",
+      "notes": "Board of 16 charged magnets in fitting order. Child '/magnets' can be hidden when the board is empty.",
+      "childParts": {
+        "magnets": [
+          384,
+          384,
+          384
+        ]
+      }
+    },
+    {
+      "id": "prop.box.tote",
+      "file": "assets/prop/prop.box.tote.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.3063,
+          0.0,
+          -0.2032
+        ],
+        "max": [
+          0.3063,
+          0.2032,
+          0.2032
+        ]
+      },
+      "triangles": [
+        132,
+        132,
+        60
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001",
+        "R004"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 27568,
+      "dimensions": [
+        {
+          "name": "tote box",
+          "value": "24 x 16 x 8 in, 7/8 in boards, iron corner straps",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "period shop stock box; R001 background shows wooden boxes; size chosen to be carried by one man"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": ""
+    },
+    {
+      "id": "prop.rack.magneto_finished",
+      "file": "assets/prop/prop.rack.magneto_finished.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.762,
+          0.0,
+          -0.254
+        ],
+        "max": [
+          0.762,
+          1.8288,
+          0.254
+        ]
+      },
+      "triangles": [
+        288,
+        108,
+        108
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S135"
+      ],
+      "photoRefs": [
+        "R004"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 39152,
+      "dimensions": [
+        {
+          "name": "flywheel diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "rack",
+          "value": "60 x 20 x 72 in, 5 shelves of 3 flywheels",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R004: racks stacked high with light round parts at the east end; count and form not resolvable"
+        }
+      ],
+      "dimensionsEstimated": "1 of 2",
+      "notes": "Rack for finished flywheel magnetos at the delivery end. Sockets slot_00..14."
+    },
+    {
+      "id": "prop.skid.flywheel",
+      "file": "assets/prop/prop.skid.flywheel.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.4826,
+          0.0,
+          -0.2286
+        ],
+        "max": [
+          0.4826,
+          0.1016,
+          0.2286
+        ]
+      },
+      "triangles": [
+        120,
+        120,
+        120
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S107",
+        "S135"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 27532,
+      "dimensions": [
+        {
+          "name": "flywheel diameter",
+          "value": 16,
+          "unit": "in",
+          "param": "magneto.A.flywheel.diameter",
+          "source": "S135",
+          "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
+          "confidence": "low"
+        },
+        {
+          "name": "flywheel rim thickness",
+          "value": 1.75,
+          "unit": "in",
+          "param": "magneto.A.flywheel.rim_thickness",
+          "source": "S107",
+          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "confidence": "low"
+        },
+        {
+          "name": "skid",
+          "value": "36 x 18 x 5 in hardwood skid, 2 stacks of 5",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "receiving stock for the line head; R002 shows stacked round parts at the west end"
+        }
+      ],
+      "dimensionsEstimated": "1 of 3",
+      "notes": "Wooden skid for bare flywheels at the head of the line. Sockets slot_00..09 give the seats (two stacks of five) for the units of the flywheel stock buffer."
+    },
+    {
+      "id": "prop.tool.brace",
+      "file": "assets/prop/prop.tool.brace.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.033,
+          -0.1549,
+          -0.033
+        ],
+        "max": [
+          0.1422,
+          0.4064,
+          0.033
+        ]
+      },
+      "triangles": [
+        532,
+        380,
+        324
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S107"
+      ],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 73028,
+      "dimensions": [
+        {
+          "name": "tool",
+          "value": "bit brace in hand (1913)",
+          "unit": "-",
+          "source": "S107",
+          "locator": "magneto.A.tool.rundown (NARA 1633486, x 2700-3100)",
+          "confidence": "medium"
+        },
+        {
+          "name": "sweep",
+          "value": 10.0,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "MTM element 'crank, 10 in' used in magneto_estimates.md sec.3.1; common period brace sweep"
+        }
+      ],
+      "dimensionsEstimated": "1 of 2",
+      "notes": "Bit brace with two bits as children: '/bit_socket' (hex socket for the magnet bolts) and '/bit_screwdriver' (for the brass clamp screws); show one. Sockets: grip_head (left hand on the head), grip_crank (right hand), tip.",
+      "childParts": {
+        "bit_socket": [
+          68,
+          68,
+          68
+        ],
+        "bit_screwdriver": [
+          32,
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "prop.tool.gauge_clamp",
+      "file": "assets/prop/prop.tool.gauge_clamp.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.0152,
+          0.0,
+          -0.0145
+        ],
+        "max": [
+          0.1905,
+          0.0533,
+          0.0145
+        ]
+      },
+      "triangles": [
+        72,
+        56,
+        56
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 17004,
+      "dimensions": [
+        {
+          "name": "clamp height gauge",
+          "value": "flat steel bar 8 in with stepped feet, centred on the hub",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S130 pars.316-317 (1925): clamp faces gauged for height; form of a 1913/14 gauge unknown; low confidence"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": "Clamp-height gauge (form is a guess). Sockets: grip, centre (sits on the hub)."
+    },
+    {
+      "id": "prop.tool.geared_driver",
+      "file": "assets/prop/prop.tool.geared_driver.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.0889,
+          -0.0762,
+          -0.1524
+        ],
+        "max": [
+          0.1638,
+          0.4331,
+          0.0381
+        ]
+      },
+      "triangles": [
+        616,
+        512,
+        248
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [
+        "S107"
+      ],
+      "photoRefs": [
+        "R001",
+        "R003"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 76384,
+      "dimensions": [
+        {
+          "name": "tool",
+          "value": "geared hand driver, T-handle and side crank, box gear case",
+          "unit": "-",
+          "source": "S107",
+          "locator": "NARA 1633486 x about 3560, y 820-1100; S001 p.110 upper photo (leaf 133)",
+          "confidence": "medium"
+        },
+        {
+          "name": "size",
+          "value": "20 in overall, 4 in gear case, 6 in crank",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "scaled against the 16 in flywheel in R001; crank radius from the MTM 'crank, 6 in' element"
+        }
+      ],
+      "dimensionsEstimated": "1 of 2",
+      "notes": "Vertical geared driver: T-handle on top, bevel-gear case with side crank, spindle with a hex socket. Gear ratio about 3:1 (magneto_estimates.md, rundown_geared)."
+    },
+    {
+      "id": "prop.tool.hammer_copper",
+      "file": "assets/prop/prop.tool.hammer_copper.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.0381,
+          0.0,
+          -0.0159
+        ],
+        "max": [
+          0.0381,
+          0.2953,
+          0.0159
+        ]
+      },
+      "triangles": [
+        160,
+        96,
+        88
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 20040,
+      "dimensions": [
+        {
+          "name": "copper hammer",
+          "value": "1-1/4 in dia x 3 in copper head, 11 in handle",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "S130 par.317 (1925 service practice): high clamps tapped down with a copper or lead hammer"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": ""
+    },
+    {
+      "id": "prop.tool.pliers",
+      "file": "assets/prop/prop.tool.pliers.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.1086,
+          -0.0013,
+          -0.0137
+        ],
+        "max": [
+          0.066,
+          0.0089,
+          0.0137
+        ]
+      },
+      "triangles": [
+        76,
+        76,
+        76
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 19348,
+      "dimensions": [
+        {
+          "name": "pliers",
+          "value": "7 in side-cutting pliers",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "for the lock-wire operations, which are themselves an inference"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": ""
+    },
+    {
+      "id": "prop.tool.wrench",
+      "file": "assets/prop/prop.tool.wrench.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.1028,
+          0.0,
+          -0.0199
+        ],
+        "max": [
+          0.1028,
+          0.0051,
+          0.0199
+        ]
+      },
+      "triangles": [
+        84,
+        84,
+        84
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 19576,
+      "dimensions": [
+        {
+          "name": "wrench",
+          "value": "forged S-wrench, 9/16 opening, 6 in",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "fits the modelled 9/16 hex bolt head; period forged pattern"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": ""
+    },
+    {
+      "id": "prop.truck.hand",
+      "file": "assets/prop/prop.truck.hand.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.268,
+          -0.0,
+          -0.2286
+        ],
+        "max": [
+          0.268,
+          1.3301,
+          0.2032
+        ]
+      },
+      "triangles": [
+        668,
+        508,
+        260
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 90892,
+      "dimensions": [
+        {
+          "name": "two-wheel hand truck",
+          "value": "48 in high, 10 in cast-iron wheels, hardwood frame, steel nose",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "common shop truck of the period (catalogue norm, not sourced for Highland Park)"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": ""
+    },
+    {
+      "id": "prop.truck.platform",
+      "file": "assets/prop/prop.truck.platform.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.6096,
+          -0.0,
+          -0.3759
+        ],
+        "max": [
+          1.3868,
+          0.8261,
+          0.3759
+        ]
+      },
+      "triangles": [
+        1148,
+        828,
+        460
+      ],
+      "textures": [],
+      "materials": "factor-only first pass (mat.* names shared across assets)",
+      "compression": "none (EXT_meshopt_compression pending: no meshopt encoder available on the build machine)",
+      "state": "AB",
+      "sources": [],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py",
+      "bytes": 140672,
+      "dimensions": [
+        {
+          "name": "four-wheel platform truck",
+          "value": "48 x 24 in deck, 18 in deck height, 8 in iron wheels, steering handle",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "common shop truck of the period (catalogue norm, not sourced for Highland Park)"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": ""
+    }
+  ]
+}

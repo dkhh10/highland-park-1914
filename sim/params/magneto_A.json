@@ -213,7 +213,7 @@
       "confidence": "low",
       "applies_from": null,
       "applies_to": null,
-      "notes": "Measured on the partial drawing: scale from the 13 1/8 in diameter callout (about 87 px/in at 200 dpi) gives the 16 outer tapped holes on a circle of about 14 in and the outermost arc at a radius of about 7.7-7.9 in, so OD about 15.5-16 in; the drawing is cropped at the top so the true OD may be slightly larger. Range 15.5-16.5 in. Cross-check: on the 1913 photo (S107) four flywheels fill one pipe-leg bay estimated at about 5.5 ft. Not found as a printed number in S001."
+      "notes": "Measured on the partial drawing: scale from the 13 1/8 in diameter callout (about 87 px/in at 200 dpi) gives the 16 outer tapped holes on a circle of about 14 in and the outermost arc at a radius of about 7.7-7.9 in, so OD about 15.5-16 in; the drawing is cropped at the top so the true OD may be slightly larger. Range 15.5-16.5 in. Cross-check: on the 1913 photo (S107) four flywheels fill one pipe-leg bay estimated at about 5.5 ft. Not found as a printed number in S001. Re-examined 2026-12-09 (docs/research/magneto_inputs_review.md item 5): no printed figure for the flywheel outside diameter or the magnet circle found in Pagé 1915 and 1917, the 1914 Ford Manual, the Ford parts price lists 1909-1915 or the Cyclopedia of Automobile Engineering vol.3; value stays."
     },
     {
       "id": "magneto.A.flywheel.rim_thickness",
@@ -315,17 +315,17 @@
     },
     {
       "id": "magneto.A.bom.lock_wire",
-      "value": 1,
-      "unit": "length per flywheel (unknown)",
+      "value": 0,
+      "unit": "lock wires per flywheel",
       "kind": "estimate",
-      "source": "S134",
-      "locator": "item 3254EU, drilled head 1909-1921",
+      "source": "S151",
+      "locator": "Ford 'Price List of Parts': Sept 1912 printed p.25 (magneto section, wire listed); Jan 1913 printed p.21 ff., Oct 1913 p.23, Apr 1914 pp.22-23, Feb 1915 pp.23-25 (magneto sections, no wire)",
       "quote": "",
       "ocr_verified": false,
-      "confidence": "low",
-      "applies_from": null,
+      "confidence": "medium",
+      "applies_from": "1913-01",
       "applies_to": null,
-      "notes": "INFERENCE: a drilled bolt head implies lock wire. No source found that says the magneto line lock-wired the bolts. Operations 25-26 depend on this."
+      "notes": "Ford listed two 'Magnet clamp screw wire' parts (3258, 3259; 48 1/2 in and 30 in, one each per car) up to the September 1912 list; every list from January 1913 to February 1915 omits them, also for servicing older cars, while a new 1913-14 magnet clamp (3277B) appears. The wire was for the brass clamp screws, not the steel magnet bolts. Reading: no lock wire on magnetos built on the line (April 1913 onwards). Medium, not high: price lists do not itemise every wire (none is listed for the transmission driving-plate screws, which Pagé's 1917 figure labels 'Lock Wire'). Previous value 1 (inference from drilled bolt heads, S134); ops 25-26 removed. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1."
     },
     {
       "id": "magneto.A.magnet.weight",
@@ -511,7 +511,7 @@
     },
     {
       "id": "magneto.A.prior_bench.work_content_s",
-      "value": 612.6,
+      "value": 515.4,
       "unit": "s per magneto",
       "kind": "estimate",
       "source": "S133",
@@ -521,7 +521,7 @@
       "confidence": "low",
       "applies_from": null,
       "applies_to": "1913-04",
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Same 27 assembly elements as the line (ops 2-28, brace, 581.5 s incl. 44 flywheel rotations), plus: tool pick-ups only 4 times (one per pass) 4.4 s; fetch flywheel from floor stack and carry 3 paces 9.0 s; carry finished assembly to rack 7.6 s; own parts replenishment, one trip per 10 sets 10.2 s. No push transfers. Range about 470-950 s. Pace, learning and fatigue are NOT in this number (generic parameters)."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. The line's assembly operations without load and unload (ops 2-24 and 28, brace, 484.3 s incl. 36 flywheel rotations, per-operation tool pick-ups removed), plus: tool pick-ups only 4 times (one per pass) 4.4 s; fetch flywheel from floor stack and carry 3 paces 9.0 s; carry finished assembly to rack 7.6 s; own parts replenishment, one trip per 10 sets 10.2 s. No push transfers. No lock-wiring (item 1) and no clamp-height gauging (item 2) at the bench either. Range about 410-800 s. Pace, learning and fatigue are NOT in this number (generic parameters). Previous value 612.6 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4 and 9."
     },
     {
       "id": "magneto.A.flywheel_stock.capacity",
@@ -638,20 +638,20 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 26.0,
+        "value": 22.8,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x magnet_set 173.7 TMU; 1 x rotate 27.5 TMU. Range 20.8-33.8 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x magnet_set 151.1 TMU; 1 x rotate 27.5 TMU. Range 18.2-29.6 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). MTM-1 values corrected (M4C 8.0, M6C 10.3) and two-handed simultaneous motions applied where Table X of the card rates them easy (S149, S150). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
       },
       "parts_in": [
         "magnet x4",
         "magnet bolt 3/8-24, drilled head x4",
         "magnet bolt washer x4"
       ],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Sequence documented for service practice (S130 pars.284-285, 1925) and parts by S132 p.52 (1922), S134; tapped holes 16 x 3/8-24 in S001 pp.278-279. Magnets in place on flywheels visible in S107. Split into 4 x 4 is inference."
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Sequence documented for service practice (S130 pars.284-285, 1925) and parts by S132 p.52 (1922), S134; tapped holes 16 x 3/8-24 in S001 pp.278-279. Magnets in place on flywheels visible in S107. Split into 4 x 4 is inference. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
     },
     {
       "op_id": "magneto.op03",
@@ -668,20 +668,20 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 26.0,
+        "value": 22.8,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x magnet_set 173.7 TMU; 1 x rotate 27.5 TMU. Range 20.8-33.8 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x magnet_set 151.1 TMU; 1 x rotate 27.5 TMU. Range 18.2-29.6 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). MTM-1 values corrected (M4C 8.0, M6C 10.3) and two-handed simultaneous motions applied where Table X of the card rates them easy (S149, S150). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
       },
       "parts_in": [
         "magnet x4",
         "magnet bolt 3/8-24, drilled head x4",
         "magnet bolt washer x4"
       ],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Sequence documented for service practice (S130 pars.284-285, 1925) and parts by S132 p.52 (1922), S134; tapped holes 16 x 3/8-24 in S001 pp.278-279. Magnets in place on flywheels visible in S107. Split into 4 x 4 is inference."
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Sequence documented for service practice (S130 pars.284-285, 1925) and parts by S132 p.52 (1922), S134; tapped holes 16 x 3/8-24 in S001 pp.278-279. Magnets in place on flywheels visible in S107. Split into 4 x 4 is inference. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
     },
     {
       "op_id": "magneto.op04",
@@ -698,20 +698,20 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 26.0,
+        "value": 22.8,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x magnet_set 173.7 TMU; 1 x rotate 27.5 TMU. Range 20.8-33.8 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x magnet_set 151.1 TMU; 1 x rotate 27.5 TMU. Range 18.2-29.6 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). MTM-1 values corrected (M4C 8.0, M6C 10.3) and two-handed simultaneous motions applied where Table X of the card rates them easy (S149, S150). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
       },
       "parts_in": [
         "magnet x4",
         "magnet bolt 3/8-24, drilled head x4",
         "magnet bolt washer x4"
       ],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Sequence documented for service practice (S130 pars.284-285, 1925) and parts by S132 p.52 (1922), S134; tapped holes 16 x 3/8-24 in S001 pp.278-279. Magnets in place on flywheels visible in S107. Split into 4 x 4 is inference."
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Sequence documented for service practice (S130 pars.284-285, 1925) and parts by S132 p.52 (1922), S134; tapped holes 16 x 3/8-24 in S001 pp.278-279. Magnets in place on flywheels visible in S107. Split into 4 x 4 is inference. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
     },
     {
       "op_id": "magneto.op05",
@@ -728,20 +728,20 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 26.0,
+        "value": 22.8,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x magnet_set 173.7 TMU; 1 x rotate 27.5 TMU. Range 20.8-33.8 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x magnet_set 151.1 TMU; 1 x rotate 27.5 TMU. Range 18.2-29.6 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). MTM-1 values corrected (M4C 8.0, M6C 10.3) and two-handed simultaneous motions applied where Table X of the card rates them easy (S149, S150). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
       },
       "parts_in": [
         "magnet x4",
         "magnet bolt 3/8-24, drilled head x4",
         "magnet bolt washer x4"
       ],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Sequence documented for service practice (S130 pars.284-285, 1925) and parts by S132 p.52 (1922), S134; tapped holes 16 x 3/8-24 in S001 pp.278-279. Magnets in place on flywheels visible in S107. Split into 4 x 4 is inference."
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Sequence documented for service practice (S130 pars.284-285, 1925) and parts by S132 p.52 (1922), S134; tapped holes 16 x 3/8-24 in S001 pp.278-279. Magnets in place on flywheels visible in S107. Split into 4 x 4 is inference. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
     },
     {
       "op_id": "magneto.op06",
@@ -758,22 +758,22 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 12.2,
+        "value": 8.3,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 1 x align_check 227.4 TMU; 4 x rotate 27.5 TMU. Range 8.1-18.3 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 1 x align_check 121.0 TMU; 4 x rotate 27.5 TMU. Range 6.7-10.8 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). MTM-1 values corrected (M4C 8.0, M6C 10.3) and two-handed simultaneous motions applied where Table X of the card rates them easy (S149, S150). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
       },
       "parts_in": [],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Check documented only as service practice (S130 pars.283, 286, 1925; S132 p.52 and p.149, 1922). That the factory line had a separate check station is inference."
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Check documented only as service practice (S130 pars.283, 286, 1925; S132 p.52 and p.149, 1922). That the factory line had a separate check station is inference. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
     },
     {
-      "op_id": "magneto.op07",
+      "op_id": "magneto.op07a",
       "seq": 7,
-      "name": "Run down magnet bolts 1-4 [reconstruction, estimate]",
-      "description": "With a bit brace and socket, run 4 loosely started magnet bolts down to seat (about 10 revolutions each after finger start). Not final-tightened. Rotate flywheel once.",
+      "name": "Run down magnet bolts 1-2 [reconstruction, estimate]",
+      "description": "With a bit brace and socket, run 2 loosely started magnet bolts down to seat (about 10 revolutions each after finger start). Not final-tightened. Flywheel not rotated (the second half of this quarter follows at the next man).",
       "station": "station 7 of 29",
       "workers": {
         "value": 1,
@@ -784,22 +784,22 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 26.6,
+        "value": 13.3,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x rundown_brace 170.2 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 20.0-45.2 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 2 x rundown_brace 170.2 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 10.1-22.3 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
       },
       "parts_in": [],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Braces documented in hand on the 1913 line (S107 photo) and on the c.1913 bench (S138); Pagé lists a special brace for the magnet screws (S131 p.180, Fig.55). Revolution count is an estimate (24 tpi, about 1/2 in engagement)."
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Braces documented in hand on the 1913 line (S107 photo) and on the c.1913 bench (S138); Pagé lists a special brace for the magnet screws (S131 p.180, Fig.55). Revolution count is an estimate (24 tpi, about 1/2 in engagement). Half of the committed operation op07 (bolts 1-4): the 29-operation count of S001 is restored after ops 25-27 were dropped by splitting the longest remaining operations in two by positions, ties broken in line order (rule written before computing). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
     },
     {
-      "op_id": "magneto.op08",
+      "op_id": "magneto.op07b",
       "seq": 8,
-      "name": "Run down magnet bolts 5-8 [reconstruction, estimate]",
-      "description": "With a bit brace and socket, run 4 loosely started magnet bolts down to seat (about 10 revolutions each after finger start). Not final-tightened. Rotate flywheel once.",
+      "name": "Run down magnet bolts 3-4 [reconstruction, estimate]",
+      "description": "With a bit brace and socket, run 2 loosely started magnet bolts down to seat (about 10 revolutions each after finger start). Not final-tightened. Rotate flywheel once.",
       "station": "station 8 of 29",
       "workers": {
         "value": 1,
@@ -810,22 +810,22 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 26.6,
+        "value": 14.3,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x rundown_brace 170.2 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 20.0-45.2 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 2 x rundown_brace 170.2 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 10.9-23.5 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
       },
       "parts_in": [],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Braces documented in hand on the 1913 line (S107 photo) and on the c.1913 bench (S138); Pagé lists a special brace for the magnet screws (S131 p.180, Fig.55). Revolution count is an estimate (24 tpi, about 1/2 in engagement)."
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Braces documented in hand on the 1913 line (S107 photo) and on the c.1913 bench (S138); Pagé lists a special brace for the magnet screws (S131 p.180, Fig.55). Revolution count is an estimate (24 tpi, about 1/2 in engagement). Half of the committed operation op07 (bolts 1-4): the 29-operation count of S001 is restored after ops 25-27 were dropped by splitting the longest remaining operations in two by positions, ties broken in line order (rule written before computing). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
     },
     {
-      "op_id": "magneto.op09",
+      "op_id": "magneto.op08a",
       "seq": 9,
-      "name": "Run down magnet bolts 9-12 [reconstruction, estimate]",
-      "description": "With a bit brace and socket, run 4 loosely started magnet bolts down to seat (about 10 revolutions each after finger start). Not final-tightened. Rotate flywheel once.",
+      "name": "Run down magnet bolts 5-6 [reconstruction, estimate]",
+      "description": "With a bit brace and socket, run 2 loosely started magnet bolts down to seat (about 10 revolutions each after finger start). Not final-tightened. Flywheel not rotated (the second half of this quarter follows at the next man).",
       "station": "station 9 of 29",
       "workers": {
         "value": 1,
@@ -836,23 +836,101 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 26.6,
+        "value": 13.3,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x rundown_brace 170.2 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 20.0-45.2 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 2 x rundown_brace 170.2 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 10.1-22.3 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
       },
       "parts_in": [],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Braces documented in hand on the 1913 line (S107 photo) and on the c.1913 bench (S138); Pagé lists a special brace for the magnet screws (S131 p.180, Fig.55). Revolution count is an estimate (24 tpi, about 1/2 in engagement)."
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Braces documented in hand on the 1913 line (S107 photo) and on the c.1913 bench (S138); Pagé lists a special brace for the magnet screws (S131 p.180, Fig.55). Revolution count is an estimate (24 tpi, about 1/2 in engagement). Half of the committed operation op08 (bolts 5-8): the 29-operation count of S001 is restored after ops 25-27 were dropped by splitting the longest remaining operations in two by positions, ties broken in line order (rule written before computing). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
+    },
+    {
+      "op_id": "magneto.op08b",
+      "seq": 10,
+      "name": "Run down magnet bolts 7-8 [reconstruction, estimate]",
+      "description": "With a bit brace and socket, run 2 loosely started magnet bolts down to seat (about 10 revolutions each after finger start). Not final-tightened. Rotate flywheel once.",
+      "station": "station 10 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": 14.3,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 2 x rundown_brace 170.2 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 10.9-23.5 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
+      },
+      "parts_in": [],
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Braces documented in hand on the 1913 line (S107 photo) and on the c.1913 bench (S138); Pagé lists a special brace for the magnet screws (S131 p.180, Fig.55). Revolution count is an estimate (24 tpi, about 1/2 in engagement). Half of the committed operation op08 (bolts 5-8): the 29-operation count of S001 is restored after ops 25-27 were dropped by splitting the longest remaining operations in two by positions, ties broken in line order (rule written before computing). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
+    },
+    {
+      "op_id": "magneto.op09a",
+      "seq": 11,
+      "name": "Run down magnet bolts 9-10 [reconstruction, estimate]",
+      "description": "With a bit brace and socket, run 2 loosely started magnet bolts down to seat (about 10 revolutions each after finger start). Not final-tightened. Flywheel not rotated (the second half of this quarter follows at the next man).",
+      "station": "station 11 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": 13.3,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 2 x rundown_brace 170.2 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 10.1-22.3 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
+      },
+      "parts_in": [],
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Braces documented in hand on the 1913 line (S107 photo) and on the c.1913 bench (S138); Pagé lists a special brace for the magnet screws (S131 p.180, Fig.55). Revolution count is an estimate (24 tpi, about 1/2 in engagement). Half of the committed operation op09 (bolts 9-12): the 29-operation count of S001 is restored after ops 25-27 were dropped by splitting the longest remaining operations in two by positions, ties broken in line order (rule written before computing). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
+    },
+    {
+      "op_id": "magneto.op09b",
+      "seq": 12,
+      "name": "Run down magnet bolts 11-12 [reconstruction, estimate]",
+      "description": "With a bit brace and socket, run 2 loosely started magnet bolts down to seat (about 10 revolutions each after finger start). Not final-tightened. Rotate flywheel once.",
+      "station": "station 12 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": 14.3,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 2 x rundown_brace 170.2 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 10.9-23.5 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
+      },
+      "parts_in": [],
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Braces documented in hand on the 1913 line (S107 photo) and on the c.1913 bench (S138); Pagé lists a special brace for the magnet screws (S131 p.180, Fig.55). Revolution count is an estimate (24 tpi, about 1/2 in engagement). Half of the committed operation op09 (bolts 9-12): the 29-operation count of S001 is restored after ops 25-27 were dropped by splitting the longest remaining operations in two by positions, ties broken in line order (rule written before computing). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
     },
     {
       "op_id": "magneto.op10",
-      "seq": 10,
+      "seq": 13,
       "name": "Run down magnet bolts 13-16 [reconstruction, estimate]",
       "description": "With a bit brace and socket, run 4 loosely started magnet bolts down to seat (about 10 revolutions each after finger start). Not final-tightened. Rotate flywheel once.",
-      "station": "station 10 of 29",
+      "station": "station 13 of 29",
       "workers": {
         "value": 1,
         "kind": "sourced",
@@ -875,94 +953,9 @@
     },
     {
       "op_id": "magneto.op11",
-      "seq": 11,
+      "seq": 14,
       "name": "Slip supports 1-8 under magnet ends [reconstruction, estimate]",
       "description": "For 8 positions: lift the two adjacent pole ends a little, slide a support spool under them and line its bore up with the No.14 tapped hole. Rotate flywheel twice.",
-      "station": "station 11 of 29",
-      "workers": {
-        "value": 1,
-        "kind": "sourced",
-        "source": "S001",
-        "locator": "p.112 (leaf 135)",
-        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
-        "confidence": "medium"
-      },
-      "time_s": {
-        "value": 21.7,
-        "kind": "estimate",
-        "source": "S133",
-        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-        "quote": "",
-        "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 8 x support 68.5 TMU; 2 x rotate 27.5 TMU. Range 17.4-28.2 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
-      },
-      "parts_in": [
-        "magnet support (spool) x8"
-      ],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Order documented for service practice (S130 par.287: supports go under the ends after the bolts are run down loosely). Spool-shaped parts are visible in the 1913 bins (S107). Split 2 x 8 is inference."
-    },
-    {
-      "op_id": "magneto.op12",
-      "seq": 12,
-      "name": "Slip supports 9-16 under magnet ends [reconstruction, estimate]",
-      "description": "For 8 positions: lift the two adjacent pole ends a little, slide a support spool under them and line its bore up with the No.14 tapped hole. Rotate flywheel twice.",
-      "station": "station 12 of 29",
-      "workers": {
-        "value": 1,
-        "kind": "sourced",
-        "source": "S001",
-        "locator": "p.112 (leaf 135)",
-        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
-        "confidence": "medium"
-      },
-      "time_s": {
-        "value": 21.7,
-        "kind": "estimate",
-        "source": "S133",
-        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-        "quote": "",
-        "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 8 x support 68.5 TMU; 2 x rotate 27.5 TMU. Range 17.4-28.2 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
-      },
-      "parts_in": [
-        "magnet support (spool) x8"
-      ],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Order documented for service practice (S130 par.287: supports go under the ends after the bolts are run down loosely). Spool-shaped parts are visible in the 1913 bins (S107). Split 2 x 8 is inference."
-    },
-    {
-      "op_id": "magneto.op13",
-      "seq": 13,
-      "name": "Place clamps 1-4, start brass screws [reconstruction, estimate]",
-      "description": "For 4 positions: lay a clamp across two adjacent pole ends, drop a brass No.14-24 screw through clamp and spool and start it 2 revolutions by fingers. Rotate flywheel once.",
-      "station": "station 13 of 29",
-      "workers": {
-        "value": 1,
-        "kind": "sourced",
-        "source": "S001",
-        "locator": "p.112 (leaf 135)",
-        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
-        "confidence": "medium"
-      },
-      "time_s": {
-        "value": 20.3,
-        "kind": "estimate",
-        "source": "S133",
-        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-        "quote": "",
-        "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x clamp_screw 133.9 TMU; 1 x rotate 27.5 TMU. Range 16.2-26.4 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
-      },
-      "parts_in": [
-        "magnet clamp x4",
-        "brass clamp screw No.14-24 x4"
-      ],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Documented for service practice (S130 par.287); 16 x No.14-24 holes in S001 p.279; screws standing in clamps on downstream flywheels are visible in S107. Split 4 x 4 is inference."
-    },
-    {
-      "op_id": "magneto.op14",
-      "seq": 14,
-      "name": "Place clamps 5-8, start brass screws [reconstruction, estimate]",
-      "description": "For 4 positions: lay a clamp across two adjacent pole ends, drop a brass No.14-24 screw through clamp and spool and start it 2 revolutions by fingers. Rotate flywheel once.",
       "station": "station 14 of 29",
       "workers": {
         "value": 1,
@@ -973,25 +966,24 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 20.3,
+        "value": 17.9,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x clamp_screw 133.9 TMU; 1 x rotate 27.5 TMU. Range 16.2-26.4 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 8 x support 55.3 TMU; 2 x rotate 27.5 TMU. Range 14.3-23.3 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). MTM-1 values corrected (M4C 8.0, M6C 10.3) and two-handed simultaneous motions applied where Table X of the card rates them easy (S149, S150). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
       },
       "parts_in": [
-        "magnet clamp x4",
-        "brass clamp screw No.14-24 x4"
+        "magnet support (spool) x8"
       ],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Documented for service practice (S130 par.287); 16 x No.14-24 holes in S001 p.279; screws standing in clamps on downstream flywheels are visible in S107. Split 4 x 4 is inference."
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Order documented for service practice (S130 par.287: supports go under the ends after the bolts are run down loosely). Spool-shaped parts are visible in the 1913 bins (S107). Split 2 x 8 is inference. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
     },
     {
-      "op_id": "magneto.op15",
+      "op_id": "magneto.op12",
       "seq": 15,
-      "name": "Place clamps 9-12, start brass screws [reconstruction, estimate]",
-      "description": "For 4 positions: lay a clamp across two adjacent pole ends, drop a brass No.14-24 screw through clamp and spool and start it 2 revolutions by fingers. Rotate flywheel once.",
+      "name": "Slip supports 9-16 under magnet ends [reconstruction, estimate]",
+      "description": "For 8 positions: lift the two adjacent pole ends a little, slide a support spool under them and line its bore up with the No.14 tapped hole. Rotate flywheel twice.",
       "station": "station 15 of 29",
       "workers": {
         "value": 1,
@@ -1002,24 +994,23 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 20.3,
+        "value": 17.9,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x clamp_screw 133.9 TMU; 1 x rotate 27.5 TMU. Range 16.2-26.4 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 8 x support 55.3 TMU; 2 x rotate 27.5 TMU. Range 14.3-23.3 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). MTM-1 values corrected (M4C 8.0, M6C 10.3) and two-handed simultaneous motions applied where Table X of the card rates them easy (S149, S150). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
       },
       "parts_in": [
-        "magnet clamp x4",
-        "brass clamp screw No.14-24 x4"
+        "magnet support (spool) x8"
       ],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Documented for service practice (S130 par.287); 16 x No.14-24 holes in S001 p.279; screws standing in clamps on downstream flywheels are visible in S107. Split 4 x 4 is inference."
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Order documented for service practice (S130 par.287: supports go under the ends after the bolts are run down loosely). Spool-shaped parts are visible in the 1913 bins (S107). Split 2 x 8 is inference. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
     },
     {
-      "op_id": "magneto.op16",
+      "op_id": "magneto.op13",
       "seq": 16,
-      "name": "Place clamps 13-16, start brass screws [reconstruction, estimate]",
+      "name": "Place clamps 1-4, start brass screws [reconstruction, estimate]",
       "description": "For 4 positions: lay a clamp across two adjacent pole ends, drop a brass No.14-24 screw through clamp and spool and start it 2 revolutions by fingers. Rotate flywheel once.",
       "station": "station 16 of 29",
       "workers": {
@@ -1031,25 +1022,25 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 20.3,
+        "value": 17.4,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x clamp_screw 133.9 TMU; 1 x rotate 27.5 TMU. Range 16.2-26.4 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x clamp_screw 113.9 TMU; 1 x rotate 27.5 TMU. Range 13.9-22.6 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). MTM-1 values corrected (M4C 8.0, M6C 10.3) and two-handed simultaneous motions applied where Table X of the card rates them easy (S149, S150). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
       },
       "parts_in": [
         "magnet clamp x4",
         "brass clamp screw No.14-24 x4"
       ],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Documented for service practice (S130 par.287); 16 x No.14-24 holes in S001 p.279; screws standing in clamps on downstream flywheels are visible in S107. Split 4 x 4 is inference."
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Documented for service practice (S130 par.287); 16 x No.14-24 holes in S001 p.279; screws standing in clamps on downstream flywheels are visible in S107. Split 4 x 4 is inference. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
     },
     {
-      "op_id": "magneto.op17",
+      "op_id": "magneto.op14",
       "seq": 17,
-      "name": "Run down brass screws 1-4 [reconstruction, estimate]",
-      "description": "With a brace (1913) or geared hand driver, run 4 brass screws down to seat (about 10 revolutions each). Rotate flywheel once.",
+      "name": "Place clamps 5-8, start brass screws [reconstruction, estimate]",
+      "description": "For 4 positions: lay a clamp across two adjacent pole ends, drop a brass No.14-24 screw through clamp and spool and start it 2 revolutions by fingers. Rotate flywheel once.",
       "station": "station 17 of 29",
       "workers": {
         "value": 1,
@@ -1060,22 +1051,25 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 26.6,
+        "value": 17.4,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x rundown_brace 170.2 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 20.0-45.2 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x clamp_screw 113.9 TMU; 1 x rotate 27.5 TMU. Range 13.9-22.6 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). MTM-1 values corrected (M4C 8.0, M6C 10.3) and two-handed simultaneous motions applied where Table X of the card rates them easy (S149, S150). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
       },
-      "parts_in": [],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): A geared hand driver with T-handle and side crank is in use over flywheels carrying standing screws in S107 (1913), next to bit braces. Assignment of tool to fastener is inference."
+      "parts_in": [
+        "magnet clamp x4",
+        "brass clamp screw No.14-24 x4"
+      ],
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Documented for service practice (S130 par.287); 16 x No.14-24 holes in S001 p.279; screws standing in clamps on downstream flywheels are visible in S107. Split 4 x 4 is inference. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
     },
     {
-      "op_id": "magneto.op18",
+      "op_id": "magneto.op15",
       "seq": 18,
-      "name": "Run down brass screws 5-8 [reconstruction, estimate]",
-      "description": "With a brace (1913) or geared hand driver, run 4 brass screws down to seat (about 10 revolutions each). Rotate flywheel once.",
+      "name": "Place clamps 9-12, start brass screws [reconstruction, estimate]",
+      "description": "For 4 positions: lay a clamp across two adjacent pole ends, drop a brass No.14-24 screw through clamp and spool and start it 2 revolutions by fingers. Rotate flywheel once.",
       "station": "station 18 of 29",
       "workers": {
         "value": 1,
@@ -1086,22 +1080,25 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 26.6,
+        "value": 17.4,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x rundown_brace 170.2 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 20.0-45.2 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x clamp_screw 113.9 TMU; 1 x rotate 27.5 TMU. Range 13.9-22.6 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). MTM-1 values corrected (M4C 8.0, M6C 10.3) and two-handed simultaneous motions applied where Table X of the card rates them easy (S149, S150). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
       },
-      "parts_in": [],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): A geared hand driver with T-handle and side crank is in use over flywheels carrying standing screws in S107 (1913), next to bit braces. Assignment of tool to fastener is inference."
+      "parts_in": [
+        "magnet clamp x4",
+        "brass clamp screw No.14-24 x4"
+      ],
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Documented for service practice (S130 par.287); 16 x No.14-24 holes in S001 p.279; screws standing in clamps on downstream flywheels are visible in S107. Split 4 x 4 is inference. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
     },
     {
-      "op_id": "magneto.op19",
+      "op_id": "magneto.op16",
       "seq": 19,
-      "name": "Run down brass screws 9-12 [reconstruction, estimate]",
-      "description": "With a brace (1913) or geared hand driver, run 4 brass screws down to seat (about 10 revolutions each). Rotate flywheel once.",
+      "name": "Place clamps 13-16, start brass screws [reconstruction, estimate]",
+      "description": "For 4 positions: lay a clamp across two adjacent pole ends, drop a brass No.14-24 screw through clamp and spool and start it 2 revolutions by fingers. Rotate flywheel once.",
       "station": "station 19 of 29",
       "workers": {
         "value": 1,
@@ -1112,21 +1109,24 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 26.6,
+        "value": 17.4,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x rundown_brace 170.2 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 20.0-45.2 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x clamp_screw 113.9 TMU; 1 x rotate 27.5 TMU. Range 13.9-22.6 s (element factors x0.8-1.3, run-downs x0.75-1.7; motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s). MTM-1 values corrected (M4C 8.0, M6C 10.3) and two-handed simultaneous motions applied where Table X of the card rates them easy (S149, S150). Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
       },
-      "parts_in": [],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): A geared hand driver with T-handle and side crank is in use over flywheels carrying standing screws in S107 (1913), next to bit braces. Assignment of tool to fastener is inference."
+      "parts_in": [
+        "magnet clamp x4",
+        "brass clamp screw No.14-24 x4"
+      ],
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Documented for service practice (S130 par.287); 16 x No.14-24 holes in S001 p.279; screws standing in clamps on downstream flywheels are visible in S107. Split 4 x 4 is inference. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 4."
     },
     {
-      "op_id": "magneto.op20",
+      "op_id": "magneto.op17",
       "seq": 20,
-      "name": "Run down brass screws 13-16 [reconstruction, estimate]",
+      "name": "Run down brass screws 1-4 [reconstruction, estimate]",
       "description": "With a brace (1913) or geared hand driver, run 4 brass screws down to seat (about 10 revolutions each). Rotate flywheel once.",
       "station": "station 20 of 29",
       "workers": {
@@ -1150,11 +1150,89 @@
       "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): A geared hand driver with T-handle and side crank is in use over flywheels carrying standing screws in S107 (1913), next to bit braces. Assignment of tool to fastener is inference."
     },
     {
-      "op_id": "magneto.op21",
+      "op_id": "magneto.op18",
       "seq": 21,
+      "name": "Run down brass screws 5-8 [reconstruction, estimate]",
+      "description": "With a brace (1913) or geared hand driver, run 4 brass screws down to seat (about 10 revolutions each). Rotate flywheel once.",
+      "station": "station 21 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": 26.6,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x rundown_brace 170.2 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 20.0-45.2 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+      },
+      "parts_in": [],
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): A geared hand driver with T-handle and side crank is in use over flywheels carrying standing screws in S107 (1913), next to bit braces. Assignment of tool to fastener is inference."
+    },
+    {
+      "op_id": "magneto.op19",
+      "seq": 22,
+      "name": "Run down brass screws 9-12 [reconstruction, estimate]",
+      "description": "With a brace (1913) or geared hand driver, run 4 brass screws down to seat (about 10 revolutions each). Rotate flywheel once.",
+      "station": "station 22 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": 26.6,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x rundown_brace 170.2 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 20.0-45.2 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+      },
+      "parts_in": [],
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): A geared hand driver with T-handle and side crank is in use over flywheels carrying standing screws in S107 (1913), next to bit braces. Assignment of tool to fastener is inference."
+    },
+    {
+      "op_id": "magneto.op20",
+      "seq": 23,
+      "name": "Run down brass screws 13-16 [reconstruction, estimate]",
+      "description": "With a brace (1913) or geared hand driver, run 4 brass screws down to seat (about 10 revolutions each). Rotate flywheel once.",
+      "station": "station 23 of 29",
+      "workers": {
+        "value": 1,
+        "kind": "sourced",
+        "source": "S001",
+        "locator": "p.112 (leaf 135)",
+        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
+        "confidence": "medium"
+      },
+      "time_s": {
+        "value": 26.6,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 4 x rundown_brace 170.2 TMU; 1 x rotate 27.5 TMU; 1 x tool pick-up/lay-down 30.3 TMU. Range 20.0-45.2 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
+      },
+      "parts_in": [],
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): A geared hand driver with T-handle and side crank is in use over flywheels carrying standing screws in S107 (1913), next to bit braces. Assignment of tool to fastener is inference."
+    },
+    {
+      "op_id": "magneto.op21",
+      "seq": 24,
       "name": "Tighten brass screws 1-8 [reconstruction, estimate]",
       "description": "Final tightening of 8 brass screws with a wrench or brace (2 pulls each). Rotate flywheel twice.",
-      "station": "station 21 of 29",
+      "station": "station 24 of 29",
       "workers": {
         "value": 1,
         "kind": "sourced",
@@ -1177,10 +1255,10 @@
     },
     {
       "op_id": "magneto.op22",
-      "seq": 22,
+      "seq": 25,
       "name": "Tighten brass screws 9-16 [reconstruction, estimate]",
       "description": "Final tightening of 8 brass screws with a wrench or brace (2 pulls each). Rotate flywheel twice.",
-      "station": "station 22 of 29",
+      "station": "station 25 of 29",
       "workers": {
         "value": 1,
         "kind": "sourced",
@@ -1203,10 +1281,10 @@
     },
     {
       "op_id": "magneto.op23",
-      "seq": 23,
+      "seq": 26,
       "name": "Tighten magnet bolts 1-8 [reconstruction, estimate]",
       "description": "Final tightening of 8 magnet bolts (2 pulls each). Rotate flywheel twice.",
-      "station": "station 23 of 29",
+      "station": "station 26 of 29",
       "workers": {
         "value": 1,
         "kind": "sourced",
@@ -1229,10 +1307,10 @@
     },
     {
       "op_id": "magneto.op24",
-      "seq": 24,
+      "seq": 27,
       "name": "Tighten magnet bolts 9-16 [reconstruction, estimate]",
       "description": "Final tightening of 8 magnet bolts (2 pulls each). Rotate flywheel twice.",
-      "station": "station 24 of 29",
+      "station": "station 27 of 29",
       "workers": {
         "value": 1,
         "kind": "sourced",
@@ -1252,88 +1330,6 @@
       },
       "parts_in": [],
       "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): As above. Inference for the factory split."
-    },
-    {
-      "op_id": "magneto.op25",
-      "seq": 25,
-      "name": "Lock-wire magnet bolts 1-8 [reconstruction, estimate]",
-      "description": "Thread lock wire through 8 drilled bolt heads, twist the ends and cut. Rotate flywheel twice.",
-      "station": "station 25 of 29",
-      "workers": {
-        "value": 1,
-        "kind": "sourced",
-        "source": "S001",
-        "locator": "p.112 (leaf 135)",
-        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
-        "confidence": "medium"
-      },
-      "time_s": {
-        "value": 20.4,
-        "kind": "estimate",
-        "source": "S133",
-        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-        "quote": "",
-        "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 1 x lockwire_8 512.6 TMU; 2 x rotate 27.5 TMU. Range 10.8-39.5 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
-      },
-      "parts_in": [
-        "lock wire (length unknown)"
-      ],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): INFERENCE ONLY: magnet bolts of 1909-1921 had drilled heads (S134), which implies lock wire; no text found that describes lock-wiring on this line. Drop this operation if contrary evidence appears."
-    },
-    {
-      "op_id": "magneto.op26",
-      "seq": 26,
-      "name": "Lock-wire magnet bolts 9-16 [reconstruction, estimate]",
-      "description": "Thread lock wire through 8 drilled bolt heads, twist the ends and cut. Rotate flywheel twice.",
-      "station": "station 26 of 29",
-      "workers": {
-        "value": 1,
-        "kind": "sourced",
-        "source": "S001",
-        "locator": "p.112 (leaf 135)",
-        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
-        "confidence": "medium"
-      },
-      "time_s": {
-        "value": 20.4,
-        "kind": "estimate",
-        "source": "S133",
-        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-        "quote": "",
-        "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 1 x lockwire_8 512.6 TMU; 2 x rotate 27.5 TMU. Range 10.8-39.5 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
-      },
-      "parts_in": [
-        "lock wire (length unknown)"
-      ],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): INFERENCE ONLY: magnet bolts of 1909-1921 had drilled heads (S134), which implies lock wire; no text found that describes lock-wiring on this line. Drop this operation if contrary evidence appears."
-    },
-    {
-      "op_id": "magneto.op27",
-      "seq": 27,
-      "name": "Gauge clamp height, tap high clamps, retighten [reconstruction, estimate]",
-      "description": "Run a height gauge round the 16 clamp faces, tap high clamps down with a copper hammer and retighten (assumed 2 of 16 per flywheel).",
-      "station": "station 27 of 29",
-      "workers": {
-        "value": 1,
-        "kind": "sourced",
-        "source": "S001",
-        "locator": "p.112 (leaf 135)",
-        "quote": "placed in work with 29 men, splitting the one-man operations into 29 operations,",
-        "confidence": "medium"
-      },
-      "time_s": {
-        "value": 20.3,
-        "kind": "estimate",
-        "source": "S133",
-        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-        "quote": "",
-        "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 1 x gauge 454.3 TMU; 4 x rotate 27.5 TMU. Range 11.3-37.9 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
-      },
-      "parts_in": [],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Documented only for service practice after the transmission is assembled (S130 pars.316-317, 1925). That a gauge station existed on the 1913/14 line, and the 2-in-16 correction rate, are inference."
     },
     {
       "op_id": "magneto.op28",
@@ -1359,7 +1355,7 @@
         "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances, no pace or variability factor. Elements: 1 x inspect 232.0 TMU; 4 x rotate 27.5 TMU. Range 7.3-21.9 s (motion-pattern and thread-length uncertainty, not pace). Excludes the push to the next man (magneto.A.transfer.push_time_s)."
       },
       "parts_in": [],
-      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Inference. No magnet-strength test included (S130 par.276 describes a dial tester for service use; factory use not found)."
+      "notes": "Content reconstruction 2026-12-08 (estimate, confidence low): Inference. No magnet-strength test included (S130 par.276 describes a dial tester for service use; factory use not found). Re-examined 2026-12-09 (docs/research/magneto_inputs_review.md item 2): S001 names no inspector on the magneto line (pp.109-115, leaves 132-138) while it counts one on the piston-and-rod bench (p.109); argument from silence, inconclusive, so the operation and its value stay."
     },
     {
       "op_id": "magneto.op29",
@@ -1376,7 +1372,7 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 5.0,
+        "value": 5,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
@@ -1401,7 +1397,7 @@
     "Inspection / test of the magneto (charging of magnets, testing): not found in S001.",
     "Flywheel diameter and magnet dimensions (for 3D and spacing): not in S001.",
     "Operation content (2026-12-08): the 29-operation list is a reconstruction (estimate) from 1922-25 service procedures, S001 hole data and the S107 photo; no source lists the factory operations.",
-    "Lock-wiring of magnet bolts, a gauge station and a final inspection on the line are inferences without direct evidence.",
+    "A gauge station and a final inspection on the line are inferences without direct evidence. Revised 2026-12-09: lock-wiring dropped (no wire in the Ford parts lists from January 1913, item 1); the clamp-height gauge dropped (documented only after transmission assembly and at the motor line, item 2); inspection kept (inconclusive). The three freed positions are filled by splitting the three longest operations (item 9), a reconstruction rule, not evidence.",
     "Magnet charging and any magnet-strength test on the line: not found; assumed off-line."
   ]
 }

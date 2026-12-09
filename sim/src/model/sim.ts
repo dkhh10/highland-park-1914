@@ -16,7 +16,7 @@ import { cloneJson, hashValue } from "../engine/hash";
 import { toSI } from "../load/units";
 import type { Model } from "./types";
 import type { Command, KpiReport, Layout, Sim, SimEvent, Snapshot, ViewState } from "../types";
-import { buildLayout, buildView } from "./view";
+import { buildLayout, buildView, workerState } from "./view";
 import {
   CHAIN_LOG_STRIDE, LOG_STRIDE, NPH, PH_INDEX, isWaiting, newJob,
   type ChainRt, type Job, type Phase, type SimState, type Trig,
@@ -26,7 +26,6 @@ import { computeKpis } from "../kpi/kpi";
 // Priorities at equal time: shift, supply, chain movement, operation end, rest end.
 const P_INIT = 0, P_SHIFT = 1, P_SUPPLY = 2, P_CHAIN = 3, P_OP = 4, P_REST = 5;
 
-const WORKER_STATE: Record<Phase, string> = { work: "work", done: "blocked", idle: "idle", wait_part: "wait_part", rest: "idle" };
 
 export interface SimOptions {
   seed: number;
@@ -135,12 +134,13 @@ class SimImpl implements Sim {
       }
       case "addSegment":
       case "removeSegment":
-        throw new Error(`${cmd.type}: not implemented in sim v0.1`);
+        throw new Error(`${cmd.type}: not implemented (design and open decisions: docs/interfaces/notes_segments.md)`);
       default:
         throw new Error(`unknown command ${JSON.stringify(cmd)}`);
     }
     s.cmds.push({ ...cmd, t: s.now });
-    this.emit("command.applied", { command: cmd.type });
+    const { type, ...args } = cmd;
+    this.emit("command.applied", { command: type, args });
   }
 
   snapshot(): Snapshot {
@@ -360,11 +360,7 @@ class SimImpl implements Sim {
     // Always emit (even without listeners): event seq numbers are part of the state.
     const station = si >= 0 ? this.m.stations[si].id : null;
     // Men beyond the divisor cap are reported idle while the crew works, as recount() counts them.
-    const ws = this.holderWorkers(h);
-    const cap = ph === "work" ? this.divisor(h) : ws.length;
-    ws.forEach((w, k) => {
-      this.emit("worker.state", { worker: this.s.wk[w].id, state: k < cap ? WORKER_STATE[ph] : "idle", station, ...(ph === "rest" ? { reason: "allowance" } : {}) });
-    });
+    for (const w of this.holderWorkers(h)) this.emitWorker(w, station);
   }
 
   private wipChange(delta: number): void {
@@ -840,13 +836,18 @@ class SimImpl implements Sim {
   }
 
   // ------------------------------------------------------------------ workers
+  /** "worker.state" with the state view() reports for w now (one vocabulary, sim_api.md section 4). */
+  private emitWorker(w: number, station: string | null): void {
+    this.emit("worker.state", { worker: this.s.wk[w].id, state: workerState(this.m, this.s, w), station });
+  }
+
+  /** Takes a man from the reserve (or creates one); the caller adds him to the station, then emits. */
   private takeWorker(si: number): number {
     const s = this.s;
     const w = s.reserve.length > 0 ? (s.reserve.shift() as number) : this.newWorker(si);
     s.wk[w].st = si;
     s.wk[w].job = newJob();
     s.wk[w].leaving = false;
-    this.emit("worker.state", { worker: s.wk[w].id, state: "idle", station: this.m.stations[si].id });
     return w;
   }
 
@@ -855,7 +856,7 @@ class SimImpl implements Sim {
     s.wk[w].st = -1;
     s.wk[w].leaving = false;
     s.reserve.push(w);
-    this.emit("worker.state", { worker: s.wk[w].id, state: "off", station: null });
+    this.emitWorker(w, null);
   }
 
   private leave(w: number): void {
@@ -873,9 +874,16 @@ class SimImpl implements Sim {
     st.target = n;
     this.acct(si);
     if (d.mode === "team") {
-      while (st.workers.length < n) st.workers.push(this.takeWorker(si));
+      const joined: number[] = [];
+      while (st.workers.length < n) {
+        const w = this.takeWorker(si);
+        st.workers.push(w);
+        joined.push(w);
+      }
       while (st.workers.length > n) this.release(st.workers.pop() as number);
       this.recount(si);
+      // A man joining a working crew within maxEffectiveMen is "working" at once (as the accounting counts him).
+      for (const w of joined) this.emitWorker(w, d.id);
       if (n > 0) this.wake(`s${si}`);
       return;
     }
@@ -887,6 +895,7 @@ class SimImpl implements Sim {
         const w = this.takeWorker(si);
         st.workers.push(w);
         this.recount(si);
+        this.emitWorker(w, d.id);
         this.wake(`w${w}`);
       }
       active++;

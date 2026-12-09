@@ -208,3 +208,42 @@ Desktop target 60 fps at 1440p: at most 350 draw calls and 2.5 M triangles in vi
 ≤ 350 MB. First interactive view in ≤ 8 s: the entry bundle plus the first slice's lod1
 assets stay under 25 MB; everything else streams by distance. The frontend measures and
 reports these per round; a builder whose asset breaks a budget fixes the asset.
+
+## 12. Rulings and additions, v0.2 (2026-12-09)
+
+Adopted from the first builder runs; the code already follows most of these.
+
+- **Building ids.** The one-storey machine shop is `bldg.shop`; its departments are
+  `bldg.shop.<department>` (`bldg.shop.transmission_assembly`, `bldg.shop.motor_assembly`).
+  The example in §4 predates this; `plant.json` is authoritative for ids.
+- **`plant.json`** uses schema `plant/0.1` as implemented in `world/src/layout.ts`:
+  footprints as `[min, max]` in the plant frame, provenance either inline
+  (`{source, locator}` or `{source: "estimate", reason}`) or as `"#key"` into a shared
+  `provenance` table, and a `structure` block per building.
+- **Line layout files** may carry: `stages: {unit, initial, afterOp, wholeOps, unused}`;
+  station placement by rule `along: {base, step, index}` when the scenario has no
+  `position.at`; prop `attach: {to, socket}`, `scaleX`, `spanTo`; a `toolHints` block
+  consumed by `anim_map.json`; `chain` on a `paced_chain` transport.
+- **Child parts and tags.** Child parts with their own LODs are named
+  `<id>/<part>_lodN`. glTF extras `spin: {axis, ratio}` marks a part the runtime turns in
+  step with the simulated transport; `fill` marks a child scaled by a buffer level.
+- **Manifest.** Top level `{schema: "manifest/0.1", note?, assets: [...]}` sorted by id.
+  Optional entry fields: `dimensions` (each with source or estimate + reason), `bytes`,
+  `compression`, `childParts`, `instances`.
+- **Architectural pieces.** Origin at a bay corner or bay axis at floor level, facade
+  facing local +Y; instance scale may differ from 1 by up to ±10 % to absorb grid
+  irregularities, never more.
+- **Assembled building files.** Builders ship component assets plus the instance
+  expansion (`expandEnvInstances()`); an assembled `.glb` with `EXT_mesh_gpu_instancing`
+  is a preview convenience and is not loaded by the runtime.
+- **Lightmaps on instanced assets.** Each instance gets an atlas offset and scale as a
+  per-instance attribute (`lightmapST`, vec4); the lighting agent owns the atlas layout
+  and writes it next to the instance list.
+- **Double-sided materials** are allowed only for open sheet surfaces (glass, cloth,
+  tarpaulins); solid pieces are closed meshes with single-sided materials.
+- **Leakage scan and coordinates.** Layout and manifest data are scanned. A coordinate
+  that collides with a pattern is not renamed or moved to hide it; it is listed in
+  `scorer/leakage_allow.json` with a reason and reviewed by the lead.
+- **Triangle budget.** Unit assemblies (a flywheel with its 80 fasteners) count as
+  "ordinary machine" (≤ 15 k at lod0), not as small parts; lod2 of every asset must reach
+  the 8 % guide or be justified in the manifest.

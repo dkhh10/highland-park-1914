@@ -16,11 +16,18 @@
     "dev": "vite --config ui/vite.config.ts",
     "build:ui": "vite build --config ui/vite.config.ts",
     "check:ui": "tsx scorer/ui/check_ui.ts",
-    "check:perf": "tsx scorer/ui/check_perf.ts"
+    "check:perf": "tsx scorer/ui/check_perf.ts",
+    "render": "tsx scorer/ui/render.ts",
+    "build:env": "tsx world/tools/expand_instances.ts && blender -b --factory-startup -P world/blender/build_env.py -- --no-render && tsx world/tools/pack_env.ts",
+    "render:env": "blender -b --factory-startup -P world/blender/build_env.py"
   },
   "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
+    "meshoptimizer": "^1.3.0",
     "playwright-core": "^1.65.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",

@@ -42,7 +42,7 @@ function infoKpis(ks: import("../../sim/src/index").KpiReport[]) {
     leadTimeP90Min: pick((k) => k.leadTimeMin.p90),
     wipMean: pick((k) => k.wip.mean),
     workersAssigned: ks[0]?.workersAssigned ?? null,
-    bottleneck: ks[0]?.bottleneck.stationId ?? null,
+    bottleneck: ks[0] ? (ks[0].bottleneck.stationId ?? ks[0].bottleneck.transportId) : null,
   };
 }
 

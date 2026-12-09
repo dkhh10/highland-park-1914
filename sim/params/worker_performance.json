@@ -10,42 +10,42 @@
       "value": 0.75,
       "unit": "factor",
       "kind": "fitted",
-      "source": "CAL-02",
-      "locator": "docs/qa/calibration-02.md",
+      "source": "CAL-03",
+      "locator": "docs/qa/calibration-03.md",
       "quote": "",
       "ocr_verified": false,
       "confidence": "low",
       "applies_from": null,
       "applies_to": null,
-      "notes": "Multiplies every operation time (actual time / MTM normal time; 1 = the table times are what men took). Fitted by scorer/calibrate.ts, run CAL-02 (git commit 7d8ace06e0), one shared set for magneto_A, magneto_B_early and magneto_B, on the slice-1 targets magneto.A.throughput_per_shift, magneto.A.labour_min_per_unit, magneto.A.interval_s, magneto.B.throughput_per_shift, magneto.B.labour_min_per_unit, magneto.B.interval_s, magneto.B_early.throughput_per_shift, magneto.B_early.labour_min_per_unit, magneto.B_early.interval_s. Loss = 100 - mean check-1 score = 45.455 (tie-break: mean squared relative deviation 0.09831), seeds 1,2,3,4,5,6,7,8,9,10. Search: coarse grid pace 0.75..1.25 step 0.05 x spread 0..0.5 step 0.1 x allowance 0..0.2 step 0.04 on seeds 1,2,3; best 5 re-evaluated on seeds 1,2,3,4,5,6,7,8,9,10; compass search from steps 0.025000,0.050000,0.020000 halved 2 times. Bounds (justified in scorer/calibrate.ts from general work-measurement practice): pace 0.75..1.25, spread 0..0.5, allowance 0..0.2. BOUND HIT: pace at its lower bound 0.75; spread at its upper bound 0.5; allowance at its lower bound 0. The bounds were not widened. Full loss surface and sensitivities: docs/qa/calibration-02.md."
+      "notes": "Multiplies every operation time (actual time / MTM normal time; 1 = the table times are what men took). Fitted by scorer/calibrate.ts, run CAL-03 (git commit a3785cb144), one shared set for magneto_A, magneto_B_early and magneto_B, on the slice-1 targets magneto.A.throughput_per_shift, magneto.A.labour_min_per_unit, magneto.A.interval_s, magneto.B.throughput_per_shift, magneto.B.labour_min_per_unit, magneto.B.interval_s, magneto.B_early.throughput_per_shift, magneto.B_early.labour_min_per_unit, magneto.B_early.interval_s. Loss = 100 - mean check-1 score = 17.778 (tie-break: mean squared relative deviation 0.02885), seeds 1,2,3,4,5,6,7,8,9,10. Search: coarse grid pace 0.75..1.25 step 0.05 x spread 0..0.5 step 0.1 x allowance 0..0.2 step 0.04 on seeds 1,2,3; best 5 re-evaluated on seeds 1,2,3,4,5,6,7,8,9,10; compass search from steps 0.025000,0.050000,0.020000 halved 2 times. Bounds (justified in scorer/calibrate.ts from general work-measurement practice): pace 0.75..1.25, spread 0..0.5, allowance 0..0.2. BOUND HIT: pace at its lower bound 0.75; spread at its upper bound 0.5; allowance at its lower bound 0. The bounds were not widened. Full loss surface and sensitivities: docs/qa/calibration-03.md."
     },
     {
       "id": "worker.both.variability.spread",
       "value": 0.5,
       "unit": "share",
       "kind": "fitted",
-      "source": "CAL-02",
-      "locator": "docs/qa/calibration-02.md",
+      "source": "CAL-03",
+      "locator": "docs/qa/calibration-03.md",
       "quote": "",
       "ocr_verified": false,
       "confidence": "low",
       "applies_from": null,
       "applies_to": null,
-      "notes": "Half-width of the symmetric triangular spread of each operation time around its mean, as a share of the mean. Fitted by scorer/calibrate.ts, run CAL-02 (git commit 7d8ace06e0), one shared set for magneto_A, magneto_B_early and magneto_B, on the slice-1 targets magneto.A.throughput_per_shift, magneto.A.labour_min_per_unit, magneto.A.interval_s, magneto.B.throughput_per_shift, magneto.B.labour_min_per_unit, magneto.B.interval_s, magneto.B_early.throughput_per_shift, magneto.B_early.labour_min_per_unit, magneto.B_early.interval_s. Loss = 100 - mean check-1 score = 45.455 (tie-break: mean squared relative deviation 0.09831), seeds 1,2,3,4,5,6,7,8,9,10. Search: coarse grid pace 0.75..1.25 step 0.05 x spread 0..0.5 step 0.1 x allowance 0..0.2 step 0.04 on seeds 1,2,3; best 5 re-evaluated on seeds 1,2,3,4,5,6,7,8,9,10; compass search from steps 0.025000,0.050000,0.020000 halved 2 times. Bounds (justified in scorer/calibrate.ts from general work-measurement practice): pace 0.75..1.25, spread 0..0.5, allowance 0..0.2. BOUND HIT: pace at its lower bound 0.75; spread at its upper bound 0.5; allowance at its lower bound 0. The bounds were not widened. Full loss surface and sensitivities: docs/qa/calibration-02.md."
+      "notes": "Half-width of the symmetric triangular spread of each operation time around its mean, as a share of the mean. Fitted by scorer/calibrate.ts, run CAL-03 (git commit a3785cb144), one shared set for magneto_A, magneto_B_early and magneto_B, on the slice-1 targets magneto.A.throughput_per_shift, magneto.A.labour_min_per_unit, magneto.A.interval_s, magneto.B.throughput_per_shift, magneto.B.labour_min_per_unit, magneto.B.interval_s, magneto.B_early.throughput_per_shift, magneto.B_early.labour_min_per_unit, magneto.B_early.interval_s. Loss = 100 - mean check-1 score = 17.778 (tie-break: mean squared relative deviation 0.02885), seeds 1,2,3,4,5,6,7,8,9,10. Search: coarse grid pace 0.75..1.25 step 0.05 x spread 0..0.5 step 0.1 x allowance 0..0.2 step 0.04 on seeds 1,2,3; best 5 re-evaluated on seeds 1,2,3,4,5,6,7,8,9,10; compass search from steps 0.025000,0.050000,0.020000 halved 2 times. Bounds (justified in scorer/calibrate.ts from general work-measurement practice): pace 0.75..1.25, spread 0..0.5, allowance 0..0.2. BOUND HIT: pace at its lower bound 0.75; spread at its upper bound 0.5; allowance at its lower bound 0. The bounds were not widened. Full loss surface and sensitivities: docs/qa/calibration-03.md."
     },
     {
       "id": "worker.both.allowance.share",
       "value": 0,
       "unit": "share",
       "kind": "fitted",
-      "source": "CAL-02",
-      "locator": "docs/qa/calibration-02.md",
+      "source": "CAL-03",
+      "locator": "docs/qa/calibration-03.md",
       "quote": "",
       "ocr_verified": false,
       "confidence": "low",
       "applies_from": null,
       "applies_to": null,
-      "notes": "Personal allowance as a share of paid time, taken from waiting time first. Fitted by scorer/calibrate.ts, run CAL-02 (git commit 7d8ace06e0), one shared set for magneto_A, magneto_B_early and magneto_B, on the slice-1 targets magneto.A.throughput_per_shift, magneto.A.labour_min_per_unit, magneto.A.interval_s, magneto.B.throughput_per_shift, magneto.B.labour_min_per_unit, magneto.B.interval_s, magneto.B_early.throughput_per_shift, magneto.B_early.labour_min_per_unit, magneto.B_early.interval_s. Loss = 100 - mean check-1 score = 45.455 (tie-break: mean squared relative deviation 0.09831), seeds 1,2,3,4,5,6,7,8,9,10. Search: coarse grid pace 0.75..1.25 step 0.05 x spread 0..0.5 step 0.1 x allowance 0..0.2 step 0.04 on seeds 1,2,3; best 5 re-evaluated on seeds 1,2,3,4,5,6,7,8,9,10; compass search from steps 0.025000,0.050000,0.020000 halved 2 times. Bounds (justified in scorer/calibrate.ts from general work-measurement practice): pace 0.75..1.25, spread 0..0.5, allowance 0..0.2. BOUND HIT: pace at its lower bound 0.75; spread at its upper bound 0.5; allowance at its lower bound 0. The bounds were not widened. Full loss surface and sensitivities: docs/qa/calibration-02.md."
+      "notes": "Personal allowance as a share of paid time, taken from waiting time first. Fitted by scorer/calibrate.ts, run CAL-03 (git commit a3785cb144), one shared set for magneto_A, magneto_B_early and magneto_B, on the slice-1 targets magneto.A.throughput_per_shift, magneto.A.labour_min_per_unit, magneto.A.interval_s, magneto.B.throughput_per_shift, magneto.B.labour_min_per_unit, magneto.B.interval_s, magneto.B_early.throughput_per_shift, magneto.B_early.labour_min_per_unit, magneto.B_early.interval_s. Loss = 100 - mean check-1 score = 17.778 (tie-break: mean squared relative deviation 0.02885), seeds 1,2,3,4,5,6,7,8,9,10. Search: coarse grid pace 0.75..1.25 step 0.05 x spread 0..0.5 step 0.1 x allowance 0..0.2 step 0.04 on seeds 1,2,3; best 5 re-evaluated on seeds 1,2,3,4,5,6,7,8,9,10; compass search from steps 0.025000,0.050000,0.020000 halved 2 times. Bounds (justified in scorer/calibrate.ts from general work-measurement practice): pace 0.75..1.25, spread 0..0.5, allowance 0..0.2. BOUND HIT: pace at its lower bound 0.75; spread at its upper bound 0.5; allowance at its lower bound 0. The bounds were not widened. Full loss surface and sensitivities: docs/qa/calibration-03.md."
     }
   ],
   "operations": [],

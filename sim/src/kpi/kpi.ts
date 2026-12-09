@@ -115,12 +115,12 @@ export function computeKpis(m: Model, s: SimState, from: number, to: number): Kp
   });
   let bottleneck: KpiReport["bottleneck"];
   if (best >= 0) {
-    bottleneck = { stationId: stations[best].id, rule: "highest utilisation among stations not starved more than they work; ties to the upstream station" };
+    bottleneck = { kind: "station", stationId: stations[best].id, transportId: null, rule: "highest utilisation among stations not starved more than they work; ties to the upstream station" };
   } else {
     const chain = m.transports.find((t) => t.kind === "paced_chain");
     bottleneck = chain
-      ? { stationId: chain.id, rule: "every station is starved more than it works: the paced chain sets the rate" }
-      : { stationId: null, rule: "every station is starved more than it works: the line is starved from outside" };
+      ? { kind: "transport", stationId: null, transportId: chain.id, rule: "every station is starved more than it works: the paced chain sets the rate" }
+      : { kind: "none", stationId: null, transportId: null, rule: "every station is starved more than it works: the line is starved from outside" };
   }
 
   // ---- conservation ledger: scan every place a unit can be
