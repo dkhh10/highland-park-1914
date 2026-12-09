@@ -83,46 +83,46 @@ Round 04 (`docs/qa/round-04.md`, magneto line; one-sided 1914 baseline per D010 
 Both-sides sensitivity: State B 1,106 per shift against 1,044 one-sided; sourced 1,335.
 Slice 1 gate: not passed (checks 4, 5, 6).
 
-## Handoff notes (state at suspension, 2026-12-09, second stop)
+## Handoff notes (state on 2026-12-09, evening)
 
 - Public repository: https://github.com/dkhh10/highland-park-1914, `main`, last pushed at
-  `16719e1`. Push only when Dennis says so. Not public by rule: `docs/reference/**/raw/`,
+  `a97de5b`. Push only when Dennis says so. Not public by rule: `docs/reference/**/raw/`,
   `docs/reference/restricted/`, `eval_private/`, `.claude/worktrees/`.
-- On local `main` since the push: D010 applied (one-sided 1914 baseline, both-sides as
-  sensitivity under `sim/params/sensitivity/`), CAL-04 (not converged), round 04, sim API
-  v0.4 with segments, scorer v0.2 (`npm run score -- --round` allocates a round; leakage
-  scan over assets with a reviewed allowlist), environment second pass, machinery second
-  pass, workers first pass, viewer (`ui/`, `npm run check:ui` 13 of 13, `check:perf`,
-  `npm run render`), lighting and materials first pass, progress record
-  (`docs/progress/`, `tools/progress_snapshot.sh`).
-- Two agents were interrupted and told to checkpoint with a `HANDOFF.md` and a WIP
-  commit in their worktrees (`git worktree list`):
-  - frontend integration of materials, lightmaps, probes and the 1914 photo look
-    (`worktree-agent-a039d55dd947ab327`);
-  - sim engineer wiring checks 4, 5, 6 into the scorer, causal arm of the bottleneck
-    test, neutral-pace line, flaky-test diagnosis (`worktree-agent-a78bdadc6ef24a080`).
-- Known flaky test: `sim/test/magneto.test.ts` magneto_A times out when the machine is
-  loaded; passes alone. Diagnosis is part of the sim engineer's block.
-- Manual page downloads are optional (Dennis asked; answer given): the three July 1914
-  magneto pages (HathiTrust `mdp.39015011400986` seq 581 to 583) would settle sides and
-  spacing; the protocol `docs/research/protocol_em_july1914_photos.md` is committed, so
-  they may be opened when they arrive. Link page: `~/Downloads/hathitrust_downloads/links.html`.
-- Waiting for Dennis's yes: downloading the MakeHuman CC0 base mesh for lifelike workers.
+- Since round 04 on local `main`: scorer v0.3 (checks 4, 5, 6 computed by the scorer;
+  check 6 trust rule by competing load; causal arm; neutral-pace line; WebKit parity),
+  decisions D011 to D014, historian block (28-photo reference set, stocks table,
+  allowance fixed for the chassis line, flywheel diameter unresolved), environment pass
+  (lightmap UV2, overhead dressing, clutter), MakeHuman-based workers (S159, owner
+  approved) with posture, grips and penetration check, lighting pass 2 (re-bake,
+  verified hashes, low-key tone), runtime lighting (key light, GTAO, haze, flash),
+  progress snapshots 08 to 10.
+- Scratch score at `f996824` (not a round): overall 62.8; check 1 = 77.0 (54.2 at neutral
+  pace, unscored), check 3 = 100, check 5 = 100 (13 of 13), check 6 = 0 (untrustworthy
+  run under the old rule), check 4 = 0 (no visual round), check 7 = 100.
+- Known defects in the runtime picture: instanced surfaces sample wrong lightmap texels
+  (agent debugging), overhead and far field too dark against the photographs, hall
+  empty beyond the line (D014 background layer planned), cuffs and waistcoat armholes
+  penetrate, white clothing clamped at load.
+- Open evidence questions: 1913 station spacing (22 in is below shoulder width) and
+  which side of the rail the men and troughs are on (historian reviewing blind to
+  scores); flywheel diameter 16 in against "perhaps 18 in" (D013); July 1914 pages.
+- Live preview for the owner: `git worktree` `preview-08` served by Vite on port 5180
+  (restart with `npx vite --config ui/vite.config.ts --port 5180` in that worktree).
+- Owner inputs on record: MakeHuman download approved; phone run offered (ask when the
+  viewer is worth measuring).
 
 ## Next steps
-1. Collect the two interrupted runs, merge with tests, parity and a scratch score.
-2. Progress snapshot after the materials and light integration; then QA round 05 with
-   checks 4 to 6 computed by the scorer (formal visual round needs
-   `docs/qa/round-05.visual.json` from the critic and the blind-pair generator).
-3. Visual gap, ranked by the critic: people (procedural mannequins), low-key tone,
-   materials and wear close up, overhead density and haze, clutter. Environment builder:
-   repack the shell lightmap UVs. Crowd builder: stand-off reference, hands to troughs,
-   compress worker files.
-4. Lead decisions pending: how "at least 20 reference photos" applies to slice 1 (about
-   five magneto photos); chassis worker variability (historian recommends CV 0.20 and a
-   9 % allowance; ILO figure to be checked at source) before the first chassis run.
-5. Historian inputs the sim engineer may list for trough and rack stocks; then slice 2
-   (chassis) preparation and the holdout file by a separate session (D003).
+1. Land the instance-lightmap fix; snapshot 11; then QA round 05 by the critic with
+   `--round` on a quiet machine (formal visual round with blind pairs from
+   `npm run blind:pairs`, tour renders, `round-05.visual.json`).
+2. Decide the 1913 layout review when the historian reports (adopt what the evidence
+   says, in either direction; re-run calibration only if inputs change).
+3. D014 background layer around the line; crowd clean-up (cuffs, armholes, faces,
+   clothing albedo); machinery (State B skids and racks distance, brace height,
+   trays instead of boards, merge stage pieces).
+4. Sim: trough and rack stocks from `sim/params/magneto_stocks.json`; UI binds them.
+5. Slice 2 preparation: chassis parameters review, holdout file by a separate session
+   (D003), worker spread and allowance as fixed in D013.
 
 ## Open questions for Dennis
 None that block work (D005). For information only:
