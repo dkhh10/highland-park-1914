@@ -258,6 +258,18 @@ async function main(): Promise<void> {
   const pipes = (renderer as unknown as { _pipelines?: { caches: Map<unknown, unknown>; programs: { vertex: Map<unknown, unknown>; fragment: Map<unknown, unknown> } } })._pipelines;
   const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
   let lastPipes = 0;
+  // Diagnosis (?diag=pipes): which object made each new pipeline, and when (window.__pipeLog).
+  if (pipes && new URLSearchParams(location.search).get("diag") === "pipes") {
+    const p = pipes as unknown as { getForRender: (ro: { object?: { name?: string; parent?: { name?: string } | null }; material?: { type?: string; name?: string } }, ...a: unknown[]) => unknown; caches: Map<unknown, unknown> };
+    const orig = p.getForRender.bind(p);
+    const log: { t: number; sim: number; object: string; material: string; parent: string }[] = ((window as unknown as { __pipeLog: unknown[] }).__pipeLog = []) as never;
+    p.getForRender = (ro, ...a) => {
+      const n = p.caches.size;
+      const r = orig(ro, ...a);
+      if (p.caches.size > n) log.push({ t: Math.round(performance.now()), sim: driver.now, object: ro.object?.name ?? "?", material: `${ro.material?.type}:${ro.material?.name ?? ""}`, parent: ro.object?.parent?.name ?? "" });
+      return r;
+    };
+  }
   let lastProgs = 0;
   let lastHeap = 0;
   renderer.setAnimationLoop(() => {
