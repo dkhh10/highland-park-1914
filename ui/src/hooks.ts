@@ -42,14 +42,18 @@ export function installHooks(deps: {
   timing: { readyMs: number | null; firstFrameMs: number | null };
   scene: () => unknown;
 }): void {
+  // Bounded: the first 200 messages are kept (a repeating error must not grow the heap).
   const consoleErrors: string[] = [];
+  const keep = (m: string) => {
+    if (consoleErrors.length < 200) consoleErrors.push(m);
+  };
   const origError = console.error.bind(console);
   console.error = (...args: unknown[]) => {
-    consoleErrors.push(args.map((a) => (a instanceof Error ? a.message : String(a))).join(" "));
+    keep(args.map((a) => (a instanceof Error ? a.message : String(a))).join(" "));
     origError(...args);
   };
-  window.addEventListener("error", (e) => consoleErrors.push(`uncaught: ${e.message}`));
-  window.addEventListener("unhandledrejection", (e) => consoleErrors.push(`unhandled rejection: ${String((e as PromiseRejectionEvent).reason)}`));
+  window.addEventListener("error", (e) => keep(`uncaught: ${e.message}`));
+  window.addEventListener("unhandledrejection", (e) => keep(`unhandled rejection: ${String((e as PromiseRejectionEvent).reason)}`));
 
   const api: HpApi = {
     getState: () => JSON.parse(JSON.stringify(getState())) as UiState,

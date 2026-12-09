@@ -16,6 +16,16 @@ import { scenarioInputs } from "./data/scenarios";
 
 export const SNAPSHOT_EVERY_MS = 5 * 60 * 1000;
 export const SNAPSHOT_RANGE_MS = 2 * 60 * 60 * 1000;
+/** Snapshots older than this (behind the furthest time) are thinned to one per SNAPSHOT_SPARSE_MS. */
+export const SNAPSHOT_DENSE_MS = 60 * 60 * 1000;
+export const SNAPSHOT_SPARSE_MS = 15 * 60 * 1000;
+/**
+ * KPI change-log retention passed to the sim (sim_api §3 logRetainMs). Without it every
+ * snapshot carries the logs since t = 0 and the snapshot ring grows linearly with simulated
+ * time (measured: 10 MB of JSON per magneto_A snapshot at 25 h). With it, a KPI window may
+ * start at most this far back, so "since start" becomes "last 3 h" on long runs.
+ */
+export const LOG_RETAIN_MS = 3 * 60 * 60 * 1000;
 
 interface Stats {
   byStation: Record<string, StationEventStats>;
@@ -94,7 +104,7 @@ export class SimDriver {
   load(scenarioId: string, seed: number): Promise<void> {
     return this.enqueue(async () => {
       const { scenario, params } = scenarioInputs(scenarioId);
-      const r = await this.client.load(scenario, params, seed, { events: { enabled: true, types: ["op.start", "op.end", "command.applied"] } });
+      const r = await this.client.load(scenario, params, seed, { logRetainMs: LOG_RETAIN_MS, events: { enabled: true, types: ["op.start", "op.end", "command.applied"] } });
       this.layout = r.layout;
       this.scenarioId = scenarioId;
       this.seed = seed;
@@ -179,7 +189,9 @@ export class SimDriver {
 
   private pruneSnaps(): void {
     const min = this.furthest - SNAPSHOT_RANGE_MS;
-    this.snaps = this.snaps.filter((s) => s.t >= min || s === this.initial);
+    const dense = this.furthest - SNAPSHOT_DENSE_MS;
+    // Ring: every 5 min for the last hour, every 15 min for the hour before (at most 12 + 4 + initial).
+    this.snaps = this.snaps.filter((s) => s === this.initial || (s.t >= min && (s.t >= dense || s.t % SNAPSHOT_SPARSE_MS === 0)));
     // The initial snapshot stays for reset(); it is in the scrub range only while it is in range.
     if (this.snaps.length > 1 && this.snaps[0] === this.initial && this.initial.t < min) this.snaps = this.snaps.slice(1);
   }
@@ -197,7 +209,9 @@ export class SimDriver {
       this.L.onKpis(null, null);
       return;
     }
-    const report = await this.client.kpis();
+    // "Since start" while the retained KPI history reaches t = 0, the last LOG_RETAIN_MS after that.
+    const from = Math.max(0, this.now - LOG_RETAIN_MS);
+    const report = await this.client.kpis(from > 0 ? { fromMs: from, toMs: this.now } : undefined);
     const window: KpiReport = await this.client.kpis({ fromMs: Math.max(0, this.now - this.windowMin * 60000), toMs: this.now });
     this.L.onKpis(report, window);
   }

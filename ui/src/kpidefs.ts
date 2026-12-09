@@ -79,6 +79,12 @@ export function bottleneckId(b: KpiReport["bottleneck"] | null | undefined): str
   return b.kind === "transport" ? b.transportId : b.stationId;
 }
 
+/** Label of the long KPI window: "since start" until the retained history stops reaching t = 0. */
+export function longWindowLabel(r: KpiReport | null | undefined): string {
+  if (!r || r.windowMs[0] <= 0) return "since start";
+  return `last ${((r.windowMs[1] - r.windowMs[0]) / 3600000).toFixed(0)} h`;
+}
+
 export const UTILISATION_DEF =
   "Utilisation per station: share of the assigned worker-time spent working in the window (sim KpiReport.stations). Blocked: finished but the unit cannot move on. Starved: nothing to work on. The bar colour is the heatmap scale.";
 

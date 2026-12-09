@@ -7,6 +7,7 @@ import type { KpiReport, Layout, ViewState } from "../../sim/src/index";
 import type { ParamIndex, ParamKind, ParamRecord } from "./data/params";
 import type { ScenarioJson } from "./data/scenarios";
 import { resolveSource, type ResolvedSource } from "./data/sources";
+import { longWindowLabel } from "./kpidefs";
 import type { StationEventStats, UiState } from "./store";
 
 export interface InspectorParam {
@@ -101,7 +102,7 @@ function stationLive(ctx: InspectorContext, stationId: string): LiveStat[] {
   const ev = ctx.stats[stationId];
   const out: LiveStat[] = [
     { key: "workers", label: "men at station (now / target)", value: sv ? `${sv.workers.length} / ${sv.target}` : "n/a" },
-    { key: "utilisation", label: `utilisation (last ${ctx.windowMin} min / since start)`, value: `${pct(win?.utilisation)} / ${pct(all?.utilisation)}` },
+    { key: "utilisation", label: `utilisation (last ${ctx.windowMin} min / ${longWindowLabel(ctx.report)})`, value: `${pct(win?.utilisation)} / ${pct(all?.utilisation)}` },
     { key: "blocked", label: "blocked share", value: `${pct(win?.blockedShare)} / ${pct(all?.blockedShare)}` },
     { key: "starved", label: "starved share", value: `${pct(win?.starvedShare)} / ${pct(all?.starvedShare)}` },
     { key: "waitPart", label: "waiting for parts", value: `${pct(win?.waitPartShare)} / ${pct(all?.waitPartShare)}` },
@@ -114,7 +115,7 @@ function stationLive(ctx: InspectorContext, stationId: string): LiveStat[] {
     out.push({ key: "current", label: "current operation", value: sv.op ? `${sv.op.id} on unit ${sv.unit ?? "-"}, ${secs(sv.op.startT)} → ${secs(sv.op.endT)}` : "none" });
     if (sv.holdingChain) out.push({ key: "holding", label: "holding the chain", value: "yes" });
   }
-  if (ctx.report?.bottleneck.stationId === stationId) out.push({ key: "bottleneck", label: "bottleneck (since start, sim rule)", value: "yes" });
+  if (ctx.report?.bottleneck.stationId === stationId) out.push({ key: "bottleneck", label: `bottleneck (${longWindowLabel(ctx.report)}, sim rule)`, value: "yes" });
   if (ctx.window?.bottleneck.stationId === stationId) out.push({ key: "bottleneckWin", label: `bottleneck (last ${ctx.windowMin} min)`, value: "yes" });
   return out;
 }
@@ -194,7 +195,7 @@ export function buildInspector(ctx: InspectorContext): InspectorModel | null {
       { key: "stopped", label: `stopped share (last ${ctx.windowMin} min)`, value: tk ? pct(tk.stoppedShare) : "n/a" },
     ];
     // sim_api v0.3: when no station qualifies, the paced chain itself is the bottleneck (kind "transport").
-    if (ctx.report?.bottleneck.kind === "transport" && ctx.report.bottleneck.transportId === sel.id) live.push({ key: "bottleneck", label: "bottleneck (since start, sim rule)", value: "yes: the chain sets the rate" });
+    if (ctx.report?.bottleneck.kind === "transport" && ctx.report.bottleneck.transportId === sel.id) live.push({ key: "bottleneck", label: `bottleneck (${longWindowLabel(ctx.report)}, sim rule)`, value: "yes: the chain sets the rate" });
     if (ctx.window?.bottleneck.kind === "transport" && ctx.window.bottleneck.transportId === sel.id) live.push({ key: "bottleneckWin", label: `bottleneck (last ${ctx.windowMin} min)`, value: "yes: the chain sets the rate" });
     return { kind: "transport", id: sel.id, title: `Line ${sel.id}`, subtitle: lt?.kind ?? "", operations: [], params: paramRefs(sj).map((r) => paramView(ctx.params.get(r.id), r.id, r.label)), live, gaps: [] };
   }

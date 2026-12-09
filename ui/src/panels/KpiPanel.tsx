@@ -1,6 +1,6 @@
 import { S, live } from "../store";
 import { ctx } from "../context";
-import { KPI_DEFS, UTILISATION_DEF, bottleneckLabel, fmt } from "../kpidefs";
+import { KPI_DEFS, UTILISATION_DEF, bottleneckLabel, fmt, longWindowLabel } from "../kpidefs";
 import { heatCss } from "./heat";
 
 export function KpiPanel() {
@@ -25,7 +25,7 @@ export function KpiPanel() {
           <tr>
             <th></th>
             <th title={`Rolling window of the last ${k.windowMin} simulated minutes`}>last {k.windowMin} min</th>
-            <th title="Window from t = 0 to now">since start</th>
+            <th title="Window from t = 0 to now; on long runs the sim keeps the last 3 h of KPI history (logRetainMs), and the column covers that">{longWindowLabel(r)}</th>
           </tr>
         </thead>
         <tbody>
