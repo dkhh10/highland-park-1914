@@ -194,12 +194,12 @@
       "kind": "sourced",
       "source": "S001",
       "locator": "p.112 (leaf 135)",
-      "quote": "turning out from 35 to 40 completed assemblies per 9-hour day.",
+      "quote": "each workman on this job doing all the assembling of one fly-wheel magneto and turning out [...] per 9-hour day.",
       "ocr_verified": true,
       "confidence": "high",
       "applies_from": null,
       "applies_to": "1913-04",
-      "notes": "Baseline scenario only. The quote carries an output figure; only the 9-hour day is used here as an input."
+      "notes": "Baseline scenario only. Only the 9-hour day is used here as an input. D010 (e), 2026-12-09: quote shortened to drop the bench output figure (checked on the page image, leaf 135; 'work-man' is hyphenated across a line break in the original); the figure is in docs/research/kpi_evidence_magneto.md, not here."
     },
     {
       "id": "magneto.A.flywheel.diameter",
