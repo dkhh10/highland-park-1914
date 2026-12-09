@@ -6,6 +6,7 @@ import { join } from "node:path";
 import type { CheckResult, ScorerContext } from "./types";
 import type { Diagnostics } from "./diagnostics";
 import { renderSensitivity } from "./sensitivity";
+import { renderCheck4, renderCheck5, renderCheck6 } from "./render_checks456";
 
 /** The diagnostics section: information only, never part of a score. */
 export function renderDiagnostics(diag: Diagnostics): string[] {
@@ -48,11 +49,16 @@ export function renderDiagnostics(diag: Diagnostics): string[] {
   return L;
 }
 
+/**
+ * The next round number: one after the highest round report (round-NN.md or round-NN.scores.json).
+ * Inputs the QA critic writes before running the round (round-NN.visual.json, the blind key) do
+ * not allocate a round, so `--round` then scores exactly those inputs.
+ */
 export function nextRound(qaDir: string): number {
   if (!existsSync(qaDir)) return 1;
   let max = 0;
   for (const f of readdirSync(qaDir)) {
-    const m = /^round-(\d+)\./.exec(f);
+    const m = /^round-(\d+)\.(md|scores\.json)$/.exec(f);
     if (m) max = Math.max(max, Number(m[1]));
   }
   return max + 1;
@@ -140,6 +146,14 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
     L.push("");
   }
   if ((d1.untargetedScenarios as string[]).length) L.push(`Scenarios without targets in builder scope (reported only, D003): ${(d1.untargetedScenarios as string[]).join(", ")}.`, "");
+  if (diag?.neutralPace) {
+    const np = diag.neutralPace;
+    L.push(`### Information, not scored: check 1 at neutral pace`, "");
+    L.push(`The same protocol and formula with the worker pace factor at ${np.pace.toFixed(2)} (operation times as the tables state them; fitted value ${np.rows[0]?.fittedPace ?? "n/a"}), spread and allowance as fitted. Average ${f1(np.average)}, minimum ${f1(np.minimum)}: would ${np.wouldPass ? "pass" : "FAIL"} the check-1 rule. Shows how much of check 1 the fitted pace carries.${np.notRun.length ? ` Not run: ${np.notRun.join("; ")}.` : ""}`, "");
+    L.push("| Target | Scenario | KPI | Target value | Sim mean at pace 1.0 | Deviation | Score |", "|---|---|---|---|---|---|---|");
+    for (const r of np.rows) L.push(`| ${r.target} | ${r.scenario} | ${r.kpi} | ${r.targetValue} | ${f1(r.mean, 2)} | ${r.relDev === null ? "n/a" : (100 * r.relDev).toFixed(1) + " %"} | ${f1(r.score)} |`);
+    L.push("");
+  }
 
   // ---- check 2
   L.push("## Check 2: holdout prediction", "", byNo(2).reason ?? "", "");
@@ -155,11 +169,22 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
   L.push("Pass rule: every subtest >= 90 in every scenario. Little's law is tested over a window of 10 measured shifts after the warm-up (edge bias about lead time / window). Browser parity: the same scenario, seed and commands run headless in Node and in a real browser Web Worker (Vite bundle of sim/worker, Playwright); state hashes at every checkpoint, the final KPI report, the event stream (count and digest) and a snapshot/restore replay must all be identical, else 0.", "");
   const bi = d3.browser as { launched: boolean; how: string; version: string | null; userAgent: string | null } | null | undefined;
   L.push(bi ? (bi.launched ? `Browser used for parity: ${bi.how} ${bi.version ?? ""}${bi.userAgent ? ` (${bi.userAgent})` : ""}.` : `Browser parity not measured: ${bi.how}.`) : "Browser parity was not run in this invocation.", "");
+  const wk = d3.webkit as { available: boolean; how: string; version: string | null; userAgent: string | null } | null | undefined;
+  if (bi) L.push(wk?.available ? `WebKit parity also run (a scenario scores 100 only if both engines match Node): ${wk.how} ${wk.version ?? ""}${wk.userAgent ? ` (${wk.userAgent})` : ""}.` : `WebKit parity: ${wk ? wk.how : "not available"} (the subtest is the Chromium result).`, "");
   const pr = (d3.scenarios as string[]).map((sid) => [sid, d3.perScenario[sid]?.determinism_browser?.detail] as [string, Any]).filter(([, d]) => d && d.checkpoints);
   if (pr.length) {
     L.push("| Scenario | Seed | Checkpoints equal | KPI report equal | Events (Node / browser) | Snapshot replay equal |", "|---|---|---|---|---|---|");
     for (const [sid, d] of pr) {
       L.push(`| ${sid} | ${d.seed} | ${(d.checkpoints as Any[]).filter((c) => c.equal).length} of ${d.checkpoints.length} | ${d.kpisEqual ? "yes" : "NO"} | ${d.events.count} / ${d.eventsBrowser.count}${d.eventsEqual ? " (same digest)" : " (DIFFERENT)"} | ${d.replayEqual ? "yes" : "NO"} |`);
+    }
+    L.push("");
+  }
+  const arms = (d3.scenarios as string[]).map((sid) => [sid, d3.perScenario[sid]?.bottleneck?.detail?.causalArm] as [string, Any]).filter(([, a]) => a);
+  if (arms.length) {
+    L.push("Causal arm of the bottleneck subtest (QA round 04 C7): relieve the bottleneck the detector names (seed 1) and compare mean units per shift over all seeds (common random numbers). It counts as one more prediction on lines that are not transport-capped; a paced line whose mean output reaches 99 % of the chain's slot rate (shift x speed / pitch) is transport-capped and reported here only.", "");
+    L.push("| Scenario | Named bottleneck | Relief | Chain cap (units/shift) | Capped | Units/shift before | After relief | Raised | Counted |", "|---|---|---|---|---|---|---|---|---|");
+    for (const [sid, a] of arms) {
+      L.push(`| ${sid} | ${a.named ?? "none"} (${a.kind}) | ${a.relief} | ${a.capUnitsPerShift === null ? "no chain" : `${f1(a.capUnitsPerShift)} (${a.capTransport})`} | ${a.capped ? "yes" : "no"} | ${f1(a.baseUnitsMean, 2)} | ${f1(a.relievedUnitsMean, 2)} | ${a.raised === null ? "n/a" : a.raised ? "yes" : "NO"} | ${a.counted ? "yes" : "no (reported separately)"} |`);
     }
     L.push("");
   }
@@ -170,7 +195,7 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
   }
 
   // ---- checks 4-6
-  for (const n of [4, 5, 6]) L.push(`## Check ${n}: ${byNo(n).name}`, "", byNo(n).reason ?? `score ${f1(byNo(n).score)}`, "");
+  L.push(...renderCheck4(byNo(4)), ...renderCheck5(byNo(5)), ...renderCheck6(byNo(6)));
 
   // ---- check 7
   L.push("## Check 7: sourcing", "");

@@ -458,3 +458,54 @@ describe("segments: determinism and snapshot/restore across geometry changes", (
     }
   });
 });
+
+describe("command.applied replay (frontend request: generated segment ids)", () => {
+  /** Applies `plan` at its times and records every command.applied event with its time. */
+  function record(sim: Sim, plan: [number, Command][], end: number): { t: number; command: Command }[] {
+    const applied: { t: number; command: Command }[] = [];
+    sim.on((e) => {
+      if (e.type === "command.applied") applied.push({ t: sim.now, command: { type: e.command, ...(e.args as object) } as Command });
+    });
+    for (const [t, c] of plan) {
+      sim.step(t);
+      sim.apply(c);
+    }
+    sim.step(end);
+    return applied;
+  }
+
+  it("replaying the applied args (generated ids included) reproduces the state hash and the layout", () => {
+    const pos = (id: string) => [{ id, ops: ["synthetic.op2"], from: "syn.chain.st1", workers: 1 }];
+    const plan: [number, Command][] = [
+      [0.5 * H, { type: "addSegment", transport: "syn.chain", after: "syn.chain.st1", length: 3, unit: "ft" }],
+      [1.5 * H, { type: "removeSegment", id: "syn.chain.seg1" }],
+      [3 * H, { type: "addSegment", transport: "syn.chain", after: "syn.chain.st1", length: 2, unit: "ft", id: "syn.chain.seg7" }],
+      [3.5 * H, { type: "addSegment", transport: "syn.chain", after: "syn.chain.seg7", length: 1, unit: "ft", stations: pos("p.new") }],
+    ];
+    const a = twoOpSim("synthetic_chain_stop", 2);
+    const applied = record(a, plan, 5 * H);
+    const ids = applied.filter((x) => x.command.type === "addSegment").map((x) => (x.command as { id?: string }).id);
+    expect(ids).toEqual(["syn.chain.seg1", "syn.chain.seg7", "syn.chain.seg8"]);
+    const b = twoOpSim("synthetic_chain_stop", 2);
+    const again = record(b, applied.map((x) => [x.t, x.command]), 5 * H);
+    expect(again.map((x) => x.command)).toEqual(applied.map((x) => x.command));
+    expect(b.stateHash()).toBe(a.stateHash());
+    expect(b.layout()).toEqual(a.layout());
+  });
+
+  it("an explicit id of the generated form advances the counter as generating it would", () => {
+    const a = twoOpSim("synthetic_slide", 1);
+    a.step(H);
+    a.apply({ type: "addSegment", transport: "syn.slide", after: "syn.slide.st1", places: 1 });
+    const b = twoOpSim("synthetic_slide", 1);
+    b.step(H);
+    b.apply({ type: "addSegment", transport: "syn.slide", after: "syn.slide.st1", places: 1, id: "syn.slide.seg1" });
+    expect(b.stateHash()).toBe(a.stateHash());
+    a.step(2 * H);
+    b.step(2 * H);
+    a.apply({ type: "addSegment", transport: "syn.slide", after: "syn.slide.st1", places: 1 });
+    b.apply({ type: "addSegment", transport: "syn.slide", after: "syn.slide.st1", places: 1 });
+    expect(b.layout().segments.map((x) => x.id)).toEqual(a.layout().segments.map((x) => x.id));
+    expect(b.stateHash()).toBe(a.stateHash());
+  });
+});

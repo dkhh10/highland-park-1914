@@ -213,6 +213,9 @@ describe("magneto scenarios run: conservation, Little's law over a long window, 
       a.step(a.shiftMs);
       b.step(b.shiftMs);
       expect(a.stateHash()).toBe(b.stateHash());
-    });
+      // Explicit timeout: about 14 simulated shifts take 2.6 to 4.7 s on a quiet machine and up to
+      // about 10 s under load from other agents (20 runs, 2026-12-09); the 5 s default then timed
+      // out. Every failure observed was a timeout, never an assertion (no nondeterminism).
+    }, 60_000);
   }
 });

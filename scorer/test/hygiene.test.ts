@@ -60,6 +60,26 @@ describe("leakage scan: assets/ and .glb", () => {
     writeFileSync(join(root, "assets", "prop", "bad.glb"), "garbage garbage garbage");
     expect(leakageScan(root, pat, []).hits.some((h) => h.pattern === "(unreadable .glb)")).toBe(true);
   });
+
+  it("fails on a glTF extension outside the reviewed structural list (QA round 04, C4)", () => {
+    const root = tree();
+    writeFileSync(join(root, "assets", "prop", "ok.glb"), glb({
+      asset: { version: "2.0" }, extensionsUsed: ["EXT_meshopt_compression", "KHR_mesh_quantization", "EXT_mesh_gpu_instancing"],
+      bufferViews: [{ buffer: 0, byteLength: 4, extensions: { EXT_meshopt_compression: { buffer: 0, byteLength: 4, byteStride: 4, count: 1, mode: "ATTRIBUTES" } } }],
+      nodes: [{ name: "n", extensions: { EXT_mesh_gpu_instancing: { attributes: { TRANSLATION: 0 } } } }],
+    }));
+    expect(leakageScan(root, pat, []).hits).toEqual([]);
+    // an authored number in a non-structural extension object is invisible to the JSON-chunk scan: the file fails
+    writeFileSync(join(root, "assets", "prop", "mat.glb"), glb({
+      asset: { version: "2.0" }, materials: [{ name: "m", extensions: { KHR_materials_emissive_strength: { emissiveStrength: 1175 } } }],
+    }));
+    const r = leakageScan(root, pat, []);
+    expect(r.hits.map((h) => [h.file, h.kind, h.excerpt.split(":")[0]])).toEqual([[join("assets", "prop", "mat.glb"), "glb_extension", "KHR_materials_emissive_strength"]]);
+    expect(r.pass).toBe(false);
+    // also when only declared in extensionsUsed
+    writeFileSync(join(root, "assets", "prop", "mat.glb"), glb({ asset: { version: "2.0" }, extensionsUsed: ["MY_vendor_data"] }));
+    expect(leakageScan(root, pat, []).hits.map((h) => h.excerpt.split(":")[0])).toEqual(["MY_vendor_data"]);
+  });
 });
 
 describe("leakage allowlist", () => {

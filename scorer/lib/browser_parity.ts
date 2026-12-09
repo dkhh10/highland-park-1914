@@ -7,10 +7,14 @@
 // frontend uses) into a temp directory; a local HTTP server serves it; Playwright drives a
 // Chromium-family browser. If no browser can be launched the subtest scores 0 and says why;
 // it is never replaced by a Node worker thread (that would not test a browser engine).
+// WebKit (QA round 04, C7): when a WebKit build is on this machine for playwright-core (its own
+// revision, or else the newest cached ms-playwright webkit-* build; never downloaded), the same
+// plan also runs there and a scenario scores 100 only if both engines match Node. Without a
+// WebKit build the subtest is the Chromium result and the report says "WebKit: not available".
 
 import { createServer, type Server } from "node:http";
-import { mkdtempSync, readFileSync, rmSync, existsSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, existsSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { dirname, extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createSim, type Command, type Model, type Sim } from "../../sim/src/index";
@@ -33,6 +37,8 @@ export interface BrowserInfo {
 export interface ParityRun {
   info: BrowserInfo;
   perScenario: Record<string, Subtest>;
+  /** The WebKit run: launched (with its per-scenario results folded into perScenario) or why not. */
+  webkit?: { available: boolean; how: string; version: string | null; userAgent: string | null; perScenario?: Record<string, Subtest> };
 }
 
 /** Plan for one scenario: checkpoints across warm-up and measured shift, two what-if commands. */
@@ -149,6 +155,33 @@ type PwPage = {
   close(): Promise<void>;
 };
 
+/** WebKit through playwright-core: its own build, else the newest cached ms-playwright webkit-* build. Never downloads. */
+async function launchWebKit(): Promise<{ browser: PwBrowser; how: string } | { error: string }> {
+  let webkit: { launch(o: Record<string, unknown>): Promise<PwBrowser>; executablePath(): string };
+  try {
+    ({ webkit } = (await import("playwright-core")) as unknown as { webkit: typeof webkit });
+  } catch (e) {
+    return { error: `playwright-core is not installed (${(e as Error).message})` };
+  }
+  const own = (() => { try { return webkit.executablePath(); } catch { return ""; } })();
+  if (own && existsSync(own)) {
+    try {
+      return { browser: await webkit.launch({ headless: true }), how: "playwright webkit" };
+    } catch (e) {
+      return { error: `playwright webkit: ${String((e as Error).message).split("\n")[0]}` };
+    }
+  }
+  const cache = process.env.PLAYWRIGHT_BROWSERS_PATH ?? join(homedir(), "Library", "Caches", "ms-playwright");
+  const builds = existsSync(cache) ? readdirSync(cache).filter((d) => /^webkit-\d+$/.test(d)).sort((a, b) => Number(b.slice(7)) - Number(a.slice(7))) : [];
+  const exe = builds.map((d) => join(cache, d, "pw_run.sh")).find((f) => existsSync(f));
+  if (!exe) return { error: `not available: no WebKit build for playwright-core (expected ${own || "?"}; none cached in ${cache}); not downloaded` };
+  try {
+    return { browser: await webkit.launch({ headless: true, executablePath: exe }), how: `playwright webkit (cached build ${exe.split("/").slice(-2, -1)[0]}; playwright-core expects ${own.split("/").find((x) => x.startsWith("webkit-")) ?? "?"})` };
+  } catch (e) {
+    return { error: `not available: cached WebKit ${exe} did not launch (${String((e as Error).message).split("\n")[0]})` };
+  }
+}
+
 async function launch(): Promise<{ browser: PwBrowser; how: string } | { error: string }> {
   let chromium: { launch(o: Record<string, unknown>): Promise<PwBrowser> };
   try {
@@ -175,15 +208,60 @@ async function launch(): Promise<{ browser: PwBrowser; how: string } | { error: 
  * Runs the parity plan for every scenario id (seed = first scorer seed) in Node and in the
  * browser worker. Scenarios that do not load score 0 here as in the other subtests.
  */
+/** Runs the plan for every id in one launched browser; the Node results are computed once by the caller. */
+async function runEngine(browser: PwBrowser, how: string, url: string, ids: string[], inputs: Record<string, { input: ParityInput; node: ParityOutput } | { errors: string[] }>, seed: number): Promise<{ perScenario: Record<string, Subtest>; userAgent: string | null }> {
+  const perScenario: Record<string, Subtest> = {};
+  let userAgent: string | null = null;
+  for (const id of ids) {
+    const x = inputs[id];
+    if ("errors" in x) {
+      perScenario[id] = { score: 0, detail: { errors: x.errors }, failures: [`${id} does not load`] };
+      continue;
+    }
+    const page = await browser.newPage();
+    const pageErrors: string[] = [];
+    page.on("pageerror", (e) => pageErrors.push(String(e.message)));
+    page.setDefaultTimeout(600_000);
+    let br: (ParityOutput & { userAgent: string }) | null = null;
+    let err: string | null = null;
+    try {
+      await page.goto(url);
+      await page.waitForFunction("globalThis.parityReady === true", undefined, { timeout: 60_000 });
+      br = await page.evaluate((inp: ParityInput) => (globalThis as unknown as { runParity(i: ParityInput): Promise<ParityOutput & { userAgent: string }> }).runParity(inp), x.input);
+    } catch (e) {
+      err = `${(e as Error).message.split("\n")[0]}${pageErrors.length ? `; page errors: ${pageErrors.join(" | ")}` : ""}`;
+    } finally {
+      await page.close();
+    }
+    if (!br) {
+      perScenario[id] = { score: 0, detail: { seed, error: err }, failures: [`browser run failed (${how}): ${err}`] };
+      continue;
+    }
+    userAgent = br.userAgent;
+    const cmp = compareParity(x.node, br);
+    perScenario[id] = {
+      score: cmp.ok ? 100 : 0,
+      detail: { seed, browser: `${how} ${browser.version()}`, plan: { checkpoints: x.input.checkpoints, commands: x.input.commands, window: x.input.window, snapshotAtMs: x.input.snapshotAtMs }, ...cmp, events: x.node.events, eventsBrowser: br.events, replayHashBrowser: br.replayHash },
+      failures: cmp.problems.map((p) => `${how}: ${p}`),
+    };
+  }
+  return { perScenario, userAgent };
+}
+
+/**
+ * Runs the parity plan for every scenario id (seed = first scorer seed) in Node and in the
+ * browser worker: Chromium (required), then WebKit when a build is available (see the header).
+ * Scenarios that do not load score 0 here as in the other subtests.
+ */
 export async function browserParity(ids: string[], scenarioDir: string, paramDir: string, seed: number): Promise<ParityRun> {
   const perScenario: Record<string, Subtest> = {};
   const fail = (why: string): ParityRun => {
     for (const id of ids) perScenario[id] = { score: 0, detail: { seed, reason: why }, failures: [`browser parity not measured: ${why}`] };
-    return { info: { launched: false, how: why, version: null, userAgent: null }, perScenario };
+    return { info: { launched: false, how: why, version: null, userAgent: null }, perScenario, webkit: { available: false, how: "not tried (no Chromium run)", version: null, userAgent: null } };
   };
   const out = mkdtempSync(join(tmpdir(), "hp-parity-"));
   let server: Server | null = null;
-  let browser: PwBrowser | null = null;
+  const open: PwBrowser[] = [];
   try {
     try {
       await buildParityBundle(out);
@@ -192,49 +270,38 @@ export async function browserParity(ids: string[], scenarioDir: string, paramDir
     }
     const l = await launch();
     if ("error" in l) return fail(l.error);
-    browser = l.browser;
+    open.push(l.browser);
     const s = await serve(out);
     server = s.server;
-    const info: BrowserInfo = { launched: true, how: l.how, version: browser.version(), userAgent: null };
+    const inputs: Record<string, { input: ParityInput; node: ParityOutput } | { errors: string[] }> = {};
     for (const id of ids) {
       const loaded = loadModel(id, scenarioDir, paramDir);
       if (!loaded.ok) {
-        perScenario[id] = { score: 0, detail: { errors: loaded.errors }, failures: [`${id} does not load`] };
+        inputs[id] = { errors: loaded.errors };
         continue;
       }
       const f = loadScenarioFiles(id, scenarioDir, paramDir);
       const input = parityInput(loaded.model, f.scenario, f.tables, seed);
-      const node = await runParityPlan(nodeDriver(), input);
-      const page = await browser.newPage();
-      const pageErrors: string[] = [];
-      page.on("pageerror", (x) => pageErrors.push(String(x.message)));
-      page.setDefaultTimeout(600_000);
-      let br: (ParityOutput & { userAgent: string }) | null = null;
-      let err: string | null = null;
-      try {
-        await page.goto(s.url);
-        await page.waitForFunction("globalThis.parityReady === true", undefined, { timeout: 60_000 });
-        br = await page.evaluate((inp: ParityInput) => (globalThis as unknown as { runParity(i: ParityInput): Promise<ParityOutput & { userAgent: string }> }).runParity(inp), input);
-      } catch (e) {
-        err = `${(e as Error).message.split("\n")[0]}${pageErrors.length ? `; page errors: ${pageErrors.join(" | ")}` : ""}`;
-      } finally {
-        await page.close();
-      }
-      if (!br) {
-        perScenario[id] = { score: 0, detail: { seed, error: err }, failures: [`browser run failed: ${err}`] };
-        continue;
-      }
-      info.userAgent = br.userAgent;
-      const cmp = compareParity(node, br);
+      inputs[id] = { input, node: await runParityPlan(nodeDriver(), input) };
+    }
+    const chrome = await runEngine(l.browser, l.how, s.url, ids, inputs, seed);
+    const info: BrowserInfo = { launched: true, how: l.how, version: l.browser.version(), userAgent: chrome.userAgent };
+    Object.assign(perScenario, chrome.perScenario);
+    const wk = await launchWebKit();
+    if ("error" in wk) return { info, perScenario, webkit: { available: false, how: wk.error, version: null, userAgent: null } };
+    open.push(wk.browser);
+    const safari = await runEngine(wk.browser, wk.how, s.url, ids, inputs, seed);
+    for (const id of ids) {
+      const a = perScenario[id], b = safari.perScenario[id];
       perScenario[id] = {
-        score: cmp.ok ? 100 : 0,
-        detail: { seed, browser: `${l.how} ${info.version}`, plan: { checkpoints: input.checkpoints, commands: input.commands, window: input.window, snapshotAtMs: input.snapshotAtMs }, ...cmp, events: node.events, eventsBrowser: br.events, replayHashBrowser: br.replayHash },
-        failures: cmp.problems,
+        score: Math.min(a.score, b.score),
+        detail: { ...(a.detail as object), webkit: { score: b.score, detail: b.detail } },
+        failures: [...a.failures, ...b.failures],
       };
     }
-    return { info, perScenario };
+    return { info, perScenario, webkit: { available: true, how: wk.how, version: wk.browser.version(), userAgent: safari.userAgent, perScenario: safari.perScenario } };
   } finally {
-    if (browser) await browser.close().catch(() => undefined);
+    for (const b of open) await b.close().catch(() => undefined);
     if (server) await new Promise<void>((ok) => server!.close(() => ok()));
     rmSync(out, { recursive: true, force: true });
   }

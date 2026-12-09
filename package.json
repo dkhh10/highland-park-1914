@@ -18,6 +18,7 @@
     "check:ui": "tsx scorer/ui/check_ui.ts",
     "check:perf": "tsx scorer/ui/check_perf.ts",
     "render": "tsx scorer/ui/render.ts",
+    "blind:pairs": "tsx scorer/visual/blind_pairs.ts",
     "build:env": "tsx world/tools/expand_instances.ts && blender -b --factory-startup -P world/blender/build_env.py -- --no-render && tsx world/tools/pack_env.ts",
     "render:env": "blender -b --factory-startup -P world/blender/build_env.py"
   },

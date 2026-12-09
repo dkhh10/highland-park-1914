@@ -22,6 +22,7 @@ import { inScope, type ScorerContext } from "./types";
 import { join } from "node:path";
 import { sensitivity, type SensitivityRow } from "./sensitivity";
 import { layoutShares, type LayoutShare } from "./layout_share";
+import { neutralPace, type NeutralPace } from "./neutral_pace";
 
 export interface PacedLineConsistency {
   scenario: string;
@@ -174,6 +175,8 @@ export interface Diagnostics {
   fitted: FittedFlag[];
   sensitivity: SensitivityRow[];
   layout: { files: LayoutShare[]; total: LayoutShare };
+  /** Check 1 at neutral pace (information only, QA round 04). */
+  neutralPace: NeutralPace;
 }
 
 export function diagnostics(ctx: ScorerContext): Diagnostics {
@@ -192,5 +195,6 @@ export function diagnostics(ctx: ScorerContext): Diagnostics {
     consistency, policies, fitted: fittedFlags(ctx.paramDir, ctx.decisionsPath, usedBy),
     sensitivity: sensitivity(ctx),
     layout: layoutShares(join(ctx.root, "world", "layout")),
+    neutralPace: neutralPace(ctx),
   };
 }

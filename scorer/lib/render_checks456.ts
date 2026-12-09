@@ -1,0 +1,84 @@
+// Round-report sections for checks 4 (visual), 5 (interaction) and 6 (performance).
+
+import type { CheckResult } from "./types";
+
+type Any = any; // eslint-disable-line @typescript-eslint/no-explicit-any
+const esc = (s: unknown) => String(s ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
+const f2 = (x: number | null | undefined) => (x === null || x === undefined || !Number.isFinite(x) ? "n/a" : x.toFixed(2));
+
+export function renderCheck4(c: CheckResult): string[] {
+  const L: string[] = [`## Check 4: ${c.name}`, "", c.reason ?? `score ${f2(c.score)}`, ""];
+  const d = c.details as Any;
+  if (!d) return L;
+  L.push("Score = mean of R = 100 x (rubric average over all scored images - 1) / 4 and F = 100 x min(1, fool rate / 40 %). Pass needs every gate below (scorer.md, check 4).", "");
+  if (d.gates) {
+    L.push("| Gate | Met | Measured |", "|---|---|---|");
+    for (const g of d.gates as Any[]) L.push(`| ${esc(g.name)} | ${g.ok ? "yes" : "NO"} | ${esc(g.detail)} |`);
+    L.push("");
+  }
+  if ((d.photos ?? []).length) {
+    L.push("| Photo | Render | Geometry | Materials | Lighting | People | Props | Period | Mean |", "|---|---|---|---|---|---|---|---|---|");
+    for (const p of d.photos as Any[]) L.push(`| ${p.photo} | ${p.render} | ${p.rubric.geometry} | ${p.rubric.materials} | ${p.rubric.lighting} | ${p.rubric.people} | ${p.rubric.props} | ${p.rubric.period} | ${f2(p.mean)} |`);
+    L.push("");
+  }
+  if ((d.tour ?? []).length) {
+    L.push("| Waypoint | Render | Width | Mean |", "|---|---|---|---|");
+    for (const w of d.tour as Any[]) L.push(`| ${w.waypoint} | ${w.render} | ${w.width ?? "?"} | ${f2(w.mean)} |`);
+    L.push("");
+  }
+  if (d.blind) {
+    L.push(`Blind test: viewer ${esc(d.blind.viewer ?? "?")}, ${d.blind.blind ? "blind" : "NOT blind (had seen the images)"}; fooled ${d.blind.fooled} of ${d.blind.pairs}.`, "");
+    L.push("| Pair | Photo | Pick | Confidence | Real | Fooled |", "|---|---|---|---|---|---|");
+    for (const r of d.blind.rows as Any[]) L.push(`| ${r.pair} | ${r.photo} | ${r.pick} | ${r.confidence} | ${r.real} | ${r.fooled ? "yes" : "no"} |`);
+    L.push("");
+  }
+  if (c.failures.length) {
+    L.push(d.problems?.length ? "File refused:" : "Not met:", "");
+    for (const f of c.failures) L.push(`- ${esc(f)}`);
+    L.push("");
+  }
+  return L;
+}
+
+export function renderCheck5(c: CheckResult): string[] {
+  const L: string[] = [`## Check 5: ${c.name}`, "", c.reason ?? `score ${f2(c.score)}`, ""];
+  const d = c.details as Any;
+  if (!d || !d.capabilities) {
+    if (d?.stderrTail) L.push("```", String(d.stderrTail).trim().slice(-1200), "```", "");
+    return L;
+  }
+  L.push(`Run \`${d.runId}\` in this invocation (commit ${String(d.commit).slice(0, 10)}, ${d.seconds} s; ${esc(d.browser)}, renderer ${d.backend}). Score = share of the ${d.capabilities.length} required capabilities passing, each recomputed from its checks; pass = 100 %; excellent = pass + no console or page error + no frame over 100 ms.`, "");
+  L.push("| Capability | Pass | Evidence |", "|---|---|---|");
+  for (const r of d.capabilities as Any[]) {
+    const ev = r.pass ? (r.checks as Any[]).map((x) => `${x.name}: ${x.detail}`).join("; ") : r.reason;
+    L.push(`| ${r.id} ${esc(r.capability)} | ${r.pass ? "PASS" : "FAIL"} | ${esc(String(ev).slice(0, 600))} |`);
+  }
+  L.push("");
+  const changed = (d.capabilities as Any[]).filter((r) => Array.isArray(r.kpiRowsChanged));
+  if (changed.length) {
+    L.push("KPI panel rows that changed against the no-change run after 2 simulated minutes (what-if capabilities; C4d and C4e pass on these rows, QA round 04 C5):", "");
+    for (const r of changed) L.push(`- ${r.id}: ${r.kpiRowsChanged.length ? r.kpiRowsChanged.join(", ") : "none"}`);
+    L.push("");
+  }
+  const e = d.excellentDetail ?? {};
+  L.push(`Excellent: ${d.excellent ? "yes" : "no"}. Console errors ${e.consoleErrors === null ? "n/a" : e.consoleErrors.length}, page errors ${e.pageErrors === null ? "n/a" : e.pageErrors.length}, frames over 100 ms ${e.longFramesOver100ms ?? "n/a"} of ${e.framesSeen ?? "n/a"}, max frame ${f2(e.maxFrameMsLast600)} ms (last 600 frames per page load). Measurement note from the script: ${esc(e.measurementNote ?? "none")}.`, "");
+  return L;
+}
+
+export function renderCheck6(c: CheckResult): string[] {
+  const L: string[] = [`## Check 6: ${c.name}`, "", c.reason ?? `score ${f2(c.score)}`, ""];
+  const d = c.details as Any;
+  if (!d || !d.budgets) {
+    if (d?.stderrTail) L.push("```", String(d.stderrTail).trim().slice(-1200), "```", "");
+    return L;
+  }
+  L.push(`Measured in this invocation (${(d.attempts as Any[]).map((a) => `run \`${a.runId}\`${a.busy ? `, ${a.busy.busy ? "BUSY" : "idle"}: ${a.busy.detail}` : ""}`).join("; ")})${d.waitedForIdle ? `; ${d.waitedForIdle}` : ""}. ${esc(d.browser)}; machine ${esc(d.machine?.cpu)} (${d.machine?.cores} cores); viewport ${d.viewport}; bundle ${d.bundleBytes} bytes.`, "");
+  L.push("Budgets as written in checklist 6 (score = 100 x met / 6; pass = desktop median and 1 % low met and phone loads; excellent = all met). Readings in scorer.md, check 6.", "");
+  L.push("| Budget | Met | Measured | Detail |", "|---|---|---|---|");
+  for (const b of d.budgets as Any[]) L.push(`| ${esc(b.what)} | ${b.met ? "yes" : b.measured ? "NO" : "not measured"} | ${esc(b.value)} | ${esc(b.detail)} |`);
+  L.push("");
+  L.push("| Run | Speed | Frames | Median fps | 1 % low fps (mean slowest 1 %) | 99th pct fps | Max frame ms | Draw calls | Triangles (camera pass) |", "|---|---|---|---|---|---|---|---|---|");
+  for (const r of d.runs as Any[]) L.push(`| ${r.backend} ${r.tier} | ${r.speed}x | ${r.rawFrames} | ${f2(r.scorer?.medianFps)} | ${f2(r.scorer?.low1Fps)} | ${f2(r.scorer?.p99Fps)} | ${f2(r.maxMs)} | ${r.drawCallsInfoMax} | ${r.trianglesCameraPassMax} |`);
+  L.push("");
+  return L;
+}

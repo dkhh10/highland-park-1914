@@ -231,7 +231,9 @@ Commands (capability 4 in CLAUDE.md); they are part of the determinism input:
 | `removeSegment {id, takeOver?}` | closes a segment, then removes it once empty (section 3a) | an original segment needs `takeOver` if it carries operations |
 
 Every applied command emits `command.applied {command, args}` (section 4); for `addSegment`
-the args include the segment `id` (generated as `<transport>.seg<n>` when not given). A
+the args include the segment `id` (generated as `<transport>.seg<n>` when not given). An
+explicit id of that form advances the generator as generating it would have, so replaying the
+recorded args on a fresh sim reproduces the state hash and the layout (tested). A
 refused command throws a readable error and changes nothing. `NOT_IMPLEMENTED_COMMANDS` is
 empty.
 

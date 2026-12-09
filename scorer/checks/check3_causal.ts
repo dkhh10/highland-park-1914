@@ -1,6 +1,9 @@
 // Check 3, causal plausibility. Subtests per scenario (scorer.md):
 //   bottleneck     each station +50 % op time; the detector must move there iff its utilisation
-//                  then exceeds the old bottleneck's (operationalisation in bottleneckSubtest)
+//                  then exceeds the old bottleneck's (operationalisation in bottleneckSubtest);
+//                  plus the causal arm (QA round 04 C7): relieving the named bottleneck must raise
+//                  throughput on a line that is not transport-capped (counted as one more
+//                  prediction); capped lines are reported separately, not counted
 //   little         WIP = throughput x lead time within +-5 %, every seed, over a long window
 //                  (LITTLE_SHIFTS measured shifts after the warm-up) so that units straddling
 //                  the window edges do not bias the comparison (Phase 2; was one shift)
@@ -82,7 +85,63 @@ function opFactorCommands(model: Model, stationId: string, factor: number): Comm
  * station utilisation of the baseline run. For s = old bottleneck the detector must stay.
  * Correct iff (detector names s) == (predicted move).
  */
-export function bottleneckSubtest(model: Model, seed: number): Subtest {
+/** A paced line is transport-capped when its mean output reaches this share of the chain's slot rate. */
+export const CAP_SHARE = 0.99;
+/** Relief of the named bottleneck: its operations at 1 / 1.5 of their time, or the chain 1.5 x faster. */
+export const RELIEF = 1.5;
+
+export interface CausalArm {
+  named: string | null;
+  kind: string;
+  relief: string;
+  capped: boolean;
+  capUnitsPerShift: number | null;
+  capTransport: string | null;
+  baseUnitsMean: number;
+  relievedUnitsMean: number | null;
+  raised: boolean | null;
+  counted: boolean;
+  seeds: number[];
+}
+
+/** Units per shift a paced chain can carry at most (one unit per pitch slot), or null for other lines. */
+export function chainCap(model: Model): { transport: string; units: number } | null {
+  const t = model.transports.find((x) => x.kind === "paced_chain" && x.pitchM > 0 && x.speedMps > 0);
+  return t ? { transport: t.id, units: ((model.shiftMs / 1000) * t.speedMps) / t.pitchM } : null;
+}
+
+/**
+ * Causal arm: relieve the bottleneck the detector names (seed = seeds[0]) and compare mean
+ * throughput over the seeds (common random numbers). On a line whose mean output is at least
+ * CAP_SHARE of the chain's slot rate the transport caps output: reported, not counted.
+ */
+export function causalArm(model: Model, seeds: number[]): CausalArm {
+  const base = seeds.map((seed) => runShift(model, seed).kpis);
+  const baseMean = mean(base.map((k) => k.throughput.units));
+  const bn = base[0].bottleneck;
+  const cap = chainCap(model);
+  const capped = cap !== null && baseMean >= CAP_SHARE * cap.units;
+  let commands: Command[] | null = null;
+  let relief = "nothing to relieve (no named bottleneck)";
+  if (bn.kind === "station" && bn.stationId) {
+    commands = opFactorCommands(model, bn.stationId, 1 / RELIEF);
+    relief = `operations of ${bn.stationId} at 1/${RELIEF} of their time`;
+  } else if (bn.kind === "transport" && bn.transportId) {
+    const t = model.transports.find((x) => x.id === bn.transportId);
+    if (t) {
+      commands = [{ type: "setSpeed", transportId: t.id, value: t.speedMps * RELIEF, unit: "m/s" }];
+      relief = `${t.id} ${RELIEF} x faster`;
+    }
+  }
+  const relievedMean = commands ? mean(seeds.map((seed) => runShift(model, seed, commands!).kpis.throughput.units)) : null;
+  const raised = relievedMean === null ? null : relievedMean > baseMean;
+  return {
+    named: bn.stationId ?? bn.transportId, kind: bn.kind, relief, capped, capUnitsPerShift: cap?.units ?? null, capTransport: cap?.transport ?? null,
+    baseUnitsMean: baseMean, relievedUnitsMean: relievedMean, raised, counted: !capped && commands !== null, seeds,
+  };
+}
+
+export function bottleneckSubtest(model: Model, seed: number, armSeeds: number[] = [seed]): Subtest {
   const base = runShift(model, seed).kpis;
   const b0 = base.bottleneck.stationId; // null when the paced chain (or nothing) sets the rate
   const b0IsStation = b0 !== null && base.stations.some((s) => s.id === b0);
@@ -111,7 +170,13 @@ export function bottleneckSubtest(model: Model, seed: number): Subtest {
     else failures.push(`slowing ${st.id}: predicted ${predicted} (util ${us.toFixed(3)} vs ref ${ref.toFixed(3)}), detector says ${detectorName}`);
     rows.push({ station: st.id, utilisation: us, reference: ref, detector: detectorName, predicted, ok, throughput: k.throughput.units });
   }
-  return { score: n === 0 ? 0 : (100 * correct) / n, detail: { seed, baselineBottleneck: b0 ?? base.bottleneck.transportId, rows }, failures: n === 0 ? ["no work station"] : failures };
+  const arm = causalArm(model, armSeeds);
+  if (arm.counted) {
+    n++;
+    if (arm.raised) correct++;
+    else failures.push(`causal arm: relieving the named bottleneck ${arm.named} (${arm.relief}) did not raise throughput: ${arm.baseUnitsMean.toFixed(2)} -> ${arm.relievedUnitsMean?.toFixed(2)} units per shift (mean of seeds ${arm.seeds.join(",")}); the named bottleneck is not what limits the line`);
+  }
+  return { score: n === 0 ? 0 : (100 * correct) / n, detail: { seed, baselineBottleneck: b0 ?? base.bottleneck.transportId, rows, causalArm: arm }, failures: n === 0 ? ["no work station"] : failures };
 }
 
 export function workerMonotonicitySubtest(model: Model, seeds: number[]): Subtest {
@@ -188,7 +253,7 @@ export function determinismSubtest(factory: (seed: number) => Sim, seed: number)
 const SUBTESTS = ["bottleneck", "little", "conservation", "monotonicity_worker", "monotonicity_supply", "determinism_node", "determinism_browser"] as const;
 
 /** Browser-parity results per scenario id, from scorer/lib/browser_parity.ts. */
-export type BrowserParityResults = { info: unknown; perScenario: Record<string, Subtest> };
+export type BrowserParityResults = { info: unknown; perScenario: Record<string, Subtest>; webkit?: unknown };
 
 export function check3(ctx: ScorerContext, parity?: BrowserParityResults): CheckResult {
   const ids = listScenarioIds(ctx.scenarioDir).filter((id) => inScope(ctx, id));
@@ -209,7 +274,7 @@ export function check3(ctx: ScorerContext, parity?: BrowserParityResults): Check
     const reports = ctx.seeds.map((seed) => ({ seed, k: runShift(model, seed).kpis }));
     const longReports = ctx.seeds.map((seed) => ({ seed, k: runShifts(model, seed, LITTLE_SHIFTS).kpis }));
     const sub: Record<string, Subtest> = {
-      bottleneck: bottleneckSubtest(model, ctx.seeds[0]),
+      bottleneck: bottleneckSubtest(model, ctx.seeds[0], ctx.seeds),
       little: littleSubtest(longReports),
       conservation: conservationSubtest(reports),
       monotonicity_worker: workerMonotonicitySubtest(model, ctx.seeds),
@@ -232,6 +297,6 @@ export function check3(ctx: ScorerContext, parity?: BrowserParityResults): Check
     pass: ids.length > 0 && minPerScenario >= 90,
     status: "scored",
     failures: [...new Set(failures)],
-    details: { scenarios: ids, subScores, browser: parity ? parity.info : null, perScenario: Object.fromEntries(ids.map((id) => [id, Object.fromEntries(SUBTESTS.map((s) => [s, { score: perScenario[id][s].score, detail: perScenario[id][s].detail }]))])) },
+    details: { scenarios: ids, subScores, browser: parity ? parity.info : null, webkit: parity?.webkit ? { ...(parity.webkit as object), perScenario: undefined } : null, perScenario: Object.fromEntries(ids.map((id) => [id, Object.fromEntries(SUBTESTS.map((s) => [s, { score: perScenario[id][s].score, detail: perScenario[id][s].detail }]))])) },
   };
 }

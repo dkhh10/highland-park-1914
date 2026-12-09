@@ -1038,7 +1038,13 @@ class SimImpl implements Sim {
     let seq = g.segSeq;
     if (id === undefined) {
       do id = `${tr.id}.seg${++seq}`; while (this.idTaken(id));
-    } else if (this.idTaken(id)) throw new Error(`${W}: id "${id}" is already used`);
+    } else {
+      if (this.idTaken(id)) throw new Error(`${W}: id "${id}" is already used`);
+      // An explicit id of the generated form advances the counter as generating it would have, so
+      // replaying command.applied args (which always carry the id) reproduces the state hash.
+      const gen = /\.seg(\d+)$/.exec(id);
+      if (gen) seq = Math.max(seq, Number(gen[1]));
+    }
 
     // ---- new positions: validate everything before changing anything
     const specs = cmd.stations ?? [];
