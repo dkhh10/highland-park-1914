@@ -673,6 +673,7 @@ export class World {
    * draw still rebuilt) also covers the shadow pass and the post pass's render context.
    */
   private pumpWarm(): void {
+    if (World.warmOff) return;
     const lvl = this.settings.lod.minLevel;
     for (const s of this.env?.sets ?? []) this.queueWarm(s.prepareLevels(lvl));
     for (const s of this.staticSets) this.queueWarm(s.prepareLevels(lvl));
@@ -684,6 +685,9 @@ export class World {
   private queueWarm(objs: readonly THREE.Object3D[]): void {
     if (objs.length) this.warmQueue.push([...objs]);
   }
+
+  /** Diagnosis only (`?warm=0`, scorer/ui/perf_profile.ts A/B runs): no load-time warm-up. */
+  static warmOff = false;
 
   /** Groups drawn per warm-up frame (each costs one node build per new material key, about 5 to 30 ms). */
   private static readonly WARM_GROUPS_PER_FRAME = 3;

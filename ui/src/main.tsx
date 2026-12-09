@@ -46,6 +46,7 @@ async function main(): Promise<void> {
   S.quality.value = { tier, renderer: backend };
   // ?lightmaps=unverified (debugging the lighting data only): draw a bake that fails its check.
   if (new URLSearchParams(location.search).get("lightmaps") === "unverified") Lighting.forceUnverified = true;
+  if (new URLSearchParams(location.search).get("warm") === "0") World.warmOff = true; // diagnosis A/B only
   const world = new World(renderer, canvas, tier);
   world.applyTier(tier);
   if (import.meta.env.DEV) (window as unknown as { __hpWorld: World }).__hpWorld = world; // dev server only (debugging)

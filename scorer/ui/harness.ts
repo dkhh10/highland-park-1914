@@ -48,6 +48,6 @@ export type Browser = import("playwright-core").Browser;
 export async function launchChrome(headless = process.env.HP_HEADED !== "1"): Promise<{ browser: Browser; how: string }> {
   const { chromium } = await import("playwright-core");
   const channel = process.env.HP_UI_CHANNEL ?? "chrome";
-  const browser = await chromium.launch({ channel, headless, args: ["--enable-unsafe-webgpu", "--enable-features=Vulkan", "--ignore-gpu-blocklist"] });
+  const browser = await chromium.launch({ channel, headless, args: ["--enable-unsafe-webgpu", "--enable-features=Vulkan", "--ignore-gpu-blocklist", ...(process.env.HP_CHROME_EXTRA_ARGS ?? "").split(" ").filter(Boolean)] });
   return { browser, how: `playwright-core channel ${channel}, ${headless ? "headless" : "headed"}, Chrome ${browser.version()}` };
 }
