@@ -164,6 +164,10 @@ def woodPlank(p, R, rng, tile):
     ident = rng.random((nv, 2)).astype(np.float32)
     pid = ident[row % nv, seg.astype(int)]
     base = lerp(col(p["colors"][0]), col(p["colors"][1]), pid[..., None])
+    spread = p.get("plankToneSpread", 0.0)      # pass 2: plank-to-plank tone, some planks near black
+    if spread:
+        tone = rng.random((nv, 2)).astype(np.float32)[row % nv, seg.astype(int)]
+        base *= (1 - spread + spread * 1.6 * tone)[..., None]
     grain = fbm(rng, R, 48, 5, aspect=16.0)
     base *= (0.8 + 0.35 * grain)[..., None]
     e = np.minimum(np.minimum(fv, 1 - fv) * w, du)
@@ -331,10 +335,34 @@ def glassWired(p, R, rng, tile):
         rib = 0.5 + 0.5 * np.cos(U * 2 * math.pi / pitch)
     dirt = np.clip(fbm(rng, R, 4, 6) * 0.7 + (1 - V / tile) * 0.15 + smooth(0.6, 0.9, fbm(rng, R, 16, 4, aspect=0.15)) * 0.3, 0, 1)
     dirt = smooth(1 - p["dirtAmount"] - 0.3, 1 - p["dirtAmount"] + 0.4, dirt)
-    alb = lerp(col(p["tint"]), col(p["dirt"]), dirt[..., None])
+    # per-pane dirt (pass 2): every pane of the tile its own soot level, streaked downwards and
+    # heavier along the lower bar where water runs off (library.json glass src.transmission)
+    pane = np.ones((R, R), np.float32)
+    if "pane_m" in p:
+        pw = tile / max(1, round(tile / p["pane_m"][0]))
+        ph = tile / max(1, round(tile / p["pane_m"][1]))
+        iu, iv = np.floor(U / pw).astype(int), np.floor(V / ph).astype(int)
+        nu, nv = int(round(tile / pw)), int(round(tile / ph))
+        lvl = rng.random((nv + 1, nu + 1)).astype(np.float32) ** 1.5
+        lo, hi = p.get("paneDirt", [0.5, 1.0])
+        fpv = V / ph - iv
+        streak = fbm(rng, R, 48, 3, aspect=0.08)
+        pane = lo + (hi - lo) * (1 - lvl[iv % nv, iu % nu])
+        pane = pane * (1 - 0.25 * smooth(0.6, 1.0, fpv)) * (0.85 + 0.3 * streak)
+    dirt = np.clip(dirt + (1 - pane) * 0.8, 0, 1)
+    alb = lerp(col(p["tint"]), col(p["dirt"]), dirt[..., None]) * pane[..., None]
+    # normalise in linear light so the mean pane luminance equals the clean tint's: the slot's
+    # `transmission` is then the MEAN transmission (runtime: albedo / tintLum x transmission)
+    lin = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    enc = lambda c: np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.clip(c, 0, None), 1 / 2.4) - 0.055)
+    lum = lambda c: c[..., 0] * 0.2126 + c[..., 1] * 0.7152 + c[..., 2] * 0.0722
+    tl = float(lum(lin(col(p["tint"]))).mean())
+    al = lin(alb)
+    alb = enc(np.clip(al * (tl / max(float(lum(al).mean()), 1e-6)), 0, 1))
     alb = lerp(alb, col([0.05, 0.05, 0.05]), wire[..., None])
-    # alpha = opacity: wire opaque, dirt partly opaque, clean glass transmits
-    alpha = np.clip((1 - p["transmission"]) + dirt * 0.35 + wire, 0, 1)
+    # alpha = opacity of the straight-through share: wire opaque, dirt diffuses (the rest of
+    # the transmitted light leaves diffusely, library.json params.diffuseShare)
+    alpha = np.clip(p.get("diffuseShare", 0.6) + dirt * 0.15 + wire, 0, 1)
     h = rib * 0.0006
     r0, r1 = p["roughness"]
     return alb, alpha, h, lerp(r0, r1, dirt), wire * 0.8
