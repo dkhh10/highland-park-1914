@@ -58,66 +58,86 @@ Main research findings:
 | 18 | 2026-12-09 | Historian: re-examination of the magneto inputs | Opus | high | 190k + about 143k sub-agent, 23 min | Adopted as D009 (`ca8db35`). Work content A 604.8 -> 510.8 s, B 503.9 -> 380.0 s |
 | 19 | 2026-12-09 | Environment builder: machine shop shell, plant.json, frame and layout loader | Opus | medium | 314k, 23 min | Merged (`f57490a`). R001 does not match the modelled roof; shop structure about 90 % estimated |
 | 20 | 2026-12-09 | Sim engineer: scenarios for D009, stage table, sim API v0.3, CAL-03 | Opus | high | 243k, 10 min | On main. CAL-03 not converged (all three on bounds): A +25 %, B -17 %, B_early on target because the chain sets it |
+| 21 | 2026-12-09 | QA critic: round 03 and audit of D009 | Opus | high | 164k, 11 min | Round 03 overall 47.0; D009 (d) rated motivated (mild) -> D010 |
+| 22 | 2026-12-09 | Historian: magneto line location and shop interior | Opus | high | 354k, 12 min | `docs/research/magneto_location.md`; shell too tall, ridges north-south in the SE block |
+| 23-27 | 2026-12-09 | Frontend, crowd, sim engineer (segments), environment pass 2, historian (D010) | Opus | medium/high | not final | Interrupted by suspension; see handoff notes |
 
 Lead session (Fable, high): setup, decisions, interfaces, review. Token use not measured
 from inside the session; read it from the session cost report.
 
 ## Latest scores
 
-Round 02 (`docs/qa/round-02.md`, commit `9b5ec66`, scope: magneto line, sim only):
+Round 03 (`docs/qa/round-03.md`, scope: magneto line, sim only), next to round 02:
 
-| Check | Score | Pass | Note |
+| Check | Round 02 | Round 03 | Note |
 |---|---|---|---|
-| 1 Historical fit | 54.5 | FAIL | State A 62.6 / 75.2 / 75.1 (throughput, labour, interval); March 1914 start-up 84.5 / 76.5 / 76.7; State B 40.3 / 0 / 0 |
-| 2 Holdout | judge only | - | |
-| 3 Causal plausibility | 85.7 | FAIL | every runnable subtest 100 on all three scenarios; browser parity 0 (no worker host yet) |
-| 4 Visuals, 5 Interaction, 6 Performance | 0 | FAIL | not built |
-| 7 Sourcing | 100 | PASS | 415 of 415 items; leakage scan 0 hits |
-| Overall (builders) | 40.0 | | |
+| 1 Historical fit (average / lowest KPI) | 54.5 / 0 FAIL | 82.2 / 62.1 PASS | weak pass, see below |
+| 2 Holdout | judge only | judge only | |
+| 3 Causal plausibility | 85.7 FAIL | 100 PASS | browser parity measured in Chrome, seed 1 only |
+| 4 Visuals, 5 Interaction, 6 Performance | 0 | 0 | not built |
+| 7 Sourcing | 100 | 100 | 420 of 420; estimates 70.5 %; leakage 0 hits |
+| Overall (builders) | 40.0 | 47.0 | |
 
-Calibration CAL-02 (`docs/qa/calibration-02.md`): all three worker parameters sit on a
-bound (pace 0.75, spread 0.5, allowance 0). CAL-02 is marked "not converged" (D008) and is
-not to be carried to other lines. Diagnosis after the independent QA review
-(`docs/qa/review-02-magneto-inputs.md`): the 1914 inputs are inconsistent with each other.
-Estimated work per flywheel (about 504 s) over 14 men is about 36 s per man, but the chain
-presents a flywheel every 24.5 s, so the chain stops for almost every unit. Chain pitch
-does NOT bind (an earlier note here said it did; corrected). State A alone fits at about
-normal pace. Nothing has been adjusted (D007 e, D008).
+Why the check-1 pass is weak (D010): CAL-03 sits on all three bounds like CAL-02 (not
+converged); at neutral pace the fit would fail; the March 1914 scores of 100 only reflect
+the estimated 18 in pitch; with that pitch State B cannot reach its sourced output; A is
++25 % and B is -17 % at the fitted pace. Round 03 was scored WITH both-sides working in
+1914; D010 (b) withdraws that as the baseline, so the next round will score lower.
+Slice 1 gate: not passed (checks 4 to 6).
 
-## Handoff notes
+## Handoff notes (state at suspension, 2026-12-09)
 
-- Public repository: https://github.com/dkhh10/highland-park-1914 (branch `main`). Push only
-  when Dennis says so (his instruction, 2026-12-08); commit locally meanwhile. `main` only.
-- Local history was rewritten once before the first push (a rights-unconfirmed PDF was
-  dropped). The one agent branch based on the old history has been merged by cherry-pick
-  and deleted, so no special handling remains.
-- Not public by rule: `docs/reference/**/raw/`, `docs/reference/restricted/`,
-  `eval_private/`, `.claude/worktrees/`.
-- Browser downloads (2026-12-08): Engineering Magazine v.47 page images are fetched through
-  Dennis's Chrome from HathiTrust as tar files into `~/Downloads/EM_v47_*.tar`; to be moved
-  to `docs/reference/periodicals/engineering-magazine/raw/`. The complete ground-floor plan
-  of February 1914 is already in `docs/reference/architecture/`.
-- Runs 11 and 12 may still be running; run 11 commits on `main` itself.
+- Public repository: https://github.com/dkhh10/highland-park-1914, `main`, last pushed at
+  `c30726a`. Push only when Dennis says so. Not public by rule: `docs/reference/**/raw/`,
+  `docs/reference/restricted/`, `eval_private/`, `.claude/worktrees/`.
+- Decisions D008 (CAL-02 not converged), D009 (inputs revised on evidence), D010 (result
+  accepted with the miss; both-sides back to sensitivity; chassis worker parameters not
+  fitted) were added today. Interfaces: `sim_api.md` v0.3, `world_scene.md` v0.2 (§12),
+  `ui_state.md` v0.1.
+- Five agents were interrupted by the suspension and told to checkpoint. Their work is in
+  git worktrees under `.claude/worktrees/`; each should have a `HANDOFF.md` and a WIP
+  commit. Check `git worktree list` and each branch before restarting anything:
+  - frontend (`worktree-agent-a238673727222c71b`): viewer shell, UI, check:ui, check:perf.
+    Built against sim API v0.2; must be moved to v0.3 (worker-state names, bottleneck
+    fields) and later v0.4 (segments).
+  - crowd builder (`worktree-agent-a50529f76ad3ca5b2`): workers, clips, anim_map.
+  - sim engineer (`worktree-agent-aa315a6afb959bcdc`): addSegment/removeSegment per the
+    lead's rulings, scorer hygiene (explicit `--round` flag, leakage scan over `assets/`
+    with a reviewed allowlist), initial `worker.state` events.
+  - environment builder, second pass (`worktree-agent-af127bf0f5fd64fa4`): machine shop
+    corrected per `docs/research/magneto_location.md` (lower roof, north-south ridges in
+    the south-east block, shafting, lamps), matched cameras.
+  - historian for D010, in the main checkout, uncommitted: one-sided baseline in
+    `sim/params/magneto_B.json`, both-sides table as sensitivity, two leak phrases
+    removed, measurement protocol for the July 1914 photos, sources for worker
+    variability. See `docs/research/HANDOFF_d010.md` if present; if `sim/params/` is
+    dirty and inconsistent, revert it and rerun the task.
+- Merged worktrees that can be removed: `agent-a3d7bc559e3830f02`, `agent-a4402b7d91cc62587`,
+  `agent-a66616d868f6cf753`.
+- Assets are a flat-shaded first pass: no textures, machinery uncompressed (gltfpack not
+  installed; `world/blender/compress_assets.sh` is ready).
 
 ## Next steps
-1. Independent review (QA critic, not the historian who made them) of the State B inputs:
-   pitch (needs the July 1914 magazine photos, seq 581-583, or a better scan), the 14-man
-   station grouping, tool assumption, and whether the 1914 line still did all 29 operations.
-   Inputs may change only on new evidence about the inputs, never to move a KPI; any
-   change gets a D-entry and a new calibration round.
-2. Update `docs/research/architecture.md` from the February 1914 ground plan (line
-   positions of motor, transmission, axle and final assembly are now sourced).
-3. Adopt or reject the sim engineer's interface deviations into `sim_api.md` /
-   `params_schema.md`; resolve the six dangling source ids.
-4. Scene-graph, asset-naming and UI-state interfaces; then the magneto slice in 3D
-   (environment, machinery, crowd in parallel), worker host for browser parity, frontend.
-5. Slice 1 cannot pass its gate until check 1 passes; 3D work on slice 1 can proceed
-   meanwhile because it does not depend on the calibration.
+1. Collect the five interrupted runs: review, finish or restart, merge one at a time with
+   tests, parity and the leakage scan after each merge.
+2. After the D010 parameter change: sim engineer adds the sensitivity run and the new
+   leakage patterns, CAL-04, then QA round 04 (QA critic, `--round`).
+3. Slice 1 in 3D: lighting and materials pass (textures, lightmaps, 1914 photo mode),
+   matched-camera renders, frontend integration of real assets, checks 4, 5, 6 wired
+   into the scorer, QA visual round with renders in `renders/round-NN/`.
+4. Decide how "at least 20 reference photos" (check 4) applies to slice 1, which has
+   about five magneto photos (lead decision, D-entry).
+5. Slice 2 preparation: chassis worker variability from an outside source (D010 d),
+   holdout file by a separate session (D003).
+6. When the July 1914 Engineering Magazine pages (HathiTrust `mdp.39015011400986`,
+   seq 581 to 583) arrive: do not open them before the protocol
+   `docs/research/protocol_em_july1914_photos.md` is committed; then measure per protocol.
 
 ## Open questions for Dennis
 None that block work (D005). For information only:
 - The `benchmark-v1` tag is unset; baseline commit is `32cb701`.
 - The holdout file for `eval_private/` must be drafted by a separate session (D003);
   `docs/research/d001_evidence.md` section 5 lists the candidate values and their dates.
-- Optional manual download: HathiTrust copy of S001, `mdp.39015002059551` (automated
-  access is blocked).
+- Manual download wanted most: Engineering Magazine July 1914, HathiTrust
+  `mdp.39015011400986` seq 581 to 583 (three pages; automated access is blocked). They decide
+  sides worked, pitch and carriers on the 1914 magneto line.
