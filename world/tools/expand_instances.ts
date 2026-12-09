@@ -1,5 +1,5 @@
 /**
- * Writes world/layout/generated/env_instances.json from world/layout/plant.json.
+ * Writes assets/env/src/env_instances.json from world/layout/plant.json.
  * The Blender build script and the glTF packer read this file; the runtime can either read
  * it or call expandEnvInstances() itself (same code). Run: npx tsx world/tools/expand_instances.ts
  */
@@ -15,7 +15,7 @@ const v = validatePlant(raw);
 for (const w of v.warnings) console.warn(`warning: ${w}`);
 const plant = loadPlant(raw);
 const set = expandEnvInstances(plant);
-const out = join(root, 'world/layout/generated/env_instances.json');
+const out = join(root, 'assets/env/src/env_instances.json');
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(set, null, 0).replace(/\],"/g, '],\n"') + '\n');
 const share = v.counts.estimate / (v.counts.estimate + v.counts.sourced);

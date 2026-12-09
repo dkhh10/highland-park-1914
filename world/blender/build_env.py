@@ -2,7 +2,7 @@
 Headless Blender build of the slice-1 environment (machine shop, south-east sawtooth block and
 surroundings). Reproducible: geometry is generated from numbers in this file that mirror
 world/layout/plant.json (structure.bldg.shop etc.) and placed from
-world/layout/generated/env_instances.json (written by world/tools/expand_instances.ts).
+assets/env/src/env_instances.json (written by world/tools/expand_instances.ts).
 
 Run from the repository root:
     npx tsx world/tools/expand_instances.ts
@@ -475,7 +475,7 @@ ASSETS = {
 def shell():
     """env.bldg.shop_se.shell: unique (non-repeating) geometry, plant-frame coordinates in feet
     with the origin at the plant origin: floors, craneway rails, craneway end walls, wing ends."""
-    inst = json.load(open(os.path.join(ROOT, "world/layout/generated/env_instances.json")))
+    inst = json.load(open(os.path.join(ROOT, "assets/env/src/env_instances.json")))
     mb = MB()
     grid = SHOP["columnGrid"]
     y0, y1 = grid["yStart"], grid["yStart"] + grid["yPitch"] * int((grid["yEnd"] - grid["yStart"]) // grid["yPitch"])
@@ -589,7 +589,7 @@ def build_assets(mats):
 
 # ---- preview scene and verification renders ---------------------------------------------
 def place_instances(lod_meshes):
-    inst = json.load(open(os.path.join(ROOT, "world/layout/generated/env_instances.json")))
+    inst = json.load(open(os.path.join(ROOT, "assets/env/src/env_instances.json")))
     coll = bpy.data.collections.new("preview")
     bpy.context.scene.collection.children.link(coll)
     n = 0

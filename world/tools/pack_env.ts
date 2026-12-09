@@ -2,7 +2,7 @@
  * Packs the raw Blender exports (assets/env/src/*.glb) into shipped runtime files:
  *  - assets/env/<assetId>.glb       one per component, Meshopt + quantised, LOD nodes inside
  *  - assets/env/env.bldg.shop_se.glb  the assembled south-east shop: every component's LOD
- *    meshes once, placed with EXT_mesh_gpu_instancing from world/layout/generated/env_instances.json
+ *    meshes once, placed with EXT_mesh_gpu_instancing from assets/env/src/env_instances.json
  * and registers them in assets/manifest.json (docs/interfaces/world_scene.md §6).
  * Run after the Blender build: npx tsx world/tools/pack_env.ts
  */
@@ -57,7 +57,7 @@ async function main() {
   const io = new NodeIO()
     .registerExtensions(ALL_EXTENSIONS)
     .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
-  const inst: InstanceSet = JSON.parse(readFileSync(join(root, 'world/layout/generated/env_instances.json'), 'utf8'));
+  const inst: InstanceSet = JSON.parse(readFileSync(join(root, 'assets/env/src/env_instances.json'), 'utf8'));
 
   const triCount = (mesh: Mesh | null) =>
     mesh ? mesh.listPrimitives().reduce((s, p) => s + (p.getIndices() ? p.getIndices()!.getCount() : p.getAttribute('POSITION')!.getCount()) / 3, 0) : 0;
