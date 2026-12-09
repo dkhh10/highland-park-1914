@@ -694,9 +694,9 @@
         ]
       },
       "triangles": [
-        1164742,
-        605878,
-        199774
+        1735830,
+        831638,
+        217722
       ],
       "textures": [],
       "state": "AB",
@@ -719,8 +719,8 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
-      "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 777152
+      "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = \"A\"; prop.box.tote of the dressing is the machinery builder's asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
+      "bytes": 1157272
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -756,8 +756,19 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin (geometry in plant coordinates)",
       "instances": 1,
-      "bytes": 56684,
-      "notes": "Unique geometry: wood-block shop floors (S147 p.11 photo), plank floor along the line in the transmission bay (R001), concrete craneway floors with flush siding rails, Craneway No. 1 end walls, Craneway No. 2 east end wall and the roofed strip X 734-741, wing end walls. lod0 only."
+      "bytes": 33620,
+      "notes": "Unique geometry: wood-block shop floors (S147 p.11 photo), plank floor along the line in the transmission bay (R001), concrete craneway floors with flush siding rails, Craneway No. 1 end walls, Craneway No. 2 east end wall and the roofed strip X 734-741, wing end walls. lod0 only.",
+      "lightmapUV2": {
+        "atlasPx": 1024,
+        "islands": 16,
+        "texelsPerMetre": 14.08,
+        "uvCoverage": 0.3246,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 10,
+        "pass": true
+      }
     },
     {
       "id": "env.craneway.bay",
@@ -793,8 +804,19 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "craneway axis at the bay south end, floor level; local X across (56 ft), local Y along (20 ft)",
       "instances": 55,
-      "bytes": 48384,
+      "bytes": 45364,
       "notes": "Craneway No. 1 width scaled from S106 p.20; heights (rail 30, eaves 42, ridge 52 ft) estimated from R039; glazed ridge zone per S001 p.24 and R039. Craneway No. 2 uses the same asset scaled (53 ft wide, at its plan position Y 568-621).",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 14,
+        "texelsPerMetre": 2.4,
+        "uvCoverage": 0.1421,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 246,
+        "pass": true
+      },
       "lodNote": "lod2 is 27 % of lod0 (172 of 628 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
@@ -832,8 +854,19 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "base centre on the floor; knee braces along local X (instances turn X onto the girder direction)",
       "instances": 688,
-      "bytes": 11908,
+      "bytes": 11864,
       "notes": "Slender round steel pipe column Ø8 in (6-10 in read off R004/R001) to the girder top (11.5 ft), knee braces with 3-ft legs to the girder underside at 10 ft; heights are perspective estimates (plant.json structure.bldg.shop).",
+      "lightmapUV2": {
+        "atlasPx": 40,
+        "islands": 5,
+        "texelsPerMetre": 4.77,
+        "uvCoverage": 0.0436,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "pass": true
+      },
       "lodNote": "lod2 is 11 % of lod0 (10 of 90 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
@@ -869,9 +902,69 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "column base centre on the floor (same transform as the column)",
       "instances": 688,
-      "bytes": 13360,
+      "bytes": 12240,
       "notes": "White painted band at 6-7.5 ft for the sectional marks of S001 p.36; the instance list carries the label (e.g. \"S7-3\"); glyphs are left to the materials agent (texture atlas on UV0).",
+      "lightmapUV2": {
+        "atlasPx": 12,
+        "islands": 1,
+        "texelsPerMetre": 3.52,
+        "uvCoverage": 0.0532,
+        "minPadPx": null,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "pass": true
+      },
       "lodNote": "lod2 is 33 % of lod0 (32 of 96 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
+      "id": "env.shop.drop_cord",
+      "file": "assets/env/env.shop.drop_cord.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          -0.049,
+          1.615,
+          -0.049
+        ],
+        "max": [
+          0.049,
+          3.81,
+          0.049
+        ]
+      },
+      "triangles": [
+        112,
+        56,
+        12
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S107"
+      ],
+      "photoRefs": [
+        "R001",
+        "R003"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the cord",
+      "instances": 5,
+      "bytes": 18616,
+      "notes": "Electric drop cord from the roof framing (12.5 ft) to about 5.5 ft with a brass key socket and wire lamp guard; R001 shows long single cords straight down to the men at the line. Placed explicitly over the magneto line (dressing_se.json placements).",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 8,
+        "texelsPerMetre": 27.19,
+        "uvCoverage": 0.0224,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "pass": true
+      },
+      "lodNote": "lod2 is 11 % of lod0 (12 of 112 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "env.shop.girder.20ft",
@@ -907,8 +1000,19 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the girder start; girder along local X, centred on local Y = 0",
       "instances": 734,
-      "bytes": 11352,
+      "bytes": 11496,
       "notes": "Shallow I-girder 18 in deep (15-24 in estimate), underside 10 ft, between columns across the valleys. Sockets *_socket_hanger_a/b at 5 and 15 ft on the bottom flange for line-shaft drop hangers. Replaces the pass-one 4-ft lattice truss (env.shop.valley_truss.20ft, retired).",
+      "lightmapUV2": {
+        "atlasPx": 40,
+        "islands": 6,
+        "texelsPerMetre": 2.46,
+        "uvCoverage": 0.0392,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 18,
+        "pass": true
+      },
       "lodNote": "lod2 is 11 % of lod0 (12 of 108 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
@@ -930,7 +1034,7 @@
       "triangles": [
         296,
         160,
-        56
+        12
       ],
       "textures": [],
       "state": "AB",
@@ -945,9 +1049,67 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the lamp",
       "instances": 802,
-      "bytes": 31952,
-      "notes": "Enamelled dome reflector Ø18 in, rim at 8 ft, single lamp, drop cord to a hanger bar at 12.5 ft; from R001 (two-socket variants not modelled).",
-      "lodNote": "lod2 is 19 % of lod0 (56 of 296 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+      "bytes": 28884,
+      "notes": "Enamelled dome reflector Ø18 in, rim at 8 ft, single lamp, drop cord to a hanger bar at 12.5 ft; from R001 (two-socket variants not modelled). lod2 is a 12-triangle frustum without the cord (seen from beyond 45 m the cord is sub-pixel).",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 3,
+        "texelsPerMetre": 33.25,
+        "uvCoverage": 0.1379,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 14,
+        "pass": true
+      }
+    },
+    {
+      "id": "env.shop.pipe_run.20ft",
+      "file": "assets/env/env.shop.pipe_run.20ft.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          3.057,
+          -0.168
+        ],
+        "max": [
+          6.096,
+          3.152,
+          0.124
+        ]
+      },
+      "triangles": [
+        216,
+        40,
+        16
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R004",
+        "R001"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "same transform as env.shop.girder.20ft (floor point below the girder start, along local X)",
+      "instances": 351,
+      "bytes": 15820,
+      "notes": "Two pipe runs on the girder bottom flange, one each side of the web: 3-in (steam heating, assumed) and 1 1/4-in (shop air, assumed), couplings, clips every 10 ft. R004 shows light-painted runs with collars at girder level; sizes and purpose are estimates (dressing_se.json dimensions.pipeRun). On every girder of the south-east block.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 10,
+        "texelsPerMetre": 8.98,
+        "uvCoverage": 0.0426,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "pass": true
+      }
     },
     {
       "id": "env.shop.sawtooth_tile",
@@ -955,9 +1117,9 @@
       "class": "env",
       "bbox_m": {
         "min": [
-          -0.038,
+          -0.044,
           3.505,
-          -6.072
+          -6.029
         ],
         "max": [
           6.096,
@@ -966,8 +1128,8 @@
         ]
       },
       "triangles": [
-        362,
-        134,
+        542,
+        146,
         62
       ],
       "textures": [],
@@ -985,9 +1147,20 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "corner of the tooth at floor level; local X along the ridge, glazing faces local +Y (plant north with rotZ 0, plant east with rotZ -90)",
       "instances": 783,
-      "bytes": 33700,
-      "notes": "One 20-ft tooth: valley beam and gutter at 13 ft, plank deck on purlins and rafters, ridge 20 ft, steel-sash wired glazing at 70°. Pitch from S001 leaf 47 (measured 19.5-20.5 ft); heights are perspective estimates ±2 ft (magneto_location.md §2.2); glazing side estimated (N in the E-W blocks, E in the south-east block).",
-      "lodNote": "lod2 is 17 % of lod0 (62 of 362 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+      "bytes": 37812,
+      "notes": "One 20-ft tooth: valley beam and gutter at 13 ft, plank deck, ridge 20 ft, steel-sash wired glazing at 70°. Pitch from S001 leaf 47 (measured 19.5-20.5 ft); heights are perspective estimates ±2 ft (magneto_location.md §2.2); glazing side estimated (N in the E-W blocks, E in the south-east block). Roof frames every 10 ft (lod0: 2 frames, lod1: 1): 6-in I rafter, 5-in I glazing post, 3-in double-angle bottom chord just under the valley, 4-panel Warren web of 2 1/2-in angles (lod0), four 5-in channel purlins (lod0); member sizes estimated (world/layout/dressing_se.json dimensions.sawtoothFrame, after R108, R006, R109). lod2 is the deck, glazing and one rafter.",
+      "lightmapUV2": {
+        "atlasPx": 96,
+        "islands": 8,
+        "texelsPerMetre": 4.58,
+        "uvCoverage": 0.2343,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 228,
+        "pass": true
+      },
+      "lodNote": "lod2 is 11 % of lod0 (62 of 542 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "env.shop.tarpaulin",
@@ -997,17 +1170,17 @@
         "min": [
           0,
           1.981,
-          -0.076
+          -0.61
         ],
         "max": [
           6.096,
           3.048,
-          0.076
+          0
         ]
       },
       "triangles": [
-        172,
-        44,
+        244,
+        116,
         2
       ],
       "textures": [],
@@ -1023,10 +1196,21 @@
       ],
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
-      "origin": "floor point below the west end of the sheet; sheet along local X in the plane local Y ≈ 0",
+      "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local +Y",
       "instances": 6,
-      "bytes": 16448,
-      "notes": "Canvas sheet 20 ft wide hung from the girder underside to about 6.5 ft, loose folds; double-sided cloth material (open sheet)."
+      "bytes": 18336,
+      "notes": "Canvas sheet 20 ft wide hung from bracket straps 1.75 ft off the girder line (clear of the 3-in pipe run and the girder flange) to about 6.5 ft, loose folds; double-sided cloth material (open sheet).",
+      "lightmapUV2": {
+        "atlasPx": 96,
+        "islands": 4,
+        "texelsPerMetre": 13.97,
+        "uvCoverage": 0.1318,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 24,
+        "pass": true
+      }
     },
     {
       "id": "env.wall.bay_2storey",
@@ -1060,8 +1244,19 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "left end of the bay on the facade plane at floor level; facade faces local +Y",
       "instances": 42,
-      "bytes": 18044,
+      "bytes": 18544,
       "notes": "Manchester wing north face and the shop north walls (Y 850 west half, Y 775 east half); storeys, openings and materials estimated (plant.json structure.bldg.shop.southWall).",
+      "lightmapUV2": {
+        "atlasPx": 96,
+        "islands": 6,
+        "texelsPerMetre": 2.22,
+        "uvCoverage": 0.1287,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 23,
+        "pass": true
+      },
       "lodNote": "lod2 is 65 % of lod0 (68 of 104 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
@@ -1096,8 +1291,19 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "left end of the bay on the facade plane at floor level; facade faces local +Y",
       "instances": 78,
-      "bytes": 20968,
+      "bytes": 19020,
       "notes": "John R building west face and Building A east strip face; 20-ft bays (S106 p.672), concrete piers with brick spandrels (S004), storey heights estimated.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 4,
+        "texelsPerMetre": 2.35,
+        "uvCoverage": 0.1116,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 71,
+        "pass": true
+      },
       "lodNote": "lod2 is 52 % of lod0 (92 of 176 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
@@ -1134,8 +1340,19 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "bottom-left corner of the opening on the facade plane",
       "instances": 84,
-      "bytes": 21900,
+      "bytes": 20784,
       "notes": "Steel sash 14 x 10 ft, 10 x 8 panes (estimate); S001 p.24 \"75 per cent of glass, double strength, in steel sash\".",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 2,
+        "texelsPerMetre": 12.76,
+        "uvCoverage": 0.5544,
+        "minPadPx": 3,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 114,
+        "pass": true
+      },
       "lodNote": "lod2 is 21 % of lod0 (50 of 242 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
@@ -1170,8 +1387,19 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "bottom-left corner of the opening on the facade plane",
       "instances": 78,
-      "bytes": 23552,
+      "bytes": 22504,
       "notes": "Ground-storey sash of the 4-storey bay, 15 x 7 panes (estimate).",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 2,
+        "texelsPerMetre": 11.2,
+        "uvCoverage": 0.5568,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 138,
+        "pass": true
+      },
       "lodNote": "lod2 is 17 % of lod0 (50 of 290 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
@@ -1205,8 +1433,19 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "bottom-left corner of the opening on the facade plane",
       "instances": 234,
-      "bytes": 22464,
+      "bytes": 21912,
       "notes": "Upper-storey sash, 15 x 5 = 75 panes per S004 (\"75 panes of glass\", typescript OCR, to verify on a photo).",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 3,
+        "texelsPerMetre": 11.2,
+        "uvCoverage": 0.4531,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 120,
+        "pass": true
+      },
       "lodNote": "lod2 is 19 % of lod0 (50 of 266 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
@@ -1906,7 +2145,7 @@
         ],
         "max": [
           0.046,
-          3.057,
+          2.828,
           0.314
         ]
       },
@@ -1928,9 +2167,118 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the line-shaft pulley; drop towards local +Y",
       "instances": 291,
-      "bytes": 17736,
+      "bytes": 17788,
       "notes": "Open 3-in leather belt from a 24-in shaft pulley to a 12-in machine pulley 3.5 ft above the floor, 1.5 ft offset; only over machining departments. The machine end is a placeholder until the machinery builder places the machines.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 8,
+        "texelsPerMetre": 9.65,
+        "uvCoverage": 0.0197,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 6,
+        "pass": true
+      },
       "lodNote": "lod2 is 18 % of lod0 (24 of 132 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
+      "id": "mach.shafting.belt_drop.d14",
+      "file": "assets/mach/mach.shafting.belt_drop.d14.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.037,
+          1.123,
+          -0.714
+        ],
+        "max": [
+          0.037,
+          2.693,
+          0.187
+        ]
+      },
+      "triangles": [
+        120,
+        80,
+        24
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S107"
+      ],
+      "photoRefs": [
+        "R001",
+        "R038"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the shaft pulley; drop towards local +Y",
+      "instances": 625,
+      "bytes": 17312,
+      "notes": "Open 2 1/2-in belt from a 14-in shaft pulley to a placeholder 8-in machine pulley at 4 ft, 2 ft offset; one under every d14 pulley (R001: belts drop nearly vertically to the benches and machines). Machine end is a placeholder.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 3,
+        "texelsPerMetre": 13.81,
+        "uvCoverage": 0.0236,
+        "minPadPx": 3,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 30,
+        "pass": true
+      },
+      "lodNote": "lod2 is 20 % of lod0 (24 of 120 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
+      "id": "mach.shafting.countershaft",
+      "file": "assets/mach/mach.shafting.countershaft.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.686,
+          1.119,
+          -1.676
+        ],
+        "max": [
+          0.686,
+          3.879,
+          3.201
+        ]
+      },
+      "triangles": [
+        812,
+        492,
+        100
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R038",
+        "R040"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the countershaft centre; shaft along local X; the drive belt rises towards local -Y to the line shaft 10 ft away",
+      "instances": 198,
+      "bytes": 60244,
+      "notes": "Machine-tool countershaft: 1 7/16-in shaft at 7.5 ft on two drop hangers with stringers to the roof-frame bottom chords, 12-in tight-and-loose pulley pair, three-step cone (6/8/10 in), belt up to the line shaft, belt down to a placeholder machine pulley, belt-shifter rod to 6 ft. Sizes typical of the period, not measured (dressing_se.json dimensions.countershaft). One per line-shaft segment over the machining departments only (R038, R040); none over the assembly lines (R001-R004).",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 13,
+        "texelsPerMetre": 3.43,
+        "uvCoverage": 0.011,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 280,
+        "pass": true
+      },
+      "lodNote": "lod2 is 12 % of lod0 (100 of 812 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "mach.shafting.line_shaft.20ft",
@@ -1939,7 +2287,7 @@
       "bbox_m": {
         "min": [
           -0.037,
-          2.642,
+          2.413,
           -0.107
         ],
         "max": [
@@ -1965,10 +2313,69 @@
       ],
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
-      "origin": "floor point below the west end; shaft along local X at 9 ft",
+      "origin": "floor point below the west end; shaft along local X at 8.25 ft",
       "instances": 351,
-      "bytes": 18684,
-      "notes": "Line-shaft segment Ø2 7/16 in with two drop hangers (5 and 15 ft) from the girder underside and a flange coupling; under every girder row of the south-east block. Height and size estimated (plant.json structure.bldg.shop.lineShafting)."
+      "bytes": 18644,
+      "notes": "Shaft height lowered from 9 to 8.25 ft so the 36-in pulleys clear the girder underside (10 ft) by 3 in (plant.json lineShafting.layout.shaftHeight). Line-shaft segment Ø2 7/16 in with two drop hangers (5 and 15 ft) from the girder underside and a flange coupling; under every girder row of the south-east block. Height and size estimated (plant.json structure.bldg.shop.lineShafting).",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 10,
+        "texelsPerMetre": 9.02,
+        "uvCoverage": 0.0371,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "pass": true
+      }
+    },
+    {
+      "id": "mach.shafting.pulley.d14",
+      "file": "assets/mach/mach.shafting.pulley.d14.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.051,
+          2.341,
+          -0.178
+        ],
+        "max": [
+          0.051,
+          2.688,
+          0.178
+        ]
+      },
+      "triangles": [
+        180,
+        84,
+        20
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S107"
+      ],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the pulley centre; axis along local X at shaft height",
+      "instances": 625,
+      "bytes": 14972,
+      "notes": "Small cast-iron spoked pulley Ø14 in, 4-in face (estimate: about half the large pulleys in R001). 2-4 per 20-ft segment on the shafts north of Y 155 ft, where R001 shows rows of small pulleys beyond the line (dressing_se.json rules.densePulleys).",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 6,
+        "texelsPerMetre": 87.57,
+        "uvCoverage": 0.3065,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 63,
+        "pass": true
+      },
+      "lodNote": "lod2 is 11 % of lod0 (20 of 180 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "mach.shafting.pulley.d24",
@@ -1977,12 +2384,12 @@
       "bbox_m": {
         "min": [
           -0.061,
-          2.438,
+          2.21,
           -0.305
         ],
         "max": [
           0.061,
-          3.048,
+          2.819,
           0.305
         ]
       },
@@ -2003,8 +2410,19 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
       "instances": 504,
-      "bytes": 22300,
+      "bytes": 20040,
       "notes": "Cast-iron spoked pulley Ø24 in, 6 spokes; pulley sizes 1-3 ft from R001. Placed 1-3 per shaft segment by a deterministic hash.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 8,
+        "texelsPerMetre": 47.79,
+        "uvCoverage": 0.2289,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 81,
+        "pass": true
+      },
       "lodNote": "lod2 is 11 % of lod0 (28 of 260 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
@@ -2014,12 +2432,12 @@
       "bbox_m": {
         "min": [
           -0.069,
-          2.286,
+          2.057,
           -0.457
         ],
         "max": [
           0.069,
-          3.2,
+          2.972,
           0.457
         ]
       },
@@ -2040,8 +2458,19 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
       "instances": 193,
-      "bytes": 22220,
+      "bytes": 20052,
       "notes": "Cast-iron spoked pulley Ø36 in (about 30 % of the pulleys).",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 5,
+        "texelsPerMetre": 36.76,
+        "uvCoverage": 0.2136,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 86,
+        "pass": true
+      },
       "lodNote": "lod2 is 11 % of lod0 (28 of 260 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
@@ -6200,6 +6629,53 @@
       "bytesRaw": 11516
     },
     {
+      "id": "prop.barrel.parts",
+      "file": "assets/prop/prop.barrel.parts.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.305,
+          0,
+          -0.303
+        ],
+        "max": [
+          0.305,
+          0.864,
+          0.303
+        ]
+      },
+      "triangles": [
+        614,
+        62,
+        20
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R109"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "centre of the barrel base on the floor",
+      "instances": 4,
+      "bytes": 32176,
+      "notes": "Dry-goods barrel 34 in high, 20-in heads, 24-in bilge, hoops, open with parts heaped inside (R109 shows barrels and boxes of parts on the floor of the motor-assembling department; size estimated).",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 2,
+        "texelsPerMetre": 25.09,
+        "uvCoverage": 0.3056,
+        "minPadPx": 4,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 224,
+        "pass": true
+      }
+    },
+    {
       "id": "prop.belt.flat",
       "file": "assets/prop/prop.belt.flat.glb",
       "class": "prop",
@@ -6548,6 +7024,150 @@
       "bytes": 9772,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 27572
+    },
+    {
+      "id": "prop.clothing.coats_on_hook",
+      "file": "assets/prop/prop.clothing.coats_on_hook.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.254,
+          0.772,
+          -0.384
+        ],
+        "max": [
+          0.274,
+          1.615,
+          0.12
+        ]
+      },
+      "triangles": [
+        180,
+        132,
+        24
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S107"
+      ],
+      "photoRefs": [
+        "R108"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point at the column face below the hook; garments hang towards local +Y",
+      "instances": 4,
+      "bytes": 17316,
+      "notes": "Two or three jackets on a hook at 5.25 ft (R108: light-coloured garments hang on the line frame and on a post). Placed on four columns next to the magneto line.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 11,
+        "texelsPerMetre": 15.64,
+        "uvCoverage": 0.0998,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "pass": true
+      },
+      "lodNote": "lod2 is 13 % of lod0 (24 of 180 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
+      "id": "prop.crate.parts",
+      "file": "assets/prop/prop.crate.parts.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.457,
+          0,
+          -0.317
+        ],
+        "max": [
+          0.457,
+          0.508,
+          0.317
+        ]
+      },
+      "triangles": [
+        120,
+        72,
+        12
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R109"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "centre of the crate base on the floor",
+      "instances": 3,
+      "bytes": 13952,
+      "notes": "Nailed board box 36 x 24 x 20 in with parts (R109; size estimated). Stacked in twos at the line ends.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 4,
+        "texelsPerMetre": 14.46,
+        "uvCoverage": 0.2679,
+        "minPadPx": 3,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 36,
+        "pass": true
+      },
+      "lodNote": "lod2 is 10 % of lod0 (12 of 120 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
+      "id": "prop.line.pipe_bench_20ft",
+      "file": "assets/prop/prop.line.pipe_bench_20ft.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          -0.33
+        ],
+        "max": [
+          6.096,
+          0.888,
+          0.61
+        ]
+      },
+      "triangles": [
+        764,
+        352,
+        24
+      ],
+      "textures": [],
+      "state": "A",
+      "sources": [
+        "S107"
+      ],
+      "photoRefs": [
+        "R001",
+        "R002"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point at the west end of the bench centre line; bench along local X, trough on local -Y",
+      "instances": 2,
+      "bytes": 46764,
+      "notes": "State A only. The second line behind the magneto line in R001: pipe rails (Ø1.9 in) at 34 in on pipe legs every 6.67 ft, 20 in wide, open parts trough 14 x 9 in at 28 in on the near side, small parts in the trough. Heights scaled against the main line in R001 (±3 in).",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 10,
+        "texelsPerMetre": 8.55,
+        "uvCoverage": 0.1749,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 227,
+        "pass": true
+      }
     },
     {
       "id": "prop.rack.magneto_finished",
