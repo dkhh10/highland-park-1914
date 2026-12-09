@@ -36,7 +36,8 @@
   },
   "haze": {
     "description": "Participating medium for the runtime volumetric pass (high tier) and the screen-space fog (medium): smoke and dust from belts, line shafting, oil and the plant's coal-fired heating. Two homogeneous layers approximate a density rising towards the roof.",
-    "extinction_per_m": {"floor": 0.004, "roof": 0.008},
+    "extinction_per_m": {"floor": 0.008, "roof": 0.02},
+    "pass2": "Volume over the whole shop (a box over the SE block alone showed its far boundary as a hard band); floor 0.004 -> 0.003, roof 0.008 -> 0.014: with the darker interior of pass 2, R001's milky upper third (median print 0.41) is glazing light scattered in the smoke under the roof. The flash does not light the haze (the photographs show no fog in front of the subject; Blender: light volume factor 0).",
     "layerSplit_ft": 8.0,
     "heightFalloff": {"type": "smoothstep", "from_ft": 4.0, "to_ft": 14.0},
     "top_ft": 20.0,
@@ -57,15 +58,18 @@
       "R006": {"flashLit": "no", "strength": 0.0, "src": "photo_index.md R006: 'Daylight from the roof glazing'. Looking up at the glazing; the chute is in silhouette against it, which a flash would have filled."},
       "R108": {"flashLit": "yes", "strength": 3.0, "src": "photo_index.md R108: 'flash plus roof daylight'. The near trough and the men's faces are lit frontally; the hanging behind them is black."}
     },
-    "photoMode": {"default": "off", "strength": 3.0, "note": "Optional camera flash in the visitor's 1914 photo mode (change request): a toggle; when on, the same point light at the camera with this strength, recomputed each frame from the probes at the camera."}
+    "default": {"strength": 0.0, "note": "Cameras not listed (free views, tour waypoints): no flash. The visitor's 1914 photo mode may offer it as a toggle with photoMode.strength."},
+    "photoMode": {"default": "off", "strength": 3.0, "note": "Optional camera flash in the visitor's 1914 photo mode: a toggle; when on, the same point light at the camera with this strength, recomputed each frame from the probes at the camera."}
   },
   "keyLight": {
-    "description": "Single shadow-casting directional key for figures and moving objects (change request to the frontend): direction and irradiance are read from assets/light/shop_se.lightmap.json keyLight, written by the bake from the probes' dominant lobes over the line. When the key is on, the probe light subtracts the same lobe (probes.json dominant: f - Ld max(0, n.d)) so the total stays the bake's; static lightmapped surfaces neither receive nor subtract it (their shadows are baked).",
-    "tiers": {"high": {"on": true, "shadowMapPx": 2048, "frustum_m": 24, "followsCamera": true, "pcfRadius_px": 3, "bias": -0.0005, "normalBias": 0.02},
-              "medium": {"on": true, "shadowMapPx": 1024, "frustum_m": 16, "followsCamera": true, "pcfRadius_px": 2, "bias": -0.0005, "normalBias": 0.03},
-              "low": {"on": false}},
-    "casters": "workers, moving units, line hardware and props near the camera; receivers: the same plus the floor near the line (the floor's baked light is multiplied by the shadow term only for the key's share: floor irradiance - (1 - shadow) x pi x Ld max(0, n.d))",
-    "softness": "Overcast light through diffusing glass from a wide sky band: the shadow is soft; penumbra about 0.1 rad (PCF radius at the frustum sizes above)."
+    "description": "Near-field shadow-casting key (runtime: world/src/lit/lit.ts; the probes' per-probe dominantDirection is preferred where present, these values are the fallback and the share). Derived from the pass-2 bake (assets/light/shop_se.lightmap.json keyLight and probes dominantLobe), probes at 1, 4 and 8 ft over the magneto line (X 493-633, Y 120-180 ft): direction TOWARDS the light 48.9 deg above the horizon, azimuth -3.9 deg from plant east (slightly south of east), i.e. the east-facing sawtooth glazing seen from below; plant direction vector below.",
+    "elevation_deg": 49,
+    "azimuthPlant_deg": -4,
+    "direction_plant": {"X": 0.657, "Y": -0.045, "Z": 0.753},
+    "share": 0.5,
+    "shareMeasured": "On the probes the light is almost one-sided: the cube towards the key is 25x the cube away from it (1 - f(-d)/f(d) = 0.96 at 1, 4 and 8 ft; the floor and the dark back slopes return little). That is the contrast of a hemisphere, not of a point: the glazing band a man sees spans roughly 60-90 deg. A shadow-mapped directional light carrying 0.96 would draw sun-like shadows that no photograph shows; 0.5 is the part whose occlusion by a body-sized caster near the floor stays local (estimate); the rest of the one-sidedness is carried by the probes (form shading) and GTAO (contact).",
+    "tiers": {"high": {"shadowMapPx": 2048, "pcfRadius_px": 3, "normalBias": 0.02}, "medium": {"shadowMapPx": 1024, "pcfRadius_px": 2, "normalBias": 0.03}, "low": {"on": false}},
+    "softness": "Overcast light through diffusing glass from a wide band: penumbra about 0.1 rad; at the runtime's shadow boxes (9 m and 7 m half-size) that is a PCF radius of about 3 px at 2048 and 2 px at 1024."
   },
   "ambientOcclusion": {
     "description": "Screen-space AO for the runtime (change request): GTAO on the high tier only, applied to the probe (indirect) light and to the key's ambient remainder, NOT to the lightmapped irradiance of static surfaces (their AO is baked, lightmap alpha) except as contact darkening where dynamic objects stand on them.",

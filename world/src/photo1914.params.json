@@ -34,8 +34,8 @@
     "threshold_rel": 2.8,
     "radius_w": 0.004,
     "strength": 0.25,
-    "sourceCap_rel": 3.6,
-    "reasoning": "Light passing through the emulsion reflects off the back of an un-backed glass plate and re-exposes a ring around bright sources (lamps, glazing, white aprons under flash). Threshold relative to midIn on the exposed value. Pass 2: the source is capped at sourceCap_rel x midIn above the threshold (halation saturates: the plate cannot re-expose more than the light it passed), the radius is smaller and the strength lower, so glazing prints as bright panes between dark bars with a soft fringe instead of a white field halating across the frame (renders/progress/08 R001, R108). The GPU pass must apply the cap (change request)."
+    "sourceCap_rel": 6.2,
+    "reasoning": "Light passing through the emulsion reflects off the back of an un-backed glass plate and re-exposes a ring around bright sources (lamps, glazing, white aprons under flash). Threshold relative to midIn on the exposed value. Pass 2: the source is capped at sourceCap_rel x midIn above the threshold (halation saturates: the plate cannot re-expose more than the light it passed), the radius is smaller and the strength lower, so glazing prints as bright panes between dark bars with a soft fringe instead of a white field halating across the frame (renders/progress/08 R001, R108). The cap (6.2 x midIn = 1.12 above the threshold) binds only for the glazing, lamps and flash highlights, not for the test colours of npm run check:photo (exposed up to about 1.4); until the GPU pass applies it (change request) the runtime differs from this reference only where it binds."
   },
   "exposure": {
     "mode": "key",

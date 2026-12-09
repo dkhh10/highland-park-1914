@@ -629,9 +629,10 @@ def add_lamps(inst, coll):
 
 def add_haze(coll):
     h = LIGHT["haze"]
-    se = next(b for b in PLANT["structure"]["bldg.shop"]["blocks"] if b["id"] == "se")
-    x0, x1 = se["X"][0] * FT, se["X"][1] * FT
-    y0, y1 = se["Y"][0] * FT, se["Y"][1] * FT
+    # whole shop (pass 2): a box over the SE block alone showed its far edge as a hard band
+    bl = PLANT["structure"]["bldg.shop"]["blocks"]
+    x0, x1 = min(b["X"][0] for b in bl) * FT, max(b["X"][1] for b in bl) * FT
+    y0, y1 = min(b["Y"][0] for b in bl) * FT, max(b["Y"][1] for b in bl) * FT
     split = h["layerSplit_ft"] * FT
     top = h["top_ft"] * FT
     boxes = []
@@ -960,7 +961,7 @@ def read_probes(res, pts, geom, dims):
         "data": [round(float(x), 5) for x in v.ravel()],
         "l1": {"layout": "per probe 12 floats: c0 rgb, cx rgb, cy rgb, cz rgb (world axes); L(n) = c0 + cx n.x + cy n.y + cz n.z, same unit as data; exact on the six axes' (f+ + f-)/2 and (f+ - f-)/2, not the orthonormal SH basis",
                "data": [round(float(x), 5) for x in l1.ravel()]},
-        "dominant": {"layout": "per probe 6 floats: direction TOWARDS the light dx, dy, dz (world, unit), then Ld rgb = the radiance a white Lambertian surface facing d receives from the lobe (E/pi); as a directional light: irradiance pi x Ld. Ambient remainder of a cube face f with normal n: f - Ld max(0, n . d)",
+        "dominantLobe": {"layout": "per probe 6 floats: direction TOWARDS the light dx, dy, dz (world, unit), then Ld rgb = the radiance a white Lambertian surface facing d receives from the lobe (E/pi); as a directional light: irradiance pi x Ld. Ambient remainder of a cube face f with normal n: f - Ld max(0, n . d)",
                      "data": [round(float(x), 5) for x in dom.ravel()]},
     }
 
@@ -970,7 +971,7 @@ def key_light(probes):
     lobe of the probes at 4 ft over the magneto line, Ld-weighted."""
     la = BS["atlases"]["lineAO"]
     nx, ny, nz = probes["dims"]
-    dom = np.array(probes["dominant"]["data"]).reshape(-1, 6)
+    dom = np.array(probes["dominantLobe"]["data"]).reshape(-1, 6)
     acc, w, cols = np.zeros(3), 0.0, []
     k = probes["Z_ft"].index(4.0)
     for j in range(ny):
@@ -1369,6 +1370,7 @@ def main():
     fd.color = (1.0, 0.97, 0.92)
     flash = bpy.data.objects.new("light.flash", fd)
     flash.visible_camera = False
+    fd.volume_factor = 0.0     # pass 2: the flash must not light the haze (the photographs show no near-field fog)
     bpy.context.scene.collection.objects.link(flash)
     fd.energy = 0.0
     scene_objs = {"baked": baked, "shell": shell, "mask": mask}
