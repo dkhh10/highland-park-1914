@@ -297,15 +297,28 @@ def make_clips(sk, ctx):
         return {"p": (sg * (0.125 * H * sk.bt["shoulder"] + 0.012), 0.005 - sw, 0.425 * H), "y": (0, -0.1, -1),
                 "palm": (-sg, 0.1, 0), "grip": "relaxed", "pole": (sg * 0.15, 1.0, -0.2), "free": True}
 
+    def rest_front(s, sw=0.0):
+        """A hand at rest on the front of the thigh or apron, elbow given (no arm hangs dead straight;
+        QA round 05: idle men stood with arms hanging straight)."""
+        sg = cr.side_sign(s)
+        return {"p": (sg * (0.085 * H * sk.bt["shoulder"] + 0.01), -0.085 * H * sk.bt["girth"] - 0.02 - sw, 0.47 * H),
+                "y": (sg * 0.15, -0.45, -1), "palm": (-sg * 0.3, 0.7, 0.1), "grip": "relaxed",
+                "pole": (sg * 0.5, 1.0, -0.2), "free": True}
+
     def idle(t):
         w = 2 * math.pi * t / 12.0
-        # 0-3 arms hang, 3.5-6.5 hands on hips, 7-9 wipe the hands down the front, 9.5-12 hang
+        # 0-3 left hand on the hip, right at rest on the apron; 3.5-6.5 both hands on the hips;
+        # 7-9 wipes the hands down the front; 9.5-12 right hand on the hip, left at rest
         hips_u = keys(t, [(0, 0), (3.0, 0), (3.8, 1), (6.3, 1), (7.0, 0), (12, 0)])
         wipe_u = keys(t, [(0, 0), (6.8, 0), (7.3, 1), (9.0, 1), (9.6, 0), (12, 0)])
+        one_hip = {"L": keys(t, [(0, 1), (3.0, 1), (3.8, 0), (12, 0)]) + keys(t, [(0, 0), (11.2, 0), (12, 1)]),
+                   "R": keys(t, [(0, 0), (9.4, 0), (10.2, 1), (11.4, 1), (12, 0)])}
         stroke = 0.5 - 0.5 * math.cos(2 * math.pi * max(0.0, min(1.0, (t - 7.3) / 1.7)) * 2)
         hands = {}
         for s in "LR":
-            a = hang_hand(s, 0.01 * math.sin(w + (0 if s == "L" else 2)))
+            a = rest_front(s, 0.01 * math.sin(w + (0 if s == "L" else 2)))
+            if one_hip[s] > 0:
+                a = blend_hand(a, hips_hand(s), min(1.0, one_hip[s]))
             if hips_u > 0:
                 a = blend_hand(a, hips_hand(s), hips_u)
             if wipe_u > 0:
@@ -316,7 +329,7 @@ def make_clips(sk, ctx):
         return dict(hands=hands, feet=feet(stagger=0.05, lead="R", toe=11), look=look, breath=1.0 * math.sin(3 * w),
                     shift=0.022 * math.sin(w), flex=2.0, crouch=0.0)
     clips.append(Clip("idle.stand", "idle", 12.0, True, idle,
-                      notes="standing at rest: weight shifts, hands on hips, wipes his hands down the front, looks round; worker.state idle/resting"))
+                      notes="standing at rest: weight shifts, a hand on the hip or both, wipes his hands down the front, looks round; no arm hangs straight; worker.state idle/resting"))
 
     # ------------------------------------------------------------ walk.loop
     def walk_fn(Tc, front, back, lift, carry=None):
@@ -384,7 +397,7 @@ def make_clips(sk, ctx):
                       notes="carrying a flywheel magneto upright; prop bone = unit (part.flywheel.*), origin at its bottom face"))
 
     for hk, hc in ctx["heights"].items():
-        line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hips_hand, wipe_hand, blend_hand)
+        line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, rest_front, hips_hand, wipe_hand, blend_hand)
     # posture profile of the stance search (char_rig.PROFILES): the line's height, or a lift
     for c in clips:
         if c.line:
@@ -455,9 +468,13 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         rail = {s: {"p": (cr.side_sign(s) * 0.17, yl + fr * 0.55, h + 0.03), "y": (0, -1, -0.45),
                     "palm": (0, 0.2, -1), "grip": "rail"} for s in "LR"}
         # 0-3.2 hands on the rail, glance up the line; 3.2-4.2 straighten; 4.2-8 hands on hips,
-        # watching for the next flywheel; 8.2-10.6 wipe the hands; 10.6-12.4 arms hang, look up;
-        # 12.4-16 back to the rail, eyes on the work place
-        on_rail = keys(t, [(0, 1), (3.2, 1), (4.2, 0), (12.4, 0), (13.6, 1), (16, 1)])
+        # watching for the next flywheel; 8.2-10.6 wipe the hands on the apron; 10.6-12.4 leans on
+        # the rail on his right hand, left hand on the hip, looks up the line; 12.4-16 both hands
+        # back on the rail, eyes on the work place (waiting men in R001/R108 lean on the line,
+        # none stands with his arms hanging)
+        on_rail_s = {"L": keys(t, [(0, 1), (3.2, 1), (4.2, 0), (12.4, 0), (13.6, 1), (16, 1)]),
+                     "R": keys(t, [(0, 1), (3.2, 1), (4.2, 0), (10.4, 0), (11.2, 1), (16, 1)])}
+        hip_l = keys(t, [(0, 0), (10.4, 0), (11.2, 1), (12.2, 1), (12.8, 0), (16, 0)])
         hips_u = keys(t, [(0, 0), (3.4, 0), (4.4, 1), (7.8, 1), (8.4, 0), (16, 0)])
         wipe_u = keys(t, [(0, 0), (8.2, 0), (8.7, 1), (10.2, 1), (10.8, 0), (16, 0)])
         stroke = 0.5 - 0.5 * math.cos(2 * math.pi * max(0.0, min(1.0, (t - 8.7) / 1.5)) * 2)
@@ -468,17 +485,19 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                 a = blend_hand(a, hips_hand(s), hips_u)
             if wipe_u > 0:
                 a = blend_hand(a, wipe_hand(s, stroke if s == "L" else 1 - stroke), wipe_u)
-            hands[s] = blend_hand(a, rail[s], on_rail)
+            if s == "L" and hip_l > 0:
+                a = blend_hand(a, hips_hand(s), hip_l)
+            hands[s] = blend_hand(a, rail[s], on_rail_s[s])
         up_line = (2.2, yl, h + 0.15)   # clip frame: flow to his right, so the next flywheel comes from his left (+X)
         work = (0.0, yl, h)
         look = keys(t, [(0, work), (1.0, up_line), (2.6, up_line), (3.4, work), (4.6, up_line), (7.0, up_line),
                         (8.4, (0, -0.4, 0.5 * H)), (10.4, (0, -0.4, 0.5 * H)), (11.2, (1.0, -4.0, 2.6)),
                         (12.2, (3.0, -1.5, 1.6)), (13.6, work), (16, work)])
-        contacts = {s: C("near rail", rail[s]["p"]) for s in "LR"} if on_rail > 0.999 else {}
+        contacts = {s: C("near rail", rail[s]["p"]) for s in "LR" if on_rail_s[s] > 0.999}
         return dict(hands=hands, feet=wf, look=look, breath=0.8 * math.sin(4 * w), shift=0.018 * math.sin(w),
                     contacts=contacts)
     clips.append(Clip("wait." + hk, "wait", 16.0, True, wait, line=hk, flow=True, key_times=[1.5, 6.0, 9.5, 14.8],
-                      notes="blocked, starved or waiting for parts: hands on the rail, glances up the line, hands on hips, wipes his hands, looks up; flow-dependent so he looks upstream"))
+                      notes="blocked, starved or waiting for parts: hands on the rail, glances up the line, hands on hips, wipes his hands on the apron, leans on one hand with the other on the hip; flow-dependent so he looks upstream"))
 
     # ------------------------------------------------- place.small_part (spools, clamps)
     def small(t):
