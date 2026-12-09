@@ -46,9 +46,15 @@ REGIONS = ["skin_head", "skin_hands", "forearm_lower", "torso_upper", "sleeve_up
 R = {n: i for i, n in enumerate(REGIONS)}
 
 # optional geometry pieces (TEXCOORD_1.y = piece id); the frontend hides a piece by mask
+# (append only: the index is in the shipped meshes and the runtime's piece mask)
 PIECES = ["body", "face_detail", "cuff_roll", "apron_long", "apron_half", "waistcoat",
-          "overall_bib", "jacket_hem", "cap_flat", "cap_knit", "hat_bowler", "moustache"]
+          "overall_bib", "jacket_hem", "cap_flat", "cap_knit", "hat_bowler", "moustache",
+          "cap_flat_low", "cap_flat_back", "braces"]
 PC = {n: i for i, n in enumerate(PIECES)}
+HEAD_PIECES = ["cap_flat", "cap_knit", "hat_bowler", "cap_flat_low", "cap_flat_back"]
+# trouser waist (fraction of stature): period trousers sat at the natural waist, above the navel,
+# held by braces (R001, R003, R053)
+WAIST_Z_H = 0.612
 
 # LOD resolution presets
 RES = {
@@ -79,19 +85,51 @@ def frame(head, ydir, zhint):
 
 
 # ----------------------------------------------------------------------- skeleton
+# Joint order: the first FAR_JOINTS joints are the ones the far crowd needs (its lod2 mesh is
+# skinned to them only, and the far bone texture stores only them); fingers, thumbs and toes come
+# last and are drawn by the near rig alone. 'prop' stays inside the far set (tools in far hands).
 BONE_ORDER = ["root", "hips", "spine", "spine1", "chest", "neck", "head",
-              "clavicle_L", "upperarm_L", "forearm_L", "hand_L", "fingers_L", "thumb_L",
-              "clavicle_R", "upperarm_R", "forearm_R", "hand_R", "fingers_R", "thumb_R",
-              "thigh_L", "shin_L", "foot_L", "toe_L",
-              "thigh_R", "shin_R", "foot_R", "toe_R", "prop"]
+              "clavicle_L", "upperarm_L", "forearm_L", "hand_L",
+              "clavicle_R", "upperarm_R", "forearm_R", "hand_R",
+              "thigh_L", "shin_L", "foot_L",
+              "thigh_R", "shin_R", "foot_R", "prop",
+              "fingers_L", "fingers2_L", "thumb_L", "fingers_R", "fingers2_R", "thumb_R", "toe_L", "toe_R"]
+FAR_JOINTS = BONE_ORDER.index("prop") + 1
+FAR_PARENT = {}   # far lod: a near-only joint's weight goes to this joint
 PARENT = {"root": None, "hips": "root", "spine": "hips", "spine1": "spine", "chest": "spine1",
           "neck": "chest", "head": "neck", "prop": "root"}
 for s in "LR":
     PARENT.update({"clavicle_" + s: "chest", "upperarm_" + s: "clavicle_" + s,
                    "forearm_" + s: "upperarm_" + s, "hand_" + s: "forearm_" + s,
-                   "fingers_" + s: "hand_" + s, "thumb_" + s: "hand_" + s,
+                   "fingers_" + s: "hand_" + s, "fingers2_" + s: "fingers_" + s, "thumb_" + s: "hand_" + s,
                    "thigh_" + s: "hips", "shin_" + s: "thigh_" + s, "foot_" + s: "shin_" + s,
                    "toe_" + s: "foot_" + s})
+    FAR_PARENT.update({"fingers_" + s: "hand_" + s, "fingers2_" + s: "hand_" + s, "thumb_" + s: "hand_" + s,
+                       "toe_" + s: "foot_" + s})
+
+
+def far_skin(arr):
+    """Joint indices and weights of a far (lod2) mesh moved off the near-only joints onto their
+    far parents, duplicates merged, so the mesh uses only the first FAR_JOINTS joints."""
+    J, W = arr["J"].copy(), arr["W"].copy()
+    remap = np.arange(len(BONE_ORDER))
+    for n, p in FAR_PARENT.items():
+        remap[BONE_ORDER.index(n)] = BONE_ORDER.index(p)
+    J = remap[J]
+    for i in range(len(J)):
+        acc = {}
+        for j, w in zip(J[i], W[i]):
+            acc[int(j)] = acc.get(int(j), 0.0) + float(w)
+        items = sorted(acc.items(), key=lambda kv: -kv[1])[:4]
+        while len(items) < 4:
+            items.append((0, 0.0))
+        J[i] = [j for j, _ in items]
+        W[i] = [w for _, w in items]
+    W /= np.maximum(W.sum(axis=1, keepdims=True), 1e-12)
+    out = dict(arr)
+    out["J"], out["W"] = J, W
+    assert J.max() < FAR_JOINTS
+    return out
 
 
 def mh_available():
@@ -106,7 +144,8 @@ def body_arrays(sk, lod):
     if sk.mh:
         import char_mh_build
         return char_mh_build.body_arrays(sk, lod)
-    return Body(sk, lod).arrays()
+    arr = Body(sk, lod).arrays()
+    return far_skin(arr) if lod == 2 else arr
 
 
 def side_sign(s):
@@ -146,10 +185,12 @@ class Skeleton:
             d = (wr - el).normalized()
             kn = wr + Lp * d
             tip = kn + Lfi * d
+            pip = kn + 0.45 * Lfi * d
             b["upperarm_" + s] = (sho, el, FRONT)
             b["forearm_" + s] = (el, wr, FRONT)
             b["hand_" + s] = (wr, kn, FRONT)
-            b["fingers_" + s] = (kn, tip, FRONT)
+            b["fingers_" + s] = (kn, pip, FRONT)
+            b["fingers2_" + s] = (pip, tip, FRONT)
             th_h = wr + d * (0.012 * H) + vec(0, -0.012 * H, 0)
             th_t = th_h + (0.045 * H) * vec(-sg * 0.15, -0.55, -0.8).normalized()
             b["thumb_" + s] = (th_h, th_t, FRONT)
@@ -177,7 +218,7 @@ class Skeleton:
             self.Lu = (b["upperarm_L"][1] - b["upperarm_L"][0]).length
             self.Lf = (b["forearm_L"][1] - b["forearm_L"][0]).length
             self.Lp = (b["hand_L"][1] - b["hand_L"][0]).length
-            self.Lfi = (b["fingers_L"][1] - b["fingers_L"][0]).length
+            self.Lfi = (b["fingers2_L"][1] - b["fingers_L"][0]).length
         self.bones = b
         self.rest = {}
         for n in BONE_ORDER:
@@ -803,11 +844,49 @@ class Body:
         # --- cuffs (rolled sleeves)
         for s in "LR":
             self.cuff(s)
-        # --- headwear and moustache
+        # --- braces (men without apron or waistcoat): two straps from the trouser waistband over
+        # the shoulders, parallel down the back
+        self.braces()
+        # --- headwear and moustache: the flat cap worn three ways (R001: level, pulled down to the
+        # brows, pushed back off the forehead)
         self.cap_flat()
+        self.cap_flat(PC["cap_flat_low"], tilt=-17.0, dz=-0.010, dy=-0.004)
+        self.cap_flat(PC["cap_flat_back"], tilt=7.0, dz=0.006, dy=0.010)
         self.cap_knit()
         self.hat_bowler()
         self.moustache()
+
+    def braces(self, width=0.013):
+        H, geo = self.sk.H, self.geo
+        piece, region = PC["braces"], R["overall_bib"]
+        for sg in (1, -1):
+            pts = []
+            for zH, kind, xH in ((WAIST_Z_H - 0.004, "F", 0.056), (0.68, "F", 0.058), (0.75, "F", 0.060),
+                                 (0.796, "F", 0.063), (0.811, "T", 0.068), (0.796, "B", 0.058), (0.75, "B", 0.046),
+                                 (0.69, "B", 0.030), (WAIST_Z_H - 0.004, "B", 0.026)):
+                rx, ry, yc, e = self.torso_row(zH)
+                x = sg * xH * H
+                if kind == "F":
+                    p = self.front_surface(x, zH * H, 0.009)
+                elif kind == "T":
+                    p = vec(x, yc * H, zH * H + 0.010)
+                else:
+                    u = min(0.72, abs(x) / (rx * H))
+                    yy = ry * H * (1 - u ** e) ** (1 / e)
+                    p = vec(x, yc * H + yy + 0.009, zH * H)
+                pts.append(p)
+            wd = width * H * 0.5
+            for side in (0, 1):
+                ids = []
+                for p in pts:
+                    a = geo.vert(p + vec(-wd, 0, 0), self.torso_weights(p), region, piece)
+                    b = geo.vert(p + vec(wd, 0, 0), self.torso_weights(p), region, piece)
+                    ids.append((a, b))
+                for (a, b), (c, d) in zip(ids, ids[1:]):
+                    if side == 0:
+                        geo.quad(a, b, d, c)
+                    else:
+                        geo.quad(a, c, d, b)
 
     def shell(self, z0, z1, off, region, piece, vneck=False, flare=0.0):
         H, geo = self.sk.H, self.geo
@@ -902,28 +981,31 @@ class Body:
             rings.append((pts, [{"head": 1.0}] * n, [region_fn(i)] * n, piece))
         loft(geo, rings, cap_start=False, cap_end=True)
 
-    def cap_flat(self):
-        """Eight-piece flat cap (R001): a full, soft crown pulled forward with a short peak."""
+    def cap_flat(self, piece=None, tilt=-9.0, dz=0.0, dy=0.0):
+        """Eight-piece flat cap (R001): a full, soft crown pulled forward with a short peak.
+        tilt (deg, - = peak down), dz / dy (fractions of H) give the ways it is worn."""
+        piece = PC["cap_flat"] if piece is None else piece
         nh, hb, H = self.head_frame()
         top = self.hz(0.159)
-        c = vec(0, nh.y - 0.006 * H, top - 0.040 * H * hb)
+        c = vec(0, nh.y - 0.006 * H + dy * H, top - 0.040 * H * hb + dz * H)
         R0 = 0.050 * H * hb
         prof = [(R0 * 0.98, -0.002 * H), (R0 * 1.10, 0.012 * H), (R0 * 1.14, 0.024 * H),
                 (R0 * 1.02, 0.034 * H), (R0 * 0.65, 0.041 * H), (R0 * 0.05, 0.044 * H)]
-        self.lathe_piece(prof, c, 1.0, 1.12, lambda i: R["cap"] if i else R["cap_band"], PC["cap_flat"],
-                         tilt=math.radians(-9))
-        # peak: a curved half-disc in front
+        self.lathe_piece(prof, c, 1.0, 1.12, lambda i: R["cap"] if i else R["cap_band"], piece,
+                         tilt=math.radians(tilt))
+        # peak: a curved half-disc in front (turned with the crown relative to the level-worn cap)
         geo = self.geo
         w = {"head": 1.0}
+        rot = Matrix.Rotation(math.radians(tilt + 9.0), 3, "X")
         nseg = max(4, self.res["piece"] // 3)
         inner, outer = [], []
         for k in range(nseg + 1):
             a = math.pi * (0.12 + 0.76 * k / nseg)
             ci, si = math.cos(a), math.sin(a)
-            pi_ = c + vec(R0 * 0.95 * ci, -R0 * 1.06 * si, 0.002 * H)
-            po = c + vec(R0 * 1.05 * ci, -R0 * 1.06 * si - 0.040 * H * si, -0.004 * H - 0.004 * H * si)
-            inner.append(geo.vert(pi_, w, R["cap"], PC["cap_flat"]))
-            outer.append(geo.vert(po, w, R["cap"], PC["cap_flat"]))
+            pi_ = c + rot @ vec(R0 * 0.95 * ci, -R0 * 1.06 * si, 0.002 * H)
+            po = c + rot @ vec(R0 * 1.05 * ci, -R0 * 1.06 * si - 0.040 * H * si, -0.004 * H - 0.004 * H * si)
+            inner.append(geo.vert(pi_, w, R["cap"], piece))
+            outer.append(geo.vert(po, w, R["cap"], piece))
         for k in range(nseg):
             geo.quad(inner[k], outer[k], outer[k + 1], inner[k + 1])
             geo.quad(inner[k], inner[k + 1], outer[k + 1], outer[k])
@@ -1068,6 +1150,113 @@ def hand_frame_from(side, fingers, thumb=None, palm=None):
     return Matrix((x, y, z)).transposed()
 
 
+# ---------------------------------------------------------------- posture rules
+# Spine and neck limits. The 1913/14 line photographs (R001, R108: rail 27 in; R003: 35 in) show
+# men standing close to the rail, trunk 20-40 deg forward, elbows bent, hands at about waist
+# height; none folds at the hips with straight legs. A reach that would need more is made with
+# the legs (knees given, a step in) and a straighter arm first; the 'hard' lean is the last resort.
+NECK_FLEX_MAX = 42.0     # head + neck flexion relative to the chest (deg)
+FACE_DOWN_MAX = 64.0     # the face's forward axis below the horizontal (deg), chest tilt included
+
+# Posture profiles per clip family. Lean values are the solver's trunk-flexion variable (pelvis
+# pitch 0.5 + spine 0.5 + upper-back rounding 0.12 of it); the measured torso lean (pelvis joint ->
+# neck joint from the vertical) is reported per clip by check_workers.py --measure.
+#   nat: lean taken first; cap: lean with knees and step used; hard: last resort
+#   crouch: knee give at full effort (m, pelvis drop); step: pelvis carried to the work (m)
+#   r_soft: arm extension (shoulder-wrist / arm length) with the elbow bent (0.80 = about 105 deg
+#   at the elbow); r_hard: the straightest arm allowed
+PROFILES = {
+    "h27": dict(nat=14.0, cap=32.0, hard=50.0, crouch=0.12, step=0.14, r_soft=0.80, r_hard=0.95),
+    "h35": dict(nat=6.0, cap=24.0, hard=38.0, crouch=0.07, step=0.14, r_soft=0.80, r_hard=0.92),
+    # lifting a flywheel from a low skid or into a rack: squat and lean, like a lift
+    "lift": dict(nat=12.0, cap=30.0, hard=44.0, crouch=0.26, step=0.10, r_soft=0.84, r_hard=0.93),
+}
+POSTURE_STAGES = 5.0
+
+
+def posture_path(prof, e):
+    """(lean, crouch, step, arm extension) at effort e in [0, POSTURE_STAGES]:
+    0-1 natural lean; 1-2 knees and step in (and a little more lean); 2-3 lean up to the cap;
+    3-4 the arm straightens to r_hard; 4-5 lean beyond the cap up to 'hard'."""
+    nat, cap, hard = prof["nat"], prof["cap"], prof["hard"]
+    e = max(0.0, min(POSTURE_STAGES, e))
+    if e <= 1.0:
+        return nat * e, 0.0, 0.0, prof["r_soft"]
+    if e <= 2.0:
+        u = e - 1.0
+        return nat + (cap - nat) * 0.3 * u, prof["crouch"] * u, prof["step"] * u, prof["r_soft"]
+    if e <= 3.0:
+        u = e - 2.0
+        return nat + (cap - nat) * (0.3 + 0.7 * u), prof["crouch"], prof["step"], prof["r_soft"]
+    if e <= 4.0:
+        u = e - 3.0
+        return cap, prof["crouch"], prof["step"], prof["r_soft"] + (prof["r_hard"] - prof["r_soft"]) * u
+    u = e - 4.0
+    return cap + (hard - cap) * u, prof["crouch"], prof["step"], prof["r_hard"]
+
+
+# Posture variants (so a row of men does not read as clones): one per body type, a fixed mapping
+# because the runtime picks a clip by name and the body by the worker hash (variant share =
+# body share: v0 b1+b4 46 %, v1 b2+b5 36 %, v2 b3 18 %). lead: the foot forward in the work
+# stance; lean: added to the profile's lean values; crouch: added knee give (m); head_tilt /
+# head_yaw: a habitual head set (deg); hip: weight shifted onto one leg (m, + = his left).
+VARIANTS = {
+    "v0": dict(lead="L", stagger=0.08, lean=0.0, crouch=0.0, head_tilt=0.0, head_yaw=0.0, hip=0.0, width=0.0),
+    "v1": dict(lead="R", stagger=0.12, lean=-4.0, crouch=0.03, head_tilt=6.0, head_yaw=4.0, hip=-0.015, width=0.04),
+    "v2": dict(lead="L", stagger=0.16, lean=5.0, crouch=-0.02, head_tilt=-4.0, head_yaw=-7.0, hip=0.02, width=-0.02),
+}
+BODY_VARIANT = {"b1": "v0", "b2": "v1", "b3": "v2", "b4": "v0", "b5": "v1"}
+
+
+def variant_of(sk):
+    return VARIANTS[BODY_VARIANT.get(sk.bt.get("id"), "v0")]
+
+
+def posture_profile(name, sk):
+    if name is None:
+        return None
+    p = dict(PROFILES[name])
+    v = variant_of(sk)
+    for k in ("nat", "cap", "hard"):
+        p[k] = max(0.0, p[k] + v["lean"])
+    p["crouch"] = max(0.0, p["crouch"] + v["crouch"])
+    return p
+
+
+def apply_variant(spec, sk, clip):
+    """Habitual head set and hip of the body's posture variant (work and wait clips only; the
+    stance foot is set by the clips themselves through char_clips work_feet)."""
+    if clip.posture is None:
+        return spec
+    v = variant_of(sk)
+    s = dict(spec)
+    s["head_tilt"] = s.get("head_tilt", 0.0) + v["head_tilt"]
+    s["head_yaw_add"] = s.get("head_yaw_add", 0.0) + v["head_yaw"]
+    s["shift"] = s.get("shift", 0.0) + v["hip"]
+    return s
+
+
+# Grip poses: (knuckle flexion, middle-joint flexion, thumb towards the palm, thumb along the
+# fingers), degrees. Authored per clip segment and blended (char_clips blend_hand / keys).
+GRIPS = {
+    "relaxed": (16.0, 26.0, 10.0, 14.0),   # hanging or idle hand: a soft natural curl
+    "pinch": (32.0, 52.0, 34.0, 26.0),     # spool, clamp, magnet between thumb and fingers
+    "power": (66.0, 82.0, 40.0, 36.0),     # brace head and crank, driver, wrench, gauge, pliers
+    "hook": (48.0, 74.0, 12.0, 18.0),      # fingers under a flywheel rim (lifting)
+    "flat": (5.0, 6.0, 4.0, 10.0),         # palm on the rim or flywheel face, pushing, steadying
+    "rail": (30.0, 46.0, 14.0, 20.0),      # hands resting over a rail pipe
+}
+
+
+def grip_angles(hs):
+    if "g" in hs:
+        return tuple(hs["g"])
+    if "grip" in hs:
+        return GRIPS[hs["grip"]]
+    c = hs.get("curl", 0.3)
+    return (10.0 + 58.0 * c, 18.0 + 66.0 * c, 6.0 + 34.0 * c, 10.0 + 28.0 * c)
+
+
 class Solver:
     """Builds armature-space bone matrices for a pose specification."""
 
@@ -1160,7 +1349,7 @@ class Solver:
                 sw = spec.get("swing", {}).get(s, 0.0)
                 tgt = hp @ Vector((sg * (0.125 * sk.H * sk.bt["shoulder"] + 0.012 * sk.bt["girth"]),
                                    -0.03 - sw, -0.092 * sk.H + 0.25 * abs(sw) ** 2))
-                hs = {"p": tgt, "y": (0, -0.15 - sw * 0.8, -1), "palm": (-sg, 0.1, 0), "curl": 0.35,
+                hs = {"p": tgt, "y": (0, -0.15 - sw * 0.8, -1), "palm": (-sg, 0.1, 0), "grip": "relaxed",
                       "pole": (sg * 0.15, 1.0, -0.2)}
             Wt, Rh = self.wrist_target(s, hs)
             pole_rel = Vector(hs.get("pole", (sg * 0.45, 0.55, -0.5)))
@@ -1180,16 +1369,36 @@ class Solver:
             Mh = Rh.to_4x4()
             Mh.translation = Wp
             P["hand_" + s] = Mh
-            curl = hs.get("curl", 0.3)
-            P["fingers_" + s] = Mh @ sk.rest_inv["hand_" + s] @ sk.rest["fingers_" + s] @ \
-                Matrix.Rotation(math.radians(-sg * 85 * curl), 4, "Z")
-            # rest_rel of fingers relative to the hand frame, then the curl
-            P["fingers_" + s] = P["hand_" + s] @ sk.rest_rel["fingers_" + s] @ \
-                Matrix.Rotation(math.radians(-sg * 85 * curl), 4, "Z")
-            P["thumb_" + s] = P["hand_" + s] @ sk.rest_rel["thumb_" + s] @ \
-                Matrix.Rotation(math.radians(30 * curl), 4, "X")
+            self.fingers(P, s, grip_angles(hs))
             self.reach[s] = reach
         return P
+
+    def fingers(self, P, s, g):
+        """Finger pose from grip angles (knuckle, middle joint, thumb towards the palm, thumb
+        towards the fingers). The finger bones flex about their own Z axis (along the knuckle line),
+        towards the palm side (sg * hand X, the convention of hand_frame_from); the thumb is turned in
+        armature space about its own base, towards the palm and then along the fingers."""
+        sk = self.sk
+        sg = side_sign(s)
+        mcp, pip, opp, add = g
+        P["fingers_" + s] = P["hand_" + s] @ sk.rest_rel["fingers_" + s] @ \
+            Matrix.Rotation(math.radians(-sg * mcp), 4, "Z")
+        P["fingers2_" + s] = P["fingers_" + s] @ sk.rest_rel["fingers2_" + s] @ \
+            Matrix.Rotation(math.radians(-sg * pip), 4, "Z")
+        Mt = P["hand_" + s] @ sk.rest_rel["thumb_" + s]
+        base = Mt.translation.copy()
+        d = Mt.col[1].xyz.normalized()
+        palm = (P["hand_" + s].col[0].xyz * sg).normalized()
+        along = P["hand_" + s].col[1].xyz.normalized()
+        R = Matrix.Identity(3)
+        for tgt, ang in ((palm, opp), (along, add)):
+            dd = (R @ d)
+            ax = dd.cross(tgt)
+            if ax.length > 1e-6 and abs(ang) > 1e-3:
+                R = Matrix.Rotation(math.radians(ang), 3, ax.normalized()) @ R
+        M = R.to_4x4() @ Matrix.Translation(-base) @ Mt
+        M.translation = base
+        P["thumb_" + s] = M
 
     def legs(self, P, spec):
         sk = self.sk
@@ -1239,9 +1448,13 @@ class Solver:
             yaw = math.degrees(math.atan2(dl.x, dl.z))
             pitch = math.degrees(math.atan2(-dl.y, math.hypot(dl.x, dl.z)))
             yaw = max(-70, min(70, yaw))
-            pitch = max(-35, min(55, pitch))
+            pitch = max(-35, min(NECK_FLEX_MAX, pitch))
         else:
             yaw, pitch = spec.get("head_yaw", 0.0), spec.get("head_pitch", 0.0)
+        # the face turns down at most FACE_DOWN_MAX below the horizontal, the chest's own tilt
+        # included; the eyes do the rest (a man leaning over the work does not drop his head too)
+        chest_down = math.degrees(math.asin(max(-1.0, min(1.0, -P["chest"].col[2].xyz.normalized().z))))
+        pitch = min(pitch, max(0.0, FACE_DOWN_MAX - chest_down)) + spec.get("head_pitch_add", 0.0)
         yaw += spec.get("head_yaw_add", 0.0)
         P["neck"] = P["chest"] @ sk.rest_rel["neck"] @ local_rot(0.4 * pitch, 0.4 * yaw, 0)
         P["head"] = P["neck"] @ sk.rest_rel["head"] @ local_rot(0.6 * pitch, 0.6 * yaw, spec.get("head_tilt", 0.0))
@@ -1265,54 +1478,92 @@ class Solver:
             P["prop"] = Matrix.Identity(4)
         return P
 
-    def reach_shift(self, spec, lean, limit=0.965, max_shift=0.16):
-        """Horizontal hip shift (feet planted) that brings a hand target still out of reach at
-        this stoop within reach: men lean their hips into the bench rather than overreach."""
-        hands = spec.get("hands", {})
-        wts = {s: self.wrist_target(s, hs)[0] for s, hs in hands.items() if hs is not None}
+    # ------------------------------------------------------------- stance search
+    def work_hands(self, spec):
+        """Wrist targets of the hands that are at work (not hanging, on the hips or wiping)."""
+        return {s: self.wrist_target(s, hs)[0] for s, hs in spec.get("hands", {}).items()
+                if hs is not None and not hs.get("free")}
+
+    def work_dir(self, spec):
+        """Horizontal unit direction from the feet origin (or the pelvis offset) to the working hands."""
+        wts = self.work_hands(spec)
         if not wts:
-            return Vector((0, 0, 0))
-        P = self.clavicles(self.trunk(spec, lean), spec)
-        best = Vector((0, 0, 0))
+            return None
+        c = sum(wts.values(), Vector((0, 0, 0))) / len(wts)
+        po = Vector(spec.get("pelvis", (0, 0, 0)))
+        v = Vector((c.x - po.x, c.y - po.y, 0.0))
+        return v.normalized() if v.length > 0.05 else None
+
+    def high_hands(self, spec):
+        """Working hands whose target is near or above shoulder height (a brace head on the 35-in
+        line for a short man): for those the knees do not give and the arm may straighten."""
+        zs = self.sk.bones["upperarm_L"][0].z - 0.12
+        return {s for s, W in self.work_hands(spec).items() if W.z > zs}
+
+    def stance(self, spec, prof, e, d):
+        """Spec and lean at effort e on the posture path of a profile (see posture_path):
+        knees given ('crouch'), the pelvis carried towards the work and the lead foot stepped in."""
+        lean, crouch, step, r = posture_path(prof, e)
+        if self.high_hands(spec):
+            crouch = 0.0
+        s2 = dict(spec)
+        s2["crouch"] = spec.get("crouch", 0.0) + crouch
+        if d is not None and step > 1e-5:
+            po = Vector(spec.get("pelvis", (0, 0, 0)))
+            s2["pelvis"] = tuple(po + d * step)
+            feet = {k: dict(v) for k, v in spec.get("feet", {}).items()}
+            if feet:
+                # the foot further along the work direction is the lead: it steps in, the other
+                # follows a little; feet that are lifted (stepping already) keep their own motion
+                lead = max(feet, key=lambda k: Vector(feet[k].get("p", feet[k].get("ball", (0, 0, 0)))).dot(d))
+                for k, f in feet.items():
+                    amt = step * (1.35 if k == lead else 0.25)
+                    for key in ("p", "ball"):
+                        if key in f:
+                            q = Vector(f[key])
+                            f[key] = (q.x + d.x * amt, q.y + d.y * amt, q.z)
+                s2["feet"] = feet
+        return s2, lean, r
+
+    def excess(self, spec, prof, e, d, wts, high=()):
+        s2, lean, r = self.stance(spec, prof, e, d)
+        P = self.clavicles(self.trunk(s2, lean), s2)
+        out = -1.0
         for s, W in wts.items():
             S = self.shoulder(P, s)
-            v = W - S
-            e = v.length - limit * (self.sk.length["upperarm_" + s] + self.sk.length["forearm_" + s])
-            hv = Vector((v.x, v.y, 0.0))
-            if e <= 0 or hv.length < 1e-6:
-                continue
-            frac = max(0.5, hv.length / v.length)
-            sh = hv.normalized() * min(max_shift, 1.15 * e / frac)
-            if sh.length > best.length:
-                best = sh
-        return best
+            rr = max(r, 0.985) if s in high else r
+            out = max(out, (W - S).length - rr * (self.sk.length["upperarm_" + s] + self.sk.length["forearm_" + s]))
+        return out
 
-    def needed_lean(self, spec, limit=0.965, max_lean=80.0):
-        """Smallest extra trunk flexion (deg) that puts every hand target within reach.
-        Stops early when bending further does not bring the hands closer."""
-        hands = spec.get("hands", {})
-        wts = {s: self.wrist_target(s, hs)[0] for s, hs in hands.items() if hs is not None}
+    def effort(self, spec, prof):
+        """Least effort on the profile's posture path at which every working hand is within the
+        bent-elbow reach of that stage; past the end of the path, the effort that comes closest."""
+        wts = self.work_hands(spec)
         if not wts:
             return 0.0
-        sk = self.sk
-
-        def excess(lean):
-            P = self.trunk(spec, lean)
-            P = self.clavicles(P, spec)
-            e = -1.0
-            for s, W in wts.items():
-                S = self.shoulder(P, s)
-                e = max(e, (W - S).length - limit * (sk.length["upperarm_" + s] + sk.length["forearm_" + s]))
-            return e
-        # scan the whole range (an early stop on a local plateau left hands short on turned bodies);
-        # first lean that reaches, else the lean that comes closest
-        best, best_e = 0.0, None
-        lean = 0.0
-        while lean <= max_lean + 1e-6:
-            e = excess(lean)
-            if e <= 0:
-                return lean
-            if best_e is None or e < best_e - 1e-4:
-                best, best_e = lean, e
-            lean += 2.0
+        d = self.work_dir(spec)
+        hi_ = self.high_hands(spec)
+        top = POSTURE_STAGES
+        # coarse scan, then refine inside the first reaching interval
+        prev = 0.0
+        x0 = self.excess(spec, prof, 0.0, d, wts, hi_)
+        if x0 <= 0:
+            return 0.0
+        best, best_e = 0.0, x0
+        e = 0.25
+        while e <= top + 1e-9:
+            x = self.excess(spec, prof, e, d, wts, hi_)
+            if x <= 0:
+                lo, hi = prev, e
+                for _ in range(5):
+                    mid = 0.5 * (lo + hi)
+                    if self.excess(spec, prof, mid, d, wts, hi_) <= 0:
+                        hi = mid
+                    else:
+                        lo = mid
+                return hi
+            if best_e is None or x < best_e - 1e-4:
+                best, best_e = e, x
+            prev = e
+            e += 0.25
         return best

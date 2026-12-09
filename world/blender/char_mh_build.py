@@ -130,6 +130,31 @@ def _heat_weights(sk, V, faces):
     return W / W.sum(axis=1, keepdims=True)
 
 
+def _finger_weights(sk, Vc, used, W):
+    """Hand / finger-root / finger-tip weights per finger: bone heat sees one finger bone along the
+    middle finger and smears the index and little fingers across bones. Each finger vertex is split
+    by its own finger's knuckle (MCP) and middle joint (PIP), blended over a few millimetres."""
+    s = sk.H / 1.7
+    W = W.copy()
+    B = cr.BONE_ORDER.index
+    for side, S in (("l", "L"), ("r", "R")):
+        ih, i1, i2, it = B("hand_" + S), B("fingers_" + S), B("fingers2_" + S), B("thumb_" + S)
+        tot = W[:, ih] + W[:, i1] + W[:, i2]
+        cand = np.where((tot > 0.25) & (W[:, it] < 0.5))[0]
+        if len(cand) == 0:
+            continue
+        k, d, s1, s2 = mh.finger_of(Vc, side, used[cand])
+        on = d < 0.016 * s
+        a = mh._ramp(s1, -0.008 * s, 0.005 * s)
+        b = mh._ramp(s2, -0.004 * s, 0.004 * s)
+        t = tot[cand]
+        f2 = np.where(on, t * b, 0.0)
+        f1 = np.where(on, t * np.maximum(0.0, a - b), 0.0)
+        hd = t - f1 - f2
+        W[cand, i2], W[cand, i1], W[cand, ih] = f2, f1, hd
+    return W / W.sum(axis=1, keepdims=True)
+
+
 def _regions(sk, J, V, W, eye_mask):
     H = sk.H
     R = cr.R
@@ -137,7 +162,7 @@ def _regions(sk, J, V, W, eye_mask):
     eye_z = 0.5 * (J["l-eye"].z + J["r-eye"].z)
     eye_y = J["l-eye"].y
     head_c_y = J["head"].y
-    waist_z = 0.592 * H
+    waist_z = cr.WAIST_Z_H * H
     boot_z = J["l-ankle"].z + 0.045 * H
     reg = np.zeros(len(V), dtype=np.int64)
     for i, (p, b) in enumerate(zip(V, dom)):
@@ -152,7 +177,7 @@ def _regions(sk, J, V, W, eye_mask):
             r = R["hair"] if hair else R["skin_head"]
         elif b == "neck":
             r = R["neck"] if z > J["neck"].z + 0.018 * H / 1.7 else R["torso_upper"]
-        elif b.startswith(("hand_", "fingers_", "thumb_")):
+        elif b.startswith(("hand_", "fingers_", "fingers2_", "thumb_")):
             r = R["skin_hands"]
         elif b.startswith("forearm_"):
             s = b[-1]
@@ -191,12 +216,12 @@ def _clothe(sk, J, V, faces, reg, nb):
     N = _normals(V, faces)
     base = np.zeros(len(V))
     s = H / 1.7
-    off = {R["torso_upper"]: 0.011, R["sleeve_upper"]: 0.015, R["trousers"]: 0.015,
+    off = {R["torso_upper"]: 0.011, R["sleeve_upper"]: 0.015, R["trousers"]: 0.021,
            R["boots"]: 0.011, R["hair"]: 0.006}
     for r, o in off.items():
         base[reg == r] = o * s
     base = _smooth_scalar(base, nb, 4)
-    waist_z = 0.592 * H
+    waist_z = cr.WAIST_Z_H * H
     knees = {sd: J["%s-knee" % sd] for sd in "lr"}
     elbows = {sd: J["%s-elbow" % sd] for sd in "lr"}
     ank = J["l-ankle"].z
@@ -219,7 +244,7 @@ def _clothe(sk, J, V, faces, reg, nb):
         elif r == R["trousers"]:
             k = knees[sd]
             dk = abs(z - k.z)
-            extra[i] += 0.004 * s * math.sin(z / (0.011 * s)) * _bump(dk, 0.0, 0.07 * s)
+            extra[i] += 0.006 * s * math.sin(z / (0.011 * s)) * _bump(dk, 0.0, 0.08 * s)
             # break over the boot: fuller trouser leg low down
             extra[i] += 0.010 * s * _bump(z, ank + 0.07 * s, 0.07 * s)
             # waistband
@@ -249,6 +274,7 @@ def _base(sk):
     eye_mask[sorted({i for f in ef for i in f})] = True
     nb_all = _adjacency(len(V), bf + ef)
     W = _heat_weights(sk, V, bf)
+    W = _finger_weights(sk, Vc, np.array(used), W)
     hi = cr.BONE_ORDER.index("head")
     W[eye_mask] = 0.0
     W[eye_mask, hi] = 1.0
@@ -349,7 +375,12 @@ def _top4(Wf):
     return J.astype(np.int64), Wt
 
 
-def _pieces(sk, lod, Vbody, Fbody, head):
+CLEAR = {cr.PC["apron_long"]: 0.022, cr.PC["apron_half"]: 0.030, cr.PC["waistcoat"]: 0.017,
+         cr.PC["overall_bib"]: 0.015, cr.PC["jacket_hem"]: 0.014, cr.PC["cuff_roll"]: 0.012,
+         cr.PC["braces"]: 0.009}
+
+
+def _pieces(sk, lod, Vbody, Fbody, head, Wbody=None):
     """Procedural pieces moved onto this body by a cage transfer."""
     proc = cr.Body(sk, lod).arrays()
     P = proc["PIECE"]
@@ -368,8 +399,7 @@ def _pieces(sk, lod, Vbody, Fbody, head):
         kd.insert(c, k)
     kd.balance()
     newV = proc["V"].copy()
-    head_pcs = [cr.PC[k] for k in ("cap_flat", "cap_knit", "hat_bowler")]
-    sheets = {cr.PC[k] for k in ("apron_long", "apron_half", "overall_bib", "waistcoat")}
+    head_pcs = [cr.PC[k] for k in cr.HEAD_PIECES]
     # headwear: map the procedural head's bounds onto this head's (skin and hair above the neck)
     # (the cranium only: from the eyes up, so the jaw and neck do not stretch the fit)
     ph = proc["V"][(P == cr.PC["body"]) & np.isin(proc["REG"], [cr.R["skin_head"], cr.R["hair"]])]
@@ -410,16 +440,71 @@ def _pieces(sk, lod, Vbody, Fbody, head):
         q, n, _, _ = bvh.find_nearest(Vector(newV[i]))
         if q is not None:
             pv_ = Vector(newV[i])
-            clear = 0.015 if P[i] in sheets else 0.008
+            # clearances measured against posed penetration (check_workers.py --measure): an apron
+            # lies over the waistcoat's lower edge and both over the bending trunk; cuffs sit at
+            # the bent elbow; braces over the shirt
+            clear = CLEAR.get(int(P[i]), 0.010)
             h = (pv_ - q).dot(n)
             if h < clear:
                 newV[i] = np.array(pv_ + n * (clear - h))
+    # layering: where an apron and the waistcoat overlap (waistcoat_apron outfit), the apron lies
+    # over the waistcoat's lower edge, 6 mm outside it, measured along the body normal
+    wf = [f for f in np.asarray(Fp) if (P[f] == cr.PC["waistcoat"]).all()]
+    if wf:
+        wtree = BVHTree.FromPolygons([tuple(v) for v in newV], [tuple(int(k) for k in f) for f in wf])
+        for i in pv:
+            if P[i] not in (cr.PC["apron_half"], cr.PC["apron_long"]):
+                continue
+            v = Vector(newV[i])
+            qw, _, _, dw = wtree.find_nearest(v, 0.06)
+            if qw is None or abs(qw.z - v.z) > 0.02:
+                continue
+            qb, n, _, _ = bvh.find_nearest(v)
+            if qb is None:
+                continue
+            hw, ha = (qw - qb).dot(n), (v - qb).dot(n)
+            if ha < hw + 0.006:
+                newV[i] = np.array(v + n * (hw + 0.006 - ha))
+    # skin weights: a clothing vertex takes the weights of the body surface under it (barycentric on
+    # the nearest body triangle), so cloth and body deform alike and keep their clearance in every
+    # pose; the procedural weights of char_rig.Body disagreed with the MakeHuman bone-heat weights
+    # and let the trousers and shirt show through aprons and waistcoats (2026-12-09 runtime review).
+    # Headwear and moustache stay rigid on the head.
+    Jn, Wn = proc["J"].copy(), proc["W"].copy()
+    if Wbody is not None:
+        tris = np.asarray(Fbody)
+        for i in pv:
+            if P[i] in head_pcs or P[i] == cr.PC["moustache"]:
+                continue
+            q, _, fi, _ = bvh.find_nearest(Vector(newV[i]))
+            if q is None:
+                continue
+            a, b, c = (Vector(Vbody[j]) for j in tris[fi])
+            bc = _bary(q, a, b, c)
+            w = bc[0] * Wbody[tris[fi][0]] + bc[1] * Wbody[tris[fi][1]] + bc[2] * Wbody[tris[fi][2]]
+            jj = np.argsort(-w)[:4]
+            ww = w[jj] / max(w[jj].sum(), 1e-9)
+            Jn[i], Wn[i] = jj, ww
     remap = -np.ones(len(newV), dtype=np.int64)
     remap[pv] = np.arange(len(pv))
     F = remap[Fp]
     V = newV[pv]
-    return dict(V=V, F=F, N=cr.vertex_normals(V, F), J=proc["J"][pv], W=proc["W"][pv],
+    return dict(V=V, F=F, N=cr.vertex_normals(V, F), J=Jn[pv], W=Wn[pv],
                 REG=proc["REG"][pv], PIECE=P[pv])
+
+
+def _bary(p, a, b, c):
+    v0, v1, v2 = b - a, c - a, p - a
+    d00, d01, d11 = v0.dot(v0), v0.dot(v1), v1.dot(v1)
+    d20, d21 = v2.dot(v0), v2.dot(v1)
+    den = d00 * d11 - d01 * d01
+    if abs(den) < 1e-18:
+        return (1.0, 0.0, 0.0)
+    v = (d11 * d20 - d01 * d21) / den
+    w = (d00 * d21 - d01 * d20) / den
+    u = 1.0 - v - w
+    bc = np.clip(np.array([u, v, w]), 0.0, 1.0)
+    return bc / max(bc.sum(), 1e-12)
 
 
 def _band(bvh, kd, Wsrc, Jsrc, centre, z0, z1, reach, out0, out1, region, n):
@@ -465,12 +550,12 @@ def _bands(sk, J, V, F, Jb, Wb, lod):
     R = cr.R
     out = []
     zc = J["neck"].z + 0.018 * s
-    out.append(_band(bvh, kd, Wb, Jb, (0.0, J["neck"].y), zc - 0.010 * s, zc + 0.008 * s, 0.14, 0.004, 0.003,
+    out.append(_band(bvh, kd, Wb, Jb, (0.0, J["neck"].y), zc - 0.010 * s, zc + 0.008 * s, 0.14, 0.006, 0.005,
                      R["torso_upper"], n))
-    wz = 0.592 * sk.H
+    wz = cr.WAIST_Z_H * sk.H
     ring = V[np.abs(V[:, 2] - wz) < 0.01]
     cy = 0.5 * (ring[:, 1].min() + ring[:, 1].max()) if len(ring) else 0.0
-    out.append(_band(bvh, kd, Wb, Jb, (0.0, cy), wz - 0.018 * s, wz + 0.004 * s, 0.35, 0.006, 0.005,
+    out.append(_band(bvh, kd, Wb, Jb, (0.0, cy), wz - 0.018 * s, wz + 0.004 * s, 0.35, 0.008, 0.007,
                      R["trousers"], n + 4))
     if lod < 2:
         bz = J["l-ankle"].z + 0.045 * sk.H
@@ -532,22 +617,26 @@ def body_arrays(sk, lod):
     hm = np.isin(b["reg"], [cr.R["skin_head"], cr.R["hair"]]) & (b["V"][:, 2] > eye_z)
     head = dict(lo=b["V"][hm].min(axis=0), hi=b["V"][hm].max(axis=0), mouth=b["J"]["mouth"], eye_z=eye_z,
                 crown_depth=b["V"][hm][:, 2].max() - eye_z)
-    pcs = _pieces(sk, lod, tmp_V, np.array(tris), head)
+    pcs = _pieces(sk, lod, tmp_V, np.array(tris), head, Wbody=b["W"])
     band_tris = {0: 2 * (20 + 24 + 2 * 14), 1: 2 * (12 + 16 + 2 * 8), 2: 2 * (8 + 12)}[lod]
     target = BUDGET[lod] - len(pcs["F"]) - band_tris   # every piece counts: hidden ones are still drawn (masked)
     V, N, tris, treg, Wf = _decimated(sk, lod, target)
     V, N, F, Wf, REG = _split(V, N, tris, treg, Wf)
     Jb, Wb = _top4(Wf)
-    parts = [dict(V=V, F=F, N=N, J=Jb, W=Wb, REG=REG, PIECE=np.full(len(V), cr.PC["body"], dtype=np.int64))]
-    parts += _bands(sk, b["J"], V, F, Jb, Wb, lod)
-    parts.append(pcs)
-    out = {k: [] for k in ("V", "F", "N", "J", "W", "REG", "PIECE")}
+    parts = [dict(V=V, F=F, N=N, J=Jb, W=Wb, REG=REG, PIECE=np.full(len(V), cr.PC["body"], dtype=np.int64),
+                  LAYER=np.zeros(len(V), dtype=np.int64))]
+    for bd in _bands(sk, b["J"], V, F, Jb, Wb, lod):
+        parts.append(dict(bd, LAYER=np.ones(len(bd["V"]), dtype=np.int64)))
+    parts.append(dict(pcs, LAYER=np.full(len(pcs["V"]), 2, dtype=np.int64)))
+    out = {k: [] for k in ("V", "F", "N", "J", "W", "REG", "PIECE", "LAYER")}
     off = 0
     for p in parts:
         for k in out:
             out[k].append(p[k] + off if k == "F" else p[k])
         off += len(p["V"])
     out = {k: np.concatenate(v) for k, v in out.items()}
+    if lod == 2:
+        out = cr.far_skin(out)   # the far crowd skins with the first FAR_JOINTS joints only
     out["AO"] = _ao(out["V"], out["N"], out["F"], rays=12 if lod < 2 else 6)
     _LOD[key] = out
     return out

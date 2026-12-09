@@ -56,32 +56,36 @@ def _filter_lean(vals, fps, loop):
 
 
 def sample(sk, solver, clip, fps):
-    """Pose dicts (bone -> armature-space Matrix) for every frame, plus prop visibility."""
+    """Pose dicts (bone -> armature-space Matrix) for every frame, plus prop visibility.
+
+    Posture comes from the stance search of char_rig.Solver.effort(): per frame the least effort
+    on the clip's posture path (natural lean, then knees and a step in, then more lean, then a
+    straighter arm, then a deeper lean only as a last resort) that brings every working hand within
+    a bent-elbow reach; the effort is filtered over time like a body that settles, not a puppet."""
     ts = frame_times(clip, fps)
-    specs = [clip.fn(t) for t in ts]
-    need = [solver.needed_lean(s) for s in specs]
-    lean = _filter_lean(need, fps, clip.loop)
-    # hips into the work where the stoop alone does not reach (filtered like the stoop)
-    shifts = [solver.reach_shift(s, float(l)) for s, l in zip(specs, lean)]
-    mag = _filter_lean([v.length for v in shifts], fps, clip.loop)
-    # direction from the nearest frame (either side) that needed a shift: a man turning round
-    # must not carry a forward shift into a reach behind him
-    nz = [i for i, v in enumerate(shifts) if v.length > 1e-6]
-    dirs = [shifts[min(nz, key=lambda j: abs(j - i))].normalized() if nz else None for i in range(len(shifts))]
-    first = dirs[0] if nz else None
-    if first is not None:
-        out = []
-        for s, d, m in zip(specs, dirs, mag):
-            if m > 1e-5:
-                s = dict(s)
-                s["pelvis"] = tuple(Vector(s.get("pelvis", (0, 0, 0))) + d * float(m))
-            out.append(s)
-        specs = out
+    prof = cr.posture_profile(clip.posture, sk)
+    specs = [cr.apply_variant(clip.fn(t), sk, clip) for t in ts]
+    if prof is None:
+        lean = np.array([float(s.get("lean", 0.0)) for s in specs])
+        work = specs
+    else:
+        need = [solver.effort(s, prof) for s in specs]
+        eff = _filter_lean(need, fps, clip.loop)
+        # direction of the step: from the nearest frame (either side) whose hands are at work, so a
+        # man turning round does not carry a forward step into a reach behind him
+        dirs = [solver.work_dir(s) for s in specs]
+        nz = [i for i, d in enumerate(dirs) if d is not None]
+        work, lean = [], []
+        for i, (s, e) in enumerate(zip(specs, eff)):
+            d = dirs[i] if dirs[i] is not None else (dirs[min(nz, key=lambda j: abs(j - i))] if nz else None)
+            s2, ln, _ = solver.stance(s, prof, float(e), d)
+            work.append(s2)
+            lean.append(ln)
+        lean = np.array(lean)
     poses, vis = [], []
-    for s, l in zip(specs, lean):
+    for s, l in zip(work, lean):
         poses.append(solver.solve(s, lean=float(l)))
         vis.append(bool(s.get("prop_visible", clip.prop is not None)))
-    reach = solver.reach
     return ts, poses, vis, lean
 
 
@@ -318,5 +322,6 @@ def bone_rows(sk, poses):
     for P in poses:
         S = cr.skin_matrices(sk, P)
         Sg = np.einsum("ij,bjk,kl->bil", C4, S, C4.T)
-        rows.append(Sg[:, :3, :].reshape(len(cr.BONE_ORDER), 3, 4).reshape(-1, 4))
+        # only the joints the far mesh is skinned to (char_rig.FAR_JOINTS, prop included)
+        rows.append(Sg[:cr.FAR_JOINTS, :3, :].reshape(cr.FAR_JOINTS, 3, 4).reshape(-1, 4))
     return np.stack(rows).astype(np.float16)
