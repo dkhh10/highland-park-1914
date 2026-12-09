@@ -176,14 +176,16 @@ const L: Record<string, (...a: any[]) => N> = { attribute, float, int, ivec2, mi
 const posL = positionLocal as N;
 const norL = normalLocal as N;
 
-function lookNodes(look: THREE.DataTexture, row: N): { colour: N; shown: N } {
+function lookNodes(look: THREE.DataTexture, row: N, packedWear: boolean): { colour: N; shown: N } {
   const r = L.int(row);
   // Per vertex, then interpolated: a per-fragment floor(uv.x * 16) across a triangle spanning two
   // regions (neck 12 -> skin_head 0) walks through every region in between (dark rings).
   const region = L.int(L.uv().x.mul(N_REGIONS).floor());
   // Wear and grime per vertex (crowd builder, char_mh_build.py _wear: COLOR_0.a, 1 = clean down
-  // to 0.55) multiplies the region colour, near and far alike.
-  const wear = L.attribute("color", "vec4").w;
+  // to 0.55) multiplies the region colour, near and far alike. The far crowd carries it in uv1.x
+  // (makeFar): a ninth vertex buffer (colour + instance matrix + anim) exceeds the 8 that WebGPU
+  // guarantees (mobile devices: pipeline creation fails).
+  const wear = packedWear ? L.uv(1).x : L.attribute("color", "vec4").w;
   const colour = L.vertexStage(L.textureLoad(look, L.ivec2(region, r)).rgb.mul(wear));
   const piece = L.int(L.uv(1).y.add(0.5));
   const shown = L.textureLoad(look, L.ivec2(piece.add(N_REGIONS), r)).r;
@@ -215,7 +217,7 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.roughness = 0.88;
     this.metalness = 0;
     this.animNode = L.instancedDynamicBufferAttribute(anim, "vec4");
-    const { colour, shown } = lookNodes(look, this.animNode.w);
+    const { colour, shown } = lookNodes(look, this.animNode.w, true);
     this.colorNode = colour;
     this.aoNode = bakedAO();
     this.shownNode = shown;
@@ -261,7 +263,7 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     super();
     this.roughness = 0.85;
     this.metalness = 0;
-    const { colour, shown } = lookNodes(look, this.row);
+    const { colour, shown } = lookNodes(look, this.row, false);
     this.colorNode = colour;
     this.aoNode = bakedAO();
     this.shown = shown;
@@ -494,9 +496,21 @@ export class Crowd {
 
   private makeFar(id: string, src: THREE.BufferGeometry, bones: THREE.DataTexture, mirrored: boolean): FarSet {
     const g = new THREE.BufferGeometry();
-    for (const k of ["position", "normal", "uv", "uv1", "color", "skinIndex", "skinWeight"]) {
+    for (const k of ["position", "normal", "uv", "uv1", "skinIndex", "skinWeight"]) {
       const a = src.getAttribute(k);
       if (a) g.setAttribute(k, a);
+    }
+    // uv1 = (wear = COLOR_0.a, piece): the wear rides in uv1.x (unused by the look), keeping the far
+    // crowd at 8 vertex buffers with the instance matrix and the anim attribute.
+    const col = src.getAttribute("color");
+    const u1 = src.getAttribute("uv1");
+    if (u1) {
+      const packed = new Float32Array(u1.count * 2);
+      for (let i = 0; i < u1.count; i++) {
+        packed[i * 2] = col && col.itemSize >= 4 ? col.getW(i) : 1;
+        packed[i * 2 + 1] = u1.getY(i);
+      }
+      g.setAttribute("uv1", new THREE.BufferAttribute(packed, 2));
     }
     const idx = src.getIndex();
     if (idx) {
