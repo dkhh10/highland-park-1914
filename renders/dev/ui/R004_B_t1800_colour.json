@@ -53,10 +53,10 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 70.64709473342344,
+    "exposure": 78.18680011451849,
     "key": {
-      "colour": 0.0008492918247579931,
-      "ortho": 0.0006733064034570964,
+      "colour": 0.0007673929603477737,
+      "ortho": 0.0006266698562075163,
       "readbacks": 14,
       "samples": 704
     },
@@ -154,28 +154,28 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 306,
-        "bytes": 3282868
+        "ms": 318,
+        "bytes": 2737404
       },
       {
         "body": "b2",
-        "ms": 191,
-        "bytes": 3239380
+        "ms": 168,
+        "bytes": 2703984
       },
       {
         "body": "b5",
-        "ms": 699,
-        "bytes": 3268420
+        "ms": 1320,
+        "bytes": 2714904
       },
       {
         "body": "b3",
-        "ms": 220,
-        "bytes": 3293952
+        "ms": 85,
+        "bytes": 2711388
       },
       {
         "body": "b4",
-        "ms": 36,
-        "bytes": 3304320
+        "ms": 32,
+        "bytes": 2744948
       }
     ]
   },
@@ -198,9 +198,9 @@
       "mat.env.roofing": "mat.env.roofing",
       "mat.env.deck_paint": "mat.env.deck_paint",
       "mat.env.glass_wired": "mat.env.glass_wired",
-      "mat.env.paint_white": "mat.env.paint_white",
       "mat.mach.steel_shaft": "mat.env.shaft_steel",
       "mat.mach.iron_cast": "mat.mach.cast_iron",
+      "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
@@ -229,16 +229,15 @@
     "clampedAlbedo": [
       "torso_upper #d6cdb5 (linear lum 0.613)",
       "sleeve_upper #d6cdb5 (linear lum 0.613)",
-      "torso_upper #dcd8cc (linear lum 0.687)",
-      "sleeve_upper #dcd8cc (linear lum 0.687)",
       "apron #e6e1d4 (linear lum 0.754)",
       "apron #d9d2bf (linear lum 0.646)",
       "torso_upper #cfccc2 (linear lum 0.603)",
       "sleeve_upper #cfccc2 (linear lum 0.603)",
-      "forearm_lower #d6cdb5 (linear lum 0.613)"
+      "torso_upper #dcd8cc (linear lum 0.687)",
+      "sleeve_upper #dcd8cc (linear lum 0.687)"
     ]
   },
-  "pngSha256": "6e4bb58c6abe5819c636f2af82945bb0df766703ce20b3b2ea101f9094a2ba42",
+  "pngSha256": "0b72eb26c14049bc3276b5b379caae2060371a7b1c8e0c940fc910e78ec02dc6",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

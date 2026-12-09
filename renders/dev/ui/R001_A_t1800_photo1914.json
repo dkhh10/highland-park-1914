@@ -53,11 +53,11 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 55.35593305228956,
+    "exposure": 57.07520853583621,
     "key": {
-      "colour": 0.001016955758686841,
-      "ortho": 0.0008580832691435479,
-      "readbacks": 13,
+      "colour": 0.000986950089686522,
+      "ortho": 0.0008322352422098614,
+      "readbacks": 11,
       "samples": 704
     },
     "settled": true,
@@ -159,28 +159,28 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 404,
-        "bytes": 3282868
+        "ms": 422,
+        "bytes": 2737404
       },
       {
         "body": "b2",
-        "ms": 226,
-        "bytes": 3239380
+        "ms": 232,
+        "bytes": 2703984
       },
       {
         "body": "b5",
-        "ms": 761,
-        "bytes": 3268420
+        "ms": 82,
+        "bytes": 2714904
       },
       {
         "body": "b3",
-        "ms": 243,
-        "bytes": 3293952
+        "ms": 821,
+        "bytes": 2711388
       },
       {
         "body": "b4",
-        "ms": 63,
-        "bytes": 3304320
+        "ms": 132,
+        "bytes": 2744948
       }
     ]
   },
@@ -202,25 +202,25 @@
       "mat.env.roofing": "mat.env.roofing",
       "mat.env.deck_paint": "mat.env.deck_paint",
       "mat.env.glass_wired": "mat.env.glass_wired",
-      "mat.env.paint_white": "mat.env.paint_white",
-      "mat.mach.iron_cast": "mat.mach.cast_iron",
       "mat.mach.steel_shaft": "mat.env.shaft_steel",
+      "mat.mach.iron_cast": "mat.mach.cast_iron",
+      "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
       "mat.mach.belt_leather": "mat.env.belt_leather",
       "mat.env.canvas": "mat.env.canvas",
       "mat.env.interior_dark": "mat.env.interior_dark",
-      "mat.cast_iron_machined": "mat.mach.machined_steel",
-      "mat.steel_machined": "mat.mach.machined_steel",
-      "mat.hole_dark": "mat.hole_dark",
       "mat.pipe_painted": "mat.mach.painted_pipe",
+      "mat.steel_machined": "mat.mach.machined_steel",
       "mat.cast_iron": "mat.mach.cast_iron",
       "mat.steel_rolled": "mat.mach.sheet_steel",
-      "mat.wood_oiled": "mat.mach.oiled_wood",
+      "mat.cast_iron_machined": "mat.mach.machined_steel",
+      "mat.hole_dark": "mat.hole_dark",
       "mat.parts_bulk": "mat.mach.machined_steel",
       "mat.brass": "mat.mach.brass",
       "mat.sheet_steel": "mat.mach.sheet_steel",
+      "mat.wood_oiled": "mat.mach.oiled_wood",
       "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.mach.painted_pipe": "mat.mach.painted_pipe",
@@ -230,19 +230,18 @@
     },
     "unbound": [],
     "clampedAlbedo": [
-      "apron #e6e1d4 (linear lum 0.754)",
       "torso_upper #cfccc2 (linear lum 0.603)",
       "sleeve_upper #cfccc2 (linear lum 0.603)",
+      "apron #e6e1d4 (linear lum 0.754)",
       "apron #d9d2bf (linear lum 0.646)",
       "torso_upper #d6cdb5 (linear lum 0.613)",
       "sleeve_upper #d6cdb5 (linear lum 0.613)",
       "torso_upper #dcd8cc (linear lum 0.687)",
       "sleeve_upper #dcd8cc (linear lum 0.687)",
-      "forearm_lower #cfccc2 (linear lum 0.603)",
-      "forearm_lower #d6cdb5 (linear lum 0.613)"
+      "forearm_lower #cfccc2 (linear lum 0.603)"
     ]
   },
-  "pngSha256": "94276611fa68fe3a058cb3a7b32c5686cde7fb5fd4ca5e65e4298ebdfa2590e5",
+  "pngSha256": "eca83ca1bfb648f4974016aa7cafff09d72eb34dc4c1bf5f0ed1dd633a3975d4",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

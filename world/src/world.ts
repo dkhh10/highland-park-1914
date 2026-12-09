@@ -19,7 +19,7 @@ import { pointAlong, stageFor, type LineGeometry, type StationGeom, type Transpo
 import { loadAsset, MANIFEST, piecesAt, setMaterialBinder, type LoadedAsset } from "./assets";
 import { AssetInstances, CulledInstances, inShadowRegion } from "./instancing";
 import { SHADOW_ONLY_LAYER } from "./lit/lit";
-import { buildDressing, buildEnv, type DressingResult, type EnvResult } from "./envBuild";
+import { buildDressing, buildEnv, envInstanceMatrices, type DressingResult, type EnvResult } from "./envBuild";
 import { tierSettings, type Tier, type TierSettings } from "./renderer";
 import { PostPass } from "./photo1914";
 import { sceneLinearForDisplay } from "./photo1914.constants";
@@ -1176,8 +1176,11 @@ export class World {
    * the rest of the environment with the probes; machinery, units, men, dressing, haze, lamp
    * lights, key light, flash and GTAO off. false restores the normal view.
    */
-  lightTest(o: { bakedOnly: boolean; white?: boolean }): void {
+  lightTest(o: { bakedOnly: boolean; white?: boolean; rectIds?: boolean; bakedL?: boolean; atlasUV?: boolean; preview?: boolean }): void {
     this.lit.uDebugWhite.value = o.white ? 1 : 0;
+    // Debug outputs (lit.ts rectDebugOutput), drawn unmapped: rect codes or the decoded baked light.
+    this.lit.uDebugRect.value = o.rectIds ? 1 : o.bakedL ? 2 : o.atlasUV ? 3 : o.preview ? 4 : 0;
+    this.post.setRaw(!!(o.rectIds || o.bakedL || o.atlasUV));
     if (this.post.frozen) this.post.remeasure();
     if (o.bakedOnly === this.bakedOnly) return;
     this.bakedOnly = o.bakedOnly;
@@ -1236,6 +1239,63 @@ export class World {
       return { screen, visible: !!h && Math.abs(h.distance - d) < 0.03, material: h ? name(h) : null, distance: h ? h.distance : null, instAtlasUV };
     });
   }
+
+  /**
+   * Test hook (scorer/ui/rect_debug.ts): for a grid of screen fractions, the instanced env
+   * surface a CPU ray hits and two instance-atlas rects for it, as top-left texels (x, y):
+   * `attr`, the lightmapST the runtime holds for that drawn instance (what the GPU should
+   * sample), and `bake`, the rect the bake wrote for the same object, found independently of
+   * the runtime's ordering: the instance of expandEnvInstances() whose transform equals the
+   * drawn one, looked up in the lightmap JSON by its instance key (lightmap.ts).
+   */
+  rectProbe(o: { grid: [number, number] }): { screen: [number, number]; asset: string | null; lod: number | null; attr: [number, number] | null; bake: [number, number] | null; bakeIndex: number | null; matchErr: number | null }[] {
+    const cam = this.rig.camera;
+    cam.updateMatrixWorld();
+    const [W, H] = LIGHTMAP_META.atlases.inst.px;
+    const roots = [this.roots.env].filter((r) => r.visible);
+    const out: ReturnType<World["rectProbe"]> = [];
+    const m = new THREE.Matrix4();
+    this.rectRef ??= envInstanceMatrices();
+    for (let j = 0; j < o.grid[1]; j++)
+      for (let i = 0; i < o.grid[0]; i++) {
+        const f: [number, number] = [(i + 0.5) / o.grid[0], (j + 0.5) / o.grid[1]];
+        this.raycaster.setFromCamera(new THREE.Vector2(f[0] * 2 - 1, 1 - f[1] * 2), cam);
+        const h = this.raycaster.intersectObjects(roots, true).find((x) => {
+          for (let p: THREE.Object3D | null = x.object; p; p = p.parent) if (!p.visible) return false;
+          return true;
+        });
+        const rec = { screen: f, asset: null, lod: null, attr: null, bake: null, bakeIndex: null, matchErr: null } as ReturnType<World["rectProbe"]>[number];
+        out.push(rec);
+        const mesh = h?.object as THREE.InstancedMesh | undefined;
+        const st = mesh?.geometry.getAttribute("lightmapST") as THREE.BufferAttribute | undefined;
+        if (!h || h.instanceId === undefined || !st) continue;
+        const nm = /^env\.(.+)@lod(\d)\|/.exec(mesh!.name);
+        if (!nm) continue;
+        rec.asset = nm[1];
+        rec.lod = Number(nm[2]);
+        rec.attr = [Math.round(st.getZ(h.instanceId) * W), Math.round(st.getW(h.instanceId) * H)];
+        (mesh!.userData.instances as AssetInstances).matrixAt(h.instanceId, m);
+        const list = this.rectRef[rec.asset] ?? [];
+        let best = -1;
+        let bestErr = Infinity;
+        list.forEach((mm, k) => {
+          let e = 0;
+          for (let q = 0; q < 16; q++) e = Math.max(e, Math.abs(mm.elements[q] - m.elements[q]));
+          if (e < bestErr) {
+            bestErr = e;
+            best = k;
+          }
+        });
+        const stB = LIGHTMAP_META.instances[rec.asset]?.lightmapST[best];
+        if (best >= 0 && stB) {
+          rec.bakeIndex = best;
+          rec.matchErr = +bestErr.toExponential(2);
+          rec.bake = [Math.round(stB[2] * W), Math.round(stB[3] * H)];
+        }
+      }
+    return out;
+  }
+  private rectRef: Record<string, THREE.Matrix4[]> | null = null;
 
   /**
    * Test hook (scorer/ui/check_photo.ts): a fixed exposure instead of the key, grain on or off,

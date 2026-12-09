@@ -52,15 +52,16 @@
 
 import * as THREE from "three/webgpu";
 import {
-  Fn, abs, attribute, cameraPosition, clamp, exp, float, fog, fwidth, length, max, min, mix, normalMap, normalWorld, positionWorld,
-  pow, reflectVector, roughness as roughnessProp, select, smoothstep, texture, texture3D, uniform, uv, vec2, vec3, vec4, dot,
+  Fn, abs, attribute, cameraPosition, clamp, exp, float, floor, fog, fract, fwidth, log2, length, max, min, mix, mod, normalMap, normalWorld, normalWorldGeometry, output, positionWorld,
+  pow, reflectVector, round, roughness as roughnessProp, select, smoothstep, texture, texture3D, uniform, uv, vec2, vec3, vec4, dot,
 } from "three/tsl";
 import libraryRaw from "../../materials/library.json";
 import { MANIFEST } from "../assets";
 import lightmapRaw from "../../../assets/light/shop_se.lightmap.json";
 import probesRaw from "../../../assets/light/shop_se.probes.json";
 import lightingRaw from "../../lighting/shop_se.json";
-import { loadLibrary, resolveMaterial, srgbToLinear, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
+import { swapTextureImage } from "./textureSwap";
+import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
 import { planarFloorUVTransform, validateLightmapMeta, type LightmapMeta } from "../lighting/lightmap";
 import { sampleAmbientCube, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
 import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
@@ -72,6 +73,12 @@ import { photoConstants } from "../photo1914.constants";
 type N = any; // TSL node (the typings of three/tsl are too narrow for chained swizzles here)
 
 const FT = 0.3048;
+
+/** UV of a tiled slot texture, aligned with the Blender material (library.ts tiledUVTransform). */
+function tiledUV(uvScale: number): N {
+  const [su, sv, ou, ov] = tiledUVTransform(uvScale);
+  return uv().mul(vec2(su, sv)).add(vec2(ou, ov));
+}
 export type LitMode = "probe" | "inst" | "floor";
 export type LitTier = "high" | "medium" | "low";
 
@@ -145,6 +152,8 @@ interface BitmapOpts {
 /** Textures still being fetched and decoded (the render entry waits for 0). */
 export const pendingTextures = { n: 0 };
 
+export { swapTextureImage } from "./textureSwap";
+
 function loadBitmapTexture(url: string, o: BitmapOpts, onError: (m: string) => void, into?: THREE.Texture, onLoad?: () => void): THREE.Texture {
   const t = into ?? new THREE.Texture();
   t.flipY = false; // orientation is fixed at decode time (imageOrientation), the same on both backends
@@ -167,10 +176,7 @@ function loadBitmapTexture(url: string, o: BitmapOpts, onError: (m: string) => v
       return createImageBitmap(blob, { imageOrientation: o.flip ? "flipY" : "none", premultiplyAlpha: "none", colorSpaceConversion: "none", resizeWidth: w, resizeHeight: h, resizeQuality: "high" });
     })
     .then((bmp) => {
-      const old = t.image as ImageBitmap | null;
-      t.image = bmp;
-      t.needsUpdate = true;
-      if (old && typeof (old as ImageBitmap).close === "function") (old as ImageBitmap).close();
+      swapTextureImage(t, bmp);
       onLoad?.();
     })
     .catch((e: Error) => onError(`texture ${url}: ${e.message}`))
@@ -273,6 +279,17 @@ export class Lighting {
   debugBakedOnly = false;
   /** Test: 1 = every library slot drawn with albedo 1 (the picture is then the decoded light itself). */
   readonly uDebugWhite = uniform(0);
+  /**
+   * Test (World.lightTest rectIds): 1 = every bound material outputs the instance-atlas rect it
+   * samples instead of its colour: rgb = (x mod 256, y mod 256, x / 256 + 16 (y / 256)) / 255 with
+   * (x, y) the rect's top-left texel (lightmapST.zw x atlas px); black on surfaces without a
+   * per-instance rect. Decoded by rectCodeDecode() (scorer/ui/rect_debug.ts).
+   */
+  readonly uDebugRect = uniform(0);
+  /** Decoded baked light per material (debug output 2). */
+  private readonly debugL = new WeakMap<THREE.Material, N>();
+  /** Instance-atlas UV per material (debug output 3). */
+  private readonly debugUV = new WeakMap<THREE.Material, N>();
   /** Visitor's flash toggle in the 1914 photo mode (shop_se.json flash.photoMode.default). */
   photoFlash = FLASH.photoModeOn;
   /** 1 once an atlas's texture (low or full resolution) has arrived; until then its faces take the probes. */
@@ -551,9 +568,56 @@ export class Lighting {
       this.report.bound[src.name] = r.kind === "slot" ? r.slot.id : r.name;
       m = r.kind === "factor" ? this.fromFactor(r) : this.fromSlot(r, mode, src);
     }
+    this.rectDebugOutput(m, mode === "inst" && m.userData.hpLightmapped === true);
     m.name = src.name;
     this.cache.set(key, m);
     return m;
+  }
+
+  /**
+   * Debug outputs (uDebugRect): 1 = the rect code of the per-instance lightmapST (black without
+   * one); 2 = the decoded baked light L of the fragment (rgb = (L / range)^2.2 x range of the atlas
+   * it samples, before any shading) as Rec.709 luminance, log-encoded in 16 bits:
+   * t = (log2 Y + 20) / 24, r = floor(255 t) / 255, g = floor(255 fract(255 t)) / 255, b = 1
+   * (b = 0: no baked light). Decoded by bakedLDecode() (scorer/ui/fixed_points.ts). 3 = the
+   * instance-atlas texel (x, y) the fragment samples, coded as in 1. 4 = the Blender baked
+   * preview's shading (light_pass.py preview_baked), drawn through the normal post chain.
+   */
+  private rectDebugOutput(m: THREE.Material, inst: boolean): void {
+    const nm = m as THREE.NodeMaterial;
+    if (!nm.isNodeMaterial) return;
+    let code: N = vec3(0);
+    if (inst) {
+      const st = attribute("lightmapST", "vec4");
+      const [W, H] = LIGHTMAP_META.atlases.inst.px;
+      const x = round(st.z.mul(W));
+      const y = round(st.w.mul(H));
+      code = vec3(mod(x, 256), mod(y, 256), floor(x.div(256)).add(floor(y.div(256)).mul(16))).div(255);
+    }
+    const L = this.debugL.get(m);
+    let lcode: N = vec3(0);
+    if (L) {
+      const t = clamp(log2(max(dot(L, vec3(0.2126, 0.7152, 0.0722)), 1e-6)).add(20).div(24), 0, 1).mul(255);
+      lcode = vec3(floor(t).div(255), floor(fract(t).mul(255)).div(255), 1);
+    }
+    const auv = this.debugUV.get(m);
+    let ucode: N = vec3(0);
+    if (auv) {
+      const [W, H] = LIGHTMAP_META.atlases.inst.px;
+      const x = clamp(floor(auv.x.mul(W)), 0, W - 1);
+      const y = clamp(floor(auv.y.mul(H)), 0, H - 1);
+      ucode = vec3(mod(x, 256), mod(y, 256), floor(x.div(256)).add(floor(y.div(256)).mul(16))).div(255);
+    }
+    // 4: light_pass.py preview_baked: emission = final albedo x decoded baked light (no specular,
+    // metalness ignored); surfaces without baked light take the probe cube along the normal.
+    const std = nm as THREE.MeshStandardNodeMaterial;
+    const albedo: N = std.isMeshStandardNodeMaterial ? (std.colorNode ?? vec3(std.color.r, std.color.g, std.color.b)) : null;
+    let prev: N = output;
+    if (albedo) {
+      const E = L ?? this.probeCube(positionWorld, normalWorld).mul(this.uProbeGain);
+      prev = vec4(vec3(albedo).mul(E), 1);
+    }
+    nm.outputNode = select(this.uDebugRect.equal(1), vec4(code, 1), select(this.uDebugRect.equal(2), vec4(lcode, 1), select(this.uDebugRect.equal(3), vec4(ucode, 1), select(this.uDebugRect.equal(4), prev, output))));
   }
 
   private fromAuthored(s: THREE.MeshStandardMaterial): THREE.Material {
@@ -606,7 +670,7 @@ export class Lighting {
     const m = new THREE.MeshBasicNodeMaterial();
     // The albedo map carries tint, wire and dirt; normalised by the clean tint so its mean
     // transmission stays the slot's figure where the pane is clean.
-    const map = texture(t.albedo, uv().mul(r.uvScale)).rgb.div(tintLum);
+    const map = texture(t.albedo, tiledUV(r.uvScale)).rgb.div(tintLum);
     m.colorNode = map.mul(vec3(...sky.color_linear)).mul(T * eOverPi);
     m.side = THREE.DoubleSide;
     m.userData.glass = true;
@@ -620,7 +684,7 @@ export class Lighting {
     const G = this.grime;
     const m = new BakedMaterial();
     m.side = s.doubleSided ? THREE.DoubleSide : src.side;
-    const uvT = uv().mul(r.uvScale);
+    const uvT = tiledUV(r.uvScale);
     let albedo: N = texture(t.albedo, uvT).rgb.mul(vec3(...r.tint));
     const orm = texture(t.orm, uvT);
     let rough: N = orm.g.add(r.roughnessAdd);
@@ -649,13 +713,17 @@ export class Lighting {
       const d = this.decode(this.lm.inst, LIGHTMAP_META.atlases.inst.range, lmUV);
       const probe = this.probeCube(positionWorld, normalWorld).mul(this.uProbeGain);
       m.bakedIrradiance = mix(probe, d.L, this.uLm.inst).mul(Math.PI);
+      this.debugL.set(m, d.L);
+      this.debugUV.set(m, lmUV);
       bakedAO = mix(float(1), d.ao, this.uLm.inst);
       m.userData.hpLightmapped = true;
     } else if (mode === "floor") {
       const d = this.decode(this.lm.floor, LIGHTMAP_META.atlases.floor.range, this.floorUV());
       // Floor faces (horizontal, at floor level) take the planar floor map; the other shell faces
       // the shell atlas when the bake has a usable one, else the probes.
-      isFloorFrag = select(normalWorld.y.greaterThan(0.7).and(abs(h).lessThan(0.15)), float(1), float(0));
+      // Geometric normal: inside a material three's normalWorld is the normal-mapped one, and at
+      // plank gaps it tips below 0.7, so those fragments lost the floor map (a dotted seam).
+      isFloorFrag = select(normalWorldGeometry.y.greaterThan(0.7).and(abs(h).lessThan(0.15)), float(1), float(0));
       let other: N = this.probeCube(positionWorld, normalWorld).mul(this.uProbeGain);
       let otherAO: N = float(1);
       if (this.shellBaked) {
@@ -668,6 +736,7 @@ export class Lighting {
       // baked irradiance x lineAO and AO grime from min(bakedAO, lineAO); 1 outside.
       const la = this.lineAOTerm().mul(onFloor).add(float(1).sub(onFloor));
       m.bakedIrradiance = mix(other, d.L, onFloor).mul(la).mul(Math.PI);
+      this.debugL.set(m, mix(other, d.L, onFloor));
       bakedAO = min(mix(otherAO, d.ao, onFloor), la);
       m.userData.hpLightmapped = true;
     }
@@ -695,7 +764,9 @@ export class Lighting {
       // Edge wear (library.json grimeModel.edgeWear): the bevel-normal distance of the Blender
       // reference approximated from screen-space derivatives: normal change per metre x the
       // bevel radius. Cavity darkening is left to GTAO (high tier).
-      const curv = length(fwidth(normalWorld)).div(max(length(fwidth(positionWorld)), 1e-5));
+      // Geometric normal (the Blender bevel measures the mesh): the normal-mapped normalWorld turned
+      // texture grain into "edges" (white stipple on oiled wood and cast iron).
+      const curv = length(fwidth(normalWorldGeometry)).div(max(length(fwidth(positionWorld)), 1e-5));
       const edge = smoothstep(EDGE.edgeFrom, EDGE.edgeTo, curv.mul(EDGE.bevelRadius_m));
       const metal = s.recipe === "metal" || s.recipe === "castIron";
       albedo = mix(albedo, vec3(...(metal ? EDGE.target.metal : EDGE.target.other)), edge.mul(metal ? EDGE.lighten.metal : EDGE.lighten.other));

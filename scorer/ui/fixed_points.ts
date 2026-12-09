@@ -28,7 +28,9 @@ import { buildAndServe, launchChrome, REPO, type Browser } from "./harness";
 
 /** Allowed deviation of a fixed point from the Blender baked preview (relative to the near-field key). */
 export const TOLERANCE = 0.2;
+/** Sample block: BLOCK px at a 1600 px wide picture, the same angular size at other widths (the Blender references are 1200 px). */
 const BLOCK = 9;
+const BLOCK_REF_W = 1600;
 
 export interface FixedPoint {
   id: string;
@@ -44,7 +46,15 @@ export interface PointResult {
   runtime: number | null;
   blender: number | null;
   ratio: number | null;
+  /** Ratio of each repeat, their spread (max / min - 1) and whether it is within REPEAT_TOL. */
+  ratios: (number | null)[];
+  spread: number | null;
+  stable: boolean;
   clipped: boolean;
+  /** Share of the block's pixels at display >= 0.995 (the larger over the repeats). */
+  clipFrac: { runtime: number; blender: number };
+  /** Share of the sample block on the point's own surface (runtime ray picks); diagnostic, not part of the verdict. */
+  cover: number;
   pass: boolean | null;
 }
 
@@ -63,7 +73,7 @@ interface Img {
   x: Float32Array; // luminance of the inverted colour (scene-linear x exposure)
   clip: Uint8Array;
 }
-async function loadImg(src: string | Buffer): Promise<Img> {
+export async function loadImg(src: string | Buffer): Promise<Img> {
   const { data, info } = await sharp(src).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const n = info.width * info.height;
   const x = new Float32Array(n);
@@ -75,25 +85,49 @@ async function loadImg(src: string | Buffer): Promise<Img> {
   }
   return { w: info.width, h: info.height, x, clip };
 }
-function nearMedian(im: Img): number {
+export function nearMedian(im: Img): number {
   const v: number[] = [];
   for (let y = Math.floor(NEAR_FIELD.y[0] * im.h); y < Math.floor(NEAR_FIELD.y[1] * im.h); y++)
     for (let x = Math.floor(NEAR_FIELD.x[0] * im.w); x < Math.floor(NEAR_FIELD.x[1] * im.w); x++) v.push(im.x[y * im.w + x]);
   v.sort((a, b) => a - b);
   return v[Math.floor(v.length / 2)];
 }
-function sample(im: Img, f: [number, number]): { v: number; clipped: boolean } {
+function sample(im: Img, f: [number, number]): { v: number; clipFrac: number } {
   const cx = Math.round(f[0] * im.w - 0.5), cy = Math.round(f[1] * im.h - 0.5);
-  let s = 0, n = 0, clipped = false;
-  const r = (BLOCK - 1) / 2;
+  let s = 0, n = 0, clipped = 0;
+  const r = Math.max(1, Math.round(((BLOCK - 1) / 2) * (im.w / BLOCK_REF_W)));
   for (let y = cy - r; y <= cy + r; y++)
     for (let x = cx - r; x <= cx + r; x++) {
       if (x < 0 || y < 0 || x >= im.w || y >= im.h) continue;
       s += im.x[y * im.w + x];
-      if (im.clip[y * im.w + x]) clipped = true;
+      if (im.clip[y * im.w + x]) clipped++;
       n++;
     }
-  return { v: n ? s / n : NaN, clipped };
+  return { v: n ? s / n : NaN, clipFrac: n ? clipped / n : 0 };
+}
+
+/** Inverse of lit.ts debug output 2 (decoded baked light, log-encoded); null where b = 0. */
+export function bakedLDecode(r: number, g: number, b: number): number | null {
+  if (b < 128) return null;
+  const t = (r + g / 255) / 255;
+  return Math.pow(2, t * 24 - 20);
+}
+const DECODE_WIN = 5;
+/** Median decoded baked light over a DECODE_WIN window around a screen fraction (pixels without baked light skipped). */
+function bakedLAt(d: Buffer, w: number, h: number, ch: number, f: [number, number]): number | null {
+  const cx = Math.round(f[0] * w - 0.5), cy = Math.round(f[1] * h - 0.5);
+  const r = (DECODE_WIN - 1) / 2;
+  const v: number[] = [];
+  for (let y = cy - r; y <= cy + r; y++)
+    for (let x = cx - r; x <= cx + r; x++) {
+      if (x < 0 || y < 0 || x >= w || y >= h) continue;
+      const i = (y * w + x) * ch;
+      const L = bakedLDecode(d[i], d[i + 1], d[i + 2]);
+      if (L !== null) v.push(L);
+    }
+  if (!v.length) return null;
+  v.sort((a, b) => a - b);
+  return v[Math.floor(v.length / 2)];
 }
 
 function sample1(im: Img, f: [number, number]): number {
@@ -108,7 +142,7 @@ interface CamFile {
 }
 
 /** Opens a matched camera, paused at t, every texture decoded, exposure keyed (as scorer/ui/render.ts). */
-async function openMatched(browser: Browser, url: string, id: string, width: number) {
+export async function openMatched(browser: Browser, url: string, id: string, width: number) {
   const cf = JSON.parse(readFileSync(resolve(REPO, "world", "cameras", `${id}.json`), "utf8")) as CamFile;
   const height = Math.round(width / (cf.sensorAspect ?? 1.5));
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
@@ -119,12 +153,27 @@ async function openMatched(browser: Browser, url: string, id: string, width: num
   await page.evaluate(() => window.__hp.whenIdle(60000));
   await page.waitForFunction(() => window.__hp.lighting().loadStage === "complete", null, { timeout: 300000, polling: 250 });
   await page.waitForFunction(() => window.__hp.lighting().pendingTextures === 0, null, { timeout: 180000 });
+  // Every atlas the bake ships at full resolution (not the first-view half-resolution files).
+  await page.waitForFunction(() => {
+    const l = window.__hp.lighting().lightmaps;
+    return l && l.floor === "full" && l.inst === "full" && (!l.shellBaked || l.shell === "full");
+  }, null, { timeout: 180000, polling: 250 });
   return { page, height };
 }
-async function settle(page: import("playwright-core").Page) {
-  await page.evaluate("new Promise((ok) => { let n = 0; const f = () => (++n >= 30 ? ok(null) : requestAnimationFrame(f)); requestAnimationFrame(f); })");
+
+/** Frames, then the exposure keyed from two readbacks and unchanged (< 0.2 %) over 8 frames. */
+export async function settle(page: import("playwright-core").Page) {
+  const frames = (n: number) => page.evaluate(`new Promise((ok) => { let k = 0; const f = () => (++k >= ${n} ? ok(null) : requestAnimationFrame(f)); requestAnimationFrame(f); })`);
+  await frames(30);
   await page.waitForFunction(() => window.__hp.lighting().settled, null, { timeout: 60000 });
-  await page.evaluate("new Promise((ok) => { let n = 0; const f = () => (++n >= 4 ? ok(null) : requestAnimationFrame(f)); requestAnimationFrame(f); })");
+  let prev = NaN;
+  for (let k = 0; k < 40; k++) {
+    await frames(8);
+    const e = ((await page.evaluate(() => window.__hp.lighting())) as { exposure: number }).exposure;
+    if (Math.abs(e / prev - 1) < 0.002) return;
+    prev = e;
+  }
+  throw new Error("settle: exposure did not settle");
 }
 
 /**
@@ -170,71 +219,146 @@ async function instLightmapL(uv: [number, number]): Promise<number> {
   return (at(x0, y0) * (1 - tx) + at(x0 + 1, y0) * tx) * (1 - ty) + (at(x0, y0 + 1) * (1 - tx) + at(x0 + 1, y0 + 1) * tx) * ty;
 }
 
-export async function compareFixedPoints(browser: Browser, url: string, outDir?: string) {
-  const fixture = JSON.parse(readFileSync(resolve(REPO, "scorer", "ui", "fixed_points.json"), "utf8")) as { cameras: Record<string, FixedPoint[]> };
-  const out: Record<string, { baked: PointResult[]; full: PointResult[]; exposure: { baked: number; full: number }; decode: { id: string; runtimeL: number; lightmapL: number | null; ratio: number | null }[] }> = {};
-  for (const [id, points] of Object.entries(fixture.cameras)) {
-    const { page } = await openMatched(browser, url, id, 1600);
-    const res: Record<string, PointResult[]> = {};
-    const expo: Record<string, number> = {};
-    for (const variant of ["full", "baked"] as const) {
-      await page.evaluate((b: boolean) => window.__hp.lightTest({ bakedOnly: b }), variant === "baked");
-      await settle(page);
-      const png = await page.locator("canvas#world").screenshot({ type: "png" });
-      if (outDir) writeFileSync(resolve(outDir, `${id}_fixedpoints_${variant}_colour.png`), png);
-      expo[variant] = ((await page.evaluate(() => window.__hp.lighting())) as { exposure: number }).exposure;
-      const info = (await page.evaluate((p: [number, number, number][]) => window.__hp.lightPoints({ points: p }), points.map((p) => p.world))) as { screen: [number, number]; visible: boolean; material: string | null }[];
-      const rt = await loadImg(png);
-      const blFile = resolve(REPO, "renders", "dev", "light", `${id}${variant === "baked" ? "_baked" : ""}_color.png`);
-      const bl = existsSync(blFile) ? await loadImg(blFile) : null;
-      const kRt = nearMedian(rt);
-      const kBl = bl ? nearMedian(bl) : NaN;
-      res[variant] = points.map((p, i) => {
-        const s = info[i];
-        const a = sample(rt, s.screen);
-        const b = bl ? sample(bl, s.screen) : null;
-        const r = a.v / kRt;
-        const q = b ? b.v / kBl : NaN;
-        const ratio = Number.isFinite(q) && q > 0 ? r / q : null;
-        const clipped = a.clipped || !!b?.clipped;
-        const ok = ratio !== null && s.visible && !clipped ? Math.abs(Math.log2(ratio)) <= Math.log2(1 + TOLERANCE) : null;
-        return { id: p.id, surface: p.surface, screen: s.screen.map((v) => +v.toFixed(4)) as [number, number], visible: s.visible, material: s.material, runtime: +r.toFixed(4), blender: Number.isFinite(q) ? +q.toFixed(4) : null, ratio: ratio === null ? null : +ratio.toFixed(3), clipped, pass: ok };
-      });
-    }
-    // Decode check: albedo 1 everywhere in the baked view, so a floor pixel is the decoded
-    // lightmap itself (less the few % the specular lobe takes): runtime L = x / exposure.
-    await page.evaluate(() => window.__hp.lightTest({ bakedOnly: true, white: true }));
+/** Independent page loads per camera; a point's ratio must agree across them within REPEAT_TOL. */
+export const REPEATS = 3;
+export const REPEAT_TOL = 0.03;
+
+interface RunPoint {
+  r: number;
+  q: number;
+  ratio: number | null;
+  visible: boolean;
+  screen: [number, number];
+  material: string | null;
+  clipRt: number;
+  clipBl: number;
+  cover: number;
+}
+interface OneRun {
+  baked: RunPoint[];
+  full: RunPoint[];
+  exposure: { baked: number; full: number };
+  decode: { runtimeL: number | null; lightmapL: number | null; ratio: number | null }[];
+}
+
+async function measureOnce(browser: Browser, url: string, id: string, points: FixedPoint[], outDir: string | undefined, rep: number): Promise<OneRun> {
+  const { page } = await openMatched(browser, url, id, 1600);
+  const res = {} as Pick<OneRun, "baked" | "full">;
+  const expo = { baked: NaN, full: NaN };
+  for (const variant of ["full", "baked"] as const) {
+    // `baked`: the Blender baked preview's configuration and shading (World.lightTest preview).
+    await page.evaluate((b: boolean) => window.__hp.lightTest({ bakedOnly: b, preview: b }), variant === "baked");
     await settle(page);
-    const wpng = await page.locator("canvas#world").screenshot({ type: "png" });
-    if (outDir) writeFileSync(resolve(outDir, `${id}_fixedpoints_white_colour.png`), wpng);
-    const wexp = ((await page.evaluate(() => window.__hp.lighting())) as { exposure: number }).exposure;
-    const winfo = (await page.evaluate((p: [number, number, number][]) => window.__hp.lightPoints({ points: p }), points.map((p) => p.world))) as { screen: [number, number]; instAtlasUV: [number, number] | null }[];
-    const wim = await loadImg(wpng);
-    const decode = [] as { id: string; runtimeL: number; lightmapL: number | null; ratio: number | null }[];
-    for (let i = 0; i < points.length; i++) {
-      const L = sample(wim, winfo[i].screen).v / wexp;
-      const onFloor = Math.abs(points[i].world[1]) < 0.05;
-      const iuv = winfo[i].instAtlasUV;
-      const ref = onFloor ? await floorLightmapL(points[i].world) : iuv ? await instLightmapL(iuv) : null;
-      decode.push({ id: points[i].id, runtimeL: +L.toPrecision(4), lightmapL: ref === null ? null : +ref.toPrecision(4), ratio: ref ? +(L / ref).toFixed(3) : null });
-    }
-    await page.evaluate(() => window.__hp.lightTest({ bakedOnly: false }));
-    await page.close();
-    out[id] = { baked: res.baked, full: res.full, exposure: { baked: +expo.baked.toFixed(3), full: +expo.full.toFixed(3) }, decode };
+    const png = await page.locator("canvas#world").screenshot({ type: "png" });
+    if (outDir && rep === 0) writeFileSync(resolve(outDir, `${id}_fixedpoints_${variant}_colour.png`), png);
+    expo[variant] = ((await page.evaluate(() => window.__hp.lighting())) as { exposure: number }).exposure;
+    const info = (await page.evaluate((p: [number, number, number][]) => window.__hp.lightPoints({ points: p }), points.map((p) => p.world))) as { screen: [number, number]; visible: boolean; material: string | null }[];
+    const rt = await loadImg(png);
+    const blFile = resolve(REPO, "renders", "dev", "light", `${id}${variant === "baked" ? "_baked" : ""}_color.png`);
+    const bl = existsSync(blFile) ? await loadImg(blFile) : null;
+    const kRt = nearMedian(rt);
+    const kBl = bl ? nearMedian(bl) : NaN;
+    // Surface coverage of each sample block (runtime ray picks at the block's pixel centres): the
+    // share that hits the point's own material within 0.5 m of it. A block that straddles a
+    // silhouette compares different surfaces in the two pictures.
+    const W = 1600, Hpx = Math.round(W / (rt.w / rt.h)), rr = (BLOCK - 1) / 2;
+    const picks: [number, number][] = [];
+    for (const s of info) for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) picks.push([s.screen[0] + dx / W, s.screen[1] + dy / Hpx]);
+    const hits = (await page.evaluate((q: [number, number][]) => window.__hp.lightPoints({ pick: q }), picks)) as { point?: [number, number, number]; material: string | null }[];
+    const nb = BLOCK * BLOCK;
+    const cover = points.map((p, i) => hits.slice(i * nb, (i + 1) * nb).filter((h) => h.material === info[i].material && h.point && Math.hypot(h.point[0] - p.world[0], h.point[1] - p.world[1], h.point[2] - p.world[2]) < 0.5).length / nb);
+    res[variant] = points.map((p, i) => {
+      const s = info[i];
+      const a = sample(rt, s.screen);
+      const b = bl ? sample(bl, s.screen) : null;
+      const r = a.v / kRt;
+      const q = b ? b.v / kBl : NaN;
+      return { r, q, ratio: Number.isFinite(q) && q > 0 ? r / q : null, visible: s.visible, screen: s.screen, material: s.material, clipRt: a.clipFrac, clipBl: b ? b.clipFrac : 0, cover: cover[i] };
+    });
+  }
+  // Decode check: the runtime draws the decoded baked light of each fragment itself (World
+  // lightTest bakedL: lit.ts debug output 2, no shading, no post), compared with a CPU decode of
+  // the same atlas at the same atlas UV (instanced surfaces: TEXCOORD_1 x lightmapST of the hit
+  // instance) or world point (floor). Median over a DECODE_WIN x DECODE_WIN window.
+  await page.evaluate(() => window.__hp.lightTest({ bakedOnly: true, bakedL: true }));
+  await settle(page);
+  const lpng = await page.locator("canvas#world").screenshot({ type: "png" });
+  if (outDir && rep === 0) writeFileSync(resolve(outDir, `${id}_fixedpoints_bakedL.png`), lpng);
+  const winfo = (await page.evaluate((p: [number, number, number][]) => window.__hp.lightPoints({ points: p }), points.map((p) => p.world))) as { screen: [number, number]; instAtlasUV: [number, number] | null }[];
+  const lim = await sharp(lpng).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const decode: OneRun["decode"] = [];
+  for (let i = 0; i < points.length; i++) {
+    const L = bakedLAt(lim.data, lim.info.width, lim.info.height, lim.info.channels, winfo[i].screen);
+    const onFloor = Math.abs(points[i].world[1]) < 0.05;
+    const iuv = winfo[i].instAtlasUV;
+    const ref = onFloor ? await floorLightmapL(points[i].world) : iuv ? await instLightmapL(iuv) : null;
+    decode.push({ runtimeL: L, lightmapL: ref, ratio: ref && L !== null ? L / ref : null });
+  }
+  await page.evaluate(() => window.__hp.lightTest({ bakedOnly: false }));
+  await page.close();
+  return { ...res, exposure: expo, decode };
+}
+
+const median = (v: number[]) => {
+  const s = [...v].sort((a, b) => a - b);
+  return s.length ? s[Math.floor(s.length / 2)] : NaN;
+};
+
+export async function compareFixedPoints(browser: Browser, url: string, outDir?: string, repeats = REPEATS) {
+  const fixture = JSON.parse(readFileSync(resolve(REPO, "scorer", "ui", "fixed_points.json"), "utf8")) as { cameras: Record<string, FixedPoint[]> };
+  const out: Record<string, { baked: PointResult[]; full: PointResult[]; exposure: { baked: number[]; full: number[] }; decode: { id: string; runtimeL: number | null; lightmapL: number | null; ratio: number | null; ratios: (number | null)[] }[] }> = {};
+  for (const [id, points] of Object.entries(fixture.cameras)) {
+    const runs: OneRun[] = [];
+    for (let k = 0; k < repeats; k++) runs.push(await measureOnce(browser, url, id, points, outDir, k));
+    const combine = (variant: "baked" | "full"): PointResult[] =>
+      points.map((p, i) => {
+        const rs = runs.map((r) => r[variant][i]);
+        const ratios = rs.map((x) => x.ratio).filter((x): x is number => x !== null && Number.isFinite(x));
+        const ratio = ratios.length === rs.length ? median(ratios) : null;
+        const spread = ratios.length ? Math.max(...ratios) / Math.min(...ratios) - 1 : NaN;
+        const stable = ratios.length === rs.length && spread <= REPEAT_TOL;
+        const visible = rs.every((x) => x.visible);
+        const clipRt = Math.max(...rs.map((x) => x.clipRt));
+        const clipBl = Math.max(...rs.map((x) => x.clipBl));
+        const clipped = clipRt > 0 || clipBl > 0;
+        const within = ratio !== null && Math.abs(Math.log2(ratio)) <= Math.log2(1 + TOLERANCE);
+        const pass = ratio !== null && visible && !clipped ? within && stable : null;
+        return {
+          id: p.id, surface: p.surface, screen: rs[0].screen.map((v) => +v.toFixed(4)) as [number, number], visible, material: rs[0].material,
+          runtime: +median(rs.map((x) => x.r)).toFixed(4), blender: Number.isFinite(rs[0].q) ? +rs[0].q.toFixed(4) : null,
+          ratio: ratio === null ? null : +ratio.toFixed(3), ratios: rs.map((x) => (x.ratio === null ? null : +x.ratio.toFixed(3))), spread: Number.isFinite(spread) ? +spread.toFixed(4) : null, stable,
+          clipped, clipFrac: { runtime: +clipRt.toFixed(3), blender: +clipBl.toFixed(3) }, cover: +Math.min(...rs.map((x) => x.cover)).toFixed(3), pass,
+        };
+      });
+    out[id] = {
+      baked: combine("baked"), full: combine("full"),
+      exposure: { baked: runs.map((r) => +r.exposure.baked.toFixed(3)), full: runs.map((r) => +r.exposure.full.toFixed(3)) },
+      decode: points.map((p, i) => {
+        const ds = runs.map((r) => r.decode[i]);
+        const rr = ds.map((d) => d.ratio).filter((x): x is number => x !== null);
+        const L = ds.map((d) => d.runtimeL).filter((x): x is number => x !== null);
+        return { id: p.id, runtimeL: L.length ? +median(L).toPrecision(4) : null, lightmapL: ds[0].lightmapL === null ? null : +ds[0].lightmapL.toPrecision(4), ratio: rr.length ? +median(rr).toFixed(3) : null, ratios: ds.map((d) => (d.ratio === null ? null : +d.ratio.toFixed(3))) };
+      }),
+    };
   }
   const verdicts = Object.values(out).flatMap((c) => c.baked.map((p) => p.pass)).filter((p) => p !== null);
   const pass = verdicts.length > 0 && verdicts.every((p) => p);
-  return { tolerance: TOLERANCE, measure: "luminance of the inverted colour mapping over a 9 x 9 block, divided by the image's near-field median; ratio runtime / Blender", pass, cameras: out };
+  return {
+    tolerance: TOLERANCE, repeats, repeatTolerance: REPEAT_TOL,
+    measure: `luminance of the inverted colour mapping, mean over a ${BLOCK} x ${BLOCK} block, divided by the image's near-field median; ratio runtime / Blender, median of ${repeats} independent page loads; a point passes when visible, unclipped in both pictures, within the tolerance and stable (max/min of the repeats - 1 <= ${REPEAT_TOL})`,
+    pass, cameras: out,
+  };
 }
 
 function printTable(r: Awaited<ReturnType<typeof compareFixedPoints>>) {
   for (const [id, c] of Object.entries(r.cameras)) {
-    console.log(`${id}  exposure baked ${c.exposure.baked}  full ${c.exposure.full}`);
-    for (const d of c.decode) console.log(`  decode ${d.id.padEnd(16)} runtime L ${d.runtimeL}  lightmap L ${d.lightmapL}  ratio ${d.ratio}`);
+    console.log(`${id}  exposure baked ${c.exposure.baked.join("/")}  full ${c.exposure.full.join("/")}`);
+    for (const d of c.decode) console.log(`  decode ${d.id.padEnd(16)} runtime L ${d.runtimeL}  lightmap L ${d.lightmapL}  ratio ${d.ratio}  (repeats ${d.ratios.join(" ")})`);
     for (const v of ["baked", "full"] as const)
-      for (const p of c[v]) console.log(`  ${v.padEnd(5)} ${p.id.padEnd(16)} ${String(p.material).padEnd(26)} vis ${p.visible ? "y" : "n"}  rt ${p.runtime}  bl ${p.blender}  ratio ${p.ratio}${p.clipped ? " CLIPPED" : ""}${p.pass === null ? "" : p.pass ? "  ok" : "  FAIL"}`);
+      for (const p of c[v])
+        console.log(`  ${v.padEnd(5)} ${p.id.padEnd(16)} ${String(p.material).padEnd(20)} vis ${p.visible ? "y" : "n"}  rt ${p.runtime}  bl ${p.blender}  ratio ${p.ratio} [${p.ratios.join(" ")}] spread ${p.spread} cover ${p.cover}${p.clipped ? ` CLIPPED rt ${p.clipFrac.runtime} bl ${p.clipFrac.blender}` : ""}${p.pass === null ? "" : p.pass ? "  ok" : p.stable ? "  FAIL" : "  FAIL (unstable)"}`);
   }
-  console.log(`fixed points vs Blender baked preview (tolerance ${r.tolerance}): ${r.pass ? "PASS" : "FAIL"}`);
+  console.log(`fixed points vs Blender baked preview (tolerance ${r.tolerance}, ${r.repeats} repeats within ${r.repeatTolerance}): ${r.pass ? "PASS" : "FAIL"}`);
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(REPO, "scorer", "ui", "fixed_points.ts");

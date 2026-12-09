@@ -157,6 +157,19 @@ export function standardMaterialOptions<T>(r: ResolvedMaterial, tex?: { albedo: 
   return o;
 }
 
+/**
+ * Texture coordinate of a tiled slot texture from glTF UV0 (in metres), matching the Blender
+ * material (world/blender/light_pass.py build_slot_material: Mapping node scale 1 / tile_m on
+ * the Blender UV, image rows bottom-up). glTF stores v' = 1 - v and three samples with rows
+ * top-down (flipY false), so Blender's image row v/t reads, top-down, 1 - v/t = v' x s + (1 - s)
+ * with s = 1 / tile_m. Scaling v' alone (v' x s) shifts the texture by (1 - s) of a tile in v,
+ * 3 m for the 4 m floor tiles; only slots with an integer 1 / tile_m were unaffected.
+ * Returns [scaleU, scaleV, offsetU, offsetV]: uv = (u' s, v' s + 1 - s).
+ */
+export function tiledUVTransform(uvScale: number): [number, number, number, number] {
+  return [uvScale, uvScale, 0, 1 - uvScale];
+}
+
 export function srgbToLinear(c: RGB): RGB {
   return c.map((v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))) as RGB;
 }

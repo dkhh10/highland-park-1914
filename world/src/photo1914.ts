@@ -181,8 +181,17 @@ export class PostPass {
     return out;
   }
 
+  /** Test (rect-id debug view): the scene colour unmapped, exactly as the materials wrote it. */
+  private raw = false;
+  private rawOutput: N = null;
+  setRaw(on: boolean): void {
+    this.raw = on;
+    this.applyOutput();
+  }
+
   private applyOutput(): void {
-    const node = this.outputFor(this.mode.value > 0.5, this.gtao);
+    if (this.raw) this.rawOutput ??= vec4(this.colour.rgb, 1);
+    const node = this.raw ? this.rawOutput : this.outputFor(this.mode.value > 0.5, this.gtao);
     if (this.pipeline.outputNode !== node) {
       this.pipeline.outputNode = node;
       this.pipeline.needsUpdate = true;
