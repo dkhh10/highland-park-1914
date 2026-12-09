@@ -331,6 +331,14 @@ Added 2026-12-09 (magneto input re-examination, `docs/research/magneto_inputs_re
   cap screw and bronze screw which holds each in place." (no wire mentioned; the same sentence is
   in Pagé 1915 and 1917, S131 pp.257-258). Read in the text layer by a research agent
   (2026-12-09), not on the page image. Confidence: medium.
+- **S153 The Henry Ford, photograph THF135160, "Static Assembly of Magnetos in the Ford Motor
+  Company Highland Park Plant, circa 1913"** (object ID 00.1334.74.05371, gift of Ford Motor
+  Company), https://www.thehenryford.org/collections/explore/artifact/446664 . Record read
+  2026-12-09 (image not downloaded). Rights: no item-specific statement; page credit "From the
+  Collections of The Henry Ford"; reference only, do not ship (S002 rule). Good for: the
+  catalogue text names no building, floor or department (only "Highland Park Plant"); checked
+  for `docs/research/magneto_location.md`. THF96001 (S103, artifact 31264) likewise names no
+  location. Confidence: high as a negative result for these two records only.
 
 ## Not yet consulted (would settle open questions)
 
