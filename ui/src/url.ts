@@ -12,6 +12,10 @@ export interface UrlState {
   tier: Tier | null;
   forceWebGL: boolean;
   scenario: string | null;
+  /** Render entry keys (scorer/ui/render.ts): matched camera id, 1914 photo mode, render mode (no UI, frozen grain). */
+  matched: string | null;
+  photo: boolean;
+  render: boolean;
 }
 
 export function readUrl(search = location.search): UrlState {
@@ -28,6 +32,9 @@ export function readUrl(search = location.search): UrlState {
     t: t !== null && Number.isFinite(Number(t)) ? Number(t) : null,
     cam: cam === "walk" || cam === "fly" || cam === "tour" || cam === "matched" ? cam : null,
     tier: tier === "high" || tier === "medium" || tier === "low" ? tier : null,
+    matched: q.get("matched"),
+    photo: q.get("photo") === "1",
+    render: q.get("render") === "1",
     forceWebGL: q.get("renderer") === "webgl2",
     scenario: q.get("scenario"),
   };

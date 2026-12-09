@@ -30,6 +30,8 @@ export const LOG_RETAIN_MS = 3 * 60 * 60 * 1000;
 interface Stats {
   byStation: Record<string, StationEventStats>;
   open: Record<string, number>; // "<station>|<unit>" -> op.start time
+  /** Completed operation ids per unit in process, in order (drives the unit's visual stage). */
+  unitOps: Record<number, string[]>;
 }
 
 interface Snap {
@@ -49,7 +51,7 @@ export interface DriverListener {
 }
 
 const cloneStats = (s: Stats): Stats => JSON.parse(JSON.stringify(s)) as Stats;
-const emptyStats = (): Stats => ({ byStation: {}, open: {} });
+const emptyStats = (): Stats => ({ byStation: {}, open: {}, unitOps: {} });
 
 export class SimDriver {
   layout: Layout | null = null;
@@ -104,7 +106,7 @@ export class SimDriver {
   load(scenarioId: string, seed: number): Promise<void> {
     return this.enqueue(async () => {
       const { scenario, params } = scenarioInputs(scenarioId);
-      const r = await this.client.load(scenario, params, seed, { logRetainMs: LOG_RETAIN_MS, events: { enabled: true, types: ["op.start", "op.end", "command.applied"] } });
+      const r = await this.client.load(scenario, params, seed, { logRetainMs: LOG_RETAIN_MS, events: { enabled: true, types: ["op.start", "op.end", "unit.completed", "command.applied"] } });
       this.layout = r.layout;
       this.scenarioId = scenarioId;
       this.seed = seed;
@@ -331,11 +333,16 @@ export class SimDriver {
         this.applied = { command: String(e.command), args: (e.args ?? {}) as Record<string, unknown> };
         continue;
       }
+      if (e.type === "unit.completed") {
+        delete st.unitOps[e.unit as number];
+        continue;
+      }
       const station = e.station as string;
       const key = `${station}|${String(e.unit)}`;
       if (e.type === "op.start") {
         if (!(key in st.open)) st.open[key] = e.t;
       } else if (e.type === "op.end") {
+        (st.unitOps[e.unit as number] ??= []).push(String(e.op));
         const s = (st.byStation[station] ??= { done: 0, lastCycleMs: null, sumCycleMs: 0 });
         s.done++;
         const t0 = st.open[key];
@@ -346,6 +353,11 @@ export class SimDriver {
         }
       }
     }
+  }
+
+  /** Completed operations per unit in process (restored with every snapshot, so scrubbing shows the right stages). */
+  get unitOps(): Record<number, readonly string[]> {
+    return this.stats.unitOps;
   }
 
   get viewTime(): number {

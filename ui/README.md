@@ -16,18 +16,23 @@ from `sim/`.
 | path | what |
 |---|---|
 | `ui/src/store.ts`, `actions.ts` | UiState signals and the actions of ui_state §4 |
-| `ui/src/simdriver.ts` | worker driver: time, 5-min snapshots in a 2-h range, command replay, KPI polling |
+| `ui/src/simdriver.ts` | worker driver: time, snapshot ring (5 min for 1 h, 15 min for the hour before), KPI log retention 3 h, command replay, KPI polling |
 | `ui/src/inspector.ts` | InspectorModel: operations, parameter kinds, citations, live stats |
 | `ui/build/sources_plugin.ts` | `docs/sources.md` to JSON at build time (`virtual:hp-sources`) |
 | `ui/src/hooks.ts` | `window.__hp` |
-| `world/src/world.ts` | scene roots, proxies, instanced units/men/chain, picking, heatmap |
-| `world/src/camera.ts` | walk / fly / tour rig, touch sticks |
-| `world/src/binding/*` | local stand-ins owned elsewhere (see merge notes below) |
+| `world/src/world.ts` | scene roots, props, staged units, stock, chain and sprockets, worker proxies, picking, heatmap |
+| `world/src/lineLayout.ts` | line geometry from the sim layout, params and `world/layout/<line>_<state>.json` |
+| `world/src/assets.ts`, `instancing.ts` | manifest loading (LODs, sockets, spin/fill parts), GPU instancing per asset |
+| `world/src/envBuild.ts` | building shell + `expandEnvInstances()` components (built once, both states) |
+| `world/src/cameras.ts` | matched cameras from `world/cameras/R0xx.json` |
+| `world/src/photo1914.ts` | "1914 photo" post-process (first version; lighting agent owns the look) |
+| `world/src/camera.ts` | walk / fly / tour / matched rig, touch sticks |
+| `world/src/frame.ts`, `layout.ts`, `instances.ts` | environment agent's frame conversion, plant.json loader, instance expansion |
 
-Merge notes (files other agents own on their branches):
-- `world/src/binding/frame_local.ts` duplicates `plantToWorld()` of `world/src/frame.ts`.
-- `world/src/binding/geometry.ts` reads `world/layout/<line>_<state>.json` itself; switch it to
-  the environment agent's layout loader.
-- `world/src/binding/photo_local.ts` is a CSS stand-in for `world/src/photo1914.ts`.
-- `world/src/binding/assets_local.ts` loads `assets/manifest.json` entries by id
-  (`part.flywheel.magnets16`, `part.flywheel.bare` so far) and falls back to proxies.
+- `npm run render -- --camera R001 --state A --t 1800 --mode photo1914|colour --out renders/dev/ui/`
+  (`scorer/ui/render.ts`): headless matched-camera render, canvas only, PNG + JSON sidecar;
+  `--pose x,y,z,yaw,pitch` instead of a camera, `--repeat N` checks the PNG is identical.
+
+Not bound yet: worker assets (`assets/char/*`, `anim_map.json`, `workerVariant.ts`): workers are
+capsule proxies behind the same per-worker interface. Parts troughs are drawn full: the sim has
+no small-parts buffers. Lightmaps and probes: a neutral room environment and one sun stand in.

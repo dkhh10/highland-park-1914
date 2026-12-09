@@ -2,6 +2,7 @@ import { S, live } from "../store";
 import { ctx } from "../context";
 import { SLICES, SCENARIOS } from "../data/scenarios";
 import type { CameraMode, Heatmap, Tier } from "../store";
+import { MATCHED_CAMERAS } from "../../../world/src/cameras";
 
 const STATE_LABEL = { A: "State A: September 1913 (hand-pushed line)", B: "State B: April 1914 (chain-driven line)" };
 
@@ -30,10 +31,23 @@ export function TopBar() {
       </div>
       <label class="group">
         Camera
-        <select data-testid="camera-mode" value={cam.mode} onChange={(e) => ctx.actions.setCamera((e.target as HTMLSelectElement).value as CameraMode)}>
+        <select
+          data-testid="camera-mode"
+          value={cam.mode === "matched" ? `matched:${cam.matchedId ?? ""}` : cam.mode}
+          onChange={(e) => {
+            const v = (e.target as HTMLSelectElement).value;
+            if (v.startsWith("matched:")) ctx.actions.setCamera("matched", v.slice(8));
+            else ctx.actions.setCamera(v as CameraMode);
+          }}
+        >
           <option value="fly">fly</option>
           <option value="walk">walk</option>
           <option value="tour">tour</option>
+          {Object.values(MATCHED_CAMERAS).map((c) => (
+            <option value={`matched:${c.id}`} title={`photo ${c.id}, state ${c.state}, confidence ${c.confidence}`}>
+              matched {c.id} (state {c.state})
+            </option>
+          ))}
         </select>
       </label>
       <label class="group">

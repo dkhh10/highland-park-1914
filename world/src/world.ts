@@ -1,15 +1,25 @@
 // The 3D world as a view of the simulation (world_scene.md §1, §5, §7). Scene root children in
 // the interface order: env, mach, flow, crowd, fx, light, dbg. Everything the simulation
 // models is drawn from the sim's view() frame plus interpolation between event times; nothing
-// moves without a sim state behind it. Proxy geometry (boxes, cylinders, capsules sized from the
-// parameters) stands in for assets until assets/manifest.json provides them.
+// moves without a sim state behind it.
+//
+// Assets (assets/manifest.json): the building shell and its instanced components (envBuild.ts),
+// the line's machinery and props placed by world/layout/<line>_<state>.json, units drawn as the
+// visual stage after their last completed operation (stage table in the layout file), the
+// flywheel stock on the skid sockets from the parts buffer level, chain segments and sprockets
+// moved by the chain's odometer. Workers are still capsule proxies (assets/char pending).
+// When an asset is missing, a proxy sized from the parameters is drawn and the gap is listed.
 
 import * as THREE from "three/webgpu";
 import type { Layout, UnitView, ViewState, WorkerView } from "../../sim/src/index";
 import { CameraRig, EYE_HEIGHT, type Waypoint } from "./camera";
-import { pointAlong, type LineGeometry, type StationGeom, type TransportGeom, type V3 } from "./binding/geometry";
-import { loadInstanceSource, MANIFEST } from "./binding/assets_local";
+import { pointAlong, stageFor, type LineGeometry, type StationGeom, type TransportGeom, type V3 } from "./lineLayout";
+import { loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
+import { AssetInstances } from "./instancing";
+import { buildEnv, type EnvResult } from "./envBuild";
 import { tierSettings, type Tier, type TierSettings } from "./renderer";
+import { PhotoPass } from "./photo1914";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 export type HeatKind = "off" | "utilisation" | "blocked" | "starved";
 export type PickKind = "station" | "worker" | "unit" | "transport" | "buffer";
@@ -21,6 +31,8 @@ export interface FrameInput {
   speed: number;
   running: boolean;
   dt: number; // wall seconds since the last frame
+  /** Completed operation ids per unit, in order (from op.end events; restored with snapshots). */
+  unitOps?: Record<number, readonly string[]>;
 }
 
 /** Thinning rules of world_scene.md §7 by time scale. */
@@ -43,6 +55,7 @@ function hash(s: string): number {
   return h >>> 0;
 }
 
+/** Instanced primitive geometry (worker capsules, fallback proxies). */
 class Instances {
   mesh: THREE.InstancedMesh;
   count = 0;
@@ -98,11 +111,14 @@ class Instances {
 }
 
 const tmpM = new THREE.Matrix4();
+const tmpM2 = new THREE.Matrix4();
 const tmpC = new THREE.Color();
 const tmpQ = new THREE.Quaternion();
 const tmpE = new THREE.Euler();
 const tmpS = new THREE.Vector3(1, 1, 1);
 const tmpP = new THREE.Vector3();
+const tmpV = new THREE.Vector3();
+const ONE = new THREE.Vector3(1, 1, 1);
 
 function mat(color: number, rough = 0.8, metal = 0): THREE.MeshStandardNodeMaterial {
   const m = new THREE.MeshStandardNodeMaterial();
@@ -110,6 +126,13 @@ function mat(color: number, rough = 0.8, metal = 0): THREE.MeshStandardNodeMater
   m.roughness = rough;
   m.metalness = metal;
   return m;
+}
+
+/** A prop drawn as its own object because parts of it move (spin) with the simulation. */
+interface AnimatedProp {
+  id: string;
+  group: THREE.Group;
+  spins: { mesh: THREE.Mesh; base: THREE.Matrix4; axis: THREE.Vector3; rate: number; transport: string }[];
 }
 
 export class World {
@@ -125,18 +148,29 @@ export class World {
   selection: { kind: PickKind; id: string } | null = null;
   labelsOn = false;
   assetErrors: string[] = [];
+  /** Gaps the binding knows about (asset missing, no sim state behind a visual), for the QA round. */
+  gaps: string[] = [];
   stats = { drawCalls: 0, triangles: 0 };
   private sun: THREE.DirectionalLight;
-  private units!: Instances;
-  private magnets!: Instances;
-  private stock!: Instances;
+  private env: EnvResult | null = null;
+  private envPromise: Promise<void> | null = null;
+  private stageSets: Record<string, AssetInstances> = {};
+  private stageAssets: Record<string, LoadedAsset> = {};
+  private stock: AssetInstances | null = null;
+  private chain: AssetInstances | null = null;
+  private chainDrop = 0.019; // rail top to chain line (m); replaced by the assets' sockets when present
+  private chainReturnDrop = 0.2; // chain line to return strand (m); replaced by the sprocket size when present
+  private staticSets: AssetInstances[] = [];
+  private animated: AnimatedProp[] = [];
+  private propMatrix: Record<string, THREE.Matrix4> = {};
+  private propAsset: Record<string, LoadedAsset> = {};
+  private fallbackUnits: Instances | null = null;
   private bodies!: Instances;
   private heads!: Instances;
   private arms!: Instances;
   private discs!: Instances;
-  private links!: Instances;
   private workerIds: string[] = [];
-  private unitIds: number[] = [];
+  private unitPos = new Map<number, THREE.Vector3>();
   private heatMeshes: Record<string, THREE.Mesh> = {};
   private selMarker: THREE.Mesh;
   private labelsEl: HTMLDivElement;
@@ -145,6 +179,11 @@ export class World {
   private lastView: ViewState | null = null;
   private pickables: THREE.Object3D[] = [];
   private readonly raycaster = new THREE.Raycaster();
+  private buildSeq = 0;
+  private photo: PhotoPass | null = null;
+  photoOn = false;
+  /** True once the current scenario's assets are loaded and placed. */
+  built = false;
 
   constructor(private readonly renderer: THREE.WebGPURenderer, canvas: HTMLCanvasElement) {
     this.roots = {} as World["roots"];
@@ -154,18 +193,26 @@ export class World {
       this.scene.add(g);
       this.roots[k] = g;
     }
+    // Daylight through the sawtooth glazing is not baked yet (lighting agent): a sky-coloured
+    // background, a hemisphere fill and one sun with near shadows stand in.
     this.scene.background = new THREE.Color(0xbfb8a8);
-    this.scene.fog = new THREE.Fog(0xbfb8a8, 40, 160);
+    this.scene.fog = new THREE.Fog(0xbfb8a8, 60, 260);
     this.rig = new CameraRig(canvas, window.innerWidth / Math.max(1, window.innerHeight));
 
-    const hemi = new THREE.HemisphereLight(0xf4efe4, 0x5c5246, 1.6);
+    const hemi = new THREE.HemisphereLight(0xf4efe4, 0x5c5246, 1.9);
     hemi.name = "light.sky";
     this.roots.light.add(hemi);
-    this.sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
+    this.sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
     this.sun.name = "light.sun";
     this.sun.castShadow = true;
     this.sun.shadow.bias = -0.0005;
+    this.sun.shadow.normalBias = 0.02;
     this.roots.light.add(this.sun, this.sun.target);
+    // A neutral room environment for reflections: metallic PBR (machined iron, steel) renders
+    // black without one. Placeholder until the lighting agent's probes (world_scene.md §9).
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.55;
 
     this.selMarker = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.035, 8, 32), new THREE.MeshBasicNodeMaterial({ color: 0xffd54f }));
     this.selMarker.rotation.x = -Math.PI / 2;
@@ -176,10 +223,11 @@ export class World {
     this.labelsEl = document.createElement("div");
     this.labelsEl.className = "world-labels";
     document.body.appendChild(this.labelsEl);
-    this.makeEntityMeshes();
+    this.makeWorkerMeshes();
   }
 
-  private makeEntityMeshes(): void {
+  private makeWorkerMeshes(): void {
+    // Capsule proxies until assets/char/* and world/src/workerVariant.ts are bound (world_scene.md §8).
     const capsule = new THREE.CapsuleGeometry(0.19, 1.0, 4, 10);
     capsule.translate(0, 0.69, 0);
     const head = new THREE.SphereGeometry(0.11, 12, 8);
@@ -195,144 +243,179 @@ export class World {
     this.discs = new Instances(disc, new THREE.MeshBasicNodeMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }), 64, this.roots.dbg, "dbg.worker_state", false);
   }
 
-  /** (Re)builds line-bound geometry for a scenario: proxies first, assets replace them when present. */
+  private lodLevel(): number {
+    return this.tier === "low" ? 1 : 0;
+  }
+
+  /** The building is the same in both states: built once, kept across scenario switches. */
+  private ensureEnv(): Promise<void> {
+    this.envPromise ??= buildEnv(this.roots.env, this.lodLevel(), this.assetErrors).then((r) => {
+      this.env = r;
+      if (r.bounds) this.rig.bounds = { min: [r.bounds.min[0] + 0.5, r.bounds.min[1] + 0.5], max: [r.bounds.max[0] - 0.5, r.bounds.max[1] - 0.5] };
+      if (!r.shell.length) this.gaps.push("env: shell asset missing; no floor or perimeter");
+    });
+    return this.envPromise;
+  }
+
+  /** (Re)builds line-bound content for a scenario. */
   async setGeometry(geom: LineGeometry, layout: Layout): Promise<void> {
+    const seq = ++this.buildSeq;
+    this.built = false;
     this.geom = geom;
     this.layout = layout;
-    for (const k of ["env", "mach", "flow", "dbg"] as const) {
+    for (const k of ["mach", "flow", "dbg"] as const) {
       for (const c of [...this.roots[k].children]) {
         if (c === this.selMarker || c === this.discs?.mesh) continue;
         this.roots[k].remove(c);
       }
     }
-    this.units?.dispose();
-    this.magnets?.dispose();
+    for (const s of [...this.staticSets, ...Object.values(this.stageSets)]) s.dispose();
     this.stock?.dispose();
-    this.links?.dispose();
+    this.chain?.dispose();
+    this.fallbackUnits?.dispose();
+    this.staticSets = [];
+    this.stageSets = {};
+    this.stageAssets = {};
+    this.stock = null;
+    this.chain = null;
+    this.fallbackUnits = null;
+    this.animated = [];
+    this.propMatrix = {};
+    this.propAsset = {};
+    this.unitPos.clear();
     this.pickables = [];
     this.heatMeshes = {};
     this.labelsEl.innerHTML = "";
     this.labelEls = {};
     this.rig.colliders = [];
+    this.gaps = this.gaps.filter((g) => g.startsWith("env:"));
 
-    this.buildEnv(geom);
-    const r = geom.unitDiameterM / 2;
-    const unitGeo = new THREE.CylinderGeometry(r, r, geom.unitThicknessM, 28);
-    unitGeo.translate(0, geom.unitThicknessM / 2, 0);
-    const unitSrc = (await loadInstanceSource("part.flywheel.magnets16", this.assetErrors)) ?? (await loadInstanceSource("part.flywheel.bare", this.assetErrors));
-    this.units = new Instances(unitSrc?.geometry ?? unitGeo, unitSrc?.material ?? mat(0xffffff, 0.45, 0.6), 64, this.roots.flow, "flow.units");
-    this.units.mesh.userData.pick = "unit";
-    const ring = new THREE.TorusGeometry(r * 0.72, r * 0.09, 6, 24);
-    ring.rotateX(Math.PI / 2);
-    ring.translate(0, geom.unitThicknessM + r * 0.05, 0);
-    this.magnets = new Instances(ring, mat(0x2a2522, 0.6, 0.3), 64, this.roots.flow, "flow.magnets");
-    this.stock = new Instances(unitGeo, mat(0x5b5b5b, 0.5, 0.6), 64, this.roots.flow, "flow.stock");
-    const link = new THREE.BoxGeometry(0.06, 0.03, 0.05);
-    this.links = new Instances(link, mat(0x1d1d1d, 0.5, 0.8), 64, this.roots.mach, "mach.chain_dogs", false);
+    this.placeSun(geom);
+    const lvl = this.lodLevel();
+    const stageIds = geom.stages ? [...new Set([geom.stages.initial, ...Object.values(geom.stages.afterOp)])] : [];
+    const propIds = [...new Set(geom.props.map((p) => p.asset))];
+    const chainIds = Object.values(geom.transports).flatMap((t) => (t.chain ? [t.chain.asset] : []));
+    const [, loaded] = await Promise.all([
+      this.ensureEnv(),
+      Promise.all([...stageIds, ...propIds, ...chainIds].map(async (id) => [id, await loadAsset(id, this.assetErrors)] as const)),
+    ]);
+    if (seq !== this.buildSeq) return; // a newer scenario was requested while loading
+    const A: Record<string, LoadedAsset> = {};
+    for (const [id, a] of loaded) if (a) A[id] = a;
 
-    for (const t of Object.values(geom.transports)) this.buildTransport(t, layout);
+    this.buildProps(geom, A, lvl);
+    for (const id of stageIds) if (A[id]) this.stageAssets[id] = A[id];
+    for (const id of stageIds) if (!A[id]) this.gaps.push(`stage asset ${id} missing: units at that stage drawn as the nearest loaded stage`);
+    const initial = geom.stages ? A[geom.stages.initial] : undefined;
+    if (initial) this.stock = new AssetInstances(initial, lvl, this.roots.flow, "flow.stock", 48);
+    if (!Object.keys(this.stageAssets).length) {
+      const r = geom.unitDiameterM / 2;
+      const g = new THREE.CylinderGeometry(r, r, geom.unitThicknessM, 28);
+      g.translate(0, geom.unitThicknessM / 2, 0);
+      this.fallbackUnits = new Instances(g, mat(0x8a8a8a, 0.45, 0.6), 64, this.roots.flow, "flow.units.proxy");
+      this.fallbackUnits.mesh.userData.pick = "unit";
+      this.gaps.push("no unit stage assets: flywheels drawn as cylinders");
+    }
+    for (const t of Object.values(geom.transports)) {
+      this.buildTransport(t);
+      if (t.chain && A[t.chain.asset]) this.chain = new AssetInstances(A[t.chain.asset], lvl, this.roots.mach, `mach.${t.id}.chain`, 96, { castShadow: true });
+    }
     for (const s of Object.values(geom.stations)) this.buildStation(s);
-    for (const b of Object.values(geom.buffers)) {
-      const t = geom.transports[b.transport];
-      const p = pointAlong(t, b.along, 0, 0);
-      const box = new THREE.Mesh(new THREE.BoxGeometry(b.kind === "parts" ? 0.9 : 0.4, b.kind === "parts" ? 1.0 : 0.2, b.kind === "parts" ? 0.9 : 0.4), pickMat);
-      box.position.set(p[0], b.kind === "parts" ? 0.5 : t.railHeightM + 0.1, p[2]);
-      box.name = `${b.id}_pick`;
-      box.userData = { pick: "buffer", id: b.id };
-      this.roots.dbg.add(box);
-      this.pickables.push(box);
-      if (b.kind === "parts") {
-        const bin = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.12, 0.95), mat(0x6d5a43, 0.9));
-        bin.position.set(p[0], 0.06, p[2]);
-        bin.name = `prop.bin.${b.id}`;
-        bin.receiveShadow = true;
-        this.roots.mach.add(bin);
+    for (const b of Object.values(geom.buffers)) this.buildBuffer(b);
+    // Rail top to chain line from the machinery's own sockets (world_scene.md §5 sockets).
+    for (const a of Object.values(A)) {
+      if (a.sockets.railtop && a.sockets.chainline) {
+        this.chainDrop = tmpV.setFromMatrixPosition(a.sockets.railtop).y - tmpP.setFromMatrixPosition(a.sockets.chainline).y;
+        break;
       }
     }
+    // Return strand: one sprocket diameter below the chain line (sprocket centre from the spin part).
+    for (const a of Object.values(A)) {
+      const sp = a.spins[0];
+      const piece = sp ? a.lods[0]?.find((p) => p.part === sp.part) : undefined;
+      if (piece && a.sockets.chainline) {
+        this.chainReturnDrop = 2 * (tmpP.setFromMatrixPosition(a.sockets.chainline).y - tmpV.setFromMatrixPosition(piece.local).y);
+        break;
+      }
+    }
+    if (geom.props.some((p) => p.asset === "prop.bin.trough")) this.gaps.push("parts troughs drawn full: the sim has no small-parts buffers for magnets, bolts, clamps and screws (only the flywheel stock)");
     this.setupCamera(geom);
     this.applyTier(this.tier);
+    this.built = true;
   }
 
-  private buildEnv(geom: LineGeometry): void {
-    const [x0, z0] = geom.bay.min;
-    const [x1, z1] = geom.bay.max;
-    const w = x1 - x0;
-    const d = z1 - z0;
-    const H = 4.3; // wall height to the sawtooth springing: placeholder estimate (not in the sources read so far)
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(w + 30, d + 30), mat(0x6e675c, 0.95));
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
-    floor.receiveShadow = true;
-    floor.name = "env.floor.proxy";
-    this.roots.env.add(floor);
-    const wallM = mat(0x8a6f5a, 0.95);
-    const glass = new THREE.MeshBasicNodeMaterial({ color: 0xf2efe6 });
-    const walls: [number, number, number, number][] = [
-      [x0 + w / 2, z0, w, 0.25], [x0 + w / 2, z1, w, 0.25], [x0, z0 + d / 2, 0.25, d], [x1, z0 + d / 2, 0.25, d],
-    ];
-    for (const [cx, cz, sx, sz] of walls) {
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(sx, H, sz), wallM);
-      wall.position.set(cx, H / 2, cz);
-      wall.receiveShadow = true;
-      wall.name = "env.wall.proxy";
-      this.roots.env.add(wall);
-      const win = new THREE.Mesh(new THREE.BoxGeometry(Math.max(sx * 0.92, 0.27), 1.6, Math.max(sz * 0.92, 0.27)), glass);
-      win.position.set(cx, 2.4, cz);
-      win.name = "env.window.proxy";
-      this.roots.env.add(win);
-    }
-    // Sawtooth roof proxies (the bay is a one-storey sawtooth bay, architecture.md §3); pitch and height are placeholders.
-    const roofM = mat(0x9a948a, 0.9);
-    roofM.side = THREE.DoubleSide;
-    const teeth = Math.max(2, Math.round(w / 6.1));
-    for (let i = 0; i < teeth; i++) {
-      const tooth = new THREE.Mesh(new THREE.PlaneGeometry(w / teeth, d), roofM);
-      tooth.rotation.set(-Math.PI / 2, -0.4, 0);
-      tooth.position.set(x0 + (i + 0.5) * (w / teeth), H + 1.0, (z0 + z1) / 2);
-      tooth.name = "env.roof.proxy";
-      this.roots.env.add(tooth);
-    }
-    this.rig.bounds = { min: [x0 - 12, z0 - 12], max: [x1 + 12, z1 + 12] };
+  private placeSun(geom: LineGeometry): void {
     this.sun.position.set(geom.centre[0] + 25, 40, geom.centre[2] + 18);
     this.sun.target.position.set(geom.centre[0], 0, geom.centre[2]);
     const sc = this.sun.shadow.camera as THREE.OrthographicCamera;
-    sc.left = -40; sc.right = 40; sc.top = 40; sc.bottom = -40; sc.near = 1; sc.far = 120;
+    sc.left = -40; sc.right = 40; sc.top = 40; sc.bottom = -40; sc.near = 1; sc.far = 140;
     sc.updateProjectionMatrix();
   }
 
-  private buildTransport(t: TransportGeom, layout: Layout): void {
-    const L = t.lengthM;
-    const yaw = Math.atan2(-t.dir[2], t.dir[0]);
-    const railM = mat(0x2d2d2d, 0.55, 0.7);
-    for (const s of [-1, 1]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(L, 0.04, 0.05), railM);
-      const p = pointAlong(t, L / 2, (s * t.gaugeM) / 2, t.railHeightM - 0.02);
-      rail.position.set(p[0], p[1], p[2]);
-      rail.rotation.y = yaw;
-      rail.castShadow = true;
-      rail.name = `mach.line.rail.proxy`;
-      this.roots.mach.add(rail);
-    }
-    const legs = Math.max(2, Math.round(L / 1.68) + 1); // pipe-leg spacing 5.5 ft (magneto.A.line.pipe_leg_spacing, estimate)
-    const legM = mat(0x3a3a3a, 0.6, 0.6);
-    for (let i = 0; i < legs; i++) {
-      for (const s of [-1, 1]) {
-        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, t.railHeightM, 8), legM);
-        const p = pointAlong(t, (i * L) / (legs - 1), (s * t.gaugeM) / 2, t.railHeightM / 2);
-        leg.position.set(p[0], p[1], p[2]);
-        leg.castShadow = true;
-        leg.name = "mach.line.leg.proxy";
-        this.roots.mach.add(leg);
+  private buildProps(geom: LineGeometry, A: Record<string, LoadedAsset>, lvl: number): void {
+    const byAsset: Record<string, typeof geom.props> = {};
+    for (const p of geom.props) (byAsset[p.asset] ??= []).push(p);
+    for (const [assetId, list] of Object.entries(byAsset)) {
+      const a = A[assetId];
+      if (!a) {
+        this.gaps.push(`prop asset ${assetId} missing (${list.length} placements not drawn)`);
+        continue;
+      }
+      const mats = list.map((p) => {
+        const m = new THREE.Matrix4().compose(new THREE.Vector3(...p.position), new THREE.Quaternion(...p.quaternion), new THREE.Vector3(...p.scale));
+        this.propMatrix[p.id] = m;
+        this.propAsset[p.id] = a;
+        return { p, m };
+      });
+      if (a.spins.length) {
+        // Spinning parts turn with the chain: one object per placement.
+        for (const { p, m } of mats) {
+          const g = new THREE.Group();
+          g.name = p.id;
+          g.matrixAutoUpdate = false;
+          g.matrix.copy(m);
+          const spins: AnimatedProp["spins"] = [];
+          for (const piece of piecesAt(a, lvl)) {
+            const mesh = new THREE.Mesh(piece.geometry, piece.material);
+            mesh.name = piece.name;
+            mesh.matrixAutoUpdate = false;
+            mesh.matrix.copy(piece.local);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            g.add(mesh);
+            const sp = a.spins.find((s) => s.part === piece.part);
+            const tr = Object.values(geom.transports).find((t) => t.chain);
+            if (sp && tr) spins.push({ mesh, base: piece.local.clone(), axis: sp.axis, rate: sp.radiansPerChainMetre, transport: tr.id });
+          }
+          this.roots.mach.add(g);
+          this.animated.push({ id: p.id, group: g, spins });
+        }
+      } else {
+        const set = new AssetInstances(a, lvl, this.roots.mach, `mach.${assetId}`, list.length);
+        set.begin();
+        for (const { p, m } of mats) set.push(m, p.id);
+        set.end();
+        this.staticSets.push(set);
       }
     }
-    // Parts troughs under the near rail (magneto.A.parts.bin_layout, estimate): one long proxy.
-    const trough = new THREE.Mesh(new THREE.BoxGeometry(L * 0.95, 0.12, 0.25), mat(0x55493b, 0.9, 0.2));
-    const tp = pointAlong(t, L / 2, t.gaugeM / 2 + 0.15, t.railHeightM * 0.55);
-    trough.position.set(tp[0], tp[1], tp[2]);
-    trough.rotation.y = yaw;
-    trough.name = "prop.parts_trough.proxy";
-    this.roots.mach.add(trough);
+  }
 
+  private buildTransport(t: TransportGeom): void {
+    const L = t.lengthM;
+    const yaw = Math.atan2(-t.dir[2], t.dir[0]);
+    if (!this.geom!.props.length) {
+      // No layout props: proxy rails so the line is visible.
+      const railM = mat(0x2d2d2d, 0.55, 0.7);
+      for (const s of [-1, 1]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(L, 0.04, 0.05), railM);
+        const p = pointAlong(t, L / 2, (s * t.gaugeM) / 2, t.railHeightM - 0.02);
+        rail.position.set(p[0], p[1], p[2]);
+        rail.rotation.y = yaw;
+        rail.name = "mach.line.rail.proxy";
+        this.roots.mach.add(rail);
+      }
+      this.gaps.push(`${t.id}: no props in the layout file; proxy rails`);
+    }
     const lineBox = new THREE.Box3().setFromCenterAndSize(
       new THREE.Vector3(...pointAlong(t, L / 2, 0, t.railHeightM / 2)),
       new THREE.Vector3(Math.abs(t.dir[0]) * L + Math.abs(t.dir[2]) * (t.gaugeM + 0.5), t.railHeightM, Math.abs(t.dir[2]) * L + Math.abs(t.dir[0]) * (t.gaugeM + 0.5)),
@@ -346,15 +429,39 @@ export class World {
     pick.userData = { pick: "transport", id: t.id };
     this.roots.dbg.add(pick);
     this.pickables.push(pick);
-    if (t.kind === "paced_chain") {
-      const drive = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), mat(0x34312c, 0.6, 0.5));
-      const dp = pointAlong(t, L + 0.5, 0, t.railHeightM - 0.3);
-      drive.position.set(dp[0], dp[1], dp[2]);
-      drive.name = "mach.magneto.chain_drive.proxy";
-      drive.castShadow = true;
-      this.roots.mach.add(drive);
+  }
+
+  private buildBuffer(b: LineGeometry["buffers"][string]): void {
+    const t = this.geom!.transports[b.transport];
+    let centre: THREE.Vector3;
+    let size: THREE.Vector3;
+    if (b.slots.length) {
+      const box = new THREE.Box3();
+      for (const s of b.slots) {
+        const m = this.slotMatrix(s.prop, s.socket);
+        if (m) box.expandByPoint(tmpV.setFromMatrixPosition(m));
+      }
+      centre = box.getCenter(new THREE.Vector3()).setY(0.4);
+      size = box.getSize(new THREE.Vector3()).addScalar(0.5).setY(0.8);
+    } else {
+      const p = pointAlong(t, b.along, 0, b.kind === "parts" ? 0.5 : t.railHeightM + 0.1);
+      centre = new THREE.Vector3(...p);
+      size = new THREE.Vector3(b.kind === "parts" ? 0.9 : 0.4, b.kind === "parts" ? 1.0 : 0.2, b.kind === "parts" ? 0.9 : 0.4);
     }
-    void layout;
+    const box = new THREE.Mesh(new THREE.BoxGeometry(size.x, size.y, size.z), pickMat);
+    box.position.copy(centre);
+    box.name = `${b.id}_pick`;
+    box.userData = { pick: "buffer", id: b.id };
+    this.roots.dbg.add(box);
+    this.pickables.push(box);
+  }
+
+  private slotMatrix(prop: string, socket: string): THREE.Matrix4 | null {
+    const pm = this.propMatrix[prop];
+    const a = this.propAsset[prop];
+    const sm = a?.sockets[socket];
+    if (!pm || !sm) return null;
+    return tmpM2.multiplyMatrices(pm, sm);
   }
 
   private buildStation(s: StationGeom): void {
@@ -385,9 +492,8 @@ export class World {
   }
 
   private setupCamera(geom: LineGeometry): void {
-    const c = geom.centre;
     const first = Object.values(geom.transports)[0];
-    const lc = first ? pointAlong(first, first.lengthM / 2, 0, 0) : c;
+    const lc = first ? pointAlong(first, first.lengthM / 2, 0, 0) : geom.centre;
     const tour: Waypoint[] = [];
     const R = 11;
     for (let i = 0; i < 10; i++) {
@@ -416,10 +522,12 @@ export class World {
     this.renderer.setPixelRatio(this.settings.pixelRatio);
     this.renderer.shadowMap.enabled = this.settings.shadows;
     this.sun.castShadow = this.settings.shadows;
-    this.sun.shadow.mapSize.set(this.settings.shadowMapSize, this.settings.shadowMapSize);
-    if (this.sun.shadow.map) {
-      this.sun.shadow.map.dispose();
-      (this.sun.shadow as unknown as { map: unknown }).map = null;
+    // Resize the existing shadow map in place: disposing it destroys a texture the WebGPU
+    // shadow node still references ("Destroyed texture used in a submit").
+    const size = this.settings.shadowMapSize;
+    if (this.sun.shadow.mapSize.x !== size) {
+      this.sun.shadow.mapSize.set(size, size);
+      this.sun.shadow.map?.setSize(size, size);
     }
     this.arms.mesh.visible = this.settings.workerDetail === "full";
     this.heads.mesh.visible = true;
@@ -429,6 +537,7 @@ export class World {
     this.renderer.setSize(w, h, false);
     this.rig.camera.aspect = w / Math.max(1, h);
     this.rig.camera.updateProjectionMatrix();
+    this.rig.apply();
   }
 
   // ---------------------------------------------------------------- per frame
@@ -441,7 +550,7 @@ export class World {
     this.lastView = v;
     const mode = motionMode(f.speed);
     const T = mode === "pose" || !v ? (v ? v.t : 0) : f.t;
-    this.updateUnits(v, T, mode);
+    this.updateUnits(v, T, mode, f.unitOps ?? {});
     this.updateWorkers(v, T, mode);
     this.updateStock(v);
     this.updateChain(v, T, mode);
@@ -449,7 +558,15 @@ export class World {
     this.updateSelection();
   }
 
-  private unitAlong(u: UnitView, T: number, v: ViewState, mode: string): { t: TransportGeom; along: number; up: number; stage: number } | null {
+  private chainOdometer(v: ViewState, id: string, T: number, mode: string): number | null {
+    const tv = v.transports.find((x) => x.id === id);
+    if (!tv || tv.odometerM === null) return null;
+    let odo = tv.odometerM;
+    if (mode !== "pose" && tv.running && tv.speedMps) odo += tv.speedMps * Math.max(0, (T - v.t) / 1000);
+    return odo;
+  }
+
+  private unitAlong(u: UnitView, T: number, v: ViewState, mode: string): { t: TransportGeom; along: number; up: number } | null {
     const g = this.geom!;
     const p = u.place;
     if (p.kind === "transport") {
@@ -458,18 +575,12 @@ export class World {
       const tv = v.transports.find((x) => x.id === p.transport);
       let along = p.distanceM;
       if (mode !== "pose" && tv?.running && tv.speedMps) along = Math.min(t.lengthM, along + tv.speedMps * Math.max(0, (T - v.t) / 1000));
-      const zones = this.layout!.stations.filter((s) => s.transport === p.transport && s.zone);
-      const done = zones.filter((s) => s.zone!.endM <= along).length;
-      const stage = zones.length ? Math.max(0, done - u.incompleteOps) / zones.length : 0;
-      return { t, along, up: 0, stage };
+      return { t, along, up: 0 };
     }
     if (p.kind === "station") {
       const s = g.stations[p.station];
       if (!s) return null;
       const t = g.transports[s.transport];
-      const ls = this.layout!.stations.find((x) => x.id === p.station);
-      const n = this.layout!.transports.find((x) => x.id === s.transport)?.stations.length ?? 1;
-      const stage = ls && ls.ordinal >= 0 ? (ls.ordinal + (p.state === "done" || p.motion ? 1 : 0)) / n : 1;
       let along = s.along;
       if (p.motion && mode !== "pose") {
         const to = p.motion.to === "exit" ? t.lengthM : g.stations[p.motion.to]?.along ?? g.buffers[p.motion.to]?.along ?? s.along;
@@ -477,45 +588,46 @@ export class World {
         const x = Math.max(0, Math.min(1, (T - p.motion.startT) / span));
         along = s.along + (to - s.along) * x;
       }
-      return { t, along, up: 0, stage };
+      return { t, along, up: 0 };
     }
     const b = g.buffers[p.buffer];
     if (!b) return null;
     const t = g.transports[b.transport];
-    const lb = this.layout!.buffers.find((x) => x.id === p.buffer);
-    const a = lb?.between ? this.layout!.stations.find((s) => s.id === lb.between![0]) : null;
-    const n = this.layout!.transports.find((x) => x.id === b.transport)?.stations.length ?? 1;
-    return { t, along: b.along - p.index * 0.05, up: p.index * this.geom!.unitThicknessM, stage: a ? (a.ordinal + 1) / n : 0 };
+    return { t, along: b.along - p.index * 0.05, up: p.index * this.geom!.unitThicknessM };
   }
 
-  private updateUnits(v: ViewState | null, T: number, mode: string): void {
-    this.units.begin();
-    this.magnets.begin();
-    this.unitIds = [];
+  private stageSet(id: string): AssetInstances | null {
+    const s = this.stageSets[id];
+    if (s) return s;
+    const a = this.stageAssets[id];
+    if (!a) return null;
+    return (this.stageSets[id] = new AssetInstances(a, this.lodLevel(), this.roots.flow, `flow.unit.${id}`, 16, { pick: "unit" }));
+  }
+
+  private updateUnits(v: ViewState | null, T: number, mode: string, unitOps: Record<number, readonly string[]>): void {
+    for (const s of Object.values(this.stageSets)) s.begin();
+    this.fallbackUnits?.begin();
+    this.unitPos.clear();
+    const g = this.geom!;
     if (v) {
-      const bare = new THREE.Color(0x9a9a9a);
-      const done = new THREE.Color(0xc9a25a);
       for (const u of v.units) {
         const a = this.unitAlong(u, T, v, mode);
         if (!a) continue;
         const p = pointAlong(a.t, a.along, 0, a.t.railHeightM + a.up);
         tmpP.set(p[0], p[1], p[2]);
-        tmpM.compose(tmpP, tmpQ.identity(), tmpS.set(1, 1, 1));
-        tmpC.copy(bare).lerp(done, a.stage);
-        this.units.push(tmpM, tmpC);
-        this.unitIds.push(u.id);
-        if (a.stage > 0) {
-          const k = 0.35 + 0.65 * a.stage;
-          tmpM.compose(tmpP, tmpQ.identity(), tmpS.set(k, 1, k));
-          this.magnets.push(tmpM);
-        }
+        this.unitPos.set(u.id, tmpP.clone());
+        tmpM.compose(tmpP, tmpQ.identity(), ONE);
+        const stage = stageFor(g.stages, unitOps[u.id]);
+        const set = stage ? this.stageSet(stage) ?? this.stageSet(g.stages!.initial) : null;
+        if (set) set.push(tmpM, u.id);
+        else this.fallbackUnits?.push(tmpM);
       }
     }
-    this.units.end();
-    this.magnets.end();
+    for (const s of Object.values(this.stageSets)) s.end();
+    this.fallbackUnits?.end();
   }
 
-  private workerPos(w: WorkerView, i: number, v: ViewState, T: number, mode: string): { p: V3; yaw: number } | null {
+  private workerPos(w: WorkerView, v: ViewState, T: number, mode: string): { p: V3; yaw: number } | null {
     const g = this.geom!;
     if (!w.station) return null;
     const s = g.stations[w.station];
@@ -538,7 +650,6 @@ export class World {
     // Face the line: forward (-Z local) points from the man towards the rail.
     const fx = -t.side[0] * s.sideSign;
     const fz = -t.side[2] * s.sideSign;
-    void i;
     return { p, yaw: Math.atan2(-fx, -fz) };
   }
 
@@ -549,9 +660,9 @@ export class World {
     this.discs.begin();
     this.workerIds = [];
     if (v) {
-      v.workers.forEach((w, i) => {
-        const pos = this.workerPos(w, i, v, T, mode);
-        if (!pos) return;
+      for (const w of v.workers) {
+        const pos = this.workerPos(w, v, T, mode);
+        if (!pos) continue;
         const h = hash(w.id);
         const busy = w.state === "working";
         let armPitch = -1.25; // arms down
@@ -574,13 +685,13 @@ export class World {
         this.bodies.push(tmpM, tmpC.setHex(CLOTH[h % CLOTH.length]));
         this.workerIds.push(w.id);
         this.heads.push(tmpM);
-        const shoulder = new THREE.Vector3(0, 1.36, -0.05).applyQuaternion(tmpQ).add(tmpP);
+        const shoulder = tmpV.set(0, 1.36, -0.05).applyQuaternion(tmpQ).add(tmpP);
         tmpQ.setFromEuler(tmpE.set(armPitch, pos.yaw, 0, "YXZ"));
         tmpM.compose(shoulder, tmpQ, tmpS.set(1, 1, 1));
         this.arms.push(tmpM, tmpC.setHex(CLOTH[h % CLOTH.length]).multiplyScalar(0.85));
         tmpM.compose(tmpP.set(pos.p[0], 0.01, pos.p[2]), tmpQ.identity(), tmpS.set(1, 1, 1));
         this.discs.push(tmpM, tmpC.setHex(WORKER_STATE_COLOUR[w.state] ?? 0xffffff));
-      });
+      }
     }
     this.bodies.end();
     this.heads.end();
@@ -588,50 +699,68 @@ export class World {
     this.discs.end();
   }
 
+  /** Parts stock: the buffer level fills the layout's stock slots (skid sockets) in order. */
   private updateStock(v: ViewState | null): void {
+    if (!this.stock) return;
     this.stock.begin();
     if (v && this.geom) {
       for (const b of v.buffers) {
         if (b.kind !== "parts") continue;
         const bg = this.geom.buffers[b.id];
-        if (!bg) continue;
-        const t = this.geom.transports[bg.transport];
-        const n = Math.min(b.level, 80);
-        const r = this.geom.unitDiameterM / 2;
+        if (!bg || !bg.slots.length) continue;
+        const n = Math.min(b.level, bg.slots.length);
         for (let i = 0; i < n; i++) {
-          const col = Math.floor(i / 10);
-          const row = i % 10;
-          const p = pointAlong(t, bg.along + ((col % 2) - 0.5) * r * 1.05, (Math.floor(col / 2) - 0.5) * r * 2.1, 0.12 + row * this.geom.unitThicknessM);
-          tmpM.compose(tmpP.set(p[0], p[1], p[2]), tmpQ.identity(), tmpS.set(1, 1, 1));
-          this.stock.push(tmpM);
+          const m = this.slotMatrix(bg.slots[i].prop, bg.slots[i].socket);
+          if (m) this.stock.push(m);
         }
       }
     }
     this.stock.end();
   }
 
+  /** Chain segments (top and return strand) and sprockets follow the chain's odometer. */
   private updateChain(v: ViewState | null, T: number, mode: string): void {
-    this.links.begin();
-    if (v && this.geom && this.settings.maxChainLinks > 0) {
-      for (const tv of v.transports) {
-        if (tv.kind !== "paced_chain" || tv.odometerM === null) continue;
-        const t = this.geom.transports[tv.id];
-        const lt = this.layout!.transports.find((x) => x.id === tv.id);
-        if (!t || !lt?.pitchM) continue;
-        let odo = tv.odometerM;
-        if (mode !== "pose" && tv.running && tv.speedMps) odo += tv.speedMps * Math.max(0, (T - v.t) / 1000);
-        const n = Math.min(this.settings.maxChainLinks, Math.floor(t.lengthM / lt.pitchM));
-        const phase = odo % lt.pitchM;
-        for (let i = 0; i < n; i++) {
-          const along = i * lt.pitchM + phase;
-          if (along > t.lengthM) continue;
-          const p = pointAlong(t, along, 0, t.railHeightM - 0.035);
-          tmpM.compose(tmpP.set(p[0], p[1], p[2]), tmpQ.identity(), tmpS.set(1, 1, 1));
-          this.links.push(tmpM);
+    if (v) {
+      for (const a of this.animated) {
+        for (const s of a.spins) {
+          const odo = this.chainOdometer(v, s.transport, T, mode);
+          s.mesh.matrix.copy(s.base).multiply(tmpM.makeRotationAxis(s.axis, odo === null ? 0 : (odo * s.rate) % (Math.PI * 2)));
         }
       }
     }
-    this.links.end();
+    if (!this.chain) return;
+    this.chain.begin();
+    if (v && this.geom && this.settings.maxChainLinks > 0) {
+      for (const t of Object.values(this.geom.transports)) {
+        if (!t.chain) continue;
+        const odo = this.chainOdometer(v, t.id, T, mode);
+        if (odo === null) continue;
+        const pitch = t.chain.pitchM;
+        const phase = ((odo % pitch) + pitch) % pitch;
+        const n = Math.min(this.settings.maxChainLinks / 2, Math.ceil(t.lengthM / pitch) + 1);
+        const yaw = Math.atan2(-t.dir[2], t.dir[0]);
+        const yTop = t.railHeightM - this.chainDrop;
+        for (let i = 0; i < n; i++) {
+          // Top strand: a segment's unit seat sits at a multiple of the pitch from the chain's phase.
+          const along = phase + i * pitch;
+          if (along > t.lengthM + 1e-6) break;
+          const p = pointAlong(t, along, 0, yTop);
+          tmpM.compose(tmpP.set(p[0], p[1], p[2]), tmpQ.setFromAxisAngle(tmpV.set(0, 1, 0), yaw), ONE);
+          this.chain.push(tmpM);
+        }
+        // Return strand under the sprocket centres, running back (segment turned 180 deg about the line axis).
+        const yRet = yTop - this.chainReturnDrop;
+        for (let i = 0; i < n; i++) {
+          const along = t.lengthM - phase - i * pitch;
+          if (along < -1e-6) break;
+          const p = pointAlong(t, along, 0, yRet);
+          tmpQ.setFromEuler(tmpE.set(Math.PI, yaw + Math.PI, 0, "YXZ"));
+          tmpM.compose(tmpP.set(p[0], p[1], p[2]), tmpQ, ONE);
+          this.chain.push(tmpM);
+        }
+      }
+    }
+    this.chain.end();
   }
 
   private updateHeat(): void {
@@ -658,11 +787,8 @@ export class World {
           p = new THREE.Vector3().setFromMatrixPosition(tmpM).setY(0.03);
         }
       } else if (s.kind === "unit") {
-        const i = this.unitIds.indexOf(Number(s.id));
-        if (i >= 0) {
-          this.units.mesh.getMatrixAt(i, tmpM);
-          p = new THREE.Vector3().setFromMatrixPosition(tmpM).add(new THREE.Vector3(0, 0.1, 0));
-        }
+        const u = this.unitPos.get(Number(s.id));
+        if (u) p = u.clone().add(new THREE.Vector3(0, 0.1, 0));
       } else if (s.kind === "buffer" && this.geom.buffers[s.id]) {
         const b = this.geom.buffers[s.id];
         p = new THREE.Vector3(...pointAlong(this.geom.transports[b.transport], b.along, 0, 0.03));
@@ -695,13 +821,15 @@ export class World {
     const ndc = new THREE.Vector2((x / width) * 2 - 1, -(y / height) * 2 + 1);
     this.raycaster.setFromCamera(ndc, this.rig.camera);
     this.bodies.mesh.computeBoundingSphere();
-    this.units.mesh.computeBoundingSphere();
-    const hits = this.raycaster.intersectObjects([this.bodies.mesh, this.units.mesh, ...this.pickables], false);
+    const unitMeshes = Object.values(this.stageSets).flatMap((s) => s.meshes.filter((m) => m.count > 0));
+    for (const m of unitMeshes) m.computeBoundingSphere();
+    const hits = this.raycaster.intersectObjects([this.bodies.mesh, ...unitMeshes, ...this.pickables], false);
     for (const h of hits) {
       const o = h.object;
       if (o === this.bodies.mesh && h.instanceId !== undefined) return { kind: "worker", id: this.workerIds[h.instanceId] };
-      if (o === this.units.mesh && h.instanceId !== undefined) return { kind: "unit", id: String(this.unitIds[h.instanceId]) };
-      if (o.userData.pick) return { kind: o.userData.pick as PickKind, id: o.userData.id as string };
+      const set = o.userData.instances as AssetInstances | undefined;
+      if (set && h.instanceId !== undefined && set.ids[h.instanceId] !== undefined) return { kind: "unit", id: String(set.ids[h.instanceId]) };
+      if (o.userData.pick && o.userData.id) return { kind: o.userData.pick as PickKind, id: o.userData.id as string };
     }
     return null;
   }
@@ -725,26 +853,54 @@ export class World {
     return [((p.x + 1) / 2) * width, ((1 - p.y) / 2) * height];
   }
 
+  /** "1914 photo" mode (world_scene.md §9): the post-process of photo1914.ts on the final image. */
+  setPhoto(on: boolean): void {
+    this.photoOn = on;
+    this.roots.dbg.visible = !on; // never in photo renders (§5)
+    this.labelsEl.style.visibility = on ? "hidden" : "";
+    if (on && !this.photo) this.photo = new PhotoPass(this.renderer, this.scene, this.rig.camera);
+  }
+
+  /** Deterministic photo renders: grain seed fixed (render entry, QA rounds). */
+  freezePhotoGrain(seed = 0): void {
+    if (!this.photo) this.photo = new PhotoPass(this.renderer, this.scene, this.rig.camera);
+    this.photo.frozen = true;
+    this.photo.seed.value = seed;
+  }
+
   render(): void {
     const info = this.renderer.info as unknown as { render: { drawCalls?: number; calls?: number; triangles: number } };
-    this.renderer.render(this.scene, this.rig.camera);
+    if (this.photoOn && this.photo) this.photo.render();
+    else this.renderer.render(this.scene, this.rig.camera);
     this.stats.drawCalls = info.render.drawCalls ?? info.render.calls ?? 0;
     this.stats.triangles = info.render.triangles;
   }
 
   /** Read-only summary for tests: drawn instance counts, a sample unit position, line geometry. */
-  sceneInfo(): { units: number; workers: number; chainDogs: number; stock: number; unitIds: number[]; workerIds: string[]; unitPositions: [number, number, number][]; transports: { id: string; start: V3; dir: V3; side: V3; lengthM: number; gaugeM: number }[]; fromLayoutFile: boolean; estimates: string[] } {
+  sceneInfo(): {
+    units: number; workers: number; chainDogs: number; stock: number; unitIds: number[]; workerIds: string[]; unitPositions: [number, number, number][];
+    unitStages: Record<string, number>; transports: { id: string; start: V3; dir: V3; side: V3; lengthM: number; gaugeM: number }[];
+    fromLayoutFile: boolean; estimates: string[]; gaps: string[]; built: boolean; assetErrors: string[]; envInstances: number; props: number; sprocketAngles: number[];
+  } {
     const pos: [number, number, number][] = [];
-    for (let i = 0; i < this.units.count; i++) {
-      this.units.mesh.getMatrixAt(i, tmpM);
-      const v = new THREE.Vector3().setFromMatrixPosition(tmpM);
+    const ids: number[] = [];
+    for (const [id, v] of this.unitPos) {
+      ids.push(id);
       pos.push([+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)]);
     }
+    const stages: Record<string, number> = {};
+    for (const [k, s] of Object.entries(this.stageSets)) if (s.count) stages[k] = s.count;
+    const angles: number[] = [];
+    for (const a of this.animated) for (const s of a.spins) {
+      tmpQ.setFromRotationMatrix(tmpM.copy(s.base).invert().multiply(s.mesh.matrix));
+      angles.push(+(2 * Math.acos(Math.min(1, Math.abs(tmpQ.w)))).toFixed(4));
+    }
     return {
-      units: this.units.count, workers: this.bodies.count, chainDogs: this.links.count, stock: this.stock.count,
-      unitIds: [...this.unitIds], unitPositions: pos, workerIds: [...this.workerIds],
+      units: ids.length, workers: this.bodies.count, chainDogs: this.chain?.count ?? 0, stock: this.stock?.count ?? 0,
+      unitIds: ids, unitPositions: pos, unitStages: stages, workerIds: [...this.workerIds],
       transports: Object.values(this.geom?.transports ?? {}).map((t) => ({ id: t.id, start: t.start, dir: t.dir, side: t.side, lengthM: t.lengthM, gaugeM: t.gaugeM })),
-      fromLayoutFile: this.geom?.fromLayoutFile ?? false, estimates: this.geom?.estimates ?? [],
+      fromLayoutFile: this.geom?.fromLayoutFile ?? false, estimates: this.geom?.estimates ?? [], gaps: [...this.gaps], assetErrors: [...this.assetErrors],
+      built: this.built, envInstances: this.env?.instances ?? 0, props: this.geom?.props.length ?? 0, sprocketAngles: angles,
     };
   }
 

@@ -237,9 +237,28 @@ export class CameraRig {
     }
   }
 
+  /** Horizontal field of view (deg) held in matched mode; null = the default 60 deg vertical. */
+  hfovDeg: number | null = null;
+
+  /** Matched camera (world_scene.md §10): fixed pose and horizontal field of view. */
+  setMatched(p: [number, number, number], yaw: number, pitch: number, hfovDeg: number): void {
+    this.mode = "matched";
+    if (this.locked) document.exitPointerLock();
+    this.hfovDeg = hfovDeg;
+    this.position.set(p[0], p[1], p[2]);
+    this.yaw = yaw;
+    this.pitch = pitch;
+    this.apply();
+  }
+
   apply(): void {
     this.camera.position.copy(this.position);
     this.camera.rotation.set(this.pitch, this.yaw, 0);
+    const vfov = this.mode === "matched" && this.hfovDeg ? (2 * Math.atan(Math.tan((this.hfovDeg * Math.PI) / 360) / this.camera.aspect) * 180) / Math.PI : 60;
+    if (Math.abs(this.camera.fov - vfov) > 1e-6) {
+      this.camera.fov = vfov;
+      this.camera.updateProjectionMatrix();
+    }
   }
 
   dispose(): void {

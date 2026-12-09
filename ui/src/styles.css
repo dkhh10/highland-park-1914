@@ -80,3 +80,4 @@ button.ghost { background: transparent; }
   .right { width: 52vw; top: auto; bottom: 48px; max-height: 40vh; }
   .topbar { font-size: 11px; gap: 4px; }
 }
+body.render-mode #ui, body.render-mode .world-labels { display: none; }

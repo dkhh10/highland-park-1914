@@ -16,9 +16,9 @@ import { readUrl, writeUrl } from "./url";
 import { App } from "./panels/App";
 import { createRenderer, defaultTier } from "../../world/src/renderer";
 import { World } from "../../world/src/world";
-import { buildGeometry } from "../../world/src/binding/geometry";
+import { buildGeometry } from "../../world/src/lineLayout";
 import { FrameStats } from "../../world/src/perf";
-import { setPhotoMode } from "../../world/src/binding/photo_local";
+import { MATCHED_CAMERAS } from "../../world/src/cameras";
 
 const timing = { readyMs: null as number | null, firstFrameMs: null as number | null };
 
@@ -95,10 +95,18 @@ async function main(): Promise<void> {
   driver.windowMin = S.kpi.value.windowMin;
 
   const actions = createActions(driver, {
-    setCameraMode: (mode) => world.rig.setMode(mode),
+    setCameraMode: (mode, id) => {
+      const c = mode === "matched" ? MATCHED_CAMERAS[id ?? ""] ?? Object.values(MATCHED_CAMERAS)[0] : null;
+      if (c) world.rig.setMatched(c.position, c.yaw, c.pitch, c.hfovDeg);
+      else {
+        world.rig.hfovDeg = null;
+        world.rig.setMode(mode === "matched" ? "fly" : mode);
+        world.rig.apply();
+      }
+    },
     setCameraPose: (p, yaw, pitch) => world.rig.setPose(p, yaw, pitch),
     setTier: (t) => world.applyTier(t),
-    setPhoto: (on) => setPhotoMode(canvas, on),
+    setPhoto: (on) => world.setPhoto(on),
   });
   ctx.actions = actions;
   world.rig.onPick = (x, y) => {
@@ -170,7 +178,7 @@ async function main(): Promise<void> {
     const vt = view ? view.t : 0;
     const T = running ? Math.min(Math.max(driver.target, vt), vt + (now - viewWall) * speed) : vt;
     world.rig.update(dt);
-    world.update({ view, t: T, speed, running, dt });
+    world.update({ view, t: T, speed, running, dt, unitOps: driver.unitOps });
     world.render();
     world.updateLabels(window.innerWidth, window.innerHeight);
     frames.markWork(performance.now() - now);
@@ -193,6 +201,13 @@ async function main(): Promise<void> {
     if (first === scenarioFor(url.slice, url.state)) await actions.setState(url.state);
     else await actions.setScenario(first);
     if (url.t && url.t > 0) await actions.stepBy(url.t * 1000);
+    if (url.matched) actions.setCamera("matched", url.matched);
+    if (url.render) {
+      document.body.classList.add("render-mode");
+      world.freezePhotoGrain(url.seed);
+      world.roots.dbg.visible = false; // dbg is never in QA renders (world_scene.md §5)
+    }
+    if (url.photo) actions.setOverlay("photo1914", true);
     timing.readyMs = performance.now();
   } catch (e) {
     S.load.value = { ...S.load.value, phase: "failed", errors: [...S.load.value.errors, (e as Error).message] };
