@@ -24,6 +24,7 @@ import { tierSettings, type Tier, type TierSettings } from "./renderer";
 import { PostPass } from "./photo1914";
 import { sceneLinearForDisplay } from "./photo1914.constants";
 import { Lighting, LIGHTMAP_META, pendingTextures } from "./lit/lit";
+import { CLAMPED_ALBEDO } from "./crowd";
 import { Crowd, CLIPS, ANIM_MAP, type CrowdWorker } from "./crowd";
 import { lineKeyFor } from "./workerAnim";
 
@@ -443,6 +444,7 @@ export class World {
   setDressingState(state: "A" | "B"): void {
     this.dressState = state;
     this.dressing?.setState(state);
+    this.lit.setLineState(state); // per-state line AO on the floor (lightmap.json lineAO)
   }
 
   /**
@@ -1130,6 +1132,17 @@ export class World {
     this.post.seed.value = this.post.C.grainSeed;
   }
 
+  /** Visitor's camera flash in the 1914 photo mode (shop_se.json flash.photoMode); returns the new state. */
+  setPhotoFlash(on: boolean): boolean {
+    this.lit.photoFlash = on;
+    if (this.post.frozen) this.post.remeasure();
+    return on;
+  }
+
+  get photoFlash(): boolean {
+    return this.lit.photoFlash;
+  }
+
   /** Matched-camera render: the photographer's flash of that photo (shop_se.json flash), else none. */
   setFlash(cameraId: string | null): void {
     this.flashFor = cameraId;
@@ -1154,6 +1167,75 @@ export class World {
   }
 
   private savedBackground: THREE.Color | null = null;
+  private savedFog: unknown = null;
+  private bakedOnly = false;
+
+  /**
+   * Test hook (scorer/ui/check_photo.ts fixed points): `bakedOnly` shows what the Blender baked
+   * preview shows (light_pass.py preview_baked): the static shell with its decoded lightmaps,
+   * the rest of the environment with the probes; machinery, units, men, dressing, haze, lamp
+   * lights, key light, flash and GTAO off. false restores the normal view.
+   */
+  lightTest(o: { bakedOnly: boolean; white?: boolean }): void {
+    this.lit.uDebugWhite.value = o.white ? 1 : 0;
+    if (this.post.frozen) this.post.remeasure();
+    if (o.bakedOnly === this.bakedOnly) return;
+    this.bakedOnly = o.bakedOnly;
+    for (const k of ["mach", "flow", "crowd", "dbg"] as const) this.roots[k].visible = !o.bakedOnly && (k !== "dbg" || !this.photoOn);
+    this.dressing?.setVisible(!o.bakedOnly);
+    if (o.bakedOnly) {
+      this.savedFog = this.scene.fogNode;
+      this.scene.fogNode = null;
+    } else this.scene.fogNode = this.savedFog as typeof this.scene.fogNode;
+    this.lit.setDebugBakedOnly(o.bakedOnly);
+    this.post.setAO(!o.bakedOnly && this.settings.gtao);
+    if (this.post.frozen) this.post.remeasure();
+  }
+
+  /**
+   * Test hook: for world points, the screen position (fractions, y from the top), whether the
+   * point is the first visible surface along its pixel's ray (within 3 cm), and that surface's
+   * material name. `pick` instead casts rays at screen fractions and returns the hit points.
+   */
+  lightPoints(o: { points?: [number, number, number][]; pick?: [number, number][] }): { screen?: [number, number]; visible?: boolean; point?: [number, number, number]; material: string | null; distance: number | null; instAtlasUV?: [number, number] | null }[] {
+    const cam = this.rig.camera;
+    cam.updateMatrixWorld();
+    const roots = [this.roots.env, this.roots.mach, this.roots.flow, this.roots.crowd].filter((r) => r.visible);
+    const shown = (ob: THREE.Object3D | null): boolean => {
+      for (let x = ob; x; x = x.parent) if (!x.visible) return false;
+      return true;
+    };
+    const first = (ndc: THREE.Vector2) => {
+      this.raycaster.setFromCamera(ndc, cam);
+      const hits = this.raycaster.intersectObjects(roots, true).filter((h) => shown(h.object) && !(h.object as THREE.Mesh).userData?.pick && (h.object as THREE.Mesh).material && !((h.object as THREE.Mesh).material as THREE.Material).transparent);
+      return hits[0] ?? null;
+    };
+    const name = (h: THREE.Intersection) => {
+      const m = (h.object as THREE.Mesh).material as THREE.Material | THREE.Material[];
+      return (Array.isArray(m) ? m[h.face?.materialIndex ?? 0] : m)?.name ?? null;
+    };
+    if (o.pick) {
+      return o.pick.map(([fx, fy]) => {
+        const h = first(new THREE.Vector2(fx * 2 - 1, 1 - fy * 2));
+        return h ? { point: [h.point.x, h.point.y, h.point.z] as [number, number, number], material: name(h), distance: h.distance } : { material: null, distance: null };
+      });
+    }
+    return (o.points ?? []).map((p) => {
+      const v = new THREE.Vector3(...p).project(cam);
+      const screen: [number, number] = [(v.x + 1) / 2, (1 - v.y) / 2];
+      const h = first(new THREE.Vector2(v.x, v.y));
+      const d = cam.position.distanceTo(new THREE.Vector3(...p));
+      // Instance-atlas UV of the hit (TEXCOORD_1 x lightmapST.xy + .zw), for the CPU decode check.
+      let instAtlasUV: [number, number] | null = null;
+      const st = h && h.instanceId !== undefined ? ((h.object as THREE.Mesh).geometry.getAttribute("lightmapST") as THREE.BufferAttribute | undefined) : undefined;
+      const uv1 = (h as unknown as { uv1?: THREE.Vector2 } | null)?.uv1;
+      if (h && st && uv1) {
+        const i = h.instanceId!;
+        instAtlasUV = [uv1.x * st.getX(i) + st.getZ(i), uv1.y * st.getY(i) + st.getW(i)];
+      }
+      return { screen, visible: !!h && Math.abs(h.distance - d) < 0.03, material: h ? name(h) : null, distance: h ? h.distance : null, instAtlasUV };
+    });
+  }
 
   /**
    * Test hook (scorer/ui/check_photo.ts): a fixed exposure instead of the key, grain on or off,
@@ -1181,7 +1263,8 @@ export class World {
     // Flash: matched-camera renders (that photograph's flash) and the visitor's photo mode (the
     // matched camera's flash, or shop_se.json flash.perCamera.photoMode / flash.default for a
     // free camera, if present); never in the colour view.
-    this.lit.setFlash(this.flashFor ?? (this.photoOn ? this.matchedId ?? "photoMode" : null), this.rig.camera);
+    this.lit.setFlash({ matched: this.flashFor, photo: this.photoOn, view: this.matchedId }, this.rig.camera);
+    this.lit.uExposure.value = this.post.exposure.value;
     this.post.render(this.lastDt);
     this.stats.drawCalls = info.render.drawCalls ?? info.render.calls ?? 0;
     this.stats.triangles = info.render.triangles;
@@ -1267,7 +1350,7 @@ export class World {
     fromLayoutFile: boolean; estimates: string[]; gaps: string[]; built: boolean; stationAlong: Record<string, number>; trianglesBySet: Record<string, number>; assetErrors: string[]; envInstances: number; props: number; sprocketAngles: number[];
     geometryVersion: number; added: LineGeometry["added"]; stations: number; crowd: Crowd["stats"]; bindingMismatches: string[];
     cameraPass: { triangles: number; drawCalls: number; castersTriangles: number };
-    materials: { bound: Record<string, string>; unbound: string[]; pendingAliases: string[] };
+    materials: { bound: Record<string, string>; unbound: string[]; clampedAlbedo: string[] };
     loadStage: "structure" | "streaming" | "complete";
     dressing: { state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number> } | null;
     unboundStocks: { asset: string; drawn: string; why: string }[];
@@ -1300,7 +1383,7 @@ export class World {
       built: this.built, envInstances: this.env?.instances ?? 0, props: this.geom?.props.length ?? 0, sprocketAngles: angles,
       geometryVersion: this.geom?.geometryVersion ?? 0, added: this.geom?.added ?? [], stations: Object.keys(this.geom?.stations ?? {}).length,
       crowd: this.crowd.stats, bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
-      materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], pendingAliases: [...this.lit.report.pendingAliases] },
+      materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], clampedAlbedo: [...CLAMPED_ALBEDO] },
       loadStage: this.loadStage,
       dressing: this.dressing
         ? { state: this.dressState, instances: { ...this.dressing.instances }, drawn: Object.fromEntries(this.dressing.sets.map((d) => [`${d.tag}:${d.set.asset.id}`, d.set.enabled ? d.set.drawn : 0])) }

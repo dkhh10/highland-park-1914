@@ -7,8 +7,11 @@ export const PHOTO_PARAMS_SOURCE = "world/src/photo1914.params.json";
 
 /** Rec. 709 luminance weights for the colour-mode exposure key. */
 export const REC709: [number, number, number] = [0.2126, 0.7152, 0.0722];
-/** Colour preview mapping of the lighting agent (light_pass.py display_color). */
-export const COLOUR_MAP = { keyValue: 0.11, shoulder: 4.0, gain: 1.25 } as const;
+/**
+ * Colour preview mapping of the lighting agent (light_pass.py display_color): the key from
+ * photo1914.params.json colourPreview.keyValue; shoulder and gain mirror light_pass.py COLOUR_MAP.
+ */
+export const COLOUR_MAP = { keyValue: params.colourPreview.keyValue, shoulder: 4.0, gain: 1.25 } as const;
 /**
  * Scene-linear value that the colour mapping (x = L * exposure, m = gain * x / (1 + x / shoulder),
  * then sRGB) turns into the given linear display value m (0..1): x = m / (gain - m / shoulder).
@@ -38,6 +41,8 @@ export function photoConstants(p = PHOTO_PARAMS) {
     halationThreshold: p.halation.threshold_rel * p.characteristicCurve.midIn,
     halationRadius_w: p.halation.radius_w,
     halationStrength: p.halation.strength,
+    /** Halation source cap above the threshold (sourceCap_rel x midIn on the exposed value). */
+    halationCap: p.halation.sourceCap_rel * p.characteristicCurve.midIn,
     keyValue: p.exposure.keyValue,
     curve: { ...p.characteristicCurve },
     grainSigma: p.grain.sigma,

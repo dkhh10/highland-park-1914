@@ -23,6 +23,7 @@ import { Fn, clamp, dot, float, floor, fract, length, max, mix, pass, pow, scree
 import { gaussianBlur } from "three/examples/jsm/tsl/display/GaussianBlurNode.js";
 import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
 import { COLOUR_MAP, NEAR_FIELD, PHOTO_PARAMS, REC709, photoConstants, type PhotoConstants } from "./photo1914.constants";
+import { gtaoConstants } from "./lit/litConstants";
 
 type N = any; // TSL node
 
@@ -33,9 +34,8 @@ const kernelSigma = (S: number) => (3 + 2 * S) / 3;
 const LENS_S = 3;
 const HAL_S = 6;
 const HAL_SCALE = 0.5;
-/** GTAO radius in metres (view space) and blend strength (estimates: contact-scale occlusion only). */
-const AO_RADIUS_M = 0.6;
-const AO_STRENGTH = 0.85;
+/** GTAO settings: world/lighting/shop_se.json ambientOcclusion.high (litConstants.ts). */
+const GTAO = gtaoConstants();
 
 export class PostPass {
   readonly pipeline: THREE.RenderPipeline;
@@ -54,6 +54,8 @@ export class PostPass {
   private readonly dirLensC = uniform(new THREE.Vector2(1, 1));
   private readonly dirLensE = uniform(new THREE.Vector2(1, 1));
   private readonly dirHal = uniform(new THREE.Vector2(1, 1));
+  /** Canvas aspect (width / height) for the vignette radius in the key pass. */
+  private readonly aspect = uniform(1);
   private readonly keyRT: THREE.RenderTarget;
   private readonly keyQuad: THREE.QuadMesh;
   private pending = false;
@@ -75,14 +77,22 @@ export class PostPass {
     // Near-field key: log-encoded luminance of the region into a small RGBA8 target; 0 = outside.
     const colour = this.colour;
     const ortho = vec3(...this.C.ortho);
-    this.keyRT = new THREE.RenderTarget(64, 36, { type: THREE.UnsignedByteType, depthBuffer: false });
+    const C0 = this.C;
+    this.keyRT = new THREE.RenderTarget(64, 36, { type: THREE.FloatType, depthBuffer: false }); // float: 8-bit log steps were 6.7 % each
     const keyMat = new THREE.MeshBasicNodeMaterial();
     keyMat.colorNode = Fn(() => {
       const s = screenUV;
       const inside = s.x.greaterThan(NEAR_FIELD.x[0]).and(s.x.lessThan(NEAR_FIELD.x[1])).and(s.y.greaterThan(NEAR_FIELD.y[0])).and(s.y.lessThan(NEAR_FIELD.y[1]));
       const c = texture(colour.value, uv()).rgb;
       const encC = clamp(log2(max(dot(c, vec3(...REC709)), 1e-6)).add(20).div(24), 1 / 255, 1);
-      const encO = clamp(log2(max(dot(c, ortho), 1e-6)).add(20).div(24), 1 / 255, 1);
+      // Photo mode keys the exposed value AFTER the vignette, as light_pass.py photo1914() does
+      // (the near field sits at r 0.3-0.8, where the vignette takes 3-22 %): keying before it
+      // printed the near field one vignette factor too dark.
+      // (r from the canvas aspect: this quad renders into the 64 x 36 key target.)
+      const asp = vec2(this.aspect, 1);
+      const rr = s.sub(0.5).mul(asp).length().div(asp.mul(0.5).length());
+      const vig = float(1).sub(pow(rr, C0.vignettePower).mul(C0.vignetteStrength));
+      const encO = clamp(log2(max(dot(c, ortho).mul(vig), 1e-6)).add(20).div(24), 1 / 255, 1);
       return vec4(select(inside, encC, float(0)), select(inside, encO, float(0)), 0, 1);
     })();
     this.keyQuad = new THREE.QuadMesh(keyMat);
@@ -90,21 +100,24 @@ export class PostPass {
 
   /**
    * Screen-space ambient occlusion (GTAO, high tier) from the scene pass's own depth (normals
-   * reconstructed from depth, no second scene pass, so no extra draw calls), at half
-   * resolution, multiplied into the scene-linear colour before either mapping. It adds the
-   * small-scale occlusion the probes cannot carry (feet on the floor, hands in the troughs,
-   * men against the line). Radius and strength: AO_RADIUS_M, AO_STRENGTH (estimates).
+   * reconstructed from depth, no second scene pass, so no extra draw calls), multiplied into
+   * the scene-linear colour before either mapping. It adds the small-scale occlusion the probes
+   * cannot carry (feet on the floor, hands in the troughs, men against the line). Radius,
+   * distance exponent, thickness, scale, samples, resolution and intensity: shop_se.json
+   * ambientOcclusion.high.
    */
   private aoFactor(): N {
     if (!this.aoPass) {
       const p = ao(this.depth, null as unknown as N, this.camera) as N; // null normal: reconstructed from depth
-      p.resolutionScale = 0.5;
-      p.radius.value = AO_RADIUS_M;
-      p.thickness.value = 0.5;
-      p.samples.value = 12;
+      p.resolutionScale = GTAO.resolutionScale;
+      p.radius.value = GTAO.radius_m;
+      p.distanceExponent.value = GTAO.distanceExponent;
+      p.thickness.value = GTAO.thickness_m;
+      p.scale.value = GTAO.scale;
+      p.samples.value = GTAO.samples;
       this.aoPass = p;
     }
-    return mix(float(1), (this.aoPass as N).getTextureNode().sample(screenUV).r, AO_STRENGTH);
+    return mix(float(1), (this.aoPass as N).getTextureNode().sample(screenUV).r, GTAO.intensity);
   }
 
   /** The output node for a mode, built once and cached: only the passes it uses run each frame. */
@@ -133,7 +146,8 @@ export class PostPass {
         const l: N = mix(blurC.rgb, blurE.rgb, r.mul(r));
         return dot(l, ortho).mul(vig(r)).mul(this.exposure);
       });
-      const halSrc = Fn(() => vec4(max(yExposed().sub(C.halationThreshold), 0), 0, 0, 1))();
+      // Halation saturates: the source is clipped at sourceCap_rel x midIn above the threshold.
+      const halSrc = Fn(() => vec4(clamp(yExposed().sub(C.halationThreshold), 0, C.halationCap), 0, 0, 1))();
       const halBlur: N = gaussianBlur(halSrc, this.dirHal, HAL_S, { resolutionScale: HAL_SCALE });
       const cv = C.curve;
       const curve = (y: N) => {
@@ -183,6 +197,7 @@ export class PostPass {
 
   private updateSizes(): void {
     const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    this.aspect.value = size.x / Math.max(1, size.y);
     if (size.x === this.width) return;
     this.width = size.x;
     const W = size.x;
@@ -232,7 +247,7 @@ export class PostPass {
     this.pending = true;
     r.readRenderTargetPixelsAsync(this.keyRT, 0, 0, 64, 36)
       .then((px) => {
-        const a = px as Uint8Array;
+        const a = px as Float32Array;
         const cs: number[] = [];
         const os: number[] = [];
         for (let i = 0; i < a.length; i += 4) {
@@ -242,7 +257,7 @@ export class PostPass {
         const med = (v: number[]) => {
           if (!v.length) return NaN;
           v.sort((x, y) => x - y);
-          return Math.pow(2, (v[Math.floor(v.length / 2)] / 255) * 24 - 20);
+          return Math.pow(2, v[Math.floor(v.length / 2)] * 24 - 20);
         };
         this.key = { colour: med(cs), ortho: med(os), readbacks: this.key.readbacks + 1, samples: cs.length };
       })

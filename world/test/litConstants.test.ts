@@ -1,0 +1,118 @@
+// Runtime lighting constants (world/src/lit/litConstants.ts) equal the data files, and the
+// runtime lighting sources carry no literal copies of the values the brief pins.
+
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import lighting from "../lighting/shop_se.json";
+import lightmap from "../../assets/light/shop_se.lightmap.json";
+import library from "../materials/library.json";
+import params from "../src/photo1914.params.json";
+import { clothingAlbedoMax, edgeWearConstants, flashConstants, gtaoConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "../src/lit/litConstants";
+import { COLOUR_MAP, photoConstants } from "../src/photo1914.constants";
+
+const L = lighting as any;
+const LM = lightmap as any;
+const LIB = library as any;
+const P = params as any;
+
+describe("litConstants equal the data", () => {
+  it("key light: direction from keyLight (towards the light, elevation and azimuth), share, tiers", () => {
+    const k = keyLightConstants();
+    expect(k.share).toBe(L.keyLight.share);
+    expect(k.elevation_deg).toBe(L.keyLight.elevation_deg);
+    const el = (Math.asin(k.dirWorld[1]) * 180) / Math.PI;
+    expect(el).toBeCloseTo(L.keyLight.elevation_deg, 0);
+    // world x = plant X (east), world z = -plant Y; azimuth measured from plant east, + to the north
+    const az = (Math.atan2(-k.dirWorld[2], k.dirWorld[0]) * 180) / Math.PI;
+    expect(az).toBeCloseTo(L.keyLight.azimuthPlant_deg, 0);
+    expect(Math.hypot(...k.dirWorld)).toBeCloseTo(1, 6);
+    for (const t of ["high", "medium", "low"] as const) {
+      const d = L.keyLight.tiers?.[t];
+      if (d?.shadowMapPx !== undefined) expect(k.tiers[t].shadowMapPx).toBe(d.shadowMapPx);
+      if (d?.on !== undefined) expect(k.tiers[t].on).toBe(d.on);
+    }
+  });
+  it("GTAO from ambientOcclusion.high", () => {
+    const g = gtaoConstants();
+    const h = L.ambientOcclusion.high;
+    expect(g.on).toBe(h.method === "GTAO");
+    expect(g.radius_m).toBe(h.radius_m);
+    expect(g.distanceExponent).toBe(h.distanceExponent);
+    expect(g.thickness_m).toBe(h.thickness_m);
+    expect(g.samples).toBe(h.samples);
+    expect(g.intensity).toBe(h.intensity);
+    expect(g.resolutionScale).toBe(h.resolution === "half" ? 0.5 : 1);
+  });
+  it("flash: per-camera strengths and the photo-mode default", () => {
+    const f = flashConstants();
+    for (const [id, v] of Object.entries(L.flash.perCamera as Record<string, { strength: number }>)) expect(f.perCamera[id]).toBe(v.strength);
+    expect(f.photoModeOn).toBe((L.flash.photoMode?.default ?? "off") === "on");
+    expect(f.offset_m).toEqual(L.flash.offset_m);
+  });
+  it("line AO rect and transform from lightmap.json lineAO", () => {
+    const la = lineAOConstants()!;
+    const p = LM.lineAO.planar;
+    expect(la.rect_ft.X).toEqual([p.X0_ft, p.X0_ft + p.W_ft]);
+    expect(la.rect_ft.Y).toEqual([p.Y0_ft, p.Y0_ft + p.H_ft]);
+    // corner (X0, Y0) maps to uv (0, 0); world x = X ft, z = -Y ft
+    const x = p.X0_ft * 0.3048, z = -p.Y0_ft * 0.3048;
+    expect(la.uv.ax * x + la.uv.cx).toBeCloseTo(0, 9);
+    expect(la.uv.az * z + la.uv.cz).toBeCloseTo(0, 9);
+    expect(Object.keys(la.files).sort()).toEqual(Object.keys(LM.lineAO.states).sort());
+  });
+  it("macro octaves and edge wear from library.json grimeModel", () => {
+    const m = macroConstants();
+    expect(m.scale_m).toBe(LIB.grimeModel.macro.scale_m);
+    expect(m.amplitude).toBe(LIB.grimeModel.macro.amplitude);
+    expect(m.large!.scale_m).toBe(LIB.grimeModel.macro.large.scale_m);
+    expect(m.large!.amplitude).toBe(LIB.grimeModel.macro.large.amplitude);
+    expect(m.large!.channel).toBe(["R", "G", "B", "A"].indexOf(LIB.grimeModel.macro.large.channel));
+    const e = edgeWearConstants();
+    if (LIB.grimeModel.edgeWear) {
+      expect(e!.bevelRadius_m).toBe(LIB.grimeModel.edgeWear.bevelRadius_m);
+      expect(e!.edgeFrom).toBe(LIB.grimeModel.edgeWear.edgeFrom);
+      expect(e!.edgeTo).toBe(LIB.grimeModel.edgeWear.edgeTo);
+    }
+  });
+  it("lamp globe cap = globeCap_midIn x midIn (fallback 4 until the data carries it)", () => {
+    expect(lampConstants().capExposed).toBeCloseTo((L.lamps.globeCap_midIn ?? 4) * P.characteristicCurve.midIn, 9);
+    expect(lampConstants().radiance).toBe(L.lamps.on ? L.lamps.bulbRadiance_rel : 0);
+  });
+  it("photo pass: halation cap and colour preview key from the params", () => {
+    expect(photoConstants().halationCap).toBeCloseTo(P.halation.sourceCap_rel * P.characteristicCurve.midIn, 12);
+    expect(COLOUR_MAP.keyValue).toBe(P.colourPreview.keyValue);
+  });
+  it("clothing albedo ceiling is the whitewash luminance and below 0.7", () => {
+    const a = clothingAlbedoMax();
+    expect(a).toBeGreaterThan(0.3);
+    expect(a).toBeLessThan(0.7);
+  });
+});
+
+describe("lit.ts and photo1914.ts hold no literal copies", () => {
+  // Code only (comments cite the values in prose). Generic numbers that occur in unrelated
+  // pre-existing maths (0.25, 0.85 as grime factors) are pinned through their use sites instead.
+  const code = (f: string) => readFileSync(fileURLToPath(new URL(f, import.meta.url)), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  const lit = code("../src/lit/lit.ts");
+  const photo = code("../src/photo1914.ts");
+  it("the GTAO and key light read litConstants", () => {
+    expect(photo).toMatch(/gtaoConstants\(\)/);
+    expect(lit).toMatch(/keyLightConstants\(\)/);
+    expect(photo).not.toMatch(/thickness\.value\s*=\s*[\d.]/);
+    expect(photo).not.toMatch(/radius\.value\s*=\s*[\d.]/);
+  });
+  const pinned: [string, number][] = [
+    ["GTAO radius", L.ambientOcclusion.high.radius_m],
+    ["key elevation", L.keyLight.elevation_deg],
+    ["macro large scale", LIB.grimeModel.macro.large.scale_m],
+    ["macro large amplitude", LIB.grimeModel.macro.large.amplitude],
+    ["colour key", P.colourPreview.keyValue],
+  ];
+  for (const [name, v] of pinned)
+    it(`no literal ${name} (${v})`, () => {
+      const re = new RegExp(`(?<![\\w.])${String(v).replace(".", "\\.")}(?![\\d])`);
+      expect(re.test(lit), "lit.ts").toBe(false);
+      expect(re.test(photo), "photo1914.ts").toBe(false);
+    });
+});

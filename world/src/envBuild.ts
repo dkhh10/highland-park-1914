@@ -120,6 +120,8 @@ export interface DressingResult {
    * cords, totes) are not drawn; each costs one draw call per piece for a handful of objects.
    */
   setLowTier(low: boolean): void;
+  /** Test (World.lightTest bakedOnly): hides every set. */
+  setVisible(on: boolean): void;
 }
 
 export const CLUTTER_MAX = 8;
@@ -159,8 +161,9 @@ export async function buildDressing(envParent: THREE.Object3D, machParent: THREE
   }
   let st: "A" | "B" = "B";
   let low = false;
+  let vis = true;
   const apply = () => {
-    for (const s of out) s.set.enabled = (s.tag === "AB" || s.tag === st) && !(low && s.set.size <= CLUTTER_MAX);
+    for (const s of out) s.set.enabled = vis && (s.tag === "AB" || s.tag === st) && !(low && s.set.size <= CLUTTER_MAX);
   };
   return {
     sets: out,
@@ -171,6 +174,10 @@ export async function buildDressing(envParent: THREE.Object3D, machParent: THREE
     },
     setLowTier(l) {
       low = l;
+      apply();
+    },
+    setVisible(on) {
+      vis = on;
       apply();
     },
   };
