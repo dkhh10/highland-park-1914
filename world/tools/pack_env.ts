@@ -14,7 +14,8 @@ import { ALL_EXTENSIONS, EXTMeshGPUInstancing } from '@gltf-transform/extensions
 import { dedup, mergeDocuments, meshopt, prune, quantize, unpartition } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { plantRotZToWorldQuat, plantScaleToWorld, plantToWorld } from '../src/frame';
-import { RETIRED_ASSETS, type InstanceSet } from '../src/instances';
+import { RETIRED_ASSETS, type Instance, type InstanceSet } from '../src/instances';
+import type { DressingSet } from './dressing';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(root, 'assets/env');
@@ -42,10 +43,10 @@ const GEN = 'world/blender/build_env.py + world/tools/pack_env.ts';
 const META: Record<string, { sources: string[]; photoRefs: string[]; origin: string; notes: string }> = {
   'env.shop.column': { sources: ['S001', 'S107'], photoRefs: ['R001', 'R004'], origin: 'base centre on the floor; knee braces along local X (instances turn X onto the girder direction)', notes: 'Slender round steel pipe column Ø8 in (6-10 in read off R004/R001) to the girder top (11.5 ft), knee braces with 3-ft legs to the girder underside at 10 ft; heights are perspective estimates (plant.json structure.bldg.shop).' },
   'env.shop.column_mark': { sources: ['S001'], photoRefs: ['R001'], origin: 'column base centre on the floor (same transform as the column)', notes: 'White painted band at 6-7.5 ft for the sectional marks of S001 p.36; the instance list carries the label (e.g. "S7-3"); glyphs are left to the materials agent (texture atlas on UV0).' },
-  'env.shop.sawtooth_tile': { sources: ['S001'], photoRefs: ['R108', 'R006', 'R109', 'R004'], origin: 'corner of the tooth at floor level; local X along the ridge, glazing faces local +Y (plant north with rotZ 0, plant east with rotZ -90)', notes: 'One 20-ft tooth: valley beam and gutter at 13 ft, plank deck on purlins and rafters, ridge 20 ft, steel-sash wired glazing at 70°. Pitch from S001 leaf 47 (measured 19.5-20.5 ft); heights are perspective estimates ±2 ft (magneto_location.md §2.2); glazing side estimated (N in the E-W blocks, E in the south-east block).' },
+  'env.shop.sawtooth_tile': { sources: ['S001'], photoRefs: ['R108', 'R006', 'R109', 'R004'], origin: 'corner of the tooth at floor level; local X along the ridge, glazing faces local +Y (plant north with rotZ 0, plant east with rotZ -90)', notes: 'One 20-ft tooth: valley beam and gutter at 13 ft, plank deck, ridge 20 ft, steel-sash wired glazing at 70°. Pitch from S001 leaf 47 (measured 19.5-20.5 ft); heights are perspective estimates ±2 ft (magneto_location.md §2.2); glazing side estimated (N in the E-W blocks, E in the south-east block). Roof frames every 10 ft (lod0: 2 frames, lod1: 1): 6-in I rafter, 5-in I glazing post, 3-in double-angle bottom chord just under the valley, 4-panel Warren web of 2 1/2-in angles (lod0), four 5-in channel purlins (lod0); member sizes estimated (world/layout/dressing_se.json dimensions.sawtoothFrame, after R108, R006, R109). lod2 is the deck, glazing and one rafter.' },
   'env.shop.girder.20ft': { sources: ['S001'], photoRefs: ['R001', 'R004'], origin: 'floor point below the girder start; girder along local X, centred on local Y = 0', notes: 'Shallow I-girder 18 in deep (15-24 in estimate), underside 10 ft, between columns across the valleys. Sockets *_socket_hanger_a/b at 5 and 15 ft on the bottom flange for line-shaft drop hangers. Replaces the pass-one 4-ft lattice truss (env.shop.valley_truss.20ft, retired).' },
-  'env.shop.lamp_pendant': { sources: ['S107'], photoRefs: ['R001', 'R004'], origin: 'floor point below the lamp', notes: 'Enamelled dome reflector Ø18 in, rim at 8 ft, single lamp, drop cord to a hanger bar at 12.5 ft; from R001 (two-socket variants not modelled).' },
-  'env.shop.tarpaulin': { sources: ['S107', 'S001'], photoRefs: ['R001', 'R003', 'R108'], origin: 'floor point below the west end of the sheet; sheet along local X in the plane local Y ≈ 0', notes: 'Canvas sheet 20 ft wide hung from the girder underside to about 6.5 ft, loose folds; double-sided cloth material (open sheet).' },
+  'env.shop.lamp_pendant': { sources: ['S107'], photoRefs: ['R001', 'R004'], origin: 'floor point below the lamp', notes: 'Enamelled dome reflector Ø18 in, rim at 8 ft, single lamp, drop cord to a hanger bar at 12.5 ft; from R001 (two-socket variants not modelled). lod2 is a 12-triangle frustum without the cord (seen from beyond 45 m the cord is sub-pixel).' },
+  'env.shop.tarpaulin': { sources: ['S107', 'S001'], photoRefs: ['R001', 'R003', 'R108'], origin: 'floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local +Y', notes: 'Canvas sheet 20 ft wide hung from bracket straps 1.75 ft off the girder line (clear of the 3-in pipe run and the girder flange) to about 6.5 ft, loose folds; double-sided cloth material (open sheet).' },
   'env.craneway.bay': { sources: ['S106', 'S001'], photoRefs: ['R039'], origin: 'craneway axis at the bay south end, floor level; local X across (56 ft), local Y along (20 ft)', notes: 'Craneway No. 1 width scaled from S106 p.20; heights (rail 30, eaves 42, ridge 52 ft) estimated from R039; glazed ridge zone per S001 p.24 and R039. Craneway No. 2 uses the same asset scaled (53 ft wide, at its plan position Y 568-621).' },
   'env.wall.bay_2storey': { sources: ['S106', 'S001'], photoRefs: [], origin: 'left end of the bay on the facade plane at floor level; facade faces local +Y', notes: 'Manchester wing north face and the shop north walls (Y 850 west half, Y 775 east half); storeys, openings and materials estimated (plant.json structure.bldg.shop.southWall).' },
   'env.wall.bay_4storey': { sources: ['S106', 'S004'], photoRefs: [], origin: 'left end of the bay on the facade plane at floor level; facade faces local +Y', notes: 'John R building west face and Building A east strip face; 20-ft bays (S106 p.672), concrete piers with brick spandrels (S004), storey heights estimated.' },
@@ -53,11 +54,23 @@ const META: Record<string, { sources: string[]; photoRefs: string[]; origin: str
   'env.wall.sash.16x11_5': { sources: ['S001', 'S004'], photoRefs: [], origin: 'bottom-left corner of the opening on the facade plane', notes: 'Ground-storey sash of the 4-storey bay, 15 x 7 panes (estimate).' },
   'env.wall.sash.16x8_5': { sources: ['S004'], photoRefs: [], origin: 'bottom-left corner of the opening on the facade plane', notes: 'Upper-storey sash, 15 x 5 = 75 panes per S004 ("75 panes of glass", typescript OCR, to verify on a photo).' },
   'env.bldg.shop_se.shell': { sources: ['S106', 'S001', 'S107', 'S147'], photoRefs: ['R001'], origin: 'plant origin (geometry in plant coordinates)', notes: 'Unique geometry: wood-block shop floors (S147 p.11 photo), plank floor along the line in the transmission bay (R001), concrete craneway floors with flush siding rails, Craneway No. 1 end walls, Craneway No. 2 east end wall and the roofed strip X 734-741, wing end walls. lod0 only.' },
-  'mach.shafting.line_shaft.20ft': { sources: ['S001'], photoRefs: ['R001', 'R038', 'R040'], origin: 'floor point below the west end; shaft along local X at 9 ft', notes: 'Line-shaft segment Ø2 7/16 in with two drop hangers (5 and 15 ft) from the girder underside and a flange coupling; under every girder row of the south-east block. Height and size estimated (plant.json structure.bldg.shop.lineShafting).' },
+  'mach.shafting.line_shaft.20ft': { sources: ['S001'], photoRefs: ['R001', 'R038', 'R040'], origin: 'floor point below the west end; shaft along local X at 8.25 ft', notes: 'Shaft height lowered from 9 to 8.25 ft so the 36-in pulleys clear the girder underside (10 ft) by 3 in (plant.json lineShafting.layout.shaftHeight). Line-shaft segment Ø2 7/16 in with two drop hangers (5 and 15 ft) from the girder underside and a flange coupling; under every girder row of the south-east block. Height and size estimated (plant.json structure.bldg.shop.lineShafting).' },
   'mach.shafting.pulley.d24': { sources: ['S001'], photoRefs: ['R001'], origin: 'floor point below the pulley centre; axis along local X at shaft height', notes: 'Cast-iron spoked pulley Ø24 in, 6 spokes; pulley sizes 1-3 ft from R001. Placed 1-3 per shaft segment by a deterministic hash.' },
   'mach.shafting.pulley.d36': { sources: ['S001'], photoRefs: ['R001'], origin: 'floor point below the pulley centre; axis along local X at shaft height', notes: 'Cast-iron spoked pulley Ø36 in (about 30 % of the pulleys).' },
   'mach.shafting.belt_drop': { sources: ['S001'], photoRefs: ['R001', 'R040'], origin: 'floor point below the line-shaft pulley; drop towards local +Y', notes: 'Open 3-in leather belt from a 24-in shaft pulley to a 12-in machine pulley 3.5 ft above the floor, 1.5 ft offset; only over machining departments. The machine end is a placeholder until the machinery builder places the machines.' },
+  // Overhead density and clutter (world/layout/dressing_se.json, placed by world/tools/dressing.ts)
+  'env.shop.pipe_run.20ft': { sources: ['estimate'], photoRefs: ['R004', 'R001'], origin: 'same transform as env.shop.girder.20ft (floor point below the girder start, along local X)', notes: 'Two pipe runs on the girder bottom flange, one each side of the web: 3-in (steam heating, assumed) and 1 1/4-in (shop air, assumed), couplings, clips every 10 ft. R004 shows light-painted runs with collars at girder level; sizes and purpose are estimates (dressing_se.json dimensions.pipeRun). On every girder of the south-east block.' },
+  'env.shop.drop_cord': { sources: ['S107'], photoRefs: ['R001', 'R003'], origin: 'floor point below the cord', notes: 'Electric drop cord from the roof framing (12.5 ft) to about 5.5 ft with a brass key socket and wire lamp guard; R001 shows long single cords straight down to the men at the line. Placed explicitly over the magneto line (dressing_se.json placements).' },
+  'mach.shafting.pulley.d14': { sources: ['S107'], photoRefs: ['R001'], origin: 'floor point below the pulley centre; axis along local X at shaft height', notes: 'Small cast-iron spoked pulley Ø14 in, 4-in face (estimate: about half the large pulleys in R001). 2-4 per 20-ft segment on the shafts north of Y 155 ft, where R001 shows rows of small pulleys beyond the line (dressing_se.json rules.densePulleys).' },
+  'mach.shafting.belt_drop.d14': { sources: ['S107'], photoRefs: ['R001', 'R038'], origin: 'floor point below the shaft pulley; drop towards local +Y', notes: 'Open 2 1/2-in belt from a 14-in shaft pulley to a placeholder 8-in machine pulley at 4 ft, 2 ft offset; one under every d14 pulley (R001: belts drop nearly vertically to the benches and machines). Machine end is a placeholder.' },
+  'mach.shafting.countershaft': { sources: ['estimate'], photoRefs: ['R038', 'R040'], origin: 'floor point below the countershaft centre; shaft along local X; the drive belt rises towards local -Y to the line shaft 10 ft away', notes: 'Machine-tool countershaft: 1 7/16-in shaft at 7.5 ft on two drop hangers with stringers to the roof-frame bottom chords, 12-in tight-and-loose pulley pair, three-step cone (6/8/10 in), belt up to the line shaft, belt down to a placeholder machine pulley, belt-shifter rod to 6 ft. Sizes typical of the period, not measured (dressing_se.json dimensions.countershaft). One per line-shaft segment over the machining departments only (R038, R040); none over the assembly lines (R001-R004).' },
+  'prop.line.pipe_bench_20ft': { sources: ['S107'], photoRefs: ['R001', 'R002'], origin: 'floor point at the west end of the bench centre line; bench along local X, trough on local -Y', notes: 'State A only. The second line behind the magneto line in R001: pipe rails (Ø1.9 in) at 34 in on pipe legs every 6.67 ft, 20 in wide, open parts trough 14 x 9 in at 28 in on the near side, small parts in the trough. Heights scaled against the main line in R001 (±3 in).' },
+  'prop.clothing.coats_on_hook': { sources: ['S107'], photoRefs: ['R108'], origin: 'floor point at the column face below the hook; garments hang towards local +Y', notes: 'Two or three jackets on a hook at 5.25 ft (R108: light-coloured garments hang on the line frame and on a post). Placed on four columns next to the magneto line.' },
+  'prop.barrel.parts': { sources: ['estimate'], photoRefs: ['R109'], origin: 'centre of the barrel base on the floor', notes: 'Dry-goods barrel 34 in high, 20-in heads, 24-in bilge, hoops, open with parts heaped inside (R109 shows barrels and boxes of parts on the floor of the motor-assembling department; size estimated).' },
+  'prop.crate.parts': { sources: ['estimate'], photoRefs: ['R109'], origin: 'centre of the crate base on the floor', notes: 'Nailed board box 36 x 24 x 20 in with parts (R109; size estimated). Stacked in twos at the line ends.' },
 };
+/** Dressing assets placed by world/tools/dressing.ts that belong to another builder (not packed here). */
+const FOREIGN = new Set(['prop.box.tote']);
 
 async function main() {
   await MeshoptEncoder.ready;
@@ -66,6 +79,21 @@ async function main() {
     .registerExtensions(ALL_EXTENSIONS)
     .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
   const inst: InstanceSet = JSON.parse(readFileSync(join(root, 'assets/env/src/env_instances.json'), 'utf8'));
+  // Dressing (world/tools/dressing.ts via expand_instances.ts): instances by state tag. The
+  // assembled preview file shows AB and A-only items together; A-only nodes carry extras.state.
+  const dress: DressingSet = JSON.parse(readFileSync(join(root, 'assets/env/src/dressing_instances.json'), 'utf8'));
+  const stateOf: Record<string, string> = {};
+  const placed: Record<string, Instance[]> = { ...inst.assets };
+  for (const [tag, assets] of Object.entries(dress.byState)) {
+    for (const [id, list] of Object.entries(assets)) {
+      if (FOREIGN.has(id) || list.length === 0) continue;
+      stateOf[id] = stateOf[id] && stateOf[id] !== tag ? 'AB' : tag;
+      placed[id] = [...(placed[id] ?? []), ...list];
+    }
+  }
+  // UV2 (lightmap) layout per asset, measured by build_env.py lightmap_check()
+  const uv2Path = join(root, 'assets/env/src/uv2_report.json');
+  const uv2: Record<string, Record<string, unknown>> = existsSync(uv2Path) ? JSON.parse(readFileSync(uv2Path, 'utf8')) : {};
 
   const triCount = (mesh: Mesh | null) =>
     mesh ? mesh.listPrimitives().reduce((s, p) => s + (p.getIndices() ? p.getIndices()!.getCount() : p.getAttribute('POSITION')!.getCount()) / 3, 0) : 0;
@@ -90,13 +118,15 @@ async function main() {
     await compress(doc);
     const outFile = outOf(id);
     await io.write(outFile, doc);
-    const count = inst.assets[id]?.length ?? (id.endsWith('.shell') ? 1 : 0);
+    const count = placed[id]?.length ?? (id.endsWith('.shell') ? 1 : 0);
+    const u = uv2[id];
     entries.push({
       id, file: `assets/${id.split('.')[0]}/${id}.glb`, class: id.split('.')[0],
       bbox_m: { min: b.min.map((v) => +v.toFixed(3)), max: b.max.map((v) => +v.toFixed(3)) },
-      triangles: tris, textures: [], state: 'AB',
+      triangles: tris, textures: [], state: stateOf[id] ?? 'AB',
       sources: META[id].sources, photoRefs: META[id].photoRefs, rights: RIGHTS, generator: GEN,
       origin: META[id].origin, instances: count, bytes: statSync(outFile).size, notes: META[id].notes,
+      ...(u ? { lightmapUV2: { atlasPx: u.px, islands: u.islands, texelsPerMetre: u.texelsPerMetre, uvCoverage: u.uvCoverage, minPadPx: u.minPadPx, borderPx: u.borderPx, overlapTexels: u.overlapTexels, sharedTexelFaces: u.borrowingFaces, pass: u.pass } } : {}),
     });
     // world_scene.md §12: lod2 must reach about 8 % of lod0 or be justified here
     if (tris.length === 3 && tris[2] / tris[0] > 0.08) {
@@ -119,10 +149,10 @@ async function main() {
     mergeDocuments(asm, src);
     const added = asm.getRoot().listNodes().filter((n) => !before.has(n));
     const lods = added.filter((n) => /_lod\d$/.test(n.getName()));
-    const list = inst.assets[id];
+    const list = placed[id];
     for (const n of lods) {
       const lod = Number(n.getName().slice(-1));
-      n.setExtras({ ...(n.getExtras() as object), lod });
+      n.setExtras({ ...(n.getExtras() as object), lod, ...(stateOf[id] && stateOf[id] !== 'AB' ? { state: stateOf[id] } : {}) });
       top.addChild(n);
       if (!list) {
         totals[lod] += triCount(n.getMesh());
@@ -161,7 +191,7 @@ async function main() {
     triangles: totals, textures: [], state: 'AB',
     sources: ['S106', 'S001', 'S004', 'S107', 'S147'], photoRefs: ['R001', 'R003', 'R004', 'R006', 'R039', 'R108', 'R109'], rights: RIGHTS, generator: GEN,
     origin: 'plant origin; world frame per world_scene.md §2',
-    notes: 'Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.',
+    notes: 'Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = "A"; prop.box.tote of the dressing is the machinery builder\'s asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.',
     bytes: statSync(asmFile).size,
   });
   console.log(`env.bldg.shop_se: total tris if all lod0/1/2 = ${totals.join('/')}, ${statSync(asmFile).size} bytes`);

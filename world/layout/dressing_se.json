@@ -1,0 +1,136 @@
+{
+  "schema": "dressing/0.1",
+  "scope": "bldg.shop south-east block: overhead density (all of the block) and clutter near the magneto line (slice 1)",
+  "frame": "plant frame, feet (world_scene.md §2); instance conventions as world/src/instances.ts",
+  "generator": "world/tools/dressing.ts expandDressing(plant, dressing); built by world/blender/build_env.py, packed by world/tools/pack_env.ts",
+  "photoNote": "Photo ids are docs/reference/photo_index.md entries. Every rule and placement names the photograph that supports it; where a photograph shows the kind of object but not its size, the size is an estimate with its reasoning.",
+  "dimensions": {
+    "pipeRun": {
+      "steamDiameter": {"in": 3},
+      "airDiameter": {"in": 1.25},
+      "clipSpacing": {"ft": 10},
+      "src": {"source": "estimate", "reason": "R004 (S001 p.110 lower) shows light-painted round runs with coupling collars along the room at girder level, above the east end of the line; R001 shows a horizontal round run under the girders at upper left. Neither is measurable: a 3-in steam-heating main and a 1 1/4-in shop-air line are taken as common period sizes (estimate; what the runs carried is not known). They lie on the girder bottom flange beside the web, because a pipe hung below the girder would cut through the 36-in pulleys."}
+    },
+    "pulleySmall": {
+      "diameter": {"in": 14},
+      "face": {"in": 4},
+      "src": {"source": "estimate", "reason": "R001 (NARA 1633486): beyond the line a row of 8-10 small spoked pulleys at close spacing on one shaft, each roughly half the diameter of the large pulley nearer the camera (that one taken as 24-36 in, plant.json lineShafting); 14 in is read as half of the 24-30 in pulleys, ±4 in."}
+    },
+    "beltSmall": {
+      "width": {"in": 2.5},
+      "machinePulley": {"in": 8},
+      "machinePulleyHeight": {"ft": 4},
+      "offset": {"ft": 2},
+      "src": {"source": "estimate", "reason": "R001 and R038 (S001 p.5): belts drop nearly vertically from the small pulleys to machines and benches below. Width scaled to the 14-in pulley (a 4-in face carries a 2 1/2-in belt); the lower end is a placeholder machine pulley at about bench height until the machinery builder places machines."}
+    },
+    "countershaft": {
+      "height": {"ft": 7.5},
+      "shaftDiameter": {"in": 1.4375},
+      "length": {"ft": 4.5},
+      "tightLoose": {"in": 12},
+      "tightLooseFace": {"in": 4},
+      "cone": {"in": [6, 8, 10]},
+      "coneFace": {"in": 2.5},
+      "hangerTop": {"ft": 12.5},
+      "lineShaftDistance": {"ft": 10},
+      "shifterBottom": {"ft": 6},
+      "src": {"source": "estimate", "reason": "R038 (S001 p.5) and R040 (S001 p.420) show machine tools in the machining departments driven by belts from overhead countershafts (tight-and-loose pulleys, cone pulleys, inclined belts up to the line shaft). Sizes are typical of period machine-tool countershafts (1 7/16-in shaft, 12-in tight and loose pulleys, three-step cone): estimate, not measured on any photograph. Hung from the roof framing at mid-bay, 10 ft from the line shaft row; the shifter rod hangs to about 6 ft so a man can reach it."}
+    },
+    "dropCord": {
+      "top": {"ft": 12.5},
+      "bottom": {"ft": 5.5},
+      "src": {"source": "S107", "locator": "R001 (NARA 1633486): long single cords hang from the roof framing straight down to the men at the line (upper centre); R003 (S001 p.110 upper): electric drop cords overhead. Top at the roof framing (valley 13 ft, plant.json) and bottom just above the heads of stooping men: estimate.", "code": "P", "confidence": "low"}
+    },
+    "sawtoothFrame": {
+      "rafterDepth": {"in": 6},
+      "rafterFlange": {"in": 3.5},
+      "postDepth": {"in": 5},
+      "postFlange": {"in": 3},
+      "bottomChord": {"in": 3},
+      "web": {"in": 2.5},
+      "purlinDepth": {"in": 5},
+      "purlinFlange": {"in": 1.75},
+      "purlinCount": 4,
+      "frameSpacing": {"ft": 10},
+      "src": {"source": "estimate", "reason": "R108 (S001 p.19) shows a light lattice in the roof directly above the line (diagonal web members between straight chords); R006 (S001 p.285) and R109 (S001 p.284) show glazed roof planes on light steel rafters and purlins. Member sizes are not measurable on the halftones: a 6-in I rafter, 5-in glazing post, double 3-in angle bottom chord, 2 1/2-in angle web and 5-in channel purlins at about 3.6 ft are light sections that span a 20-ft tooth at 10-ft frame spacing (estimate). Frame spacing 10 ft is a guess (two frames per 20-ft tile)."}
+    },
+    "pipeBench": {
+      "railHeight": {"in": 34},
+      "railDiameter": {"in": 1.9},
+      "legSpacing": {"ft": 6.667},
+      "width": {"in": 20},
+      "troughWidth": {"in": 14},
+      "troughDepth": {"in": 9},
+      "troughTop": {"in": 28},
+      "src": {"source": "S107", "locator": "R001 (NARA 1633486) left: a second line behind the magneto line, built like it of pipe rails on pipe legs, with a long open trough of small parts on its near side and a man working at it with his back to the camera; R002 (S001 p.109): 'the old pipe construction'. Heights scaled against the main line's 35-in rail in the same photo (estimate ±3 in); leg spacing as the main line's pipe stands (estimate).", "code": "P", "confidence": "low"}
+    },
+    "barrel": {
+      "height": {"in": 34},
+      "headDiameter": {"in": 20},
+      "bilgeDiameter": {"in": 24},
+      "src": {"source": "estimate", "reason": "R109 (S001 p.284, motor-assembling floor, August 1914) shows barrels and boxes of parts on the floor of the same department. Size not measurable; a dry-goods barrel of about 34 in height, 20-in heads and 24-in bilge is taken (estimate, ±4 in)."}
+    },
+    "crate": {
+      "size": {"in": [36, 24, 20]},
+      "src": {"source": "estimate", "reason": "R109 (S001 p.284): boxes of parts on the floor beside the barrels. Plain nailed board boxes; size not measurable (estimate, about one man's lift when empty)."}
+    },
+    "coats": {
+      "hookHeight": {"ft": 5.25},
+      "length": {"in": 32},
+      "width": {"in": 20},
+      "src": {"source": "S107", "locator": "R108 (S001 p.19): light-coloured garments hang on the line frame and on a post at the right of the picture, at about knee to chest height. Hook height and garment size estimated against the men in the same photo.", "code": "P", "confidence": "low"}
+    }
+  },
+  "rules": {
+    "pipeRuns": {
+      "asset": "env.shop.pipe_run.20ft",
+      "on": "every girder segment of the south-east block (same transform as the girder)",
+      "dimensionsFrom": "pipeRun"
+    },
+    "densePulleys": {
+      "asset": "mach.shafting.pulley.d14",
+      "beltAsset": "mach.shafting.belt_drop.d14",
+      "rowsNorthOf": {"ft": 155},
+      "slots": [1.25, 3.75, 6.5, 9.5, 13.75, 16.25, 18.75],
+      "perSegment": [2, 4],
+      "clearance": {"ft": 1.25},
+      "src": {"source": "S107", "locator": "R001 (NARA 1633486): dense shafting with rows of small pulleys and many belts beyond the magneto line, i.e. north of it in the plant layout (the camera looks ENE from the line's south side, world/cameras/R001.json); the rows south of the line (motor assembly) look sparse in R003 and R004, which show a plain beam grid. The cut-off at Y 155 (3.5 ft north of the line axis Y 151.5 of magneto_*.json) is an estimate; counts per 20-ft segment (2-4) are an estimate read off the R001 background.", "code": "P", "confidence": "low"}
+    },
+    "countershafts": {
+      "asset": "mach.shafting.countershaft",
+      "departments": ["bldg.shop.cylinder_machining", "bldg.shop.cylinder_head", "bldg.shop.piston", "bldg.shop.brake_band", "bldg.shop.piston_ring", "bldg.shop.differential_case", "bldg.shop.differential_gear", "bldg.shop.differential_gears", "bldg.shop.pressed_steel", "bldg.shop.tool_room"],
+      "alongSegment": {"ft": 15},
+      "src": {"source": "estimate", "reason": "R038 and R040 show countershafts over the machining departments only (the assembly photographs R001-R004 show none over the line). One per 20-ft line-shaft segment, 15 ft along it (clear of the bay-centre lamp at 10 ft) and 10 ft from the shaft row at mid-bay: density estimated."}
+    }
+  },
+  "placements": [
+    {"id": "dress.cord01", "asset": "env.shop.drop_cord", "at": {"X": 536, "Y": 153.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R001", "R003"], "source": "estimate", "reason": "R001 and R003 show drop cords over the working side of the line; one about every 12 ft along the line between X 536 and 584 (count and spacing estimated), above the working side (N) 2 ft from the line axis"},
+    {"id": "dress.cord02", "asset": "env.shop.drop_cord", "at": {"X": 548, "Y": 153.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R001", "R003"], "source": "estimate", "reason": "as dress.cord01"},
+    {"id": "dress.cord03", "asset": "env.shop.drop_cord", "at": {"X": 560, "Y": 153.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R001", "R003"], "source": "estimate", "reason": "as dress.cord01"},
+    {"id": "dress.cord04", "asset": "env.shop.drop_cord", "at": {"X": 572, "Y": 153.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R001", "R003"], "source": "estimate", "reason": "as dress.cord01"},
+    {"id": "dress.cord05", "asset": "env.shop.drop_cord", "at": {"X": 584, "Y": 153.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R001", "R003"], "source": "estimate", "reason": "as dress.cord01"},
+
+    {"id": "dress.line2a", "asset": "prop.line.pipe_bench_20ft", "at": {"X": 505, "Y": 159.5, "Z": 0}, "rotZ": 0, "state": "A", "photoRef": ["R001"], "source": "estimate", "reason": "R001: the second line stands to the left of and behind the magneto line, parallel to it (its rails converge to the same vanishing point), with a column right behind it; placed 8 ft north of the line axis, 2 ft south of the column row at Y 161.5 (plant.json columnGrid), from X 505 to 545 (length unknown: at least the 40 ft seen). Its trough faces the magneto line (S). State A only: no 1914 photograph shows it."},
+    {"id": "dress.line2b", "asset": "prop.line.pipe_bench_20ft", "at": {"X": 525, "Y": 159.5, "Z": 0}, "rotZ": 0, "state": "A", "photoRef": ["R001"], "source": "estimate", "reason": "as dress.line2a (second 20-ft section)"},
+
+    {"id": "dress.coat01", "asset": "prop.clothing.coats_on_hook", "at": {"X": 542.538, "Y": 161.5, "Z": 0}, "rotZ": 180, "state": "AB", "photoRef": ["R108"], "source": "estimate", "reason": "R108: garments hung on posts near the line. Hung on the column nearest the line at X 542.5 (column on the valley line, instances.ts), facing the line (S)"},
+    {"id": "dress.coat02", "asset": "prop.clothing.coats_on_hook", "at": {"X": 562.385, "Y": 161.5, "Z": 0}, "rotZ": 180, "state": "AB", "photoRef": ["R108"], "source": "estimate", "reason": "as dress.coat01, next column east"},
+    {"id": "dress.coat03", "asset": "prop.clothing.coats_on_hook", "at": {"X": 522.692, "Y": 141.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R108"], "source": "estimate", "reason": "as dress.coat01, south column row, facing the line (N)"},
+    {"id": "dress.coat04", "asset": "prop.clothing.coats_on_hook", "at": {"X": 582.231, "Y": 141.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R108"], "source": "estimate", "reason": "as dress.coat03"},
+
+    {"id": "dress.barrel01", "asset": "prop.barrel.parts", "at": {"X": 516.5, "Y": 147.0, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "R109: barrels of parts on the floor of the motor-assembling department. Placed at the receiving (west) end of the line, south of the flywheel skids, out of the walkway (estimate)"},
+    {"id": "dress.barrel02", "asset": "prop.barrel.parts", "at": {"X": 518.6, "Y": 145.6, "Z": 0}, "rotZ": 40, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.barrel01"},
+    {"id": "dress.barrel03", "asset": "prop.barrel.parts", "at": {"X": 514.4, "Y": 145.4, "Z": 0}, "rotZ": 75, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.barrel01"},
+    {"id": "dress.barrel04", "asset": "prop.barrel.parts", "at": {"X": 597.5, "Y": 142.6, "Z": 0}, "rotZ": 10, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.barrel01, one at the east end beside the south column row; kept outside the R004 view (camera X 608 looking west along the line), whose foreground shows no barrel or box stack"},
+
+    {"id": "dress.crate01", "asset": "prop.crate.parts", "at": {"X": 512.5, "Y": 150.0, "Z": 0}, "rotZ": 90, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "R109: boxes of parts on the floor. A stack of three at the west end beside the barrels (estimate)"},
+    {"id": "dress.crate02", "asset": "prop.crate.parts", "at": {"X": 512.5, "Y": 153.2, "Z": 0}, "rotZ": 90, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.crate01"},
+    {"id": "dress.crate03", "asset": "prop.crate.parts", "at": {"X": 512.6, "Y": 151.6, "Z": 1.667}, "rotZ": 92, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.crate01, stacked on the two (Z = crate height 20 in)"},
+
+    {"id": "dress.tote01", "asset": "prop.box.tote", "at": {"X": 595.0, "Y": 143.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "R109 boxes of parts: tote boxes (machinery asset prop.box.tote) stacked three high at the east end, out of the line's way and outside the R004 view, whose foreground shows none (estimate)"},
+    {"id": "dress.tote02", "asset": "prop.box.tote", "at": {"X": 595.0, "Y": 143.5, "Z": 0.667}, "rotZ": 3, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.tote01 (Z = tote height 8 in, manifest bbox)"},
+    {"id": "dress.tote03", "asset": "prop.box.tote", "at": {"X": 595.05, "Y": 143.45, "Z": 1.333}, "rotZ": -4, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.tote01"},
+    {"id": "dress.tote04", "asset": "prop.box.tote", "at": {"X": 597.2, "Y": 143.6, "Z": 0}, "rotZ": 88, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.tote01"},
+    {"id": "dress.tote05", "asset": "prop.box.tote", "at": {"X": 597.2, "Y": 143.6, "Z": 0.667}, "rotZ": 91, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.tote01"}
+  ]
+}
