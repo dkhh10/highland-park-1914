@@ -164,7 +164,10 @@ def colours_u8(arr, style):
     import char_style as cs
     lin = {k: cs.hex_to_linear(v) for k, v in style["colours"].items()}
     c = np.array([lin[cr.REGIONS[r]] for r in arr["REG"]])
-    c = np.concatenate([c, np.ones((len(c), 1))], axis=1)
+    # alpha = wear and grime factor (1 clean .. 0.55 soiled; char_mh_build._wear): the runtime
+    # multiplies the region colour by it; RGB holds the default outfit already multiplied
+    wear = arr["WEAR"] if "WEAR" in arr else np.ones(len(c))
+    c = np.concatenate([c * wear[:, None], wear[:, None]], axis=1)
     return np.clip(np.round(c * 255), 0, 255).astype(np.uint8)
 
 
@@ -195,7 +198,8 @@ def char_material(g):
                                                          "roughnessFactor": 0.85},
                                 "extras": {"regionUV": "TEXCOORD_0.x = (region + 0.5) / 16",
                                            "pieceUV": "TEXCOORD_1 = (vertex index, piece id)",
-                                           "COLOR_0": "default outfit colours for stand-alone viewing"}})
+                                           "COLOR_0": "RGB: default outfit colours x wear, for stand-alone viewing; "
+                                                      "A: wear and grime factor (0.55-1), multiply the region colour by it"}})
 
 
 def local_trs(M):

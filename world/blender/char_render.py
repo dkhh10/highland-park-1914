@@ -38,7 +38,8 @@ def mesh_object(name, V, F, colours, smooth=True):
 
 def style_colours(arr, style):
     lin = {k: cs.hex_to_linear(v) for k, v in style["colours"].items()}
-    return np.array([lin[cr.REGIONS[r]] for r in arr["REG"]])
+    c = np.array([lin[cr.REGIONS[r]] for r in arr["REG"]])
+    return c * arr["WEAR"][:, None] if "WEAR" in arr else c
 
 
 def visible_faces(arr, style):

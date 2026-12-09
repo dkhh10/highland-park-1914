@@ -815,7 +815,7 @@ class Body:
             grid.append(row)
         self.sheet(grid, self.apron_weights, R["apron"], PC["apron_long"])
         # neck strap
-        self.strap(PC["apron_long"], R["apron"], 0.050, 0.755)
+        self.strap(PC["apron_long"], R["apron"], 0.050, 0.755, neck_loop=True)
         # --- half (waist) apron
         grid = []
         top, bot = 0.590, 0.330
@@ -917,18 +917,27 @@ class Body:
                         continue
                 geo.quad(ids[i][j], ids[i + 1][j], ids[i + 1][j2], ids[i][j2])
 
-    def strap(self, piece, region, x_half_H, z_top_H, width=0.016):
+    def strap(self, piece, region, x_half_H, z_top_H, width=0.016, neck_loop=False):
         """Two straps from the top corners of a front panel over the shoulders to the back."""
         H, geo = self.sk.H, self.geo
         for sg in (1, -1):
             pts = []
             x = sg * x_half_H * H
-            for zH, yoff in ((z_top_H, None), (0.796, None), (0.811, 0.0), (0.800, 1.0), (0.760, 1.0)):
+            # an apron's strap loops round the back of the neck (period bib aprons); the overall
+            # straps run down the back. A strap ending flat on the shoulder blade read as a white
+            # decal patch on the back (QA round 05)
+            path = ((z_top_H, None), (0.796, None), (0.811, 0.0), (0.800, 1.0), (0.760, 1.0)) if not neck_loop else \
+                ((z_top_H, None), (0.796, None), (0.818, 0.0), (0.818, 2.0), (0.812, 3.0))
+            for zH, yoff in path:
                 rx, ry, yc, e = self.torso_row(zH)
                 if yoff is None:
                     p = self.front_surface(x, zH * H, 0.008)
                 elif yoff == 0.0:
                     p = vec(sg * (x_half_H + 0.008) * H, yc * H, zH * H + 0.010)
+                elif yoff == 2.0:
+                    p = vec(sg * 0.036 * H, (yc + 0.55 * ry) * H + 0.008, zH * H + 0.006)
+                elif yoff == 3.0:
+                    p = vec(sg * 0.004 * H, (yc + 0.62 * ry) * H + 0.008, zH * H + 0.004)
                 else:
                     p = vec(x * 1.1, (yc + ry) * H + 0.008, zH * H)
                 pts.append(p)
@@ -1039,14 +1048,18 @@ class Body:
         front_y = nh.y + (-0.010 - 0.055) * H * hb
         z = self.hz(0.077)
         nseg = 4 if self.res["detail"] else 2
+        # moustache shape per body (QA round 05: variety): half-width, half-depth, droop at the
+        # ends, fractions of H (estimate after R001 and R053: clipped, full, walrus, drooping)
+        hw, hd, dr = MOUSTACHE.get(self.sk.bt.get("id"), (0.024, 0.004, 0.006))
         top, bot = [], []
         for k in range(nseg + 1):
             t = -1 + 2 * k / nseg
-            x = t * 0.024 * H
+            x = t * hw * H
             y = front_y + 0.010 * H * t * t - 0.004 * H
-            droop = 0.006 * H * t * t
-            top.append(geo.vert(vec(x, y, z + 0.004 * H - droop), w, R["moustache"], PC["moustache"]))
-            bot.append(geo.vert(vec(x, y - 0.003 * H, z - 0.004 * H - droop * 1.3), w, R["moustache"], PC["moustache"]))
+            droop = dr * H * t * t
+            taper = 1.0 - 0.45 * t * t
+            top.append(geo.vert(vec(x, y, z + hd * H * taper - droop), w, R["moustache"], PC["moustache"]))
+            bot.append(geo.vert(vec(x, y - 0.003 * H, z - hd * H * taper - droop * 1.3), w, R["moustache"], PC["moustache"]))
         for k in range(nseg):
             geo.quad(top[k], bot[k], bot[k + 1], top[k + 1])
             geo.quad(top[k], top[k + 1], bot[k + 1], bot[k])
@@ -1067,6 +1080,10 @@ class Body:
         Wt /= Wt.sum(axis=1, keepdims=True)
         assert J.max() < nb
         return dict(V=V, F=F, J=J, W=Wt, REG=np.array(geo.REG), PIECE=np.array(geo.PIECE))
+
+
+MOUSTACHE = {"b1": (0.020, 0.0032, 0.004), "b2": (0.014, 0.0022, 0.002), "b3": (0.026, 0.0046, 0.009),
+             "b4": (0.028, 0.0050, 0.011), "b5": (0.021, 0.0030, 0.006)}
 
 
 def vertex_normals(V, F):
@@ -1200,16 +1217,30 @@ def posture_path(prof, e):
 # body share: v0 b1+b4 46 %, v1 b2+b5 36 %, v2 b3 18 %). lead: the foot forward in the work
 # stance; lean: added to the profile's lean values; crouch: added knee give (m); head_tilt /
 # head_yaw: a habitual head set (deg); hip: weight shifted onto one leg (m, + = his left).
+# back / turn: the stagger of D015 (the 1913 men stand staggered in depth and turned: one leaning
+# far over the rail, the next standing back, turned, reaching past his neighbour): feet and pelvis
+# set back from the line (m, + = away) and the body turned (deg, + = towards his left, upstream);
+# the hands keep their targets, so the solver leans or reaches further (estimate after R001, R108;
+# world/layout/crowd_stagger.json assigns them by station index).
 VARIANTS = {
-    "v0": dict(lead="L", stagger=0.08, lean=0.0, crouch=0.0, head_tilt=0.0, head_yaw=0.0, hip=0.0, width=0.0),
-    "v1": dict(lead="R", stagger=0.12, lean=-4.0, crouch=0.03, head_tilt=6.0, head_yaw=4.0, hip=-0.015, width=0.04),
-    "v2": dict(lead="L", stagger=0.16, lean=5.0, crouch=-0.02, head_tilt=-4.0, head_yaw=-7.0, hip=0.02, width=-0.02),
+    "v0": dict(lead="L", stagger=0.08, lean=0.0, crouch=0.0, head_tilt=0.0, head_yaw=0.0, hip=0.0, width=0.0,
+               back=0.0, turn=0.0),
+    "v1": dict(lead="R", stagger=0.12, lean=-4.0, crouch=0.03, head_tilt=6.0, head_yaw=4.0, hip=-0.015, width=0.0,
+               back=0.12, turn=0.0),
+    "v2": dict(lead="L", stagger=0.16, lean=5.0, crouch=-0.02, head_tilt=-4.0, head_yaw=-7.0, hip=0.02, width=-0.02,
+               back=-0.05, turn=0.0),
 }
 BODY_VARIANT = {"b1": "v0", "b2": "v1", "b3": "v2", "b4": "v0", "b5": "v1"}
 
 
+def variant_name(sk):
+    """The posture variant in force: sk.variant when a builder sets it (named clip variants
+    <clip>.v0-.v2, build_workers.py), else the body's own (BODY_VARIANT)."""
+    return getattr(sk, "variant", None) or BODY_VARIANT.get(sk.bt.get("id"), "v0")
+
+
 def variant_of(sk):
-    return VARIANTS[BODY_VARIANT.get(sk.bt.get("id"), "v0")]
+    return VARIANTS[variant_name(sk)]
 
 
 def posture_profile(name, sk):
@@ -1223,6 +1254,11 @@ def posture_profile(name, sk):
     return p
 
 
+# clips where the man stands at his place on the line; carrying, loading and walking keep the plain
+# stance (the held part's path is authored in the line frame)
+STAGGER_CLIPS = ("wait.", "fasten.", "place.small_part", "inspect.", "work.", "push.")
+
+
 def apply_variant(spec, sk, clip):
     """Habitual head set and hip of the body's posture variant (work and wait clips only; the
     stance foot is set by the clips themselves through char_clips work_feet)."""
@@ -1230,6 +1266,25 @@ def apply_variant(spec, sk, clip):
         return spec
     v = variant_of(sk)
     s = dict(spec)
+    if (v["back"] or v["turn"]) and clip is not None and clip.name.startswith(STAGGER_CLIPS):
+        Rt = Matrix.Rotation(math.radians(v["turn"]), 3, "Z")
+        ft = {}
+        for side, f in (s.get("feet") or {}).items():
+            f = dict(f)
+            for key in ("p", "ball"):
+                if key in f:
+                    q = Rt @ Vector((f[key][0], f[key][1], 0.0))
+                    f[key] = (q.x, q.y + v["back"], f[key][2])
+            if "yaw" in f:
+                f["yaw"] = f["yaw"] + v["turn"]
+            ft[side] = f
+        if ft:
+            s["feet"] = ft
+        po = s.get("pelvis", (0.0, 0.0, 0.0))
+        pq = Rt @ Vector((po[0], po[1], 0.0))
+        s["pelvis"] = (pq.x, pq.y + v["back"], po[2])
+        pr = s.get("pelvis_rot", (0.0, 0.0, 0.0))
+        s["pelvis_rot"] = (pr[0] + v["turn"], pr[1], pr[2])
     s["head_tilt"] = s.get("head_tilt", 0.0) + v["head_tilt"]
     s["head_yaw_add"] = s.get("head_yaw_add", 0.0) + v["head_yaw"]
     s["shift"] = s.get("shift", 0.0) + v["hip"]

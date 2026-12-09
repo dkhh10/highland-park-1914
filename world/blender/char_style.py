@@ -17,18 +17,21 @@ REGIONS_N = 16
 SKIN = [  # estimate: range for a largely European-born workforce; darkest tones rare
     ("#e6b899", 3), ("#d8a582", 4), ("#c88f6c", 4), ("#b47c5a", 3), ("#8f5c3e", 1.2), ("#603d29", 0.6)]
 HAIR = [("#1b1512", 4), ("#2d211a", 4), ("#46321f", 3), ("#6a4e34", 1.5), ("#8b857c", 1.2)]
-SHIRT_LIGHT = [("#dcd8cc", 4), ("#cfccc2", 3), ("#bcc2c6", 2), ("#d6cdb5", 2)]   # white, off-white, chambray, unbleached
-SHIRT_STRIPE = [("#8d939a", 2), ("#7f858c", 1)]                                 # pinstripe reads mid grey at distance
+# Albedo: no cloth above about 0.5 linear luminance (the runtime clamps at the library whitewash,
+# about 0.57; QA round 05: "white shirts blow out to pure white"); worn and washed cotton of a
+# machine shop, not new linen. Grime on top comes per vertex (COLOR_0.a, char_mh_build._wear).
+SHIRT_LIGHT = [("#bab6ab", 4), ("#b0ada4", 3), ("#a3a9ad", 2), ("#b2aa96", 2)]   # white, off-white, chambray, unbleached
+SHIRT_STRIPE = [("#6f757c", 2), ("#62686f", 1)]                                 # pinstripe reads mid-dark at distance (R001)
 TROUSERS = [("#2e2c29", 4), ("#3b3631", 3), ("#2a2e35", 2), ("#45403a", 1)]
 DENIM = [("#2b3441", 3), ("#38404c", 2), ("#252a30", 1)]
 JACKET = [("#33302b", 3), ("#3e3a33", 2), ("#2a2a2c", 2), ("#4a4338", 1)]
 WAISTCOAT = [("#26241f", 3), ("#34302a", 2), ("#2b2a2e", 1)]
-APRON = [("#e6e1d4", 4), ("#d9d2bf", 3), ("#c4bba6", 2), ("#a9a08c", 1)]          # bleached, canvas, worn, dirty (R001/R003: mostly white)
+APRON = [("#c0baac", 4), ("#b6ae9b", 3), ("#a49c89", 2), ("#8d8573", 1)]          # bleached, canvas, worn, dirty (R001/R003: mostly white)
 CAP = [("#3a3631", 3), ("#2b2926", 3), ("#4b4338", 2), ("#5a564e", 1.5)]
 KNIT = [("#2e2b28", 2), ("#45403a", 1)]
 BOWLER = [("#1c1b1a", 1)]
 BOOTS = "#1f1813"
-EYES = "#2b1e18"
+EYES = "#857869"   # sclera in the shade of the brow (the iris is the hair colour, char_mh_build)
 
 OUTFITS = [
     # id, weight, pieces, region colour sources, rolled sleeves
@@ -40,8 +43,12 @@ OUTFITS = [
          note="R001 foreground: striped shirt, white bib apron"),
     dict(id="overalls", weight=0.10, pieces=["overall_bib", "cuff_roll"], shirt="light", rolled=True,
          note="R053: bib overalls over a light shirt"),
-    dict(id="jacket", weight=0.12, pieces=["jacket_hem"], shirt="jacket", rolled=False,
-         note="R001 left and far right: dark work jacket"),
+    dict(id="jacket", weight=0.18, pieces=["jacket_hem"], shirt="jacket", rolled=False,
+         note="R001 left and far right, R108 every man: dark work jacket"),
+    dict(id="jacket_apron", weight=0.10, pieces=["jacket_hem", "apron_half"], shirt="jacket", rolled=False,
+         note="R108, R001 background: dark jacket with a waist apron over it"),
+    dict(id="stripe_rolled", weight=0.08, pieces=["apron_half", "cuff_roll"], shirt="stripe", rolled=True,
+         note="R001 foreground: striped shirt, sleeves turned back, waist apron"),
     dict(id="waistcoat_rolled", weight=0.16, pieces=["waistcoat", "cuff_roll"], shirt="light", rolled=True,
          note="R001/R053: shirt and waistcoat, sleeves rolled, no apron"),
     dict(id="shirt_braces", weight=0.12, pieces=["braces", "cuff_roll"], shirt="light", rolled=True,
@@ -50,8 +57,8 @@ OUTFITS = [
 ]
 # the flat cap worn level, pulled down to the brows, or pushed back (R001 shows all three);
 # a few bowlers (R053 foremen and older men); some bareheaded
-HEADWEAR = [("cap_flat", 0.38), ("cap_flat_low", 0.14), ("cap_flat_back", 0.11), ("cap_knit", 0.07),
-            ("hat_bowler", 0.11), ("none", 0.19)]
+HEADWEAR = [("cap_flat", 0.38), ("cap_flat_low", 0.14), ("cap_flat_back", 0.11), ("cap_knit", 0.10),
+            ("hat_bowler", 0.08), ("none", 0.19)]
 MOUSTACHE_P = 0.45
 
 BODY_IDS = ["b1", "b2", "b3", "b4", "b5"]

@@ -23,4 +23,14 @@ for f in 3dobjs/base.obj \
   targets/macrodetails/height/male-young-averagemuscle-averageweight-minheight.target; do
   curl -sSfL -A "generic-client" -o "$OUT/$(basename "$f")" "$B/makehuman/data/$f"
 done
-ls -l "$OUT"
+# face shape targets for the face variants (char_mh.py FACE); same source and licence; the
+# builder refuses any target whose header does not state CC0 (char_mh.load_target)
+mkdir -p "$OUT/face"
+for f in nose/nose-scale-horiz-incr nose/nose-hump-incr nose/nose-scale-vert-incr \
+  chin/chin-prominent-incr chin/chin-width-incr head/head-square head/head-oval \
+  eyebrows/eyebrows-trans-down cheek/l-cheek-bones-incr cheek/r-cheek-bones-incr \
+  mouth/mouth-scale-horiz-incr; do
+  curl -sSfL -A "generic-client" -o "$OUT/face/$(basename "$f").target" "$B/makehuman/data/targets/$f.target" \
+    || echo "missing: $f"
+done
+ls -l "$OUT" "$OUT/face"
