@@ -5,27 +5,27 @@
  "slots": [
   {
    "id": "mat.env.wood_block",
-   "srcPx": 1024,
+   "srcPx": 2048,
    "shipPx": 1024,
-   "tile_m": 2.0,
+   "tile_m": 4.0,
    "files": {
     "albedo": "assets/tex/mat.env.wood_block.albedo.webp",
     "normal": "assets/tex/mat.env.wood_block.normal.webp",
     "orm": "assets/tex/mat.env.wood_block.orm.webp"
    },
-   "bytes": 322792
+   "bytes": 206556
   },
   {
    "id": "mat.env.wood_plank",
-   "srcPx": 1024,
+   "srcPx": 2048,
    "shipPx": 1024,
-   "tile_m": 2.0,
+   "tile_m": 4.0,
    "files": {
     "albedo": "assets/tex/mat.env.wood_plank.albedo.webp",
     "normal": "assets/tex/mat.env.wood_plank.normal.webp",
     "orm": "assets/tex/mat.env.wood_plank.orm.webp"
    },
-   "bytes": 75464
+   "bytes": 86734
   },
   {
    "id": "mat.env.steel_dark",
@@ -37,7 +37,7 @@
     "normal": "assets/tex/mat.env.steel_dark.normal.webp",
     "orm": "assets/tex/mat.env.steel_dark.orm.webp"
    },
-   "bytes": 96150
+   "bytes": 97004
   },
   {
    "id": "mat.env.deck_paint",
@@ -49,7 +49,7 @@
     "normal": "assets/tex/mat.env.deck_paint.normal.webp",
     "orm": "assets/tex/mat.env.deck_paint.orm.webp"
    },
-   "bytes": 12460
+   "bytes": 12998
   },
   {
    "id": "mat.env.paint_white",
@@ -65,27 +65,27 @@
   },
   {
    "id": "mat.env.glass_wired",
-   "srcPx": 512,
+   "srcPx": 1024,
    "shipPx": 512,
-   "tile_m": 0.5,
+   "tile_m": 2.032,
    "files": {
     "albedo": "assets/tex/mat.env.glass_wired.albedo.webp",
     "normal": "assets/tex/mat.env.glass_wired.normal.webp",
     "orm": "assets/tex/mat.env.glass_wired.orm.webp"
    },
-   "bytes": 141590
+   "bytes": 149440
   },
   {
    "id": "mat.env.glass_window",
-   "srcPx": 512,
-   "shipPx": 256,
-   "tile_m": 0.5,
+   "srcPx": 1024,
+   "shipPx": 512,
+   "tile_m": 2.0,
    "files": {
     "albedo": "assets/tex/mat.env.glass_window.albedo.webp",
     "normal": "assets/tex/mat.env.glass_window.normal.webp",
     "orm": "assets/tex/mat.env.glass_window.orm.webp"
    },
-   "bytes": 28006
+   "bytes": 96654
   },
   {
    "id": "mat.env.roofing",
@@ -109,7 +109,7 @@
     "normal": "assets/tex/mat.env.brick.normal.webp",
     "orm": "assets/tex/mat.env.brick.orm.webp"
    },
-   "bytes": 90086
+   "bytes": 95844
   },
   {
    "id": "mat.env.concrete",
@@ -121,7 +121,7 @@
     "normal": "assets/tex/mat.env.concrete.normal.webp",
     "orm": "assets/tex/mat.env.concrete.orm.webp"
    },
-   "bytes": 57760
+   "bytes": 67982
   },
   {
    "id": "mat.env.belt_leather",
@@ -133,7 +133,7 @@
     "normal": "assets/tex/mat.env.belt_leather.normal.webp",
     "orm": "assets/tex/mat.env.belt_leather.orm.webp"
    },
-   "bytes": 24092
+   "bytes": 24482
   },
   {
    "id": "mat.env.shaft_steel",
@@ -169,7 +169,7 @@
     "normal": "assets/tex/mat.env.canvas.normal.webp",
     "orm": "assets/tex/mat.env.canvas.orm.webp"
    },
-   "bytes": 66780
+   "bytes": 69488
   },
   {
    "id": "mat.mach.cast_iron",
@@ -181,7 +181,7 @@
     "normal": "assets/tex/mat.mach.cast_iron.normal.webp",
     "orm": "assets/tex/mat.mach.cast_iron.orm.webp"
    },
-   "bytes": 191866
+   "bytes": 221778
   },
   {
    "id": "mat.mach.machined_steel",
@@ -229,7 +229,7 @@
     "normal": "assets/tex/mat.mach.painted_pipe.normal.webp",
     "orm": "assets/tex/mat.mach.painted_pipe.orm.webp"
    },
-   "bytes": 23954
+   "bytes": 24042
   },
   {
    "id": "mat.mach.oiled_wood",
@@ -241,7 +241,7 @@
     "normal": "assets/tex/mat.mach.oiled_wood.normal.webp",
     "orm": "assets/tex/mat.mach.oiled_wood.orm.webp"
    },
-   "bytes": 90084
+   "bytes": 101216
   },
   {
    "id": "mat.mach.sheet_steel",
@@ -253,7 +253,7 @@
     "normal": "assets/tex/mat.mach.sheet_steel.normal.webp",
     "orm": "assets/tex/mat.mach.sheet_steel.orm.webp"
    },
-   "bytes": 25768
+   "bytes": 25780
   },
   {
    "id": "mat.mach.canvas_belt",
@@ -268,7 +268,7 @@
    "bytes": 29356
   }
  ],
- "totalBytes": 1455002,
+ "totalBytes": 1488148,
  "macro": {
   "id": "tex.macro.noise",
   "file": "assets/tex/tex.macro.noise.webp",

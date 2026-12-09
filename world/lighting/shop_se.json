@@ -20,7 +20,7 @@
       {"explanation": "Different glazing side (west)", "weight": "weak", "reason": "Would avoid sun only before about 10:30; the photographs carry no time of day, so this neither fits nor contradicts them. The glazing side rests on R108 vs R003/R004 (plant.json); the absence of sun patches gives no evidence for or against it."},
       {"explanation": "Whitewashed (shaded) glass", "weight": "possible in summer only", "reason": "Shading glazing with whitewash was a summer practice; it does not explain the April and winter views."}
     ],
-    "decision": "Model the shop glazing as diffusing, dirty ribbed wired glass (mat.env.glass_wired: transmission 0.55, strong diffuse share). Keep the geometry (east glazing) unchanged. Bake overcast first; when clear-sky bakes are added, the glass diffusion, not the geometry, removes the hard patches. Confidence: medium for diffusing glass, low for which side the glass faces."
+    "decision": "Model the shop glazing as diffusing, dirty ribbed wired glass (mat.env.glass_wired: pass 2 mean transmission 0.30 with per-pane soot, diffuse share 0.85; pass 1 had 0.55). Keep the geometry (east glazing) unchanged. Bake overcast first; when clear-sky bakes are added, the glass diffusion, not the geometry, removes the hard patches. Confidence: medium for diffusing glass, low for which side the glass faces."
   },
   "lamps": {
     "asset": "env.shop.lamp_pendant",
@@ -36,7 +36,8 @@
   },
   "haze": {
     "description": "Participating medium for the runtime volumetric pass (high tier) and the screen-space fog (medium): smoke and dust from belts, line shafting, oil and the plant's coal-fired heating. Two homogeneous layers approximate a density rising towards the roof.",
-    "extinction_per_m": {"floor": 0.004, "roof": 0.008},
+    "extinction_per_m": {"floor": 0.008, "roof": 0.02},
+    "pass2": "Volume over the whole shop (a box over the SE block alone showed its far boundary as a hard band); floor 0.004 -> 0.003, roof 0.008 -> 0.014: with the darker interior of pass 2, R001's milky upper third (median print 0.41) is glazing light scattered in the smoke under the roof. The flash does not light the haze (the photographs show no fog in front of the subject; Blender: light volume factor 0).",
     "layerSplit_ft": 8.0,
     "heightFalloff": {"type": "smoothstep", "from_ft": 4.0, "to_ft": 14.0},
     "top_ft": 20.0,
@@ -46,33 +47,60 @@
     "src": {"source": "estimate", "reason": "Matched by eye to R001 (NARA 1633486): the far end of the line, about 30-45 m away, is washed out to a light grey while the near floor stays dark, i.e. in-scattered glazing light dominates there. A first trial at 0.018-0.032 per m fogged the whole frame (the haze sees the bright glazing while the floor sees a dark room, so in-scatter outshines the floor within about 10 m); 0.004-0.008 per m keeps the near field clear and washes out the far end, as in the photograph. Denser near the roof: the upper third of R001 and R108 is the haziest. Forward-scattering dust (g 0.35) brightens the haze when looking towards the glazing."}
   },
   "flash": {
-    "description": "Magnesium flash at the camera: a property of the photographs, not of the plant (photo_index.md 'Lighting'). Used only for matched-camera renders; the visitor runtime has no flash. Power relative to the sky; 1.0 lights a subject 3 m away about as strongly as the bay's daylight.",
+    "description": "Magnesium flash (flash powder) at the camera: a property of the photographs, not of the plant (photo_index.md 'Lighting'). Used in matched-camera renders and, as an option, in the 1914 photo mode; never in the normal visitor view. Definition (shared by world/src/lit/lit.ts setFlash and world/blender/light_pass.py camera_setup): strength s lights a surface facing the camera 3 m away with s x eDay, where eDay = pi x the mean luminance of the four horizontal probe faces at the camera (the bay's daylight on a vertical surface there); point source, inverse square, intensity I = 9 s eDay in the bake's relative unit.",
     "unitPower_rel": 8.0,
+    "unitPower_note": "pass-1 Blender power per unit strength; superseded in pass 2 by the eDay definition above (the Blender path now computes the same intensity as the runtime)",
     "offset_m": [0.0, 0.0, 0.35],
     "perCamera": {
-      "R001": {"strength": 1.0, "src": "photo_index.md R001: 'diffuse daylight from high glazing behind and above, plus probable flash'"},
-      "R003": {"strength": 2.5, "src": "photo_index.md R003: 'Flash from the camera position'"},
-      "R004": {"strength": 2.0, "src": "photo_index.md R004: 'Mixed light, mostly flash'"},
-      "R006": {"strength": 0.0, "src": "photo_index.md R006: 'Daylight from the roof glazing'"},
-      "R108": {"strength": 1.5, "src": "photo_index.md R108: 'flash plus roof daylight'"}
-    }
+      "R001": {"flashLit": "yes (probable)", "strength": 3.0, "src": "photo_index.md R001: 'diffuse daylight from high glazing behind and above, plus probable flash'. Pass 2 reading of the NARA print: the near men's aprons, the knitted cap and the near flywheel are lit from the camera side with hard, frontal light and shadows falling away from the camera, the men 6-8 m off are several times darker, and the far end is lit only by the haze; that falloff is a point source at the camera, about 3x daylight at 3 m."},
+      "R003": {"flashLit": "yes", "strength": 4.0, "src": "photo_index.md R003: 'Flash from the camera position'. The near row of aprons is the brightest thing in the frame and the room behind is nearly black on the halftone."},
+      "R004": {"flashLit": "yes (mostly)", "strength": 3.5, "src": "photo_index.md R004: 'Mixed light, mostly flash'. Round columns in front are lit on the camera side; the end of the room is dark."},
+      "R006": {"flashLit": "no", "strength": 0.0, "src": "photo_index.md R006: 'Daylight from the roof glazing'. Looking up at the glazing; the chute is in silhouette against it, which a flash would have filled."},
+      "R108": {"flashLit": "yes", "strength": 3.0, "src": "photo_index.md R108: 'flash plus roof daylight'. The near trough and the men's faces are lit frontally; the hanging behind them is black."}
+    },
+    "default": {"strength": 0.0, "note": "Cameras not listed (free views, tour waypoints): no flash. The visitor's 1914 photo mode may offer it as a toggle with photoMode.strength."},
+    "photoMode": {"default": "off", "strength": 3.0, "note": "Optional camera flash in the visitor's 1914 photo mode: a toggle; when on, the same point light at the camera with this strength, recomputed each frame from the probes at the camera."}
+  },
+  "keyLight": {
+    "description": "Near-field shadow-casting key (runtime: world/src/lit/lit.ts; the probes' per-probe dominantDirection is preferred where present, these values are the fallback and the share). Derived from the pass-2 bake (assets/light/shop_se.lightmap.json keyLight and probes dominantLobe), probes at 1, 4 and 8 ft over the magneto line (X 493-633, Y 120-180 ft): direction TOWARDS the light 48.9 deg above the horizon, azimuth -3.9 deg from plant east (slightly south of east), i.e. the east-facing sawtooth glazing seen from below; plant direction vector below.",
+    "elevation_deg": 49,
+    "azimuthPlant_deg": -4,
+    "direction_plant": {"X": 0.657, "Y": -0.045, "Z": 0.753},
+    "share": 0.5,
+    "shareMeasured": "On the probes the light is almost one-sided: the cube towards the key is 25x the cube away from it (1 - f(-d)/f(d) = 0.96 at 1, 4 and 8 ft; the floor and the dark back slopes return little). That is the contrast of a hemisphere, not of a point: the glazing band a man sees spans roughly 60-90 deg. A shadow-mapped directional light carrying 0.96 would draw sun-like shadows that no photograph shows; 0.5 is the part whose occlusion by a body-sized caster near the floor stays local (estimate); the rest of the one-sidedness is carried by the probes (form shading) and GTAO (contact).",
+    "tiers": {"high": {"shadowMapPx": 2048, "pcfRadius_px": 3, "normalBias": 0.02}, "medium": {"shadowMapPx": 1024, "pcfRadius_px": 2, "normalBias": 0.03}, "low": {"on": false}},
+    "softness": "Overcast light through diffusing glass from a wide band: penumbra about 0.1 rad; at the runtime's shadow boxes (9 m and 7 m half-size) that is a PCF radius of about 3 px at 2048 and 2 px at 1024."
+  },
+  "ambientOcclusion": {
+    "description": "Screen-space AO for the runtime (change request): GTAO on the high tier only, applied to the probe (indirect) light and to the key's ambient remainder, NOT to the lightmapped irradiance of static surfaces (their AO is baked, lightmap alpha) except as contact darkening where dynamic objects stand on them.",
+    "high": {"method": "GTAO", "radius_m": 0.8, "distanceExponent": 1.0, "thickness_m": 0.25, "scale": 1.0, "samples": 16, "resolution": "half", "denoise": "bilateral 4 px", "intensity": 0.85},
+    "medium": {"method": "none; the per-state line AO ground term (lineAO) and the key light's shadow only"},
+    "low": {"method": "none"},
+    "lineAO": "The per-state floor AO of the magneto line (assets/light/shop_se.lineAO_A.webp / _B.webp, lightmap.json lineAO): multiplied into the floor's baked irradiance on every tier.",
+    "src": {"source": "estimate", "reason": "Radius 0.8 m: the bake's AO distance is 1.0 m; a slightly shorter screen-space radius avoids halos on the 1-2 m figures. Values by analogy to the offline renders, to be checked in the viewer."}
   },
   "bakeSettings": {
     "engine": "Cycles (GPU Metal), one process, at most one bake at a time from this agent (machine limit: two project-wide)",
-    "samples": {"floor": 128, "instances": 64, "shell": 64, "probes": 256, "ao": 16},
+    "samples": {"floor": 128, "instances": 64, "shell": 64, "probes": 256, "ao": 16, "lineAO": 64},
     "denoise": "masked Gaussian (sigma 1.2 texel) inside UV coverage, then 4-texel gutter dilation (Cycles bakes have no denoiser)",
     "aoDistance_m": 1.0,
+    "occluders": "Pass 2: the bake scene holds the environment builder's dressing (world/layout/dressing_se.json: pipe runs, 625 small pulleys and their belts, countershafts, drop cords, clutter tagged AB) as occluders and reflectors, plus the line shafting, pulleys, belts, lamps and sash of plant.json. State-tagged dressing (A or B) and the magneto lines are NOT in the static bake; their effect on the floor is the per-state line AO ground term (lineAO).",
     "atlases": {
-      "floor": {"type": "planar", "X_ft": [252, 756], "Y_ft": [10, 906], "px": [1728, 3072], "ftPerPx": 0.29167, "note": "8.9 cm per texel; 2304 x 4096 (6.7 cm) took too long to bake on the M2 GPU for this pass"},
+      "floor": {"type": "planar", "X_ft": [252, 756], "Y_ft": [10, 906], "px": [1728, 3072], "ftPerPx": 0.29167, "note": "8.9 cm per texel; 2304 x 4096 (6.7 cm) took too long to bake on the M2 GPU"},
       "inst": {"type": "instanceAtlas", "px": [4096, 4096], "padding_px": 2,
-        "texelsPerInstance": {"env.shop.sawtooth_tile": 96, "env.shop.girder.20ft": 40, "env.shop.column": 40, "env.shop.column_mark": 12, "env.shop.tarpaulin": 96, "env.craneway.bay": 128, "env.wall.bay_2storey": 96, "env.wall.bay_4storey": 128}},
-      "shell": {"type": "assetUV", "asset": "env.bldg.shop_se.shell", "px": [1024, 1024], "note": "non-floor faces of the shell (end walls, rails); floor faces use the planar atlas"}
+        "texelsPerInstance": {"env.shop.sawtooth_tile": 80, "env.shop.girder.20ft": 40, "env.shop.column": 40, "env.shop.column_mark": 12, "env.shop.tarpaulin": 128, "env.craneway.bay": 128, "env.wall.bay_2storey": 96, "env.wall.bay_4storey": 128},
+        "nearZone": {"X_ft": [430, 690], "Y_ft": [50, 260],
+          "texelsPerInstance": {"env.shop.sawtooth_tile": 160, "env.shop.girder.20ft": 128, "env.shop.column": 96, "env.shop.column_mark": 32},
+          "why": "The environment builder measured column 4.77, column_mark 3.52, girder 2.46 and sawtooth 4.58 texels per metre at the old sizes (assets/manifest.json lightmapUV2). A uniform raise does not fit the 4096 atlas (girders alone would need 12 Mpx at 128). Instances inside the zone that holds every matched camera and the magneto line get 2.4 to 3.2 times the resolution (column 11.4, column_mark 9.4, girder 7.9, sawtooth 7.6 texels per metre); the rest keep the pass-1 sizes, sawtooth reduced 96 -> 80."}},
+      "shell": {"type": "assetUV", "asset": "env.bldg.shop_se.shell", "px": [2048, 2048], "note": "non-floor faces of the shell (end walls, curbs, strips) on the environment builder's reworked UV2 (14 texels per metre at 1024, 28 at 2048); floor faces use the planar atlas"},
+      "lineAO": {"type": "planar", "X_ft": [500, 620], "Y_ft": [130, 175], "px": [1024, 384], "perState": ["A", "B"], "distance_m": 0.6,
+        "note": "Ambient occlusion on the floor from the magneto line of one state (its hardware, racks, bins and the state-tagged dressing) only, 3.6 cm per texel; the runtime multiplies the floor's baked irradiance and AO by it. Workers and moving units are not in it (GTAO and the key light's shadow carry those)."}
     },
     "probes": {"X_ft": [493, 731], "Y_ft": [40, 560], "step_ft": 20, "Z_ft": [1.0, 4.0, 8.0]},
     "encoding": {"rgb": "gamma 2.2 of irradiance / range", "alpha": "baked ambient occlusion (1 = open)"}
   },
   "notBaked": {
-    "assets": ["env.shop.lamp_pendant", "env.wall.sash.*", "mach.shafting.*", "mach.*", "part.*", "prop.*", "char.*"],
-    "reason": "Lamps and sash are small or transparent; line shafts and pulleys turn (decorative motion), so a lightmap would rotate with them; machinery is state-dependent and being remodelled. All of these use the irradiance probes."
+    "assets": ["env.shop.lamp_pendant", "env.wall.sash.*", "env.shop.pipe_run.20ft", "env.shop.drop_cord", "mach.shafting.*", "mach.*", "part.*", "prop.*", "char.*"],
+    "reason": "Lamps, sash, pipe runs and drop cords are thin or small; line shafts, pulleys and belts turn (decorative motion), so a lightmap would rotate with them; machinery is state-dependent. All of these use the irradiance probes; they are occluders in the bake."
   }
 }
