@@ -49,7 +49,7 @@
     "normal": "assets/tex/mat.env.deck_paint.normal.webp",
     "orm": "assets/tex/mat.env.deck_paint.orm.webp"
    },
-   "bytes": 12998
+   "bytes": 13048
   },
   {
    "id": "mat.env.paint_white",
@@ -268,7 +268,7 @@
    "bytes": 29356
   }
  ],
- "totalBytes": 1488148,
+ "totalBytes": 1488198,
  "macro": {
   "id": "tex.macro.noise",
   "file": "assets/tex/tex.macro.noise.webp",
