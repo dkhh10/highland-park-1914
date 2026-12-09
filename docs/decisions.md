@@ -404,3 +404,28 @@ Format: id, date, decision, options considered, evidence, who decided.
 - **Correction of wording.** State A (September 1913) is the hand-pushed sliding line
   with 29 men, not stationary assembly; one man building a whole magneto ended before
   the line (S001 p.112). The lead's brief to the historian used "stationary" wrongly.
+
+- **D016 (2026-12-09, chief architect): Rulings after QA round 05.**
+  1. **A failing leakage scan fails check 7.** Any hit, or a stale allowlist entry, sets
+     check 7 to 0 and FAIL (scorer v0.4). Before, the scan sat on a side line and a real
+     leak would not have touched a score.
+  2. **Blind pairs use the photograph plate only** (crop recorded per camera file); pair
+     sets made from whole page scans (`hp-blind-pairs/1`, round 05) are invalid. Round 05's
+     fool rate of 0 % stands as reported but is not comparable with later rounds.
+  3. **Tour waypoints need approval** by the chief architect or the critic (`approvedBy`
+     in `world/cameras/tour.json`), and must be distinct poses. W03 and W09 moved to 8 ft
+     eye height (they sat inside the roof), W06 made a distinct State B view. Approval is
+     given only after the lead has looked at renders of all ten.
+  4. **Sim v0.5 stocks accepted as proposed** (`docs/interfaces/sim_api.md`): reorder one
+     lot when stock plus on-order falls to the reorder point; one set per flywheel per
+     compartment; a chain held at a full rack counts as stopped time, not as a stop;
+     surplus on a capacity cut is returned and logged. Inputs are the estimates of
+     `sim/params/magneto_stocks.json` (D013). Base-case KPIs are identical seed for seed
+     with and without stocks (they never bind). Finding kept as it is: State A troughs
+     fall to 6 sets; a delivery delay about 25 % longer would starve the line. This is a
+     consequence of estimated inputs and is not tuned.
+  5. **Causal arm must beat seed noise** (scorer v0.4). State B's gain (6.40 units) is
+     under its threshold (6.54), so that subtest scores 93; check 3 still passes. Reported,
+     not adjusted.
+  6. **Background layer (D014) merged**: 10 assets, 93 placements, 64 placement-only men,
+     all `simulated: false`, enforced by test.
