@@ -1,6 +1,6 @@
 {
  "schema": "char-anim/0.1",
- "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py)",
+ "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
  "fpsNear": 30,
  "fpsFar": 15,
  "frame": "glTF: metres, +Y up, the worker faces +Z, his right hand is -X; line centre at z = +standOff in front of him, material flows to his right (-X)",
@@ -140,7 +140,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 44.0,
+   "maxTrunkFlex_deg_b1": 46.0,
    "flowDependent": false,
    "notes": "standing at rest: weight shifts, hands on hips, wipes his hands down the front, looks round; worker.state idle/resting"
   },
@@ -235,7 +235,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 80.0,
+   "maxTrunkFlex_deg_b1": 50.0,
    "flowDependent": false,
    "notes": "State A magnets: turn round to the board of magnets on the bench behind (layout bench + board), take a magnet, turn back and seat it with both hands"
   },
@@ -273,7 +273,7 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 74.0,
+   "maxTrunkFlex_deg_b1": 80.0,
    "flowDependent": true,
    "notes": "lift the finished flywheel magneto (about 47 lb) off the rails into a rack at the worker's downstream side"
   },
@@ -309,7 +309,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 0.0,
+   "maxTrunkFlex_deg_b1": 2.0,
    "flowDependent": false,
    "notes": "brace on two magnet bolts per cycle (r 4.05 in at 270.0 and 247.5 deg): tip on the head, the head sinks as it is run down"
   },
@@ -381,7 +381,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 0.0,
+   "maxTrunkFlex_deg_b1": 2.0,
    "flowDependent": false,
    "notes": "geared driver on two magnet bolts per cycle (r 4.05 in at 270.0 and 247.5 deg): tip on the head, the head sinks as it is run down"
   },
@@ -445,7 +445,7 @@
      "wrench.pull"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 32.0,
+   "maxTrunkFlex_deg_b1": 36.0,
    "flowDependent": false,
    "notes": "S-wrench on the magnet bolt at 270 deg: two pulls, left hand steadies the flywheel"
   },
@@ -469,7 +469,7 @@
      "wire.cut"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 20.0,
+   "maxTrunkFlex_deg_b1": 26.0,
    "flowDependent": false,
    "notes": "lock-wiring a bolt head (operation dropped from the scored model, D009 a; kept for sensitivity scenarios)"
   },
@@ -488,7 +488,7 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 32.0,
+   "maxTrunkFlex_deg_b1": 36.0,
    "flowDependent": false,
    "notes": "clamp-height gauge on the hub swept a quarter turn (operation dropped from the scored model, D009 b)"
   },
@@ -502,7 +502,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 36.0,
+   "maxTrunkFlex_deg_b1": 40.0,
    "flowDependent": true,
    "notes": "State A: slide the flywheel along the rails to the next man (downstream); the unit moves with the sim's push"
   },
@@ -516,7 +516,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 34.0,
+   "maxTrunkFlex_deg_b1": 38.0,
    "flowDependent": false,
    "notes": "fallback and hand-only work (aligning magnets, visual inspection): both hands on the flywheel"
   },
@@ -554,7 +554,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 2.0,
+   "maxTrunkFlex_deg_b1": 6.0,
    "flowDependent": false,
    "notes": "spool or clamp: take one from the trough (State A: beyond the line, over the edge pipe; State B: on the worker-side ledge), set it at the screw circle and start the screw with the fingers"
   },
@@ -578,7 +578,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 40.0,
+   "maxTrunkFlex_deg_b1": 42.0,
    "flowDependent": false,
    "notes": "State B magnets: take a magnet from the board on the worker-side ledge at his left with the left hand, seat it with both hands"
   },
@@ -616,7 +616,7 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 74.0,
+   "maxTrunkFlex_deg_b1": 80.0,
    "flowDependent": true,
    "notes": "lift the finished flywheel magneto (about 47 lb) off the rails into a rack at the worker's downstream side"
   },
@@ -652,7 +652,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 12.0,
+   "maxTrunkFlex_deg_b1": 30.0,
    "flowDependent": false,
    "notes": "brace on two magnet bolts per cycle (r 4.05 in at 270.0 and 247.5 deg): tip on the head, the head sinks as it is run down"
   },
@@ -688,7 +688,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 2.0,
+   "maxTrunkFlex_deg_b1": 12.0,
    "flowDependent": false,
    "notes": "brace on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down"
   },
@@ -724,7 +724,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 14.0,
+   "maxTrunkFlex_deg_b1": 24.0,
    "flowDependent": false,
    "notes": "geared driver on two magnet bolts per cycle (r 4.05 in at 270.0 and 247.5 deg): tip on the head, the head sinks as it is run down"
   },
@@ -760,7 +760,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 2.0,
+   "maxTrunkFlex_deg_b1": 8.0,
    "flowDependent": false,
    "notes": "geared driver on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down"
   },
@@ -788,7 +788,7 @@
      "wrench.pull"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 8.0,
+   "maxTrunkFlex_deg_b1": 14.0,
    "flowDependent": false,
    "notes": "S-wrench on the magnet bolt at 270 deg: two pulls, left hand steadies the flywheel"
   },
@@ -812,7 +812,7 @@
      "wire.cut"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 4.0,
+   "maxTrunkFlex_deg_b1": 8.0,
    "flowDependent": false,
    "notes": "lock-wiring a bolt head (operation dropped from the scored model, D009 a; kept for sensitivity scenarios)"
   },
@@ -831,7 +831,7 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 22.0,
+   "maxTrunkFlex_deg_b1": 30.0,
    "flowDependent": false,
    "notes": "clamp-height gauge on the hub swept a quarter turn (operation dropped from the scored model, D009 b)"
   },
@@ -845,7 +845,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 12.0,
+   "maxTrunkFlex_deg_b1": 16.0,
    "flowDependent": true,
    "notes": "State A: slide the flywheel along the rails to the next man (downstream); the unit moves with the sim's push"
   },
@@ -859,7 +859,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 4.0,
+   "maxTrunkFlex_deg_b1": 10.0,
    "flowDependent": false,
    "notes": "fallback and hand-only work (aligning magnets, visual inspection): both hands on the flywheel"
   }
@@ -870,25 +870,25 @@
    "stature_m": 1.7,
    "near": "assets/char/char.worker.b1.glb",
    "far": "assets/char/char.worker.b1.far.glb",
-   "farVertices": 746,
-   "farTriangles": 1171,
+   "farVertices": 1019,
+   "farTriangles": 1489,
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.75642,
-     -0.03855,
-     -0.91201
+     -0.75362,
+     -0.02813,
+     -0.92046
     ],
     "bboxMax": [
-     0.67623,
-     1.78259,
-     0.86504
+     0.61243,
+     1.79059,
+     0.86827
     ],
     "fps": 15,
     "sets": {
      "idle": {
       "file": "assets/char/vat/char.worker.b1.idle.vat.bin",
-      "width": 746,
+      "width": 1019,
       "height": 181,
       "clips": {
        "idle.stand": {
@@ -898,11 +898,11 @@
         "loop": true
        }
       },
-      "bytes": 1080208
+      "bytes": 1475512
      },
      "walk": {
       "file": "assets/char/vat/char.worker.b1.walk.vat.bin",
-      "width": 746,
+      "width": 1019,
       "height": 17,
       "clips": {
        "walk.loop": {
@@ -912,11 +912,11 @@
         "loop": true
        }
       },
-      "bytes": 101456
+      "bytes": 138584
      },
      "carry": {
       "file": "assets/char/vat/char.worker.b1.carry.vat.bin",
-      "width": 746,
+      "width": 1019,
       "height": 18,
       "clips": {
        "carry.loop": {
@@ -926,11 +926,11 @@
         "loop": true
        }
       },
-      "bytes": 107424
+      "bytes": 146736
      },
      "wait": {
       "file": "assets/char/vat/char.worker.b1.wait.vat.bin",
-      "width": 746,
+      "width": 1019,
       "height": 482,
       "clips": {
        "wait.h27": {
@@ -946,11 +946,11 @@
         "loop": true
        }
       },
-      "bytes": 2876576
+      "bytes": 3929264
      },
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b1.place.small_part.vat.bin",
-      "width": 746,
+      "width": 1019,
       "height": 330,
       "clips": {
        "place.small_part.h27": {
@@ -978,11 +978,11 @@
         "loop": true
        }
       },
-      "bytes": 1969440
+      "bytes": 2690160
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b1.place.heavy_part.vat.bin",
-      "width": 746,
+      "width": 1019,
       "height": 310,
       "clips": {
        "place.heavy_part.load.h27": {
@@ -1010,11 +1010,11 @@
         "loop": false
        }
       },
-      "bytes": 1850080
+      "bytes": 2527120
      },
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b1.fasten.brace.vat.bin",
-      "width": 746,
+      "width": 1019,
       "height": 724,
       "clips": {
        "fasten.brace.bolt.h27": {
@@ -1042,11 +1042,11 @@
         "loop": true
        }
       },
-      "bytes": 4320832
+      "bytes": 5902048
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b1.fasten.geared_driver.vat.bin",
-      "width": 746,
+      "width": 1019,
       "height": 316,
       "clips": {
        "fasten.geared_driver.bolt.h27": {
@@ -1074,11 +1074,11 @@
         "loop": true
        }
       },
-      "bytes": 1885888
+      "bytes": 2576032
      },
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b1.fasten.wrench.vat.bin",
-      "width": 746,
+      "width": 1019,
       "height": 62,
       "clips": {
        "fasten.wrench.h27": {
@@ -1094,11 +1094,11 @@
         "loop": true
        }
       },
-      "bytes": 370016
+      "bytes": 505424
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b1.fasten.lockwire.vat.bin",
-      "width": 746,
+      "width": 1019,
       "height": 74,
       "clips": {
        "fasten.lockwire.h27": {
@@ -1114,11 +1114,11 @@
         "loop": true
        }
       },
-      "bytes": 441632
+      "bytes": 603248
      },
      "inspect.gauge": {
       "file": "assets/char/vat/char.worker.b1.inspect.gauge.vat.bin",
-      "width": 746,
+      "width": 1019,
       "height": 122,
       "clips": {
        "inspect.gauge.h27": {
@@ -1134,11 +1134,11 @@
         "loop": true
        }
       },
-      "bytes": 728096
+      "bytes": 994544
      },
      "push.slide": {
       "file": "assets/char/vat/char.worker.b1.push.slide.vat.bin",
-      "width": 746,
+      "width": 1019,
       "height": 38,
       "clips": {
        "push.slide.h27": {
@@ -1154,11 +1154,11 @@
         "loop": false
        }
       },
-      "bytes": 226784
+      "bytes": 309776
      },
      "work.generic": {
       "file": "assets/char/vat/char.worker.b1.work.generic.vat.bin",
-      "width": 746,
+      "width": 1019,
       "height": 122,
       "clips": {
        "work.generic.h27": {
@@ -1174,7 +1174,7 @@
         "loop": true
        }
       },
-      "bytes": 728096
+      "bytes": 994544
      }
     }
    },
@@ -1318,25 +1318,25 @@
    "stature_m": 1.8,
    "near": "assets/char/char.worker.b2.glb",
    "far": "assets/char/char.worker.b2.far.glb",
-   "farVertices": 746,
-   "farTriangles": 1171,
+   "farVertices": 1013,
+   "farTriangles": 1489,
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.75985,
-     -0.04122,
-     -0.95182
+     -0.75484,
+     -0.03003,
+     -0.924
     ],
     "bboxMax": [
-     0.71662,
-     1.88542,
-     0.86947
+     0.62669,
+     1.89315,
+     0.90654
     ],
     "fps": 15,
     "sets": {
      "idle": {
       "file": "assets/char/vat/char.worker.b2.idle.vat.bin",
-      "width": 746,
+      "width": 1013,
       "height": 181,
       "clips": {
        "idle.stand": {
@@ -1346,11 +1346,11 @@
         "loop": true
        }
       },
-      "bytes": 1080208
+      "bytes": 1466824
      },
      "walk": {
       "file": "assets/char/vat/char.worker.b2.walk.vat.bin",
-      "width": 746,
+      "width": 1013,
       "height": 17,
       "clips": {
        "walk.loop": {
@@ -1360,11 +1360,11 @@
         "loop": true
        }
       },
-      "bytes": 101456
+      "bytes": 137768
      },
      "carry": {
       "file": "assets/char/vat/char.worker.b2.carry.vat.bin",
-      "width": 746,
+      "width": 1013,
       "height": 18,
       "clips": {
        "carry.loop": {
@@ -1374,11 +1374,11 @@
         "loop": true
        }
       },
-      "bytes": 107424
+      "bytes": 145872
      },
      "wait": {
       "file": "assets/char/vat/char.worker.b2.wait.vat.bin",
-      "width": 746,
+      "width": 1013,
       "height": 482,
       "clips": {
        "wait.h27": {
@@ -1394,11 +1394,11 @@
         "loop": true
        }
       },
-      "bytes": 2876576
+      "bytes": 3906128
      },
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b2.place.small_part.vat.bin",
-      "width": 746,
+      "width": 1013,
       "height": 330,
       "clips": {
        "place.small_part.h27": {
@@ -1426,11 +1426,11 @@
         "loop": true
        }
       },
-      "bytes": 1969440
+      "bytes": 2674320
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b2.place.heavy_part.vat.bin",
-      "width": 746,
+      "width": 1013,
       "height": 310,
       "clips": {
        "place.heavy_part.load.h27": {
@@ -1458,11 +1458,11 @@
         "loop": false
        }
       },
-      "bytes": 1850080
+      "bytes": 2512240
      },
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b2.fasten.brace.vat.bin",
-      "width": 746,
+      "width": 1013,
       "height": 724,
       "clips": {
        "fasten.brace.bolt.h27": {
@@ -1490,11 +1490,11 @@
         "loop": true
        }
       },
-      "bytes": 4320832
+      "bytes": 5867296
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b2.fasten.geared_driver.vat.bin",
-      "width": 746,
+      "width": 1013,
       "height": 316,
       "clips": {
        "fasten.geared_driver.bolt.h27": {
@@ -1522,11 +1522,11 @@
         "loop": true
        }
       },
-      "bytes": 1885888
+      "bytes": 2560864
      },
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b2.fasten.wrench.vat.bin",
-      "width": 746,
+      "width": 1013,
       "height": 62,
       "clips": {
        "fasten.wrench.h27": {
@@ -1542,11 +1542,11 @@
         "loop": true
        }
       },
-      "bytes": 370016
+      "bytes": 502448
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b2.fasten.lockwire.vat.bin",
-      "width": 746,
+      "width": 1013,
       "height": 74,
       "clips": {
        "fasten.lockwire.h27": {
@@ -1562,11 +1562,11 @@
         "loop": true
        }
       },
-      "bytes": 441632
+      "bytes": 599696
      },
      "inspect.gauge": {
       "file": "assets/char/vat/char.worker.b2.inspect.gauge.vat.bin",
-      "width": 746,
+      "width": 1013,
       "height": 122,
       "clips": {
        "inspect.gauge.h27": {
@@ -1582,11 +1582,11 @@
         "loop": true
        }
       },
-      "bytes": 728096
+      "bytes": 988688
      },
      "push.slide": {
       "file": "assets/char/vat/char.worker.b2.push.slide.vat.bin",
-      "width": 746,
+      "width": 1013,
       "height": 38,
       "clips": {
        "push.slide.h27": {
@@ -1602,11 +1602,11 @@
         "loop": false
        }
       },
-      "bytes": 226784
+      "bytes": 307952
      },
      "work.generic": {
       "file": "assets/char/vat/char.worker.b2.work.generic.vat.bin",
-      "width": 746,
+      "width": 1013,
       "height": 122,
       "clips": {
        "work.generic.h27": {
@@ -1622,7 +1622,7 @@
         "loop": true
        }
       },
-      "bytes": 728096
+      "bytes": 988688
      }
     }
    },
@@ -1766,25 +1766,25 @@
    "stature_m": 1.62,
    "near": "assets/char/char.worker.b3.glb",
    "far": "assets/char/char.worker.b3.far.glb",
-   "farVertices": 746,
-   "farTriangles": 1171,
+   "farVertices": 1023,
+   "farTriangles": 1489,
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.75767,
-     -0.03632,
-     -0.87799
+     -0.75239,
+     -0.0272,
+     -0.88128
     ],
     "bboxMax": [
-     0.6408,
-     1.69445,
-     0.86149
+     0.60466,
+     1.70267,
+     0.86173
     ],
     "fps": 15,
     "sets": {
      "idle": {
       "file": "assets/char/vat/char.worker.b3.idle.vat.bin",
-      "width": 746,
+      "width": 1023,
       "height": 181,
       "clips": {
        "idle.stand": {
@@ -1794,11 +1794,11 @@
         "loop": true
        }
       },
-      "bytes": 1080208
+      "bytes": 1481304
      },
      "walk": {
       "file": "assets/char/vat/char.worker.b3.walk.vat.bin",
-      "width": 746,
+      "width": 1023,
       "height": 17,
       "clips": {
        "walk.loop": {
@@ -1808,11 +1808,11 @@
         "loop": true
        }
       },
-      "bytes": 101456
+      "bytes": 139128
      },
      "carry": {
       "file": "assets/char/vat/char.worker.b3.carry.vat.bin",
-      "width": 746,
+      "width": 1023,
       "height": 18,
       "clips": {
        "carry.loop": {
@@ -1822,11 +1822,11 @@
         "loop": true
        }
       },
-      "bytes": 107424
+      "bytes": 147312
      },
      "wait": {
       "file": "assets/char/vat/char.worker.b3.wait.vat.bin",
-      "width": 746,
+      "width": 1023,
       "height": 482,
       "clips": {
        "wait.h27": {
@@ -1842,11 +1842,11 @@
         "loop": true
        }
       },
-      "bytes": 2876576
+      "bytes": 3944688
      },
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b3.place.small_part.vat.bin",
-      "width": 746,
+      "width": 1023,
       "height": 330,
       "clips": {
        "place.small_part.h27": {
@@ -1874,11 +1874,11 @@
         "loop": true
        }
       },
-      "bytes": 1969440
+      "bytes": 2700720
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b3.place.heavy_part.vat.bin",
-      "width": 746,
+      "width": 1023,
       "height": 310,
       "clips": {
        "place.heavy_part.load.h27": {
@@ -1906,11 +1906,11 @@
         "loop": false
        }
       },
-      "bytes": 1850080
+      "bytes": 2537040
      },
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b3.fasten.brace.vat.bin",
-      "width": 746,
+      "width": 1023,
       "height": 724,
       "clips": {
        "fasten.brace.bolt.h27": {
@@ -1938,11 +1938,11 @@
         "loop": true
        }
       },
-      "bytes": 4320832
+      "bytes": 5925216
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b3.fasten.geared_driver.vat.bin",
-      "width": 746,
+      "width": 1023,
       "height": 316,
       "clips": {
        "fasten.geared_driver.bolt.h27": {
@@ -1970,11 +1970,11 @@
         "loop": true
        }
       },
-      "bytes": 1885888
+      "bytes": 2586144
      },
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b3.fasten.wrench.vat.bin",
-      "width": 746,
+      "width": 1023,
       "height": 62,
       "clips": {
        "fasten.wrench.h27": {
@@ -1990,11 +1990,11 @@
         "loop": true
        }
       },
-      "bytes": 370016
+      "bytes": 507408
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b3.fasten.lockwire.vat.bin",
-      "width": 746,
+      "width": 1023,
       "height": 74,
       "clips": {
        "fasten.lockwire.h27": {
@@ -2010,11 +2010,11 @@
         "loop": true
        }
       },
-      "bytes": 441632
+      "bytes": 605616
      },
      "inspect.gauge": {
       "file": "assets/char/vat/char.worker.b3.inspect.gauge.vat.bin",
-      "width": 746,
+      "width": 1023,
       "height": 122,
       "clips": {
        "inspect.gauge.h27": {
@@ -2030,11 +2030,11 @@
         "loop": true
        }
       },
-      "bytes": 728096
+      "bytes": 998448
      },
      "push.slide": {
       "file": "assets/char/vat/char.worker.b3.push.slide.vat.bin",
-      "width": 746,
+      "width": 1023,
       "height": 38,
       "clips": {
        "push.slide.h27": {
@@ -2050,11 +2050,11 @@
         "loop": false
        }
       },
-      "bytes": 226784
+      "bytes": 310992
      },
      "work.generic": {
       "file": "assets/char/vat/char.worker.b3.work.generic.vat.bin",
-      "width": 746,
+      "width": 1023,
       "height": 122,
       "clips": {
        "work.generic.h27": {
@@ -2070,7 +2070,7 @@
         "loop": true
        }
       },
-      "bytes": 728096
+      "bytes": 998448
      }
     }
    },
@@ -2214,25 +2214,25 @@
    "stature_m": 1.73,
    "near": "assets/char/char.worker.b4.glb",
    "far": "assets/char/char.worker.b4.far.glb",
-   "farVertices": 746,
-   "farTriangles": 1171,
+   "farVertices": 1020,
+   "farTriangles": 1489,
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.76121,
-     -0.03906,
-     -0.92269
+     -0.75027,
+     -0.02683,
+     -0.92859
     ],
     "bboxMax": [
-     0.68919,
-     1.81113,
-     0.86637
+     0.62544,
+     1.81598,
+     0.88567
     ],
     "fps": 15,
     "sets": {
      "idle": {
       "file": "assets/char/vat/char.worker.b4.idle.vat.bin",
-      "width": 746,
+      "width": 1020,
       "height": 181,
       "clips": {
        "idle.stand": {
@@ -2242,11 +2242,11 @@
         "loop": true
        }
       },
-      "bytes": 1080208
+      "bytes": 1476960
      },
      "walk": {
       "file": "assets/char/vat/char.worker.b4.walk.vat.bin",
-      "width": 746,
+      "width": 1020,
       "height": 17,
       "clips": {
        "walk.loop": {
@@ -2256,11 +2256,11 @@
         "loop": true
        }
       },
-      "bytes": 101456
+      "bytes": 138720
      },
      "carry": {
       "file": "assets/char/vat/char.worker.b4.carry.vat.bin",
-      "width": 746,
+      "width": 1020,
       "height": 18,
       "clips": {
        "carry.loop": {
@@ -2270,11 +2270,11 @@
         "loop": true
        }
       },
-      "bytes": 107424
+      "bytes": 146880
      },
      "wait": {
       "file": "assets/char/vat/char.worker.b4.wait.vat.bin",
-      "width": 746,
+      "width": 1020,
       "height": 482,
       "clips": {
        "wait.h27": {
@@ -2290,11 +2290,11 @@
         "loop": true
        }
       },
-      "bytes": 2876576
+      "bytes": 3933120
      },
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b4.place.small_part.vat.bin",
-      "width": 746,
+      "width": 1020,
       "height": 330,
       "clips": {
        "place.small_part.h27": {
@@ -2322,11 +2322,11 @@
         "loop": true
        }
       },
-      "bytes": 1969440
+      "bytes": 2692800
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b4.place.heavy_part.vat.bin",
-      "width": 746,
+      "width": 1020,
       "height": 310,
       "clips": {
        "place.heavy_part.load.h27": {
@@ -2354,11 +2354,11 @@
         "loop": false
        }
       },
-      "bytes": 1850080
+      "bytes": 2529600
      },
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b4.fasten.brace.vat.bin",
-      "width": 746,
+      "width": 1020,
       "height": 724,
       "clips": {
        "fasten.brace.bolt.h27": {
@@ -2386,11 +2386,11 @@
         "loop": true
        }
       },
-      "bytes": 4320832
+      "bytes": 5907840
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b4.fasten.geared_driver.vat.bin",
-      "width": 746,
+      "width": 1020,
       "height": 316,
       "clips": {
        "fasten.geared_driver.bolt.h27": {
@@ -2418,11 +2418,11 @@
         "loop": true
        }
       },
-      "bytes": 1885888
+      "bytes": 2578560
      },
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b4.fasten.wrench.vat.bin",
-      "width": 746,
+      "width": 1020,
       "height": 62,
       "clips": {
        "fasten.wrench.h27": {
@@ -2438,11 +2438,11 @@
         "loop": true
        }
       },
-      "bytes": 370016
+      "bytes": 505920
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b4.fasten.lockwire.vat.bin",
-      "width": 746,
+      "width": 1020,
       "height": 74,
       "clips": {
        "fasten.lockwire.h27": {
@@ -2458,11 +2458,11 @@
         "loop": true
        }
       },
-      "bytes": 441632
+      "bytes": 603840
      },
      "inspect.gauge": {
       "file": "assets/char/vat/char.worker.b4.inspect.gauge.vat.bin",
-      "width": 746,
+      "width": 1020,
       "height": 122,
       "clips": {
        "inspect.gauge.h27": {
@@ -2478,11 +2478,11 @@
         "loop": true
        }
       },
-      "bytes": 728096
+      "bytes": 995520
      },
      "push.slide": {
       "file": "assets/char/vat/char.worker.b4.push.slide.vat.bin",
-      "width": 746,
+      "width": 1020,
       "height": 38,
       "clips": {
        "push.slide.h27": {
@@ -2498,11 +2498,11 @@
         "loop": false
        }
       },
-      "bytes": 226784
+      "bytes": 310080
      },
      "work.generic": {
       "file": "assets/char/vat/char.worker.b4.work.generic.vat.bin",
-      "width": 746,
+      "width": 1020,
       "height": 122,
       "clips": {
        "work.generic.h27": {
@@ -2518,7 +2518,7 @@
         "loop": true
        }
       },
-      "bytes": 728096
+      "bytes": 995520
      }
     }
    },
@@ -2662,25 +2662,25 @@
    "stature_m": 1.65,
    "near": "assets/char/char.worker.b5.glb",
    "far": "assets/char/char.worker.b5.far.glb",
-   "farVertices": 746,
-   "farTriangles": 1171,
+   "farVertices": 1012,
+   "farTriangles": 1489,
    "vat": {
     "encoding": "RGBA16UI little-endian, row = frame, column = vertex index (TEXCOORD_1.x); RGB = position quantised to [bboxMin, bboxMax] (glTF frame, metres), A = octahedral normal, x in the low byte, y in the high byte",
     "bboxMin": [
-     -0.75471,
-     -0.03748,
-     -0.89757
+     -0.75167,
+     -0.02748,
+     -0.89702
     ],
     "bboxMax": [
-     0.66298,
-     1.73721,
-     0.86282
+     0.60551,
+     1.73415,
+     0.84529
     ],
     "fps": 15,
     "sets": {
      "idle": {
       "file": "assets/char/vat/char.worker.b5.idle.vat.bin",
-      "width": 746,
+      "width": 1012,
       "height": 181,
       "clips": {
        "idle.stand": {
@@ -2690,11 +2690,11 @@
         "loop": true
        }
       },
-      "bytes": 1080208
+      "bytes": 1465376
      },
      "walk": {
       "file": "assets/char/vat/char.worker.b5.walk.vat.bin",
-      "width": 746,
+      "width": 1012,
       "height": 17,
       "clips": {
        "walk.loop": {
@@ -2704,11 +2704,11 @@
         "loop": true
        }
       },
-      "bytes": 101456
+      "bytes": 137632
      },
      "carry": {
       "file": "assets/char/vat/char.worker.b5.carry.vat.bin",
-      "width": 746,
+      "width": 1012,
       "height": 18,
       "clips": {
        "carry.loop": {
@@ -2718,11 +2718,11 @@
         "loop": true
        }
       },
-      "bytes": 107424
+      "bytes": 145728
      },
      "wait": {
       "file": "assets/char/vat/char.worker.b5.wait.vat.bin",
-      "width": 746,
+      "width": 1012,
       "height": 482,
       "clips": {
        "wait.h27": {
@@ -2738,11 +2738,11 @@
         "loop": true
        }
       },
-      "bytes": 2876576
+      "bytes": 3902272
      },
      "place.small_part": {
       "file": "assets/char/vat/char.worker.b5.place.small_part.vat.bin",
-      "width": 746,
+      "width": 1012,
       "height": 330,
       "clips": {
        "place.small_part.h27": {
@@ -2770,11 +2770,11 @@
         "loop": true
        }
       },
-      "bytes": 1969440
+      "bytes": 2671680
      },
      "place.heavy_part": {
       "file": "assets/char/vat/char.worker.b5.place.heavy_part.vat.bin",
-      "width": 746,
+      "width": 1012,
       "height": 310,
       "clips": {
        "place.heavy_part.load.h27": {
@@ -2802,11 +2802,11 @@
         "loop": false
        }
       },
-      "bytes": 1850080
+      "bytes": 2509760
      },
      "fasten.brace": {
       "file": "assets/char/vat/char.worker.b5.fasten.brace.vat.bin",
-      "width": 746,
+      "width": 1012,
       "height": 724,
       "clips": {
        "fasten.brace.bolt.h27": {
@@ -2834,11 +2834,11 @@
         "loop": true
        }
       },
-      "bytes": 4320832
+      "bytes": 5861504
      },
      "fasten.geared_driver": {
       "file": "assets/char/vat/char.worker.b5.fasten.geared_driver.vat.bin",
-      "width": 746,
+      "width": 1012,
       "height": 316,
       "clips": {
        "fasten.geared_driver.bolt.h27": {
@@ -2866,11 +2866,11 @@
         "loop": true
        }
       },
-      "bytes": 1885888
+      "bytes": 2558336
      },
      "fasten.wrench": {
       "file": "assets/char/vat/char.worker.b5.fasten.wrench.vat.bin",
-      "width": 746,
+      "width": 1012,
       "height": 62,
       "clips": {
        "fasten.wrench.h27": {
@@ -2886,11 +2886,11 @@
         "loop": true
        }
       },
-      "bytes": 370016
+      "bytes": 501952
      },
      "fasten.lockwire": {
       "file": "assets/char/vat/char.worker.b5.fasten.lockwire.vat.bin",
-      "width": 746,
+      "width": 1012,
       "height": 74,
       "clips": {
        "fasten.lockwire.h27": {
@@ -2906,11 +2906,11 @@
         "loop": true
        }
       },
-      "bytes": 441632
+      "bytes": 599104
      },
      "inspect.gauge": {
       "file": "assets/char/vat/char.worker.b5.inspect.gauge.vat.bin",
-      "width": 746,
+      "width": 1012,
       "height": 122,
       "clips": {
        "inspect.gauge.h27": {
@@ -2926,11 +2926,11 @@
         "loop": true
        }
       },
-      "bytes": 728096
+      "bytes": 987712
      },
      "push.slide": {
       "file": "assets/char/vat/char.worker.b5.push.slide.vat.bin",
-      "width": 746,
+      "width": 1012,
       "height": 38,
       "clips": {
        "push.slide.h27": {
@@ -2946,11 +2946,11 @@
         "loop": false
        }
       },
-      "bytes": 226784
+      "bytes": 307648
      },
      "work.generic": {
       "file": "assets/char/vat/char.worker.b5.work.generic.vat.bin",
-      "width": 746,
+      "width": 1012,
       "height": 122,
       "clips": {
        "work.generic.h27": {
@@ -2966,7 +2966,7 @@
         "loop": true
        }
       },
-      "bytes": 728096
+      "bytes": 987712
      }
     }
    },
