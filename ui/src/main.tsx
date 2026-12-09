@@ -20,7 +20,8 @@ import { buildGeometry } from "../../world/src/lineLayout";
 import { FrameStats } from "../../world/src/perf";
 import { MATCHED_CAMERAS } from "../../world/src/cameras";
 
-const timing = { readyMs: null as number | null, firstFrameMs: null as number | null };
+// readyMs: sim loaded and UI interactive; builtMs: the first scenario's assets placed in the world.
+const timing = { readyMs: null as number | null, firstFrameMs: null as number | null, builtMs: null as number | null };
 
 async function main(): Promise<void> {
   const url = readUrl();
@@ -53,6 +54,7 @@ async function main(): Promise<void> {
       if (geom.estimates.length) console.info(`[world] ${scenarioId}: placeholder placement\n- ${geom.estimates.join("\n- ")}`);
       frames.quietUntil = performance.now() + 500;
       void world.setGeometry(geom, layout).then(() => {
+        if (timing.builtMs === null && world.built) timing.builtMs = performance.now();
         if (firstLoad) {
           firstLoad = false;
           const p = world.defaultPose();

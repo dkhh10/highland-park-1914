@@ -45,7 +45,7 @@ function urlFor(file: string): string | null {
 /** One drawable piece of an asset: geometry + material and its transform relative to the asset root. */
 export interface Piece {
   name: string;
-  /** Node name without the LOD suffix: the asset id for the body, "<id>/<part>" for a child part. */
+  /** Node name without the LOD suffix (as sanitised by GLTFLoader): body or child part. */
   part: string;
   geometry: THREE.BufferGeometry;
   material: THREE.Material;
@@ -107,7 +107,10 @@ const LOD_RE = /_lod(\d)$/;
 
 function split(id: string, scene: THREE.Object3D, bytes: number): LoadedAsset {
   scene.updateMatrixWorld(true);
-  const root = scene.getObjectByName(id) ?? scene;
+  // GLTFLoader sanitises node names (PropertyBinding.sanitizeNodeName drops ".", "/", ":", "[", "]"),
+  // so "prop.skid.flywheel_socket_slot_00" arrives as "propskidflywheel_socket_slot_00".
+  const sid = THREE.PropertyBinding.sanitizeNodeName(id);
+  const root = scene.getObjectByName(sid) ?? scene;
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   const lods: Piece[][] = [];
   const sockets: Record<string, THREE.Matrix4> = {};
@@ -119,7 +122,7 @@ function split(id: string, scene: THREE.Object3D, bytes: number): LoadedAsset {
     if (o === root) return;
     const name = o.name;
     const sock = name.indexOf("_socket_");
-    if (sock >= 0 && name.startsWith(id)) {
+    if (sock >= 0 && name.startsWith(sid)) {
       sockets[name.slice(sock + 8)] = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
       return;
     }

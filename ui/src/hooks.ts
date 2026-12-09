@@ -28,7 +28,7 @@ export interface HpApi {
   health(): Health;
   screenOf(kind: "station" | "worker", id: string): [number, number] | null;
   render(): { drawCalls: number; triangles: number; backend: string; tier: string };
-  timing(): { navToReadyMs: number | null; navToFirstFrameMs: number | null };
+  timing(): { navToReadyMs: number | null; navToFirstFrameMs: number | null; navToWorldBuiltMs: number | null };
   scene(): unknown;
   pointerLocked(): boolean;
 }
@@ -39,7 +39,7 @@ export function installHooks(deps: {
   frames: FrameStats;
   screenOf: (kind: "station" | "worker", id: string) => [number, number] | null;
   renderInfo: () => { drawCalls: number; triangles: number };
-  timing: { readyMs: number | null; firstFrameMs: number | null };
+  timing: { readyMs: number | null; firstFrameMs: number | null; builtMs: number | null };
   scene: () => unknown;
 }): void {
   // Bounded: the first 200 messages are kept (a repeating error must not grow the heap).
@@ -78,7 +78,7 @@ export function installHooks(deps: {
     health: () => ({ consoleErrors: [...consoleErrors], longFrames: deps.frames.longFrames, frames: deps.frames.frames }),
     screenOf: deps.screenOf,
     render: () => ({ ...deps.renderInfo(), backend: S.quality.value.renderer, tier: S.quality.value.tier }),
-    timing: () => ({ navToReadyMs: deps.timing.readyMs, navToFirstFrameMs: deps.timing.firstFrameMs }),
+    timing: () => ({ navToReadyMs: deps.timing.readyMs, navToFirstFrameMs: deps.timing.firstFrameMs, navToWorldBuiltMs: deps.timing.builtMs }),
     scene: () => JSON.parse(JSON.stringify(deps.scene())) as unknown,
     pointerLocked: () => document.pointerLockElement !== null,
   };

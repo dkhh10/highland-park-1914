@@ -34,17 +34,18 @@ async function ready(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__hp?.getState().load.phase === "ready" && window.__hp.timing().navToFirstFrameMs !== null, null, { timeout: 120000 });
 }
 
-async function loadTime(page: Page, url: string, throttleMbit: number | null): Promise<{ readyMs: number; firstFrameMs: number; throttleMbit: number | null }> {
+async function loadTime(page: Page, url: string, throttleMbit: number | null): Promise<{ readyMs: number; firstFrameMs: number; worldBuiltMs: number; throttleMbit: number | null }> {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
   if (throttleMbit) await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 20, downloadThroughput: (throttleMbit * 1e6) / 8, uploadThroughput: (10 * 1e6) / 8 });
   await page.goto(url);
   await ready(page);
+  await page.waitForFunction(() => window.__hp.timing().navToWorldBuiltMs !== null, null, { timeout: 180000 });
   const t = await page.evaluate(() => window.__hp.timing());
   if (throttleMbit) await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await cdp.detach();
-  return { readyMs: Math.round(t.navToReadyMs), firstFrameMs: Math.round(t.navToFirstFrameMs), throttleMbit };
+  return { readyMs: Math.round(t.navToReadyMs), firstFrameMs: Math.round(t.navToFirstFrameMs), worldBuiltMs: Math.round(t.navToWorldBuiltMs), throttleMbit };
 }
 
 async function tour(page: Page, speed: number, secs: number) {
@@ -93,7 +94,7 @@ try {
   out.runs = runs;
   const soak = Number(opt("--soak") ?? 0);
   if (soak > 0) {
-    // Long run at 1000x: heap growth (snapshots keep every unit ever created, sim_api §10.1).
+    // Long run at 1000x: main-thread heap growth (snapshot ring, KPI history, instance buffers).
     await page.goto(`${base}&tier=high`);
     await ready(page);
     const heap = () => page.evaluate(() => (performance as any).memory?.usedJSHeapSize ?? null);
@@ -104,11 +105,13 @@ try {
   const desk = (runs as { tier: string; speed: number; backend: string; medianFps: number; low1Fps: number }[]).find((r) => r.tier === "high" && r.speed === 60);
   const load50 = (out.load as { readyMs: number; throttleMbit: number | null }[]).find((l) => l.throttleMbit === 50);
   out.desktop = desk;
-  out.pass = !!desk && desk.medianFps >= BUDGET.medianFps * 0.98 && desk.low1Fps >= BUDGET.low1Fps && !!load50 && load50.readyMs <= BUDGET.firstInteractiveS * 1000;
+  // First interactive view = UI ready AND the first scenario's assets placed (the later of the two).
+  const load50b = load50 as { readyMs: number; worldBuiltMs?: number } | undefined;
+  out.pass = !!desk && desk.medianFps >= BUDGET.medianFps * 0.98 && desk.low1Fps >= BUDGET.low1Fps && !!load50b && Math.max(load50b.readyMs, load50b.worldBuiltMs ?? Infinity) <= BUDGET.firstInteractiveS * 1000;
   out.notes = [
     "Measured on the machine that ran this script, Chrome via playwright-core; not a phone measurement (the phone budget needs a real device).",
     "Headless Chrome paces requestAnimationFrame to the display rate, so the median cannot exceed about 60 fps here.",
-    "Scene is proxy geometry (no assets yet): these numbers say nothing about the final asset budget.",
+    "Scene: real slice-1 assets (building shell + instanced components, magneto machinery, staged flywheels, uncompressed mach/part/prop glb); workers are still capsule proxies; no textures or lightmaps yet.",
     "pass uses 98 % of the 60 fps median to allow for vsync jitter of the frame-time measurement.",
   ];
   await ctx.close();

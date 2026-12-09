@@ -211,6 +211,21 @@ try {
     const moved = p1 && p2 ? Math.hypot(p2[0] - p1[0], p2[2] - p1[2]) : 0;
     check(c, "a unit moved along the line in 1 simulated minute", moved > 0.1, `unit ${id} moved ${moved.toFixed(3)} m`);
     check(c, "chain dogs drawn from the sim odometer", s2.chainDogs > 0, `${s2.chainDogs} dogs`);
+    // Real assets (world_scene.md §5, §12): build stages from the layout's stage table, sprockets turned by the chain.
+    const stages = Object.entries((s2.unitStages ?? {}) as Record<string, number>);
+    const staged = stages.reduce((a, [, n]) => a + n, 0);
+    check(c, "units drawn at their build stage (stage table, op.end events)", stages.length >= 3 && staged === s2.units, `${stages.length} stages for ${staged} of ${s2.units} units`);
+    const a1 = (s1.sprocketAngles ?? []) as number[];
+    const a2 = (s2.sprocketAngles ?? []) as number[];
+    check(c, "sprockets turn with the simulated chain", a1.length > 0 && a1.some((x, i) => Math.abs(x - a2[i]) > 1e-3), `angles ${a1.map((x) => x.toFixed(2)).join(",")} -> ${a2.map((x) => x.toFixed(2)).join(",")}`);
+    // Stock on the skids equals the sim's parts-buffer level (read from the inspector, i.e. from view()), up to the 40 skid places.
+    await hp(page, (h) => h.pick("buffer", "magneto.B.buf.flywheel"));
+    await page.waitForSelector('[data-testid="inspector"][data-kind="buffer"]');
+    await page.waitForTimeout(150);
+    const level = Number(await page.$eval('[data-testid="inspector-live-level"] td', (e) => e.textContent ?? "NaN"));
+    const s3 = await hp(page, (h) => h.scene());
+    check(c, "flywheel stock drawn on the skids = sim buffer level", Number.isFinite(level) && s3.stock === Math.min(level, 40) && s3.stock > 0, `${s3.stock} drawn, buffer level ${level}`);
+    await page.click('[data-testid="inspector-close"]');
   });
 
   await cap("C1b", "Walk in first person (keys, eye height, collision)", async (c) => {
@@ -308,16 +323,20 @@ try {
     await runTo(page, 15 * 60000);
     const sc = await hp(page, (h) => h.scene());
     const t = sc.transports[0];
-    const mid: [number, number, number] = [t.start[0] + t.dir[0] * t.lengthM * 0.5 + t.side[0] * 5, 3.2, t.start[2] + t.dir[2] * t.lengthM * 0.5 + t.side[2] * 5];
+    const st = "magneto.B.s05";
+    // Camera abeam the station (5 m to the side, 3.2 m up), so the click point is mid-canvas, not under a panel.
+    const along = (sc.stationAlong?.[st] as number | undefined) ?? t.lengthM * 0.5;
+    const mid: [number, number, number] = [t.start[0] + t.dir[0] * along + t.side[0] * 5, 3.2, t.start[2] + t.dir[2] * along + t.side[2] * 5];
     await hp(page, (h, a) => h.teleport(a.p, a.yaw, -0.45), { p: mid, yaw: Math.atan2(t.side[0], t.side[2]) });
     await page.waitForTimeout(300);
-    const st = "magneto.B.s05";
     const xy = await hp(page, (h, id) => h.screenOf("station", id), st);
     if (!xy) throw new Error("station not on screen");
     await page.mouse.click(xy[0], xy[1]);
     await page.waitForTimeout(200);
     const sel = await hp(page, (h) => h.getState().selection);
-    check(c, "real click selects a station or its worker", !!sel && (sel.kind === "station" || sel.kind === "worker"), JSON.stringify(sel));
+    // The click must reach that station: the station itself, or one of its men (the inspector then names the station).
+    const insText = sel?.kind === "worker" ? await page.$eval('[data-testid="inspector"]', (el) => el.textContent ?? "").catch(() => "") : "";
+    check(c, "real click selects that station or one of its men", !!sel && ((sel.kind === "station" && sel.id === st) || (sel.kind === "worker" && insText.includes(st))), JSON.stringify(sel));
     await hp(page, (h, id) => h.pick("station", id), st);
     await page.waitForSelector('[data-testid="inspector"][data-kind="station"]');
     await page.waitForTimeout(150);
