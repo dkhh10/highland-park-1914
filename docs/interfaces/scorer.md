@@ -36,7 +36,7 @@ to make a number pass.
 |---|---|---|
 | 1 | Historical fit | For each scenario with targets: seeds 1 to 10, warm-up then one shift (D006). Per KPI: 100 within ±10% of target, linear to 0 at ±50%. Report mean KPI, per-seed spread, per-KPI score, average, minimum. Pass: average ≥ 70 and none below 40 |
 | 2 | Holdout | Not run by builders. Reported as "judge only" and excluded from the builders' overall; the judge's formula counts it double |
-| 3 | Causal plausibility | Subtests per scenario: bottleneck test (each station +50% op time, detector must move there if its utilisation exceeds the old bottleneck's), Little's law (WIP vs throughput × lead time, ±5%), conservation (units, parts, workers), monotonicity (worker added at the bottleneck never lowers throughput; supply cut starves the line), determinism (same seed, same `stateHash` twice in Node; browser parity is added when the worker host exists and scores 0 until then). Pass: every subtest ≥ 90 |
+| 3 | Causal plausibility | Subtests per scenario: bottleneck test (each station +50% op time, detector must move there if its utilisation exceeds the old bottleneck's), Little's law (WIP vs throughput × lead time, ±5%), conservation (units, parts, workers), monotonicity (worker added at the bottleneck never lowers throughput; supply cut starves the line), determinism (same seed, same `stateHash` twice in Node; browser parity: the same plan in Node and in the Web Worker inside headless Chrome/Chromium via Playwright, identical hashes at six checkpoints, KPI report, event stream and snapshot replay, else 0; 0 with the reason if no browser can be launched). Pass: every subtest ≥ 90 |
 | 4 | Lifelike visuals | Critic-run. Scorer reads `docs/qa/round-NN.visual.json` if the critic wrote one, else 0 "not run" |
 | 5 | Interaction | Runs the Playwright suite if `ui/` exists, else 0 "not built" |
 | 6 | Performance | Reads the perf run output if present, else 0 "not built" |
@@ -50,6 +50,12 @@ A check that cannot run reports score 0 with a reason. The overall is the mean o
 
 ## Round file
 
-`docs/qa/round-NN.md`: git commit hash, date, scope, summary table, then per check the raw
-numbers (per scenario, per KPI, per seed spread), then the leakage line, then failures in
-plain words. `round-NN.scores.json` holds the same numbers for the benchmark log.
+`docs/qa/round-NN.md`: git commit hash, date, scope, a header warning when fitted values
+come from a calibration flagged not converged, summary table, then per check the raw
+numbers (per scenario, per KPI, per seed spread), then the leakage line, then a
+diagnostics section (information only, never scored: input consistency of paced lines and
+the incomplete-work policies side by side), then failures in plain words.
+`round-NN.scores.json` holds the same numbers for the benchmark log; diagnostics sit
+outside `checks`.
+
+`npm run parity` runs only the browser-parity subtest and prints it; it writes nothing.
