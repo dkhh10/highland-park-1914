@@ -8,6 +8,8 @@
 // flagged untrustworthy when the machine was busy (other agents, builds, bakes).
 //
 // Usage: npm run check:perf [-- --json <file>] [--round NN] [--skip-build] [--headed] [--seconds 20] [--soak <s>]
+//        [--run-id <id> --commit <sha>]   (set by the scorer, which runs this script itself and accepts
+//        only a result carrying the run id it generated)
 // Output: always scorer/out/check6_perf.json; --json <file> also; --round NN also docs/qa/round-NN.perf.raw.json.
 // Schema "hp-check6-perf/1" (described at the end of this file).
 
@@ -25,6 +27,8 @@ const opt = (k: string) => (args.includes(k) ? args[args.indexOf(k) + 1] : null)
 const jsonOut = opt("--json");
 const round = opt("--round");
 const seconds = Number(opt("--seconds") ?? 20);
+const runId = opt("--run-id");
+const commitArg = opt("--commit");
 if (args.includes("--headed")) process.env.HP_HEADED = "1";
 
 const CORES = cpus().length;
@@ -142,7 +146,7 @@ async function tour(page: Page, speed: number, secs: number) {
   await page.click('[data-testid="time-play"]');
   const max = (k: keyof (typeof tris)[number]) => Math.max(0, ...tris.map((x) => x[k]));
   return {
-    speed, ...summary(times), cpuMsPerFrameMedian: work.medianMs, cpuMsPerFrameP99: work.p99Ms, backend: render.backend, tier: render.tier,
+    speed, ...summary(times), frameTimesMs: times.map((x) => +x.toFixed(3)), cpuMsPerFrameMedian: work.medianMs, cpuMsPerFrameP99: work.p99Ms, backend: render.backend, tier: render.tier,
     // renderer.info counts every pass of a frame (camera + shadow map); cameraPass is counted from the scene graph.
     drawCallsInfoMax: max("drawCalls"), trianglesInfoMax: max("info"), trianglesCameraPassMax: max("cameraPass"), drawCallsCameraPassMax: max("cameraPassDrawCalls"),
     samples: tris, crowd: { near: sc.crowd.near, far: sc.crowd.far, proxies: sc.crowd.proxies, bodiesReady: sc.crowd.bodiesReady },
@@ -153,7 +157,7 @@ async function tour(page: Page, speed: number, secs: number) {
 const served = await buildAndServe({ skipBuild: args.includes("--skip-build") });
 const { browser, how } = await launchChrome();
 const out: Record<string, unknown> = {
-  schema: "hp-check6-perf/1", check: 6, measuredAt: new Date().toISOString(), browser: how,
+  schema: "hp-check6-perf/1", check: 6, runId, commit: commitArg, measuredAt: new Date().toISOString(), browser: how,
   machine: { cpu: cpus()[0]?.model ?? "?", cores: CORES, memGB: Math.round(totalmem() / 2 ** 30) }, viewport: "2560x1440 @1x", bundleBytes: served.bundleBytes,
 };
 try {
@@ -209,9 +213,9 @@ for (const f of targets) {
 }
 
 // Schema hp-check6-perf/1:
-// { schema, check: 6, measuredAt, browser, machine: {cpu, cores, memGB}, viewport, bundleBytes,
+// { schema, check: 6, runId, commit, measuredAt, browser, machine: {cpu, cores, memGB}, viewport, bundleBytes,
 //   load: [LoadResult unthrottled, LoadResult 50 Mbit/s],
-//   runs: [{ speed, frames, medianFps, low1Fps, medianMs, p99Ms, maxMs, cpuMsPerFrameMedian, cpuMsPerFrameP99,
+//   runs: [{ speed, frames, medianFps, low1Fps, medianMs, p99Ms, maxMs, frameTimesMs (raw rAF deltas of the tour), cpuMsPerFrameMedian, cpuMsPerFrameP99,
 //            backend, tier, drawCallsInfoMax, trianglesInfoMax, trianglesCameraPassMax, drawCallsCameraPassMax,
 //            samples: [...], crowd: {near, far, proxies, bodiesReady}, simMinutesAtEnd }],
 //   soak?, machineLoad: {samples, peakLoad1PerCore, busyThresholdPerCore, busy}, trustworthy, notes }

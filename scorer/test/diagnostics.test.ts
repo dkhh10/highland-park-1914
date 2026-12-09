@@ -78,7 +78,7 @@ describe("fitted values flagged not converged", () => {
     const checks: CheckResult[] = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ check: n, name: `c${n}`, score: n === 2 ? null : 10 * n, pass: false, status: n === 2 ? "judge_only" : "scored", failures: [], details: {} }));
     const frozen = JSON.stringify(checks);
     const before = overall(checks);
-    const diag = { consistency: inputConsistency(fixtureModel("synthetic_chain_stop")), policies: [{ scenario: "s", rows: policyComparison(fixtureModel("synthetic_chain_stop"), [1]) }], fitted: [], sensitivity: [], layout: { files: [], total: { file: "all", numbers: 0, estimate: 0, sourced: 0, unattributed: 0, estimateShare: null } } };
+    const diag = { consistency: inputConsistency(fixtureModel("synthetic_chain_stop")), policies: [{ scenario: "s", rows: policyComparison(fixtureModel("synthetic_chain_stop"), [1]) }], fitted: [], sensitivity: [], layout: { files: [], total: { file: "all", numbers: 0, estimate: 0, sourced: 0, unattributed: 0, estimateShare: null } }, neutralPace: { pace: 1, rows: [], average: null, minimum: null, wouldPass: false, notRun: [] } };
     const md = renderDiagnostics(diag).join("\n");
     expect(md).toMatch(/Input consistency/);
     expect(md).toMatch(/line_stop \(scenario\)/);

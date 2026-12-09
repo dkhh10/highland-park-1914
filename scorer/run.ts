@@ -1,9 +1,12 @@
-// npm run score [-- --round] [--scope slice1|slice2|all] [--no-write]
+// npm run score [-- --round] [--scope slice1|slice2|all] [--no-write] [--skip-ui]
 // Runs every automated check and prints the summary table. By default the report goes to the
 // scratch directory scorer/out/ (git-ignored, overwritten each run). Only --round allocates and
 // writes the next docs/qa/round-NN.md and round-NN.scores.json (the QA critic's runs).
 // Exits 0 when checks fail (failing is a result, not a crash).
+// Checks 5 and 6 run their browser scripts (scorer/ui/check_ui.ts, check_perf.ts) inside this
+// invocation, last, one after the other; --skip-ui (scratch runs only) leaves them at 0 "not run".
 
+import { copyFileSync } from "node:fs";
 import { join } from "node:path";
 import { REPO_ROOT, listScenarioIds } from "../sim/node/files";
 import { browserParity, type ParityRun } from "./lib/browser_parity";
@@ -42,9 +45,30 @@ export function runBrowserParity(ctx: ScorerContext): Promise<ParityRun> {
   return browserParity(ids, ctx.scenarioDir, ctx.paramDir, ctx.seeds[0]);
 }
 
-export async function runAll(ctx: ScorerContext): Promise<CheckResult[]> {
+export interface RunOptions {
+  /** Commit the browser results are bound to (gitInfo().commit). */
+  commit: string;
+  /** Reason to skip checks 5 and 6 (scratch runs only); they then score 0 "not run". */
+  skipUi?: string;
+}
+
+export interface RunAllResult {
+  checks: CheckResult[];
+  /** Raw result files of checks 5 and 6 accepted in this invocation (copied next to a round). */
+  rawFiles: { ui: string | null; perf: string | null };
+}
+
+export async function runAll(ctx: ScorerContext, opts: RunOptions): Promise<RunAllResult> {
   const parity = await runBrowserParity(ctx);
-  return [check1(ctx), check2(), check3(ctx, parity), check4(ctx), check5(ctx), check6(ctx), check7(ctx)];
+  const c1 = check1(ctx), c2 = check2(), c3 = check3(ctx, parity), c4 = check4(ctx), c7 = check7(ctx);
+  // The browser measurements last, alone: nothing else of the scorer runs while they measure.
+  const ui = await check5(ctx, opts.commit, { skip: opts.skipUi });
+  const perf = await check6(ctx, opts.commit, { skip: opts.skipUi, skipBuild: ui.run !== null && ui.run.exitCode !== null });
+  const perfRun = [...perf.runs].reverse().find((r) => r.result !== null) ?? null;
+  return {
+    checks: [c1, c2, c3, c4, ui.result, perf.result, c7],
+    rawFiles: { ui: ui.run?.result ? ui.run.file : null, perf: perfRun ? perfRun.file : null },
+  };
 }
 
 async function main(argv: string[]): Promise<void> {
@@ -54,10 +78,12 @@ async function main(argv: string[]): Promise<void> {
   const write = !argv.includes("--no-write");
   const round = argv.includes("--round");
   if (round && !write) throw new Error("--round and --no-write exclude each other");
+  const skipUi = argv.includes("--skip-ui");
+  if (round && skipUi) throw new Error("--skip-ui is for scratch runs only; a QA round runs checks 5 and 6");
   const ctx = defaultContext(REPO_ROOT, scope);
   const git = gitInfo(ctx.root);
   const t0 = performance.now();
-  const checks = await runAll(ctx);
+  const { checks, rawFiles } = await runAll(ctx, { commit: git.commit, skipUi: skipUi ? "skipped by --skip-ui (scratch run)" : undefined });
   const diag = diagnostics(ctx); // information only: not part of any check or of the overall
   const secs = (performance.now() - t0) / 1000;
   const date = new Date().toISOString();
@@ -73,6 +99,10 @@ async function main(argv: string[]): Promise<void> {
   else if (round) {
     const p = writeRound(ctx, md, json);
     console.log(`\nWrote ${p.md}\nWrote ${p.json}`);
+    // The raw browser measurements this round was scored from, kept with it.
+    const base = join(ctx.qaDir, `round-${String(ctx.round).padStart(2, "0")}`);
+    if (rawFiles.ui) copyFileSync(rawFiles.ui, `${base}.ui.json`), console.log(`Wrote ${base}.ui.json`);
+    if (rawFiles.perf) copyFileSync(rawFiles.perf, `${base}.perf.raw.json`), console.log(`Wrote ${base}.perf.raw.json`);
   } else {
     const p = writeScratch(join(ctx.root, "scorer", "out"), md, json);
     console.log(`\nWrote ${p.md}\nWrote ${p.json}\n(scratch: use --round for a numbered QA round in docs/qa/)`);

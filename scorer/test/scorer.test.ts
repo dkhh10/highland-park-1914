@@ -10,7 +10,7 @@ import { nextRound, writeRound } from "../lib/round";
 import type { ScorerContext } from "../lib/types";
 import { check1 } from "../checks/check1_fit";
 import {
-  bottleneckSubtest, check3, conservationLedger, conservationSubtest, determinismSubtest, littleRel, littleSubtest,
+  bottleneckSubtest, CAP_SHARE, causalArm, chainCap, check3, conservationLedger, conservationSubtest, determinismSubtest, littleRel, littleSubtest,
   supplyCutSubtest, workerMonotonicitySubtest,
 } from "../checks/check3_causal";
 import { leakageScan, literalRegex, type LeakagePatterns } from "../checks/leakage";
@@ -160,7 +160,27 @@ describe("check 3 subtests on synthetic lines", () => {
     expect(d.subScores.conservation).toBe(100);
     expect(d.subScores.little).toBe(100);
     expect(r.pass).toBe(false);
-  });
+  }, 60_000);
+
+  it("causal arm: relieving the named bottleneck raises throughput where the line is not transport-capped", () => {
+    for (const id of ["synthetic_bench", "synthetic_slide", "synthetic_chain_stop", "synthetic_chain_passon"]) {
+      const a = causalArm(fixtureModel(id), [1, 2, 3]);
+      const cap = chainCap(fixtureModel(id));
+      expect(a.capped, id).toBe(cap !== null && a.baseUnitsMean >= CAP_SHARE * cap.units);
+      if (a.counted) expect(a.raised, `${id}: ${JSON.stringify(a)}`).toBe(true);
+    }
+  }, 60_000);
+
+  it("causal arm: a chain line at its slot rate is reported as capped and not counted", () => {
+    const m = fixtureModel("synthetic_chain_stop");
+    const cap = chainCap(m)!;
+    expect(cap).not.toBeNull();
+    // a chain so slow that the men cannot fall behind it: output = slots
+    const slow = { ...m, transports: m.transports.map((t) => (t.kind === "paced_chain" ? { ...t, speedMps: t.speedMps / 20 } : t)) };
+    const a = causalArm(slow, [1, 2]);
+    expect(a.capped).toBe(true);
+    expect(a.counted).toBe(false);
+  }, 60_000);
 });
 
 describe("leakage scan", () => {
@@ -210,6 +230,10 @@ describe("round files", () => {
     expect(nextRound(dir)).toBe(1);
     writeFileSync(join(dir, "round-03.md"), "x");
     writeFileSync(join(dir, "round-01.scores.json"), "{}");
+    expect(nextRound(dir)).toBe(4);
+    // critic inputs for the coming round do not allocate it
+    writeFileSync(join(dir, "round-04.visual.json"), "{}");
+    writeFileSync(join(dir, "round-04.blindkey.json"), "{}");
     expect(nextRound(dir)).toBe(4);
     const ctx = { ...fixtureCtx([]), qaDir: dir, round: 3 };
     expect(() => writeRound(ctx, "md", {})).toThrow(/refusing to overwrite/);
