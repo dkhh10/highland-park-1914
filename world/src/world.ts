@@ -480,6 +480,7 @@ export class World {
     this.backgroundPromise ??= buildBackground(this.roots.mach, this.assetErrors, this.gaps, { state: this.dressState, visible: this.bgOn })
       .then((b) => {
         this.background = b;
+        b.setLowTier(this.tier === "low");
         b.setState(this.dressState);
         b.setVisible(this.bgOn && !this.bakedOnly);
       })
@@ -699,6 +700,7 @@ export class World {
     this.crowd.nearDistM = this.settings.nearWorkerM;
     this.crowd.farTools = this.tier !== "low";
     this.dressing?.setLowTier(this.tier === "low");
+    this.background?.setLowTier(this.tier === "low");
     this.heads.mesh.visible = true;
   }
 
@@ -733,7 +735,7 @@ export class World {
     for (const s of this.env?.sets ?? []) this.queueWarm(s.prepareLevels(lvl));
     for (const s of this.staticSets) this.queueWarm(s.prepareLevels(lvl));
     for (const d of this.dressing?.sets ?? []) this.queueWarm(d.set.prepareLevels(lvl));
-    for (const b of this.background?.sets ?? []) this.queueWarm(b.set.prepareLevels(lvl));
+    for (const b of this.background?.sets ?? []) this.queueWarm(b.set.prepareLevels(Math.max(1, lvl)));
     for (const o of [...Object.values(this.stockParts), ...(this.rackSets ?? [])]) {
       if (this.stockWarmed.has(o)) continue;
       this.stockWarmed.add(o);
@@ -789,6 +791,14 @@ export class World {
         undo.push(() => {
           m.count = c;
         });
+        // A set that casts only while inside the key light's box (CulledInstances) is warmed as a
+        // caster too, so its shadow-pass pipeline exists before it first enters the box.
+        if (m.userData.baseCastShadow === true && !m.castShadow) {
+          m.castShadow = true;
+          undo.push(() => {
+            m.castShadow = false;
+          });
+        }
       }
       for (let x: THREE.Object3D | null = o; x && x !== this.scene; x = x.parent) {
         if (x.visible) continue;
@@ -840,7 +850,10 @@ export class World {
     for (const s of this.env?.sets ?? []) s.update(cam, this.frustum, this.settings.lod);
     for (const s of this.staticSets) s.update(cam, this.frustum, this.settings.lod);
     for (const d of this.dressing?.sets ?? []) d.set.update(cam, this.frustum, this.settings.lod);
-    for (const b of this.background?.sets ?? []) b.set.update(cam, this.frustum, this.settings.lod);
+    // Background layer (D014): from lod1 up on every tier (surrounding context, never the subject;
+    // one level less per set keeps its draw calls within the high-tier budget in State A).
+    const bgLod = { ...this.settings.lod, minLevel: Math.max(1, this.settings.lod.minLevel) };
+    for (const b of this.background?.sets ?? []) b.set.update(cam, this.frustum, bgLod);
   }
 
   private chainOdometer(v: ViewState, id: string, T: number, mode: string): number | null {

@@ -9,7 +9,7 @@ import * as THREE from "three/webgpu";
 import backgroundRaw from "../layout/background_se.json";
 import { loadAsset, type LoadedAsset } from "./assets";
 import { CulledInstances } from "./instancing";
-import { instanceMatrix } from "./envBuild";
+import { CLUTTER_MAX, instanceMatrix } from "./envBuild";
 import { plantToWorld } from "./frame";
 
 export type BgState = "A" | "B" | "AB";
@@ -128,6 +128,8 @@ export interface BackgroundResult {
   setState(state: "A" | "B"): void;
   /** The whole layer on or off (UI toggle, URL ?bg=0, World.lightTest bakedOnly). */
   setVisible(on: boolean): void;
+  /** Low tier (draw-call budget, as the dressing): sets of at most CLUTTER_MAX placements are not drawn; the men stay. */
+  setLowTier(low: boolean): void;
   readonly visible: boolean;
   readonly state: "A" | "B";
 }
@@ -177,8 +179,9 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
   });
   let st = initial.state;
   let vis = initial.visible;
+  let low = false;
   const apply = () => {
-    for (const s of sets) s.set.enabled = vis && inState(s.tag, st);
+    for (const s of sets) s.set.enabled = vis && inState(s.tag, st) && !(low && s.set.size <= CLUTTER_MAX);
   };
   apply();
   return {
@@ -189,6 +192,10 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
     },
     setVisible(on) {
       vis = on;
+      apply();
+    },
+    setLowTier(l) {
+      low = l;
       apply();
     },
     get visible() {

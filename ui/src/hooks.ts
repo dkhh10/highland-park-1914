@@ -37,6 +37,8 @@ export interface HpApi {
   render(): { drawCalls: number; triangles: number; backend: string; tier: string };
   timing(): { navToReadyMs: number | null; navToFirstFrameMs: number | null; navToWorldBuiltMs: number | null };
   scene(): unknown;
+  /** Camera-pass draw calls and triangles grouped by set name (World.drawList; budget diagnosis). */
+  drawList(): Record<string, { calls: number; triangles: number }>;
   pointerLocked(): boolean;
   /** The rig's live pose (not the 150 ms store copy) and, for a matched camera, the pose its file prescribes. */
   cameraPose(): CameraPoseInfo;
@@ -73,6 +75,7 @@ export function installHooks(deps: {
   scene: () => unknown;
   /** Sim time of the view the world last drew (World.lastViewTime). */
   drawnViewT: () => number;
+  drawList: () => Record<string, { calls: number; triangles: number }>;
   cameraPose: () => CameraPoseInfo;
   setPoseFov: (position: [number, number, number], yaw: number, pitch: number, hfovDeg: number) => void;
   lighting: () => unknown;
@@ -131,6 +134,7 @@ export function installHooks(deps: {
     render: () => ({ ...deps.renderInfo(), backend: S.quality.value.renderer, tier: S.quality.value.tier }),
     timing: () => ({ navToReadyMs: deps.timing.readyMs, navToFirstFrameMs: deps.timing.firstFrameMs, navToWorldBuiltMs: deps.timing.builtMs }),
     scene: () => JSON.parse(JSON.stringify(deps.scene())) as unknown,
+    drawList: () => deps.drawList(),
     pointerLocked: () => document.pointerLockElement !== null,
     cameraPose: () => JSON.parse(JSON.stringify(deps.cameraPose())) as CameraPoseInfo,
     setPoseFov: deps.setPoseFov,

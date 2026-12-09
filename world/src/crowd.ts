@@ -28,7 +28,7 @@ import variantsRaw from "../../assets/char/char.worker.variants.json";
 import animMapRaw from "../layout/anim_map.json";
 import { decodeWorker, type VariantTables, type WorkerLook } from "./workerVariant";
 import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
-import { gltfName, loadAsset, piecesAt, type LoadedAsset } from "./assets";
+import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
 import { clothingAlbedoMax } from "./lit/litConstants";
 import { prof } from "./perf";
 
@@ -45,6 +45,7 @@ const nearUrls = import.meta.glob(["../../assets/char/char.worker.b*.glb", "!../
 const boneUrls = import.meta.glob("../../assets/char/vat/*.bones.bin", { query: "?url", import: "default", eager: true }) as Record<string, string>;
 const urlEnding = (urls: Record<string, string>, tail: string) => Object.entries(urls).find(([k]) => k.endsWith(tail))?.[1] ?? null;
 
+const MANIFEST_IDS = new Set(MANIFEST.map((e) => e.id));
 const N_REGIONS = 16;
 const LOOK_W = N_REGIONS + 16; // 16 region colours, then one flag texel per piece (up to 16)
 const LOOK_ROWS = 1024;
@@ -135,6 +136,7 @@ interface NearMan {
   propHolder: THREE.Group;
   propId: string | null;
   inUse: boolean;
+  mirrored: boolean;
 }
 
 function halfToFloat(h: number): number {
@@ -247,9 +249,13 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   }
 }
 
-/** Near material: three's own skinning (SkinnedMesh), colours from the look row uniform. */
+/**
+ * Near material: three's own skinning (SkinnedMesh), colours from the look row. One material for
+ * every near man (row per object: mesh.userData.lookRow, read at draw time), so a man added to the
+ * pool mid-tour needs no new pipeline (colour or shadow pass).
+ */
 class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
-  readonly row: N = L.uniform(0);
+  readonly row: N = L.uniform(0).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => (object?.userData.lookRow as number | undefined) ?? 0);
   private readonly shown: N;
   constructor(look: THREE.DataTexture) {
     super();
@@ -293,6 +299,7 @@ export class Crowd {
   private readonly looks = new Map<string, WorkerLook>();
   private readonly bodies: Record<string, Body> = {};
   private loading: Promise<void> | null = null;
+  private nearMat: NearCrowdMaterial | null = null;
   private loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); // worker glbs are Meshopt-packed (pack_char.ts)
   private tools: Record<string, { set: THREE.Group; asset: LoadedAsset | null; far: THREE.InstancedMesh[]; count: number; pieces: { geometry: THREE.BufferGeometry; material: THREE.Material; local: THREE.Matrix4 }[] }> = {};
   private toolErrors: string[] = [];
@@ -385,6 +392,23 @@ export class Crowd {
       const id = prop ? this.propAssetFor(prop, name) : null;
       if (id) out.add(id);
     }
+    // Tools and parts the operation rules put in the hand (anim_map.json `tool` / `prop`, e.g.
+    // part.magnet.v): created at load so their meshes join the warm-up (else first use mid-tour
+    // builds their pipelines).
+    const walk = (o: unknown, clip: string): void => {
+      if (Array.isArray(o)) for (const x of o) walk(x, clip);
+      else if (o && typeof o === "object") {
+        const r = o as Record<string, unknown>;
+        const c = typeof r.clip === "string" ? r.clip : clip;
+        for (const k of ["tool", "prop"]) {
+          const v = r[k];
+          const id = typeof v === "string" ? this.propAssetFor(v, c) : null;
+          if (id && MANIFEST_IDS.has(id)) out.add(id);
+        }
+        for (const v of Object.values(r)) walk(v, c);
+      }
+    };
+    walk(ANIM_MAP, "");
     return [...out];
   }
 
@@ -446,17 +470,21 @@ export class Crowd {
       body.ms = performance.now() - t0;
       body.ready = true;
       this.bodies[id] = body;
-      // Warm-up: both far sets and one near man (its lod0 skinned meshes) per body.
+      // Warm-up: both far sets and two near men per body, one plain and one mirrored (a mirrored
+      // mesh needs its own pipeline: front face clockwise).
       const group: THREE.Object3D[] = [body.far[0].mesh, body.far[1].mesh];
-      const man = this.nearMan(body);
-      // Drawn 1 km below the floor until update() first places him (an unused man is hidden).
-      man.root.matrixAutoUpdate = false;
-      man.root.matrix.makeTranslation(0, -1000, 0);
-      man.root.matrixWorldNeedsUpdate = true;
-      man.root.visible = false;
-      man.root.traverse((o) => {
-        if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name.endsWith("_lod0")) group.push(o);
-      });
+      for (const mirrored of [false, true]) {
+        const man = this.nearMan(body, mirrored);
+        // Drawn 1 km below the floor until update() first places him (an unused man is hidden).
+        man.root.matrixAutoUpdate = false;
+        man.root.matrix.makeTranslation(0, -1000, 0);
+        if (mirrored) man.root.matrix.scale(this.s.set(-1, 1, 1));
+        man.root.matrixWorldNeedsUpdate = true;
+        man.root.visible = false;
+        man.root.traverse((o) => {
+          if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name.endsWith("_lod0")) group.push(o);
+        });
+      }
       this.warmList.push(group);
       this.stats.loadLog.push({ body: id, ms: Math.round(body.ms), bytes: body.bytes });
     } catch (e) {
@@ -493,13 +521,20 @@ export class Crowd {
     return { mesh, anim, count: 0 };
   }
 
-  private nearMan(body: Body): NearMan {
-    const free = body.nearPool.find((n) => !n.inUse);
+  /**
+   * A near man from the body's pool. Plain and mirrored men are separate pools: a man never flips
+   * between the two, because three keeps one pipeline per draw and a flip of the front face drops
+   * the old pipeline (when no other draw uses it) and compiles a new one mid-frame (the mid-tour
+   * pipelines of the performance block).
+   */
+  private nearMan(body: Body, mirrored: boolean): NearMan {
+    const free = body.nearPool.find((n) => !n.inUse && n.mirrored === mirrored);
     if (free) return free;
     prof.add("new.nearMan", 1);
     const root = cloneSkinned(body.scene);
     root.name = `crowd.near.${body.id}.${body.nearPool.length}`;
-    const mat = new NearCrowdMaterial(this.look);
+    const mat = (this.nearMat ??= new NearCrowdMaterial(this.look));
+    const lodMeshes: THREE.Object3D[] = [];
     let propBone: THREE.Object3D | null = null;
     const propName = gltfName(`char.worker.${body.id}/prop`);
     root.traverse((o) => {
@@ -509,6 +544,8 @@ export class Crowd {
       const keep = o.name.endsWith("_lod0");
       m.visible = keep;
       if (keep) {
+        lodMeshes.push(m);
+        m.userData.lookRow = 0;
         m.material = mat;
         m.castShadow = this.castShadowNear;
         m.receiveShadow = true;
@@ -518,7 +555,15 @@ export class Crowd {
     const propHolder = new THREE.Group();
     propHolder.name = "prop";
     (propBone as THREE.Object3D | null)?.add(propHolder);
-    const man: NearMan = { root, mixer: new THREE.AnimationMixer(root), actions: {}, current: null, lookRow: mat.row as unknown as { value: number }, propBone, propHolder, propId: null, inUse: false };
+    const lookRow = {
+      set value(r: number) {
+        for (const m of lodMeshes) m.userData.lookRow = r;
+      },
+      get value() {
+        return (lodMeshes[0]?.userData.lookRow as number | undefined) ?? 0;
+      },
+    };
+    const man: NearMan = { root, mixer: new THREE.AnimationMixer(root), actions: {}, current: null, lookRow, propBone, propHolder, propId: null, inUse: false, mirrored };
     this.group.add(root);
     body.nearPool.push(man);
     return man;
@@ -548,15 +593,19 @@ export class Crowd {
       }
       // Near-camera tool meshes (setNearProp: plain meshes of lod0, casting): one hidden template
       // per piece, only for the warm-up, so a man picking up the tool costs no node build.
+      // Plain and mirrored (a tool in a mirrored man's hand draws with the other front face).
       for (const p of piecesAt(a, 0)) {
-        const m = new THREE.Mesh(p.geometry, p.material);
-        m.name = `crowd.tool.${propId}.warm`;
-        m.castShadow = true;
-        m.visible = false;
-        m.frustumCulled = false;
-        m.position.y = -1000; // drawn only by the warm-up, below the floor
-        t.set.add(m);
-        group.push(m);
+        for (const sx of [1, -1]) {
+          const m = new THREE.Mesh(p.geometry, p.material);
+          m.name = `crowd.tool.${propId}.warm${sx < 0 ? ".mirrored" : ""}`;
+          m.castShadow = true;
+          m.visible = false;
+          m.frustumCulled = false;
+          m.position.y = -1000; // drawn only by the warm-up, below the floor
+          m.scale.x = sx;
+          t.set.add(m);
+          group.push(m);
+        }
       }
       this.warmList.push(group);
     });
@@ -635,7 +684,7 @@ export class Crowd {
       const propAsset = choice.prop && choice.propShown ? this.propAssetFor(choice.prop, choice.clip) : null;
       if (!x.fixed && nNear < this.maxNear && d <= this.nearDistM) {
         nNear++;
-        const man = this.nearMan(body);
+        const man = this.nearMan(body, mirror);
         man.inUse = true;
         man.root.visible = true;
         man.root.matrixAutoUpdate = false;

@@ -223,6 +223,7 @@ async function main(): Promise<void> {
     timing,
     scene: () => world.sceneInfo(),
     drawnViewT: () => world.lastViewTime,
+    drawList: () => world.drawList(),
     cameraPose: () => {
       const p = world.rig.position;
       const id = S.camera.value.matchedId ?? url.matched ?? null;
@@ -266,7 +267,11 @@ async function main(): Promise<void> {
     p.getForRender = (ro, ...a) => {
       const n = p.caches.size;
       const r = orig(ro, ...a);
-      if (p.caches.size > n) log.push({ t: Math.round(performance.now()), sim: driver.now, object: ro.object?.name ?? "?", material: `${ro.material?.type}:${ro.material?.name ?? ""}`, parent: ro.object?.parent?.name ?? "" });
+      if (p.caches.size > n) {
+        const keys = [...p.caches.keys()];
+        const o = ro.object as { name?: string; parent?: { name?: string } | null; id?: number; matrixWorld?: { determinant(): number } } | undefined;
+        log.push({ t: Math.round(performance.now()), sim: driver.now, object: `${o?.name ?? "?"}#${o?.id ?? ""}${o?.matrixWorld && o.matrixWorld.determinant() < 0 ? " mirrored" : ""}`, material: `${ro.material?.type}:${ro.material?.name ?? ""}`, parent: `${o?.parent?.name ?? ""} key ${String(keys[keys.length - 1]).slice(0, 24)}` });
+      }
       return r;
     };
   }
