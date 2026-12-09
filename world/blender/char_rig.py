@@ -136,9 +136,11 @@ class Skeleton:
             b["thumb_" + s] = (th_h, th_t, FRONT)
             hipj = vec(sg * 0.050 * H * hp, 0.0, hipz)
             knee = vec(sg * 0.047 * H * hp, -0.004 * H, 0.285 * H)
-            ank = vec(sg * 0.046 * H * hp, 0.006 * H, 0.046 * H)
-            ball = vec(sg * 0.050 * H * hp, -0.086 * H, 0.013 * H)
-            ttip = vec(sg * 0.050 * H * hp, -0.118 * H, 0.010 * H)
+            # ankle joints on y = 0: the root (feet origin) is the ankle midpoint, the reference
+            # point of the stand-off (distance line centre -> ankle midpoint, see char_clips.py)
+            ank = vec(sg * 0.046 * H * hp, 0.0, 0.046 * H)
+            ball = vec(sg * 0.050 * H * hp, -0.092 * H, 0.013 * H)
+            ttip = vec(sg * 0.050 * H * hp, -0.124 * H, 0.010 * H)
             b["thigh_" + s] = (hipj, knee, FRONT)
             b["shin_" + s] = (knee, ank, FRONT)
             b["foot_" + s] = (ank, ball, UP)
@@ -1046,11 +1048,21 @@ class Solver:
         P = {}
         P["root"] = Matrix.Identity(4)
         yaw, pitch, roll = spec.get("pelvis_rot", (0, 0, 0))
-        pel_pitch = pitch + 0.55 * lean
+        pel_pitch = pitch + 0.50 * lean
         trunk_len = 0.30 * sk.H
         po = Vector(spec.get("pelvis", (0, 0, 0)))
-        po = po + Vector((0, 0.28 * trunk_len * math.sin(math.radians(0.55 * lean)),
-                          -0.05 * trunk_len * (1 - math.cos(math.radians(0.55 * lean)))))
+        # stooping: the hips go back and down and the knees give (a stiff-legged hinge at one
+        # hip angle reads as a mannequin); 'crouch' adds a deliberate knee bend (metres)
+        sl = math.sin(math.radians(0.5 * lean))
+        drop = spec.get("crouch", 0.0) + 0.045 * sk.H / 1.7 * sl
+        # hips go back relative to the way the pelvis faces (yawed when he turns round)
+        back = rot_axis((0, 0, 1), yaw) @ Vector((0, 0.24 * trunk_len * sl, 0, 0))
+        po = po + Vector((back.x, back.y, -drop))
+        # weight shift: pelvis over one leg (+ = towards his left) with a matching roll
+        shift = spec.get("shift", 0.0)
+        if shift:
+            po = po + Vector((shift, 0, -abs(shift) * 0.15))
+            roll = roll - shift * 120.0
         Ryaw = rot_axis((0, 0, 1), yaw)
         po_r = po.copy()
         rest_h = sk.rest["hips"]
@@ -1059,11 +1071,12 @@ class Solver:
         M = R @ Matrix.Translation(-rest_h.col[3].xyz) @ rest_h
         M.translation = hp
         P["hips"] = M
-        flex = spec.get("flex", 0.0) + 0.45 * lean
+        flex = spec.get("flex", 0.0) + 0.50 * lean
         twist = spec.get("twist", 0.0)
-        side = spec.get("side", 0.0)
-        for bn, f in (("spine", 0.30), ("spine1", 0.33), ("chest", 0.37)):
-            P[bn] = P[PARENT[bn]] @ sk.rest_rel[bn] @ local_rot(flex * f, twist * f, side * f)
+        side = spec.get("side", 0.0) + shift * 60.0   # the trunk leans back over the standing leg
+        hunch = spec.get("hunch", 0.0) + 0.12 * lean   # rounded upper back when stooping
+        for bn, f, hf in (("spine", 0.24, 0.0), ("spine1", 0.34, 0.35), ("chest", 0.42, 0.65)):
+            P[bn] = P[PARENT[bn]] @ sk.rest_rel[bn] @ local_rot(flex * f + hunch * hf, twist * f, side * f)
         breath = spec.get("breath", 0.0)
         if breath:
             P["chest"] = P["chest"] @ local_rot(-breath, 0, 0)
@@ -1092,6 +1105,10 @@ class Solver:
 
     def shoulder(self, P, s):
         return (P["clavicle_" + s] @ self.sk.rest_rel["upperarm_" + s]).col[3].xyz
+
+    def grip_point(self, P, s):
+        """Grip point of a solved hand (where a held handle or a picked part sits)."""
+        return (P["hand_" + s] @ self.grip_off[s].to_4d()).xyz
 
     def wrist_target(self, s, hs):
         Rh = hand_frame_from(s, hs["y"], thumb=hs.get("z"), palm=hs.get("palm"))
@@ -1232,16 +1249,15 @@ class Solver:
                 S = self.shoulder(P, s)
                 e = max(e, (W - S).length - limit * (sk.length["upperarm_" + s] + sk.length["forearm_" + s]))
             return e
+        # scan the whole range (an early stop on a local plateau left hands short on turned bodies);
+        # first lean that reaches, else the lean that comes closest
+        best, best_e = 0.0, None
         lean = 0.0
-        prev = excess(lean)
-        if prev <= 0:
-            return 0.0
-        while lean < max_lean:
-            e = excess(lean + 2.0)
+        while lean <= max_lean + 1e-6:
+            e = excess(lean)
             if e <= 0:
-                return lean + 2.0
-            if e > prev - 1e-4:
                 return lean
+            if best_e is None or e < best_e - 1e-4:
+                best, best_e = lean, e
             lean += 2.0
-            prev = e
-        return max_lean
+        return best

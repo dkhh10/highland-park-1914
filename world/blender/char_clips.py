@@ -1,15 +1,33 @@
 """Animation clips for slice 1 (magneto line), authored as functions of time.
 
 Each clip returns, for a time t, a pose specification for char_rig.Solver: pelvis, trunk,
-head target, hand targets (grip point + hand orientation + finger curl), feet and the prop
-(tool or part) transform. Tools are placed first and the hands are put on the tool's grip
-sockets, read from the shipped tool glbs (assets/prop/prop.tool.*.glb), so hands meet the
-grips by construction. Work on the flywheel uses the unit sockets of the line assets: rail
-top at the sim parameter line height, flywheel geometry from the flywheel glb, parts trough
-at the bay's `bin` socket.
+head target, hand targets (grip point + hand orientation + finger curl), feet, the prop
+(tool or part) transform, and `contacts`: for each hand that is meant to touch something at
+that moment, (label, point). check_workers.py measures the solved grip point against these
+points (hand-to-target table).
 
-Character frame: Blender axes, metres; the man faces -Y; the line centre runs along X at
-y = -standOff in front of him; material flows towards his right (-X).
+Where the targets come from (nothing is placed by eye):
+- line geometry: rail height from the sim parameters (magneto.<S>.line.height); the stand-off
+  from the layout files (world/layout/magneto_<S>.json, stations[].standOff);
+- parts sources: the trough and magnet-board props of the layout files, as offsets from each
+  station's anchor (layout_sources() below; the spread over stations is reported);
+- flywheel features: bolt circle and clamp-screw circle from the manifest dimensions of
+  part.flywheel.* (8.1 in and 14 in circles), angles and top heights measured on the shipped
+  part glbs (see FLYWHEEL below);
+- tools: grip and tip sockets of the shipped tool glbs (assets/prop/prop.tool.*.glb), so the
+  hands meet the grips by construction once the tool tip sits on the fastener.
+
+Stand-off (definition proposed for docs/interfaces/world_scene.md): the horizontal distance,
+perpendicular to the line, from the line centre to the midpoint of the worker's two ankle
+joints in his reference stance (frame 0 of a work clip). The skeleton puts the ankle joints on
+y = 0, so the asset root (the feet origin the runtime places) is that midpoint.
+
+Character frame: Blender axes, metres; the man faces -Y, his left is +X; the line centre runs
+along X at y = -standOff in front of him; material flows towards his right (-X). A flywheel
+lying on the line keeps the world orientation of the part glb (the runtime draws units with
+identity rotation and the line runs along plant X with the men on the north side), so a
+feature at angle theta of the part frame (glTF x = r cos theta, z = r sin theta) is at
+(r cos theta, -standOff - r sin theta) here; theta = 270 deg is the point nearest the man.
 """
 
 import json
@@ -24,6 +42,25 @@ import char_rig as cr
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 IN = 0.0254
+FT = 0.3048
+
+# Flywheel features, part frame (glTF, metres above the bottom face). Measured on the lod0
+# meshes of assets/part/part.flywheel.{magnets16,boltsdown16,supports16,clamps16,screwsdown16}.glb
+# (2026-12-09, by differencing successive stages): 16 magnet bolts on r = 4.05 in at
+# theta = 22.5 k deg, hex tops at y 0.0840; 16 clamp screws on r = 7.0 in at theta = 11.0 + 22.5 k,
+# tops at y 0.0840 seated; started fasteners stand 0.417 in higher (manifest, 'started fastener
+# rise'); magnets centred on theta = 22.5 k, top y 0.094; spools at the screw angles, top y 0.0756;
+# clamps top y 0.0943; outer face y 0.0444 at r 5.3-8 in.
+FLYWHEEL = dict(bolt_r=4.05 * IN, bolt_top=0.0840, screw_r=7.0 * IN, screw_top=0.0840, screw0=11.0,
+                rise=0.417 * IN, magnet_r=5.6 * IN, magnet_top=0.094, spool_top=0.0756, clamp_top=0.0943,
+                face_top=0.0444, rim_r=7.9 * IN)
+# grip point above a part's top when the fingers hold it (finger thickness)
+PINCH = 0.015
+# top of the parts in the troughs and on the boards above the prop origin (lod0 'fill' child and
+# board magnets of prop.bin.trough, prop.bin.trough.short, prop.board.magnets16), minus a
+# finger's depth into the parts
+FILL_TOP = {"prop.bin.trough": 0.0166, "prop.bin.trough.short": 0.0173, "prop.board.magnets16": 0.0381}
+DIG = 0.010
 
 
 # ------------------------------------------------------------------ inputs from data
@@ -31,8 +68,7 @@ IN = 0.0254
 def glb_json(path):
     with open(path, "rb") as f:
         data = f.read()
-    magic, ver, length = struct.unpack_from("<III", data, 0)
-    clen, ctype = struct.unpack_from("<II", data, 12)
+    clen, _ = struct.unpack_from("<II", data, 12)
     return json.loads(data[20:20 + clen])
 
 
@@ -65,34 +101,66 @@ def params():
     return out
 
 
-def layout_standoff(scn):
+def length_m(v, P=None):
+    """A layout length ({ft, in} or {param}) or a parameter id, in metres."""
+    if isinstance(v, str):
+        p = P[v]
+        u = p.get("unit", "in").split(" ")[0]
+        return float(p["value"]) * {"in": IN, "ft": FT}.get(u, IN)
+    if "param" in v:
+        return length_m(v["param"], P)
+    return v.get("ft", 0) * FT + v.get("in", 0) * IN
+
+
+def layout_sources(scn, P):
+    """Parts sources of one layout as offsets from the station anchors, in the character frame.
+
+    Returns {asset: [(station id, dx, dy_from_line_centre, z_prop_origin)]}: dx along the line
+    (+ = towards the man's left = plant +X for a man on the north side facing south), dy the
+    lateral distance of the prop origin from the line centre (+ = towards the man)."""
     lay = json.load(open(os.path.join(REPO, "world", "layout", "magneto_%s.json" % scn)))
-    so = lay["stations"][0]["standOff"]
-    return so.get("ft", 0) * 0.3048 + so.get("in", 0) * IN
+    t = lay["transports"][0]
+    x0, yc = t["path"][0]["X"], t["path"][0]["Y"]
+    st = {}
+    for s in lay["stations"]:
+        a = s["along"]
+        st[s["id"]] = x0 + (length_m(a["base"], P) + length_m(a["step"], P) * a["index"]) / FT
+    out = {}
+    for p in lay["props"]:
+        if not p["asset"].startswith(("prop.bin.trough", "prop.board")):
+            continue
+        X, Y, Z = p["at"]["X"], p["at"]["Y"], p["at"].get("Z", 0.0)
+        sid = min(st, key=lambda k: abs(st[k] - X))
+        out.setdefault(p["asset"], []).append((sid, (X - st[sid]) * FT, (Y - yc) * FT, Z * FT))
+    return out, lay
+
+
+def station_frames(scn):
+    """{station id: plant X of its anchor}, the line centre Y and the layout (for preview scenes)."""
+    P = params()
+    lay = json.load(open(os.path.join(REPO, "world", "layout", "magneto_%s.json" % scn)))
+    t = lay["transports"][0]
+    x0, yc = t["path"][0]["X"], t["path"][0]["Y"]
+    st = {}
+    for s in lay["stations"]:
+        a = s["along"]
+        st[s["id"]] = x0 + (length_m(a["base"], P) + length_m(a["step"], P) * a["index"]) / FT
+    return st, yc, lay
 
 
 def build_context():
     P = params()
-
-    def length_m(pid):
-        p = P[pid]
-        u = p.get("unit", "in").split(" ")[0]
-        return float(p["value"]) * {"in": IN, "ft": 0.3048}.get(u, IN)
-
     tools = {t: glb_sockets(t) for t in ("prop.tool.brace", "prop.tool.geared_driver", "prop.tool.wrench",
                                           "prop.tool.pliers", "prop.tool.gauge_clamp", "prop.tool.hammer_copper")}
-    bay_a = glb_sockets("mach.magneto.slide_a.bay")
-    bay_b = glb_sockets("mach.magneto.line_b.bay")
     fw = glb_bbox("part.flywheel.magnets16")
-    heights = {
-        "h27": dict(h=length_m("magneto.A.line.height"), so=layout_standoff("A"),
-                    bin=bay_a["bin"], param="magneto.A.line.height", layout="world/layout/magneto_A.json"),
-        "h35": dict(h=length_m("magneto.B.line.height"), so=layout_standoff("B"),
-                    bin=bay_b["bin"], param="magneto.B.line.height", layout="world/layout/magneto_B.json"),
-    }
-    return dict(tools=tools, heights=heights,
-                fw_r=fw["max"][0], fw_top=fw["max"][1],
-                bolt_r=3.95 * IN, screw_r=7.0 * IN, head_z=2.0 * IN)
+    heights = {}
+    for hk, scn in (("h27", "A"), ("h35", "B")):
+        src, lay = layout_sources(scn, P)
+        so = length_m(lay["stations"][0]["standOff"])
+        heights[hk] = dict(h=length_m("magneto.%s.line.height" % scn, P), so=so, sources=src,
+                           param="magneto.%s.line.height" % scn, layout="world/layout/magneto_%s.json" % scn,
+                           scn=scn)
+    return dict(tools=tools, heights=heights, fw_r=fw["max"][0], fw_top=fw["max"][1], feet=None)
 
 
 # ----------------------------------------------------------------------- helpers
@@ -100,12 +168,6 @@ def build_context():
 def smooth(t):
     t = min(1.0, max(0.0, t))
     return t * t * (3 - 2 * t)
-
-
-def lerp(a, b, t):
-    if isinstance(a, (int, float)):
-        return a + (b - a) * t
-    return type(a)(x + (y - x) * t for x, y in zip(a, b)) if not isinstance(a, Vector) else a.lerp(b, t)
 
 
 def keys(t, ks, loop_T=None):
@@ -143,20 +205,6 @@ def Ry(deg):
     return Matrix.Rotation(math.radians(deg), 4, "Y")
 
 
-def stance(width=0.26, stagger=0.0, toe_out=8.0, y=0.02):
-    return {"L": {"p": (width / 2, y - stagger, 0.0), "yaw": toe_out},
-            "R": {"p": (-width / 2, y + stagger, 0.0), "yaw": -toe_out}}
-
-
-def feet_rest(sk, dy=0.0, dx=0.0, width=None):
-    out = {}
-    for s in "LR":
-        a = sk.bones["foot_" + s][0]
-        x = a.x if width is None else cr.side_sign(s) * width / 2
-        out[s] = {"p": (x + dx, a.y + dy, a.z), "yaw": cr.side_sign(s) * 7.0}
-    return out
-
-
 def place_on(sockets, socket, at, R):
     """Matrix placing an asset so that its `socket` lands at `at` with rotation R."""
     return T(Vector(at) - (R @ sockets[socket].to_4d()).xyz) @ R
@@ -166,11 +214,15 @@ def pt(M, v):
     return (M @ Vector(v).to_4d()).xyz
 
 
+def tup(v):
+    return tuple(v)
+
+
 # ------------------------------------------------------------------------ clips
 
 class Clip:
-    def __init__(self, name, set_, duration, loop, fn, nominal=None, prop=None, repeats_hint=None,
-                 line=None, events=None, notes="", root_speed=0.0):
+    def __init__(self, name, set_, duration, loop, fn, nominal=None, prop=None, line=None, events=None,
+                 notes="", root_speed=0.0, flow=False, key_times=None):
         self.name = name
         self.set = set_
         self.duration = duration
@@ -182,20 +234,82 @@ class Clip:
         self.events = events or []
         self.notes = notes
         self.root_speed = root_speed
+        self.flow = flow                  # flow-dependent: mirrored where the flow runs to his left
+        self.key_times = key_times or []  # key poses tabulated by check_workers.py
 
 
 def make_clips(sk, ctx):
     H = sk.H
+    az = sk.bones["foot_L"][0].z
+    hipx = abs(sk.bones["foot_L"][0].x)
     clips = []
-    rest_feet = feet_rest(sk)
 
-    # ------------------------------------------------------------ idle.stand
+    def feet(width=None, stagger=0.07, toe=9.0, yaw=0.0, yawL=None, yawR=None, liftL=0.0, liftR=0.0, lead="L",
+             offL=(0.0, 0.0), offR=(0.0, 0.0)):
+        """Ankle positions; the ankle midpoint stays at the origin unless the feet turn.
+        stagger: the lead foot is this much further forward than the other."""
+        w = 2 * hipx + 0.02 if width is None else width
+        out = {}
+        for s in "LR":
+            sg = cr.side_sign(s)
+            fwd = stagger / 2 if s == lead else -stagger / 2
+            base = V(sg * w / 2, -fwd, 0.0)
+            yw = yaw if (yawL if s == "L" else yawR) is None else (yawL if s == "L" else yawR)
+            p = (Rz(yw) @ base.to_4d()).xyz + V(*(offL if s == "L" else offR), 0.0)
+            lift = liftL if s == "L" else liftR
+            out[s] = {"p": (p.x, p.y, az + lift), "yaw": yw + sg * toe}
+        return out
+
+    rest_feet = feet(stagger=0.0)
+    work_feet = feet()
+
+    # ------------------------------------------------------------ idle.stand (12 s)
+    def hips_hand(s, t_out=0.0):
+        sg = cr.side_sign(s)
+        return {"p": (sg * (0.112 * H * sk.bt["girth"] ** 0.5 + 0.02), 0.02, 0.585 * H), "y": (-sg * 0.25, 0.45, -1),
+                "palm": (-sg, 0.0, 0.2), "curl": 0.75, "pole": (sg * 1.0, 0.5, 0.0)}
+
+    def wipe_hand(s, u):
+        sg = cr.side_sign(s)
+        z = (0.56 - 0.10 * u) * H
+        return {"p": (sg * 0.055 * H, -0.125 * H * sk.bt["girth"] - 0.02, z), "y": (sg * 0.2, -0.15, -1),
+                "palm": (0, 1, 0.1), "curl": 0.2, "pole": (sg * 0.6, 0.6, -0.3)}
+
+    def blend_hand(a, b, u):
+        if a is None or b is None:
+            return b if u > 0.5 else a
+        out = dict(b)
+        for k in ("p", "y", "palm", "pole"):
+            if k in a and k in b:
+                out[k] = tuple(x + (y - x) * u for x, y in zip(a[k], b[k]))
+        out["curl"] = a.get("curl", 0.3) + (b.get("curl", 0.3) - a.get("curl", 0.3)) * u
+        return out
+
+    def hang_hand(s, sw=0.0):
+        sg = cr.side_sign(s)
+        return {"p": (sg * (0.125 * H * sk.bt["shoulder"] + 0.012), 0.005 - sw, 0.425 * H), "y": (0, -0.1, -1),
+                "palm": (-sg, 0.1, 0), "curl": 0.35, "pole": (sg * 0.15, 1.0, -0.2)}
+
     def idle(t):
-        w = 2 * math.pi * t / 4.0
-        return dict(pelvis=(0.012 * math.sin(w), 0, -0.006), pelvis_rot=(0, 0, 1.2 * math.sin(w)),
-                    breath=1.0 * math.sin(2 * w), feet=rest_feet, head_yaw=8 * math.sin(w + 1.0),
-                    head_pitch=4 + 2 * math.sin(2 * w), flex=2.0)
-    clips.append(Clip("idle.stand", "idle", 4.0, True, idle, notes="standing at rest; worker.state idle/resting"))
+        w = 2 * math.pi * t / 12.0
+        # 0-3 arms hang, 3.5-6.5 hands on hips, 7-9 wipe the hands down the front, 9.5-12 hang
+        hips_u = keys(t, [(0, 0), (3.0, 0), (3.8, 1), (6.3, 1), (7.0, 0), (12, 0)])
+        wipe_u = keys(t, [(0, 0), (6.8, 0), (7.3, 1), (9.0, 1), (9.6, 0), (12, 0)])
+        stroke = 0.5 - 0.5 * math.cos(2 * math.pi * max(0.0, min(1.0, (t - 7.3) / 1.7)) * 2)
+        hands = {}
+        for s in "LR":
+            a = hang_hand(s, 0.01 * math.sin(w + (0 if s == "L" else 2)))
+            if hips_u > 0:
+                a = blend_hand(a, hips_hand(s), hips_u)
+            if wipe_u > 0:
+                a = blend_hand(a, wipe_hand(s, stroke if s == "L" else 1 - stroke), wipe_u)
+            hands[s] = a
+        look = keys(t, [(0, (1.5, -3.0, 1.5)), (2.0, (1.5, -3.0, 1.5)), (3.0, (-2.5, -3.0, 1.4)), (6.0, (-2.5, -2.5, 1.6)),
+                        (7.0, (0, -0.5, 0.0)), (9.2, (0, -0.5, 0.0)), (10.2, (2.0, -4.0, 1.7)), (12, (1.5, -3.0, 1.5))])
+        return dict(hands=hands, feet=feet(stagger=0.05, lead="R", toe=11), look=look, breath=1.0 * math.sin(3 * w),
+                    shift=0.022 * math.sin(w), flex=2.0, crouch=0.0)
+    clips.append(Clip("idle.stand", "idle", 12.0, True, idle,
+                      notes="standing at rest: weight shifts, hands on hips, wipes his hands down the front, looks round; worker.state idle/resting"))
 
     # ------------------------------------------------------------ walk.loop
     def walk_fn(Tc, front, back, lift, carry=None):
@@ -205,10 +319,9 @@ def make_clips(sk, ctx):
             phase %= 1.0
             if phase < duty:
                 u = phase / duty
-                y = lerp(front, back, u)
+                y = front + (back - front) * u
                 heel = 0.0 if u < 0.7 else 28.0 * smooth((u - 0.7) / 0.3)
-                toe = -heel
-                return y, 0.0, heel, toe
+                return y, 0.0, heel, -heel
             u = (phase - duty) / (1 - duty)
             y = back + (front - back) * smooth(u)
             z = lift * math.sin(math.pi * u)
@@ -242,14 +355,12 @@ def make_clips(sk, ctx):
     clips.append(Clip("walk.loop", "walk", Tw, True, walk_fn(Tw, fw_, bw_, 0.07),
                       root_speed=(bw_ - fw_) / (0.62 * Tw), notes="in place; move the anchor at rootSpeed along +Z (glTF)"))
 
-    # carry: flywheel magneto (about 47 lb) held upright against the belly
     fr = ctx["fw_r"]
 
     def carry_hands(spec, t, w):
         zc = 0.62 * H + 0.008 * math.cos(2 * w)
         c = V(0, -0.15, zc)
-        R = Rx(90)
-        spec["prop"] = T(c) @ R
+        spec["prop"] = T(c) @ Rx(90)
         th = ctx["fw_top"] * 0.5
         for s in "LR":
             sg = cr.side_sign(s)
@@ -265,243 +376,393 @@ def make_clips(sk, ctx):
                       prop="unit", root_speed=(bc_ - fc_) / (0.62 * Tc),
                       notes="carrying a flywheel magneto upright; prop bone = unit (part.flywheel.*), origin at its bottom face"))
 
-    # ------------------------------------------------------------ line-height dependent clips
-    tools = ctx["tools"]
-    def line_clips(hk, hc):
-        # one scope per line height, so every closure below binds its own geometry
-        h, so = hc["h"], hc["so"]
-        yl = -so                       # line centre
-        ztop = h + ctx["head_z"]       # fastener heads
-        zw = h + ctx["fw_top"]         # top of the magnets/clamps
-        # Parts trough. The bay assets hang it 14 in beyond the line centre on the side away
-        # from the worker (bin socket, BIN_Y); from the layout stand-off that is out of reach
-        # (about 0.8 m from the shoulder at full stoop against a 0.56 m arm), so the clips reach
-        # to the mirrored position on the worker's side of the near rail. Logged as a change
-        # request to the machinery builder; switch with ctx["bin_side"].
-        bin_far = V(0.0, yl - hc["bin"].y + 0.09, hc["bin"].z + 0.02)
-        bin_near = V(-0.06, yl + 0.21, h - 0.08)
-        binp = bin_far if ctx.get("bin_side") == "far" else bin_near
-
-        def fastener(theta_deg, r=None, z=None, yl=yl, ztop=ztop):
-            r = ctx["bolt_r"] if r is None else r
-            a = math.radians(theta_deg)
-            return V(-r * math.sin(a), yl + r * math.cos(a), ztop if z is None else z)
-
-        def rim(theta_deg, dz=0.0, yl=yl, h=h):
-            a = math.radians(theta_deg)
-            rr = fr - 0.01
-            return V(-rr * math.sin(a), yl + rr * math.cos(a), h + 0.045 + dz)
-
-        steady_L = {"p": rim(-38), "y": (0.2, -1, -0.35), "palm": (0, 0, -1), "curl": 0.35}
-
-        # -- wait: hands resting on the near rail, looking upstream for the next flywheel
-        def wait(t, yl=yl, h=h):
-            w = 2 * math.pi * t / 4.0
-            hands = {s: {"p": (cr.side_sign(s) * 0.17, yl + 0.13, h + 0.025), "y": (0, -1, -0.45),
-                         "palm": (0, 0.2, -1), "curl": 0.25} for s in "LR"}
-            look = keys(t, [(0, (1.6, yl, h)), (1.6, (1.6, yl, h)), (2.4, (0.0, yl - 0.6, h + 0.2)),
-                            (3.4, (0.0, yl - 0.6, h + 0.2)), (4.0, (1.6, yl, h))])
-            return dict(hands=hands, feet=rest_feet, look=look, breath=0.8 * math.sin(2 * w),
-                        pelvis=(0.008 * math.sin(w), 0, 0))
-        clips.append(Clip("wait." + hk, "wait", 4.0, True, wait, line=hk,
-                          notes="blocked, starved or waiting for parts: hands on the near rail, looking upstream"))
-
-        # -- place.small_part: bin -> flywheel, finger start
-        def small(t, yl=yl, h=h, ztop=ztop, binp=binp):
-            W0 = fastener(10) + V(0, 0, 0.05)
-            Pp = fastener(15)
-            B = binp
-            p = keys(t, [(0, tuple(W0)), (1.15, tuple(B + V(0, 0, 0.04))), (1.35, tuple(B - V(0, 0, 0.05))), (1.6, tuple(B + V(0, 0, 0.05))),
-                         (2.8, tuple(Pp + V(0, 0, 0.04))), (3.3, tuple(Pp + V(0, 0, 0.012))), (4.8, tuple(Pp + V(0, 0, 0.012))),
-                         (6.0, tuple(W0))])
-            curl = keys(t, [(0, 0.3), (1.15, 0.05), (1.45, 0.8), (3.2, 0.75), (3.4, 0.6), (4.8, 0.7), (5.4, 0.3), (6.0, 0.3)])
-            tw = 0.0
-            if 3.4 < t < 4.8:
-                tw = 35 * math.sin(2 * math.pi * (t - 3.4) / 0.47)
-            fing = Rz(tw) @ V(0.25, -0.6, -1).to_4d()
-            hands = {"R": {"p": p, "y": tuple(fing.xyz), "palm": (0.3, 0.2, -1), "curl": curl},
-                     "L": steady_L}
-            look = keys(t, [(0, tuple(Pp)), (0.7, tuple(B)), (1.6, tuple(B)), (2.4, tuple(Pp)), (6.0, tuple(Pp))])
-            vis = 1.4 <= t <= 3.3
-            return dict(hands=hands, feet=rest_feet, look=look, prop_attach="R" if vis else None,
-                        prop_visible=vis, twist=keys(t, [(0, 0), (1.2, -8), (1.6, -8), (2.8, 0), (6, 0)]))
-        clips.append(Clip("place.small_part." + hk, "place.small_part", 6.0, True, small, nominal=6.0, line=hk,
-                          prop="part", events=[(3.3, "part.set")],
-                          notes="one small part per cycle: reach into the trough beyond the line, place it, start the fastener with the fingers"))
-
-        # -- place.heavy_part: load (skid at the left) and unload (rack at the right)
-        def heavy(t, load, yl=yl, h=h):
-            src = V(0.44, 0.06, 0.10 + 4 * ctx["fw_top"]) if load else V(0.0, yl, h)
-            dst = V(0.0, yl, h) if load else V(-0.52, -0.06, 0.92)
-            yaw_src = 75.0 if load else 0.0
-            yaw_dst = 0.0 if load else -42.0
-            if load:
-                c = keys(t, [(0, tuple(src)), (1.3, tuple(src)), (2.5, (0.28, -0.32, 0.84)), (3.6, tuple(dst + V(0, 0, 0.10))),
-                             (4.3, tuple(dst)), (5.2, tuple(dst))])
-                yaw = keys(t, [(0, 0), (0.8, yaw_src), (1.4, yaw_src), (3.2, 0), (5.2, 0)])
-                ped = keys(t, [(0, 0), (0.9, -0.30), (1.4, -0.30), (2.4, -0.02), (5.2, 0)])
-                held = 1.0 <= t <= 4.35
-                rel = keys(t, [(0, 0.15), (0.95, 0.0), (4.35, 0.0), (5.0, 0.18), (5.2, 0.18)])
-            else:
-                c = keys(t, [(0, tuple(src)), (0.9, tuple(src)), (1.5, tuple(src + V(0, 0, 0.10))), (2.4, (-0.30, -0.30, 0.95)),
-                             (3.6, tuple(dst + V(0, 0, 0.06))), (4.1, tuple(dst)), (5.0, tuple(dst))])
-                yaw = keys(t, [(0, 0), (1.4, 0), (3.2, yaw_dst), (4.3, yaw_dst), (5.0, 0)])
-                ped = keys(t, [(0, 0), (5.0, 0)])
-                held = 0.75 <= t <= 4.15
-                rel = keys(t, [(0, 0.18), (0.7, 0.0), (4.15, 0.0), (4.8, 0.18), (5.0, 0.18)])
-            nb = keys(t, [(0, 1.0), (0.9, 0.0), (4.4, 0.0), (5.2, 1.0)]) if load else \
-                keys(t, [(0, 1.0), (0.7, 0.0), (4.15, 0.0), (5.0, 1.0)])
-            cyaw = keys(t, [(0, yaw_src), (1.3, yaw_src), (3.4, yaw_dst), (5.2, yaw_dst)]) if load else \
-                keys(t, [(0, 0), (1.5, 0), (3.6, yaw_dst), (5.0, yaw_dst)])
-            Rw = Rz(cyaw)
-            cen = V(*c) + V(0, 0, 0)
-            hands = {}
-            for s in "LR":
-                sg = cr.side_sign(s)
-                lat = (Rw @ V(sg, 0, 0).to_4d()).xyz
-                fwd = (Rw @ V(0, -1, 0).to_4d()).xyz
-                p = cen + V(0, 0, ctx["fw_top"] * 0.5) + lat * (fr + 0.005 + rel) + fwd * 0.02 + V(0, 0, rel * 0.6)
-                # start and end with the hands on the near rail (the pose of the wait clip)
-                p = p.lerp(V(sg * 0.17, yl + 0.13, h + 0.025), nb)
-                hands[s] = {"p": p, "y": tuple(-lat * 0.4 + V(0, 0, -1)), "palm": tuple(-lat), "curl": 0.85 if rel < 0.02 else 0.3,
-                            "pole": (sg * 0.6, 0.4, -0.5)}
-            prop = (T(cen) @ Rz(cyaw)) if held else None
-            spec = dict(hands=hands, feet=rest_feet, pelvis=(0, 0, ped), pelvis_rot=(yaw * 0.55, 0, 0), twist=yaw * 0.45,
-                        look=tuple(cen), prop=prop, prop_visible=held)
-            return spec
-        clips.append(Clip("place.heavy_part.load." + hk, "place.heavy_part", 5.2, False, lambda t, f=heavy: f(t, True),
-                          line=hk, prop="unit",
-                          notes="lift a flywheel (35 lb) from the stock skid at the worker's left onto the rails; prop = unit while held"))
-        clips.append(Clip("place.heavy_part.unload." + hk, "place.heavy_part", 5.0, False, lambda t, f=heavy: f(t, False),
-                          line=hk, prop="unit",
-                          notes="lift the finished flywheel magneto (about 47 lb) off the rails into the rack at the worker's right"))
-
-        # -- fasten.brace: one fastener per cycle, 8 turns of the crank
-        bs = tools["prop.tool.brace"]
-
-        def brace(t, ztop=ztop):
-            F = fastener(8)
-            up = keys(t, [(0, 0.03), (0.6, 0.0), (5.2, 0.0), (6.0, 0.03)])
-            phi = 0.0
-            if 0.6 < t <= 5.2:
-                phi = -360.0 * 8 * (t - 0.6) / 4.6   # clockwise from above: driving a right-hand thread
-            M = place_on(bs, "tip", F + V(0, 0, up), Rz(phi + 90))
-            head = pt(M, bs["grip_head"]) + V(0, 0, 0.012)
-            crank = pt(M, bs["grip_crank"])
-            hands = {"L": {"p": head, "y": (0.1, -1, -0.4), "palm": (0, 0, -1), "curl": 0.55},
-                     "R": {"p": crank, "y": tuple((V(0.25, -1, 0) - (crank - F).normalized() * 0.3)), "z": (0, 0, 1), "curl": 0.85,
-                           "pole": (-0.9, 0.5, -0.3)}}
-            return dict(hands=hands, feet=rest_feet, look=tuple(F), prop=M,
-                        pelvis=(0.006 * math.sin(math.radians(phi)), 0, 0), twist=2.0 * math.cos(math.radians(phi)))
-        clips.append(Clip("fasten.brace." + hk, "fasten.brace", 6.0, True, brace, nominal=6.0, line=hk,
-                          prop="prop.tool.brace", events=[(0.6, "tool.on"), (5.2, "fastener.seated")],
-                          notes="bit brace: left hand on the head, right hand on the crank; one fastener per cycle"))
-
-        # -- fasten.geared_driver: one fastener per cycle, about 3 crank turns
-        gs = tools["prop.tool.geared_driver"]
-
-        def geared(t, ztop=ztop):
-            F = fastener(8)
-            up = keys(t, [(0, 0.03), (0.45, 0.0), (2.1, 0.0), (2.6, 0.03)])
-            phi = 0.0
-            if 0.45 < t <= 2.1:
-                phi = -360.0 * 3 * (t - 0.45) / 1.65
-            R0 = Rz(90)
-            M = place_on(gs, "tip", F + V(0, 0, up), R0)
-            # crank handle position for angle phi: rotate the grip about the crank shaft (tool local Y)
-            gc = gs["grip_crank"]
-            shaft = V(0, gc.y, gc.z)
-            loc = shaft + (Matrix.Rotation(math.radians(phi), 3, "Y") @ (gc - shaft))
-            crank = pt(M, loc)
-            head = pt(M, gs["grip_head"]) + V(0, 0, 0.012)
-            hands = {"L": {"p": head, "y": (-1, -0.2, -0.5), "palm": (0, 0, -1), "curl": 0.7},
-                     "R": {"p": crank, "y": (0.6, -0.8, -0.2), "palm": (0.2, 0, -1), "curl": 0.85,
-                           "pole": (-0.9, 0.6, -0.3)}}
-            return dict(hands=hands, feet=rest_feet, look=tuple(F), prop=M,
-                        pelvis=(0, 0.004 * math.sin(math.radians(phi)), 0))
-        clips.append(Clip("fasten.geared_driver." + hk, "fasten.geared_driver", 2.6, True, geared, nominal=2.6, line=hk,
-                          prop="prop.tool.geared_driver", events=[(0.45, "tool.on"), (2.1, "fastener.seated")],
-                          notes="geared hand driver: left hand on the T-handle, right hand turns the side crank"))
-
-        # -- fasten.wrench: two pulls per fastener
-        ws = tools["prop.tool.wrench"]
-
-        def wrench(t, ztop=ztop):
-            F = fastener(5)
-            up = keys(t, [(0, 0.03), (0.35, 0.0), (0.85, 0.0), (0.95, 0.01), (1.1, 0.0), (1.6, 0.0), (2.0, 0.03)])
-            psi = keys(t, [(0, 0), (0.35, 0), (0.85, -38), (0.95, -38), (1.1, 0), (1.6, -38), (2.0, 0)])
-            R = Rz(-90 + psi)
-            M = place_on(ws, "tip", F + V(0, 0, up + 0.002), R)
-            g = pt(M, ws["grip"])
-            hands = {"R": {"p": g + V(0, 0, 0.012), "y": (1, -0.2, -0.6), "palm": (0, 0, -1), "curl": 0.8},
-                     "L": steady_L}
-            return dict(hands=hands, feet=rest_feet, look=tuple(F), prop=M)
-        clips.append(Clip("fasten.wrench." + hk, "fasten.wrench", 2.0, True, wrench, nominal=2.0, line=hk,
-                          prop="prop.tool.wrench", events=[(0.85, "wrench.pull"), (1.6, "wrench.pull")],
-                          notes="forged S-wrench: two pulls per fastener, left hand steadies the flywheel"))
-
-        # -- fasten.lockwire: twist wire on a drilled bolt head with side-cutting pliers
-        ps_ = tools["prop.tool.pliers"]
-
-        def lockwire(t, ztop=ztop):
-            F = fastener(12)
-            roll = 0.0
-            if 0.4 < t < 1.9:
-                roll = 65 * math.sin(2 * math.pi * (t - 0.4) / 0.75)
-            pull = keys(t, [(0, 0.04), (0.4, 0.0), (1.9, 0.0), (2.4, 0.04)])
-            R = Rz(-90) @ Ry(25) @ Rx(roll)
-            M = place_on(ps_, "tip", F + V(0, pull * 0.5, 0.02 + pull * 0.3), R)
-            g = pt(M, ps_["grip"])
-            hands = {"R": {"p": g + V(0, 0, 0.012), "y": tuple((Rz(-90) @ Ry(25) @ V(1, 0, 0).to_4d()).xyz * -0.2 + V(0.8, -0.3, -0.5)),
-                           "palm": (0, 0.2, -1), "curl": 0.85},
-                     "L": {"p": F + V(0.06, 0.02, 0.025), "y": (-0.6, -0.8, -0.5), "palm": (0.2, 0, -1), "curl": 0.75}}
-            return dict(hands=hands, feet=rest_feet, look=tuple(F), prop=M)
-        clips.append(Clip("fasten.lockwire." + hk, "fasten.lockwire", 2.4, True, lockwire, nominal=2.4, line=hk,
-                          prop="prop.tool.pliers", events=[(1.9, "wire.cut")],
-                          notes="lock-wiring a drilled bolt head (the operation itself is an inference, magneto_estimates.md sec.2)"))
-
-        # -- inspect.gauge: sweep the clamp-height gauge round the hub
-        gg = tools["prop.tool.gauge_clamp"]
-
-        def gauge(t, h=h, yl=yl):
-            up = keys(t, [(0, 0.03), (0.5, 0.0), (3.0, 0.0), (3.4, 0.03), (4.0, 0.03)])
-            psi = keys(t, [(0, 0), (0.5, 0), (3.0, 90), (3.4, 90), (4.0, 0)])
-            hub = V(0, yl, h + 0.045 + up)
-            M = place_on(gg, "centre", hub, Rz(90 + psi))
-            g = pt(M, gg["grip"])
-            foot = pt(M, V(7 * IN, 0, 0))
-            hands = {"R": {"p": g + V(0, 0, 0.01), "y": tuple((Rz(90 + psi) @ V(0, 1, 0).to_4d()).xyz * 0.0 + V(0.7, -0.7, -0.6)),
-                           "palm": (0, 0, -1), "curl": 0.7},
-                     "L": {"p": rim(-50), "y": (0.3, -1, -0.4), "palm": (0, 0, -1), "curl": 0.35}}
-            return dict(hands=hands, feet=rest_feet, look=tuple(foot), prop=M)
-        clips.append(Clip("inspect.gauge." + hk, "inspect.gauge", 4.0, True, gauge, nominal=4.0, line=hk,
-                          prop="prop.tool.gauge_clamp",
-                          notes="clamp-height gauge on the hub swept a quarter turn per cycle (gauge form is a guess); copper hammer not animated"))
-
-        # -- push.slide: push the flywheel to the next man (State A hand slide)
-        def push(t, yl=yl, h=h):
-            d = keys(t, [(0, 0.0), (0.2, 0.0), (0.85, 0.42), (1.2, 0.0)])
-            on = keys(t, [(0, 0.03), (0.2, 0.0), (0.85, 0.0), (1.0, 0.04), (1.2, 0.03)])
-            hands = {"L": {"p": rim(-70) + V(-d, 0, on), "y": (-0.5, -0.7, -0.5), "palm": (-0.6, 0, -0.8), "curl": 0.3},
-                     "R": {"p": rim(-20) + V(-d, 0, on), "y": (-0.3, -0.9, -0.5), "palm": (-0.5, 0, -0.8), "curl": 0.3}}
-            return dict(hands=hands, feet=rest_feet, pelvis=(-0.35 * d * 0.25, 0, 0), pelvis_rot=(-6 * d / 0.42, 0, 0),
-                        look=tuple(V(-0.4, yl, h)), twist=-8 * d / 0.42)
-        clips.append(Clip("push.slide." + hk, "push.slide", 1.2, False, push, nominal=1.2, line=hk,
-                          notes="State A: slide the flywheel along the rails to the next man (to the worker's right); the unit itself moves with the sim's push motion"))
-
-        # -- work.generic: both hands at work on the flywheel
-        def generic(t, h=h, yl=yl):
-            w = 2 * math.pi * t / 4.0
-            a = 25 + 20 * math.sin(w)
-            b = -25 + 20 * math.sin(w + 2.0)
-            hands = {"L": {"p": rim(-a, 0.01 + 0.015 * max(0, math.sin(3 * w))) + V(0, 0.05, 0), "y": (0.2, -1, -0.6),
-                           "palm": (0, 0, -1), "curl": 0.5},
-                     "R": {"p": rim(-b, 0.01 + 0.015 * max(0, math.sin(3 * w + 1.5))) + V(0, 0.05, 0), "y": (-0.2, -1, -0.6),
-                           "palm": (0, 0, -1), "curl": 0.5}}
-            return dict(hands=hands, feet=rest_feet, look=(0, yl, h), head_yaw_add=5 * math.sin(w))
-        clips.append(Clip("work.generic." + hk, "work.generic", 4.0, True, generic, nominal=4.0, line=hk,
-                          notes="fallback and hand-only work (aligning magnets, visual inspection)"))
-
     for hk, hc in ctx["heights"].items():
-        line_clips(hk, hc)
+        line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hips_hand, wipe_hand, blend_hand)
     return clips
+
+
+def source_point(hc, asset, prefer_dx=None):
+    """Character-frame grip point in a parts source of this line, and the spread of the offsets
+    over the stations that have one (for the report)."""
+    rows = hc["sources"].get(asset, [])
+    if not rows:
+        return None, None
+    dxs = sorted(r[1] for r in rows)
+    dx = dxs[len(dxs) // 2] if prefer_dx is None else prefer_dx
+    dy = rows[0][2]                   # plant north of the line centre = towards the man
+    z = rows[0][3] + FILL_TOP[asset] - DIG
+    return V(dx, -hc["so"] + dy, z), dict(asset=asset, stations=len(rows), dx_used=round(dx, 4),
+                                          dx_range=[round(dxs[0], 3), round(dxs[-1], 3)],
+                                          dy_from_line_centre=round(dy, 4), grip_z=round(z, 4))
+
+
+def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hips_hand, wipe_hand, blend_hand):
+    H = sk.H
+    F_ = FLYWHEEL
+    h, so = hc["h"], hc["so"]
+    yl = -so
+    tools = ctx["tools"]
+    fr = ctx["fw_r"]
+    scn = hc["scn"]
+
+    def feat(theta, r, top):
+        a = math.radians(theta)
+        return V(r * math.cos(a), yl - r * math.sin(a), h + top)
+
+    def bolt(theta, rise=0.0):
+        return feat(theta, F_["bolt_r"], F_["bolt_top"] + rise)
+
+    def screw(theta, rise=0.0):
+        return feat(theta, F_["screw_r"], F_["screw_top"] + rise)
+
+    def rim(theta, dz=0.0):
+        return feat(theta, F_["rim_r"], F_["face_top"] + PINCH + dz)
+
+    # line props in the plant frame: y of the layout = north; the man stands north of the line,
+    # so a prop north of the centre (dy > 0) is on his side: character y = -so + dy.
+    # The trough of State A hangs south of the line (dy < 0): character y = -so + dy, beyond the line.
+    if scn == "A":
+        trough, tinfo = source_point(hc, "prop.bin.trough", prefer_dx=0.0)
+        board, binfo = source_point(hc, "prop.board.magnets16")
+    else:
+        trough, tinfo = source_point(hc, "prop.bin.trough.short")
+        board, binfo = source_point(hc, "prop.board.magnets16")
+    hc["source_info"] = {"trough": tinfo, "board": binfo}
+    # the clip's own working stance: weight a little on the leading (left) foot
+    wf = work_feet
+
+    def steady(theta=300.0):
+        return {"p": tup(rim(theta)), "y": (0.25, -1, -0.45), "palm": (0, 0, -1), "curl": 0.35}
+
+    def C(label, p):
+        return (label, Vector(p))
+
+    # ---------------------------------------------------------------- wait (16 s)
+    def wait(t):
+        w = 2 * math.pi * t / 16.0
+        rail = {s: {"p": (cr.side_sign(s) * 0.17, yl + fr * 0.55, h + 0.03), "y": (0, -1, -0.45),
+                    "palm": (0, 0.2, -1), "curl": 0.25} for s in "LR"}
+        # 0-3.2 hands on the rail, glance up the line; 3.2-4.2 straighten; 4.2-8 hands on hips,
+        # watching for the next flywheel; 8.2-10.6 wipe the hands; 10.6-12.4 arms hang, look up;
+        # 12.4-16 back to the rail, eyes on the work place
+        on_rail = keys(t, [(0, 1), (3.2, 1), (4.2, 0), (12.4, 0), (13.6, 1), (16, 1)])
+        hips_u = keys(t, [(0, 0), (3.4, 0), (4.4, 1), (7.8, 1), (8.4, 0), (16, 0)])
+        wipe_u = keys(t, [(0, 0), (8.2, 0), (8.7, 1), (10.2, 1), (10.8, 0), (16, 0)])
+        stroke = 0.5 - 0.5 * math.cos(2 * math.pi * max(0.0, min(1.0, (t - 8.7) / 1.5)) * 2)
+        hands = {}
+        for s in "LR":
+            a = hang_hand(s, 0.01 * math.sin(w))
+            if hips_u > 0:
+                a = blend_hand(a, hips_hand(s), hips_u)
+            if wipe_u > 0:
+                a = blend_hand(a, wipe_hand(s, stroke if s == "L" else 1 - stroke), wipe_u)
+            hands[s] = blend_hand(a, rail[s], on_rail)
+        up_line = (2.2, yl, h + 0.15)   # clip frame: flow to his right, so the next flywheel comes from his left (+X)
+        work = (0.0, yl, h)
+        look = keys(t, [(0, work), (1.0, up_line), (2.6, up_line), (3.4, work), (4.6, up_line), (7.0, up_line),
+                        (8.4, (0, -0.4, 0.5 * H)), (10.4, (0, -0.4, 0.5 * H)), (11.2, (1.0, -4.0, 2.6)),
+                        (12.2, (3.0, -1.5, 1.6)), (13.6, work), (16, work)])
+        contacts = {s: C("near rail", rail[s]["p"]) for s in "LR"} if on_rail > 0.999 else {}
+        return dict(hands=hands, feet=wf, look=look, breath=0.8 * math.sin(4 * w), shift=0.018 * math.sin(w),
+                    contacts=contacts)
+    clips.append(Clip("wait." + hk, "wait", 16.0, True, wait, line=hk, flow=True, key_times=[1.5, 6.0, 9.5, 14.8],
+                      notes="blocked, starved or waiting for parts: hands on the rail, glances up the line, hands on hips, wipes his hands, looks up; flow-dependent so he looks upstream"))
+
+    # ------------------------------------------------- place.small_part (spools, clamps)
+    def small(t):
+        S = trough + V(0, 0.025, 0) if scn == "A" else trough   # A: the near compartment, just beyond the edge pipe
+        tgt = screw(258.5, F_["clamp_top"] - F_["screw_top"] + PINCH)     # top of the clamp seat at the screw
+        W0 = tgt + V(0.02, 0.02, 0.06)
+        if scn == "A":
+            # the trough hangs beyond the line under the heavy edge pipe: reach over the flywheel and the pipe
+            via = V(S.x + 0.02, yl - 0.24, h + 0.13)
+            ks = [(0, tup(W0)), (0.9, tup(via)), (1.35, tup(S + V(0, 0, 0.04))), (1.55, tup(S)), (1.75, tup(S)), (1.95, tup(S + V(0, 0, 0.05))),
+                  (2.35, tup(via)), (3.0, tup(tgt + V(0, 0, 0.04))), (3.3, tup(tgt)), (4.8, tup(tgt)), (6.0, tup(W0))]
+        else:
+            ks = [(0, tup(W0)), (1.15, tup(S + V(0, 0, 0.05))), (1.4, tup(S)), (1.6, tup(S)), (1.8, tup(S + V(0, 0, 0.05))),
+                  (3.0, tup(tgt + V(0, 0, 0.04))), (3.3, tup(tgt)), (4.8, tup(tgt)), (6.0, tup(W0))]
+        p = keys(t, ks)
+        curl = keys(t, [(0, 0.3), (1.2, 0.05), (1.55, 0.8), (3.2, 0.75), (3.4, 0.6), (4.8, 0.7), (5.4, 0.3), (6.0, 0.3)])
+        tw = 35 * math.sin(2 * math.pi * (t - 3.4) / 0.47) if 3.4 < t < 4.8 else 0.0
+        fing = Rz(tw) @ V(0.25, -0.6, -1).to_4d()
+        hands = {"R": {"p": p, "y": tup(fing.xyz), "palm": (0.3, 0.2, -1), "curl": curl}, "L": steady(300.0)}
+        look = keys(t, [(0, tup(tgt)), (0.8, tup(S)), (1.8, tup(S)), (2.6, tup(tgt)), (6.0, tup(tgt))])
+        vis = 1.55 <= t <= 3.3
+        contacts = {"L": C("flywheel rim (steady)", steady(300.0)["p"])}
+        if (1.55 <= t <= 1.75) if scn == "A" else (1.4 <= t <= 1.6):
+            contacts["R"] = C("parts trough", S)
+        if 3.3 <= t <= 4.8:
+            contacts["R"] = C("clamp seat at screw 258.5 deg", tgt)
+        if scn == "A":
+            # a half step in with the left foot and the knees given, as R001's men do over the low line
+            st = keys(t, [(0, 0), (0.4, 0), (1.0, 1), (2.0, 1), (2.7, 0), (6, 0)])
+            lift = 0.04 * math.sin(math.pi * min(1, max(0, (t - 0.4) / 0.6))) + 0.04 * math.sin(math.pi * min(1, max(0, (t - 2.0) / 0.7)))
+            ft = feet(offL=(0.03 * st, -0.17 * st), liftL=max(0.0, lift))
+            crouch = 0.07 * st
+            pel = (0.0, -0.06 * st, 0.0)
+        else:
+            st = keys(t, [(0, 0), (0.7, 0), (1.2, 1), (1.8, 1), (2.6, 0), (6, 0)])
+            ft, crouch, pel = wf, 0.11 * st, (0.0, -0.03 * st, 0.0)
+        return dict(hands=hands, feet=ft, look=look, prop_attach="R" if vis else None, prop_visible=vis,
+                    twist=keys(t, [(0, 0), (1.2, -6), (1.8, -6), (2.8, 0), (6, 0)]), contacts=contacts,
+                    shift=-0.012, crouch=crouch, pelvis=pel)
+    clips.append(Clip("place.small_part." + hk, "place.small_part", 6.0, True, small, line=hk, prop="part",
+                      events=[(3.3, "part.set")], key_times=[1.55, 3.3, 4.0],
+                      notes="spool or clamp: take one from the trough (State A: beyond the line, over the edge pipe; State B: on the worker-side ledge), set it at the screw circle and start the screw with the fingers"))
+
+    # ------------------------------------------------- place.small_part.magnet
+    tgt_m = feat(270.0, F_["magnet_r"], F_["magnet_top"] + PINCH)
+    if scn == "A":
+        # boards of magnets on the bench behind the man: turn round, take one, turn back, seat it
+        Bp = board
+
+        def magnet(t):
+            yaw = keys(t, [(0, 0), (0.25, 0), (1.15, 165), (2.0, 165), (2.9, 0), (5.2, 0)])
+            stp = keys(t, [(0, 0), (1.0, 0), (1.3, 1), (1.9, 1), (2.2, 0), (5.2, 0)])
+            yl_ = keys(t, [(0, 0), (0.25, 0), (0.6, 80), (1.15, 165), (2.0, 165), (2.5, 85), (2.9, 0), (5.2, 0)])
+            yr_ = keys(t, [(0, 0), (0.45, 0), (1.0, 90), (1.3, 165), (2.0, 165), (2.3, 165), (2.75, 70), (3.0, 0), (5.2, 0)])
+            liftL = 0.05 * math.sin(math.pi * min(1, max(0, (t - 0.25) / 0.9))) + 0.05 * math.sin(math.pi * min(1, max(0, (t - 2.0) / 0.9)))
+            liftR = 0.05 * math.sin(math.pi * min(1, max(0, (t - 0.45) / 0.85))) + 0.05 * math.sin(math.pi * min(1, max(0, (t - 2.3) / 0.7)))
+            ft = feet(stagger=0.0, yawL=yl_, yawR=yr_, liftL=max(0.0, liftL), liftR=max(0.0, liftR),
+                      offL=(0.0, 0.28 * stp), offR=(0.0, 0.20 * stp))
+            Rw = Rz(yaw)
+            home = tgt_m + V(0.03, 0.05, 0.07)
+            pick = Bp
+            # hand carried in front of his body while he turns (follows the pelvis yaw), then onto the targets
+            front = (Rw @ V(-0.14, -0.30, 0.0).to_4d()).xyz + V(0, 0.22 * stp, 0.58 * H)
+            p0 = Vector(keys(t, [(0, tup(home)), (1.3, tup(pick + V(0, 0, 0.05))), (1.5, tup(pick)), (1.65, tup(pick)),
+                                 (1.85, tup(pick + V(0, 0, 0.06))), (3.4, tup(tgt_m + V(0, 0, 0.05))),
+                                 (3.7, tup(tgt_m)), (4.6, tup(tgt_m)), (5.2, tup(home))]))
+            free = keys(t, [(0, 0), (0.3, 1), (1.05, 1), (1.4, 0), (1.9, 0), (2.2, 1), (2.9, 1), (3.3, 0), (5.2, 0)])
+            p = tup(p0.lerp(front, free))
+            fdir = (Rw @ V(0.1, -0.7, -1).to_4d()).xyz
+            hands = {"R": {"p": p, "y": tup(fdir), "palm": (0.2, 0.1, -1), "curl": keys(t, [(0, 0.3), (1.4, 0.1), (1.6, 0.8), (3.6, 0.8), (3.9, 0.3), (5.2, 0.3)])}}
+            lsteady = steady(305.0)
+            hold = keys(t, [(0, 1), (0.3, 0), (3.2, 0), (3.7, 1), (5.2, 1)])
+            lp = blend_hand(hang_hand("L"), {**lsteady, "p": tup(tgt_m + V(0.08, 0.0, 0.0))}, hold)
+            hands["L"] = lp
+            look = keys(t, [(0, tup(tgt_m)), (0.6, (-0.5, 0.5, 1.0)), (1.2, tup(pick)), (1.9, tup(pick)), (2.7, (0, yl, h)),
+                            (3.4, tup(tgt_m)), (5.2, tup(tgt_m))])
+            contacts = {}
+            if 1.5 <= t <= 1.65:
+                contacts["R"] = C("magnet board on the bench behind", pick)
+            if 3.7 <= t <= 4.6:
+                contacts["R"] = C("magnet seat at 270 deg", tgt_m)
+                contacts["L"] = C("magnet (second hand)", tgt_m + V(0.08, 0, 0))
+            vis = 1.55 <= t <= 3.7
+            return dict(hands=hands, feet=ft, look=look, pelvis_rot=(yaw * 0.95, 0, 0), twist=yaw * 0.05,
+                        pelvis=(0.0, 0.22 * stp, 0.0), crouch=0.03 * stp,
+                        prop_attach="R" if vis else None, prop_visible=vis, contacts=contacts)
+        clips.append(Clip("place.small_part.magnet." + hk, "place.small_part", 5.2, True, magnet, line=hk, prop="part",
+                          events=[(3.7, "part.set")], key_times=[1.55, 3.7, 4.2],
+                          notes="State A magnets: turn round to the board of magnets on the bench behind (layout bench + board), take a magnet, turn back and seat it with both hands"))
+    else:
+        Bp = board
+
+        def magnet(t):
+            home = tgt_m + V(0.05, 0.04, 0.07)
+            p = keys(t, [(0, tup(home)), (1.0, tup(Bp + V(0, 0, 0.05))), (1.2, tup(Bp)), (1.35, tup(Bp)), (1.55, tup(Bp + V(0, 0, 0.06))),
+                         (2.6, tup(tgt_m + V(0, 0, 0.05))), (2.9, tup(tgt_m)), (3.8, tup(tgt_m)), (4.5, tup(home))])
+            hands = {"L": {"p": p, "y": (-0.2, -0.7, -1), "palm": (-0.2, 0.1, -1),
+                           "curl": keys(t, [(0, 0.3), (1.1, 0.1), (1.3, 0.8), (2.8, 0.8), (3.1, 0.3), (4.5, 0.3)])}}
+            r_on = keys(t, [(0, 1), (0.5, 1), (1.2, 0), (2.4, 0), (2.9, 1), (4.5, 1)])
+            hands["R"] = blend_hand(hang_hand("R"), {"p": tup(tgt_m + V(-0.07, 0.0, 0.0)), "y": (-0.2, -1, -0.5),
+                                                      "palm": (0, 0, -1), "curl": 0.4}, r_on)
+            look = keys(t, [(0, tup(tgt_m)), (0.7, tup(Bp)), (1.6, tup(Bp)), (2.3, tup(tgt_m)), (4.5, tup(tgt_m))])
+            contacts = {}
+            if 1.2 <= t <= 1.35:
+                contacts["L"] = C("magnet board on the ledge", Bp)
+            if 2.9 <= t <= 3.8:
+                contacts["L"] = C("magnet seat at 270 deg", tgt_m)
+                contacts["R"] = C("magnet (second hand)", tgt_m + V(-0.07, 0, 0))
+            vis = 1.25 <= t <= 2.9
+            return dict(hands=hands, feet=feet(lead="L", stagger=0.08), look=look, prop_attach="L" if vis else None,
+                        prop_visible=vis, twist=keys(t, [(0, 0), (1.0, 10), (1.6, 10), (2.6, 0), (4.5, 0)]),
+                        shift=keys(t, [(0, 0), (1.0, 0.02), (1.6, 0.02), (2.6, 0), (4.5, 0)]), contacts=contacts,
+                        crouch=keys(t, [(0, 0), (0.9, 0.05), (1.5, 0.05), (2.3, 0), (4.5, 0)]))
+        clips.append(Clip("place.small_part.magnet." + hk, "place.small_part", 4.5, True, magnet, line=hk, prop="part",
+                          events=[(2.9, "part.set")], key_times=[1.25, 2.9, 3.4],
+                          notes="State B magnets: take a magnet from the board on the worker-side ledge at his left with the left hand, seat it with both hands"))
+
+    # ------------------------------------------------- place.heavy_part load / unload
+    def heavy(t, load):
+        fwt = ctx["fw_top"]
+        src = V(0.44, 0.06, 0.10 + 4 * fwt) if load else V(0.0, yl, h)
+        dst = V(0.0, yl, h) if load else V(-0.52, -0.06, 0.92)
+        yaw_src = 75.0 if load else 0.0
+        yaw_dst = 0.0 if load else -42.0
+        if load:
+            c = keys(t, [(0, tup(src)), (1.3, tup(src)), (2.5, (0.28, -0.32, max(0.84, h + 0.12))), (3.6, tup(dst + V(0, 0, 0.10))),
+                         (4.3, tup(dst)), (5.2, tup(dst))])
+            yaw = keys(t, [(0, 0), (0.8, yaw_src), (1.4, yaw_src), (3.2, 0), (5.2, 0)])
+            held = 1.0 <= t <= 4.35
+            rel = keys(t, [(0, 0.15), (0.95, 0.0), (4.35, 0.0), (5.0, 0.18), (5.2, 0.18)])
+            nb = keys(t, [(0, 1.0), (0.9, 0.0), (4.4, 0.0), (5.2, 1.0)])
+            cyaw = keys(t, [(0, yaw_src), (1.3, yaw_src), (3.4, yaw_dst), (5.2, yaw_dst)])
+        else:
+            c = keys(t, [(0, tup(src)), (0.9, tup(src)), (1.5, tup(src + V(0, 0, 0.10))), (2.4, (-0.30, -0.30, max(0.95, h + 0.12))),
+                         (3.6, tup(dst + V(0, 0, 0.06))), (4.1, tup(dst)), (5.0, tup(dst))])
+            yaw = keys(t, [(0, 0), (1.4, 0), (3.2, yaw_dst), (4.3, yaw_dst), (5.0, 0)])
+            held = 0.75 <= t <= 4.15
+            rel = keys(t, [(0, 0.18), (0.7, 0.0), (4.15, 0.0), (4.8, 0.18), (5.0, 0.18)])
+            nb = keys(t, [(0, 1.0), (0.7, 0.0), (4.15, 0.0), (5.0, 1.0)])
+            cyaw = keys(t, [(0, 0), (1.5, 0), (3.6, yaw_dst), (5.0, yaw_dst)])
+        Rw = Rz(cyaw)
+        cen = V(*c)
+        hands = {}
+        contacts = {}
+        for s in "LR":
+            sg = cr.side_sign(s)
+            lat = (Rw @ V(sg, 0, 0).to_4d()).xyz
+            fwd = (Rw @ V(0, -1, 0).to_4d()).xyz
+            grip = cen + V(0, 0, fwt * 0.5) + lat * (fr + 0.005) + fwd * 0.02
+            p = grip + lat * rel + V(0, 0, rel * 0.6)
+            p = p.lerp(V(sg * 0.17, yl + fr * 0.55, h + 0.03), nb)
+            hands[s] = {"p": p, "y": tup(-lat * 0.4 + V(0, 0, -1)), "palm": tup(-lat), "curl": 0.85 if rel < 0.02 else 0.3,
+                        "pole": (sg * 0.6, 0.4, -0.5)}
+            if held and rel < 0.001:
+                contacts[s] = C("flywheel rim (held)", grip)
+        return dict(hands=hands, feet=rest_feet, pelvis=(0, 0, 0), pelvis_rot=(yaw * 0.55, 0, 0), twist=yaw * 0.45,
+                    look=tup(cen), prop=(T(cen) @ Rz(cyaw)) if held else None, prop_visible=held, contacts=contacts,
+                    crouch=keys(t, [(0, 0), (0.9, 0.20), (1.4, 0.20), (2.4, 0.0), (5.2, 0)]) if load else 0.0)
+    clips.append(Clip("place.heavy_part.load." + hk, "place.heavy_part", 5.2, False, lambda t: heavy(t, True),
+                      line=hk, prop="unit", flow=True, key_times=[1.3, 4.3],
+                      notes="lift a flywheel (35 lb) from a stock skid at the worker's upstream side onto the rails; prop = unit while held"))
+    clips.append(Clip("place.heavy_part.unload." + hk, "place.heavy_part", 5.0, False, lambda t: heavy(t, False),
+                      line=hk, prop="unit", flow=True, key_times=[0.9, 4.1],
+                      notes="lift the finished flywheel magneto (about 47 lb) off the rails into a rack at the worker's downstream side"))
+
+    # ------------------------------------------------- run-down tools: two fasteners per cycle
+    def rundown(tool, kind, theta1, theta2, Tseat, Tturn, Tmove):
+        """Tool tip on fastener 1, crank, lift and move to fastener 2, crank, back. kind bolt|screw."""
+        fpos = bolt if kind == "bolt" else screw
+        Tf = Tseat + Tturn + Tmove
+        sockets = tools[tool]
+
+        def fn(t):
+            k = 0 if t < Tf else 1
+            tl = t - k * Tf
+            th_a, th_b = (theta1, theta2) if k == 0 else (theta2, theta1)
+            prog = max(0.0, min(1.0, (tl - Tseat) / Tturn))
+            F = fpos(th_a, F_["rise"] * (1 - prog))
+            Fn = fpos(th_b, F_["rise"])
+            up = keys(tl, [(0, 0.03), (Tseat, 0.0), (Tseat + Tturn, 0.0), (Tf, 0.03)])
+            mv = smooth((tl - Tseat - Tturn) / Tmove) if tl > Tseat + Tturn else 0.0
+            at = F.lerp(Fn, mv) + V(0, 0, up)
+            seated = Tseat <= tl <= Tseat + Tturn
+            if tool == "prop.tool.brace":
+                turns = 8.0
+                phi = -360.0 * turns * prog
+                M = place_on(sockets, "tip", at, Rz(phi + 90))
+                head = pt(M, sockets["grip_head"])
+                crank = pt(M, sockets["grip_crank"])
+                hands = {"L": {"p": head, "y": (0.1, -1, -0.4), "palm": (0, 0, -1), "curl": 0.55},
+                         "R": {"p": crank, "y": tup(V(0.25, -1, 0) - (crank - at).normalized() * 0.3), "z": (0, 0, 1),
+                               "curl": 0.85, "pole": (-0.9, 0.5, -0.3)}}
+            else:
+                turns = 3.0
+                phi = -360.0 * turns * prog
+                M = place_on(sockets, "tip", at, Rz(90))
+                gc = sockets["grip_crank"]
+                shaft = V(0, gc.y, gc.z)
+                loc = shaft + (Matrix.Rotation(math.radians(phi), 3, "Y") @ (gc - shaft))
+                crank = pt(M, loc)
+                head = pt(M, sockets["grip_head"])
+                hands = {"L": {"p": head, "y": (-1, -0.2, -0.5), "palm": (0, 0, -1), "curl": 0.7},
+                         "R": {"p": crank, "y": (0.6, -0.8, -0.2), "palm": (0.2, 0, -1), "curl": 0.85,
+                               "pole": (-0.9, 0.6, -0.3)}}
+            contacts = {"L": C("tool head grip", head), "R": C("tool crank grip", crank)}
+            if seated:
+                contacts["tip"] = C("%s head at %.1f deg (tool tip)" % (kind, th_a), F)
+            return dict(hands=hands, feet=work_feet, look=tup(F), prop=M, contacts=contacts,
+                        pelvis=(0.006 * math.sin(math.radians(phi)), 0, 0), twist=2.0 * math.cos(math.radians(phi)),
+                        shift=0.01 * math.sin(2 * math.pi * t / (2 * Tf)))
+        return fn, 2 * Tf
+
+    short = {"prop.tool.brace": "brace", "prop.tool.geared_driver": "geared_driver"}
+    for tool, (Tseat, Tturn, Tmove) in (("prop.tool.brace", (0.6, 4.6, 0.8)), ("prop.tool.geared_driver", (0.45, 1.65, 0.5))):
+        for kind, (a1, a2) in (("bolt", (270.0, 247.5)), ("screw", (258.5, 281.0))):
+            fn, dur = rundown(tool, kind, a1, a2, Tseat, Tturn, Tmove)
+            nm = "fasten.%s.%s.%s" % (short[tool], kind, hk)
+            clips.append(Clip(nm, "fasten." + short[tool], dur, True, fn, line=hk, prop=tool,
+                              events=[(Tseat, "tool.on"), (Tseat + Tturn, "fastener.seated"),
+                                      (dur / 2 + Tseat, "tool.on"), (dur / 2 + Tseat + Tturn, "fastener.seated")],
+                              key_times=[Tseat + 0.3, Tseat + Tturn * 0.5, dur / 2 + Tseat + Tturn * 0.5],
+                              notes="%s on two %s per cycle (%s at %.1f and %.1f deg): tip on the head, the head sinks as it is run down"
+                                    % (short[tool].replace("_", " "), "magnet bolts" if kind == "bolt" else "clamp screws",
+                                       "r 4.05 in" if kind == "bolt" else "r 7.0 in", a1, a2)))
+
+    # ------------------------------------------------- fasten.wrench: final pulls on a bolt
+    ws = tools["prop.tool.wrench"]
+
+    def wrench(t):
+        F = bolt(270.0)
+        up = keys(t, [(0, 0.03), (0.35, 0.0), (0.85, 0.0), (0.95, 0.01), (1.1, 0.0), (1.6, 0.0), (2.0, 0.03)])
+        psi = keys(t, [(0, 0), (0.35, 0), (0.85, -38), (0.95, -38), (1.1, 0), (1.6, -38), (2.0, 0)])
+        M = place_on(ws, "tip", F + V(0, 0, up - 0.006), Rz(-90 + psi))
+        g = pt(M, ws["grip"])
+        hands = {"R": {"p": g, "y": (1, -0.2, -0.6), "palm": (0, 0, -1), "curl": 0.8}, "L": steady(300.0)}
+        contacts = {"R": C("wrench grip", g), "L": C("flywheel rim (steady)", steady(300.0)["p"])}
+        return dict(hands=hands, feet=work_feet, look=tup(F), prop=M, contacts=contacts)
+    clips.append(Clip("fasten.wrench." + hk, "fasten.wrench", 2.0, True, wrench, line=hk, prop="prop.tool.wrench",
+                      events=[(0.85, "wrench.pull"), (1.6, "wrench.pull")], key_times=[0.6, 0.85],
+                      notes="S-wrench on the magnet bolt at 270 deg: two pulls, left hand steadies the flywheel"))
+
+    # ------------------------------------------------- fasten.lockwire (dropped from the model, D009 a)
+    ps_ = tools["prop.tool.pliers"]
+
+    def lockwire(t):
+        F = bolt(270.0)
+        roll = 65 * math.sin(2 * math.pi * (t - 0.4) / 0.75) if 0.4 < t < 1.9 else 0.0
+        pull = keys(t, [(0, 0.04), (0.4, 0.0), (1.9, 0.0), (2.4, 0.04)])
+        R = Rz(-90) @ Ry(25) @ Rx(roll)
+        M = place_on(ps_, "tip", F + V(0, pull * 0.5, 0.01 + pull * 0.3), R)
+        g = pt(M, ps_["grip"])
+        hands = {"R": {"p": g, "y": (0.8, -0.3, -0.5), "palm": (0, 0.2, -1), "curl": 0.85},
+                 "L": {"p": F + V(0.06, 0.02, 0.02), "y": (-0.6, -0.8, -0.5), "palm": (0.2, 0, -1), "curl": 0.75}}
+        return dict(hands=hands, feet=work_feet, look=tup(F), prop=M, contacts={"R": C("pliers grip", g)})
+    clips.append(Clip("fasten.lockwire." + hk, "fasten.lockwire", 2.4, True, lockwire, line=hk, prop="prop.tool.pliers",
+                      events=[(1.9, "wire.cut")], key_times=[1.0],
+                      notes="lock-wiring a bolt head (operation dropped from the scored model, D009 a; kept for sensitivity scenarios)"))
+
+    # ------------------------------------------------- inspect.gauge
+    gg = tools["prop.tool.gauge_clamp"]
+
+    def gauge(t):
+        up = keys(t, [(0, 0.03), (0.5, 0.0), (3.0, 0.0), (3.4, 0.03), (4.0, 0.03)])
+        psi = keys(t, [(0, 0), (0.5, 0), (3.0, 90), (3.4, 90), (4.0, 0)])
+        hub = V(0, yl, h + F_["face_top"] + up)
+        M = place_on(gg, "centre", hub, Rz(90 + psi))
+        g = pt(M, gg["grip"])
+        hands = {"R": {"p": g, "y": (0.7, -0.7, -0.6), "palm": (0, 0, -1), "curl": 0.7},
+                 "L": {"p": tup(rim(310)), "y": (0.3, -1, -0.4), "palm": (0, 0, -1), "curl": 0.35}}
+        return dict(hands=hands, feet=work_feet, look=tup(hub), prop=M, contacts={"R": C("gauge grip", g), "L": C("flywheel rim", rim(310))})
+    clips.append(Clip("inspect.gauge." + hk, "inspect.gauge", 4.0, True, gauge, line=hk, prop="prop.tool.gauge_clamp", key_times=[1.5],
+                      notes="clamp-height gauge on the hub swept a quarter turn (operation dropped from the scored model, D009 b)"))
+
+    # ------------------------------------------------- push.slide (State A hand slide)
+    def push(t):
+        d = keys(t, [(0, 0.0), (0.2, 0.0), (0.85, 0.30), (1.2, 0.0)])
+        on = keys(t, [(0, 0.03), (0.2, 0.0), (0.85, 0.0), (1.0, 0.04), (1.2, 0.03)])
+        pL, pR = rim(250) + V(-d, 0, on), rim(210) + V(-d, 0, on)
+        hands = {"L": {"p": pL, "y": (-0.5, -0.7, -0.5), "palm": (-0.6, 0, -0.8), "curl": 0.3},
+                 "R": {"p": pR, "y": (-0.3, -0.9, -0.5), "palm": (-0.5, 0, -0.8), "curl": 0.3}}
+        contacts = {"L": C("flywheel rim (moving with it)", pL), "R": C("flywheel rim (moving with it)", pR)} if on < 0.001 else {}
+        return dict(hands=hands, feet=work_feet, pelvis=(-0.4 * d, -0.05 * d / 0.3, 0), pelvis_rot=(-6 * d / 0.3, 0, 0),
+                    look=tup(V(-0.4, yl, h)), twist=-8 * d / 0.3, contacts=contacts, shift=-0.05 * d / 0.3, crouch=0.04 * d / 0.3)
+    clips.append(Clip("push.slide." + hk, "push.slide", 1.2, False, push, line=hk, flow=True, key_times=[0.5],
+                      notes="State A: slide the flywheel along the rails to the next man (downstream); the unit moves with the sim's push"))
+
+    # ------------------------------------------------- work.generic
+    def generic(t):
+        w = 2 * math.pi * t / 4.0
+        a = 255 + 18 * math.sin(w)
+        b = 285 + 18 * math.sin(w + 2.0)
+        pL = rim(b, 0.012 * max(0, math.sin(3 * w)))
+        pR = rim(a, 0.012 * max(0, math.sin(3 * w + 1.5)))
+        hands = {"L": {"p": pL, "y": (0.2, -1, -0.6), "palm": (0, 0, -1), "curl": 0.5},
+                 "R": {"p": pR, "y": (-0.2, -1, -0.6), "palm": (0, 0, -1), "curl": 0.5}}
+        return dict(hands=hands, feet=work_feet, look=(0, yl, h), head_yaw_add=5 * math.sin(w),
+                    contacts={"L": C("flywheel face", rim(b)), "R": C("flywheel face", rim(a))} if math.sin(3 * w) <= 0 and math.sin(3 * w + 1.5) <= 0 else {})
+    clips.append(Clip("work.generic." + hk, "work.generic", 4.0, True, generic, line=hk, key_times=[],
+                      notes="fallback and hand-only work (aligning magnets, visual inspection): both hands on the flywheel"))

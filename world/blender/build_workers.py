@@ -64,13 +64,17 @@ def main():
     only = argv[argv.index("--only") + 1] if "--only" in argv else None
     os.makedirs(os.path.join(OUT, "vat"), exist_ok=True)
     ctx = cc.build_context()
+    cc.make_clips(cr.Skeleton(cr.BODY_TYPES["b1"]), ctx)   # fills ctx heights[*].source_info
     style = cs.default_style()
     meta = {"schema": "char-anim/0.1", "generator": GEN, "fpsNear": FPS_NEAR, "fpsFar": FPS_FAR,
             "frame": "glTF: metres, +Y up, the worker faces +Z, his right hand is -X; line centre at "
                      "z = +standOff in front of him, material flows to his right (-X)",
             "joints": cr.BONE_ORDER, "regions": cr.REGIONS, "pieces": cr.PIECES,
+            "standOffDefinition": cc.__doc__.split("Stand-off (definition proposed for docs/interfaces/world_scene.md): ")[1]
+                                     .split("\n\n")[0].replace("\n", " "),
             "lineHeights": {k: {"rail_m": round(v["h"], 4), "standOff_m": round(v["so"], 4), "param": v["param"],
-                                "standOffFrom": v["layout"]} for k, v in ctx["heights"].items()},
+                                "standOffFrom": v["layout"], "partsSources": v.get("source_info")}
+                            for k, v in ctx["heights"].items()},
             "clips": {}, "bodies": {}}
     entries = []
     for bid in cs.BODY_IDS:
@@ -94,7 +98,7 @@ def main():
                     "propVisible": cb.prop_ranges(ts, vis) if c.prop else [],
                     "rootSpeed_mps": round(c.root_speed, 4), "events": [[round(t, 3), e] for t, e in c.events],
                     "maxTrunkFlex_deg_b1": round(float(max(lean)), 1),
-                    "flowDependent": c.set in ("push.slide", "place.heavy_part"), "notes": c.notes}
+                    "flowDependent": bool(c.flow), "notes": c.notes}
             fts, fposes, _, _ = cb.sample(sk, solver, c, FPS_FAR)
             far_baked.append((c, fts, fposes))
         aid = "char.worker." + bid

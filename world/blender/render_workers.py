@@ -115,13 +115,35 @@ def sheet_lods():
     rr.save_rgb(rr.sheet(tiles, 3), os.path.join(OUT, "lods.png"))
 
 
+PREVIEW_STATION = {("h27", "magnet"): "magneto.A.st02", ("h27", None): "magneto.A.st13",
+                   ("h35", "magnet"): "magneto.B.s01", ("h35", None): "magneto.B.s07"}
+
+
+def layout_props(hk, station, radius=2.2, place=Matrix.Identity(4)):
+    """Import the layout props (bays, troughs, boards, bench) round one station, in the character
+    frame of a man standing at that station (plant X -> x, plant Y north -> +y behind him)."""
+    scn = ctx["heights"][hk]["scn"]
+    so = ctx["heights"][hk]["so"]
+    st, yc, lay = cc.station_frames(scn)
+    xs = st[station]
+    for p in lay["props"]:
+        X, Y, Z = p["at"]["X"], p["at"].get("Y"), p["at"].get("Z", 0.0)
+        if abs(X - xs) * cc.FT > radius or abs(Y - yc) * cc.FT > 2.5:
+            continue
+        if not p["asset"].startswith(("mach.magneto", "prop.bin", "prop.board", "prop.bench")):
+            continue
+        M = place @ Matrix.Translation(((X - xs) * cc.FT, (Y - yc) * cc.FT - so, Z * cc.FT)) @ \
+            Matrix.Rotation(math.radians(p.get("rotZ", 0.0)), 4, "Z")
+        rr.import_asset(p["asset"], M, name=p["id"])
+
+
 def scene_props(c, P, vis_i, so_h=None):
     if c.line:
         hc = ctx["heights"][c.line]
-        M = Matrix.Translation((0, -hc["so"], 0)) @ Matrix.Rotation(math.pi, 4, "Z")
-        rr.import_asset(BAY[c.line], M)
+        layout_props(c.line, PREVIEW_STATION[(c.line, "magnet" if "magnet" in c.name else None)])
         if c.prop != "unit" and c.set != "push.slide":
-            rr.import_asset("part.flywheel.magnets16", Matrix.Translation((0, -hc["so"], hc["h"])))
+            rr.import_asset("part.flywheel.clamps16" if "screw" in c.name else "part.flywheel.magnets16",
+                            Matrix.Translation((0, -hc["so"], hc["h"])))
     if not vis_i or not c.prop:
         return
     if c.prop == "unit":
@@ -145,7 +167,7 @@ def sheet_clips(names, fname):
             rr.reset()
             rr.add_worker("w", arr, sk, poses[i], styled(st, "b1"))
             scene_props(c, poses[i], vis[i])
-            img = tile((380, 500), (1.7, -2.3, 1.55), (0.0, -0.2, 0.9))
+            img = tile((380, 500), (2.0, -2.0, 1.45), (0.0, -0.25, 0.85))
             tiles.append(rr.label(img, "%s %.1fS" % (nm, ts[i]), scale=1))
     rr.save_rgb(rr.sheet(tiles, 6), os.path.join(OUT, fname))
 
@@ -213,9 +235,10 @@ def main():
     if run("clips"):
         sheet_clips(["idle.stand", "walk.loop", "carry.loop"], "clips_common.png")
         for hk in ("h27", "h35"):
-            names = [n for n in ("wait", "place.small_part", "place.heavy_part.load", "place.heavy_part.unload",
-                                 "fasten.brace", "fasten.geared_driver", "fasten.wrench", "fasten.lockwire",
-                                 "inspect.gauge", "push.slide", "work.generic")]
+            names = [n for n in ("wait", "place.small_part", "place.small_part.magnet", "place.heavy_part.load",
+                                 "place.heavy_part.unload", "fasten.brace.bolt", "fasten.brace.screw",
+                                 "fasten.geared_driver.bolt", "fasten.geared_driver.screw", "fasten.wrench",
+                                 "push.slide", "work.generic")]
             sheet_clips(["%s.%s" % (n, hk) for n in names], "clips_%s.png" % hk)
     if run("pair"):
         sheet_pair()
