@@ -65,6 +65,12 @@ Conventions
   Confidence: position medium, direction low.
 - **Use:** people (clothing, posture, density), props (bins, flywheels), line geometry; the
   best single high-resolution interior image in the set. **Quality 5.**
+- **Room (added 2026-12-09, `docs/research/magneto_location.md`):** one-storey steel-framed
+  machine shop, motor-assembling department (south-east block of the Feb 1914 plan),
+  confidence medium. Evidence: slender steel columns with knee braces, low girders (about
+  10 ft, estimate) with a painted sectional "X" mark, dense shafting, pendant dome lamps at
+  about 8 ft, wooden plank floor; no concrete or mushroom columns. The overhead plane is the
+  roof seen from the side away from the glazing, not a ceiling of a floor above.
 
 ### R002 S001 leaf 132, p.109: "West End of Flywheel-Magneto Assembling Line"
 - **File:** `photos/S001_leaf132_magneto-line-west-end.jpg` (photo inset at right of page).
@@ -81,6 +87,8 @@ Conventions
   background). Confidence: medium (direction inferred from the caption: the camera is at the
   west end).
 - **Use:** line-end hardware, people. **Quality 2.**
+- **Room (added 2026-12-09):** same room and line as R001 (the caption says this is the first
+  line with its 1913 pipe stands still in place), one-storey machine shop; confidence medium.
 
 ### R003 S001 leaf 133 (upper), p.110: "Middle of Flywheel-Magneto Assembling Line"
 - **File:** `photos/S001_leaf133_magneto-line-middle-and-east-end.jpg` (upper photo).
@@ -94,6 +102,8 @@ Conventions
   lens about 1.5 m, tilt about 5 deg down, HFOV about 55 deg. Flash from the camera position.
   Compass unknown (line runs E-W). Confidence: medium.
 - **Use:** people count and spacing (operator pitch), clothing. **Quality 2.**
+- **Room (added 2026-12-09):** same room as R001/R002 (one-storey machine shop); overhead not
+  readable, sheets hung above the far side. Confidence medium.
 
 ### R004 S001 leaf 133 (lower), p.110: "Eastern End of Flywheel-Magneto Assembling Line, Showing Part of Chain Drive"
 - **File:** same as R003 (lower photo).
@@ -106,6 +116,9 @@ Conventions
   1.6 m; HFOV about 55 deg. Mixed light, mostly flash. Confidence: medium (direction from the
   caption).
 - **Use:** drive-end geometry, column positions, flywheel racks. **Quality 2.**
+- **Room (added 2026-12-09):** same room as R001 (one-storey machine shop): thin round pipe
+  columns, a flat-looking grid of light-painted girders and purlins with pendant lamps, no
+  concrete. Confidence medium.
 
 ### R005 S001 leaf 42, p.21: "Girl Workers Making Fields for Fly-Wheel Magnetos"
 - **File:** `photos/S001_leaf042_magneto-field-women.jpg`.
@@ -137,6 +150,41 @@ Conventions
 - **Camera:** both views looking up at about 20-30 deg tilt from floor level (lens about 1.3 m),
   HFOV about 45 deg (portrait). Daylight from the roof glazing. Confidence: low for position.
 - **Use:** conveyor/chute geometry, roof structure of the assembly hall. **Quality 2.**
+- **Room (added 2026-12-09):** one-storey machine shop, "motor-assembling floor" (S001
+  pp.282-284), combined transmission-and-magneto line of mid/late 1914 (post-B); the glazed
+  planes are the sawtooth glazing seen from below. Confidence medium-high. Position on the
+  plan unresolved (S001 "south of the two motor-assembling lines" vs the Feb 1914 plan).
+
+### R108 S001 leaf 40, p.19: "Assembling the Flywheel Magneto. A Characteristic Example of Team Work" (added 2026-12-09)
+- **File:** page image only, `docs/reference/S001/raw/fordmethodsandf00faurgoog.pdf` page 40
+  (embedded image 970 x 1452; photo about 710 x 560 px). Intern copy
+  `intern_2026-12-08/raw/zip1/FordMethods_requested_pages/FordMethods_IAleaf0039_p019.jpg`.
+- **Caption:** "The work is moving toward the back of the picture, approaching completion by
+  successive operations as it passes from team to team."
+- **Date:** undated; the low line with parts bins under the rail and stooping men matches R001,
+  so **1913 hardware (State A)**, photographed before spring 1914.
+- **Rights:** S001 (1915), PD-ship.
+- **Shows:** about 6-8 men on the far side of the low two-rail line, flywheels face up, a long
+  parts trough on the near side; overhead, steel lattice members and **sloping roof glazing**
+  directly above the line; a row of lamps; a large dark hanging behind the men.
+- **Camera:** near side of the line, lens about 1.6 m, looking along it, tilt about 10 deg down,
+  HFOV about 55 deg; flash plus roof daylight. Compass unknown. Confidence low-medium.
+- **Room:** one-storey machine shop with sawtooth glazing (same line as R001 seen toward the
+  glazed faces). Confidence medium.
+- **Use:** proves roof glazing over the 1913 line; people, bins. **Quality 2.**
+
+### R109 S001 leaf 307, p.284: "Brake-Band Chute" (added 2026-12-09)
+- **File:** page image only, S001 PDF page 307.
+- **Caption:** "3,000 bands used per 8-hour day. Saving of $5.00 over former hand truck
+  delivery. Installed, August, 1914. Transmission and magneto assembly chutes are seen at middle
+  right." Text p.283: "an illustration from the motor-assembling floor".
+- **Date:** August 1914, **post-B**.
+- **Rights:** PD-ship.
+- **Shows:** a sheet-metal chute descending from the roof structure, glazed roof on light steel
+  purlins and rafters over the whole upper frame, barrels and boxes of parts, blurred workers.
+- **Camera:** floor level, tilted up about 20-30 deg, HFOV about 45 deg (portrait). Daylight.
+- **Room:** one-storey machine shop, motor-assembling floor. Confidence medium-high.
+- **Use:** roof structure and glazing of the motor-assembly area seen from below. **Quality 2.**
 
 ---
 
@@ -458,6 +506,10 @@ rope-hauled chassis assembly was found in a public-domain source (see Gaps), exc
 - **Use:** State A matched-camera reference (stationary stands, column and window geometry,
   floor wear, build-up of chassis along the line), prop shapes for the horses. **Quality 2**
   (very dark, low-contrast halftone, but sufficient for layout and props).
+- **Room (added 2026-12-09):** reinforced-concrete multi-storey building, ground floor; most
+  probably the John R building (Factory H) chassis floor, Building A ground floor possible;
+  not the one-storey machine shop (mushroom capitals, side window wall, flat ceiling).
+  Confidence medium.
 
 ## C. Motor and transmission assembly (slice 3)
 
@@ -973,6 +1025,11 @@ thirty miniature views of branch factories (other cities); p.41 Ford logo.
   Few people.
 - **Camera:** about 1.7 m, level, HFOV about 60 deg. Daylight from the far side.
 - **Use:** machine-shop interior, ceiling height, floor. **Quality 3.**
+- **Room (added 2026-12-09):** one-storey steel-framed machine shop (Automatic Screw Machines
+  stood there on the Feb 1914 plan): the same column-with-knee-brace and low-girder type as
+  R001. The "flat ceiling" is the sawtooth roof seen from the non-glazed side; glazing shows as
+  bright bands at upper left. Used for the height estimate in `magneto_location.md` §2.2.
+  Confidence medium.
 
 ### R071 S147 p.11 (lower): "Overhead Monorail System"
 - **File:** `..._pp10-11.jpg`, right page, lower photograph.

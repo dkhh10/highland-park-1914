@@ -260,3 +260,30 @@ Format: id, date, decision, options considered, evidence, who decided.
   (wire); S001 photos against the absence of any text on sides. Consequences: new
   calibration CAL-03 and round 03; scenario, test and visual-stage data follow the new
   operation ids.
+
+- **D010 (2026-12-09, chief architect): the magneto result is accepted with its miss
+  recorded; both-sides working goes back to a sensitivity; chassis worker parameters are
+  fixed now.** Evidence: `docs/qa/round-03.md` with the critic's notes N1 to N10, and
+  `docs/qa/calibration-03.md`. (a) Round 03 passes checks 1, 3 and 7 by the thresholds
+  (82.2, 100, 100; overall 47.0), but the check-1 pass is weak and is reported as such:
+  CAL-03 sits on all three bounds like CAL-02 (not converged); at neutral pace the fit
+  would fail; the three March 1914 scores of 100 only reflect the estimated 18 in pitch,
+  whose chain cap happens to lie 0.2 % from that target; with that pitch State B can
+  never reach its sourced output; States A and B pull pace in opposite directions.
+  (b) D009 (d) is withdrawn as the scored baseline. The critic rated it "motivated
+  (mild)": the blind Phase 0 reading of the same photos already said "probably both
+  sides" and chose not to model it, and no new source arrived. The scored baseline
+  returns to one-sided working in 1914; both-sides is reported next to it every round as
+  a declared sensitivity. It can become the baseline only after the July 1914 Engineering
+  Magazine photographs (S106, seq 581 to 583) have been measured under a protocol
+  committed before the images are opened; the same protocol covers pitch, carriers and
+  tools. The other D009 changes stand (rated sound or defensible). This lowers the next
+  round's check-1 score; that is the honest number. (c) No further input research or
+  model change is made to chase the State B figure (guardrail 1). The pitch estimate is
+  not revised without the photographs. (d) Chassis line (slice 2, D003 d): no fitted
+  value is carried over. Worker pace is 1.0; spread and allowance must come from an
+  outside published source chosen and committed before the first chassis run, or be
+  zero with that stated. (e) Two older output phrases found in parameter text are
+  removed and added to the leakage patterns. Sources in tension: S001 photos pp.109-110
+  (sides) against the absence of any text; S001's sourced State B output against pitch
+  and chain speed (estimate and S001).
