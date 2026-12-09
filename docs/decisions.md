@@ -381,3 +381,26 @@ Format: id, date, decision, options considered, evidence, who decided.
   touch the "thin layer" rule for simulation: nothing is claimed to be simulated that
   is not.
 - **Order.** After QA round 05, before slice 2.
+
+## D015 (2026-12-09): 1913 magneto layout review (blind to scores)
+
+- **Question.** The character builder found 22 in between men at or below shoulder
+  width and suspected the men stand on the wrong side of the rail.
+- **Evidence** (`docs/research/magneto_A_layout_review.md`; historian did not see
+  scores or targets). R001 and R108: no man on the trough (camera) side, about 9 to 10
+  on the far side; flywheels touch on the slide; about 1.4 wheel pitches per man, that
+  is 22 to 23 in on a 16 in wheel (25 in on an 18 in wheel); men fit by standing
+  staggered in depth and turned, outlines overlapping; trough centre 0.33 to 0.45 m
+  from the line axis, not 0.55 m; troughs visible only in the first three bays of R001
+  but along at least three bays in R108 (open).
+- **Ruling.** Spacing stays 22 in and the sides stay as they are; the lead's suspicion
+  reported to the owner earlier the same day is withdrawn. `side_of_line` confidence is
+  raised to medium with S107 added; the bin-layout note gains the trough position. The
+  spacing is to be expressed as 1.4 x the minimum pitch so that the 18 in sensitivity
+  moves it consistently. No simulation behaviour changes (spacing value unchanged), so
+  no recalibration. World work: trough centre to 0.33-0.45 m, men staggered in depth
+  and turned by station (crowd and frontend), pipe-leg bays about 3.5 to 4.7 ft
+  (machinery, low-medium confidence).
+- **Correction of wording.** State A (September 1913) is the hand-pushed sliding line
+  with 29 men, not stationary assembly; one man building a whole magneto ended before
+  the line (S001 p.112). The lead's brief to the historian used "stationary" wrongly.
