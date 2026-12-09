@@ -1,0 +1,28 @@
+{
+  "photo": "R006",
+  "state": "B",
+  "position": {
+    "X": 560,
+    "Y": 111,
+    "Z": 4.3
+  },
+  "target": {
+    "X": 599.8,
+    "Y": 114.5,
+    "Z": 25.6
+  },
+  "hfov_deg": 45,
+  "focalLength_mm_35eq": 43.5,
+  "sensorAspect": 0.576,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "photoFile": "docs/reference/photos/S001_leaf308_transmission-magneto-line-chutes.jpg",
+  "photoCrop": [
+    122,
+    212,
+    326,
+    566
+  ],
+  "renderWidth": 700,
+  "notes": "New 2026-12-09. Photo index R006 upper (S001 p.285, combined transmission-and-magneto line with chain elevator, mid/late 1914, post-B). Position unknown (conflict C1 in plant.json gaps): placed in the motor-assembly area of the south-east block, looking east (towards the glazed faces, which the photo shows) and up about 28°, lens about 1.3 m, HFOV about 45° portrait. Compares only the roof type; the elevator and chutes are not modelled. State tag B is the nearest modelled state. Plant-frame feet."
+}

@@ -1,0 +1,27 @@
+{
+  "photo": "R108",
+  "state": "A",
+  "position": {
+    "X": 526,
+    "Y": 147.5,
+    "Z": 5.2
+  },
+  "target": {
+    "X": 563.1,
+    "Y": 162.5,
+    "Z": 3.1
+  },
+  "hfov_deg": 55,
+  "focalLength_mm_35eq": 34.6,
+  "sensorAspect": 1.26,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "photoFile": "docs/reference/photos/S001_leaf040_magneto-team-work.jpg",
+  "photoCrop": [
+    74,
+    614,
+    774,
+    614
+  ],
+  "notes": "New 2026-12-09. Photo index R108 (S001 p.19, 'Assembling the Flywheel Magneto', 1913 hardware): camera on the parts-trough side, lens about 1.6 m, near the west end; caption 'the work is moving toward the back of the picture', so the camera looks downstream = east. The line vanishes at about 0.88 of the frame width, so the axis is turned about 22° north of the line; with the near line at the bottom left this puts the camera SOUTH of the line (same geometry and same bins-side conflict with magneto_A.json as R001); horizon near mid-frame, tilt about 3°. This photo is the main evidence for east-facing glazing in the south-east block. Plant-frame feet."
+}

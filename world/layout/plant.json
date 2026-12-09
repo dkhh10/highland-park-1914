@@ -12,6 +12,8 @@
     "s004": {"source": "S004", "locator": "NHL nomination 73000961 text, item 7 p.1-2 (OCR of typescript)", "code": "T", "confidence": "medium"},
     "s147p7": {"source": "S147", "locator": "Ford Factory Facts p.7 (c.1916 printing)", "code": "T", "confidence": "medium"},
     "s001_391": {"source": "S001", "locator": "pp.391-392, leaves 416-417 (verified)", "code": "T", "confidence": "high"},
+    "s001_47_strips": {"source": "S001", "locator": "leaf 47, second-floor plan 20 Feb 1914: sawtooth glazing strips drawn E-W over the west half and the block north of Craneway No. 2, N-S over the block south of it; strip pitch measured by FFT on the 2x intern copy at 19.5-20.5 ft (docs/research/magneto_location.md §2.1)", "code": "S", "confidence": "medium"},
+    "magloc_heights": {"source": "estimate", "reason": "No section of the machine shop is published. Perspective estimates in docs/research/magneto_location.md §2.2: R001 lamp-scale method and the Factory Facts p.11 horizon method put the girder underside at about 10 ft (8-12), the valley about 13 ft (11-15) and the ridge about 20 ft (17-23). Confidence low, ±2 ft."},
     "foundry_analogue": {"source": "S001", "locator": "leaf 361 (p.338) 'Plan and Section of Ford Foundry on February 25, 1914': column circles dimensioned 20'-0\" apart one way; the other way they scale ≈60 ft using the drawing's own 20'-0\" and 36'-0\" strings (≈15.3 px/ft at 3x). Used as the analogue for the machine shop, the other one-storey steel sawtooth building of the same plant (S001 leaf 44).", "code": "E", "confidence": "low"}
   },
   "lots": [
@@ -31,9 +33,9 @@
     {"id": "bldg.A", "name": "Building A (Woodward building), main block", "footprint": {"X": [172, 225], "Y": [5, 872]}, "storeys": 4, "roof": "flat", "frame": "reinforced_concrete", "lod": "context", "src": "#s106p20_S", "storeys_src": "#s001_44"},
     {"id": "bldg.A.east_strip", "name": "Building A east strip (stock rooms); upper-floor width uncertain (78 ± 10 ft for the 4-storey block, estimate)", "footprint": {"X": [225, 268], "Y": [5, 872]}, "storeys": 4, "roof": "flat", "lod": "context", "src": "#s106p20_S", "storeys_src": {"source": "estimate", "reason": "architecture.md §1.3: second-floor plan (S001 leaf 47, cruder scan) puts the upper-floor east face at X≈250-276; treated as full height to X 268"}},
     {"id": "bldg.manchester_wing", "name": "Manchester Ave wing (south strip)", "footprint": {"X": [172, 818], "Y": [5, 30]}, "storeys": 2, "roof": "flat", "frame": "reinforced_concrete", "lod": "backdrop", "src": "#s106p20_S", "storeys_src": {"source": "estimate", "reason": "architecture.md §1.3 gives '≥2' (second-floor plan S001 leaf 47 shows Time, Stationery, Dash Assembly on its 2nd floor); 2 storeys taken as the minimum"}},
-    {"id": "bldg.shop", "name": "Machine shop, one storey, sawtooth roof (both halves, less the craneways)", "footprint": {"X": [268, 741], "Y": [30, 775]}, "storeys": 1, "roof": "sawtooth", "frame": "structural_steel", "lod": "detail_se", "src": "#s106p20_S", "storeys_src": "#s001_47", "roof_src": "#s001_44"},
+    {"id": "bldg.shop", "name": "Machine shop, one storey, sawtooth roof (both halves, less the craneways). L-shaped: the west half runs north to Y≈850 (Automatic Screw Machines, Y 776-846), the east half only to Y 775 (Power House No. 2 beyond); the footprint is the bounding box, the roofed blocks are in structure.bldg.shop.blocks", "footprint": {"X": [268, 741], "Y": [30, 850]}, "storeys": 1, "roof": "sawtooth", "frame": "structural_steel", "lod": "detail_se", "src": "#s106p20_S", "storeys_src": "#s001_47", "roof_src": "#s001_44"},
     {"id": "bldg.craneway1", "name": "Craneway No. 1 (N-S), two 5-ton cranes", "footprint": {"X": [427, 483], "Y": [5, 900]}, "storeys": 1, "roof": "gable_glazed_monitor", "lod": "detail", "src": "#s106p20_S", "roof_src": {"source": "S001", "locator": "p.24, leaf 45: 'roofs of two of the four crane-ways ... are nearly 100 per cent ribbed wire glass'; photo R039 (S001 p.419, leaf 444 upper) shows a gable with a glazed ridge zone and side clerestories", "code": "P", "confidence": "low"}},
-    {"id": "bldg.craneway2", "name": "Craneway No. 2 (E-W), heavy drawing presses, 5-ton crane", "footprint": {"X": [484, 734], "Y": [568, 621]}, "storeys": 1, "roof": "gable_glazed_monitor", "lod": "backdrop", "src": "#s106p20_S", "roof_src": {"source": "estimate", "reason": "same construction as Craneway No. 1 assumed"}},
+    {"id": "bldg.craneway2", "name": "Craneway No. 2 (E-W), heavy drawing presses, 5-ton crane. Modelled at its plan position (not snapped to the roof grid); its west end meets the Craneway No. 1 column line X 483 (1 ft inside the ±5 ft scaling error); the strip X 734-741 between its east end and the John R building is closed by a brick end wall and a flat roof (estimate)", "footprint": {"X": [484, 734], "Y": [568, 621]}, "storeys": 1, "roof": "gable_glazed_monitor", "lod": "backdrop", "src": "#s106p20_S", "roof_src": {"source": "estimate", "reason": "same construction as Craneway No. 1 assumed"}},
     {"id": "bldg.powerhouse2", "name": "Power House No. 2 and fresh-water wells strip", "footprint": {"X": [485, 757], "Y": [775, 880]}, "storeys": 1, "roof": "flat", "lod": "context", "src": "#s106p20_S"},
     {"id": "bldg.oil_house", "name": "Oil house", "footprint": {"X": [777, 805], "Y": [800, 826]}, "storeys": 1, "roof": "flat", "lod": "context", "src": "#s106p20_S"},
     {"id": "bldg.johnR", "name": "John R building (Factory H)", "footprint": {"X": [741, 818], "Y": [5, 767]}, "storeys": 4, "roof": "flat", "frame": "reinforced_concrete", "lod": "backdrop", "src": "#s106p20_S", "storeys_src": "#s004"},
@@ -101,67 +103,85 @@
   ],
   "structure": {
     "bldg.shop": {
-      "description": "One-storey steel-framed machine shop with a sawtooth roof. Values below apply to the whole shop; the detailed model covers the south-east block (motor assembly, transmission assembly, block test) and continues at the same detail elsewhere through instancing.",
+      "description": "One-storey steel-framed machine shop with a sawtooth roof, in three roofed blocks (west half, south-east block, north-east block). Second pass (2026-12-09) after docs/research/magneto_location.md §2 and §5: low girders on slender knee-braced columns on a 20 x 20 ft grid, valley 13 ft, ridge 20 ft, N-S ridges with east glazing in the south-east block. The detailed model covers the south-east block; the other blocks use the same pieces.",
       "frame": {"value": "structural steel on concrete foundations, brick or concrete side walls", "src": "#s001_44"},
-      "floor": {"value": "wood over tar rock or cinders on a six-inch concrete bottom", "finish": "wood_plank", "plankDirection": "E-W", "plankWidth": {"in": 6},
+      "blocks": [
+        {"id": "west", "name": "West half (Building A strip to Craneway No. 1)", "X": [268, 427], "Y": [30, 850], "ridgeDirection": "E-W", "glazingFaces": "N",
+          "X_src": "#s106p20_S",
+          "Y_src": {"source": "estimate", "reason": "South wall Y 30 = north face of the Manchester wing (S106 p.20 scaled). The north wall is not given in architecture.md; the Automatic Screw Machines department is scaled at Y 776-846 (S106 p.20), so the wall is put 4 ft beyond it at Y 850 (estimate, ±10 ft)."},
+          "ridgeDirection_src": "#s001_47_strips",
+          "glazingFaces_src": {"source": "estimate", "reason": "No source states the glazing side. With E-W ridges the glazing faces N or S; north light, the usual purpose of a sawtooth roof c.1910, is taken (plant north is 15° west of true north, so NNW). Unconfirmed (gap)."}},
+        {"id": "se", "name": "South-east block (motor assembly, transmission assembly, cylinder and piston departments, block test, differential)", "X": [483, 741], "Y": [30, 568], "ridgeDirection": "N-S", "glazingFaces": "E",
+          "X_src": {"source": "S106", "locator": "Engineering Magazine v.47 p.20 ground plan (20 Feb 1914), scaled: west edge = Craneway No. 1 east column line X 483 (the plan's department edge X 484 lies within the ±5 ft scaling error), east edge = John R building west wall X 741", "code": "S", "confidence": "medium"},
+          "Y_src": {"source": "S106", "locator": "v.47 p.20 scaled: Manchester wing north face Y 30 to the south edge of Craneway No. 2 Y 568", "code": "S", "confidence": "medium"},
+          "ridgeDirection_src": "#s001_47_strips",
+          "glazingFaces_src": {"source": "estimate", "reason": "Unsourced; judged from the photographs against the known flow of the magneto line (W to E, chain drive and finished racks at the east end, S001 p.110 captions). R108 (S001 p.19, 1913) looks downstream ('work is moving toward the back of the picture', so east) and shows sloping roof glazing at the top of the frame: in a sawtooth roof the glass is seen when looking the way it faces, so the glass faces east. R004 and R003 (S001 p.110) look west and show a dark, opaque overhead with a light beam grid (the back slopes). R001 looks east too; its distant top band is bright and hazy, which does not contradict east glazing (with a 10° downward tilt the glass enters the frame only beyond about 40-75 ft). R006 and R109 look upward with no known direction. Depends on the 1913 line flowing W to E like the 1914 line (rebuilt in place, S001 p.109). Confidence low-medium."}},
+        {"id": "ne", "name": "North-east block (annealing furnaces, trans. pan, stock rooms) north of Craneway No. 2", "X": [483, 741], "Y": [621, 775], "ridgeDirection": "E-W", "glazingFaces": "N",
+          "X_src": "#s106p20_S",
+          "Y_src": {"source": "S106", "locator": "v.47 p.20 scaled: north edge of Craneway No. 2 Y 621 to the south side of the Power House No. 2 strip Y≈775", "code": "S", "confidence": "medium"},
+          "ridgeDirection_src": "#s001_47_strips",
+          "glazingFaces_src": {"source": "estimate", "reason": "as the west half: north light assumed, unconfirmed (gap)."}}
+      ],
+      "floor": {"value": "wood over tar rock or cinders on a six-inch concrete bottom", "finish": "wood_block",
         "src": "#s001_44",
-        "finish_src": {"source": "S107", "locator": "photo R001 (NARA 1633486): narrow wooden planks running parallel to the magneto line (E-W per S001 p.110 captions); plank width estimated at about 6 in from the planks' width relative to the 35-in-high line", "code": "P", "confidence": "low"}},
+        "finish_src": {"source": "S147", "locator": "Ford Factory Facts p.11 photo 'Automatic Screw and Bolt Machines' (c.1916; same one-storey shop type): end-grain wood-block floor", "code": "P", "confidence": "low"},
+        "lineFinish": {"value": "wood_plank", "plankDirection": "E-W", "plankWidth": {"in": 6}, "area": {"X": [503, 627], "Y": [133, 170]},
+          "src": {"source": "S107", "locator": "photo R001 (NARA 1633486): narrow wooden planks running parallel to the magneto line; plank width estimated at about 6 in against the 35-in-high line; area = the TRANSMISSION ASSEMBLY bay of the 20 Feb 1914 plan (S106 p.20, scaled), where the line is placed", "code": "P", "confidence": "low"}}},
       "roof": {
         "type": "sawtooth",
         "src": "#s001_44",
-        "ridgeDirection": "E-W",
-        "ridgeDirection_src": {"source": "S005", "locator": "1917 R. E. Noble postcard (bird's-eye from Woodward Ave): the sawtooth ridges over the machine shop recede towards the vanishing point, i.e. run plant east-west", "code": "P", "confidence": "low"},
-        "glazingFaces": "N",
-        "glazingFaces_src": {"source": "estimate", "reason": "No source states the glazing side. North-light glazing was the standard purpose of a sawtooth roof c.1910 and the photographs (R001, R039 lower, R040) show diffuse light with no sun patches from the roof; with E-W ridges the glazed faces must face N or S, and N is taken. Plant north is about 15° west of true north, so the glass faces NNW. Gap: confirm on an exterior photo of the shop roof."},
-        "toothPitch": {"ft": 20, "src": {"source": "estimate", "reason": "Equal to the 20-ft column module of the plant (foundry plan S001 leaf 361 '20'-0\"', John R building S106 p.672, new buildings S001 p.392). Cross-check: about 32 teeth are drawn across the machine-shop band on the 1917 postcard (S005), ≈745 ft / 32 ≈ 23 ft (pictorial, low confidence)."}},
-        "valleyHeight": {"ft": 18, "src": {"source": "estimate", "reason": "Top of the valley trusses (gutter line). No source. Chosen so that the bottom chord (14 ft) clears line shafts hung at about 11-12 ft (R001, R038 show shafts well above head height with pulleys of 2-3 ft); typical for one-storey machine shops of the period."}},
-        "ridgeRise": {"ft": 9, "src": {"source": "estimate", "reason": "Height of the glazed face. Photos R006 and R040 upper show tall, steep glazing between the trusses; 9 ft gives a glazed face of 9.6 ft and a roof slope of 28° over the 16.7-ft back slope."}},
-        "glazingSlope": {"deg": 70, "src": {"source": "estimate", "reason": "Steep but not vertical glazing visible in R006 (S001 leaf 308) and R040; 70° from horizontal assumed."}},
+        "toothPitch": {"ft": 20, "src": "#s001_47_strips"},
+        "valleyHeight": {"ft": 13, "range": {"ft": [11, 15]}, "src": "#magloc_heights"},
+        "ridgeHeight": {"ft": 20, "range": {"ft": [17, 23]}, "src": "#magloc_heights"},
+        "glazingSlope": {"deg": 70, "src": {"source": "estimate", "reason": "Steep but not vertical glazing visible in R006 (S001 leaf 308), R109 (leaf 307) and R108 (leaf 40); 70° from horizontal assumed. With the 7-ft rise the glazed face is 7.4 ft long, inside the 6-9 ft range of magneto_location.md §2.2."}},
         "glazing": {"value": "steel sash, glass type not stated for the shop (wired glass assumed as in the craneways)", "paneWidth": {"in": 20}, "paneHeight": {"in": 24}, "src": {"source": "estimate", "reason": "S001 p.24 gives ribbed wire glass only for two craneways and the auto shed; pane size is not visible on any photo at this resolution; 20 x 24 in chosen as a common steel-sash light of the period."}},
-        "deck": {"value": "plank deck on steel purlins, built-up roofing outside", "src": {"source": "estimate", "reason": "S001 p.23 says roofs are 'generally of reinforced concrete covered with built-up roofing' but singles out the sawtooth roofs; R040 upper shows light purlins and rafters under the glazing; a timber deck is assumed for the opaque slope."}}
+        "deck": {"value": "plank deck on light steel purlins and rafters, built-up roofing outside; underside painted light (R004 shows a light beam grid overhead)", "src": {"source": "estimate", "reason": "S001 p.23 says roofs are 'generally of reinforced concrete covered with built-up roofing' but singles out the sawtooth roofs; R109 and R006 show light purlins and rafters under the glazing; a timber deck is assumed for the opaque slope."}}
       },
       "columnGrid": {
-        "description": "Columns stand on the valley lines. Y lines every 20 ft from the south wall of the shop (Y = 30, north wall of the Manchester wing); X lines every 60 ft from the Craneway No. 1 column lines (X 483 east, X 427 west), last bay short against the end walls (X 741, X 268).",
-        "xLines_east": [483, 543, 603, 663, 723],
-        "xEnd_east": 741,
-        "xLines_west": [427, 367, 307],
-        "xEnd_west": 268,
-        "yStart": 30,
-        "yPitch": 20,
-        "yEnd": 775,
-        "src": {"source": "estimate", "reason": "No column grid for the machine shop is published (architecture.md §6 gaps). Y pitch = tooth pitch (columns under the valleys). X spacing 60 ft from the only sourced sawtooth building of the plant, the foundry (provenance foundry_analogue). The craneway lines and end walls are scaled from S106 p.20."},
-        "src_analogue": "#foundry_analogue"
+        "description": "Columns stand on the valley lines at every crossing with a girder row. Valley lines: each block is divided into teeth of about 20 ft across the ridges (instances.ts divide()); in the south-east block they run N-S at X ≈ 483 + 19.85 n, elsewhere E-W. Girder rows run across the valleys: in the south-east block E-W at Y = rowStart + rowPitch n; in the west and north-east blocks N-S, about every 20 ft across the block from its west edge. Columns are omitted on walls and craneway lines.",
+        "se": {"rowStart": 41.5, "rowPitch": 20,
+          "src": {"source": "estimate", "reason": "Spacing along the valleys is not measurable on the halftones (magneto_location.md §2.3: 20 ft estimate, 40 ft possible, 60 ft not supported). 20 ft taken. Row origin chosen so that the magneto line (Y 151.5, world/layout/magneto_*.json) runs mid-bay between rows Y 141.5 and 161.5 with 10 ft clearance (research §5 item 11 asks for at least 3-4 ft); the line position is itself an estimate."}},
+        "otherBlocks": {"rowPitch": 20, "src": {"source": "estimate", "reason": "20 ft along X in the west and north-east blocks (magneto_location.md §5 item 5, estimate); the old 60-ft foundry analogue is dropped because the shop photos (R001, Factory Facts p.11) show columns in short succession."}}
       },
       "column": {
-        "type": "round steel (or cast-iron) column with cap plate and base",
-        "diameter": {"in": 10},
-        "paint": "dark (graphite or black), lighter band not seen",
-        "src": {"source": "S001", "locator": "photos R004 (S001 p.110 lower, east end of the magneto line: round columns in front) and R040 lower (S001 p.420: round dark column among drill presses); diameter estimated against the men and machines in those halftones (±2 in)", "code": "P", "confidence": "low"}
+        "type": "slender round steel pipe column with cap and base plates, knee braces to the girders on both sides",
+        "diameter": {"in": 8},
+        "paint": "dark (graphite or black)",
+        "src": {"source": "S001", "locator": "photos R004 (S001 p.110 lower: thin round pipe columns in front) and R001 (S107: slender columns with diagonal knee braces to the girders); diameter 6-10 in read against the men (magneto_location.md §2.3), 8 in taken", "code": "P", "confidence": "low"},
+        "kneeBrace": {"leg": {"ft": 3}, "section": {"in": 3}, "src": {"source": "estimate", "reason": "About 3 ft legs at 45° from R001 and Factory Facts p.11 (magneto_location.md §5 item 5); light angle section about 3 in."}}
       },
-      "valleyTruss": {
-        "type": "E-W lattice truss under each valley, spanning between columns",
-        "depth": {"ft": 4},
-        "panel": {"ft": 10},
-        "src": {"source": "estimate", "reason": "A 60-ft span needs a truss, not a rolled beam; R006 (S001 leaf 308) shows heavy lattice members under the glazing. Depth L/15 and 10-ft panels assumed."}
+      "girder": {
+        "type": "shallow rolled or light plate girder spanning 20 ft between columns, across the valleys (E-W in the south-east block)",
+        "underside": {"ft": 10, "range": {"ft": [8, 12]}, "src": "#magloc_heights"},
+        "depth": {"in": 18}, "flangeWidth": {"in": 7},
+        "src": {"source": "estimate", "reason": "magneto_location.md §5 item 7: the photographs show girders and purlins, no deep trusses; 15-24 in deep, 18 in taken; flange width proportionate to an 18-in I-section."}
       },
+      "valleyBeam": {"depth": {"in": 10}, "src": {"source": "estimate", "reason": "Light beam along each valley carrying the gutter and the lower ends of the tooth rafters, bearing on the girders at the columns; sized only to close the gap between the girder top (11.5 ft) and the gutter (13 ft)."}},
       "lineShafting": {
         "present": true,
         "src": {"source": "S001", "locator": "pp.405-406, leaves 429/431 ('overhead counter-shaft placing and belt-driving of machine tools'); photos R001, R038, R039 lower, R040", "code": "T", "confidence": "high"},
-        "hangers": {"value": "drop hangers from the valley-truss bottom chords, every 10 ft (truss panel points)", "shaftHeight": {"ft": 11.5}, "direction": "E-W (along the trusses)",
-          "src": {"source": "estimate", "reason": "R001 shows rows of pulleys on shafts above head height hung from the roof steel; hanging them from the truss panel points is the usual practice. The geometry of shafts, pulleys and belts belongs to the machinery builder; the truss asset exposes sockets env.shop.valley_truss.60ft_socket_hanger_NN."}}
+        "layout": {"value": "one line shaft under every girder row of the south-east block (E-W, parallel to the magneto line, as the rows of pulleys in R001 recede along the line), drop hangers every 10 ft from the girder underside, pulleys of 24 and 36 in at a deterministic pseudo-random spacing, belt drops only over the machining departments", "shaftHeight": {"ft": 9}, "shaftDiameter": {"in": 2.4375}, "hangerSpacing": {"ft": 10}, "pulleyDiameters": {"in": [24, 36]}, "beltWidth": {"in": 3},
+          "src": {"source": "estimate", "reason": "magneto_location.md §5 item 8: shafts hung just below the ≈10-ft girders, about 9 ft (low). Pulley sizes 1-3 ft from R001 (§2.3). Shaft 2 7/16 in is a common line-shaft size of the period (estimate). Machine positions under the belt drops are not known; the drops end at a 12-in machine pulley 3.5 ft above the floor as placeholders for the machinery builder."}}
       },
-      "markings": {"value": "sectional letters and numbers painted on columns and girders (R001 shows a painted 'X' on a girder)", "src": {"source": "S001", "locator": "p.36, leaf 59", "code": "T", "confidence": "high"}},
+      "lighting": {"value": "pendant enamelled dome reflectors, one or two lamps, on drop cords from the roof steel; one per 20 x 20 ft bay, and every 10 ft over the magneto line", "diameter": {"in": 18}, "bottomHeight": {"ft": 8},
+        "src": {"source": "S107", "locator": "photo R001 (pendant dome reflectors, one with two lamp sockets, on long drops; bottom about 8 ft by the lamp-scale method of magneto_location.md §2.2); also R004 and Factory Facts p.11; spacing is an estimate", "code": "P", "confidence": "low"}},
+      "tarpaulins": {"value": "canvas sheets hung from the girders along the north side of the magneto line, lower edge about 6.5 ft", "bottomHeight": {"ft": 6.5}, "width": {"ft": 20},
+        "src": {"source": "S107", "locator": "photo R001 (tarpaulin hung at the left, i.e. north of the line seen from the bin side); R003 (S001 p.110 upper: sheets above the far side) and R108 (S001 p.19: large dark hanging behind the men); heights and widths estimated", "code": "P", "confidence": "low"}},
+      "markings": {"value": "sectional letters and numbers painted on columns and girders (R001 shows a painted 'X' on a girder). Modelled as a white painted band on each column whose label (block letter + row/column number) is carried per instance; the glyphs are left to the materials agent (texture atlas)", "band": {"bottom": {"ft": 6}, "height": {"ft": 1.5}},
+        "src": {"source": "S001", "locator": "p.36, leaf 59", "code": "T", "confidence": "high"},
+        "band_src": {"source": "estimate", "reason": "Height of the painted field is not visible on any photo; put at eye level (6-7.5 ft) where a sectional mark would be read."}},
       "southWall": {
         "value": "north face of the Manchester wing seen from the shop: brick with steel sash, 20-ft bays",
         "sillHeight": {"in": 42}, "windowWidth": {"ft": 14}, "windowHeight": {"ft": 10},
         "src": {"source": "estimate", "reason": "S001 p.24: exterior walls of all factory buildings 'about 75 per cent of glass ... in steel sash'; sill 42 in taken from the new buildings (S001 p.392); window size chosen to give about 70 % glazing per storey on a 20-ft bay. Whether this wall was an outside wall or a partition in 1913/14 is not known."}
-      }
+      },
+      "northWalls": {"value": "west half at Y 850, east half at Y 775 (towards Power House No. 2); same wall bays as the south wall", "src": {"source": "estimate", "reason": "Wall lines as the block extents (blocks[].Y); wall construction not known, the 2-storey brick bay is reused."}}
     },
     "bldg.craneway1": {
       "description": "High N-S bay between the two shop halves, with crane rails and a gable roof with a glazed ridge zone and clerestory sides above the sawtooth roofs.",
       "columnLines": {"X": [427, 483], "src": "#s106p20_S"},
       "bayPitch": {"ft": 20, "src": {"source": "estimate", "reason": "same 20-ft module as the shop Y lines, so craneway and shop columns share Y lines"}},
-      "craneRailHeight": {"ft": 30, "src": {"source": "estimate", "reason": "R039 upper (S001 p.419): crane girders stand well above the sawtooth eaves of the adjoining shop; 30 ft chosen relative to the 27-ft shop ridge."}},
+      "craneRailHeight": {"ft": 30, "src": {"source": "estimate", "reason": "R039 upper (S001 p.419): crane girders stand well above the sawtooth eaves of the adjoining shop; 30 ft chosen in pass one relative to a 27-ft shop ridge; kept after the shop was lowered to a 20-ft ridge (magneto_location.md says its evidence does not bear on Craneway No. 1), so the crane girders now stand about 10 ft above the sawtooth ridges."}},
       "eavesHeight": {"ft": 42, "src": {"source": "estimate", "reason": "R039 upper: a band of side clerestory sash above the crane girder, about one third of the wall height."}},
       "ridgeHeight": {"ft": 52, "src": {"source": "estimate", "reason": "R039 upper: low-pitched gable, about 20°; rise 10 ft over the 28-ft half span."}},
       "roofGlazing": {"value": "ribbed wire glass, centre zone about one third of the width on each side of the ridge", "src": {"source": "S001", "locator": "p.24, leaf 45 (ribbed wire glass on two of the four craneways; which two is not stated); glazed zone extent from R039 upper", "code": "P", "confidence": "low"}},
@@ -176,9 +196,14 @@
     }
   },
   "gaps": [
-    "Machine-shop column grid, column section and sawtooth dimensions: no drawing or text found; all estimated (see structure.bldg.shop).",
-    "Sawtooth glazing side: no source; north assumed.",
-    "Roof heights of the shop and of Craneway No. 1: no source; estimated from photographs without scale references.",
+    "Machine-shop column grid spacing along the valleys (20 ft taken, 40 ft possible), column section and girder depth: no drawing or text found; estimated from halftones (structure.bldg.shop).",
+    "Sawtooth glazing side: no source. West half and north-east block: north assumed. South-east block (N-S ridges, S001 leaf 47): east, judged from R108 vs R003/R004 against the line's W-E flow (low-medium).",
+    "Roof heights of the shop (girder 10 ft, valley 13 ft, ridge 20 ft) are perspective estimates ±2 ft (magneto_location.md §2.2); Craneway No. 1 heights are unsourced estimates from R039.",
+    "Position of the machine shop's north wall in the west half (Y 850 estimated from the Automatic Screw Machines label) and whether the strip X 734-741 east of Craneway No. 2 was roofed as shop or craneway.",
+    "Machines under the line-shaft belt drops are not placed yet (machinery builder); belt drops end at placeholder pulleys 3.5 ft above the floor.",
+    "OPEN C1 (magneto_location.md §4): position of the mid-1914 combined transmission-and-magneto line. S001 p.285 'located at a considerable distance south of the two motor-assembling lines' vs the 20 Feb 1914 ground plan (S106 v.47 p.20), which puts TRANSMISSION ASSEMBLY directly north of MOTOR ASSEMBLY. Readings: moved between Feb and Aug 1914; 'south' used loosely; the two motor lines were not at the plan label. Not resolved; affects only a post-B view (and the R006 camera).",
+    "OPEN C2 (magneto_location.md §4): sawtooth ridge direction. The 1917 postcard (S005) shows E-W ridges over the shop; the Feb 1914 second-floor plan (S001 leaf 47) draws E-W strips in the west half and north-east block but N-S strips in the south-east block. The model follows the plan (dated, closer to the states); not resolved by a second source.",
+    "OPEN C3 (magneto_location.md §4): 'fourth floor' next to the one-storey motor-assembling department (S001 pp.282-283: components and brake bands come from the fourth floor by belts on the roof beams) vs the Feb 1914 ground plan with Brake Band on the shop ground floor (X 616-667, Y 246-336). Readings: work moved upstairs between Feb and mid-1914, or 'fourth floor' means another stage. Bears on the storey count of the Manchester wing (2 storeys assumed here). Not resolved.",
     "Storey heights of the Manchester wing and the John R building.",
     "Whether the Manchester wing's north face was an exterior wall (with sash) or a partition.",
     "Layout of these areas in September 1913 (State A): assumed equal to the 20 Feb 1914 plan.",

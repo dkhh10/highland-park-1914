@@ -5,7 +5,7 @@ import {
   FT_TO_M, lengthToFeet, plantRotZToWorldQuat, plantToWorld, trueAzimuthToPlant, worldToPlant,
 } from '../src/frame';
 import { loadPlant, validatePlant } from '../src/layout';
-import { ENV_ASSETS, divide, expandEnvInstances } from '../src/instances';
+import { ENV_ASSETS, MAX_SCALE_DEV, SHAFT_ASSETS, divide, expandEnvInstances, shopBlocks } from '../src/instances';
 
 const plantPath = fileURLToPath(new URL('../layout/plant.json', import.meta.url));
 const raw = () => JSON.parse(readFileSync(plantPath, 'utf8'));
@@ -57,9 +57,10 @@ describe('frame', () => {
 });
 
 describe('plant.json', () => {
-  it('validates with full provenance', () => {
+  it('validates with full provenance and no containment warnings', () => {
     const r = validatePlant(raw());
     expect(r.errors).toEqual([]);
+    expect(r.warnings).toEqual([]);
     expect(r.counts.sourced + r.counts.estimate).toBeGreaterThan(200);
   });
   it('contains the slice-1 departments from the Feb 1914 plan', () => {
@@ -94,35 +95,78 @@ describe('plant.json', () => {
 });
 
 describe('instances', () => {
-  const set = expandEnvInstances(loadPlant(raw()));
+  const plant = loadPlant(raw());
+  const set = expandEnvInstances(plant);
+  /** plan-view rectangle covered by a tile instance (20 x 20 ft module, scaled) */
+  const tileRect = (t: { X: number; Y: number; rotZ: number; sx: number; sy: number }) =>
+    t.rotZ === 0
+      ? { x0: t.X, x1: t.X + 20 * t.sx, y0: t.Y, y1: t.Y + 20 * t.sy }
+      : { x0: t.X, x1: t.X + 20 * t.sy, y0: t.Y - 20 * t.sx, y1: t.Y };
   it('divides spans into near-module pieces', () => {
     expect(divide(723, 741)).toEqual({ starts: [723], scale: 0.9 });
     const d = divide(268, 307);
     expect(d.starts.length).toBe(2);
     expect(d.scale).toBeCloseTo(0.975, 12);
   });
-  it('covers the shop roof without gaps or overlaps outside craneway No. 2', () => {
+  it('covers the three roofed blocks of the shop exactly', () => {
     const tiles = set.assets[ENV_ASSETS.tile];
-    // area check: tiles x 400 ft² x scale = shop halves minus craneway 2
-    const area = tiles.reduce((s, t) => s + 20 * 20 * t.sx, 0);
-    const shopArea = (741 - 483 + 427 - 268) * (770 - 30);
-    const cw2 = (741 - 483) * (630 - 570);
-    expect(area).toBeCloseTo(shopArea - cw2, 6);
-    // the transmission-assembly bay is roofed
-    const over = tiles.filter((t) => t.X <= 560 && t.X + 20 * t.sx > 560 && t.Y <= 150 && t.Y + 20 > 150);
+    const area = tiles.reduce((s, t) => s + 20 * 20 * t.sx * t.sy, 0);
+    const blocks = shopBlocks(plant);
+    const expected = blocks.reduce((s, b) => s + (b.X[1] - b.X[0]) * (b.Y[1] - b.Y[0]), 0);
+    expect(Math.abs(area - expected) / expected).toBeLessThan(1e-6); // scales are rounded to 1e-6
+    // the transmission-assembly bay (magneto line) is roofed by exactly one tile at (560, 150)
+    const over = tiles.map(tileRect).filter((r) => r.x0 <= 560 && r.x1 > 560 && r.y0 <= 150 && r.y1 > 150);
     expect(over.length).toBe(1);
-  });
-  it('places columns on the grid and never inside a craneway', () => {
-    const cols = set.assets[ENV_ASSETS.column];
-    for (const c of cols) {
-      expect(c.X > 427 && c.X < 483).toBe(false);
-      expect([543, 603, 663, 723, 307, 367]).toContain(c.X);
-      expect((c.Y - 30) % 20).toBe(0);
+    // nothing is roofed by the shop tiles inside the craneways
+    for (const r of tiles.map(tileRect)) {
+      expect(r.x0 < 483 - 1e-6 && r.x1 > 427 + 1e-6).toBe(false);
+      expect(r.x0 >= 483 - 1e-6 && r.y0 < 621 - 1e-6 && r.y1 > 568 + 1e-6).toBe(false);
     }
-    expect(cols.length).toBeGreaterThan(100);
+  });
+  it('runs the south-east ridges N-S with the glazing east (rotZ -90), elsewhere E-W (rotZ 0)', () => {
+    for (const t of set.assets[ENV_ASSETS.tile]) {
+      const r = tileRect(t);
+      const inSE = r.x0 >= 483 - 1e-6 && r.y1 <= 568 + 1e-6;
+      expect(t.rotZ).toBe(inSE ? -90 : 0);
+    }
+  });
+  it('keeps every instance scale within ±10 % (world_scene.md §12)', () => {
+    for (const list of Object.values(set.assets)) for (const t of list) {
+      for (const s of [t.sx, t.sy, t.sz]) expect(Math.abs(s - 1)).toBeLessThanOrEqual(MAX_SCALE_DEV + 1e-9);
+    }
+  });
+  it('places columns on the grid, off the craneways and clear of the magneto line', () => {
+    const cols = set.assets[ENV_ASSETS.column];
+    const marks = set.assets[ENV_ASSETS.mark];
+    expect(marks.length).toBe(cols.length);
+    expect(new Set(marks.map((m) => m.label)).size).toBe(marks.length);
+    for (const c of cols) {
+      expect(c.X > 427 - 1 && c.X < 483 + 1).toBe(false);
+      expect(c.Y > 568 && c.Y < 621 && c.X > 483).toBe(false);
+      if (c.X > 483 && c.Y < 568) {
+        expect(((c.Y - 41.5) % 20 + 20) % 20).toBeCloseTo(0, 9);
+        expect(Math.abs(c.Y - 151.5)).toBeGreaterThanOrEqual(4);
+      }
+    }
+    expect(cols.length).toBeGreaterThan(300);
+  });
+  it('places Craneway No. 2 at its plan position', () => {
+    const bays = set.assets[ENV_ASSETS.craneBay].filter((t) => t.rotZ === -90);
+    expect(Math.min(...bays.map((b) => b.X))).toBeCloseTo(483, 9);
+    const last = bays.reduce((a, b) => (b.X > a.X ? b : a));
+    expect(last.X + 20 * last.sy).toBeCloseTo(734, 4);
+    for (const b of bays) expect(b.Y).toBeCloseTo((568 + 621) / 2, 9);
+  });
+  it('hangs line shafting under the south-east girder rows and lamps over the line', () => {
+    const shafts = set.assets[SHAFT_ASSETS.shaft];
+    const rows = new Set(set.assets[ENV_ASSETS.girder].filter((g) => g.rotZ === 0).map((g) => g.Y));
+    for (const s of shafts) expect(rows.has(s.Y)).toBe(true);
+    const lamps = set.assets[ENV_ASSETS.lamp].filter((l) => l.Y === 151.5 && l.X > 503 && l.X < 627);
+    expect(lamps.length).toBe(12);
+    expect(set.assets[ENV_ASSETS.tarp].every((t) => t.Y === 161.5)).toBe(true);
   });
   it('instances every repeated element (interface: >4 occurrences are instanced)', () => {
-    for (const id of Object.values(ENV_ASSETS)) expect(set.assets[id]?.length ?? 0).toBeGreaterThan(4);
+    for (const id of [...Object.values(ENV_ASSETS), ...Object.values(SHAFT_ASSETS)]) expect(set.assets[id]?.length ?? 0).toBeGreaterThan(4);
   });
   it('is deterministic', () => {
     expect(JSON.stringify(expandEnvInstances(loadPlant(raw())))).toBe(JSON.stringify(set));

@@ -1,0 +1,27 @@
+{
+  "photo": "R003",
+  "state": "B",
+  "position": {
+    "X": 572,
+    "Y": 144,
+    "Z": 4.9
+  },
+  "target": {
+    "X": 533.1,
+    "Y": 153.3,
+    "Z": 2.5
+  },
+  "hfov_deg": 55,
+  "focalLength_mm_35eq": 34.6,
+  "sensorAspect": 1.865,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "photoFile": "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
+  "photoCrop": [
+    140,
+    210,
+    690,
+    370
+  ],
+  "notes": "New 2026-12-09. Photo index R003 (S001 p.110 upper, 'Middle of Flywheel-Magneto Assembling Line'): camera on the operator side about 2 m from the line, lens about 1.5 m. The workers stand on the south side facing north (magneto_B stations side S) and appear in profile facing right, so the camera looks west; the line recedes to the left of centre. Direction and position low confidence. Plant-frame feet."
+}
