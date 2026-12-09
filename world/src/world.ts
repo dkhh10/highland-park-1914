@@ -654,7 +654,12 @@ export class World {
   private standOffFor(s: StationGeom, t: TransportGeom): { m: number; fromClip: boolean } {
     const key = lineKeyFor(t.id, ANIM_MAP);
     const lh = key ? CLIPS.lineHeights[key] : undefined;
-    if (lh) return { m: lh.standOff_m, fromClip: true };
+    // Never nearer the line centre than the layout's stand-off (measured from the line centre,
+    // as the clips' lineHeights are): on the 1914 line the clips' 0.381 m would put the man's
+    // feet inside the worker-side ledge with its troughs (0.24-0.47 m from the axis,
+    // mach.magneto.line_b.bay), which the layout's 2 ft keeps him behind. His hands then fall
+    // short of the line centre by the difference (listed in bindingMismatches).
+    if (lh) return { m: Math.max(lh.standOff_m, s.standOffM), fromClip: lh.standOff_m >= s.standOffM };
     return { m: t.gaugeM / 2 + s.standOffM, fromClip: false };
   }
 
@@ -702,7 +707,11 @@ export class World {
       const tag = `${t.id}|${s.standOffM.toFixed(3)}`;
       if (Math.abs(lh.standOff_m - s.standOffM) > 0.01 && !seen.has(tag)) {
         seen.add(tag);
-        out.push(`${t.id}: clips (${key}) are authored for a stand-off of ${lh.standOff_m} m from the line centre, the layout gives ${s.standOffM.toFixed(4)} m (station ${s.id}); men placed at the clip value so the hands meet the work`);
+        out.push(
+          lh.standOff_m < s.standOffM
+            ? `${t.id}: clips (${key}) are authored for a stand-off of ${lh.standOff_m} m from the line centre, the layout gives ${s.standOffM.toFixed(4)} m (station ${s.id}); men placed at the layout value so they stand behind the worker-side ledge and its troughs, so their hands fall ${(s.standOffM - lh.standOff_m).toFixed(3)} m short of the line centre (over the flywheel rim) until the clips are re-authored for the layout stand-off`
+            : `${t.id}: clips (${key}) are authored for a stand-off of ${lh.standOff_m} m from the line centre, the layout gives ${s.standOffM.toFixed(4)} m (station ${s.id}); men placed at the clip value so the hands meet the work`,
+        );
       }
       if (Math.abs(lh.rail_m - t.railHeightM) > 0.01 && !seen.has(`${t.id}|rail`)) {
         seen.add(`${t.id}|rail`);

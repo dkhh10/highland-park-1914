@@ -155,8 +155,11 @@ export class PostPass {
       else this.exposure.value *= Math.pow(t / this.exposure.value, 1 - Math.exp(-dt / 0.6));
     }
     this.pipeline.render();
-    // Key readback every 8th frame (every frame until two readbacks have arrived).
-    if (!this.pending && (this.key.readbacks < 2 || this.frame % 8 === 0)) this.measure();
+    // Key readback every 8th frame on WebGPU, every 32nd on WebGL2 (its readback stalls the
+    // pipeline: check:perf webgl2 medium 1 % low 11 fps at every 8th); every frame until two
+    // readbacks have arrived.
+    const every = (this.renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 8 : 32;
+    if (!this.pending && (this.key.readbacks < 2 || this.frame % every === 0)) this.measure();
   }
 
   private measure(): void {
