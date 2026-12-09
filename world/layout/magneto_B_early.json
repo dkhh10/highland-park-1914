@@ -52,6 +52,10 @@
         "ft": 1.25
       },
       "facing": "N",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 0
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -62,7 +66,7 @@
         "index": 0.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s02",
@@ -71,6 +75,10 @@
         "ft": 1.25
       },
       "facing": "N",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 1
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -81,15 +89,19 @@
         "index": 1.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s03",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "N",
+      "facing": "S",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 2
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -100,15 +112,19 @@
         "index": 2.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s04",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "N",
+      "facing": "S",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 3
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -119,7 +135,7 @@
         "index": 3.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s05",
@@ -128,6 +144,10 @@
         "ft": 1.25
       },
       "facing": "N",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 4
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -138,15 +158,19 @@
         "index": 4.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s06",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "N",
+      "facing": "S",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 5
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -157,7 +181,7 @@
         "index": 5.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s07",
@@ -166,6 +190,10 @@
         "ft": 1.25
       },
       "facing": "N",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 6
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -176,15 +204,19 @@
         "index": 6.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s08",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "N",
+      "facing": "S",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 7
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -195,7 +227,7 @@
         "index": 7.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s09",
@@ -204,6 +236,10 @@
         "ft": 1.25
       },
       "facing": "N",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 8
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -214,7 +250,7 @@
         "index": 8.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s10",
@@ -223,6 +259,10 @@
         "ft": 1.25
       },
       "facing": "N",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 9
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -233,15 +273,19 @@
         "index": 9.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s11",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "N",
+      "facing": "S",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 10
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -252,7 +296,7 @@
         "index": 10.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s12",
@@ -261,6 +305,10 @@
         "ft": 1.25
       },
       "facing": "N",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 11
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -271,7 +319,7 @@
         "index": 11.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s13",
@@ -280,6 +328,10 @@
         "ft": 1.25
       },
       "facing": "N",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 12
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -290,7 +342,7 @@
         "index": 12.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s14",
@@ -299,6 +351,10 @@
         "ft": 1.25
       },
       "facing": "N",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 13
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -309,15 +365,19 @@
         "index": 13.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s15",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "N",
+      "facing": "S",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 14
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -328,7 +388,7 @@
         "index": 14.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s16",
@@ -337,6 +397,10 @@
         "ft": 1.25
       },
       "facing": "N",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 15
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -347,15 +411,19 @@
         "index": 15.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s17",
-      "side": "S",
+      "side": "N",
       "standOff": {
         "ft": 1.25
       },
-      "facing": "N",
+      "facing": "S",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 16
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -366,7 +434,7 @@
         "index": 16.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     },
     {
       "id": "magneto.B_early.s18",
@@ -375,6 +443,10 @@
         "ft": 1.25
       },
       "facing": "N",
+      "sideParam": {
+        "param": "magneto.B_early.stations.side_18",
+        "index": 17
+      },
       "along": {
         "base": {
           "param": "magneto.B.line.entry_length"
@@ -385,7 +457,7 @@
         "index": 17.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line is 'possibly_both_sides' but one man per zone is simulated, so all on one side"
+      "reason": "zone centre from the scenario's zone rule; which side of the line the man works from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions 9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the compass assignment is not sourced"
     }
   ],
   "buffers": [
@@ -875,20 +947,20 @@
       "magneto.B_early.station.s02": "part.flywheel.magnets08",
       "magneto.B_early.station.s03": "part.flywheel.magnets12",
       "magneto.B_early.station.s04": "part.flywheel.magnets16",
-      "magneto.B_early.station.s05": "part.flywheel.boltsdown04",
-      "magneto.B_early.station.s06": "part.flywheel.boltsdown12",
+      "magneto.B_early.station.s05": "part.flywheel.boltsdown08",
+      "magneto.B_early.station.s06": "part.flywheel.boltsdown16",
       "magneto.B_early.station.s07": "part.flywheel.supports08",
       "magneto.B_early.station.s08": "part.flywheel.supports16",
       "magneto.B_early.station.s09": "part.flywheel.clamps04",
       "magneto.B_early.station.s10": "part.flywheel.clamps08",
       "magneto.B_early.station.s11": "part.flywheel.clamps12",
       "magneto.B_early.station.s12": "part.flywheel.screwsdown04",
-      "magneto.B_early.station.s13": "part.flywheel.screwsdown16",
+      "magneto.B_early.station.s13": "part.flywheel.screwsdown12",
       "magneto.B_early.station.s14": "part.flywheel.screwsdown16",
       "magneto.B_early.station.s15": "part.flywheel.screwsdown16",
-      "magneto.B_early.station.s16": "part.flywheel.lockwired08",
-      "magneto.B_early.station.s17": "part.flywheel.lockwired16",
-      "magneto.B_early.station.s18": "part.flywheel.lockwired16"
+      "magneto.B_early.station.s16": "part.flywheel.screwsdown16",
+      "magneto.B_early.station.s17": "part.flywheel.screwsdown16",
+      "magneto.B_early.station.s18": "part.flywheel.screwsdown16"
     },
     "derivedFrom": "world/layout/magneto_stages.json",
     "source": "estimate",
@@ -905,9 +977,7 @@
     "magneto.B_early.station.s06": [
       "prop.tool.geared_driver"
     ],
-    "magneto.B_early.station.s07": [
-      "prop.tool.geared_driver"
-    ],
+    "magneto.B_early.station.s07": [],
     "magneto.B_early.station.s08": [],
     "magneto.B_early.station.s09": [],
     "magneto.B_early.station.s10": [],
@@ -919,19 +989,18 @@
       "prop.tool.geared_driver"
     ],
     "magneto.B_early.station.s14": [
+      "prop.tool.geared_driver",
       "prop.tool.brace"
     ],
     "magneto.B_early.station.s15": [
-      "prop.tool.wrench"
+      "prop.tool.brace"
     ],
     "magneto.B_early.station.s16": [
-      "prop.tool.pliers"
+      "prop.tool.wrench"
     ],
     "magneto.B_early.station.s17": [
-      "prop.tool.pliers"
+      "prop.tool.wrench"
     ],
-    "magneto.B_early.station.s18": [
-      "prop.tool.gauge_clamp"
-    ]
+    "magneto.B_early.station.s18": []
   }
 }

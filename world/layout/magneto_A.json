@@ -1732,9 +1732,12 @@
       "magneto.op04": "part.flywheel.magnets12",
       "magneto.op05": "part.flywheel.magnets16",
       "magneto.op06": "part.flywheel.magnets16",
-      "magneto.op07": "part.flywheel.boltsdown04",
-      "magneto.op08": "part.flywheel.boltsdown08",
-      "magneto.op09": "part.flywheel.boltsdown12",
+      "magneto.op07a": "part.flywheel.magnets16",
+      "magneto.op07b": "part.flywheel.boltsdown04",
+      "magneto.op08a": "part.flywheel.boltsdown04",
+      "magneto.op08b": "part.flywheel.boltsdown08",
+      "magneto.op09a": "part.flywheel.boltsdown08",
+      "magneto.op09b": "part.flywheel.boltsdown12",
       "magneto.op10": "part.flywheel.boltsdown16",
       "magneto.op11": "part.flywheel.supports08",
       "magneto.op12": "part.flywheel.supports16",
@@ -1750,11 +1753,8 @@
       "magneto.op22": "part.flywheel.screwsdown16",
       "magneto.op23": "part.flywheel.screwsdown16",
       "magneto.op24": "part.flywheel.screwsdown16",
-      "magneto.op25": "part.flywheel.lockwired08",
-      "magneto.op26": "part.flywheel.lockwired16",
-      "magneto.op27": "part.flywheel.lockwired16",
-      "magneto.op28": "part.flywheel.lockwired16",
-      "magneto.op29": "part.flywheel.lockwired16"
+      "magneto.op28": "part.flywheel.screwsdown16",
+      "magneto.op29": "part.flywheel.screwsdown16"
     },
     "derivedFrom": "world/layout/magneto_stages.json",
     "source": "estimate",
@@ -1767,13 +1767,22 @@
     "magneto.op04": [],
     "magneto.op05": [],
     "magneto.op06": [],
-    "magneto.op07": [
+    "magneto.op07a": [
       "prop.tool.brace"
     ],
-    "magneto.op08": [
+    "magneto.op07b": [
       "prop.tool.brace"
     ],
-    "magneto.op09": [
+    "magneto.op08a": [
+      "prop.tool.brace"
+    ],
+    "magneto.op08b": [
+      "prop.tool.brace"
+    ],
+    "magneto.op09a": [
+      "prop.tool.brace"
+    ],
+    "magneto.op09b": [
       "prop.tool.brace"
     ],
     "magneto.op10": [
@@ -1808,15 +1817,6 @@
     ],
     "magneto.op24": [
       "prop.tool.wrench"
-    ],
-    "magneto.op25": [
-      "prop.tool.pliers"
-    ],
-    "magneto.op26": [
-      "prop.tool.pliers"
-    ],
-    "magneto.op27": [
-      "prop.tool.gauge_clamp"
     ],
     "magneto.op28": [],
     "magneto.op29": []

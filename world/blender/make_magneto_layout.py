@@ -89,7 +89,29 @@ def stage_table():
     missing = [o for o in OPS if o.startswith("magneto.op") and o not in t["afterOp"]]
     if missing:
         sys.exit("stage table: no stage for %s" % missing)
+    for whole, halves in t.get("wholeOps", {}).items():
+        if whole in t["afterOp"] or whole in OPS:
+            sys.exit("stage table: wholeOps %s is also an operation row" % whole)
+        for h in halves:
+            if h not in t["afterOp"]:
+                sys.exit("stage table: wholeOps %s -> %s has no row" % (whole, h))
+    unused = t.get("unused", {})
+    for op_id, row in t["afterOp"].items():
+        if row["stage"] in unused.get("stages", []) or row.get("tool") in unused.get("tools", []):
+            sys.exit("stage table: %s uses an asset listed as unused" % op_id)
     return t
+
+
+def expand(table, recon):
+    """Reconstructed operation ids of a group, whole operations replaced by their parts."""
+    out = []
+    for r in recon:
+        parts = table.get("wholeOps", {}).get(r, [r])
+        for q in parts:
+            if q not in table["afterOp"]:
+                sys.exit("stage table: no stage for %s (grouping parameters revised?)" % q)
+        out.extend(parts)
+    return out
 
 
 def stages_for(table, ops_of_station):
@@ -97,7 +119,7 @@ def stages_for(table, ops_of_station):
     the last reconstructed operation it contains."""
     after = {}
     for op_id, recon in ops_of_station:
-        after[op_id] = table["afterOp"][recon[-1]]["stage"]
+        after[op_id] = table["afterOp"][expand(table, recon)[-1]]["stage"]
     return {"unit": "flywheel_magneto", "initial": table["initial"], "afterOp": after,
             "derivedFrom": "world/layout/magneto_stages.json",
             "source": "estimate",
@@ -285,18 +307,29 @@ def layout_B(table, early=False):
     finished_racks("B", props, x1 + 2.0)
     trucks("B", props, x0, x1 + 2.0)
 
+    side_pid = "magneto.B_early.stations.side_18" if early else "magneto.B.stations.side_14"
+    sides = PARAMS[side_pid]["value"]
+    if len(sides) != len(sc["stations"]):
+        sys.exit("%s has %d entries for %d stations" % (side_pid, len(sides), len(sc["stations"])))
     stations = []
     for i, st in enumerate(sc["stations"]):
+        south = sides[i] == 1
         stations.append({
-            "id": st["id"], "side": "S", "standOff": {"ft": 1.25}, "facing": "N",
+            "id": st["id"], "side": "S" if south else "N", "standOff": {"ft": 1.25},
+            "facing": "N" if south else "S",
+            "sideParam": {"param": side_pid, "index": i},
             "along": {"base": {"param": "magneto.B.line.entry_length"},
                       "step": {"param": "magneto.B.station.zone_length"}, "index": i + 0.5},
-            **est("zone centre from the scenario's zone rule; side: magneto.B.workers.side_of_line "
-                  "is 'possibly_both_sides' but one man per zone is simulated, so all on one side")})
+            **est("zone centre from the scenario's zone rule; which side of the line the man works "
+                  "from is the side parameter (1 = faces flywheel positions 1-8, 2 = positions "
+                  "9-16; D009 d, S001 photos pp.109-110); side 1 is drawn on the south side, the "
+                  "compass assignment is not sourced")})
     if early:
         groups = grouping("magneto.B_early.stations.grouping_18")
     else:
         groups = grouping("magneto.B.stations.grouping_14")
+    if len(groups) != len(sc["stations"]):
+        sys.exit("grouping has %d groups for %d stations" % (len(groups), len(sc["stations"])))
     ops = []
     for st, grp in zip(sc["stations"], groups):
         ops.append((st["ops"][0], grp))
@@ -329,7 +362,7 @@ def tool_hints(table, ops, geared=False):
     out = {}
     for op_id, recon in ops:
         tools = []
-        for r in recon:
+        for r in expand(table, recon):
             t = table["afterOp"][r].get("tool")
             if t == "prop.tool.brace" and geared and table["afterOp"][r].get("rundown"):
                 t = "prop.tool.geared_driver"   # magneto.B.tool.rundown

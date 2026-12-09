@@ -2,9 +2,10 @@
   "schema": "stages/0.1",
   "unit": "flywheel_magneto",
   "note": [
-    "Editable data: visual stage shown after each reconstructed magneto operation (docs/research/magneto_estimates.md sec.2). Scenario operations that group several reconstructed operations (State B stations) show the stage of their last one; world/blender/make_magneto_layout.py derives the per-scenario maps from this table and the grouping parameters.",
+    "Editable data: visual stage shown after each reconstructed magneto operation (docs/research/magneto_estimates.md sec.2, revised by docs/research/magneto_inputs_review.md, D009). Scenario operations that group several reconstructed operations (State B stations) show the stage of their last one; world/blender/make_magneto_layout.py derives the per-scenario maps from this table and the grouping parameters.",
     "opName is a snapshot of the operation name in sim/params; the generator stops if the params change so the mapping is reviewed, not silently reused.",
-    "Ops 06 (align), 21-24 (final tightening), 27 (gauge), 28 (inspect) and 29 (unload) change nothing visible; they repeat the previous stage. Lock-wiring (25-26) is an inference only (no text or photo); if the historian drops it, set those rows to screwsdown16.",
+    "State A splits the bolt run-downs op07-op09 into halves of two bolts (op07a..op09b, D009 e). There is no two-bolt stage asset: the a-half repeats the previous stage and the b-half shows the four-bolt stage. State B takes op07-op09 whole (grouping parameters); wholeOps maps each whole operation to its halves, and a whole operation shows the stage of its last half and the tools of both.",
+    "Ops 06 (align), 21-24 (final tightening), 28 (inspect) and 29 (unload) change nothing visible; they repeat the previous stage. The finished unit is part.flywheel.screwsdown16, the last stage before lock wire: lock-wiring and the gauge step were dropped (D009 a, b), and their stages and tools are listed under 'unused'.",
     "tool: hand tool held in the operation (hint for world/layout/anim_map.json). 'rundown': true marks run-down operations, which use the geared hand driver in State B (magneto.B.tool.rundown) and the bit brace in State A (magneto.A.tool.rundown). Tools for final tightening (brace for brass screws, wrench for bolts) are estimates."
   ],
   "source": "estimate",
@@ -35,23 +36,41 @@
       "stage": "part.flywheel.magnets16",
       "opName": "Align magnets and check polarity [reconstruction, estimate]"
     },
-    "magneto.op07": {
+    "magneto.op07a": {
+      "stage": "part.flywheel.magnets16",
+      "tool": "prop.tool.brace",
+      "rundown": true,
+      "opName": "Run down magnet bolts 1-2 [reconstruction, estimate]"
+    },
+    "magneto.op07b": {
       "stage": "part.flywheel.boltsdown04",
       "tool": "prop.tool.brace",
       "rundown": true,
-      "opName": "Run down magnet bolts 1-4 [reconstruction, estimate]"
+      "opName": "Run down magnet bolts 3-4 [reconstruction, estimate]"
     },
-    "magneto.op08": {
+    "magneto.op08a": {
+      "stage": "part.flywheel.boltsdown04",
+      "tool": "prop.tool.brace",
+      "rundown": true,
+      "opName": "Run down magnet bolts 5-6 [reconstruction, estimate]"
+    },
+    "magneto.op08b": {
       "stage": "part.flywheel.boltsdown08",
       "tool": "prop.tool.brace",
       "rundown": true,
-      "opName": "Run down magnet bolts 5-8 [reconstruction, estimate]"
+      "opName": "Run down magnet bolts 7-8 [reconstruction, estimate]"
     },
-    "magneto.op09": {
+    "magneto.op09a": {
+      "stage": "part.flywheel.boltsdown08",
+      "tool": "prop.tool.brace",
+      "rundown": true,
+      "opName": "Run down magnet bolts 9-10 [reconstruction, estimate]"
+    },
+    "magneto.op09b": {
       "stage": "part.flywheel.boltsdown12",
       "tool": "prop.tool.brace",
       "rundown": true,
-      "opName": "Run down magnet bolts 9-12 [reconstruction, estimate]"
+      "opName": "Run down magnet bolts 11-12 [reconstruction, estimate]"
     },
     "magneto.op10": {
       "stage": "part.flywheel.boltsdown16",
@@ -127,28 +146,38 @@
       "tool": "prop.tool.wrench",
       "opName": "Tighten magnet bolts 9-16 [reconstruction, estimate]"
     },
-    "magneto.op25": {
-      "stage": "part.flywheel.lockwired08",
-      "tool": "prop.tool.pliers",
-      "opName": "Lock-wire magnet bolts 1-8 [reconstruction, estimate]"
-    },
-    "magneto.op26": {
-      "stage": "part.flywheel.lockwired16",
-      "tool": "prop.tool.pliers",
-      "opName": "Lock-wire magnet bolts 9-16 [reconstruction, estimate]"
-    },
-    "magneto.op27": {
-      "stage": "part.flywheel.lockwired16",
-      "tool": "prop.tool.gauge_clamp",
-      "opName": "Gauge clamp height, tap high clamps, retighten [reconstruction, estimate]"
-    },
     "magneto.op28": {
-      "stage": "part.flywheel.lockwired16",
+      "stage": "part.flywheel.screwsdown16",
       "opName": "Final inspection [reconstruction, estimate]"
     },
     "magneto.op29": {
-      "stage": "part.flywheel.lockwired16",
+      "stage": "part.flywheel.screwsdown16",
       "opName": "Remove finished flywheel magneto to rack [reconstruction, estimate]"
     }
+  },
+  "wholeOps": {
+    "magneto.op07": [
+      "magneto.op07a",
+      "magneto.op07b"
+    ],
+    "magneto.op08": [
+      "magneto.op08a",
+      "magneto.op08b"
+    ],
+    "magneto.op09": [
+      "magneto.op09a",
+      "magneto.op09b"
+    ]
+  },
+  "unused": {
+    "stages": [
+      "part.flywheel.lockwired08",
+      "part.flywheel.lockwired16"
+    ],
+    "tools": [
+      "prop.tool.pliers",
+      "prop.tool.gauge_clamp"
+    ],
+    "reason": "Lock-wiring of the magnet bolts (old op25, op26) and the clamp-height gauge (old op27) were dropped from both states (D009 a, b; docs/research/magneto_inputs_review.md items 1, 2). The assets stay on disk (assets/manifest.json) in case the evidence turns; no operation reaches them now."
   }
 }
