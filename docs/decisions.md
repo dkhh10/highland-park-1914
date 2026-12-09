@@ -235,3 +235,28 @@ Format: id, date, decision, options considered, evidence, who decided.
   without an outside source, although S001 itself attributes the 1914 gain partly to
   pacing ("hurrying the slow men") and experience. Sources in tension: S001 (sourced
   outputs and line description) against the bottom-up estimates built on S130 to S138.
+
+- **D009 (2026-12-09, chief architect): magneto inputs revised on their own evidence; the
+  risk of hindsight is recorded.** Evidence: `docs/research/magneto_inputs_review.md`
+  (historian, written without access to targets, scores or simulation runs) following
+  `docs/qa/review-02-magneto-inputs.md`. Adopted: (a) lock-wiring of the magnet clamp
+  bolts dropped in both states (Ford parts price lists S151: the wire is listed in 1909
+  and Sept 1912 and absent from Jan 1913 to Feb 1915; S152 and S131 describe removal with
+  no wire; against it only the drilled bolt head, S134; confidence medium); (b) the clamp
+  gauge step dropped from this line (documented only after transmission assembly, S130,
+  and at the motor line, S001 p.124; medium-low); inspection kept; (c) two MTM card
+  values corrected and simultaneous two-hand motions applied where the card rates them
+  easy, in both states alike (S149, S150); (d) the 1914 line worked from both sides
+  (S001 photos pp.109-110 against the one-sided 1913 views; low-medium), with the
+  re-presentation of the flywheel still charged; (e) State A keeps S001's 29 operations
+  by splitting the three longest remaining operations, rule fixed before computing; this
+  is a modelling choice. Not changed for lack of evidence: flywheel diameter and pitch,
+  tool assumptions, the tightening pass. Honest caveat: these questions were only asked
+  because round 02 missed, and every adopted change lowers work content, so the revision
+  is not blind in the way the first estimates were, even though each change rests on
+  evidence about the input and none was sized from an output. The round reports must
+  keep showing round 02 next to later rounds, and the holdout (check 2) remains the test
+  of whether the method generalises. Sources in tension: S151, S152, S131 against S134
+  (wire); S001 photos against the absence of any text on sides. Consequences: new
+  calibration CAL-03 and round 03; scenario, test and visual-stage data follow the new
+  operation ids.
