@@ -1,0 +1,136 @@
+{
+  "camera": "R006",
+  "pose": null,
+  "state": "B",
+  "seed": 1,
+  "tSec": 1800,
+  "mode": "photo1914",
+  "width": 1600,
+  "height": 2778,
+  "tier": "high",
+  "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+  "simNowMs": 1800000,
+  "stateHash": "584f32b7e7b9ead1",
+  "renderer": {
+    "drawCalls": 262,
+    "triangles": 783203,
+    "backend": "webgpu",
+    "tier": "high"
+  },
+  "cameraState": {
+    "mode": "matched",
+    "position": [
+      170.688,
+      1.311,
+      -33.833
+    ],
+    "yaw": -1.4831,
+    "pitch": 0.4898,
+    "matchedId": "R006"
+  },
+  "cameraPose": {
+    "mode": "matched",
+    "position": [
+      170.68800000000002,
+      1.31064,
+      -33.8328
+    ],
+    "yaw": -1.4830822729038269,
+    "pitch": 0.4897900090904581,
+    "hfovDeg": 45,
+    "matched": {
+      "id": "R006",
+      "position": [
+        170.68800000000002,
+        1.31064,
+        -33.8328
+      ],
+      "yaw": -1.4830822729038269,
+      "pitch": 0.4897900090904581,
+      "hfovDeg": 45
+    }
+  },
+  "cameraPoseVerified": true,
+  "units": 39,
+  "workers": 14,
+  "unitStages": {
+    "part.flywheel.screwsdown16": 15,
+    "part.flywheel.screwsdown12": 1,
+    "part.flywheel.clamps08": 4,
+    "part.flywheel.supports16": 3,
+    "part.flywheel.supports08": 2,
+    "part.flywheel.boltsdown16": 2,
+    "part.flywheel.boltsdown08": 1,
+    "part.flywheel.magnets16": 3,
+    "part.flywheel.magnets12": 2,
+    "part.flywheel.magnets08": 2,
+    "part.flywheel.magnets04": 2,
+    "part.flywheel.bare": 2
+  },
+  "gaps": [
+    "finished-flywheel racks drawn empty: the sim has no finished-goods stock (a completed unit leaves the model; view() buffers are parts and wip only, and nothing empties a rack)"
+  ],
+  "assetErrors": [],
+  "pageErrors": [],
+  "crowd": {
+    "near": 0,
+    "far": 14,
+    "mirrored": 0,
+    "proxies": 0,
+    "bodiesReady": [
+      "b1",
+      "b2",
+      "b5",
+      "b3",
+      "b4"
+    ],
+    "bodiesFailed": [],
+    "clips": {
+      "place.small_part.h35": 2,
+      "wait.h35": 7,
+      "fasten.geared_driver.h35": 3,
+      "fasten.brace.h35": 1,
+      "fasten.wrench.h35": 1
+    },
+    "clamped": 0,
+    "gaps": [],
+    "loadLog": [
+      {
+        "body": "b1",
+        "ms": 107,
+        "bytes": 2893612
+      },
+      {
+        "body": "b2",
+        "ms": 44,
+        "bytes": 2893584
+      },
+      {
+        "body": "b5",
+        "ms": 41,
+        "bytes": 2893640
+      },
+      {
+        "body": "b3",
+        "ms": 37,
+        "bytes": 2893632
+      },
+      {
+        "body": "b4",
+        "ms": 34,
+        "bytes": 2893616
+      }
+    ]
+  },
+  "bindingMismatches": [
+    "magneto.B.line: clips (h35) are authored for a stand-off of 0.381 m from the line centre, the layout gives 0.6096 m (station magneto.B.s01); men placed at the clip value so the hands meet the work"
+  ],
+  "cameraPass": {
+    "triangles": 399546,
+    "drawCalls": 130,
+    "castersTriangles": 383496
+  },
+  "pngSha256": "1bde0da84710a97469f5b2d6138064b54d6bb1a2f09879ff7f3a49ea4f61d420",
+  "repeats": 1,
+  "identicalAcrossRepeats": true
+}

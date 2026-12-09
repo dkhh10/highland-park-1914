@@ -10,10 +10,10 @@
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
   "simNowMs": 1800000,
-  "stateHash": "776e5c015be84db7",
+  "stateHash": "584f32b7e7b9ead1",
   "renderer": {
-    "drawCalls": 268,
-    "triangles": 2989069,
+    "drawCalls": 353,
+    "triangles": 921089,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -28,6 +28,29 @@
     "pitch": -0.0525,
     "matchedId": "R004"
   },
+  "cameraPose": {
+    "mode": "matched",
+    "position": [
+      185.3184,
+      1.5849600000000001,
+      -45.8724
+    ],
+    "yaw": 1.5182132651839544,
+    "pitch": -0.05251051646479264,
+    "hfovDeg": 55,
+    "matched": {
+      "id": "R004",
+      "position": [
+        185.3184,
+        1.5849600000000001,
+        -45.8724
+      ],
+      "yaw": 1.5182132651839544,
+      "pitch": -0.05251051646479264,
+      "hfovDeg": 55
+    }
+  },
+  "cameraPoseVerified": true,
   "units": 39,
   "workers": 14,
   "unitStages": {
@@ -45,11 +68,11 @@
     "part.flywheel.bare": 2
   },
   "gaps": [
-    "parts troughs drawn full: the sim has no small-parts buffers for magnets, bolts, clamps and screws (only the flywheel stock)"
+    "finished-flywheel racks drawn empty: the sim has no finished-goods stock (a completed unit leaves the model; view() buffers are parts and wip only, and nothing empties a rack)"
   ],
   "assetErrors": [],
   "pageErrors": [],
-  "pngSha256": "b2832663e655b1a9c64785f783e07dfad635bb1a08e0723ffd60771ccb8b865d",
+  "pngSha256": "d6175c60bf60eb8201aaa12e1be8f152f4998ab0cbe64ecf035cb57035687f97",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

@@ -100,11 +100,12 @@ try {
       writeFileSync(resolve(outDir, `${name}.png`), png);
       const info = await page.evaluate(() => ({ now: window.__hp.simNow(), render: window.__hp.render(), scene: window.__hp.scene(), cam: window.__hp.getState().camera }));
       const stateHash = await page.evaluate(() => window.__hp.stateHash());
-      const sc = info.scene as { gaps: string[]; assetErrors: string[]; units: number; workers: number; unitStages: Record<string, number> };
+      const sc = info.scene as { gaps: string[]; assetErrors: string[]; units: number; workers: number; unitStages: Record<string, number>; crowd?: unknown; bindingMismatches?: string[]; cameraPass?: unknown };
       meta = {
         camera, pose, state, seed, tSec, mode, width, height, tier, browser: how,
         simNowMs: info.now, stateHash, renderer: info.render, cameraState: info.cam, cameraPose: poseAfter, cameraPoseVerified: !!camera,
         units: sc.units, workers: sc.workers, unitStages: sc.unitStages, gaps: sc.gaps, assetErrors: sc.assetErrors, pageErrors: errors,
+        crowd: sc.crowd ?? null, bindingMismatches: sc.bindingMismatches ?? [], cameraPass: sc.cameraPass ?? null,
         pngSha256: h,
       };
     }
