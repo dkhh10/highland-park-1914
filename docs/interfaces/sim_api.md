@@ -1,7 +1,45 @@
 # Interface: simulation core (`sim/`)
 
-Status: v0.2 (Phase 2; v0.1 was Phase 1). Owner: chief architect. Change it only through
-the lead. Consumers: scorer (Node), Web Worker host (browser), 3D world, UI.
+Status: v0.3 (2026-12-09; v0.2 Phase 2, v0.1 Phase 1). Owner: chief architect. Change it
+only through the lead. Consumers: scorer (Node), Web Worker host (browser), 3D world, UI.
+
+## Changes since v0.2 (read this first if you build against v0.2)
+
+Breaking:
+
+1. **`worker.state` events use the `view()` vocabulary** (section 10 item 5 resolved).
+   `state` is now one of `working`, `blocked`, `starved`, `waiting_part`, `resting`, `idle`,
+   `walking` (reserved), `off`, exactly the `WorkerView.state` values. v0.2 mapping for
+   consumers that stored old values: `work` -> `working`, `blocked` -> `blocked`, `idle`
+   -> `starved` (no work) or `resting` (was `idle` with `reason: "allowance"`) or `idle`
+   (present beyond `maxEffectiveMen`), `wait_part` -> `waiting_part`, `off` -> `off`.
+   The `reason` field is gone (`resting` replaces `idle` + `reason: "allowance"`).
+   Guarantee (tested): after every event, the last `worker.state` of each worker equals
+   that worker's `view()` state. A man who joins a crew (`setWorkers`) gets one event with
+   the state he has at once (`working` if he joins a working crew within
+   `maxEffectiveMen`, `idle` beyond it, the crew's state otherwise; `starved` at a bench
+   until his first unit). Initial crews still get their first event at their first phase
+   change; read `view()` on load.
+2. **`KpiReport.bottleneck` is `{kind, stationId, transportId, rule}`** (section 10 item 3
+   resolved). `stationId` only ever holds a station id; when every station is starved
+   more than it works on a line with a paced chain, `kind` is `"transport"`,
+   `transportId` names the chain and `stationId` is `null` (v0.2 put the chain id in
+   `stationId`). `kind: "none"`: no station qualifies and there is no chain.
+
+Additive:
+
+3. **`command.applied` carries the arguments**: `{command, args}`, where `args` is the
+   command without its `type`, as applied (section 10 item 10 resolved). `command` is
+   still the type string.
+4. Exported types `WorkerStateEvent` and `CommandAppliedEvent` (payloads of those events).
+
+Unchanged: state hashes. The changes alter event content, not the state or the number of
+events, so `stateHash()` at every checkpoint of the browser-parity plan is identical to
+v0.2 (measured on magneto_A, magneto_B, magneto_B_early; event digests differ, as
+expected). `addSegment` / `removeSegment` still throw; why, and a design, are in
+`docs/interfaces/notes_segments.md`.
+
+## Changes from v0.1 to v0.2
 
 Changes from v0.1, all describing code that exists: scenario fields `transport.entry`,
 `transport.push`, `transport.zones`, `transport.maxEffectiveMen` (also per station),
@@ -136,12 +174,14 @@ Commands (capability 4 in CLAUDE.md); they are part of the determinism input:
 | `setSpeed {transportId, value, unit}` | paced_chain only | `unit` must be a speed unit of params_schema |
 | `setBufferCapacity {bufferId, n}` | parts or WIP buffer | |
 | `setSupply {supplyId, intervalS?, batch?}` | supply rate | `batch: 0` cuts supply |
-| `addSegment`, `removeSegment` | not implemented: `apply()` throws | listed in `NOT_IMPLEMENTED_COMMANDS` |
+| `addSegment`, `removeSegment` | not implemented: `apply()` throws | listed in `NOT_IMPLEMENTED_COMMANDS`; design and open decisions in `notes_segments.md` |
+
+Every applied command emits `command.applied {command, args}` (section 4).
 
 ## 4. Events
 
 Every event: `{t: number, seq: number, type: string, ...}`; `seq` is strictly increasing
-over the run (and restored by `restore()`). Types emitted by v0.2:
+over the run (and restored by `restore()`). Types emitted by v0.3:
 
 | type | fields | meaning |
 |---|---|---|
@@ -154,13 +194,13 @@ over the run (and restored by `restore()`). Types emitted by v0.2:
 | `op.end` | op, station, unit | |
 | `op.follow` | station, unit | paced_chain: unit left the zone, the man follows it |
 | `op.incomplete` | station, unit, policy, op?, remainingWorkerMs? | unit left the zone (+ tolerance) unfinished; `line_stop` or `pass_on` |
-| `worker.state` | worker, state, station, reason? | `work`, `blocked`, `idle`, `wait_part`, `off`; rest is `idle` with `reason: "allowance"`; men beyond `maxEffectiveMen` are `idle` while the crew works. `walk`, `carry` are reserved (no v0.2 kind emits them) |
+| `worker.state` | worker, state, station | the `view()` vocabulary (section 6): `working`, `blocked`, `starved`, `waiting_part`, `resting`, `idle` (present beyond `maxEffectiveMen` while the crew works), `off` (reserve; `station` null); `walking` reserved (no kind emits it). The last event of a worker always equals his `view()` state |
 | `part.arrive` | part, qty, at, refused? | delivery into a parts buffer (`refused` = did not fit) |
 | `part.consume` | part, qty, at | |
 | `buffer.level` | buffer, level | parts stock or WIP count |
 | `transport.state` | transport, state, speed, reasons? | `running` / `stopped`; `reasons` = `"<stationIndex>:<unit>"` holds |
 | `line.slot_empty` | transport | a chain slot passed the entry with no stock |
-| `command.applied` | command | command type |
+| `command.applied` | command, args | command type, and its arguments as applied (the command without `type`) |
 
 The event stream plus `layout()` is sufficient to draw the world; `view()` (section 6)
 gives the same information as a frame for a renderer that joins mid-run or skips events.
@@ -181,7 +221,7 @@ interface KpiReport {
   workersAssigned: number;           // at now; input echo, never a target
   stations: {id: string; utilisation: number; blockedShare: number; starvedShare: number;
              waitPartShare: number; allowanceShare: number; workerMinutes: number}[];  // repair station included
-  bottleneck: {stationId: string | null; rule: string};
+  bottleneck: {kind: "station" | "transport" | "none"; stationId: string | null; transportId: string | null; rule: string};
   conservation: {unitsCreated: number; unitsCompleted: number; unitsInProcess: number;   // at now
                  parts: {part: string; buffer: string; arrived: number; consumed: number; inBuffers: number}[];
                  workers: {created: number; assigned: number; reserve: number}};
@@ -191,10 +231,12 @@ interface KpiReport {
 }
 ```
 
-Bottleneck rule v0.1 (unchanged): the station with the highest utilisation among stations
-that are not starved more than they work; ties to the upstream station. If no station
-qualifies, `stationId` is the first paced chain's id ("the chain sets the rate"), or null.
-The rule is part of the sim, the scorer only tests it.
+Bottleneck rule v0.1 (unchanged; the field layout changed in v0.3): the station with the
+highest utilisation among stations that are not starved more than they work; ties to the
+upstream station (`kind: "station"`, `stationId`). If no station qualifies, `kind:
+"transport"` with `transportId` = the first paced chain's id ("the chain sets the rate"),
+or `kind: "none"`; `stationId` is then null. The rule is part of the sim, the scorer only
+tests it.
 
 ## 6. Views for the 3D world and the UI (new in v0.2)
 
@@ -222,7 +264,8 @@ paced chain; per buffer kind, part, initial capacity and the stations it lies be
   - `{kind: "buffer", buffer, index}` in a WIP buffer (index 0 leaves first).
 - `workers[]`: every worker ever created, stable `id` (`w<n>`), `station` and `transport`
   (null = reserve pool), `state` (`working`, `blocked`, `starved`, `waiting_part`,
-  `resting`, `idle` = present but beyond `maxEffectiveMen`, `walking` = reserved, `off`),
+  `resting`, `idle` = present but beyond `maxEffectiveMen`, `walking` = reserved, `off`;
+  the same vocabulary as the `worker.state` events),
   `unit`, `op = {id, startT, endT}` with the scheduled end, and `following` (working on a
   unit that has left his zone). The per-station counts of these states equal the
   worker-time accounting behind the KPIs (tested).
@@ -295,16 +338,11 @@ views, slice-2 shapes), `sim/src/kpi/`, `sim/src/load/` (params, scenario, units
    the move (instant); on chain entry it is the predicted exit time, which becomes wrong as
    soon as the chain stops. A renderer should use `view()` positions or `transport.state`,
    not this field. Proposed fix: drop `arriveAt` from chain entry or rename it.
-3. **`bottleneck.stationId` can hold a transport id** (when every station is starved).
-   One field with two kinds of id; better `{kind: "station" | "transport" | "none", id}`.
+3. *(Resolved in v0.3: `bottleneck` has `kind`, `stationId` and `transportId`.)*
 4. **Mixed scopes in `KpiReport`.** `conservation`, `workersAssigned` and `incomplete` are
    at `now` or cumulative since t = 0, while every other field is windowed. Correct as
    used (the ledgers must be at `now`), but the report should separate the two.
-5. **Two worker-state vocabularies.** Events use `work / blocked / idle / wait_part / off`
-   (rest as `idle` + reason); `view()` uses `working / blocked / starved / waiting_part /
-   resting / idle / off`. They map one to one except that event `idle` covers starved,
-   resting and surplus men. Aligning the event vocabulary would change event content but
-   not the state hash; a decision for the lead.
+5. *(Resolved in v0.3: one worker-state vocabulary for events and `view()`.)*
 6. **The team speed-up law** (operation time / min(men, maxEffectiveMen)) is an engine
    rule, not a parameter; only the cap is data. A man added mid-operation counts as working
    in the accounting at once, but the running operation keeps its duration until the next
@@ -313,12 +351,12 @@ views, slice-2 shapes), `sim/src/kpi/`, `sim/src/load/` (params, scenario, units
    parameter table; `setOpTimeFactor` accepts them. Fine for now; the namespace should be
    stated if the UI lists operations.
 8. **`addSegment` / `removeSegment`** are in the `Command` type but throw. The type should
-   not advertise them until they exist.
+   not advertise them until they exist. Design and the decisions they need:
+   `notes_segments.md`.
 9. **Units vocabulary in code.** `sim/src/load/units.ts` accepts descriptive count units
    such as "flywheels between adjacent men"; the unit list belongs in `params_schema.md`
    as a closed list, with descriptions moved to `notes`.
-10. **`command.applied` carries only the command type**, not its arguments; the UI should
-    keep its own command log or the field should carry the command.
+10. *(Resolved in v0.3: `command.applied` carries `args`.)*
 11. **`createSimFromModel` and the `Model` type are exported** and the scorer clones and
     edits compiled models for diagnostics (policy variants). `Model` is internal; only the
     scenario JSON is the interface.
