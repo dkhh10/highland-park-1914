@@ -459,7 +459,7 @@ Format: id, date, decision, options considered, evidence, who decided.
      outside the scanned trees.
 
 - **D018 (2026-12-10, chief architect): State B magneto stations are spread evenly over the line.**
-  A gap, not a disagreement between sources: nothing gives where the 14 men stood (S001 pp.114-115 says only that 4 men
+  A gap in the record (one source, silent on the point): nothing gives where the 14 men stood (S001 pp.114-115 says only that 4 men
   were taken out and 14 remained). The model had kept the first 14 of the 18-man zones,
   leaving 15 ft at the drive end unmanned (a derived choice resting on two estimates).
   Evidence against it (`docs/research/magneto_B_station_extent.md`): the project's own
