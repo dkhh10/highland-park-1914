@@ -233,7 +233,7 @@ belts
   });
 
 // 3. State A second line: men (the line itself is in dressing_se.json) ---------------------
-// Pass four (D022 item 4): the line is built here at its photographed 27 in (prop.bg.line_pipe_27,
+// Pass four (D022 item 4): the line stands at its photographed 27 in (prop.bg.line_pipe_27,
 // two 20-ft sections from X 505 to 545 on Y 159.5, where the dressing had dress.line2a/b), the men use
 // the 27 in clips, stand clear of it with their work on the deck, and the near-side troughs
 // (prop.bg.trough_27) stand between them.
@@ -242,18 +242,25 @@ groups.push(gLine2);
 const L2_Y = 159.5;
 const l2s = man.get('prop.bg.line_pipe_27').sockets_ft as Record<string, number[]>;
 const L2_DECK = l2s.deck[2], L2_NEAR = L2_Y + l2s.nearRail[1];
-for (const X of [505, 525]) place(gLine2, 'prop.bg.line_pipe_27', X, L2_Y, 0, 0, { check: false, note: 'line section (the obstacle box line2 covers it)' });
-for (const X of [507.5, 515.5, 525.0, 537.0, 542.0]) place(gLine2, 'prop.bg.trough_27', X, L2_Y, 0, 0, { check: false, note: 'near-side trough between the men' });
+// The line, its troughs and the work on it are State A static props: they live in dressing_se.json
+// (dress.line2_*), because the background bake atlas takes state-tagged placements of one state only
+// (light_pass.py, part bg: the B placements of R004/R006). Here the men are placed and the dressing is
+// checked to carry each man's work at his clip's work point; a missing or moved piece fails the run
+// and prints the entry to put into the dressing.
+const dressAt = (asset: string, X: number, Y: number, Z: number) =>
+  dressing.placements.find((q: any) => q.asset === asset && q.state === 'A' && Math.abs(q.at.X - X) < 0.01 && Math.abs(q.at.Y - Y) < 0.01 && Math.abs((q.at.Z ?? 0) - Z) < 0.01);
+const missingL2: string[] = [];
+for (const X of [505, 525]) if (!dressAt('prop.bg.line_pipe_27', X, L2_Y, 0)) missingL2.push(`line section at X ${X}`);
 for (const X of [511.5, 519.5, 531]) {
   const clip = LINE27_CLIPS[Math.floor(hash01(Math.round(X), 7, 3) * LINE27_CLIPS.length)];
   // feet so that the work point lands 0.15 ft inside the near rail, on the deck
   const my = L2_NEAR + 0.15 - WORK_PT[clip][2] / FT;
   person(gLine2, X, my, FACE_N, clip);
   const w = workPoint(X, my, FACE_N, clip);
-  place(gLine2, 'prop.bg.wip.drill_jig', w.X, w.Y, FACE_N, L2_DECK, { check: false, note: `work of ${men[men.length - 1].id} (${clip}); a casting in a jig, illustrative` });
+  if (!dressAt('prop.bg.wip.drill_jig', r3(w.X), r3(w.Y), r3(L2_DECK)))
+    missingL2.push(`work of ${men[men.length - 1].id}: {"asset": "prop.bg.wip.drill_jig", "at": {"X": ${r3(w.X)}, "Y": ${r3(w.Y)}, "Z": ${r3(L2_DECK)}}, "rotZ": ${FACE_N}}`);
 }
-// the rest of the work heaped on the line top (R001), clear of the men's places
-for (const X of [507.0, 509.0, 514.5, 516.8, 523.0, 526.0, 528.2, 534.5, 537.3, 540.0, 543.0]) place(gLine2, 'prop.bg.wip.drill_jig', X, L2_Y + 0.1, hash01(X, 3, 9) < 0.5 ? 0 : 90, L2_DECK, { check: false, note: 'work on the line top (R001), illustrative' });
+if (missingL2.length) throw new Error(`dressing_se.json lacks the second line's pieces:\n${missingL2.join('\n')}`);
 
 // 4. R004: static flywheel stock racks beyond the simulated finished racks (State B) --------
 const gFly: Group = { id: 'flywheel_racks', photo: ['R004'], confidence: 'low', state: 'B', what: 'tall racks stacked with flywheels at the east end, north of the line', why: 'R004 right: racks stacked high with flywheels behind the drive end and one more beyond the right-hand column. The simulated finished racks (magneto_B.json, prop.rack.magneto_finished at Y 156) stay as they are; these static racks stand behind them and show no simulated quantity.' };

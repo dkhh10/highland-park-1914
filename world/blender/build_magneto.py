@@ -83,7 +83,7 @@ def DE(name, value, unit, reason):
 
 # Sourced / parameter dimensions used below
 FW_OD = P("magneto.A.flywheel.diameter")          # 14.63 in, S311 (Ford drawing T-701-C), D023
-FW_T = P("magneto.A.flywheel.rim_thickness")      # 1.75 in, S107 low
+FW_T = P("magneto.A.flywheel.rim_thickness")      # 1.06 in finish, S311 (D023 follow-ups)
 N_MAG = int(PARAMS["magneto.A.magnet.count"]["value"])  # 16, S132
 H_A = P("magneto.A.line.height")                  # 27 in, S001 p.111
 H_B = P("magneto.B.line.height")                  # 35 in, S001 p.111
@@ -118,11 +118,14 @@ RIM_CH = 0.15         # chamfer on the rim edges
 # Pass three: the R001 crop (bare wheel and the second wheel with magnets laid in) shows a
 # narrow raised rim round a thinner face: the magnets lie INSIDE the rim like spokes and the
 # rim hoop stands about level with them (S154: "practically a thin cast-iron disk"). The
-# axial rim thickness stays the parameter (1.75 in); the face inside it is 1 in (x K_PHOTO) lower.
+# axial rim thickness is the parameter (S311 finish 1.06 in since D023's follow-ups; it was 1.75 in);
+# the face inside it was read 1 in below the rim top against a 1.75 in rim (x K_PHOTO for the OD),
+# so that depth keeps its proportion of the rim (x FW_T / RIM_T_PHOTO, estimate).
 # Pass four: with the S311 OD the 7 in hole circle lies in the rim (inner radius FW_R - RIM_W),
 # so the support spools stand on the rim top and the clamps reach inward over the pole ends.
 RIM_W = 0.5 * K_PHOTO                  # radial width of the raised rim (estimate, R001 crop)
-FACE_Z = FW_T - 1.0 * K_PHOTO          # the face inside the rim
+RIM_T_PHOTO = 1.75                     # rim width the photo-read face depth was taken against (in)
+FACE_Z = FW_T - 1.0 * K_PHOTO * FW_T / RIM_T_PHOTO   # the face inside the rim
 STEP1_R, STEP1_Z = 5.25 * K_PHOTO, FACE_Z + 0.30 * K_PHOTO   # first (outer) step of the hub
 SEAT_R_OUT, SEAT_R_IN = 4.65 * K_PHOTO, 2.30 * K_PHOTO      # magnet seat ring = second step
 SEAT_Z = FACE_Z + 0.60 * K_PHOTO       # top of the magnet seat (magnets lie on it)

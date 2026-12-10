@@ -1756,7 +1756,7 @@
       "id": "magneto.A.prop.bench01",
       "asset": "prop.bench.work",
       "at": {
-        "X": 538.583,
+        "X": 538.417,
         "Y": 156.0,
         "Z": 0.0
       },
@@ -1768,7 +1768,7 @@
       "id": "magneto.A.prop.board01",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 536.75,
+        "X": 536.65,
         "Y": 155.4,
         "Z": 2.837
       },
@@ -1784,7 +1784,7 @@
       "id": "magneto.A.prop.board02",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 538.583,
+        "X": 538.417,
         "Y": 155.4,
         "Z": 2.837
       },
@@ -1800,7 +1800,7 @@
       "id": "magneto.A.prop.board03",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 540.417,
+        "X": 540.183,
         "Y": 155.4,
         "Z": 2.837
       },
@@ -1816,7 +1816,7 @@
       "id": "magneto.A.prop.board04",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 542.25,
+        "X": 541.95,
         "Y": 155.4,
         "Z": 2.837
       },

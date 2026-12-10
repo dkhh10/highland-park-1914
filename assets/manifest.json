@@ -2552,9 +2552,9 @@
         "sharedTexelFaces": 12,
         "pass": true
       },
-      "bytesRaw": 40292,
       "bytes": 20572,
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
+      "bytesRaw": 40292
     },
     {
       "id": "mach.magneto.line_b.pipe_bay",
@@ -3418,7 +3418,7 @@
         ],
         "max": [
           0.1858,
-          0.0642,
+          0.0558,
           0.1858
         ]
       },
@@ -3436,7 +3436,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -3459,11 +3458,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -3509,7 +3508,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -3551,7 +3550,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -3597,9 +3596,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 59344,
+      "bytes": 60960,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 153748
+      "bytesRaw": 153624
     },
     {
       "id": "part.flywheel.boltsdown04",
@@ -3613,7 +3612,7 @@
         ],
         "max": [
           0.1858,
-          0.0696,
+          0.0613,
           0.1858
         ]
       },
@@ -3632,7 +3631,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -3655,11 +3653,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -3705,7 +3703,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -3747,7 +3745,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -3793,9 +3791,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 118652,
+      "bytes": 120004,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 320924
+      "bytesRaw": 320796
     },
     {
       "id": "part.flywheel.boltsdown08",
@@ -3809,7 +3807,7 @@
         ],
         "max": [
           0.1858,
-          0.0696,
+          0.0613,
           0.1858
         ]
       },
@@ -3828,7 +3826,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -3851,11 +3848,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -3901,7 +3898,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -3943,7 +3940,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -3989,9 +3986,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 116328,
+      "bytes": 117684,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 314108
+      "bytesRaw": 313980
     },
     {
       "id": "part.flywheel.boltsdown12",
@@ -4005,7 +4002,7 @@
         ],
         "max": [
           0.1858,
-          0.0696,
+          0.0613,
           0.1858
         ]
       },
@@ -4024,7 +4021,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -4047,11 +4043,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -4097,7 +4093,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -4139,7 +4135,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -4185,9 +4181,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 114012,
+      "bytes": 115364,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 307292
+      "bytesRaw": 307164
     },
     {
       "id": "part.flywheel.boltsdown16",
@@ -4201,7 +4197,7 @@
         ],
         "max": [
           0.1858,
-          0.0642,
+          0.0558,
           0.1858
         ]
       },
@@ -4220,7 +4216,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -4243,11 +4238,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -4293,7 +4288,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -4335,7 +4330,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -4381,9 +4376,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 107668,
+      "bytes": 109356,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 300480
+      "bytesRaw": 300348
     },
     {
       "id": "part.flywheel.clamps04",
@@ -4397,12 +4392,12 @@
         ],
         "max": [
           0.1858,
-          0.0697,
+          0.0614,
           0.1858
         ]
       },
       "triangles": [
-        6684,
+        7324,
         2256,
         376
       ],
@@ -4417,7 +4412,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -4440,11 +4434,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -4490,7 +4484,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -4532,7 +4526,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -4578,9 +4572,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 161204,
+      "bytes": 176304,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 432888
+      "bytesRaw": 476536
     },
     {
       "id": "part.flywheel.clamps08",
@@ -4594,12 +4588,12 @@
         ],
         "max": [
           0.1858,
-          0.0697,
+          0.0614,
           0.1858
         ]
       },
       "triangles": [
-        7100,
+        7740,
         2384,
         384
       ],
@@ -4614,7 +4608,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -4637,11 +4630,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -4687,7 +4680,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -4729,7 +4722,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -4775,9 +4768,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 174148,
+      "bytes": 189200,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 468968
+      "bytesRaw": 512620
     },
     {
       "id": "part.flywheel.clamps12",
@@ -4791,12 +4784,12 @@
         ],
         "max": [
           0.1858,
-          0.0697,
+          0.0614,
           0.1858
         ]
       },
       "triangles": [
-        7516,
+        8156,
         2512,
         392
       ],
@@ -4811,7 +4804,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -4834,11 +4826,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -4884,7 +4876,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -4926,7 +4918,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -4972,9 +4964,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 187000,
+      "bytes": 201996,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 505052
+      "bytesRaw": 548704
     },
     {
       "id": "part.flywheel.clamps16",
@@ -4988,12 +4980,12 @@
         ],
         "max": [
           0.1858,
-          0.0697,
+          0.0614,
           0.1858
         ]
       },
       "triangles": [
-        7932,
+        8572,
         2640,
         400
       ],
@@ -5008,7 +5000,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -5031,11 +5022,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -5081,7 +5072,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -5123,7 +5114,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -5169,9 +5160,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 199900,
+      "bytes": 214836,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 541132
+      "bytesRaw": 584784
     },
     {
       "id": "part.flywheel.lockwired08",
@@ -5185,12 +5176,12 @@
         ],
         "max": [
           0.1858,
-          0.0642,
+          0.0558,
           0.1858
         ]
       },
       "triangles": [
-        7708,
+        8348,
         2640,
         400
       ],
@@ -5205,7 +5196,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -5228,11 +5218,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -5278,7 +5268,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -5320,7 +5310,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -5366,9 +5356,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "UNUSED (D009 a): lock-wire stage kept on disk only. Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 191444,
+      "bytes": 206516,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 527532
+      "bytesRaw": 571180
     },
     {
       "id": "part.flywheel.lockwired16",
@@ -5382,12 +5372,12 @@
         ],
         "max": [
           0.1858,
-          0.0642,
+          0.0558,
           0.1858
         ]
       },
       "triangles": [
-        7804,
+        8444,
         2640,
         400
       ],
@@ -5402,7 +5392,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -5425,11 +5414,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -5475,7 +5464,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -5517,7 +5506,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -5563,9 +5552,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "UNUSED (D009 a): lock-wire stage kept on disk only. Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 194124,
+      "bytes": 209192,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 534252
+      "bytesRaw": 577900
     },
     {
       "id": "part.flywheel.magnets04",
@@ -5579,7 +5568,7 @@
         ],
         "max": [
           0.1858,
-          0.0696,
+          0.0613,
           0.1858
         ]
       },
@@ -5598,7 +5587,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -5621,11 +5609,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -5671,7 +5659,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -5713,7 +5701,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -5759,9 +5747,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 78796,
+      "bytes": 80076,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 201292
+      "bytesRaw": 201160
     },
     {
       "id": "part.flywheel.magnets08",
@@ -5775,7 +5763,7 @@
         ],
         "max": [
           0.1858,
-          0.0696,
+          0.0613,
           0.1858
         ]
       },
@@ -5794,7 +5782,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -5817,11 +5804,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -5867,7 +5854,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -5909,7 +5896,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -5955,9 +5942,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 93500,
+      "bytes": 94784,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 245740
+      "bytesRaw": 245612
     },
     {
       "id": "part.flywheel.magnets12",
@@ -5971,7 +5958,7 @@
         ],
         "max": [
           0.1858,
-          0.0696,
+          0.0613,
           0.1858
         ]
       },
@@ -5990,7 +5977,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -6013,11 +5999,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -6063,7 +6049,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -6105,7 +6091,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -6151,9 +6137,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 108228,
+      "bytes": 109512,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 290184
+      "bytesRaw": 290052
     },
     {
       "id": "part.flywheel.magnets16",
@@ -6167,7 +6153,7 @@
         ],
         "max": [
           0.1858,
-          0.0696,
+          0.0613,
           0.1858
         ]
       },
@@ -6186,7 +6172,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -6209,11 +6194,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -6259,7 +6244,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -6301,7 +6286,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -6347,9 +6332,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 120948,
+      "bytes": 122300,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 327720
+      "bytesRaw": 327588
     },
     {
       "id": "part.flywheel.screwsdown04",
@@ -6363,12 +6348,12 @@
         ],
         "max": [
           0.1858,
-          0.0697,
+          0.0614,
           0.1858
         ]
       },
       "triangles": [
-        7852,
+        8492,
         2640,
         400
       ],
@@ -6383,7 +6368,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -6406,11 +6390,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -6456,7 +6440,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -6498,7 +6482,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -6544,9 +6528,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 198172,
+      "bytes": 213084,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 536088
+      "bytesRaw": 579740
     },
     {
       "id": "part.flywheel.screwsdown08",
@@ -6560,12 +6544,12 @@
         ],
         "max": [
           0.1858,
-          0.0697,
+          0.0614,
           0.1858
         ]
       },
       "triangles": [
-        7772,
+        8412,
         2640,
         400
       ],
@@ -6580,7 +6564,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -6603,11 +6586,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -6653,7 +6636,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -6695,7 +6678,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -6741,9 +6724,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 196316,
+      "bytes": 211280,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 531000
+      "bytesRaw": 574652
     },
     {
       "id": "part.flywheel.screwsdown12",
@@ -6757,12 +6740,12 @@
         ],
         "max": [
           0.1858,
-          0.0697,
+          0.0614,
           0.1858
         ]
       },
       "triangles": [
-        7692,
+        8332,
         2640,
         400
       ],
@@ -6777,7 +6760,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -6800,11 +6782,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -6850,7 +6832,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -6892,7 +6874,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -6938,9 +6920,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 194548,
+      "bytes": 209468,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 525912
+      "bytesRaw": 569564
     },
     {
       "id": "part.flywheel.screwsdown16",
@@ -6954,12 +6936,12 @@
         ],
         "max": [
           0.1858,
-          0.0642,
+          0.0558,
           0.1858
         ]
       },
       "triangles": [
-        7612,
+        8252,
         2640,
         400
       ],
@@ -6974,7 +6956,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -6997,11 +6978,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -7047,7 +7028,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -7089,7 +7070,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -7135,9 +7116,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 188752,
+      "bytes": 203844,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 520824
+      "bytesRaw": 564472
     },
     {
       "id": "part.flywheel.supports08",
@@ -7151,12 +7132,12 @@
         ],
         "max": [
           0.1858,
-          0.0642,
+          0.0558,
           0.1858
         ]
       },
       "triangles": [
-        5340,
+        5660,
         1968,
         368
       ],
@@ -7171,7 +7152,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -7194,11 +7174,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -7244,7 +7224,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -7286,7 +7266,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -7332,9 +7312,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 126704,
+      "bytes": 135312,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 349112
+      "bytesRaw": 370876
     },
     {
       "id": "part.flywheel.supports16",
@@ -7348,12 +7328,12 @@
         ],
         "max": [
           0.1858,
-          0.0642,
+          0.0558,
           0.1858
         ]
       },
       "triangles": [
-        6268,
+        6908,
         2128,
         368
       ],
@@ -7368,7 +7348,6 @@
       "state": "AB",
       "sources": [
         "S001",
-        "S107",
         "S132",
         "S311"
       ],
@@ -7391,11 +7370,11 @@
         },
         {
           "name": "flywheel rim thickness (axial)",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -7441,7 +7420,7 @@
         },
         {
           "name": "face steps",
-          "value": "raised rim 0.46 in wide; face 0.91 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
+          "value": "raised rim 0.46 in wide; face 0.55 in below the rim top; outer step r 4.80 +0.27; magnet seat r 2.10-4.25 +0.55; recess +0.18 (above the face)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; read as fractions of the OD and rescaled to the S311 OD (x 0.9144 = 14.63/16, D023; pass four)"
@@ -7483,7 +7462,7 @@
         },
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -7529,9 +7508,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 142980,
+      "bytes": 158528,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 396088
+      "bytesRaw": 439736
     },
     {
       "id": "part.magnet.v",
@@ -7665,12 +7644,12 @@
         ],
         "max": [
           0.0061,
-          0.0066,
+          0.0157,
           0.0058
         ]
       },
       "triangles": [
-        116,
+        156,
         20,
         20
       ],
@@ -7689,7 +7668,7 @@
       "dimensions": [
         {
           "name": "support spool height",
-          "value": 0.259,
+          "value": 0.62,
           "unit": "in",
           "source": "estimate",
           "reason": "rim top (where the S311 7 in hole circle lies) to the top of the magnets, so the clamp bears on the spool and on the pole ends; the clamp plate reaches 0.23 in inward from its screw (pass four)"
@@ -7704,10 +7683,10 @@
       ],
       "dimensionsEstimated": "2 of 2",
       "notes": "",
-      "lodNote": "lod2 is 17 % of lod0 (20 of 116 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 6296,
+      "lodNote": "lod2 is 13 % of lod0 (20 of 156 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
+      "bytes": 7232,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 9840
+      "bytesRaw": 12576
     },
     {
       "id": "part.washer.magnet",
@@ -8751,7 +8730,7 @@
         "sharedTexelFaces": 22,
         "pass": true
       },
-      "bytes": 143188,
+      "bytes": 143276,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 350468
     },
@@ -9120,7 +9099,7 @@
         ],
         "max": [
           1.0751,
-          1.3476,
+          1.2806,
           0.2731
         ]
       },
@@ -9157,7 +9136,7 @@
         },
         {
           "name": "rack",
-          "value": "panelled cast stand 83.2 x 20 in, 33 in high, plank top; 5 stacks of 8 finished units on 1-1/2 in pipe spindles through the bore, stack pitch 16.63 in (OD + 2 in); stack height 18.6 in",
+          "value": "panelled cast stand 83.2 x 20 in, 33 in high, plank top; 5 stacks of 8 finished units on 1-1/2 in pipe spindles through the bore, stack pitch 16.63 in (OD + 2 in); stack height 15.9 in",
           "unit": "in",
           "source": "estimate",
           "reason": "R004 (S001 p.110 lower) right half: at least five stacks of light round objects about 2-3 ft high (magneto_stocks_and_tools.md sec.1.1) standing on a low dark body about 3 ft high with raised borders round recessed panels (pass four reading of the plate's lower right, north of the drive end); spindles not resolvable (estimate). 40 seats = the rack capacity estimate of sim/params/magneto_stocks.json"
@@ -9168,18 +9147,18 @@
       "lodNote": "lod2 is 40 % of lod0 (180 of 452 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 7,
-        "texelsPerMetre": 7.64,
-        "uvCoverage": 0.1307,
+        "islands": 13,
+        "texelsPerMetre": 5.41,
+        "uvCoverage": 0.092,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 114,
+        "sharedTexelFaces": 78,
         "pass": true
       },
-      "bytes": 44944,
+      "bytes": 45524,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 86788
+      "bytesRaw": 90192
     },
     {
       "id": "prop.skid.flywheel",
@@ -9209,7 +9188,6 @@
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
       "sources": [
-        "S107",
         "S311"
       ],
       "photoRefs": [
@@ -9230,11 +9208,11 @@
         },
         {
           "name": "flywheel rim thickness",
-          "value": 1.75,
+          "value": 1.06,
           "unit": "in",
           "param": "magneto.A.flywheel.rim_thickness",
-          "source": "S107",
-          "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
+          "source": "S311",
+          "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
           "confidence": "low"
         },
         {
@@ -9259,9 +9237,9 @@
         "sharedTexelFaces": 42,
         "pass": true
       },
-      "bytes": 9040,
+      "bytes": 9036,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 33744
+      "bytesRaw": 33740
     },
     {
       "id": "prop.tool.brace",
