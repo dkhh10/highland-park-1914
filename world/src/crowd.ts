@@ -31,6 +31,7 @@ import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoi
 import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
 import { clothingAlbedoMax } from "./lit/litConstants";
 import { prof } from "./perf";
+import { unpackBones } from "./bonesPack";
 
 /** Linear albedo ceiling for clothing and every look colour (litConstants.ts clothingAlbedoMax). */
 const ALBEDO_MAX = clothingAlbedoMax();
@@ -502,7 +503,7 @@ export class Crowd {
       const scene = gltf.scene as unknown as THREE.Object3D;
       const W = info.bones.width;
       const H = info.bones.height;
-      const half = new Uint16Array(binBuf);
+      const half = binUrl.endsWith(".hpz") ? await unpackBones(binBuf) : new Uint16Array(binBuf);
       if (half.length !== W * H * 4) throw new Error(`bones.bin has ${half.length} halfs, expected ${W * H * 4}`);
       const bonesF = new Float32Array(half.length);
       for (let i = 0; i < half.length; i++) bonesF[i] = halfToFloat(half[i]);
