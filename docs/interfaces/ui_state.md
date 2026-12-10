@@ -1,6 +1,7 @@
 # Interface: UI state and controls (`ui/`)
 
-Status: v0.1 (2026-12-09). Owner: chief architect. Change it only through the lead.
+Status: v0.2 (2026-12-10: warm start, `t0`, `U`, `ui=0`, inspector `why`, D021). v0.1 (2026-12-09).
+Owner: chief architect. Change it only through the lead.
 Consumers: frontend, world, QA critic (check 5 script), sim worker client.
 
 ## 1. Stack
@@ -32,7 +33,9 @@ interface UiState {
   scenario: {state: "A" | "B"; slice: string; scenarioIds: string[]; seed: number};
   time: {simMs: number; running: boolean; speed: number;      // 1 … 1000
          clock: string;                                        // derived shift clock time
-         scrub: {minMs: number; maxMs: number}};               // range covered by snapshots
+         scrub: {minMs: number; maxMs: number};                // range covered by snapshots
+         start: {mode: "warm" | "cold"; originMs: number;      // v0.2 (D021), see §4a
+                 warmMs: number; warmWallMs: number | null}};
   camera: {mode: "walk" | "fly" | "matched" | "tour"; matchedId?: string;
            position: [number, number, number]; yaw: number; pitch: number};
   selection: null | {kind: "station" | "worker" | "unit" | "transport" | "buffer";
@@ -55,6 +58,16 @@ For a worker: station, state, current operation with start and expected end. Est
 fitted values are visibly marked as such; the inspector never shows a number without its
 kind and source.
 
+v0.2 (D021): a worker who is not working (starved, blocked, waiting for a part, resting, idle)
+also gets `why`: a headline, the cause in plain words read from the sim's view (hand slide:
+which station upstream holds the next unit, which station downstream holds the place he needs,
+or a full slide or exit; chain: where the next unit is on the chain and in whose zone; parts:
+which stock at his station is empty), a line-balance note when his mean cycle (sim) is shorter
+than the line's interval (sim), and his share of time working, starved, blocked, waiting for
+parts and on allowance from the KPI report since the run's origin (the station's row; one man
+per station in both magneto states). Test ids: `inspector-why` (`data-state`),
+`inspector-why-cause`, `inspector-why-shares`, `inspector-why-<key>`.
+
 ## 4. Actions
 
 `setState(A|B)`, `play()`, `pause()`, `setSpeed(x)`, `scrubTo(ms)`, `reset()`,
@@ -68,6 +81,23 @@ kind and source.
   visible notice) and keeps the camera where it is.
 - `reset` restores the initial snapshot and replays nothing; `clearWhatIf` additionally
   drops the commands.
+- `resetToStart("cold" | "warm")` (v0.2, D021) makes the empty line at t = 0 ("Start of shift
+  (empty line)", test id `time-reset-empty`) or the line after the warm-up shift the reset
+  target, resets to it, and keeps that start for later state switches. What-if changes recorded
+  before the new origin are dropped with a notice (the warm-up runs the scenario as loaded).
+
+### 4a. Start of a run (v0.2, D021)
+
+The viewer opens on a running line. On load and on every state switch the worker loads the
+scenario, takes the t = 0 snapshot (the cold reset target), then steps the same simulation with
+the same seed through the warm-up, `warmupMs(shiftMs)` from `sim/src/protocol.ts` (the parameter
+the scorer reads too: one shift, D006), in one-hour pieces to report progress while the world
+loads, and takes the warm snapshot (the default reset target). The run's origin `time.start.originMs`
+is the end of the warm-up: scrubbing does not go before it, and the KPI panel's long column and
+the inspector's "since" figures start there ("since warm-up"), as the scorer excludes the warm-up.
+The clock says so: t = 9:00:00 is "shift 2, 00:00:00 worked" in State A. No KPI target value is
+involved anywhere. `time.start.warmWallMs` is what the warm-up cost in the worker.
+`?t0=cold` opens on the empty line at t = 0 (origin 0), as every run did before v0.2.
 - Scrubbing backwards restores the nearest earlier snapshot and steps forward to the
   requested time with the recorded commands, so the result is identical to the first pass.
   Snapshots are kept every 5 simulated minutes inside a rolling 2-hour range.
@@ -92,7 +122,8 @@ minutes) next to the since-start figures.
 - Walk: pointer lock, WASD and arrows, shift to run, collision with floors, walls,
   machines; eye height 1.65 m. Fly: free camera, Q/E for height, no collision. Touch:
   two virtual sticks. `F` toggles walk and fly, `Space` play and pause, `1…5` speed
-  presets, `H` heatmap, `P` 1914 photo mode, `Esc` releases the pointer.
+  presets, `H` heatmap, `P` 1914 photo mode, `U` hides and shows the interface (only a restore
+  button stays; the phone layout, `ui/src/layout.ts`), `Esc` releases the pointer.
 - Click or tap selects the nearest pickable under the pointer using the `_pick` proxies.
 
 ## 7. Test hooks (check 5)
@@ -113,3 +144,11 @@ minutes) next to the since-start figures.
 
 `?state=B&slice=magneto&seed=1&t=3600&cam=fly&tier=medium` restores a view. What-if
 commands are not put in the URL in v0.1.
+
+v0.2: `t` is absolute simulated seconds from the empty line (as it always was). Without `t` the
+run opens after the warm-up shift (§4a); with a `t` earlier than the end of the warm-up it opens
+on the empty line and runs to `t`, so an older link or a render at `t=1800` shows the same state
+as before; with a later `t` it opens warm and runs on to `t`. `t0=cold` opens on the empty line
+(and is kept in the address while the empty-line start is chosen); `t0=warm` or no `t0` is the
+default. `ui=0` opens with the interface hidden (kept in the address while hidden; `U` toggles).
+Scripts that count simulated time from t = 0 (`scorer/ui/check_ui.ts`) open with `t0=cold`.
