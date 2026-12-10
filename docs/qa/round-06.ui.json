@@ -1,0 +1,676 @@
+{
+  "schema": "hp-check5-ui/1",
+  "check": 5,
+  "runId": "b18ded4b-df37-4e33-8bca-84bcce4beb39",
+  "commit": "996700cfc2f11bf85662e9d314054b7b6b657b7e",
+  "measuredAt": "2026-12-10T03:08:55.170Z",
+  "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+  "backend": "webgpu",
+  "url": "http://127.0.0.1:50166/",
+  "capabilities": [
+    {
+      "id": "C1a",
+      "capability": "Watch production (units and men drawn from the sim, moving)",
+      "pass": true,
+      "checks": [
+        {
+          "name": "units drawn = units in process (sim ledger)",
+          "pass": true,
+          "detail": "drawn 29, sim in process 29"
+        },
+        {
+          "name": "workers drawn",
+          "pass": true,
+          "detail": "14 workers drawn"
+        },
+        {
+          "name": "a unit moved along the line in 1 simulated minute",
+          "pass": true,
+          "detail": "unit 0 moved 1.118 m"
+        },
+        {
+          "name": "chain dogs drawn from the sim odometer",
+          "pass": true,
+          "detail": "80 dogs"
+        },
+        {
+          "name": "units drawn at their build stage (stage table, op.end events)",
+          "pass": true,
+          "detail": "7 stages for 31 of 31 units"
+        },
+        {
+          "name": "sprockets turn with the simulated chain",
+          "pass": true,
+          "detail": "angles 0.91,0.91,0.91,0.91,1.16,1.16 -> 0.27,0.27,0.27,0.27,1.97,1.97"
+        },
+        {
+          "name": "flywheel stock drawn on the skids = sim buffer level",
+          "pass": true,
+          "detail": "39 drawn, buffer level 39"
+        }
+      ],
+      "info": {
+        "seconds": 2.3
+      }
+    },
+    {
+      "id": "C1b",
+      "capability": "Walk in first person (keys, eye height, collision)",
+      "pass": true,
+      "checks": [
+        {
+          "name": "mode is walk",
+          "pass": true,
+          "detail": "walk"
+        },
+        {
+          "name": "W moves the walker",
+          "pass": true,
+          "detail": "moved 1.79 m in 2.5 s"
+        },
+        {
+          "name": "eye height 1.65 m",
+          "pass": true,
+          "detail": "y = 1.65"
+        },
+        {
+          "name": "collision: the walker stops at the line",
+          "pass": true,
+          "detail": "distance from line axis 0.71 m (half gauge 0.16 m)"
+        },
+        {
+          "name": "A strafes",
+          "pass": true,
+          "detail": "strafe distance > 0.3 m"
+        }
+      ],
+      "info": {
+        "pointerLockAfterClick": true,
+        "seconds": 4.5
+      }
+    },
+    {
+      "id": "C1c",
+      "capability": "Fly over the plant (free camera, Q/E height, no collision)",
+      "pass": true,
+      "checks": [
+        {
+          "name": "mode is fly",
+          "pass": true,
+          "detail": "fly"
+        },
+        {
+          "name": "E raises the camera",
+          "pass": true,
+          "detail": "y 1.65 -> 10.66"
+        },
+        {
+          "name": "drag turns the view",
+          "pass": true,
+          "detail": "yaw 0 -> -0.25"
+        },
+        {
+          "name": "F toggles to walk",
+          "pass": true,
+          "detail": "walk"
+        }
+      ],
+      "info": {
+        "seconds": 2.3
+      }
+    },
+    {
+      "id": "C2",
+      "capability": "Switch State A / B (sim reloads; KPIs come from the new state)",
+      "pass": true,
+      "checks": [
+        {
+          "name": "state is A, scenario magneto_A",
+          "pass": true,
+          "detail": "A magneto_A"
+        },
+        {
+          "name": "time restarts at 0",
+          "pass": true,
+          "detail": "t = 0"
+        },
+        {
+          "name": "State A KPIs computed by the sim (29 men echoed, units completed)",
+          "pass": true,
+          "detail": "workers 29, units 147"
+        },
+        {
+          "name": "panel shows the State A report",
+          "pass": true,
+          "detail": "118 panel figures equal the sim's KpiReport"
+        },
+        {
+          "name": "world rebuilt for the hand-pushed line (no chain dogs)",
+          "pass": true,
+          "detail": "dogs 0, workers 29"
+        },
+        {
+          "name": "switch back to B",
+          "pass": true,
+          "detail": "magneto_B"
+        }
+      ],
+      "info": {
+        "labourMinPerUnit_A_first_hour": 12.00047619047619,
+        "labourMinPerUnit_B_first_hour": 8.713095238095239,
+        "jumpVisible": true,
+        "seconds": 7.8
+      }
+    },
+    {
+      "id": "C3",
+      "capability": "Click a station and a worker: operation, time, kind, citation, live stats",
+      "pass": true,
+      "checks": [
+        {
+          "name": "real click selects that station or one of its men",
+          "pass": true,
+          "detail": "{\"kind\":\"worker\",\"id\":\"w5\"}"
+        },
+        {
+          "name": "operation shown",
+          "pass": true,
+          "detail": "Station 5 of 14: Align magnets and check polarity; Run down magnet bolts 1-4; Ru"
+        },
+        {
+          "name": "operation time with kind",
+          "pass": true,
+          "detail": "estimate: operation time33.4 sestimateS133 MTM-1 (Methods-Time Measure"
+        },
+        {
+          "name": "every citation resolves in docs/sources.md",
+          "pass": true,
+          "detail": "7 citations; unresolved: none"
+        },
+        {
+          "name": "estimated and fitted values marked",
+          "pass": true,
+          "detail": "estimate,estimate,estimate,estimate,fitted,fitted,fitted"
+        },
+        {
+          "name": "live stats from the sim",
+          "pass": true,
+          "detail": "utilisation 96.9 % / 66.0 %; operations completed 24 / 26"
+        },
+        {
+          "name": "real click on a man selects a worker",
+          "pass": true,
+          "detail": "w3"
+        },
+        {
+          "name": "worker inspector: station, state, operation, citations",
+          "pass": true,
+          "detail": "{\"state\":\"starved\",\"station\":\"magneto.B.s03\",\"cites\":7,\"op\":1}"
+        }
+      ],
+      "info": {
+        "seconds": 2.3
+      }
+    },
+    {
+      "id": "C4a",
+      "capability": "What-if: staffing per station (KPI panel reflects it within 2 simulated minutes)",
+      "pass": true,
+      "checks": [
+        {
+          "name": "sim accepted the command",
+          "pass": true,
+          "detail": "1 command recorded"
+        },
+        {
+          "name": "KPI panel differs from the no-change run after 2 min",
+          "pass": true,
+          "detail": "changed: kpi-throughput-hour.window, kpi-throughput-hour.total, kpi-throughput-shift.window, kpi-throughput-shift.total, kpi-labour.window, kpi-labour.total …"
+        },
+        {
+          "name": "panel equals the sim's KpiReport",
+          "pass": true,
+          "detail": "87 panel figures equal the sim's KpiReport"
+        }
+      ],
+      "info": {
+        "station": "magneto.B.s10",
+        "utilisationBefore": "1",
+        "utilisationAfter": "0.9640527777777778",
+        "kpiRowsChanged": [
+          "kpi-throughput-hour.window",
+          "kpi-throughput-hour.total",
+          "kpi-throughput-shift.window",
+          "kpi-throughput-shift.total",
+          "kpi-labour.window",
+          "kpi-labour.total",
+          "kpi-interval.window",
+          "kpi-interval.total",
+          "kpi-lead-mean.window",
+          "kpi-lead-mean.total",
+          "kpi-lead-p90.total",
+          "kpi-units.window",
+          "kpi-units.total",
+          "kpi-workers.window",
+          "kpi-workers.total",
+          "kpi-bottleneck.window",
+          "kpi-parts-arrived-magneto.B.buf.flywheel.window",
+          "kpi-parts-arrived-magneto.B.buf.flywheel.total",
+          "kpi-parts-stock-magneto.B.s01.tray.magnets.window",
+          "kpi-parts-stock-magneto.B.s01.tray.magnets.total",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt.window",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt.total",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt_washer.window",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt_washer.total",
+          "kpi-parts-stock-magneto.B.s03.trough.magnet_bolt.window",
+          "kpi-parts-stock-magneto.B.s03.trough.magnet_bolt.total",
+          "kpi-parts-stock-magneto.B.s03.trough.magnet_bolt_washer.window",
+          "kpi-parts-stock-magneto.B.s03.trough.magnet_bolt_washer.total",
+          "kpi-parts-stock-magneto.B.s08.trough.magnet_support.window",
+          "kpi-parts-stock-magneto.B.s08.trough.magnet_support.total",
+          "kpi-parts-stock-magneto.B.s10.trough.magnet_clamp.window",
+          "kpi-parts-stock-magneto.B.s10.trough.magnet_clamp.total",
+          "kpi-parts-stock-magneto.B.s10.trough.clamp_screw.window",
+          "kpi-parts-stock-magneto.B.s10.trough.clamp_screw.total",
+          "kpi-parts-stock-magneto.B.rack.finished.window",
+          "kpi-parts-stock-magneto.B.rack.finished.total",
+          "kpi-parts-arrived-magneto.B.rack.finished.window",
+          "kpi-parts-arrived-magneto.B.rack.finished.total",
+          "kpi-station-magneto.B.s01",
+          "kpi-station-magneto.B.s02",
+          "kpi-station-magneto.B.s03",
+          "kpi-station-magneto.B.s04",
+          "kpi-station-magneto.B.s06",
+          "kpi-station-magneto.B.s07",
+          "kpi-station-magneto.B.s08",
+          "kpi-station-magneto.B.s10",
+          "kpi-station-magneto.B.s12",
+          "kpi-station-magneto.B.s13",
+          "kpi-station-magneto.B.s14"
+        ],
+        "seconds": 2.5
+      }
+    },
+    {
+      "id": "C4b",
+      "capability": "What-if: operation time factor",
+      "pass": true,
+      "checks": [
+        {
+          "name": "sim accepted the command",
+          "pass": true,
+          "detail": "ok"
+        },
+        {
+          "name": "KPI panel differs after 2 min",
+          "pass": true,
+          "detail": "changed: kpi-parts-stock-magneto.B.s03.trough.magnet_bolt.window, kpi-parts-stock-magneto.B.s03.trough.magnet_bolt.total, kpi-parts-stock-magneto.B.s03.trough.magnet_bolt_washer.window, kpi-parts-stock-magneto.B.s03.trough.magnet_bolt_washer.total, kpi-station-magneto.B.s03"
+        },
+        {
+          "name": "panel equals the sim's KpiReport",
+          "pass": true,
+          "detail": "87 panel figures equal the sim's KpiReport"
+        }
+      ],
+      "info": {
+        "kpiRowsChanged": [
+          "kpi-parts-stock-magneto.B.s03.trough.magnet_bolt.window",
+          "kpi-parts-stock-magneto.B.s03.trough.magnet_bolt.total",
+          "kpi-parts-stock-magneto.B.s03.trough.magnet_bolt_washer.window",
+          "kpi-parts-stock-magneto.B.s03.trough.magnet_bolt_washer.total",
+          "kpi-station-magneto.B.s03"
+        ],
+        "seconds": 1.3
+      }
+    },
+    {
+      "id": "C4c",
+      "capability": "What-if: line speed",
+      "pass": true,
+      "checks": [
+        {
+          "name": "sim accepted the command",
+          "pass": true,
+          "detail": "ok"
+        },
+        {
+          "name": "KPI panel differs after 2 min",
+          "pass": true,
+          "detail": "changed: kpi-throughput-hour.window, kpi-throughput-hour.total, kpi-throughput-shift.window, kpi-throughput-shift.total, kpi-labour.window, kpi-labour.total"
+        },
+        {
+          "name": "panel equals the sim's KpiReport",
+          "pass": true,
+          "detail": "87 panel figures equal the sim's KpiReport"
+        }
+      ],
+      "info": {
+        "kpiRowsChanged": [
+          "kpi-throughput-hour.window",
+          "kpi-throughput-hour.total",
+          "kpi-throughput-shift.window",
+          "kpi-throughput-shift.total",
+          "kpi-labour.window",
+          "kpi-labour.total",
+          "kpi-interval.window",
+          "kpi-interval.total",
+          "kpi-lead-mean.window",
+          "kpi-lead-mean.total",
+          "kpi-lead-p90.window",
+          "kpi-lead-p90.total",
+          "kpi-units.window",
+          "kpi-units.total",
+          "kpi-parts-arrived-magneto.B.buf.flywheel.window",
+          "kpi-parts-arrived-magneto.B.buf.flywheel.total",
+          "kpi-parts-stock-magneto.B.s01.tray.magnets.window",
+          "kpi-parts-stock-magneto.B.s01.tray.magnets.total",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt.window",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt.total",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt_washer.window",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt_washer.total",
+          "kpi-parts-stock-magneto.B.s09.trough.magnet_clamp.window",
+          "kpi-parts-stock-magneto.B.s09.trough.magnet_clamp.total",
+          "kpi-parts-stock-magneto.B.s09.trough.clamp_screw.window",
+          "kpi-parts-stock-magneto.B.s09.trough.clamp_screw.total",
+          "kpi-parts-stock-magneto.B.rack.finished.window",
+          "kpi-parts-stock-magneto.B.rack.finished.total",
+          "kpi-parts-arrived-magneto.B.rack.finished.window",
+          "kpi-parts-arrived-magneto.B.rack.finished.total",
+          "kpi-station-magneto.B.s01",
+          "kpi-station-magneto.B.s02",
+          "kpi-station-magneto.B.s04",
+          "kpi-station-magneto.B.s05",
+          "kpi-station-magneto.B.s06",
+          "kpi-station-magneto.B.s07",
+          "kpi-station-magneto.B.s09",
+          "kpi-station-magneto.B.s12",
+          "kpi-station-magneto.B.s13",
+          "kpi-station-magneto.B.s14"
+        ],
+        "seconds": 1.3
+      }
+    },
+    {
+      "id": "C4d",
+      "capability": "What-if: buffer size",
+      "pass": true,
+      "checks": [
+        {
+          "name": "sim accepted the command",
+          "pass": true,
+          "detail": "ok"
+        },
+        {
+          "name": "simulation state diverges from the no-change run",
+          "pass": true,
+          "detail": "351c090dd6bf429b vs 8aa2c2b15950d3a3"
+        },
+        {
+          "name": "KPI panel differs from the no-change run after 2 min",
+          "pass": true,
+          "detail": "changed: kpi-bottleneck.total, kpi-parts-stock-magneto.B.s01.tray.magnets.window, kpi-parts-stock-magneto.B.s01.tray.magnets.total, kpi-parts-stock-magneto.B.s01.trough.magnet_bolt.window, kpi-parts-stock-magneto.B.s01.trough.magnet_bolt.total, kpi-parts-stock-magneto.B.s01.trough.magnet_bolt_washer.window"
+        },
+        {
+          "name": "panel equals the sim's KpiReport",
+          "pass": true,
+          "detail": "87 panel figures equal the sim's KpiReport"
+        }
+      ],
+      "info": {
+        "kpiRowsChanged": [
+          "kpi-bottleneck.total",
+          "kpi-parts-stock-magneto.B.s01.tray.magnets.window",
+          "kpi-parts-stock-magneto.B.s01.tray.magnets.total",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt.window",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt.total",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt_washer.window",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt_washer.total",
+          "kpi-waitPartMin.window",
+          "kpi-waitPartMin.total",
+          "kpi-station-magneto.B.s01"
+        ],
+        "seconds": 1.3
+      }
+    },
+    {
+      "id": "C4e",
+      "capability": "What-if: parts delivery",
+      "pass": true,
+      "checks": [
+        {
+          "name": "set-up: tray nearly empty at t0",
+          "pass": true,
+          "detail": "tray level 3 at t0 = 66.7 min"
+        },
+        {
+          "name": "sim accepted the command",
+          "pass": true,
+          "detail": "ok"
+        },
+        {
+          "name": "simulation state diverges from the no-change run",
+          "pass": true,
+          "detail": "a11e3b8a3e16ac5c vs 797d3ea4bde51862"
+        },
+        {
+          "name": "KPI panel differs from the no-change run after 2 min",
+          "pass": true,
+          "detail": "changed: kpi-parts-stock-magneto.B.s01.tray.magnets.window, kpi-parts-stock-magneto.B.s01.tray.magnets.total, kpi-parts-arrived-magneto.B.s01.tray.magnets.window, kpi-parts-arrived-magneto.B.s01.tray.magnets.total, kpi-parts-stock-magneto.B.s01.trough.magnet_bolt.window, kpi-parts-stock-magneto.B.s01.trough.magnet_bolt.total"
+        },
+        {
+          "name": "panel equals the sim's KpiReport",
+          "pass": true,
+          "detail": "87 panel figures equal the sim's KpiReport"
+        }
+      ],
+      "info": {
+        "kpiRowsChanged": [
+          "kpi-parts-stock-magneto.B.s01.tray.magnets.window",
+          "kpi-parts-stock-magneto.B.s01.tray.magnets.total",
+          "kpi-parts-arrived-magneto.B.s01.tray.magnets.window",
+          "kpi-parts-arrived-magneto.B.s01.tray.magnets.total",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt.window",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt.total",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt_washer.window",
+          "kpi-parts-stock-magneto.B.s01.trough.magnet_bolt_washer.total",
+          "kpi-waitPartMin.window",
+          "kpi-waitPartMin.total",
+          "kpi-station-magneto.B.s01"
+        ],
+        "seconds": 5.3
+      }
+    },
+    {
+      "id": "C4f",
+      "capability": "What-if: add and remove a conveyor segment (world redrawn from the new layout)",
+      "pass": true,
+      "checks": [
+        {
+          "name": "addSegment accepted by the sim",
+          "pass": true,
+          "detail": "1 command recorded"
+        },
+        {
+          "name": "layout geometry version advanced and the world rebuilt from it",
+          "pass": true,
+          "detail": "geometryVersion 0 -> 1"
+        },
+        {
+          "name": "transport drawn 3 ft longer",
+          "pass": true,
+          "detail": "length 18.2880 -> 19.2024 m (expected +0.9144)"
+        },
+        {
+          "name": "added stretch drawn at its place",
+          "pass": true,
+          "detail": "[{\"segment\":\"magneto.B.line.seg1\",\"transport\":\"magneto.B.line\",\"startM\":8.9916,\"endM\":9.906,\"status\":\"open\"}]"
+        },
+        {
+          "name": "new work position drawn",
+          "pass": true,
+          "detail": "new: magneto.B.new1; stations 14 -> 15"
+        },
+        {
+          "name": "its man drawn",
+          "pass": true,
+          "detail": "workers drawn 14 -> 15"
+        },
+        {
+          "name": "KPI panel differs from the no-change run after 2 min",
+          "pass": true,
+          "detail": "changed: kpi-labour.window, kpi-labour.total, kpi-workers.window, kpi-workers.total, kpi-parts-stock-magneto.B.s08.trough.magnet_support.window, kpi-parts-stock-magneto.B.s08.trough.magnet_support.total"
+        },
+        {
+          "name": "panel equals the sim's KpiReport",
+          "pass": true,
+          "detail": "88 panel figures equal the sim's KpiReport"
+        },
+        {
+          "name": "sim refusal shown and not recorded",
+          "pass": true,
+          "detail": "error shown: \"removeSegment: removeSegment: \"magneto.B.s03.seg\" is an original segment: name the station that takes over its operation\""
+        },
+        {
+          "name": "removeSegment accepted; the stretch is closing",
+          "pass": true,
+          "detail": "status closing"
+        },
+        {
+          "name": "stretch removed after closing; the line is redrawn at its old length",
+          "pass": true,
+          "detail": "status gone; length 18.2880 m (was 18.2880)"
+        }
+      ],
+      "info": {
+        "segment": "magneto.B.line.seg1",
+        "newPosition": "magneto.B.new1",
+        "refusal": "removeSegment: removeSegment: \"magneto.B.s03.seg\" is an original segment: name the station that takes over its operations (takeOver), e.g. a neighbour on \"magneto.B.line\"",
+        "kpiRowsChanged": [
+          "kpi-labour.window",
+          "kpi-labour.total",
+          "kpi-workers.window",
+          "kpi-workers.total",
+          "kpi-parts-stock-magneto.B.s08.trough.magnet_support.window",
+          "kpi-parts-stock-magneto.B.s08.trough.magnet_support.total",
+          "kpi-station-magneto.B.s08",
+          "kpi-station-magneto.B.new1"
+        ],
+        "seconds": 4.8
+      }
+    },
+    {
+      "id": "C5",
+      "capability": "Time controls: pause, 1x to 1000x, scrub, reset",
+      "pass": true,
+      "checks": [
+        {
+          "name": "paused: time holds",
+          "pass": true,
+          "detail": "t = 2520000"
+        },
+        {
+          "name": "1x runs at about real time",
+          "pass": true,
+          "detail": "0.985 sim ms per wall ms"
+        },
+        {
+          "name": "1000x runs at about 1000x",
+          "pass": true,
+          "detail": "973 sim ms per wall ms"
+        },
+        {
+          "name": "scrub moves time back",
+          "pass": true,
+          "detail": "t = 3035000"
+        },
+        {
+          "name": "scrub forward to the end restores the identical end state",
+          "pass": true,
+          "detail": "913f087ddb15562b / 913f087ddb15562b"
+        },
+        {
+          "name": "scrubbing back twice gives the identical state",
+          "pass": true,
+          "detail": "977f214fa9895635 / 977f214fa9895635"
+        },
+        {
+          "name": "key 5 sets 1000x",
+          "pass": true,
+          "detail": "speed preset"
+        },
+        {
+          "name": "reset returns to t = 0",
+          "pass": true,
+          "detail": "t = 0"
+        },
+        {
+          "name": "reset state equals a fresh load",
+          "pass": true,
+          "detail": "c251f1ed7f1b97a7 / c251f1ed7f1b97a7"
+        }
+      ],
+      "info": {
+        "seconds": 15.1
+      }
+    },
+    {
+      "id": "C6",
+      "capability": "KPI panel: live figures, D001 tooltips, utilisation and bottleneck heatmap",
+      "pass": true,
+      "checks": [
+        {
+          "name": "figures update as time runs",
+          "pass": true,
+          "detail": "67 figures changed"
+        },
+        {
+          "name": "panel equals the sim's KpiReport",
+          "pass": true,
+          "detail": "87 panel figures equal the sim's KpiReport"
+        },
+        {
+          "name": "each KPI has a D001 definition tooltip",
+          "pass": true,
+          "detail": "62 rows with tooltips"
+        },
+        {
+          "name": "utilisation per station",
+          "pass": true,
+          "detail": "14 station bars"
+        },
+        {
+          "name": "bottleneck marked",
+          "pass": true,
+          "detail": "1 station bar(s) marked, kind station"
+        },
+        {
+          "name": "3D heatmap overlay on",
+          "pass": true,
+          "detail": "utilisation"
+        },
+        {
+          "name": "H cycles the heatmap",
+          "pass": true,
+          "detail": "utilisation -> blocked"
+        }
+      ],
+      "info": {
+        "seconds": 3.6
+      }
+    }
+  ],
+  "passed": 13,
+  "total": 13,
+  "allPass": true,
+  "excellent": {
+    "consoleErrors": [],
+    "pageErrors": [],
+    "longFramesOver100ms": 16,
+    "longFramesOver100msExcludingLoads": 2,
+    "framesSeen": 3022,
+    "maxFrameMsAll": 320.19999998807907,
+    "maxFrameMsLast600": 320.19999998807907,
+    "note": "frames > 100 ms counted by the page over the whole life of both page loads of the script, loading and scenario rebuilds INCLUDED (longFramesOver100ms, maxFrameMsAll); the ui_state §7 figure that excludes 500 ms after a load or rebuild is longFramesOver100msExcludingLoads; maxFrameMsLast600 is the largest of the last 600 frames per page load"
+  },
+  "seconds": 55
+}

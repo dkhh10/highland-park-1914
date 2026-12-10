@@ -68,18 +68,17 @@ from inside the session; read it from the session cost report.
 
 ## Latest scores
 
-Round 05 (`docs/qa/round-05.md`, at `ae6d65f`; first round with checks 4 to 6 computed
-by the scorer; no simulation input changed since round 04):
+Round 06 (`docs/qa/round-06.md`, at `996700c`, trusted run on a quiet machine):
 
-| Check | R03 | R04 | R05 | Note |
+| Check | R04 | R05 | R06 | Note |
 |---|---|---|---|---|
-| 1 Historical fit (average / lowest KPI) | 82.2 / 62.1 | 77.0 / 55.1 | 77.0 / 55.1 PASS | fragile: 54.2 at neutral pace (would fail); CAL-04 on all bounds |
-| 3 Causal plausibility | 100 | 100 | 100 PASS | causal arm and WebKit parity included |
-| 4 Visuals | 0 | 0 | 0 FAIL | file refused by a scorer bug (tour pose type); about 11 by the critic's arithmetic; photo rubric 1.77, tour 1.93 (pass 3.5), fool rate 0 %, 5 of 20 photos scorable |
-| 5 Interaction | 0 | 0 | 100 PASS | 13 of 13; not excellent |
-| 6 Performance | 0 | 0 | 33.3 FAIL | trusted run; desktop 1 % low 30.5 fps (budget 45); median rule not met; first view 0.54 s; phone not measured |
-| 7 Sourcing | 100 | 100 | 100 PASS | leakage line red in the round: one stale allowlist entry, no real hit (removed afterwards; scan 0 hits) |
-| Overall (builders) | 47.0 | 46.2 | 68.4 | rise is from checks 5 and 6 being measured |
+| 1 Historical fit (average / lowest KPI) | 77.0 / 55.1 | 77.0 / 55.1 | 77.0 / 55.3 PASS | fragile: 54.2 at neutral pace (would fail); CAL-04 on all bounds; D018 effect nil (verified by the critic) |
+| 3 Causal plausibility | 100 | 100 | 99.7 PASS | State B bottleneck relief below seed noise (5.50 vs 6.40) under the stricter v0.4 rule |
+| 4 Visuals | 0 | 0 | 13.3 FAIL | photo rubric 1.90, tour 2.14 (pass 3.5); fool rate 0 % on the first fair pair set; people 1.40; 5 of 20 photos scorable |
+| 5 Interaction | 0 | 100 | 100 PASS | flow KPIs now move for C4d/C4e; not excellent (16 long frames) |
+| 6 Performance | 0 | 33.3 | 33.3 FAIL | desktop median 58.1 fps, 1 % low 43.0 (budget 60/45); medium and WebGL2 fixed (1 % low 50 to 52); bundle 46.3 MB; phone not measured and no path for a phone result |
+| 7 Sourcing | 100 | 100 | 100 PASS | leakage scan passes and gates the check |
+| Overall (builders) | 46.2 | 68.4 | 70.5 | |
 
 Slice 1 gate: not passed (checks 4 and 6).
 
@@ -111,18 +110,13 @@ Slice 1 gate: not passed (checks 4 and 6).
 - Owner inputs on record: MakeHuman download approved; phone run offered (ask when the
   viewer is worth measuring).
 
-### Suspension, 2026-12-09 late evening
+### State after round 06 (2026-12-10)
 
-Four agents were interrupted after round 05 and told to checkpoint with a WIP commit
-and a `HANDOFF.md` in their worktrees (`git worktree list`; branches
-`worktree-agent-<id>`): a5495c10a1670d26e sim engineer (scorer fixes from round 05,
-leakage gates check 7, blind-pair crop, tour approval, trough and rack stocks);
-a629000574ef5b2fd crowd (faces, waiting poses, stagger data, worn clothing);
-a20710e2530147d97 environment (D014 background layer); a033e99925a70868f frontend
-(periodic frame hitch, stalls, tiers, phone-run setup). On resume: read each HANDOFF,
-continue or relaunch, merge with tests. Local `main` is ahead of GitHub (`a97de5b`);
-the repository is about 400 MB: reduce render history before the next push. The live
-preview (port 5180) and the keep-awake were stopped.
+All agent branches from the suspension are merged (background layer D014, scorer v0.4,
+sim v0.5 stocks, load-time warm-up, garments as meshes, crowd clips, machinery pass 3,
+light passes 3 and 4, D016 to D018). `crowd-garment-wip` is parked, not for merge.
+GitHub `main` is at `e51fdd1`; everything after is local. Open with Dennis: permission to
+download MakeHuman CC0 skin, eye, teeth and hair assets; the phone run.
 
 ## Next steps
 1. Land the instance-lightmap fix; snapshot 11; then QA round 05 by the critic with

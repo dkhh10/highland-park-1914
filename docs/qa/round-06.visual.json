@@ -1,0 +1,226 @@
+{
+ "schema": "hp-check4-visual/1",
+ "round": 6,
+ "critic": "QA critic, Opus 5.5 (high effort), 2026-12-10; built none of the scored work",
+ "photos": [
+  {
+   "photo": "R001",
+   "render": "renders/round-06/R001_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Layout reads right: troughs on the near (camera) side, men on the far side, line receding right, shafting with pulleys and pendant domes, plank floor. Improved since round 05: flywheels now show spider form with studs, and men bend over the wheels. Against the photo: troughs hold a sparse scatter of loose parts on bare bottoms (lower centre) where the photo shows heaped washers and studs; the second line at left is a bare bench with two faint figures (photo: men working at it, hung tarpaulin); the far end (upper right) is a blown window band and an empty plank aisle with square dark boxes on the floor; near men in identical white shirts and black waistcoats, faces smooth, no knitted cap or striped shirt, hands resting on the wheel rim instead of working; overall too dark and low-contrast against the photo's flash-lit foreground and hazy bright depth."
+  },
+  {
+   "photo": "R108",
+   "render": "renders/round-06/R108_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Render frame is almost the same view as the R001 render (camera files 0.3 m and 3 deg apart), while the photo is a much closer view with the men filling the left half. Sawtooth roof glazing over the line now present (upper third), which the photo shows; but the photo's overhead is a dark lattice with a large dark hanging behind the men, the render an open bright hall with a clean window band (right half). Men: photo shows dark jackets, hats and moustaches; render the same white-shirt, black-waistcoat crowd. Troughs sparse (lower centre) against the photo's full trough; right half of the render is an empty aisle with square floor boxes where the photo shows rags/cloth on the floor."
+  },
+  {
+   "photo": "R003",
+   "render": "renders/round-06/R003_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Composition does not match: the photo has the line crossing mid-frame with a tight crowd of aproned men at chest-height work, flash-lit against a dark background with hung sheets; the render puts the line on the right third and leaves the left half as empty plank floor running to a bright window band (centre-left), with a few barrels. Men at right have white shirts and doll faces; one figure (right centre) has an arm raised across a neighbour. No hung sheets, no drop cords at the work. Lighting is back-lit daylight, the photo flash with dark depth."
+  },
+  {
+   "photo": "R004",
+   "render": "renders/round-06/R004_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Racks at right now hold stacked flywheels (photo: high white stacks right) - an improvement. Otherwise: render is a symmetric, deep, empty hall with the line receding to a central vanishing point and a bright window band across the centre; the photo is cluttered and shallow, with a round column in the left foreground, belting and a drop cord, a crowd of six or more men in the middle ground. Render men are a small dark cluster at centre with one black-masked face; background-layer men at left are pale smudges. Drive housing reads as a small pulley stand (centre bottom)."
+  },
+  {
+   "photo": "R006",
+   "render": "renders/round-06/R006_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1,
+    "props": 1,
+    "period": 2.5
+   },
+   "notes": "Roof glazing and truss now visible in the upper two thirds (round 05: black plane) - an improvement in lighting and geometry. Still missing the subject of the photo: the inclined chain elevator with the transmission-magneto assemblies, the gravity chutes and the workman in apron at the switch pedal with the pipe railing in front; the render shows one diagonal dark beam (left) and a featureless silhouette of a man (bottom right). Upper third is a large flat dark soffit. Glazing panes are uniformly clean with a regular checker of tinted panes, which reads modern."
+  }
+ ],
+ "blind": {
+  "pairs": "renders/round-06/blind/pairs.json",
+  "viewer": "QA critic (Opus 5.5), round 06; before picking had opened only renders/round-06/blind/P01..P05.png (no round-06 render, no reference photo file, no progress snapshot, no round-05 file, not the key); picks recorded in docs/qa/round-06.picks.md before any other file was opened. Knowledge of the famous R001 NARA image from training cannot be excluded.",
+  "viewerSawImagesBefore": false,
+  "picks": [
+   {
+    "pair": "P01",
+    "pick": "left",
+    "confidence": 0.9
+   },
+   {
+    "pair": "P02",
+    "pick": "left",
+    "confidence": 0.92
+   },
+   {
+    "pair": "P03",
+    "pick": "right",
+    "confidence": 0.97
+   },
+   {
+    "pair": "P04",
+    "pick": "right",
+    "confidence": 0.85
+   },
+   {
+    "pair": "P05",
+    "pick": "right",
+    "confidence": 0.93
+   }
+  ]
+ },
+ "tour": [
+  {
+   "waypoint": "W01",
+   "render": "renders/round-06/tour/W01_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2,
+    "period": 3
+   }
+  },
+  {
+   "waypoint": "W02",
+   "render": "renders/round-06/tour/W02_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1,
+    "props": 2,
+    "period": 2.5
+   }
+  },
+  {
+   "waypoint": "W03",
+   "render": "renders/round-06/tour/W03_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1,
+    "props": 2,
+    "period": 2.5
+   }
+  },
+  {
+   "waypoint": "W04",
+   "render": "renders/round-06/tour/W04_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   }
+  },
+  {
+   "waypoint": "W05",
+   "render": "renders/round-06/tour/W05_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   }
+  },
+  {
+   "waypoint": "W06",
+   "render": "renders/round-06/tour/W06_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   }
+  },
+  {
+   "waypoint": "W07",
+   "render": "renders/round-06/tour/W07_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   }
+  },
+  {
+   "waypoint": "W08",
+   "render": "renders/round-06/tour/W08_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   }
+  },
+  {
+   "waypoint": "W09",
+   "render": "renders/round-06/tour/W09_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1,
+    "props": 2,
+    "period": 2.5
+   }
+  },
+  {
+   "waypoint": "W10",
+   "render": "renders/round-06/tour/W10_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 1.5,
+    "lighting": 2.5,
+    "people": 1,
+    "props": 2,
+    "period": 3
+   }
+  }
+ ]
+}

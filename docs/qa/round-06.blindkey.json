@@ -1,0 +1,207 @@
+{
+  "schema": "hp-blind-key/2",
+  "round": 6,
+  "note": "The answer key of the blind test. The viewer must not open this file before the picks are written into round-NN.visual.json.",
+  "pairs": [
+    {
+      "pair": "P01",
+      "real": "left",
+      "photo": "R006",
+      "photoFile": "docs/reference/photos/S001_leaf308_transmission-magneto-line-chutes.jpg",
+      "photoSha256": "88d8370cbb94a425f4ad9cfd26d1cf94534eab783178c993c2afbfba9f1be80c",
+      "photoCrop": [
+        122,
+        212,
+        326,
+        566
+      ],
+      "plan": {
+        "photoCrop": [
+          122,
+          212,
+          326,
+          566
+        ],
+        "photoRect": [
+          122.00503959683226,
+          212,
+          325.9899208063355,
+          566
+        ],
+        "renderRect": [
+          0,
+          0,
+          1600,
+          2778
+        ],
+        "outW": 163,
+        "outH": 283,
+        "aspect": 0.5759539236861051,
+        "photoDownscale": 2,
+        "renderDownscale": 9.816254416961131
+      },
+      "render": "renders/round-06/R006_B_t1800_photo1914.png",
+      "renderSha256": "e9e9cc32de5c38d0713965375f9422947467f72345fb7d7171f9e88c684e9251"
+    },
+    {
+      "pair": "P02",
+      "real": "left",
+      "photo": "R003",
+      "photoFile": "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
+      "photoSha256": "761a0d301d18c03ebdd75006f147e7fc30af1455708030b1a8b3a49961685bf6",
+      "photoCrop": [
+        140,
+        210,
+        690,
+        370
+      ],
+      "plan": {
+        "photoCrop": [
+          140,
+          210,
+          690,
+          370
+        ],
+        "photoRect": [
+          140.01165501165502,
+          210,
+          689.97668997669,
+          370
+        ],
+        "renderRect": [
+          0,
+          0,
+          1600,
+          858
+        ],
+        "outW": 345,
+        "outH": 185,
+        "aspect": 1.8648018648018647,
+        "photoDownscale": 2,
+        "renderDownscale": 4.6378378378378375
+      },
+      "render": "renders/round-06/R003_B_t1800_photo1914.png",
+      "renderSha256": "977c04488fc64c8f73c84fa9eb7595b3aab1d4fd98a1abeb06f03f2a5dd8bbc1"
+    },
+    {
+      "pair": "P03",
+      "real": "right",
+      "photo": "R001",
+      "photoFile": "docs/reference/photos/NARA_1633486_magneto-line-1913.jpg",
+      "photoSha256": "b2cdfb44b228f0921503456cc4f6209e0c86483295bb0f8944ade8e705322562",
+      "photoCrop": [
+        0,
+        0,
+        3916,
+        2826
+      ],
+      "plan": {
+        "photoCrop": [
+          0,
+          0,
+          3916,
+          2826
+        ],
+        "photoRect": [
+          0,
+          0,
+          3916,
+          2826
+        ],
+        "renderRect": [
+          0.44869072894550754,
+          0,
+          1599.102618542109,
+          1154
+        ],
+        "outW": 800,
+        "outH": 577,
+        "aspect": 1.3857041755130928,
+        "photoDownscale": 4.897746967071058,
+        "renderDownscale": 2
+      },
+      "render": "renders/round-06/R001_A_t1800_photo1914.png",
+      "renderSha256": "97722b9d0a79c0310bbf6d0e9cb0df1f6ee253002a6ced1ca938b9222eefd993"
+    },
+    {
+      "pair": "P04",
+      "real": "right",
+      "photo": "R004",
+      "photoFile": "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
+      "photoSha256": "761a0d301d18c03ebdd75006f147e7fc30af1455708030b1a8b3a49961685bf6",
+      "photoCrop": [
+        140,
+        838,
+        690,
+        365
+      ],
+      "plan": {
+        "photoCrop": [
+          140,
+          838,
+          690,
+          365
+        ],
+        "photoRect": [
+          140.25383707201888,
+          838,
+          689.4923258559622,
+          365
+        ],
+        "renderRect": [
+          0,
+          0,
+          1600,
+          847
+        ],
+        "outW": 344,
+        "outH": 182,
+        "aspect": 1.8890200708382527,
+        "photoDownscale": 2.0054945054945055,
+        "renderDownscale": 4.653846153846154
+      },
+      "render": "renders/round-06/R004_B_t1800_photo1914.png",
+      "renderSha256": "9263e7ae9d88d89e176eb3746ed25218f10d8320c29e236a81df9c1460eee108"
+    },
+    {
+      "pair": "P05",
+      "real": "right",
+      "photo": "R108",
+      "photoFile": "docs/reference/photos/S001_leaf040_magneto-team-work.jpg",
+      "photoSha256": "7483ecfb8f57ec9478a5579ca8b378ecda6219b4949fdde758ba94d63ed08256",
+      "photoCrop": [
+        74,
+        614,
+        774,
+        614
+      ],
+      "plan": {
+        "photoCrop": [
+          74,
+          614,
+          774,
+          614
+        ],
+        "photoRect": [
+          74.22834645669292,
+          614,
+          773.5433070866142,
+          614
+        ],
+        "renderRect": [
+          0,
+          0,
+          1600,
+          1270
+        ],
+        "outW": 387,
+        "outH": 307,
+        "aspect": 1.2598425196850394,
+        "photoDownscale": 2,
+        "renderDownscale": 4.136807817589577
+      },
+      "render": "renders/round-06/R108_A_t1800_photo1914.png",
+      "renderSha256": "439139d93074014e20298295599932274985230d04ceef8229f55542c4e52dfb"
+    }
+  ]
+}
