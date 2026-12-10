@@ -17,7 +17,7 @@
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import libraryRaw from "../materials/library.json";
-import { loadTilingTexture } from "./lit/lit";
+import { detailKinds, HEAD_REGION, HEAD_TEXTURE_ID } from "./garmentKinds";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -31,34 +31,7 @@ interface DetailEntry {
 }
 const ENTRIES = ((libraryRaw as unknown as { detailTextures?: DetailEntry[] }).detailTextures ?? []) as DetailEntry[];
 
-/** Garment pieces (char.worker.variants.json pieces) by detail texture; others take none. */
-export const PIECE_DETAIL: Record<string, string> = {
-  shirt_rolled: "tex.cloth.woven",
-  shirt_long: "tex.cloth.woven",
-  waistcoat: "tex.cloth.woven",
-  jacket: "tex.cloth.woven",
-  trousers: "tex.cloth.woven",
-  braces: "tex.cloth.woven",
-  cap_flat: "tex.cloth.woven",
-  cap_flat_low: "tex.cloth.woven",
-  cap_flat_back: "tex.cloth.woven",
-  apron_long: "tex.cloth.canvas",
-  apron_half: "tex.cloth.canvas",
-  overalls: "tex.cloth.canvas",
-};
-/** Regions that are never cloth even inside a garment piece (a rolled sleeve's forearm, a cap's band is cloth). */
-export const BARE_REGIONS = new Set(["skin_head", "skin_hands", "forearm_lower", "hair", "moustache", "neck", "eyes", "boots"]);
-/** Library id of a future head texture set (albedo, normal); bound only when shipped. */
-export const HEAD_TEXTURE_ID = "tex.head.skin";
-
-/**
- * Detail kind per piece (texel p) and per region (texel 16 + r): 0 none, 1 woven, 2 canvas.
- * Returned as plain numbers for the test and as a 32 x 1 lookup texture for the shader.
- */
-export function detailKinds(pieces: string[], regions: string[]): { piece: number[]; region: number[] } {
-  const kindOf = (id: string | undefined) => (id === "tex.cloth.woven" ? 1 : id === "tex.cloth.canvas" ? 2 : 0);
-  return { piece: pieces.map((p) => kindOf(PIECE_DETAIL[p])), region: regions.map((r) => (BARE_REGIONS.has(r) ? 0 : 1)) };
-}
+export { BARE_REGIONS, detailKinds, HEAD_TEXTURE_ID, PIECE_DETAIL } from "./garmentKinds";
 
 function kindTexture(k: { piece: number[]; region: number[] }): THREE.DataTexture {
   const d = new Float32Array(32 * 4);
@@ -95,7 +68,10 @@ export interface GarmentDetailNodes {
  * Detail nodes for the near material, or null when the textures are not in the library or not
  * shipped. `regionNode` and `pieceNode` are the per-vertex region and piece indices.
  */
-export function garmentDetailNodes(regionNode: N, pieceNode: N, baseRoughness: number, pieces: string[], regions: string[], onError: (m: string) => void): GarmentDetailNodes | null {
+/** Loader of a tiling texture `<id>.<kind>` (lit.ts loadTilingTexture, injected by the world: this module stays free of DOM imports). */
+export type TilingLoader = (id: string, kind: string, onError: (m: string) => void) => THREE.Texture | null;
+
+export function garmentDetailNodes(loadTilingTexture: TilingLoader, regionNode: N, pieceNode: N, baseRoughness: number, pieces: string[], regions: string[], onError: (m: string) => void): GarmentDetailNodes | null {
   const sets = ["tex.cloth.woven", "tex.cloth.canvas"].map((id) => {
     const e = ENTRIES.find((x) => x.id === id);
     if (!e) return null;
@@ -133,8 +109,21 @@ export function garmentDetailNodes(regionNode: N, pieceNode: N, baseRoughness: n
   });
   const [wv, cv] = out;
   const wSum = wWoven.add(wCanvas);
+  // Head textures: bound only when the library lists HEAD_TEXTURE_ID (none shipped yet). Albedo
+  // relative to its own mean multiplies the region colour, so the palette keeps the skin tone.
+  let head: N = T.float(1);
+  const headEntry = ENTRIES.find((x) => x.id === HEAD_TEXTURE_ID);
+  const headIdx = regions.indexOf(HEAD_REGION);
+  const headAlb = headEntry && headIdx >= 0 ? loadTilingTexture(HEAD_TEXTURE_ID, "albedo", onError) : null;
+  if (headEntry && headAlb) {
+    const sc = 1 / headEntry.tile_m;
+    const a = T.texture(headAlb, pos.yz.mul(sc)).rgb.mul(bf.x).add(T.texture(headAlb, pos.zx.mul(sc)).rgb.mul(bf.y)).add(T.texture(headAlb, pos.xy.mul(sc)).rgb.mul(bf.z));
+    const m = T.texture(headAlb, T.vec2(0.5, 0.5)).level(16).rgb;
+    const onHead = T.vertexStage(T.select(regionNode.equal(headIdx), T.float(1), T.float(0)));
+    head = T.mix(T.vec3(1, 1, 1), a.div(T.max(m, T.vec3(0.02, 0.02, 0.02))), onHead);
+  }
   return {
-    colourMul: wv.cavity.mul(wWoven).add(cv.cavity.mul(wCanvas)).add(T.float(1).sub(wSum)),
+    colourMul: wv.cavity.mul(wWoven).add(cv.cavity.mul(wCanvas)).add(T.float(1).sub(wSum)).mul(head),
     roughness: T.float(baseRoughness).mul(T.float(1).sub(wSum)).add(wv.rough.mul(wWoven)).add(cv.rough.mul(wCanvas)),
     normal: nV.mul(T.float(1).sub(wSum)).add(wv.n.mul(wWoven)).add(cv.n.mul(wCanvas)).normalize(),
   };

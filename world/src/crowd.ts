@@ -32,7 +32,7 @@ import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./ass
 import { clothingAlbedoMax } from "./lit/litConstants";
 import { prof } from "./perf";
 import { unpackBones } from "./bonesPack";
-import { garmentDetailNodes } from "./garmentDetail";
+import { garmentDetailNodes, type TilingLoader } from "./garmentDetail";
 
 /** Linear albedo ceiling for clothing and every look colour (litConstants.ts clothingAlbedoMax). */
 const ALBEDO_MAX = clothingAlbedoMax();
@@ -324,8 +324,8 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.metalness = 0;
     const { colour, shown } = lookNodes(look, this.row, false);
     // Weave detail on the garments (world/src/garmentDetail.ts); plain colour when not shipped.
-    const det = NearCrowdMaterial.detailOn
-      ? garmentDetailNodes(L.int(L.uv().x.mul(N_REGIONS).floor()), L.int(L.uv(1).y.add(0.5)), this.roughness, VARIANTS.pieces, CLIPS.regions, (m) => console.warn(m))
+    const det = NearCrowdMaterial.detailOn && NearCrowdMaterial.detailLoader
+      ? garmentDetailNodes(NearCrowdMaterial.detailLoader, L.int(L.uv().x.mul(N_REGIONS).floor()), L.int(L.uv(1).y.add(0.5)), this.roughness, VARIANTS.pieces, CLIPS.regions, (m) => console.warn(m))
       : null;
     this.colorNode = det ? colour.mul(det.colourMul) : colour;
     if (det) {
@@ -335,13 +335,20 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.aoNode = bakedAO();
     this.shown = shown;
   }
-  /** Garment weave detail on (diagnosis: ?diag=perf&cloth=0 turns it off). */
+  /** Garment weave detail on (diagnosis switch). */
   static detailOn = true;
+  /** Texture loader for the garment detail, set by the world (Crowd.setDetailLoader); none: plain garments. */
+  static detailLoader: TilingLoader | null = null;
   override setupPosition(builder: Builder) {
     const p = super.setupPosition(builder);
     hidePieces(this.shown);
     return p;
   }
+}
+
+/** Gives the near material its detail-texture loader (world.ts: lit.ts loadTilingTexture). */
+export function setCrowdDetailLoader(l: TilingLoader | null): void {
+  NearCrowdMaterial.detailLoader = l;
 }
 
 export interface CrowdStats {

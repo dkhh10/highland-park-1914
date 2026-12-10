@@ -1,8 +1,9 @@
 // The ?perf=1 page's result code (ui/src/phonecode.ts) must be accepted by the scorer's own parser
 // and record builder (scorer/lib/phone.ts, scorer v0.5); the parser is imported, not duplicated.
+// The test lives under scorer/ because ui/ may not import scorer/ (check 7 leakage scan).
 import { describe, expect, it } from "vitest";
-import { buildRecord, formatPhoneCode as referenceEncoder, parsePhoneCode } from "../../scorer/lib/phone";
-import { deviceLine, formatPhoneCode } from "../src/phonecode";
+import { buildRecord, formatPhoneCode as referenceEncoder, parsePhoneCode } from "../lib/phone";
+import { deviceLine, formatPhoneCode } from "../../ui/src/phonecode";
 
 const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Mobile/15E148 Safari/604.1";
 const run = {

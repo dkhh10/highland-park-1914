@@ -2,7 +2,7 @@
 // crowd builder's own piece and region lists.
 import { describe, expect, it } from "vitest";
 import variants from "../../assets/char/char.worker.variants.json";
-import { detailKinds, PIECE_DETAIL } from "../../world/src/garmentDetail";
+import { detailKinds, PIECE_DETAIL } from "../../world/src/garmentKinds";
 
 describe("garment detail binding", () => {
   const k = detailKinds(variants.pieces, variants.regions);

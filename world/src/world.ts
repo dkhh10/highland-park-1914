@@ -24,9 +24,9 @@ import { tierSettings, type Tier, type TierSettings } from "./renderer";
 import { PostPass } from "./photo1914";
 import { MATCHED_CAMERAS } from "./cameras";
 import { printMediumFor, sceneLinearForDisplay } from "./photo1914.constants";
-import { Lighting, LIGHTMAP_META, pendingTextures } from "./lit/lit";
+import { Lighting, LIGHTMAP_META, loadTilingTexture, pendingTextures } from "./lit/lit";
 import { CLAMPED_ALBEDO, OWN_VARIANT } from "./crowd";
-import { Crowd, CLIPS, ANIM_MAP, type CrowdWorker } from "./crowd";
+import { Crowd, CLIPS, ANIM_MAP, setCrowdDetailLoader, type CrowdWorker } from "./crowd";
 import { lineKeyFor } from "./workerAnim";
 import { prof } from "./perf";
 import { buildBackground, inState, type BackgroundResult } from "./background";
@@ -296,6 +296,7 @@ export class World {
     this.labelsEl.className = "world-labels";
     document.body.appendChild(this.labelsEl);
     this.makeWorkerMeshes();
+    setCrowdDetailLoader(loadTilingTexture);
     this.crowd = new Crowd(this.roots.crowd);
   }
 

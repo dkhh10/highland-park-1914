@@ -1,0 +1,33 @@
+// Which near-worker surfaces take which detail texture (world/src/garmentDetail.ts binds them).
+// Plain data, no renderer imports (tested in Node).
+
+/** Garment pieces (char.worker.variants.json pieces) by detail texture; others take none. */
+export const PIECE_DETAIL: Record<string, string> = {
+  shirt_rolled: "tex.cloth.woven",
+  shirt_long: "tex.cloth.woven",
+  waistcoat: "tex.cloth.woven",
+  jacket: "tex.cloth.woven",
+  trousers: "tex.cloth.woven",
+  braces: "tex.cloth.woven",
+  cap_flat: "tex.cloth.woven",
+  cap_flat_low: "tex.cloth.woven",
+  cap_flat_back: "tex.cloth.woven",
+  apron_long: "tex.cloth.canvas",
+  apron_half: "tex.cloth.canvas",
+  overalls: "tex.cloth.canvas",
+};
+/** Regions that are never cloth even inside a garment piece (a rolled sleeve's forearm). */
+export const BARE_REGIONS = new Set(["skin_head", "skin_hands", "forearm_lower", "hair", "moustache", "neck", "eyes", "boots"]);
+/**
+ * Library detailTextures id of a head texture set (files assets/tex/<id>.albedo.webp and
+ * .normal.webp), bound on HEAD_REGION when the library lists it and the files are shipped. None
+ * exist yet (request to the crowd builder).
+ */
+export const HEAD_TEXTURE_ID = "tex.head.skin";
+export const HEAD_REGION = "skin_head";
+
+/** Detail kind per piece and per region: 0 none, 1 woven, 2 canvas (region: 1 = may take cloth). */
+export function detailKinds(pieces: string[], regions: string[]): { piece: number[]; region: number[] } {
+  const kindOf = (id: string | undefined) => (id === "tex.cloth.woven" ? 1 : id === "tex.cloth.canvas" ? 2 : 0);
+  return { piece: pieces.map((p) => kindOf(PIECE_DETAIL[p])), region: regions.map((r) => (BARE_REGIONS.has(r) ? 0 : 1)) };
+}
