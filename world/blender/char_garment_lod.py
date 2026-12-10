@@ -306,6 +306,8 @@ def garment_lod(gid, g, lod, L, target):
                 last = spec["rings"][-2:]
                 spec = dict(spec, rings=spec["rings"][:-2] + [(d + fp, r) for d, r in last])
             Vr, Fr, Wr = rings(P, Nn, A, Wl, spec)
+            if kind in ("band_collar", "soft_collar", "jacket_collar"):
+                Vr = jaw_clear(Vr, L)
             # an opening takes the region of the faces at its edge (sleeve, torso, bib, ...)
             reg = int(np.bincount(vreg[loop]).argmax())
             parts.append(part(Vr, Fr, Wr, reg, gid, LAYER[gid]))
@@ -314,6 +316,30 @@ def garment_lod(gid, g, lod, L, target):
     out = merge(parts)
     out["surface_tris"] = surf_tris
     return out
+
+
+JAW_CLEAR = 0.012     # m at H 1.7: collar points keep this far from the face and jaw skin (estimate)
+
+
+def jaw_clear(Vr, L):
+    """Crowd pass 8 (pass-7 heads sheet: shirt and jacket collars rose over the jaw as grey shards):
+    collar points nearer than JAW_CLEAR to the face/jaw surface are moved down (and out along the
+    neck radius) until clear; the collar stays a collar, it no longer climbs the chin."""
+    t = L.get("jaw_bvh")
+    if t is None:
+        return Vr
+    clear = JAW_CLEAR * L["s"]
+    Vr = Vr.copy()
+    nk = L["neck"]
+    for i in range(len(Vr)):
+        for _ in range(6):
+            q, _, _, d = t.find_nearest(Vector(Vr[i]), clear)
+            if q is None:
+                break
+            out = np.array([Vr[i][0] - nk[0], Vr[i][1] - nk[1], 0.0])
+            out /= max(np.linalg.norm(out), 1e-9)
+            Vr[i] = Vr[i] + (np.array([0.0, 0.0, -1.0]) * 0.8 + out * 0.2) * (clear - d + 0.001)
+    return Vr
 
 
 def placket(V, tris, Wf, L, lod, gid):

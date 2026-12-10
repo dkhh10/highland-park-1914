@@ -996,23 +996,58 @@ class Body:
             rings.append((pts, [{"head": 1.0}] * n, [region_fn(i)] * n, piece))
         loft(geo, rings, cap_start=False, cap_end=True)
 
+    def soft_piece(self, profile, centre, ry_scale, region_fn, piece, tilt=0.0, mod=None, n=None):
+        """Like lathe_piece, but each ring point may be moved by mod(i, ux, uf, x, y, z) -> (x, y, z):
+        ux = lateral (-1..1, + = his left), uf = frontness (1 = straight ahead, -1 = straight back),
+        (x, y, z) in the piece frame (y + = forward). Same ring order and winding as lathe_piece."""
+        geo = self.geo
+        n = n or self.res["piece"]
+        rings = []
+        rot = Matrix.Rotation(tilt, 3, "X")
+        for i, (r, z) in enumerate(profile):
+            pts = []
+            for x, y, a in superellipse(n, r, r * ry_scale, 2.0, phase=-math.pi / 2):
+                q = math.hypot(x, y / ry_scale) or 1.0
+                ux, uf = x / q, (y / ry_scale) / q
+                px, py, pz = (x, y, z) if mod is None else mod(i, ux, uf, x, y, z)
+                pts.append(centre + rot @ vec(px, -py, pz))
+            rings.append((pts, [{"head": 1.0}] * n, [region_fn(i)] * n, piece))
+        loft(geo, rings, cap_start=False, cap_end=True)
+
     def cap_flat(self, piece=None, tilt=-9.0, dz=0.0, dy=0.0):
-        """Eight-piece flat cap (R001): a full, soft crown pulled forward with a short peak.
+        """Eight-piece flat cap (R001, R003, R108): a soft, full crown of eight panels pulled forward
+        over a short curved peak, sagging at the front and to one side; never a stiff uniform cap.
         tilt (deg, - = peak down), dz / dy (fractions of H) give the ways it is worn."""
         piece = PC["cap_flat"] if piece is None else piece
         nh, hb, H = self.head_frame()
         top = self.hz(0.159)
         c = vec(0, nh.y - 0.006 * H + dy * H, top - 0.040 * H * hb + dz * H)
         R0 = 0.050 * H * hb
-        # 2026-12-10 (crowd pass 7, QA round 06: caps read as berets): the 1914 cap is a broad, flat
-        # crown that spreads well past the band and is pulled forward over the peak (R001, R003):
-        # wider spread (1.30 R0) and a longer front-to-back oval; the top stays at the old height (a
-        # lower top let the hair through, pass 7 R001)
-        prof = [(R0 * 0.98, -0.002 * H), (R0 * 1.16, 0.010 * H), (R0 * 1.30, 0.020 * H),
-                (R0 * 1.24, 0.030 * H), (R0 * 0.98, 0.038 * H), (R0 * 0.50, 0.042 * H), (R0 * 0.05, 0.044 * H)]
-        self.lathe_piece(prof, c, 1.0, 1.16, lambda i: R["cap"] if i else R["cap_band"], piece,
-                         tilt=math.radians(tilt))
-        # peak: a curved half-disc in front (turned with the crown relative to the level-worn cap)
+        # crowd pass 8 (owner: "caps soft and varied, not stiff peaked uniform caps"; the pass-7 heads
+        # sheet read as police caps: a vertical band under a flat disc and a stiff short peak).
+        # Per body: crown fullness, front sag, slouch to one side, peak length (estimates after R001).
+        full, sag, slouch, peak = CAP_VAR.get(self.sk.bt.get("id"), (1.0, 0.010, 0.0, 0.050))
+        prof = [(R0 * 0.99, -0.002 * H), (R0 * 1.12, 0.008 * H), (R0 * 1.27 * full, 0.017 * H),
+                (R0 * 1.33 * full, 0.025 * H), (R0 * 1.20 * full, 0.033 * H), (R0 * 0.90 * full, 0.039 * H),
+                (R0 * 0.50, 0.0425 * H), (R0 * 0.05, 0.0440 * H)]
+        m = len(prof) - 1
+
+        def mod(i, ux, uf, x, y, z):
+            if i == 0:
+                return x, y, z
+            t = i / m
+            front = max(0.0, uf)
+            # the crown is pulled forward over the peak and sags there; the sides bulge a little;
+            # eight soft panels (seams every 45 deg) and a slouch to one side
+            ang = math.atan2(ux, uf)
+            k = 1.0 + 0.05 * ux * ux + 0.020 * math.cos(8 * ang) * min(1.0, 2 * t)
+            x, y = x * k, y * k + 0.16 * R0 * t * full
+            z = z - sag * H * front ** 1.5 * min(1.0, 1.6 * t) + slouch * H * ux * t \
+                + 0.0012 * H * math.cos(8 * ang) * t
+            return x, y, z
+        self.soft_piece(prof, c, 1.16, lambda i: R["cap"] if i else R["cap_band"], piece, tilt=math.radians(tilt),
+                        mod=mod)
+        # peak: a curved half-disc in front, bent down at its edge, partly under the crown's sag
         geo = self.geo
         w = {"head": 1.0}
         rot = Matrix.Rotation(math.radians(tilt + 9.0), 3, "X")
@@ -1026,7 +1061,7 @@ class Body:
             a = math.pi * (0.12 + 0.76 * k / nseg)
             ci, si = math.cos(a), math.sin(a)
             pi_ = c + rot @ vec(R0 * 0.95 * ci, -R0 * 1.06 * si, 0.002 * H)
-            po = c + rot @ vec(R0 * 1.05 * ci, -R0 * 1.06 * si - 0.046 * H * si, -0.004 * H - 0.005 * H * si)
+            po = c + rot @ vec(R0 * 1.05 * ci, -R0 * 1.06 * si - peak * H * si, -0.005 * H - 0.012 * H * si * si)
             dn = rot @ vec(0, 0, -th)
             inner.append(geo.vert(pi_, w, R["cap"], piece))
             outer.append(geo.vert(po, w, R["cap"], piece))
@@ -1049,15 +1084,34 @@ class Body:
                          tilt=math.radians(6))
 
     def hat_bowler(self):
-        """Bowler (derby): rounded crown and a narrow brim curled at the sides (R053)."""
+        """Soft felt hat (crowd pass 8; the piece keeps its name): a worn felt with a creased crown
+        pinched at the front and a soft brim turned down in front and up a little at the back (R001
+        centre back, R110 foreground; S001 plates). Was a stiff bowler (R053, shift change, not the
+        shop floor)."""
         nh, hb, H = self.head_frame()
         top = self.hz(0.159)
         c = vec(0, nh.y, top - 0.030 * H * hb)
         R0 = 0.048 * H * hb
-        prof = [(R0 * 1.55, 0.004 * H), (R0 * 1.45, -0.002 * H), (R0 * 1.02, 0.000 * H),
-                (R0 * 1.00, 0.004 * H), (R0 * 1.02, 0.030 * H), (R0 * 0.92, 0.052 * H),
-                (R0 * 0.55, 0.066 * H), (R0 * 0.05, 0.069 * H)]
-        self.lathe_piece(prof, c, 1.0, 1.13, lambda i: R["cap_band"] if i in (2, 3) else R["cap"], PC["hat_bowler"])
+        crease = {"b4": 0.014, "b3": 0.010}.get(self.sk.bt.get("id"), 0.012)
+        prof = [(R0 * 1.62, 0.004 * H), (R0 * 1.55, -0.001 * H), (R0 * 1.02, 0.000 * H),
+                (R0 * 1.00, 0.005 * H), (R0 * 1.00, 0.026 * H), (R0 * 0.95, 0.048 * H),
+                (R0 * 0.72, 0.060 * H), (R0 * 0.35, 0.063 * H), (R0 * 0.05, 0.062 * H)]
+        m = len(prof) - 1
+
+        def mod(i, ux, uf, x, y, z):
+            if i <= 1:      # brim: snapped down in front, up at the back, soft wave at the sides
+                z = z - 0.011 * H * max(0.0, uf) ** 2 + 0.006 * H * max(0.0, -uf) ** 2
+                return x, y, z
+            t = (i - 2) / (m - 2)
+            # pinch: the crown narrows at the front either side of the crease
+            pinch = 1.0 - 0.13 * t * max(0.0, uf) * (1.0 - abs(uf))
+            x, y = x * pinch, y * pinch
+            # centre crease along the fore-aft line on the upper crown
+            if t > 0.4:
+                z = z - crease * H * math.exp(-(ux / 0.45) ** 2) * (t - 0.4) / 0.6
+            return x, y, z
+        self.soft_piece(prof, c, 1.12, lambda i: R["cap_band"] if i in (3, 4) else R["cap"], PC["hat_bowler"],
+                        mod=mod)
 
     def moustache(self):
         nh, hb, H = self.head_frame()
@@ -1102,6 +1156,10 @@ class Body:
 
 MOUSTACHE = {"b1": (0.020, 0.0032, 0.004), "b2": (0.014, 0.0022, 0.002), "b3": (0.026, 0.0046, 0.009),
              "b4": (0.028, 0.0050, 0.011), "b5": (0.021, 0.0030, 0.006)}
+# flat cap per body (crowd pass 8, estimates after R001/R108: no two caps alike): crown fullness,
+# front sag (fraction of H), slouch to the side (fraction of H per unit lateral), peak length
+CAP_VAR = {"b1": (1.00, 0.010, 0.002, 0.048), "b2": (0.94, 0.006, -0.003, 0.044), "b3": (1.08, 0.013, 0.004, 0.052),
+           "b4": (1.05, 0.012, -0.002, 0.050), "b5": (0.98, 0.009, 0.003, 0.046)}
 
 
 def vertex_normals(V, F):
