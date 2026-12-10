@@ -666,6 +666,24 @@ export class Lighting {
   }
 
   /**
+   * As bind, for a lamp that is not lit (layout `lit: false`, envBuild.ts lampPlacement): an
+   * emissive factor (the lamp glass) becomes a plain surface of the factor's colour, no glow.
+   * Null for a material that does not glow (the caller keeps its usual binding).
+   */
+  bindLampOff(src: THREE.Material): THREE.Material | null {
+    const r = resolveMaterial(LIBRARY, src.name || "");
+    if (!r || r.kind !== "factor" || !r.factor.emissive) return null;
+    const key = `${src.uuid}|off`;
+    let m = this.cache.get(key);
+    if (!m) {
+      m = this.fromFactor({ ...r, factor: { ...r.factor, emissive: undefined } } as typeof r);
+      m.name = `${src.name}.off`;
+      this.cache.set(key, m);
+    }
+    return m;
+  }
+
+  /**
    * Debug outputs (uDebugRect): 1 = the rect code of the per-instance lightmapST (black without
    * one); 2 = the decoded baked light L of the fragment (rgb = (L / range)^2.2 x range of the atlas
    * it samples, before any shading) as Rec.709 luminance, log-encoded in 16 bits:
