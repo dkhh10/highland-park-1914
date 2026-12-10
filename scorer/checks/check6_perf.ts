@@ -155,6 +155,43 @@ export function competingLoadVerdict(ml: { samples?: { competingCores?: number }
   return { busy: peak > BUSY_COMPETING_CORES, peak, mean, detail: `peak competing load ${peak.toFixed(2)} cores, mean ${mean.toFixed(2)} (threshold ${BUSY_COMPETING_CORES} cores in any 5 s interval, ${xs.length} samples)` };
 }
 
+export interface GpuSummary {
+  samples: number;
+  peakDeviceUtilPct: number | null;
+  meanDeviceUtilPct: number | null;
+  /** GPU-holding processes outside the run's own tree that used CPU, with the most cores seen in any interval. */
+  competingGpuClients: { comm: string; pids: number[]; maxCores: number; intervals: number }[];
+  note: string;
+}
+
+/**
+ * Pure (v0.5, information only; the trust rule is unchanged): whole-GPU utilisation and competing
+ * GPU clients from the samples' gpu field (scorer/lib/proc_load.ts). Null when no sample has it.
+ */
+export function gpuSummary(ml: { samples?: { gpu?: { deviceUtilPct?: number | null; busyCompetingGpuClients?: { pid: number; comm: string; cores: number }[] } | null }[] } | undefined): GpuSummary | null {
+  const gs = (ml?.samples ?? []).map((s) => s.gpu).filter((g): g is NonNullable<typeof g> => !!g);
+  if (gs.length === 0) return null;
+  const u = gs.map((g) => g.deviceUtilPct).filter((x): x is number => typeof x === "number" && Number.isFinite(x));
+  const by = new Map<string, { comm: string; pids: number[]; maxCores: number; intervals: number }>();
+  for (const g of gs) {
+    for (const c of g.busyCompetingGpuClients ?? []) {
+      const e = by.get(c.comm) ?? { comm: c.comm, pids: [], maxCores: 0, intervals: 0 };
+      if (!e.pids.includes(c.pid)) e.pids.push(c.pid);
+      e.maxCores = Math.max(e.maxCores, c.cores);
+      e.intervals++;
+      by.set(c.comm, e);
+    }
+  }
+  const competingGpuClients = [...by.values()].sort((a, b) => b.maxCores - a.maxCores || a.comm.localeCompare(b.comm));
+  return {
+    samples: gs.length,
+    peakDeviceUtilPct: u.length ? Math.max(...u) : null,
+    meanDeviceUtilPct: u.length ? Math.round((u.reduce((a, x) => a + x, 0) / u.length) * 10) / 10 : null,
+    competingGpuClients,
+    note: "whole-GPU utilisation from the driver (ioreg PerformanceStatistics), the run's own rendering included; macOS gives no per-process GPU time without privileges, so competing GPU clients are processes outside the run's own tree that hold a GPU connection and used CPU. Information only: the trust rule is CPU competing load.",
+  };
+}
+
 /** Busy flag recomputed from the script's raw machine-load samples (competing load, D012). */
 export function machineBusy(r: Record<string, unknown>): { busy: boolean; peak: number | null; mean: number | null; detail: string } {
   return competingLoadVerdict(r.machineLoad as { samples?: { competingCores?: number }[] } | undefined);
@@ -231,6 +268,7 @@ export function check6FromRuns(runs: ScriptRun[], reasonIfNone: string, waited: 
     attempts, ownChildrenBeforeRun: ownChildren, waitedForIdle: waited, measuredAt: r.measuredAt, browser: r.browser, machine: r.machine, viewport: r.viewport, bundleBytes: r.bundleBytes,
     budgets: s.budgets, desktop: s.desktop, desktopMet: s.desktopMet, excellent: s.excellent, scoreIfTrusted: s.score, busy, phone,
     desktopRun: s.desktopRun ? { tier: s.desktopRun.tier ?? null, backend: s.desktopRun.backend ?? null, speed: s.desktopRun.speed ?? null } : null,
+    gpu: gpuSummary(r.machineLoad as Parameters<typeof gpuSummary>[0]),
     runs: ((r.runs ?? []) as (Run & Record<string, unknown>)[]).map(({ frameTimesMs, samples, ...rest }) => ({ ...rest, rawFrames: Array.isArray(frameTimesMs) ? frameTimesMs.length : 0, scorer: Array.isArray(frameTimesMs) ? frameStats(frameTimesMs) : null, hitches: Array.isArray(frameTimesMs) ? hitchAnalysis(frameTimesMs) : null })),
     load: r.load,
   };

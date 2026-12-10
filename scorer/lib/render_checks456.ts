@@ -125,6 +125,11 @@ export function renderCheck6(c: CheckResult): string[] {
     return L;
   }
   L.push(`Measured in this invocation (${(d.attempts as Any[]).map((a) => `run \`${a.runId}\`${a.busy ? `, ${a.busy.busy ? "BUSY" : "idle"}: ${a.busy.detail}` : ""}`).join("; ")})${d.waitedForIdle ? `; ${d.waitedForIdle}` : ""}. ${esc(d.browser)}; machine ${esc(d.machine?.cpu)} (${d.machine?.cores} cores); viewport ${d.viewport}; bundle ${d.bundleBytes} bytes.`, "");
+  if (d.gpu) {
+    const gp = d.gpu as Any;
+    const cl = (gp.competingGpuClients as Any[]).slice(0, 6).map((c) => `${esc(c.comm)} (up to ${Number(c.maxCores).toFixed(2)} cores, ${c.intervals} interval(s))`).join(", ");
+    L.push(`GPU (v0.5, information only, not the trust rule): whole-GPU device utilisation peak ${gp.peakDeviceUtilPct ?? "n/a"} %, mean ${gp.meanDeviceUtilPct ?? "n/a"} % over ${gp.samples} samples (own rendering included); GPU-holding processes outside the run's own tree that used CPU: ${cl || "none"}. ${esc(gp.note)}`, "");
+  } else L.push("GPU (v0.5): no GPU figures in this result (recorded from scorer v0.5 on macOS only).", "");
   L.push("Budgets as written in checklist 6 (score = 100 x met / 6; pass = desktop median and 1 % low met and phone loads; excellent = all met). Readings in scorer.md, check 6.", "");
   L.push("| Budget | Met | Measured | Detail |", "|---|---|---|---|");
   for (const b of d.budgets as Any[]) L.push(`| ${esc(b.what)} | ${b.met ? "yes" : b.measured ? "NO" : "not measured"} | ${esc(b.value)} | ${esc(b.detail)} |`);

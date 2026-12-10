@@ -124,6 +124,67 @@ export async function descendantsOf(rootPid: number): Promise<PsRow[]> {
   return rows.filter((r) => r.pid !== rootPid && own.has(r.pid));
 }
 
+// ------------------------------------------------------------------ GPU (v0.5, information only)
+// What is obtainable without privileges on macOS (no sudo, no powermetrics): `ioreg -r -l -w0 -c
+// IOAccelerator` prints the GPU driver's PerformanceStatistics (whole-GPU "Device", "Renderer" and
+// "Tiler Utilization %", the driver's recent value at the moment of the call, own work included)
+// and one AGXDeviceUserClient per process holding a GPU connection ("IOUserClientCreator" = "pid N,
+// name"). There is NO per-process GPU time. So the scorer records the whole-GPU utilisation and the
+// GPU-holding processes outside the own tree that also used CPU in the interval (a GPU client that
+// burns no CPU, such as an idle Finder, is not competing in any useful sense). The trust rule is
+// unchanged (CPU only); these figures are reported beside it.
+
+export interface GpuSnapshot { deviceUtilPct: number | null; rendererUtilPct: number | null; tilerUtilPct: number | null; clients: { pid: number; comm: string }[] }
+
+/** Pure: parses `ioreg -r -l -w0 -c IOAccelerator`. Several accelerators: the highest value per field. */
+export function parseIoregGpu(text: string): GpuSnapshot {
+  const pct = (name: string): number | null => {
+    const re = new RegExp(`"${name} Utilization %"=(\\d+(?:\\.\\d+)?)`, "g");
+    const xs = [...text.matchAll(re)].map((m) => Number(m[1]));
+    return xs.length ? Math.max(...xs) : null;
+  };
+  const seen = new Map<number, string>();
+  for (const m of text.matchAll(/"IOUserClientCreator"\s*=\s*"pid (\d+), ([^"]*)"/g)) if (!seen.has(Number(m[1]))) seen.set(Number(m[1]), m[2]);
+  const clients = [...seen.entries()].sort((a, b) => a[0] - b[0]).map(([pid, comm]) => ({ pid, comm }));
+  return { deviceUtilPct: pct("Device"), rendererUtilPct: pct("Renderer"), tilerUtilPct: pct("Tiler"), clients };
+}
+
+/** One GPU snapshot, or null where ioreg is not available (not macOS) or fails. */
+export function gpuSnapshot(): Promise<GpuSnapshot | null> {
+  if (process.platform !== "darwin") return Promise.resolve(null);
+  return new Promise((ok) => {
+    execFile("ioreg", ["-r", "-l", "-w0", "-c", "IOAccelerator"], { maxBuffer: 32 * 2 ** 20, timeout: 5000 }, (err, stdout) => ok(err ? null : parseIoregGpu(stdout)));
+  });
+}
+
+export interface GpuSample {
+  deviceUtilPct: number | null;
+  rendererUtilPct: number | null;
+  tilerUtilPct: number | null;
+  /** Processes holding a GPU connection, outside the own tree. */
+  clientsOutsideOwnTree: number;
+  /** Of those, the ones that used CPU in the interval, largest first (pid, name, cores). */
+  busyCompetingGpuClients: { pid: number; comm: string; cores: number }[];
+}
+
+/** Pure: GPU figures of one interval, with the GPU clients outside the own tree that used CPU. */
+export function gpuBetween(gpu: GpuSnapshot, prev: PsRow[], cur: PsRow[], dtS: number, rootPid: number, top = 5): GpuSample {
+  const own = ownTree(cur, rootPid);
+  const before = new Map(prev.map((r) => [r.pid, r]));
+  const rows = new Map(cur.map((r) => [r.pid, r]));
+  const outside = gpu.clients.filter((c) => !own.has(c.pid));
+  const busy: { pid: number; comm: string; cores: number }[] = [];
+  for (const c of outside) {
+    const r = rows.get(c.pid);
+    if (!r) continue;
+    const p = before.get(c.pid);
+    const used = p && p.comm === r.comm && r.cpuS >= p.cpuS ? r.cpuS - p.cpuS : r.cpuS;
+    if (used > 0) busy.push({ pid: c.pid, comm: c.comm, cores: Math.round((used / dtS) * 1000) / 1000 });
+  }
+  busy.sort((a, b) => b.cores - a.cores || a.pid - b.pid);
+  return { deviceUtilPct: gpu.deviceUtilPct, rendererUtilPct: gpu.rendererUtilPct, tilerUtilPct: gpu.tilerUtilPct, clientsOutsideOwnTree: outside.length, busyCompetingGpuClients: busy.slice(0, top) };
+}
+
 export interface LoadSample extends LoadInterval {
   /** Seconds since the sampler started (end of the interval). */
   atS: number;
@@ -131,6 +192,8 @@ export interface LoadSample extends LoadInterval {
   load1: number;
   load1PerCore: number;
   freeMemGB: number;
+  /** v0.5, information only: GPU figures at the end of the interval; null where not obtainable. */
+  gpu?: GpuSample | null;
 }
 
 /** Samples competing load every everyMs until stopped. Each sample covers the interval since the previous one. */
@@ -154,13 +217,14 @@ export class CompetingLoadSampler {
     if (this.busy || !this.prev) return;
     this.busy = true;
     try {
-      const rows = await psSnapshot();
+      const [rows, gpu] = await Promise.all([psSnapshot(), gpuSnapshot()]);
       const at = performance.now();
       const dt = (at - this.prev.at) / 1000;
       if (dt > 0.5) {
         const iv = loadBetween(this.prev.rows, rows, dt, this.rootPid);
         const l = loadavg()[0];
-        this.samples.push({ atS: Math.round((at - this.t0) / 100) / 10, ...iv, load1: +l.toFixed(2), load1PerCore: +(l / cpus().length).toFixed(3), freeMemGB: +(freemem() / 2 ** 30).toFixed(1) });
+        const g = gpu ? gpuBetween(gpu, this.prev.rows, rows, dt, this.rootPid) : null;
+        this.samples.push({ atS: Math.round((at - this.t0) / 100) / 10, ...iv, load1: +l.toFixed(2), load1PerCore: +(l / cpus().length).toFixed(3), freeMemGB: +(freemem() / 2 ** 30).toFixed(1), gpu: g });
         this.prev = { rows, at };
       }
     } catch (e) {

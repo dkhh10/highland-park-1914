@@ -12,6 +12,8 @@ import { defaultContext } from "../run";
 import { check7, LAYOUT_UNATTRIBUTED_MAX } from "../checks/check7_sourcing";
 import { layoutShareOf } from "../lib/layout_share";
 import { lnGamma, pairedT, studentTUpper } from "../lib/paired";
+import { gpuBetween, parseIoregGpu } from "../lib/proc_load";
+import { gpuSummary } from "../checks/check6_perf";
 
 const REPO = join(__dirname, "..", "..");
 const FX = join(__dirname, "fixtures");
@@ -63,6 +65,41 @@ describe("tour approval tied to the waypoint content (N9.3)", () => {
     const r = tourReview(REPO, t.tour);
     if (typeof t.tour.approvedSha256 !== "string") expect(r.reason).toMatch(/not tied to content/);
     else if (t.tour.approvedSha256 !== tourSha256(t.tour)) expect(r.status).toBe("not_run");
+  });
+});
+
+describe("check 6: GPU figures beside the trust rule (N9.8, information only)", () => {
+  const IOREG = [
+    '+-o AGXAcceleratorG14G  <class AGXAcceleratorG14G, id 0x1, registered>',
+    '  |   "PerformanceStatistics" = {"Tiler Utilization %"=12,"Renderer Utilization %"=80,"Device Utilization %"=90,"In use system memory"=1}',
+    '  +-o AGXDeviceUserClient  <class AGXDeviceUserClient>',
+    '  |     "IOUserClientCreator" = "pid 417, WindowServer"',
+    '  +-o AGXDeviceUserClient  <class AGXDeviceUserClient>',
+    '  |     "IOUserClientCreator" = "pid 417, WindowServer"',
+    '  |     "IOUserClientCreator" = "pid 900, Blender"',
+    '  |     "IOUserClientCreator" = "pid 50, Google Chrome He"',
+    '  |     "IOUserClientCreator" = "pid 656, Finder"',
+  ].join("\n");
+
+  it("parses utilisation and GPU clients from ioreg", () => {
+    const g = parseIoregGpu(IOREG);
+    expect([g.deviceUtilPct, g.rendererUtilPct, g.tilerUtilPct]).toEqual([90, 80, 12]);
+    expect(g.clients.map((c) => c.pid)).toEqual([50, 417, 656, 900]);
+    expect(parseIoregGpu("").deviceUtilPct).toBeNull();
+  });
+
+  it("competing GPU clients are outside the own tree and used CPU in the interval", () => {
+    const ps = (cpu: number[]) => [
+      { pid: 10, ppid: 1, cpuS: 0, comm: "node" }, { pid: 50, ppid: 10, cpuS: cpu[0], comm: "Google Chrome He" },
+      { pid: 417, ppid: 1, cpuS: cpu[1], comm: "WindowServer" }, { pid: 656, ppid: 1, cpuS: cpu[2], comm: "Finder" }, { pid: 900, ppid: 1, cpuS: cpu[3], comm: "Blender" },
+    ];
+    const s = gpuBetween(parseIoregGpu(IOREG), ps([0, 10, 5, 100]), ps([20, 11, 5, 120]), 5, 10);
+    expect(s.clientsOutsideOwnTree).toBe(3);
+    expect(s.busyCompetingGpuClients).toEqual([{ pid: 900, comm: "Blender", cores: 4 }, { pid: 417, comm: "WindowServer", cores: 0.2 }]);
+    const sum = gpuSummary({ samples: [{ gpu: s }, { gpu: { ...s, deviceUtilPct: 30 } }, {}] })!;
+    expect([sum.samples, sum.peakDeviceUtilPct, sum.meanDeviceUtilPct]).toEqual([2, 90, 60]);
+    expect(sum.competingGpuClients[0]).toEqual({ comm: "Blender", pids: [900], maxCores: 4, intervals: 2 });
+    expect(gpuSummary({ samples: [{}] })).toBeNull();
   });
 });
 
