@@ -69,6 +69,7 @@ import { checkBake, recordedHashIn, type BakeCheck } from "./bakeCheck";
 import { KEY_CASTER_TOP_M, shadowRegion } from "../instancing";
 import { edgeWearConstants, flashConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "./litConstants";
 import { photoConstants } from "../photo1914.constants";
+import { lightUrls as lightUrlsOf } from "./lightUrls";
 
 type N = any; // TSL node (the typings of three/tsl are too narrow for chained swizzles here)
 
@@ -89,20 +90,9 @@ function urlOf(file: string): string | null {
   return null;
 }
 
-/**
- * URLs to try for a file of assets/light, best first: an AVIF twin (`<name>.avif` next to
- * `<name>.webp`) when one is shipped and this browser has not failed to decode AVIF yet, then the
- * file as named (WebP). Empty when neither is shipped.
- */
-export function lightUrls(file: string, lookup: (f: string) => string | null = urlOf): string[] {
-  const out: string[] = [];
-  if (/\.webp$/i.test(file) && !avifFailed.value) {
-    const a = lookup(file.replace(/\.webp$/i, ".avif"));
-    if (a) out.push(a);
-  }
-  const w = lookup(file);
-  if (w) out.push(w);
-  return out;
+/** URLs to try for a file of assets/light, AVIF twin first (see lightUrls.ts). */
+function lightUrls(file: string): string[] {
+  return lightUrlsOf(file, urlOf, !avifFailed.value);
 }
 /** Set once an AVIF lightmap failed to decode: later loads go straight to WebP. */
 const avifFailed = { value: false };

@@ -1,7 +1,7 @@
 // AVIF lightmaps with WebP fallback (lit.ts lightUrls): the AVIF twin first when shipped, the
 // named WebP always; no AVIF shipped -> the WebP alone, as before.
 import { describe, expect, it } from 'vitest';
-import { lightUrls } from '../src/lit/lit';
+import { lightUrls } from '../src/lit/lightUrls';
 
 const shipped = (files: string[]) => (f: string) => (files.includes(f) ? `/u/${f}` : null);
 
