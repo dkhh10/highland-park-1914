@@ -2021,19 +2021,19 @@
       "bbox_m": {
         "min": [
           -0.4572,
-          -0.0076,
-          -0.017
+          -0.0079,
+          -0.0208
         ],
         "max": [
           0.0095,
           0.0508,
-          0.017
+          0.0208
         ]
       },
       "triangles": [
-        480,
-        408,
-        24
+        1028,
+        416,
+        32
       ],
       "textures": [],
       "materials": [
@@ -2079,18 +2079,25 @@
           "reason": "ESTIMATE until the July 1914 Engineering Magazine plates (S106 seq 581-583) are measured (D010 b); type not stated in S001; detachable malleable chain was the common conveyor chain of the period"
         },
         {
+          "name": "link",
+          "value": "detachable hook-joint malleable link, 2.0 in pitch, side bars 0.62 x 0.2 in with rounded ends, barrel 0.6 in dia",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE (D010 b): chain type not stated in S001; detachable malleable chain was the common conveyor chain of the period; R003 caption mentions 'the bottom line of the driving chain' only"
+        },
+        {
           "name": "lug (pusher dog)",
-          "value": "0.75 x 1.2, top 1.25 in above the pitch line",
+          "value": "attachment link with a raised dog 0.75 x 1.4 in, top 1.25 in above the pitch line, front face bevelled",
           "unit": "in",
           "source": "estimate",
           "reason": "ESTIMATE until the July 1914 plates are measured (D010 b): carrier design not visible (magneto_estimates.md sec.6); a dog pushing the rim fits the pitch estimate"
         }
       ],
-      "dimensionsEstimated": "2 of 4",
+      "dimensionsEstimated": "3 of 5",
       "notes": "One work pitch of chain with one pusher lug, origin on the chain pitch line at the lug. The runtime instances it every pitch along the top strand (and upside down along the return strand) at the simulated chain distance. Socket 'unit' is the flywheel seat (bottom centre) pushed by this lug; the chain runs towards +X. Chain, lug and return strand are estimates.",
-      "bytes": 25836,
+      "bytes": 37216,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 63624
+      "bytesRaw": 92164
     },
     {
       "id": "mach.magneto.line_b.bay",
@@ -2205,9 +2212,20 @@
       "dimensionsEstimated": "6 of 9",
       "notes": "One repeating bay of the 1914 high line: panelled gray-iron standard at x = -L/2, angle-bar rails, chain guide and return guide, worker-side ledge (front) for the troughs (prop.bin.trough.short) and magnet boards (prop.board.magnets16), which the layout places per station at socket 'ledge' height. The chain itself is mach.magneto.chain.segment, placed by the runtime from the simulated chain position.",
       "lodNote": "lod2 is 82 % of lod0 (288 of 352 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 19664,
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 12,
+        "texelsPerMetre": 28.33,
+        "uvCoverage": 0.1113,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 100,
+        "pass": true
+      },
+      "bytes": 27048,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 73264
+      "bytesRaw": 87964
     },
     {
       "id": "mach.magneto.line_b.drive",
@@ -2221,14 +2239,14 @@
         ],
         "max": [
           0.889,
-          0.9393,
+          0.9598,
           0.3048
         ]
       },
       "triangles": [
-        2064,
-        1408,
-        1032
+        2484,
+        1596,
+        1088
       ],
       "textures": [],
       "materials": [
@@ -2296,6 +2314,13 @@
           "reason": "period practice for starting and stopping a belt-driven machine; not visible in R004"
         },
         {
+          "name": "guards",
+          "value": "sheet-steel hoods over the top of the worm wheel and the outer half of the drive sprocket",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "not resolvable in R004; added as period shop practice for exposed gearing at hip height (estimate)"
+        },
+        {
           "name": "housing",
           "value": "panelled cast bed 40 in long, 22 in wide, under the last 3 ft of the line",
           "unit": "in",
@@ -2303,14 +2328,14 @@
           "reason": "R004 lower right: a long dark cast body with a raised rectangular border round a recessed panel at the line end; proportions read off the halftone, low confidence"
         }
       ],
-      "dimensionsEstimated": "4 of 7",
+      "dimensionsEstimated": "5 of 8",
       "notes": "East (head) end: panelled cast bed, drive sprocket on a cross shaft, worm wheel on its rear (back, non-working side) end, worm shaft with fast and loose pulleys belted from the overhead line shaft. The line runs towards local +X from the sprocket, so the layout turns this asset with the bays (rotZ 180 = working side north, line to the west). Rotating children carry extras.spin so the runtime turns them with the simulated chain.",
-      "lodNote": "lod2 is 50 % of lod0 (1032 of 2064 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
+      "lodNote": "lod2 is 44 % of lod0 (1088 of 2484 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "childParts": {
         "sprocket": [
-          956,
-          596,
-          444
+          1148,
+          640,
+          472
         ],
         "worm": [
           736,
@@ -2318,9 +2343,20 @@
           240
         ]
       },
-      "bytes": 96852,
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 5,
+        "texelsPerMetre": 28.9,
+        "uvCoverage": 0.2565,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 216,
+        "pass": true
+      },
+      "bytes": 129092,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 262548
+      "bytesRaw": 317416
     },
     {
       "id": "mach.magneto.line_b.pipe_bay",
@@ -2328,12 +2364,12 @@
       "class": "mach",
       "bbox_m": {
         "min": [
-          -0.9042,
+          -0.6756,
           0,
           -0.2422
         ],
         "max": [
-          0.8382,
+          0.6096,
           0.889,
           0.4826
         ]
@@ -2346,14 +2382,12 @@
       "textures": [],
       "materials": [
         "mat.pipe_painted",
-        "mat.steel_machined",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "B",
       "sources": [
-        "S001",
-        "S107"
+        "S001"
       ],
       "photoRefs": [
         "R002"
@@ -2380,13 +2414,11 @@
           "confidence": "high"
         },
         {
-          "name": "bay length = pipe-leg spacing (1913 value reused)",
-          "value": 5.5,
-          "unit": "ft",
-          "param": "magneto.A.line.pipe_leg_spacing",
-          "source": "S107",
-          "locator": "NARA 1633486, pipe legs with floor flanges at full-res x about 3060, 3450, 3690, 3870 (y 1500-2000)",
-          "confidence": "low"
+          "name": "bay length = 1913 pipe-leg spacing reused",
+          "value": 48,
+          "unit": "in",
+          "source": "estimate",
+          "reason": "same 4 ft bay as mach.magneto.slide_a.bay (D015)"
         },
         {
           "name": "diagonal bracing",
@@ -2424,12 +2456,23 @@
           "reason": "1914 parts presentation not visible in R003/R004; troughs and magnet boards put within 0.25 m of the working edge so the men reach them without turning (crowd builder's reach check, one-sided baseline D010 b)"
         }
       ],
-      "dimensionsEstimated": "5 of 8",
+      "dimensionsEstimated": "6 of 8",
       "notes": "The 'old pipe construction' that S001 p.109 says remained at the west end, raised to the 1914 rail height, with the chain guide and the worker-side ledge.",
       "lodNote": "lod2 is 34 % of lod0 (368 of 1088 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 55036,
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 16,
+        "texelsPerMetre": 40.69,
+        "uvCoverage": 0.2194,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 272,
+        "pass": true
+      },
+      "bytes": 71308,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 137028
+      "bytesRaw": 166280
     },
     {
       "id": "mach.magneto.line_b.tail",
@@ -2448,9 +2491,9 @@
         ]
       },
       "triangles": [
-        640,
-        616,
-        496
+        832,
+        660,
+        524
       ],
       "textures": [],
       "materials": [
@@ -2496,17 +2539,28 @@
       ],
       "dimensionsEstimated": "2 of 3",
       "notes": "West (tail) end of the chain: idler sprocket in screw take-up bearings on a panelled gray-iron standard. The line runs towards local -X, so the layout turns it with the bays (rotZ 180). Rotating child 'sprocket' turns with the chain.",
-      "lodNote": "lod2 is 78 % of lod0 (496 of 640 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
+      "lodNote": "lod2 is 63 % of lod0 (524 of 832 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "childParts": {
         "sprocket": [
-          272,
-          248,
-          232
+          464,
+          292,
+          260
         ]
       },
-      "bytes": 45448,
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 7,
+        "texelsPerMetre": 23.27,
+        "uvCoverage": 0.1463,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 134,
+        "pass": true
+      },
+      "bytes": 56924,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 120884
+      "bytesRaw": 149944
     },
     {
       "id": "mach.magneto.slide_a.bay",
@@ -2514,132 +2568,25 @@
       "class": "mach",
       "bbox_m": {
         "min": [
-          -0.9042,
+          -0.6756,
           0,
-          -0.51
+          -0.5517
         ],
         "max": [
-          0.8382,
-          0.7033,
-          0.2549
+          0.6146,
+          0.6858,
+          0.2422
         ]
       },
       "triangles": [
-        948,
-        524,
-        208
+        980,
+        564,
+        252
       ],
       "textures": [],
       "materials": [
-        "mat.cast_iron",
         "mat.pipe_painted",
-        "mat.steel_machined",
         "mat.steel_rolled"
-      ],
-      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
-      "state": "A",
-      "sources": [
-        "S001",
-        "S107"
-      ],
-      "photoRefs": [
-        "R001",
-        "R108",
-        "R002"
-      ],
-      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
-      "generator": "world/blender/build_magneto.py + world/tools/pack_mach.ts",
-      "dimensions": [
-        {
-          "name": "rail top height",
-          "value": 27,
-          "unit": "in",
-          "param": "magneto.A.line.height",
-          "source": "S001",
-          "locator": "p.111 (leaf 134)",
-          "confidence": "medium"
-        },
-        {
-          "name": "bay length = pipe-leg spacing",
-          "value": 5.5,
-          "unit": "ft",
-          "param": "magneto.A.line.pipe_leg_spacing",
-          "source": "S107",
-          "locator": "NARA 1633486, pipe legs with floor flanges at full-res x about 3060, 3450, 3690, 3870 (y 1500-2000)",
-          "confidence": "low"
-        },
-        {
-          "name": "construction",
-          "value": "pipe_frame_rails",
-          "unit": "enum",
-          "param": "magneto.A.line.construction",
-          "source": "S001",
-          "locator": "p.109 caption (leaf 132); p.281 (leaf 304)",
-          "confidence": "medium"
-        },
-        {
-          "name": "flat-bar rails",
-          "value": "2 x 3/8 in bars lying flat, centres 9 in apart",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "R001 (NARA 1633486, bare flywheel at the frame bottom): the wheels slide flat on two bars inside a heavier edge member; scaled against the 16 in flywheel"
-        },
-        {
-          "name": "heavy edge pipe",
-          "value": "2-1/2 in nominal (2.875 in OD), centre 11 in out, top 0.5 in above the rails",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "R001 near edge and R108 lower left: a heavy round member along the parts side, at about rail height, carried on the bin-side legs"
-        },
-        {
-          "name": "pipe legs",
-          "value": "1-1/2 in nominal on cast floor flanges, lower stretchers at 7 in, a diagonal per bay",
-          "unit": "-",
-          "source": "estimate",
-          "reason": "R001 lower right (floor flange at x 930, y 770 of the side-by-side crop) and right edge (diagonal)"
-        },
-        {
-          "name": "trough",
-          "value": "58 x 12 x 10 in deep, top 4 in below the rails, centre 14 in out",
-          "unit": "in",
-          "source": "estimate",
-          "reason": "R001 and R108: deep sheet-steel troughs between the bin-side legs, below the heavy pipe; S107 / magneto.A.parts.bin_layout 'under the near rail, 2-3 compartments per bay'"
-        }
-      ],
-      "dimensionsEstimated": "4 of 7",
-      "notes": "One repeating bay of the 1913 hand slide (pipe construction): leg pair at the bay's -X end (x = -L/2), flat-bar rails, heavy round edge pipe and stringers to the next bay. Instance along the line; finish with mach.magneto.slide_a.end. Worker side is the asset front (+Z glTF); the troughs (prop.bin.trough at socket 'bin') hang on the back, under the heavy pipe. Rails are continuous and unobstructed, so units can stand at any spacing down to touching (magneto.A.work.min_pitch); socket 'railtop' is a unit seat height reference.",
-      "lodNote": "lod2 is 22 % of lod0 (208 of 948 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 47912,
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 110268
-    },
-    {
-      "id": "mach.magneto.slide_a.end",
-      "file": "assets/mach/mach.magneto.slide_a.end.glb",
-      "class": "mach",
-      "bbox_m": {
-        "min": [
-          -0.066,
-          0,
-          -0.3438
-        ],
-        "max": [
-          0.066,
-          0.7366,
-          0.2549
-        ]
-      },
-      "triangles": [
-        712,
-        328,
-        152
-      ],
-      "textures": [],
-      "materials": [
-        "mat.cast_iron",
-        "mat.pipe_painted",
-        "mat.steel_machined",
-        "mat.wood_oiled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "A",
@@ -2664,29 +2611,139 @@
           "confidence": "medium"
         },
         {
-          "name": "flat-bar rails",
-          "value": "2 x 3/8 in bars lying flat, centres 9 in apart",
+          "name": "bay length = pipe-leg spacing",
+          "value": 48,
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486, bare flywheel at the frame bottom): the wheels slide flat on two bars inside a heavier edge member; scaled against the 16 in flywheel"
+          "reason": "D015 and docs/research/magneto_A_layout_review.md sec.3 Q4: legs at R001 full-res x about 2330, 3080, 3460, 3700, 3880 give 2.5-3 wheels per bay, 3.5-4.3 ft at OD 16 (low-medium); 4 ft = 3 wheels. The sim parameter magneto.A.line.pipe_leg_spacing (5.5 ft) is not used for the geometry; change request to the historian to update it"
         },
         {
-          "name": "heavy edge pipe",
-          "value": "2-1/2 in nominal (2.875 in OD), centre 11 in out, top 0.5 in above the rails",
+          "name": "construction",
+          "value": "pipe_frame_rails",
+          "unit": "enum",
+          "param": "magneto.A.line.construction",
+          "source": "S001",
+          "locator": "p.109 caption (leaf 132); p.281 (leaf 304)",
+          "confidence": "medium"
+        },
+        {
+          "name": "rails",
+          "value": "2 x 2 x 1/4 angles, top flanges 6.0-8.0 in each side of the axis, vertical legs outward",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 near edge and R108 lower left: a heavy round member along the parts side, at about rail height, carried on the bin-side legs"
+          "reason": "R001 full-res crop of the bare flywheel (x 900-1800, y 1830-2150): the wheel's outer band rests on a flat top with a vertical dark face below it on the outside; the wheels span both rails"
+        },
+        {
+          "name": "edge pipe",
+          "value": "1-1/4 in nominal (1.66 in OD), 9.4 in out, centre 3.2 in below the rail top",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 crop: a round bar runs outboard of and below the near rail, above the trough's inner wall"
         },
         {
           "name": "pipe legs",
-          "value": "1-1/2 in nominal on cast floor flanges, lower stretchers at 7 in, a diagonal per bay",
+          "value": "1-1/2 in nominal under each rail on cast floor flanges; lower stretchers at 8 in; a diagonal per bay in the bin-side leg plane up to the edge-pipe bracket",
           "unit": "-",
           "source": "estimate",
-          "reason": "R001 lower right (floor flange at x 930, y 770 of the side-by-side crop) and right edge (diagonal)"
+          "reason": "R001 lower right (floor flange) and right edge (diagonal); brace top height estimate"
+        },
+        {
+          "name": "trough",
+          "value": "45 x 12 x 10 in deep, top 4 in below the rails, centre 15.5 in (0.394 m) out",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "D015: trough centre 0.33-0.45 m from the line axis, outboard of the near legs (R001, R108); one trough per bay with a 3 in gap at the legs; carried on U-straps hooked over the edge pipe (supports hidden, estimate)"
+        }
+      ],
+      "dimensionsEstimated": "5 of 7",
+      "notes": "One repeating bay of the 1913 hand slide (pipe construction): leg pair at the bay's -X end (x = -L/2), two angle rails, the round edge pipe and stringers to the next bay, trough cradles. Instance along the line; finish with mach.magneto.slide_a.end. Worker side is the asset front (+Z glTF); the trough (prop.bin.trough at socket 'bin') hangs on the back. Rails are continuous and unobstructed, so units can stand at any spacing down to touching (magneto.A.work.min_pitch); socket 'railtop' is a unit seat height reference.",
+      "lodNote": "lod2 is 26 % of lod0 (252 of 980 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 8,
+        "texelsPerMetre": 91.22,
+        "uvCoverage": 0.4577,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 294,
+        "pass": true
+      },
+      "bytes": 57396,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
+      "bytesRaw": 136596
+    },
+    {
+      "id": "mach.magneto.slide_a.end",
+      "file": "assets/mach/mach.magneto.slide_a.end.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.066,
+          0,
+          -0.2422
+        ],
+        "max": [
+          0.066,
+          0.7366,
+          0.2422
+        ]
+      },
+      "triangles": [
+        740,
+        348,
+        188
+      ],
+      "textures": [],
+      "materials": [
+        "mat.pipe_painted"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "A",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R001",
+        "R108",
+        "R002"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "rail top height",
+          "value": 27,
+          "unit": "in",
+          "param": "magneto.A.line.height",
+          "source": "S001",
+          "locator": "p.111 (leaf 134)",
+          "confidence": "medium"
+        },
+        {
+          "name": "rails",
+          "value": "2 x 2 x 1/4 angles, top flanges 6.0-8.0 in each side of the axis, vertical legs outward",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 full-res crop of the bare flywheel (x 900-1800, y 1830-2150): the wheel's outer band rests on a flat top with a vertical dark face below it on the outside; the wheels span both rails"
+        },
+        {
+          "name": "edge pipe",
+          "value": "1-1/4 in nominal (1.66 in OD), 9.4 in out, centre 3.2 in below the rail top",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "R001 crop: a round bar runs outboard of and below the near rail, above the trough's inner wall"
+        },
+        {
+          "name": "pipe legs",
+          "value": "1-1/2 in nominal under each rail on cast floor flanges; lower stretchers at 8 in; a diagonal per bay in the bin-side leg plane up to the edge-pipe bracket",
+          "unit": "-",
+          "source": "estimate",
+          "reason": "R001 lower right (floor flange) and right edge (diagonal); brace top height estimate"
         },
         {
           "name": "end stop",
-          "value": "oak block 3 x 12 x 2 in on the rails",
+          "value": "oak block 3 x 16 x 2 in across the rails",
           "unit": "in",
           "source": "estimate",
           "reason": "not visible in R001; a stop is needed at the slide ends"
@@ -2694,10 +2751,21 @@
       ],
       "dimensionsEstimated": "4 of 5",
       "notes": "End leg pair and end stop of the 1913 slide; origin at the leg pair. Use at both ends, turned like the bays (front = worker side).",
-      "lodNote": "lod2 is 21 % of lod0 (152 of 712 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 37068,
+      "lodNote": "lod2 is 25 % of lod0 (188 of 740 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 3,
+        "texelsPerMetre": 72.43,
+        "uvCoverage": 0.3799,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 220,
+        "pass": true
+      },
+      "bytes": 42348,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 79868
+      "bytesRaw": 93692
     },
     {
       "id": "mach.shafting.belt_drop",
@@ -3062,7 +3130,7 @@
       ],
       "textures": [],
       "materials": [
-        "mat.steel_machined"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -3094,9 +3162,9 @@
       "dimensionsEstimated": "1 of 2",
       "notes": "",
       "lodNote": "lod2 is 67 % of lod0 (32 of 48 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 8332,
+      "bytes": 8372,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 10704
+      "bytesRaw": 10740
     },
     {
       "id": "part.clamp.magnet",
@@ -3159,20 +3227,19 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.066,
           0.2032
         ]
       },
       "triangles": [
-        1850,
-        888,
-        224
+        2300,
+        1104,
+        288
       ],
       "textures": [],
       "materials": [
         "mat.cast_iron_machined",
-        "mat.hole_dark",
-        "mat.steel_machined"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -3251,10 +3318,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -3286,10 +3353,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -3323,9 +3390,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 52364,
+      "bytes": 59356,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 125808
+      "bytesRaw": 153748
     },
     {
       "id": "part.flywheel.boltsdown04",
@@ -3339,21 +3406,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0687,
           0.2032
         ]
       },
       "triangles": [
-        4298,
-        1592,
-        304
+        4748,
+        1808,
+        368
       ],
       "textures": [],
       "materials": [
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -3432,10 +3498,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -3467,10 +3533,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -3504,9 +3570,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 105132,
+      "bytes": 116964,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 292232
+      "bytesRaw": 320936
     },
     {
       "id": "part.flywheel.boltsdown08",
@@ -3520,21 +3586,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0687,
           0.2032
         ]
       },
       "triangles": [
-        4186,
-        1592,
-        304
+        4636,
+        1808,
+        368
       ],
       "textures": [],
       "materials": [
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -3613,10 +3678,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -3648,10 +3713,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -3685,9 +3750,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 102820,
+      "bytes": 114660,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 285416
+      "bytesRaw": 314120
     },
     {
       "id": "part.flywheel.boltsdown12",
@@ -3701,21 +3766,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0687,
           0.2032
         ]
       },
       "triangles": [
-        4074,
-        1592,
-        304
+        4524,
+        1808,
+        368
       ],
       "textures": [],
       "materials": [
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -3794,10 +3858,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -3829,10 +3893,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -3866,9 +3930,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 100504,
+      "bytes": 112356,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 278600
+      "bytesRaw": 307304
     },
     {
       "id": "part.flywheel.boltsdown16",
@@ -3882,21 +3946,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.066,
           0.2032
         ]
       },
       "triangles": [
-        3962,
-        1592,
-        304
+        4412,
+        1808,
+        368
       ],
       "textures": [],
       "materials": [
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -3975,10 +4038,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -4010,10 +4073,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -4047,9 +4110,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 98180,
+      "bytes": 106424,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 271784
+      "bytesRaw": 300488
     },
     {
       "id": "part.flywheel.clamps04",
@@ -4063,22 +4126,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0689,
           0.2032
         ]
       },
       "triangles": [
-        6874,
-        2040,
-        312
+        7324,
+        2256,
+        376
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -4158,10 +4219,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -4193,10 +4254,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -4230,9 +4291,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 163192,
+      "bytes": 173224,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 449700
+      "bytesRaw": 476680
     },
     {
       "id": "part.flywheel.clamps08",
@@ -4246,22 +4307,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0689,
           0.2032
         ]
       },
       "triangles": [
-        7290,
-        2168,
-        320
+        7740,
+        2384,
+        384
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -4341,10 +4400,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -4376,10 +4435,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -4413,9 +4472,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 177052,
+      "bytes": 186096,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 485792
+      "bytesRaw": 512764
     },
     {
       "id": "part.flywheel.clamps12",
@@ -4429,22 +4488,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0689,
           0.2032
         ]
       },
       "triangles": [
-        7706,
-        2296,
-        328
+        8156,
+        2512,
+        392
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -4524,10 +4581,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -4559,10 +4616,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -4596,9 +4653,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 189824,
+      "bytes": 198892,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 521872
+      "bytesRaw": 548848
     },
     {
       "id": "part.flywheel.clamps16",
@@ -4612,22 +4669,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0689,
           0.2032
         ]
       },
       "triangles": [
-        8122,
-        2424,
-        336
+        8572,
+        2640,
+        400
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -4707,10 +4762,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -4742,10 +4797,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -4779,9 +4834,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 202616,
+      "bytes": 211708,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 557960
+      "bytesRaw": 584932
     },
     {
       "id": "part.flywheel.lockwired08",
@@ -4795,22 +4850,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.066,
           0.2032
         ]
       },
       "triangles": [
-        7898,
-        2424,
-        336
+        8348,
+        2640,
+        400
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -4890,10 +4943,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -4925,10 +4978,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -4962,9 +5015,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "UNUSED (D009 a): lock-wire stage kept on disk only. Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 198016,
+      "bytes": 203296,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 544360
+      "bytesRaw": 571332
     },
     {
       "id": "part.flywheel.lockwired16",
@@ -4978,22 +5031,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.066,
           0.2032
         ]
       },
       "triangles": [
-        7994,
-        2424,
-        336
+        8444,
+        2640,
+        400
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -5073,10 +5124,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -5108,10 +5159,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -5145,9 +5196,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "UNUSED (D009 a): lock-wire stage kept on disk only. Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 200692,
+      "bytes": 205980,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 551080
+      "bytesRaw": 578052
     },
     {
       "id": "part.flywheel.magnets04",
@@ -5161,21 +5212,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0687,
           0.2032
         ]
       },
       "triangles": [
-        2522,
-        1064,
-        244
+        2972,
+        1280,
+        308
       ],
       "textures": [],
       "materials": [
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -5254,10 +5304,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -5289,10 +5339,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -5326,9 +5376,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 68864,
+      "bytes": 78416,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 172616
+      "bytesRaw": 201304
     },
     {
       "id": "part.flywheel.magnets08",
@@ -5342,21 +5392,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0687,
           0.2032
         ]
       },
       "triangles": [
-        3194,
-        1240,
-        264
+        3644,
+        1456,
+        328
       ],
       "textures": [],
       "materials": [
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -5435,10 +5484,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -5470,10 +5519,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -5507,9 +5556,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 82372,
+      "bytes": 92684,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 217064
+      "bytesRaw": 245752
     },
     {
       "id": "part.flywheel.magnets12",
@@ -5523,21 +5572,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0687,
           0.2032
         ]
       },
       "triangles": [
-        3866,
-        1416,
-        284
+        4316,
+        1632,
+        348
       ],
       "textures": [],
       "materials": [
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -5616,10 +5664,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -5651,10 +5699,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -5688,9 +5736,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 95908,
+      "bytes": 106960,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 261500
+      "bytesRaw": 290192
     },
     {
       "id": "part.flywheel.magnets16",
@@ -5704,21 +5752,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0687,
           0.2032
         ]
       },
       "triangles": [
-        4410,
-        1592,
-        304
+        4860,
+        1808,
+        368
       ],
       "textures": [],
       "materials": [
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -5797,10 +5844,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -5832,10 +5879,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -5869,9 +5916,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 107416,
+      "bytes": 119240,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 299028
+      "bytesRaw": 327728
     },
     {
       "id": "part.flywheel.screwsdown04",
@@ -5885,22 +5932,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0689,
           0.2032
         ]
       },
       "triangles": [
-        8042,
-        2424,
-        336
+        8492,
+        2640,
+        400
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -5980,10 +6025,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -6015,10 +6060,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -6052,9 +6097,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 200840,
+      "bytes": 209960,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 552916
+      "bytesRaw": 579884
     },
     {
       "id": "part.flywheel.screwsdown08",
@@ -6068,22 +6113,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0689,
           0.2032
         ]
       },
       "triangles": [
-        7962,
-        2424,
-        336
+        8412,
+        2640,
+        400
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -6163,10 +6206,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -6198,10 +6241,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -6235,9 +6278,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 199008,
+      "bytes": 208156,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 547828
+      "bytesRaw": 574796
     },
     {
       "id": "part.flywheel.screwsdown12",
@@ -6251,22 +6294,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.0689,
           0.2032
         ]
       },
       "triangles": [
-        7882,
-        2424,
-        336
+        8332,
+        2640,
+        400
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -6346,10 +6387,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -6381,10 +6422,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -6418,9 +6459,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 197196,
+      "bytes": 206376,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 542740
+      "bytesRaw": 569708
     },
     {
       "id": "part.flywheel.screwsdown16",
@@ -6434,22 +6475,20 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.066,
           0.2032
         ]
       },
       "triangles": [
-        7802,
-        2424,
-        336
+        8252,
+        2640,
+        400
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -6529,10 +6568,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -6564,10 +6603,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -6601,9 +6640,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 195340,
+      "bytes": 200612,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 537648
+      "bytesRaw": 564620
     },
     {
       "id": "part.flywheel.supports08",
@@ -6617,22 +6656,21 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.066,
           0.2032
         ]
       },
       "triangles": [
-        5210,
-        1752,
-        304
+        5660,
+        1968,
+        368
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -6711,10 +6749,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -6746,10 +6784,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -6783,9 +6821,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 124136,
+      "bytes": 132308,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 342308
+      "bytesRaw": 371016
     },
     {
       "id": "part.flywheel.supports16",
@@ -6799,22 +6837,21 @@
         ],
         "max": [
           0.2032,
-          0.1054,
+          0.066,
           0.2032
         ]
       },
       "triangles": [
-        6458,
-        1912,
-        304
+        6908,
+        2128,
+        368
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.cast_iron_machined",
-        "mat.hole_dark",
         "mat.magnet_steel_bright",
-        "mat.steel_machined"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -6893,10 +6930,10 @@
         },
         {
           "name": "face steps",
-          "value": "outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20",
+          "value": "raised rim 0.50 in wide; face 1.00 in below the rim top; outer step r 5.25 +0.30; magnet seat r 2.30-4.65 +0.60; recess +0.20 (above the face)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
+          "reason": "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"
         },
         {
           "name": "magnet bolt hole circle",
@@ -6928,10 +6965,10 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         },
         {
           "name": "support spool height",
@@ -6965,9 +7002,9 @@
       "dimensionsEstimated": "10 of 17",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 147352,
+      "bytes": 155440,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 411172
+      "bytesRaw": 439876
     },
     {
       "id": "part.magnet.v",
@@ -6975,14 +7012,14 @@
       "class": "part",
       "bbox_m": {
         "min": [
-          -0.0619,
+          -0.0563,
           0,
-          -0.0285
+          -0.0274
         ],
         "max": [
-          0.0535,
+          0.0479,
           0.0159,
-          0.0285
+          0.0274
         ]
       },
       "triangles": [
@@ -7023,18 +7060,18 @@
         },
         {
           "name": "magnet V geometry",
-          "value": "apex r 3.55, pole ends r 7.70, legs +/-5.625 deg",
+          "value": "apex r 3.55, pole ends r 7.25, legs +/-5.625 deg",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends rest on the seat ring, the pole ends over the outer face on support spools"
+          "reason": "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the inner ends rest on the seat ring, the pole ends over the face on support spools"
         }
       ],
       "dimensionsEstimated": "2 of 3",
       "notes": "",
       "lodNote": "lod2 is 100 % of lod0 (24 of 24 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 3448,
+      "bytes": 3424,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 6920
+      "bytesRaw": 6912
     },
     {
       "id": "part.screw.clamp_brass",
@@ -7060,7 +7097,7 @@
       "textures": [],
       "materials": [
         "mat.brass",
-        "mat.hole_dark"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -7085,9 +7122,9 @@
       "dimensionsEstimated": "0 of 1",
       "notes": "",
       "lodNote": "lod2 is 47 % of lod0 (32 of 68 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 10256,
+      "bytes": 10272,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 12872
+      "bytesRaw": 12888
     },
     {
       "id": "part.spool.support",
@@ -7168,7 +7205,7 @@
       ],
       "textures": [],
       "materials": [
-        "mat.steel_machined"
+        "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -7190,9 +7227,9 @@
       "dimensionsEstimated": "1 of 1",
       "notes": "",
       "lodNote": "lod2 is 50 % of lod0 (48 of 96 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 6504,
+      "bytes": 6544,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 11516
+      "bytesRaw": 11552
     },
     {
       "id": "prop.barrel.parts",
@@ -7337,9 +7374,20 @@
       "dimensionsEstimated": "1 of 1",
       "notes": "",
       "lodNote": "lod2 is 88 % of lod0 (84 of 96 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 10916,
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 6,
+        "texelsPerMetre": 9.84,
+        "uvCoverage": 0.2511,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 18,
+        "pass": true
+      },
+      "bytes": 13644,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 25304
+      "bytesRaw": 30300
     },
     {
       "id": "prop.bg.bench_flat",
@@ -7722,28 +7770,26 @@
       "class": "prop",
       "bbox_m": {
         "min": [
-          -0.7376,
+          -0.5725,
           -0.254,
           -0.1589
         ],
         "max": [
-          0.7376,
-          0.0166,
+          0.5725,
+          0.0051,
           0.1589
         ]
       },
       "triangles": [
-        9411,
-        1184,
-        120
+        6803,
+        664,
+        156
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.parts_bulk",
-        "mat.sheet_steel",
-        "mat.steel_machined",
-        "mat.steel_rolled"
+        "mat.sheet_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "A",
@@ -7759,33 +7805,44 @@
       "dimensions": [
         {
           "name": "layout",
-          "value": "sheet-metal troughs under the near rail, 2-3 compartments per bay",
+          "value": "sheet-metal troughs on the side away from the men, 2-3 compartments per bay",
           "unit": "-",
           "source": "S107",
-          "locator": "magneto.A.parts.bin_layout (NARA 1633486, lower half)",
+          "locator": "magneto.A.parts.bin_layout (NARA 1633486, lower half); D015 position",
           "confidence": "medium"
         },
         {
           "name": "trough",
-          "value": "58 x 12 x 10 in deep, three compartments (bolts and washers; clamps and spools; brass screws)",
+          "value": "45 x 12 x 10 in deep, three compartments (bolts and washers; clamps and spools; brass screws)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 near troughs scaled against the 16 in flywheel: deeper and wider than the first pass; contents read in R001 (hex bolts and washers bottom left, screws centre right)"
+          "reason": "R001 near troughs scaled against the 16 in flywheel; one per 4 ft pipe-leg bay (D015) with a 3 in gap at the legs; contents read in R001 (washers lying flat, bolts on their sides)"
         }
       ],
       "dimensionsEstimated": "1 of 2",
-      "notes": "Three-compartment sheet-steel parts trough of the 1913 line, hung under the heavy edge pipe (socket 'bin' of mach.magneto.slide_a.bay; origin = trough top centre). Child '/fill' holds the heaped parts (see extras.fill).",
-      "lodNote": "The '/fill' child dominates: lod0 strews individual low-poly bolts, washers, clamps, spools and screws on the mound (seeded); lod1 keeps about a fifth of them; lod2 is the mound only.",
+      "notes": "Three-compartment sheet-steel parts trough of the 1913 line, carried on the bay's U-straps (socket 'bin' of mach.magneto.slide_a.bay; origin = trough top centre). Child '/fill' holds the heaped parts (see extras.fill).",
+      "lodNote": "The '/fill' child dominates: lod0 is a lumpy mound (0.75 in cells) under a dense layer of loose bolts, washers, clamps, spools and screws at real size, mostly lying flat (seeded); lod1 a 2 in mound with a few pieces; lod2 the mound only. Two material slots in the fill (mat.parts_bulk, mat.brass) and one in the trough body.",
       "childParts": {
         "fill": [
-          9287,
-          1076,
-          36
+          6679,
+          556,
+          72
         ]
       },
-      "bytes": 278444,
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 6,
+        "texelsPerMetre": 16.78,
+        "uvCoverage": 0.1603,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 22,
+        "pass": true
+      },
+      "bytes": 165264,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 706020
+      "bytesRaw": 409908
     },
     {
       "id": "prop.bin.trough.short",
@@ -7799,21 +7856,20 @@
         ],
         "max": [
           0.2296,
-          0.0173,
+          0.0046,
           0.1144
         ]
       },
       "triangles": [
-        2506,
-        392,
-        96
+        2230,
+        248,
+        88
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.parts_bulk",
-        "mat.sheet_steel",
-        "mat.steel_machined"
+        "mat.sheet_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "B",
@@ -7826,7 +7882,7 @@
       "dimensions": [
         {
           "name": "trough",
-          "value": "18 x 8.5 x 6 in, two compartments (bolts and washers; clamps, spools and screws)",
+          "value": "18 x 8.5 x 6 in, two compartments (bolts and washers; brass screws)",
           "unit": "in",
           "source": "estimate",
           "reason": "1914 parts presentation not visible in R003/R004; one short trough per man on the worker-side ledge of the B line (within 0.25 m of the working edge), same construction as the 1913 troughs"
@@ -7834,17 +7890,28 @@
       ],
       "dimensionsEstimated": "1 of 1",
       "notes": "Two-compartment trough for the 1914 line's worker-side ledge (socket 'ledge' height of the line_b bays; origin = trough top centre). Child '/fill' as prop.bin.trough.",
-      "lodNote": "The '/fill' child dominates: lod0 strews individual low-poly bolts, washers, clamps, spools and screws on the mound (seeded); lod1 keeps about a fifth of them; lod2 is the mound only.",
+      "lodNote": "The '/fill' child dominates: lod0 is a lumpy mound (0.75 in cells) under a dense layer of loose bolts, washers, clamps, spools and screws at real size, mostly lying flat (seeded); lod1 a 2 in mound with a few pieces; lod2 the mound only. Two material slots in the fill (mat.parts_bulk, mat.brass) and one in the trough body.",
       "childParts": {
         "fill": [
-          2394,
-          296,
-          24
+          2118,
+          152,
+          16
         ]
       },
-      "bytesRaw": 199056,
-      "bytes": 88852,
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+      "lightmapUV2": {
+        "atlasPx": 32,
+        "islands": 2,
+        "texelsPerMetre": 19.69,
+        "uvCoverage": 0.1294,
+        "minPadPx": 3,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 40,
+        "pass": true
+      },
+      "bytes": 71468,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
+      "bytesRaw": 155892
     },
     {
       "id": "prop.board.magnets16",
@@ -7852,20 +7919,20 @@
       "class": "prop",
       "bbox_m": {
         "min": [
-          -0.2159,
+          -0.2286,
           0,
-          -0.1206
+          -0.127
         ],
         "max": [
-          0.2159,
+          0.2286,
           0.0381,
-          0.1206
+          0.127
         ]
       },
       "triangles": [
-        396,
-        92,
-        92
+        456,
+        152,
+        140
       ],
       "textures": [],
       "materials": [
@@ -7875,7 +7942,7 @@
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
       "sources": [
-        "S130"
+        "S144"
       ],
       "photoRefs": [
         "R001"
@@ -7885,24 +7952,23 @@
       "dimensions": [
         {
           "name": "supply form",
-          "value": "boards of 16 in assembly order",
-          "unit": "text",
-          "param": "magneto.A.magnet.supply_form",
-          "source": "S130",
-          "locator": "par.284, p.78",
-          "confidence": "low"
+          "value": "trays: after charging the magnets go into trays in polarity order, one tray per motor, and stay so until assembled on the flywheel",
+          "unit": "-",
+          "source": "S144",
+          "locator": "American Machinist v.39 p.313 right column (D013 F2: sourced trays replace the estimated boards)",
+          "confidence": "high"
         },
         {
-          "name": "board",
-          "value": "17 x 9.5 x 0.875 in, two rows of 8 magnets",
+          "name": "tray",
+          "value": "18 x 10 x 1.5 in wooden tray, 3/8 in sides, two rows of 8 magnets laid flat, nested pairs",
           "unit": "in",
           "source": "estimate",
-          "reason": "no 1913/14 picture of a board; S138 shows trays of magnets beside the bench (reference only); sized to stand on the B ledge beside a trough"
+          "reason": "S144 gives the tray and the order, not the form or size; sized to hold one set of 16 V magnets (about 5 in long) lying flat and to stand on the bench or the B ledge"
         }
       ],
       "dimensionsEstimated": "1 of 2",
-      "notes": "Board of 16 charged magnets in fitting order. Child '/magnets' can be hidden when the board is empty.",
-      "lodNote": "lod2 is 23 % of lod0 (92 of 396 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
+      "notes": "Magnet tray (S144: one tray per motor, magnets in polarity order). The asset id keeps the old name 'board' because world/src/stocks.ts binds the stock toggle to it; the form is the sourced tray. Child '/magnets' can be hidden when the tray is empty.",
+      "lodNote": "lod2 is 31 % of lod0 (140 of 456 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "childParts": {
         "magnets": [
           384,
@@ -7910,9 +7976,20 @@
           80
         ]
       },
-      "bytes": 17052,
+      "lightmapUV2": {
+        "atlasPx": 32,
+        "islands": 2,
+        "texelsPerMetre": 25.54,
+        "uvCoverage": 0.1801,
+        "minPadPx": 3,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 24,
+        "pass": true
+      },
+      "bytes": 23256,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 39412
+      "bytesRaw": 52948
     },
     {
       "id": "prop.box.tote",
@@ -7937,7 +8014,6 @@
       ],
       "textures": [],
       "materials": [
-        "mat.hole_dark",
         "mat.steel_rolled",
         "mat.wood_raw"
       ],
@@ -7962,9 +8038,20 @@
       "dimensionsEstimated": "1 of 1",
       "notes": "",
       "lodNote": "lod2 is 45 % of lod0 (60 of 132 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 9772,
+      "lightmapUV2": {
+        "atlasPx": 32,
+        "islands": 2,
+        "texelsPerMetre": 17.74,
+        "uvCoverage": 0.2535,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 54,
+        "pass": true
+      },
+      "bytes": 13912,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 27572
+      "bytesRaw": 30520
     },
     {
       "id": "prop.clothing.coats_on_hook",
@@ -8116,23 +8203,24 @@
       "class": "prop",
       "bbox_m": {
         "min": [
-          -0.9652,
+          -1.143,
           0,
           -0.254
         ],
         "max": [
-          0.9652,
-          2.1336,
+          1.143,
+          1.2644,
           0.254
         ]
       },
       "triangles": [
-        648,
-        648,
-        264
+        476,
+        356,
+        168
       ],
       "textures": [],
       "materials": [
+        "mat.pipe_painted",
         "mat.wood_raw"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -8157,18 +8245,29 @@
         },
         {
           "name": "rack",
-          "value": "76 x 20 x 84 in, 6 shelves of 4 flywheels lying flat",
+          "value": "timber stand 90 x 20 in, 30 in high, 5 stacks of 8 finished units on 1-1/2 in pipe spindles through the bore; stack height 18.3 in",
           "unit": "in",
           "source": "estimate",
-          "reason": "R004 right half: tall stacks of light round parts, about six high and four or five across per rack, beside the east end of the line; shelves and uprights not resolvable, timber assumed"
+          "reason": "R004 (S001 p.110 lower) right half: at least five stacks of light round objects about 2-3 ft high (magneto_stocks_and_tools.md sec.1.1), standing at about the height of the drive housing beside the line end; stand and spindles not resolvable (estimate). 40 seats = the rack capacity estimate of sim/params/magneto_stocks.json"
         }
       ],
       "dimensionsEstimated": "1 of 2",
-      "notes": "Open timber rack for finished flywheel magnetos at the delivery end. Sockets slot_00..23 (level-major, 4 per shelf) are unit seats (bottom-face centre).",
-      "lodNote": "lod2 is 41 % of lod0 (264 of 648 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 27596,
+      "notes": "Finished-magneto stand at the delivery end: stacks of flywheels laid face up on spindles. Sockets slot_00..39 are unit seats (bottom-face centre), stack by stack, bottom up, so a filling rack builds one stack at a time. Front (glTF +Z) faces the line.",
+      "lodNote": "lod2 is 35 % of lod0 (168 of 476 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 9,
+        "texelsPerMetre": 11.79,
+        "uvCoverage": 0.1221,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 114,
+        "pass": true
+      },
+      "bytes": 46076,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 110952
+      "bytesRaw": 91612
     },
     {
       "id": "prop.skid.flywheel",
@@ -8237,9 +8336,20 @@
       "dimensionsEstimated": "1 of 3",
       "notes": "Wooden skid for bare flywheels at the head of the line. Sockets slot_00..09 give the seats (two stacks of five) for the units of the flywheel stock buffer.",
       "lodNote": "lod2 is 100 % of lod0 (120 of 120 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 6428,
+      "lightmapUV2": {
+        "atlasPx": 32,
+        "islands": 3,
+        "texelsPerMetre": 11.67,
+        "uvCoverage": 0.1157,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 42,
+        "pass": true
+      },
+      "bytes": 9024,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 27532
+      "bytesRaw": 33728
     },
     {
       "id": "prop.tool.brace",

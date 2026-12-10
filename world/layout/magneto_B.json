@@ -430,7 +430,7 @@
       "id": "magneto.B.prop.pipebay01",
       "asset": "mach.magneto.line_b.pipe_bay",
       "at": {
-        "X": 534.25,
+        "X": 533.5,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -444,7 +444,7 @@
       "id": "magneto.B.prop.pipebay02",
       "asset": "mach.magneto.line_b.pipe_bay",
       "at": {
-        "X": 539.75,
+        "X": 537.5,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -458,7 +458,7 @@
       "id": "magneto.B.prop.bay01",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 545.0,
+        "X": 542.0,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -472,7 +472,7 @@
       "id": "magneto.B.prop.bay02",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 550.0,
+        "X": 547.0,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -486,7 +486,7 @@
       "id": "magneto.B.prop.bay03",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 555.0,
+        "X": 552.0,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -500,7 +500,7 @@
       "id": "magneto.B.prop.bay04",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 560.0,
+        "X": 557.0,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -514,7 +514,7 @@
       "id": "magneto.B.prop.bay05",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 565.0,
+        "X": 562.0,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -528,7 +528,7 @@
       "id": "magneto.B.prop.bay06",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 570.0,
+        "X": 567.0,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -542,7 +542,7 @@
       "id": "magneto.B.prop.bay07",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 575.0,
+        "X": 572.0,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -556,7 +556,7 @@
       "id": "magneto.B.prop.bay08",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 580.0,
+        "X": 577.0,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -570,7 +570,7 @@
       "id": "magneto.B.prop.bay09",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 585.0,
+        "X": 582.0,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -660,32 +660,6 @@
       "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer"
     },
     {
-      "id": "magneto.B.prop.rack01",
-      "asset": "prop.rack.magneto_finished",
-      "at": {
-        "X": 590.5,
-        "Y": 156.0,
-        "Z": 0.0
-      },
-      "rotZ": 180.0,
-      "source": "estimate",
-      "reason": "R004: racks stacked high with light round parts at the east end, right of the line looking west = north, the working side (sides.reasoning); count and form not resolvable",
-      "photoRef": "R004"
-    },
-    {
-      "id": "magneto.B.prop.rack02",
-      "asset": "prop.rack.magneto_finished",
-      "at": {
-        "X": 583.5,
-        "Y": 156.0,
-        "Z": 0.0
-      },
-      "rotZ": 180.0,
-      "source": "estimate",
-      "reason": "R004: racks stacked high with light round parts at the east end, right of the line looking west = north, the working side (sides.reasoning); count and form not resolvable",
-      "photoRef": "R004"
-    },
-    {
       "id": "magneto.B.prop.handtruck01",
       "asset": "prop.truck.hand",
       "at": {
@@ -710,10 +684,23 @@
       "reason": "period shop equipment for taking finished work away; not in the photos"
     },
     {
+      "id": "magneto.B.prop.rack01",
+      "asset": "prop.rack.magneto_finished",
+      "at": {
+        "X": 591.167,
+        "Y": 154.9,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "estimate",
+      "reason": "R004: stacks of light round parts, about 2-3 ft high, at least five, beside the east end of the line on the right looking west = north, the working side (sides.reasoning); stand and spindles not resolvable; the last man carries the unit 'to a rack, 3 paces' (magneto_estimates.md sec.3): the stand starts 0.5 ft past the end of the last work zone (derived from entry_length, zone_pitch and zone_length), so it stands beside the last man",
+      "photoRef": "R004"
+    },
+    {
       "id": "magneto.B.s01.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 533.742,
+        "X": 533.7,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -733,13 +720,13 @@
       "rotZ": 180.0,
       "station": "magneto.B.s01",
       "source": "estimate",
-      "reason": "magnets on boards of 16 (magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
+      "reason": "magnet tray of 16 (S144 trays; magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
     },
     {
       "id": "magneto.B.s02.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 537.658,
+        "X": 537.617,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -759,13 +746,13 @@
       "rotZ": 180.0,
       "station": "magneto.B.s02",
       "source": "estimate",
-      "reason": "magnets on boards of 16 (magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
+      "reason": "magnet tray of 16 (S144 trays; magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
     },
     {
       "id": "magneto.B.s03.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 541.575,
+        "X": 541.533,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -785,13 +772,13 @@
       "rotZ": 180.0,
       "station": "magneto.B.s03",
       "source": "estimate",
-      "reason": "magnets on boards of 16 (magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
+      "reason": "magnet tray of 16 (S144 trays; magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
     },
     {
       "id": "magneto.B.s04.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 545.492,
+        "X": 545.45,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -811,7 +798,7 @@
       "rotZ": 180.0,
       "station": "magneto.B.s04",
       "source": "estimate",
-      "reason": "magnets on boards of 16 (magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
+      "reason": "magnet tray of 16 (S144 trays; magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
     },
     {
       "id": "magneto.B.s05.prop.trough",

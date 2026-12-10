@@ -86,29 +86,42 @@ FW_T = P("magneto.A.flywheel.rim_thickness")      # 1.75 in, S107 low
 N_MAG = int(PARAMS["magneto.A.magnet.count"]["value"])  # 16, S132
 H_A = P("magneto.A.line.height")                  # 27 in, S001 p.111
 H_B = P("magneto.B.line.height")                  # 35 in, S001 p.111
-BAY_A = P("magneto.A.line.pipe_leg_spacing")      # 5.5 ft, S107 low
 PITCH_B = P("magneto.B.work.pitch")               # 18 in, estimate (S135)
 
 FW_R = FW_OD / 2
+# Material slots of the flywheel build-up (pass three, 2026-12-10): four at most per stage --
+# body, magnets, black fasteners, brass. Bolts, washers, clamps and hole markers share the
+# black mill-scale slot: period commercial bolts and washers were black (unfinished), and the
+# bright machined slot on small flat faces (washer tops, hex-head tops) mirrored the roof
+# glazing as white points and rings in the runtime (snapshot 13, QA round 05 "LED" note).
+BODY = "mat.cast_iron_machined"
+DARK = "mat.steel_rolled"
+FASTENER = "mat.steel_rolled"
 PIN_D = 0.6755  # S001 p.277 ops 6-8: three .6755 holes bored for the triple-gear pins
 
 # Flywheel face, read off R001 at full resolution (NARA 1633486, bare flywheel at
 # x 900-1800, y 1830-2130 px, scaled against the 16 in OD). Estimates.
 OUTER_SCREW_R = 7.0   # S135: outer tapped holes on a circle of about 14 in
 RIM_CH = 0.15         # chamfer on the rim edges
-STEP1_R, STEP1_Z = 5.25, FW_T + 0.30   # first (outer) step of the hub
+# Pass three: the R001 crop (bare wheel and the second wheel with magnets laid in) shows a
+# narrow raised rim round a thinner face: the magnets lie INSIDE the rim like spokes and the
+# rim hoop stands about level with them (S154: "practically a thin cast-iron disk"). The
+# axial rim thickness stays the parameter (1.75 in); the face inside it is 1 in lower.
+RIM_W = 0.5                            # radial width of the raised rim (estimate, R001 crop)
+FACE_Z = FW_T - 1.0                    # the face inside the rim (web 0.75 in thick at the face)
+STEP1_R, STEP1_Z = 5.25, FACE_Z + 0.30   # first (outer) step of the hub
 SEAT_R_OUT, SEAT_R_IN = 4.65, 2.30     # magnet seat ring = second step
-SEAT_Z = FW_T + 0.60                   # top of the magnet seat (magnets lie on it)
-RECESS_Z = FW_T + 0.20                 # floor of the centre recess around the bore
+SEAT_Z = FACE_Z + 0.60                 # top of the magnet seat (magnets lie on it)
+RECESS_Z = FACE_Z + 0.20               # floor of the centre recess around the bore
 BORE_R = 1.05
 PIN_R = 2.85
 APEX_R = 3.55         # inner (bent) end of each V magnet
 BOLT_R = 4.05         # magnet bolt in the throat of the V, washer bridging both legs
-LEG_END_R = 7.70      # pole ends just inside the rim
+LEG_END_R = 7.25      # pole ends just inside the raised rim (inner radius 7.5)
 LEG_HALF_ANGLE = 360.0 / N_MAG / 4   # 32 legs evenly spaced, like spokes (R001)
 MAG_W = 0.75
 MAG_T = 0.625         # thinner than 3/4 in before Sep 1914 (S136)
-SPOOL_H = SEAT_Z + MAG_T - FW_T       # support spool: face to top of the magnets
+SPOOL_H = SEAT_Z + MAG_T - FACE_Z     # support spool: face to top of the magnets
 BAY_B = 60.0          # gray-iron standard spacing, estimate
 CHAIN_LINK = 2.0      # detachable-link chain pitch, estimate
 SPROCKET_TEETH = 12
@@ -148,35 +161,38 @@ def flywheel_body(mb, lod, holes=True):
     n = seg(lod, 64, 32, 16)
     if lod < 2:
         prof = [(BORE_R, 0.0), (FW_R - RIM_CH, 0.0), (FW_R, RIM_CH), (FW_R, FW_T - RIM_CH),
-                (FW_R - RIM_CH, FW_T), (STEP1_R + 0.12, FW_T), (STEP1_R, STEP1_Z),
+                (FW_R - RIM_CH, FW_T), (FW_R - RIM_W + 0.08, FW_T), (FW_R - RIM_W, FW_T - 0.08),
+                (FW_R - RIM_W - 0.12, FACE_Z), (STEP1_R + 0.12, FACE_Z), (STEP1_R, STEP1_Z),
                 (SEAT_R_OUT + 0.12, STEP1_Z), (SEAT_R_OUT, SEAT_Z),
                 (SEAT_R_IN, SEAT_Z), (SEAT_R_IN - 0.15, RECESS_Z), (BORE_R, RECESS_Z),
                 (BORE_R, 0.0)]
     else:
-        prof = [(BORE_R, 0.0), (FW_R, 0.0), (FW_R, FW_T), (STEP1_R, FW_T),
+        prof = [(BORE_R, 0.0), (FW_R, 0.0), (FW_R, FW_T), (FW_R - RIM_W, FW_T), (FW_R - RIM_W, FACE_Z), (STEP1_R, FACE_Z),
                 (SEAT_R_OUT, SEAT_Z), (SEAT_R_IN, SEAT_Z), (BORE_R, RECESS_Z), (BORE_R, 0.0)]
-    mb.lathe(prof, n, "mat.cast_iron_machined", cap_top=False, cap_bottom=False)
+    mb.lathe(prof, n, BODY, cap_top=False, cap_bottom=False)
     if lod < 2:
         # three triple-gear pins on cast bosses (pressed in before the line, S107 / S001
-        # p.277); half a magnet step off the magnet axes so they stand between the V tips
+        # p.277); half a magnet step off the magnet axes so they stand between the V tips.
+        # Pass three: R001 crop (full res x 1150-1500, y 1750-1900) shows ROUND bosses about
+        # 1 in across with a cross hole and the pin end just proud of the boss; pins and
+        # bosses share the body material (pressed-in pins read the same tone in R001, and a
+        # separate slot costs a draw call per stage and level).
         for k in range(3):
             a = math.radians(90 + 120 * k + 180.0 / N_MAG)
             m = tr(PIN_R * math.cos(a), PIN_R * math.sin(a), SEAT_Z) @ rotz(math.degrees(a))
-            # R001: blocky bosses about 1.2 in square and 1 in high with a hole in the face,
-            # the pin ends standing a little above them
-            mb.box((0, 0, 0.5), (1.2, 1.1, 1.0), "mat.cast_iron_machined", m)
-            mb.cyl(PIN_D / 2, 0.8, seg(lod, 12, 8, 6), "mat.steel_machined", m, z0=1.0)
+            mb.cyl(0.55, 1.0, seg(lod, 12, 8, 6), BODY, m)
+            mb.cyl(PIN_D / 2, 1.25, seg(lod, 10, 6, 6), BODY, m, z0=0.0)
             if lod == 0:
-                mb.disc(0.2, 8, "mat.hole_dark", m @ tr(0.605, 0, 0.5) @ roty(90))  # cross hole
+                mb.disc(0.17, 6, DARK, m @ tr(0.555, 0, 0.55) @ roty(90))  # cross hole
     if lod == 0 and holes:
-        # tapped holes, drawn as dark discs flush with the faces (R001 shows two rings)
+        # tapped holes as small discs flush with the faces in the fastener slot (pass three:
+        # the separate mat.hole_dark slot cost one draw call per stage and level; the black
+        # mill-scale slot reads dark enough at this size). R001 shows two rings of small holes.
         for i in range(N_MAG):
             a = math.radians(i * 360 / N_MAG)
-            mb.disc(0.19, 6, "mat.hole_dark",
-                    tr(BOLT_R * math.cos(a), BOLT_R * math.sin(a), SEAT_Z + 0.005))
+            mb.disc(0.19, 6, DARK, tr(BOLT_R * math.cos(a), BOLT_R * math.sin(a), SEAT_Z + 0.005))
             b = a + math.radians(180 / N_MAG)
-            mb.disc(0.12, 6, "mat.hole_dark",
-                    tr(OUTER_SCREW_R * math.cos(b), OUTER_SCREW_R * math.sin(b), FW_T + 0.005))
+            mb.disc(0.12, 6, DARK, tr(OUTER_SCREW_R * math.cos(b), OUTER_SCREW_R * math.sin(b), FACE_Z + 0.005))
 
 
 def _v_outline():
@@ -217,15 +233,15 @@ def magnet_v(mb, lod, mtx):
 def washer(mb, lod, mtx):
     if lod == 0:
         mb.lathe([(0.2, 0.0), (0.44, 0.0), (0.44, 0.065), (0.2, 0.065), (0.2, 0.0)], 12,
-                 "mat.steel_machined", mtx, False, False)
+                 FASTENER, mtx, False, False)
 
 
 def magnet_bolt(mb, lod, mtx, seated=True):
     """3/8-24 magnet bolt, hex head 9/16 AF; mtx at the washer top."""
     rise = 0.0 if seated else STARTED_RISE
     if lod == 0 and rise > 0:
-        mb.cyl(0.1875, rise, 8, "mat.steel_machined", mtx)
-    mb.hexagon(0.5625, 0.25, "mat.steel_machined", mtx, z0=rise)
+        mb.cyl(0.1875, rise, 8, FASTENER, mtx)
+    mb.hexagon(0.5625, 0.25, FASTENER, mtx, z0=rise)
 
 
 def spool(mb, lod, mtx):
@@ -241,10 +257,10 @@ def spool(mb, lod, mtx):
 
 def clamp(mb, lod, mtx):
     """Magnet clamp: tangential bridge over two adjacent pole ends, ends turned down."""
-    mb.box((0, 0, 0.07), (0.55, 1.6, 0.14), "mat.steel_rolled", mtx)
+    mb.box((0, 0, 0.07), (0.55, 1.6, 0.14), FASTENER, mtx)
     if lod == 0:
         for s in (-1, 1):
-            mb.box((0, s * 0.74, 0.02), (0.55, 0.12, 0.1), "mat.steel_rolled", mtx)
+            mb.box((0, s * 0.74, 0.02), (0.55, 0.12, 0.1), FASTENER, mtx)
 
 
 def brass_screw(mb, lod, mtx, seated=True):
@@ -254,7 +270,7 @@ def brass_screw(mb, lod, mtx, seated=True):
         mb.cyl(0.12, rise, 6, "mat.brass", mtx)
     mb.cyl(0.21, 0.17, seg(lod, 10, 6, 6), "mat.brass", mtx, z0=rise)
     if lod == 0:
-        mb.box((0, 0, rise + 0.17), (0.42, 0.05, 0.02), "mat.hole_dark", mtx)
+        mb.box((0, 0, rise + 0.17), (0.42, 0.05, 0.02), DARK, mtx)  # screwdriver slot
 
 
 STAGES = [
@@ -299,7 +315,7 @@ def build_flywheel_stage(lod, st):
         p = (OUTER_SCREW_R * math.cos(a), OUTER_SCREW_R * math.sin(a))
         if lod < 2:
             if i < s:
-                spool(mb, lod, tr(p[0], p[1], FW_T))
+                spool(mb, lod, tr(p[0], p[1], FACE_Z))
             if i < c:
                 clamp(mb, lod, tr(p[0], p[1], top) @ rotz(math.degrees(a)))
                 brass_screw(mb, lod, tr(p[0], p[1], top + 0.14) @ rotz(math.degrees(a) + 90),
@@ -308,7 +324,7 @@ def build_flywheel_stage(lod, st):
             # lod2: clamp as a single top quad (the brass dots are lost at that distance)
             m2 = tr(p[0], p[1], top + 0.14) @ rotz(math.degrees(a))
             mb.add([(-0.28, -0.8, 0), (0.28, -0.8, 0), (0.28, 0.8, 0), (-0.28, 0.8, 0)],
-                   [(0, 1, 2, 3)], "mat.steel_rolled", m2)
+                   [(0, 1, 2, 3)], FASTENER, m2)
     if lod == 0 and w:
         # lock wire through pairs of drilled bolt heads (INFERENCE ONLY, UNUSED: D009 a)
         for i in range(0, w, 2):
@@ -317,8 +333,8 @@ def build_flywheel_stage(lod, st):
             p0 = (BOLT_R * math.cos(a0), BOLT_R * math.sin(a0), z)
             p1 = (BOLT_R * math.cos(a1), BOLT_R * math.sin(a1), z)
             mid = ((p0[0] + p1[0]) / 2 * 1.04, (p0[1] + p1[1]) / 2 * 1.04, z + 0.05)
-            mb.rod(p0, mid, 0.025, 4, "mat.steel_machined")
-            mb.rod(mid, p1, 0.025, 4, "mat.steel_machined")
+            mb.rod(p0, mid, 0.025, 4, FASTENER)
+            mb.rod(mid, p1, 0.025, 4, FASTENER)
     return mb
 
 
@@ -332,10 +348,12 @@ FLYWHEEL_DIMS = [
     DS("clamp screw thread", "No.14-24", "-", "S001", "p.278 op 10, p.279 op 14", "high"),
     DS("outer (clamp screw) hole circle", 14.0, "in", "S135",
        "Fig.4 T-701-C partial: outer tapped holes on a circle of about 14 in", "low"),
-    DE("face steps", "outer step r %.2f +%.2f; magnet seat r %.2f-%.2f +%.2f; recess +%.2f" % (
-        STEP1_R, STEP1_Z - FW_T, SEAT_R_IN, SEAT_R_OUT, SEAT_Z - FW_T, RECESS_Z - FW_T), "in",
-       "R001 (NARA 1633486) bare flywheel at full resolution: broad flat outer face, a low first "
-       "step and a raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"),
+    DE("face steps", "raised rim %.2f in wide; face %.2f in below the rim top; outer step r %.2f +%.2f; magnet "
+       "seat r %.2f-%.2f +%.2f; recess +%.2f (above the face)" % (
+        RIM_W, FW_T - FACE_Z, STEP1_R, STEP1_Z - FACE_Z, SEAT_R_IN, SEAT_R_OUT, SEAT_Z - FACE_Z, RECESS_Z - FACE_Z), "in",
+       "R001 (NARA 1633486) full-resolution crop of the bare wheel and the second wheel (magnets laid in): a "
+       "narrow raised rim round a thinner face (S154 'practically a thin cast-iron disk'), a low first step and a "
+       "raised ring that carries the inner ends of the magnets; scaled against the 16 in OD"),
     DE("magnet bolt hole circle", 2 * BOLT_R, "in",
        "not on the partial drawing; in the throat of the V on the seat ring, washer bridging both legs"),
     DE("triple-gear pin circle radius", PIN_R, "in",
@@ -344,8 +362,8 @@ FLYWHEEL_DIMS = [
     DE("magnet bar section", "%.3f x %.3f" % (MAG_W, MAG_T), "in",
        "thinner than 3/4 in before 4 Sep 1914 (S136); width scaled from R001 (32 legs read as spokes)"),
     DE("magnet V geometry", "apex r %.2f, pole ends r %.2f, legs +/-%.3f deg" % (APEX_R, LEG_END_R, LEG_HALF_ANGLE), "in",
-       "R001: the 32 legs lie like evenly spaced wheel spokes with the poles at the rim; the inner ends "
-       "rest on the seat ring, the pole ends over the outer face on support spools"),
+       "R001: the 32 legs lie like evenly spaced wheel spokes with the poles just inside the raised rim; the "
+       "inner ends rest on the seat ring, the pole ends over the face on support spools"),
     DE("support spool height", round(SPOOL_H, 3), "in", "outer face to the top of the magnets, so the clamp bears on both"),
     DE("bolt head", "hex 9/16 AF x 1/4", "in", "period US-standard heads were larger (11/16); reduced to fit inside the V"),
     DE("started fastener rise", round(STARTED_RISE, 3), "in",
@@ -387,7 +405,7 @@ def _magnet(lod):
 @asset("part.bolt.magnet", "AB", ["R001"], [FLYWHEEL_DIMS[4], FLYWHEEL_DIMS[14]])
 def _bolt(lod):
     mb = MeshBuilder()
-    mb.cyl(0.1875, 0.75, seg(lod, 8, 6, 4), "mat.steel_machined")
+    mb.cyl(0.1875, 0.75, seg(lod, 8, 6, 4), FASTENER)
     magnet_bolt(mb, lod, tr(0, 0, 0.75))
     return {"mesh": mb, "sockets": [("tip", (0, 0, 0)), ("head", (0, 0, 1.0))]}
 
@@ -398,7 +416,7 @@ def _washer(lod):
     if lod == 0:
         washer(mb, lod, tr(0, 0, 0))
     else:
-        mb.tube(0.44, 0.2, 0.065, 6, "mat.steel_machined")
+        mb.tube(0.44, 0.2, 0.065, 6, FASTENER)
     return {"mesh": mb, "sockets": []}
 
 
@@ -438,17 +456,28 @@ PIPE_15 = 1.9 / 2     # 1-1/2 in nominal pipe, OD 1.900 in (period standard size
 PIPE_2 = 2.375 / 2    # 2 in nominal pipe
 PIPE_25 = 2.875 / 2   # 2-1/2 in nominal pipe, OD 2.875 in
 
-# State A cross-section (R001 / R108, scaled against the 16 in flywheel)
-A_RAIL_Y = 4.5        # flat-bar rail centres
-A_RAIL_W, A_RAIL_T = 2.0, 0.375
-A_PIPE_Y = 11.0       # heavy round pipe at the bin-side edge, on the bin-side legs
-A_PIPE_ZC = H_A - 0.9
-A_LEG_FRONT = -7.5    # worker-side legs
-A_XPIPE_Z = H_A - 2.6 # cross pipe under the rails
-A_LOW_Z = 7.0         # lower stretchers
-A_TROUGH_Y = 14.0     # trough centre (bin socket), outboard under the heavy pipe
+# State A cross-section, pass three (2026-12-10), from the R001 full-resolution crop of the
+# bare flywheel and the first trough (x 500-2200, y 1700-2800) and the layout review
+# (docs/research/magneto_A_layout_review.md, D015). Scaled against the 16 in flywheel.
+# - The wheels ride on two ANGLE rails: a flat top flange under the wheel's outer band and a
+#   vertical leg facing outward (the dark band under the bare wheel's near edge in R001).
+# - Outboard of the near rail and a few inches lower runs a thinner round pipe (the troughs'
+#   inner lips sit under it); the troughs stand outboard of it, centre 0.33-0.45 m from the
+#   line axis (D015), not under the rails.
+# - Pipe-leg bays 3.5-4.7 ft (D015, low-medium): 48 in is used, 3 flywheels per bay.
+A_RAIL_Y0, A_RAIL_Y1 = 6.0, 8.0   # top flange of each angle rail, |y| from the axis
+A_RAIL_T = 0.25                   # 2 x 2 x 1/4 angle
+A_LEG_Y = 7.0                     # pipe legs under the rails, both sides
+A_XPIPE_Z = H_A - 2.0 - PIPE_15   # tee and cross pipe under the angle legs
+A_LOW_Z = 8.0                     # lower stretchers and cross pipe
+PIPE_125 = 1.66 / 2               # 1-1/4 in nominal pipe, OD 1.660 in
+A_EDGE_Y = 9.4                    # round edge pipe outboard of the bin-side rail
+A_EDGE_ZC = H_A - 3.2
+A_TROUGH_Y = 15.5                 # trough centre: 0.394 m, inside D015's 0.33-0.45 m
 A_TROUGH_TOP = H_A - 4.0
-A_TROUGH = dict(L=58.0, W=12.0, D=10.0)
+A_BAY = 48.0                      # pipe-leg spacing used for the bays (D015), in
+A_TROUGH = dict(L=A_BAY - 3.0, W=12.0, D=10.0)
+BAY_A = A_BAY
 
 
 def floor_flange(mb, lod, x, y):
@@ -457,7 +486,7 @@ def floor_flange(mb, lod, x, y):
     if lod == 0:
         for k in range(4):  # lag screw heads into the plank floor
             a = math.radians(45 + 90 * k)
-            mb.hexagon(0.6, 0.2, "mat.steel_machined", tr(x + 2.0 * math.cos(a), y + 2.0 * math.sin(a), 0.45))
+            mb.hexagon(0.6, 0.2, "mat.pipe_painted", tr(x + 2.0 * math.cos(a), y + 2.0 * math.sin(a), 0.45))
 
 
 def pipe_fitting(mb, lod, p, r, axis="z"):
@@ -474,108 +503,115 @@ def pipe_fitting(mb, lod, p, r, axis="z"):
 def slide_a_section(mb, lod, x, H, braces=False):
     """One leg pair of the 1913 pipe construction at station x."""
     ps = seg(lod, 10, 6, 4)
-    for y in (A_LEG_FRONT, A_PIPE_Y):
+    for y in (-A_LEG_Y, A_LEG_Y):
         floor_flange(mb, lod, x, y)
-        top = A_PIPE_ZC if y == A_PIPE_Y else A_XPIPE_Z
-        mb.rod((x, y, 0.45), (x, y, top), PIPE_15, ps, "mat.pipe_painted")
+        mb.rod((x, y, 0.45), (x, y, A_XPIPE_Z), PIPE_15, ps, "mat.pipe_painted")
         if lod < 2:
-            pipe_fitting(mb, lod, (x, y, top), PIPE_15, "z")
+            pipe_fitting(mb, lod, (x, y, A_XPIPE_Z), PIPE_15, "z")
             pipe_fitting(mb, lod, (x, y, A_LOW_Z), PIPE_15, "z")
-    # cross pipe under the rails, lower cross pipe
-    mb.rod((x, A_LEG_FRONT, A_XPIPE_Z), (x, A_PIPE_Y, A_XPIPE_Z), PIPE_15, ps, "mat.pipe_painted")
-    mb.rod((x, A_LEG_FRONT, A_LOW_Z), (x, A_PIPE_Y, A_LOW_Z), PIPE_15 * 0.8, ps, "mat.pipe_painted")
-    # cast saddles on the cross pipe carrying the flat-bar rails
-    if lod < 2:
-        for s in (-1, 1):
-            mb.box_between((x - 1.0, s * A_RAIL_Y - 1.2, A_XPIPE_Z), (x + 1.0, s * A_RAIL_Y + 1.2, H - A_RAIL_T),
-                           "mat.cast_iron")
+        # flat cap plate under the angle rail
+        mb.box_between((x - 1.5, y - 1.3, A_XPIPE_Z + PIPE_15), (x + 1.5, y + 1.3, H - 2.0), "mat.pipe_painted")
+    mb.rod((x, -A_LEG_Y, A_XPIPE_Z), (x, A_LEG_Y, A_XPIPE_Z), PIPE_15, ps, "mat.pipe_painted")
+    mb.rod((x, -A_LEG_Y, A_LOW_Z), (x, A_LEG_Y, A_LOW_Z), PIPE_15 * 0.8, ps, "mat.pipe_painted")
+    # bracket stub carrying the edge pipe on the bin side
+    mb.rod((x, A_LEG_Y, A_EDGE_ZC), (x, A_EDGE_Y, A_EDGE_ZC), PIPE_125 * 0.8, seg(lod, 8, 6, 4), "mat.pipe_painted")
     if braces:
-        mb.rod((x, A_LEG_FRONT, A_LOW_Z + 0.5), (x, A_PIPE_Y, A_XPIPE_Z - 1.0), PIPE_15 * 0.6, ps, "mat.pipe_painted")
+        mb.rod((x, -A_LEG_Y, A_LOW_Z + 0.5), (x, A_LEG_Y, A_XPIPE_Z - 1.0), PIPE_15 * 0.6, ps, "mat.pipe_painted")
+
+
+def angle_rail(mb, x0, x1, side, H):
+    """2 x 2 x 1/4 angle: top flange under the wheel, vertical leg on the outside, facing out."""
+    y_in, y_out = side * A_RAIL_Y0, side * A_RAIL_Y1
+    mb.box_between((x0, min(y_in, y_out), H - A_RAIL_T), (x1, max(y_in, y_out), H), "mat.steel_rolled")
+    yv = side * (A_RAIL_Y1 - A_RAIL_T)
+    mb.box_between((x0, min(yv, y_out), H - 2.0), (x1, max(yv, y_out), H - A_RAIL_T), "mat.steel_rolled")
 
 
 def slide_a_runs(mb, lod, x0, x1, H):
     """Longitudinal members of one 1913 bay between x0 and x1."""
-    ps = seg(lod, 12, 8, 5)
-    # flat bars the flywheels slide on (R001: wheels sit flat, touching, on two bars)
     for s in (-1, 1):
-        mb.box_between((x0, s * A_RAIL_Y - A_RAIL_W / 2, H - A_RAIL_T), (x1, s * A_RAIL_Y + A_RAIL_W / 2, H),
-                       "mat.steel_rolled")
-    # heavy round pipe along the bin-side edge (R001 near edge, R108 lower left)
-    mb.rod((x0, A_PIPE_Y, A_PIPE_ZC), (x1, A_PIPE_Y, A_PIPE_ZC), PIPE_25, ps, "mat.pipe_painted")
-    # worker-side stringer
-    mb.rod((x0, A_LEG_FRONT, A_XPIPE_Z), (x1, A_LEG_FRONT, A_XPIPE_Z), PIPE_15, ps, "mat.pipe_painted")
-    # lower stretchers
-    for y in (A_LEG_FRONT, A_PIPE_Y):
+        angle_rail(mb, x0, x1, s, H)
+    # round edge pipe along the bin side, below and outboard of the rail (R001 crop)
+    mb.rod((x0, A_EDGE_Y, A_EDGE_ZC), (x1, A_EDGE_Y, A_EDGE_ZC), PIPE_125, seg(lod, 12, 8, 5), "mat.pipe_painted")
+    # lower stretchers, both leg lines
+    for y in (-A_LEG_Y, A_LEG_Y):
         mb.rod((x0, y, A_LOW_Z), (x1, y, A_LOW_Z), PIPE_15 * 0.8, seg(lod, 8, 6, 4), "mat.pipe_painted")
-    # diagonal brace in the bin-side leg plane (R001 right edge, x 3500-3900)
+    # diagonal brace in the bin-side leg plane from the lower stretcher up to the bracket
+    # height of the edge pipe (R001 right edge, x 3500-3900; brace top estimate)
     if lod < 2:
-        mb.rod((x0 + 2, A_PIPE_Y, A_LOW_Z + 1), (x0 + 20, A_PIPE_Y, A_PIPE_ZC - 1.6), PIPE_15 * 0.6,
+        mb.rod((x0 + 2, A_LEG_Y, A_LOW_Z + 1), (x0 + 0.45 * (x1 - x0), A_LEG_Y, A_EDGE_ZC - 1.0), PIPE_15 * 0.6,
                seg(lod, 6, 4, 4), "mat.pipe_painted")
 
 
-def trough_hangers(mb, lod, x0, x1, pipe_y, pipe_zc, pipe_r, tr_y, tr_top, tr_w):
-    """Flat straps hooked over a pipe or bar, carrying a trough by its rolled lips."""
-    for x in (x0 + 6.0, x1 - 6.0):
-        inner = tr_y - tr_w / 2 if tr_y > pipe_y else tr_y + tr_w / 2
-        outer = tr_y + tr_w / 2 if tr_y > pipe_y else tr_y - tr_w / 2
-        top = pipe_zc + pipe_r + 0.15
-        mb.box_between((x - 0.6, min(pipe_y, inner) - 0.1, top - 0.15), (x + 0.6, max(pipe_y, inner) + 0.1, top),
-                       "mat.steel_rolled")
-        for y in (inner, outer):
-            zt = top if y == inner else tr_top + 0.3
-            mb.box_between((x - 0.6, y - 0.08, tr_top - 0.6), (x + 0.6, y + 0.08, zt), "mat.steel_rolled")
-        if lod < 2:
-            mb.box_between((x - 0.6, min(inner, outer), tr_top + 0.25), (x + 0.6, max(inner, outer), tr_top + 0.4),
-                           "mat.steel_rolled")
+def trough_cradles(mb, lod, x0, x1, tr_y, tr_top, tr_w, tr_d):
+    """U-straps hooked over the edge pipe, carrying a trough under its bottom (estimate:
+    the trough supports are hidden in R001)."""
+    inner, outer = tr_y - tr_w / 2 - 0.1, tr_y + tr_w / 2 + 0.1
+    bot = tr_top - tr_d - 0.12
+    top = A_EDGE_ZC + PIPE_125 + 0.12
+    for x in (x0 + 5.0, x1 - 5.0):
+        a, b = x - 0.6, x + 0.6
+        mb.box_between((a, A_EDGE_Y - 0.2, top - 0.12), (b, inner, top), "mat.steel_rolled")   # hook over the pipe
+        mb.box_between((a, inner - 0.12, bot), (b, inner, top), "mat.steel_rolled")            # inner leg
+        mb.box_between((a, inner, bot), (b, outer, bot + 0.12), "mat.steel_rolled")            # under the bottom
+        mb.box_between((a, outer, bot), (b, outer + 0.12, tr_top - 1.0), "mat.steel_rolled")   # outer leg
+        if lod < 2:  # stay from the outer leg back to the bin-side leg line
+            xl = x0 - 1.5 if x < (x0 + x1) / 2 else x1 + 1.5
+            mb.rod((x, outer, bot + 0.5), (xl, A_LEG_Y, A_LOW_Z + 1.0), 0.25, 4, "mat.steel_rolled")
 
 
 SLIDE_DIMS_A = [
     DP("rail top height", "magneto.A.line.height"),
-    DP("bay length = pipe-leg spacing", "magneto.A.line.pipe_leg_spacing"),
+    DE("bay length = pipe-leg spacing", A_BAY, "in",
+       "D015 and docs/research/magneto_A_layout_review.md sec.3 Q4: legs at R001 full-res x about 2330, 3080, "
+       "3460, 3700, 3880 give 2.5-3 wheels per bay, 3.5-4.3 ft at OD 16 (low-medium); 4 ft = 3 wheels. "
+       "The sim parameter magneto.A.line.pipe_leg_spacing (5.5 ft) is not used for the geometry; change "
+       "request to the historian to update it"),
     DP("construction", "magneto.A.line.construction"),
-    DE("flat-bar rails", "2 x 3/8 in bars lying flat, centres 9 in apart", "in",
-       "R001 (NARA 1633486, bare flywheel at the frame bottom): the wheels slide flat on two bars "
-       "inside a heavier edge member; scaled against the 16 in flywheel"),
-    DE("heavy edge pipe", "2-1/2 in nominal (2.875 in OD), centre 11 in out, top 0.5 in above the rails", "in",
-       "R001 near edge and R108 lower left: a heavy round member along the parts side, at about rail "
-       "height, carried on the bin-side legs"),
-    DE("pipe legs", "1-1/2 in nominal on cast floor flanges, lower stretchers at 7 in, a diagonal per bay", "-",
-       "R001 lower right (floor flange at x 930, y 770 of the side-by-side crop) and right edge (diagonal)"),
-    DE("trough", "58 x 12 x 10 in deep, top 4 in below the rails, centre 14 in out", "in",
-       "R001 and R108: deep sheet-steel troughs between the bin-side legs, below the heavy pipe; "
-       "S107 / magneto.A.parts.bin_layout 'under the near rail, 2-3 compartments per bay'"),
+    DE("rails", "2 x 2 x 1/4 angles, top flanges %.1f-%.1f in each side of the axis, vertical legs outward" % (A_RAIL_Y0, A_RAIL_Y1), "in",
+       "R001 full-res crop of the bare flywheel (x 900-1800, y 1830-2150): the wheel's outer band rests on a flat "
+       "top with a vertical dark face below it on the outside; the wheels span both rails"),
+    DE("edge pipe", "1-1/4 in nominal (1.66 in OD), %.1f in out, centre %.1f in below the rail top" % (A_EDGE_Y, H_A - A_EDGE_ZC), "in",
+       "R001 crop: a round bar runs outboard of and below the near rail, above the trough's inner wall"),
+    DE("pipe legs", "1-1/2 in nominal under each rail on cast floor flanges; lower stretchers at %.0f in; a diagonal "
+       "per bay in the bin-side leg plane up to the edge-pipe bracket" % A_LOW_Z, "-",
+       "R001 lower right (floor flange) and right edge (diagonal); brace top height estimate"),
+    DE("trough", "%.0f x %.0f x %.0f in deep, top 4 in below the rails, centre %.1f in (%.3f m) out" % (
+        A_TROUGH["L"], A_TROUGH["W"], A_TROUGH["D"], A_TROUGH_Y, A_TROUGH_Y * IN), "in",
+       "D015: trough centre 0.33-0.45 m from the line axis, outboard of the near legs (R001, R108); one trough per "
+       "bay with a 3 in gap at the legs; carried on U-straps hooked over the edge pipe (supports hidden, estimate)"),
 ]
 
 
 @asset("mach.magneto.slide_a.bay", "A", PHOTO_A, SLIDE_DIMS_A,
        "One repeating bay of the 1913 hand slide (pipe construction): leg pair at the bay's -X end "
-       "(x = -L/2), flat-bar rails, heavy round edge pipe and stringers to the next bay. Instance "
-       "along the line; finish with mach.magneto.slide_a.end. Worker side is the asset front (+Z "
-       "glTF); the troughs (prop.bin.trough at socket 'bin') hang on the back, under the heavy "
-       "pipe. Rails are continuous and unobstructed, so units can stand at any spacing down to "
-       "touching (magneto.A.work.min_pitch); socket 'railtop' is a unit seat height reference.")
+       "(x = -L/2), two angle rails, the round edge pipe and stringers to the next bay, trough cradles. "
+       "Instance along the line; finish with mach.magneto.slide_a.end. Worker side is the asset front "
+       "(+Z glTF); the trough (prop.bin.trough at socket 'bin') hangs on the back. Rails are continuous "
+       "and unobstructed, so units can stand at any spacing down to touching (magneto.A.work.min_pitch); "
+       "socket 'railtop' is a unit seat height reference.")
 def _slide_a_bay(lod):
     mb = MeshBuilder()
     L = BAY_A
     slide_a_section(mb, lod, -L / 2, H_A)
     slide_a_runs(mb, lod, -L / 2, L / 2, H_A)
     if lod < 2:
-        trough_hangers(mb, lod, -A_TROUGH["L"] / 2, A_TROUGH["L"] / 2, A_PIPE_Y, A_PIPE_ZC, PIPE_25,
-                       A_TROUGH_Y, A_TROUGH_TOP, A_TROUGH["W"])
+        trough_cradles(mb, lod, -A_TROUGH["L"] / 2, A_TROUGH["L"] / 2, A_TROUGH_Y, A_TROUGH_TOP,
+                       A_TROUGH["W"], A_TROUGH["D"])
     return {"mesh": mb, "sockets": [("railtop", (0, 0, H_A)),
                                     ("bin", (0, A_TROUGH_Y, A_TROUGH_TOP))],
-            "pick": ((-L / 2, -12, 0), (L / 2, A_TROUGH_Y + 7, H_A + 2))}
+            "pick": ((-L / 2, -10, 0), (L / 2, A_TROUGH_Y + 7, H_A + 2)), "uv2": 128}
 
 
 @asset("mach.magneto.slide_a.end", "A", PHOTO_A, SLIDE_DIMS_A[:1] + SLIDE_DIMS_A[3:6] + [
-    DE("end stop", "oak block 3 x 12 x 2 in on the rails", "in", "not visible in R001; a stop is needed at the slide ends")],
+    DE("end stop", "oak block 3 x 16 x 2 in across the rails", "in", "not visible in R001; a stop is needed at the slide ends")],
        "End leg pair and end stop of the 1913 slide; origin at the leg pair. Use at both ends, "
        "turned like the bays (front = worker side).")
 def _slide_a_end(lod):
     mb = MeshBuilder()
     slide_a_section(mb, lod, 0, H_A, braces=True)
-    mb.box_between((-1.5, -6.5, H_A), (1.5, 6.5, H_A + 2.0), "mat.wood_oiled")
-    return {"mesh": mb, "sockets": [], "pick": ((-3, -12, 0), (3, A_PIPE_Y + 3, H_A + 2))}
+    mb.box_between((-1.5, -8.0, H_A), (1.5, 8.0, H_A + 2.0), "mat.pipe_painted")
+    return {"mesh": mb, "sockets": [], "pick": ((-3, -10, 0), (3, A_EDGE_Y + 3, H_A + 2)), "uv2": 64}
 
 
 # ---------------------------------------------------- 1914 chain line (B)
@@ -690,7 +726,7 @@ def _line_b_bay(lod):
 @asset("mach.magneto.line_b.pipe_bay", "B", ["R002"], [
     DP("rail top height", "magneto.B.line.height"),
     DP("construction (west end pipe)", "magneto.B.line.construction"),
-    DP("bay length = pipe-leg spacing (1913 value reused)", "magneto.A.line.pipe_leg_spacing"),
+    DE("bay length = 1913 pipe-leg spacing reused", 48.0, "in", "same 4 ft bay as mach.magneto.slide_a.bay (D015)"),
     DE("diagonal bracing", "cross braces in the leg plane", "-", "R002: vertical tubes with diagonal cross bracing"),
 ] + LINE_B_DIMS[5:9],
        "The 'old pipe construction' that S001 p.109 says remained at the west end, raised to the "
@@ -720,25 +756,64 @@ def _line_b_pipe_bay(lod):
 
 
 def sprocket(mb, lod, mtx):
-    """Sprocket in its own frame: axis along Y (across the line), centre at origin."""
+    """Sprocket in its own frame: axis along Y (across the line), centre at origin. Toothed rim,
+    thinner web with four cored openings at lod0 (cast sprocket wheels of the period), hub."""
     m = mtx @ rotx(90)
+    rim_in = SPR_RP - 1.2
     mb.gear(SPR_RP - 0.45, SPR_RP + 0.45, SPROCKET_TEETH, 1.0, "mat.cast_iron", m, z0=-0.5)
+    if lod == 0:
+        # web as four sectors between arms (the openings are the gaps)
+        for k in range(4):
+            a0 = math.radians(90 * k + 18)
+            a1 = math.radians(90 * k + 72)
+            mb.lathe([(1.6, -0.25), (rim_in, -0.25), (rim_in, 0.25), (1.6, 0.25)], 4, "mat.cast_iron", m,
+                     False, False, a0=a0, a1=a1)
+            for a in (a0, a1):
+                mb.box_between((1.6, -0.25, -0.25), (rim_in, 0.25, 0.25), "mat.cast_iron", m @ rotz(math.degrees(a)) @ tr(0, 0, 0))
+    else:
+        mb.cyl(rim_in, 0.5, seg(lod, 16, 12, 8), "mat.cast_iron", m, z0=-0.25)
     mb.cyl(1.6, 3.0, seg(lod, 12, 8, 6), "mat.cast_iron", m, z0=-1.5)
 
 
-def chain_link(mb, lod, x, p, mtx):
-    """One detachable link of pitch p starting at x (pitch line at z=0)."""
-    for s in (-1, 1):
-        mb.box_between((x, s * 0.55 - 0.12, -0.3), (x + p, s * 0.55 + 0.12, 0.3), "mat.cast_iron", mtx)
-    if lod < 2:
-        mb.rod((x + p, -0.67, 0), (x + p, 0.67, 0), 0.22, seg(lod, 8, 6, 4), "mat.cast_iron")
+def chain_link(mb, lod, x, p, mtx=None):
+    """One detachable (hook-joint) malleable link of pitch p, x .. x + p, pitch line at z = 0:
+    two side bars with rounded ends, a barrel at the leading end and the cross bar at the trailing
+    end that hooks into the next link's barrel. Period conveyor chain (estimate, D010 b)."""
+    h, t, half = 0.62, 0.2, 0.62     # side bar height and thickness; half the inside width
+    if lod == 0:
+        n = 4
+        r = h / 2
+        prof = []
+        for i in range(n + 1):        # trailing round end
+            a = math.pi / 2 + math.pi * i / n
+            prof.append((x + r + r * math.cos(a), r * math.sin(a)))
+        for i in range(n + 1):        # leading round end
+            a = -math.pi / 2 + math.pi * i / n
+            prof.append((x + p - r + r * math.cos(a), r * math.sin(a)))
+        for s in (-1, 1):
+            # prism along +Y from the XZ outline: map (u, v) -> (u, y, v)
+            M = Matrix(((1, 0, 0, 0), (0, 0, 1, s * half + (0 if s > 0 else -t)), (0, 1, 0, 0), (0, 0, 0, 1)))
+            mb.prism([(u, v) for u, v in reversed(prof)], t, "mat.cast_iron", M if mtx is None else mtx @ M)
+        mb.rod((x + p - h / 2, -half, 0), (x + p - h / 2, half, 0), 0.3, 8, "mat.cast_iron")     # barrel
+        mb.rod((x + h / 2, -half, 0), (x + h / 2, half, 0), 0.14, 4, "mat.cast_iron")            # hook bar
+    else:
+        for s in (-1, 1):
+            y0 = s * half + (0 if s > 0 else -t)
+            mb.box_between((x, y0, -h / 2), (x + p, y0 + t, h / 2), "mat.cast_iron", mtx)
+        if lod == 1:
+            mb.rod((x + p - h / 2, -half, 0), (x + p - h / 2, half, 0), 0.3, 6, "mat.cast_iron")
 
 
 @asset("mach.magneto.chain.segment", "B", PHOTO_B, [
     DP("segment length = work pitch", "magneto.B.work.pitch"),
     DP("chain speed (runtime motion)", "magneto.B.conveyor.speed"),
     LINE_B_DIMS[6],
-    DE("lug (pusher dog)", "0.75 x 1.2, top 1.25 in above the pitch line", "in",
+    DE("link", "detachable hook-joint malleable link, %.1f in pitch, side bars 0.62 x 0.2 in with rounded ends, "
+       "barrel 0.6 in dia" % CHAIN_LINK, "in",
+       "ESTIMATE (D010 b): chain type not stated in S001; detachable malleable chain was the common conveyor "
+       "chain of the period; R003 caption mentions 'the bottom line of the driving chain' only"),
+    DE("lug (pusher dog)", "attachment link with a raised dog 0.75 x 1.4 in, top 1.25 in above the pitch line, "
+       "front face bevelled", "in",
        "ESTIMATE until the July 1914 plates are measured (D010 b): carrier design not visible "
        "(magneto_estimates.md sec.6); a dog pushing the rim fits the pitch estimate"),
 ],
@@ -753,11 +828,14 @@ def _chain_segment(lod):
     p = PITCH_B / n
     if lod < 2:
         for k in range(n):  # links trail the lug (chain runs towards +X)
-            chain_link(mb, lod, -(k + 1) * p, p, None)
+            chain_link(mb, lod, -(k + 1) * p, p)
     else:
-        mb.box_between((-PITCH_B, -0.65, -0.3), (0, 0.65, 0.3), "mat.cast_iron")
+        mb.box_between((-PITCH_B, -0.82, -0.31), (0, 0.82, 0.31), "mat.cast_iron")
     top = CHAIN_Z_OFF + 1.25
-    mb.box_between((-0.375, -0.6, -0.3), (0.375, 0.6, top), "mat.cast_iron")
+    # attachment dog: a block on the link with a bevelled pushing face (+X) and a sloped back
+    dog = [(-1.1, -0.31), (0.375, -0.31), (0.375, top - 0.25), (0.2, top), (-0.35, top), (-1.1, 0.31)]
+    M = Matrix(((1, 0, 0, 0), (0, 0, 1, -0.375), (0, 1, 0, 0), (0, 0, 0, 1)))
+    mb.prism([(u, v) for u, v in reversed(dog)], 0.75, "mat.cast_iron", M)
     return {"mesh": mb, "sockets": [("unit", (0.375 + FW_R, 0, CHAIN_Z_OFF))]}
 
 
@@ -785,6 +863,8 @@ def panel_box(mb, x0, x1, y0, y1, z0, z1, border=2.0, relief=0.4, mat="mat.cast_
        "ratio chosen so a period line-shaft pulley speed (about 70 rpm) gives the chain speed; not sourced"),
     DE("belt pulleys", "fast and loose, 12 in dia x 4 in face", "in",
        "period practice for starting and stopping a belt-driven machine; not visible in R004"),
+    DE("guards", "sheet-steel hoods over the top of the worm wheel and the outer half of the drive sprocket", "-",
+       "not resolvable in R004; added as period shop practice for exposed gearing at hip height (estimate)"),
     DE("housing", "panelled cast bed 40 in long, 22 in wide, under the last 3 ft of the line", "in",
        "R004 lower right: a long dark cast body with a raised rectangular border round a recessed panel "
        "at the line end; proportions read off the halftone, low confidence"),
@@ -814,6 +894,29 @@ def _drive(lod):
         mb.box((x, WORM_Y, wz - 1.5), (3.0, 3.0, 3.0), "mat.cast_iron_painted")
         mb.box((x, WORM_Y, (wz - 3.0) / 2), (2.5, 2.5, wz - 3.0), "mat.cast_iron_painted")
         mb.box((x, WORM_Y, 0.5), (6.0, 6.0, 1.0), "mat.cast_iron_painted")
+    # Guards (estimate: not resolvable in R004; Ford shops guarded gears and sprockets, and an
+    # open worm wheel at hip height beside the aisle would be unusual): a sheet-steel hood over
+    # the top half of the worm wheel, and a hood over the outer (east) half of the drive
+    # sprocket where the chain turns down, carried on flat straps from the bed.
+    gm = tr(0, WORM_Y, zc) @ rotx(-90)
+    # (local angle a maps to world x = r cos a, z = -r sin a about the shaft: 170-370 deg is the top)
+    mb.lathe([(7.4, -1.4), (7.4, 1.4)], seg(lod, 20, 12, 8), "mat.steel_rolled", gm, False, False,
+             a0=math.radians(170), a1=math.radians(370))
+    if lod < 2:
+        for sy in (-1, 1):  # side cheeks of the worm-wheel hood (rim band only), facing outward
+            prof = [(5.2, sy * 1.4), (7.4, sy * 1.4)]
+            mb.lathe(prof if sy < 0 else prof[::-1], seg(lod, 20, 12, 8), "mat.steel_rolled", gm, False, False,
+                     a0=math.radians(170), a1=math.radians(370))
+        mb.box_between((-0.6, WORM_Y - 1.4, 0.0), (0.6, WORM_Y + 1.4, zc - 7.2), "mat.steel_rolled")  # strap
+    hm = tr(0, 0, zc) @ rotx(-90)
+    rh = SPR_RP + 1.6
+    mb.lathe([(rh, -2.4), (rh, 2.4)], seg(lod, 16, 10, 6), "mat.steel_rolled", hm, False, False,
+             a0=math.radians(110), a1=math.radians(275))
+    if lod < 2:
+        for sy in (-1, 1):
+            prof = [(SPR_RP - 1.0, sy * 2.4), (rh, sy * 2.4)]
+            mb.lathe(prof if sy < 0 else prof[::-1], seg(lod, 16, 10, 6), "mat.steel_rolled", hm,
+                     False, False, a0=math.radians(110), a1=math.radians(275))
     spr = MeshBuilder()
     sprocket(spr, lod, tr(0, 0, 0))
     spr.rod((0, -11.0, 0), (0, 22.5, 0), 0.9375, seg(lod, 10, 8, 6), "mat.steel_machined")
@@ -867,8 +970,8 @@ def _tail(lod):
         mb.box((0, y, (zc - 1.75) / 2), (2.5, 2.0, zc - 1.75), "mat.cast_iron_painted")
         mb.box((0, y, 0.5), (8.0, 6.0, 1.0), "mat.cast_iron_painted")
         if lod < 2:
-            mb.rod((8.0, y, zc), (-6.0, y, zc), 0.375, 6, "mat.steel_machined")  # take-up screw
-            mb.hexagon(0.9, 0.5, "mat.steel_machined", tr(8.0, y, zc) @ roty(90))
+            mb.rod((8.0, y, zc), (-6.0, y, zc), 0.375, 6, "mat.steel_rolled")  # take-up screw
+            mb.hexagon(0.9, 0.5, "mat.steel_rolled", tr(8.0, y, zc) @ roty(90))
     spr = MeshBuilder()
     sprocket(spr, lod, tr(0, 0, 0))
     spr.rod((0, -10.5, 0), (0, 10.5, 0), 0.9375, seg(lod, 10, 8, 6), "mat.steel_machined")
@@ -884,72 +987,94 @@ def _tail(lod):
 # it (seeded, so reproducible); the trough's '/fill' child holds all heaps and is scaled
 # by the runtime along glTF Y from the parts level.
 
-def _bolt_lp(mb, lod, m):
-    mb.hexagon(0.5625, 0.25, "mat.steel_machined", m)
+def _bolt_lp(mb, lod, m, mat):
+    """3/8 x 3/4 magnet bolt lying in a heap: hex head and a 4-sided shank (no caps inside)."""
+    mb.hexagon(0.5625, 0.25, mat, m)
     if lod == 0:
-        mb.lathe([(0.19, 0.25), (0.19, 1.25)], 4, "mat.steel_machined", m, True, False)
+        mb.lathe([(0.19, 0.25), (0.19, 1.0)], 4, mat, m, True, False)
 
 
-def _washer_lp(mb, lod, m):
-    mb.lathe([(0.44, 0.0), (0.44, 0.065)], 6, "mat.steel_machined", m, True, True)
+def _washer_lp(mb, lod, m, mat):
+    """7/8 in washer: one flat hexagonal ring (both faces share it; 12 triangles)."""
+    n = 6
+    verts = []
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        verts += [(0.44 * math.cos(a), 0.44 * math.sin(a), 0.065), (0.2 * math.cos(a), 0.2 * math.sin(a), 0.065)]
+    faces = [(2 * i, 2 * ((i + 1) % n), 2 * ((i + 1) % n) + 1, 2 * i + 1) for i in range(n)]
+    mb.add(verts, faces, mat, m)
 
 
-def _screw_lp(mb, lod, m):
-    mb.cyl(0.21, 0.17, 6 if lod == 0 else 4, "mat.brass", m)
+def _screw_lp(mb, lod, m, mat):
+    mb.cyl(0.21, 0.17, 6 if lod == 0 else 4, mat, m)
     if lod == 0:
-        mb.lathe([(0.12, 0.17), (0.12, 0.97)], 3, "mat.brass", m, True, False)
+        mb.lathe([(0.12, 0.17), (0.12, 0.9)], 3, mat, m, True, False)
 
 
-def _clamp_lp(mb, lod, m):
-    mb.box((0, 0, 0.07), (0.55, 1.6, 0.14), "mat.steel_rolled", m)
+def _clamp_lp(mb, lod, m, mat):
+    mb.box((0, 0, 0.07), (0.55, 1.6, 0.14), mat, m)
 
 
-def _spool_lp(mb, lod, m):
-    mb.cyl(0.24, SPOOL_H, 6 if lod == 0 else 4, "mat.brass", m)
+def _spool_lp(mb, lod, m, mat):
+    mb.cyl(0.24, SPOOL_H, 6 if lod == 0 else 4, mat, m)
 
 
+BULK = "mat.parts_bulk"
+BRASS = "mat.brass"
+# Compartment kinds: mound material and the loose pieces strewn on top (piece, share, material,
+# lying). Pass three: two slots per heap at most (the dark bulk slot and brass), pieces at their
+# real size and mostly lying flat as poured parts do (R001 crop: washers lie flat and overlapped,
+# bolts lie on their sides, nothing stands upright).
 CONTENTS = {
-    "bolts": [(_bolt_lp, 0.6), (_washer_lp, 0.4)],
-    "clamps": [(_clamp_lp, 0.55), (_spool_lp, 0.45)],
-    "screws": [(_screw_lp, 1.0)],
+    "bolts": (BULK, [(_bolt_lp, 0.45, BULK, True), (_washer_lp, 0.55, BULK, False)]),
+    "washers": (BULK, [(_washer_lp, 1.0, BULK, False)]),
+    "clamps": (BULK, [(_clamp_lp, 0.6, BULK, False), (_spool_lp, 0.4, BRASS, True)]),
+    "screws": (BULK, [(_screw_lp, 1.0, BRASS, True)]),
 }
 
 
 def heap(mb, lod, x0, x1, w, peak, kind, seed, base=0.0):
-    """Mound from `base` at the walls to base + `peak` in the middle, parts strewn on it."""
+    """Lumpy mound from `base` at the walls to base + `peak` in the middle (jitter of about a
+    washer's thickness, smooth-shaded; a faceted version read as diamond plate in the runtime),
+    then a dense layer of loose parts at real size lying on it, which carry the scale."""
     rng = random.Random(seed)
     L = x1 - x0
-    nx, ny = (10, 4) if lod == 0 else (6, 3) if lod == 1 else (3, 2)
-    hz = lambda u, v: peak * (math.sin(math.pi * u) ** 0.7) * (math.sin(math.pi * v) ** 0.7)  # noqa: E731
-    verts, faces = [], []
+    mound_mat, kinds = CONTENTS[kind]
+    cell = (0.75, 2.0, 4.0)[lod]
+    nx, ny = max(2, int(round(L / cell))), max(2, int(round(w / cell)))
+    hz = lambda u, v: peak * (math.sin(math.pi * u) ** 0.6) * (math.sin(math.pi * v) ** 0.6)  # noqa: E731
+    grid = {}
+    amp = (0.18, 0.1, 0.0)[lod]
     for j in range(ny + 1):
         for i in range(nx + 1):
             u, v = i / nx, j / ny
-            jitter = rng.uniform(-0.08, 0.08) * peak if 0 < i < nx and 0 < j < ny else 0.0
-            verts.append((x0 + L * u, -w / 2 + w * v, base + hz(u, v) + jitter))
-    for j in range(ny):
-        for i in range(nx):
-            a = j * (nx + 1) + i
-            faces.append((a, a + 1, a + nx + 2, a + nx + 1))
-    mb.add(verts, faces, "mat.parts_bulk")
+            inner = 0 < i < nx and 0 < j < ny
+            grid[i, j] = (x0 + L * u, -w / 2 + w * v, base + hz(u, v) + (rng.uniform(-amp, amp) if inner else 0.0))
+    verts = [grid[i, j] for j in range(ny + 1) for i in range(nx + 1)]
+    faces = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i)
+             for j in range(ny) for i in range(nx)]
+    mb.add(verts, faces, mound_mat)
     if lod == 2:
         return
-    count = int(L * w * (0.6 if lod == 0 else 0.1))
-    kinds = CONTENTS[kind]
+    count = int(L * w * (0.45 if lod == 0 else 0.05))
     for _ in range(count):
-        u, v = rng.uniform(0.06, 0.94), rng.uniform(0.08, 0.92)
+        u, v = rng.uniform(0.08, 0.92), rng.uniform(0.1, 0.9)
         r = rng.random()
-        fn = kinds[0][0]
+        fn, mat, lying = kinds[-1][0], kinds[-1][2], kinds[-1][3]
         acc = 0.0
-        for f, share in kinds:
+        for f, share, mt, ly in kinds:
             acc += share
             if r <= acc:
-                fn = f
+                fn, mat, lying = f, mt, ly
                 break
-        z = base + hz(u, v) + rng.uniform(-0.05, 0.15)
-        m = (tr(x0 + L * u, -w / 2 + w * v, z) @ rotz(rng.uniform(0, 360)) @
-             rotx(rng.choice((0, 0, 90, 90, 180)) + rng.uniform(-25, 25)))
-        fn(mb, lod, m)
+        z = base + hz(u, v) - 0.05
+        tilt = rng.uniform(-20, 20)
+        m = tr(x0 + L * u, -w / 2 + w * v, z) @ rotz(rng.uniform(0, 360))
+        if lying:  # on its side, the axis roughly horizontal
+            m = m @ tr(0, 0, 0.25) @ roty(90 + tilt)
+        else:
+            m = m @ rotx(tilt)
+        fn(mb, lod, m, mat)
 
 
 def trough(lod, L, W, D, kinds, seed):
@@ -965,7 +1090,7 @@ def trough(lod, L, W, D, kinds, seed):
         h = 0 if k in (0, ncomp) else -1.0   # dividers stop 1 in below the rim
         mb.box_between((x - t / 2, -W / 2, -D), (x + t / 2, W / 2, h), "mat.sheet_steel")
     if lod < 2:
-        # rolled top edges on the long sides (hang on the straps or ledge angles)
+        # rolled top edges on the long sides
         for s in (-1, 1):
             mb.rod((-L / 2, s * (W / 2 + 0.1), 0), (L / 2, s * (W / 2 + 0.1), 0), 0.18, seg(lod, 6, 4, 4),
                    "mat.sheet_steel")
@@ -979,10 +1104,10 @@ def trough(lod, L, W, D, kinds, seed):
     return mb, fill
 
 
-def _trough_asset(L, W, D, kinds, seed):
+def _trough_asset(L, W, D, kinds, seed, uv2):
     def fn(lod):
         mb, fill = trough(lod, L, W, D, kinds, seed)
-        return {"mesh": mb, "sockets": [("hang", (0, 0, 0))],
+        return {"mesh": mb, "sockets": [("hang", (0, 0, 0))], "uv2": uv2,
                 "parts": {"fill": (fill, (0, 0, -D + 0.1),
                                    {"fill": {"scaleAxis_gltf": "y", "origin": "trough floor",
                                              "full": 1.0, "empty": 0.0,
@@ -993,51 +1118,64 @@ def _trough_asset(L, W, D, kinds, seed):
     return fn
 
 
-TROUGH_LOD_NOTE = ("The '/fill' child dominates: lod0 strews individual low-poly bolts, washers, clamps, "
-                   "spools and screws on the mound (seeded); lod1 keeps about a fifth of them; lod2 is "
-                   "the mound only.")
+TROUGH_LOD_NOTE = ("The '/fill' child dominates: lod0 is a lumpy mound (0.75 in cells) under a dense layer of "
+                   "loose bolts, washers, clamps, spools and screws at real size, mostly lying flat (seeded); "
+                   "lod1 a 2 in mound with a few pieces; lod2 the mound only. Two material slots in the fill "
+                   "(mat.parts_bulk, mat.brass) and one in the trough body.")
 
 asset("prop.bin.trough", "A", ["R001", "R108"], [
-    DS("layout", "sheet-metal troughs under the near rail, 2-3 compartments per bay", "-", "S107",
-       "magneto.A.parts.bin_layout (NARA 1633486, lower half)", "medium"),
-    DE("trough", "58 x 12 x 10 in deep, three compartments (bolts and washers; clamps and spools; brass screws)",
-       "in", "R001 near troughs scaled against the 16 in flywheel: deeper and wider than the first pass; "
-             "contents read in R001 (hex bolts and washers bottom left, screws centre right)"),
+    DS("layout", "sheet-metal troughs on the side away from the men, 2-3 compartments per bay", "-", "S107",
+       "magneto.A.parts.bin_layout (NARA 1633486, lower half); D015 position", "medium"),
+    DE("trough", "%.0f x %.0f x %.0f in deep, three compartments (bolts and washers; clamps and spools; brass screws)"
+       % (A_TROUGH["L"], A_TROUGH["W"], A_TROUGH["D"]),
+       "in", "R001 near troughs scaled against the 16 in flywheel; one per 4 ft pipe-leg bay (D015) with a 3 in "
+             "gap at the legs; contents read in R001 (washers lying flat, bolts on their sides)"),
 ],
-      "Three-compartment sheet-steel parts trough of the 1913 line, hung under the heavy edge pipe "
+      "Three-compartment sheet-steel parts trough of the 1913 line, carried on the bay's U-straps "
       "(socket 'bin' of mach.magneto.slide_a.bay; origin = trough top centre). Child '/fill' holds the "
       "heaped parts (see extras.fill).", lod_note=TROUGH_LOD_NOTE)(
-    _trough_asset(A_TROUGH["L"], A_TROUGH["W"], A_TROUGH["D"], ["bolts", "clamps", "screws"], 1913))
+    _trough_asset(A_TROUGH["L"], A_TROUGH["W"], A_TROUGH["D"], ["bolts", "clamps", "screws"], 1913, 64))
 
 asset("prop.bin.trough.short", "B", ["R001"], [
-    DE("trough", "18 x 8.5 x 6 in, two compartments (bolts and washers; clamps, spools and screws)", "in",
+    DE("trough", "18 x 8.5 x 6 in, two compartments (bolts and washers; brass screws)", "in",
        "1914 parts presentation not visible in R003/R004; one short trough per man on the worker-side "
        "ledge of the B line (within 0.25 m of the working edge), same construction as the 1913 troughs"),
 ],
       "Two-compartment trough for the 1914 line's worker-side ledge (socket 'ledge' height of the "
       "line_b bays; origin = trough top centre). Child '/fill' as prop.bin.trough.",
       lod_note=TROUGH_LOD_NOTE)(
-    _trough_asset(B_TROUGH["L"], B_TROUGH["W"], B_TROUGH["D"], ["bolts", "screws"], 1914))
+    _trough_asset(B_TROUGH["L"], B_TROUGH["W"], B_TROUGH["D"], ["bolts", "screws"], 1914, 32))
 
 
 @asset("prop.board.magnets16", "AB", ["R001"], [
-    DP("supply form", "magneto.A.magnet.supply_form"),
-    DE("board", "17 x 9.5 x 0.875 in, two rows of 8 magnets", "in",
-       "no 1913/14 picture of a board; S138 shows trays of magnets beside the bench (reference only); "
-       "sized to stand on the B ledge beside a trough"),
+    DS("supply form", "trays: after charging the magnets go into trays in polarity order, one tray per motor, "
+       "and stay so until assembled on the flywheel", "-", "S144", "American Machinist v.39 p.313 right column "
+       "(D013 F2: sourced trays replace the estimated boards)", "high"),
+    DE("tray", "18 x 10 x 1.5 in wooden tray, 3/8 in sides, two rows of 8 magnets laid flat, nested pairs", "in",
+       "S144 gives the tray and the order, not the form or size; sized to hold one set of 16 V magnets "
+       "(about 5 in long) lying flat and to stand on the bench or the B ledge"),
 ],
-       "Board of 16 charged magnets in fitting order. Child '/magnets' can be hidden when the "
-       "board is empty.")
+       "Magnet tray (S144: one tray per motor, magnets in polarity order). The asset id keeps the old "
+       "name 'board' because world/src/stocks.ts binds the stock toggle to it; the form is the sourced "
+       "tray. Child '/magnets' can be hidden when the tray is empty.")
 def _board(lod):
     mb = MeshBuilder()
-    mb.box_between((-8.5, -4.75, 0), (8.5, 4.75, 0.875), "mat.wood_raw")
+    L, W, Hh, t = 18.0, 10.0, 1.5, 0.375
+    mb.box_between((-L / 2, -W / 2, 0), (L / 2, W / 2, 0.5), "mat.wood_raw")          # bottom
+    for s in (-1, 1):
+        mb.box_between((-L / 2, s * W / 2 - (t if s > 0 else 0), 0.5), (L / 2, s * W / 2 + (0 if s > 0 else t), Hh),
+                       "mat.wood_raw")
+        mb.box_between((s * L / 2 - (t if s > 0 else 0), -W / 2 + t, 0.5), (s * L / 2 + (0 if s > 0 else t), W / 2 - t, Hh),
+                       "mat.wood_raw")
+    if lod < 2:  # centre divider between the two rows
+        mb.box_between((-L / 2 + t, -0.15, 0.5), (L / 2 - t, 0.15, 1.1), "mat.wood_raw")
     mags = MeshBuilder()
     for row in (-1, 1):
         for k in range(8):
-            x = -7.0 + k * 2.0
+            x = -7.5 + k * 2.143
             magnet_v(mags, min(lod + 1, 2) if lod else 1,
-                     tr(x, row * 2.35, 0.875) @ rotz(90 * row) @ tr(-(APEX_R + LEG_END_R) / 2, 0, 0))
-    out = {"mesh": mb, "sockets": [("grip_l", (-8.5, 0, 0.5)), ("grip_r", (8.5, 0, 0.5))]}
+                     tr(x, row * 2.45, 0.5) @ rotz(90 * row) @ tr(-(APEX_R + LEG_END_R) / 2, 0, 0))
+    out = {"mesh": mb, "sockets": [("grip_l", (-L / 2, 0, 1.0)), ("grip_r", (L / 2, 0, 1.0))], "uv2": 32}
     out["parts"] = {"magnets": (mags, (0, 0, 0), {})}
     return out
 
@@ -1060,7 +1198,7 @@ def _tote(lod):
             for sy in (-1, 1):
                 mb.box((sx * (L / 2 + 0.03), sy * (W / 2 - 1.0), D / 2), (0.06, 2.0, D), "mat.steel_rolled")
         for sx in (-1, 1):
-            mb.box((sx * (L / 2 + 0.01), 0, D - 1.5), (0.05, 4.0, 1.0), "mat.hole_dark")
+            mb.box((sx * (L / 2 + 0.01), 0, D - 1.5), (0.05, 4.0, 1.0), "mat.steel_rolled")  # hand hole
     return {"mesh": mb, "sockets": [("grip_l", (-L / 2, 0, D - 1.5)), ("grip_r", (L / 2, 0, D - 1.5)),
                                     ("contents", (0, 0, t))]}
 
@@ -1088,46 +1226,57 @@ def _skid(lod):
     return {"mesh": mb, "sockets": socks}
 
 
-RACK = dict(W=76.0, D=20.0, H=84.0, levels=6, per=4)
+UNIT_H = max(FW_T, SEAT_Z + MAG_T + 0.14 + 0.17)   # finished unit: seat, magnet, clamp, screw head
+RACK = dict(stacks=5, per=8, pitch=18.0, D=20.0, H=30.0)
 
 
 @asset("prop.rack.magneto_finished", "AB", ["R004"], [
     DP("flywheel diameter", "magneto.A.flywheel.diameter"),
-    DE("rack", "%d x %d x %d in, %d shelves of %d flywheels lying flat" % (RACK["W"], RACK["D"], RACK["H"],
-                                                                         RACK["levels"], RACK["per"]), "in",
-       "R004 right half: tall stacks of light round parts, about six high and four or five across per "
-       "rack, beside the east end of the line; shelves and uprights not resolvable, timber assumed"),
+    DE("rack", "timber stand %.0f x %.0f in, %.0f in high, %d stacks of %d finished units on 1-1/2 in pipe spindles "
+       "through the bore; stack height %.1f in" % (RACK["stacks"] * RACK["pitch"], RACK["D"], RACK["H"],
+                                                   RACK["stacks"], RACK["per"], RACK["per"] * UNIT_H), "in",
+       "R004 (S001 p.110 lower) right half: at least five stacks of light round objects about 2-3 ft high "
+       "(magneto_stocks_and_tools.md sec.1.1), standing at about the height of the drive housing beside the "
+       "line end; stand and spindles not resolvable (estimate). 40 seats = the rack capacity estimate of "
+       "sim/params/magneto_stocks.json"),
 ],
-       "Open timber rack for finished flywheel magnetos at the delivery end. Sockets "
-       "slot_00..23 (level-major, 4 per shelf) are unit seats (bottom-face centre).")
+       "Finished-magneto stand at the delivery end: stacks of flywheels laid face up on spindles. Sockets "
+       "slot_00..39 are unit seats (bottom-face centre), stack by stack, bottom up, so a filling rack "
+       "builds one stack at a time. Front (glTF +Z) faces the line.")
 def _rack(lod):
     mb = MeshBuilder()
-    W, D, Ht, nl, per = RACK["W"], RACK["D"], RACK["H"], RACK["levels"], RACK["per"]
-    post = 2.5
-    for sx in (-1, 1):
+    ns, per, p, D, Ht = RACK["stacks"], RACK["per"], RACK["pitch"], RACK["D"], RACK["H"]
+    W = ns * p
+    post = 3.5
+    for sx in (-1, 0, 1):
         for sy in (-1, 1):
             x = sx * (W / 2 - post / 2)
             y = sy * (D / 2 - post / 2)
-            mb.box_between((x - post / 2, y - post / 2, 0), (x + post / 2, y + post / 2, Ht), "mat.wood_raw")
-    socks = []
-    pitch = (Ht - 6.0) / nl
-    for lvl in range(nl):
-        z = 6.0 + lvl * pitch
-        for sy in (-1, 1):  # shelf bearers front and back
-            mb.box_between((-W / 2, sy * (D / 2 - post / 2) - 1.0, z - 2.75), (W / 2, sy * (D / 2 - post / 2) + 1.0, z - 0.875),
-                           "mat.wood_raw")
+            mb.box_between((x - post / 2, y - post / 2, 0), (x + post / 2, y + post / 2, Ht - 2.0), "mat.wood_raw")
+    for sy in (-1, 1):  # rails under the top, and a low stretcher
+        mb.box_between((-W / 2, sy * D / 2 - (1.75 if sy > 0 else 0), Ht - 5.5), (W / 2, sy * D / 2 + (0 if sy > 0 else 1.75), Ht - 2.0),
+                       "mat.wood_raw")
         if lod < 2:
-            for k in range(6):  # slats
-                x0 = -W / 2 + post + k * (W - 2 * post) / 6
-                mb.box_between((x0 + 0.4, -D / 2, z - 0.875), (x0 + (W - 2 * post) / 6 - 0.4, D / 2, z), "mat.wood_raw")
-        else:
-            mb.box_between((-W / 2, -D / 2, z - 0.875), (W / 2, D / 2, z), "mat.wood_raw")
+            mb.box_between((-W / 2, sy * D / 2 - (1.75 if sy > 0 else 0), 4.0), (W / 2, sy * D / 2 + (0 if sy > 0 else 1.75), 7.5),
+                           "mat.wood_raw")
+    if lod < 2:  # top planks with small gaps
+        n = 3
+        for k in range(n):
+            y0 = -D / 2 + k * D / n
+            mb.box_between((-W / 2, y0 + 0.15, Ht - 2.0), (W / 2, y0 + D / n - 0.15, Ht), "mat.wood_raw")
+    else:
+        mb.box_between((-W / 2, -D / 2, Ht - 2.0), (W / 2, D / 2, Ht), "mat.wood_raw")
+    socks = []
+    top = per * UNIT_H + 1.5
+    for s in range(ns):
+        x = -W / 2 + (s + 0.5) * p
+        mb.cyl(PIPE_15, top, seg(lod, 8, 6, 4), "mat.pipe_painted", tr(x, 0, Ht))
+        if lod < 2:
+            mb.cyl(2.2, 0.4, seg(lod, 10, 6, 4), "mat.pipe_painted", tr(x, 0, Ht))   # flange
         for k in range(per):
-            socks.append(("slot_%02d" % (lvl * per + k), (-W / 2 + post + (k + 0.5) * (W - 2 * post) / per, 0, z)))
-    if lod < 2:  # diagonal back braces
-        for s in (-1, 1):
-            mb.rod((s * (W / 2 - 2), D / 2 - 1, 4), (-s * (W / 2 - 2), D / 2 - 1, Ht - 6), 0.6, 4, "mat.wood_raw")
-    return {"mesh": mb, "sockets": socks}
+            socks.append(("slot_%02d" % (s * per + k), (x, 0, Ht + 0.4 + k * UNIT_H)))
+    return {"mesh": mb, "sockets": socks, "uv2": 64,
+            "pick": ((-W / 2, -D / 2, 0), (W / 2, D / 2, Ht + top))}
 
 
 @asset("prop.bench.work", "AB", ["R001"], [
@@ -1342,6 +1491,7 @@ def build_one(spec, out_root):
     bbox = None
     parts_tris = {}
     mats = set()
+    uv2_lods, uv2_report = {}, {}
     for lod in (0, 1, 2):
         res = spec["fn"](lod)
         mb = res["mesh"]
@@ -1352,7 +1502,11 @@ def build_one(spec, out_root):
             t += pmb.tris()
             mats |= _mats(pmb)
         tris.append(t)
-        to_object("%s_lod%d" % (aid, lod), mb, root)
+        body = to_object("%s_lod%d" % (aid, lod), mb, root)
+        px = res.get("uv2") or UV2_PX.get(aid)
+        if px:
+            uv2_lods[lod] = body
+            add_lightmap_uv(body, px, uv2_lods.get(0) if lod else None, uv2_report, aid)
         for pname, (pmb, pivot, extras) in part_objs.items():
             if pmb.tris() == 0:
                 continue
@@ -1406,7 +1560,49 @@ def build_one(spec, out_root):
         entry["lodNote"] = spec["lodNote"]
     if parts_tris:
         entry["childParts"] = {k: v for k, v in parts_tris.items()}
+    if uv2_report:
+        entry["lightmapUV2"] = uv2_report
     return entry
+
+
+# Static pieces that get a lightmap UV (TEXCOORD_1 'Lightmap') with the environment builder's
+# packer and checker (build_env.lightmap_pack / lightmap_check; world_scene.md sec.6), at the
+# texel budget per instance given here or by the asset ('uv2'). Moving or stock-driven parts
+# (flywheel stages, chain, sprockets, trough fill, tray magnets, tools) get none. The lighting
+# agent decides whether to bake them into the instance atlas.
+UV2_PX = {
+    "mach.magneto.line_b.bay": 128, "mach.magneto.line_b.pipe_bay": 128, "mach.magneto.line_b.drive": 128,
+    "mach.magneto.line_b.tail": 64, "prop.skid.flywheel": 32, "prop.bench.work": 64, "prop.box.tote": 32,
+}
+
+
+def add_lightmap_uv(ob, px, lod0, report, aid):
+    """Weld coincident vertices, then pack (lod0) or transfer from lod0 (lower LODs)."""
+    import bmesh
+    import build_env as BE  # noqa: E402  (main() is guarded; toolkit only; cwd = repository root)
+    me = ob.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bm.to_mesh(me)
+    bm.free()
+    try:  # edges created by the weld need the same 35 deg split as to_object gives
+        me.set_sharp_from_angle(angle=math.radians(35))
+    except AttributeError:
+        pass
+    me.uv_layers.new(name="Lightmap")
+    if lod0 is None:
+        info, minor = BE.lightmap_pack(ob, px)
+        chk = BE.lightmap_check(ob, px, skip=minor)
+        # the same fields pack_env.ts ships for the environment assets (lightmapUV2)
+        report.update({"atlasPx": px, "islands": chk.get("islands"), "texelsPerMetre": chk.get("texelsPerMetre"),
+                       "uvCoverage": chk.get("uvCoverage"), "minPadPx": chk.get("minPadPx"),
+                       "borderPx": chk.get("borderPx"), "overlapTexels": chk.get("overlapTexels"),
+                       "sharedTexelFaces": info.get("borrowingFaces"), "pass": chk.get("pass")})
+        print("[uv2] %-36s px %d pass=%s islands=%s pad=%s" % (aid, px, chk.get("pass"), chk.get("islands"),
+                                                               chk.get("minPadPx")))
+    else:
+        BE.lightmap_transfer(lod0, ob)
 
 
 def main():
