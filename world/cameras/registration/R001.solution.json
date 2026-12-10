@@ -7,79 +7,70 @@
    "Y",
    "Z",
    "yaw",
-   "pitch",
-   "f"
+   "pitch"
   ],
   "params": {
-   "X": 528.342,
-   "Y": 147.383,
-   "Z": 4.143,
-   "yaw": 25.45,
-   "pitch": -6.981,
+   "X": 528.252,
+   "Y": 147.308,
+   "Z": 4.083,
+   "yaw": 25.478,
+   "pitch": -7.028,
    "roll": 0,
-   "f": 5306.5,
+   "f": 5310,
    "cx": 1958,
    "cy": 1413,
-   "fwX": 534.917,
-   "fwR": 0.667
+   "fwX": 534.917
   },
   "sigma1": {
-   "X": 0.788,
-   "Y": 0.116,
-   "Z": 0.067,
-   "yaw": 2.275,
-   "pitch": 0.722,
-   "f": 554.635
+   "X": 0.295,
+   "Y": 0.179,
+   "Z": 0.093,
+   "yaw": 0.192,
+   "pitch": 0.117
   },
-  "hfovDeg": 40.51,
+  "hfovDeg": 40.48,
   "principalPointOffsetPx": [
    0,
    0
   ],
   "target": [
-   564.193,
-   164.445,
-   -0.719
+   564.09,
+   164.385,
+   -0.812
   ],
-  "nResiduals": 29,
-  "nFree": 6,
-  "dof": 23,
-  "varianceFactor": 1.925,
-  "condition": 3770000000,
+  "nResiduals": 37,
+  "nFree": 5,
+  "dof": 32,
+  "varianceFactor": 1.157,
+  "condition": 67600,
   "highCorrelations": [
-   "X~yaw 0.969",
-   "X~pitch -0.952",
-   "X~f -0.974",
-   "yaw~pitch -0.993",
-   "yaw~f -0.994",
-   "pitch~f 0.976"
+   "Y~Z -0.998",
+   "yaw~pitch -0.968"
   ],
   "weakestDirections": [
    {
-    "eigenvalue": 0.000006257542139640443,
+    "eigenvalue": 9.06538469579485,
     "vector": {
-     "X": -0.001,
-     "Y": 0,
-     "Z": 0,
-     "yaw": -0.004,
-     "pitch": 0.001,
-     "f": 1
+     "X": 0.8,
+     "Y": 0.482,
+     "Z": -0.25,
+     "yaw": -0.219,
+     "pitch": 0.135
     }
    },
    {
-    "eigenvalue": 22.1548109682738,
+    "eigenvalue": 25.35159879205539,
     "vector": {
-     "X": -0.037,
-     "Y": -0.153,
-     "Z": 0.101,
-     "yaw": 0.835,
-     "pitch": -0.517,
-     "f": 0.004
+     "X": 0.312,
+     "Y": -0.001,
+     "Z": 0.02,
+     "yaw": 0.815,
+     "pitch": -0.488
     }
    }
   ],
-  "rmsFitPx": 13.65,
-  "rmsCheckPx": 109.32,
+  "rmsFitPx": 19.43,
+  "rmsCheckPx": 109.92,
   "perObservation": [
    {
     "id": "vp_EW",
@@ -87,35 +78,75 @@
     "check": false,
     "sigma": 1.5,
     "residualsPx": [
-     -0.97,
-     0.62,
-     -0.64,
-     1.31,
-     -0.27,
-     -0.08,
-     -3.22,
-     2.84,
-     1.92,
-     -2.23,
-     1.04,
-     3.71,
-     -0.27,
-     0.48,
-     -0.47,
-     0.26
+     -0.29,
+     1.2,
+     -0.22,
+     1.63,
+     0.03,
+     0.07,
+     -2.91,
+     3.05,
+     2.1,
+     -2.13,
+     1.14,
+     3.83,
+     -0.11,
+     0.57,
+     -0.26,
+     0.5
     ]
    },
    {
     "id": "verticals",
     "type": "vp",
-    "check": true,
+    "check": false,
     "sigma": 2,
     "residualsPx": [
-     -3.57,
-     0.57,
+     -3.6,
+     0.56,
      0.52,
-     3.65,
-     2.65
+     3.67,
+     2.67
+    ]
+   },
+   {
+    "id": "rail_top_band",
+    "type": "line",
+    "check": false,
+    "sigma": 3,
+    "residualsPx": [
+     -0.6,
+     0.1,
+     0.13,
+     -3.66,
+     -0.71,
+     0.88,
+     2.92,
+     2.77,
+     0.73
+    ]
+   },
+   {
+    "id": "far_row_heads",
+    "type": "line",
+    "check": false,
+    "sigma": 60,
+    "residualsPx": [
+     -62.98,
+     -40.61,
+     0.37,
+     67.17,
+     45.01,
+     41.24
+    ]
+   },
+   {
+    "id": "wheel_station_along",
+    "type": "line",
+    "check": false,
+    "sigma": 40,
+    "residualsPx": [
+     0
     ]
    },
    {
@@ -124,7 +155,7 @@
     "check": true,
     "sigma": 15,
     "residualsPx": [
-     -247.53
+     -286.31
     ]
    },
    {
@@ -133,54 +164,7 @@
     "check": true,
     "sigma": 15,
     "residualsPx": [
-     -206.52
-    ]
-   },
-   {
-    "id": "flywheel_rim_16in",
-    "type": "hcircle",
-    "check": false,
-    "sigma": 15,
-    "residualsPx": [
-     37.89,
-     21.86,
-     13.83,
-     2.73,
-     19.7,
-     19.7,
-     2.62,
-     6.13,
-     9.5,
-     29.24
-    ]
-   },
-   {
-    "id": "flywheel_rim_free_r",
-    "type": "hcircle",
-    "check": true,
-    "sigma": 15,
-    "residualsPx": [
-     37.89,
-     21.86,
-     13.83,
-     2.73,
-     19.7,
-     19.7,
-     2.62,
-     6.13,
-     9.5,
-     29.24
-    ]
-   },
-   {
-    "id": "flywheel_bottom_near",
-    "type": "hcircle",
-    "check": false,
-    "sigma": 15,
-    "residualsPx": [
-     27.89,
-     22.15,
-     14.51
+     -234.88
     ]
    },
    {
@@ -189,9 +173,9 @@
     "check": true,
     "sigma": 3,
     "residualsPx": [
-     91.86,
-     83.48,
-     75.22
+     20.75,
+     20.72,
+     20.83
     ]
    },
    {
@@ -200,9 +184,27 @@
     "check": true,
     "sigma": 3,
     "residualsPx": [
-     280.36,
-     213.77,
-     147.19
+     180.81,
+     137.68,
+     94.55
+    ]
+   },
+   {
+    "id": "check_rim_14_63in",
+    "type": "hcircle",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     82.27,
+     25.54,
+     25.01,
+     15.38,
+     6.96,
+     11.68,
+     6.47,
+     36.53,
+     66.55,
+     64.61
     ]
    },
    {
@@ -213,32 +215,309 @@
     "residualsPx": [],
     "projectedPx": [
      [
-      -2041.4,
-      3937.4
+      -1957.1,
+      3733.5
      ],
      [
-      4.8,
-      -972.3
+      8.8,
+      -986.3
      ],
      [
-      2237.7,
-      -110.7
+      2235.5,
+      -122.8
      ],
      [
-      1388.6,
-      3862.4
+      1377.8,
+      3768.3
      ],
      [
-      2435.5,
-      2820.3
+      2419.3,
+      2766.7
      ],
      [
-      2955.6,
-      2302.6
+      2940.7,
+      2265.2
      ],
      [
-      3266.5,
-      1993.1
+      3253.7,
+      1964.2
+     ],
+     [
+      2987.7,
+      169
+     ],
+     [
+      131.9,
+      1886.1
+     ],
+     [
+      2226.4,
+      1346.3
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "camera": "R001",
+  "variant": "f_free",
+  "free": [
+   "X",
+   "Y",
+   "Z",
+   "yaw",
+   "pitch",
+   "f"
+  ],
+  "params": {
+   "X": 518.839,
+   "Y": 146.944,
+   "Z": 4.09,
+   "yaw": 12.716,
+   "pitch": -3.325,
+   "roll": 0,
+   "f": 11291.1,
+   "cx": 1958,
+   "cy": 1413,
+   "fwX": 534.917
+  },
+  "sigma1": {
+   "X": 0.651,
+   "Y": 0.184,
+   "Z": 0.086,
+   "yaw": 0.101,
+   "pitch": 0.052,
+   "f": null
+  },
+  "hfovDeg": 19.68,
+  "principalPointOffsetPx": [
+   0,
+   0
+  ],
+  "target": [
+   557.792,
+   155.733,
+   1.77
+  ],
+  "nResiduals": 37,
+  "nFree": 6,
+  "dof": 31,
+  "varianceFactor": 0.976,
+  "condition": 36400000000000,
+  "highCorrelations": [
+   "X~Y 0.930",
+   "X~Z -0.927",
+   "Y~Z -0.999",
+   "yaw~pitch -0.970"
+  ],
+  "weakestDirections": [
+   {
+    "eigenvalue": 1.7612759343600413e-8,
+    "vector": {
+     "X": -0.002,
+     "Y": 0,
+     "Z": 0,
+     "yaw": -0.001,
+     "pitch": 0,
+     "f": 1
+    }
+   },
+   {
+    "eigenvalue": 2.1734441085944196,
+    "vector": {
+     "X": 0.958,
+     "Y": 0.255,
+     "Z": -0.119,
+     "yaw": -0.039,
+     "pitch": 0.021,
+     "f": 0.001
+    }
+   }
+  ],
+  "rmsFitPx": 19.3,
+  "rmsCheckPx": 106.76,
+  "perObservation": [
+   {
+    "id": "vp_EW",
+    "type": "vp",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     -0.27,
+     1.28,
+     -0.19,
+     1.68,
+     0.07,
+     -0.03,
+     -2.89,
+     3.08,
+     2.12,
+     -2.2,
+     1.13,
+     3.75,
+     -0.11,
+     0.57,
+     -0.21,
+     0.51
+    ]
+   },
+   {
+    "id": "verticals",
+    "type": "vp",
+    "check": false,
+    "sigma": 2,
+    "residualsPx": [
+     -0.16,
+     1.98,
+     1.43,
+     0.87,
+     0.58
+    ]
+   },
+   {
+    "id": "rail_top_band",
+    "type": "line",
+    "check": false,
+    "sigma": 3,
+    "residualsPx": [
+     -0.56,
+     0.12,
+     0.15,
+     -3.65,
+     -0.71,
+     0.85,
+     2.89,
+     2.73,
+     0.68
+    ]
+   },
+   {
+    "id": "far_row_heads",
+    "type": "line",
+    "check": false,
+    "sigma": 60,
+    "residualsPx": [
+     -62.59,
+     -40.37,
+     0.24,
+     66.95,
+     44.7,
+     40.86
+    ]
+   },
+   {
+    "id": "wheel_station_along",
+    "type": "line",
+    "check": false,
+    "sigma": 40,
+    "residualsPx": [
+     0
+    ]
+   },
+   {
+    "id": "floor_flange_A",
+    "type": "line",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     -260.41
+    ]
+   },
+   {
+    "id": "floor_flange_B",
+    "type": "line",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     -215.65
+    ]
+   },
+   {
+    "id": "edge_L6",
+    "type": "line",
+    "check": true,
+    "sigma": 3,
+    "residualsPx": [
+     18.59,
+     18.81,
+     19.17
+    ]
+   },
+   {
+    "id": "edge_L0",
+    "type": "line",
+    "check": true,
+    "sigma": 3,
+    "residualsPx": [
+     176.82,
+     134.66,
+     92.5
+    ]
+   },
+   {
+    "id": "check_rim_14_63in",
+    "type": "hcircle",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     91.71,
+     11.82,
+     8.68,
+     28.1,
+     58.02,
+     53.83,
+     29.63,
+     32.36,
+     57.8,
+     104.28
+    ]
+   },
+   {
+    "id": "predict_model",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      681.7,
+      2516.1
+     ],
+     [
+      -1949.9,
+      -1819.1
+     ],
+     [
+      808.1,
+      -719.3
+     ],
+     [
+      1574.8,
+      3642.9
+     ],
+     [
+      2153.2,
+      3074.2
+     ],
+     [
+      2541.2,
+      2692.8
+     ],
+     [
+      2819.5,
+      2419.2
+     ],
+     [
+      1915.7,
+      -277.6
+     ],
+     [
+      -1864.4,
+      2500.9
+     ],
+     [
+      822.7,
+      1765.8
      ]
     ]
    }
@@ -253,565 +532,72 @@
    "Z",
    "yaw",
    "pitch",
-   "roll",
-   "f"
+   "roll"
   ],
   "params": {
-   "X": 528.017,
-   "Y": 147.385,
-   "Z": 4.101,
-   "yaw": 24.471,
-   "pitch": -6.554,
-   "roll": -0.251,
-   "f": 5560.7,
+   "X": 528.266,
+   "Y": 147.313,
+   "Z": 4.069,
+   "yaw": 25.494,
+   "pitch": -6.964,
+   "roll": -0.134,
+   "f": 5310,
    "cx": 1958,
    "cy": 1413,
-   "fwX": 534.917,
-   "fwR": 0.667
+   "fwX": 534.917
   },
   "sigma1": {
-   "X": 0.49,
-   "Y": 0.126,
-   "Z": 0.067,
-   "yaw": 1.12,
-   "pitch": 0.372,
-   "roll": 0.428,
-   "f": 299.974
+   "X": 0.302,
+   "Y": 0.182,
+   "Z": 0.101,
+   "yaw": 0.199,
+   "pitch": 0.21,
+   "roll": 0.364
   },
-  "hfovDeg": 38.8,
+  "hfovDeg": 40.48,
   "principalPointOffsetPx": [
    0,
    0
   ],
   "target": [
-   564.186,
-   163.846,
-   -0.464
+   564.105,
+   164.402,
+   -0.781
   ],
-  "nResiduals": 34,
-  "nFree": 7,
-  "dof": 27,
-  "varianceFactor": 1.888,
-  "condition": 1160000000,
-  "highCorrelations": [
-   "X~f -0.909",
-   "yaw~f -0.977"
-  ],
-  "weakestDirections": [
-   {
-    "eigenvalue": 0.000020984271005114008,
-    "vector": {
-     "X": -0.001,
-     "Y": 0,
-     "Z": 0,
-     "yaw": -0.004,
-     "pitch": 0.001,
-     "roll": 0,
-     "f": 1
-    }
-   },
-   {
-    "eigenvalue": 8.521796410594197,
-    "vector": {
-     "X": 0.015,
-     "Y": 0.033,
-     "Z": 0.07,
-     "yaw": -0.082,
-     "pitch": -0.422,
-     "roll": 0.9,
-     "f": 0
-    }
-   }
-  ],
-  "rmsFitPx": 12.59,
-  "rmsCheckPx": 121.86,
-  "perObservation": [
-   {
-    "id": "vp_EW",
-    "type": "vp",
-    "check": false,
-    "sigma": 1.5,
-    "residualsPx": [
-     -0.97,
-     0.63,
-     -0.64,
-     1.32,
-     -0.27,
-     -0.1,
-     -3.22,
-     2.84,
-     1.92,
-     -2.24,
-     1.04,
-     3.7,
-     -0.27,
-     0.48,
-     -0.46,
-     0.26
-    ]
-   },
-   {
-    "id": "verticals",
-    "type": "vp",
-    "check": false,
-    "sigma": 2,
-    "residualsPx": [
-     -4.15,
-     0.14,
-     0.17,
-     2.61,
-     1.9
-    ]
-   },
-   {
-    "id": "floor_flange_A",
-    "type": "line",
-    "check": true,
-    "sigma": 15,
-    "residualsPx": [
-     -233.55
-    ]
-   },
-   {
-    "id": "floor_flange_B",
-    "type": "line",
-    "check": true,
-    "sigma": 15,
-    "residualsPx": [
-     -196.24
-    ]
-   },
-   {
-    "id": "flywheel_rim_16in",
-    "type": "hcircle",
-    "check": false,
-    "sigma": 15,
-    "residualsPx": [
-     33.64,
-     21.81,
-     11.47,
-     0.78,
-     23.51,
-     21.7,
-     2.68,
-     8.66,
-     8.18,
-     32.98
-    ]
-   },
-   {
-    "id": "flywheel_rim_free_r",
-    "type": "hcircle",
-    "check": true,
-    "sigma": 15,
-    "residualsPx": [
-     33.64,
-     21.81,
-     11.47,
-     0.78,
-     23.51,
-     21.7,
-     2.68,
-     8.66,
-     8.18,
-     32.98
-    ]
-   },
-   {
-    "id": "flywheel_bottom_near",
-    "type": "hcircle",
-    "check": false,
-    "sigma": 15,
-    "residualsPx": [
-     28.18,
-     19.85,
-     11.14
-    ]
-   },
-   {
-    "id": "edge_L6",
-    "type": "line",
-    "check": true,
-    "sigma": 3,
-    "residualsPx": [
-     91.69,
-     83.32,
-     75.09
-    ]
-   },
-   {
-    "id": "edge_L0",
-    "type": "line",
-    "check": true,
-    "sigma": 3,
-    "residualsPx": [
-     283.51,
-     216.18,
-     148.84
-    ]
-   },
-   {
-    "id": "predict_model",
-    "type": "predict",
-    "check": true,
-    "sigma": 1,
-    "residualsPx": [],
-    "projectedPx": [
-     [
-      -1794.2,
-      3817.1
-     ],
-     [
-      -129.7,
-      -1023.2
-     ],
-     [
-      2165.5,
-      -138.2
-     ],
-     [
-      1410.1,
-      3878.9
-     ],
-     [
-      2432.1,
-      2849.1
-     ],
-     [
-      2946.4,
-      2330.9
-     ],
-     [
-      3256.1,
-      2019
-     ]
-    ]
-   }
-  ]
- },
- {
-  "camera": "R001",
-  "variant": "shift",
-  "free": [
-   "X",
-   "Y",
-   "Z",
-   "yaw",
-   "pitch",
-   "roll",
-   "cy"
-  ],
-  "params": {
-   "X": 528.779,
-   "Y": 147.297,
-   "Z": 4.146,
-   "yaw": 27.308,
-   "pitch": -1.382,
-   "roll": -0.419,
-   "f": 4920,
-   "cx": 1958,
-   "cy": 902.5,
-   "fwX": 534.917,
-   "fwR": 0.667
-  },
-  "sigma1": {
-   "X": 0.166,
-   "Y": 0.116,
-   "Z": 0.067,
-   "yaw": 0.254,
-   "pitch": 2.615,
-   "roll": 0.418,
-   "cy": 221.206
-  },
-  "hfovDeg": 43.4,
-  "principalPointOffsetPx": [
-   0,
-   -510.5
-  ],
-  "target": [
-   564.311,
-   165.642,
-   3.181
-  ],
-  "nResiduals": 34,
-  "nFree": 7,
-  "dof": 27,
-  "varianceFactor": 1.731,
-  "condition": 648000000,
-  "highCorrelations": [
-   "X~Y 0.910",
-   "pitch~cy -0.995"
-  ],
-  "weakestDirections": [
-   {
-    "eigenvalue": 0.00003536409638313673,
-    "vector": {
-     "X": 0,
-     "Y": 0,
-     "Z": 0,
-     "yaw": 0,
-     "pitch": -0.012,
-     "roll": 0,
-     "cy": 1
-    }
-   },
-   {
-    "eigenvalue": 7.770312270858909,
-    "vector": {
-     "X": -0.047,
-     "Y": -0.02,
-     "Z": 0.098,
-     "yaw": 0.089,
-     "pitch": -0.509,
-     "roll": 0.849,
-     "cy": -0.006
-    }
-   }
-  ],
-  "rmsFitPx": 12.92,
-  "rmsCheckPx": 118.14,
-  "perObservation": [
-   {
-    "id": "vp_EW",
-    "type": "vp",
-    "check": false,
-    "sigma": 1.5,
-    "residualsPx": [
-     -1,
-     0.48,
-     -0.68,
-     1.24,
-     -0.33,
-     0.07,
-     -3.25,
-     2.79,
-     1.88,
-     -2.13,
-     1.04,
-     3.83,
-     -0.28,
-     0.48,
-     -0.55,
-     0.24
-    ]
-   },
-   {
-    "id": "verticals",
-    "type": "vp",
-    "check": false,
-    "sigma": 2,
-    "residualsPx": [
-     -1.86,
-     0.95,
-     0.63,
-     -0.32,
-     -0.22
-    ]
-   },
-   {
-    "id": "floor_flange_A",
-    "type": "line",
-    "check": true,
-    "sigma": 15,
-    "residualsPx": [
-     -232.24
-    ]
-   },
-   {
-    "id": "floor_flange_B",
-    "type": "line",
-    "check": true,
-    "sigma": 15,
-    "residualsPx": [
-     -195.71
-    ]
-   },
-   {
-    "id": "flywheel_rim_16in",
-    "type": "hcircle",
-    "check": false,
-    "sigma": 15,
-    "residualsPx": [
-     39.46,
-     18.94,
-     14.55,
-     5.74,
-     14.2,
-     12.86,
-     2.35,
-     4.82,
-     18.86,
-     25.12
-    ]
-   },
-   {
-    "id": "flywheel_rim_free_r",
-    "type": "hcircle",
-    "check": true,
-    "sigma": 15,
-    "residualsPx": [
-     39.46,
-     18.94,
-     14.55,
-     5.74,
-     14.2,
-     12.86,
-     2.35,
-     4.82,
-     18.86,
-     25.12
-    ]
-   },
-   {
-    "id": "flywheel_bottom_near",
-    "type": "hcircle",
-    "check": false,
-    "sigma": 15,
-    "residualsPx": [
-     32.1,
-     26.93,
-     17.94
-    ]
-   },
-   {
-    "id": "edge_L6",
-    "type": "line",
-    "check": true,
-    "sigma": 3,
-    "residualsPx": [
-     85.29,
-     77.71,
-     70.26
-    ]
-   },
-   {
-    "id": "edge_L0",
-    "type": "line",
-    "check": true,
-    "sigma": 3,
-    "residualsPx": [
-     271.84,
-     207.26,
-     142.68
-    ]
-   },
-   {
-    "id": "predict_model",
-    "type": "predict",
-    "check": true,
-    "sigma": 1,
-    "residualsPx": [],
-    "projectedPx": [
-     [
-      -2634.3,
-      4207.8
-     ],
-     [
-      279.2,
-      -752.4
-     ],
-     [
-      2332,
-      -13.9
-     ],
-     [
-      1348.2,
-      3947.1
-     ],
-     [
-      2473,
-      2810.9
-     ],
-     [
-      3005.9,
-      2272.6
-     ],
-     [
-      3316.7,
-      1958.6
-     ]
-    ]
-   }
-  ]
- },
- {
-  "camera": "R001",
-  "variant": "diameter_free",
-  "free": [
-   "X",
-   "Y",
-   "Z",
-   "yaw",
-   "pitch",
-   "fwR"
-  ],
-  "params": {
-   "X": 527.825,
-   "Y": 146.648,
-   "Z": 4.508,
-   "yaw": 27.168,
-   "pitch": -7.541,
-   "roll": 0,
-   "f": 4920,
-   "cx": 1958,
-   "cy": 1413,
-   "fwX": 534.917,
-   "fwR": 0.826
-  },
-  "sigma1": {
-   "X": 0.184,
-   "Y": 0.133,
-   "Z": 0.053,
-   "yaw": 0.2,
-   "pitch": 0.13,
-   "fwR": 0.032
-  },
-  "hfovDeg": 43.4,
-  "principalPointOffsetPx": [
-   0,
-   0
-  ],
-  "target": [
-   563.104,
-   164.755,
-   -0.741
-  ],
-  "nResiduals": 29,
+  "nResiduals": 37,
   "nFree": 6,
-  "dof": 23,
-  "varianceFactor": 1.208,
-  "condition": 836,
+  "dof": 31,
+  "varianceFactor": 1.189,
+  "condition": 92500,
   "highCorrelations": [
-   "X~Y 0.938",
-   "Y~Z -0.952",
-   "yaw~pitch -0.955"
+   "Y~Z -0.949"
   ],
   "weakestDirections": [
    {
-    "eigenvalue": 17.766156573827864,
+    "eigenvalue": 6.6614722574309635,
     "vector": {
-     "X": 0.575,
-     "Y": 0.306,
-     "Z": -0.093,
-     "yaw": 0.632,
-     "pitch": -0.403,
-     "fwR": -0.072
+     "X": -0.363,
+     "Y": -0.2,
+     "Z": 0.172,
+     "yaw": 0.011,
+     "pitch": -0.435,
+     "roll": 0.78
     }
    },
    {
-    "eigenvalue": 28.488200859684163,
+    "eigenvalue": 9.83809762904231,
     "vector": {
-     "X": 0.518,
-     "Y": 0.513,
-     "Z": -0.225,
-     "yaw": -0.539,
-     "pitch": 0.347,
-     "fwR": -0.078
+     "X": 0.717,
+     "Y": 0.441,
+     "Z": -0.189,
+     "yaw": -0.236,
+     "pitch": -0.096,
+     "roll": 0.438
     }
    }
   ],
-  "rmsFitPx": 7.63,
-  "rmsCheckPx": 151.79,
+  "rmsFitPx": 19.43,
+  "rmsCheckPx": 109.14,
   "perObservation": [
    {
     "id": "vp_EW",
@@ -819,35 +605,75 @@
     "check": false,
     "sigma": 1.5,
     "residualsPx": [
-     -0.93,
-     0.72,
-     -0.6,
-     1.37,
+     -0.29,
+     1.19,
      -0.22,
-     -0.18,
-     -3.19,
-     2.87,
-     1.95,
-     -2.29,
-     1.04,
-     3.64,
+     1.63,
+     0.03,
+     0.07,
+     -2.91,
+     3.05,
+     2.1,
+     -2.13,
+     1.14,
+     3.83,
+     -0.11,
+     0.57,
      -0.26,
-     0.48,
-     -0.41,
-     0.28
+     0.5
     ]
    },
    {
     "id": "verticals",
     "type": "vp",
-    "check": true,
+    "check": false,
     "sigma": 2,
     "residualsPx": [
-     -4.29,
+     -4.11,
+     0.24,
      0.27,
-     0.33,
-     4.23,
-     3.1
+     3.28,
+     2.39
+    ]
+   },
+   {
+    "id": "rail_top_band",
+    "type": "line",
+    "check": false,
+    "sigma": 3,
+    "residualsPx": [
+     -0.6,
+     0.1,
+     0.13,
+     -3.66,
+     -0.71,
+     0.88,
+     2.92,
+     2.78,
+     0.73
+    ]
+   },
+   {
+    "id": "far_row_heads",
+    "type": "line",
+    "check": false,
+    "sigma": 60,
+    "residualsPx": [
+     -62.99,
+     -40.61,
+     0.37,
+     67.17,
+     45.01,
+     41.25
+    ]
+   },
+   {
+    "id": "wheel_station_along",
+    "type": "line",
+    "check": false,
+    "sigma": 40,
+    "residualsPx": [
+     0
     ]
    },
    {
@@ -856,7 +682,7 @@
     "check": true,
     "sigma": 15,
     "residualsPx": [
-     -381.18
+     -283.13
     ]
    },
    {
@@ -865,36 +691,7 @@
     "check": true,
     "sigma": 15,
     "residualsPx": [
-     -304.12
-    ]
-   },
-   {
-    "id": "flywheel_rim_free_r",
-    "type": "hcircle",
-    "check": false,
-    "sigma": 15,
-    "residualsPx": [
-     8.24,
-     20.6,
-     11.84,
-     1.84,
-     20.77,
-     21.55,
-     5.24,
-     5.36,
-     5.3,
-     2.5
-    ]
-   },
-   {
-    "id": "flywheel_bottom_near",
-    "type": "hcircle",
-    "check": false,
-    "sigma": 15,
-    "residualsPx": [
-     1.19,
-     3.18,
-     3.2
+     -232.55
     ]
    },
    {
@@ -903,9 +700,9 @@
     "check": true,
     "sigma": 3,
     "residualsPx": [
-     47.31,
-     44.32,
-     41.45
+     20.68,
+     20.66,
+     20.78
     ]
    },
    {
@@ -914,9 +711,27 @@
     "check": true,
     "sigma": 3,
     "residualsPx": [
-     173.04,
-     132.22,
-     91.4
+     181.36,
+     138.1,
+     94.83
+    ]
+   },
+   {
+    "id": "check_rim_14_63in",
+    "type": "hcircle",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     80.74,
+     24.89,
+     23.96,
+     14.38,
+     7.68,
+     11.54,
+     5.74,
+     35.78,
+     66.15,
+     64.1
     ]
    },
    {
@@ -927,32 +742,808 @@
     "residualsPx": [],
     "projectedPx": [
      [
-      -1310.8,
-      3489.4
+      -1974.6,
+      3741.4
      ],
      [
-      276.6,
-      -673.6
+      3.5,
+      -980.2
      ],
      [
-      2305,
-      14.9
+      2233.2,
+      -119.5
      ],
      [
-      1353.7,
-      3545.9
+      1381.6,
+      3773.2
      ],
      [
-      2321.1,
-      2691.2
+      2423.7,
+      2768.1
      ],
      [
-      2834.1,
-      2238
+      2944.7,
+      2265.6
      ],
      [
-      3151.9,
-      1957.2
+      3257.2,
+      1964.1
+     ],
+     [
+      2986.2,
+      171.2
+     ],
+     [
+      132.4,
+      1893.3
+     ],
+     [
+      2227.5,
+      1349.8
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "camera": "R001",
+  "variant": "no_heads",
+  "free": [
+   "X",
+   "Y",
+   "Z",
+   "yaw",
+   "pitch"
+  ],
+  "params": {
+   "X": 528.291,
+   "Y": 147.337,
+   "Z": 4.067,
+   "yaw": 25.45,
+   "pitch": -7.011,
+   "roll": 0,
+   "f": 5310,
+   "cx": 1958,
+   "cy": 1413,
+   "fwX": 534.917
+  },
+  "sigma1": {
+   "X": null,
+   "Y": null,
+   "Z": null,
+   "yaw": 0.201,
+   "pitch": 0.123
+  },
+  "hfovDeg": 40.48,
+  "principalPointOffsetPx": [
+   0,
+   0
+  ],
+  "target": [
+   564.139,
+   164.398,
+   -0.815
+  ],
+  "nResiduals": 31,
+  "nFree": 5,
+  "dof": 26,
+  "varianceFactor": 1.275,
+  "condition": 6.22e+305,
+  "highCorrelations": [
+   "yaw~pitch -0.969"
+  ],
+  "weakestDirections": [
+   {
+    "eigenvalue": -3.3156579894696544e-12,
+    "vector": {
+     "X": 0.818,
+     "Y": 0.514,
+     "Z": -0.261,
+     "yaw": 0,
+     "pitch": 0
+    }
+   },
+   {
+    "eigenvalue": 22.71644324881909,
+    "vector": {
+     "X": 0.086,
+     "Y": -0.1,
+     "Z": 0.071,
+     "yaw": 0.847,
+     "pitch": -0.51
+    }
+   }
+  ],
+  "rmsFitPx": 1.92,
+  "rmsCheckPx": 109.39,
+  "perObservation": [
+   {
+    "id": "vp_EW",
+    "type": "vp",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     -0.31,
+     1.09,
+     -0.25,
+     1.58,
+     -0.02,
+     0.2,
+     -2.93,
+     3.01,
+     2.07,
+     -2.05,
+     1.14,
+     3.92,
+     -0.12,
+     0.57,
+     -0.32,
+     0.48
+    ]
+   },
+   {
+    "id": "verticals",
+    "type": "vp",
+    "check": false,
+    "sigma": 2,
+    "residualsPx": [
+     -3.59,
+     0.56,
+     0.52,
+     3.66,
+     2.66
+    ]
+   },
+   {
+    "id": "rail_top_band",
+    "type": "line",
+    "check": false,
+    "sigma": 3,
+    "residualsPx": [
+     -0.64,
+     0.07,
+     0.11,
+     -3.67,
+     -0.71,
+     0.91,
+     2.96,
+     2.82,
+     0.79
+    ]
+   },
+   {
+    "id": "wheel_station_along",
+    "type": "line",
+    "check": false,
+    "sigma": 40,
+    "residualsPx": [
+     0
+    ]
+   },
+   {
+    "id": "floor_flange_A",
+    "type": "line",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     -282.39
+    ]
+   },
+   {
+    "id": "floor_flange_B",
+    "type": "line",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     -232.31
+    ]
+   },
+   {
+    "id": "edge_L6",
+    "type": "line",
+    "check": true,
+    "sigma": 3,
+    "residualsPx": [
+     20.97,
+     20.93,
+     21.03
+    ]
+   },
+   {
+    "id": "edge_L0",
+    "type": "line",
+    "check": true,
+    "sigma": 3,
+    "residualsPx": [
+     183.02,
+     139.34,
+     95.66
+    ]
+   },
+   {
+    "id": "check_rim_14_63in",
+    "type": "hcircle",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     81.48,
+     28.19,
+     27.04,
+     17.22,
+     5.18,
+     9.66,
+     3.78,
+     34.14,
+     65.12,
+     65.65
+    ]
+   },
+   {
+    "id": "predict_model",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      -2005.7,
+      3756.2
+     ],
+     [
+      3.5,
+      -994.1
+     ],
+     [
+      2234.6,
+      -124.5
+     ],
+     [
+      1378.4,
+      3779.6
+     ],
+     [
+      2423.7,
+      2769.8
+     ],
+     [
+      2945,
+      2266.2
+     ],
+     [
+      3257.4,
+      1964.3
+     ],
+     [
+      2986.8,
+      168.7
+     ],
+     [
+      127,
+      1886.5
+     ],
+     [
+      2225.5,
+      1346.4
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "camera": "R001",
+  "variant": "hfov35",
+  "free": [
+   "X",
+   "Y",
+   "Z",
+   "yaw",
+   "pitch"
+  ],
+  "params": {
+   "X": 526.781,
+   "Y": 147.191,
+   "Z": 4.086,
+   "yaw": 22.216,
+   "pitch": -6.023,
+   "roll": 0,
+   "f": 6211,
+   "cx": 1958,
+   "cy": 1413,
+   "fwX": 534.917
+  },
+  "sigma1": {
+   "X": 0.339,
+   "Y": 0.175,
+   "Z": 0.088,
+   "yaw": 0.165,
+   "pitch": 0.095
+  },
+  "hfovDeg": 34.99,
+  "principalPointOffsetPx": [
+   0,
+   0
+  ],
+  "target": [
+   563.608,
+   162.231,
+   -0.111
+  ],
+  "nResiduals": 37,
+  "nFree": 5,
+  "dof": 32,
+  "varianceFactor": 1.037,
+  "condition": 89700,
+  "highCorrelations": [
+   "X~Y 0.911",
+   "X~Z -0.904",
+   "Y~Z -0.999",
+   "yaw~pitch -0.969"
+  ],
+  "weakestDirections": [
+   {
+    "eigenvalue": 6.865009567240575,
+    "vector": {
+     "X": 0.861,
+     "Y": 0.431,
+     "Z": -0.216,
+     "yaw": -0.141,
+     "pitch": 0.083
+    }
+   },
+   {
+    "eigenvalue": 30.45324602706615,
+    "vector": {
+     "X": 0.243,
+     "Y": -0.089,
+     "Z": 0.061,
+     "yaw": 0.839,
+     "pitch": -0.475
+    }
+   }
+  ],
+  "rmsFitPx": 19.36,
+  "rmsCheckPx": 108.06,
+  "perObservation": [
+   {
+    "id": "vp_EW",
+    "type": "vp",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     -0.28,
+     1.24,
+     -0.21,
+     1.65,
+     0.05,
+     0.02,
+     -2.9,
+     3.07,
+     2.11,
+     -2.17,
+     1.13,
+     3.79,
+     -0.11,
+     0.57,
+     -0.23,
+     0.5
+    ]
+   },
+   {
+    "id": "verticals",
+    "type": "vp",
+    "check": false,
+    "sigma": 2,
+    "residualsPx": [
+     -2.43,
+     1.04,
+     0.83,
+     2.72,
+     1.94
+    ]
+   },
+   {
+    "id": "rail_top_band",
+    "type": "line",
+    "check": false,
+    "sigma": 3,
+    "residualsPx": [
+     -0.58,
+     0.11,
+     0.14,
+     -3.66,
+     -0.71,
+     0.86,
+     2.9,
+     2.75,
+     0.7
+    ]
+   },
+   {
+    "id": "far_row_heads",
+    "type": "line",
+    "check": false,
+    "sigma": 60,
+    "residualsPx": [
+     -62.78,
+     -40.48,
+     0.3,
+     67.06,
+     44.85,
+     41.04
+    ]
+   },
+   {
+    "id": "wheel_station_along",
+    "type": "line",
+    "check": false,
+    "sigma": 40,
+    "residualsPx": [
+     0
+    ]
+   },
+   {
+    "id": "floor_flange_A",
+    "type": "line",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     -277.59
+    ]
+   },
+   {
+    "id": "floor_flange_B",
+    "type": "line",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     -228.37
+    ]
+   },
+   {
+    "id": "edge_L6",
+    "type": "line",
+    "check": true,
+    "sigma": 3,
+    "residualsPx": [
+     20.02,
+     20.08,
+     20.27
+    ]
+   },
+   {
+    "id": "edge_L0",
+    "type": "line",
+    "check": true,
+    "sigma": 3,
+    "residualsPx": [
+     179.45,
+     136.65,
+     93.85
+    ]
+   },
+   {
+    "id": "check_rim_14_63in",
+    "type": "hcircle",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     85.23,
+     22.4,
+     16.21,
+     3.78,
+     20.84,
+     23.37,
+     12.42,
+     34.73,
+     63.68,
+     75.05
+    ]
+   },
+   {
+    "id": "predict_model",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      -999.6,
+      3291.5
+     ],
+     [
+      -389.1,
+      -1158.4
+     ],
+     [
+      1994.5,
+      -225.9
+     ],
+     [
+      1429.9,
+      3740.5
+     ],
+     [
+      2362.8,
+      2836.7
+     ],
+     [
+      2861.8,
+      2353.3
+     ],
+     [
+      3172.5,
+      2052.2
+     ],
+     [
+      2817.5,
+      96
+     ],
+     [
+      -268,
+      2013.1
+     ],
+     [
+      1993.5,
+      1418.7
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "camera": "R001",
+  "variant": "hfov45",
+  "free": [
+   "X",
+   "Y",
+   "Z",
+   "yaw",
+   "pitch"
+  ],
+  "params": {
+   "X": 529.219,
+   "Y": 147.415,
+   "Z": 4.079,
+   "yaw": 28.096,
+   "pitch": -7.874,
+   "roll": 0,
+   "f": 4727,
+   "cx": 1958,
+   "cy": 1413,
+   "fwX": 534.917
+  },
+  "sigma1": {
+   "X": 0.272,
+   "Y": 0.185,
+   "Z": 0.099,
+   "yaw": 0.217,
+   "pitch": 0.14
+  },
+  "hfovDeg": 45,
+  "principalPointOffsetPx": [
+   0,
+   0
+  ],
+  "target": [
+   564.173,
+   166.076,
+   -1.401
+  ],
+  "nResiduals": 37,
+  "nFree": 5,
+  "dof": 32,
+  "varianceFactor": 1.319,
+  "condition": 56200,
+  "highCorrelations": [
+   "Y~Z -0.998",
+   "yaw~pitch -0.968"
+  ],
+  "weakestDirections": [
+   {
+    "eigenvalue": 10.887713625025537,
+    "vector": {
+     "X": 0.721,
+     "Y": 0.507,
+     "Z": -0.274,
+     "yaw": -0.323,
+     "pitch": 0.209
+    }
+   },
+   {
+    "eigenvalue": 22.929835912602694,
+    "vector": {
+     "X": 0.402,
+     "Y": 0.1,
+     "Z": -0.032,
+     "yaw": 0.77,
+     "pitch": -0.485
+    }
+   }
+  ],
+  "rmsFitPx": 19.51,
+  "rmsCheckPx": 112.03,
+  "perObservation": [
+   {
+    "id": "vp_EW",
+    "type": "vp",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     -0.31,
+     1.14,
+     -0.23,
+     1.6,
+     0.01,
+     0.14,
+     -2.92,
+     3.03,
+     2.08,
+     -2.09,
+     1.14,
+     3.88,
+     -0.12,
+     0.57,
+     -0.29,
+     0.49
+    ]
+   },
+   {
+    "id": "verticals",
+    "type": "vp",
+    "check": false,
+    "sigma": 2,
+    "residualsPx": [
+     -4.72,
+     0.09,
+     0.22,
+     4.58,
+     3.38
+    ]
+   },
+   {
+    "id": "rail_top_band",
+    "type": "line",
+    "check": false,
+    "sigma": 3,
+    "residualsPx": [
+     -0.62,
+     0.08,
+     0.12,
+     -3.67,
+     -0.71,
+     0.9,
+     2.94,
+     2.8,
+     0.77
+    ]
+   },
+   {
+    "id": "far_row_heads",
+    "type": "line",
+    "check": false,
+    "sigma": 60,
+    "residualsPx": [
+     -63.24,
+     -40.77,
+     0.46,
+     67.3,
+     45.21,
+     41.49
+    ]
+   },
+   {
+    "id": "wheel_station_along",
+    "type": "line",
+    "check": false,
+    "sigma": 40,
+    "residualsPx": [
+     0
+    ]
+   },
+   {
+    "id": "floor_flange_A",
+    "type": "line",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     -294.56
+    ]
+   },
+   {
+    "id": "floor_flange_B",
+    "type": "line",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     -241.08
+    ]
+   },
+   {
+    "id": "edge_L6",
+    "type": "line",
+    "check": true,
+    "sigma": 3,
+    "residualsPx": [
+     21.44,
+     21.34,
+     21.37
+    ]
+   },
+   {
+    "id": "edge_L0",
+    "type": "line",
+    "check": true,
+    "sigma": 3,
+    "residualsPx": [
+     182.13,
+     138.67,
+     95.22
+    ]
+   },
+   {
+    "id": "check_rim_14_63in",
+    "type": "hcircle",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     79.54,
+     27.87,
+     32.23,
+     25,
+     4.74,
+     2.05,
+     2.01,
+     38.4,
+     69.2,
+     55.99
+    ]
+   },
+   {
+    "id": "predict_model",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      -2994.3,
+      4212.6
+     ],
+     [
+      288.9,
+      -863.9
+     ],
+     [
+      2393.4,
+      -53.8
+     ],
+     [
+      1335.7,
+      3787.5
+     ],
+     [
+      2459.5,
+      2714
+     ],
+     [
+      2995,
+      2202.4
+     ],
+     [
+      3308.4,
+      1903
+     ],
+     [
+      3096.7,
+      216.9
+     ],
+     [
+      410.6,
+      1795.8
+     ],
+     [
+      2376.9,
+      1298.1
      ]
     ]
    }
@@ -969,69 +1560,67 @@
    "pitch"
   ],
   "params": {
-   "X": 530.068,
-   "Y": 147.442,
-   "Z": 4.234,
-   "yaw": 31.449,
-   "pitch": -8.965,
+   "X": 530.265,
+   "Y": 147.57,
+   "Z": 4.071,
+   "yaw": 31.458,
+   "pitch": -9.02,
    "roll": 0,
-   "f": 4100,
+   "f": 4107,
    "cx": 1958,
    "cy": 1413,
-   "fwX": 534.917,
-   "fwR": 0.667
+   "fwX": 534.917
   },
   "sigma1": {
-   "X": 0.129,
-   "Y": 0.113,
-   "Z": 0.06,
-   "yaw": 0.266,
-   "pitch": 0.191
+   "X": 0.253,
+   "Y": 0.198,
+   "Z": 0.111,
+   "yaw": 0.257,
+   "pitch": 0.178
   },
-  "hfovDeg": 51.05,
+  "hfovDeg": 50.98,
   "principalPointOffsetPx": [
    0,
    0
   ],
   "target": [
-   563.775,
-   168.056,
-   -1.999
+   563.964,
+   168.186,
+   -2.2
   ],
-  "nResiduals": 29,
+  "nResiduals": 37,
   "nFree": 5,
-  "dof": 24,
-  "varianceFactor": 2.267,
-  "condition": 777,
+  "dof": 32,
+  "varianceFactor": 1.66,
+  "condition": 48200,
   "highCorrelations": [
-   "X~Y 0.902",
-   "Y~Z -0.943",
-   "yaw~pitch -0.943"
+   "Y~Z -0.997",
+   "yaw~pitch -0.967"
   ],
   "weakestDirections": [
    {
-    "eigenvalue": 21.340432360181534,
+    "eigenvalue": 12.697568400856767,
     "vector": {
-     "X": 0.044,
-     "Y": -0.093,
-     "Z": 0.08,
-     "yaw": 0.81,
-     "pitch": -0.571
+     "X": 0.537,
+     "Y": 0.479,
+     "Z": -0.277,
+     "yaw": -0.524,
+     "pitch": 0.363
     }
    },
    {
-    "eigenvalue": 73.43172340823565,
+    "eigenvalue": 22.107967353386922,
     "vector": {
-     "X": 0.729,
-     "Y": 0.614,
-     "Z": -0.3,
-     "yaw": 0.046,
-     "pitch": -0.02
+     "X": 0.563,
+     "Y": 0.295,
+     "Z": -0.142,
+     "yaw": 0.628,
+     "pitch": -0.425
     }
    }
   ],
-  "rmsFitPx": 16.25,
-  "rmsCheckPx": 113.97,
+  "rmsFitPx": 19.69,
+  "rmsCheckPx": 115.65,
   "perObservation": [
    {
     "id": "vp_EW",
@@ -1039,35 +1628,75 @@
     "check": false,
     "sigma": 1.5,
     "residualsPx": [
-     -1.05,
-     0.41,
-     -0.72,
-     1.2,
-     -0.37,
-     0.12,
-     -3.28,
-     2.76,
-     1.86,
-     -2.1,
-     1.04,
-     3.86,
-     -0.29,
-     0.47,
-     -0.58,
-     0.22
+     -0.33,
+     1.02,
+     -0.27,
+     1.54,
+     -0.05,
+     0.27,
+     -2.94,
+     2.99,
+     2.05,
+     -2,
+     1.14,
+     3.98,
+     -0.12,
+     0.57,
+     -0.35,
+     0.47
     ]
    },
    {
     "id": "verticals",
     "type": "vp",
-    "check": true,
+    "check": false,
     "sigma": 2,
     "residualsPx": [
-     -6.4,
-     -0.61,
-     -0.23,
-     5.95,
-     4.49
+     -6.43,
+     -0.62,
+     -0.24,
+     5.98,
+     4.51
+    ]
+   },
+   {
+    "id": "rail_top_band",
+    "type": "line",
+    "check": false,
+    "sigma": 3,
+    "residualsPx": [
+     -0.67,
+     0.05,
+     0.1,
+     -3.68,
+     -0.71,
+     0.93,
+     2.99,
+     2.86,
+     0.84
+    ]
+   },
+   {
+    "id": "far_row_heads",
+    "type": "line",
+    "check": false,
+    "sigma": 60,
+    "residualsPx": [
+     -63.75,
+     -41.09,
+     0.63,
+     67.58,
+     45.62,
+     42
+    ]
+   },
+   {
+    "id": "wheel_station_along",
+    "type": "line",
+    "check": false,
+    "sigma": 40,
+    "residualsPx": [
+     0
     ]
    },
    {
@@ -1076,7 +1705,7 @@
     "check": true,
     "sigma": 15,
     "residualsPx": [
-     -304.33
+     -306.98
     ]
    },
    {
@@ -1085,54 +1714,7 @@
     "check": true,
     "sigma": 15,
     "residualsPx": [
-     -248.57
-    ]
-   },
-   {
-    "id": "flywheel_rim_16in",
-    "type": "hcircle",
-    "check": false,
-    "sigma": 15,
-    "residualsPx": [
-     57.15,
-     11,
-     19.09,
-     15.95,
-     0.38,
-     1.81,
-     6.85,
-     1.98,
-     24.91,
-     10.62
-    ]
-   },
-   {
-    "id": "flywheel_rim_free_r",
-    "type": "hcircle",
-    "check": true,
-    "sigma": 15,
-    "residualsPx": [
-     57.15,
-     11,
-     19.09,
-     15.95,
-     0.38,
-     1.81,
-     6.85,
-     1.98,
-     24.91,
-     10.62
-    ]
-   },
-   {
-    "id": "flywheel_bottom_near",
-    "type": "hcircle",
-    "check": false,
-    "sigma": 15,
-    "residualsPx": [
-     28.95,
-     34.24,
-     28.49
+     -250.48
     ]
    },
    {
@@ -1141,9 +1723,9 @@
     "check": true,
     "sigma": 3,
     "residualsPx": [
-     83.95,
-     76.55,
-     69.28
+     22.48,
+     22.27,
+     22.2
     ]
    },
    {
@@ -1152,9 +1734,27 @@
     "check": true,
     "sigma": 3,
     "residualsPx": [
-     255.99,
-     195.24,
-     134.48
+     184.19,
+     140.22,
+     96.26
+    ]
+   },
+   {
+    "id": "check_rim_14_63in",
+    "type": "hcircle",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     75.44,
+     30.74,
+     41.7,
+     37.85,
+     20.53,
+     11.76,
+     2.8,
+     41.41,
+     73.09,
+     44.52
     ]
    },
    {
@@ -1165,32 +1765,567 @@
     "residualsPx": [],
     "projectedPx": [
      [
-      -4045.5,
-      4884.5
+      -4921.9,
+      5103.4
      ],
      [
-      625.6,
-      -652.8
+      604.3,
+      -724.1
      ],
      [
-      2553.1,
-      53.8
+      2560.4,
+      21.2
      ],
      [
-      1307.8,
-      3789.5
+      1281.8,
+      3806.9
      ],
      [
-      2485.2,
-      2673.2
+      2504.7,
+      2650.2
      ],
      [
-      3027.5,
-      2159
+      3054.5,
+      2130.3
      ],
      [
-      3339.5,
-      1863.2
+      3366.9,
+      1834.7
+     ],
+     [
+      3209.2,
+      268.4
+     ],
+     [
+      721.1,
+      1692.9
+     ],
+     [
+      2533.3,
+      1246.3
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "camera": "R001",
+  "variant": "hfov57",
+  "free": [
+   "X",
+   "Y",
+   "Z",
+   "yaw",
+   "pitch"
+  ],
+  "params": {
+   "X": 531.132,
+   "Y": 147.741,
+   "Z": 4.061,
+   "yaw": 34.759,
+   "pitch": -10.222,
+   "roll": 0,
+   "f": 3600,
+   "cx": 1958,
+   "cy": 1413,
+   "fwX": 534.917
+  },
+  "sigma1": {
+   "X": 0.243,
+   "Y": 0.217,
+   "Z": 0.128,
+   "yaw": 0.306,
+   "pitch": 0.232
+  },
+  "hfovDeg": 57.08,
+  "principalPointOffsetPx": [
+   0,
+   0
+  ],
+  "target": [
+   563.473,
+   170.185,
+   -3.038
+  ],
+  "nResiduals": 37,
+  "nFree": 5,
+  "dof": 32,
+  "varianceFactor": 2.215,
+  "condition": 46700,
+  "highCorrelations": [
+   "Y~Z -0.997",
+   "yaw~pitch -0.966"
+  ],
+  "weakestDirections": [
+   {
+    "eigenvalue": 13.124667614208805,
+    "vector": {
+     "X": 0.309,
+     "Y": 0.37,
+     "Z": -0.234,
+     "yaw": -0.675,
+     "pitch": 0.508
+    }
+   },
+   {
+    "eigenvalue": 24.338255118819326,
+    "vector": {
+     "X": 0.656,
+     "Y": 0.479,
+     "Z": -0.259,
+     "yaw": 0.422,
+     "pitch": -0.307
+    }
+   }
+  ],
+  "rmsFitPx": 19.96,
+  "rmsCheckPx": 120.31,
+  "perObservation": [
+   {
+    "id": "vp_EW",
+    "type": "vp",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     -0.37,
+     0.85,
+     -0.32,
+     1.45,
+     -0.13,
+     0.48,
+     -2.98,
+     2.92,
+     2,
+     -1.87,
+     1.15,
+     4.13,
+     -0.13,
+     0.57,
+     -0.46,
+     0.44
+    ]
+   },
+   {
+    "id": "verticals",
+    "type": "vp",
+    "check": false,
+    "sigma": 2,
+    "residualsPx": [
+     -8.46,
+     -1.48,
+     -0.79,
+     7.64,
+     5.91
+    ]
+   },
+   {
+    "id": "rail_top_band",
+    "type": "line",
+    "check": false,
+    "sigma": 3,
+    "residualsPx": [
+     -0.75,
+     -0.01,
+     0.06,
+     -3.7,
+     -0.71,
+     0.99,
+     3.06,
+     2.95,
+     0.96
+    ]
+   },
+   {
+    "id": "far_row_heads",
+    "type": "line",
+    "check": false,
+    "sigma": 60,
+    "residualsPx": [
+     -64.56,
+     -41.59,
+     0.9,
+     68.02,
+     46.25,
+     42.79
+    ]
+   },
+   {
+    "id": "wheel_station_along",
+    "type": "line",
+    "check": false,
+    "sigma": 40,
+    "residualsPx": [
+     0
+    ]
+   },
+   {
+    "id": "floor_flange_A",
+    "type": "line",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     -321.48
+    ]
+   },
+   {
+    "id": "floor_flange_B",
+    "type": "line",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     -261.56
+    ]
+   },
+   {
+    "id": "edge_L6",
+    "type": "line",
+    "check": true,
+    "sigma": 3,
+    "residualsPx": [
+     23.73,
+     23.39,
+     23.19
+    ]
+   },
+   {
+    "id": "edge_L0",
+    "type": "line",
+    "check": true,
+    "sigma": 3,
+    "residualsPx": [
+     186.75,
+     142.14,
+     97.53
+    ]
+   },
+   {
+    "id": "check_rim_14_63in",
+    "type": "hcircle",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     70.55,
+     33.64,
+     51.27,
+     51.1,
+     37.08,
+     25.92,
+     5.5,
+     45.05,
+     77.47,
+     32.69
+    ]
+   },
+   {
+    "id": "predict_model",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      -8096.7,
+      6571.2
+     ],
+     [
+      872.4,
+      -602.9
+     ],
+     [
+      2693.1,
+      83.7
+     ],
+     [
+      1229.7,
+      3819
+     ],
+     [
+      2542.5,
+      2591.3
+     ],
+     [
+      3102.6,
+      2067.4
+     ],
+     [
+      3413.2,
+      1777
+     ],
+     [
+      3296.2,
+      311.1
+     ],
+     [
+      981.4,
+      1604.4
+     ],
+     [
+      2654.4,
+      1204.3
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "camera": "R001",
+  "variant": "wheel14_63_info",
+  "free": [
+   "X",
+   "Y",
+   "Z",
+   "yaw",
+   "pitch",
+   "f"
+  ],
+  "params": {
+   "X": 528.373,
+   "Y": 147.414,
+   "Z": 4.024,
+   "yaw": 25.183,
+   "pitch": -6.916,
+   "roll": 0,
+   "f": 5373.9,
+   "cx": 1958,
+   "cy": 1413,
+   "fwX": 534.917
+  },
+  "sigma1": {
+   "X": 0.218,
+   "Y": 0.13,
+   "Z": 0.069,
+   "yaw": 0.277,
+   "pitch": 0.168,
+   "f": null
+  },
+  "hfovDeg": 40.04,
+  "principalPointOffsetPx": [
+   0,
+   0
+  ],
+  "target": [
+   564.308,
+   164.311,
+   -0.793
+  ],
+  "nResiduals": 47,
+  "nFree": 6,
+  "dof": 41,
+  "varianceFactor": 2.763,
+  "condition": 12200000000,
+  "highCorrelations": [
+   "X~Y 0.928",
+   "Y~Z -0.994",
+   "yaw~pitch -0.965"
+  ],
+  "weakestDirections": [
+   {
+    "eigenvalue": 0.000054612301531413755,
+    "vector": {
+     "X": -0.001,
+     "Y": 0,
+     "Z": 0,
+     "yaw": -0.004,
+     "pitch": 0.001,
+     "f": 1
+    }
+   },
+   {
+    "eigenvalue": 24.559908535371548,
+    "vector": {
+     "X": 0.25,
+     "Y": 0.261,
+     "Z": -0.15,
+     "yaw": -0.789,
+     "pitch": 0.473,
+     "f": -0.003
+    }
+   }
+  ],
+  "rmsFitPx": 26.5,
+  "rmsCheckPx": 153.78,
+  "perObservation": [
+   {
+    "id": "vp_EW",
+    "type": "vp",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     -0.54,
+     0.92,
+     -0.39,
+     1.48,
+     -0.11,
+     0.1,
+     -3.03,
+     2.95,
+     2.01,
+     -2.11,
+     1.11,
+     3.85,
+     -0.17,
+     0.54,
+     -0.37,
+     0.4
+    ]
+   },
+   {
+    "id": "verticals",
+    "type": "vp",
+    "check": false,
+    "sigma": 2,
+    "residualsPx": [
+     -3.48,
+     0.61,
+     0.55,
+     3.57,
+     2.59
+    ]
+   },
+   {
+    "id": "rail_top_band",
+    "type": "line",
+    "check": false,
+    "sigma": 3,
+    "residualsPx": [
+     0.32,
+     1.01,
+     1.04,
+     -2.75,
+     0.2,
+     1.79,
+     3.83,
+     3.68,
+     1.64
+    ]
+   },
+   {
+    "id": "far_row_heads",
+    "type": "line",
+    "check": false,
+    "sigma": 60,
+    "residualsPx": [
+     -84.15,
+     -59.92,
+     -14.29,
+     53.5,
+     32.54,
+     29.71
+    ]
+   },
+   {
+    "id": "wheel_station_along",
+    "type": "line",
+    "check": false,
+    "sigma": 40,
+    "residualsPx": [
+     17.94
+    ]
+   },
+   {
+    "id": "floor_flange_A",
+    "type": "line",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     -266.75
+    ]
+   },
+   {
+    "id": "floor_flange_B",
+    "type": "line",
+    "check": true,
+    "sigma": 15,
+    "residualsPx": [
+     -220.76
+    ]
+   },
+   {
+    "id": "edge_L6",
+    "type": "line",
+    "check": true,
+    "sigma": 3,
+    "residualsPx": [
+     22.55,
+     22.41,
+     22.4
+    ]
+   },
+   {
+    "id": "edge_L0",
+    "type": "line",
+    "check": true,
+    "sigma": 3,
+    "residualsPx": [
+     191.11,
+     145.65,
+     100.19
+    ]
+   },
+   {
+    "id": "check_rim_14_63in",
+    "type": "hcircle",
+    "check": false,
+    "sigma": 15,
+    "residualsPx": [
+     60.97,
+     38.7,
+     30.37,
+     18.3,
+     6.3,
+     13.09,
+     9.63,
+     40.68,
+     69.76,
+     59.95
+    ]
+   },
+   {
+    "id": "predict_model",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      -2179.6,
+      3839.1
+     ],
+     [
+      -50.4,
+      -1039.5
+     ],
+     [
+      2218,
+      -142.5
+     ],
+     [
+      1363.7,
+      3835.5
+     ],
+     [
+      2427.3,
+      2794
+     ],
+     [
+      2952.6,
+      2279.6
+     ],
+     [
+      3265.8,
+      1973
+     ],
+     [
+      2977.9,
+      157.9
+     ],
+     [
+      75.8,
+      1897.3
+     ],
+     [
+      2209.5,
+      1349.8
      ]
     ]
    }

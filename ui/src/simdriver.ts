@@ -294,15 +294,20 @@ export class SimDriver {
   private async refreshKpis(): Promise<void> {
     this.kpiDirty = false;
     const origin = this.warmup.originMs;
+    // Rolling window: the last windowMin simulated minutes of the run, reaching back into the
+    // warm-up when the origin is nearer than that (the warm-up is the same run, same seed). At
+    // the origin of a warm run it is the warm-up's last window, so the panel never opens on an
+    // empty column; only the long column starts at the origin (ui_state §5, v0.3).
+    const wFrom = Math.max(0, this.now - this.windowMin * 60000);
+    const window: KpiReport | null = this.now > wFrom ? await this.client.kpis({ fromMs: wFrom, toMs: this.now }) : null;
     if (this.now <= origin) {
-      this.L.onKpis(null, null);
+      this.L.onKpis(null, window);
       return;
     }
     // "Since start" (from the run's origin: t = 0, or the end of the warm-up, which is excluded as
     // in the scorer) while the retained KPI history reaches it, the last LOG_RETAIN_MS after that.
     const from = Math.max(origin, this.now - LOG_RETAIN_MS);
     const report = await this.client.kpis(from > 0 ? { fromMs: from, toMs: this.now } : undefined);
-    const window: KpiReport = await this.client.kpis({ fromMs: Math.max(origin, this.now - this.windowMin * 60000), toMs: this.now });
     this.L.onKpis(report, window);
   }
 

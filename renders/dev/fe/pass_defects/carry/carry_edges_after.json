@@ -1,0 +1,1770 @@
+{
+ "check": "carry_edges",
+ "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+ "renderer": "default",
+ "pass": true,
+ "cases": [
+  {
+   "state": "A",
+   "station": "magneto.A.st01",
+   "worker": "w1",
+   "camera": "near",
+   "samples": 1364,
+   "framesSpanned": 1364,
+   "transitions": {
+    "->stock": 2,
+    "stock>hands": 2,
+    "hands>line": 2,
+    "line>-": 1
+   },
+   "picks": 2,
+   "places": 2,
+   "handDrawnAs": [
+    "near"
+   ],
+   "badFrames": 0,
+   "firstBad": [],
+   "edges": [
+    {
+     "i": 352,
+     "sim": 32408117,
+     "where": "-"
+    },
+    {
+     "i": 353,
+     "sim": 32408149,
+     "where": "-"
+    },
+    {
+     "i": 354,
+     "sim": 32408195,
+     "unit": 1515,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.096
+    },
+    {
+     "i": 355,
+     "sim": 32408252,
+     "unit": 1515,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.162
+    },
+    {
+     "i": 363,
+     "sim": 32408765,
+     "unit": 1515,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.922
+    },
+    {
+     "i": 364,
+     "sim": 32408799,
+     "unit": 1515,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.967
+    },
+    {
+     "i": 365,
+     "sim": 32408828,
+     "unit": 1515,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 1.037
+    },
+    {
+     "i": 366,
+     "sim": 32408874,
+     "unit": 1515,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 1.128
+    },
+    {
+     "i": 409,
+     "sim": 32410980,
+     "unit": 1515,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 4.269
+    },
+    {
+     "i": 410,
+     "sim": 32411027,
+     "unit": 1515,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 4.349
+    },
+    {
+     "i": 411,
+     "sim": 32411078,
+     "unit": 1515,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 4.412
+    },
+    {
+     "i": 412,
+     "sim": 32411120,
+     "unit": 1515,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 4.486
+    },
+    {
+     "i": 421,
+     "sim": 32411567,
+     "unit": 1515,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 5.166
+    },
+    {
+     "i": 422,
+     "sim": 32411619,
+     "unit": 1515,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 5.2
+    },
+    {
+     "i": 423,
+     "sim": 32411658,
+     "where": "-"
+    },
+    {
+     "i": 424,
+     "sim": 32411719,
+     "where": "-"
+    },
+    {
+     "i": 1196,
+     "sim": 32430512,
+     "where": "-"
+    },
+    {
+     "i": 1197,
+     "sim": 32430529,
+     "where": "-"
+    },
+    {
+     "i": 1198,
+     "sim": 32430545,
+     "unit": 1516,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.021
+    },
+    {
+     "i": 1199,
+     "sim": 32430562,
+     "unit": 1516,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.046
+    },
+    {
+     "i": 1234,
+     "sim": 32431131,
+     "unit": 1516,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.973
+    },
+    {
+     "i": 1235,
+     "sim": 32431164,
+     "unit": 1516,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.995
+    },
+    {
+     "i": 1236,
+     "sim": 32431181,
+     "unit": 1516,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 1.024
+    },
+    {
+     "i": 1237,
+     "sim": 32431196,
+     "unit": 1516,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 1.049
+    }
+   ],
+   "pass": true
+  },
+  {
+   "state": "A",
+   "station": "magneto.A.st01",
+   "worker": "w1",
+   "camera": "far",
+   "samples": 2463,
+   "framesSpanned": 2463,
+   "transitions": {
+    "line>-": 2,
+    "->stock": 2,
+    "stock>hands": 2,
+    "hands>line": 2
+   },
+   "picks": 2,
+   "places": 2,
+   "handDrawnAs": [
+    "far"
+   ],
+   "badFrames": 0,
+   "firstBad": [],
+   "edges": [
+    {
+     "i": 20,
+     "sim": 32433801,
+     "unit": 1516,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 5.167
+    },
+    {
+     "i": 21,
+     "sim": 32433818,
+     "unit": 1516,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 5.194
+    },
+    {
+     "i": 22,
+     "sim": 32433836,
+     "where": "-"
+    },
+    {
+     "i": 23,
+     "sim": 32433851,
+     "where": "-"
+    },
+    {
+     "i": 1097,
+     "sim": 32451876,
+     "where": "-"
+    },
+    {
+     "i": 1098,
+     "sim": 32451893,
+     "where": "-"
+    },
+    {
+     "i": 1099,
+     "sim": 32451910,
+     "unit": 1517,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.027
+    },
+    {
+     "i": 1100,
+     "sim": 32451925,
+     "unit": 1517,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.047
+    },
+    {
+     "i": 1145,
+     "sim": 32452676,
+     "unit": 1517,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.967
+    },
+    {
+     "i": 1146,
+     "sim": 32452693,
+     "unit": 1517,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.986
+    },
+    {
+     "i": 1147,
+     "sim": 32452709,
+     "unit": 1517,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 1.007
+    },
+    {
+     "i": 1148,
+     "sim": 32452726,
+     "unit": 1517,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 1.028
+    },
+    {
+     "i": 1309,
+     "sim": 32455429,
+     "unit": 1517,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 4.336
+    },
+    {
+     "i": 1310,
+     "sim": 32455447,
+     "unit": 1517,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 4.355
+    },
+    {
+     "i": 1311,
+     "sim": 32455464,
+     "unit": 1517,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 4.375
+    },
+    {
+     "i": 1312,
+     "sim": 32455480,
+     "unit": 1517,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 4.395
+    },
+    {
+     "i": 1349,
+     "sim": 32456116,
+     "unit": 1517,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 5.177
+    },
+    {
+     "i": 1350,
+     "sim": 32456134,
+     "unit": 1517,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 5.197
+    },
+    {
+     "i": 1351,
+     "sim": 32456151,
+     "where": "-"
+    },
+    {
+     "i": 1352,
+     "sim": 32456167,
+     "where": "-"
+    },
+    {
+     "i": 2298,
+     "sim": 32475174,
+     "where": "-"
+    },
+    {
+     "i": 2299,
+     "sim": 32475174,
+     "where": "-"
+    },
+    {
+     "i": 2300,
+     "sim": 32475246,
+     "unit": 1518,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.064
+    },
+    {
+     "i": 2301,
+     "sim": 32475295,
+     "unit": 1518,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h27",
+     "t": 0.124
+    }
+   ],
+   "pass": true
+  },
+  {
+   "state": "A",
+   "station": "magneto.A.st29",
+   "worker": "w29",
+   "camera": "near",
+   "samples": 1695,
+   "framesSpanned": 1695,
+   "transitions": {
+    "hands>rack": 2,
+    "rack>-": 1,
+    "->line": 1,
+    "line>hands": 1
+   },
+   "picks": 1,
+   "places": 2,
+   "handDrawnAs": [
+    "near"
+   ],
+   "badFrames": 0,
+   "firstBad": [],
+   "edges": [
+    {
+     "i": 125,
+     "sim": 32481372,
+     "unit": 1472,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.134
+    },
+    {
+     "i": 126,
+     "sim": 32481405,
+     "unit": 1472,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.156
+    },
+    {
+     "i": 127,
+     "sim": 32481423,
+     "unit": 1472,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.175
+    },
+    {
+     "i": 128,
+     "sim": 32481439,
+     "unit": 1472,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.192
+    },
+    {
+     "i": 168,
+     "sim": 32482105,
+     "unit": 1472,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.983
+    },
+    {
+     "i": 169,
+     "sim": 32482121,
+     "unit": 1472,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 5
+    },
+    {
+     "i": 170,
+     "sim": 32482138,
+     "where": "-"
+    },
+    {
+     "i": 171,
+     "sim": 32482155,
+     "where": "-"
+    },
+    {
+     "i": 1539,
+     "sim": 32505440,
+     "where": "-"
+    },
+    {
+     "i": 1540,
+     "sim": 32505456,
+     "where": "-"
+    },
+    {
+     "i": 1541,
+     "sim": 32505473,
+     "unit": 1473,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.015
+    },
+    {
+     "i": 1542,
+     "sim": 32505490,
+     "unit": 1473,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.04
+    },
+    {
+     "i": 1567,
+     "sim": 32505908,
+     "unit": 1473,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.715
+    },
+    {
+     "i": 1568,
+     "sim": 32505924,
+     "unit": 1473,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.75
+    },
+    {
+     "i": 1569,
+     "sim": 32505941,
+     "unit": 1473,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.777
+    },
+    {
+     "i": 1570,
+     "sim": 32505958,
+     "unit": 1473,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.803
+    },
+    {
+     "i": 1692,
+     "sim": 32508000,
+     "unit": 1473,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.138
+    },
+    {
+     "i": 1693,
+     "sim": 32508017,
+     "unit": 1473,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.164
+    },
+    {
+     "i": 1694,
+     "sim": 32508033,
+     "unit": 1473,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.19
+    }
+   ],
+   "pass": true
+  },
+  {
+   "state": "A",
+   "station": "magneto.A.st29",
+   "worker": "w29",
+   "camera": "far",
+   "samples": 2633,
+   "framesSpanned": 2633,
+   "transitions": {
+    "rack>-": 2,
+    "->line": 2,
+    "line>hands": 2,
+    "hands>rack": 2
+   },
+   "picks": 2,
+   "places": 2,
+   "handDrawnAs": [
+    "far"
+   ],
+   "badFrames": 0,
+   "firstBad": [],
+   "edges": [
+    {
+     "i": 21,
+     "sim": 32508518,
+     "unit": 1473,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.986
+    },
+    {
+     "i": 22,
+     "sim": 32508534,
+     "unit": 1473,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 5
+    },
+    {
+     "i": 23,
+     "sim": 32508553,
+     "where": "-"
+    },
+    {
+     "i": 24,
+     "sim": 32508568,
+     "where": "-"
+    },
+    {
+     "i": 1223,
+     "sim": 32528634,
+     "where": "-"
+    },
+    {
+     "i": 1224,
+     "sim": 32528650,
+     "where": "-"
+    },
+    {
+     "i": 1225,
+     "sim": 32528667,
+     "unit": 1474,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.018
+    },
+    {
+     "i": 1226,
+     "sim": 32528685,
+     "unit": 1474,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.039
+    },
+    {
+     "i": 1255,
+     "sim": 32529167,
+     "unit": 1474,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.73
+    },
+    {
+     "i": 1256,
+     "sim": 32529183,
+     "unit": 1474,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.755
+    },
+    {
+     "i": 1257,
+     "sim": 32529201,
+     "unit": 1474,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.774
+    },
+    {
+     "i": 1258,
+     "sim": 32529216,
+     "unit": 1474,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.8
+    },
+    {
+     "i": 1397,
+     "sim": 32531541,
+     "unit": 1474,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.123
+    },
+    {
+     "i": 1398,
+     "sim": 32531557,
+     "unit": 1474,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.146
+    },
+    {
+     "i": 1399,
+     "sim": 32531573,
+     "unit": 1474,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.169
+    },
+    {
+     "i": 1400,
+     "sim": 32531590,
+     "unit": 1474,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.193
+    },
+    {
+     "i": 1433,
+     "sim": 32532142,
+     "unit": 1474,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 4.982
+    },
+    {
+     "i": 1434,
+     "sim": 32532158,
+     "unit": 1474,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 5
+    },
+    {
+     "i": 1435,
+     "sim": 32532175,
+     "where": "-"
+    },
+    {
+     "i": 1436,
+     "sim": 32532193,
+     "where": "-"
+    },
+    {
+     "i": 2537,
+     "sim": 32553337,
+     "where": "-"
+    },
+    {
+     "i": 2538,
+     "sim": 32553398,
+     "where": "-"
+    },
+    {
+     "i": 2539,
+     "sim": 32553444,
+     "unit": 1475,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.079
+    },
+    {
+     "i": 2540,
+     "sim": 32553482,
+     "unit": 1475,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h27",
+     "t": 0.133
+    }
+   ],
+   "pass": true
+  },
+  {
+   "state": "B",
+   "station": "magneto.B.s01",
+   "worker": "w1",
+   "camera": "near",
+   "samples": 1920,
+   "framesSpanned": 1920,
+   "transitions": {
+    "->stock": 2,
+    "stock>hands": 2,
+    "hands>line": 2,
+    "line>-": 1
+   },
+   "picks": 2,
+   "places": 2,
+   "handDrawnAs": [
+    "near"
+   ],
+   "badFrames": 0,
+   "firstBad": [],
+   "edges": [
+    {
+     "i": 682,
+     "sim": 28815224,
+     "where": "-"
+    },
+    {
+     "i": 683,
+     "sim": 28815278,
+     "where": "-"
+    },
+    {
+     "i": 684,
+     "sim": 28815325,
+     "unit": 1107,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 0.048
+    },
+    {
+     "i": 685,
+     "sim": 28815380,
+     "unit": 1107,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 0.102
+    },
+    {
+     "i": 701,
+     "sim": 28816198,
+     "unit": 1107,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 0.922
+    },
+    {
+     "i": 702,
+     "sim": 28816260,
+     "unit": 1107,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 0.973
+    },
+    {
+     "i": 703,
+     "sim": 28816309,
+     "unit": 1107,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 1.05
+    },
+    {
+     "i": 704,
+     "sim": 28816387,
+     "unit": 1107,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 1.091
+    },
+    {
+     "i": 877,
+     "sim": 28819667,
+     "unit": 1107,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 4.334
+    },
+    {
+     "i": 878,
+     "sim": 28819683,
+     "unit": 1107,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 4.351
+    },
+    {
+     "i": 879,
+     "sim": 28819700,
+     "unit": 1107,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 4.37
+    },
+    {
+     "i": 880,
+     "sim": 28819719,
+     "unit": 1107,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 4.386
+    },
+    {
+     "i": 927,
+     "sim": 28820506,
+     "unit": 1107,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 5.169
+    },
+    {
+     "i": 928,
+     "sim": 28820522,
+     "unit": 1107,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 5.187
+    },
+    {
+     "i": 929,
+     "sim": 28820538,
+     "where": "-"
+    },
+    {
+     "i": 930,
+     "sim": 28820557,
+     "where": "-"
+    },
+    {
+     "i": 1840,
+     "sim": 28843364,
+     "where": "-"
+    },
+    {
+     "i": 1841,
+     "sim": 28843380,
+     "where": "-"
+    },
+    {
+     "i": 1842,
+     "sim": 28843396,
+     "unit": 1108,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 0.018
+    },
+    {
+     "i": 1843,
+     "sim": 28843413,
+     "unit": 1108,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 0.044
+    },
+    {
+     "i": 1870,
+     "sim": 28843970,
+     "unit": 1108,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 0.898
+    },
+    {
+     "i": 1871,
+     "sim": 28844021,
+     "unit": 1108,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 0.967
+    },
+    {
+     "i": 1872,
+     "sim": 28844059,
+     "unit": 1108,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 1.033
+    },
+    {
+     "i": 1873,
+     "sim": 28844105,
+     "unit": 1108,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 1.112
+    }
+   ],
+   "pass": true
+  },
+  {
+   "state": "B",
+   "station": "magneto.B.s01",
+   "worker": "w1",
+   "camera": "far",
+   "samples": 2766,
+   "framesSpanned": 2766,
+   "transitions": {
+    "line>-": 2,
+    "->stock": 1,
+    "stock>hands": 1,
+    "hands>line": 1
+   },
+   "picks": 1,
+   "places": 1,
+   "handDrawnAs": [
+    "far"
+   ],
+   "badFrames": 0,
+   "firstBad": [],
+   "edges": [
+    {
+     "i": 4,
+     "sim": 28846724,
+     "unit": 1108,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 5.011
+    },
+    {
+     "i": 5,
+     "sim": 28846804,
+     "unit": 1108,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 5.179
+    },
+    {
+     "i": 6,
+     "sim": 28846914,
+     "where": "-"
+    },
+    {
+     "i": 7,
+     "sim": 28846945,
+     "where": "-"
+    },
+    {
+     "i": 1067,
+     "sim": 28872241,
+     "where": "-"
+    },
+    {
+     "i": 1068,
+     "sim": 28872294,
+     "where": "-"
+    },
+    {
+     "i": 1069,
+     "sim": 28872340,
+     "unit": 1109,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 0.042
+    },
+    {
+     "i": 1070,
+     "sim": 28872372,
+     "unit": 1109,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 0.072
+    },
+    {
+     "i": 1098,
+     "sim": 28873205,
+     "unit": 1109,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 0.961
+    },
+    {
+     "i": 1099,
+     "sim": 28873255,
+     "unit": 1109,
+     "where": "stock",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 0.997
+    },
+    {
+     "i": 1100,
+     "sim": 28873292,
+     "unit": 1109,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 1.05
+    },
+    {
+     "i": 1101,
+     "sim": 28873342,
+     "unit": 1109,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 1.08
+    },
+    {
+     "i": 1270,
+     "sim": 28876470,
+     "unit": 1109,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 4.331
+    },
+    {
+     "i": 1271,
+     "sim": 28876497,
+     "unit": 1109,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 4.357
+    },
+    {
+     "i": 1272,
+     "sim": 28876522,
+     "unit": 1109,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 4.405
+    },
+    {
+     "i": 1273,
+     "sim": 28876566,
+     "unit": 1109,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 4.476
+    },
+    {
+     "i": 1295,
+     "sim": 28877292,
+     "unit": 1109,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 5.173
+    },
+    {
+     "i": 1296,
+     "sim": 28877306,
+     "unit": 1109,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.load.h35",
+     "t": 5.192
+    },
+    {
+     "i": 1297,
+     "sim": 28877322,
+     "where": "-"
+    },
+    {
+     "i": 1298,
+     "sim": 28877340,
+     "where": "-"
+    }
+   ],
+   "pass": true
+  },
+  {
+   "state": "B",
+   "station": "magneto.B.s14",
+   "worker": "w14",
+   "camera": "near",
+   "samples": 2241,
+   "framesSpanned": 2241,
+   "transitions": {
+    "->line": 2,
+    "line>hands": 2,
+    "hands>rack": 2,
+    "rack>-": 1
+   },
+   "picks": 2,
+   "places": 2,
+   "handDrawnAs": [
+    "near"
+   ],
+   "badFrames": 0,
+   "firstBad": [],
+   "edges": [
+    {
+     "i": 372,
+     "sim": 28913448,
+     "where": "-"
+    },
+    {
+     "i": 373,
+     "sim": 28913464,
+     "where": "-"
+    },
+    {
+     "i": 374,
+     "sim": 28913481,
+     "unit": 1073,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.005
+    },
+    {
+     "i": 375,
+     "sim": 28913498,
+     "unit": 1073,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.024
+    },
+    {
+     "i": 407,
+     "sim": 28914085,
+     "unit": 1073,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.731
+    },
+    {
+     "i": 408,
+     "sim": 28914101,
+     "unit": 1073,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.75
+    },
+    {
+     "i": 409,
+     "sim": 28914118,
+     "unit": 1073,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.771
+    },
+    {
+     "i": 410,
+     "sim": 28914134,
+     "unit": 1073,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.787
+    },
+    {
+     "i": 575,
+     "sim": 28916915,
+     "unit": 1073,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 4.13
+    },
+    {
+     "i": 576,
+     "sim": 28916932,
+     "unit": 1073,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 4.149
+    },
+    {
+     "i": 577,
+     "sim": 28916948,
+     "unit": 1073,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 4.17
+    },
+    {
+     "i": 578,
+     "sim": 28916965,
+     "unit": 1073,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 4.187
+    },
+    {
+     "i": 617,
+     "sim": 28917619,
+     "unit": 1073,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 4.972
+    },
+    {
+     "i": 618,
+     "sim": 28917635,
+     "unit": 1073,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 4.992
+    },
+    {
+     "i": 619,
+     "sim": 28917652,
+     "where": "-"
+    },
+    {
+     "i": 620,
+     "sim": 28917669,
+     "where": "-"
+    },
+    {
+     "i": 2087,
+     "sim": 28942177,
+     "where": "-"
+    },
+    {
+     "i": 2088,
+     "sim": 28942193,
+     "where": "-"
+    },
+    {
+     "i": 2089,
+     "sim": 28942211,
+     "unit": 1074,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.007
+    },
+    {
+     "i": 2090,
+     "sim": 28942228,
+     "unit": 1074,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.033
+    },
+    {
+     "i": 2115,
+     "sim": 28942642,
+     "unit": 1074,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.72
+    },
+    {
+     "i": 2116,
+     "sim": 28942659,
+     "unit": 1074,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.746
+    },
+    {
+     "i": 2117,
+     "sim": 28942675,
+     "unit": 1074,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.773
+    },
+    {
+     "i": 2118,
+     "sim": 28942691,
+     "unit": 1074,
+     "where": "hands",
+     "hand": "near",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.796
+    }
+   ],
+   "pass": true
+  },
+  {
+   "state": "B",
+   "station": "magneto.B.s14",
+   "worker": "w14",
+   "camera": "far",
+   "samples": 2287,
+   "framesSpanned": 2287,
+   "transitions": {
+    "rack>-": 2,
+    "->line": 2,
+    "line>hands": 2,
+    "hands>rack": 2
+   },
+   "picks": 2,
+   "places": 2,
+   "handDrawnAs": [
+    "far"
+   ],
+   "badFrames": 0,
+   "firstBad": [],
+   "edges": [
+    {
+     "i": 20,
+     "sim": 28945221,
+     "unit": 1074,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 4.982
+    },
+    {
+     "i": 21,
+     "sim": 28945239,
+     "unit": 1074,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 5
+    },
+    {
+     "i": 22,
+     "sim": 28945254,
+     "where": "-"
+    },
+    {
+     "i": 23,
+     "sim": 28945273,
+     "where": "-"
+    },
+    {
+     "i": 1050,
+     "sim": 28965632,
+     "where": "-"
+    },
+    {
+     "i": 1051,
+     "sim": 28965670,
+     "where": "-"
+    },
+    {
+     "i": 1052,
+     "sim": 28965712,
+     "unit": 1075,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.041
+    },
+    {
+     "i": 1053,
+     "sim": 28965740,
+     "unit": 1075,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.11
+    },
+    {
+     "i": 1063,
+     "sim": 28966128,
+     "unit": 1075,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.684
+    },
+    {
+     "i": 1064,
+     "sim": 28966150,
+     "unit": 1075,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.749
+    },
+    {
+     "i": 1065,
+     "sim": 28966191,
+     "unit": 1075,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.838
+    },
+    {
+     "i": 1066,
+     "sim": 28966247,
+     "unit": 1075,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.876
+    },
+    {
+     "i": 1182,
+     "sim": 28968309,
+     "unit": 1075,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 4.12
+    },
+    {
+     "i": 1183,
+     "sim": 28968325,
+     "unit": 1075,
+     "where": "hands",
+     "hand": "far",
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 4.146
+    },
+    {
+     "i": 1184,
+     "sim": 28968341,
+     "unit": 1075,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 4.173
+    },
+    {
+     "i": 1185,
+     "sim": 28968360,
+     "unit": 1075,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 4.198
+    },
+    {
+     "i": 1214,
+     "sim": 28968844,
+     "unit": 1075,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 4.966
+    },
+    {
+     "i": 1215,
+     "sim": 28968861,
+     "unit": 1075,
+     "where": "rack",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 4.994
+    },
+    {
+     "i": 1216,
+     "sim": 28968878,
+     "where": "-"
+    },
+    {
+     "i": 1217,
+     "sim": 28968894,
+     "where": "-"
+    },
+    {
+     "i": 2129,
+     "sim": 28990308,
+     "where": "-"
+    },
+    {
+     "i": 2130,
+     "sim": 28990325,
+     "where": "-"
+    },
+    {
+     "i": 2131,
+     "sim": 28990341,
+     "unit": 1076,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.015
+    },
+    {
+     "i": 2132,
+     "sim": 28990358,
+     "unit": 1076,
+     "where": "line",
+     "hand": null,
+     "drawn": 1,
+     "clip": "place.heavy_part.unload.h35",
+     "t": 0.041
+    }
+   ],
+   "pass": true
+  }
+ ]
+}

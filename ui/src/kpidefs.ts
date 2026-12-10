@@ -89,6 +89,29 @@ export function longWindowLabel(r: KpiReport | null | undefined, originMs = 0): 
   return `last ${((r.windowMs[1] - r.windowMs[0]) / 3600000).toFixed(0)} h`;
 }
 
+/**
+ * Shortest KPI window the panel shows figures for (simulated ms). Below it a column reads
+ * "measuring…" with the simulated time left, never n/a or a 0 /h made of a few seconds (ui_state §5,
+ * v0.3). A display rule only: the sim's report and the panel's data attributes are unchanged.
+ */
+export const MIN_SHOWN_WINDOW_MS = 60000;
+
+/**
+ * Simulated ms left before a column with this report shows figures: 0 when it shows them now.
+ * `startMs` is where the column's window begins (the run's origin for the long column).
+ */
+export function measuringLeftMs(r: KpiReport | null | undefined, startMs: number, simMs: number): number {
+  const begin = r ? r.windowMs[0] : startMs;
+  const end = r ? Math.max(r.windowMs[1], simMs) : simMs;
+  return Math.max(0, begin + MIN_SHOWN_WINDOW_MS - end);
+}
+
+/** "m:ss" of a simulated duration (the measuring note). */
+export function mmss(ms: number): string {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
 export const UTILISATION_DEF =
   "Utilisation per station: share of the assigned worker-time spent working in the window (sim KpiReport.stations). Blocked: finished but the unit cannot move on. Starved: nothing to work on. The bar colour is the heatmap scale.";
 

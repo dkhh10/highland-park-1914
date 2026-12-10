@@ -370,6 +370,12 @@ export interface CrowdStats {
   variants: Record<string, number>;
   gaps: string[];
   loadLog: { body: string; ms: number; bytes: number }[];
+  /**
+   * Carried units (D021) as drawn this frame, per worker in `carry`: "near" (in a near man's hand),
+   * "far" (far tool instance at the prop joint), "none" (not drawn: proxy man, capacity, clip not
+   * holding it). The world counts each carried unit's draws from this (sceneInfo.carried).
+   */
+  carryDrawn: Record<string, "near" | "far" | "none">;
 }
 
 export class Crowd {
@@ -386,7 +392,7 @@ export class Crowd {
   private toolErrors: string[] = [];
   /** Workers drawn as proxies this frame (their body is not loaded yet, or failed). */
   proxyIds: string[] = [];
-  stats: CrowdStats = { nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], loadLog: [] };
+  stats: CrowdStats = { nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], loadLog: [], carryDrawn: {} };
   maxNear = 24;
   nearDistM = 12;
   /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
@@ -764,7 +770,7 @@ export class Crowd {
    */
   update(list: CrowdWorker[], T: number, mode: "clip" | "pooled" | "pose", wallS: number, camera: THREE.Camera): void {
     const nearTris: number[] = [];
-    const st: CrowdStats = { ...this.stats, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
+    const st: CrowdStats = { ...this.stats, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], carryDrawn: {}, bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
     this.proxyIds = [];
     this.newNearThisFrame = 0;
     for (const b of Object.values(this.bodies)) {
@@ -782,6 +788,7 @@ export class Crowd {
       const look = this.lookOf(x.w.id);
       const body = this.bodies[x.fixed?.body ?? look.body];
       if (!body?.ready) {
+        if (this.carry.has(x.w.id)) st.carryDrawn[x.w.id] = "none";
         if (x.fixed) st.backgroundPending++;
         else this.proxyIds.push(x.w.id);
         continue;
@@ -811,6 +818,7 @@ export class Crowd {
       // while the clip holds it; any other prop through propAssetFor.
       const isCarry = choice.prop === "unit";
       const propAsset = !choice.propShown || !choice.prop ? null : isCarry ? this.carry.get(x.w.id) ?? null : this.propAssetFor(choice.prop, choice.clip);
+      if (this.carry.has(x.w.id)) st.carryDrawn[x.w.id] = "none";
       // Near man: from the pool, or a new clone within this frame's allowance (else far this frame).
       // D021 / men audit finding 3: background men take the near rig under the same rule as the
       // simulated men (nearest first, within nearDistM, at most maxNear in all), so a man 1 m from
@@ -850,6 +858,7 @@ export class Crowd {
           man.mixer.update(0);
         }
         this.setNearProp(man, propAsset, choice.toolPart);
+        if (isCarry && propAsset && man.propHolder.children.length > 0) st.carryDrawn[x.w.id] = "near";
         st.near++;
         continue;
       }
@@ -867,6 +876,7 @@ export class Crowd {
           this.propMatrix(body, r.a, r.b, r.bl, this.mtmp2).premultiply(this.mtmp);
           const k = t.count++;
           for (let p = 0; p < t.far.length; p++) t.far[p].setMatrixAt(k, this.mtmp3.multiplyMatrices(this.mtmp2, t.pieces[p].local));
+          if (isCarry) st.carryDrawn[x.w.id] = "far";
         }
       }
     }
@@ -898,8 +908,20 @@ export class Crowd {
     man.propHolder.clear();
     prof.add("new.nearProp", 1);
     if (!propAsset) return;
+    // Loaded already (every carried unit: world.ts waits for carryReady): built in this frame, so
+    // the hand is never empty for the frame of the pick (defect pass 2026-12-10, item 3). Else
+    // when the asset arrives.
+    const loaded = this.tools[propAsset]?.asset;
+    if (loaded) return this.fillNearProp(man, loaded, propAsset, toolPart);
     void loadAsset(propAsset, this.toolErrors).then((a) => {
       if (!a || man.propId !== key) return;
+      this.fillNearProp(man, a, propAsset, toolPart);
+    });
+  }
+
+  private fillNearProp(man: NearMan, a: LoadedAsset, propAsset: string, toolPart: string | null): void {
+    {
+      man.propHolder.clear();
       // A brace carries several bits as child parts: show the one the operation names (anim_map toolPart).
       const bits = a.lods[0]?.map((p) => p.part).filter((p) => p !== gltfName(propAsset)) ?? [];
       const wanted = toolPart ? gltfName(`${propAsset}/${toolPart}`) : null;
@@ -911,7 +933,7 @@ export class Crowd {
         m.castShadow = true;
         man.propHolder.add(m);
       }
-    });
+    }
   }
 
   /** Every clip the binding chose this frame per worker (for tests and the QA gap list). */

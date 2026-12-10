@@ -1,0 +1,130 @@
+{
+ "builds": [
+  {
+   "clearMs": 0,
+   "buildMs": 12
+  }
+ ],
+ "warm": {
+  "frames": 243,
+  "objects": 467,
+  "ms": 5052,
+  "maxRenderMs": 97,
+  "queued": 0
+ },
+ "tail": [
+  {
+   "t": 286,
+   "sim": 0,
+   "object": "crowd.heads#40 cap 64",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "crowd key 0,1,"
+  },
+  {
+   "t": 311,
+   "sim": 0,
+   "object": "crowd.heads#40 cap 64",
+   "material": "MeshStandardNodeMaterial:",
+   "parent": "crowd key 2,3,"
+  },
+  {
+   "t": 326,
+   "sim": 0,
+   "object": "dbg.worker_state#42 cap 64",
+   "material": "MeshBasicNodeMaterial:",
+   "parent": "dbg key 4,5,"
+  },
+  {
+   "t": 339,
+   "sim": 0,
+   "object": "crowd.contact_shadow#43 cap 64",
+   "material": "MeshBasicNodeMaterial:",
+   "parent": "crowd key 6,7,"
+  },
+  {
+   "t": 342,
+   "sim": 0,
+   "object": "Render Pipeline#34",
+   "material": "NodeMaterial:RenderPipeline",
+   "parent": " key 8,9,"
+  },
+  {
+   "t": 348,
+   "sim": 0,
+   "object": "#35",
+   "material": "MeshBasicNodeMaterial:",
+   "parent": " key 10,11,"
+  },
+  {
+   "t": 641,
+   "sim": 14400000,
+   "object": "flow.stock.prop.bin.trough.short@lod0|propbintroughshortfill_lod0_1#626 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.parts_bulk",
+   "parent": "flow key 17,20,"
+  },
+  {
+   "t": 680,
+   "sim": 14400000,
+   "object": "flow.stock.prop.bin.trough.short@lod1|propbintroughshortfill_lod1_2#629 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.brass",
+   "parent": "flow key 17,21,"
+  },
+  {
+   "t": 1010,
+   "sim": 28800000,
+   "object": "crowd.contact_shadow#1380 cap 128",
+   "material": "MeshBasicNodeMaterial:",
+   "parent": "crowd key 27,28,"
+  }
+ ],
+ "nodes": [
+  {
+   "t": 3152,
+   "ms": 8.7,
+   "object": "machmagnetoline_btailsprocket_lod0_1#615",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron"
+  },
+  {
+   "t": 3172,
+   "ms": 7.6,
+   "object": "machmagnetoline_btailsprocket_lod0_2#616",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined"
+  },
+  {
+   "t": 3187,
+   "ms": 8.4,
+   "object": "machmagnetoline_btail_lod0_1#617",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron_painted"
+  },
+  {
+   "t": 3202,
+   "ms": 7.5,
+   "object": "machmagnetoline_btail_lod0_2#618",
+   "material": "MeshStandardNodeMaterial:mat.steel_rolled"
+  },
+  {
+   "t": 3219,
+   "ms": 8.3,
+   "object": "machmagnetoline_bdrivesprocket_lod0_1#620",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron"
+  },
+  {
+   "t": 3237,
+   "ms": 8.2,
+   "object": "machmagnetoline_bdriveworm_lod0_1#622",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined"
+  },
+  {
+   "t": 3252,
+   "ms": 7.6,
+   "object": "machmagnetoline_bdrive_lod0_1#624",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron_painted"
+  },
+  {
+   "t": 3269,
+   "ms": 8.3,
+   "object": "machmagnetoline_bdrive_lod0_2#625",
+   "material": "MeshStandardNodeMaterial:mat.steel_rolled"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Interface: UI state and controls (`ui/`)
 
-Status: v0.2 (2026-12-10: warm start, `t0`, `U`, `ui=0`, inspector `why`, D021). v0.1 (2026-12-09).
+Status: v0.3 (2026-12-10, frontend defect pass: KPI windows at the origin, `__hp.scene()` carry and side fields, warm-up never shows hidden content). v0.2 (2026-12-10: warm start, `t0`, `U`, `ui=0`, inspector `why`, D021). v0.1 (2026-12-09).
 Owner: chief architect. Change it only through the lead.
 Consumers: frontend, world, QA critic (check 5 script), sim worker client.
 
@@ -117,6 +117,21 @@ A change made through the what-if controls must be visible in the panel within 2
 simulated minutes (check 5): the panel uses a short rolling window (default 10 simulated
 minutes) next to the since-start figures.
 
+v0.3 (frontend defect pass, 2026-12-10): the panel never shows n/a because no time has
+elapsed since the origin (load, reset, state switch).
+- The rolling column (`kpi.window`) is the last `windowMin` simulated minutes of the run,
+  `[max(0, now - windowMin), now]`. While the run is less than `windowMin` past its origin it
+  reaches back into the warm-up shift (the same run and seed); at a warm origin it is the
+  warm-up's last window. Its header then reads "last 10 min (with warm-up)". The driver sends
+  it at the origin too (`kpi.report` is still null there).
+- The long column ("since warm-up" / "since start", `kpi.report`) still starts at the origin
+  (§4a; the scorer excludes the warm-up).
+- A column whose window holds less than one simulated minute (`MIN_SHOWN_WINDOW_MS`,
+  `ui/src/kpidefs.ts`) reads "measuring… m:ss", with the simulated time until it shows figures.
+  This is a display rule only: the data attributes (`data-window`, `data-total`) still carry the
+  sim's values whenever a report exists. Test ids: `kpi-window-head` and `kpi-total-head`, with
+  `data-measuring` = simulated ms left (empty when figures are shown).
+
 ## 6. Controls
 
 - Walk: pointer lock, WASD and arrows, shift to run, collision with floors, walls,
@@ -139,6 +154,22 @@ minutes) next to the since-start figures.
   `stateHash()`. It never bypasses the store: `pick` and `teleport` dispatch the same
   actions as the controls.
 - The page reports console errors and long frames (> 100 ms) through `__hp.health()`.
+- v0.3 additions to `__hp.scene()` (World.sceneInfo, read-only, for frontend checks):
+  `carried[]` gains `hand` ("near", "far", "none" or null: how the crowd drew the unit in the
+  man's hand this frame) and `drawn` (times the carried unit is drawn this frame: on the stock,
+  line or rack, plus in the hand; 1 expected); `crowd.carryDrawn` (worker id to "near", "far" or
+  "none"); `placements[]` gains `side` (station side sign, +1 along the transport's side vector),
+  `lateral` (m from the line centre), `xz` (root position) and `yaw` (as drawn); `stocks.troughs[]`
+  gains `xz` (prop position).
+- v0.3: the load-time warm-up (World.drawWarm) never changes the visibility of anything a caller
+  hid and never presents hidden content: a warm-up object whose chain is hidden is drawn for one
+  frame from a draw-only root 10 km below the floor at scale 1e-6; one in place is drawn with
+  culling off. `npm run check:warm-hidden` (`tools/fe_checks/warm_hidden.ts`) hides every root during
+  the streaming stage and compares the presented canvas with the reference.
+- Frontend checks outside the scorer (`tools/fe_checks/`, not scored; outside `ui/` because they use the scorer's browser harness and the leakage scan forbids `scorer/` imports under `ui/`): `warm_hidden.ts`,
+  `carry_edges.ts` (carried unit drawn once per frame at the four end stations, near and far),
+  `sides.ts` (State B men on both sides: facing, side, pick, station selection, renders) and
+  `long_frames.ts` (diagnosis of long frames: profile rows, pipelines and node builds, trace).
 
 ## 8. URL
 

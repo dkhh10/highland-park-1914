@@ -1,6 +1,6 @@
 import { S, live } from "../store";
 import { ctx } from "../context";
-import { KPI_DEFS, UTILISATION_DEF, bottleneckLabel, fmt, longWindowLabel } from "../kpidefs";
+import { KPI_DEFS, UTILISATION_DEF, bottleneckLabel, fmt, longWindowLabel, measuringLeftMs, mmss } from "../kpidefs";
 import { heatCss } from "./heat";
 
 export function KpiPanel() {
@@ -18,19 +18,31 @@ export function KpiPanel() {
   const removed = (src?.stations ?? []).filter((s) => !s.active && !live0.some((x) => x.id === s.id)).map((s) => ({ id: s.id, label: "×", active: false }));
   const order = [...live0, ...removed];
   const origin = S.time.value.start.originMs;
+  const simMs = S.time.value.simMs;
+  // A column shows figures once its window holds a minute of simulated time (MIN_SHOWN_WINDOW_MS);
+  // before that it says "measuring…" and how long, instead of n/a (after load, reset, state switch).
+  const wLeft = measuringLeftMs(w, Math.max(0, simMs - k.windowMin * 60000), simMs);
+  const rLeft = measuringLeftMs(r, origin, simMs);
+  const wShow = !!w && wLeft === 0;
+  const rShow = !!r && rLeft === 0;
+  const wLabel = w && w.windowMs[0] < origin ? `last ${k.windowMin} min (with warm-up)` : `last ${k.windowMin} min`;
+  const measuring = (left: number) => `measuring… ${mmss(left)}`;
   const hist = k.history;
   const maxH = Math.max(1, ...hist.map((h) => h.perHour));
   return (
     <section class="panel kpi" data-testid="kpi-panel" aria-label="Key performance indicators">
       <h2>
-        KPIs <span class="muted">simulated, {r ? `t = ${(r.windowMs[1] / 60000).toFixed(1)} min` : "waiting for the sim"}</span>
+        KPIs <span class="muted">simulated, {r ?? w ? `t = ${(((r ?? w)!.windowMs[1]) / 60000).toFixed(1)} min` : `measuring, first figures in ${mmss(Math.max(wLeft, 0))} simulated`}</span>
       </h2>
       <table>
         <thead>
           <tr>
             <th></th>
-            <th title={`Rolling window of the last ${k.windowMin} simulated minutes`}>last {k.windowMin} min</th>
-            <th title={`Window from ${origin > 0 ? "the end of the warm-up shift (excluded, as in the scorer; D006, D021)" : "t = 0"} to now; on long runs the sim keeps the last 3 h of KPI history (logRetainMs), and the column covers that`}>{longWindowLabel(r, origin)}</th>
+            <th data-testid="kpi-window-head" data-measuring={wShow ? "" : String(wLeft)} title={`Rolling window of the last ${k.windowMin} simulated minutes; while the run is less than ${k.windowMin} min past its origin it reaches back into the warm-up shift (the same run, same seed)`}>{wLabel}</th>
+            <th data-testid="kpi-total-head" data-measuring={rShow ? "" : String(rLeft)} title={`Window from ${origin > 0 ? "the end of the warm-up shift (excluded, as in the scorer; D006, D021)" : "t = 0"} to now; on long runs the sim keeps the last 3 h of KPI history (logRetainMs), and the column covers that. Figures show once the window holds one simulated minute.`}>
+              {longWindowLabel(r, origin)}
+              {!rShow && <span class="muted measuring"> (first figures in {mmss(rLeft)} simulated)</span>}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -45,8 +57,8 @@ export function KpiPanel() {
                     <span class="tip" role="tooltip">{d.definition}</span>
                   </span>
                 </th>
-                <td class="num">{fmt(wv, d.digits)} {wv !== null && d.unit}</td>
-                <td class="num">{fmt(rv, d.digits)} {rv !== null && d.unit}</td>
+                <td class="num">{wShow ? <>{fmt(wv, d.digits)} {wv !== null && d.unit}</> : <span class="muted">{measuring(wLeft)}</span>}</td>
+                <td class="num">{rShow ? <>{fmt(rv, d.digits)} {rv !== null && d.unit}</> : <span class="muted">{measuring(rLeft)}</span>}</td>
               </tr>
             );
           })}
@@ -90,7 +102,7 @@ export function KpiPanel() {
         <details class="stocks" data-testid="kpi-stocks">
           <summary>
             <span class="def" tabIndex={0}>
-              Line-side stocks ({src!.stocks.length}, {w ? `last ${k.windowMin} min` : longWindowLabel(r, origin)})
+              Line-side stocks ({src!.stocks.length}, {w ? wLabel : longWindowLabel(r, origin)})
               <span class="tip" role="tooltip">Every parts buffer from the sim (KpiReport.stocks): level now / capacity, mean level, share of the time empty, and worker-minutes waiting for it. Click a row to inspect the buffer.</span>
             </span>
           </summary>
@@ -127,7 +139,7 @@ export function KpiPanel() {
       )}
       <h3>
         <span class="def" tabIndex={0}>
-          Per station: {metric} ({w ? `last ${k.windowMin} min` : longWindowLabel(r, origin)})
+          Per station: {metric} ({w ? wLabel : longWindowLabel(r, origin)})
           <span class="tip" role="tooltip">{UTILISATION_DEF}</span>
         </span>
       </h3>

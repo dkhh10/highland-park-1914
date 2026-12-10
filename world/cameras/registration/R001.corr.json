@@ -1,7 +1,7 @@
 {
  "camera": "R001",
  "date": "2026-12-10",
- "author": "historian camera pass 2 (Opus 5.5)",
+ "author": "historian camera pass 3 (Opus 5.5): wheel outlines dropped after D023",
  "plate": {
   "file": "docs/reference/photos/NARA_1633486_magneto-line-1913.jpg",
   "crop": [
@@ -14,18 +14,31 @@
  },
  "frame": "plant frame, feet: X east, Y north, Z up; pixels are full-scan pixels (u right, v down)",
  "init": {
-  "X": 530,
-  "Y": 147.5,
-  "Z": 4.2,
-  "yaw": 31,
-  "pitch": -8.8,
+  "X": 528.3,
+  "Y": 147.4,
+  "Z": 4.1,
+  "yaw": 25.5,
+  "pitch": -7.0,
   "roll": 0,
-  "f": 4920,
-  "fwX": 534.917,
-  "fwR": 0.6667
+  "f": 5300,
+  "fwX": 534.917
  },
  "variants": {
   "operative": {
+   "free": [
+    "X",
+    "Y",
+    "Z",
+    "yaw",
+    "pitch"
+   ],
+   "fixed": {
+    "roll": 0,
+    "f": 5310
+   },
+   "note": "what the runtime renders: roll 0, principal point centred, f fixed at 5310 px (hfov 40.5, the pass-2 value). Without the wheel outline no fitted feature determines f (variant f_free: sigma infinite, optimum at hfov 19.7 with rms 19.30 against 19.43 here); a true-size 14.63 in rim fitted as information gives hfov 40.0 (variant wheel14_63_info). X is set by wheel_station_along alone; every other fitted feature is an E-W line or a direction."
+  },
+  "f_free": {
    "free": [
     "X",
     "Y",
@@ -37,10 +50,7 @@
    "fixed": {
     "roll": 0
    },
-   "checkOnly": [
-    "verticals"
-   ],
-   "note": "what the runtime can render: roll 0, principal point centred; verticals reported as a check"
+   "note": "f free: shows that the wheel-free features leave f undetermined"
   },
   "roll_free": {
    "free": [
@@ -49,49 +59,57 @@
     "Z",
     "yaw",
     "pitch",
-    "roll",
-    "f"
-   ],
-   "note": "roll free, verticals fitted, principal point centred"
-  },
-  "shift": {
-   "free": [
-    "X",
-    "Y",
-    "Z",
-    "yaw",
-    "pitch",
-    "roll",
-    "cy"
+    "roll"
    ],
    "fixed": {
-    "f": 4920
+    "f": 5310
    },
-   "note": "crop / lens-shift test at the operative f: roll and the vertical principal point free (cx centred)"
+   "note": "roll free at the operative f"
   },
-  "diameter_free": {
+  "no_heads": {
    "free": [
     "X",
     "Y",
     "Z",
     "yaw",
-    "pitch",
-    "fwR"
+    "pitch"
    ],
    "fixed": {
     "roll": 0,
-    "f": 4920
+    "f": 5310
    },
-   "checkOnly": [
-    "verticals"
-   ],
-   "fit": [
-    "flywheel_rim_free_r"
-   ],
    "exclude": [
-    "flywheel_rim_16in"
+    "far_row_heads"
    ],
-   "note": "flywheel radius free at the operative f (D013): scale from the 27 in rail (rim height) only"
+   "note": "without the head-height prior: rigid features only"
+  },
+  "hfov35": {
+   "free": [
+    "X",
+    "Y",
+    "Z",
+    "yaw",
+    "pitch"
+   ],
+   "fixed": {
+    "roll": 0,
+    "f": 6211
+   },
+   "note": "sensitivity: f fixed"
+  },
+  "hfov45": {
+   "free": [
+    "X",
+    "Y",
+    "Z",
+    "yaw",
+    "pitch"
+   ],
+   "fixed": {
+    "roll": 0,
+    "f": 4727
+   },
+   "note": "sensitivity: f fixed"
   },
   "hfov51": {
    "free": [
@@ -103,12 +121,40 @@
    ],
    "fixed": {
     "roll": 0,
-    "f": 4100
+    "f": 4107
    },
-   "checkOnly": [
-    "verticals"
+   "note": "sensitivity: f fixed"
+  },
+  "hfov57": {
+   "free": [
+    "X",
+    "Y",
+    "Z",
+    "yaw",
+    "pitch"
    ],
-   "note": "sensitivity: f fixed at 4100 px (hfov 51), the best rim fit in a grid search before the wheel station was fixed"
+   "fixed": {
+    "roll": 0,
+    "f": 3600
+   },
+   "note": "sensitivity: f fixed"
+  },
+  "wheel14_63_info": {
+   "free": [
+    "X",
+    "Y",
+    "Z",
+    "yaw",
+    "pitch",
+    "f"
+   ],
+   "fixed": {
+    "roll": 0
+   },
+   "fit": [
+    "check_rim_14_63in"
+   ],
+   "note": "INFORMATION ONLY, not operative: the 14.63 in rim outline fitted as well, to show which focal length a true-size wheel implies"
   }
  },
  "observations": [
@@ -265,6 +311,130 @@
    "src": "plate: L12 (vertical member, top centre-left), L35 and L56 (lamp drop cords), L29 (drop cord, top right), left edge of pipe leg A (u 3028, v 2300-2510, read on a 1:1 zoom). World: vertical (cords hang plumb; leg is a vertical pipe, build_magneto.py slide_a_section)"
   },
   {
+   "id": "rail_top_band",
+   "type": "line",
+   "world": [
+    [
+     500,
+     150.917,
+     2.25
+    ],
+    [
+     600,
+     150.917,
+     2.25
+    ]
+   ],
+   "sigma": 3,
+   "px": [
+    [
+     300,
+     2651.5
+    ],
+    [
+     600,
+     2515.8
+    ],
+    [
+     800,
+     2425.8
+    ],
+    [
+     1000,
+     2340.0
+    ],
+    [
+     1200,
+     2246.8
+    ],
+    [
+     1900,
+     1930.2
+    ],
+    [
+     2100,
+     1838.0
+    ],
+    [
+     2300,
+     1748.2
+    ],
+    [
+     2600,
+     1615.5
+    ]
+   ],
+   "src": "plate: centre of the bright narrow band the wheels rest on, read from luminance profiles at 9 columns (half-maximum edges, +-1.5 px), u 300-2600; continuous under and beyond every wheel, so it is the near rail's top, not a wheel. World: rail top 27 in (magneto.A.line.height, S001 p.111 leaf 134, medium) on the near rail; Y 150.917 = 7 in south of the axis (centre of the modelled 6-8 in top flange, build_magneto.py A_RAIL_Y0/Y1, estimate; +-1 in). Independent of the flywheel and of the station spacing."
+  },
+  {
+   "id": "far_row_heads",
+   "type": "line",
+   "world": [
+    [
+     500,
+     152.8,
+     4.55
+    ],
+    [
+     600,
+     152.8,
+     4.55
+    ]
+   ],
+   "sigma": 60,
+   "px": [
+    [
+     2430,
+     660
+    ],
+    [
+     2590,
+     650
+    ],
+    [
+     2990,
+     640
+    ],
+    [
+     3080,
+     580
+    ],
+    [
+     3180,
+     610
+    ],
+    [
+     3260,
+     620
+    ]
+   ],
+   "src": "weak prior: head centres of far-row men M2, M3, M5, M6, M7, M8 (magneto_layout_evidence.md sec.1.1; M1 leaning across and M4 bent excluded) on an E-W line at the head height of men stooping over a 27 in rail, Z 4.55 ft (4.4-4.7 ft, the R108 back-projection) in the head plane Y 152.8 (standOff 1.5 ft, leaning); sigma 60 px (about +-0.3 ft at 20-30 ft). Does not depend on the flywheel or on the along-line spacing."
+  },
+  {
+   "id": "wheel_station_along",
+   "type": "line",
+   "world": [
+    [
+     534.917,
+     151.5,
+     0
+    ],
+    [
+     534.917,
+     151.5,
+     4
+    ]
+   ],
+   "sigma": 40,
+   "px": [
+    [
+     1348,
+     1965
+    ]
+   ],
+   "src": "along-line anchor only: centre of the bare wheel's rim-top ellipse (midpoint of its left and right tips u 888 and 1808; v midway between far and near rim edges) on a vertical line at station magneto.A.st01 (X 530 + 4 ft + 0.5 x 22 in, magneto_A.json, estimates). Uses the wheel's position, not its outline or size. Every other fitted feature is an E-W line or a direction, so this observation alone sets camera X and moves nothing else."
+  },
+  {
    "id": "floor_flange_A",
    "type": "line",
    "world": [
@@ -313,142 +483,6 @@
     ]
    ],
    "src": "check: centre of a second floor flange (1:1 zoom, crop 3300-3916 x 1550-2200), against the same model south leg line"
-  },
-  {
-   "id": "flywheel_rim_16in",
-   "type": "hcircle",
-   "centre": [
-    "fwX",
-    151.5,
-    2.396
-   ],
-   "r": 0.6667,
-   "sigma": 15,
-   "px": [
-    [
-     888,
-     2025
-    ],
-    [
-     970,
-     1938
-    ],
-    [
-     1070,
-     1902
-    ],
-    [
-     1170,
-     1875
-    ],
-    [
-     1340,
-     1840
-    ],
-    [
-     1640,
-     1855
-    ],
-    [
-     1740,
-     1895
-    ],
-    [
-     1790,
-     1930
-    ],
-    [
-     1808,
-     1970
-    ],
-    [
-     1170,
-     2085
-    ]
-   ],
-   "src": "plate: outline of the bare flywheel's rim top (left and right tips, seven far-edge points, one near-edge point; read on 1.9x zooms, +-5 px reading, sigma 15 px because no circle fits all ten better than 13 px rms at any focal length tried (grid search 46-57 deg)). World: flywheel on the line axis, rim top = rail 27 in (magneto.A.line.height, S001 p.111, medium) + rim thickness 1.75 in (magneto.A.flywheel.rim_thickness, S107 low); diameter 16 in (magneto.A.flywheel.diameter, S135 low; D013 keeps 18 in as sensitivity)"
-  },
-  {
-   "id": "flywheel_rim_free_r",
-   "type": "hcircle",
-   "centre": [
-    "fwX",
-    151.5,
-    2.396
-   ],
-   "r": "fwR",
-   "sigma": 15,
-   "check": true,
-   "px": [
-    [
-     888,
-     2025
-    ],
-    [
-     970,
-     1938
-    ],
-    [
-     1070,
-     1902
-    ],
-    [
-     1170,
-     1875
-    ],
-    [
-     1340,
-     1840
-    ],
-    [
-     1640,
-     1855
-    ],
-    [
-     1740,
-     1895
-    ],
-    [
-     1790,
-     1930
-    ],
-    [
-     1808,
-     1970
-    ],
-    [
-     1170,
-     2085
-    ]
-   ],
-   "src": "same outline with the radius free (variant diameter_free)"
-  },
-  {
-   "id": "flywheel_bottom_near",
-   "type": "hcircle",
-   "centre": [
-    "fwX",
-    151.5,
-    2.25
-   ],
-   "r": 0.6667,
-   "sigma": 15,
-   "check": false,
-   "px": [
-    [
-     1020,
-     2110
-    ],
-    [
-     1170,
-     2138
-    ],
-    [
-     1350,
-     2150
-    ]
-   ],
-   "src": "lower outline of the bare flywheel side band (bottom face on the rails, Z 2.25 = 27 in rail, magneto.A.line.height S001 p.111 medium), 1.9x zoom"
   },
   {
    "id": "edge_L6",
@@ -517,6 +551,61 @@
    "src": "check: edge L0 (about 2.9 in below the wheel bottom) against the edge pipe top (A_EDGE_Y 9.4 in, centre 23.8 in, OD 1.66 in)"
   },
   {
+   "id": "check_rim_14_63in",
+   "type": "hcircle",
+   "centre": [
+    "fwX",
+    151.5,
+    2.338
+   ],
+   "r": 0.6096,
+   "sigma": 15,
+   "px": [
+    [
+     888,
+     2025
+    ],
+    [
+     970,
+     1938
+    ],
+    [
+     1070,
+     1902
+    ],
+    [
+     1170,
+     1875
+    ],
+    [
+     1340,
+     1840
+    ],
+    [
+     1640,
+     1855
+    ],
+    [
+     1740,
+     1895
+    ],
+    [
+     1790,
+     1930
+    ],
+    [
+     1808,
+     1970
+    ],
+    [
+     1170,
+     2085
+    ]
+   ],
+   "src": "check only (not fitted): the same ten outline points against a 14.63 in rim (magneto.A.flywheel.diameter, S311 drawing, D023) with its top at the 27 in rail + 1.06 in rim (S311 section, 1.057/1.067 finish); shows whether the wheel-free pose agrees with a true-size wheel",
+   "check": true
+  },
+  {
    "id": "predict_model",
    "type": "predict",
    "world": [
@@ -554,10 +643,25 @@
      546,
      150.917,
      0.04
+    ],
+    [
+     582.25,
+     161.5,
+     10
+    ],
+    [
+     542.55,
+     161.5,
+     0
+    ],
+    [
+     562.4,
+     161.5,
+     0
     ]
    ],
-   "src": "model line west end (rail top outer edge X 530), column caps (542.55 and 562.4, 161.5) at the 10 ft girder underside, south leg flanges at the 4 ft bays X 534-546 (build_magneto.py A_BAY 48 in, estimate)"
+   "src": "model line west end (rail top outer edge X 530), column caps (542.55 and 562.4, 161.5) at the 10 ft girder underside, south leg flanges at the 4 ft bays X 534-546 (build_magneto.py A_BAY 48 in, estimate); plus column (582.25, 161.5) cap and the bases of the first two columns"
   }
  ],
- "fwXNote": "the bare flywheel is taken to sit at station magneto.A.st01 (X 530 + 4 ft + 0.5 x 22 in = 534.917; magneto_A.json stations, estimates): it is the nearest wheel, in front of the first man (knitted cap), which fixes the camera along the line; without this X is undetermined (it trades 1:1 with the wheel position)"
+ "droppedPass3": "flywheel_rim_16in (10 points), flywheel_rim_free_r (10, check), flywheel_bottom_near (3): outlines of a 16 in wheel, dropped after D023 (diameter 14.63 in) while the line is rebuilt; verticals moved from check to fit; added rail_top_band (9), far_row_heads (6, weak prior), wheel_station_along (1, along-line anchor), check_rim_14_63in (10, check only)"
 }

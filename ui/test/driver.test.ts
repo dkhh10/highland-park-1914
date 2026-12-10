@@ -182,6 +182,29 @@ describe("SimDriver: warm start (D021)", () => {
     expect(d.warmup.mode).toBe("cold");
   });
 
+  it("at the origin of a warm run (load and reset) the rolling KPI window is the warm-up's last window, the long one waits", async () => {
+    const got: { report: unknown; window: { windowMs: [number, number]; throughput: { units: number } } | null }[] = [];
+    const d = new SimDriver(new SimClient(loopbackWorker()), { ...quiet, onKpis: (report, window) => void got.push({ report, window: window as never }) });
+    await d.load("magneto_B", 1, { start: "warm" });
+    const warm = warmupMs(shift("magneto_B"));
+    const refresh = () => (d as unknown as { refreshKpis(): Promise<void> }).refreshKpis();
+    await refresh();
+    const atLoad = got.at(-1)!;
+    expect(atLoad.report).toBeNull();
+    expect(atLoad.window?.windowMs).toEqual([warm - 10 * MIN, warm]);
+    expect(atLoad.window!.throughput.units).toBeGreaterThan(0);
+    await d.stepBy(30 * 1000);
+    await refresh();
+    expect(got.at(-1)!.report).not.toBeNull();
+    expect(got.at(-1)!.window?.windowMs).toEqual([warm + 30000 - 10 * MIN, warm + 30000]);
+    await d.reset();
+    await refresh();
+    const atReset = got.at(-1)!;
+    expect(atReset.report).toBeNull();
+    // Same figures as at load: the restored warm snapshot keeps the warm-up's KPI history.
+    expect(atReset.window).toEqual(atLoad.window);
+  }, 120000);
+
   it("the cold reset target equals a fresh cold load, warm-up computed on demand", async () => {
     const d = new SimDriver(new SimClient(loopbackWorker()), quiet);
     await d.load("magneto_B", 1);

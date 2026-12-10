@@ -1,0 +1,3271 @@
+{
+ "diag": "long_frames",
+ "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+ "backend": "webgl2",
+ "tier": "medium",
+ "viewport": "2560x1440",
+ "speed": 60,
+ "seconds": 12,
+ "measureStartT": 4809,
+ "timing": {
+  "navToReadyMs": 1602.9000000357628,
+  "navToFirstFrameMs": 1603.1000000238419,
+  "navToWorldBuiltMs": 914.6000000238419
+ },
+ "nonWarmPipelinesSinceLoad": [
+  {
+   "t": 447,
+   "sim": 0,
+   "object": "crowd.heads#40 cap 64",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "crowd key 0,1,"
+  },
+  {
+   "t": 492,
+   "sim": 0,
+   "object": "crowd.heads#40 cap 64",
+   "material": "MeshStandardNodeMaterial:",
+   "parent": "crowd key 2,3,"
+  },
+  {
+   "t": 519,
+   "sim": 0,
+   "object": "dbg.worker_state#42 cap 64",
+   "material": "MeshBasicNodeMaterial:",
+   "parent": "dbg key 4,5,"
+  },
+  {
+   "t": 543,
+   "sim": 0,
+   "object": "crowd.contact_shadow#43 cap 64",
+   "material": "MeshBasicNodeMaterial:",
+   "parent": "crowd key 6,7,"
+  },
+  {
+   "t": 549,
+   "sim": 0,
+   "object": "Render Pipeline#34",
+   "material": "NodeMaterial:RenderPipeline",
+   "parent": " key 8,9,"
+  },
+  {
+   "t": 564,
+   "sim": 0,
+   "object": "#35",
+   "material": "MeshBasicNodeMaterial:",
+   "parent": " key 10,11,"
+  },
+  {
+   "t": 1068,
+   "sim": 10800000,
+   "object": "flow.stock.prop.bin.trough.short@lod0|propbintroughshortfill_lod0_1#507 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.parts_bulk",
+   "parent": "flow key 14,17,"
+  },
+  {
+   "t": 1147,
+   "sim": 10800000,
+   "object": "flow.stock.prop.bin.trough.short@lod1|propbintroughshortfill_lod1_2#510 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.brass",
+   "parent": "flow key 14,18,"
+  },
+  {
+   "t": 1231,
+   "sim": 14400000,
+   "object": "env.shell|envbldgshop_seshell_lod0_1#245",
+   "material": "MeshStandardNodeMaterial:mat.env.wood_block",
+   "parent": "env key 20,21,"
+  },
+  {
+   "t": 1724,
+   "sim": 28800000,
+   "object": "crowd.contact_shadow#1380 cap 128",
+   "material": "MeshBasicNodeMaterial:",
+   "parent": "crowd key 25,26,"
+  },
+  {
+   "t": 3394,
+   "sim": 28839900,
+   "object": "env.shell|envbldgshop_seshell_lod0_3#247",
+   "material": "MeshStandardNodeMaterial:mat.env.concrete",
+   "parent": "env key 20,27,"
+  },
+  {
+   "t": 3418,
+   "sim": 28839900,
+   "object": "env.shell|envbldgshop_seshell_lod0_4#248",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_rail",
+   "parent": "env key 20,28,"
+  },
+  {
+   "t": 3440,
+   "sim": 28839900,
+   "object": "env.shell|envbldgshop_seshell_lod0_5#249",
+   "material": "MeshStandardNodeMaterial:mat.env.brick",
+   "parent": "env key 29,30,"
+  },
+  {
+   "t": 3455,
+   "sim": 28839900,
+   "object": "env.shell|envbldgshop_seshell_lod0_6#250",
+   "material": "MeshBasicNodeMaterial:mat.env.glass_window",
+   "parent": "env key 31,32,"
+  },
+  {
+   "t": 3480,
+   "sim": 28850556,
+   "object": "env.shell|envbldgshop_seshell_lod0_7#251",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark",
+   "parent": "env key 20,33,"
+  },
+  {
+   "t": 4677,
+   "sim": 28919688,
+   "object": "machmagnetoline_btailsprocket_lod0_1#496",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron",
+   "parent": "magneto.B.prop.tail key 43,44,"
+  },
+  {
+   "t": 4744,
+   "sim": 28923468,
+   "object": "machmagnetoline_btailsprocket_lod0_2#497",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined",
+   "parent": "magneto.B.prop.tail key 43,45,"
+  },
+  {
+   "t": 4792,
+   "sim": 28927530,
+   "object": "machmagnetoline_btail_lod0_1#498",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron_painted",
+   "parent": "magneto.B.prop.tail key 43,46,"
+  },
+  {
+   "t": 4907,
+   "sim": 28933470,
+   "object": "machmagnetoline_bdriveworm_lod0_2#504",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "magneto.B.prop.drive key 47,48,"
+  },
+  {
+   "t": 5137,
+   "sim": 28938108,
+   "object": "machmagnetoline_bdrivesprocket_lod0_2#502",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "magneto.B.prop.drive key 47,49,"
+  },
+  {
+   "t": 5193,
+   "sim": 28938108,
+   "object": "machmagnetoline_bdrive_lod0_1#505",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "magneto.B.prop.drive key 47,50,"
+  }
+ ],
+ "stageAtTour": "streaming",
+ "stageAtEnd": "complete",
+ "longByCause": {
+  "none of these (outside the frame's JS)": 1,
+  "warm-up frame + node build": 48,
+  "warm-up frame + new pipeline": 2,
+  "warm-up frame": 9,
+  "warm-up frame + new pipeline + node build": 9
+ },
+ "completeAfterMs": 1757,
+ "loadStart": {
+  "load1": 42.97,
+  "cores": 8
+ },
+ "loadEnd": {
+  "load1": 48.4
+ },
+ "summary": {
+  "frames": 306,
+  "medianMs": 19.1,
+  "p99Ms": 230.8,
+  "low1Fps": 3.99,
+  "maxMs": 278.7,
+  "over50": 69,
+  "over100": 20
+ },
+ "pipelinesDuringTour": [
+  {
+   "t": 4907,
+   "sim": 28933470,
+   "object": "machmagnetoline_bdriveworm_lod0_2#504",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "magneto.B.prop.drive key 47,48,"
+  },
+  {
+   "t": 5137,
+   "sim": 28938108,
+   "object": "machmagnetoline_bdrivesprocket_lod0_2#502",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "magneto.B.prop.drive key 47,49,"
+  },
+  {
+   "t": 5193,
+   "sim": 28938108,
+   "object": "machmagnetoline_bdrive_lod0_1#505",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "magneto.B.prop.drive key 47,50,"
+  },
+  {
+   "t": 5503,
+   "sim": 28969242,
+   "object": "env.env.shop.lamp_pendant.off@lod2|envshoplamp_pendant_lod2#629 cap 256",
+   "material": "MeshStandardNodeMaterial:mat.env.enamel_dome",
+   "parent": "warm key 51,52,"
+  },
+  {
+   "t": 5525,
+   "sim": 28969242,
+   "object": "env.env.shop.lamp_pendant.off@lod0|envshoplamp_pendant_lod0_2#622 cap 256",
+   "material": "MeshStandardNodeMaterial:mat.env.lamp_glass.off",
+   "parent": "warm key 53,54,"
+  },
+  {
+   "t": 5554,
+   "sim": 28969242,
+   "object": "env.env.shop.lamp_pendant.off@lod0|envshoplamp_pendant_lod0_3#623 cap 256",
+   "material": "MeshStandardNodeMaterial:mat.env.cord",
+   "parent": "warm key 55,56,"
+  },
+  {
+   "t": 5592,
+   "sim": 28969242,
+   "object": "env.env.shop.lamp_pendant.off@lod0|envshoplamp_pendant_lod0_4#624 cap 256",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark",
+   "parent": "warm key 51,57,"
+  },
+  {
+   "t": 5626,
+   "sim": 28977384,
+   "object": "env.env.shop.lamp_pendant@lod0|envshoplamp_pendant_lod0_2#631 cap 1024",
+   "material": "MeshBasicNodeMaterial:mat.env.lamp_glass",
+   "parent": "warm key 58,59,"
+  },
+  {
+   "t": 5771,
+   "sim": 28980750,
+   "object": "env.mach.shafting.line_shaft.20ft@lod2|machshaftingline_shaft20ft_lod2#643 cap 512",
+   "material": "MeshStandardNodeMaterial:mat.mach.steel_shaft",
+   "parent": "warm key 60,61,"
+  },
+  {
+   "t": 6114,
+   "sim": 28999866,
+   "object": "env.mach.shafting.belt_drop@lod0|machshaftingbelt_drop_lod0_1#650 cap 512",
+   "material": "MeshStandardNodeMaterial:mat.mach.belt_leather",
+   "parent": "warm key 60,62,"
+  },
+  {
+   "t": 6165,
+   "sim": 28999866,
+   "object": "env.env.shop.tarpaulin@lod2|envshoptarpaulin_lod2#659 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.env.canvas",
+   "parent": "warm key 63,64,"
+  },
+  {
+   "t": 6310,
+   "sim": 29016276,
+   "object": "env.env.craneway.bay@lod0|envcranewaybay_lod0_2#661 cap 64",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_rail",
+   "parent": "warm key 36,65,"
+  },
+  {
+   "t": 6571,
+   "sim": 29021190,
+   "object": "env.env.craneway.bay@lod0|envcranewaybay_lod0_4#663 cap 64",
+   "material": "MeshBasicNodeMaterial:mat.env.glass_window",
+   "parent": "warm key 39,66,"
+  },
+  {
+   "t": 6736,
+   "sim": 29037336,
+   "object": "env.env.wall.bay_2storey@lod0|envwallbay_2storey_lod0_1#677 cap 64",
+   "material": "MeshStandardNodeMaterial:mat.env.brick",
+   "parent": "warm key 67,68,"
+  },
+  {
+   "t": 6782,
+   "sim": 29048280,
+   "object": "env.env.wall.bay_2storey@lod0|envwallbay_2storey_lod0_3#679 cap 64",
+   "material": "MeshStandardNodeMaterial:mat.env.interior_dark",
+   "parent": "warm key 55,69,"
+  },
+  {
+   "t": 8204,
+   "sim": 29133060,
+   "object": "dress.AB.env.shop.drop_cord@lod0|envshopdrop_cord_lod0_2#1243 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.mach.brass",
+   "parent": "warm key 60,70,"
+  },
+  {
+   "t": 8373,
+   "sim": 29143194,
+   "object": "dress.AB.prop.clothing.coats_on_hook@lod0|propclothingcoats_on_hook_lod0_1#1251 cap 16",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "warm key 71,72,"
+  },
+  {
+   "t": 8401,
+   "sim": 29146032,
+   "object": "dress.AB.prop.clothing.coats_on_hook@lod2|propclothingcoats_on_hook_lod2#1255 cap 16",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "warm key 71,73,"
+  },
+  {
+   "t": 8424,
+   "sim": 29146032,
+   "object": "dress.AB.prop.clothing.coats_on_hook@lod2|propclothingcoats_on_hook_lod2#1255 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.env.canvas",
+   "parent": "warm key 74,75,"
+  },
+  {
+   "t": 8703,
+   "sim": 29151948,
+   "object": "dress.AB.prop.barrel.parts@lod0|propbarrelparts_lod0_2#1257 cap 16",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "warm key 12,76,"
+  },
+  {
+   "t": 8725,
+   "sim": 29151948,
+   "object": "dress.AB.prop.barrel.parts@lod0|propbarrelparts_lod0_2#1257 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.parts_bulk",
+   "parent": "warm key 60,77,"
+  },
+  {
+   "t": 8833,
+   "sim": 29151948,
+   "object": "dress.AB.prop.crate.parts@lod0|propcrateparts_lod0_1#1262 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.wood_raw",
+   "parent": "warm key 60,78,"
+  },
+  {
+   "t": 9527,
+   "sim": 29196360,
+   "object": "bg.AB.prop.bg.bench_flat.lm@lod2|propbgbench_flat_lod2_1#1295 cap 16",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "warm key 79,80,"
+  },
+  {
+   "t": 9557,
+   "sim": 29196360,
+   "object": "bg.AB.prop.bg.bench_flat.lm@lod2|propbgbench_flat_lod2_1#1295 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.mach.oiled_wood",
+   "parent": "warm key 81,82,"
+  },
+  {
+   "t": 10657,
+   "sim": 29278692,
+   "object": "bg.AB.prop.box.tote.lm@lod1|propboxtote_lod1_1#1327 cap 16",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "warm key 79,83,"
+  },
+  {
+   "t": 10681,
+   "sim": 29278692,
+   "object": "bg.AB.prop.box.tote.lm@lod1|propboxtote_lod1_1#1327 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.wood_raw",
+   "parent": "warm key 84,85,"
+  },
+  {
+   "t": 10710,
+   "sim": 29283066,
+   "object": "bg.AB.prop.box.tote.lm@lod1|propboxtote_lod1_2#1328 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.steel_rolled",
+   "parent": "warm key 84,86,"
+  },
+  {
+   "t": 10778,
+   "sim": 29286978,
+   "object": "bg.AB.prop.barrel.parts.lm@lod1|propbarrelparts_lod1_2#1331 cap 16",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "warm key 79,87,"
+  },
+  {
+   "t": 10801,
+   "sim": 29286978,
+   "object": "bg.AB.prop.barrel.parts.lm@lod1|propbarrelparts_lod1_2#1331 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.parts_bulk",
+   "parent": "warm key 81,88,"
+  },
+  {
+   "t": 10971,
+   "sim": 29290326,
+   "object": "bg.AB.prop.crate.parts.lm@lod1|propcrateparts_lod1_1#1347 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.wood_raw",
+   "parent": "warm key 81,89,"
+  },
+  {
+   "t": 11374,
+   "sim": 29314458,
+   "object": "bg.B.mach.bg.chain_elevator.lm@lod1|machbgchain_elevator_lod1_1#1361 cap 16",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark",
+   "parent": "warm key 81,90,"
+  },
+  {
+   "t": 11453,
+   "sim": 29324976,
+   "object": "#1388 cap 64",
+   "material": "MeshStandardNodeMaterial:mat.magnet_steel_bright",
+   "parent": "warm key 91,92,"
+  },
+  {
+   "t": 11486,
+   "sim": 29329506,
+   "object": "crowd.tool.part.magnet.v.warm#1389",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "warm key 47,93,"
+  },
+  {
+   "t": 11508,
+   "sim": 29329506,
+   "object": "crowd.tool.part.magnet.v.warm#1389",
+   "material": "MeshStandardNodeMaterial:mat.magnet_steel_bright",
+   "parent": "warm key 94,95,"
+  },
+  {
+   "t": 11666,
+   "sim": 29332818,
+   "object": "#1410 cap 64",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined",
+   "parent": "warm key 91,96,"
+  },
+  {
+   "t": 11715,
+   "sim": 29332818,
+   "object": "#1411 cap 64",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron_painted",
+   "parent": "warm key 91,97,"
+  },
+  {
+   "t": 11886,
+   "sim": 29345142,
+   "object": "#1412 cap 64",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron",
+   "parent": "warm key 91,98,"
+  },
+  {
+   "t": 11953,
+   "sim": 29357286,
+   "object": "crowd.tool.prop.tool.geared_driver.warm#1414",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined",
+   "parent": "warm key 94,99,"
+  },
+  {
+   "t": 12113,
+   "sim": 29362938,
+   "object": "crowd.tool.prop.tool.geared_driver.warm#1416",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron_painted",
+   "parent": "warm key 94,100,"
+  },
+  {
+   "t": 12156,
+   "sim": 29362938,
+   "object": "crowd.tool.prop.tool.geared_driver.warm#1418",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron",
+   "parent": "warm key 94,101,"
+  },
+  {
+   "t": 13995,
+   "sim": 29476926,
+   "object": "crowd.far.b1#1564 cap 256",
+   "material": "MeshStandardNodeMaterial:",
+   "parent": "warm key 102,103,"
+  },
+  {
+   "t": 14040,
+   "sim": 29479758,
+   "object": "charworkerb2_lod0#1707",
+   "material": "NodeMaterial:ShadowMaterial",
+   "parent": "warm key 104,105,"
+  },
+  {
+   "t": 14073,
+   "sim": 29479758,
+   "object": "charworkerb2_lod0#1707",
+   "material": "MeshStandardNodeMaterial:",
+   "parent": "warm key 106,107,"
+  }
+ ],
+ "nodeBuildsDuringTour": 151,
+ "nodeBuildsMs": 1963.2,
+ "nodeBuilds": [
+  {
+   "t": 4827,
+   "ms": 14,
+   "object": "machmagnetoline_btail_lod0_2#499",
+   "material": "MeshStandardNodeMaterial:mat.steel_rolled"
+  },
+  {
+   "t": 5284,
+   "ms": 13.4,
+   "object": "env.env.shop.girder.20ft@lod0|envshopgirder20ft_lod0#612",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 5307,
+   "ms": 13.5,
+   "object": "env.env.shop.column@lod0|envshopcolumn_lod0#615",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 5427,
+   "ms": 13.2,
+   "object": "env.env.shop.column_mark@lod0|envshopcolumn_mark_lod0#618",
+   "material": "MeshStandardNodeMaterial:mat.env.paint_white"
+  },
+  {
+   "t": 5488,
+   "ms": 14,
+   "object": "env.env.shop.lamp_pendant.off@lod2|envshoplamp_pendant_lod2#629",
+   "material": "MeshStandardNodeMaterial:mat.env.enamel_dome"
+  },
+  {
+   "t": 5512,
+   "ms": 11.7,
+   "object": "env.env.shop.lamp_pendant.off@lod0|envshoplamp_pendant_lod0_2#622",
+   "material": "MeshStandardNodeMaterial:mat.env.lamp_glass.off"
+  },
+  {
+   "t": 5533,
+   "ms": 20.3,
+   "object": "env.env.shop.lamp_pendant.off@lod0|envshoplamp_pendant_lod0_3#623",
+   "material": "MeshStandardNodeMaterial:mat.env.cord"
+  },
+  {
+   "t": 5559,
+   "ms": 13.7,
+   "object": "machmagnetoline_bdrive_lod0_1#505",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron_painted"
+  },
+  {
+   "t": 5578,
+   "ms": 13.3,
+   "object": "env.env.shop.lamp_pendant.off@lod0|envshoplamp_pendant_lod0_4#624",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 5618,
+   "ms": 7.3,
+   "object": "env.env.shop.lamp_pendant@lod0|envshoplamp_pendant_lod0_2#631",
+   "material": "MeshBasicNodeMaterial:mat.env.lamp_glass"
+  },
+  {
+   "t": 5721,
+   "ms": 13.9,
+   "object": "machmagnetoline_bdrive_lod0_2#506",
+   "material": "MeshStandardNodeMaterial:mat.steel_rolled"
+  },
+  {
+   "t": 5757,
+   "ms": 14.1,
+   "object": "env.mach.shafting.line_shaft.20ft@lod2|machshaftingline_shaft20ft_lod2#643",
+   "material": "MeshStandardNodeMaterial:mat.mach.steel_shaft"
+  },
+  {
+   "t": 5881,
+   "ms": 14.6,
+   "object": "env.mach.shafting.line_shaft.20ft@lod1|machshaftingline_shaft20ft_lod1_2#642",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 5906,
+   "ms": 14.1,
+   "object": "env.mach.shafting.pulley.d24@lod0|machshaftingpulleyd24_lod0#644",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 5939,
+   "ms": 14.2,
+   "object": "env.mach.shafting.pulley.d36@lod0|machshaftingpulleyd36_lod0#647",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 6098,
+   "ms": 14.4,
+   "object": "env.mach.shafting.belt_drop@lod0|machshaftingbelt_drop_lod0_1#650",
+   "material": "MeshStandardNodeMaterial:mat.mach.belt_leather"
+  },
+  {
+   "t": 6125,
+   "ms": 14.1,
+   "object": "env.mach.shafting.belt_drop@lod0|machshaftingbelt_drop_lod0_2#651",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 6149,
+   "ms": 13.5,
+   "object": "env.env.shop.tarpaulin@lod2|envshoptarpaulin_lod2#659",
+   "material": "MeshStandardNodeMaterial:mat.env.canvas"
+  },
+  {
+   "t": 6175,
+   "ms": 13.3,
+   "object": "env.env.shop.tarpaulin@lod0|envshoptarpaulin_lod0_2#656",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 6214,
+   "ms": 13.8,
+   "object": "env.env.craneway.bay@lod0|envcranewaybay_lod0_1#660",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 6296,
+   "ms": 13.3,
+   "object": "env.env.craneway.bay@lod0|envcranewaybay_lod0_2#661",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_rail"
+  },
+  {
+   "t": 6538,
+   "ms": 14,
+   "object": "env.env.craneway.bay@lod0|envcranewaybay_lod0_3#662",
+   "material": "MeshStandardNodeMaterial:mat.env.deck_paint"
+  },
+  {
+   "t": 6563,
+   "ms": 7.5,
+   "object": "env.env.craneway.bay@lod0|envcranewaybay_lod0_4#663",
+   "material": "MeshBasicNodeMaterial:mat.env.glass_window"
+  },
+  {
+   "t": 6580,
+   "ms": 13.5,
+   "object": "env.env.craneway.bay@lod0|envcranewaybay_lod0_5#664",
+   "material": "MeshStandardNodeMaterial:mat.env.roofing"
+  },
+  {
+   "t": 6704,
+   "ms": 8,
+   "object": "env.env.craneway.bay@lod0|envcranewaybay_lod0_6#665",
+   "material": "MeshBasicNodeMaterial:mat.env.glass_wired"
+  },
+  {
+   "t": 6722,
+   "ms": 13.7,
+   "object": "env.env.wall.bay_2storey@lod0|envwallbay_2storey_lod0_1#677",
+   "material": "MeshStandardNodeMaterial:mat.env.brick"
+  },
+  {
+   "t": 6745,
+   "ms": 13,
+   "object": "env.env.wall.bay_2storey@lod1|envwallbay_2storey_lod1_3#683",
+   "material": "MeshStandardNodeMaterial:mat.env.concrete"
+  },
+  {
+   "t": 6769,
+   "ms": 12.2,
+   "object": "env.env.wall.bay_2storey@lod0|envwallbay_2storey_lod0_3#679",
+   "material": "MeshStandardNodeMaterial:mat.env.interior_dark"
+  },
+  {
+   "t": 6822,
+   "ms": 13.5,
+   "object": "env.env.wall.bay_2storey@lod0|envwallbay_2storey_lod0_4#680",
+   "material": "MeshStandardNodeMaterial:mat.env.roofing"
+  },
+  {
+   "t": 6867,
+   "ms": 7.4,
+   "object": "env.env.wall.sash.14x10@lod0|envwallsash14x10_lod0_1#689",
+   "material": "MeshBasicNodeMaterial:mat.env.glass_window"
+  },
+  {
+   "t": 7005,
+   "ms": 14.1,
+   "object": "env.env.wall.sash.14x10@lod0|envwallsash14x10_lod0_2#690",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 7032,
+   "ms": 13.1,
+   "object": "env.env.wall.bay_4storey@lod0|envwallbay_4storey_lod0_1#695",
+   "material": "MeshStandardNodeMaterial:mat.env.concrete"
+  },
+  {
+   "t": 7055,
+   "ms": 13.2,
+   "object": "env.env.wall.bay_4storey@lod0|envwallbay_4storey_lod0_2#696",
+   "material": "MeshStandardNodeMaterial:mat.env.brick"
+  },
+  {
+   "t": 7079,
+   "ms": 12.2,
+   "object": "env.env.wall.bay_4storey@lod0|envwallbay_4storey_lod0_3#697",
+   "material": "MeshStandardNodeMaterial:mat.env.interior_dark"
+  },
+  {
+   "t": 7100,
+   "ms": 12.8,
+   "object": "env.env.wall.bay_4storey@lod0|envwallbay_4storey_lod0_4#698",
+   "material": "MeshStandardNodeMaterial:mat.env.roofing"
+  },
+  {
+   "t": 7154,
+   "ms": 7.4,
+   "object": "env.env.wall.sash.16x11_5@lod0|envwallsash16x11_5_lod0_1#707",
+   "material": "MeshBasicNodeMaterial:mat.env.glass_window"
+  },
+  {
+   "t": 7223,
+   "ms": 13.9,
+   "object": "env.env.wall.sash.16x11_5@lod0|envwallsash16x11_5_lod0_2#708",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 7436,
+   "ms": 7.4,
+   "object": "env.env.wall.sash.16x8_5@lod0|envwallsash16x8_5_lod0_1#713",
+   "material": "MeshBasicNodeMaterial:mat.env.glass_window"
+  },
+  {
+   "t": 7453,
+   "ms": 13.5,
+   "object": "env.env.wall.sash.16x8_5@lod0|envwallsash16x8_5_lod0_2#714",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 7595,
+   "ms": 14,
+   "object": "dress.AB.env.shop.pipe_run.20ft@lod0|envshoppipe_run20ft_lod0_1#1218",
+   "material": "MeshStandardNodeMaterial:mat.mach.painted_pipe"
+  },
+  {
+   "t": 7638,
+   "ms": 13.8,
+   "object": "dress.AB.env.shop.pipe_run.20ft@lod0|envshoppipe_run20ft_lod0_2#1219",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 7701,
+   "ms": 14.2,
+   "object": "dress.AB.mach.shafting.pulley.d14@lod0|machshaftingpulleyd14_lod0#1222",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 7759,
+   "ms": 14,
+   "object": "dress.AB.mach.shafting.belt_drop.d14@lod0|machshaftingbelt_dropd14_lod0_1#1225",
+   "material": "MeshStandardNodeMaterial:mat.mach.belt_leather"
+  },
+  {
+   "t": 7821,
+   "ms": 13.8,
+   "object": "dress.AB.mach.shafting.belt_drop.d14@lod0|machshaftingbelt_dropd14_lod0_2#1226",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 7891,
+   "ms": 14,
+   "object": "dress.AB.mach.shafting.countershaft@lod1|machshaftingcountershaft_lod1_1#1234",
+   "material": "MeshStandardNodeMaterial:mat.mach.steel_shaft"
+  },
+  {
+   "t": 7960,
+   "ms": 13.9,
+   "object": "dress.AB.mach.shafting.countershaft@lod1|machshaftingcountershaft_lod1_2#1235",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 8046,
+   "ms": 24.5,
+   "object": "dress.AB.mach.shafting.countershaft@lod1|machshaftingcountershaft_lod1_3#1236",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 8122,
+   "ms": 17.6,
+   "object": "dress.AB.mach.shafting.countershaft@lod0|machshaftingcountershaft_lod0_4#1233",
+   "material": "MeshStandardNodeMaterial:mat.mach.belt_leather"
+  },
+  {
+   "t": 8163,
+   "ms": 14.3,
+   "object": "dress.AB.env.shop.drop_cord@lod0|envshopdrop_cord_lod0_1#1242",
+   "material": "MeshStandardNodeMaterial:mat.env.cord"
+  },
+  {
+   "t": 8188,
+   "ms": 15.2,
+   "object": "dress.AB.env.shop.drop_cord@lod0|envshopdrop_cord_lod0_2#1243",
+   "material": "MeshStandardNodeMaterial:mat.mach.brass"
+  },
+  {
+   "t": 8261,
+   "ms": 8,
+   "object": "dress.AB.env.shop.drop_cord@lod0|envshopdrop_cord_lod0_3#1244",
+   "material": "MeshBasicNodeMaterial:mat.env.lamp_glass"
+  },
+  {
+   "t": 8329,
+   "ms": 15,
+   "object": "dress.AB.env.shop.drop_cord@lod1|envshopdrop_cord_lod1_4#1249",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 8380,
+   "ms": 15,
+   "object": "dress.AB.prop.clothing.coats_on_hook@lod0|propclothingcoats_on_hook_lod0_1#1251",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 8409,
+   "ms": 14.3,
+   "object": "dress.AB.prop.clothing.coats_on_hook@lod2|propclothingcoats_on_hook_lod2#1255",
+   "material": "MeshStandardNodeMaterial:mat.env.canvas"
+  },
+  {
+   "t": 8469,
+   "ms": 2.5,
+   "object": "dress.AB.prop.barrel.parts@lod0|propbarrelparts_lod0_1#1256",
+   "material": "NodeMaterial:ShadowMaterial"
+  },
+  {
+   "t": 8480,
+   "ms": 14.8,
+   "object": "dress.AB.prop.barrel.parts@lod0|propbarrelparts_lod0_1#1256",
+   "material": "MeshStandardNodeMaterial:mat.mach.oiled_wood"
+  },
+  {
+   "t": 8700,
+   "ms": 2.4,
+   "object": "dress.AB.prop.barrel.parts@lod0|propbarrelparts_lod0_2#1257",
+   "material": "NodeMaterial:ShadowMaterial"
+  },
+  {
+   "t": 8710,
+   "ms": 15,
+   "object": "dress.AB.prop.barrel.parts@lod0|propbarrelparts_lod0_2#1257",
+   "material": "MeshStandardNodeMaterial:mat.parts_bulk"
+  },
+  {
+   "t": 8740,
+   "ms": 14.4,
+   "object": "dress.AB.prop.barrel.parts@lod0|propbarrelparts_lod0_3#1258",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 8809,
+   "ms": 2.2,
+   "object": "dress.AB.prop.crate.parts@lod0|propcrateparts_lod0_1#1262",
+   "material": "NodeMaterial:ShadowMaterial"
+  },
+  {
+   "t": 8819,
+   "ms": 14.1,
+   "object": "dress.AB.prop.crate.parts@lod0|propcrateparts_lod0_1#1262",
+   "material": "MeshStandardNodeMaterial:mat.wood_raw"
+  },
+  {
+   "t": 8847,
+   "ms": 14.1,
+   "object": "dress.AB.prop.crate.parts@lod0|propcrateparts_lod0_2#1263",
+   "material": "MeshStandardNodeMaterial:mat.parts_bulk"
+  },
+  {
+   "t": 8867,
+   "ms": 2.1,
+   "object": "dress.AB.prop.box.tote@lod0|propboxtote_lod0_1#1267",
+   "material": "NodeMaterial:ShadowMaterial"
+  },
+  {
+   "t": 8876,
+   "ms": 14.5,
+   "object": "dress.AB.prop.box.tote@lod0|propboxtote_lod0_1#1267",
+   "material": "MeshStandardNodeMaterial:mat.wood_raw"
+  },
+  {
+   "t": 8897,
+   "ms": 2.1,
+   "object": "dress.AB.prop.box.tote@lod0|propboxtote_lod0_2#1268",
+   "material": "NodeMaterial:ShadowMaterial"
+  },
+  {
+   "t": 8915,
+   "ms": 14.8,
+   "object": "dress.AB.prop.box.tote@lod0|propboxtote_lod0_2#1268",
+   "material": "MeshStandardNodeMaterial:mat.steel_rolled"
+  },
+  {
+   "t": 9084,
+   "ms": 14.2,
+   "object": "dress.AB.env.shop.hanging_dark@lod0|envshophanging_dark_lod0#1272",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 9111,
+   "ms": 14.2,
+   "object": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_1#1275",
+   "material": "MeshStandardNodeMaterial:mat.mach.painted_pipe"
+  },
+  {
+   "t": 9137,
+   "ms": 14.8,
+   "object": "dress.AB.env.shop.pipe_hung.20ft@lod0|envshoppipe_hung20ft_lod0_2#1276",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 9157,
+   "ms": 2.1,
+   "object": "dress.A.prop.line.pipe_bench_20ft@lod2|proplinepipe_bench_20ft_lod2_1#1286",
+   "material": "NodeMaterial:ShadowMaterial"
+  },
+  {
+   "t": 9167,
+   "ms": 14.2,
+   "object": "dress.A.prop.line.pipe_bench_20ft@lod0|proplinepipe_bench_20ft_lod0_1#1280",
+   "material": "MeshStandardNodeMaterial:mat.mach.painted_pipe"
+  },
+  {
+   "t": 9220,
+   "ms": 14.3,
+   "object": "dress.A.prop.line.pipe_bench_20ft@lod0|proplinepipe_bench_20ft_lod0_2#1281",
+   "material": "MeshStandardNodeMaterial:mat.mach.sheet_steel"
+  },
+  {
+   "t": 9424,
+   "ms": 2.2,
+   "object": "dress.A.prop.line.pipe_bench_20ft@lod0|proplinepipe_bench_20ft_lod0_3#1282",
+   "material": "NodeMaterial:ShadowMaterial"
+  },
+  {
+   "t": 9433,
+   "ms": 14.9,
+   "object": "dress.A.prop.line.pipe_bench_20ft@lod0|proplinepipe_bench_20ft_lod0_3#1282",
+   "material": "MeshStandardNodeMaterial:mat.parts_bulk"
+  },
+  {
+   "t": 9455,
+   "ms": 2.1,
+   "object": "bg.AB.prop.bg.bench_flat.lm@lod2|propbgbench_flat_lod2_1#1295",
+   "material": "NodeMaterial:ShadowMaterial"
+  },
+  {
+   "t": 9543,
+   "ms": 13.8,
+   "object": "bg.AB.prop.bg.bench_flat.lm@lod2|propbgbench_flat_lod2_1#1295",
+   "material": "MeshStandardNodeMaterial:mat.mach.oiled_wood"
+  },
+  {
+   "t": 9562,
+   "ms": 15.3,
+   "object": "machmagnetoline_bdrivesprocket_lod0_2#502",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined"
+  },
+  {
+   "t": 9589,
+   "ms": 13.3,
+   "object": "bg.AB.prop.bg.bench_flat.lm@lod2|propbgbench_flat_lod2_2#1296",
+   "material": "MeshStandardNodeMaterial:mat.mach.sheet_steel"
+  },
+  {
+   "t": 9607,
+   "ms": 13.8,
+   "object": "machmagnetoline_bdrivesprocket_lod0_1#501",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron"
+  },
+  {
+   "t": 9632,
+   "ms": 13,
+   "object": "bg.AB.prop.bg.bench_flat.lm@lod2|propbgbench_flat_lod2_3#1297",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 9662,
+   "ms": 13.2,
+   "object": "bg.AB.prop.bg.bench_flat.lm@lod1|propbgbench_flat_lod1_4#1294",
+   "material": "MeshStandardNodeMaterial:mat.mach.steel_shaft"
+  },
+  {
+   "t": 9690,
+   "ms": 13.2,
+   "object": "bg.AB.prop.bg.bench_motor.lm@lod1|propbgbench_motor_lod1_1#1298",
+   "material": "MeshStandardNodeMaterial:mat.mach.oiled_wood"
+  },
+  {
+   "t": 9730,
+   "ms": 13.3,
+   "object": "bg.AB.prop.bg.bench_motor.lm@lod1|propbgbench_motor_lod1_2#1299",
+   "material": "MeshStandardNodeMaterial:mat.mach.sheet_steel"
+  },
+  {
+   "t": 9803,
+   "ms": 13.6,
+   "object": "bg.AB.prop.bg.bench_motor.lm@lod1|propbgbench_motor_lod1_3#1300",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 9884,
+   "ms": 13.1,
+   "object": "bg.AB.prop.bg.wip.cylinder_block.lm@lod2|propbgwipcylinder_block_lod2#1306",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 9955,
+   "ms": 13.5,
+   "object": "bg.AB.prop.bg.wip.cylinder_block.lm@lod1|propbgwipcylinder_block_lod1_2#1305",
+   "material": "MeshStandardNodeMaterial:mat.mach.steel_shaft"
+  },
+  {
+   "t": 9997,
+   "ms": 13.1,
+   "object": "bg.AB.mach.bg.drill_press.lm@lod1|machbgdrill_press_lod1_1#1307",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 10059,
+   "ms": 13.6,
+   "object": "bg.AB.mach.bg.drill_press.lm@lod2|machbgdrill_press_lod2_2#1310",
+   "material": "MeshStandardNodeMaterial:mat.mach.steel_shaft"
+  },
+  {
+   "t": 10088,
+   "ms": 12.9,
+   "object": "bg.AB.mach.bg.miller.lm@lod1|machbgmiller_lod1_1#1311",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 10143,
+   "ms": 13.3,
+   "object": "bg.AB.mach.bg.miller.lm@lod2|machbgmiller_lod2_2#1314",
+   "material": "MeshStandardNodeMaterial:mat.mach.steel_shaft"
+  },
+  {
+   "t": 10220,
+   "ms": 13.4,
+   "object": "bg.AB.mach.bg.lathe.lm@lod1|machbglathe_lod1_1#1315",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 10277,
+   "ms": 13.4,
+   "object": "bg.AB.mach.bg.lathe.lm@lod1|machbglathe_lod1_2#1316",
+   "material": "MeshStandardNodeMaterial:mat.mach.steel_shaft"
+  },
+  {
+   "t": 10363,
+   "ms": 13.7,
+   "object": "bg.AB.prop.bg.rack_stock.lm@lod2|propbgrack_stock_lod2_1#1322",
+   "material": "MeshStandardNodeMaterial:mat.mach.painted_pipe"
+  },
+  {
+   "t": 10427,
+   "ms": 13.5,
+   "object": "bg.AB.prop.bg.rack_stock.lm@lod2|propbgrack_stock_lod2_2#1323",
+   "material": "MeshStandardNodeMaterial:mat.mach.oiled_wood"
+  },
+  {
+   "t": 10507,
+   "ms": 13.4,
+   "object": "bg.AB.prop.bg.rack_stock.lm@lod1|propbgrack_stock_lod1_3#1321",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 10593,
+   "ms": 13.1,
+   "object": "bg.AB.prop.bg.pile_castings.lm@lod1|propbgpile_castings_lod1#1325",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 10667,
+   "ms": 13.6,
+   "object": "bg.AB.prop.box.tote.lm@lod1|propboxtote_lod1_1#1327",
+   "material": "MeshStandardNodeMaterial:mat.wood_raw"
+  },
+  {
+   "t": 10697,
+   "ms": 13.1,
+   "object": "bg.AB.prop.box.tote.lm@lod1|propboxtote_lod1_2#1328",
+   "material": "MeshStandardNodeMaterial:mat.steel_rolled"
+  },
+  {
+   "t": 10732,
+   "ms": 13,
+   "object": "bg.AB.prop.barrel.parts.lm@lod1|propbarrelparts_lod1_1#1330",
+   "material": "MeshStandardNodeMaterial:mat.mach.oiled_wood"
+  },
+  {
+   "t": 10788,
+   "ms": 13.2,
+   "object": "bg.AB.prop.barrel.parts.lm@lod1|propbarrelparts_lod1_2#1331",
+   "material": "MeshStandardNodeMaterial:mat.parts_bulk"
+  },
+  {
+   "t": 10956,
+   "ms": 14.2,
+   "object": "bg.AB.prop.crate.parts.lm@lod1|propcrateparts_lod1_1#1347",
+   "material": "MeshStandardNodeMaterial:mat.wood_raw"
+  },
+  {
+   "t": 10978,
+   "ms": 2.4,
+   "object": "bg.AB.prop.crate.parts.lm@lod1|propcrateparts_lod1_2#1348",
+   "material": "NodeMaterial:ShadowMaterial"
+  },
+  {
+   "t": 10993,
+   "ms": 14.3,
+   "object": "bg.AB.prop.crate.parts.lm@lod1|propcrateparts_lod1_2#1348",
+   "material": "MeshStandardNodeMaterial:mat.parts_bulk"
+  },
+  {
+   "t": 11028,
+   "ms": 13.3,
+   "object": "bg.B.prop.bg.rack_flywheel.lm@lod1|propbgrack_flywheel_lod1_1#1350",
+   "material": "MeshStandardNodeMaterial:mat.mach.painted_pipe"
+  },
+  {
+   "t": 11058,
+   "ms": 13.2,
+   "object": "bg.B.prop.bg.rack_flywheel.lm@lod1|propbgrack_flywheel_lod1_2#1351",
+   "material": "MeshStandardNodeMaterial:mat.mach.oiled_wood"
+  },
+  {
+   "t": 11089,
+   "ms": 14.2,
+   "object": "bg.B.prop.bg.rack_flywheel.lm@lod2|propbgrack_flywheel_lod2_3#1355",
+   "material": "MeshStandardNodeMaterial:mat.mach.steel_shaft"
+  },
+  {
+   "t": 11121,
+   "ms": 13.3,
+   "object": "bg.B.prop.line.pipe_bench_20ft.lm@lod1|proplinepipe_bench_20ft_lod1_1#1356",
+   "material": "MeshStandardNodeMaterial:mat.mach.painted_pipe"
+  },
+  {
+   "t": 11190,
+   "ms": 13.1,
+   "object": "bg.B.prop.line.pipe_bench_20ft.lm@lod1|proplinepipe_bench_20ft_lod1_2#1357",
+   "material": "MeshStandardNodeMaterial:mat.mach.sheet_steel"
+  },
+  {
+   "t": 11334,
+   "ms": 13.2,
+   "object": "bg.B.prop.line.pipe_bench_20ft.lm@lod1|proplinepipe_bench_20ft_lod1_3#1358",
+   "material": "MeshStandardNodeMaterial:mat.parts_bulk"
+  },
+  {
+   "t": 11360,
+   "ms": 13.2,
+   "object": "bg.B.mach.bg.chain_elevator.lm@lod1|machbgchain_elevator_lod1_1#1361",
+   "material": "MeshStandardNodeMaterial:mat.env.steel_dark"
+  },
+  {
+   "t": 11387,
+   "ms": 13.1,
+   "object": "bg.B.mach.bg.chain_elevator.lm@lod2|machbgchain_elevator_lod2_2#1364",
+   "material": "MeshStandardNodeMaterial:mat.mach.iron_cast"
+  },
+  {
+   "t": 11439,
+   "ms": 13.2,
+   "object": "#1388",
+   "material": "MeshStandardNodeMaterial:mat.magnet_steel_bright"
+  },
+  {
+   "t": 11494,
+   "ms": 12.8,
+   "object": "crowd.tool.part.magnet.v.warm#1389",
+   "material": "MeshStandardNodeMaterial:mat.magnet_steel_bright"
+  },
+  {
+   "t": 11652,
+   "ms": 13.3,
+   "object": "#1410",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined"
+  },
+  {
+   "t": 11701,
+   "ms": 13.3,
+   "object": "#1411",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron_painted"
+  },
+  {
+   "t": 11872,
+   "ms": 13.2,
+   "object": "#1412",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron"
+  },
+  {
+   "t": 11899,
+   "ms": 12.9,
+   "object": "#1413",
+   "material": "MeshStandardNodeMaterial:mat.wood_oiled"
+  },
+  {
+   "t": 11940,
+   "ms": 12.8,
+   "object": "crowd.tool.prop.tool.geared_driver.warm#1414",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined"
+  },
+  {
+   "t": 12099,
+   "ms": 12.9,
+   "object": "crowd.tool.prop.tool.geared_driver.warm#1416",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron_painted"
+  },
+  {
+   "t": 12142,
+   "ms": 13,
+   "object": "crowd.tool.prop.tool.geared_driver.warm#1418",
+   "material": "MeshStandardNodeMaterial:mat.cast_iron"
+  },
+  {
+   "t": 12203,
+   "ms": 13.2,
+   "object": "crowd.tool.prop.tool.geared_driver.warm#1420",
+   "material": "MeshStandardNodeMaterial:mat.wood_oiled"
+  },
+  {
+   "t": 12435,
+   "ms": 13.6,
+   "object": "#1438",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined"
+  },
+  {
+   "t": 12473,
+   "ms": 13.3,
+   "object": "#1439",
+   "material": "MeshStandardNodeMaterial:mat.wood_oiled"
+  },
+  {
+   "t": 12501,
+   "ms": 12.7,
+   "object": "crowd.tool.prop.tool.gauge_clamp.warm#1440",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined"
+  },
+  {
+   "t": 12627,
+   "ms": 13,
+   "object": "crowd.tool.prop.tool.gauge_clamp.warm#1442",
+   "material": "MeshStandardNodeMaterial:mat.wood_oiled"
+  },
+  {
+   "t": 12738,
+   "ms": 13.7,
+   "object": "#1468",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined"
+  },
+  {
+   "t": 12836,
+   "ms": 13.3,
+   "object": "#1469",
+   "material": "MeshStandardNodeMaterial:mat.wood_oiled"
+  },
+  {
+   "t": 12910,
+   "ms": 13.1,
+   "object": "crowd.tool.prop.tool.brace.warm#1470",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined"
+  },
+  {
+   "t": 13012,
+   "ms": 13.4,
+   "object": "crowd.tool.prop.tool.brace.warm#1476",
+   "material": "MeshStandardNodeMaterial:mat.wood_oiled"
+  },
+  {
+   "t": 13116,
+   "ms": 13.5,
+   "object": "#1486",
+   "material": "MeshStandardNodeMaterial:mat.steel_rolled"
+  },
+  {
+   "t": 13155,
+   "ms": 13.1,
+   "object": "crowd.tool.prop.tool.wrench.warm#1487",
+   "material": "MeshStandardNodeMaterial:mat.steel_rolled"
+  },
+  {
+   "t": 13500,
+   "ms": 13.4,
+   "object": "#1505",
+   "material": "MeshStandardNodeMaterial:mat.steel_rolled"
+  },
+  {
+   "t": 13527,
+   "ms": 13.5,
+   "object": "#1506",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined"
+  },
+  {
+   "t": 13556,
+   "ms": 12.9,
+   "object": "crowd.tool.prop.tool.pliers.warm#1507",
+   "material": "MeshStandardNodeMaterial:mat.steel_rolled"
+  },
+  {
+   "t": 13619,
+   "ms": 12.6,
+   "object": "crowd.tool.prop.tool.pliers.warm#1509",
+   "material": "MeshStandardNodeMaterial:mat.steel_machined"
+  },
+  {
+   "t": 13742,
+   "ms": 13.3,
+   "object": "#1517",
+   "material": "MeshStandardNodeMaterial:mat.brass"
+  },
+  {
+   "t": 13783,
+   "ms": 12.9,
+   "object": "crowd.tool.part.spool.support.warm#1518",
+   "material": "MeshStandardNodeMaterial:mat.brass"
+  },
+  {
+   "t": 13871,
+   "ms": 13.3,
+   "object": "#1526",
+   "material": "MeshStandardNodeMaterial:mat.steel_rolled"
+  },
+  {
+   "t": 13927,
+   "ms": 13.3,
+   "object": "crowd.tool.part.clamp.magnet.warm#1527",
+   "material": "MeshStandardNodeMaterial:mat.steel_rolled"
+  },
+  {
+   "t": 13971,
+   "ms": 19.6,
+   "object": "crowd.far.b1#1564",
+   "material": "MeshStandardNodeMaterial:"
+  },
+  {
+   "t": 14011,
+   "ms": 16.9,
+   "object": "crowd.far.b1.mirrored#1565",
+   "material": "MeshStandardNodeMaterial:"
+  },
+  {
+   "t": 14034,
+   "ms": 4.4,
+   "object": "charworkerb2_lod0#1707",
+   "material": "NodeMaterial:ShadowMaterial"
+  },
+  {
+   "t": 14054,
+   "ms": 17.7,
+   "object": "charworkerb2_lod0#1707",
+   "material": "MeshStandardNodeMaterial:"
+  },
+  {
+   "t": 14129,
+   "ms": 16.8,
+   "object": "crowd.far.b2#1673",
+   "material": "MeshStandardNodeMaterial:"
+  },
+  {
+   "t": 14173,
+   "ms": 17.1,
+   "object": "crowd.far.b2.mirrored#1674",
+   "material": "MeshStandardNodeMaterial:"
+  },
+  {
+   "t": 14212,
+   "ms": 16.6,
+   "object": "crowd.far.b5#1782",
+   "material": "MeshStandardNodeMaterial:"
+  },
+  {
+   "t": 14250,
+   "ms": 16.5,
+   "object": "crowd.far.b5.mirrored#1783",
+   "material": "MeshStandardNodeMaterial:"
+  },
+  {
+   "t": 14288,
+   "ms": 16.2,
+   "object": "crowd.far.b3#1891",
+   "material": "MeshStandardNodeMaterial:"
+  },
+  {
+   "t": 14328,
+   "ms": 21.7,
+   "object": "crowd.far.b3.mirrored#1892",
+   "material": "MeshStandardNodeMaterial:"
+  },
+  {
+   "t": 14369,
+   "ms": 16.4,
+   "object": "crowd.far.b4#2000",
+   "material": "MeshStandardNodeMaterial:"
+  },
+  {
+   "t": 14408,
+   "ms": 16.2,
+   "object": "crowd.far.b4.mirrored#2001",
+   "material": "MeshStandardNodeMaterial:"
+  }
+ ],
+ "long": [
+  {
+   "frame": 0,
+   "dt": 77.3,
+   "at": 4901.4,
+   "prev": null,
+   "self": {
+    "dt": 77.3,
+    "ui.render": 1.4,
+    "nodes.ms": 14,
+    "render": 19.2,
+    "work": 21.2,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 1,
+   "dt": 230.8,
+   "at": 5132.2,
+   "prev": {
+    "dt": 77.3,
+    "ui.render": 1.4,
+    "nodes.ms": 14,
+    "render": 19.2,
+    "work": 21.2,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 230.8,
+    "render": 7.2,
+    "work": 9.2,
+    "new.pipelines": 1,
+    "new.programs": 2,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 2,
+   "dt": 56.1,
+   "at": 5188.3,
+   "prev": {
+    "dt": 230.8,
+    "render": 7.2,
+    "work": 9.2,
+    "new.pipelines": 1,
+    "new.programs": 2,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   },
+   "self": {
+    "dt": 56.1,
+    "ui.render": 1.6,
+    "render": 6.7,
+    "work": 8.8,
+    "new.pipelines": 1,
+    "new.programs": 1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 3,
+   "dt": 79.6,
+   "at": 5267.9,
+   "prev": {
+    "dt": 56.1,
+    "ui.render": 1.6,
+    "render": 6.7,
+    "work": 8.8,
+    "new.pipelines": 1,
+    "new.programs": 1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 79.6,
+    "render": 6.4,
+    "work": 8.2,
+    "new.pipelines": 1,
+    "new.programs": 1,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 6,
+   "dt": 119.5,
+   "at": 5420.3,
+   "prev": {
+    "dt": 22.6,
+    "nodes.ms": 13.4,
+    "render": 18.3,
+    "work": 20,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   },
+   "self": {
+    "dt": 119.5,
+    "ui.render": 1.7,
+    "nodes.ms": 13.5,
+    "render": 19,
+    "work": 20.9,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 7,
+   "dt": 60.1,
+   "at": 5480.4,
+   "prev": {
+    "dt": 119.5,
+    "ui.render": 1.7,
+    "nodes.ms": 13.5,
+    "render": 19,
+    "work": 20.9,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 60.1,
+    "nodes.ms": 13.2,
+    "render": 19.2,
+    "work": 21.3,
+    "new.textures": 3,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 13,
+   "dt": 106.1,
+   "at": 5718.2,
+   "prev": {
+    "dt": 17.7,
+    "ui.render": 1.5,
+    "render": 5.7,
+    "work": 7.7,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 106.1,
+    "nodes.ms": 7.3,
+    "render": 12.4,
+    "work": 14.3,
+    "new.pipelines": 1,
+    "new.programs": 2,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 16,
+   "dt": 122.3,
+   "at": 5872.4,
+   "prev": {
+    "dt": 7.6,
+    "render": 4.5,
+    "work": 6.6,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   },
+   "self": {
+    "dt": 122.3,
+    "nodes.ms": 14.1,
+    "render": 19.9,
+    "work": 21.8,
+    "new.pipelines": 1,
+    "new.programs": 2,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 19,
+   "dt": 158.5,
+   "at": 6089.2,
+   "prev": {
+    "dt": 32.2,
+    "ui.render": 9,
+    "nodes.ms": 14.1,
+    "render": 20.3,
+    "work": 22.5,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 158.5,
+    "nodes.ms": 14.2,
+    "render": 21.4,
+    "work": 23.5,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 24,
+   "dt": 81.9,
+   "at": 6286.1,
+   "prev": {
+    "dt": 38,
+    "ui.render": 1.5,
+    "nodes.ms": 13.3,
+    "render": 20.1,
+    "work": 22.3,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 81.9,
+    "ui.render": 2.3,
+    "nodes.ms": 13.8,
+    "render": 23.1,
+    "work": 24.8,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 25,
+   "dt": 242.7,
+   "at": 6528.8,
+   "prev": {
+    "dt": 81.9,
+    "ui.render": 2.3,
+    "nodes.ms": 13.8,
+    "render": 23.1,
+    "work": 24.8,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 242.7,
+    "nodes.ms": 13.3,
+    "render": 21.8,
+    "work": 24.5,
+    "new.pipelines": 1,
+    "new.programs": 1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 28,
+   "dt": 123,
+   "at": 6695.8,
+   "prev": {
+    "dt": 17.6,
+    "nodes.ms": 7.5,
+    "render": 14.1,
+    "work": 16.5,
+    "new.pipelines": 1,
+    "new.programs": 1,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   },
+   "self": {
+    "dt": 123,
+    "ui.render": 1.7,
+    "nodes.ms": 13.5,
+    "render": 19.4,
+    "work": 21.3,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 32,
+   "dt": 51.9,
+   "at": 6813.7,
+   "prev": {
+    "dt": 24.2,
+    "nodes.ms": 13,
+    "render": 19.9,
+    "work": 21.8,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   },
+   "self": {
+    "dt": 51.9,
+    "ui.render": 1.4,
+    "nodes.ms": 12.2,
+    "render": 18.6,
+    "work": 20.6,
+    "new.pipelines": 1,
+    "new.programs": 1,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 34,
+   "dt": 136.5,
+   "at": 6995.9,
+   "prev": {
+    "dt": 45.7,
+    "ui.render": 2.2,
+    "nodes.ms": 13.5,
+    "render": 20.7,
+    "work": 22.9,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 136.5,
+    "nodes.ms": 7.4,
+    "render": 13.9,
+    "work": 16.1,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 39,
+   "dt": 52.9,
+   "at": 7145.3,
+   "prev": {
+    "dt": 21.5,
+    "nodes.ms": 12.2,
+    "render": 18.4,
+    "work": 20.4,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   },
+   "self": {
+    "dt": 52.9,
+    "nodes.ms": 12.8,
+    "render": 18.9,
+    "work": 20.8,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 40,
+   "dt": 68.3,
+   "at": 7213.6,
+   "prev": {
+    "dt": 52.9,
+    "nodes.ms": 12.8,
+    "render": 18.9,
+    "work": 20.8,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 68.3,
+    "ui.render": 1.5,
+    "nodes.ms": 7.4,
+    "render": 14.1,
+    "work": 16.3,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 41,
+   "dt": 213.5,
+   "at": 7427.1,
+   "prev": {
+    "dt": 68.3,
+    "ui.render": 1.5,
+    "nodes.ms": 7.4,
+    "render": 14.1,
+    "work": 16.3,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 213.5,
+    "nodes.ms": 13.9,
+    "render": 21.4,
+    "work": 23.7,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 45,
+   "dt": 54.1,
+   "at": 7535.8,
+   "prev": {
+    "dt": 13.2,
+    "render": 5.3,
+    "work": 7.3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 54.1,
+    "ui.render": 1.6,
+    "render": 6.5,
+    "work": 8.9,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 46,
+   "dt": 50.4,
+   "at": 7586.2,
+   "prev": {
+    "dt": 54.1,
+    "ui.render": 1.6,
+    "render": 6.5,
+    "work": 8.9,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 50.4,
+    "ui.render": 2,
+    "render": 8.1,
+    "work": 10.3,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 48,
+   "dt": 62.9,
+   "at": 7691.9,
+   "prev": {
+    "dt": 42.8,
+    "ui.render": 1.4,
+    "nodes.ms": 14,
+    "render": 21.4,
+    "work": 23.6,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 62.9,
+    "ui.render": 1.5,
+    "nodes.ms": 13.8,
+    "render": 20.8,
+    "work": 22.9,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 49,
+   "dt": 57.8,
+   "at": 7749.7,
+   "prev": {
+    "dt": 62.9,
+    "ui.render": 1.5,
+    "nodes.ms": 13.8,
+    "render": 20.8,
+    "work": 22.9,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 57.8,
+    "ui.render": 2,
+    "nodes.ms": 14.2,
+    "render": 22.1,
+    "work": 24.4,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 50,
+   "dt": 60.9,
+   "at": 7810.6,
+   "prev": {
+    "dt": 57.8,
+    "ui.render": 2,
+    "nodes.ms": 14.2,
+    "render": 22.1,
+    "work": 24.4,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 60.9,
+    "ui.render": 1.4,
+    "nodes.ms": 14,
+    "render": 21.7,
+    "work": 23.8,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 51,
+   "dt": 71.1,
+   "at": 7881.7,
+   "prev": {
+    "dt": 60.9,
+    "ui.render": 1.4,
+    "nodes.ms": 14,
+    "render": 21.7,
+    "work": 23.8,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 71.1,
+    "ui.render": 1.5,
+    "nodes.ms": 13.8,
+    "render": 22.4,
+    "work": 24.6,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 52,
+   "dt": 67.8,
+   "at": 7949.5,
+   "prev": {
+    "dt": 71.1,
+    "ui.render": 1.5,
+    "nodes.ms": 13.8,
+    "render": 22.4,
+    "work": 24.6,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 67.8,
+    "ui.render": 1.9,
+    "nodes.ms": 14,
+    "render": 21.8,
+    "work": 24.2,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 53,
+   "dt": 86.4,
+   "at": 8035.9,
+   "prev": {
+    "dt": 67.8,
+    "ui.render": 1.9,
+    "nodes.ms": 14,
+    "render": 21.8,
+    "work": 24.2,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 86.4,
+    "ui.render": 1.3,
+    "nodes.ms": 13.9,
+    "render": 22.7,
+    "work": 25.1,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 54,
+   "dt": 75.8,
+   "at": 8111.7,
+   "prev": {
+    "dt": 86.4,
+    "ui.render": 1.3,
+    "nodes.ms": 13.9,
+    "render": 22.7,
+    "work": 25.1,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 75.8,
+    "ui.render": 2.3,
+    "nodes.ms": 24.5,
+    "render": 32.8,
+    "work": 35.8,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 57,
+   "dt": 73.3,
+   "at": 8251.6,
+   "prev": {
+    "dt": 27.7,
+    "nodes.ms": 14.3,
+    "render": 24,
+    "work": 27,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1.3,
+    "warm.frame": 1
+   },
+   "self": {
+    "dt": 73.3,
+    "ui.render": 1.5,
+    "nodes.ms": 15.2,
+    "render": 23.2,
+    "work": 25.6,
+    "new.pipelines": 1,
+    "new.programs": 1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 58,
+   "dt": 67.9,
+   "at": 8319.5,
+   "prev": {
+    "dt": 73.3,
+    "ui.render": 1.5,
+    "nodes.ms": 15.2,
+    "render": 23.2,
+    "work": 25.6,
+    "new.pipelines": 1,
+    "new.programs": 1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 67.9,
+    "ui.render": 2.1,
+    "nodes.ms": 8,
+    "render": 15.4,
+    "work": 17.6,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 61,
+   "dt": 69.3,
+   "at": 8465.4,
+   "prev": {
+    "dt": 29.3,
+    "nodes.ms": 15,
+    "render": 26.1,
+    "work": 28.5,
+    "new.pipelines": 1,
+    "new.programs": 2,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1
+   },
+   "self": {
+    "dt": 69.3,
+    "ui.render": 1.5,
+    "nodes.ms": 14.3,
+    "render": 25.9,
+    "work": 28,
+    "new.pipelines": 2,
+    "new.programs": 3,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 62,
+   "dt": 231.2,
+   "at": 8696.6,
+   "prev": {
+    "dt": 69.3,
+    "ui.render": 1.5,
+    "nodes.ms": 14.3,
+    "render": 25.9,
+    "work": 28,
+    "new.pipelines": 2,
+    "new.programs": 3,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 231.2,
+    "nodes.ms": 17.3,
+    "render": 27.1,
+    "work": 29.5,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 64,
+   "dt": 77.5,
+   "at": 8805.5,
+   "prev": {
+    "dt": 31.4,
+    "ui.render": 1.7,
+    "nodes.ms": 17.4,
+    "render": 26.9,
+    "work": 29.1,
+    "new.pipelines": 2,
+    "new.programs": 2,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 77.5,
+    "nodes.ms": 14.4,
+    "render": 25,
+    "work": 27,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 68,
+   "dt": 180.6,
+   "at": 9073.9,
+   "prev": {
+    "dt": 29.9,
+    "ui.render": 1.5,
+    "nodes.ms": 16.6,
+    "render": 25.6,
+    "work": 27.8,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 180.6,
+    "nodes.ms": 16.9,
+    "readback": 1,
+    "render": 35.1,
+    "work": 37.2,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 72,
+   "dt": 52.1,
+   "at": 9205.6,
+   "prev": {
+    "dt": 26.3,
+    "nodes.ms": 14.8,
+    "render": 23,
+    "work": 25,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 52.1,
+    "ui.render": 1.5,
+    "nodes.ms": 16.3,
+    "render": 26.3,
+    "work": 28.3,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 73,
+   "dt": 214.5,
+   "at": 9420.1,
+   "prev": {
+    "dt": 52.1,
+    "ui.render": 1.5,
+    "nodes.ms": 16.3,
+    "render": 26.3,
+    "work": 28.3,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 214.5,
+    "nodes.ms": 14.3,
+    "render": 27.4,
+    "work": 29.5,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 75,
+   "dt": 107.3,
+   "at": 9558.5,
+   "prev": {
+    "dt": 31.1,
+    "ui.render": 1.7,
+    "nodes.ms": 17.1,
+    "render": 26.8,
+    "work": 28.9,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 107.3,
+    "nodes.ms": 15.9,
+    "render": 103.8,
+    "work": 106,
+    "new.pipelines": 2,
+    "new.programs": 4,
+    "new.textures": 1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 80,
+   "dt": 74.2,
+   "at": 9787.9,
+   "prev": {
+    "dt": 36.6,
+    "ui.render": 1.6,
+    "nodes.ms": 13.2,
+    "render": 24.7,
+    "work": 26.8,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 74.2,
+    "nodes.ms": 13.3,
+    "render": 26.5,
+    "work": 29.9,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 2.3,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 81,
+   "dt": 82.1,
+   "at": 9870,
+   "prev": {
+    "dt": 74.2,
+    "nodes.ms": 13.3,
+    "render": 26.5,
+    "work": 29.9,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 2.3,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 82.1,
+    "ui.render": 1.5,
+    "nodes.ms": 13.6,
+    "render": 26.9,
+    "work": 29.1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 82,
+   "dt": 70.3,
+   "at": 9940.3,
+   "prev": {
+    "dt": 82.1,
+    "ui.render": 1.5,
+    "nodes.ms": 13.6,
+    "render": 26.9,
+    "work": 29.1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 70.3,
+    "ui.render": 2.1,
+    "nodes.ms": 13.1,
+    "render": 25.2,
+    "work": 27.5,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 84,
+   "dt": 61,
+   "at": 10044.4,
+   "prev": {
+    "dt": 43.1,
+    "ui.render": 1.6,
+    "nodes.ms": 13.5,
+    "render": 26.1,
+    "work": 28.3,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 61,
+    "ui.render": 1.4,
+    "nodes.ms": 13.1,
+    "render": 25.2,
+    "work": 27.3,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 86,
+   "dt": 53.3,
+   "at": 10127.7,
+   "prev": {
+    "dt": 30,
+    "nodes.ms": 13.6,
+    "render": 26.9,
+    "work": 29.1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.2,
+    "warm.frame": 1
+   },
+   "self": {
+    "dt": 53.3,
+    "ui.render": 2,
+    "nodes.ms": 12.9,
+    "render": 25.1,
+    "work": 27.1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 87,
+   "dt": 75.7,
+   "at": 10203.4,
+   "prev": {
+    "dt": 53.3,
+    "ui.render": 2,
+    "nodes.ms": 12.9,
+    "render": 25.1,
+    "work": 27.1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 75.7,
+    "ui.render": 1.6,
+    "nodes.ms": 13.3,
+    "render": 27,
+    "work": 29.2,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 88,
+   "dt": 58.6,
+   "at": 10262,
+   "prev": {
+    "dt": 75.7,
+    "ui.render": 1.6,
+    "nodes.ms": 13.3,
+    "render": 27,
+    "work": 29.2,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 58.6,
+    "ui.render": 2.1,
+    "nodes.ms": 13.4,
+    "render": 27.8,
+    "work": 30.2,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 89,
+   "dt": 85,
+   "at": 10347,
+   "prev": {
+    "dt": 58.6,
+    "ui.render": 2.1,
+    "nodes.ms": 13.4,
+    "render": 27.8,
+    "work": 30.2,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 85,
+    "ui.render": 1.5,
+    "nodes.ms": 13.4,
+    "render": 27,
+    "work": 29.1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 90,
+   "dt": 64.8,
+   "at": 10411.8,
+   "prev": {
+    "dt": 85,
+    "ui.render": 1.5,
+    "nodes.ms": 13.4,
+    "render": 27,
+    "work": 29.1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 64.8,
+    "ui.render": 1.4,
+    "nodes.ms": 13.7,
+    "render": 28.1,
+    "work": 30.2,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 91,
+   "dt": 78.8,
+   "at": 10490.6,
+   "prev": {
+    "dt": 64.8,
+    "ui.render": 1.4,
+    "nodes.ms": 13.7,
+    "render": 28.1,
+    "work": 30.2,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 78.8,
+    "ui.render": 1.8,
+    "nodes.ms": 13.5,
+    "render": 27.7,
+    "work": 29.7,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 92,
+   "dt": 87.2,
+   "at": 10577.8,
+   "prev": {
+    "dt": 78.8,
+    "ui.render": 1.8,
+    "nodes.ms": 13.5,
+    "render": 27.7,
+    "work": 29.7,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 87.2,
+    "ui.render": 1.4,
+    "nodes.ms": 13.4,
+    "render": 28.1,
+    "work": 30.1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 93,
+   "dt": 72.9,
+   "at": 10650.7,
+   "prev": {
+    "dt": 87.2,
+    "ui.render": 1.4,
+    "nodes.ms": 13.4,
+    "render": 28.1,
+    "work": 30.1,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 72.9,
+    "ui.render": 2.2,
+    "nodes.ms": 13.1,
+    "render": 27.3,
+    "work": 29.3,
+    "new.geometries": 4,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 96,
+   "dt": 55.8,
+   "at": 10771.7,
+   "prev": {
+    "dt": 33,
+    "ui.render": 1.5,
+    "nodes.ms": 13.1,
+    "render": 25.6,
+    "work": 27.5,
+    "new.pipelines": 1,
+    "new.programs": 1,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 55.8,
+    "ui.render": 1.5,
+    "nodes.ms": 13,
+    "render": 27.4,
+    "work": 29.4,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 97,
+   "dt": 166,
+   "at": 10937.7,
+   "prev": {
+    "dt": 55.8,
+    "ui.render": 1.5,
+    "nodes.ms": 13,
+    "render": 27.4,
+    "work": 29.4,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 166,
+    "nodes.ms": 13.2,
+    "render": 27.7,
+    "work": 29.8,
+    "new.pipelines": 2,
+    "new.programs": 2,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 103,
+   "dt": 67.7,
+   "at": 11173.9,
+   "prev": {
+    "dt": 32,
+    "ui.render": 1.5,
+    "nodes.ms": 14.2,
+    "render": 28.7,
+    "work": 29.9,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 67.7,
+    "ui.render": 2,
+    "nodes.ms": 13.3,
+    "render": 26.8,
+    "work": 28.8,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 104,
+   "dt": 144.1,
+   "at": 11318,
+   "prev": {
+    "dt": 67.7,
+    "ui.render": 2,
+    "nodes.ms": 13.3,
+    "render": 26.8,
+    "work": 28.8,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 144.1,
+    "nodes.ms": 13.1,
+    "render": 27.2,
+    "work": 29.3,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 108,
+   "dt": 55.2,
+   "at": 11479.9,
+   "prev": {
+    "dt": 49.1,
+    "ui.render": 2.1,
+    "nodes.ms": 13.1,
+    "render": 23.5,
+    "work": 25.3,
+    "new.geometries": 2,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 55.2,
+    "ui.render": 1.4,
+    "nodes.ms": 13.2,
+    "render": 26.4,
+    "work": 28.5,
+    "new.pipelines": 1,
+    "new.programs": 2,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 109,
+   "dt": 145.9,
+   "at": 11625.8,
+   "prev": {
+    "dt": 55.2,
+    "ui.render": 1.4,
+    "nodes.ms": 13.2,
+    "render": 26.4,
+    "work": 28.5,
+    "new.pipelines": 1,
+    "new.programs": 2,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 145.9,
+    "nodes.ms": 12.8,
+    "render": 25.8,
+    "work": 27.8,
+    "new.pipelines": 2,
+    "new.programs": 3,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 112,
+   "dt": 173.8,
+   "at": 11859.1,
+   "prev": {
+    "dt": 44.6,
+    "nodes.ms": 13.3,
+    "render": 23.3,
+    "work": 25.1,
+    "new.pipelines": 1,
+    "new.programs": 1,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 173.8,
+    "nodes.ms": 13.3,
+    "render": 28.1,
+    "work": 30.1,
+    "new.pipelines": 1,
+    "new.programs": 1,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 115,
+   "dt": 55.9,
+   "at": 11981.9,
+   "prev": {
+    "dt": 38.3,
+    "ui.render": 2,
+    "nodes.ms": 12.9,
+    "render": 22.8,
+    "work": 24.6,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 55.9,
+    "ui.render": 1.4,
+    "nodes.ms": 12.8,
+    "render": 25.4,
+    "work": 27.3,
+    "new.pipelines": 1,
+    "new.programs": 1,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 116,
+   "dt": 103.3,
+   "at": 12085.2,
+   "prev": {
+    "dt": 55.9,
+    "ui.render": 1.4,
+    "nodes.ms": 12.8,
+    "render": 25.4,
+    "work": 27.3,
+    "new.pipelines": 1,
+    "new.programs": 1,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 103.3,
+    "render": 10.4,
+    "work": 12.3,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 121,
+   "dt": 221.5,
+   "at": 12404.5,
+   "prev": {
+    "dt": 25.7,
+    "ui.render": 1.8,
+    "render": 10.1,
+    "work": 11.9,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 221.5,
+    "nodes.ms": 13.2,
+    "render": 30.9,
+    "work": 33.1,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "upd.cull": 1.2,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 126,
+   "dt": 83.8,
+   "at": 12612.2,
+   "prev": {
+    "dt": 40.3,
+    "ui.render": 1.4,
+    "nodes.ms": 12.7,
+    "render": 24.1,
+    "work": 25.8,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 83.8,
+    "ui.render": 1.3,
+    "render": 11.8,
+    "work": 13.5,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 128,
+   "dt": 62.2,
+   "at": 12724.1,
+   "prev": {
+    "dt": 49.7,
+    "nodes.ms": 13,
+    "render": 26,
+    "work": 27.7,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   },
+   "self": {
+    "dt": 62.2,
+    "ui.render": 1.9,
+    "render": 9.9,
+    "work": 11.8,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 129,
+   "dt": 97.7,
+   "at": 12821.8,
+   "prev": {
+    "dt": 62.2,
+    "ui.render": 1.9,
+    "render": 9.9,
+    "work": 11.8,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 97.7,
+    "ui.render": 1.4,
+    "nodes.ms": 13.7,
+    "render": 27.1,
+    "work": 28.9,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 130,
+   "dt": 70.9,
+   "at": 12892.7,
+   "prev": {
+    "dt": 97.7,
+    "ui.render": 1.4,
+    "nodes.ms": 13.7,
+    "render": 27.1,
+    "work": 28.9,
+    "new.geometries": 3,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 70.9,
+    "ui.render": 1.9,
+    "nodes.ms": 13.3,
+    "render": 25.7,
+    "work": 27.7,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 131,
+   "dt": 62.5,
+   "at": 12955.2,
+   "prev": {
+    "dt": 70.9,
+    "ui.render": 1.9,
+    "nodes.ms": 13.3,
+    "render": 25.7,
+    "work": 27.7,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 62.5,
+    "ui.render": 1.4,
+    "nodes.ms": 13.1,
+    "render": 28.6,
+    "work": 30.7,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 134,
+   "dt": 55.7,
+   "at": 13101.3,
+   "prev": {
+    "dt": 48.6,
+    "ui.render": 2,
+    "nodes.ms": 13.4,
+    "render": 27,
+    "work": 29,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 55.7,
+    "ui.render": 1.4,
+    "render": 12.3,
+    "work": 14.4,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 136,
+   "dt": 69.4,
+   "at": 13208.9,
+   "prev": {
+    "dt": 38.2,
+    "ui.render": 1.5,
+    "nodes.ms": 13.5,
+    "render": 26.9,
+    "work": 28.8,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 69.4,
+    "ui.render": 1.3,
+    "nodes.ms": 13.1,
+    "render": 27,
+    "work": 29.1,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 137,
+   "dt": 278.7,
+   "at": 13487.6,
+   "prev": {
+    "dt": 69.4,
+    "ui.render": 1.3,
+    "nodes.ms": 13.1,
+    "render": 27,
+    "work": 29.1,
+    "heapMB": 13.2,
+    "upd.cull": 1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 278.7,
+    "render": 10.9,
+    "work": 12.8,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   }
+  },
+  {
+   "frame": 142,
+   "dt": 56.8,
+   "at": 13662.9,
+   "prev": {
+    "dt": 14,
+    "render": 10.1,
+    "work": 11.8,
+    "heapMB": 13.2,
+    "warm.frame": 1
+   },
+   "self": {
+    "dt": 56.8,
+    "ui.render": 1.4,
+    "nodes.ms": 12.6,
+    "render": 23.6,
+    "work": 25.3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 143,
+   "dt": 67.2,
+   "at": 13730.1,
+   "prev": {
+    "dt": 56.8,
+    "ui.render": 1.4,
+    "nodes.ms": 12.6,
+    "render": 23.6,
+    "work": 25.3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 67.2,
+    "ui.render": 2.2,
+    "render": 10.5,
+    "work": 12.3,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 2
+   }
+  },
+  {
+   "frame": 147,
+   "dt": 53.7,
+   "at": 13910.4,
+   "prev": {
+    "dt": 41.8,
+    "ui.render": 2.6,
+    "render": 10.1,
+    "work": 11.9,
+    "heapMB": 13.2,
+    "warm.frame": 1,
+    "msg.n": 2
+   },
+   "self": {
+    "dt": 53.7,
+    "ui.render": 1.4,
+    "nodes.ms": 13.3,
+    "render": 25.4,
+    "work": 27.9,
+    "new.geometries": 1,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   }
+  },
+  {
+   "frame": 154,
+   "dt": 54.2,
+   "at": 14154.1,
+   "prev": {
+    "dt": 23.8,
+    "render": 13.6,
+    "work": 15.8,
+    "heapMB": 13.2,
+    "upd.cull": 1.1,
+    "warm.frame": 1,
+    "msg.n": 1
+   },
+   "self": {
+    "dt": 54.2,
+    "nodes.ms": 16.8,
+    "render": 38.9,
+    "work": 49.5,
+    "new.textures": 1,
+    "new.geometries": 4,
+    "heapMB": 13.2,
+    "upd.workers": 9,
+    "warm.frame": 1,
+    "upd.crowd": 8.9,
+    "new.nearMan": 1,
+    "new.clipAction": 2,
+    "new.nearProp": 2
+   }
+  }
+ ],
+ "traceLong": null
+}

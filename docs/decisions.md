@@ -621,3 +621,80 @@ Format: id, date, decision, options considered, evidence, who decided.
   allowance, and D019 (b), work content above paid labour, is untouched by this.
   5. The research notes `magneto_layout_evidence.md` section 3 and
   `flywheel_diameter_search.md` are superseded on this point and get a note saying so.
+
+## D024 (2026-12-10): rulings after the both-sides, running-line, light pass 6 and D023 merges
+
+1. **Check 5 starts cold; the viewer starts warm.** `scorer/ui/check_ui.ts` adds
+   `&t0=cold` to its URLs because its script counts simulated time from zero. This is
+   a set-up change: every capability tests what it tested before, and a new assertion
+   checks that the default open is warm (clock at one shift, units on the line). It
+   leaves five warm-start behaviours untested (warm-up rerun on a state switch, reset
+   to the warm start point, scrub minimum, what-if commands filtered by origin, KPI
+   windows starting at the warm-up end). Accepted for now; the gap is to be closed by
+   added assertions, not by removing the cold start.
+2. **18-man grouping under both-sides times.** Two groupings reach the same 30.2 s
+   minimum; the table takes the lexicographic-minimax one, which is the tie rule
+   committed since D009. Not overruled: keeping the old grouping would mean choosing
+   by history instead of by rule. Effect on KPIs at the time of the change: none
+   (1172.1 to 1173.0 units per shift, set by the chain).
+3. **Which side is south.** Side 1 south, side 2 north is a layout estimate
+   (confidence low): the plates show more men south, and the last man of the 14-man
+   line (side 2) then stands by the north racks seen in R004. No KPI depends on it.
+4. **D023 as measured.** Chain ceiling 1173.3 to 1270.0 per shift. 14-man line
+   1106.0 to 1107.7 (limited by work at s10, chain stopped 12.8 % of the time);
+   18-man line 1173.0 to 1261.5. Check 1: 82.2 to 82.4 fitted, 60.3 to 60.4 at
+   neutral pace (would fail). The correction did not close the 14-man gap: D019 (b)
+   stands. Four values whose rules are ambiguous about the diameter (State A spacing
+   22 in, rim thickness, bin capacity 200, the return walk's "16 in side steps") are
+   unchanged until the historian rules from the sources.
+5. **One print against seven plates.** The NARA print R001 has a milky upper third
+   (roof 5.6 times its near field); the seven book halftones, including R108 from the
+   same year, are murky (0.5 to 1.2). One lighting state cannot match both, and the
+   difference follows the medium, not the date. Resolution: the shop lighting is set
+   against the halftone majority; R001's difference is treated as photographic
+   (exposure, print, possibly lens flare from the roof glass) and belongs in the
+   per-medium print stage, with its reasoning, not in the lighting. R001's roof zone
+   is reported as a known miss until then.
+6. **Haze albedo 0.5 stays an estimate.** The lighting owner noted 0.35 would match
+   the plates better and did not use it; agreed: the value rests on the aerosol
+   reasoning recorded with it, and is not to be moved towards the comparison score.
+   The halftone near-field reference (0.153, four crops) is a measurement and may be
+   re-measured on all eight crops (median 0.124) by the lighting owner, with the test
+   that pins it updated in the same commit.
+7. **Worker ship rule.** Rebuilt workers ship only when the mesh test and
+   hand-to-target pass and the renders show no new artefact. Pass 8 failed the last
+   (collars over faces, skin spots on caps) and did not ship. Cloth penetration over
+   budget is reported as failing and does not by itself block shipping if it is no
+   worse than the shipped build under the same check code.
+8. **Test timeout 60 s** project-wide: simulation-heavy tests exceeded the 5 s
+   default only under bake load (twice on this date). A hang still fails.
+
+## D025 (2026-12-10): D023 follow-ups, R001's lens, and what bounded the hall
+
+1. **Four rules ruled on by the historian** (`docs/research/flywheel_diameter_followups.md`).
+   (a) State A station spacing 22 to 21.2 in, by the D015 rule (1.4 minimum pitches).
+   This corrects D022 item 1: the head-to-head reading in R001 cannot be the basis,
+   because its inches came from a camera scaled on a 16 in rim; without the wheel the
+   same heads give 17.5 to 26 in over the plausible lens range. Estimate, low, range
+   18 to 42 in. (b) Rim thickness 1.75 to 1.06 in from the T-701-C section (finish
+   1.057 / 1.067); the photo ratio (1.71 in) is rejected because the 1913 weight of
+   35 lb leaves no room for it. Geometry only. (c) Bin capacity 200 to 150 sets, by
+   volume scaling of a compartment that was sized from the wheel. (d) Return walk
+   unchanged: its "16 in" is a side-step length, not the wheel.
+   Scores before and after, as measured: check 1 82.4 and 82.4 (neutral pace 60.35
+   and 60.35), check 3 99.7, check 7 100, leakage 0 hits. No effect; nothing adjusted.
+2. **R001's focal length is not determined** once the wheel outline is dropped. It is
+   held at hfov 40.5 as a working value (family 35 to 57 tabled). Rigid features fit
+   at 1.92 px rms. Any dimension read off R001 in inches is lens-dependent and must
+   say so. R002 and R003 cannot be re-solved from their plates (too few rigid
+   features); their mismatches are of content and of distance (R003: 15 ft against
+   19 ft, undecidable) and stay as recorded.
+3. **The hall had no outdoor end views.** By the February 1914 plan the shop was
+   bounded by other buildings and craneways; no plate shows an end wall; the plates
+   show a dense overhead. The model's lit end-wall windows are unsourced and are to
+   be replaced by what the plan gives; the overhead past X 655 is to be filled from
+   `docs/research/far_hall_evidence.md`. Sawtooth glazing facing plant east rests on
+   photographs only (low to medium).
+4. Open, not changed: finished rack capacity 40 was computed with the 1.75 in rim
+   (about 45 at 1.06 in); the 48 in bay as "3 flywheels"; floor flanges south of the
+   State A line in R001; a pale panel south of the axis in R004 against D020.
