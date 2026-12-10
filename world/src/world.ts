@@ -587,7 +587,7 @@ export class World {
   get loadStage(): "structure" | "streaming" | "complete" {
     if (!this.built) return "structure";
     const lmPending = (this.lit.bakeUsable && (["floor", "inst"] as const).some((k) => this.lit.lmState[k] !== "full")) || (this.lit.bgBaked && this.lit.lmState.bg !== "full");
-    const warming = this.warmQueue.length > 0;
+    const warming = this.warmQueue.length > 0 || this.warmAsyncPending > 0;
     const done = !!this.dressing && (!!this.background || this.backgroundFailed) && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending && !warming;
     return done ? "complete" : "streaming";
   }
@@ -919,6 +919,37 @@ export class World {
   private warmBatchFresh = 0;
   /** Pipeline signatures already drawn (by the warm-up or a real frame of a warmed object). */
   private readonly warmSeen = new Set<string>();
+  /** Objects of the warm-up batch being drawn this frame (their new pipelines compile asynchronously). */
+  private readonly warmDrawing = new Set<THREE.Object3D>();
+  /** Asynchronous pipeline compiles started by the warm-up and not finished yet. */
+  private warmAsyncPending = 0;
+  private asyncInstalled = false;
+
+  /**
+   * A new pipeline of a warm-up object is created asynchronously: createRenderPipelineAsync on
+   * WebGPU, KHR_parallel_shader_compile on WebGL2 (three's compileAsync path; `?diag=pipes` on
+   * WebGL2 medium: a synchronous program link cost 350 to 500 ms per new pipeline on a busy
+   * machine, one long frame per warm-up frame). The object is drawn once the pipeline is ready;
+   * nothing waits for it. Real draws of other objects stay synchronous.
+   */
+  private installAsyncPipelines(): void {
+    if (this.asyncInstalled) return;
+    this.asyncInstalled = true;
+    const p = (this.renderer as unknown as { _pipelines?: { getForRender: (ro: { object?: THREE.Object3D }, promises?: Promise<unknown>[] | null) => unknown } })._pipelines;
+    if (!p) return;
+    const orig = p.getForRender.bind(p);
+    p.getForRender = (ro, promises = null) => {
+      if (promises || !ro.object || !this.warmDrawing.has(ro.object)) return orig(ro, promises);
+      const list: Promise<unknown>[] = [];
+      const r = orig(ro, list);
+      for (const q of list) {
+        this.warmAsyncPending++;
+        void q.finally(() => this.warmAsyncPending--);
+      }
+      return r;
+    };
+  }
+
   /** Render pipelines the renderer holds (three's pipeline cache; 0 when not exposed). */
   private pipelineCount(): number {
     return (this.renderer as unknown as { _pipelines?: { caches?: Map<unknown, unknown> } })._pipelines?.caches?.size ?? 0;
@@ -968,9 +999,12 @@ export class World {
     }
     this.warmBatchRO = ro;
     this.warmBatchFresh = fresh;
+    this.installAsyncPipelines();
+    this.warmDrawing.clear();
     for (const o of batch) {
       this.warmDone(o); // released after this frame's draw: the set shows from the next frame
       if (!o.parent) continue; // disposed meanwhile (scenario rebuild)
+      o.traverse((x) => void this.warmDrawing.add(x));
       const m = o as THREE.InstancedMesh;
       if (m.isInstancedMesh) {
         const c = m.count;
@@ -1005,6 +1039,7 @@ export class World {
     this.warmStats.ms = Math.round(performance.now() - this.warmT0);
     return () => {
       for (const f of undo) f();
+      this.warmDrawing.clear();
     };
   }
 
