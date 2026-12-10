@@ -4,7 +4,7 @@ Pure Python + mathutils + numpy (runs inside Blender's Python; no bpy needed her
 same code produces the near-camera skinned glb, the far-crowd vertex animation textures and
 the preview renders. Everything is generated from the tables below; nothing is scanned,
 downloaded or captured (rights are clean by construction). When the MakeHuman CC0 data is
-present (assets/char/src/makehuman, see char_mh.py) the skeleton joints come from the
+present (build_paths.makehuman_dir(), see char_mh.py) the skeleton joints come from the
 MakeHuman body instead and char_mh_build.py builds the mesh; CHAR_PROCEDURAL=1 forces the
 procedural body.
 
@@ -1004,9 +1004,13 @@ class Body:
         top = self.hz(0.159)
         c = vec(0, nh.y - 0.006 * H + dy * H, top - 0.040 * H * hb + dz * H)
         R0 = 0.050 * H * hb
-        prof = [(R0 * 0.98, -0.002 * H), (R0 * 1.10, 0.012 * H), (R0 * 1.14, 0.024 * H),
-                (R0 * 1.02, 0.034 * H), (R0 * 0.65, 0.041 * H), (R0 * 0.05, 0.044 * H)]
-        self.lathe_piece(prof, c, 1.0, 1.12, lambda i: R["cap"] if i else R["cap_band"], piece,
+        # 2026-12-10 (crowd pass 7, QA round 06: caps read as berets): the 1914 cap is a broad, flat
+        # crown that spreads well past the band and is pulled forward over the peak (R001, R003):
+        # wider spread (1.30 R0) and a longer front-to-back oval; the top stays at the old height (a
+        # lower top let the hair through, pass 7 R001)
+        prof = [(R0 * 0.98, -0.002 * H), (R0 * 1.16, 0.010 * H), (R0 * 1.30, 0.020 * H),
+                (R0 * 1.24, 0.030 * H), (R0 * 0.98, 0.038 * H), (R0 * 0.50, 0.042 * H), (R0 * 0.05, 0.044 * H)]
+        self.lathe_piece(prof, c, 1.0, 1.16, lambda i: R["cap"] if i else R["cap_band"], piece,
                          tilt=math.radians(tilt))
         # peak: a curved half-disc in front (turned with the crown relative to the level-worn cap)
         geo = self.geo
@@ -1022,7 +1026,7 @@ class Body:
             a = math.pi * (0.12 + 0.76 * k / nseg)
             ci, si = math.cos(a), math.sin(a)
             pi_ = c + rot @ vec(R0 * 0.95 * ci, -R0 * 1.06 * si, 0.002 * H)
-            po = c + rot @ vec(R0 * 1.05 * ci, -R0 * 1.06 * si - 0.040 * H * si, -0.004 * H - 0.004 * H * si)
+            po = c + rot @ vec(R0 * 1.05 * ci, -R0 * 1.06 * si - 0.046 * H * si, -0.004 * H - 0.005 * H * si)
             dn = rot @ vec(0, 0, -th)
             inner.append(geo.vert(pi_, w, R["cap"], piece))
             outer.append(geo.vert(po, w, R["cap"], piece))
@@ -1306,9 +1310,22 @@ LINE_TURN = {"h27": float(os.environ.get("LINE_TURN_H27", "-28"))}
 LINE_TURN_SQUARE = ("place.small_part",)
 
 
-def apply_variant(spec, sk, clip):
+# Small living motion over the work clips (2026-12-10, crowd pass 7; QA round 06: "a rigid row"): a
+# slow weight shift between the feet and a head that drifts a few degrees, a whole number of cycles
+# per clip so the loop stays seamless, with a period and phase of the body so neighbours of other
+# bodies do not move together. The hands keep their targets (IK); amplitudes are estimates kept
+# small enough that every contact stays within the 2 cm check.
+LIVE_SHIFT_M = 0.010
+LIVE_HEAD_DEG = 3.0
+LIVE_PERIOD_S = {"b1": 5.5, "b2": 6.5, "b3": 4.8, "b4": 7.2, "b5": 6.0}
+LIVE_PHASE = {"b1": 0.0, "b2": 2.1, "b3": 4.0, "b4": 1.1, "b5": 5.2}
+LIVE = {"on": True}   # off while the garments are draped over the working poses (char_garments)
+
+
+def apply_variant(spec, sk, clip, t=None):
     """Habitual head set and hip of the body's posture variant (work and wait clips only; the
-    stance foot is set by the clips themselves through char_clips work_feet)."""
+    stance foot is set by the clips themselves through char_clips work_feet), plus the small
+    living motion above when the frame time t is given."""
     if clip.posture is None:
         return spec
     v = dict(variant_of(sk))
@@ -1338,6 +1355,12 @@ def apply_variant(spec, sk, clip):
     s["head_tilt"] = s.get("head_tilt", 0.0) + v["head_tilt"] + hb["head_tilt"]
     s["head_yaw_add"] = s.get("head_yaw_add", 0.0) + v["head_yaw"] + hb["head_yaw"]
     s["shift"] = s.get("shift", 0.0) + v["hip"]
+    if LIVE["on"] and t is not None and clip.name.startswith(STAGGER_CLIPS) and clip.duration > 0:
+        bid = sk.bt["id"]
+        n = max(1, round(clip.duration / LIVE_PERIOD_S.get(bid, 6.0)))
+        ph = 2 * math.pi * n * t / clip.duration + LIVE_PHASE.get(bid, 0.0)
+        s["shift"] += LIVE_SHIFT_M * math.sin(ph)
+        s["head_yaw_add"] += LIVE_HEAD_DEG * math.sin(0.5 * ph + 1.3) if n % 2 == 0 else LIVE_HEAD_DEG * math.sin(ph + 1.3)
     return s
 
 

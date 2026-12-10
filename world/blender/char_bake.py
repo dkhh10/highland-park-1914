@@ -5,6 +5,7 @@ No bpy: mathutils + numpy only. Called by build_workers.py and the preview rende
 
 import json
 import math
+import os
 import struct
 
 import numpy as np
@@ -64,7 +65,7 @@ def sample(sk, solver, clip, fps):
     a bent-elbow reach; the effort is filtered over time like a body that settles, not a puppet."""
     ts = frame_times(clip, fps)
     prof = cr.posture_profile(clip.posture, sk)
-    specs = [cr.apply_variant(clip.fn(t), sk, clip) for t in ts]
+    specs = [cr.apply_variant(clip.fn(t), sk, clip, t) for t in ts]
     if prof is None:
         lean = np.array([float(s.get("lean", 0.0)) for s in specs])
         work = specs
@@ -184,6 +185,10 @@ def primitive(g, arr, style, skinned, material=0):
              "TEXCOORD_0": g.accessor(uv0, FLOAT, "VEC2", 34962),
              "TEXCOORD_1": g.accessor(uv1, FLOAT, "VEC2", 34962),
              "COLOR_0": g.accessor(colours_u8(arr, style), UBYTE, "VEC4", 34962, normalized=True)}
+    if "UV2" in arr and os.environ.get("HP_CHAR_NO_UV2") != "1":
+        # real texture coordinates of the shared character atlas (char_uv.py): TEXCOORD_0 keeps
+        # region and AO and TEXCOORD_1 vertex index and piece, which the runtime reads today
+        attrs["TEXCOORD_2"] = g.accessor(arr["UV2"].astype(np.float32), FLOAT, "VEC2", 34962)
     if skinned:
         attrs["JOINTS_0"] = g.accessor(arr["J"].astype(np.uint8), UBYTE, "VEC4", 34962)
         attrs["WEIGHTS_0"] = g.accessor(arr["W"].astype(np.float32), FLOAT, "VEC4", 34962)
@@ -198,6 +203,7 @@ def char_material(g):
                                                          "roughnessFactor": 0.85},
                                 "extras": {"regionUV": "TEXCOORD_0.x = (region + 0.5) / 16",
                                            "pieceUV": "TEXCOORD_1 = (vertex index, piece id)",
+                                           "atlasUV": "TEXCOORD_2 = shared character atlas (char.worker.anim.json uvAtlas)",
                                            "COLOR_0": "RGB: default outfit colours x wear, for stand-alone viewing; "
                                                       "A: wear and grime factor (0.55-1), multiply the region colour by it"}})
 

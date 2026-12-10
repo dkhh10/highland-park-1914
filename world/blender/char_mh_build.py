@@ -28,6 +28,8 @@ from mathutils.kdtree import KDTree
 
 import char_garment_lod as gl
 import char_garments as cg
+import char_resolve as cres
+import char_uv as cu
 import char_mh as mh
 import char_rig as cr
 import char_style as cs
@@ -213,11 +215,13 @@ def _regions(sk, J, V, W, eye_mask):
             cosv = (-d.y / d.length) if d.length > 1e-6 else 0.0
             dn = d / max(d.length, 1e-9)
             spot = Vector((0.28, -0.90, 0.33)).normalized()     # the same window in both eyes
-            if cosv > math.cos(math.radians(9)):
+            # pass 7 (QA round 06, "black bandit eye bands"): iris cone 24 -> 19 deg and pupil 9 -> 7
+            # deg; the vertex colours spread the dark iris over the whole eye opening at 3-5 m
+            if cosv > math.cos(math.radians(7)):
                 r = R["boots"]
             elif dn.dot(spot) > math.cos(math.radians(7)):
                 r = R["apron"]
-            elif cosv > math.cos(math.radians(24)):
+            elif cosv > math.cos(math.radians(19)):
                 r = R["hair"]
             else:
                 r = R["eyes"]
@@ -848,7 +852,9 @@ def _lashes(sk, b):
         if len(f) == 4:
             F.append((f[0], f[2], f[3]))
     F2 = F + [(a, c_, b_) for a, b_, c_ in F]   # both faces (the strips are open sheets)
-    return _part(L["V"], F2, [_dense_w("head")] * len(L["V"]), cr.R["hair"])
+    # 2026-12-10 (QA round 06: "black bandit-mask eye bands"): the lashes in skin colour, darkened by
+    # the socket cavity of the wear field (_wear), a dark lid line rather than hair-black eyeliner
+    return _part(L["V"], F2, [_dense_w("head")] * len(L["V"]), cr.R["skin_head"])
 
 
 def _hull2d(pts):
@@ -927,45 +933,43 @@ def _soles(sk, J, V, Wf, REG, lod):
     return parts
 
 
+# per-body soiling strengths (oil s0, sweat s1, beard s2) for the per-vertex wear the runtime draws
+# today; with the atlas textures the frontend takes them per worker from the id (tex.char.atlas.json
+# rule). Estimates: the young man (b2) clean-shaven, the heavy older man (b4) and the stocky one (b3)
+# with a day's beard, every man's cuffs and knees soiled to a different degree.
+SOIL = {"b1": (0.80, 0.7, 0.35), "b2": (0.55, 0.5, 0.0), "b3": (1.00, 0.9, 0.95), "b4": (0.90, 1.0, 0.75),
+        "b5": (0.65, 0.6, 0.55)}
+
+
 def _wear(sk, J, arr):
-    """Wear and grime per vertex (1 = clean, down to 0.55): greasy apron fronts below the waist
-    and at the hips where the hands are wiped, dark cuffs and sleeve ends, knees and trouser hems,
-    a rubbed shirt front where the man leans on the rail, grimy hands. Estimate from the
-    photographs (R001, R003: aprons and sleeves visibly soiled); stored in COLOR_0.a."""
-    s = sk.H / 1.7
-    H = sk.H
+    """Wear and grime per vertex (1 = clean, down to 0.60 on cloth, 0.70 on the face), stored in COLOR_0.a: the soil field of
+    the character atlas (gen_char_textures.py: oil and grease at cuffs, forearms, knees, thigh
+    fronts, hems and apron fronts; sweat at collar, underarms and back; wool mottle; fold cavity;
+    on the head the beard and stubble zone, the brows and the eye sockets) sampled at each
+    vertex's TEXCOORD_2, with this body's strengths (SOIL). The rule is the one proposed to the
+    frontend for the textures, here at vertex resolution."""
+    import gen_char_textures as gt
     R = cr.R
-    V, REG, PCS = arr["V"], arr["REG"], arr["PIECE"]
-    x, y, z = V[:, 0], V[:, 1], V[:, 2]
-    # 2026-12-10: the runtime now draws the wear (region colour x wear) and the old noise
-    # (wavelengths 7 to 13 cm) read as speckled, blotchy grime in close-up (frontend review): the
-    # noise is now broad (wavelengths 25 to 45 cm) and weak, and the grime sits in the few places
-    # that soil: the apron front, cuffs, knees, hems; shirts carry only a faint trace
-    nz = 0.5 + 0.25 * np.sin(x * 17.0 + z * 6.0) * np.sin(y * 13.0 - z * 9.0) + 0.25 * np.sin(z * 23.0 + x * 11.0)
-    w = np.ones(len(V))
-    ap = REG == R["apron"]
-    lowfront = np.clip((0.56 * H - z) / (0.20 * H), 0.0, 1.0) * np.exp(-(x / (0.11 * s)) ** 2)
-    hip = np.exp(-((z - 0.52 * H) / (0.05 * H)) ** 2) * np.clip((np.abs(x) - 0.04 * s) / (0.06 * s), 0, 1)
-    w[ap] -= (0.20 * lowfront + 0.16 * hip + 0.05 * nz)[ap]
-    shirts = np.isin(PCS, [cr.PC["shirt_long"], cr.PC["shirt_rolled"]])
-    sl = np.isin(REG, [R["sleeve_upper"], R["torso_upper"]]) & (shirts | (PCS == cr.PC["jacket"]))
-    for sd in "lr":
-        dw = np.linalg.norm(V - np.array(J["%s-hand" % sd]), axis=1)
-        de = np.linalg.norm(V - np.array(J["%s-elbow" % sd]), axis=1)
-        cuff = np.exp(-(dw / (0.08 * s)) ** 2) * 0.16 + np.exp(-(de / (0.06 * s)) ** 2) * 0.07
-        w[sl] -= cuff[sl]
-    belly = (REG == R["torso_upper"]) & (y < 0) & shirts
-    w[belly] -= (0.04 * np.exp(-((z - 0.58 * H) / (0.05 * H)) ** 2))[belly]
-    tr = np.isin(REG, [R["trousers"], R["overall_bib"]])
-    for sd in "lr":
-        dk = np.linalg.norm(V - np.array(J["%s-knee" % sd]), axis=1)
-        w[tr] -= (0.14 * np.exp(-(dk / (0.07 * s)) ** 2))[tr]
-    w[tr] -= (0.12 * np.clip((0.12 * H - z) / (0.08 * H), 0, 1))[tr]
-    hands = REG == R["skin_hands"]
-    w[hands] -= 0.08 + 0.04 * nz[hands]
-    cap = REG == R["cap"]
-    w[cap] -= (0.05 * nz)[cap]
-    return np.clip(w, 0.60, 1.0)
+    soil = gt.soil_small()
+    s0, s1, s2 = SOIL.get(sk.bt["id"], SOIL["b1"])
+    smp = gt.sample(soil, arr["UV2"])
+    oil, sweat, mott, cav = smp[:, 0], smp[:, 1], smp[:, 2], smp[:, 3]
+    REG = arr["REG"]
+    k = gt.RULE["garment"]
+    w = (1 - k["kOil"] * oil * s0) * (1 - k["kSweat"] * sweat * s1) * (1 + k["kMottle"] * (mott - 0.5) * 2) \
+        * (1 - 0.5 * k["kCav"] * cav)
+    head = np.isin(REG, [R["skin_head"], R["neck"]])
+    kh = gt.RULE["head"]
+    wh = (1 - kh["kBeard"] * oil * s2) * (1 - kh["kBrow"] * sweat) * (1 - kh["kCav"] * cav)
+    # floors (pass 7 runtime renders): at vertex resolution the full rule darkened brows, sockets and
+    # stubble into one band across the face and left apron and shirt blotches that read as holes;
+    # the vertex wear keeps the face above 0.70 and cloth above 0.60, the atlas carries the detail
+    w = np.clip(w, 0.60, 1.0)
+    w = np.where(head, np.clip(wh, 0.70, 1.0), w)
+    hands = np.isin(REG, [R["skin_hands"], R["forearm_lower"]])
+    w = np.where(hands, 1 - 0.30 * oil * s0, w)
+    w = np.where(np.isin(REG, [R["eyes"], R["hair"], R["moustache"]]), 1.0, w)
+    return np.clip(w, 0.45, 1.0)
 
 
 EXTRA_RESERVE = {0: 1100, 1: 640, 2: 90}   # hair shell, brows, lashes, soles (see the build log)
@@ -1035,7 +1039,7 @@ def _skin(sk, b, L, lod, target):
         af = np.clip(cg.arm_weight(Ws, S_, fore_only=True), 0.0, 1.0)
         u = cg.forearm_u(Vs, L, sd)
         under = np.maximum(under, af * np.clip((0.34 - u) / 0.04, 0.0, 1.0))
-    Vs = Vs - Ns * (0.005 * s * under)[:, None]
+    Vs = Vs - Ns * (np.where(Vs[:, 2] > L["neck"][2] - 0.10 * s, 0.009, 0.005) * s * under)[:, None]
     return Vs, Ns, Fs, Ws, lab // 64, lab % 64
 
 
@@ -1138,6 +1142,12 @@ def body_arrays(sk, lod):
                REG=np.zeros(len(rv), dtype=np.int64), PIECE=np.zeros(len(rv), dtype=np.int64),
                LAYER=np.zeros(len(rv), dtype=np.int64))
     out["REF"] = cr.far_skin(ref) if lod == 2 else ref
+    if lod < 2:
+        # cloth clearance over the visible skin and the garment beneath, rest and working poses
+        # (char_resolve.py); the far crowd (lod2) is not resolved: at its distances 2 mm do not show
+        out = cres.resolve_cached(out, sk, lod)
+    # texture coordinates of the shared atlas (TEXCOORD_2; char_uv.py): splits seam vertices
+    out = cu.apply(out, L, b["J"])
     out["WEAR"] = _wear(sk, b["J"], out)
     print("body %s lod%d: %d triangles (budget %d)" % (sk.bt["id"], lod, len(out["F"]), BUDGET[lod]))
     _LOD[key] = out

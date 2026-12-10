@@ -4,10 +4,10 @@ Run headless from the repository root (one Blender process, no rendering, no Cyc
 
     blender -b --factory-startup -P world/blender/build_workers.py -- [--only b1]
 
-Writes (raw glbs go to assets/char/src/, git-ignored; world/tools/pack_char.ts packs them with
-Meshopt into the shipped assets/char/<id>.glb and sets bytes in the manifest)
-  assets/char/src/char.worker.<body>.glb      skinned, 3 LODs, every clip (30 fps)
-  assets/char/src/char.worker.<body>.far.glb  far-crowd mesh (= lod2 geometry, unskinned)
+Writes (raw glbs go to build/assets/char/ (build_paths.raw_glb), git-ignored; world/tools/pack_char.ts
+packs them with Meshopt into the shipped assets/char/<id>.glb and sets bytes in the manifest)
+  build/assets/char/char.worker.<body>.glb      skinned, 3 LODs, every clip (30 fps)
+  build/assets/char/char.worker.<body>.far.glb  far-crowd mesh (= lod2 geometry, unskinned)
   assets/char/vat/char.worker.<body>.<set>.vat.bin   vertex animation texture per clip set (15 fps)
   assets/char/vat/char.worker.<body>.bones.bin       bone-matrix texture, all clips (15 fps)
   assets/char/char.worker.anim.json           clip catalogue + texture layout
@@ -28,10 +28,13 @@ sys.path.insert(0, HERE)
 
 import numpy as np  # noqa: E402
 
+import build_paths  # noqa: E402
+
 import char_bake as cb  # noqa: E402
 import char_clips as cc  # noqa: E402
 import char_rig as cr  # noqa: E402
 import char_style as cs  # noqa: E402
+import char_uv as cu  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(REPO, "assets", "char")
@@ -40,10 +43,10 @@ GEN = ("world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.
 FPS_NEAR, FPS_FAR = 30, 15
 RIGHTS = ("Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/"
           "makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see "
-          "assets/char/src/makehuman/LICENSE_NOTE.txt); MakeHuman code and rig not used. Skin weights, "
+          "LICENSE.ASSETS.md in the MakeHuman data folder, build_paths.makehuman_dir()); MakeHuman code and rig not used. Skin weights, "
           "clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or "
           "restricted source is embedded or used as texture input. Reference photos were looked at for "
-          "clothing and posture only.")
+          "clothing and posture only. Atlas textures (assets/char/tex) procedural, world/blender/gen_char_textures.py.")
 PHOTOS = ["R001", "R002", "R003", "R004", "R053", "R054"]
 
 
@@ -101,6 +104,10 @@ def main():
                              "unsuffixed clip). Proposed runtime rule: v = ['v0','v1','v2'][floor(u * 3)] with "
                              "u = fmix32(fnv1a32(workerId) ^ 0x7F4A7C15) / 2^32; play clipVariants[clip][v] when "
                              "the entry exists, else the clip itself"),
+            "uvAtlas": {"attribute": "TEXCOORD_2 (three.js 'uv2')", "layout": cu.report(),
+                        "textures": "assets/char/tex/tex.char.atlas.json",
+                        "note": "one landmark-normalised atlas shared by all five bodies (char_uv.py); TEXCOORD_0 "
+                                "(region, AO) and TEXCOORD_1 (vertex index, piece) are unchanged"},
             "clips": {}, "bodies": {}}
     entries = []
     for bid in cs.BODY_IDS:
@@ -153,7 +160,7 @@ def main():
                   "joints": cr.BONE_ORDER, "regions": cr.REGIONS, "pieces": cr.PIECES,
                   "clipCatalogue": "assets/char/char.worker.anim.json"}
         near_path = os.path.join(OUT, aid + ".glb")          # shipped (packed) path
-        near_raw = os.path.join(OUT, "src", aid + ".glb")
+        near_raw = build_paths.raw_glb(REPO, aid)
         os.makedirs(os.path.dirname(near_raw), exist_ok=True)
         nbytes = cb.write_near_glb(near_raw, aid, sk, lods, style, near_baked, extras)
         # far crowd: VAT per clip set + bone texture
@@ -192,7 +199,7 @@ def main():
         bdata.tofile(bpath)
         far_id = aid + ".far"
         far_path = os.path.join(OUT, far_id + ".glb")
-        fbytes = cb.write_far_glb(os.path.join(OUT, "src", far_id + ".glb"), far_id, far, style,
+        fbytes = cb.write_far_glb(build_paths.raw_glb(REPO, far_id), far_id, far, style,
                                   {"assetId": far_id, "state": "AB", "bodyType": bid,
                                    "vat": "assets/char/char.worker.anim.json#bodies.%s.vat" % bid})
         meta["bodies"][bid] = {

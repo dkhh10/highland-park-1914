@@ -21,7 +21,7 @@ them and the far crowd draws from a bone texture; see the crowd report for the c
 from the rest drape plus half of the mean fold offset of the working poses, carried back to the
 rest pose by inverse skinning.
 
-Deterministic: the drape is cached per body under assets/char/src/garments/ keyed by the hash of
+Deterministic: the drape is cached per body under build/assets/char/garments/ (build_paths.CHAR_GARMENT_CACHE) keyed by the hash of
 this file and of char_mh_build.py's inputs; Blender's cloth solver is run single-object, fixed
 frame count.
 """
@@ -38,11 +38,12 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
+import build_paths
 import char_rig as cr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-CACHE = os.path.join(REPO, "assets", "char", "src", "garments")
+CACHE = os.path.join(REPO, build_paths.CHAR_GARMENT_CACHE)
 B = cr.BONE_ORDER.index
 R = cr.R
 
@@ -718,6 +719,9 @@ def working_poses(sk):
     import char_clips as cc
     sol = cr.Solver(sk)
     clips = {c.name: c for c in cc.make_clips(sk, cc.build_context())}
+    # the drape poses are the clip poses without the small living motion (char_rig.LIVE): the
+    # cloth rest shape should not depend on where in his sway the sample falls
+    cr.LIVE["on"] = False
     out = []
     for name, t in WORK_POSES:
         if name not in clips:
@@ -725,6 +729,7 @@ def working_poses(sk):
         ts, poses = cb.sample(sk, sol, clips[name], 10)[:2]
         i = min(range(len(ts)), key=lambda k: abs(ts[k] - t))
         out.append(poses[i])
+    cr.LIVE["on"] = True
     return out
 
 

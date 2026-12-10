@@ -1,0 +1,249 @@
+{
+ "schema": "char-tex/0.1",
+ "generator": "world/blender/gen_char_textures.py (seeded numpy noise; no image input)",
+ "uv": "TEXCOORD_2 of the char.worker.* glbs (three.js attribute 'uv2'); layout char_uv.py",
+ "layout": {
+  "density_atlas_per_m": 0.3772,
+  "px_per_m_at_2048": 772,
+  "px_per_m_at_1024": 386,
+  "charts": [
+   {
+    "chart": "leg_L",
+    "rect": [
+     0.006,
+     0.006,
+     0.2112,
+     0.3847
+    ],
+    "px_per_m_at_2048": 772,
+    "size_m_b1": [
+     0.56,
+     1.02
+    ]
+   },
+   {
+    "chart": "leg_R",
+    "rect": [
+     0.2232,
+     0.006,
+     0.2112,
+     0.3847
+    ],
+    "px_per_m_at_2048": 772,
+    "size_m_b1": [
+     0.56,
+     1.02
+    ]
+   },
+   {
+    "chart": "apron",
+    "rect": [
+     0.4404,
+     0.006,
+     0.2338,
+     0.347
+    ],
+    "px_per_m_at_2048": 772,
+    "size_m_b1": [
+     0.62,
+     0.92
+    ]
+   },
+   {
+    "chart": "torso",
+    "rect": [
+     0.006,
+     0.3967,
+     0.3847,
+     0.2489
+    ],
+    "px_per_m_at_2048": 772,
+    "size_m_b1": [
+     1.02,
+     0.66
+    ]
+   },
+   {
+    "chart": "head",
+    "rect": [
+     0.3967,
+     0.3967,
+     0.3621,
+     0.2052
+    ],
+    "px_per_m_at_2048": 1236,
+    "size_m_b1": [
+     0.6,
+     0.34
+    ]
+   },
+   {
+    "chart": "vest",
+    "rect": [
+     0.006,
+     0.6516,
+     0.3696,
+     0.1584
+    ],
+    "px_per_m_at_2048": 772,
+    "size_m_b1": [
+     0.98,
+     0.42
+    ]
+   },
+   {
+    "chart": "sleeve_L",
+    "rect": [
+     0.3816,
+     0.6516,
+     0.1282,
+     0.2338
+    ],
+    "px_per_m_at_2048": 772,
+    "size_m_b1": [
+     0.34,
+     0.62
+    ]
+   },
+   {
+    "chart": "sleeve_R",
+    "rect": [
+     0.5159,
+     0.6516,
+     0.1282,
+     0.2338
+    ],
+    "px_per_m_at_2048": 772,
+    "size_m_b1": [
+     0.34,
+     0.62
+    ]
+   },
+   {
+    "chart": "hand_L",
+    "rect": [
+     0.6501,
+     0.6516,
+     0.0981,
+     0.1735
+    ],
+    "px_per_m_at_2048": 772,
+    "size_m_b1": [
+     0.26,
+     0.46
+    ]
+   },
+   {
+    "chart": "hand_R",
+    "rect": [
+     0.7542,
+     0.6516,
+     0.0981,
+     0.1735
+    ],
+    "px_per_m_at_2048": 772,
+    "size_m_b1": [
+     0.26,
+     0.46
+    ]
+   },
+   {
+    "chart": "bib",
+    "rect": [
+     0.8582,
+     0.6516,
+     0.1358,
+     0.1131
+    ],
+    "px_per_m_at_2048": 772,
+    "size_m_b1": [
+     0.36,
+     0.3
+    ]
+   },
+   {
+    "chart": "cap",
+    "rect": [
+     0.006,
+     0.8915,
+     0.2338,
+     0.0905
+    ],
+    "px_per_m_at_2048": 772,
+    "size_m_b1": [
+     0.62,
+     0.24
+    ]
+   },
+   {
+    "chart": "boot_L",
+    "rect": [
+     0.2458,
+     0.8915,
+     0.1282,
+     0.0905
+    ],
+    "px_per_m_at_2048": 772,
+    "size_m_b1": [
+     0.34,
+     0.24
+    ]
+   },
+   {
+    "chart": "boot_R",
+    "rect": [
+     0.3801,
+     0.8915,
+     0.1282,
+     0.0905
+    ],
+    "px_per_m_at_2048": 772,
+    "size_m_b1": [
+     0.34,
+     0.24
+    ]
+   }
+  ]
+ },
+ "files": {
+  "soil": {
+   "file": "assets/char/tex/tex.char.atlas.soil.webp",
+   "px": 1024,
+   "srcPx": 2048,
+   "bytes": 156220
+  },
+  "normal": {
+   "file": "assets/char/tex/tex.char.atlas.normal.webp",
+   "px": 1024,
+   "srcPx": 2048,
+   "bytes": 160568
+  }
+ },
+ "bytes": 316788,
+ "linear": true,
+ "channels": {
+  "soil": "R oil and grease, G sweat and body soil, B mottle/fade (0.5 neutral), A fold cavity; head chart: R beard and stubble zone, G brows, B flush, A cavity",
+  "normal": "tangent space in TEXCOORD_2 (x +u, y +v of the glTF uv), OpenGL-style z up"
+ },
+ "rule": {
+  "garment": {
+   "kOil": 0.42,
+   "kSweat": 0.22,
+   "kMottle": 0.16,
+   "kCav": 0.3,
+   "oilRoughness": -0.3
+  },
+  "head": {
+   "kBeard": 0.38,
+   "kBrow": 0.55,
+   "flush": [
+    0.06,
+    -0.02,
+    -0.03
+   ],
+   "kCav": 0.35
+  },
+  "seed": "s = (u0..u3) from fmix32(fnv1a32(workerId) ^ (k * 0x9E3779B9)) for k = 101..104 (outside the decode() field indices); s0 oil 0.35-1.0, s1 sweat 0.3-1.0, s2 beard 0-1 (0 = shaved), s3 stain offset"
+ },
+ "rights": "Procedural; CC BY 4.0 (repository licence)."
+}

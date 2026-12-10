@@ -22,6 +22,7 @@ import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
+import build_paths  # noqa: E402
 import char_bake as cb  # noqa: E402
 import char_clips as cc  # noqa: E402
 import char_rig as cr  # noqa: E402
@@ -37,7 +38,7 @@ def check_glb(bid, ctx):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     # the raw build output (Blender's importer does not decode EXT_meshopt_compression); the packed
     # file differs only by lossless-in-position Meshopt and 8-12 bit normals/uv0/weights (pack_char.ts)
-    path = os.path.join(REPO, "assets", "char", "src", "char.worker.%s.glb" % bid)
+    path = build_paths.raw_glb(REPO, "char.worker.%s" % bid)
     bpy.context.scene.render.fps = 30  # keys land on whole frames; walk/carry durations are not, so only
     bpy.context.scene.render.fps_base = 1.0  # sample indices on the 30 fps grid are compared below
     bpy.ops.import_scene.gltf(filepath=path)
@@ -266,6 +267,19 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                      "apron_long", "apron_half", "braces"):
             test[name] = np.where((P_ == cr.PC[name]) & ~skin_v)[0]
         garm_f = {n: F[(P_[F] == cr.PC[n]).all(axis=1) & ~skin_v[F].any(axis=1)] for n in test}
+        # 2026-12-10 (crowd pass 7): an outer garment without sleeves (waistcoat, apron, braces,
+        # overalls) is worn over the inner garment's BODY, not over its sleeves: in a working pose
+        # the arm in front of the apron put the apron "under" the shirt sleeve and was counted as
+        # layering penetration. The sleeve faces (arm-weighted) are left out of the inner surface
+        # for those outer garments; set PEN_LAYER_SLEEVES=1 for the earlier count.
+        arm_ids = [cr.BONE_ORDER.index(n + s_) for n in ("upperarm_", "forearm_", "hand_") for s_ in "LR"]
+        a_arm = np.zeros(len(arr["V"]))
+        for k in range(arr["J"].shape[1]):
+            a_arm += np.where(np.isin(arr["J"][:, k], arm_ids), arr["W"][:, k], 0.0)
+        garm_f_body = {n: f[(a_arm[f] < 0.5).all(axis=1)] for n, f in garm_f.items()}
+        SLEEVELESS = ("waistcoat", "apron_long", "apron_half", "braces", "overalls")
+        if os.environ.get("PEN_LAYER_SLEEVES") == "1":
+            SLEEVELESS = ()
         LAYERS = [("waistcoat", "shirt_long"), ("waistcoat", "shirt_rolled"), ("apron_long", "shirt_long"),
                   ("apron_long", "shirt_rolled"), ("apron_long", "trousers"), ("apron_half", "waistcoat"),
                   ("apron_half", "jacket"), ("braces", "shirt_rolled"), ("overalls", "shirt_rolled"),
@@ -282,8 +296,9 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                 checks = [(n, idx, "skin_body" if n in ("shirt_long", "jacket") else "skin") for n, idx in test.items()]
                 checks += [("hidden " + n, idx, "hidden") for n, idx in test.items()]
                 for o, inn in LAYERS:
-                    if len(garm_f[inn]):
-                        tw = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in garm_f[inn]])
+                    gfi = garm_f_body[inn] if o in SLEEVELESS else garm_f[inn]
+                    if len(gfi):
+                        tw = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in gfi])
                         checks.append(("%s/%s" % (o, inn), test[o], tw))
                 for name, idx, tree in checks:
                     bad = 0

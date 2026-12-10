@@ -3,10 +3,11 @@
 # code, nothing executed). Licence: CC0 1.0 for the bundled assets (base mesh, targets), see
 # LICENSE.md section C and LICENSE.ASSETS.md of github.com/makehumancommunity/makehuman; each
 # file also states "explicitly released as CC0 in september 2020" in its header.
-# Output: assets/char/src/makehuman/ (git-ignored). Usage: sh world/tools/fetch_makehuman.sh
+# Output: build/assets/char/makehuman/ (git-ignored; world/blender/build_paths.py MAKEHUMAN_DIR; an
+# existing copy at the legacy assets/char/src/makehuman/ or at $HP_MAKEHUMAN_DIR is read in place). Usage: sh world/tools/fetch_makehuman.sh
 set -e
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-OUT="$ROOT/assets/char/src/makehuman"
+OUT="$ROOT/build/assets/char/makehuman"
 mkdir -p "$OUT"
 B="https://raw.githubusercontent.com/makehumancommunity/makehuman/master"
 curl -sSfL -A "generic-client" -o "$OUT/LICENSE.ASSETS.md" "$B/LICENSE.ASSETS.md"
