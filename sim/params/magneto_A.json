@@ -483,7 +483,7 @@
     },
     {
       "id": "magneto.A.parts.bin_capacity_sets",
-      "value": 200,
+      "value": 150,
       "unit": "flywheel sets per compartment",
       "kind": "estimate",
       "source": "S107",
@@ -493,7 +493,7 @@
       "confidence": "low",
       "applies_from": null,
       "applies_to": null,
-      "notes": "About 1,000 cu in of parts per half-full compartment; bulk volume per part about 0.05 (washer) to 0.4 cu in (spool) => roughly 2,500-20,000 parts, i.e. 150-1,000 sets; 200 taken for the bulkiest part (spools). Replenishment by stock men/truckers from the clearing house is assumed (S001 p.67 lists a magneto department served by the clearing house); not observed. Range 100-500."
+      "notes": "2026-12-10 (docs/research/flywheel_diameter_followups.md c, D023 item 2): the compartment size was scaled on a 16 in wheel; at 14.63 in every length shrinks by 0.914 and the volume by 0.765, so the estimate becomes 200 x 0.765 = 153, taken as 150 sets (two figures, as the original); compartment about 21.9 x 9.1 x 7.3 in; range 75-380 (100-500 scaled by the same factor). Inconsistency kept, not resolved: the arithmetic below gives about 156 sets at 16 in (1,000 cu in / 0.4 cu in / 16 per set), not 200; the estimator's choice of 200 is kept and only the diameter-dependent part is scaled. Original note (16 in wheel): About 1,000 cu in of parts per half-full compartment; bulk volume per part about 0.05 (washer) to 0.4 cu in (spool) => roughly 2,500-20,000 parts, i.e. 150-1,000 sets; 200 taken for the bulkiest part (spools). Replenishment by stock men/truckers from the clearing house is assumed (S001 p.67 lists a magneto department served by the clearing house); not observed. Range 100-500."
     },
     {
       "id": "magneto.A.transfer.push_time_s",

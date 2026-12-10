@@ -441,7 +441,7 @@
     },
     {
       "id": "magneto.B.parts.bin_capacity_sets",
-      "value": 200,
+      "value": 150,
       "unit": "flywheel sets per compartment",
       "kind": "estimate",
       "source": "S107",
@@ -451,7 +451,7 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "No view of the 1914 parts presentation is resolvable in S001 p.110. Assumed unchanged. Range 100-500."
+      "notes": "No view of the 1914 parts presentation is resolvable in S001 p.110. Assumed unchanged from magneto.A.parts.bin_capacity_sets, which was rescaled 2026-12-10 for the 14.63 in wheel (200 -> 150 sets; docs/research/flywheel_diameter_followups.md c). Range 75-380 (was 100-500)."
     },
     {
       "id": "magneto.B.magnet.supply_form",
