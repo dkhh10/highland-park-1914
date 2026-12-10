@@ -17,5 +17,6 @@
   "timeOfDay": "10:00",
   "confidence": "low",
   "photoFile": "docs/reference/photos/NARA_1633486_magneto-line-1913.jpg",
+  "photoCrop": [0, 0, 3916, 2826],
   "notes": "Revised 2026-12-09 (pass two). Photo index R001: lens about 1.5 m, on the bin side of the line near the receiving (west) end; the work goes away from the camera (bare flywheel in front, magnets further on), so the camera looks downstream = east (line flow W to E, S001 p.110). The nearest (bare) flywheel sits at the bottom centre about 4 ft ahead and the rail runs out at the right edge, so the camera stands about 3.5 ft SOUTH of the line axis just before its west end (only from the south side does an eastward view put the near line at the left and its vanishing point at the right), the optical axis is turned about 25° north of the line (HFOV 57°), and the tilt is about 13° down (more than the 10° of the photo index, needed to bring the near flywheel to the frame bottom). CONFLICT: the photo puts the bins on the camera side, i.e. south, while magneto_A.json has the troughs north of the axis (its side assignment is marked unsourced); the render therefore shows the troughs on the far side. Line position X 530-590, Y 151.5 is itself an estimate (magneto_A.json). Plant-frame feet."
 }
