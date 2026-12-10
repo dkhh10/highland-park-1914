@@ -763,6 +763,71 @@ def _part(V, F, Wd, region, layer=1):
                 PIECE=np.full(len(V), cr.PC["body"], dtype=np.int64), LAYER=np.full(len(V), layer, dtype=np.int64))
 
 
+CAP_OVER_SCALP = 0.0065   # m: hair shell (up to 4.6 mm) + 2 mm
+CAP_OVER_HAIR = 0.0020    # m
+CROWN = 0.40              # share of a headwear piece's height above its lowest point where the crown starts
+
+
+def _headwear_clear(sk, pcs, V, N, F, REG, PCE, hs, rounds=4):
+    """Crowd pass 9 ('skin-coloured spots on the soft cap crowns'): the headwear clearance in
+    _pieces is held at the piece's VERTICES over the dense body; between them a coarse crown face
+    is a chord, and the shipped (decimated) scalp is not the dense one. b3 rest pose: 12 scalp
+    vertices of cap_flat_low came out through the crown (height 0.8 of the cap, up to 19 mm out),
+    31 of cap_flat_back, 18 of cap_knit (diag_caps.py). Here every scalp vertex (skin_head, hair)
+    and hair-shell vertex under a headwear piece is cast along its normal; where it meets the
+    piece's inside closer than the clearance, or lies outside it (inward ray meets the piece within
+    2 cm), the three vertices of that face move out along the scalp normal. Rigid on the head
+    (head-only weights), so the rest pose decides."""
+    s = sk.H / 1.7
+    P = pcs["PIECE"]
+    Vp = pcs["V"].copy()
+    tests = []
+    sc = np.where((PCE == cr.PC["body"]) & np.isin(REG, [cr.R["skin_head"], cr.R["hair"]]))[0]
+    tests.append((V[sc], N[sc], CAP_OVER_SCALP * s))
+    if hs is not None:
+        tests.append((hs["V"], hs["N"], CAP_OVER_HAIR * s))
+    moved_total = 0
+    for pc in cr.HEAD_PIECES:
+        fsel = np.where((P[pcs["F"]] == cr.PC[pc]).all(axis=1))[0]
+        if not len(fsel):
+            continue
+        Fh = pcs["F"][fsel]
+        for _ in range(rounds):
+            t = BVHTree.FromPolygons([tuple(v) for v in Vp], [tuple(int(i) for i in f) for f in Fh])
+            cv = np.unique(Fh)
+            lo, hi, c = Vp[cv][:, 2].min(), Vp[cv][:, 2].max(), Vp[cv].mean(axis=0)
+            rad = np.max(np.linalg.norm(Vp[cv][:, :2] - c[:2], axis=1))
+            push = {}
+            for X, Nx, clear in tests:
+                # the crown only (upper 60 % of the piece's height): at the rim the ears and the nape
+                # stand outside a cap legitimately, and the band is set on the head in _pieces
+                sel = np.where((X[:, 2] > lo + CROWN * (hi - lo)) & (np.linalg.norm(X[:, :2] - c[:2], axis=1) < rad))[0]
+                for i in sel:
+                    o, n = Vector(X[i]), Vector(Nx[i]).normalized()
+                    hit = t.ray_cast(o + n * 1e-4, n, clear)
+                    if hit[0] is not None:
+                        need = clear - hit[3]
+                    else:
+                        hit = t.ray_cast(o, -n, 0.02 * s)
+                        if hit[0] is None:
+                            continue
+                        need = clear + hit[3]
+                    dv = np.array(n) * need
+                    for vi in Fh[hit[2]]:
+                        vi = int(vi)
+                        if vi not in push or need > np.linalg.norm(push[vi]):
+                            push[vi] = dv
+            if not push:
+                break
+            for vi, dv in push.items():
+                Vp[vi] = Vp[vi] + dv
+            moved_total += len(push)
+    if moved_total:
+        print("headwear clear %s: %d vertex moves" % (sk.bt["id"], moved_total))
+        pcs = dict(pcs, V=Vp, N=cr.vertex_normals(Vp, pcs["F"]))
+    return pcs
+
+
 def _hair_shell(sk, J, V, N, F, Wf, REG):
     """Hair as a thin shell over the scalp, clipped at the zero line of hair_field (a smooth
     curve across the triangles, not a staircase of them) and tapered to the scalp at its edge."""
@@ -1128,6 +1193,7 @@ def body_arrays(sk, lod):
     hs = _hair_shell(sk, b["J"], V, N, F, Wf, REG)
     if hs is not None:
         parts.append(hs)
+    pcs = _headwear_clear(sk, pcs, V, N, F, REG, PCE, hs)
     if lod < 2:
         dense = BVHTree.FromPolygons([tuple(v) for v in b["V"]], [tuple(int(i) for i in f) for f in b["bf"]])
         parts.append(_brows(sk, b["J"], dense))

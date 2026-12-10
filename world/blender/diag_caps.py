@@ -1,4 +1,5 @@
-"""Crowd pass 9 diagnostic: does scalp skin or the hair shell come through a cap or hat?
+"""Crowd pass 9 diagnostic: does scalp skin or the hair shell come through a cap or hat CROWN
+(upper 60 % of the piece height; at the rim ears and nape stand outside legitimately)?
 
     blender -b --factory-startup -P world/blender/diag_caps.py -- [--bodies b1,b3] [--lod 0]
             [--clip wait.h27]
@@ -50,13 +51,14 @@ def check(tag, X, N, arr, piece):
     t = bvh(X, cf)
     lo = X[cv][:, 2].min()
     c = X[cv].mean(axis=0)
+    top = X[cv][:, 2].max()
     rad = np.max(np.linalg.norm(X[cv][:, :2] - c[:2], axis=1))
     out = {}
     lay = arr["LAYER"]
     for name, sel in (("scalp", (P_ == cr.PC["body"]) & (lay == 0) & np.isin(REG, [cr.R["skin_head"], cr.R["hair"]])),
                       ("hair shell", (P_ == cr.PC["body"]) & (lay != 0) & (REG == cr.R["hair"]))):
-        idx = np.where(sel & (X[:, 2] > lo + 0.005) & (np.linalg.norm(X[:, :2] - c[:2], axis=1) < rad))[0]
-        bad, gaps = 0, []
+        idx = np.where(sel & (X[:, 2] > lo + 0.40 * (top - lo)) & (np.linalg.norm(X[:, :2] - c[:2], axis=1) < rad))[0]
+        bad, gaps, hb = 0, [], []
         for i in idx:
             o, n = Vector(X[i]), Vector(N[i]).normalized()
             h_out = t.ray_cast(o + n * 1e-4, n, 0.06)
@@ -66,6 +68,12 @@ def check(tag, X, N, arr, piece):
             h_in = t.ray_cast(o, -n, 0.02)
             if h_in[0] is not None:
                 bad += 1
+                hb.append(((X[i][2] - lo) / max(top - lo, 1e-6), h_in[3] * 1000, int(REG[i])))
+        if hb:
+            hb = np.array(hb)
+            print("    %s %s through: height in cap (0 rim, 1 top) p10/med/p90 %.2f/%.2f/%.2f, depth out of the cap med/max %.1f/%.1f mm, regions %s" % (
+                piece, name, *np.percentile(hb[:, 0], [10, 50, 90]), np.median(hb[:, 1]), hb[:, 1].max(),
+                sorted(set(cr.REGIONS[int(r)] for r in hb[:, 2]))))
         out[name] = (len(idx), bad, np.percentile(gaps, 5) * 1000 if gaps else float("nan"),
                      np.median(gaps) * 1000 if gaps else float("nan"))
     print("  %-10s %-14s %s" % (tag, piece, "; ".join("%s: %d under, %d through, gap p5 %.1f med %.1f mm" % (k, *v)
