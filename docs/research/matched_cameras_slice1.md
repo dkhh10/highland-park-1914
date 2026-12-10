@@ -410,3 +410,135 @@ I rendered both at their current poses and paired them with the plates (`R002_v0
 
 - **Changed:** `world/cameras/R108.json` and `world/cameras/R001.json` (pose, hfov, notes, `match`). Their fixed points need re-picking by the scorer owner.
 - **Not changed:** R002, R003 and the other camera files. `world/cameras/tour.json` and `scorer/` were not touched.
+
+## 8. Camera pass 3 (2026-12-10): after the flywheel diameter correction (D023)
+
+Historian, Opus 5.5. This pass answers the lighting owner's report: R002 and its plate show different views, R003's men are smaller in the render, and R001's line sits right of the plate's. D023 changed the flywheel outside diameter to 14.63 in. While the machinery builder rebuilds the line, only correspondences that do not move with that rebuild are used: no flywheel outline. Blind to KPI targets.
+
+New tool use: leave-one-out (LOO). Each fitted unit (one point of a line observation, one segment of a vanishing-direction observation, one point observation) is removed in turn. The camera is re-solved, and the removed unit's residual is reported. The driver is a throw-away script that imports `solve_camera.mjs`; the tool itself is unchanged.
+
+### 8.1 Camera table
+
+| Id | Pass 2 pose (X, Y, Z; yaw / pitch; hfov) | Pass 3 pose | rms fit | LOO | Points dropped | Status |
+|---|---|---|---|---|---|---|
+| R001 | 528.342, 147.383, 4.143; 25.5 / -7.0; 40.51 | **528.252, 147.308, 4.083; 25.48 / -7.03; 40.48 (f fixed)** | 19.43 px on 37 residuals (dof 32); rigid features only 1.92 px | rigid units (30): rms 2.15 px, max 5.0 px; with the 6 head-prior units: rms 24.3 px, max 87 px | flywheel_rim_16in (10 points), flywheel_bottom_near (3), flywheel_rim_free_r (10, a check) | re-solved; f not determined |
+| R002 | 524.0, 151.5, 4.2; 0 / -14; 40 (visual fit) | unchanged | none | none | none (no point resection existed) | not re-solved: fewer than 8 rigid points of known position |
+| R003 | 559.5, 135.44, 5.2; 111.1 / -6.8; 55 (X, Z and hfov fixed) | unchanged | none | none | none | not re-solved: fewer than 8 rigid points; distance and lens not separable |
+| R108 | checked only | unchanged | | | | its pass-2 fit uses no flywheel feature |
+
+How the pose moved:
+- **R001:** under 0.1 ft in position and 0.03 deg in direction.
+- **R002, R003:** no change.
+
+### 8.2 R001 (State A, NARA 1633486 = S107)
+
+**Fitted** (`world/cameras/registration/R001.corr.json`, operative variant; the file's `droppedPass3` field lists the drops):
+- the E-W vanishing direction, 16 segments, as in pass 2;
+- the 5 verticals, moved from check to fit;
+- the near rail top: 9 points, u 300-2600. They are the centre of the bright narrow band the wheels rest on, read from luminance profiles (half-maximum edges, ±1.5 px). The band runs unbroken under and beyond every wheel. World: Z 2.25 (27 in rail, S001 p.111, medium) at Y 150.917 (estimate, ±1 in);
+- far-row heads M2, M3 and M5 to M8: a weak prior (Z 4.55 ft at Y 152.8, sigma 60 px). These are men stooping over the rail, as back-projected in R108;
+- an along-line anchor: the centre of the bare wheel's rim ellipse, on a vertical line at station st01 (X 534.917). This uses the wheel's place, not its outline or size.
+
+**Result.**
+- Every fitted feature except the anchor is an E-W line or a direction. So the anchor alone sets X and moves nothing else.
+- **The focal length is not determined without the wheel outline.** With f free, the solver gives f an infinite sigma. Its optimum is at hfov 19.7 (rms 19.30 px), against 19.43 px at hfov 40.5. Every hfov from 35 to 57 fits within 0.6 px rms.
+- The operative variant therefore fixes f at the pass-2 value (5310 px, hfov 40.5). The table below shows what moves with that choice:
+
+| hfov fixed | X | Y | Z | yaw | pitch | rms px |
+|---|---|---|---|---|---|---|
+| 35 | 526.78 | 147.19 | 4.09 | 22.2 | -6.0 | 19.36 |
+| **40.5 (operative)** | **528.25** | **147.31** | **4.08** | **25.5** | **-7.0** | **19.43** |
+| 45 | 529.22 | 147.42 | 4.08 | 28.1 | -7.9 | 19.51 |
+| 51 | 530.27 | 147.57 | 4.07 | 31.5 | -9.0 | 19.69 |
+| 57 | 531.13 | 147.74 | 4.06 | 34.8 | -10.2 | 19.96 |
+
+- **True-size wheel, information only** (variant `wheel14_63_info`). The 14.63 in rim is fitted at the rail top plus the 1.06 in rim width from S311. It gives hfov 40.0 and almost the same pose (528.37, 147.41, 4.02).
+  - The rim outline still fits poorly: residuals 6-70 px.
+  - As a check at the operative pose, residuals are 9-104 px.
+  - So the bare wheel's outline is not a reliable scale either. The pass-2 hfov 40.5 came from the wheel's shape together with the rail and wheel place, more than from its 16 in size.
+- **Render check** (`renders/dev/cameras/pass3/R001_v3_edges.png`, `_pair.png`, through the runtime): the modelled rail lies on the plate's rail band along its whole length. The model's men and trough supports differ, and the wheels drawn are still the 16 in ones until the rebuild.
+
+**Why the pass-2 render put the line to the right.** Pass 2 fitted the wheel outline but not the rail. The rail lies within 5 ft of the lens, so a shift of under an inch in Y or Z moves it by tens of pixels. The rail points now carry the fit; the pass-2 check residual on the same rail edge was 75-92 px.
+
+**Checks** (at the operative lens):
+- Floor flanges A, B and C back-project to (540.05, 150.09), (544.83, 150.00) and (550.05, 150.00). That is a row of supports 18 in south of the axis, 4.8 and 5.2 ft apart; the spacing scales with the assumed lens. The model has no supports there.
+- Edge L0, read as the edge-pipe top, misses by 92-177 px. The modelled cross-section below the rail does not match the plate.
+- Men's spacing read from this plate in inches scales with the assumed lens: 17.5 to 26 in for hfov 57 to 35, and 22.9 in at the operative value. See `flywheel_diameter_followups.md` a.
+
+### 8.3 R002 (S001 p.109, leaf 132, "West End of Flywheel-Magneto Assembling Line"): not re-solved
+
+**What the plate shows** (crop px, read on a contrast-stretched 2.4x zoom):
+- **The first stand of the old pipe construction**, which the caption names ("at this end the old pipe construction yet remains in place"):
+  - two front pipe legs at u about 97 and 178, running from the stand top (v about 145) past the bottom of the frame;
+  - shelves or cross members at v about 240 and 275, and a low cross bar at v about 300;
+  - diagonal braces in the lower bay.
+- **On the stand top**, a round work piece (a flywheel, seen nearly edge-on) under a tall vertical spindle tool (u 160-180, v 75-140).
+- **Men pressed round the stand:**
+  - left: a man in a light jacket bent over the work, facing right;
+  - right: a man in dark clothes with a long light apron, facing left, hands at the work;
+  - a third man beyond the stand facing the camera;
+  - a dim figure at the right edge.
+- **Behind and to the left:** stacked pale round objects, probably flywheels (u 0-40, v 30-150). Tall thin vertical pipes at u about 20 and 50; the one at u 50 has a floor foot at v about 325.
+- **At the right edge:** a large spoked wheel or drum (u 270 to past 321, v 150-285), not modelled.
+- **No receding rails, wheels or line structure** can be read anywhere beyond the stand. The men's bodies fill the space where they would be.
+
+**Where it was taken.**
+- The two working men face each other across the stand. A camera looking along the line would show exactly that, with the two men on its north and south sides.
+- A side view would show the line running across the frame at the stand-top height (v about 145). There is no such band on either side; the left side holds the flywheel stacks and the right the drum.
+- So the plate is taken on or near the line's axis, west of the first stand, looking east. This is the direction the camera file has.
+- The lens is somewhat above the stand top, looking down: the stand top is below the frame centre, and the heads of standing men are at the top edge.
+- Distance and lens cannot be separated.
+  - The stand's dimensions are not sourced.
+  - The work piece on the stand, if it is a 14.63 in flywheel about 65 px wide, puts the stand about 6 ft away at hfov 55 or 8 ft at hfov 40.
+  - That is a reading on the true diameter, not a fitted correspondence.
+
+**Why the render differs.** The current camera (6 ft west of the line start, on the axis, lens 4.2 ft, pitch -14, hfov 40) frames the same direction and roughly the same distance. The model's west end, though, differs from the plate:
+- the render shows the full-width line frame with a long row of wheels receding to a vanishing point near v 70, and men on the north side only;
+- the plate shows a narrow, tall stand carrying a spindle tool, with men on both sides who hide the line.
+
+So the difference is content (the end stand, the spindle tool, the south-side man, the drum, the flywheel stacks), not a different camera position.
+
+**Why no resection.** The rigid features are one stand of unsourced dimensions and two pipes of unknown position. That is fewer than 8 independent points of known plant position, so a fit would be forced. The pose stays as a visual fit, confidence low.
+
+### 8.4 R003 (S001 p.110 upper, leaf 133, "Middle"): not re-solved
+
+**What is legible.**
+- In a contrast-stretched 3x zoom of the line area (crop u 250-650, v 150-270), only faint near-horizontal streaks at v about 185-200 remain: the line's top band.
+- Elsewhere: one vertical member at u about 225 (v 0-80), two drop cords at u 450-470, and the lower edge of the hung sheets at v about 85. The sheets are modelled from these plates, so they are not independent.
+- There is no column base, rail end, leg or floor joint.
+- That is at most 3 to 4 rigid constraints, not 8.
+
+**Man size against the render.**
+- The plate's left apron men stand about 260-270 px tall, head top to apron hem and feet. The far-side men's heads sit about 85 px above the line band.
+- For 5.5-5.7 ft men and a 35 in line (S001 p.111), this puts the far-side row about 15 ft from the lens at hfov 55, or about 21 ft at hfov 40.
+- The current camera (hfov 55, 16 ft south of the axis) has the far-side row at about 19 ft. That is why the render's men are smaller, by about 1.3x.
+- Either reading reproduces the plate's man size:
+  - move the camera about 4-5 ft closer at hfov 55; or
+  - keep the position and narrow the lens to about hfov 42.
+- The plate does not decide between them. The near-to-far size ratio would, but the men's positions across the line are themselves the open State B side question (D022 item 2).
+- No change was made. If the chief architect wants a working pose for renders, the second option changes only one number (hfov 42) and leaves the plant-frame position, already low, where it is. That choice is a framing choice, not a measurement.
+
+### 8.5 R108: does its fit use the wheel?
+
+No. The pass-2 correspondences are:
+- E-W and N-S directions;
+- one vertical;
+- the rail outer top edge;
+- the trough outer rim;
+- a weak along-line prior on the first man at station st01 (X 534.917).
+
+None is a flywheel feature. St01 depends on the station spacing: 21.2 in instead of 22 in would move it by 0.03 ft, which is well inside the prior's sigma (30 px, about 0.4 ft). Not re-solved.
+
+### 8.6 Tour approval
+
+`npm run tour:hash` after this pass prints `6efbec30186203d5892ebae29a4f662e6bf44b8604d59f882485e25c722a05b2` for the 10 waypoints, and "Approval by chief architect (Claude Fable 5.2), 2026-12-10, ... covers these waypoints". The waypoints are free poses in `world/cameras/tour.json`; they do not read the matched-camera files, which is why this pass leaves them, and their approval, unchanged.
+
+### 8.7 Files
+
+- **Changed:**
+  - `world/cameras/R001.json` (pose, notes, `match`);
+  - `world/cameras/registration/R001.corr.json`;
+  - `world/cameras/registration/R001.solution.json`;
+  - `world/cameras/R002.json` and `R003.json` (`match.pass3` note only, pose unchanged).
+- **Evidence:** `renders/dev/cameras/pass3/R001_v3_pair.png` and `_edges.png`.
+- **R001's fixed points** (if the scorer owner keeps any for R001) need re-picking: the pose moved by under 0.1 ft.

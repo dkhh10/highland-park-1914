@@ -32,6 +32,7 @@ import build_paths  # noqa: E402
 
 import char_bake as cb  # noqa: E402
 import char_clips as cc  # noqa: E402
+import char_meshcheck as cmc  # noqa: E402
 import char_rig as cr  # noqa: E402
 import char_style as cs  # noqa: E402
 import char_uv as cu  # noqa: E402
@@ -117,6 +118,14 @@ def main():
         bt = cr.BODY_TYPES[bid]
         sk = cr.Skeleton(bt)
         lods = [cr.body_arrays(sk, l) for l in (0, 1, 2)]
+        # rest-pose sanity (long edges, cross-piece triangles, stray vertices): stop the build
+        bad = []
+        for l, a in enumerate(lods):
+            p, st = cmc.check(a, l, bid)
+            print("mesh check %s lod%d: %s" % (bid, l, st))
+            bad += p
+        if bad:
+            raise SystemExit("mesh check failed:\n  " + "\n  ".join(bad))
         far = lods[2]
         solver = cr.Solver(sk)
         clips = cc.make_clips(sk, ctx)

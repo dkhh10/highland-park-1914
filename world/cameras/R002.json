@@ -42,6 +42,7 @@
     },
     "renderCheck": "renders/dev/cam/R002_B_t1800_photo1914.png",
     "residualMisfit": "content: the plate shows men on BOTH sides of the end stand (one on the right, south); the model has men only on the north side. A large wheel or drum stands at the right edge (u 270-320, v 150-320); not modelled. The plate is small (321 x 397 px) and dark, so the match is weak.",
-    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001)."
+    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001).",
+    "pass3": "Camera pass 3 (2026-12-10, historian, Opus 5.5): not re-solved. The plate's rigid features are one pipe stand of unsourced dimensions and two pipes of unknown position, fewer than 8 independent points of known plant position, so no resection is possible without forcing it. What the plate shows: the first stand of the old pipe construction (legs at crop u 97 and 178, top at v 145) carrying a work piece under a tall vertical spindle tool, men on both sides facing each other across it, flywheel stacks upper left, a large spoked wheel or drum at the right edge; no receding line is legible beyond the stand. That is consistent with this file's direction (on the axis, west of the first stand, looking east); the render differs in content (full-width line frame, receding wheels, men north only), not in camera position. Details: docs/research/matched_cameras_slice1.md sec.8.3."
   }
 }

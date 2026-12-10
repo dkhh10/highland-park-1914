@@ -51,8 +51,17 @@ FT = 0.3048
 # tops at y 0.0840 seated; started fasteners stand 0.417 in higher (manifest, 'started fastener
 # rise'); magnets centred on theta = 22.5 k, top y 0.094; spools at the screw angles, top y 0.0756;
 # clamps top y 0.0943; outer face y 0.0444 at r 5.3-8 in.
-FLYWHEEL = dict(bolt_r=4.05 * IN, bolt_top=0.0840, screw_r=7.0 * IN, screw_top=0.0840, screw0=11.0,
-                rise=0.417 * IN, magnet_r=5.6 * IN, magnet_top=0.094, spool_top=0.0756, clamp_top=0.0943,
+# Crowd pass 8 (2026-12-10): bolt_top and screw_top re-measured on the shipped lod0 meshes after
+# machinery pass three (world/tools measurement, vertices within 7 mm of each fastener axis):
+# magnet bolt heads seated at y 0.0518 (boltsdown16; started 0.0624 in boltsdown04 / magnets16),
+# clamp screw heads seated at y 0.0583 (screwsdown16; started 0.0689 in clamps16): the rise of
+# 0.417 in holds; the old 0.0840 put the bit tip 2.6 to 3.2 cm above the heads in the runtime.
+# The rim face is unchanged (0.0445). Radial profiles (max y per 0.25 in bin, lod0) along the
+# feature angles: the magnets lie flat, top y 0.0502 from r 5.5 to 7.25 in (heel 0.0518 at the
+# bolts); the spools (supports16) top y 0.0502 at the screw; the clamp plates top y 0.0537 either
+# side of the screw (clamps16 at 252 and 265 deg). Old values 0.094 / 0.0756 / 0.0943.
+FLYWHEEL = dict(bolt_r=4.05 * IN, bolt_top=0.0518, screw_r=7.0 * IN, screw_top=0.0583, screw0=11.0,
+                rise=0.417 * IN, magnet_r=5.6 * IN, magnet_top=0.0502, spool_top=0.0502, clamp_top=0.0537,
                 face_top=0.0444, rim_r=7.9 * IN)
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
@@ -121,17 +130,23 @@ def layout_sources(scn, P):
     lay = json.load(open(os.path.join(REPO, "world", "layout", "magneto_%s.json" % scn)))
     t = lay["transports"][0]
     x0, yc = t["path"][0]["X"], t["path"][0]["Y"]
-    st = {}
+    st, side = {}, {}
     for s in lay["stations"]:
         a = s["along"]
         st[s["id"]] = x0 + (length_m(a["base"], P) + length_m(a["step"], P) * a["index"]) / FT
+        side[s["id"]] = s.get("side", "N")
     out = {}
     for p in lay["props"]:
         if not p["asset"].startswith(("prop.bin.trough", "prop.board")):
             continue
         X, Y, Z = p["at"]["X"], p["at"]["Y"], p["at"].get("Z", 0.0)
-        sid = min(st, key=lambda k: abs(st[k] - X))
-        out.setdefault(p["asset"], []).append((sid, (X - st[sid]) * FT, (Y - yc) * FT, Z * FT))
+        # D022 (State B men on both sides): a prop belongs to the nearest station on its own side
+        # of the line when there is one (State A: all men north, the trough beyond the line south);
+        # a man on the south side faces north, so his left is plant -X and "towards him" is -Y
+        own = [k for k in st if (side[k] == "N") == (Y >= yc)] or list(st)
+        sid = min(own, key=lambda k: abs(st[k] - X))
+        sg = -1.0 if side[sid] == "S" else 1.0
+        out.setdefault(p["asset"], []).append((sid, sg * (X - st[sid]) * FT, sg * (Y - yc) * FT, Z * FT))
     return out, lay
 
 

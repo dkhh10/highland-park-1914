@@ -49,6 +49,7 @@
     },
     "renderCheck": "renders/dev/cam/R003_B_t1800_photo1914.png: line crosses mid-frame at v 185-195 as in the plate; far-side crowd faces the camera",
     "residualMisfit": "content: about 9-10 men within 20-25 ft of line in the plate against about 5-6 in the model; two dark near-side figures (backs to camera, 6-8 ft from the lens) are not modelled; the camera needs about 16 ft clear floor south of the line where the model's estimated piston-bench row (Y 131.5) stands; X along the line is set by keeping model columns out of the near field, not by a matched feature.",
-    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001)."
+    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001).",
+    "pass3": "Camera pass 3 (2026-12-10, historian, Opus 5.5): not re-solved. Legible rigid features: the line's top band (streaks v 185-200), one vertical (u 225), two drop cords; at most 3-4 constraints. Man size says the far-side row stands about 15 ft from the lens at hfov 55 (about 19 ft in this file), so the render's men are about 1.3x too small; moving about 4-5 ft closer at hfov 55 or narrowing to about hfov 42 at this position both reproduce it, and the plate does not decide between them. Details: docs/research/matched_cameras_slice1.md sec.8.4."
   }
 }

@@ -274,6 +274,16 @@ def landmarks(sk, base):
         L["sh_" + sd] = np.array(sk.bones["upperarm_" + S][0])
         L["el_" + sd] = np.array(sk.bones["forearm_" + S][0])
         L["wr_" + sd] = np.array(sk.bones["forearm_" + S][1])
+    # face and jaw surface (skin_head triangles above the neck joint): collars keep clear of it
+    # (crowd pass 8, "ragged collar at the jaw", char_garment_lod.jaw_clear)
+    if "reg" in base:
+        reg = np.asarray(base["reg"])
+        T = np.asarray(base["T"])
+        hf = T[(reg[T] == R["skin_head"]).all(axis=1) & (V[T][:, :, 2] > L["neck"][2]).all(axis=1)]
+        L["jaw_bvh"] = bvh_of(V, hf) if len(hf) else None
+        # the whole body: a collar moved down off the jaw must not sink into the neck base
+        # (crowd pass 8 check: 56 collar vertices per frame 6-20 mm inside the visible neck skin)
+        L["body_bvh"] = bvh_of(V, T)
     return L
 
 
@@ -692,21 +702,68 @@ def _skirt_weights(D, Wd, L):
     return Wd * (1 - low[:, None]) + hang * low[:, None]
 
 
+# Fold offsets carried back from the working poses (crowd pass 8, 2026-12-10). Pass 7 took the mean
+# of (drape - skinned) over the poses through inv(blended rotation), uncapped: one cloth-solver
+# failure (a vertex caught or thrown in one pose) or a near-singular blend of opposed bone
+# rotations went straight into the rest mesh. b3's shirt_rolled had a 1.11 m fold at one armpit
+# vertex (rest (0.409, 0.188, 1.673) m, the "sheet" from the shoulder to the cap in R001); b3's
+# jacket 0.87 m, b3's shirt_long 0.49 m, b2's shirt_long 0.36 m, aprons 8 to 22 cm on every body.
+# Now: the nearest rotation (polar) instead of the inverse of the blend; a per-pose offset over
+# FOLD_REJECT is a solver failure at that vertex and is dropped for that pose; the per-vertex median
+# over the poses (robust to one bad pose); a light blur over the garment surface; the magnitude
+# capped at FOLD_MAX. Values are estimates: a working-pose fold is centimetres of cloth.
+FOLD_REJECT = 0.10                     # m, raw offset in one pose beyond which the solver failed there
+FOLD_MAX = {"apron_long": 0.03, "apron_half": 0.03}
+FOLD_MAX_DEFAULT = 0.04                # m (half of it is applied in build: at most 2 cm in the rest pose)
+
+
+def _polar(Rm):
+    """Nearest proper rotation of each 3x3 matrix (SVD), for blended skinning rotations."""
+    U, _, Vt = np.linalg.svd(Rm)
+    R = U @ Vt
+    neg = np.linalg.det(R) < 0
+    if neg.any():
+        U[neg, :, 2] *= -1
+        R[neg] = U[neg] @ Vt[neg]
+    return R
+
+
 def _pose_folds(gid, g, base, L, sk, poses, colliders_fn):
-    """Mean fold offset over working poses, carried back to the rest pose (inverse skinning)."""
+    """Robust fold offset over working poses, carried back to the rest pose (inverse skinning)."""
     if not poses:
         return np.zeros_like(g["V"])
-    acc = np.zeros_like(g["V"])
-    for pose in poses:
+    per = []
+    for k, pose in enumerate(poses):
         S = skin_stack(sk, pose)
         Xs = skin_dense(g["V"], g["W"], S)
         Vb = skin_dense(base["V"], base["W"], S)
         cols = [(Vb, base["T"], 0.006)] + colliders_fn(S)
         D = drape(Xs, g["F"], g["pin"], cols, FABRIC[gid], frames=18)
         Rm = skin_rot(g["W"], S)
-        d = np.einsum("nij,nj->ni", np.linalg.inv(Rm), D - Xs)
-        acc += d
-    return acc / len(poses)
+        raw = D - Xs
+        d = np.einsum("nji,nj->ni", _polar(Rm), raw)         # R^T (D - Xs)
+        sv = np.linalg.svd(Rm, compute_uv=False)
+        cond = sv[:, 0] / np.maximum(sv[:, 2], 1e-9)
+        m = np.linalg.norm(raw, axis=1)
+        bad = m > FOLD_REJECT
+        print("fold %s %s pose %d: raw max %.3f m (p99 %.3f), %d over %.2f m dropped; blend cond max %.1f "
+              "(old inverse would scale by up to %.1fx)" % (sk.bt["id"], gid, k, m.max(), np.percentile(m, 99),
+                                                             int(bad.sum()), FOLD_REJECT, cond.max(),
+                                                             1.0 / max(sv[:, 2].min(), 1e-9)), flush=True)
+        d[bad] = np.nan
+        per.append(d)
+    A = np.stack(per)
+    ok = np.isfinite(A[..., 0]).any(axis=0)
+    fold = np.zeros_like(g["V"])
+    fold[ok] = np.nanmedian(A[:, ok], axis=0)
+    nb = adjacency(len(fold), g["F"])
+    fold = smooth_vec(fold, nb, 2, 0.5)
+    cap = FOLD_MAX.get(gid, FOLD_MAX_DEFAULT)
+    m = np.linalg.norm(fold, axis=1)
+    fold *= np.minimum(1.0, cap / np.maximum(m, 1e-12))[:, None]
+    print("fold %s %s: median over %d poses, max %.3f m after cap %.3f (%d capped)"
+          % (sk.bt["id"], gid, len(poses), np.linalg.norm(fold, axis=1).max(), cap, int((m > cap).sum())), flush=True)
+    return fold
 
 
 WORK_POSES = (("fasten.brace.bolt.h27", 2.0), ("place.small_part.h27", 1.6), ("push.slide.h35", 1.0))
@@ -770,14 +827,34 @@ def build(sk, base, poses=()):
         if poses:
             fold = _pose_folds(gid, g, base, L, sk, poses, cols_posed(gid))
             g["fold"] = fold
-            g["V"] = g["V"] + 0.5 * fold
-            g["V"] = _hold_out(g["V"], bvh_of(base["V"], base["T"]), np.full(len(g["V"]), 0.005 * L["s"]))
+            V0 = g["V"]
+            V1 = _hold_out(V0 + 0.5 * fold, bvh_of(base["V"], base["T"]), np.full(len(V0), 0.005 * L["s"]))
+            g["V"] = _edge_guard(sk.bt["id"], gid, V0, V1, g["F"])
         g["REG"] = _regions(gid, g["V"], g["W"], L)
         out[gid] = g
         done_cols[gid] = True
     os.makedirs(CACHE, exist_ok=True)
     _save(path, out)
     return out
+
+
+def _edge_guard(bid, gid, V0, V1, F, ratio=1.5, slack=0.02):
+    """No edge of the draped garment may stretch by the fold beyond ratio x its length and slack:
+    the vertices of such an edge keep their rest drape (a last guard behind the fold caps)."""
+    V1 = V1.copy()
+    E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+    l0 = np.linalg.norm(V0[E[:, 0]] - V0[E[:, 1]], axis=1)
+    reverted = 0
+    for _ in range(3):
+        l1 = np.linalg.norm(V1[E[:, 0]] - V1[E[:, 1]], axis=1)
+        bad = l1 > np.maximum(ratio * l0, l0 + slack)
+        if not bad.any():
+            break
+        vs = np.unique(E[bad])
+        V1[vs] = V0[vs]
+        reverted += len(vs)
+    print("fold %s %s: edge guard reverted %d vertices" % (bid, gid, reverted), flush=True)
+    return V1
 
 
 def _regions(gid, V, Wd, L):
@@ -806,6 +883,9 @@ def _regions(gid, V, Wd, L):
 def _key(sk, base, poses):
     h = hashlib.sha1()
     with open(os.path.abspath(__file__), "rb") as f:
+        h.update(f.read())
+    # the working poses come from the clips (pass 8: a clip change re-drapes; it did not before)
+    with open(os.path.join(HERE, "char_clips.py"), "rb") as f:
         h.update(f.read())
     h.update(np.ascontiguousarray(np.round(base["V"], 5)).tobytes())
     h.update(str(len(poses)).encode())

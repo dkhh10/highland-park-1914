@@ -70,7 +70,29 @@ SEED = 19140401
 RULE = {"garment": {"kOil": 0.42, "kSweat": 0.22, "kMottle": 0.16, "kCav": 0.30, "oilRoughness": -0.30},
         "head": {"kBeard": 0.38, "kBrow": 0.55, "flush": [0.06, -0.02, -0.03], "kCav": 0.35},
         "seed": "s = (u0..u3) from fmix32(fnv1a32(workerId) ^ (k * 0x9E3779B9)) for k = 101..104 (outside the decode() field indices); "
-                "s0 oil 0.35-1.0, s1 sweat 0.3-1.0, s2 beard 0-1 (0 = shaved), s3 stain offset"}
+                "s0 oil 0.35-1.0, s1 sweat 0.3-1.0, s2 beard 0-1 (0 = shaved), s3 stain offset; "
+                "s4 (k = 105) skin age 0 young .. 1 old (head detail, gen_char_heads.py)"}
+
+# How the runtime binds the atlas (crowd pass 8; stated for the frontend, which binds it):
+BINDING = {
+    "attribute": "TEXCOORD_2 of the char.worker.* glbs, every LOD (three r187 GLTFLoader: geometry attribute "
+                 "'uv2'); textures read it with texture.channel = 2",
+    "textures": "every file under files: colorSpace NoColorSpace (linear data, not sRGB), flipY false (glTF "
+                "convention: uv (0,0) is the top-left texel), wrapS = wrapT = ClampToEdge, minFilter "
+                "LinearMipmapLinear, magFilter Linear, channel 2",
+    "chart_test": "a fragment is on the head chart when uv2 lies inside the head rect in glTF uv: x0 <= uv2.x <= "
+                  "x0 + w and 1 - y0 - h <= uv2.y <= 1 - y0 with (x0, y0, w, h) = layout.charts head.rect; it then "
+                  "takes rule.head (and rule.headDetail); every other fragment takes rule.garment",
+    "soil": "sampled at uv2 (whole atlas); channels as in channels.soil; applied to the base colour of the "
+            "region as rule.garment / rule.head state, after the per-vertex region colour and before lighting",
+    "normal": "sampled at uv2; tangent-space normal, x along +u and y along +v of the glTF uv (v grows downward "
+              "in the image), z out; with flipY false this is the three.js normalMap convention with "
+              "normalScale (1, 1); the sign of y has not been checked in the runtime: if creases read raised "
+              "instead of sunk, use normalScale (1, -1). Tangents: derivative frame (no TANGENT attribute is "
+              "shipped)",
+    "seed": "s0..s4 per worker from the worker id: fmix32(fnv1a32(id) ^ (k * 0x9E3779B9)) / 2^32 for k = 101..105",
+    "lod": "lod0 and lod1: soil, normal and head detail; lod2 (far, VAT instancing) may skip all three",
+}
 
 
 # ------------------------------------------------------------------ helpers
@@ -402,7 +424,15 @@ def main():
             "channels": {"soil": "R oil and grease, G sweat and body soil, B mottle/fade (0.5 neutral), A fold cavity; "
                                  "head chart: R beard and stubble zone, G brows, B flush, A cavity",
                          "normal": "tangent space in TEXCOORD_2 (x +u, y +v of the glTF uv), OpenGL-style z up"},
-            "rule": RULE, "rights": "Procedural; CC BY 4.0 (repository licence)."}
+            "rule": RULE, "binding": BINDING, "rights": "Procedural; CC BY 4.0 (repository licence)."}
+    # keep the head detail texture written by gen_char_heads.py (its own rights statement)
+    old_p = os.path.join(OUT, "tex.char.atlas.json")
+    if os.path.exists(old_p):
+        old = json.load(open(old_p))
+        if "head" in old.get("files", {}):
+            meta["files"]["head"] = old["files"]["head"]
+            meta["rule"] = dict(RULE, headDetail=old["rule"].get("headDetail"))
+            meta["bytes"] = sum(f["bytes"] for f in meta["files"].values())
     with open(os.path.join(OUT, "tex.char.atlas.json"), "w") as f:
         json.dump(meta, f, indent=1)
     print("char textures: %s, %.0f KiB" % (", ".join("%s %d B" % (k, v["bytes"]) for k, v in files.items()), total / 1024))
