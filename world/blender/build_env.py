@@ -2,7 +2,8 @@
 Headless Blender build of the slice-1 environment (machine shop, south-east sawtooth block and
 surroundings) and of the line shafting (mach.shafting.*). Reproducible: geometry is generated
 from numbers read from world/layout/plant.json (structure.bldg.shop etc.) and placed from
-assets/env/src/env_instances.json (written by world/tools/expand_instances.ts).
+build/assets/env/env_instances.json (written by world/tools/expand_instances.ts; intermediate
+paths in world/blender/build_paths.py).
 
 Run from the repository root:
     npx tsx world/tools/expand_instances.ts
@@ -10,7 +11,7 @@ Run from the repository root:
     npx tsx world/tools/pack_env.ts
 
 Outputs:
-    assets/env/src/<assetId>.glb, assets/mach/src/<assetId>.glb   raw exports (git-ignored; packed by pack_env.ts)
+    build/assets/env/<assetId>.glb, build/assets/mach/<assetId>.glb   raw exports (git-ignored; packed by pack_env.ts)
     renders/dev/env/*.png          verification renders and side-by-sides with the photos; the
                                    matched-camera views load the magneto line from
                                    world/layout/magneto_<state>.json and the shipped
@@ -29,11 +30,12 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_paths as BP  # noqa: E402  (intermediate paths, under build/)
+
 FT = 0.3048
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ROOT = os.getcwd()
-RAW_DIR = os.path.join(ROOT, "assets/env/src")
-RAW_DIR_MACH = os.path.join(ROOT, "assets/mach/src")
 RENDER_DIR = os.path.join(ROOT, "renders/dev/env")
 DO_RENDER = "--no-render" not in ARGS
 ENGINE = ARGS[ARGS.index("--engine") + 1] if "--engine" in ARGS else "cycles"
@@ -1687,7 +1689,7 @@ def export_selection(root, path):
 
 
 def raw_path(aid):
-    return os.path.join(ROOT, "assets", aid.split(".")[0], "src", f"{aid}.glb")
+    return BP.raw_glb(ROOT, aid)
 
 
 def signed_volume(mb):
@@ -1784,8 +1786,9 @@ def build_assets(mats):
     export_selection(root, raw_path(aid))
     report[aid] = [sum(len(p.vertices) - 2 for p in ob.data.polygons)]
     print(f"[env] {aid}: tris lod0 = {report[aid][0]}; UV2 {uv2[aid]}")
-    json.dump(report, open(os.path.join(RAW_DIR, "tris.json"), "w"), indent=1)
-    json.dump(uv2, open(os.path.join(RAW_DIR, "uv2_report.json"), "w"), indent=1)
+    os.makedirs(os.path.dirname(os.path.join(ROOT, BP.ENV_TRIS)), exist_ok=True)
+    json.dump(report, open(os.path.join(ROOT, BP.ENV_TRIS), "w"), indent=1)
+    json.dump(uv2, open(os.path.join(ROOT, BP.ENV_UV2_REPORT), "w"), indent=1)
     bad = [a for a, r in uv2.items() if not r["pass"]]
     print(f"[env] UV2 check: {len(uv2) - len(bad)} of {len(uv2)} pass" + (f"; FAIL: {bad}" if bad else ""))
     return lod_meshes
@@ -1793,7 +1796,7 @@ def build_assets(mats):
 
 # ---- preview scene and verification renders ---------------------------------------------
 def place_instances(lod_meshes):
-    inst = json.load(open(os.path.join(ROOT, "assets/env/src/env_instances.json")))
+    inst = json.load(open(os.path.join(ROOT, BP.ENV_INSTANCES)))
     coll = bpy.data.collections.new("preview")
     bpy.context.scene.collection.children.link(coll)
     n = 0
@@ -1815,12 +1818,12 @@ def place_instances(lod_meshes):
 
 
 def place_dressing(lod_meshes):
-    """Dressing instances (assets/env/src/dressing_instances.json) in one collection per state
+    """Dressing instances (build/assets/env/dressing_instances.json) in one collection per state
     tag; assets not built here (machinery props such as prop.box.tote) come from their shipped
     files through render_line.py."""
     sys.path.insert(0, os.path.join(ROOT, "world/blender"))
     import render_line as RL
-    d = json.load(open(os.path.join(ROOT, "assets/env/src/dressing_instances.json")))
+    d = json.load(open(os.path.join(ROOT, BP.DRESSING_INSTANCES)))
     colls = {}
     n = 0
     for tag, assets in d["byState"].items():

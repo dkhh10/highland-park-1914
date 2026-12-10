@@ -10,8 +10,9 @@ Run from the repository root:
     npx tsx world/tools/pack_background.ts
 
 Outputs:
-    assets/<class>/src/<assetId>.glb      raw exports (git-ignored; packed by pack_background.ts)
-    assets/prop/src/background_build.json  triangles per LOD, sockets and UV2 (lightmap) report
+    build/assets/<class>/<assetId>.glb          raw exports (git-ignored; packed by pack_background.ts)
+    build/assets/prop/background_build.json      triangles per LOD, sockets and UV2 (lightmap) report
+    (paths in world/blender/build_paths.py)
 
 Geometry is written in plant feet in the asset's local frame (+X along the machine or bench,
 the operator's side towards local -Y, which is glTF +Z, world_scene.md §6), origin at the floor
@@ -527,7 +528,7 @@ def main():
                        "sockets_ft": {k: list(v) for k, v in SOCKETS.get(aid, {}).items()},
                        "state": STATE.get(aid, "AB"), "photoRefs": PHOTOS[aid]}
         print(f"[bg] {aid}: tris {tris}; UV2 pass={uv2['pass']} islands={uv2.get('islands')} pad={uv2.get('minPadPx')}; vol {uv2['signedVolume_ft3']}")
-    out = os.path.join(ROOT, "assets/prop/src/background_build.json")
+    out = os.path.join(ROOT, BE.BP.BACKGROUND_BUILD)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump(report, open(out, "w"), indent=1)
     bad = [a for a, r in report.items() if not r["uv2"]["pass"]]

@@ -26,9 +26,7 @@ for p in $PARTS; do
 done
 BPY=$(ls -d /Applications/Blender.app/Contents/Resources/*/python/bin/python3* 2>/dev/null | head -1)
 "${BPY:-python3}" world/blender/light_finalize.py
-# The environment builder's expand_instances.ts and build_env.py (run inside every part) write
-# their intermediates under assets/env/src (git-ignored: instance lists, raw .glb exports,
-# tris.json, uv2_report.json); the leakage scan reads git-ignored files under assets/ (D017
-# item 5), so they are removed once the bake has used them (both regenerate them on the next
-# run; change request to the environment builder: write them to build/).
-rm -rf assets/env/src
+# expand_instances.ts and build_env.py (run inside every part) write their intermediates (instance
+# lists, raw .glb exports, tris.json, uv2_report.json) under build/ (world/tools/build_paths.ts,
+# world/blender/build_paths.py), outside the trees the leakage scan reads (D017 item 5): nothing
+# to clean up here.

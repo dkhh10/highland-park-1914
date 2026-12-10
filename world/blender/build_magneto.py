@@ -5,7 +5,7 @@ Run headless from the repository root, then pack:
     blender -b --factory-startup -P world/blender/build_magneto.py -- [--only <id-prefix>]
     npx tsx world/tools/pack_mach.ts
 
-The Blender step writes raw exports to assets/{mach,prop,part}/src/<id>.glb (git-ignored)
+The Blender step writes raw exports to build/assets/{mach,prop,part}/<id>.glb (git-ignored; world/blender/build_paths.py)
 and merges the manifest entries; pack_mach.ts writes the shipped Meshopt + quantised
 assets/{mach,prop,part}/<id>.glb and fills in bytes and compression. Deterministic: no
 random numbers except seeded generators for the parts heaps.
@@ -34,6 +34,7 @@ from mathutils import Matrix, Vector  # noqa: E402
 
 from lib_mach import (IN, MeshBuilder, bbox_gltf, clear_scene, empty,  # noqa: E402
                       export_glb, rotx, roty, rotz, to_object, tr, write_json)
+import build_paths as BP  # noqa: E402  (raw exports under build/)
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 GENERATOR = "world/blender/build_magneto.py + world/tools/pack_mach.ts"
@@ -1529,7 +1530,7 @@ def build_one(spec, out_root):
                 pm.box_between(a, b, "mat.pick")
                 po = to_object("%s_pick" % aid, pm, root)
                 po["pick"] = True
-    path = os.path.join(out_root, cls, "src", aid + ".glb")
+    path = BP.raw_glb(REPO, aid)
     export_glb(root, path)
     sources = sorted({d.get("source") for d in spec["dims"] if d.get("source") not in (None, "estimate")})
     n_est = sum(1 for d in spec["dims"] if d.get("source") == "estimate")

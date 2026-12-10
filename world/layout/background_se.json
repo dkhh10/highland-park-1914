@@ -4,11 +4,10 @@
  "generator": "world/tools/make_background.ts (do not edit by hand: change the generator and re-run). Assets: world/blender/build_background.py + world/tools/pack_background.ts.",
  "frame": "plant frame, feet (world_scene.md §2): X east, Y north, Z up; rotZ in degrees counter-clockwise seen from above, applied to the asset as in world/src/instances.ts; asset origin and local axes per its manifest entry.",
  "fields": {
-  "assets": "{id, file, simulated: false, own (true = built for this layer, ids mach.bg.* / prop.bg.*), photo: photograph ids the form comes from, confidence, triangles [lod0, lod1, lod2]}",
+  "assets": "{id, file, simulated: false, own (true = built for this layer, ids mach.bg.* / prop.bg.*), photo: photograph ids the form comes from, confidence, note?}; triangle counts per LOD are in assets/manifest.json",
   "groups": "{id, photo, confidence, state, what, why, period?}: provenance of a set of placements and men; period marks items photographed outside the two modelled states",
   "placements": "{id (bg.<group>.<nn>), asset, at {X, Y, Z} feet, rotZ, state \"A\" | \"B\" | \"AB\", simulated: false, photo, confidence, group, note?}",
-  "men": "{id (bg.man.<group>.<nn>), at {X, Y, Z: 0} = feet (ankle midpoint, anim.json standOffDefinition), rotZ (a man with rotZ 0 faces plant -Y, i.e. south), body (b1-b5, char.worker.<body>), clip (idle-safe: looping and not flow-dependent in char.worker.anim.json), state, simulated: false, illustrative: true, photo, confidence, group}. Appearance: decode the id with world/src/workerVariant.ts decodeWorker() but keep the body given here.",
-  "cameras": "per matched camera: layer objects and men whose centre lies in the camera frustum (no occlusion test), computed by the generator"
+  "men": "{id (bg.man.<group>.<nn>), at {X, Y, Z: 0} = feet (ankle midpoint, anim.json standOffDefinition), rotZ (a man with rotZ 0 faces plant -Y, i.e. south), body (b1-b5, char.worker.<body>), clip (idle-safe: looping and not flow-dependent in char.worker.anim.json), state, simulated: false, illustrative: true, photo, confidence, group}. Appearance: decode the id with world/src/workerVariant.ts decodeWorker() but keep the body given here."
  },
  "rules": {
   "simulated": false,
@@ -21,40 +20,6 @@
   ],
   "statesOnlyWherePhotosDiffer": true
  },
- "summary": {
-  "placements": 93,
-  "men": 64,
-  "beltEnds": 42,
-  "beltEndsWithMachine": 42,
-  "skipped": []
- },
- "cameras": {
-  "R001": {
-   "state": "A",
-   "objects": 28,
-   "men": 16
-  },
-  "R003": {
-   "state": "B",
-   "objects": 13,
-   "men": 12
-  },
-  "R004": {
-   "state": "B",
-   "objects": 37,
-   "men": 34
-  },
-  "R006": {
-   "state": "B",
-   "objects": 6,
-   "men": 1
-  },
-  "R108": {
-   "state": "A",
-   "objects": 27,
-   "men": 16
-  }
- },
  "assets": [
   {
    "id": "mach.bg.chain_elevator",
@@ -64,12 +29,7 @@
    "photo": [
     "R006"
    ],
-   "confidence": "low",
-   "triangles": [
-    684,
-    500,
-    228
-   ]
+   "confidence": "low"
   },
   {
    "id": "mach.bg.drill_press",
@@ -81,12 +41,7 @@
     "R113",
     "R118"
    ],
-   "confidence": "low",
-   "triangles": [
-    568,
-    328,
-    140
-   ]
+   "confidence": "low"
   },
   {
    "id": "mach.bg.lathe",
@@ -98,12 +53,7 @@
     "R113",
     "R040"
    ],
-   "confidence": "low",
-   "triangles": [
-    820,
-    496,
-    228
-   ]
+   "confidence": "low"
   },
   {
    "id": "mach.bg.miller",
@@ -114,12 +64,7 @@
     "R001",
     "R040"
    ],
-   "confidence": "low",
-   "triangles": [
-    784,
-    384,
-    144
-   ]
+   "confidence": "low"
   },
   {
    "id": "prop.barrel.parts",
@@ -130,11 +75,6 @@
     "R109"
    ],
    "confidence": "low",
-   "triangles": [
-    614,
-    62,
-    20
-   ],
    "note": "existing asset of another layer, reused; placed here only"
   },
   {
@@ -147,12 +87,7 @@
     "R111",
     "R112"
    ],
-   "confidence": "low",
-   "triangles": [
-    3012,
-    1604,
-    372
-   ]
+   "confidence": "low"
   },
   {
    "id": "prop.bg.bench_motor",
@@ -163,12 +98,7 @@
     "R113",
     "R114"
    ],
-   "confidence": "low",
-   "triangles": [
-    300,
-    300,
-    156
-   ]
+   "confidence": "low"
   },
   {
    "id": "prop.bg.pile_castings",
@@ -179,12 +109,7 @@
     "R041",
     "R006"
    ],
-   "confidence": "low",
-   "triangles": [
-    408,
-    192,
-    12
-   ]
+   "confidence": "low"
   },
   {
    "id": "prop.bg.rack_flywheel",
@@ -194,12 +119,7 @@
    "photo": [
     "R004"
    ],
-   "confidence": "low",
-   "triangles": [
-    5532,
-    2460,
-    348
-   ]
+   "confidence": "low"
   },
   {
    "id": "prop.bg.rack_stock",
@@ -211,12 +131,7 @@
     "R118",
     "R002"
    ],
-   "confidence": "low",
-   "triangles": [
-    1800,
-    1444,
-    144
-   ]
+   "confidence": "low"
   },
   {
    "id": "prop.bg.wip.cylinder_block",
@@ -228,12 +143,7 @@
     "R114",
     "R116"
    ],
-   "confidence": "low",
-   "triangles": [
-    224,
-    128,
-    48
-   ]
+   "confidence": "low"
   },
   {
    "id": "prop.box.tote",
@@ -245,11 +155,6 @@
     "R004"
    ],
    "confidence": "low",
-   "triangles": [
-    132,
-    132,
-    60
-   ],
    "note": "existing asset of another layer, reused; placed here only"
   },
   {
@@ -261,11 +166,6 @@
     "R109"
    ],
    "confidence": "low",
-   "triangles": [
-    120,
-    72,
-    12
-   ],
    "note": "existing asset of another layer, reused; placed here only"
   },
   {
@@ -278,11 +178,6 @@
     "R002"
    ],
    "confidence": "low",
-   "triangles": [
-    764,
-    352,
-    24
-   ],
    "note": "existing asset of another layer, reused; placed here only"
   },
   {
@@ -294,11 +189,6 @@
     "R001"
    ],
    "confidence": "low",
-   "triangles": [
-    668,
-    508,
-    260
-   ],
    "note": "existing asset of another layer, reused; placed here only"
   },
   {
@@ -310,11 +200,6 @@
     "R001"
    ],
    "confidence": "low",
-   "triangles": [
-    1148,
-    828,
-    460
-   ],
    "note": "existing asset of another layer, reused; placed here only"
   }
  ],

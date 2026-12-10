@@ -14,8 +14,13 @@
  * rules.densePulleys), so every placed machine is driven by a belt from the line shaft; a belt
  * whose machine would collide with a column, another belt, another machine or the line keeps its
  * placeholder pulley (counted in the summary).
+ *
+ * Derived figures (summary counts, per-camera counts, triangle counts per asset) are NOT written
+ * into the layout file: world/layout/ holds placements only, and every number there must carry
+ * an attribution (scorer v0.5, check 7). They go to build/background_se.report.json (git-ignored,
+ * rewritten on every run); triangle counts stay in assets/manifest.json, owned by the packer.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expandDressing } from './dressing';
@@ -263,7 +268,7 @@ for (const id of ['R001', 'R003', 'R004', 'R006', 'R108']) {
 
 const assets = [...new Set(placements.map((p) => p.asset))].sort().map((id) => {
   const m = man.get(id);
-  return { id, file: m.file, simulated: false as const, own: id.includes('.bg.'), photo: m.photoRefs, confidence: 'low' as Conf, triangles: m.triangles, ...(id.includes('.bg.') ? {} : { note: 'existing asset of another layer, reused; placed here only' }) };
+  return { id, file: m.file, simulated: false as const, own: id.includes('.bg.'), photo: m.photoRefs, confidence: 'low' as Conf, ...(id.includes('.bg.') ? {} : { note: 'existing asset of another layer, reused; placed here only' }) };
 });
 
 const out = {
@@ -272,21 +277,27 @@ const out = {
   generator: 'world/tools/make_background.ts (do not edit by hand: change the generator and re-run). Assets: world/blender/build_background.py + world/tools/pack_background.ts.',
   frame: 'plant frame, feet (world_scene.md §2): X east, Y north, Z up; rotZ in degrees counter-clockwise seen from above, applied to the asset as in world/src/instances.ts; asset origin and local axes per its manifest entry.',
   fields: {
-    assets: '{id, file, simulated: false, own (true = built for this layer, ids mach.bg.* / prop.bg.*), photo: photograph ids the form comes from, confidence, triangles [lod0, lod1, lod2]}',
+    assets: '{id, file, simulated: false, own (true = built for this layer, ids mach.bg.* / prop.bg.*), photo: photograph ids the form comes from, confidence, note?}; triangle counts per LOD are in assets/manifest.json',
     groups: '{id, photo, confidence, state, what, why, period?}: provenance of a set of placements and men; period marks items photographed outside the two modelled states',
     placements: '{id (bg.<group>.<nn>), asset, at {X, Y, Z} feet, rotZ, state "A" | "B" | "AB", simulated: false, photo, confidence, group, note?}',
     men: '{id (bg.man.<group>.<nn>), at {X, Y, Z: 0} = feet (ankle midpoint, anim.json standOffDefinition), rotZ (a man with rotZ 0 faces plant -Y, i.e. south), body (b1-b5, char.worker.<body>), clip (idle-safe: looping and not flow-dependent in char.worker.anim.json), state, simulated: false, illustrative: true, photo, confidence, group}. Appearance: decode the id with world/src/workerVariant.ts decodeWorker() but keep the body given here.',
-    cameras: 'per matched camera: layer objects and men whose centre lies in the camera frustum (no occlusion test), computed by the generator',
   },
   rules: { simulated: false, idleSafeClips: IDLE_SAFE, statesOnlyWherePhotosDiffer: true },
-  summary: { placements: placements.length, men: men.length, beltEnds: beltsTotal, beltEndsWithMachine: beltsUsed, skipped },
-  cameras,
   assets,
   groups,
   placements,
   men,
 };
 writeFileSync(join(root, 'world/layout/background_se.json'), JSON.stringify(out, null, 1) + '\n');
+// derived figures: a generated report outside world/layout/ (see the header)
+const report = {
+  about: 'Derived figures of world/layout/background_se.json, written by world/tools/make_background.ts on every run. Not a layout: counts computed from the placements, the dressing belts, the matched cameras (frustum test of the object centre, no occlusion) and assets/manifest.json.',
+  summary: { placements: placements.length, men: men.length, beltEnds: beltsTotal, beltEndsWithMachine: beltsUsed, skipped },
+  cameras,
+  triangles: Object.fromEntries(assets.map((a) => [a.id, man.get(a.id).triangles])),
+};
+mkdirSync(join(root, 'build'), { recursive: true });
+writeFileSync(join(root, 'build/background_se.report.json'), JSON.stringify(report, null, 1) + '\n');
 console.log(`background_se.json: ${placements.length} placements, ${men.length} men; belt ends ${beltsUsed}/${beltsTotal} with a machine; skipped ${skipped.length}`);
 for (const s of skipped) console.log('  skipped', s);
 console.log(JSON.stringify(cameras));
