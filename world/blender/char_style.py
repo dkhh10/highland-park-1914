@@ -31,17 +31,30 @@ HAIR = [("#1b1512", 4), ("#2d211a", 4), ("#46321f", 3), ("#6a4e34", 1.5), ("#8b8
 # as light to mid greys, rarely near white, and darker work shirts among them): washed white,
 # grey-white, faded chambray, dingy cream, grey work shirt, blue-grey chambray, dark grey flannel.
 # The per-vertex soiling (char_mh_build._wear) darkens cuffs, collar and front on top.
-SHIRT_LIGHT = [("#b6b7b2", 3), ("#aeb1b3", 3), ("#a3a8ae", 2), ("#b2ada0", 2), ("#9a9fa6", 1.5),
-               ("#8c939c", 1.0), ("#6e747b", 0.8)]
+# crowd pass 8 (owner: "the shipped palette is far too white"): the work-shirt palette from a count
+# of the magneto plates (PLATE_COUNT below). Where a shirt is the outer layer it prints dark in about
+# a third, mid in two fifths and light in a quarter of the men; near white is the exception.
+# Orthochromatic plates see blue and green, not red: a light-printing shirt may be a mid blue
+# chambray, a dark-printing one a brown or red-brown check as well as navy or black. The albedos are
+# chosen so both readings stay plausible: dark navy, dark grey flannel and brown check; mid
+# chambray, grey and khaki-tan; washed white and grey-white only in the light quarter.
+# (palette key stays "shirtLight": world/src/workerVariant.ts reads it by that name)
+SHIRT_LIGHT = [("#3a4250", 1.2), ("#4a4a48", 1.2), ("#5b4636", 1.1),              # dark  35 %
+               ("#7d8a9c", 1.6), ("#7a7a76", 1.3), ("#8f7f62", 1.1),              # mid   40 %
+               ("#aeb1b3", 1.0), ("#a3a8ae", 1.0), ("#b2ada0", 0.5)]              # light 25 %
 # pinstripe on a light ground, blue-grey: 0.36 to 0.41 under the orthochromatic weights (was
 # #6f757c at 0.17, the grey of skin: a man in it read as bare-chested in the 2026-12-10 runtime
 # render R003 B)
 SHIRT_STRIPE = [("#9aa4b2", 2), ("#8e99a8", 1)]
 TROUSERS = [("#2e2c29", 4), ("#3b3631", 3), ("#2a2e35", 2), ("#45403a", 1)]
 DENIM = [("#2b3441", 3), ("#38404c", 2), ("#252a30", 1)]
-JACKET = [("#33302b", 3), ("#3e3a33", 2), ("#2a2a2c", 2), ("#4a4338", 1)]
-WAISTCOAT = [("#26241f", 3), ("#34302a", 2), ("#2b2a2e", 1)]
-APRON = [("#bab4a6", 4), ("#b0a895", 3), ("#a0987f", 2), ("#8a826f", 1.5)]          # bleached, canvas, worn, dirty (R001/R003: mostly white)
+# jackets and waistcoats print dark in every plate; browns print darker than they are, so mid
+# browns are as likely as dark greys (pass 8: two brown entries added)
+JACKET = [("#33302b", 3), ("#3e3a33", 2), ("#2a2a2c", 2), ("#4a4338", 1), ("#4f3f30", 1.5), ("#3d3229", 1)]
+WAISTCOAT = [("#26241f", 3), ("#34302a", 2), ("#2b2a2e", 1), ("#3f3226", 1)]
+# aprons are the near-white garment of the plates (R001, R002, R003), worn by about a quarter of
+# the men (PLATE_COUNT); canvas soiled at the front (the vertex and atlas soil darken them further)
+APRON = [("#bab4a6", 3), ("#b0a895", 3), ("#a0987f", 2.5), ("#8a826f", 1.5)]
 CAP = [("#3a3631", 3), ("#2b2926", 3), ("#4b4338", 2), ("#5a564e", 1.5)]
 KNIT = [("#2e2b28", 2), ("#45403a", 1)]
 BOWLER = [("#1c1b1a", 1)]
@@ -51,34 +64,53 @@ EYES = "#a3988a"   # sclera in the shade of the brow (the iris is the hair colou
 OUTFITS = [
     # id, weight, pieces (each garment its own mesh, char_garments.py, 2026-12-10), region colour
     # sources, rolled sleeves (rolled == the outfit wears shirt_rolled, whose forearms are skin)
-    dict(id="shirt_apron", weight=0.30, pieces=["shirt_rolled", "trousers", "apron_long"], shirt="light", rolled=True,
+    # weights (crowd pass 8) from PLATE_COUNT: outer layer jacket 30 %, waistcoat 22 %, shirt 40 %,
+    # overalls 6 %; an apron on about a quarter of the men (was 59 % of the weight)
+    dict(id="shirt_apron", weight=0.10, pieces=["shirt_rolled", "trousers", "apron_long"], shirt="light", rolled=True,
          note="R003: light collarless shirt, sleeves rolled, long canvas apron, dark trousers"),
-    dict(id="waistcoat_apron", weight=0.16, pieces=["shirt_long", "trousers", "waistcoat", "apron_half"],
+    dict(id="waistcoat_apron", weight=0.06, pieces=["shirt_long", "trousers", "waistcoat", "apron_half"],
          shirt="light", rolled=False,
          note="R001 centre: dark waistcoat over a light long-sleeved shirt, waist apron"),
-    dict(id="stripe_bib_apron", weight=0.16, pieces=["shirt_long", "trousers", "apron_long"], shirt="stripe",
+    dict(id="stripe_bib_apron", weight=0.03, pieces=["shirt_long", "trousers", "apron_long"], shirt="stripe",
          rolled=False, note="R001 foreground: striped shirt, white bib apron"),
-    dict(id="overalls", weight=0.10, pieces=["shirt_rolled", "overalls"], shirt="light", rolled=True,
+    dict(id="overalls", weight=0.06, pieces=["shirt_rolled", "overalls"], shirt="light", rolled=True,
          note="R053: bib overalls over a light shirt"),
-    dict(id="jacket", weight=0.18, pieces=["jacket", "trousers"], shirt="jacket", rolled=False,
+    dict(id="jacket", weight=0.26, pieces=["jacket", "trousers"], shirt="jacket", rolled=False,
          note="R001 left and far right, R108 every man: dark work jacket"),
-    dict(id="jacket_apron", weight=0.10, pieces=["jacket", "trousers", "apron_half"], shirt="jacket", rolled=False,
+    dict(id="jacket_apron", weight=0.04, pieces=["jacket", "trousers", "apron_half"], shirt="jacket", rolled=False,
          note="R108, R001 background: dark jacket with a waist apron over it"),
     # bib apron since 2026-12-10 (was a waist apron): the waist apron is now one mesh worn over
     # a waistcoat or a jacket, and it would stand 4 cm off a bare shirt
-    dict(id="stripe_rolled", weight=0.08, pieces=["shirt_rolled", "trousers", "apron_long"], shirt="stripe",
+    dict(id="stripe_rolled", weight=0.03, pieces=["shirt_rolled", "trousers", "apron_long"], shirt="stripe",
          rolled=True, note="R001 foreground: striped shirt, sleeves turned back, bib apron"),
     dict(id="waistcoat_rolled", weight=0.16, pieces=["shirt_rolled", "trousers", "waistcoat"], shirt="light",
          rolled=True, note="R001/R053: shirt and waistcoat, sleeves rolled, no apron"),
-    dict(id="shirt_braces", weight=0.12, pieces=["shirt_rolled", "trousers", "braces"], shirt="light", rolled=True,
+    dict(id="shirt_braces", weight=0.26, pieces=["shirt_rolled", "trousers", "braces"], shirt="light", rolled=True,
          note="shirt sleeves rolled, high-waisted trousers held by braces, no apron or waistcoat (estimate: "
               "the period norm for men in shirt sleeves; braces are not distinct in R001/R003 at their scale)"),
 ]
 # the flat cap worn level, pulled down to the brows, or pushed back (R001 shows all three);
 # a few bowlers (R053 foremen and older men); some bareheaded
-HEADWEAR = [("cap_flat", 0.38), ("cap_flat_low", 0.14), ("cap_flat_back", 0.11), ("cap_knit", 0.10),
-            ("hat_bowler", 0.08), ("none", 0.19)]
-MOUSTACHE_P = 0.45
+# crowd pass 8 (PLATE_COUNT): caps on about three quarters of the men, one knitted cap (R001), soft
+# felt hats on a few (R001 centre back, R110 foreground; the piece keeps its old name hat_bowler but is
+# a soft felt hat since pass 8), bare heads about one in six (most in R003)
+HEADWEAR = [("cap_flat", 0.40), ("cap_flat_low", 0.18), ("cap_flat_back", 0.15), ("cap_knit", 0.04),
+            ("hat_bowler", 0.07), ("none", 0.16)]
+MOUSTACHE_P = 0.45   # PLATE_COUNT: about 6 of 15 legible faces (R108 2 of 3, R001 3 of 8, R003 1 of 4)
+
+# Count of the slice-1 plates (crowd pass 8, by eye on the scans at full resolution; halftones of
+# 970 px pages except R001, NARA print 3916 px). Per plate: men whose outer upper garment is legible,
+# printed tone dark / mid / light, near-white garments, light aprons, headwear cap / felt hat / bare.
+# Confidence low for every S001 plate (halftone, about 20 px per head), medium for R001.
+PLATE_COUNT = {
+    "R108 (A, S001 p.19)": dict(men=5, dark=4, mid=1, light=0, near_white=0, aprons=0, cap=4, hat=1, bare=0),
+    "R001 (A, NARA 1633486)": dict(men=14, dark=10, mid=3, light=1, near_white=2, aprons=3, cap=12, hat=1, bare=1),
+    "R003 (B, S001 p.110)": dict(men=8, dark=3, mid=2, light=3, near_white=2, aprons=3, cap=3, hat=0, bare=4),
+    "R004 (B, S001 p.110)": dict(men=7, dark=5, mid=1, light=1, near_white=1, aprons=1, cap=6, hat=0, bare=1),
+    "R002 (B, S001 p.109)": dict(men=4, dark=2, mid=0, light=2, near_white=2, aprons=2, cap=2, hat=0, bare=2),
+    "R110 (B, piston benches, S001 p.105)": dict(men=7, dark=3, mid=2, light=2, near_white=0, aprons=0, cap=4, hat=1, bare=2),
+    "R111+R112 (B, piston benches, S001 p.107)": dict(men=13, dark=6, mid=2, light=5, near_white=1, aprons=0, cap=10, hat=0, bare=3),
+}
 
 BODY_IDS = ["b1", "b2", "b3", "b4", "b5"]
 BODY_WEIGHTS = [0.34, 0.18, 0.18, 0.12, 0.18]

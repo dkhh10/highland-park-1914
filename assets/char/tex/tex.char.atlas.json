@@ -217,9 +217,17 @@
    "px": 1024,
    "srcPx": 2048,
    "bytes": 160568
+  },
+  "head": {
+   "file": "assets/char/tex/tex.char.head.webp",
+   "px": [
+    1024,
+    580
+   ],
+   "bytes": 230724
   }
  },
- "bytes": 316788,
+ "bytes": 547512,
  "linear": true,
  "channels": {
   "soil": "R oil and grease, G sweat and body soil, B mottle/fade (0.5 neutral), A fold cavity; head chart: R beard and stubble zone, G brows, B flush, A cavity",
@@ -243,7 +251,24 @@
    ],
    "kCav": 0.35
   },
-  "seed": "s = (u0..u3) from fmix32(fnv1a32(workerId) ^ (k * 0x9E3779B9)) for k = 101..104 (outside the decode() field indices); s0 oil 0.35-1.0, s1 sweat 0.3-1.0, s2 beard 0-1 (0 = shaved), s3 stain offset"
+  "seed": "s = (u0..u3) from fmix32(fnv1a32(workerId) ^ (k * 0x9E3779B9)) for k = 101..104 (outside the decode() field indices); s0 oil 0.35-1.0, s1 sweat 0.3-1.0, s2 beard 0-1 (0 = shaved), s3 stain offset",
+  "headDetail": {
+   "file": "assets/char/tex/tex.char.head.webp",
+   "covers": "the head chart rect only (layout.charts head)",
+   "sample": "hv = ((uv2.x - x0) / w, (uv2.y - (1 - y0 - h)) / h) with (x0, y0, w, h) = the head rect; only where uv2 is inside the head rect in glTF uv: x0 <= uv2.x <= x0 + w and 1 - y0 - h <= uv2.y <= 1 - y0",
+   "apply": "c *= 2.0 * mix(T.r, T.g, s4) * 2.0 * T.b * 2.0 * T.a  (T = texture(head, hv), linear RGBA, alpha is data, not coverage; s4 = age seed, k = 105, 0 young .. 1 old)",
+   "channels": "R young skin detail, G old skin detail (MakeHuman CC0 skins, high-pass), B iris fibres, limbal ring and lid shadow (MakeHuman CC0 eye), A hair strands on the hair zone (MakeHuman CC0 short02 strand texture); 0.5 = no change",
+   "rights": "Derived from MakeHuman system assets, CC0 1.0 (docs/sources.md S160; licence text beside the source files in $HP_MAKEHUMAN_DIR/system_assets_cc0/LICENSE.CC0.txt)"
+  }
  },
- "rights": "Procedural; CC BY 4.0 (repository licence)."
+ "rights": "Procedural; CC BY 4.0 (repository licence).",
+ "binding": {
+  "attribute": "TEXCOORD_2 of the char.worker.* glbs, every LOD (three r187 GLTFLoader: geometry attribute 'uv2'); textures read it with texture.channel = 2",
+  "textures": "every file under files: colorSpace NoColorSpace (linear data, not sRGB), flipY false (glTF convention: uv (0,0) is the top-left texel), wrapS = wrapT = ClampToEdge, minFilter LinearMipmapLinear, magFilter Linear, channel 2",
+  "chart_test": "a fragment is on the head chart when uv2 lies inside the head rect in glTF uv: x0 <= uv2.x <= x0 + w and 1 - y0 - h <= uv2.y <= 1 - y0 with (x0, y0, w, h) = layout.charts head.rect; it then takes rule.head (and rule.headDetail); every other fragment takes rule.garment",
+  "soil": "sampled at uv2 (whole atlas); channels as in channels.soil; applied to the base colour of the region as rule.garment / rule.head state, after the per-vertex region colour and before lighting",
+  "normal": "sampled at uv2; tangent-space normal, x along +u and y along +v of the glTF uv (v grows downward in the image), z out; with flipY false this is the three.js normalMap convention with normalScale (1, 1); the sign of y has not been checked in the runtime: if creases read raised instead of sunk, use normalScale (1, -1). Tangents: derivative frame (no TANGENT attribute is shipped)",
+  "seed": "s0..s4 per worker from the worker id: fmix32(fnv1a32(id) ^ (k * 0x9E3779B9)) / 2^32 for k = 101..105",
+  "lod": "lod0 and lod1: soil, normal and head detail; lod2 (far, VAT instancing) may skip all three"
+ }
 }

@@ -7,6 +7,8 @@
 2. Decodes a few VAT rows and compares them with numpy skinning of the far mesh.
 3. Measures how far each hand's grip point is from its target (tool grip socket or work point)
    over every frame of every work clip.
+4. Rest-pose mesh sanity of every body and LOD (char_meshcheck.py: long edges, cross-piece
+   triangles, stray vertices); `--mesh-only` runs this alone.
 Exits non-zero on failure.
 """
 
@@ -503,8 +505,31 @@ def check_neighbours(ctx, body_l="b3", body_r="b4", lod=2, n_t=24, step=3, phase
     return rows
 
 
+def check_meshes(bodies=("b1", "b2", "b3", "b4", "b5")):
+    """Rest-pose sanity of every body and LOD (char_meshcheck.py): longest rest edge per piece,
+    triangles spanning two pieces, stray vertices far from the body, non-finite positions."""
+    import char_meshcheck as cmc
+    for bid in bodies:
+        sk = cr.Skeleton(cr.BODY_TYPES[bid])
+        for lod in (0, 1, 2):
+            probs, st = cmc.check(cr.body_arrays(sk, lod), lod, bid)
+            print("mesh %s lod%d: longest rest edge %.3f m (%d over 0.2 m), farthest vertex from the body %.3f m%s"
+                  % (bid, lod, st.get("edgeMax_m", -1), st.get("edgesOver0.2", -1), st.get("strayMax_m", -1),
+                     "" if not probs else "  FAIL"))
+            for p in probs:
+                print("  " + p)
+            FAIL.extend(probs)
+
+
 if __name__ == "__main__":
     ctx = cc.build_context()
+    if "--mesh-only" in sys.argv:
+        check_meshes()
+        if FAIL:
+            print("FAIL:\n  " + "\n  ".join(FAIL))
+            sys.exit(1)
+        print("OK")
+        sys.exit(0)
     if "--neighbours" in sys.argv:
         check_neighbours(ctx)
         sys.exit(0)
@@ -527,6 +552,7 @@ if __name__ == "__main__":
             json.dump(res, f, indent=1)
         sys.exit(0)
     if "--reach-only" not in sys.argv:
+        check_meshes()
         for bid in ("b1", "b4"):
             check_glb(bid, ctx)
             check_vat(bid)
