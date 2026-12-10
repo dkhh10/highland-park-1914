@@ -71,6 +71,21 @@ describe('background layer (D014)', () => {
     }
   });
 
+  it('stays within about 80 ft of the line (pre-pass-7 rule, unchanged, for every item outside the named far-hall groups)', () => {
+    // The exemption is a closed list: adding a farHall group needs a change here, so no group can
+    // leave the 85-ft rule by setting the flag alone. Far-hall groups hold men only; their static
+    // pieces are dressing placements (dressing_se.json far.*), not background placements.
+    const FAR_GROUPS = ['far_piston_bench', 'far_motor_bench', 'far_block_test', 'far_machines', 'far_craneway_stock', 'far_west_stock', 'far_overhead'];
+    const flagged = layer.groups.filter((g: any) => g.farHall === true).map((g: any) => g.id).sort();
+    expect(flagged).toEqual([...FAR_GROUPS].sort());
+    for (const p of layer.placements) expect(FAR_GROUPS.includes(p.group), p.id).toBe(false);
+    for (const x of items) {
+      if (FAR_GROUPS.includes(x.group)) continue;
+      const dx = Math.max(0, 530 - x.at.X, x.at.X - 590);
+      expect(Math.hypot(dx, x.at.Y - 151.5), x.id).toBeLessThanOrEqual(85);
+    }
+  });
+
   it('stays within about 80 ft of the line (far-hall groups: inside the shop block or Craneway No. 1)', () => {
     // Environment pass 7 (D025 item 3): groups marked farHall fill the hall out to the plan's
     // boundaries; they must still stand inside the south-east block (X 483-741, Y 30-568) or
