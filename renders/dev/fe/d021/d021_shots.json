@@ -1,0 +1,953 @@
+{
+ "machineLoad1Start": 33.15234375,
+ "moments": [
+  {
+   "state": "A",
+   "worker": "w1",
+   "tMs": 32409900,
+   "unit": 1515,
+   "clip": "place.heavy_part.load.h27",
+   "clipT": 2.5954887218045113
+  },
+  {
+   "state": "A",
+   "worker": "w29",
+   "tMs": 32413300,
+   "unit": 1469,
+   "clip": "place.heavy_part.unload.h27",
+   "clipT": 2.379343629343629
+  },
+  {
+   "state": "B",
+   "worker": "w1",
+   "tMs": 28813700,
+   "unit": 1042,
+   "clip": "place.heavy_part.load.h35",
+   "clipT": 2.6366366819988767
+  },
+  {
+   "state": "B",
+   "worker": "w14",
+   "tMs": 28816000,
+   "unit": 1007,
+   "clip": "place.heavy_part.unload.h35",
+   "clipT": 2.3838256383409506
+  }
+ ],
+ "open_A_W01": {
+  "wallToReadyMs": 766,
+  "start": {
+   "mode": "warm",
+   "originMs": 32400000,
+   "warmMs": 32400000,
+   "warmWallMs": 450
+  },
+  "clock": "shift 2, 00:00:00 worked",
+  "simMs": 32400000,
+  "timing": {
+   "navToReadyMs": 759.5,
+   "navToFirstFrameMs": 759.6999999880791,
+   "navToWorldBuiltMs": 437.69999998807907
+  },
+  "units": 47,
+  "workers": 29,
+  "crowd": {
+   "near": 24,
+   "far": 68,
+   "background": 63,
+   "backgroundNear": 15
+  },
+  "kpiReport": "none",
+  "load1": 25.6279296875
+ },
+ "open_B_R003": {
+  "wallToReadyMs": 603,
+  "start": {
+   "mode": "warm",
+   "originMs": 28800000,
+   "warmMs": 28800000,
+   "warmWallMs": 213
+  },
+  "clock": "shift 2, 00:00:00 worked",
+  "simMs": 28800000,
+  "timing": {
+   "navToReadyMs": 497.9000000357628,
+   "navToFirstFrameMs": 499.10000002384186,
+   "navToWorldBuiltMs": 416.60000002384186
+  },
+  "units": 40,
+  "workers": 14,
+  "crowd": {
+   "near": 24,
+   "far": 51,
+   "background": 61,
+   "backgroundNear": 15
+  },
+  "kpiReport": "none",
+  "load1": 26.13818359375
+ },
+ "carry_A_w1_sideP": {
+  "simMs": 32409900,
+  "carried": [
+   {
+    "unit": 1515,
+    "worker": "w1",
+    "kind": "load",
+    "where": "hands",
+    "clip": "place.heavy_part.load.h27",
+    "t": 2.595
+   }
+  ],
+  "units": 47,
+  "unitStages": {
+   "part.flywheel.bare": 11,
+   "part.flywheel.magnets04": 2,
+   "part.flywheel.magnets08": 2,
+   "part.flywheel.magnets16": 6,
+   "part.flywheel.boltsdown04": 4,
+   "part.flywheel.magnets12": 2,
+   "part.flywheel.supports08": 16,
+   "part.flywheel.screwsdown16": 4
+  },
+  "stockDrawn": 39,
+  "stockLevels": [
+   [
+    "magneto.A.buf.flywheel",
+    39
+   ],
+   [
+    "magneto.A.st02.tray.magnets",
+    36
+   ],
+   [
+    "magneto.A.st02.trough.magnet_bolt",
+    36
+   ],
+   [
+    "magneto.A.st02.trough.magnet_bolt_washer",
+    36
+   ],
+   [
+    "magneto.A.st03.trough.magnet_bolt",
+    38
+   ],
+   [
+    "magneto.A.st03.trough.magnet_bolt_washer",
+    38
+   ],
+   [
+    "magneto.A.st04.trough.magnet_bolt",
+    40
+   ],
+   [
+    "magneto.A.st04.trough.magnet_bolt_washer",
+    40
+   ],
+   [
+    "magneto.A.st05.trough.magnet_bolt",
+    42
+   ],
+   [
+    "magneto.A.st05.trough.magnet_bolt_washer",
+    42
+   ],
+   [
+    "magneto.A.st14.trough.magnet_support",
+    10
+   ],
+   [
+    "magneto.A.st15.trough.magnet_support",
+    12
+   ],
+   [
+    "magneto.A.st16.trough.magnet_clamp",
+    14
+   ],
+   [
+    "magneto.A.st16.trough.clamp_screw",
+    14
+   ],
+   [
+    "magneto.A.st17.trough.magnet_clamp",
+    16
+   ],
+   [
+    "magneto.A.st17.trough.clamp_screw",
+    16
+   ],
+   [
+    "magneto.A.st18.trough.magnet_clamp",
+    18
+   ],
+   [
+    "magneto.A.st18.trough.clamp_screw",
+    18
+   ],
+   [
+    "magneto.A.st19.trough.magnet_clamp",
+    20
+   ],
+   [
+    "magneto.A.st19.trough.clamp_screw",
+    20
+   ],
+   [
+    "magneto.A.rack.finished",
+    1
+   ]
+  ],
+  "station": "magneto.A.st01",
+  "along": 1.499,
+  "stationAlong": 1.4986
+ },
+ "carry_A_w1_sideN": {
+  "simMs": 32409900,
+  "carried": [
+   {
+    "unit": 1515,
+    "worker": "w1",
+    "kind": "load",
+    "where": "hands",
+    "clip": "place.heavy_part.load.h27",
+    "t": 2.595
+   }
+  ],
+  "units": 47,
+  "unitStages": {
+   "part.flywheel.bare": 11,
+   "part.flywheel.magnets04": 2,
+   "part.flywheel.magnets08": 2,
+   "part.flywheel.magnets16": 6,
+   "part.flywheel.boltsdown04": 4,
+   "part.flywheel.magnets12": 2,
+   "part.flywheel.supports08": 16,
+   "part.flywheel.screwsdown16": 4
+  },
+  "stockDrawn": 39,
+  "stockLevels": [
+   [
+    "magneto.A.buf.flywheel",
+    39
+   ],
+   [
+    "magneto.A.st02.tray.magnets",
+    36
+   ],
+   [
+    "magneto.A.st02.trough.magnet_bolt",
+    36
+   ],
+   [
+    "magneto.A.st02.trough.magnet_bolt_washer",
+    36
+   ],
+   [
+    "magneto.A.st03.trough.magnet_bolt",
+    38
+   ],
+   [
+    "magneto.A.st03.trough.magnet_bolt_washer",
+    38
+   ],
+   [
+    "magneto.A.st04.trough.magnet_bolt",
+    40
+   ],
+   [
+    "magneto.A.st04.trough.magnet_bolt_washer",
+    40
+   ],
+   [
+    "magneto.A.st05.trough.magnet_bolt",
+    42
+   ],
+   [
+    "magneto.A.st05.trough.magnet_bolt_washer",
+    42
+   ],
+   [
+    "magneto.A.st14.trough.magnet_support",
+    10
+   ],
+   [
+    "magneto.A.st15.trough.magnet_support",
+    12
+   ],
+   [
+    "magneto.A.st16.trough.magnet_clamp",
+    14
+   ],
+   [
+    "magneto.A.st16.trough.clamp_screw",
+    14
+   ],
+   [
+    "magneto.A.st17.trough.magnet_clamp",
+    16
+   ],
+   [
+    "magneto.A.st17.trough.clamp_screw",
+    16
+   ],
+   [
+    "magneto.A.st18.trough.magnet_clamp",
+    18
+   ],
+   [
+    "magneto.A.st18.trough.clamp_screw",
+    18
+   ],
+   [
+    "magneto.A.st19.trough.magnet_clamp",
+    20
+   ],
+   [
+    "magneto.A.st19.trough.clamp_screw",
+    20
+   ],
+   [
+    "magneto.A.rack.finished",
+    1
+   ]
+  ],
+  "station": "magneto.A.st01",
+  "along": 1.499,
+  "stationAlong": 1.4986
+ },
+ "carry_A_w29_sideP": {
+  "simMs": 32413300,
+  "carried": [
+   {
+    "unit": 1469,
+    "worker": "w29",
+    "kind": "unload",
+    "where": "hands",
+    "clip": "place.heavy_part.unload.h27",
+    "t": 2.379
+   }
+  ],
+  "units": 47,
+  "unitStages": {
+   "part.flywheel.bare": 26,
+   "part.flywheel.supports08": 6,
+   "part.flywheel.clamps08": 2,
+   "part.flywheel.clamps12": 2,
+   "part.flywheel.clamps16": 3,
+   "part.flywheel.screwsdown04": 1,
+   "part.flywheel.screwsdown08": 3,
+   "part.flywheel.screwsdown16": 4
+  },
+  "stockDrawn": 39,
+  "stockLevels": [
+   [
+    "magneto.A.buf.flywheel",
+    39
+   ],
+   [
+    "magneto.A.st02.tray.magnets",
+    36
+   ],
+   [
+    "magneto.A.st02.trough.magnet_bolt",
+    36
+   ],
+   [
+    "magneto.A.st02.trough.magnet_bolt_washer",
+    36
+   ],
+   [
+    "magneto.A.st03.trough.magnet_bolt",
+    38
+   ],
+   [
+    "magneto.A.st03.trough.magnet_bolt_washer",
+    38
+   ],
+   [
+    "magneto.A.st04.trough.magnet_bolt",
+    40
+   ],
+   [
+    "magneto.A.st04.trough.magnet_bolt_washer",
+    40
+   ],
+   [
+    "magneto.A.st05.trough.magnet_bolt",
+    42
+   ],
+   [
+    "magneto.A.st05.trough.magnet_bolt_washer",
+    42
+   ],
+   [
+    "magneto.A.st14.trough.magnet_support",
+    10
+   ],
+   [
+    "magneto.A.st15.trough.magnet_support",
+    12
+   ],
+   [
+    "magneto.A.st16.trough.magnet_clamp",
+    14
+   ],
+   [
+    "magneto.A.st16.trough.clamp_screw",
+    14
+   ],
+   [
+    "magneto.A.st17.trough.magnet_clamp",
+    16
+   ],
+   [
+    "magneto.A.st17.trough.clamp_screw",
+    16
+   ],
+   [
+    "magneto.A.st18.trough.magnet_clamp",
+    18
+   ],
+   [
+    "magneto.A.st18.trough.clamp_screw",
+    18
+   ],
+   [
+    "magneto.A.st19.trough.magnet_clamp",
+    20
+   ],
+   [
+    "magneto.A.st19.trough.clamp_screw",
+    20
+   ],
+   [
+    "magneto.A.rack.finished",
+    1
+   ]
+  ],
+  "station": "magneto.A.st29",
+  "along": 17.145,
+  "stationAlong": 17.145
+ },
+ "carry_A_w29_sideN": {
+  "simMs": 32413300,
+  "carried": [
+   {
+    "unit": 1469,
+    "worker": "w29",
+    "kind": "unload",
+    "where": "hands",
+    "clip": "place.heavy_part.unload.h27",
+    "t": 2.379
+   }
+  ],
+  "units": 47,
+  "unitStages": {
+   "part.flywheel.bare": 26,
+   "part.flywheel.supports08": 6,
+   "part.flywheel.clamps08": 2,
+   "part.flywheel.clamps12": 2,
+   "part.flywheel.clamps16": 3,
+   "part.flywheel.screwsdown04": 1,
+   "part.flywheel.screwsdown08": 3,
+   "part.flywheel.screwsdown16": 4
+  },
+  "stockDrawn": 39,
+  "stockLevels": [
+   [
+    "magneto.A.buf.flywheel",
+    39
+   ],
+   [
+    "magneto.A.st02.tray.magnets",
+    36
+   ],
+   [
+    "magneto.A.st02.trough.magnet_bolt",
+    36
+   ],
+   [
+    "magneto.A.st02.trough.magnet_bolt_washer",
+    36
+   ],
+   [
+    "magneto.A.st03.trough.magnet_bolt",
+    38
+   ],
+   [
+    "magneto.A.st03.trough.magnet_bolt_washer",
+    38
+   ],
+   [
+    "magneto.A.st04.trough.magnet_bolt",
+    40
+   ],
+   [
+    "magneto.A.st04.trough.magnet_bolt_washer",
+    40
+   ],
+   [
+    "magneto.A.st05.trough.magnet_bolt",
+    42
+   ],
+   [
+    "magneto.A.st05.trough.magnet_bolt_washer",
+    42
+   ],
+   [
+    "magneto.A.st14.trough.magnet_support",
+    10
+   ],
+   [
+    "magneto.A.st15.trough.magnet_support",
+    12
+   ],
+   [
+    "magneto.A.st16.trough.magnet_clamp",
+    14
+   ],
+   [
+    "magneto.A.st16.trough.clamp_screw",
+    14
+   ],
+   [
+    "magneto.A.st17.trough.magnet_clamp",
+    16
+   ],
+   [
+    "magneto.A.st17.trough.clamp_screw",
+    16
+   ],
+   [
+    "magneto.A.st18.trough.magnet_clamp",
+    18
+   ],
+   [
+    "magneto.A.st18.trough.clamp_screw",
+    18
+   ],
+   [
+    "magneto.A.st19.trough.magnet_clamp",
+    20
+   ],
+   [
+    "magneto.A.st19.trough.clamp_screw",
+    20
+   ],
+   [
+    "magneto.A.rack.finished",
+    1
+   ]
+  ],
+  "station": "magneto.A.st29",
+  "along": 17.145,
+  "stationAlong": 17.145
+ },
+ "carry_B_w1_sideP": {
+  "simMs": 28813700,
+  "carried": [
+   {
+    "unit": 1042,
+    "worker": "w1",
+    "kind": "load",
+    "where": "hands",
+    "clip": "place.heavy_part.load.h35",
+    "t": 2.637
+   }
+  ],
+  "units": 40,
+  "unitStages": {
+   "part.flywheel.bare": 3,
+   "part.flywheel.magnets08": 2,
+   "part.flywheel.magnets12": 3,
+   "part.flywheel.magnets04": 3,
+   "part.flywheel.magnets16": 3,
+   "part.flywheel.boltsdown08": 2,
+   "part.flywheel.boltsdown16": 16,
+   "part.flywheel.screwsdown16": 8
+  },
+  "stockDrawn": 39,
+  "stockLevels": [
+   [
+    "magneto.B.buf.flywheel",
+    39
+   ],
+   [
+    "magneto.B.s01.tray.magnets",
+    57
+   ],
+   [
+    "magneto.B.s01.trough.magnet_bolt",
+    57
+   ],
+   [
+    "magneto.B.s01.trough.magnet_bolt_washer",
+    57
+   ],
+   [
+    "magneto.B.s02.trough.magnet_bolt",
+    60
+   ],
+   [
+    "magneto.B.s02.trough.magnet_bolt_washer",
+    60
+   ],
+   [
+    "magneto.B.s03.trough.magnet_bolt",
+    63
+   ],
+   [
+    "magneto.B.s03.trough.magnet_bolt_washer",
+    63
+   ],
+   [
+    "magneto.B.s04.trough.magnet_bolt",
+    65
+   ],
+   [
+    "magneto.B.s04.trough.magnet_bolt_washer",
+    65
+   ],
+   [
+    "magneto.B.s07.trough.magnet_support",
+    23
+   ],
+   [
+    "magneto.B.s08.trough.magnet_support",
+    26
+   ],
+   [
+    "magneto.B.s09.trough.magnet_clamp",
+    28
+   ],
+   [
+    "magneto.B.s09.trough.clamp_screw",
+    28
+   ],
+   [
+    "magneto.B.s10.trough.magnet_clamp",
+    33
+   ],
+   [
+    "magneto.B.s10.trough.clamp_screw",
+    33
+   ],
+   [
+    "magneto.B.rack.finished",
+    1
+   ]
+  ],
+  "station": "magneto.B.s01",
+  "along": 0.952,
+  "stationAlong": 1.3716
+ },
+ "carry_B_w1_sideN": {
+  "simMs": 28813700,
+  "carried": [
+   {
+    "unit": 1042,
+    "worker": "w1",
+    "kind": "load",
+    "where": "hands",
+    "clip": "place.heavy_part.load.h35",
+    "t": 2.637
+   }
+  ],
+  "units": 40,
+  "unitStages": {
+   "part.flywheel.bare": 3,
+   "part.flywheel.magnets08": 2,
+   "part.flywheel.magnets12": 3,
+   "part.flywheel.magnets04": 3,
+   "part.flywheel.magnets16": 3,
+   "part.flywheel.boltsdown08": 2,
+   "part.flywheel.boltsdown16": 16,
+   "part.flywheel.screwsdown16": 8
+  },
+  "stockDrawn": 39,
+  "stockLevels": [
+   [
+    "magneto.B.buf.flywheel",
+    39
+   ],
+   [
+    "magneto.B.s01.tray.magnets",
+    57
+   ],
+   [
+    "magneto.B.s01.trough.magnet_bolt",
+    57
+   ],
+   [
+    "magneto.B.s01.trough.magnet_bolt_washer",
+    57
+   ],
+   [
+    "magneto.B.s02.trough.magnet_bolt",
+    60
+   ],
+   [
+    "magneto.B.s02.trough.magnet_bolt_washer",
+    60
+   ],
+   [
+    "magneto.B.s03.trough.magnet_bolt",
+    63
+   ],
+   [
+    "magneto.B.s03.trough.magnet_bolt_washer",
+    63
+   ],
+   [
+    "magneto.B.s04.trough.magnet_bolt",
+    65
+   ],
+   [
+    "magneto.B.s04.trough.magnet_bolt_washer",
+    65
+   ],
+   [
+    "magneto.B.s07.trough.magnet_support",
+    23
+   ],
+   [
+    "magneto.B.s08.trough.magnet_support",
+    26
+   ],
+   [
+    "magneto.B.s09.trough.magnet_clamp",
+    28
+   ],
+   [
+    "magneto.B.s09.trough.clamp_screw",
+    28
+   ],
+   [
+    "magneto.B.s10.trough.magnet_clamp",
+    33
+   ],
+   [
+    "magneto.B.s10.trough.clamp_screw",
+    33
+   ],
+   [
+    "magneto.B.rack.finished",
+    1
+   ]
+  ],
+  "station": "magneto.B.s01",
+  "along": 0.952,
+  "stationAlong": 1.3716
+ },
+ "carry_B_w14_sideP": {
+  "simMs": 28816000,
+  "carried": [
+   {
+    "unit": 1007,
+    "worker": "w14",
+    "kind": "unload",
+    "where": "hands",
+    "clip": "place.heavy_part.unload.h35",
+    "t": 2.384
+   }
+  ],
+  "units": 40,
+  "unitStages": {
+   "part.flywheel.bare": 16,
+   "part.flywheel.boltsdown16": 3,
+   "part.flywheel.supports08": 2,
+   "part.flywheel.supports16": 3,
+   "part.flywheel.clamps08": 5,
+   "part.flywheel.clamps16": 1,
+   "part.flywheel.screwsdown16": 8,
+   "part.flywheel.screwsdown12": 2
+  },
+  "stockDrawn": 39,
+  "stockLevels": [
+   [
+    "magneto.B.buf.flywheel",
+    39
+   ],
+   [
+    "magneto.B.s01.tray.magnets",
+    57
+   ],
+   [
+    "magneto.B.s01.trough.magnet_bolt",
+    57
+   ],
+   [
+    "magneto.B.s01.trough.magnet_bolt_washer",
+    57
+   ],
+   [
+    "magneto.B.s02.trough.magnet_bolt",
+    60
+   ],
+   [
+    "magneto.B.s02.trough.magnet_bolt_washer",
+    60
+   ],
+   [
+    "magneto.B.s03.trough.magnet_bolt",
+    63
+   ],
+   [
+    "magneto.B.s03.trough.magnet_bolt_washer",
+    63
+   ],
+   [
+    "magneto.B.s04.trough.magnet_bolt",
+    65
+   ],
+   [
+    "magneto.B.s04.trough.magnet_bolt_washer",
+    65
+   ],
+   [
+    "magneto.B.s07.trough.magnet_support",
+    23
+   ],
+   [
+    "magneto.B.s08.trough.magnet_support",
+    26
+   ],
+   [
+    "magneto.B.s09.trough.magnet_clamp",
+    28
+   ],
+   [
+    "magneto.B.s09.trough.clamp_screw",
+    28
+   ],
+   [
+    "magneto.B.s10.trough.magnet_clamp",
+    33
+   ],
+   [
+    "magneto.B.s10.trough.clamp_screw",
+    33
+   ],
+   [
+    "magneto.B.rack.finished",
+    1
+   ]
+  ],
+  "station": "magneto.B.s14",
+  "along": 16.997,
+  "stationAlong": 16.891
+ },
+ "carry_B_w14_sideN": {
+  "simMs": 28816000,
+  "carried": [
+   {
+    "unit": 1007,
+    "worker": "w14",
+    "kind": "unload",
+    "where": "hands",
+    "clip": "place.heavy_part.unload.h35",
+    "t": 2.384
+   }
+  ],
+  "units": 40,
+  "unitStages": {
+   "part.flywheel.bare": 16,
+   "part.flywheel.boltsdown16": 3,
+   "part.flywheel.supports08": 2,
+   "part.flywheel.supports16": 3,
+   "part.flywheel.clamps08": 5,
+   "part.flywheel.clamps16": 1,
+   "part.flywheel.screwsdown16": 8,
+   "part.flywheel.screwsdown12": 2
+  },
+  "stockDrawn": 39,
+  "stockLevels": [
+   [
+    "magneto.B.buf.flywheel",
+    39
+   ],
+   [
+    "magneto.B.s01.tray.magnets",
+    57
+   ],
+   [
+    "magneto.B.s01.trough.magnet_bolt",
+    57
+   ],
+   [
+    "magneto.B.s01.trough.magnet_bolt_washer",
+    57
+   ],
+   [
+    "magneto.B.s02.trough.magnet_bolt",
+    60
+   ],
+   [
+    "magneto.B.s02.trough.magnet_bolt_washer",
+    60
+   ],
+   [
+    "magneto.B.s03.trough.magnet_bolt",
+    63
+   ],
+   [
+    "magneto.B.s03.trough.magnet_bolt_washer",
+    63
+   ],
+   [
+    "magneto.B.s04.trough.magnet_bolt",
+    65
+   ],
+   [
+    "magneto.B.s04.trough.magnet_bolt_washer",
+    65
+   ],
+   [
+    "magneto.B.s07.trough.magnet_support",
+    23
+   ],
+   [
+    "magneto.B.s08.trough.magnet_support",
+    26
+   ],
+   [
+    "magneto.B.s09.trough.magnet_clamp",
+    28
+   ],
+   [
+    "magneto.B.s09.trough.clamp_screw",
+    28
+   ],
+   [
+    "magneto.B.s10.trough.magnet_clamp",
+    33
+   ],
+   [
+    "magneto.B.s10.trough.clamp_screw",
+    33
+   ],
+   [
+    "magneto.B.rack.finished",
+    1
+   ]
+  ],
+  "station": "magneto.B.s14",
+  "along": 16.997,
+  "stationAlong": 16.891
+ },
+ "starved": {
+  "worker": "w7",
+  "placement": {
+   "id": "w7",
+   "station": "magneto.B.s07",
+   "stationAlong": 8.534,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 8.077,
+   "along": 8.077,
+   "state": "starved"
+  },
+  "why": "Waiting: nothing to work on (starved)\nWaiting for the next flywheel on the chain: unit 1026 is at the head of the line, before the first man, 0.07 m before his zone.",
+  "clock": "t = 8:00:00 (shift 2, 00:00:00 worked)"
+ },
+ "machineLoad1End": 30.744140625
+}
