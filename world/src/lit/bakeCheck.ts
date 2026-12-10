@@ -66,6 +66,11 @@ export function recordedHash(meta: unknown, id: string): string | null {
   return null;
 }
 
+/** The hash of one record (`{ sha256 }` or a bare string), normalised; null if none. */
+export function recordedHashIn(rec: unknown): string | null {
+  return normHash(str(obj(rec)?.sha256) ?? str(rec));
+}
+
 /** Low-resolution variants of the atlases, if the bake ships any (`fileLow`, `lowFile` or `lowRes.file`). */
 export function lowResFiles(meta: unknown): Record<string, string> {
   const out: Record<string, string> = {};

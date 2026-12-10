@@ -65,7 +65,7 @@ import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type Grim
 import { planarFloorUVTransform, validateLightmapMeta, type LightmapMeta } from "../lighting/lightmap";
 import { sampleAmbientCube, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
 import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
-import { checkBake, type BakeCheck } from "./bakeCheck";
+import { checkBake, recordedHashIn, type BakeCheck } from "./bakeCheck";
 import { KEY_CASTER_TOP_M, shadowRegion } from "../instancing";
 import { edgeWearConstants, flashConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "./litConstants";
 import { photoConstants } from "../photo1914.constants";
@@ -79,7 +79,7 @@ function tiledUV(uvScale: number): N {
   const [su, sv, ou, ov] = tiledUVTransform(uvScale);
   return uv().mul(vec2(su, sv)).add(vec2(ou, ov));
 }
-export type LitMode = "probe" | "inst" | "floor";
+export type LitMode = "probe" | "inst" | "floor" | "bg";
 export type LitTier = "high" | "medium" | "low";
 
 const texUrls = import.meta.glob(["../../../assets/tex/*.webp", "../../../assets/light/*.webp"], { eager: true, query: "?url", import: "default" }) as Record<string, string>;
@@ -91,6 +91,20 @@ function urlOf(file: string): string | null {
 
 export const LIBRARY: IndexedLibrary = loadLibrary(libraryRaw);
 export const LIGHTMAP_META = lightmapRaw as unknown as LightmapMeta & { bake: { sky: SkySpec } };
+
+/** Background-layer bake (lightmap.json `background`, light pass 3): per-placement rects in the `bg` atlas. */
+export interface BackgroundBake {
+  atlas: string;
+  placements: Record<string, { asset: string; state: string; lightmapST: [number, number, number, number] }>;
+  assets: Record<string, { file?: string; sha256: string }>;
+}
+export const BG_BAKE: BackgroundBake | null = (() => {
+  const b = (lightmapRaw as unknown as { background?: BackgroundBake }).background;
+  const a = (lightmapRaw as unknown as { atlases: Record<string, unknown> }).atlases;
+  return b && b.placements && b.assets && a[b.atlas] ? b : null;
+})();
+/** The atlas spec of the background bake (file, px, range, low-resolution file). */
+const BG_ATLAS = BG_BAKE ? (lightmapRaw as unknown as { atlases: Record<string, { file: string; px: [number, number]; range: number; fileLow?: string }> }).atlases[BG_BAKE.atlas] : null;
 export const PROBES = probesRaw as unknown as ProbeGrid;
 export const LIGHTING = lightingRaw as unknown as {
   bakes?: { id: string }[];
@@ -266,7 +280,7 @@ export class Lighting {
   /** Debug override (URL ?lightmaps=unverified): use a bake that fails the check, with a warning. */
   static forceUnverified = false;
   readonly tex: Record<string, { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture }> = {};
-  readonly lm: { floor: THREE.Texture; inst: THREE.Texture; shell: THREE.Texture; floorMask: THREE.Texture; macro: THREE.Texture; lineAO: Record<string, THREE.Texture>; lineAOActive: THREE.Texture };
+  readonly lm: { floor: THREE.Texture; inst: THREE.Texture; shell: THREE.Texture; bg: THREE.Texture; floorMask: THREE.Texture; macro: THREE.Texture; lineAO: Record<string, THREE.Texture>; lineAOActive: THREE.Texture };
   /** 1 once the active state's line AO has arrived. */
   readonly uLineAO = uniform(0);
   private lineState: "A" | "B" = "B";
@@ -290,10 +304,12 @@ export class Lighting {
   private readonly debugL = new WeakMap<THREE.Material, N>();
   /** Instance-atlas UV per material (debug output 3). */
   private readonly debugUV = new WeakMap<THREE.Material, N>();
+  /** Baked AO the grime model reads, per material (debug output 5). */
+  private readonly debugAO = new WeakMap<THREE.Material, N>();
   /** Visitor's flash toggle in the 1914 photo mode (shop_se.json flash.photoMode.default). */
   photoFlash = FLASH.photoModeOn;
   /** 1 once an atlas's texture (low or full resolution) has arrived; until then its faces take the probes. */
-  readonly uLm = { floor: uniform(0), inst: uniform(0), shell: uniform(0) };
+  readonly uLm = { floor: uniform(0), inst: uniform(0), shell: uniform(0), bg: uniform(0) };
   readonly probeTex: THREE.Data3DTexture[];
   readonly light: ProbeGridLight;
   readonly errors: string[] = [...LIT_DATA_ERRORS];
@@ -311,8 +327,17 @@ export class Lighting {
   bake: BakeCheck | null = null;
   /** The shell atlas lights the shell's non-floor faces. */
   shellBaked = false;
+  /**
+   * Background-layer bake check (verifyBackground): the bg atlas lights the listed placements
+   * only when the env bake is usable and every background asset's hash matches the loaded .glb.
+   */
+  bgBake: BakeCheck | null = null;
+  /** True when the bg atlas may be drawn. */
+  get bgBaked(): boolean {
+    return !!this.bgBake && this.bgBake.status !== "rejected";
+  }
   /** What each atlas currently draws: nothing (probes), the low-resolution file or the full one. */
-  readonly lmState: Record<"floor" | "inst" | "shell", "none" | "low" | "full"> = { floor: "none", inst: "none", shell: "none" };
+  readonly lmState: Record<"floor" | "inst" | "shell" | "bg", "none" | "low" | "full"> = { floor: "none", inst: "none", shell: "none", bg: "none" };
   keySource = "off";
   private keyHalfM = 0;
   private lampPositions: THREE.Vector3[] = [];
@@ -343,6 +368,7 @@ export class Lighting {
       floor: blank(),
       inst: blank(),
       shell: blank(),
+      bg: blank(),
       floorMask: maskUrl ? loadBitmapTexture(maskUrl, { srgb: false, flip: true, mipmaps: false, repeat: false }, err) : blank(),
       macro: macroUrl ? loadBitmapTexture(macroUrl, { srgb: false, flip: false, mipmaps: true, repeat: true }, err) : new THREE.Texture(),
       lineAO: {},
@@ -406,6 +432,55 @@ export class Lighting {
   /** True when the bake may be drawn (verified, or forced for debugging). */
   get bakeUsable(): boolean {
     return !!this.bake && this.bake.status !== "rejected";
+  }
+
+  /**
+   * Does the bg atlas belong to the loaded background assets? `loaded`: SHA-256 of each loaded
+   * background asset's .glb. All or nothing, as the env check (the atlases are baked together):
+   * any missing, unhashed or different asset leaves every background placement on the probes and
+   * warns once. Needs the env bake to be usable (both come from the same bake run).
+   */
+  verifyBackground(loaded: Record<string, string | null>): BakeCheck {
+    const reasons: string[] = [];
+    const assets: BakeCheck["assets"] = {};
+    if (!BG_BAKE || !BG_ATLAS) reasons.push("the lightmap file has no background bake");
+    else {
+      if (!this.bakeUsable) reasons.push("the environment bake is not used (lighting().bake)");
+      for (const id of Object.keys(BG_BAKE.assets)) {
+        const want = recordedHashIn(BG_BAKE.assets[id]);
+        const have = loaded[id] ?? null;
+        assets[id] = !want ? "no-hash" : !have ? "not-loaded" : want === have ? "match" : "mismatch";
+      }
+      const bad = (v: string) => Object.entries(assets).filter(([, x]) => x === v).map(([k]) => k);
+      if (bad("no-hash").length) reasons.push(`no recorded hash for ${bad("no-hash").join(", ")}`);
+      if (bad("mismatch").length) reasons.push(`baked for other files than the loaded ones: ${bad("mismatch").join(", ")}`);
+      if (bad("not-loaded").length) reasons.push(`not loaded or not hashable: ${bad("not-loaded").join(", ")}`);
+    }
+    const ok = reasons.length === 0;
+    const r: BakeCheck = { status: ok ? "verified" : Lighting.forceUnverified && BG_BAKE ? "forced" : "rejected", bakeId: this.bake?.bakeId ?? null, reasons, assets, lowRes: BG_ATLAS?.fileLow ? { bg: BG_ATLAS.fileLow } : {} };
+    this.bgBake = r;
+    if (r.status === "rejected" && BG_BAKE) console.warn(`[lighting] background lightmaps not used, probes only: ${reasons.join("; ")}`);
+    return r;
+  }
+
+  /** Streams the bg atlas once verifyBackground accepted it ("low" first, then "full"). */
+  loadBackgroundLightmap(stage: "low" | "full"): void {
+    if (!this.bgBaked || !BG_ATLAS) return;
+    if (this.lmState.bg === "full" || (stage === "low" && this.lmState.bg !== "none")) return;
+    const file = stage === "low" ? BG_ATLAS.fileLow : BG_ATLAS.file;
+    if (!file) return;
+    const u = urlOf(file);
+    if (!u) {
+      this.errors.push(`lightmap ${file} not shipped`);
+      return;
+    }
+    const scale = stage === "low" ? 1 : this.lmScale;
+    loadBitmapTexture(u, { srgb: false, flip: false, scale, mipmaps: false, repeat: false }, (m) => this.errors.push(m), this.lm.bg, () => {
+      if (stage === "low" && this.lmState.bg === "full") return;
+      this.lmState.bg = stage;
+      this.uLm.bg.value = 1;
+    });
+    if (stage === "full") this.lmSources.push({ tex: this.lm.bg, url: u, flip: false });
   }
 
   /**
@@ -581,7 +656,9 @@ export class Lighting {
    * t = (log2 Y + 20) / 24, r = floor(255 t) / 255, g = floor(255 fract(255 t)) / 255, b = 1
    * (b = 0: no baked light). Decoded by bakedLDecode() (scorer/ui/fixed_points.ts). 3 = the
    * instance-atlas texel (x, y) the fragment samples, coded as in 1. 4 = the Blender baked
-   * preview's shading (light_pass.py preview_baked), drawn through the normal post chain.
+   * preview's shading (light_pass.py preview_baked), drawn through the normal post chain. 5 = the
+   * baked AO the grime model reads (rgb = AO, 0..1, unmapped; black without baked AO, b = 1 marks
+   * baked AO present: rgb = (AO, AO, 1)).
    */
   private rectDebugOutput(m: THREE.Material, inst: boolean): void {
     const nm = m as THREE.NodeMaterial;
@@ -617,7 +694,9 @@ export class Lighting {
       const E = L ?? this.probeCube(positionWorld, normalWorld).mul(this.uProbeGain);
       prev = vec4(vec3(albedo).mul(E), 1);
     }
-    nm.outputNode = select(this.uDebugRect.equal(1), vec4(code, 1), select(this.uDebugRect.equal(2), vec4(lcode, 1), select(this.uDebugRect.equal(3), vec4(ucode, 1), select(this.uDebugRect.equal(4), prev, output))));
+    const ao = this.debugAO.get(m);
+    const acode: N = ao ? vec3(ao, ao, 1) : vec3(0);
+    nm.outputNode = select(this.uDebugRect.equal(1), vec4(code, 1), select(this.uDebugRect.equal(2), vec4(lcode, 1), select(this.uDebugRect.equal(3), vec4(ucode, 1), select(this.uDebugRect.equal(4), prev, select(this.uDebugRect.equal(5), vec4(acode, 1), output)))));
   }
 
   private fromAuthored(s: THREE.MeshStandardMaterial): THREE.Material {
@@ -707,15 +786,18 @@ export class Lighting {
     let isFloorFrag: N = float(0);
     // Until an atlas has arrived (uLm = 0) its faces take the probes: same irradiance as the
     // probe light would give, AO 1.
-    if (mode === "inst") {
+    if (mode === "inst" || mode === "bg") {
+      // Per-instance rect (lightmapST) in the instance atlas, or in the bg atlas for the
+      // background layer's placements (lightmap.json background.placements).
       const st = attribute("lightmapST", "vec4");
       const lmUV = uv(1).mul(st.xy).add(st.zw);
-      const d = this.decode(this.lm.inst, LIGHTMAP_META.atlases.inst.range, lmUV);
+      const on = mode === "bg" ? this.uLm.bg : this.uLm.inst;
+      const d = mode === "bg" ? this.decode(this.lm.bg, BG_ATLAS?.range ?? 1, lmUV) : this.decode(this.lm.inst, LIGHTMAP_META.atlases.inst.range, lmUV);
       const probe = this.probeCube(positionWorld, normalWorld).mul(this.uProbeGain);
-      m.bakedIrradiance = mix(probe, d.L, this.uLm.inst).mul(Math.PI);
+      m.bakedIrradiance = mix(probe, d.L, on).mul(Math.PI);
       this.debugL.set(m, d.L);
-      this.debugUV.set(m, lmUV);
-      bakedAO = mix(float(1), d.ao, this.uLm.inst);
+      if (mode === "inst") this.debugUV.set(m, lmUV);
+      bakedAO = mix(float(1), d.ao, on);
       m.userData.hpLightmapped = true;
     } else if (mode === "floor") {
       const d = this.decode(this.lm.floor, LIGHTMAP_META.atlases.floor.range, this.floorUV());
@@ -740,6 +822,7 @@ export class Lighting {
       bakedAO = min(mix(otherAO, d.ao, onFloor), la);
       m.userData.hpLightmapped = true;
     }
+    if (m.userData.hpLightmapped) this.debugAO.set(m, bakedAO);
     m.keyTerm = this.keyTerm(normalWorld);
     // Grime model (library.json grimeModel; GRIME_GLSL in library.ts is the same maths).
     const occ = pow(float(1).sub(bakedAO).clamp(0, 1), G.aoGrime.power);

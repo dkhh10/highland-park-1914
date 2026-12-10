@@ -49,7 +49,7 @@ export interface HpApi {
   /** Test hook for scorer/ui/check_photo.ts: fixed exposure, grain on or off. */
   photoTest(o: { exposure: number; grain: boolean; field?: [number, number, number] | null }): void;
   /** Test hook (check:photo fixed points): the Blender baked-preview configuration on or off. */
-  lightTest(o: { bakedOnly: boolean; white?: boolean; rectIds?: boolean; bakedL?: boolean; atlasUV?: boolean; preview?: boolean }): void;
+  lightTest(o: { bakedOnly: boolean; white?: boolean; rectIds?: boolean; bakedL?: boolean; atlasUV?: boolean; preview?: boolean; bakedAO?: boolean }): void;
   /** Test hook (scorer/ui/rect_debug.ts): instance-atlas rects at a grid of screen fractions, as held by the runtime and as baked. */
   rectProbe(o: { grid: [number, number] }): unknown[];
   /** Test hook: screen position and visibility of world points, or ray picks at screen fractions. */
@@ -80,7 +80,7 @@ export function installHooks(deps: {
   setPoseFov: (position: [number, number, number], yaw: number, pitch: number, hfovDeg: number) => void;
   lighting: () => unknown;
   photoTest: (o: { exposure: number; grain: boolean; field?: [number, number, number] | null }) => void;
-  lightTest: (o: { bakedOnly: boolean; white?: boolean; rectIds?: boolean; bakedL?: boolean; atlasUV?: boolean; preview?: boolean }) => void;
+  lightTest: (o: { bakedOnly: boolean; white?: boolean; rectIds?: boolean; bakedL?: boolean; atlasUV?: boolean; preview?: boolean; bakedAO?: boolean }) => void;
   rectProbe: (o: { grid: [number, number] }) => unknown[];
   lightPoints: (o: { points?: [number, number, number][]; pick?: [number, number][] }) => { screen?: [number, number]; visible?: boolean; point?: [number, number, number]; material: string | null; distance: number | null; instAtlasUV?: [number, number] | null }[];
 }): void {
