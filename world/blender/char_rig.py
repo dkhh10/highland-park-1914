@@ -329,14 +329,12 @@ def loft(geo, rings, cap_start=False, cap_end=False, reverse=False):
             continue
         c = sum((geo.V[i] for i in ring), Vector()) / n
         ci = geo.vert(c, geo.W[ring[0]], geo.REG[ring[0]], geo.PIECE[ring[0]])
-        # crowd pass 9: the fan faces away from the neighbouring ring (out of the piece). The
-        # winding rule alone left every headwear crown's end fan facing in (5 of 5 pieces, b3),
-        # so the 4-8 mm top disc was culled and the scalp showed through: the skin-coloured spot
-        # on the cap crowns.
-        nb = idx[1] if end is False else idx[-2]
-        cn = sum((geo.V[i] for i in nb), Vector()) / n if len(idx) > 1 else c - Vector((0, 0, 1))
-        fn = (geo.V[ring[0]] - c).cross(geo.V[ring[1 % n]] - c)
-        want_first = fn.dot(c - cn) > 0       # (ci, ring[k], ring[k2]) faces out
+        # crowd pass 9: the fan is wound like the wall it closes (each ring edge used once in each
+        # direction), so it faces out whenever the wall does. The old rule wound it the other way:
+        # every headwear crown's end fan faced in (5 of 5 pieces, b3), the 4-8 mm top disc was culled
+        # and the scalp showed through (the skin spot on cap crowns). A centroid rule (away from the
+        # next ring) failed on the soft felt hat, whose creased top ring sits below its neighbour.
+        want_first = (end == reverse)          # (ci, ring[k], ring[k2])
         for k in range(n):
             k2 = (k + 1) % n
             if want_first:

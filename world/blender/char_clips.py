@@ -60,9 +60,19 @@ FT = 0.3048
 # feature angles: the magnets lie flat, top y 0.0502 from r 5.5 to 7.25 in (heel 0.0518 at the
 # bolts); the spools (supports16) top y 0.0502 at the screw; the clamp plates top y 0.0537 either
 # side of the screw (clamps16 at 252 and 265 deg). Old values 0.094 / 0.0756 / 0.0943.
-FLYWHEEL = dict(bolt_r=4.05 * IN, bolt_top=0.0518, screw_r=7.0 * IN, screw_top=0.0583, screw0=11.0,
-                rise=0.417 * IN, magnet_r=5.6 * IN, magnet_top=0.0502, spool_top=0.0502, clamp_top=0.0537,
-                face_top=0.0444, rim_r=7.9 * IN)
+# Crowd pass 9 (machinery pass 4, wheel 14.63 in, rim 1.06 in): re-measured on the shipped lod0
+# part.flywheel.* glbs (max z per 0.25 in radial bin, world/blender diag fwmeasure): bolt heads seated
+# 0.0507 at r 3.43-3.99 in (bolt circle 7.41 in), started 0.0612; screw heads seated 0.0508 at r 7.0,
+# started 0.0614 (rise 0.0105-0.0106 m = 0.413-0.417 in, kept); magnets and spools top 0.0427 over
+# r 5.0-6.75 in (centre 5.75); clamp plates 0.0462; rim top 0.0269 at r 6.75-7.25, outer radius 7.316 in.
+# The hub and its pins (0.0558) are unchanged, so face_top (gauge seat on the hub) is kept; the rim
+# grip now uses rim_top and rim_r 7.2 in (the old 7.9 in lay 15 mm outside the new wheel).
+FLYWHEEL = dict(bolt_r=3.705 * IN, bolt_top=0.0507, screw_r=7.0 * IN, screw_top=0.0508, screw0=11.0,
+                rise=0.417 * IN, magnet_r=5.75 * IN, magnet_top=0.0427, spool_top=0.0427, clamp_top=0.0462,
+                face_top=0.0444, rim_r=7.2 * IN, rim_top=0.0269)
+# a bolt head next to 270 deg: the bolts now pair either side of each magnet's axis, at 266.6 and
+# 273.4 deg (measured on part.flywheel.magnets16 lod0, crowd pass 9); 270 fell between two heads
+BOLT_270 = 273.4
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
 # top of the parts in the troughs and on the boards above the prop origin (lod0 'fill' child and
@@ -460,7 +470,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         return feat(theta, F_["screw_r"], F_["screw_top"] + rise)
 
     def rim(theta, dz=0.0):
-        return feat(theta, F_["rim_r"], F_["face_top"] + PINCH + dz)
+        return feat(theta, F_["rim_r"], F_["rim_top"] + PINCH + dz)
 
     # line props in the plant frame: y of the layout = north; the man stands north of the line,
     # so a prop north of the centre (dy > 0) is on his side: character y = -so + dy.
@@ -717,7 +727,9 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                 contacts[s] = C("flywheel rim (held)", grip)
         return dict(hands=hands, feet=rest_feet, pelvis=(0, 0, 0), pelvis_rot=(yaw * 0.55, 0, 0), twist=yaw * 0.45,
                     look=tup(cen), prop=(T(cen) @ Rz(cyaw)) if held else None, prop_visible=held, contacts=contacts,
-                    crouch=keys(t, [(0, 0), (0.9, 0.20), (1.4, 0.20), (2.4, 0.0), (5.2, 0)]) if load else 0.0)
+                    crouch=keys(t, [(0, 0), (0.9, 0.25), (1.4, 0.25), (2.4, 0.0), (5.2, 0)]) if load else 0.0)
+    # crowd pass 9: 0.20 -> 0.25; the skid stack of four 14.63 in wheels puts the pick 3.3 cm lower
+    # (0.376 m), and b2/b4 fell 3.1-3.5 cm short of the rim at 0.20
     clips.append(Clip("place.heavy_part.load." + hk, "place.heavy_part", 5.2, False, lambda t: heavy(t, True),
                       line=hk, prop="unit", flow=True, key_times=[1.3, 4.3],
                       notes="lift a flywheel (35 lb) from a stock skid at the worker's upstream side onto the rails; prop = unit while held"))
@@ -803,7 +815,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
     ws = tools["prop.tool.wrench"]
 
     def wrench(t):
-        F = bolt(270.0)
+        F = bolt(BOLT_270)
         up = keys(t, [(0, 0.03), (0.35, 0.0), (0.85, 0.0), (0.95, 0.01), (1.1, 0.0), (1.6, 0.0), (2.0, 0.03)])
         psi = keys(t, [(0, 0), (0.35, 0), (0.85, -38), (0.95, -38), (1.1, 0), (1.6, -38), (2.0, 0)])
         M = place_on(ws, "tip", F + V(0, 0, up - 0.006), Rz(-90 + psi))
@@ -819,7 +831,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
     ps_ = tools["prop.tool.pliers"]
 
     def lockwire(t):
-        F = bolt(270.0)
+        F = bolt(BOLT_270)
         roll = 65 * math.sin(2 * math.pi * (t - 0.4) / 0.75) if 0.4 < t < 1.9 else 0.0
         pull = keys(t, [(0, 0.04), (0.4, 0.0), (1.9, 0.0), (2.4, 0.04)])
         R = Rz(-90) @ Ry(25) @ Rx(roll)
