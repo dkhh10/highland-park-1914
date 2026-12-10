@@ -141,8 +141,31 @@ async function loadTime(page: Page, url: string, throttleMbit: number | null): P
   };
 }
 
+/** True when the page renders the compact (phone) layout: camera choice lives in the closed menu sheet. */
+async function isCompact(page: Page): Promise<boolean> {
+  return page.evaluate(() => document.body.classList.contains("layout-compact"));
+}
+
+/**
+ * Selects the camera mode. On the compact layout (phone layout, commit 578cfab) the camera select
+ * is inside the settings sheet, which is closed by default: open the menu, go to the settings tab,
+ * select, then close the sheet again so the measured view is the same full-screen view as before
+ * (test set-up only; nothing measured changes).
+ */
+async function selectCamera(page: Page, mode: string): Promise<void> {
+  if (!(await isCompact(page))) {
+    await page.selectOption('[data-testid="camera-mode"]', mode);
+    return;
+  }
+  if (!(await page.locator('[data-testid="sheet"]').count())) await page.click('[data-testid="ui-menu"]');
+  await page.click('[data-testid="sheet-tab-settings"]');
+  await page.selectOption('[data-testid="settings-panel"] [data-testid="camera-mode"]', mode);
+  await page.click('[data-testid="sheet-close"]');
+  await page.waitForFunction(() => !document.querySelector('[data-testid="sheet"]'), null, { timeout: 10000 });
+}
+
 async function tour(page: Page, speed: number, secs: number) {
-  await page.selectOption('[data-testid="camera-mode"]', "tour");
+  await selectCamera(page, "tour");
   await page.selectOption('[data-testid="time-speed"]', String(speed));
   if (!(await page.evaluate(() => window.__hp.getState().time.running))) await page.click('[data-testid="time-play"]');
   await page.evaluate(() => (document as any).activeElement?.blur?.());
@@ -211,12 +234,18 @@ try {
     const cdp = await pctx.newCDPSession(pp);
     await pp.goto(`${base}&tier=low`);
     await ready(pp);
+    const compact = await isCompact(pp);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     const r = await tour(pp, 60, seconds);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     out.phoneProxy = {
       label: "informative desktop proxy, not a phone measurement: tier low, viewport 390x844 @2x (isMobile, touch), CPU throttled 4x, this machine's GPU",
-      viewport: "390x844 @2x", cpuThrottle: 4, ...r,
+      viewport: "390x844 @2x", cpuThrottle: 4,
+      layout: compact ? "compact" : "desktop",
+      layoutNote: compact
+        ? "Since the phone layout (commit 578cfab) the 390x844 proxy renders the compact layout (full-screen view, compact bars, panels closed; touch hint shown as on a first phone visit). Runs before that commit rendered the desktop panels over a 390 px view, so proxy figures across that commit are not like for like. The tour camera is selected through the settings sheet, which is closed again before measuring."
+        : "desktop layout at this viewport",
+      ...r,
     };
     await pctx.close();
   }
@@ -250,6 +279,7 @@ out.notes = [
   "Raw measurements; no pass flag. The scorer applies the checklist budgets.",
   "Measured on the machine that ran this script, Chrome via playwright-core; not a phone measurement.",
   "phoneProxy is an informative desktop proxy (tier low, 390x844 @2x, CPU 4x throttled, desktop GPU), not a phone measurement.",
+  "Since the phone layout (commit 578cfab) the 390x844 proxy renders the compact layout (phoneProxy.layout); earlier proxy figures rendered the desktop panels and are not like for like.",
   "Headless Chrome paces requestAnimationFrame to the display rate, so the median cannot exceed about 60 fps here.",
   "trianglesInfoMax is renderer.info (camera pass + shadow-map pass); trianglesCameraPassMax counts the camera pass from the scene graph.",
   "trustworthy is false when the competing load (CPU of processes outside this run's own process tree) exceeded busyThresholdCompetingCores in any 5 s interval, or a throttled load finished faster than its bytes can cross the link. load1 / load1PerCore are information only.",

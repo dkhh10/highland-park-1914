@@ -376,11 +376,13 @@ export async function compareFixedPoints(browser: Browser, url: string, outDir?:
   }
   const verdicts = Object.values(out).flatMap((c) => c.baked.map((p) => p.pass)).filter((p) => p !== null);
   const staleCameras = Object.entries(out).filter(([, c]) => c.stale).map(([id]) => id);
-  const pass = staleCameras.length === 0 && verdicts.length > 0 && verdicts.every((p) => p);
+  // A current camera without any point has nothing measured: it fails rather than dropping out.
+  const emptyCameras = Object.entries(out).filter(([, c]) => !c.stale && c.baked.length === 0).map(([id]) => id);
+  const pass = staleCameras.length === 0 && emptyCameras.length === 0 && verdicts.length > 0 && verdicts.every((p) => p);
   return {
     tolerance: TOLERANCE, repeats, repeatTolerance: REPEAT_TOL,
     measure: `luminance of the inverted colour mapping, mean over a ${BLOCK} x ${BLOCK} block, divided by the image's near-field median; ratio runtime / Blender, median of ${repeats} independent page loads; a point passes when visible, unclipped in both pictures, within the tolerance and stable (max/min of the repeats - 1 <= ${REPEAT_TOL}); a hidden point or one without a ratio fails; a camera whose file hash differs from the one recorded with its points is a stale reference and fails`,
-    staleCameras, pass, cameras: out,
+    staleCameras, emptyCameras, pass, cameras: out,
   };
 }
 
@@ -408,8 +410,29 @@ function printTable(r: Awaited<ReturnType<typeof compareFixedPoints>>) {
  * (std / mean of the inverted luminance) of a 25 x 25 window in each picture. `minLevel` is the
  * lower of the two pictures' levels relative to their own near-field median (a darkness gate); the
  * two levels are not printed side by side so that picking stays independent of the ratio.
+ * `blenderCode` is the brightness gate of the pick rule (2026-12-10): the mean 8-bit code (Rec.709
+ * weights on the sRGB codes, 0-255) of the Blender baked reference over the comparison's own sample
+ * block at the point. A point under MIN_BLENDER_CODE is not a stable point: at a few codes the 8-bit
+ * quantisation and the print stage's toe dominate the ratio (diagnosed fault of R001 column_mid).
  */
 export const PROBE_WIN = 12;
+/** Pick rule: lowest Blender reference code (0-255) a fixed point may have. */
+export const MIN_BLENDER_CODE = 20;
+/** Mean Rec.709-weighted 8-bit sRGB code over the comparison's sample block at a screen fraction. */
+async function codeAt(file: string, f: [number, number]): Promise<number> {
+  const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const cx = Math.round(f[0] * info.width - 0.5), cy = Math.round(f[1] * info.height - 0.5);
+  const r = Math.max(1, Math.round(((BLOCK - 1) / 2) * (info.width / BLOCK_REF_W)));
+  let s = 0, n = 0;
+  for (let y = cy - r; y <= cy + r; y++)
+    for (let x = cx - r; x <= cx + r; x++) {
+      if (x < 0 || y < 0 || x >= info.width || y >= info.height) continue;
+      const i = (y * info.width + x) * info.channels;
+      s += REC709[0] * data[i] + REC709[1] * data[i + 1] + REC709[2] * data[i + 2];
+      n++;
+    }
+  return n ? s / n : NaN;
+}
 export async function probeCandidates(browser: Browser, url: string, id: string, cands: { id: string; world: [number, number, number] }[]) {
   const { page } = await openMatched(browser, url, id, 1600);
   await page.evaluate(() => window.__hp.lightTest({ bakedOnly: true, preview: true }));
@@ -459,14 +482,16 @@ export async function probeCandidates(browser: Browser, url: string, id: string,
       return { cov: sd / m, level: m / w, inside };
     };
     const a = win(rt, kRt), b = win(bl, kBl);
+    const code = await codeAt(blFile, s.screen);
     rows.push({
       id: c.id, world: c.world, screen: s.screen.map((v) => +v.toFixed(4)), visible: s.visible, material: s.material, distance: s.distance === null ? null : +s.distance.toFixed(2),
       clearPx1600: clear, clearPx1200: +(clear * 0.75).toFixed(1), insideFrames: a.inside && b.inside,
       covRuntime: +a.cov.toFixed(3), covBlender: +b.cov.toFixed(3), minLevel: +Math.min(a.level, b.level).toFixed(3),
+      blenderCode: +code.toFixed(1), brightEnough: code >= MIN_BLENDER_CODE,
     });
   }
   await page.close();
-  return rows as { id: string; world: [number, number, number]; screen: [number, number]; visible: boolean; material: string | null; distance: number | null; clearPx1600: number; clearPx1200: number; insideFrames: boolean; covRuntime: number; covBlender: number; minLevel: number }[];
+  return rows as { id: string; world: [number, number, number]; screen: [number, number]; visible: boolean; material: string | null; distance: number | null; clearPx1600: number; clearPx1200: number; insideFrames: boolean; covRuntime: number; covBlender: number; minLevel: number; blenderCode: number; brightEnough: boolean }[];
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(REPO, "scorer", "ui", "fixed_points.ts");

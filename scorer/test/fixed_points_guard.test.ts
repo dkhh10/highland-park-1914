@@ -37,11 +37,14 @@ describe("fixed-point stale-reference guard", () => {
     expect(v.message).toContain("no camera hash recorded");
   });
 
-  it("the committed fixture stamps every camera with a sha256 and lists at least one point", () => {
+  it("the committed fixture stamps every camera with a sha256 and lists at least one point, unless the camera is a stale reference", () => {
     const fx = JSON.parse(readFileSync(resolve(REPO, "scorer", "ui", "fixed_points.json"), "utf8")) as { cameras: Record<string, { cameraSha256?: string; points: { id: string; world: number[] }[] }> };
     for (const [id, c] of Object.entries(fx.cameras)) {
       expect(c.cameraSha256, id).toMatch(/^[0-9a-f]{64}$/);
-      expect(c.points.length, id).toBeGreaterThan(0);
+      // A camera listed without points is only allowed as a stale reference (it then fails the check
+      // as stale); a current camera must carry points.
+      if (c.points.length === 0) expect(checkCameraStamp(id, c.cameraSha256, cameraFileSha256(REPO, id)).stale, `${id} has no points and is not stale`).toBe(true);
+      else expect(c.points.length, id).toBeGreaterThan(0);
       for (const p of c.points) expect(p.world.length, `${id}/${p.id}`).toBe(3);
       expect(() => cameraFileSha256(REPO, id), id).not.toThrow();
     }
