@@ -82,12 +82,30 @@ function tiledUV(uvScale: number): N {
 export type LitMode = "probe" | "inst" | "floor" | "bg";
 export type LitTier = "high" | "medium" | "low";
 
-const texUrls = import.meta.glob(["../../../assets/tex/*.webp", "../../../assets/light/*.webp"], { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const texUrls = import.meta.glob(["../../../assets/tex/*.webp", "../../../assets/light/*.webp", "../../../assets/light/*.avif"], { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 function urlOf(file: string): string | null {
   const norm = file.replace(/^\.?\/?/, "");
   for (const [k, v] of Object.entries(texUrls)) if (k.endsWith("/" + norm)) return v;
   return null;
 }
+
+/**
+ * URLs to try for a file of assets/light, best first: an AVIF twin (`<name>.avif` next to
+ * `<name>.webp`) when one is shipped and this browser has not failed to decode AVIF yet, then the
+ * file as named (WebP). Empty when neither is shipped.
+ */
+export function lightUrls(file: string, lookup: (f: string) => string | null = urlOf): string[] {
+  const out: string[] = [];
+  if (/\.webp$/i.test(file) && !avifFailed.value) {
+    const a = lookup(file.replace(/\.webp$/i, ".avif"));
+    if (a) out.push(a);
+  }
+  const w = lookup(file);
+  if (w) out.push(w);
+  return out;
+}
+/** Set once an AVIF lightmap failed to decode: later loads go straight to WebP. */
+const avifFailed = { value: false };
 
 export const LIBRARY: IndexedLibrary = loadLibrary(libraryRaw);
 export const LIGHTMAP_META = lightmapRaw as unknown as LightmapMeta & { bake: { sky: SkySpec } };
@@ -177,7 +195,7 @@ export function loadTilingTexture(id: string, kind: string, onError: (m: string)
   return u ? loadBitmapTexture(u, { srgb: kind === "albedo", flip: false, mipmaps: true, repeat: true, anisotropy }, onError) : null;
 }
 
-function loadBitmapTexture(url: string, o: BitmapOpts, onError: (m: string) => void, into?: THREE.Texture, onLoad?: () => void): THREE.Texture {
+function loadBitmapTexture(urls: string | readonly string[], o: BitmapOpts, onError: (m: string) => void, into?: THREE.Texture, onLoad?: () => void): THREE.Texture {
   const t = into ?? new THREE.Texture();
   t.flipY = false; // orientation is fixed at decode time (imageOrientation), the same on both backends
   t.colorSpace = o.srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
@@ -187,22 +205,35 @@ function loadBitmapTexture(url: string, o: BitmapOpts, onError: (m: string) => v
   t.magFilter = THREE.LinearFilter;
   t.anisotropy = o.anisotropy ?? 1;
   pendingTextures.n++;
-  fetch(url)
-    .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`HTTP ${r.status}`))))
-    .then(async (blob) => {
-      // premultiplyAlpha none: the lightmap alpha is baked AO, not coverage.
-      const probe = await createImageBitmap(blob, { imageOrientation: o.flip ? "flipY" : "none", premultiplyAlpha: "none", colorSpaceConversion: "none" });
-      if (!o.scale || o.scale === 1) return probe;
-      const w = Math.max(1, Math.round(probe.width * o.scale));
-      const h = Math.max(1, Math.round(probe.height * o.scale));
-      probe.close();
-      return createImageBitmap(blob, { imageOrientation: o.flip ? "flipY" : "none", premultiplyAlpha: "none", colorSpaceConversion: "none", resizeWidth: w, resizeHeight: h, resizeQuality: "high" });
-    })
+  const list = typeof urls === "string" ? [urls] : [...urls];
+  const decode = (url: string) =>
+    fetch(url)
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then(async (blob) => {
+        // premultiplyAlpha none: the lightmap alpha is baked AO, not coverage.
+        const probe = await createImageBitmap(blob, { imageOrientation: o.flip ? "flipY" : "none", premultiplyAlpha: "none", colorSpaceConversion: "none" });
+        if (!o.scale || o.scale === 1) return probe;
+        const w = Math.max(1, Math.round(probe.width * o.scale));
+        const h = Math.max(1, Math.round(probe.height * o.scale));
+        probe.close();
+        return createImageBitmap(blob, { imageOrientation: o.flip ? "flipY" : "none", premultiplyAlpha: "none", colorSpaceConversion: "none", resizeWidth: w, resizeHeight: h, resizeQuality: "high" });
+      });
+  // Each URL in turn: an AVIF that does not decode here falls back to the WebP (and marks AVIF
+  // as failed for the rest of the session); only when all fail is it an error.
+  const fails: string[] = [];
+  const attempt = (k: number): Promise<ImageBitmap> =>
+    decode(list[k]).catch((e: Error) => {
+      fails.push(`${list[k]}: ${e.message}`);
+      if (/\.avif(\?|$)/i.test(list[k])) avifFailed.value = true;
+      if (k + 1 < list.length) return attempt(k + 1);
+      throw new Error(fails.join("; "));
+    });
+  (list.length ? attempt(0) : Promise.reject(new Error("no URL")))
     .then((bmp) => {
       swapTextureImage(t, bmp);
       onLoad?.();
     })
-    .catch((e: Error) => onError(`texture ${url}: ${e.message}`))
+    .catch((e: Error) => onError(`texture ${e.message}`))
     .finally(() => pendingTextures.n--);
   return t;
 }
@@ -353,7 +384,8 @@ export class Lighting {
   private cache = new Map<string, THREE.Material>();
   private lmScale: number;
   private grime: GrimeModel;
-  private lmSources: { tex: THREE.Texture; url: string; flip: boolean; mipmaps: boolean }[] = [];
+  /** Full-resolution lightmaps loaded (file as named in lightmap.json), reloaded at a tier's scale. */
+  private lmSources: { tex: THREE.Texture; file: string; flip: boolean; mipmaps: boolean }[] = [];
   tier: LitTier;
 
   constructor(tier: LitTier, private readonly anisotropy = 4) {
@@ -371,22 +403,22 @@ export class Lighting {
       return t;
     };
     const macroUrl = urlOf(`assets/tex/${this.grime.macro.texture}.webp`);
-    const maskUrl = urlOf(LIGHTMAP_META.floorMask.file);
-    if (!maskUrl) err(`floor mask ${LIGHTMAP_META.floorMask.file} not shipped`);
+    const maskUrl = lightUrls(LIGHTMAP_META.floorMask.file);
+    if (!maskUrl.length) err(`floor mask ${LIGHTMAP_META.floorMask.file} not shipped`);
     this.lm = {
       floor: blank(),
       inst: blank(),
       shell: blank(),
       bg: blank(),
-      floorMask: maskUrl ? loadBitmapTexture(maskUrl, { srgb: false, flip: true, mipmaps: true, repeat: false }, err) : blank(),
+      floorMask: maskUrl.length ? loadBitmapTexture(maskUrl, { srgb: false, flip: true, mipmaps: true, repeat: false }, err) : blank(),
       macro: macroUrl ? loadBitmapTexture(macroUrl, { srgb: false, flip: false, mipmaps: true, repeat: true }, err) : new THREE.Texture(),
       lineAO: {},
       lineAOActive: blank(),
     };
     // Per-state line AO (planar, rows north-up like the floor atlas: decoded with a vertical flip).
     for (const [st, file] of Object.entries(LINE_AO?.files ?? {})) {
-      const u = urlOf(file);
-      if (!u) {
+      const u = lightUrls(file);
+      if (!u.length) {
         err(`line AO ${file} not shipped`);
         continue;
       }
@@ -478,8 +510,8 @@ export class Lighting {
     if (this.lmState.bg === "full" || (stage === "low" && this.lmState.bg !== "none")) return;
     const file = stage === "low" ? BG_ATLAS.fileLow : BG_ATLAS.file;
     if (!file) return;
-    const u = urlOf(file);
-    if (!u) {
+    const u = lightUrls(file);
+    if (!u.length) {
       this.errors.push(`lightmap ${file} not shipped`);
       return;
     }
@@ -489,7 +521,7 @@ export class Lighting {
       this.lmState.bg = stage;
       this.uLm.bg.value = 1;
     });
-    if (stage === "full") this.lmSources.push({ tex: this.lm.bg, url: u, flip: false, mipmaps: false });
+    if (stage === "full") this.lmSources.push({ tex: this.lm.bg, file, flip: false, mipmaps: false });
   }
 
   /**
@@ -506,8 +538,8 @@ export class Lighting {
       if (this.lmState[k] === "full" || (stage === "low" && this.lmState[k] !== "none")) continue;
       const file = stage === "low" ? this.bake!.lowRes[k] : A[k]?.file;
       if (!file) continue;
-      const u = urlOf(file);
-      if (!u) {
+      const u = lightUrls(file);
+      if (!u.length) {
         this.errors.push(`lightmap ${file} not shipped`);
         continue;
       }
@@ -521,7 +553,7 @@ export class Lighting {
         this.lmState[k] = stage;
         this.uLm[k].value = 1;
       });
-      if (stage === "full") this.lmSources.push({ tex: this.lm[k], url: u, flip, mipmaps });
+      if (stage === "full") this.lmSources.push({ tex: this.lm[k], file, flip, mipmaps });
     }
   }
 
@@ -570,7 +602,7 @@ export class Lighting {
     const scale = tier === "low" ? 0.5 : 1;
     if (scale === this.lmScale) return;
     this.lmScale = scale;
-    for (const s of this.lmSources) loadBitmapTexture(s.url, { srgb: false, flip: s.flip, scale, mipmaps: s.mipmaps, repeat: false }, (m) => this.errors.push(m), s.tex);
+    for (const s of this.lmSources) loadBitmapTexture(lightUrls(s.file), { srgb: false, flip: s.flip, scale, mipmaps: s.mipmaps, repeat: false }, (m) => this.errors.push(m), s.tex);
   }
 
   /** Unshadowed key-light irradiance on a surface of world normal n (subtracted from the ambient terms). */
