@@ -474,3 +474,37 @@ Format: id, date, decision, options considered, evidence, who decided.
   it.** Also corrected: the `entry_length` note said 18 ft, it is 15 ft. Option rejected:
   46 in zones (changes how long a man can work on a unit; further from R003's "about
   3 ft").
+
+- **D019 (2026-12-10, chief architect): State B magneto inputs audited; the 14-man figure is in tension with the sources' own chain speed; no input is changed to close it.**
+  Evidence: `docs/research/magneto_B_input_audit.md` (input-only, blind to targets and
+  scores). Findings: (a) all State B work content (407.8 man-s per unit) is estimated
+  element time (S133 method), reused from the 1913 study with only the tools changed;
+  (b) S001's own arithmetic is consistent for 29, 18 and 14 men (p.114 reads "160 in
+  excess" on the page image, the OCR "100" is wrong), but the paid labour per unit it
+  implies for 14 men (302 s) is below the table's work content (ratio 1.35), which is
+  impossible if the element times held, since paid labour includes idle time; removing
+  every inferred step still leaves 322 s; (c) S001 pp.114 and 140 with Ford 1922 (S-id in
+  the note) tie the chain speed of 44 in/min to the 14-man line; at the 18 in pitch that
+  caps output below S001's 14-man figure, which would need at most 15.8 in of chain per
+  unit, less than the 16 in flywheel (D013); (d) State A fits at neutral pace because its
+  pace is set by one long operation that happens to match the source interval, while its
+  total work content is never tested; State B tests the total.
+  Readings of the 14-man figure: (i) made after a speed increase S001 does not record;
+  (ii) made at 44 in/min and therefore not comparable as stated (different count, pitch
+  or period). No source decides between them.
+  Decisions: 1. Corrections applied whatever their effect: the conveyor speed is dated
+  to the 14-man line, so the March 1914 (18-man) line's speed becomes an estimate with
+  both candidate values kept as a sensitivity; the alternative reading that the 18 men
+  worked the old low line is recorded; the stale "boards" text is corrected to trays.
+  2. No element time, pitch or speed is changed to approach the 14-man figure, and no
+  per-state "experience" factor is introduced: the sources name height, experience and
+  pacing as causes but give no size for any, so such a factor could only be fitted. The
+  fitted worker pace (D011) therefore stands for what it is: a fitted quantity absorbing
+  an unexplained 1914 gain, reported beside the neutral-pace result every round, and it
+  must not be carried to the chassis line (already ruled in D011). 3. The speed-trial
+  statements (station time between pitch/60 and pitch/44 minutes) are recorded as a
+  consistency check on inputs, not used to move times. 4. For the owner and the judge:
+  the State B target built on the 14-man figure may be unreachable by any model that
+  respects the sourced chain speed and flywheel size; whether that target should carry
+  reading (ii) as a wider tolerance is the owner's call, since targets are not the
+  builders' to change. 5. Open gaps: pitch, flywheel diameter, the September 1913 crew.
