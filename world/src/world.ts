@@ -1010,6 +1010,12 @@ export class World {
     this.installAsyncPipelines();
     this.warmDrawing.clear();
     for (const o of batch) {
+      // Hidden on the way to the scene, judged before the release below (a held plain mesh is
+      // shown again by warmDone): held by the warm-up, or hidden on purpose by a caller (a mode, a
+      // test page, a tier). Such an object is drawn this frame from the warm root, never by showing
+      // its ancestors, so nothing hidden reaches the presented frame.
+      let hidden = false;
+      for (let x: THREE.Object3D | null = o; x && x !== this.scene; x = x.parent) if (!x.visible) hidden = true;
       this.warmDone(o); // released after this frame's draw: the set shows from the next frame
       if (!o.parent) continue; // disposed meanwhile (scenario rebuild)
       o.traverse((x) => void this.warmDrawing.add(x));
@@ -1033,12 +1039,8 @@ export class World {
           });
         }
       }
-      // Hidden on the way to the scene (held by the warm-up, or hidden on purpose by a caller: a
-      // mode, a test page, a tier): the object is drawn this frame from the warm root, never by
-      // showing its ancestors, so nothing hidden reaches the presented frame.
-      let hidden = false;
-      for (let x: THREE.Object3D | null = o; x && x !== this.scene; x = x.parent) if (!x.visible) hidden = true;
       if (hidden) undo.push(this.lendToWarmRoot(o));
+      else undo.push(World.uncull(o)); // in place: drawn by both passes even outside their frusta (clipped, nothing shows)
       this.warmStats.objects++;
     }
     this.warmStats.frames++;
@@ -1067,6 +1069,20 @@ export class World {
     return g;
   })();
 
+  /** Turns frustum culling off for the meshes under `o` for one frame; returns the restore. */
+  private static uncull(o: THREE.Object3D): () => void {
+    const culled: THREE.Object3D[] = [];
+    o.traverse((x) => {
+      if ((x as THREE.Mesh).isMesh && x.frustumCulled) {
+        x.frustumCulled = false;
+        culled.push(x);
+      }
+    });
+    return () => {
+      for (const x of culled) x.frustumCulled = true;
+    };
+  }
+
   /**
    * Moves `o` under the warm root for one frame, keeping its world transform (times the warm root's),
    * shows it and draws its meshes uncull'd. Ancestors are not touched. Returns the restore.
@@ -1078,13 +1094,7 @@ export class World {
     const matrix = o.matrix.clone();
     const auto = o.matrixAutoUpdate;
     const vis = o.visible;
-    const culled: THREE.Object3D[] = [];
-    o.traverse((x) => {
-      if ((x as THREE.Mesh).isMesh && x.frustumCulled) {
-        x.frustumCulled = false;
-        culled.push(x);
-      }
-    });
+    const recull = World.uncull(o);
     o.matrix.copy(o.matrixWorld);
     o.matrixAutoUpdate = false;
     o.visible = true;
@@ -1100,7 +1110,7 @@ export class World {
       o.matrix.copy(matrix);
       o.matrixAutoUpdate = auto;
       o.visible = vis;
-      for (const x of culled) x.frustumCulled = true;
+      recull();
       o.matrixWorldNeedsUpdate = true;
       o.updateWorldMatrix(false, true);
     };
