@@ -344,7 +344,7 @@ export class Lighting {
   private cache = new Map<string, THREE.Material>();
   private lmScale: number;
   private grime: GrimeModel;
-  private lmSources: { tex: THREE.Texture; url: string; flip: boolean }[] = [];
+  private lmSources: { tex: THREE.Texture; url: string; flip: boolean; mipmaps: boolean }[] = [];
   tier: LitTier;
 
   constructor(tier: LitTier, private readonly anisotropy = 4) {
@@ -369,7 +369,7 @@ export class Lighting {
       inst: blank(),
       shell: blank(),
       bg: blank(),
-      floorMask: maskUrl ? loadBitmapTexture(maskUrl, { srgb: false, flip: true, mipmaps: false, repeat: false }, err) : blank(),
+      floorMask: maskUrl ? loadBitmapTexture(maskUrl, { srgb: false, flip: true, mipmaps: true, repeat: false }, err) : blank(),
       macro: macroUrl ? loadBitmapTexture(macroUrl, { srgb: false, flip: false, mipmaps: true, repeat: true }, err) : new THREE.Texture(),
       lineAO: {},
       lineAOActive: blank(),
@@ -381,7 +381,7 @@ export class Lighting {
         err(`line AO ${file} not shipped`);
         continue;
       }
-      this.lm.lineAO[st] = loadBitmapTexture(u, { srgb: false, flip: true, mipmaps: false, repeat: false }, err, undefined, () => this.applyLineAO());
+      this.lm.lineAO[st] = loadBitmapTexture(u, { srgb: false, flip: true, mipmaps: true, repeat: false }, err, undefined, () => this.applyLineAO());
     }
     this.probeTex = makeProbeTextures(PROBES);
     this.light = new ProbeGridLight(this);
@@ -480,7 +480,7 @@ export class Lighting {
       this.lmState.bg = stage;
       this.uLm.bg.value = 1;
     });
-    if (stage === "full") this.lmSources.push({ tex: this.lm.bg, url: u, flip: false });
+    if (stage === "full") this.lmSources.push({ tex: this.lm.bg, url: u, flip: false, mipmaps: false });
   }
 
   /**
@@ -503,14 +503,21 @@ export class Lighting {
         continue;
       }
       const scale = stage === "low" ? 1 : this.lmScale;
-      loadBitmapTexture(u, { srgb: false, flip, scale, mipmaps: false, repeat: false }, (m) => this.errors.push(m), this.lm[k], () => {
+      // Mipmaps (trilinear) only on the floor: one continuous plan-view atlas, where the grazing
+      // floor far away shimmered. The packed atlases (inst, bg, shell) keep a single level: a mip
+      // chain would bleed between packed islands and three exposes no sampler LOD clamp (QA round 06).
+      const mipmaps = Lighting.MIP_KEYS.has(k);
+      loadBitmapTexture(u, { srgb: false, flip, scale, mipmaps, repeat: false }, (m) => this.errors.push(m), this.lm[k], () => {
         if (stage === "low" && this.lmState[k] === "full") return;
         this.lmState[k] = stage;
         this.uLm[k].value = 1;
       });
-      if (stage === "full") this.lmSources.push({ tex: this.lm[k], url: u, flip });
+      if (stage === "full") this.lmSources.push({ tex: this.lm[k], url: u, flip, mipmaps });
     }
   }
+
+  /** Lightmaps sampled with a mip chain (see loadLightmaps). */
+  static readonly MIP_KEYS: ReadonlySet<string> = new Set(["floor"]);
 
   /** Real-time lamp lights per tier (high 3, medium 1, low 0). */
   static lampCount(tier: LitTier): number {
@@ -554,7 +561,7 @@ export class Lighting {
     const scale = tier === "low" ? 0.5 : 1;
     if (scale === this.lmScale) return;
     this.lmScale = scale;
-    for (const s of this.lmSources) loadBitmapTexture(s.url, { srgb: false, flip: s.flip, scale, mipmaps: false, repeat: false }, (m) => this.errors.push(m), s.tex);
+    for (const s of this.lmSources) loadBitmapTexture(s.url, { srgb: false, flip: s.flip, scale, mipmaps: s.mipmaps, repeat: false }, (m) => this.errors.push(m), s.tex);
   }
 
   /** Unshadowed key-light irradiance on a surface of world normal n (subtracted from the ambient terms). */
