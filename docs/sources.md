@@ -426,10 +426,12 @@ Added 2026-12-09 (historian run: flywheel outside diameter, conflict F1; report
   material in its own folder names it. Files (20): skins `young_caucasian_male`,
   `middleage_caucasian_male`, `old_caucasian_male` (.mhmat and `*_lightskinned_male_diffuse.png`);
   eyes `brown`, `brownlight`, `grey`, `blue` (.mhmat and `*_eye.png`); eyebrows `eyebrow001`,
-  `eyebrow010` (.mhmat, .png); teeth `teeth_base` (`teeth.mhmat`, `teeth.png`). No hair asset was
-  fetched. Download approved by the owner (D020, 2026-12-10), worker heads only. Use: the head
-  detail texture `assets/char/tex/tex.char.head.webp` (`world/blender/gen_char_heads.py`: skin
-  pores, creases and age from the young and old skins; iris fibres from `brown_eye.png`); the
+  `eyebrow010` (.mhmat, .png); teeth `teeth_base` (`teeth.mhmat`, `teeth.png`); added the same
+  day (D022) hair `short02` (`short02.mhmat`, `short02_diffuse.png`; same CC0 header), 22 files in
+  all. The hair mesh is not used. Download approved by the owner (D020, 2026-12-10), worker heads
+  only. Use: the head detail texture `assets/char/tex/tex.char.head.webp`
+  (`world/blender/gen_char_heads.py`: skin pores, creases and age from the young and old skins;
+  iris fibres from `brown_eye.png`; strand detail on the hair zone from `short02_diffuse.png`); the
   shipped file is derived, CC0 source. Not historical evidence. Confidence: high (licence).
 
 ## Not yet consulted (would settle open questions)

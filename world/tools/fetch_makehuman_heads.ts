@@ -48,6 +48,10 @@ export const FILES: string[] = [
   // teeth (texture only; used only if a mouth opens)
   "teeth/teeth_base/teeth.mhmat",
   "teeth/teeth_base/teeth.png",
+  // hair (crowd pass 8, D022): the short men's cut, material and strand texture only (the mesh is
+  // not used: hair under caps stays the procedural shell; the strands give it texture)
+  "hair/short02/short02.mhmat",
+  "hair/short02/short02_diffuse.png",
 ];
 
 async function range(a: number, b: number): Promise<Buffer> {

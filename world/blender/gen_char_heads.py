@@ -11,11 +11,12 @@ script; ledger S160 in docs/sources.md). The PNGs are untrusted data: they are d
 small own PNG reader (zlib + the five PNG row filters), nothing else reads them.
 
 Writes
-  assets/char/tex/tex.char.head.webp   RGB, linear, 1024 x 580, covers the head chart rect only:
+  assets/char/tex/tex.char.head.webp   RGBA, linear, 1024 x 580, covers the head chart rect only:
       R  young skin detail  (MakeHuman young_lightskinned_male: luminance / its 12 mm blur)
       G  old skin detail    (MakeHuman old_lightskinned_male: the same; deeper creases and spots)
       B  eyes: iris fibres and limbal ring (MakeHuman brown_eye luminance, high-passed) and a lid
          shadow over the upper third of each eye opening; 0.5 elsewhere
+      A  hair strands (MakeHuman short02 strand texture, high-pass, tiled) on the hair zone
       every channel: 0.5 = no change, value v multiplies the colour by 2v (range 0.5x .. 1.5x)
   build/assets/char/tex/head_preview.png   the three channels side by side (git-ignored)
   and adds files.head and the head rule to assets/char/tex/tex.char.atlas.json (binding: see
@@ -238,8 +239,9 @@ def skin_detail(path, u, v, gain):
     for s in (-1, 1):
         e = np.maximum(e, 1 - smoothstep(0.7, 1.15, np.hypot((u - 0.5 - s * EYE_U) / OPEN_HU, (v - EYE_V) / OPEN_HV)))
     e = np.maximum(e, 1 - smoothstep(0.8, 1.2, np.hypot((u - 0.5) / 0.040, (v - 0.40) / 0.030)))
-    # the scalp (stubble of a shaved head) is under the hair shell or the cap: half strength
-    e = np.maximum(e, 0.5 * smoothstep(0.66, 0.74, v))
+    # the scalp (stubble of a shaved head) is under the hair shell or the cap: the hair channel
+    # (A) takes over there
+    e = np.maximum(e, smoothstep(0.66, 0.76, v))
     d = 1 + (d - 1) * (1 - e)
     return np.clip(0.5 + 0.5 * (d - 1) * gain, 0.25, 0.75)
 
@@ -269,12 +271,42 @@ def eye_channel(u, v):
     return B
 
 
+HAIR = "hair/short02/short02_diffuse.png"
+# an opaque patch of the strand texture (2048 px source: rows, columns), measured on the island
+HAIR_PATCH = (1088, 1588, 528, 1228)      # lower island, alpha > 0.95 throughout (searched)
+
+
+def hair_channel(u, v):
+    """Strand detail for the hair shell (crowd pass 8, D022: hair under the caps): a patch of the
+    MakeHuman short02 strand texture, high-passed and mirror-tiled over the hair zone of the head
+    chart (crown, and behind the ears down to the nape), strands running down and back; 0.5 elsewhere.
+    The short02 mesh itself is not used: the hair stays the procedural shell (char_mh_build)."""
+    img = read_png(os.path.join(MH, HAIR))
+    r0, r1, c0, c1 = HAIR_PATCH
+    p = img[r0:r1, c0:c1]
+    if p.shape[2] == 4 and p[..., 3].min() < 0.9:
+        raise ValueError("hair patch is not opaque: re-measure HAIR_PATCH")
+    L = lum(p)
+    D = L / np.maximum(blur(L, 14.0), 1e-3)
+    D = D[::2, ::2]                       # about 4 px/mm on the island -> 2 px/mm, our density
+    ph, pw = D.shape
+    tile = np.concatenate([D, D[:, ::-1]], axis=1)
+    tile = np.concatenate([tile, tile[::-1]], axis=0)
+    rows = (np.arange(HPX)[:, None] % (2 * ph))
+    cols = (np.arange(W)[None, :] % (2 * pw))
+    d = tile[rows, cols]
+    ax = np.abs(u - 0.5)
+    zone = np.maximum(smoothstep(0.64, 0.72, v), smoothstep(0.27, 0.31, ax) * smoothstep(0.44, 0.52, v))
+    return np.clip(0.5 + 0.5 * (d - 1) * 1.4 * zone, 0.25, 0.75)
+
+
 def build():
     u, v = chart_grid()
     R = skin_detail(os.path.join(MH, SKIN["young"]), u, v, 1.6)
     G = skin_detail(os.path.join(MH, SKIN["old"]), u, v, 1.0)
     B = eye_channel(u, v)
-    return np.stack([R, G, B], -1)
+    A = hair_channel(u, v)
+    return np.stack([R, G, B, A], -1)
 
 
 HEAD_RULE = {
@@ -282,10 +314,11 @@ HEAD_RULE = {
     "covers": "the head chart rect only (layout.charts head)",
     "sample": "hv = ((uv2.x - x0) / w, (uv2.y - (1 - y0 - h)) / h) with (x0, y0, w, h) = the head rect; "
               "only where uv2 is inside the head rect in glTF uv: x0 <= uv2.x <= x0 + w and 1 - y0 - h <= uv2.y <= 1 - y0",
-    "apply": "c *= 2.0 * mix(T.r, T.g, s4) * 2.0 * T.b  (T = texture(head, hv), linear; s4 = age seed, "
-             "k = 105, 0 young .. 1 old)",
+    "apply": "c *= 2.0 * mix(T.r, T.g, s4) * 2.0 * T.b * 2.0 * T.a  (T = texture(head, hv), linear RGBA, "
+             "alpha is data, not coverage; s4 = age seed, k = 105, 0 young .. 1 old)",
     "channels": "R young skin detail, G old skin detail (MakeHuman CC0 skins, high-pass), B iris fibres, "
-                "limbal ring and lid shadow (MakeHuman CC0 eye); 0.5 = no change",
+                "limbal ring and lid shadow (MakeHuman CC0 eye), A hair strands on the hair zone (MakeHuman CC0 "
+                "short02 strand texture); 0.5 = no change",
     "rights": "Derived from MakeHuman system assets, CC0 1.0 (docs/sources.md S160; licence text "
               "beside the source files in $HP_MAKEHUMAN_DIR/system_assets_cc0/LICENSE.CC0.txt)",
 }
@@ -298,9 +331,9 @@ def main():
     png = os.path.join(SRC, "tex.char.head.png")
     gt.write_png(png, T)
     gt.write_png(os.path.join(SRC, "head_preview.png"),
-                 np.concatenate([np.repeat(T[..., i:i + 1], 3, axis=2) for i in range(3)], axis=0))
+                 np.concatenate([np.repeat(T[..., i:i + 1], 3, axis=2) for i in range(4)], axis=0))
     webp = os.path.join(OUT, "tex.char.head.webp")
-    n = gt.to_webp(png, webp, 90)
+    n = gt.to_webp(png, webp, 90, lossless_alpha=True)
     meta_p = os.path.join(OUT, "tex.char.atlas.json")
     meta = json.load(open(meta_p))
     meta["files"]["head"] = {"file": os.path.relpath(webp, REPO), "px": [W, HPX], "bytes": n}
@@ -309,8 +342,8 @@ def main():
     meta["binding"] = gt.BINDING
     with open(meta_p, "w") as f:
         json.dump(meta, f, indent=1)
-    print("head texture %d x %d: %d B; R %.3f..%.3f G %.3f..%.3f B %.3f..%.3f" % (
-        W, HPX, n, T[..., 0].min(), T[..., 0].max(), T[..., 1].min(), T[..., 1].max(), T[..., 2].min(), T[..., 2].max()))
+    print("head texture %d x %d: %d B; " % (W, HPX, n) + " ".join(
+        "%s %.3f..%.3f" % (c, T[..., i].min(), T[..., i].max()) for i, c in enumerate("RGBA")))
 
 
 if __name__ == "__main__":

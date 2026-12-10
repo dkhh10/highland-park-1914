@@ -224,10 +224,10 @@
     1024,
     580
    ],
-   "bytes": 86912
+   "bytes": 230724
   }
  },
- "bytes": 403700,
+ "bytes": 547512,
  "linear": true,
  "channels": {
   "soil": "R oil and grease, G sweat and body soil, B mottle/fade (0.5 neutral), A fold cavity; head chart: R beard and stubble zone, G brows, B flush, A cavity",
@@ -256,8 +256,8 @@
    "file": "assets/char/tex/tex.char.head.webp",
    "covers": "the head chart rect only (layout.charts head)",
    "sample": "hv = ((uv2.x - x0) / w, (uv2.y - (1 - y0 - h)) / h) with (x0, y0, w, h) = the head rect; only where uv2 is inside the head rect in glTF uv: x0 <= uv2.x <= x0 + w and 1 - y0 - h <= uv2.y <= 1 - y0",
-   "apply": "c *= 2.0 * mix(T.r, T.g, s4) * 2.0 * T.b  (T = texture(head, hv), linear; s4 = age seed, k = 105, 0 young .. 1 old)",
-   "channels": "R young skin detail, G old skin detail (MakeHuman CC0 skins, high-pass), B iris fibres, limbal ring and lid shadow (MakeHuman CC0 eye); 0.5 = no change",
+   "apply": "c *= 2.0 * mix(T.r, T.g, s4) * 2.0 * T.b * 2.0 * T.a  (T = texture(head, hv), linear RGBA, alpha is data, not coverage; s4 = age seed, k = 105, 0 young .. 1 old)",
+   "channels": "R young skin detail, G old skin detail (MakeHuman CC0 skins, high-pass), B iris fibres, limbal ring and lid shadow (MakeHuman CC0 eye), A hair strands on the hair zone (MakeHuman CC0 short02 strand texture); 0.5 = no change",
    "rights": "Derived from MakeHuman system assets, CC0 1.0 (docs/sources.md S160; licence text beside the source files in $HP_MAKEHUMAN_DIR/system_assets_cc0/LICENSE.CC0.txt)"
   }
  },
