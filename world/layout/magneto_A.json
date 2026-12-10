@@ -15,7 +15,7 @@
       "Both 1913 views show the men on one side of the low line and the deep parts troughs on the other, under the heavy edge pipe on the camera side (R001 lower half; R108 lower left). docs/research/magneto_inputs_review.md sec.3 reads the same: 'far side only; parts troughs on the near side'.",
       "Both cameras look downstream, i.e. east: R108's caption says 'the work is moving toward the back of the picture', and in R001 the bare flywheel is nearest and the magnets are added further on; the 1914 drive and finished racks are at the east end (S001 p.110), and the line was rebuilt in place (S001 p.109).",
       "Looking east with the near line at the lower left and the vanishing point at the right (both photos) puts the camera SOUTH of the line, so the troughs (camera side) are SOUTH and the men work from the NORTH, facing south. The environment builder's matched cameras (world/cameras/R001.json, R108.json) reached the same geometry independently.",
-      "Reach: the troughs are across the line from the men (about 0.55 m from the line axis to the trough centre on the far side). On the 27 in line the men stoop over the wheel to reach them, as R001 shows (man in the knitted cap); the crowd clips must reach across, not to their own side."
+      "Reach: the troughs are across the line from the men (trough centre 0.39 m from the line axis on the far side, D015: 0.33-0.45 m). On the 27 in line the men stoop over the wheel to reach them, as R001 shows (man in the knitted cap); the crowd clips must reach across, not to their own side."
     ]
   },
   "transports": [
@@ -1222,21 +1222,20 @@
       "id": "magneto.A.prop.bay01",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 532.75,
+        "X": 532.0,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
-      "param": "magneto.A.line.pipe_leg_spacing"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough01",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 532.75,
-        "Y": 150.333,
+        "X": 532.0,
+        "Y": 150.208,
         "Z": 1.917
       },
       "rotZ": 180.0,
@@ -1247,27 +1246,26 @@
       "source": "S107",
       "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
     },
     {
       "id": "magneto.A.prop.bay02",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 538.25,
+        "X": 536.0,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
-      "param": "magneto.A.line.pipe_leg_spacing"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough02",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 538.25,
-        "Y": 150.333,
+        "X": 536.0,
+        "Y": 150.208,
         "Z": 1.917
       },
       "rotZ": 180.0,
@@ -1278,27 +1276,26 @@
       "source": "S107",
       "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
     },
     {
       "id": "magneto.A.prop.bay03",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 543.75,
+        "X": 540.0,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
-      "param": "magneto.A.line.pipe_leg_spacing"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough03",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 543.75,
-        "Y": 150.333,
+        "X": 540.0,
+        "Y": 150.208,
         "Z": 1.917
       },
       "rotZ": 180.0,
@@ -1309,27 +1306,26 @@
       "source": "S107",
       "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
     },
     {
       "id": "magneto.A.prop.bay04",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 549.25,
+        "X": 544.0,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
-      "param": "magneto.A.line.pipe_leg_spacing"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough04",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 549.25,
-        "Y": 150.333,
+        "X": 544.0,
+        "Y": 150.208,
         "Z": 1.917
       },
       "rotZ": 180.0,
@@ -1340,27 +1336,26 @@
       "source": "S107",
       "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
     },
     {
       "id": "magneto.A.prop.bay05",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 554.75,
+        "X": 548.0,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
-      "param": "magneto.A.line.pipe_leg_spacing"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough05",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 554.75,
-        "Y": 150.333,
+        "X": 548.0,
+        "Y": 150.208,
         "Z": 1.917
       },
       "rotZ": 180.0,
@@ -1371,27 +1366,26 @@
       "source": "S107",
       "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
     },
     {
       "id": "magneto.A.prop.bay06",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 560.25,
+        "X": 552.0,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
-      "param": "magneto.A.line.pipe_leg_spacing"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough06",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 560.25,
-        "Y": 150.333,
+        "X": 552.0,
+        "Y": 150.208,
         "Z": 1.917
       },
       "rotZ": 180.0,
@@ -1402,27 +1396,26 @@
       "source": "S107",
       "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
     },
     {
       "id": "magneto.A.prop.bay07",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 565.75,
+        "X": 556.0,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
-      "param": "magneto.A.line.pipe_leg_spacing"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough07",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 565.75,
-        "Y": 150.333,
+        "X": 556.0,
+        "Y": 150.208,
         "Z": 1.917
       },
       "rotZ": 180.0,
@@ -1433,27 +1426,26 @@
       "source": "S107",
       "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
     },
     {
       "id": "magneto.A.prop.bay08",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 571.25,
+        "X": 560.0,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
-      "param": "magneto.A.line.pipe_leg_spacing"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough08",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 571.25,
-        "Y": 150.333,
+        "X": 560.0,
+        "Y": 150.208,
         "Z": 1.917
       },
       "rotZ": 180.0,
@@ -1464,27 +1456,26 @@
       "source": "S107",
       "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
     },
     {
       "id": "magneto.A.prop.bay09",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 576.75,
+        "X": 564.0,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
-      "param": "magneto.A.line.pipe_leg_spacing"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough09",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 576.75,
-        "Y": 150.333,
+        "X": 564.0,
+        "Y": 150.208,
         "Z": 1.917
       },
       "rotZ": 180.0,
@@ -1495,27 +1486,26 @@
       "source": "S107",
       "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
     },
     {
       "id": "magneto.A.prop.bay10",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 582.25,
+        "X": 568.0,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
-      "param": "magneto.A.line.pipe_leg_spacing"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough10",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 582.25,
-        "Y": 150.333,
+        "X": 568.0,
+        "Y": 150.208,
         "Z": 1.917
       },
       "rotZ": 180.0,
@@ -1526,27 +1516,26 @@
       "source": "S107",
       "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
     },
     {
       "id": "magneto.A.prop.bay11",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 587.75,
+        "X": 572.0,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing (param) from the west end of the placeholder path; 11 bays cover 60.5 ft; turned so the worker side (asset front) faces north (sides)",
-      "param": "magneto.A.line.pipe_leg_spacing"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough11",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 587.75,
-        "Y": 150.333,
+        "X": 572.0,
+        "Y": 150.208,
         "Z": 1.917
       },
       "rotZ": 180.0,
@@ -1557,7 +1546,127 @@
       "source": "S107",
       "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
       "confidence": "medium",
-      "note": "one deep trough per bay between the bin-side legs, under the heavy edge pipe, on the side away from the men (south, see sides); fill not simulated (scenario note: bins assumed never empty), so the '/fill' child stays full"
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
+    },
+    {
+      "id": "magneto.A.prop.bay12",
+      "asset": "mach.magneto.slide_a.bay",
+      "at": {
+        "X": 576.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "source": "estimate",
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+    },
+    {
+      "id": "magneto.A.prop.trough12",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 576.0,
+        "Y": 150.208,
+        "Z": 1.917
+      },
+      "rotZ": 180.0,
+      "attach": {
+        "to": "magneto.A.prop.bay12",
+        "socket": "bin"
+      },
+      "source": "S107",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
+      "confidence": "medium",
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
+    },
+    {
+      "id": "magneto.A.prop.bay13",
+      "asset": "mach.magneto.slide_a.bay",
+      "at": {
+        "X": 580.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "source": "estimate",
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+    },
+    {
+      "id": "magneto.A.prop.trough13",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 580.0,
+        "Y": 150.208,
+        "Z": 1.917
+      },
+      "rotZ": 180.0,
+      "attach": {
+        "to": "magneto.A.prop.bay13",
+        "socket": "bin"
+      },
+      "source": "S107",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
+      "confidence": "medium",
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
+    },
+    {
+      "id": "magneto.A.prop.bay14",
+      "asset": "mach.magneto.slide_a.bay",
+      "at": {
+        "X": 584.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "source": "estimate",
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+    },
+    {
+      "id": "magneto.A.prop.trough14",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 584.0,
+        "Y": 150.208,
+        "Z": 1.917
+      },
+      "rotZ": 180.0,
+      "attach": {
+        "to": "magneto.A.prop.bay14",
+        "socket": "bin"
+      },
+      "source": "S107",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
+      "confidence": "medium",
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
+    },
+    {
+      "id": "magneto.A.prop.bay15",
+      "asset": "mach.magneto.slide_a.bay",
+      "at": {
+        "X": 588.0,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "source": "estimate",
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+    },
+    {
+      "id": "magneto.A.prop.trough15",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 588.0,
+        "Y": 150.208,
+        "Z": 1.917
+      },
+      "rotZ": 180.0,
+      "attach": {
+        "to": "magneto.A.prop.bay15",
+        "socket": "bin"
+      },
+      "source": "S107",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
+      "confidence": "medium",
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
     },
     {
       "id": "magneto.A.prop.end_w",
@@ -1575,7 +1684,7 @@
       "id": "magneto.A.prop.end_e",
       "asset": "mach.magneto.slide_a.end",
       "at": {
-        "X": 590.5,
+        "X": 590.0,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -1593,7 +1702,7 @@
       },
       "rotZ": 0.0,
       "source": "estimate",
-      "reason": "magnets came on boards in fitting order (magneto.A.magnet.supply_form, 1922-25 sources); where the boards stood on the 1913 line is not shown in R001 (magnets are not seen in the troughs); a bench behind the magnet men"
+      "reason": "magnets came in trays in polarity order, one tray per motor (S144 p.313, D013 F2); where the trays stood on the 1913 line is not shown in R001 (magnets are not seen in the troughs); a bench behind the magnet men"
     },
     {
       "id": "magneto.A.prop.board01",
@@ -1609,7 +1718,7 @@
         "socket": "worktop"
       },
       "source": "estimate",
-      "reason": "one board per magnet-placing man (ops 02-05)"
+      "reason": "one magnet tray (S144; asset id keeps the name 'board') per magnet-placing man (ops 02-05)"
     },
     {
       "id": "magneto.A.prop.board02",
@@ -1625,7 +1734,7 @@
         "socket": "worktop"
       },
       "source": "estimate",
-      "reason": "one board per magnet-placing man (ops 02-05)"
+      "reason": "one magnet tray (S144; asset id keeps the name 'board') per magnet-placing man (ops 02-05)"
     },
     {
       "id": "magneto.A.prop.board03",
@@ -1641,7 +1750,7 @@
         "socket": "worktop"
       },
       "source": "estimate",
-      "reason": "one board per magnet-placing man (ops 02-05)"
+      "reason": "one magnet tray (S144; asset id keeps the name 'board') per magnet-placing man (ops 02-05)"
     },
     {
       "id": "magneto.A.prop.board04",
@@ -1657,7 +1766,7 @@
         "socket": "worktop"
       },
       "source": "estimate",
-      "reason": "one board per magnet-placing man (ops 02-05)"
+      "reason": "one magnet tray (S144; asset id keeps the name 'board') per magnet-placing man (ops 02-05)"
     },
     {
       "id": "magneto.A.prop.tote01",
@@ -1747,26 +1856,13 @@
       "id": "magneto.A.prop.rack01",
       "asset": "prop.rack.magneto_finished",
       "at": {
-        "X": 587.0,
-        "Y": 156.0,
+        "X": 591.5,
+        "Y": 154.9,
         "Z": 0.0
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "source": "estimate",
-      "reason": "R004: racks stacked high with light round parts at the east end, right of the line looking west = north, the working side (sides.reasoning); count and form not resolvable",
-      "photoRef": "R004"
-    },
-    {
-      "id": "magneto.A.prop.rack02",
-      "asset": "prop.rack.magneto_finished",
-      "at": {
-        "X": 580.0,
-        "Y": 156.0,
-        "Z": 0.0
-      },
-      "rotZ": 180.0,
-      "source": "estimate",
-      "reason": "R004: racks stacked high with light round parts at the east end, right of the line looking west = north, the working side (sides.reasoning); count and form not resolvable",
+      "reason": "R004: stacks of light round parts, about 2-3 ft high, at least five, beside the east end of the line on the right looking west = north, the working side (sides.reasoning); stand and spindles not resolvable; 1913 (State A) has no evidence and uses the same stand at the same place",
       "photoRef": "R004"
     },
     {
@@ -1785,7 +1881,7 @@
       "id": "magneto.A.prop.platformtruck01",
       "asset": "prop.truck.platform",
       "at": {
-        "X": 598.5,
+        "X": 598.0,
         "Y": 159.5,
         "Z": 0.0
       },
