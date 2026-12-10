@@ -26,12 +26,17 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
+import char_garment_lod as gl
+import char_garments as cg
 import char_mh as mh
 import char_rig as cr
 import char_style as cs
 
 # triangle budgets (world_scene.md sec.6: near <= 12k, far <= 1.5k) on the whole mesh, every piece included
-BUDGET = {0: 11900, 1: 4000, 2: 1490}
+# 2026-12-10: lod0 and lod1 rose with the garments as separate meshes: every alternative garment
+# of the nine outfits is in the mesh and drawn masked (the runtime cannot skip a hidden piece),
+# while one worker shows about half of it (build log "visible")
+BUDGET = {0: 13500, 1: 4600, 2: 1490}
 DEFORM = [b for b in cr.BONE_ORDER if b not in ("root", "prop")]
 _BASE = {}
 _LOD = {}
@@ -203,7 +208,19 @@ def _regions(sk, J, V, W, eye_mask):
             # sclera ("eyes") and a dark iris disc facing forward (hair colour: brown to black)
             ec = eye_c["l" if x > 0 else "r"]
             d = Vector(p) - ec
-            r = R["hair"] if d.length > 1e-6 and (-d.y / d.length) > math.cos(math.radians(24)) else R["eyes"]
+            # 2026-12-10: a pupil (boots: near black) in the iris, and a catchlight (apron: light
+            # canvas) up and to the side, the window's reflection (QA: "pale empty eyes")
+            cosv = (-d.y / d.length) if d.length > 1e-6 else 0.0
+            dn = d / max(d.length, 1e-9)
+            spot = Vector((0.28, -0.90, 0.33)).normalized()     # the same window in both eyes
+            if cosv > math.cos(math.radians(9)):
+                r = R["boots"]
+            elif dn.dot(spot) > math.cos(math.radians(7)):
+                r = R["apron"]
+            elif cosv > math.cos(math.radians(24)):
+                r = R["hair"]
+            else:
+                r = R["eyes"]
         elif b in ("head", "neck") and hf[i] > HAIR_DEEP * H / 1.7:
             r = R["hair"]
         elif b in ("head", "neck") and z < J["neck"].z + 0.018 * H / 1.7:
@@ -233,8 +250,9 @@ def _regions(sk, J, V, W, eye_mask):
     return reg
 
 
-def _clothe(sk, J, V, faces, reg, nb):
-    """Clothing volume and folds; boots from smoothed feet."""
+def _clothe(sk, J, V, faces, reg, nb, cloth=False):
+    """Boots from smoothed feet; with cloth=True also the old painted-on clothing volume and folds
+    (before 2026-12-10; kept for comparison renders only)."""
     H = sk.H
     R = cr.R
     V = V.copy()
@@ -279,6 +297,13 @@ def _clothe(sk, J, V, faces, reg, nb):
     for _ in range(10):
         avg = np.array([V[n].mean(axis=0) if len(n) else V[i] for i, n in enumerate(nb)])
         V[boot] = 0.5 * V[boot] + 0.5 * avg[boot]
+    if not cloth:
+        # garments are their own meshes now (char_garments.py): the body keeps its bare shape,
+        # boots and flat soles only
+        low = boot & (V[:, 2] < 0.012 * s0)
+        V[low, 2] = np.maximum(0.0, V[low, 2] - 0.004 * s0)
+        V[:, 2] = np.maximum(V[:, 2], 0.0)
+        return V
     # cloth bridges anatomy (nipples, navel, collar bones, kneecaps): relax the cloth regions
     cloth = np.isin(reg, [R["torso_upper"], R["sleeve_upper"], R["trousers"]])
     for _ in range(6):
@@ -357,7 +382,8 @@ def _base(sk):
     lu = sorted({i for f in lash_f for i in f})
     lr = {g: k for k, g in enumerate(lu)}
     lash = dict(V=Vc[lu], F=[tuple(lr[i] for i in f) for f in lash_f])
-    _BASE[bid] = dict(V=Vd, W=W, reg=reg, bf=bf, ef=ef, J=J, lash=lash)
+    T = np.array([(f[0], f[k], f[k + 1]) for f in bf for k in range(1, len(f) - 1)], dtype=np.int64)
+    _BASE[bid] = dict(V=Vd, W=W, reg=reg, bf=bf, ef=ef, J=J, lash=lash, T=T)
     return _BASE[bid]
 
 
@@ -463,8 +489,9 @@ def _pieces(sk, lod, Vbody, Fbody, head, Wbody=None):
     proc = cr.Body(sk, lod).arrays()
     P = proc["PIECE"]
     body_v = np.where(P == cr.PC["body"])[0]
-    drop = {cr.PC["body"], cr.PC["face_detail"]}
-    keepf = np.array([not any(P[i] in drop for i in f) for f in proc["F"]])
+    # headwear and moustache only: the clothing is char_garments.py's since 2026-12-10
+    keep = {cr.PC[k] for k in cr.HEAD_PIECES + ["moustache"]}
+    keepf = np.array([all(P[i] in keep for i in f) for f in proc["F"]])
     Fp = proc["F"][keepf]
     pv = np.unique(Fp)
     bvh = BVHTree.FromPolygons([tuple(v) for v in Vbody], [tuple(int(i) for i in f) for f in Fbody])
@@ -510,6 +537,12 @@ def _pieces(sk, lod, Vbody, Fbody, head, Wbody=None):
             clear = 0.002 if P[i] == cr.PC["moustache"] else 0.0085
             if h < clear:
                 newV[i] = np.array(Vector(newV[i]) + n * (clear - h))
+            elif (proc["REG"][i] == cr.R["cap_band"] and P[i] in (cr.PC["cap_flat"], cr.PC["cap_flat_low"],
+                                                                   cr.PC["cap_flat_back"], cr.PC["cap_knit"])
+                  and h < 0.06):
+                # the band sits on the head all round (2026-12-10: the pushed-back cap stood off the
+                # forehead and showed a black wedge into the crown)
+                newV[i] = np.array(q + n * clear)
             continue
         near = kd.find_n(Vector(proc["V"][i]), 8)
         w = np.array([1.0 / (d + 0.004) ** 2 for _, _, d in near])
@@ -904,35 +937,142 @@ def _wear(sk, J, arr):
     R = cr.R
     V, REG, PCS = arr["V"], arr["REG"], arr["PIECE"]
     x, y, z = V[:, 0], V[:, 1], V[:, 2]
-    nz = 0.5 + 0.25 * np.sin(x * 61.0 + z * 23.0) * np.sin(y * 47.0 - z * 31.0) + 0.25 * np.sin(z * 89.0 + x * 37.0)
+    # 2026-12-10: the runtime now draws the wear (region colour x wear) and the old noise
+    # (wavelengths 7 to 13 cm) read as speckled, blotchy grime in close-up (frontend review): the
+    # noise is now broad (wavelengths 25 to 45 cm) and weak, and the grime sits in the few places
+    # that soil: the apron front, cuffs, knees, hems; shirts carry only a faint trace
+    nz = 0.5 + 0.25 * np.sin(x * 17.0 + z * 6.0) * np.sin(y * 13.0 - z * 9.0) + 0.25 * np.sin(z * 23.0 + x * 11.0)
     w = np.ones(len(V))
     ap = REG == R["apron"]
     lowfront = np.clip((0.56 * H - z) / (0.20 * H), 0.0, 1.0) * np.exp(-(x / (0.11 * s)) ** 2)
     hip = np.exp(-((z - 0.52 * H) / (0.05 * H)) ** 2) * np.clip((np.abs(x) - 0.04 * s) / (0.06 * s), 0, 1)
-    w[ap] -= (0.22 * lowfront + 0.20 * hip + 0.10 * nz)[ap]
-    sl = np.isin(REG, [R["sleeve_upper"], R["forearm_lower"], R["torso_upper"]]) & (PCS != cr.PC["jacket_hem"])
+    w[ap] -= (0.20 * lowfront + 0.16 * hip + 0.05 * nz)[ap]
+    shirts = np.isin(PCS, [cr.PC["shirt_long"], cr.PC["shirt_rolled"]])
+    sl = np.isin(REG, [R["sleeve_upper"], R["torso_upper"]]) & (shirts | (PCS == cr.PC["jacket"]))
     for sd in "lr":
         dw = np.linalg.norm(V - np.array(J["%s-hand" % sd]), axis=1)
         de = np.linalg.norm(V - np.array(J["%s-elbow" % sd]), axis=1)
-        cuff = np.exp(-(dw / (0.09 * s)) ** 2) * 0.26 + np.exp(-(de / (0.07 * s)) ** 2) * 0.10
+        cuff = np.exp(-(dw / (0.08 * s)) ** 2) * 0.16 + np.exp(-(de / (0.06 * s)) ** 2) * 0.07
         w[sl] -= cuff[sl]
-    cf = PCS == cr.PC["cuff_roll"]
-    w[cf] -= 0.18 + 0.08 * nz[cf]
-    belly = (REG == R["torso_upper"]) & (y < 0) & (PCS == cr.PC["body"])
-    w[belly] -= (0.12 * np.exp(-((z - 0.58 * H) / (0.05 * H)) ** 2) * (0.6 + 0.4 * nz))[belly]
+    belly = (REG == R["torso_upper"]) & (y < 0) & shirts
+    w[belly] -= (0.04 * np.exp(-((z - 0.58 * H) / (0.05 * H)) ** 2))[belly]
     tr = np.isin(REG, [R["trousers"], R["overall_bib"]])
     for sd in "lr":
         dk = np.linalg.norm(V - np.array(J["%s-knee" % sd]), axis=1)
         w[tr] -= (0.14 * np.exp(-(dk / (0.07 * s)) ** 2))[tr]
     w[tr] -= (0.12 * np.clip((0.12 * H - z) / (0.08 * H), 0, 1))[tr]
     hands = REG == R["skin_hands"]
-    w[hands] -= 0.12 + 0.08 * nz[hands]
+    w[hands] -= 0.08 + 0.04 * nz[hands]
     cap = REG == R["cap"]
-    w[cap] -= (0.10 * nz)[cap]
-    return np.clip(w, 0.55, 1.0)
+    w[cap] -= (0.05 * nz)[cap]
+    return np.clip(w, 0.60, 1.0)
 
 
 EXTRA_RESERVE = {0: 1100, 1: 640, 2: 90}   # hair shell, brows, lashes, soles (see the build log)
+
+
+def _skin(sk, b, L, lod, target):
+    """The bare body that stays visible, clipped along smooth fields and decimated as one mesh;
+    the forearm skin below a rolled sleeve is a part of the shirt_rolled piece (shown with it),
+    split from the hand along one decimated edge, so there is no crack and no overlap."""
+    T = b["T"]
+    if lod < 2:
+        T = np.concatenate([T, np.array([(f[0], f[k], f[k + 1]) for f in b["ef"] for k in range(1, len(f) - 1)])])
+    f = gl.skin_field(b["V"], b["W"], L)
+    P, Fp, A = cg.clip(b["V"], T, f, {"W": b["W"], "reg": np.asarray(b["reg"], dtype=np.int64)})
+    Wd = A["W"] / np.maximum(A["W"].sum(axis=1, keepdims=True), 1e-12)
+    freg = gl.face_label(Fp, A["reg"])
+    # the clipped skin is separate pieces (head and neck, two forearms with hands, two feet):
+    # each is decimated to its own share, the head half of it (a uniform collapse left the dense
+    # MakeHuman hands most of the triangles and the face a few big ones; the hair shell's clip
+    # line then ran down the forehead to the nose, 2026-12-10 dev sheet)
+    comp = cg.components(Fp, len(P))
+    fc = comp[Fp[:, 0]]
+    H = sk.H
+    share = {"head": 0.52, "arm": 0.17, "foot": 0.07}
+    Vs, Ts, Rs, Ws, off = [], [], [], [], 0
+    for c in np.unique(fc):
+        sel = fc == c
+        if sel.sum() < 8:
+            continue
+        zc = P[np.unique(Fp[sel])][:, 2].mean()
+        kind = "head" if zc > 0.80 * H else ("foot" if zc < 0.25 * H else "arm")
+        if kind != "head" and sel.sum() < 200:
+            continue
+        Fc = Fp[sel]
+        used = np.unique(Fc)
+        remap = -np.ones(len(P), dtype=np.int64)
+        remap[used] = np.arange(len(used))
+        v, t, r, w = gl.decimate(P[used], remap[Fc], Wd[used], freg[sel], int(target * share[kind]))
+        Vs.append(v)
+        Ts.append(t + off)
+        Rs.append(r)
+        Ws.append(w)
+        off += len(v)
+    V, tris, treg, Wf = np.concatenate(Vs), np.concatenate(Ts), np.concatenate(Rs), np.concatenate(Ws)
+    N0 = cr.vertex_normals(V, tris)
+    # forearm (to FOREARM_SPLIT of elbow->wrist) -> shirt_rolled, region forearm_lower; beyond: hand
+    tpc = np.full(len(tris), cr.PC["body"], dtype=np.int64)
+    C = V[tris].mean(axis=1)
+    Wc = Wf[tris].mean(axis=1)
+    for sd, S in (("l", "L"), ("r", "R")):
+        af = cg.arm_weight(Wc, S, fore_only=True)
+        u = cg.forearm_u(C, L, sd)
+        fore = af > 0.5
+        tpc[fore & (u < gl.FOREARM_SPLIT)] = cr.PC["shirt_rolled"]
+        treg[fore & (u < gl.FOREARM_SPLIT)] = cr.R["forearm_lower"]
+        treg[fore & (u >= gl.FOREARM_SPLIT) & (treg == cr.R["forearm_lower"])] = cr.R["skin_hands"]
+    # a skin triangle with a cloth region (under the collar, the trouser shin) keeps its colour:
+    # it is hidden by the garment over it
+    Vs, Fs, Ws, lab = gl.split_labels(V, tris, treg * 64 + tpc, Wf)
+    Ns = N0[gl.split_labels.src]
+    # the skin that runs on under a collar or a rolled cuff (the overlap that closes the opening)
+    # sinks 5 mm, so the low-ease cloth at the opening stays outside it in every pose
+    s = sk.H / 1.7
+    under = np.clip(cg.neck_field(Vs, L) / (0.008 * s), 0.0, 1.0) * (Vs[:, 2] > L["neck"][2] - 0.10 * s) \
+        * (Vs[:, 2] < L["neck"][2] + 0.040 * s)
+    for sd, S_ in (("l", "L"), ("r", "R")):
+        af = np.clip(cg.arm_weight(Ws, S_, fore_only=True), 0.0, 1.0)
+        u = cg.forearm_u(Vs, L, sd)
+        under = np.maximum(under, af * np.clip((0.34 - u) / 0.04, 0.0, 1.0))
+    Vs = Vs - Ns * (0.005 * s * under)[:, None]
+    return Vs, Ns, Fs, Ws, lab // 64, lab % 64
+
+
+def _ao_pieces(arr, rays):
+    """AO per piece against the bare body and that piece only: the alternative garments of a
+    worker are never worn together, so they must not shade each other."""
+    V, N, F, P = arr["V"], arr["N"], arr["F"], arr["PIECE"]
+    ao = np.ones(len(V))
+    fp = P[F[:, 0]]
+    body_f = F[fp == cr.PC["body"]]
+    for p in np.unique(P):
+        sel = F[fp == p]
+        Fu = sel if p == cr.PC["body"] else np.concatenate([body_f, sel])
+        vids = np.unique(sel)
+        a = _ao_at(V, N, Fu, vids, rays)
+        ao[vids] = a
+    return ao
+
+
+def _ao_at(V, N, F, vids, rays, dist=0.22):
+    bvh = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(int(i) for i in f) for f in F])
+    rng = np.random.default_rng(7)
+    dirs = rng.normal(size=(rays, 3))
+    dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
+    out = np.ones(len(vids))
+    for k, i in enumerate(vids):
+        nv = Vector(N[i])
+        o = Vector(V[i]) + nv * 0.003
+        hit = 0
+        for d in dirs:
+            dv = Vector(d)
+            if dv.dot(nv) < 0:
+                dv = -dv
+            if bvh.ray_cast(o, dv, dist)[0] is not None:
+                hit += 1
+        out[k] = 1.0 - hit / rays
+    return out
 
 
 def body_arrays(sk, lod):
@@ -953,15 +1093,28 @@ def body_arrays(sk, lod):
     head = dict(lo=b["V"][hm].min(axis=0), hi=b["V"][hm].max(axis=0), mouth=b["J"]["mouth"], eye_z=eye_z,
                 crown_depth=b["V"][hm][:, 2].max() - eye_z)
     pcs = _pieces(sk, lod, tmp_V, np.array(tris), head, Wbody=b["W"])
-    band_tris = {0: 2 * (20 + 24 + 2 * 14), 1: 2 * (12 + 16 + 2 * 8), 2: 2 * (8 + 12)}[lod]
-    target = BUDGET[lod] - len(pcs["F"]) - band_tris - EXTRA_RESERVE[lod]   # every piece counts: hidden ones are still drawn (masked)
-    V, N, tris, treg, Wf = _decimated(sk, lod, target)
-    V, N, F, Wf, REG = _split(V, N, tris, treg, Wf)
+    # garments: each its own mesh (char_garments.py, char_garment_lod.py)
+    G = cg.build(sk, b, cg.working_poses(sk))
+    L = cg.landmarks(sk, b)
+    garments = []
+    for gid in cg.GARMENTS:
+        if gid == "braces":
+            g = gl.braces(G, b, L, lod)
+        else:
+            g = gl.garment_lod(gid, G[gid], lod, L, cg.BUDGET[gid][lod])
+            g.pop("surface_tris", None)
+            if gid.startswith("apron"):
+                g = gl.merge([g, gl.apron_straps(gid, G, G[gid], b, L, lod)])
+        garments.append(g)
+        print("garment %s lod%d %s: %d triangles" % (sk.bt["id"], lod, gid, len(g["F"])))
+    gtris = sum(len(g["F"]) for g in garments)
+    # every piece counts: hidden ones are still drawn (masked)
+    target = BUDGET[lod] - len(pcs["F"]) - gtris - EXTRA_RESERVE[lod]
+    V, N, F, Wf, REG, PCE = _skin(sk, b, L, lod, target)
+    print("skin %s lod%d: %d triangles (target %d; headwear %d, garments %d)"
+          % (sk.bt["id"], lod, len(F), target, len(pcs["F"]), gtris))
     Jb, Wb = _top4(Wf)
-    parts = [dict(V=V, F=F, N=N, J=Jb, W=Wb, REG=REG, PIECE=np.full(len(V), cr.PC["body"], dtype=np.int64),
-                  LAYER=np.zeros(len(V), dtype=np.int64))]
-    for bd in _bands(sk, b["J"], V, F, Jb, Wb, lod):
-        parts.append(dict(bd, LAYER=np.ones(len(bd["V"]), dtype=np.int64)))
+    parts = [dict(V=V, F=F, N=N, J=Jb, W=Wb, REG=REG, PIECE=PCE, LAYER=np.zeros(len(V), dtype=np.int64))]
     hs = _hair_shell(sk, b["J"], V, N, F, Wf, REG)
     if hs is not None:
         parts.append(hs)
@@ -971,16 +1124,20 @@ def body_arrays(sk, lod):
         parts.append(_lashes(sk, b))
         parts += _soles(sk, b["J"], V, Wf, REG, lod)
     parts.append(dict(pcs, LAYER=np.full(len(pcs["V"]), 2, dtype=np.int64)))
-    out = {k: [] for k in ("V", "F", "N", "J", "W", "REG", "PIECE", "LAYER")}
-    off = 0
-    for p in parts:
-        for k in out:
-            out[k].append(p[k] + off if k == "F" else p[k])
-        off += len(p["V"])
-    out = {k: np.concatenate(v) for k, v in out.items()}
+    parts += garments
+    out = gl.merge(parts)
     if lod == 2:
         out = cr.far_skin(out)   # the far crowd skins with the first FAR_JOINTS joints only
-    out["AO"] = _ao(out["V"], out["N"], out["F"], rays=12 if lod < 2 else 6)
+    out["AO"] = _ao_pieces(out, rays=12 if lod < 2 else 6)
+    # the whole bare body, never exported: the reference surface of the cloth penetration,
+    # footprint and neighbour checks (check_workers.py), now that the shipped skin has no torso
+    rv, rt, _, rw = gl.decimate(b["V"], b["T"], b["W"], np.zeros(len(b["T"]), dtype=np.int64),
+                                {0: 4000, 1: 2500, 2: 1200}[lod])
+    rj, rww = _top4(rw)
+    ref = dict(V=rv, F=rt, J=rj, W=rww, N=cr.vertex_normals(rv, rt),
+               REG=np.zeros(len(rv), dtype=np.int64), PIECE=np.zeros(len(rv), dtype=np.int64),
+               LAYER=np.zeros(len(rv), dtype=np.int64))
+    out["REF"] = cr.far_skin(ref) if lod == 2 else ref
     out["WEAR"] = _wear(sk, b["J"], out)
     print("body %s lod%d: %d triangles (budget %d)" % (sk.bt["id"], lod, len(out["F"]), BUDGET[lod]))
     _LOD[key] = out

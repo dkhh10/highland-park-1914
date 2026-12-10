@@ -47,10 +47,16 @@ R = {n: i for i, n in enumerate(REGIONS)}
 
 # optional geometry pieces (TEXCOORD_1.y = piece id); the frontend hides a piece by mask
 # (append only: the index is in the shipped meshes and the runtime's piece mask)
-PIECES = ["body", "face_detail", "cuff_roll", "apron_long", "apron_half", "waistcoat",
-          "overall_bib", "jacket_hem", "cap_flat", "cap_knit", "hat_bowler", "moustache",
-          "cap_flat_low", "cap_flat_back", "braces"]
-PC = {n: i for i, n in enumerate(PIECES)}
+# 2026-12-10: garments became their own meshes (char_garments.py); slots 1, 2, 6, 7 changed
+# meaning (face_detail, cuff_roll, overall_bib, jacket_hem -> shirt_rolled, shirt_long, overalls,
+# jacket) and 15 was added, the runtime limit (look texture columns 16-31). Meshes and the
+# variants table are rebuilt together, and the runtime reads the names from the table.
+PIECES = ["body", "shirt_rolled", "shirt_long", "apron_long", "apron_half", "waistcoat",
+          "overalls", "jacket", "cap_flat", "cap_knit", "hat_bowler", "moustache",
+          "cap_flat_low", "cap_flat_back", "braces", "trousers"]
+# names the procedural Body still builds and the MakeHuman build drops (ids past the shipped list)
+LEGACY_PIECES = ["face_detail", "cuff_roll", "overall_bib", "jacket_hem"]
+PC = {n: i for i, n in enumerate(PIECES + LEGACY_PIECES)}
 HEAD_PIECES = ["cap_flat", "cap_knit", "hat_bowler", "cap_flat_low", "cap_flat_back"]
 # trouser waist (fraction of stature): period trousers sat at the natural waist, above the navel,
 # held by braces (R001, R003, R053)
@@ -1007,17 +1013,25 @@ class Body:
         w = {"head": 1.0}
         rot = Matrix.Rotation(math.radians(tilt + 9.0), 3, "X")
         nseg = max(4, self.res["piece"] // 3)
-        inner, outer = [], []
+        # top and underside are separate vertices 2.5 mm apart with a rim (2026-12-10: the shared
+        # vertices of the two windings cancelled their normals and drew a black line under the
+        # cap front, QA heads sheet)
+        th = 0.0015 * H
+        inner, outer, inner_b, outer_b = [], [], [], []
         for k in range(nseg + 1):
             a = math.pi * (0.12 + 0.76 * k / nseg)
             ci, si = math.cos(a), math.sin(a)
             pi_ = c + rot @ vec(R0 * 0.95 * ci, -R0 * 1.06 * si, 0.002 * H)
             po = c + rot @ vec(R0 * 1.05 * ci, -R0 * 1.06 * si - 0.040 * H * si, -0.004 * H - 0.004 * H * si)
+            dn = rot @ vec(0, 0, -th)
             inner.append(geo.vert(pi_, w, R["cap"], piece))
             outer.append(geo.vert(po, w, R["cap"], piece))
+            inner_b.append(geo.vert(pi_ + dn, w, R["cap_band"], piece))
+            outer_b.append(geo.vert(po + dn, w, R["cap_band"], piece))
         for k in range(nseg):
             geo.quad(inner[k], outer[k], outer[k + 1], inner[k + 1])
-            geo.quad(inner[k], inner[k + 1], outer[k + 1], outer[k])
+            geo.quad(inner_b[k], inner_b[k + 1], outer_b[k + 1], outer_b[k])
+            geo.quad(outer[k], outer_b[k], outer_b[k + 1], outer[k + 1])
 
     def cap_knit(self):
         """Knitted cap (R001 foreground): a tall soft dome with a turned-up band."""
@@ -1259,13 +1273,29 @@ def posture_profile(name, sk):
 STAGGER_CLIPS = ("wait.", "fasten.", "place.small_part", "inspect.", "work.", "push.")
 
 
+# Whole-line turn of the at-line clips by line height (degrees about the vertical, + = towards his
+# left): every man of the 22 in State A line stands turned the same way, in echelon, so his
+# shoulders take less of the line than square on (an ellipse of half-axes a, b turned by t takes
+# 2/sqrt(cos^2 t/a^2 + sin^2 t/b^2) along the line: 0.46 m square, 0.37 m at 30 deg for a 0.23,
+# b 0.13). The hands keep their targets (IK). Chosen by measurement (check_workers --neighbours).
+# Measured 2026-12-10 (b3 beside b4, lod2, State A 22 in, with the D015 depth stagger; pairs of 144
+# interpenetrating): 0 deg 91, +28 deg 90, -28 deg 79, -35 deg 87; shipped (-28 with the two
+# square clips below) 73, hands within 3.4 mm of every contact. - = towards his right, i.e.
+# downstream, as the men in R001 stand. The place.small_part clips stay square: turned, the right
+# hand missed the parts trough by 0.10 m and the magnet board behind him by 0.06 m.
+LINE_TURN = {"h27": float(os.environ.get("LINE_TURN_H27", "-28"))}
+LINE_TURN_SQUARE = ("place.small_part",)
+
+
 def apply_variant(spec, sk, clip):
     """Habitual head set and hip of the body's posture variant (work and wait clips only; the
     stance foot is set by the clips themselves through char_clips work_feet)."""
     if clip.posture is None:
         return spec
-    v = variant_of(sk)
+    v = dict(variant_of(sk))
     s = dict(spec)
+    if clip is not None and clip.name.startswith(STAGGER_CLIPS) and not clip.name.startswith(LINE_TURN_SQUARE):
+        v["turn"] = v["turn"] + LINE_TURN.get(clip.name.rsplit(".", 1)[-1], 0.0)
     if (v["back"] or v["turn"]) and clip is not None and clip.name.startswith(STAGGER_CLIPS):
         Rt = Matrix.Rotation(math.radians(v["turn"]), 3, "Z")
         ft = {}

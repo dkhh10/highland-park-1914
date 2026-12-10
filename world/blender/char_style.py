@@ -15,12 +15,17 @@ of the period and are marked as such in the manifest.
 REGIONS_N = 16
 
 SKIN = [  # estimate: range for a largely European-born workforce; darkest tones rare
-    ("#e6b899", 3), ("#d8a582", 4), ("#c88f6c", 4), ("#b47c5a", 3), ("#8f5c3e", 1.2), ("#603d29", 0.6)]
+    # 2026-12-10: redder and darker (frontend measurement: under the photo1914 orthochromatic
+    # weights 0.06 R + 0.42 G + 0.52 B the lightest skin printed at 0.41, as grey as the light
+    # shirts; orthochromatic plates darken skin). Now 0.33 at most, shirts 0.50 to 0.54.
+    ("#dea688", 3), ("#d29a7c", 4), ("#c48a6c", 4), ("#ae7556", 3), ("#8a5639", 1.2), ("#5e3a26", 0.6)]
 HAIR = [("#1b1512", 4), ("#2d211a", 4), ("#46321f", 3), ("#6a4e34", 1.5), ("#8b857c", 1.2)]
 # Albedo: no cloth above about 0.5 linear luminance (the runtime clamps at the library whitewash,
 # about 0.57; QA round 05: "white shirts blow out to pure white"); worn and washed cotton of a
 # machine shop, not new linen. Grime on top comes per vertex (COLOR_0.a, char_mh_build._wear).
-SHIRT_LIGHT = [("#bab6ab", 4), ("#b0ada4", 3), ("#a3a9ad", 2), ("#b2aa96", 2)]   # white, off-white, chambray, unbleached
+# 2026-12-10: brighter and slightly blue-grey, 0.50 to 0.54 under the orthochromatic weights (the
+# photo1914 clamp ceiling is 0.552), so a shirt no longer prints as grey as skin
+SHIRT_LIGHT = [("#bcc0c4", 4), ("#b8bcc2", 3), ("#b4b9be", 2), ("#c2c3bf", 2)]   # white, off-white, chambray, unbleached
 SHIRT_STRIPE = [("#6f757c", 2), ("#62686f", 1)]                                 # pinstripe reads mid-dark at distance (R001)
 TROUSERS = [("#2e2c29", 4), ("#3b3631", 3), ("#2a2e35", 2), ("#45403a", 1)]
 DENIM = [("#2b3441", 3), ("#38404c", 2), ("#252a30", 1)]
@@ -34,24 +39,28 @@ BOOTS = "#1f1813"
 EYES = "#857869"   # sclera in the shade of the brow (the iris is the hair colour, char_mh_build)
 
 OUTFITS = [
-    # id, weight, pieces, region colour sources, rolled sleeves
-    dict(id="shirt_apron", weight=0.30, pieces=["apron_long", "cuff_roll"], shirt="light", rolled=True,
+    # id, weight, pieces (each garment its own mesh, char_garments.py, 2026-12-10), region colour
+    # sources, rolled sleeves (rolled == the outfit wears shirt_rolled, whose forearms are skin)
+    dict(id="shirt_apron", weight=0.30, pieces=["shirt_rolled", "trousers", "apron_long"], shirt="light", rolled=True,
          note="R003: light collarless shirt, sleeves rolled, long canvas apron, dark trousers"),
-    dict(id="waistcoat_apron", weight=0.16, pieces=["waistcoat", "apron_half"], shirt="light", rolled=False,
+    dict(id="waistcoat_apron", weight=0.16, pieces=["shirt_long", "trousers", "waistcoat", "apron_half"],
+         shirt="light", rolled=False,
          note="R001 centre: dark waistcoat over a light long-sleeved shirt, waist apron"),
-    dict(id="stripe_bib_apron", weight=0.16, pieces=["apron_long"], shirt="stripe", rolled=False,
-         note="R001 foreground: striped shirt, white bib apron"),
-    dict(id="overalls", weight=0.10, pieces=["overall_bib", "cuff_roll"], shirt="light", rolled=True,
+    dict(id="stripe_bib_apron", weight=0.16, pieces=["shirt_long", "trousers", "apron_long"], shirt="stripe",
+         rolled=False, note="R001 foreground: striped shirt, white bib apron"),
+    dict(id="overalls", weight=0.10, pieces=["shirt_rolled", "overalls"], shirt="light", rolled=True,
          note="R053: bib overalls over a light shirt"),
-    dict(id="jacket", weight=0.18, pieces=["jacket_hem"], shirt="jacket", rolled=False,
+    dict(id="jacket", weight=0.18, pieces=["jacket", "trousers"], shirt="jacket", rolled=False,
          note="R001 left and far right, R108 every man: dark work jacket"),
-    dict(id="jacket_apron", weight=0.10, pieces=["jacket_hem", "apron_half"], shirt="jacket", rolled=False,
+    dict(id="jacket_apron", weight=0.10, pieces=["jacket", "trousers", "apron_half"], shirt="jacket", rolled=False,
          note="R108, R001 background: dark jacket with a waist apron over it"),
-    dict(id="stripe_rolled", weight=0.08, pieces=["apron_half", "cuff_roll"], shirt="stripe", rolled=True,
-         note="R001 foreground: striped shirt, sleeves turned back, waist apron"),
-    dict(id="waistcoat_rolled", weight=0.16, pieces=["waistcoat", "cuff_roll"], shirt="light", rolled=True,
-         note="R001/R053: shirt and waistcoat, sleeves rolled, no apron"),
-    dict(id="shirt_braces", weight=0.12, pieces=["braces", "cuff_roll"], shirt="light", rolled=True,
+    # bib apron since 2026-12-10 (was a waist apron): the waist apron is now one mesh worn over
+    # a waistcoat or a jacket, and it would stand 4 cm off a bare shirt
+    dict(id="stripe_rolled", weight=0.08, pieces=["shirt_rolled", "trousers", "apron_long"], shirt="stripe",
+         rolled=True, note="R001 foreground: striped shirt, sleeves turned back, bib apron"),
+    dict(id="waistcoat_rolled", weight=0.16, pieces=["shirt_rolled", "trousers", "waistcoat"], shirt="light",
+         rolled=True, note="R001/R053: shirt and waistcoat, sleeves rolled, no apron"),
+    dict(id="shirt_braces", weight=0.12, pieces=["shirt_rolled", "trousers", "braces"], shirt="light", rolled=True,
          note="shirt sleeves rolled, high-waisted trousers held by braces, no apron or waistcoat (estimate: "
               "the period norm for men in shirt sleeves; braces are not distinct in R001/R003 at their scale)"),
 ]
