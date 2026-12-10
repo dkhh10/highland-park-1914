@@ -5,7 +5,7 @@
 // pixel with a reference taken once the load is complete: the field is uniform and the photo pass
 // is deterministic without grain, so any drawn object shows as a large difference.
 //
-//   npx tsx ui/checks/warm_hidden.ts [--skip-build] [--renderer webgl2] [--samples 40] [--out <dir>]
+//   npx tsx tools/fe_checks/warm_hidden.ts [--skip-build] [--renderer webgl2] [--samples 40] [--out <dir>]
 //
 // Prints JSON; exit 1 when a sample taken during warm-up frames differs, or when no warm-up frame
 // happened while sampling (the check would prove nothing).

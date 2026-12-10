@@ -4,7 +4,7 @@
 // far (far crowd, instanced prop at the prop joint). Each frame reads sceneInfo().carried, whose
 // `drawn` counts the unit on the stock / line / rack plus in the hand as the crowd drew it.
 //
-//   npx tsx ui/checks/carry_edges.ts [--skip-build] [--renderer webgl2] [--seconds 70] [--episodes 2] [--states A,B] [--cameras near,far]
+//   npx tsx tools/fe_checks/carry_edges.ts [--skip-build] [--renderer webgl2] [--seconds 70] [--episodes 2] [--states A,B] [--cameras near,far]
 //
 // Prints JSON; exit 1 when a frame draws a carried unit zero or two times, or when a case saw no
 // pick or no place (it would prove nothing).

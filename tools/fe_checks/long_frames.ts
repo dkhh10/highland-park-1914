@@ -6,7 +6,7 @@
 // pipelines and node builds created during the tour (object and material), and with --trace the
 // main-thread and GPU-process events and garbage collections overlapping each long frame.
 //
-//   npx tsx ui/checks/long_frames.ts [--skip-build] [--renderer webgl2] [--tier medium]
+//   npx tsx tools/fe_checks/long_frames.ts [--skip-build] [--renderer webgl2] [--tier medium]
 //        [--seconds 30] [--speed 60] [--long 50] [--trace] [--viewport 2560x1440] [--json f] [--streaming] [--prior]
 //
 // The machine's load average is recorded at start and end: numbers taken under load are

@@ -7,7 +7,7 @@
 //   station  a click on the station's KPI heat bar selects his station, and the inspector shows it.
 // Renders from above, from the south side and from the north side, heatmap on, go to --out.
 //
-//   npx tsx ui/checks/sides.ts [--skip-build] [--renderer webgl2] [--out renders/dev/fe/pass_defects/sides]
+//   npx tsx tools/fe_checks/sides.ts [--skip-build] [--renderer webgl2] [--out renders/dev/fe/pass_defects/sides]
 //
 // Prints JSON; exit 1 on a runtime failure (facing, side, pick, station). Stock-side findings are
 // layout facts for the layout owner and do not fail the run.
