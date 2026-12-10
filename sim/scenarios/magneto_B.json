@@ -6,7 +6,7 @@
   "notes": [
     "State B (D001): chain-driven high line at 44 in/min, 14 men, 8-hour day (between about 1 March and 8 May 1914).",
     "Station structure (D007 a): 14 stations of one man each, grouping the 26 reconstructed operations (op01-op24, op28, op29; lock-wire and gauge dropped, D009) as in magneto.B.stations.grouping_14; station times magneto.B.st01..st14 (bottom-up estimates with geared hand drivers; one-sided working is the scored baseline (D010 b; D009 d withdrawn): all 14 men on side 1 (magneto.B.stations.side_14), every re-presentation of the far half charged, tool pick-up and return walk included; regrouped and revised 2026-12-09, D009 and D010). Both-sides working with a side per station is only the declared sensitivity magneto_B.both_sides (sim/params/sensitivity/magneto_B_bothsides.json). The sim does not place men by side; side_14 is for the 3D view. The aggregate entry magneto.B.op_all is not simulated.",
-    "Chain behaviour: a flywheel is placed on the chain at every pitch (magneto.B.work.pitch) while the stock at the head of the line has one. Each man works in a zone of magneto.B.station.zone_length; the zones follow each other from magneto.B.line.entry_length on, in station order. A man starts a flywheel when it enters his zone and he is free.",
+    "Chain behaviour: a flywheel is placed on the chain at every pitch (magneto.B.work.pitch) while the stock at the head of the line has one. Each man works in a zone of magneto.B.station.zone_length; zone k (station order, k from 0) starts at magneto.B.line.entry_length + k x magneto.B.station.zone_pitch (D018: the 14 zones spread evenly over the working length of the line, with free chain between zones). A man starts a flywheel when it enters his zone and he is free.",
     "Unfinished work (D007 c): the man follows the flywheel for up to one pitch past his zone (op.follow event); if it is still unfinished there, the chain stops until he is done (op.incomplete with policy line_stop). The alternative (pass-on to a repair position) is not used here.",
     "A second man in the same zone would halve the station time (magneto.B.station.max_effective_men = 2); relevant only for what-if changes. Reading that limit as 'one man per side' applies only to the both-sides sensitivity; in the one-sided baseline all men work from side 1.",
     "Supply is modelled as ample (no source says the line waited for parts): flywheels come from a finite stock at the head of the line, refilled faster than any input of the line allows it to be used (see the notes of the flywheel_supply parameters), so check 3 can still cut it. Magnets, bolts, washers, supports, clamps and screws are not modelled as separate stocks: their bins along the line (200 sets per compartment, estimate) are assumed never to run empty within a shift.",
@@ -56,6 +56,9 @@
         },
         "length": {
           "param": "magneto.B.station.zone_length"
+        },
+        "pitch": {
+          "param": "magneto.B.station.zone_pitch"
         }
       },
       "incompletePolicy": {
