@@ -668,3 +668,33 @@ Format: id, date, decision, options considered, evidence, who decided.
    worse than the shipped build under the same check code.
 8. **Test timeout 60 s** project-wide: simulation-heavy tests exceeded the 5 s
    default only under bake load (twice on this date). A hang still fails.
+
+## D025 (2026-12-10): D023 follow-ups, R001's lens, and what bounded the hall
+
+1. **Four rules ruled on by the historian** (`docs/research/flywheel_diameter_followups.md`).
+   (a) State A station spacing 22 to 21.2 in, by the D015 rule (1.4 minimum pitches).
+   This corrects D022 item 1: the head-to-head reading in R001 cannot be the basis,
+   because its inches came from a camera scaled on a 16 in rim; without the wheel the
+   same heads give 17.5 to 26 in over the plausible lens range. Estimate, low, range
+   18 to 42 in. (b) Rim thickness 1.75 to 1.06 in from the T-701-C section (finish
+   1.057 / 1.067); the photo ratio (1.71 in) is rejected because the 1913 weight of
+   35 lb leaves no room for it. Geometry only. (c) Bin capacity 200 to 150 sets, by
+   volume scaling of a compartment that was sized from the wheel. (d) Return walk
+   unchanged: its "16 in" is a side-step length, not the wheel.
+   Scores before and after, as measured: check 1 82.4 and 82.4 (neutral pace 60.35
+   and 60.35), check 3 99.7, check 7 100, leakage 0 hits. No effect; nothing adjusted.
+2. **R001's focal length is not determined** once the wheel outline is dropped. It is
+   held at hfov 40.5 as a working value (family 35 to 57 tabled). Rigid features fit
+   at 1.92 px rms. Any dimension read off R001 in inches is lens-dependent and must
+   say so. R002 and R003 cannot be re-solved from their plates (too few rigid
+   features); their mismatches are of content and of distance (R003: 15 ft against
+   19 ft, undecidable) and stay as recorded.
+3. **The hall had no outdoor end views.** By the February 1914 plan the shop was
+   bounded by other buildings and craneways; no plate shows an end wall; the plates
+   show a dense overhead. The model's lit end-wall windows are unsourced and are to
+   be replaced by what the plan gives; the overhead past X 655 is to be filled from
+   `docs/research/far_hall_evidence.md`. Sawtooth glazing facing plant east rests on
+   photographs only (low to medium).
+4. Open, not changed: finished rack capacity 40 was computed with the 1.75 in rim
+   (about 45 at 1.06 in); the 48 in bay as "3 flywheels"; floor flanges south of the
+   State A line in R001; a pale panel south of the axis in R004 against D020.
