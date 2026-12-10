@@ -25,7 +25,7 @@ import { PostPass } from "./photo1914";
 import { MATCHED_CAMERAS } from "./cameras";
 import { printMediumFor, sceneLinearForDisplay } from "./photo1914.constants";
 import { Lighting, LIGHTMAP_META, pendingTextures } from "./lit/lit";
-import { CLAMPED_ALBEDO } from "./crowd";
+import { CLAMPED_ALBEDO, OWN_VARIANT } from "./crowd";
 import { Crowd, CLIPS, ANIM_MAP, type CrowdWorker } from "./crowd";
 import { lineKeyFor } from "./workerAnim";
 import { prof } from "./perf";
@@ -35,6 +35,8 @@ import staggerRaw from "../layout/crowd_stagger.json";
 
 /** D015 per-station posture variants (crowd builder, world/layout/crowd_stagger.json). */
 const STAGGER = staggerRaw as unknown as { lines: Record<string, { pattern: string[] }> };
+/** States whose men do not take the station stagger pattern (each body plays its own posture variant). */
+const STAGGER_OFF_STATES: string[] = ["A"];
 /** Least distance along the line between two men who follow units (coordinator request; shoulder width about 0.5 m). */
 export const FOLLOW_GAP_M = 0.55;
 
@@ -1172,9 +1174,11 @@ export class World {
         this.contact.push(tmpM);
         // The asset faces +Z; the capsule's forward is -Z.
         // D015 stagger: the variant of his station index on the line (crowd_stagger.json); else the hash rule.
-        const pat = STAGGER.lines[pos.t.id]?.pattern;
+        // Not in State A (coordinator ruling 2026-12-10: on the 22 in pitch the pattern doubled the
+        // neighbour collisions, 91 pairs against 35): there every man plays his body's own variant.
+        const pat = STAGGER_OFF_STATES.includes(this.dressState) ? undefined : STAGGER.lines[pos.t.id]?.pattern;
         const si = this.stationIndexOf(pos.station.id);
-        const variant = pat && pat.length && si >= 0 ? pat[si % pat.length] : undefined;
+        const variant = pat && pat.length && si >= 0 ? pat[si % pat.length] : STAGGER_OFF_STATES.includes(this.dressState) ? OWN_VARIANT : undefined;
         list.push({ w: { id: w.id, state: w.state, op: w.op, transport: pos.t.id }, pos: [pos.p[0], 0, pos.p[2]], yaw: pos.yaw + Math.PI, flow: pos.flow, variant });
       }
       // Background men (D014): placed by the layer file, never linked to the sim; far crowd only.
