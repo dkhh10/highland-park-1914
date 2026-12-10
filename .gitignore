@@ -15,6 +15,9 @@ assets/**/src/
 assets/char/vat/*.vat.bin
 # Scratch scorer output (npm run score without --round)
 scorer/out/
+# Intermediate files of the Blender generators (textures, bake fragments, linear renders): outside
+# the trees the leakage scan reads (D017 item 5)
+build/
 
 # 4K tour renders stay local (large); half-size JPEG copies are committed beside them
 renders/round-*/tour/*.png

@@ -7,10 +7,13 @@ Builds the south-east machine shop from the environment builder's own generator
 part and prop assets loaded from assets/ (their files and generators are not touched), lights
 the scene from world/lighting/shop_se.json, and then:
 
-  --bake     floor mask, lightmaps (floor planar atlas, per-instance atlas with lightmapST,
-             shell atlas, pass 3: background-layer atlas 'bg' with lightmapST per placement of
-             world/layout/background_se.json), AO, irradiance probes  -> assets/light/
-             (then world/blender/light_finalize.py for bake id, hashes and low-res atlases)
+  --bake-part P   one part of the bake per Blender process (pass 4, memory): floor (with the floor
+             mask), shell, inst (per-instance atlas with lightmapST), bg (background-layer atlas
+             with lightmapST per placement of world/layout/background_se.json), probes, lineao
+             (per-state line AO) -> assets/light/ + a fragment build/light/part_<P>.json; then
+             world/blender/light_finalize.py merges the fragments and writes bake id, hashes and
+             low-res atlases. world/blender/bake_all.sh runs the whole sequence under
+             /usr/bin/time -l.
   --render   the five matched cameras, path traced with haze and the per-photo flash,
              in colour and in the 1914-photo mode (world/src/photo1914.params.json, applied
              here in numpy) -> renders/dev/light/
@@ -21,7 +24,11 @@ Run from the repository root, ONE Blender process at a time (machine limit: two 
 project-wide):
     npx tsx world/tools/expand_instances.ts
     blender -b --factory-startup -P world/materials/gen_textures.py
-    blender -b --factory-startup -P world/blender/light_pass.py -- --bake --render --preview [--only R001,R004] [--samples 192]
+    sh world/blender/bake_all.sh                    (every part, sequential, peak memory logged)
+    blender -b --factory-startup -P world/blender/light_pass.py -- --render --preview [--only R001,R004] [--samples 192]
+
+Intermediate files (EXR, PNG copies, bake fragments, linear renders) go to build/light/, outside
+the trees the leakage scan reads (D017 item 5).
 
 Coordinates: Blender scene in metres with +X plant east, +Y plant north, +Z up (build_env.py);
 plant feet = metres / 0.3048.
@@ -40,13 +47,17 @@ from mathutils import Matrix, Vector
 
 ROOT = os.getcwd()
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-DO_BAKE = "--bake" in ARGS
 DO_RENDER = "--render" in ARGS
 DO_PREVIEW = "--preview" in ARGS
-DO_LINEAO = "--line-ao" in ARGS          # re-bake only the per-state line AO ground term
 ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else None
 SAMPLES = int(ARGS[ARGS.index("--samples") + 1]) if "--samples" in ARGS else 192
 BAKE_SCALE = float(ARGS[ARGS.index("--bake-scale") + 1]) if "--bake-scale" in ARGS else 1.0
+# Pass 4: one bake part per Blender process (memory: pass 3 baked everything in one process and
+# peaked at 15.1 GB). Parts: floor, shell, inst, bg, probes, lineao. Only the part's own targets
+# are real per-instance geometry; everything else is linked (shared mesh data, Cycles instancing).
+PART = ARGS[ARGS.index("--bake-part") + 1] if "--bake-part" in ARGS else None
+BAKE_PARTS = ("floor", "shell", "inst", "bg", "probes", "lineao")
+assert PART is None or PART in BAKE_PARTS, f"unknown bake part {PART}"
 FT = 0.3048
 
 LIB = json.load(open(os.path.join(ROOT, "world/materials/library.json")))
@@ -54,7 +65,9 @@ LIGHT = json.load(open(os.path.join(ROOT, "world/lighting/shop_se.json")))
 PHOTO = json.load(open(os.path.join(ROOT, "world/src/photo1914.params.json")))
 PLANT = json.load(open(os.path.join(ROOT, "world/layout/plant.json")))
 OUT_LIGHT = os.path.join(ROOT, "assets/light")
-SRC_LIGHT = os.path.join(ROOT, "assets/light/src")
+# Intermediate files (EXR, PNG copies, per-part bake fragments, linear renders) live OUTSIDE the
+# scanned trees (D017 item 5: the leakage scan reads git-ignored files under assets/ too).
+SRC_LIGHT = os.path.join(ROOT, "build/light")
 RENDER_DIR = os.path.join(ROOT, "renders/dev/light")
 CAMERAS = ["R001", "R003", "R004", "R006", "R108"]
 BS = LIGHT["bakeSettings"]
@@ -171,9 +184,9 @@ def realize_baked(inst, coll):
     return objs_by_asset, st_gltf, (W, H)
 
 
-def link_instances(inst, coll):
+def link_instances(inst, coll, assets=None):
     n = 0
-    for a in LINKED_ASSETS:
+    for a in assets or LINKED_ASSETS:
         src = lod0(a)
         for i, t in enumerate(inst["assets"].get(a, [])):
             o = bpy.data.objects.new(f"{a}#{i}", src.data)
@@ -183,7 +196,7 @@ def link_instances(inst, coll):
     log(f"linked {n} non-baked instances")
 
 
-def place_background(dress):
+def place_background(dress, own_mesh=True):
     """Background layer (D014, world/layout/background_se.json): every placement as its own mesh
     copy in the dressing collection of its state tag, so AB placements are occluders and
     reflectors in the static bake and A/B placements enter the per-state line AO and the renders
@@ -208,15 +221,21 @@ def place_background(dress):
         objs = []
         for o in bpy.data.objects:
             if o not in before and not o.hide_render:
-                o.data = o.data.copy()              # own mesh: the atlas UV is per placement
+                if own_mesh:
+                    o.data = o.data.copy()          # own mesh: the atlas UV is per placement
                 for c in list(o.users_collection):
                     c.objects.unlink(o)
                 dress[tag].objects.link(o)
                 o.name = f"bg.{p['id']}"
                 objs.append(o)
         uv2 = (man.get(p["asset"]) or {}).get("lightmapUV2")
+        if not own_mesh:
+            continue                            # occluder only (shared mesh): no atlas UV written
         if uv2 and all(len(o.data.uv_layers) > 1 for o in objs):
             placed.append((p, objs, max(4, int(uv2["atlasPx"] * BS["atlases"]["bg"].get("texelScale", 1.0) * BAKE_SCALE))))
+    if not own_mesh:
+        log(f"background: {len(layer['placements'])} placements as linked occluders")
+        return None
     sizes = {p["id"]: [s] for p, _, s in placed}
     rects = pack_atlas(sizes, W, H, BS["atlases"]["bg"]["padding_px"])
     st, targets = {}, []
@@ -277,7 +296,7 @@ def split_shell(coll):
 
 # ---- 2. materials -----------------------------------------------------------------------------
 def tex_path(slot, kind):
-    return os.path.join(ROOT, f"assets/tex/src/{slot}.{kind}.png")
+    return os.path.join(ROOT, f"build/tex/{slot}.{kind}.png")
 
 
 _imgs = {}
@@ -393,17 +412,66 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
     col = alb.outputs["Color"]
     if tint:
         col = nb.mixrgb("MULTIPLY", 1.0, col, tuple(tint))      # linear multiplier (library.ts uses the same)
-    # cavity from the packed AO channel
-    cav = nb.math("MULTIPLY_ADD", sep.outputs[0], 0.5, 0.5)
-    col = nb.mixrgb("MULTIPLY", 1.0, col, cav)
+    hm = s.get("heightMask")
     pos = world_pos(nb)
+    z = pos.outputs["Z"]
+    nstrength = 1.0
+    rough_hm = None
+    if hm:
+        # Pass 4: same order and maths as the runtime (lit.ts fromSlot): the painted dado / whitewash
+        # REPLACES the brick albedo first, the brick's luminance kept only as +-15 % detail, then
+        # every grime term below applies once (pass 3 mixed the paint in after the grime and
+        # sooted the wall twice).
+        lum = nb.n("ShaderNodeRGBToBW")
+        nb.link(col, lum.inputs[0])
+        detail = nb.math("MULTIPLY_ADD", nb.math("MINIMUM", nb.math("MAXIMUM", nb.math("DIVIDE", lum.outputs[0], 0.08), 0.6), 1.4), 0.15, 0.85)
+        below = nb.math("LESS_THAN", z, hm["dadoTop_m"])
+        lin = lambda c: tuple(srgb_to_lin([v, v, v])[0] for v in c)     # per channel, as lit.ts
+        paint = nb.mixrgb("MIX", below, lin(hm["above"]["color"]), lin(hm["below"]["color"]))
+        comb = nb.n("ShaderNodeCombineColor")
+        for i in range(3):
+            nb.link(detail, comb.inputs[i])
+        col = nb.mixrgb("MULTIPLY", 1.0, paint, comb.outputs[0])
+        rough_hm = nb.n("ShaderNodeMix", data_type="FLOAT")
+        nb.link(below, rough_hm.inputs["Factor"])
+        rough_hm.inputs[2].default_value = hm["above"]["roughness"]
+        rough_hm.inputs[3].default_value = hm["below"]["roughness"]
+        nstrength = hm["above"].get("keepNormal", 1.0)
+    rough = rough_hm.outputs[0] if rough_hm is not None else sep.outputs[1]
+    g = GRIME
+    # geometry-driven grime: AO (pass 4: one distance, bakeSettings.aoDistance_m, for the bake that
+    # feeds the runtime grime and for this reference; in the lightmap preview the AO comes from the
+    # lightmap alpha exactly as at runtime)
+    lt = None
+    if lightmap is not None:
+        img, decode = lightmap
+        uvl = nb.n("ShaderNodeUVMap", uv_map="LMAtlas")
+        lt = nb.n("ShaderNodeTexImage", image=img, extension="EXTEND")
+        nb.link(uvl.outputs[0], lt.inputs["Vector"])
+        ao_val = lt.outputs["Alpha"]
+    elif USE_AO_NODE[0]:
+        ao = nb.n("ShaderNodeAmbientOcclusion", samples=6)
+        ao.inputs["Distance"].default_value = BS["aoDistance_m"]
+        ao_val = ao.outputs["AO"]
+    else:
+        ao_val = None
+    if ao_val is not None:
+        occ = nb.math("POWER", nb.math("MAXIMUM", nb.math("SUBTRACT", 1.0, ao_val), 0.0), g["aoGrime"]["power"])
+        col = nb.mixrgb("MULTIPLY", nb.math("MULTIPLY", occ, g["aoGrime"]["darken"]), col, (0, 0, 0))
+        rough = nb.math("MULTIPLY_ADD", occ, g["aoGrime"]["roughnessAdd"], rough)
+    hg = g["heightGrime"]
+    splash = nb.math("MULTIPLY", nb.math("SUBTRACT", 1.0, nb.smooth(0.0, hg["floorSplash_m"], z)), hg["floorSplashDarken"])
+    soot = nb.math("MULTIPLY", nb.smooth(hg["sootFrom_m"], hg["sootTo_m"], z), hg["sootDarken"])
+    if slot_id not in FLOOR_MATS:
+        col = nb.mixrgb("MULTIPLY", splash, col, (0.35, 0.3, 0.25))
+    col = nb.mixrgb("MULTIPLY", soot, col, (0.25, 0.25, 0.25))
     # macro variation in world space
     mtc = nb.n("ShaderNodeNewGeometry")
     mmap = nb.n("ShaderNodeMapping")
     sc = 1.0 / GRIME["macro"]["scale_m"]
     mmap.inputs["Scale"].default_value = (sc, sc, sc)
     nb.link(mtc.outputs["Position"], mmap.inputs["Vector"])
-    mac = nb.n("ShaderNodeTexImage", image=image(os.path.join(ROOT, "assets/tex/src/tex.macro.noise.png")))
+    mac = nb.n("ShaderNodeTexImage", image=image(os.path.join(ROOT, "build/tex/tex.macro.noise.png")))
     nb.link(mmap.outputs[0], mac.inputs["Vector"])
     msep = nb.n("ShaderNodeSeparateColor")
     nb.link(mac.outputs["Color"], msep.inputs[0])
@@ -416,16 +484,19 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         lsc = 1.0 / lg["scale_m"]
         lmap.inputs["Scale"].default_value = (lsc, lsc, lsc)
         nb.link(mtc.outputs["Position"], lmap.inputs["Vector"])
-        lmac = nb.n("ShaderNodeTexImage", image=image(os.path.join(ROOT, "assets/tex/src/tex.macro.noise.png")))
+        lmac = nb.n("ShaderNodeTexImage", image=image(os.path.join(ROOT, "build/tex/tex.macro.noise.png")))
         nb.link(lmap.outputs[0], lmac.inputs["Vector"])
         lsep = nb.n("ShaderNodeSeparateColor")
         nb.link(lmac.outputs["Color"], lsep.inputs[0])
         la = lg["amplitude"]
         col = nb.mixrgb("MULTIPLY", 1.0, col, nb.math("MULTIPLY_ADD", lsep.outputs[1], 2 * la, 1 - la))
-    rough = sep.outputs[1]
+    # cavity from the packed AO channel (after the grime, as lit.ts)
+    cav = nb.math("MULTIPLY_ADD", sep.outputs[0], 0.5, 0.5)
+    col = nb.mixrgb("MULTIPLY", 1.0, col, cav)
     ew = GRIME.get("edgeWear")
-    if box and ew and USE_AO_NODE[0]:
-        # edge wear and cavity grime for machinery (library.json grimeModel.edgeWear)
+    if box and ew and USE_AO_NODE[0] and lightmap is None:
+        # edge wear and cavity grime for machinery (library.json grimeModel.edgeWear); after the
+        # grime and cavity, as lit.ts
         bev = nb.n("ShaderNodeBevel", samples=6)
         bev.inputs["Radius"].default_value = ew["bevelRadius_m"]
         geo2 = nb.n("ShaderNodeNewGeometry")
@@ -442,21 +513,6 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         cav.inputs["Distance"].default_value = ew["cavityAoDistance_m"]
         cocc = nb.math("SUBTRACT", 1.0, cav.outputs["AO"])
         col = nb.mixrgb("MULTIPLY", nb.math("MULTIPLY", cocc, ew["cavityDarken"]), col, (0.2, 0.18, 0.16))
-    # geometry-driven grime: AO, height above floor
-    g = GRIME
-    if USE_AO_NODE[0]:
-        ao = nb.n("ShaderNodeAmbientOcclusion", samples=6)
-        ao.inputs["Distance"].default_value = 0.6
-        occ = nb.math("POWER", nb.math("SUBTRACT", 1.0, ao.outputs["AO"]), g["aoGrime"]["power"])
-        col = nb.mixrgb("MULTIPLY", nb.math("MULTIPLY", occ, g["aoGrime"]["darken"]), col, (0, 0, 0))
-        rough = nb.math("MULTIPLY_ADD", occ, g["aoGrime"]["roughnessAdd"], rough)
-    hg = g["heightGrime"]
-    z = pos.outputs["Z"]
-    splash = nb.math("MULTIPLY", nb.math("SUBTRACT", 1.0, nb.smooth(0.0, hg["floorSplash_m"], z)), hg["floorSplashDarken"])
-    soot = nb.math("MULTIPLY", nb.smooth(hg["sootFrom_m"], hg["sootTo_m"], z), hg["sootDarken"])
-    if slot_id not in FLOOR_MATS:
-        col = nb.mixrgb("MULTIPLY", splash, col, (0.35, 0.3, 0.25))
-    col = nb.mixrgb("MULTIPLY", soot, col, (0.25, 0.25, 0.25))
     if slot_id in FLOOR_MATS:
         fl = BS["atlases"]["floor"]
         X0, Y0 = fl["X_ft"][0] * FT, fl["Y_ft"][0] * FT
@@ -465,7 +521,7 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         fm.inputs["Location"].default_value = (-X0 / Wf, -Y0 / Hf, 0)
         fm.inputs["Scale"].default_value = (1 / Wf, 1 / Hf, 1)
         nb.link(mtc.outputs["Position"], fm.inputs["Vector"])
-        mk = nb.n("ShaderNodeTexImage", image=image(os.path.join(OUT_LIGHT, "src/shop_se.floor_mask.png")), extension="EXTEND")
+        mk = nb.n("ShaderNodeTexImage", image=image(os.path.join(SRC_LIGHT, "shop_se.floor_mask.png")), extension="EXTEND")
         nb.link(fm.outputs[0], mk.inputs["Vector"])
         ms = nb.n("ShaderNodeSeparateColor")
         nb.link(mk.outputs["Color"], ms.inputs[0])
@@ -474,21 +530,10 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         col = nb.mixrgb("SCREEN", nb.math("MULTIPLY", ms.outputs[1], fmk["wearLighten"]), col, (0.55, 0.5, 0.45))
         rough = nb.math("MULTIPLY_ADD", ms.outputs[0], fmk["oilRoughness"], rough)
         rough = nb.math("MULTIPLY_ADD", ms.outputs[1], fmk["wearRoughness"], rough)
-    hm = s.get("heightMask")
-    if hm:
-        below = nb.math("LESS_THAN", z, hm["dadoTop_m"])
-        wall = nb.mixrgb("MIX", 0.85, col, srgb_to_lin(hm["above"]["color"]))
-        dado = nb.mixrgb("MIX", 0.9, col, srgb_to_lin(hm["below"]["color"]))
-        col = nb.mixrgb("MIX", below, wall, dado)
-        col = nb.mixrgb("MULTIPLY", soot, col, (0.3, 0.3, 0.3))
     if rough_add:
         rough = nb.math("ADD", rough, rough_add)
-    rough = nb.math("MAXIMUM", nb.math("MINIMUM", rough, 1.0), 0.03)
-    if lightmap is not None:
-        img, decode = lightmap
-        uvl = nb.n("ShaderNodeUVMap", uv_map="LMAtlas")
-        lt = nb.n("ShaderNodeTexImage", image=img, extension="EXTEND")
-        nb.link(uvl.outputs[0], lt.inputs["Vector"])
+    rough = nb.math("MAXIMUM", nb.math("MINIMUM", rough, 1.0), 0.04)
+    if lt is not None:
         g22 = nb.n("ShaderNodeGamma")
         g22.inputs["Gamma"].default_value = 2.2
         nb.link(lt.outputs["Color"], g22.inputs["Color"])
@@ -502,7 +547,7 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
     nb.link(rough, bsdf.inputs["Roughness"])
     nb.link(sep.outputs[2], bsdf.inputs["Metallic"])
     nb.link(nm.outputs[0], bsdf.inputs["Normal"])
-    nm.inputs["Strength"].default_value = 1.0
+    nm.inputs["Strength"].default_value = nstrength
     if s.get("doubleSided") and not s.get("transmissive"):
         bsdf.inputs["Diffuse Roughness"].default_value = 0.5
     nb.link(bsdf.outputs[0], out.inputs["Surface"])
@@ -634,6 +679,12 @@ def setup_cycles(samples):
     sc.cycles.caustics_refractive = False
     sc.cycles.sample_clamp_indirect = 4.0
     sc.cycles.use_light_tree = True
+    if PART:
+        # pass 4 (memory): the bake renders the whole target image as one tile by default; the
+        # GPU path-state buffers scale with the tile's pixel count and, on unified memory, count
+        # in the process footprint (floor 9.9 GB, shell 10.3 GB with the default 2048 tile)
+        sc.cycles.use_auto_tile = True
+        sc.cycles.tile_size = int(BS.get("bakeTile_px", 512))
 
 
 def setup_sky():
@@ -786,6 +837,7 @@ def floor_mask(inst):
         for edge in (b["Y"][0], b["Y"][1]):
             oil = np.maximum(oil, 0.35 * np.exp(-((YY - edge) / 2.5) ** 2) * ((XX > b["X"][0]) & (XX < b["X"][1])))
     rng = np.random.default_rng(1913)
+    FLOOR_MASK_META["px"] = [W, H]
 
     def vn(c):
         g = rng.random((int(H / W * c) + 2, c + 2)).astype(np.float32)
@@ -803,9 +855,14 @@ def floor_mask(inst):
     img[..., 0], img[..., 1], img[..., 3] = oil, wear, 1.0
     os.makedirs(SRC_LIGHT, exist_ok=True)
     save_np(img, os.path.join(SRC_LIGHT, "shop_se.floor_mask.png"), "PNG", bottom_up=True)
-    save_np(img[..., :3], os.path.join(OUT_LIGHT, "shop_se.floor_mask.webp"), "WEBP", bottom_up=True, quality=85)
+    # pass 4: LOSSLESS webp (light_finalize.py re-encodes the PNG with Pillow, lossless, exact): the
+    # pass-3 lossy webp (quality 85) leaked chroma between channels (B up to 52/255 where it is 0)
+    save_np(img[..., :3], os.path.join(OUT_LIGHT, "shop_se.floor_mask.webp"), "WEBP", bottom_up=True, quality=100)
     log(f"floor mask {W}x{H}")
-    return {"file": "assets/light/shop_se.floor_mask.webp", "px": [W, H], "channels": "R oil/dirt, G worn paths, B 0"}
+    return FLOOR_MASK_META
+
+
+FLOOR_MASK_META = {"file": "assets/light/shop_se.floor_mask.webp", "px": None, "channels": "R oil/dirt, G worn paths, B 0 (lossless webp, pass 4)"}
 
 
 # ---- 5. image io --------------------------------------------------------------------------------
@@ -1136,75 +1193,78 @@ def bake_line_ao(lines, dress):
             "states": out}
 
 
-def bake_all(scene_objs, st_gltf, inst_px, inst, bg=None, dress=None):
-    os.makedirs(OUT_LIGHT, exist_ok=True)
-    setup_cycles(BS["samples"]["instances"])
-    meta = {"schema": "lightmap/0.1", "bake": LIGHT["bakes"][0], "generator": "world/blender/light_pass.py --bake",
+def meta_skeleton():
+    return {"schema": "lightmap/0.1", "bake": LIGHT["bakes"][0], "generator": "world/blender/light_pass.py --bake-part <part> (one Blender process per part) + world/blender/light_finalize.py",
             "encoding": {"rgb": "stored = (L / range)^(1/2.2); L = outgoing radiance of a white Lambertian surface (E/pi) relative to overcast zenith radiance 1.0",
-                         "alpha": "baked ambient occlusion, distance %.1f m (1 = open)" % BS["aoDistance_m"],
+                         "alpha": "baked ambient occlusion, distance %.1f m (1 = open); the same distance drives the grime AO in the Blender reference (pass 4)" % BS["aoDistance_m"],
                          "three": "material.lightMap = texture (colorSpace NoColorSpace, flipY false for atlases); decode in the shader: L = pow(texel.rgb, 2.2) * range; with MeshStandardMaterial set lightMapIntensity = PI * range only after decoding the gamma (see world/src/lighting/lightmap.ts)"},
             "atlases": {}, "instances": {}, "timings_s": {}}
-    sizes = {}
+
+
+def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=None):
+    """Bake one part and write its fragment to build/light/part_<part>.json; light_finalize.py
+    merges the fragments into assets/light/shop_se.lightmap.json."""
+    os.makedirs(OUT_LIGHT, exist_ok=True)
+    setup_cycles(BS["samples"]["instances"])
+    frag = {"atlases": {}, "timings_s": {}}
     fl = BS["atlases"]["floor"]
-    fW, fH = int(fl["px"][0] * BAKE_SCALE), int(fl["px"][1] * BAKE_SCALE)
-    groups = [
-        ("floor", [scene_objs["shell"]["floor"]], fW, fH, BS["samples"]["floor"]),
-        ("shell", [scene_objs["shell"]["rest"]], int(BS["atlases"]["shell"]["px"][0] * BAKE_SCALE), int(BS["atlases"]["shell"]["px"][1] * BAKE_SCALE), BS["samples"]["shell"]),
-        ("inst", list(scene_objs["baked"].values()), inst_px[0], inst_px[1], BS["samples"]["instances"]),
-    ]
-    for name, objs, W, H, spp in groups:
-        t = time.time()
-        res = bake_group(name, objs, W, H, spp)
-        rng_, stats = encode_lightmap(name, res)
-        meta["timings_s"][name] = round(time.time() - t, 1)
-        a = {"file": f"assets/light/shop_se.{name}.lm.webp", "px": [W, H], "range": round(rng_, 6), "stats": stats}
-        if name == "floor":
+    t = time.time()
+    if part in ("floor", "shell", "inst"):
+        if part == "floor":
+            objs, W, H, spp = [scene_objs["shell"]["floor"]], int(fl["px"][0] * BAKE_SCALE), int(fl["px"][1] * BAKE_SCALE), BS["samples"]["floor"]
+        elif part == "shell":
+            objs, W, H, spp = [scene_objs["shell"]["rest"]], int(BS["atlases"]["shell"]["px"][0] * BAKE_SCALE), int(BS["atlases"]["shell"]["px"][1] * BAKE_SCALE), BS["samples"]["shell"]
+        else:
+            objs, (W, H), spp = list(scene_objs["baked"].values()), inst_px, BS["samples"]["instances"]
+        res = bake_group(part, objs, W, H, spp)
+        rng_, stats = encode_lightmap(part, res)
+        del res
+        a = {"file": f"assets/light/shop_se.{part}.lm.webp", "px": [W, H], "range": round(rng_, 6), "stats": stats}
+        if part == "floor":
             a["planar"] = {"X0_ft": fl["X_ft"][0], "Y0_ft": fl["Y_ft"][0], "W_ft": fl["X_ft"][1] - fl["X_ft"][0], "H_ft": fl["Y_ft"][1] - fl["Y_ft"][0],
                            "uv": "u = (X - X0) / W, v = (Y - Y0) / H with the texture's flipY = true (three.js TextureLoader default); applies to faces of mat.env.wood_block, mat.env.wood_plank and mat.env.concrete at floor level"}
-        if name == "shell":
+            frag["floorMask"] = scene_objs["mask"]
+        if part == "shell":
             a["asset"] = "env.bldg.shop_se.shell"
             a["uv"] = "TEXCOORD_1 of the shell, flipY = false; non-floor faces only"
-        if name == "inst":
+        if part == "inst":
             a["uv"] = "per instance: uvAtlas = TEXCOORD_1 * lightmapST.xy + lightmapST.zw (glTF UV convention, flipY = false)"
-        meta["atlases"][name] = a
-    if bg and bg["targets"]:
+            frag["instances"] = {k: {"atlas": "inst", "count": len(v), "lightmapST": v} for k, v in st_gltf.items()}
+            frag["instanceOrder"] = "index i = i-th entry of expandEnvInstances(plant).assets[assetId] (world/src/instances.ts); counts are checked at load"
+        frag["atlases"][part] = a
+    elif part == "bg":
         # background atlas (D014 layer): its state-tagged placements are visible while their own
-        # rects bake (the floor and instance atlases above saw the AB placements only)
+        # rects bake (the floor and instance atlases saw the AB placements only)
         tags = sorted({v["state"] for v in bg["placements"].values()} - {"AB"})
         assert len(tags) <= 1, f"background placements of more than one state tag: {tags}"
         for tg in tags:
             dress[tg].hide_render = False
-        t = time.time()
         W, H = bg["px"]
         res = bake_group("bg", bg["targets"], W, H, BS["samples"]["bg"])
         rng_, stats = encode_lightmap("bg", res)
-        for tg in tags:
-            dress[tg].hide_render = True
-        meta["timings_s"]["bg"] = round(time.time() - t, 1)
-        meta["atlases"]["bg"] = {"file": "assets/light/shop_se.bg.lm.webp", "px": [W, H], "range": round(rng_, 6), "stats": stats,
+        del res
+        frag["atlases"]["bg"] = {"file": "assets/light/shop_se.bg.lm.webp", "px": [W, H], "range": round(rng_, 6), "stats": stats,
                                  "uv": "per placement: uvAtlas = TEXCOORD_1 * lightmapST.xy + lightmapST.zw (glTF UV convention, flipY = false)"}
-        meta["background"] = {
+        frag["background"] = {
             "atlas": "bg", "layer": "world/layout/background_se.json",
             "placements": bg["placements"],
             "bakedWith": f"AB placements in every atlas and the probes (occluders and reflectors); {', '.join(tags) or 'no'}-tagged placements visible only while the bg atlas baked and in the per-state line AO",
-            "use": "runtime (change request to the frontend): bind TEXCOORD_1 of each background placement whose id is listed here to the bg atlas with its lightmapST, decoded like the other atlases; placements not listed (no UV2) and the men take the probes. Verify assets[id].sha256 against the loaded .glb as for the env bake."}
-    meta["instances"] = {k: {"atlas": "inst", "count": len(v), "lightmapST": v} for k, v in st_gltf.items()}
-    meta["instanceOrder"] = "index i = i-th entry of expandEnvInstances(plant).assets[assetId] (world/src/instances.ts); counts are checked at load"
-    # probes
-    t = time.time()
-    po, pts, geom, dims = make_probes(bpy.context.scene.collection)
-    res = bake_group("probes", [po], geom[0], geom[1], BS["samples"]["probes"])
-    probes = read_probes(res, pts, geom, dims)
-    json.dump(probes, open(os.path.join(OUT_LIGHT, "shop_se.probes.json"), "w"))
-    bpy.data.objects.remove(po)
-    meta["timings_s"]["probes"] = round(time.time() - t, 1)
-    meta["probes"] = "assets/light/shop_se.probes.json"
-    meta["keyLight"] = key_light(probes)
-    meta["floorMask"] = scene_objs["mask"]
-    meta["haze"] = LIGHT["haze"]
-    json.dump(meta, open(os.path.join(OUT_LIGHT, "shop_se.lightmap.json"), "w"), separators=(",", ":"))
-    log("bake done", meta["timings_s"])
-    return meta
+            "use": "runtime: bind TEXCOORD_1 of each background placement whose id is listed here to the bg atlas with its lightmapST, decoded like the other atlases; placements not listed (no UV2) and the men take the probes. Verify assets[id].sha256 against the loaded .glb as for the env bake."}
+    elif part == "probes":
+        po, pts, geom, dims = make_probes(bpy.context.scene.collection)
+        res = bake_group("probes", [po], geom[0], geom[1], BS["samples"]["probes"])
+        probes = read_probes(res, pts, geom, dims)
+        json.dump(probes, open(os.path.join(OUT_LIGHT, "shop_se.probes.json"), "w"))
+        bpy.data.objects.remove(po)
+        frag["probes"] = "assets/light/shop_se.probes.json"
+        frag["keyLight"] = key_light(probes)
+    elif part == "lineao":
+        frag["lineAO"] = bake_line_ao(lines, dress)
+    frag["timings_s"][part] = round(time.time() - t, 1)
+    os.makedirs(SRC_LIGHT, exist_ok=True)
+    json.dump(frag, open(os.path.join(SRC_LIGHT, f"part_{part}.json"), "w"), separators=(",", ":"))
+    log(f"bake part {part} done in {frag['timings_s'][part]} s")
+    return frag
 
 
 # ---- 7. renders, 1914-photo post, side-by-sides -------------------------------------------------
@@ -1213,7 +1273,22 @@ def srgb_enc(x):
     return np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(x, 1 / 2.4) - 0.055)
 
 
-def photo1914(lin):
+def print_medium(cid):
+    """photo1914.params.json printStage: the medium of the matched camera's photograph (prefix of
+    the photo file name), default photographic print (D017 item 2)."""
+    ps = PHOTO["printStage"]
+    name = ""
+    if cid:
+        f = os.path.join(ROOT, f"world/cameras/{cid}.json")
+        if os.path.exists(f):
+            name = os.path.basename(json.load(open(f)).get("photoFile", ""))
+    for pre, med in ps["bySource"].items():
+        if name.startswith(pre):
+            return med
+    return ps["default"]
+
+
+def photo1914(lin, cid=None):
     """Reference implementation (numpy) of world/src/photo1914.params.json; mirrors
     world/src/photo1914.ts. lin: H x W x 3 scene-linear. Returns display RGB."""
     P = PHOTO
@@ -1245,6 +1320,10 @@ def photo1914(lin):
     n /= max(float(n.std()), 1e-6)
     wgt = (1 - gr["midtoneWeight"]) + gr["midtoneWeight"] * 4 * v * (1 - v)
     v = np.clip(v + gr["sigma"] * wgt * n, 0, 1)
+    # print stage (pass 4, mirrors world/src/photo1914.ts): the curve's paper range mapped onto the
+    # reproduction's measured paper white and black
+    med = PHOTO["printStage"]["media"][print_medium(cid)]
+    v = np.clip(med["paperBlack"] + (med["paperWhite"] - med["paperBlack"]) * (v - cc["blackOut"]) / (cc["whiteOut"] - cc["blackOut"]), 0, 1)
     return v[..., None] * np.array(P["printTone"]["rgb"], np.float32)[None, None, :]
 
 
@@ -1355,7 +1434,7 @@ def render_cameras(G, lines, flash, tag="", cams=None, dress=None):
         dt = time.time() - t
         lin = load_np(exr)[..., :3]
         col = display_color(lin)
-        ph = photo1914(lin)
+        ph = photo1914(lin, cid)
         save_np(col, os.path.join(RENDER_DIR, f"{cid}{tag}_color.png"), "PNG")
         save_np(ph, os.path.join(RENDER_DIR, f"{cid}{tag}_photo1914.png"), "PNG")
         if not tag:
@@ -1380,6 +1459,7 @@ def preview_baked(G, scene_objs, meta, lines, flash):
         a = meta["atlases"][g]
         img = bpy.data.images.load(os.path.join(SRC_LIGHT, f"shop_se.{g}.lm.png"), check_existing=False)
         img.colorspace_settings.name = "Non-Color"
+        img.alpha_mode = "CHANNEL_PACKED"      # alpha is baked AO (grime input), not coverage
         cache = {}
         for o in objs:
             for ms in o.material_slots:
@@ -1408,7 +1488,7 @@ def preview_baked(G, scene_objs, meta, lines, flash):
 
 
 def post_only():
-    """Re-apply the colour and 1914 mappings to the saved linear renders (assets/light/src/
+    """Re-apply the colour and 1914 mappings to the saved linear renders (build/light/
     render_<cam>[_baked].exr) after a change of photo1914.params.json; no scene, no Cycles."""
     for cid in CAMERAS:
         if ONLY and cid not in ONLY:
@@ -1419,7 +1499,7 @@ def post_only():
             if not os.path.exists(exr):
                 continue
             lin = load_np(exr)[..., :3]
-            col, ph = display_color(lin), photo1914(lin)
+            col, ph = display_color(lin), photo1914(lin, cid)
             save_np(col, os.path.join(RENDER_DIR, f"{cid}{tag}_color.png"), "PNG")
             save_np(ph, os.path.join(RENDER_DIR, f"{cid}{tag}_photo1914.png"), "PNG")
             if not tag:
@@ -1436,17 +1516,27 @@ def main():
     inst = json.load(open(os.path.join(ROOT, "assets/env/src/env_instances.json")))
     coll = bpy.data.collections.new("light_scene")
     bpy.context.scene.collection.children.link(coll)
-    baked, st_gltf, inst_px = realize_baked(inst, coll)
+    # pass 4 (memory): only the part being baked is real per-instance geometry with its own atlas
+    # UV; every other instance is linked to the shared lod0 mesh (Cycles instancing)
+    if PART == "inst" or DO_PREVIEW:
+        baked, st_gltf, inst_px = realize_baked(inst, coll)
+    else:
+        baked, st_gltf, inst_px = {}, {}, None
+        link_instances(inst, coll, BAKED_ASSETS)
+        log("baked env assets linked as occluders")
     shell = split_shell(coll)
     link_instances(inst, coll)
     # dressing of the environment builder (pass 2): one collection per state tag (AB, A, B)
     lod_meshes = {(o.name[:-5], 0): o for o in bpy.data.objects if o.name.endswith("_lod0")}
     dress = G["place_dressing"](lod_meshes)
-    bg = place_background(dress)
-    mask = floor_mask(inst)
-    lines = {"A": G["place_line"]("A"), "B": G["place_line"]("B")}
-    lines["A"].hide_render = True
-    lines["B"].hide_render = True
+    bg = place_background(dress, own_mesh=(PART == "bg"))
+    mask = floor_mask(inst) if PART == "floor" else FLOOR_MASK_META
+    if PART is None or PART == "lineao":
+        lines = {"A": G["place_line"]("A"), "B": G["place_line"]("B")}
+        lines["A"].hide_render = True
+        lines["B"].hide_render = True
+    else:
+        lines = {}               # the magneto lines are not in the static bake
     unbound = bind_materials()
     setup_cycles(SAMPLES)
     setup_sky()
@@ -1463,7 +1553,7 @@ def main():
     fd.energy = 0.0
     scene_objs = {"baked": baked, "shell": shell, "mask": mask}
     meta = None
-    if DO_BAKE:
+    if PART:
         USE_AO_NODE[0] = False
         bind_materials()
         # memory (pass 3: the half-scale trial peaked at 13 GB with every slot texture at full
@@ -1474,18 +1564,14 @@ def main():
         sc_.cycles.texture_limit_render = BS.get("bakeTextureLimit", "512")
         for tag, c in dress.items():
             c.hide_render = tag != "AB"     # state-tagged dressing is not static
-        meta = bake_all(scene_objs, st_gltf, inst_px, inst, bg=bg, dress=dress)
-        meta["lineAO"] = bake_line_ao(lines, dress)
-        json.dump(meta, open(os.path.join(OUT_LIGHT, "shop_se.lightmap.json"), "w"), separators=(",", ":"))
-        USE_AO_NODE[0] = True
-        sc_.render.use_simplify = False
-        bind_materials()
-    elif DO_LINEAO:
-        meta = json.load(open(os.path.join(OUT_LIGHT, "shop_se.lightmap.json")))
-        for tag, c in dress.items():
-            c.hide_render = tag != "AB"
-        meta["lineAO"] = bake_line_ao(lines, dress)
-        json.dump(meta, open(os.path.join(OUT_LIGHT, "shop_se.lightmap.json"), "w"), separators=(",", ":"))
+        if PART in BS.get("hazeInBake", []) and "--no-haze" not in ARGS:
+            # pass 4: the shop's haze is in the bake of these parts, so the light it scatters
+            # (the milky air the photographs show) reaches the probes' shadow sides as fill
+            add_haze(coll)
+            log("haze volumes in the bake")
+        bake_part(PART, scene_objs, st_gltf, inst_px, bg=bg, dress=dress, lines=lines)
+        log("done (bake part)")
+        return
     elif os.path.exists(os.path.join(OUT_LIGHT, "shop_se.lightmap.json")):
         meta = json.load(open(os.path.join(OUT_LIGHT, "shop_se.lightmap.json")))
     report = {"unboundMaterials": unbound}

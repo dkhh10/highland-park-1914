@@ -9,9 +9,9 @@ Run from the repository root (Blender only provides numpy and image writing):
     blender -b --factory-startup -P world/materials/gen_textures.py -- [--only mat.env.wood_block,...]
 
 Outputs per slot (file stem = slot id):
-    assets/tex/src/<id>.albedo.png   sRGB colour (RGBA when the slot has alpha)      git-ignored
-    assets/tex/src/<id>.normal.png   tangent-space normal, OpenGL convention (+Y up)  git-ignored
-    assets/tex/src/<id>.orm.png      R occlusion (cavity), G roughness, B metalness   git-ignored
+    build/tex/<id>.albedo.png   sRGB colour (RGBA when the slot has alpha)      git-ignored
+    build/tex/<id>.normal.png   tangent-space normal, OpenGL convention (+Y up)  git-ignored
+    build/tex/<id>.orm.png      R occlusion (cavity), G roughness, B metalness   git-ignored
     assets/tex/<id>.{albedo,normal,orm}.webp   downscaled to shipPx (temporary until KTX2,
                                                world/tools/encode_ktx2.sh)
     assets/tex/tex.macro.noise.webp           world-space macro variation (linear)
@@ -30,7 +30,7 @@ ROOT = os.getcwd()
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else None
 LIB = json.load(open(os.path.join(ROOT, "world/materials/library.json")))
-SRC = os.path.join(ROOT, "assets/tex/src")
+SRC = os.path.join(ROOT, "build/tex")      # pass 4: intermediates outside the scanned trees (D017 item 5)
 OUT = os.path.join(ROOT, "assets/tex")
 
 
@@ -291,7 +291,64 @@ def metal(p, R, rng, tile):
     h = (br - 0.5) * 0.00005
     r0, r1 = p["roughness"]
     rough = lerp(r0, r1, np.clip(n * 0.5 + br * 0.3 + oil * 0.4, 0, 1))
-    return alb, None, h, rough, np.full_like(h, p["metal"]) * (1 - oil * 0.3)
+    met = np.full_like(h, p["metal"]) * (1 - oil * 0.3)
+    if p.get("tarnish"):
+        # pass 4: tarnish film (oxide and sulphide on brass and copper, dirty oil): darker, browner,
+        # rougher and less metallic in patches, so small parts stop mirroring the glazing
+        t = np.clip(smooth(0.3, 0.75, fbm(rng, R, 7, 5)) * p["tarnish"] + (1 - fbm(rng, R, 40, 3)) * 0.25 * p["tarnish"], 0, 1)
+        alb = lerp(alb, col(p.get("tarnishColor", [0.22, 0.18, 0.1])), t[..., None])
+        rough = lerp(rough, np.maximum(rough, 0.7), t)
+        met = met * (1 - 0.5 * t)
+    return alb, None, h, rough, met
+
+
+def machinedIron(p, R, rng, tile):
+    """Pass 4: turned or faced grey cast iron (flywheel faces). Grey iron cuts to a dull, slightly
+    open surface (graphite flakes pull out as dark specks), tool marks run along U, an oil film
+    darkens and smooths it in patches, and handling and shop air leave a thin brown oxide bloom.
+    Lower F0 and much rougher than ground steel: it shows a broad soft sheen, not a mirror."""
+    marks = fbm(rng, R, 160, 3, aspect=40.0)
+    flake = smooth(0.72, 0.85, fbm(rng, R, 180, 2))
+    n = fbm(rng, R, 10, 5)
+    oil = smooth(0.35, 0.8, fbm(rng, R, 5, 5)) * p["oil"]
+    ox = smooth(0.62, 0.88, fbm(rng, R, 9, 5)) * p["oxide"]
+    alb = col(p["color"]) * (0.9 + 0.12 * marks + 0.1 * (n - 0.5))[..., None]
+    alb = lerp(alb, col(p["dark"]), (flake * 0.7)[..., None])
+    alb = lerp(alb, col(p["dark"]), (oil * 0.5)[..., None])
+    alb = lerp(alb, col(p["rust"]), ox[..., None])
+    h = (marks - 0.5) * 0.00004 - flake * 0.00006
+    r0, r1 = p["roughness"]
+    rough = lerp(r0, r1, np.clip(0.55 * n + 0.3 * marks + 0.5 * flake, 0, 1))
+    rough = lerp(rough, r0 * 0.85, oil)                 # oil film: smoother
+    rough = lerp(rough, 0.85, ox)                       # oxide bloom: matte
+    met = np.full_like(h, p["metal"]) * (1 - 0.8 * ox) * (1 - 0.5 * flake)
+    return alb, None, h, rough, met
+
+
+def clothWoven(p, R, rng, tile):
+    """Pass 4, detail texture for the workers' garments (normal + roughness only): twill or plain
+    weave of spun cotton or wool threads, each thread its own slight thickness (slubs), fuzz."""
+    pitch = p["thread_m"]
+    n = int(round(tile / pitch))
+    x = (np.arange(R) + 0.5) / R * n
+    X, Y = np.meshgrid(x, x)
+    iu, iv = np.floor(X).astype(int), np.floor(Y).astype(int)
+    fu, fv = X - iu, Y - iv
+    if p.get("weave") == "twill":
+        over = ((iu - iv) % 4 < 2)                      # 2/2 twill: diagonal ribs
+    else:
+        over = ((iu + iv) % 2 == 0)                     # plain weave (canvas, duck)
+    slub_u = (0.85 + 0.3 * rng.random(n).astype(np.float32))[iu % n]
+    slub_v = (0.85 + 0.3 * rng.random(n).astype(np.float32))[iv % n]
+    warp = np.sin(np.pi * fu) * slub_u                  # warp thread runs along V, profile across U
+    weft = np.sin(np.pi * fv) * slub_v
+    top = np.where(over, warp * (0.7 + 0.3 * np.sin(np.pi * fv)), weft * (0.7 + 0.3 * np.sin(np.pi * fu)))
+    fuzz = fbm(rng, R, 64, 3)
+    h = top * pitch * 0.35 + (fuzz - 0.5) * pitch * 0.08
+    r0, r1 = p["roughness"]
+    rough = lerp(r1, r0, np.clip(top, 0, 1)) + (fuzz - 0.5) * 0.05   # thread crowns a little smoother (worn)
+    alb = np.repeat((0.75 + 0.25 * top)[..., None], 3, -1)
+    return alb, None, h, rough, np.zeros_like(h)
 
 
 def castIron(p, R, rng, tile):
@@ -368,7 +425,7 @@ def glassWired(p, R, rng, tile):
     return alb, alpha, h, lerp(r0, r1, dirt), wire * 0.8
 
 
-RECIPES = {f.__name__: f for f in (woodBlock, woodPlank, woodGrain, paint, enamel, roofing, brick, concrete, leather, metal, castIron, canvas, glassWired)}
+RECIPES = {f.__name__: f for f in (woodBlock, woodPlank, woodGrain, paint, enamel, roofing, brick, concrete, leather, metal, castIron, machinedIron, canvas, glassWired, clothWoven)}
 
 
 # ---- writing ------------------------------------------------------------------------------
@@ -435,12 +492,35 @@ def gen_macro(index):
     index["totalBytes"] += n
 
 
+def gen_detail(d, index):
+    """Detail textures (library.json detailTextures): normal and roughness only, bound by the
+    consumer (frontend), not by material name."""
+    R, tile = d["px"], d["tile_m"]
+    rng = rng_for(d["id"])
+    _, _, h, rough, metal = RECIPES[d["recipe"]](d["params"], R, rng, tile)
+    nrm = normal_from_height(h, d["params"].get("normalStrength", 1.0), tile, R)
+    orm = np.stack([cavity(h, 2), np.clip(rough, 0.03, 1), np.clip(metal, 0, 1)], -1)
+    entry = {"id": d["id"], "srcPx": R, "shipPx": d["shipPx"], "tile_m": tile, "files": {}, "bytes": 0}
+    for k, a in (("normal", nrm), ("orm", orm)):
+        save(a, os.path.join(SRC, f"{d['id']}.{k}.png"), "PNG")
+        n = save(down(a, d["shipPx"]), os.path.join(OUT, f"{d['id']}.{k}.webp"), "WEBP", 92)
+        entry["files"][k] = f"assets/tex/{d['id']}.{k}.webp"
+        entry["bytes"] += n
+    index.setdefault("detail", []).append(entry)
+    index["totalBytes"] += entry["bytes"]
+    print(f"[tex] {d['id']}: {R}px -> {d['shipPx']}px, {entry['bytes'] / 1024:.0f} KiB")
+
+
 def main():
     index = {"schema": "tex-index/0.1", "generator": "world/materials/gen_textures.py", "rights": "Procedural (seeded numpy noise); no image input. CC BY 4.0 (repository licence).", "slots": [], "totalBytes": 0}
     for s in LIB["slots"]:
         if ONLY and s["id"] not in ONLY:
             continue
         gen_slot(s, index)
+    for d in LIB.get("detailTextures", []):
+        if ONLY and d["id"] not in ONLY:
+            continue
+        gen_detail(d, index)
     if not ONLY:
         gen_macro(index)
         json.dump(index, open(os.path.join(OUT, "index.json"), "w"), indent=1)
