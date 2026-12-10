@@ -21,14 +21,15 @@ const tiltAxis = new THREE.Vector3();
 const pivotM = new THREE.Matrix4();
 
 /**
- * A pendant lamp instance as placed (lamps are not identical; the light bake already honours
- * `lit` and `dZ`, world/blender/light_pass.py add_lamps): `dZ` (ft) raises (+) or lowers (-) the
- * whole pendant, `tiltDeg` swings it from vertical about its hanger (the top of the asset's
+ * A pendant lamp instance as placed, from the set applyLampVariation() returns
+ * (world/src/lampVariation.ts; the bake reads the same set): the instance Z already carries the
+ * lamp's `dZ` (ft, + up), so it is placed at its Z as given, like build_env.py does, and `dZ` is
+ * not added again; `tiltDeg` swings it from vertical about its hanger (the top of the asset's
  * bounding box) around the horizontal local axis at `tiltAzDeg` (0 = local X, 90 = local -Z), and
  * `lit: false` (burnt out, switched off) gives it no glow and no light. Absent fields: as before.
  */
 export function lampPlacement(i: Instance, hangerY: number, bulbUpM: number, out = new THREE.Matrix4()): { matrix: THREE.Matrix4; bulb: THREE.Vector3; lit: boolean } {
-  instanceMatrix(i.dZ ? { ...i, Z: i.Z + i.dZ } : i, out);
+  instanceMatrix(i, out);
   if (i.tiltDeg) {
     const az = ((i.tiltAzDeg ?? 0) * Math.PI) / 180;
     tiltAxis.set(Math.cos(az), 0, -Math.sin(az));

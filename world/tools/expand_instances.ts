@@ -20,8 +20,8 @@ const raw = JSON.parse(readFileSync(join(root, 'world/layout/plant.json'), 'utf8
 const v = validatePlant(raw);
 for (const w of v.warnings) console.warn(`warning: ${w}`);
 const plant = loadPlant(raw);
-// environment pass 6: per-lamp lit / dZ / tilt from plant.json lighting.instanceVariation (bake only;
-// the runtime does not apply it yet, see lamp_variation.ts)
+// environment pass 6: per-lamp lit / dZ / tilt from plant.json lighting.instanceVariation; the
+// runtime applies the same function (world/src/lampVariation.ts, envBuild.ts)
 const set = applyLampVariation(expandEnvInstances(plant), lampVariationOf(plant));
 const out = join(root, ENV_INSTANCES);
 mkdirSync(dirname(out), { recursive: true });

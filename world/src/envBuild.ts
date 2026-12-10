@@ -17,8 +17,9 @@ import { loadAsset, MANIFEST_BY_ID, piecesAt, type LoadedAsset, type Piece } fro
 import { CulledInstances, type InstanceOpts } from "./instancing";
 import { lightmapSTArray } from "./lighting/lightmap";
 import { LIGHTING, LIGHTMAP_META, type Lighting } from "./lit/lit";
-import { expandEnvInstances, type Instance } from "./instances";
-import { loadPlant } from "./layout";
+import { expandEnvInstances, type Instance, type InstanceSet } from "./instances";
+import { loadPlant, type PlantLayout } from "./layout";
+import { applyLampVariation, lampVariationOf } from "./lampVariation";
 import { instanceMatrix, lampPlacement } from "./envPlace";
 import { expandDressing, validateDressing, type DressingRules } from "./dressing";
 
@@ -33,18 +34,30 @@ export interface EnvResult {
 
 export { instanceMatrix };
 
-/** World matrices of every instanced env asset, in expandEnvInstances() order (test hooks). */
-export function envInstanceMatrices(): Record<string, THREE.Matrix4[]> {
-  const set = expandEnvInstances(loadPlant(plantRaw));
-  return Object.fromEntries(Object.entries(set.assets).map(([id, list]) => [id, list.map((i) => instanceMatrix(i))]));
+/**
+ * The env instances as drawn and baked: expandEnvInstances() with the lamp variation rule
+ * (lampVariation.ts, the same call expand_instances.ts makes for the bake input).
+ */
+export function placedEnvInstances(plant: PlantLayout): InstanceSet {
+  return applyLampVariation(expandEnvInstances(plant), lampVariationOf(plant));
 }
 
 /** Lamp bulb height above the pendant asset's origin (manifest bbox of env.shop.lamp_pendant: lamp glass at the bottom). */
 const LAMP_BULB_UP_M = 2.55;
+const lampHangerY = (id: string): number => {
+  const bb = MANIFEST_BY_ID[id]?.bbox_m;
+  return bb && !Array.isArray(bb) ? bb.max[1] : LAMP_BULB_UP_M;
+};
+
+/** World matrices of every instanced env asset as drawn, in expandEnvInstances() order (test hooks). */
+export function envInstanceMatrices(): Record<string, THREE.Matrix4[]> {
+  const set = placedEnvInstances(loadPlant(plantRaw));
+  return Object.fromEntries(Object.entries(set.assets).map(([id, list]) => [id, list.map((i) => (id === LIGHTING.lamps.asset ? lampPlacement(i, lampHangerY(id), LAMP_BULB_UP_M).matrix : instanceMatrix(i)))]));
+}
 
 export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: Lighting, gaps?: string[]): Promise<EnvResult> {
   const plant = loadPlant(plantRaw);
-  const set = expandEnvInstances(plant);
+  const set = placedEnvInstances(plant);
   const ids = Object.keys(set.assets);
   const [shellAsset, ...assets] = await Promise.all([loadAsset(SHELL_ID, errors), ...ids.map((id) => loadAsset(id, errors))]);
   // Does the lightmap file belong to these files (lit/bakeCheck.ts)? Decided before any
@@ -82,8 +95,7 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
     if (id === LIGHTING.lamps.asset) {
       // Per-instance lamp placement and state from the layout (lampPlacement); unlit lamps go to a
       // second set whose glass does not glow, and give no lamp light.
-      const bb = MANIFEST_BY_ID[id]?.bbox_m;
-      const hangerY = bb && !Array.isArray(bb) ? bb.max[1] : LAMP_BULB_UP_M;
+      const hangerY = lampHangerY(id);
       let off: CulledInstances | null = null;
       list.forEach((i, j) => {
         const p = lampPlacement(i, hangerY, LAMP_BULB_UP_M, m);
