@@ -1,0 +1,1022 @@
+[
+ {
+  "camera": "R108",
+  "variant": "full",
+  "free": [
+   "X",
+   "Y",
+   "Z",
+   "yaw",
+   "pitch",
+   "roll",
+   "f"
+  ],
+  "params": {
+   "X": 525.287,
+   "Y": 146.762,
+   "Z": 4.324,
+   "yaw": 22.914,
+   "pitch": -2.546,
+   "roll": 0.138,
+   "f": 786,
+   "cx": 387,
+   "cy": 307
+  },
+  "sigma1": {
+   "X": 1.693,
+   "Y": 0.117,
+   "Z": 0.186,
+   "yaw": 2.85,
+   "pitch": 1.256,
+   "roll": 1.267,
+   "f": 103.366
+  },
+  "hfovDeg": 52.43,
+  "principalPointOffsetPx": [
+   0,
+   0
+  ],
+  "target": [
+   562.094,
+   162.321,
+   2.547
+  ],
+  "nResiduals": 24,
+  "nFree": 7,
+  "dof": 17,
+  "varianceFactor": 0.277,
+  "condition": 598000000,
+  "highCorrelations": [
+   "Z~yaw 0.955",
+   "Z~pitch -0.954",
+   "yaw~f -0.902",
+   "roll~f -0.954"
+  ],
+  "weakestDirections": [
+   {
+    "eigenvalue": 0.00009349891622317645,
+    "vector": {
+     "X": -0.014,
+     "Y": 0,
+     "Z": -0.001,
+     "yaw": -0.025,
+     "pitch": 0.008,
+     "roll": -0.012,
+     "f": 0.999
+    }
+   },
+   {
+    "eigenvalue": 0.39197146184359866,
+    "vector": {
+     "X": 0.235,
+     "Y": -0.067,
+     "Z": 0.066,
+     "yaw": 0.761,
+     "pitch": -0.596,
+     "roll": -0.021,
+     "f": 0.027
+    }
+   }
+  ],
+  "rmsFitPx": 0.54,
+  "rmsCheckPx": 45.31,
+  "perObservation": [
+   {
+    "id": "vp_EW",
+    "type": "vp",
+    "check": false,
+    "sigma": 1,
+    "residualsPx": [
+     -0.23,
+     -0.84,
+     -0.13,
+     -0.1
+    ]
+   },
+   {
+    "id": "vp_NS",
+    "type": "vp",
+    "check": false,
+    "sigma": 1,
+    "residualsPx": [
+     0.17,
+     0.31,
+     -0.29,
+     0.55,
+     0.39,
+     0.45,
+     -0.04,
+     -0.53,
+     -0.41,
+     -0.09
+    ]
+   },
+   {
+    "id": "vert_column",
+    "type": "vp",
+    "check": false,
+    "sigma": 1,
+    "residualsPx": [
+     -0.91
+    ]
+   },
+   {
+    "id": "rail_top_outer",
+    "type": "line",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     -0.18,
+     -0.01,
+     0.26
+    ]
+   },
+   {
+    "id": "edge_pipe_top_alt",
+    "type": "line",
+    "check": true,
+    "sigma": 1.5,
+    "residualsPx": [
+     36.49,
+     31.48,
+     26.56
+    ]
+   },
+   {
+    "id": "trough_outer_rim",
+    "type": "line",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     0.01,
+     1.59,
+     -0.92,
+     -0.62,
+     -0.37
+    ]
+   },
+   {
+    "id": "man1_along",
+    "type": "line",
+    "check": false,
+    "sigma": 30,
+    "residualsPx": [
+     0
+    ]
+   },
+   {
+    "id": "column_542.55_161.5",
+    "type": "line",
+    "check": true,
+    "sigma": 2,
+    "residualsPx": [
+     -2.07,
+     -3.88
+    ]
+   },
+   {
+    "id": "man2_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     39.87
+    ]
+   },
+   {
+    "id": "man3_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     48.63
+    ]
+   },
+   {
+    "id": "man4_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     62.06
+    ]
+   },
+   {
+    "id": "man5_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     87.3
+    ]
+   },
+   {
+    "id": "predict_model_columns",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      135.5,
+      62.4
+     ],
+     [
+      404.7,
+      159.4
+     ],
+     [
+      504.1,
+      195.2
+     ],
+     [
+      96.4,
+      177.2
+     ],
+     [
+      269.7,
+      203.8
+     ]
+    ]
+   },
+   {
+    "id": "predict_line_west_end",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      136.1,
+      542.8
+     ],
+     [
+      8.2,
+      520.9
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "camera": "R108",
+  "variant": "pp_free",
+  "free": [
+   "X",
+   "Y",
+   "Z",
+   "yaw",
+   "pitch",
+   "roll",
+   "f",
+   "cx",
+   "cy"
+  ],
+  "params": {
+   "X": 524.527,
+   "Y": 146.577,
+   "Z": 4.247,
+   "yaw": 20.425,
+   "pitch": 4.875,
+   "roll": -0.829,
+   "f": 833.9,
+   "cx": 413.9,
+   "cy": 201.5
+  },
+  "sigma1": {
+   "X": 1.069,
+   "Y": 0.192,
+   "Z": 0.228,
+   "yaw": 5.977,
+   "pitch": 5.739,
+   "roll": 1.529,
+   "f": null,
+   "cx": null,
+   "cy": null
+  },
+  "hfovDeg": 49.79,
+  "principalPointOffsetPx": [
+   26.9,
+   -105.5
+  ],
+  "target": [
+   561.876,
+   160.486,
+   7.646
+  ],
+  "nResiduals": 24,
+  "nFree": 9,
+  "dof": 15,
+  "varianceFactor": 0.229,
+  "condition": 521000000000000000000,
+  "highCorrelations": [
+   "Z~yaw 0.930",
+   "yaw~roll 0.946"
+  ],
+  "weakestDirections": [
+   {
+    "eigenvalue": 1.1580728241153068e-16,
+    "vector": {
+     "X": -0.012,
+     "Y": 0,
+     "Z": 0,
+     "yaw": 0.022,
+     "pitch": 0.015,
+     "roll": 0,
+     "f": 0.715,
+     "cx": -0.641,
+     "cy": -0.276
+    }
+   },
+   {
+    "eigenvalue": 0.00007969841611917385,
+    "vector": {
+     "X": -0.005,
+     "Y": -0.001,
+     "Z": -0.002,
+     "yaw": -0.048,
+     "pitch": 0.043,
+     "roll": -0.012,
+     "f": 0.36,
+     "cx": 0.676,
+     "cy": -0.64
+    }
+   }
+  ],
+  "rmsFitPx": 0.48,
+  "rmsCheckPx": 46.72,
+  "perObservation": [
+   {
+    "id": "vp_EW",
+    "type": "vp",
+    "check": false,
+    "sigma": 1,
+    "residualsPx": [
+     0,
+     -0.85,
+     -0.2,
+     -0.14
+    ]
+   },
+   {
+    "id": "vp_NS",
+    "type": "vp",
+    "check": false,
+    "sigma": 1,
+    "residualsPx": [
+     -0.16,
+     0.07,
+     -0.51,
+     0.36,
+     0.43,
+     0.48,
+     -0.02,
+     -0.3,
+     -0.25,
+     -0.04
+    ]
+   },
+   {
+    "id": "vert_column",
+    "type": "vp",
+    "check": false,
+    "sigma": 1,
+    "residualsPx": [
+     0
+    ]
+   },
+   {
+    "id": "rail_top_outer",
+    "type": "line",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     0.02,
+     -0.03,
+     0.01
+    ]
+   },
+   {
+    "id": "edge_pipe_top_alt",
+    "type": "line",
+    "check": true,
+    "sigma": 1.5,
+    "residualsPx": [
+     37.79,
+     32.46,
+     27.22
+    ]
+   },
+   {
+    "id": "trough_outer_rim",
+    "type": "line",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     -0.05,
+     1.57,
+     -0.93,
+     -0.57,
+     -0.27
+    ]
+   },
+   {
+    "id": "man1_along",
+    "type": "line",
+    "check": false,
+    "sigma": 30,
+    "residualsPx": [
+     0
+    ]
+   },
+   {
+    "id": "column_542.55_161.5",
+    "type": "line",
+    "check": true,
+    "sigma": 2,
+    "residualsPx": [
+     -7.99,
+     -8.05
+    ]
+   },
+   {
+    "id": "man2_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     -41.26
+    ]
+   },
+   {
+    "id": "man3_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     -50.71
+    ]
+   },
+   {
+    "id": "man4_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     -63.83
+    ]
+   },
+   {
+    "id": "man5_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     -89.14
+    ]
+   },
+   {
+    "id": "predict_model_columns",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      126.8,
+      62.8
+     ],
+     [
+      397.7,
+      155.5
+     ],
+     [
+      500,
+      190.6
+     ],
+     [
+      74.6,
+      177.2
+     ],
+     [
+      256.2,
+      202.5
+     ]
+    ]
+   },
+   {
+    "id": "predict_line_west_end",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      148.9,
+      536.8
+     ],
+     [
+      15.4,
+      521.2
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "camera": "R108",
+  "variant": "operative",
+  "free": [
+   "X",
+   "Y",
+   "Z",
+   "yaw",
+   "pitch",
+   "f"
+  ],
+  "params": {
+   "X": 525.138,
+   "Y": 146.758,
+   "Z": 4.309,
+   "yaw": 22.665,
+   "pitch": -2.473,
+   "roll": 0,
+   "f": 796.8,
+   "cx": 387,
+   "cy": 307
+  },
+  "sigma1": {
+   "X": 0.987,
+   "Y": 0.116,
+   "Z": 0.113,
+   "yaw": 1.531,
+   "pitch": 0.985,
+   "f": 32.087
+  },
+  "hfovDeg": 51.81,
+  "principalPointOffsetPx": [
+   0,
+   0
+  ],
+  "target": [
+   562.015,
+   162.158,
+   2.583
+  ],
+  "nResiduals": 24,
+  "nFree": 6,
+  "dof": 18,
+  "varianceFactor": 0.262,
+  "condition": 58000000,
+  "highCorrelations": [
+   "Y~Z -0.945",
+   "Z~pitch -0.977"
+  ],
+  "weakestDirections": [
+   {
+    "eigenvalue": 0.0009701732171352691,
+    "vector": {
+     "X": -0.015,
+     "Y": 0,
+     "Z": -0.001,
+     "yaw": -0.029,
+     "pitch": 0.007,
+     "f": 0.999
+    }
+   },
+   {
+    "eigenvalue": 0.3990890559077123,
+    "vector": {
+     "X": 0.241,
+     "Y": -0.068,
+     "Z": 0.068,
+     "yaw": 0.759,
+     "pitch": -0.597,
+     "f": 0.03
+    }
+   }
+  ],
+  "rmsFitPx": 0.54,
+  "rmsCheckPx": 45.75,
+  "perObservation": [
+   {
+    "id": "vp_EW",
+    "type": "vp",
+    "check": false,
+    "sigma": 1,
+    "residualsPx": [
+     -0.21,
+     -0.84,
+     -0.13,
+     -0.1
+    ]
+   },
+   {
+    "id": "vp_NS",
+    "type": "vp",
+    "check": false,
+    "sigma": 1,
+    "residualsPx": [
+     0.12,
+     0.28,
+     -0.33,
+     0.52,
+     0.4,
+     0.46,
+     -0.03,
+     -0.49,
+     -0.38,
+     -0.08
+    ]
+   },
+   {
+    "id": "vert_column",
+    "type": "vp",
+    "check": false,
+    "sigma": 1,
+    "residualsPx": [
+     -0.98
+    ]
+   },
+   {
+    "id": "rail_top_outer",
+    "type": "line",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     -0.17,
+     -0.01,
+     0.25
+    ]
+   },
+   {
+    "id": "edge_pipe_top_alt",
+    "type": "line",
+    "check": true,
+    "sigma": 1.5,
+    "residualsPx": [
+     36.6,
+     31.57,
+     26.62
+    ]
+   },
+   {
+    "id": "trough_outer_rim",
+    "type": "line",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     0.01,
+     1.59,
+     -0.92,
+     -0.61,
+     -0.37
+    ]
+   },
+   {
+    "id": "man1_along",
+    "type": "line",
+    "check": false,
+    "sigma": 30,
+    "residualsPx": [
+     0
+    ]
+   },
+   {
+    "id": "column_542.55_161.5",
+    "type": "line",
+    "check": true,
+    "sigma": 2,
+    "residualsPx": [
+     1.97,
+     0.01
+    ]
+   },
+   {
+    "id": "man2_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     40.34
+    ]
+   },
+   {
+    "id": "man3_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     49.36
+    ]
+   },
+   {
+    "id": "man4_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     62.84
+    ]
+   },
+   {
+    "id": "man5_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     88.17
+    ]
+   },
+   {
+    "id": "predict_model_columns",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      131.3,
+      61.3
+     ],
+     [
+      402.1,
+      158.5
+     ],
+     [
+      502.3,
+      194.4
+     ],
+     [
+      90,
+      177
+     ],
+     [
+      265.2,
+      203.6
+     ]
+    ]
+   },
+   {
+    "id": "predict_line_west_end",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      142.2,
+      540
+     ],
+     [
+      13.6,
+      519.4
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "camera": "R108",
+  "variant": "alt_edge_pipe",
+  "free": [
+   "X",
+   "Y",
+   "Z",
+   "yaw",
+   "pitch",
+   "f"
+  ],
+  "params": {
+   "X": 526.508,
+   "Y": 147.605,
+   "Z": 3.623,
+   "yaw": 22.665,
+   "pitch": -2.473,
+   "roll": 0,
+   "f": 796.8,
+   "cx": 387,
+   "cy": 307
+  },
+  "sigma1": {
+   "X": 0.849,
+   "Y": 0.091,
+   "Z": 0.088,
+   "yaw": 1.531,
+   "pitch": 0.985,
+   "f": 32.087
+  },
+  "hfovDeg": 51.81,
+  "principalPointOffsetPx": [
+   0,
+   0
+  ],
+  "target": [
+   563.384,
+   163.004,
+   1.897
+  ],
+  "nResiduals": 24,
+  "nFree": 6,
+  "dof": 18,
+  "varianceFactor": 0.262,
+  "condition": 107000000,
+  "highCorrelations": [
+   "Y~Z -0.957",
+   "Y~pitch 0.907",
+   "Z~pitch -0.980"
+  ],
+  "weakestDirections": [
+   {
+    "eigenvalue": 0.0009702390623766808,
+    "vector": {
+     "X": -0.013,
+     "Y": 0,
+     "Z": -0.001,
+     "yaw": -0.029,
+     "pitch": 0.007,
+     "f": 0.999
+    }
+   },
+   {
+    "eigenvalue": 0.4050497730816911,
+    "vector": {
+     "X": 0.202,
+     "Y": -0.055,
+     "Z": 0.054,
+     "yaw": 0.767,
+     "pitch": -0.603,
+     "f": 0.029
+    }
+   }
+  ],
+  "rmsFitPx": 0.54,
+  "rmsCheckPx": 40.85,
+  "perObservation": [
+   {
+    "id": "vp_EW",
+    "type": "vp",
+    "check": false,
+    "sigma": 1,
+    "residualsPx": [
+     -0.21,
+     -0.84,
+     -0.13,
+     -0.1
+    ]
+   },
+   {
+    "id": "vp_NS",
+    "type": "vp",
+    "check": false,
+    "sigma": 1,
+    "residualsPx": [
+     0.12,
+     0.28,
+     -0.33,
+     0.52,
+     0.4,
+     0.46,
+     -0.03,
+     -0.49,
+     -0.38,
+     -0.08
+    ]
+   },
+   {
+    "id": "vert_column",
+    "type": "vp",
+    "check": false,
+    "sigma": 1,
+    "residualsPx": [
+     -0.98
+    ]
+   },
+   {
+    "id": "edge_pipe_top_alt",
+    "type": "line",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     -0.17,
+     -0.01,
+     0.25
+    ]
+   },
+   {
+    "id": "trough_outer_rim",
+    "type": "line",
+    "check": false,
+    "sigma": 1.5,
+    "residualsPx": [
+     0.01,
+     1.59,
+     -0.92,
+     -0.61,
+     -0.37
+    ]
+   },
+   {
+    "id": "man1_along",
+    "type": "line",
+    "check": false,
+    "sigma": 30,
+    "residualsPx": [
+     0
+    ]
+   },
+   {
+    "id": "column_542.55_161.5",
+    "type": "line",
+    "check": true,
+    "sigma": 2,
+    "residualsPx": [
+     11.98,
+     9.99
+    ]
+   },
+   {
+    "id": "man2_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     32.05
+    ]
+   },
+   {
+    "id": "man3_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     36.57
+    ]
+   },
+   {
+    "id": "man4_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     47.63
+    ]
+   },
+   {
+    "id": "man5_along",
+    "type": "line",
+    "check": true,
+    "sigma": 30,
+    "residualsPx": [
+     71.65
+    ]
+   },
+   {
+    "id": "predict_model_columns",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      120.6,
+      16.5
+     ],
+     [
+      408.1,
+      139.3
+     ],
+     [
+      509.2,
+      182.5
+     ],
+     [
+      83.9,
+      161.7
+     ],
+     [
+      265.3,
+      193.3
+     ]
+    ]
+   },
+   {
+    "id": "predict_line_west_end",
+    "type": "predict",
+    "check": true,
+    "sigma": 1,
+    "residualsPx": [],
+    "projectedPx": [
+     [
+      99.2,
+      514.7
+     ],
+     [
+      -66.3,
+      490
+     ]
+    ]
+   }
+  ]
+ }
+]

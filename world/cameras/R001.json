@@ -2,21 +2,92 @@
   "photo": "R001",
   "state": "A",
   "position": {
-    "X": 527,
-    "Y": 148,
-    "Z": 4.9
+    "X": 528.342,
+    "Y": 147.383,
+    "Z": 4.143
   },
   "target": {
-    "X": 563.3,
-    "Y": 164.9,
-    "Z": -4.3
+    "X": 564.193,
+    "Y": 164.445,
+    "Z": -0.719
   },
-  "hfov_deg": 57,
-  "focalLength_mm_35eq": 33.2,
+  "hfov_deg": 40.51,
+  "focalLength_mm_35eq": 48.8,
   "sensorAspect": 1.386,
   "timeOfDay": "10:00",
-  "confidence": "low",
+  "confidence": "low-medium",
   "photoFile": "docs/reference/photos/NARA_1633486_magneto-line-1913.jpg",
-  "photoCrop": [0, 0, 3916, 2826],
-  "notes": "Revised 2026-12-09 (pass two). Photo index R001: lens about 1.5 m, on the bin side of the line near the receiving (west) end; the work goes away from the camera (bare flywheel in front, magnets further on), so the camera looks downstream = east (line flow W to E, S001 p.110). The nearest (bare) flywheel sits at the bottom centre about 4 ft ahead and the rail runs out at the right edge, so the camera stands about 3.5 ft SOUTH of the line axis just before its west end (only from the south side does an eastward view put the near line at the left and its vanishing point at the right), the optical axis is turned about 25° north of the line (HFOV 57°), and the tilt is about 13° down (more than the 10° of the photo index, needed to bring the near flywheel to the frame bottom). CONFLICT: the photo puts the bins on the camera side, i.e. south, while magneto_A.json has the troughs north of the axis (its side assignment is marked unsourced); the render therefore shows the troughs on the far side. Line position X 530-590, Y 151.5 is itself an estimate (magneto_A.json). Plant-frame feet."
+  "photoCrop": [
+    0,
+    0,
+    3916,
+    2826
+  ],
+  "notes": "Re-solved 2026-12-10, camera pass 2 (replaces the 2026-12-09 estimate X 527 Y 148 Z 4.9, hfov 57, pitch about -13, which was set by eye). Photo NARA 1633486 (S107), 'magneto line 1913', State A pipe line, full frame 3916 x 2826. Camera south of the line, 4.1 ft south of the axis (Y 151.5, magneto_A.json, estimate) and about 6.6 ft west of the first station, lens 4.14 ft, looking ENE downstream, pitch -7.0 deg. Least-squares resection (world/cameras/registration/R001.corr.json, world/cameras/tools/solve_camera.mjs) from the E-W vanishing direction (16 long segments), the outline of the bare flywheel (OD 16 in, S135 low; rim top at the 27 in rail, magneto.A.line.height S001 p.111 medium) and the wheel's station: the wheel is placed at st01 X 534.917 (magneto_A.json, estimate), which is what fixes the camera along the line. The focal length is the weakest parameter (hfov 40.5, 1-sigma about 4 deg). Pose numbers are the 'operative' variant (roll 0, centred principal point).",
+  "match": {
+    "method": "historian camera pass 2, 2026-12-10 (Opus 5.5): Levenberg-Marquardt resection over X, Y, Z, yaw, pitch, f with the flywheel station fixed; tool world/cameras/tools/solve_camera.mjs; correspondences world/cameras/registration/R001.corr.json (every observation carries its source); solution world/cameras/registration/R001.solution.json. Pixels are full-plate pixels (3916 x 2826). Plant-frame feet.",
+    "correspondences": "world/cameras/registration/R001.corr.json",
+    "featuresUsed": [
+      "vanishing direction E-W: 16 long plate segments (rail, trough and bench edges), world direction +X; fit residuals within +-3.6 px",
+      "bare flywheel rim top: horizontal circle r 0.667 ft (OD 16 in, S135, low) at Z 2.396 (27 in rail + 1.75 in rim, S107 low), centre (534.917, 151.5), 10 outline points, sigma 15 px",
+      "bare flywheel side band bottom on the rail: same circle at Z 2.25, 3 points"
+    ],
+    "residualsPx": {
+      "variant": "operative (roll 0, centred principal point, f free)",
+      "rmsFit": 13.65,
+      "nResiduals": 29,
+      "dof": 23,
+      "flywheelRim": [
+        37.89,
+        21.86,
+        13.83,
+        2.73,
+        19.7,
+        19.7,
+        2.62,
+        6.13,
+        9.5,
+        29.24
+      ],
+      "flywheelBottom": [
+        27.89,
+        22.15,
+        14.51
+      ],
+      "vanishingEWmaxAbs": 3.23,
+      "before": "pass 1/12-09: no residuals recorded (pose by eye); the brief reported it internally inconsistent"
+    },
+    "sensitivity": {
+      "sigma1": {
+        "X": 0.79,
+        "Y": 0.12,
+        "Z": 0.07,
+        "yawDeg": 2.3,
+        "pitchDeg": 0.72,
+        "fPx": 555
+      },
+      "hfovDeg": 40.51,
+      "correlations": "yaw~f -0.994, yaw~pitch -0.993, X~f -0.974, pitch~f 0.976",
+      "poorlyConstrained": "f (hfov 40.5, 1-sigma about 4 deg) and with it yaw and X; f fixed at 4100 px (hfov 51) gives X 530.07 yaw 31.4 pitch -9.0 at rms 16.25 px; X is fixed only through the assumed wheel station (X trades 1:1 with it)"
+    },
+    "checks": {
+      "verticals (5 segments)": "residuals -3.6 to 3.7 px with roll 0; roll free gives -0.25 +- 0.43 deg",
+      "floor flange A (3068, 2540) and B (3470, 2082) as the south pipe-leg flanges (Y 150.917)": "miss by -248 and -207 px; back-projected to the floor they sit at (540.2, 150.2) and (545.1, 150.1), i.e. about 16 in south of the axis and 4.8 ft apart, close to the trough centre line (15.5 in south, build_magneto.py), not at the modelled pipe legs 7 in south on a 4 ft bay",
+      "plate edges L6 and L0 as rail top / edge pipe": "miss by 75-92 and 147-280 px: neither identification holds at this pose"
+    },
+    "rollDeg": {
+      "solvedIfFree": -0.25,
+      "sigma": 0.43,
+      "applied": 0,
+      "sign": "positive = image content clockwise (solve_camera.mjs)"
+    },
+    "principalPoint": "crop test (roll and cy free at f 4920): cy 902 +- 221 against the centre 1413 (2.3 sigma), pitch~cy -0.995, rms only 13.65 -> 12.92 px: not determined. The aspect 1.386 is close to a 5 x 7 in plate (1.4), consistent with a near-full-frame scan, not a halftone.",
+    "alternatives": [
+      "flywheel diameter free (D013) at f 4920: r 0.826 +- 0.032 ft, i.e. OD 19.8 +- 0.8 in, rms 7.63 px; conditional on the 27 in rail height and on f, so it is a hint that the wheel (or the rail) is larger than modelled, not a measurement",
+      "f fixed 4100 px (hfov 51.05): X 530.07 Y 147.44 Z 4.23 yaw 31.45 pitch -8.97, rms 16.25 px"
+    ],
+    "renderCheck": "renders/dev/cameras/pass2/R001_A_t1800_photo1914.png; overlay renders/dev/cameras/pass2/R001_v2_edges.png and _pair.png: line direction, near flywheel position and size roughly agree; the rails, troughs and floor flanges do not",
+    "residualMisfit": "model or identification, not settled by this plate: (1) the two floor flanges back-project about 16 in south of the axis and 4.8 ft apart, under the trough centre line where the model has no supports (pipe legs at 7 in on a 4 ft bay): probably trough supports that the model lacks, or a different cross-section than build_magneto.py; (2) the plate's near trough is larger and deeper than the render's; (3) no circle of 16 in fits the bare wheel better than about 14 px rms at any focal length tried (grid 46-57 deg and free), and the free-diameter fit asks for about 20 in.",
+    "rights": "NARA 1633486 (S107): US federal government record, public domain as recorded in docs/sources.md."
+  }
 }

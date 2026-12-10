@@ -1,39 +1,95 @@
 import { signal } from "@preact/signals";
+import { useLayoutEffect, useRef } from "preact/hooks";
 import { S, live } from "../store";
 import { FLASH } from "../../../world/src/lit/lit";
 import { ctx } from "../context";
 import { SLICES, SCENARIOS } from "../data/scenarios";
 import type { CameraMode, Heatmap, Tier } from "../store";
 import { MATCHED_CAMERAS } from "../../../world/src/cameras";
+import { dispatchLayout, layout, toggleHidden } from "../layout";
 
 /** Photo-mode flash toggle (view option; default shop_se.json flash.photoMode.default). */
 const photoFlash = signal(FLASH.photoModeOn);
 
 const STATE_LABEL = { A: "State A: September 1913 (hand-pushed line)", B: "State B: April 1914 (chain-driven line)" };
+const STATE_SHORT = { A: "A · Sep 1913", B: "B · Apr 1914" };
+
+function StateSwitch({ short }: { short?: boolean }) {
+  const sc = S.scenario.value;
+  const loading = S.load.value.phase !== "ready";
+  return (
+    <button
+      class="state-switch"
+      data-testid="state-switch"
+      data-state={sc.state}
+      disabled={loading}
+      aria-label={`${STATE_LABEL[sc.state]}: switch to State ${sc.state === "A" ? "B" : "A"}`}
+      title="Switch between State A and State B. The simulation reloads; what-if changes are cleared."
+      onClick={() => void ctx.actions.setState(sc.state === "A" ? "B" : "A")}
+    >
+      {short ? STATE_SHORT[sc.state] : STATE_LABEL[sc.state]} <span class="muted">{short ? "⇄" : "⇄ switch"}</span>
+    </button>
+  );
+}
 
 export function TopBar() {
   const sc = S.scenario.value;
-  const cam = S.camera.value;
-  const ov = S.overlays.value;
-  const q = S.quality.value;
-  const loading = S.load.value.phase !== "ready";
-  const sl = SLICES[sc.slice];
+  // The side panels start below the bar however many rows it wraps to (--topbar-h).
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => document.body.style.setProperty("--topbar-h", `${Math.ceil(el.getBoundingClientRect().height)}px`));
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      document.body.style.removeProperty("--topbar-h");
+    };
+  }, []);
   return (
-    <header class="topbar">
+    <header class="topbar" ref={ref}>
       <div class="title">
         <strong>Highland Park 1914</strong> <span class="muted">flywheel-magneto line ({sc.scenarioId || "…"})</span>
       </div>
       <div class="group" role="group" aria-label="Historical state">
-        <button
-          data-testid="state-switch"
-          data-state={sc.state}
-          disabled={loading}
-          title="Switch between State A and State B. The simulation reloads; what-if changes are cleared."
-          onClick={() => void ctx.actions.setState(sc.state === "A" ? "B" : "A")}
-        >
-          {STATE_LABEL[sc.state]} <span class="muted">⇄ switch</span>
-        </button>
+        <StateSwitch />
       </div>
+      <ViewSettings />
+      <button class="ghost" data-testid="ui-hide" title="Hide the interface to see only the plant (U; ?ui=0 in the address). Play state and time stay as they are." onClick={toggleHidden}>
+        hide UI
+      </button>
+    </header>
+  );
+}
+
+/** Compact top bar (phones, narrow windows): title, state switch, hide button, menu button. */
+export function CompactTopBar() {
+  const l = layout.value;
+  return (
+    <header class="topbar compact-top">
+      <div class="title">
+        <strong>Highland Park 1914</strong>
+      </div>
+      <StateSwitch short />
+      <button class="icon" data-testid="ui-hide" aria-label="Hide the interface" title="Hide the interface (U)" onClick={toggleHidden}>
+        ⤢
+      </button>
+      <button class="icon" data-testid="ui-menu" aria-label={l.sheet ? "Close the panels" : "Open the panels"} aria-expanded={!!l.sheet} onClick={() => dispatchLayout({ type: "toggleMenu" })}>
+        ☰
+      </button>
+    </header>
+  );
+}
+
+/** View options: camera, heatmap, labels, photo mode, surrounding shop, quality, dev menu. */
+export function ViewSettings() {
+  const sc = S.scenario.value;
+  const cam = S.camera.value;
+  const ov = S.overlays.value;
+  const q = S.quality.value;
+  const sl = SLICES[sc.slice];
+  return (
+    <>
       <label class="group">
         Camera
         <select
@@ -101,6 +157,6 @@ export function TopBar() {
           <span class="muted">seed {sc.seed}</span>
         </div>
       )}
-    </header>
+    </>
   );
 }

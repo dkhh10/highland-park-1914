@@ -33,7 +33,8 @@ check, remaining misfit, rights). The loader (`world/src/cameras.ts`) and the sc
 
 | Id | Photograph (S001 page, leaf) | State | Position X, Y, Z | Yaw / pitch (deg) | hfov | Confidence | Residual |
 |---|---|---|---|---|---|---|---|
-| R108 | p.19, leaf 40, "Assembling the Flywheel Magneto" | A | 541.0, 146.75, 4.34 | 24.7 / -2.9 | 55.8 | low-medium | rms 0.48 px, 14 residuals, 6 free parameters; roll free: -1.8 deg, rms 0.39 |
+| R108 | p.19, leaf 40, "Assembling the Flywheel Magneto" | A | **pass 2: 525.14, 146.76, 4.31** (pass 1: 541.0, 146.75, 4.34) | 22.7 / -2.5 (pass 1: 24.7 / -2.9) | 51.8 (pass 1: 55.8) | medium | pass 2: rms 0.54 px, 24 residuals, dof 18, column check within 2 px (section 7); pass 1: rms 0.48 px, 14 residuals |
+| R001 | NARA 1633486 (S107), magneto line 1913, full frame | A | **pass 2: 528.34, 147.38, 4.14** (12-09: 527, 148, 4.9) | 25.5 / -7.0 | 40.5 (12-09: 57) | low-medium | pass 2: rms 13.65 px of 3916 px width, 29 residuals, dof 23 (section 7); 12-09: by eye |
 | R003 | p.110 upper, leaf 133, "Middle of ... Line" | B | 559.5, 135.44, 5.2 | 111.1 / -6.8 | 55 (fixed) | low-medium (relative), low (direction, X) | rail line -0.3, -1.2, 0.6 px; assumed-height lines 6-17 px; rms 10.3 |
 | R004 | p.110 lower, leaf 133, "Eastern End ..." | B | 608.57, 149.85, 5.2 | 178.7 / -1.4 | 55 (fixed) | low | rms 0.84 px on 3 observations (nearly determined) |
 | R002 | p.109, leaf 132, "West End of Flywheel-Magneto Assembling Line" | B (A pipe hardware at W end) | 524.0, 151.5, 4.2 | 0 / -14 | 40 | low | visual: stand top 35 px low (9 % of height), stand width within 15 % |
@@ -221,3 +222,191 @@ in-state date, independence or camera feasibility, and no cameras were made for 
 - **R002 and R110 to R112:** visual fits; no least-squares residual exists.
 - **Bench cameras:** the plant position of every bench camera inherits the estimate of the
   background bench row.
+
+## 7. Camera pass 2 (2026-12-10): explicit correspondences, least squares
+
+Historian, Opus 5.5. This pass answers the environment builder's report on snapshot 17:
+R108 men about 1.5 times too large, with a "rising" dashed member; R001 "internally
+inconsistent"; and R002 and R003 framed differently from their plates. No geometry was moved.
+Blind to KPI targets.
+
+### 7.1 Tools (committed)
+
+| Tool | What it does |
+|---|---|
+| `world/cameras/tools/solve_camera.mjs` | Pinhole Levenberg-Marquardt resection with a numeric Jacobian. Free set: X, Y, Z, yaw, pitch, roll, f, cx, cy, plus nuisance parameters (for example the wheel position or radius). |
+| `world/cameras/tools/plate_edges.mjs` | Edge map (blur, Sobel, non-maximum suppression) and Hough segments of a plate crop. |
+| `world/cameras/tools/overlay.mjs` | Writes `_edges` (plate edges in red over the render, with fitted correspondences), `_pair` (plate above the render on the same grid) and `_blend`. |
+| `world/cameras/tools/plate_grid.mjs` | Zoom of a plate area with a labelled grid, for reading pixels. |
+| `world/cameras/tools/pose_arg.mjs` | Turns a solution into camera-file fields. |
+
+**Observation types in the solver:**
+- points;
+- 3D lines against image points;
+- vanishing directions against image segments;
+- horizontal circles (flywheel rims);
+- checks, which are reported but not fitted.
+
+**Reported per solve:**
+- the residual per point in pixels;
+- a 1-sigma per parameter (pseudo-inverse covariance, scaled by the variance factor);
+- correlations above 0.9;
+- the weakest parameter direction.
+
+**Variants per camera:**
+- `operative`: roll 0 and a centred principal point. This is what the runtime renders, since a camera file has no roll field and no lens shift.
+- roll free.
+- principal point free: the crop test. A principal point off-centre means the plate is a crop of a larger negative.
+- alternative feature identifications.
+
+**Correspondence files:** `world/cameras/registration/<id>.corr.json`. Every observation carries its source. Solutions are in `<id>.solution.json`.
+
+**Roll sign:** positive roll turns the image content clockwise on screen. I checked this numerically and corrected the tool's comment.
+
+**Renders and overlays:** `renders/dev/cameras/pass2/`. Only the `_pair` and `_edges` overlays are committed, as evidence. The full renders are working files. `R002.corr.json` and `R003.corr.json` are skeletons (plate and crop only) for the overlay tool.
+
+### 7.2 R108 (State A, S001 p.19, leaf 40): re-solved, moved 16 ft west
+
+**The dashed member is not a roll error.**
+- The upper "rising" dashed member and four glazing edges, ten segments in all, meet in one vanishing point at about (-1424, 261) crop px, left of the frame at the horizon. All segments pass within 1 degree of it.
+- The E-W edges meet at about (727, 266).
+- So the horizon is level. The rising member is a north-south member seen in perspective, consistent with the north-south sawtooth ridges of the south-east block (`plant.json`; S001 leaf 47).
+- Roll solved free: 0.14 +- 1.27 deg. Applied: 0.
+
+**Correspondences** (24 residuals):
+- E-W direction: 4 segments.
+- N-S direction: 10 segments.
+- One vertical, the plate column at u 134.
+- Rail outer top edge: 3 points on the 3D line Y 150.833, Z 2.25. The rail top of 27 in is `magneto.A.line.height`, from S001 p.111, leaf 134, confidence medium.
+- Trough outer rim: 5 points on Y 149.708, Z 1.917 (`build_magneto.py`, estimate).
+- The first man at station st01, as a weak vertical (sigma 30 px).
+
+**Operative result:**
+
+| | X | Y | Z | yaw | pitch | hfov |
+|---|---|---|---|---|---|---|
+| value | 525.14 | 146.76 | 4.31 | 22.7 | -2.5 | 51.8 |
+| 1-sigma | 0.99 | 0.12 | 0.11 | 1.5 | 1.0 | f +- 32 px |
+
+**Fit:**
+- rms 0.54 px on 24 residuals, dof 18.
+- Rail: -0.17, -0.01, 0.25 px.
+- Trough rim: 0.01, 1.59, -0.92, -0.61, -0.37 px.
+- Correlations: Y~Z -0.945, Z~pitch -0.977.
+
+**Before:** pass 1 had rms 0.48 px on 14 residuals at X 541.0, with hfov 55.8.
+
+**What moved:** X moved 16 ft west, hfov from 55.8 to 51.8, and yaw from 24.7 to 22.7. Y and Z did not change.
+
+**Independent check:**
+- Model column (542.55, 161.5) now lands within 2 px of the plate column at u 134. Pass 1 put it at about u 260.
+- This check is independent of the man used for X.
+- The "1.5 times too large" men came from the X error, not from scale. In the new render the first man's head is about 50 px in both plate and render.
+
+**Weakly constrained:**
+- **X:** rests on the first man and on the column check.
+- **Z:** depends on which plate edge is the rail top.
+  - The edge pipe gives X 526.5, Y 147.6, Z 3.62 at the same rms.
+  - I kept the rail top because the lens then sits at the eye level of the stooping first man: the horizon is at v 272.6, his eyes at about v 265.
+
+**Crop test:** not determinable. cx and cy have no finite sigma, and pitch~cy is -0.993. The plate is a halftone crop of a book page.
+
+**Overlay** (`R108_v1_edges.png`, `R108_v1_pair.png`), viewed: the rail, trough rim, column and first man align.
+
+### 7.3 R001 (State A, NARA 1633486 = S107, full frame 3916 x 2826): re-solved, scale weak
+
+**Robust measurements:**
+- The E-W vanishing direction, from 16 long segments. Fit residuals are within +-3.6 px.
+- The outline of the bare flywheel:
+  - 10 rim-top points: at Z 2.396 (rail 27 in + rim 1.75 in, S107 low), OD 16 in (S135 low);
+  - 3 side-band points on the rail.
+
+**Fixing X:** the wheel is placed at station st01 (X 534.917, estimate). Without that, X is undetermined, because it trades 1:1 with the wheel position.
+
+**Operative result:**
+
+| | X | Y | Z | yaw | pitch | hfov |
+|---|---|---|---|---|---|---|
+| value | 528.34 | 147.38 | 4.14 | 25.5 | -7.0 | 40.5 |
+| 1-sigma | 0.79 | 0.12 | 0.07 | 2.3 | 0.7 | f +- 555 px, about +-4 deg |
+
+**Fit:** rms 13.65 px on 29 residuals, dof 23 (plate width 3916 px).
+
+**Before:** the 12-09 pose (527, 148, 4.9; hfov 57; pitch about -13) was set by eye. It has no residuals.
+
+**What moved:**
+
+| | 12-09 (by eye) | pass 2 |
+|---|---|---|
+| Z (ft) | 4.9 | 4.14 |
+| pitch (deg) | about -13 | -7 |
+| hfov (deg) | 57 | 40.5 |
+
+**Focal length is the weak parameter:**
+- yaw~f -0.994, X~f -0.974.
+- With f fixed at hfov 51 instead: X 530.07, yaw 31.4, pitch -9.0, rms 16.25 px.
+
+**Roll:** free gives -0.25 +- 0.43 deg.
+
+**Crop test:**
+- cy came out at 902 +- 221 against the centre at 1413, which is 2.3 sigma.
+- pitch~cy is -0.995, and the rms improves only from 13.65 to 12.92 px.
+- So the crop is not determined.
+- The aspect of 1.386 is close to a 5 x 7 in plate, so this is probably a near-full-frame print and not a halftone.
+
+**Why the 12-09 pose was inconsistent:**
+- No pose satisfies the flywheel, the floor flanges and the plate's long lower edges L6 and L0 together under the current cross-section.
+- I report the flanges and edges as checks rather than bending the camera to them:
+  - floor flanges A (3068, 2540) and B (3470, 2082): miss by 248 and 207 px;
+  - L6 and L0 read as rail top or edge pipe: miss by 75 to 280 px.
+
+**Overlay** (`R001_v2_edges.png`, `R001_v2_pair.png`), viewed:
+- The line direction and the near flywheel roughly agree.
+- The troughs, rails and flanges do not.
+
+### 7.4 R002 and R003 (State B): checked, not changed
+
+I rendered both at their current poses and paired them with the plates (`R002_v0_pair.png`, `R003_v0_pair.png`).
+
+**R002 (leaf 132):**
+- The plate is a cramped close-up. Men stand on both sides of the end stand, with heads at v 40 to 70. A large wheel or drum stands at the right edge.
+- The render looks down an open, clean line. It has men only on the north side.
+- The rigid features are the stand top, legs, cross bar and floor. They are all one object of unsourced dimensions, so a resection from at least 6 independent points is not possible on this plate. I did not change the pose.
+- The framing mismatch is mainly content: the missing south-side men and the drum. It is not shown to be the camera.
+
+**R003 (leaf 133):**
+- The line band is near-horizontal at v about 190 to 230 in both plate and render.
+- The plate men are about 1.5 times taller in frame than the render's.
+- The two left plate men show white aprons unbroken from chest to knee (crop u 120 to 300, v 100 to 300). So they stand either on the camera side of the line or beyond the end of the bench, whose dark band ends at about crop u 270. The plate does not decide which.
+- Man size alone cannot separate distance from focal length: the hfov is assumed at 55, and at hfov 40 the current distance would fit.
+- No column bases, rail ends or other rigid points are legible in the dark plate. I did not change the pose.
+
+### 7.5 Model errors found (evidence; for the chief architect, not fixed here)
+
+1. **Man spacing on the State A line (R108).**
+   - The plate heads, back-projected to Y 152.8, sit at X 534.9, 538.3, 541.2, 544.8 and 550.9. That is 2.8 to 3.6 ft apart, mean about 3.3 ft.
+   - The model has 22 in (`station.spacing`, S107, low).
+   - With the camera fixed by the rail, trough and column, model men 2 to 5 land 40, 49, 63 and 88 px to the right of the plate heads.
+   - Caveat: the plate may hide men.
+2. **Column grid or hanging (R108).**
+   - Model columns (562.4, 161.5), (582.25, 161.5), (562.4, 181.5) and (582.25, 181.5) project inside the frame, at (402,158), (502,194), (90,177) and (265,204).
+   - The plate shows a dark hanging there and no column.
+   - Either the hanging is south of the column row, or columns stand only at every other valley line.
+   - Only (542.55, 161.5) is visible and matches.
+   - The faint vertical at plate u about 745 has no possible model column.
+3. **Line west end (R108).** The plate rail edge continues to u about 20, which is X about 528.9, west of the modelled start at X 530. Either the line starts at least 1 to 2 ft further west, or the first man stands more than 4 ft from the start.
+4. **Background brightness (R108).** The render shows bright benches and glazing at u 0 to 250, v 200 to 450, and lamps at the right. The plate is dark there.
+5. **Trough supports or cross-section (R001).**
+   - The two floor flanges back-project to (540.2, 150.2) and (545.1, 150.1). That is about 16 in south of the axis and 4.8 ft apart, under the trough centre line (15.5 in south).
+   - The model has no support there. Its pipe legs stand 7 in south on a 4 ft bay.
+   - The plate's near trough also looks larger and deeper than the render's.
+6. **Flywheel diameter (R001, D013).**
+   - No 16 in circle fits the bare wheel better than about 14 px rms at any focal length tried.
+   - With the radius free (f fixed at 4920 px), OD comes out at 19.8 +- 0.8 in, rms 7.63 px.
+   - This depends on the 27 in rail and on f. It is a hint toward the 18 in sensitivity case or beyond it, not a measurement.
+7. **State B crowd sides (R002, R003).** Both plates show men on the south (camera) side of the line or at its ends. The model places men only north. This is consistent with the R002 finding of pass 1.
+
+### 7.6 Cameras changed (fixed points and tour hash)
+
+- **Changed:** `world/cameras/R108.json` and `world/cameras/R001.json` (pose, hfov, notes, `match`). Their fixed points need re-picking by the scorer owner.
+- **Not changed:** R002, R003 and the other camera files. `world/cameras/tour.json` and `scorer/` were not touched.

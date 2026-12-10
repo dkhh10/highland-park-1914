@@ -1,0 +1,252 @@
+{
+ "now": 113000,
+ "crowd": {
+  "nearTriangles": {
+   "min": 7179,
+   "mean": 7353,
+   "max": 7599
+  },
+  "near": 3,
+  "far": 72,
+  "mirrored": 13,
+  "proxies": 0,
+  "bodiesReady": [
+   "b1",
+   "b2",
+   "b5",
+   "b3",
+   "b4"
+  ],
+  "bodiesFailed": [],
+  "clips": {
+   "idle.stand": 7,
+   "work.generic.h35": 23,
+   "wait.h35": 6,
+   "wait.h35.v2": 3,
+   "place.small_part.h35": 12,
+   "wait.h35.v1": 3,
+   "wait.h35.v0": 1,
+   "fasten.brace.screw.h35": 13,
+   "fasten.wrench.h35": 6,
+   "place.small_part.magnet.h35": 1
+  },
+  "clamped": 0,
+  "background": 61,
+  "backgroundPending": 0,
+  "variants": {
+   "v2": 3,
+   "v1": 3,
+   "v0": 1
+  },
+  "gaps": [],
+  "loadLog": [
+   {
+    "body": "b1",
+    "ms": 1416,
+    "bytes": 3464953
+   },
+   {
+    "body": "b2",
+    "ms": 322,
+    "bytes": 3432971
+   },
+   {
+    "body": "b5",
+    "ms": 217,
+    "bytes": 3459140
+   },
+   {
+    "body": "b3",
+    "ms": 236,
+    "bytes": 3483129
+   },
+   {
+    "body": "b4",
+    "ms": 152,
+    "bytes": 3430539
+   }
+  ]
+ },
+ "spacing": {
+  "moved": 0,
+  "maxShiftM": 0,
+  "unresolved": 0
+ },
+ "placements": [
+  {
+   "id": "w1",
+   "station": "magneto.B.s01",
+   "stationAlong": 1.372,
+   "unit": 2,
+   "follow": true,
+   "alongBeforeSpacing": 1.19,
+   "along": 1.19,
+   "state": "working"
+  },
+  {
+   "id": "w2",
+   "station": "magneto.B.s02",
+   "stationAlong": 2.565,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 2.565,
+   "along": 2.565,
+   "state": "starved"
+  },
+  {
+   "id": "w3",
+   "station": "magneto.B.s03",
+   "stationAlong": 3.759,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 3.759,
+   "along": 3.759,
+   "state": "starved"
+  },
+  {
+   "id": "w4",
+   "station": "magneto.B.s04",
+   "stationAlong": 4.953,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 4.953,
+   "along": 4.953,
+   "state": "starved"
+  },
+  {
+   "id": "w5",
+   "station": "magneto.B.s05",
+   "stationAlong": 6.147,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 6.147,
+   "along": 6.147,
+   "state": "starved"
+  },
+  {
+   "id": "w6",
+   "station": "magneto.B.s06",
+   "stationAlong": 7.341,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 7.341,
+   "along": 7.341,
+   "state": "starved"
+  },
+  {
+   "id": "w7",
+   "station": "magneto.B.s07",
+   "stationAlong": 8.534,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 8.534,
+   "along": 8.534,
+   "state": "starved"
+  },
+  {
+   "id": "w8",
+   "station": "magneto.B.s08",
+   "stationAlong": 9.728,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 9.728,
+   "along": 9.728,
+   "state": "starved"
+  },
+  {
+   "id": "w9",
+   "station": "magneto.B.s09",
+   "stationAlong": 10.922,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 10.922,
+   "along": 10.922,
+   "state": "starved"
+  },
+  {
+   "id": "w10",
+   "station": "magneto.B.s10",
+   "stationAlong": 12.116,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 12.116,
+   "along": 12.116,
+   "state": "starved"
+  },
+  {
+   "id": "w11",
+   "station": "magneto.B.s11",
+   "stationAlong": 13.31,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 13.31,
+   "along": 13.31,
+   "state": "starved"
+  },
+  {
+   "id": "w12",
+   "station": "magneto.B.s12",
+   "stationAlong": 14.503,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 14.503,
+   "along": 14.503,
+   "state": "starved"
+  },
+  {
+   "id": "w13",
+   "station": "magneto.B.s13",
+   "stationAlong": 15.697,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 15.697,
+   "along": 15.697,
+   "state": "starved"
+  },
+  {
+   "id": "w14",
+   "station": "magneto.B.s14",
+   "stationAlong": 16.891,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 16.891,
+   "along": 16.891,
+   "state": "starved"
+  }
+ ],
+ "bindingMismatches": [],
+ "gaps": [
+  "stock prop.bin.trough.short drawn full: 6 trough(s) with no station-stock buffer in the sim (magneto.B.s05.prop.trough, magneto.B.s06.prop.trough, magneto.B.s11.prop.trough, magneto.B.s12.prop.trough, magneto.B.s13.prop.trough, magneto.B.s14.prop.trough)",
+  "stock prop.board.magnets16 drawn from the tray stock: all 4 boards show the one tray buffer magneto.B.s01.tray.magnets (each board = 1/4 of its capacity); the boards at other stations have no buffer of their own"
+ ],
+ "background": {
+  "visible": true,
+  "state": "B",
+  "instances": {
+   "AB": 87,
+   "A": 0,
+   "B": 6
+  },
+  "drawn": {
+   "AB:prop.bg.bench_flat": 6,
+   "AB:prop.bg.bench_motor": 2,
+   "AB:prop.bg.wip.cylinder_block": 4,
+   "AB:mach.bg.drill_press": 7,
+   "AB:mach.bg.miller": 5,
+   "AB:mach.bg.lathe": 5,
+   "AB:prop.bg.rack_stock": 2,
+   "AB:prop.bg.pile_castings": 1,
+   "AB:prop.box.tote": 9,
+   "AB:prop.barrel.parts": 2,
+   "AB:prop.truck.hand": 2,
+   "AB:prop.truck.platform": 1,
+   "AB:prop.crate.parts": 0,
+   "B:prop.bg.rack_flywheel": 3,
+   "B:prop.line.pipe_bench_20ft": 0,
+   "B:mach.bg.chain_elevator": 1,
+   "B:prop.bg.pile_castings": 0
+  },
+  "men": 61,
+  "menPending": 0
+ }
+}

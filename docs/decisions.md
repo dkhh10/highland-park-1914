@@ -528,3 +528,55 @@ Format: id, date, decision, options considered, evidence, who decided.
   4. Owner approval (2026-12-10): download of the MakeHuman CC0 skin, eye, teeth and
   hair assets from the official source, for worker heads only; licence recorded in
   `docs/sources.md` when fetched.
+
+- **D021 (2026-12-10, chief architect): the viewer opens on a running line; every drawn man must have work in front of him.**
+  Evidence: `docs/qa/men_audit_2026-12-10.md` (independent audit of all 107 drawn men
+  after the owner's observation on his phone). Findings: the viewer starts at t = 0 with
+  an empty line, so at two minutes 13 of 14 State B men and 22 of 29 State A men wait,
+  and the last State B man gets his first flywheel only at 891 s; 27 of the 64
+  background men mime work over bare benches and empty drill tables; 7 stand idle at
+  machines; 7 stand inside objects; load and unload are mimed with empty hands.
+  Decisions: 1. The viewer opens on the line in its warmed-up state, using the same
+  one-shift warm-up the scorer already discards (D006): same simulation, same seed, no
+  KPI affected, since KPIs are measured after warm-up in both places. "Start of shift
+  (empty line)" stays available as an explicit choice and reset target, because the
+  fill-up of an empty line is real behaviour worth showing, not hiding. 2. Waiting is
+  not hidden: after warm-up State B stations 2 to 4, 7 and 8 still wait a third to half
+  of the time, a result of line balance at the sourced chain interval; nothing is tuned
+  and the inspector says why a man waits. 3. No man is drawn without his work: a
+  background man either has the part, fixture and tool his motion needs in front of him
+  at the right height, or he is removed. "Illustrative" is no excuse for miming at air.
+  4. A carried part is drawn in the hands during load and unload.
+
+- **D022 (2026-12-10, chief architect): magneto layout inputs after the camera re-solve: spacing kept, State B worked from both sides, flywheel diameter range corrected.**
+  Evidence: `docs/research/magneto_layout_evidence.md` (assembled blind to targets and
+  scores, no runs) and `docs/research/matched_cameras_slice1.md` section 7. Decided
+  before any simulation run with the changed inputs.
+  1. State A man spacing stays at the 22 in estimate. The re-solved R108 seemed to show
+  heads about 40 in apart, but only five heads are measurable there and their gaps are
+  2, 2, 2 and 4 times 1.75 ft, which fits every second man being hidden by the depth
+  stagger that R001 shows; R001 gives eight heads at about 23 in (20 to 26 in over all
+  camera variants) and 1.4 flywheel pitches per man as in D015. A gap in the record
+  (the texts give no length, spacing or sides): the range of
+  `magneto.A.station.spacing` is widened to 18 to 42 in and of the line length to 45 to
+  110 ft. Consequence for the world: 22 in is barely above clothed shoulder breadth, so
+  State A men must stand staggered in depth and turned, as R001 shows; a row of men
+  square to the rail at 22 in is wrong. Both-sides working in 1913 is rejected (no
+  near-side men in either plate).
+  2. State B: all three plates show men south of the line or at its ends (R002 1 to 2,
+  R003 6, R004 5 to 7, against 1, 3 and 0 on the north), so the one-sided baseline of
+  D010 (b) is not tenable. The both-sides table, until now a sensitivity, becomes the
+  State B baseline and the one-sided table becomes the sensitivity. Which station stood
+  on which side is not sourced (confidence low to medium) and stays an estimate. The
+  resulting KPIs are reported as they fall; nothing else is adjusted in the same step.
+  3. Flywheel diameter: the 16 in of D013 was read from a cropped drawing and is a lower
+  bound; Colvin gives "perhaps 18 in" for the disk; the R001 fit gives 19.8 in with
+  about 2 in of systematic error. Correction applied whatever its effect: range 16 to
+  20 in. The baseline value stays 16 in until a dimensioned source is found (a targeted
+  search is ordered); moving it would amend D013 and require re-solving R001. For D019:
+  the minimum chain pitch is at least the diameter, so the tension between the 14-man
+  figure and the sourced chain speed stands at 16 in and grows with any larger value.
+  4. The "second line" north of the State A magneto line is an unidentified background
+  prop from R001 (possibly transmission assembly); its height was scaled against a
+  35 in rail where the photographed line is 27 in: to be corrected by the environment
+  builder. D015's rulings are to be written into the tables in full.

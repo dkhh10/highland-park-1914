@@ -1,0 +1,74 @@
+{
+  "camera": "R108",
+  "date": "2026-12-10",
+  "author": "historian camera pass 2 (Opus 5.5)",
+  "plate": {
+    "file": "docs/reference/photos/S001_leaf040_magneto-team-work.jpg",
+    "crop": [74, 614, 774, 614],
+    "source": "S001 (Arnold and Faurote 1915) p.19, scan leaf 40, 'Assembling the Flywheel Magneto'; public domain (US publication 1915, PD-ship)"
+  },
+  "frame": "plant frame, feet: X east, Y north, Z up (docs/interfaces/world_scene.md sec.2); pixels are plate-crop pixels (u right, v down)",
+  "init": { "X": 528, "Y": 146.75, "Z": 4.34, "yaw": 24.7, "pitch": -2.9, "roll": 0, "hfovDeg": 55.8 },
+  "variants": {
+    "full": { "free": ["X", "Y", "Z", "yaw", "pitch", "roll", "f"], "note": "roll free, principal point at the crop centre" },
+    "pp_free": { "free": ["X", "Y", "Z", "yaw", "pitch", "roll", "f", "cx", "cy"], "note": "crop test: principal point free" },
+    "operative": { "free": ["X", "Y", "Z", "yaw", "pitch", "f"], "fixed": { "roll": 0 }, "note": "what the runtime can render: roll 0, principal point centred (world/src/cameras.ts has no roll or shift)" },
+    "alt_edge_pipe": { "free": ["X", "Y", "Z", "yaw", "pitch", "f"], "fixed": { "roll": 0 }, "exclude": ["rail_top_outer"], "fit": ["edge_pipe_top_alt"], "note": "alternative identification of plate edge L0 as the edge pipe top (see obs edge_pipe_top_alt)" }
+  },
+  "observations": [
+    {
+      "id": "vp_EW", "type": "vp", "dir": [1, 0, 0], "sigma": 1.0,
+      "segments": [[20.3, 596.6, 217.9, 504.7], [261.4, 611.5, 310.3, 573.4], [327.1, 564.1, 468.0, 459.3], [388.1, 517.5, 467.5, 458.7]],
+      "src": "plate: Hough segments (world/cameras/tools/plate_edges.mjs, blur 2.0): L0 light edge lower left; L16 and L1 near rim of the parts trough; L13+L27 edge of the parts surface in the same trough. World: the line runs E-W (world/layout/magneto_A.json transports, estimate, parallel to the 20 ft grid)"
+    },
+    {
+      "id": "vp_NS", "type": "vp", "dir": [0, 1, 0], "sigma": 1.0,
+      "segments": [[608.1, 121.9, 739.0, 112.4], [634.1, 115.7, 739.0, 107.5], [595.0, 122.4, 682.0, 116.9], [655.0, 114.4, 734.0, 107.6], [637.2, 37.4, 748.1, 24.5], [564.0, 45.2, 638.9, 36.1], [637.1, 37.2, 713.0, 29.0], [245.9, 36.1, 338.0, 24.8], [231.1, 33.1, 288.1, 26.1], [197.0, 68.8, 244.0, 63.4]],
+      "src": "plate: L2, L4, L6, L7 = the light dashed horizontal member (v 105-125, right half), and L3, L9, L8, L5, L18, L25 = lower edges of the roof glazing strips; all ten meet one vanishing point within 1 deg. World: N-S, the sawtooth ridges of the south-east block run N-S (world/layout/plant.json structure.bldg.shop.blocks[se].ridgeDirection, S001 leaf 47 second-floor plan, high)"
+    },
+    {
+      "id": "vert_column", "type": "vp", "dir": [0, 0, 1], "sigma": 1.0,
+      "segments": [[134.0, 115.0, 133.0, 185.0]],
+      "src": "plate: centre of the light vertical band (column) from intensity profiles, rows 100-130 peak u 134, rows 170-200 peak u 133. World: vertical"
+    },
+    {
+      "id": "rail_top_outer", "type": "line", "world": [[500, 150.833, 2.25], [600, 150.833, 2.25]], "sigma": 1.5,
+      "px": [[20.3, 596.6], [119.1, 550.7], [217.9, 504.7]],
+      "src": "plate: L0, light thin edge above the trough, read as the flash-lit outer edge of the near angle rail's top flange. World: rail top 27 in (magneto.A.line.height, S001 p.111 leaf 134, medium), outer edge 8 in south of the axis (world/blender/build_magneto.py A_RAIL_Y1, estimate from R001), axis Y 151.5 (magneto_A.json, estimate). Identification chosen over the edge pipe because it puts the lens at the eye level of the men (horizon v 273 through the first man's eyes at v 265): 4.3 ft for a man leaning over a 27 in rail, against 3.6 ft with the edge pipe"
+    },
+    {
+      "id": "edge_pipe_top_alt", "type": "line", "world": [[500, 150.717, 2.05], [600, 150.717, 2.05]], "sigma": 1.5, "check": true,
+      "px": [[20.3, 596.6], [119.1, 550.7], [217.9, 504.7]],
+      "src": "alternative identification of L0 (round edge pipe top: 9.4 in out, centre 23.8 in up, OD 1.66 in; build_magneto.py A_EDGE_Y, A_EDGE_ZC, estimate). Check only in the operative variant"
+    },
+    {
+      "id": "trough_outer_rim", "type": "line", "world": [[500, 149.708, 1.917], [600, 149.708, 1.917]], "sigma": 1.5,
+      "px": [[261.4, 611.5], [310.3, 573.4], [327.1, 564.1], [397.5, 511.7], [468.0, 459.3]],
+      "src": "plate: L16+L1, near (south) rim of the parts trough. World: trough 12 in wide, centre 15.5 in south of the axis, top 4 in below the rail (build_magneto.py A_TROUGH_Y, A_TROUGH_TOP; D015 0.33-0.45 m, S107 medium)"
+    },
+    {
+      "id": "man1_along", "type": "line", "world": [[534.917, 152.8, 0], [534.917, 152.8, 6]], "sigma": 30,
+      "px": [[260, 265]],
+      "src": "weak prior on the along-line position only: the first man (moustache, facing the camera; head centre u 260 v 265, no man nearer along the line in the plate) is station magneto.A.st01 at 4 ft + 0.5 x 22 in from the west end X 530 (magneto_A.json stations, base 4 ft estimate, spacing magneto.A.station.spacing 22 in S107 low), head over Y 152.8 (standOff 1.5 ft, leaning). Sigma 30 px = about +-0.4 ft of lean or stagger at 10 ft"
+    },
+    {
+      "id": "column_542.55_161.5", "type": "line", "world": [[542.55, 161.5, 0], [542.55, 161.5, 10]], "sigma": 2, "check": true,
+      "px": [[134.0, 115.0], [133.0, 185.0]],
+      "src": "check: plate column (light vertical band, u 133-134) against model column at valley line X 542.55 (483 + 3 x 19.85, plant.json columnGrid se, valley pitch from S001 leaf 47 strips) and girder row Y 161.5 (rowStart 41.5 + 6 x 20, estimate)"
+    },
+    { "id": "man2_along", "type": "line", "world": [[536.75, 152.8, 0], [536.75, 152.8, 6]], "sigma": 30, "check": true, "px": [[360, 260]], "src": "check: second man (cap, looking down, head centre u 360) against magneto.A.st02 (X 530 + 4 + 1.5 x 22 in)" },
+    { "id": "man3_along", "type": "line", "world": [[538.583, 152.8, 0], [538.583, 152.8, 6]], "sigma": 30, "check": true, "px": [[415, 255]], "src": "check: third head centre u 415 against st03" },
+    { "id": "man4_along", "type": "line", "world": [[540.417, 152.8, 0], [540.417, 152.8, 6]], "sigma": 30, "check": true, "px": [[465, 290]], "src": "check: fourth head centre u 465 against st04" },
+    { "id": "man5_along", "type": "line", "world": [[542.25, 152.8, 0], [542.25, 152.8, 6]], "sigma": 30, "check": true, "px": [[520, 280]], "src": "check: fifth head centre u 520 against st05" },
+    {
+      "id": "predict_model_columns", "type": "predict",
+      "world": [[542.55, 161.5, 10], [562.4, 161.5, 10], [582.25, 161.5, 10], [562.4, 181.5, 10], [582.25, 181.5, 10]],
+      "src": "where the model's column caps (girder underside 10 ft, plant.json girder.underside, estimate) land with the solved pose"
+    },
+    {
+      "id": "predict_line_west_end", "type": "predict",
+      "world": [[530, 150.833, 2.25], [530, 152.167, 2.25]],
+      "src": "model line west end (X 530, magneto_A.json transports path, estimate): near and far rail top outer edges"
+    }
+  ]
+}
