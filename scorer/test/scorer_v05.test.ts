@@ -9,6 +9,8 @@ import { canonicalWaypoints, compareRenderTiers, readTour, renderTierOf, tourRev
 import { flowEvaluations, hashesFromCheckText, REQUIRED_CAPABILITIES, scoreUiResult } from "../checks/check5_interaction";
 import { classifyFlow, FLOW_ROWS, isFlowRow, type Figures, type ProtocolRun } from "../lib/flow_noise";
 import { defaultContext } from "../run";
+import { check7, LAYOUT_UNATTRIBUTED_MAX } from "../checks/check7_sourcing";
+import { layoutShareOf } from "../lib/layout_share";
 
 const REPO = join(__dirname, "..", "..");
 const FX = join(__dirname, "fixtures");
@@ -60,6 +62,57 @@ describe("tour approval tied to the waypoint content (N9.3)", () => {
     const r = tourReview(REPO, t.tour);
     if (typeof t.tour.approvedSha256 !== "string") expect(r.reason).toMatch(/not tied to content/);
     else if (t.tour.approvedSha256 !== tourSha256(t.tour)) expect(r.status).toBe("not_run");
+  });
+});
+
+describe("world layout attribution over a fixed denominator (N7, N9.6)", () => {
+  const ctx = { sourceIds: ["S001", "S106"], photoIds: ["R001", "R004"] };
+
+  it("three shares add up to 1; adding unattributed numbers never improves the not-sourced share", () => {
+    const a = layoutShareOf({ x: { source: "S001", n: [1, 2] }, y: { source: "estimate", n: [3, 4] } }, "t.json", ctx);
+    expect([a.sourcedShare, a.estimateShare, a.unattributedShare, a.notSourcedShare]).toEqual([0.5, 0.5, 0, 0.5]);
+    const b = layoutShareOf({ x: { source: "S001", n: [1, 2] }, y: { source: "estimate", n: [3, 4] }, z: [5, 6, 7, 8] }, "t.json", ctx);
+    expect(b.estimateShare).toBe(0.25); // the old headline would read this as better
+    expect(b.unattributedShare).toBe(0.5);
+    expect(b.notSourcedShare!).toBeGreaterThan(a.notSourcedShare!);
+    expect(b.unattributedPaths).toEqual(["t.json $.z[0]", "t.json $.z[1]", "t.json $.z[2]", "t.json $.z[3]"]);
+  });
+
+  it("a source counts only if every id resolves; 'derived' is an estimate", () => {
+    const r = layoutShareOf({ a: { source: "S999", n: 1 }, b: { source: "S001+S106", n: 2 }, c: { source: "derived: counted", n: 3 }, d: { source: "a photo", n: 4 } }, "t.json", ctx);
+    expect(r).toMatchObject({ sourced: 1, estimate: 1, unattributed: 2, unresolved: 2 });
+  });
+
+  it("per-item photo provenance (resolving photo ids, confidence, a reason via the group) counts as an estimate, nothing less", () => {
+    const j = {
+      groups: [{ id: "g", photo: ["R001"], why: "R001 centre: benches" }, { id: "nowhy", photo: ["R001"], why: "" }],
+      placements: [
+        { id: "p1", at: { X: 1, Y: 2 }, photo: ["R001"], confidence: "low", group: "g" },
+        { id: "p2", at: { X: 3, Y: 4 }, photo: ["R001"], confidence: "low", group: "nowhy" },
+        { id: "p3", at: { X: 5, Y: 6 }, photo: ["R999"], confidence: "low", group: "g" },
+        { id: "p4", at: { X: 7, Y: 8 }, photo: ["R004"], confidence: "low", why: "own reason" },
+        { id: "p5", at: { X: 9, Y: 10 }, photo: ["R004"], group: "g" },
+      ],
+    };
+    const r = layoutShareOf(j, "bg.json", ctx);
+    expect(r).toMatchObject({ numbers: 10, sourced: 0, estimate: 4, photoEstimate: 4, unattributed: 6 });
+  });
+
+  it("check 7 lists unattributed layout numbers as a failure line and withholds the pass, score unchanged", () => {
+    const root = mkdtempSync(join(tmpdir(), "hp-v05-l-"));
+    mkdirSync(join(root, "world", "layout"), { recursive: true });
+    mkdirSync(join(root, "docs", "reference"), { recursive: true });
+    copyFileSync(join(REPO, "docs", "reference", "photo_index.md"), join(root, "docs", "reference", "photo_index.md"));
+    const base = defaultContext(REPO, "slice1");
+    writeFileSync(join(root, "world", "layout", "ok.json"), JSON.stringify({ source: "estimate", a: [1, 2, 3] }));
+    const good = check7({ ...base, root });
+    expect(good.failures.some((f) => f.startsWith("world layout"))).toBe(false);
+    writeFileSync(join(root, "world", "layout", "bad.json"), JSON.stringify({ summary: { placements: 93 }, at: { X: 1 } }));
+    const bad = check7({ ...base, root });
+    expect(LAYOUT_UNATTRIBUTED_MAX).toBe(0);
+    expect(bad.failures.find((f) => f.startsWith("world layout"))).toMatch(/2 of 5 numbers .* bad.json 2; e\.g\. bad.json \$\.summary\.placements/);
+    expect(bad.pass).toBe(false);
+    expect(bad.score).toBe(good.score);
   });
 });
 

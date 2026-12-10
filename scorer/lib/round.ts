@@ -39,11 +39,12 @@ export function renderDiagnostics(diag: Diagnostics): string[] {
     }
     L.push("");
   }
-  L.push("### Estimated share of world layout values (world/layout/*.json)", "");
-  L.push("Each number in a layout file counted under its nearest attribution (\"source\" on an enclosing object, \"src\" to a provenance entry, or a sibling \"<key>_src\"). Parameter references are covered by check 7.", "");
-  L.push("| File | Numbers | Estimate | Sourced | Unattributed | Estimate share |", "|---|---|---|---|---|---|");
+  L.push("### Attribution of world layout values (world/layout/*.json)", "");
+  L.push("Each number in a layout file counted under its nearest attribution (\"source\" on an enclosing object, \"src\" to a provenance entry, a sibling \"<key>_src\", or v0.5 per-item photo provenance: resolving photo ids + confidence + a reason, read as an estimate). A source counts only if every id resolves in docs/sources.md; \"estimate\" and \"derived\" are estimates. Shares over one fixed denominator (all numbers), so adding unattributed numbers can only raise the unattributed and not-sourced shares. Unattributed numbers are a failure line of check 7 (v0.5). Parameter references are covered by check 7.", "");
+  L.push("| File | Numbers | Sourced | Estimate (of which photo provenance) | Unattributed (of which unresolved) | Sourced share | Estimate share | Unattributed share | Not sourced (estimate + unattributed) |", "|---|---|---|---|---|---|---|---|---|");
+  const pc = (x: number | null) => (x === null ? "n/a" : `${(100 * x).toFixed(1)} %`);
   for (const x of [...diag.layout.files, diag.layout.total]) {
-    L.push(`| ${x.file === "all" ? "**all**" : x.file} | ${x.numbers} | ${x.estimate} | ${x.sourced} | ${x.unattributed} | ${x.estimateShare === null ? "n/a" : `${(100 * x.estimateShare).toFixed(1)} %`} |`);
+    L.push(`| ${x.file === "all" ? "**all**" : x.file} | ${x.numbers} | ${x.sourced} | ${x.estimate} (${x.photoEstimate}) | ${x.unattributed} (${x.unresolved}) | ${pc(x.sourcedShare)} | ${pc(x.estimateShare)} | ${pc(x.unattributedShare)} | ${pc(x.notSourcedShare)} |`);
   }
   L.push("");
   return L;
@@ -233,9 +234,10 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
   L.push(`- Used by scenarios: ${sh.usedByScenarios.entries} entries (${kinds(sh.usedByScenarios.byKind)}); estimate share ${(100 * sh.usedByScenarios.estimateShareOfValued).toFixed(1)} % of valued, derived ${(100 * sh.usedByScenarios.derivedShareOfValued).toFixed(1)} %.`);
   const sens = (d7.sensitivityTables ?? []) as Any[];
   L.push(`- Sensitivity tables (sim/params/sensitivity/, never a baseline): ${sens.length ? sens.map((t) => `${t.file}: ${t.resolved} of ${t.total} sources resolve`).join("; ") : "none"}.`);
-  if (diag) {
-    const lt = diag.layout.total;
-    L.push(`- World layout values (information only, not part of the score): ${lt.numbers} numbers in world/layout/*.json, estimate share ${lt.estimateShare === null ? "n/a" : `${(100 * lt.estimateShare).toFixed(1)} %`} (per file in the diagnostics section).`);
+  if (d7.layout) {
+    const lt = d7.layout.total;
+    const pc = (x: number | null) => (x === null ? "n/a" : `${(100 * x).toFixed(1)} %`);
+    L.push(`- World layout values (v0.5: unattributed numbers are a failure line above ${d7.layout.threshold}; not part of the score): ${lt.numbers} numbers in world/layout/*.json: sourced ${lt.sourced} (${pc(lt.sourcedShare)}), estimate ${lt.estimate} (${pc(lt.estimateShare)}; ${lt.photoEstimate} by per-item photo provenance), unattributed ${lt.unattributed} (${pc(lt.unattributedShare)}; ${lt.unresolved} unresolved); not sourced ${pc(lt.notSourcedShare)}. ${d7.layout.pass ? "Line met." : "**Line NOT met.**"} Per file in the diagnostics section.`);
   }
   L.push("");
   const bad = (d7.scenarioRefs.rows as Any[]).filter((r) => !r.ok);
