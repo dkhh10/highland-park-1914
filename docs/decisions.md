@@ -457,3 +457,20 @@ Format: id, date, decision, options considered, evidence, who decided.
      under `assets/` (a plant coordinate in `assets/env/src/env_instances.json` tripped
      it). The scan stays as strict as it is; generators must write intermediate files
      outside the scanned trees.
+
+- **D018 (2026-12-10, chief architect): State B magneto stations are spread evenly over the line.**
+  Conflict: no source gives where the 14 men stood (S001 pp.114-115 says only that 4 men
+  were taken out and 14 remained). The model had kept the first 14 of the 18-man zones,
+  leaving 15 ft at the drive end unmanned (a derived choice resting on two estimates).
+  Evidence against it (`docs/research/magneto_B_station_extent.md`): the project's own
+  14-man grouping merges operations all along the line, not at one end; station 14
+  includes "remove to rack" but stood 10 to 17 ft from the racks; R004 shows men working
+  up to the racks. Decision: 14 zones at an even pitch over the same 3 to 57 ft
+  (`magneto.B.station.zone_pitch` = 47 in, derived: (720 − 72 − 36)/13), zone length
+  stays 36 in, station count, grouping and operation times unchanged; B_early keeps 18
+  contiguous zones. Confidence low, higher than the previous placement. **Taken on the
+  layout evidence before any run with the new placement; the KPI effect is reported in
+  the next round whatever its direction, and the placement is not revisited because of
+  it.** Also corrected: the `entry_length` note said 18 ft, it is 15 ft. Option rejected:
+  46 in zones (changes how long a man can work on a unit; further from R003's "about
+  3 ft").
