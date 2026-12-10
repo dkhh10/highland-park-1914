@@ -11,6 +11,7 @@ import { classifyFlow, FLOW_ROWS, isFlowRow, type Figures, type ProtocolRun } fr
 import { defaultContext } from "../run";
 import { check7, LAYOUT_UNATTRIBUTED_MAX } from "../checks/check7_sourcing";
 import { layoutShareOf } from "../lib/layout_share";
+import { lnGamma, pairedT, studentTUpper } from "../lib/paired";
 
 const REPO = join(__dirname, "..", "..");
 const FX = join(__dirname, "fixtures");
@@ -62,6 +63,28 @@ describe("tour approval tied to the waypoint content (N9.3)", () => {
     const r = tourReview(REPO, t.tour);
     if (typeof t.tour.approvedSha256 !== "string") expect(r.reason).toMatch(/not tied to content/);
     else if (t.tour.approvedSha256 !== tourSha256(t.tour)) expect(r.status).toBe("not_run");
+  });
+});
+
+describe("check 3: paired statistic beside the noise rule (N9.7)", () => {
+  it("Student t tail matches table values", () => {
+    expect(studentTUpper(2.262, 9)).toBeCloseTo(0.025, 3);
+    expect(studentTUpper(1.833, 9)).toBeCloseTo(0.05, 3);
+    expect(studentTUpper(0, 5)).toBeCloseTo(0.5, 10);
+    expect(studentTUpper(-1.833, 9)).toBeCloseTo(0.95, 3);
+    expect(studentTUpper(1.96, 1e6)).toBeCloseTo(0.025, 3);
+    expect(Math.exp(lnGamma(5))).toBeCloseTo(24, 8);
+  });
+
+  it("paired t over per-seed differences, with degenerate cases named", () => {
+    const p = pairedT([7, 11, 6, 2, 1, 9, 4, 3, 3, 9]); // round-06-era magneto_B arm
+    expect(p.meanDiff).toBe(5.5);
+    expect(p.df).toBe(9);
+    expect(p.t!).toBeCloseTo(5.104, 3);
+    expect(p.pOneSided!).toBeLessThan(0.001);
+    expect(pairedT([2, 2, 2])).toMatchObject({ t: null, pOneSided: 0, degenerate: "every seed differs by exactly 2" });
+    expect(pairedT([0, 0])).toMatchObject({ t: null, pOneSided: null, degenerate: "every difference is 0" });
+    expect(pairedT([3]).degenerate).toBe("fewer than two seeds");
   });
 });
 

@@ -212,6 +212,17 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
       L.push(`| ${sid} | ${a.named ?? "none"} (${a.kind}) | ${a.relief} | ${a.capUnitsPerShift === null ? "no chain" : `${f1(a.capUnitsPerShift)} (${a.capTransport})`} | ${a.capped ? "yes" : "no"} | ${f1(a.baseUnitsMean, 2)} | ${f1(a.relievedUnitsMean, 2)} | ${f1(a.gain, 2)} | ${f1(a.noiseThreshold, 2)} | ${a.raised === null ? "n/a" : a.raised ? "yes" : "NO"} | ${a.counted ? "yes" : "no (reported separately)"} |`);
     }
     L.push("");
+    const withPairs = arms.filter(([, a]) => Array.isArray(a.diffs));
+    if (withPairs.length) {
+      L.push("Paired view of the same runs (v0.5, QA round 06 N9.7; information only, the noise rule above stays the gate): per seed, units per shift of the base and the relieved run share the seed, so the per-seed difference removes the variation they have in common. Paired t = mean difference / (SD of differences / sqrt(n)), df = n - 1, one-sided p for \"relief raises output\".", "");
+      L.push("| Scenario | Seeds | Base units per seed | Relieved units per seed | Difference per seed | Mean difference | SD of differences | Paired t | df | One-sided p |", "|---|---|---|---|---|---|---|---|---|---|");
+      const pv = (p: number | null) => (p === null ? "n/a" : p < 1e-4 ? p.toExponential(1) : p.toFixed(4));
+      for (const [sid, a] of withPairs) {
+        const p = a.paired ?? {};
+        L.push(`| ${sid} | ${(a.seeds as number[]).join(",")} | ${(a.baseUnits as number[]).join(", ")} | ${(a.relievedUnits as number[]).join(", ")} | ${(a.diffs as number[]).join(", ")} | ${f1(p.meanDiff, 2)} | ${f1(p.sdDiff, 2)} | ${p.t === null || p.t === undefined ? `n/a${p.degenerate ? ` (${p.degenerate})` : ""}` : f1(p.t, 2)} | ${p.df ?? "n/a"} | ${pv(p.pOneSided ?? null)} |`);
+      }
+      L.push("");
+    }
   }
   if (c3.failures.length) {
     L.push("Failures:", "");
