@@ -74,6 +74,21 @@
       "size": {"in": [36, 24, 20]},
       "src": {"source": "estimate", "reason": "R109 (S001 p.284): boxes of parts on the floor beside the barrels. Plain nailed board boxes; size not measurable (estimate, about one man's lift when empty)."}
     },
+    "hangingDark": {
+      "width": {"ft": 15},
+      "top": {"ft": 8.5},
+      "bottom": {"ft": 4.0},
+      "offset": {"ft": 1.75},
+      "src": {"source": "S001", "locator": "Environment pass 6 (2026-12-10), finding F1 of docs/research/matched_cameras_slice1.md. R108 (S001 p.19, leaf 40, 1913, plate crop of world/cameras/R108.json): behind the working row a dark, featureless field without folds or joints fills the frame from a light dashed horizontal member (plate v about 105-150; read here as the batten or a pipe at the sheet's top) down to below the men's heads, on the right down to about rail level; above the member the roof lattice and a column are visible, so the field is an object hung below the overhead, not the dark roof. With the re-derived R108 camera the field's left end is about X 553-557 on the girder row Y 161.5 and its top edge there reads about 7.9 ft; the field runs past the right edge of the plate. R003 (S001 p.110 upper, 1914): the overhead right of the near man's head (from about X 553 east on the same row) is darker than the mid-grey sheets to its left. Top 8.5 ft as the other sheets (plant.json tarpaulins); bottom 4.0 ft: below head height of the working row, behind the troughs (R108 right half; estimate, +-1 ft). Width 15 ft per sheet: no joint visible in R108, panel size chosen so that three sheets fit between X 553 and the line end (estimate). Offset 1.75 ft SOUTH of the girder line, symmetric to the pale sheets (1.75 ft north, build_env.py TARP_OFF): the 36-in pulleys on the shaft under the girder row reach 1.5 ft either side, and the coats hung on the column faces (dress.coat*) reach about 0.8 ft south. Tone: dark (near-opaque) canvas; the material library has no dark canvas slot (change request to the lighting and materials agent: mat.env.canvas_dark), mat.env.steel_dark (dark brown-grey paint) stands in.", "code": "P", "confidence": "low"}
+    },
+    "pipeHung": {
+      "height": {"ft": 7.75},
+      "offset": {"ft": 1.75},
+      "diameters": {"in": [2, 1, 1]},
+      "spacing": {"in": 5},
+      "hangerSpacing": {"ft": 10},
+      "src": {"source": "S001", "locator": "Environment pass 6 (2026-12-10). R004 (S001 p.110 lower, leaf 133; plate crop of world/cameras/R004.json): on the left (south) side of the frame three or four light-painted parallel round runs, one with a flanged coupling, run along the room towards the line's vanishing point, well below the beam grid. A line parallel to the room through plate (u 0, v about 95) and the vanishing point (about 330, 165) has dz/dy = 0.244 against the R004 camera (Z 5.2 ft): on a hanger line 1.75 ft south of the girder row Y 141.5 (clear of the 36-in pulleys on that row's shaft) it lies at about 7.7 ft; 7.75 ft is taken (low: depends on the assumed hfov and on which girder row carries the runs). R001 (NARA 1633486) upper left shows a horizontal round run under the girders as well. Diameters (2, 1, 1 in: a service main and two conduits or air lines), spacing and the 10-ft rod hangers from the girder bottom flange are estimates; what the runs carried is not known.", "code": "P", "confidence": "low"}
+    },
     "coats": {
       "hookHeight": {"ft": 5.25},
       "length": {"in": 32},
@@ -131,6 +146,22 @@
     {"id": "dress.tote02", "asset": "prop.box.tote", "at": {"X": 595.0, "Y": 143.5, "Z": 0.667}, "rotZ": 3, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.tote01 (Z = tote height 8 in, manifest bbox)"},
     {"id": "dress.tote03", "asset": "prop.box.tote", "at": {"X": 595.05, "Y": 143.45, "Z": 1.333}, "rotZ": -4, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.tote01"},
     {"id": "dress.tote04", "asset": "prop.box.tote", "at": {"X": 597.2, "Y": 143.6, "Z": 0}, "rotZ": 88, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.tote01"},
-    {"id": "dress.tote05", "asset": "prop.box.tote", "at": {"X": 597.2, "Y": 143.6, "Z": 0.667}, "rotZ": 91, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.tote01"}
+    {"id": "dress.tote05", "asset": "prop.box.tote", "at": {"X": 597.2, "Y": 143.6, "Z": 0.667}, "rotZ": 91, "state": "AB", "photoRef": ["R109"], "source": "estimate", "reason": "as dress.tote01"},
+
+    {"id": "dress.hang01", "asset": "env.shop.hanging_dark", "at": {"X": 553, "Y": 161.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R108", "R003"], "source": "S001", "locator": "pass 6, finding F1; dimensions.hangingDark: west end at X 553, where the dark field of R108 begins on the north girder row (Y 161.5) and where R003's mid-grey sheets give way to a darker overhead. Sheet 1.75 ft south of the row (Y 159.75). Shown in both states: R108 is 1913, R003 (1914) shows the darker zone at the same place and the line was rebuilt in place (S001 p.109)."},
+    {"id": "dress.hang02", "asset": "env.shop.hanging_dark", "at": {"X": 568, "Y": 161.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R108", "R003"], "source": "S001", "locator": "as dress.hang01, second 15-ft sheet (X 568-583)"},
+    {"id": "dress.hang03", "asset": "env.shop.hanging_dark", "at": {"X": 583, "Y": 161.5, "Z": 0}, "rotZ": 0, "state": "A", "photoRef": ["R108"], "source": "S001", "locator": "as dress.hang01, third sheet (X 583-598) to the end of the line: R108's dark field runs past the right edge of the plate. State A only: in State B the flywheel racks of the background layer stand there (background_se.json bg.flywheel_racks.01/.02 at Y 159.2, R004), and no 1914 plate shows a hanging east of X 583."},
+
+    {"id": "dress.pipe01", "asset": "env.shop.pipe_hung.20ft", "at": {"X": 503, "Y": 141.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R004", "R001"], "source": "S001", "locator": "pass 6, dimensions.pipeHung: R004 (S001 p.110 lower) left side, light-painted runs along the room below the beam grid; hung from the south girder row of the line bay (Y 141.5, the row R004's left side looks along), the transmission bay X 503-623 in 20-ft pieces (extent estimate: R004 sees them from X 608 westwards out of the frame)"},
+    {"id": "dress.pipe02", "asset": "env.shop.pipe_hung.20ft", "at": {"X": 523, "Y": 141.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R004", "R001"], "source": "S001", "locator": "as dress.pipe01"},
+    {"id": "dress.pipe03", "asset": "env.shop.pipe_hung.20ft", "at": {"X": 543, "Y": 141.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R004", "R001"], "source": "S001", "locator": "as dress.pipe01"},
+    {"id": "dress.pipe04", "asset": "env.shop.pipe_hung.20ft", "at": {"X": 563, "Y": 141.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R004", "R001"], "source": "S001", "locator": "as dress.pipe01"},
+    {"id": "dress.pipe05", "asset": "env.shop.pipe_hung.20ft", "at": {"X": 583, "Y": 141.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R004", "R001"], "source": "S001", "locator": "as dress.pipe01"},
+    {"id": "dress.pipe06", "asset": "env.shop.pipe_hung.20ft", "at": {"X": 603, "Y": 141.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R004", "R001"], "source": "S001", "locator": "as dress.pipe01"},
+
+    {"id": "dress.cord06", "asset": "env.shop.drop_cord", "at": {"X": 596, "Y": 153.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R004"], "source": "estimate", "reason": "pass 6: R004 (S001 p.110 lower) shows a slack cable hanging from the overhead just right of the line near the camera (plate u about 460-520, north of the line axis at the east end); one more drop cord over the drive end, continuing the 12-ft pitch of dress.cord01-05 (position estimated)"},
+    {"id": "dress.cord07", "asset": "env.shop.drop_cord", "at": {"X": 602, "Y": 155.5, "Z": 0}, "rotZ": 0, "state": "AB", "photoRef": ["R004"], "source": "estimate", "reason": "as dress.cord06, a second cord 6 ft further east and 2 ft further north (R004 shows two or three wires there; positions estimated)"},
+
+    {"id": "dress.rackwest01", "asset": "prop.bg.rack_flywheel", "at": {"X": 544, "Y": 158.75, "Z": 0}, "rotZ": 0, "state": "B", "photoRef": ["R002"], "source": "S001", "locator": "pass 6: R002 (S001 p.109, west end of the 1914 line, camera world/cameras/R002.json looking east): at the left (north) edge a tall rack of stacked light flywheels, plate u 0-44, v 26-150 of the crop; with the R002 camera it stands about 6.5-7 ft north of the camera axis some 20 ft ahead, i.e. about X 541-548, Y 158-159, from about 1.3 to 7.1 ft high, which is the size of the background layer's flywheel rack (prop.bg.rack_flywheel, 7 x 1.75 x 6.75 ft). Distance along the line rests on the assumed hfov 40 (low)."}
   ]
 }
