@@ -36,28 +36,45 @@ The following query parameters are optional:
    lightmaps, dressing and the load-time warm-up. It waits at most 120 s.
 2. It switches to the camera tour at 60x with the simulation running and waits 2 s.
 3. It records every animation-frame interval for `perfSeconds` seconds. Keep the screen on and do not touch it during this time.
-4. It shows a box at the top of the screen with a result code, for example:
+4. It shows a box at the top of the screen with a result code (format `HP6/2`, scorer v0.5), for example:
 
    ```
-   HP6 | med 59.9 | low1 41.2 | p99 45.0 | max 83ms | long 0 | n 3580 | ready 1.2s | built 2.9s | complete 9.8s | low/webgl2 | 1170x2532
+   HP6/2 | c 1a2b3c4 | dur 60.0/60 | n 3580 | med 59.9 | low1 41.2 | p99 45.0 | max 83ms | long 0 | ready 1.2s | built 2.9s | complete 9.8s | low/webgl2 | 1170x2532 | d 0C1F5A2E | k 9B04D1E7
    ```
 
-   Below the code it shows the device string (screen size, pixel ratio, user agent). The "Copy code and device" button
-   copies both. Read the code back, or photograph the screen.
+   Below the code it shows the device line, `<w>x<h>@<dpr>; <user agent>` (screen size in CSS pixels, pixel ratio, user
+   agent). The code's `d` field is a checksum of exactly that line. The "Copy code and device line" button copies both, the
+   code on the first line and the device line on the second. Read both back, or photograph the screen.
 
 The fields in the code:
 
 | Field | Meaning |
 |---|---|
+| `HP6/2` | Code version. |
+| `c` | Build commit: 7 hex digits of `git rev-parse --short=7 HEAD` at build time. A trailing `+` means the bundle was built from a tree with modified tracked files; such a record is never counted. Commit before `npm run build:ui`. |
+| `dur` | Measured tour seconds (sum of the frame intervals) / requested `perfSeconds`. |
+| `n` | Frames measured. |
 | `med` | Median fps over the measured frames (check 6 definition). |
 | `low1` | 1 % low: 1000 / mean of the slowest 1 % of frames (check 6 definition). |
 | `p99` | 99th-percentile figure. |
 | `max` | Longest frame. |
 | `long` | Frames over 100 ms. |
-| `n` | Frames measured. |
-| `ready`, `built`, `complete` | Seconds from navigation to: UI interactive, first scenario built, streaming load complete. |
+| `ready`, `built`, `complete` | Seconds from navigation to: UI interactive, first scenario built, streaming load complete (`-` if not reached). |
 | tier/backend | The tier used, and the backend: `webgpu` or `webgl2`. |
-| last field | Drawing-buffer size in device pixels. |
+| `WxH` | Drawing-buffer size in device pixels. |
+| `d` | CRC-32 of the device line shown below the code. |
+| `k` | CRC-32 of all fields before it: a misread digit or letter is caught when the code is recorded. |
+
+## Recording the result (on the Mac)
+
+```sh
+npm run phone:record -- --code "<code>" --device "<device line>" --by "<who>" [--round NN] [--dry-run]
+```
+
+Paste the code and the device line exactly as the page shows them (the copy button gives both). The command checks the
+code's checksum, the device line's checksum, the build commit (it must resolve in git) and the figures' consistency, then
+writes `docs/qa/phone/round-NN.phone.json`; check 6 reads those records. `--dry-run` checks without writing. A record counts
+only for the scored build or a build-identical one (docs/interfaces/scorer.md, "Changes in v0.5").
 
 ## Notes
 
