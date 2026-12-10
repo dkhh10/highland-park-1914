@@ -51,7 +51,14 @@ FT = 0.3048
 # tops at y 0.0840 seated; started fasteners stand 0.417 in higher (manifest, 'started fastener
 # rise'); magnets centred on theta = 22.5 k, top y 0.094; spools at the screw angles, top y 0.0756;
 # clamps top y 0.0943; outer face y 0.0444 at r 5.3-8 in.
-FLYWHEEL = dict(bolt_r=4.05 * IN, bolt_top=0.0840, screw_r=7.0 * IN, screw_top=0.0840, screw0=11.0,
+# Crowd pass 8 (2026-12-10): bolt_top and screw_top re-measured on the shipped lod0 meshes after
+# machinery pass three (world/tools measurement, vertices within 7 mm of each fastener axis):
+# magnet bolt heads seated at y 0.0518 (boltsdown16; started 0.0624 in boltsdown04 / magnets16),
+# clamp screw heads seated at y 0.0583 (screwsdown16; started 0.0689 in clamps16): the rise of
+# 0.417 in holds; the old 0.0840 put the bit tip 2.6 to 3.2 cm above the heads in the runtime.
+# The rim face is unchanged (0.0445). Not yet re-measured here: magnet_top, spool_top, clamp_top
+# (clamps16 reads 0.0502 beside the screw against 0.0943 below; left for the clip QA pass).
+FLYWHEEL = dict(bolt_r=4.05 * IN, bolt_top=0.0518, screw_r=7.0 * IN, screw_top=0.0583, screw0=11.0,
                 rise=0.417 * IN, magnet_r=5.6 * IN, magnet_top=0.094, spool_top=0.0756, clamp_top=0.0943,
                 face_top=0.0444, rim_r=7.9 * IN)
 # grip point above a part's top when the fingers hold it (finger thickness)
