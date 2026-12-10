@@ -329,9 +329,17 @@ def loft(geo, rings, cap_start=False, cap_end=False, reverse=False):
             continue
         c = sum((geo.V[i] for i in ring), Vector()) / n
         ci = geo.vert(c, geo.W[ring[0]], geo.REG[ring[0]], geo.PIECE[ring[0]])
+        # crowd pass 9: the fan faces away from the neighbouring ring (out of the piece). The
+        # winding rule alone left every headwear crown's end fan facing in (5 of 5 pieces, b3),
+        # so the 4-8 mm top disc was culled and the scalp showed through: the skin-coloured spot
+        # on the cap crowns.
+        nb = idx[1] if end is False else idx[-2]
+        cn = sum((geo.V[i] for i in nb), Vector()) / n if len(idx) > 1 else c - Vector((0, 0, 1))
+        fn = (geo.V[ring[0]] - c).cross(geo.V[ring[1 % n]] - c)
+        want_first = fn.dot(c - cn) > 0       # (ci, ring[k], ring[k2]) faces out
         for k in range(n):
             k2 = (k + 1) % n
-            if end != reverse:
+            if want_first:
                 geo.tri(ci, ring[k], ring[k2])
             else:
                 geo.tri(ci, ring[k2], ring[k])
@@ -1065,8 +1073,12 @@ class Body:
             dn = rot @ vec(0, 0, -th)
             inner.append(geo.vert(pi_, w, R["cap"], piece))
             outer.append(geo.vert(po, w, R["cap"], piece))
-            inner_b.append(geo.vert(pi_ + dn, w, R["cap_band"], piece))
-            outer_b.append(geo.vert(po + dn, w, R["cap_band"], piece))
+            # crowd pass 9: the underside is cap cloth, not band: char_mh_build._pieces sets every
+            # cap_band vertex onto the head ("the band sits on the head all round"), which pulled
+            # the peak's underside down onto the face, 2-4 cm below the eyes (b1/b3 cap_flat_low,
+            # cap_flat_back), and its rim walled the face: the dark sheet over the lower face
+            inner_b.append(geo.vert(pi_ + dn, w, R["cap"], piece))
+            outer_b.append(geo.vert(po + dn, w, R["cap"], piece))
         for k in range(nseg):
             geo.quad(inner[k], outer[k], outer[k + 1], inner[k + 1])
             geo.quad(inner_b[k], inner_b[k + 1], outer_b[k + 1], outer_b[k])
