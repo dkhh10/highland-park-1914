@@ -44,6 +44,8 @@ export function photoConstants(p = PHOTO_PARAMS) {
     /** Halation source cap above the threshold (sourceCap_rel x midIn on the exposed value). */
     halationCap: p.halation.sourceCap_rel * p.characteristicCurve.midIn,
     keyValue: p.exposure.keyValue,
+    /** Exposure key per print medium (print stage on); keyValue is the key of the curve alone. */
+    keyValueByMedium: { ...p.exposure.keyValueByMedium },
     curve: { ...p.characteristicCurve },
     grainSigma: p.grain.sigma,
     grainSize_w: p.grain.size_w,

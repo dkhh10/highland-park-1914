@@ -266,7 +266,8 @@ export class PostPass {
     const photo = this.mode.value > 0.5;
     const k = photo ? this.key.ortho : this.key.colour;
     if (!Number.isFinite(k) || k <= 0) return null;
-    return (photo ? this.C.keyValue : COLOUR_MAP.keyValue) / k;
+    const photoKey = this.printOn.value > 0.5 ? this.C.keyValueByMedium[this.printMedium] : this.C.keyValue;
+    return (photo ? photoKey : COLOUR_MAP.keyValue) / k;
   }
 
   render(dt: number): void {
