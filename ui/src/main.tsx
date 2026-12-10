@@ -24,6 +24,8 @@ import { FrameStats, prof } from "../../world/src/perf";
 import { MATCHED_CAMERAS } from "../../world/src/cameras";
 import { Vector2 as THREE_Vector2 } from "three/webgpu";
 import { runPerf } from "./perfrun";
+import { installLayout } from "./layout";
+import { createStickHints } from "./touchhints";
 
 // readyMs: sim loaded and UI interactive; builtMs: the first scenario's assets placed in the world.
 const timing = { readyMs: null as number | null, firstFrameMs: null as number | null, builtMs: null as number | null };
@@ -38,6 +40,7 @@ async function main(): Promise<void> {
   const params = new ParamIndex(PARAM_TABLES);
   ctx.params = params;
   S.scenario.value = { ...S.scenario.value, state: url.state, slice: url.slice, seed: url.seed };
+  installLayout(url.uiHidden);
   render(<App />, document.getElementById("ui")!);
 
   S.load.value = { phase: "starting renderer", progress: 0.1, errors: [] };
@@ -183,6 +186,7 @@ async function main(): Promise<void> {
     setBackground: (on) => world.setBackgroundVisible(on),
   });
   ctx.actions = actions;
+  world.rig.onTouch = createStickHints();
   world.rig.onPick = (x, y) => {
     const hit = world.pick(x, y, window.innerWidth, window.innerHeight);
     if (hit) actions.select(hit.kind, hit.id);
@@ -264,8 +268,9 @@ async function main(): Promise<void> {
   // materials) still arriving after the first view; the frame rate is not representative yet.
   const streamEl = document.createElement("div");
   streamEl.setAttribute("data-testid", "load-streaming");
+  streamEl.className = "load-streaming";
   streamEl.textContent = "Loading detail…";
-  streamEl.style.cssText = "position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:50;padding:3px 10px;border-radius:10px;background:rgba(20,18,14,0.7);color:#eadfc8;font:12px system-ui,sans-serif;pointer-events:none;display:none;";
+  streamEl.style.display = "none";
   document.body.appendChild(streamEl);
   let lastStream = 0;
   const pipes = (renderer as unknown as { _pipelines?: { caches: Map<unknown, unknown>; programs: { vertex: Map<unknown, unknown>; fragment: Map<unknown, unknown> } } })._pipelines;

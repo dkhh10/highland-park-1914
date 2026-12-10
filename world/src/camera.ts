@@ -1,6 +1,12 @@
 // Camera rig (ui_state.md §6): walk (pointer lock, WASD/arrows, shift to run, collision,
 // eye height 1.65 m), fly (free, Q/E for height, no collision), tour (fixed waypoints), touch
 // sticks on coarse pointers. Clicks that are not drags are reported for picking.
+//
+// Touch: a thumb on the left half is a move stick, on the right half a look stick, centred
+// where it lands (dead zone TOUCH_DEAD px, full deflection at TOUCH_FULL px). A quick tap
+// (under TAP_SLOP px, under TAP_MS) is a pick, never a stick motion. Two fingers landing close
+// together on the same half within PAIR_MS form a height pair: in fly mode a vertical drag
+// raises or lowers the camera (no effect in walk). Two thumbs on opposite halves stay sticks.
 
 import * as THREE from "three/webgpu";
 
@@ -11,6 +17,34 @@ const WALK_SPEED = 1.4; // m/s, ordinary walking pace (visual choice, not a sim 
 const RUN_SPEED = 3.5;
 const FLY_SPEED = 6;
 const BODY_RADIUS = 0.3;
+const TOUCH_DEAD = 10; // px
+const TOUCH_FULL = 60; // px beyond the dead zone
+const TAP_SLOP = 10; // px
+const TAP_MS = 300;
+const PAIR_MS = 250;
+const PAIR_DIST = 160; // px
+const HEIGHT_PER_PX = 0.04; // m per px of the two fingers' mean vertical drag (visual choice)
+
+export type StickKind = "move" | "look" | "height";
+/** Touch stick feedback for the UI's thumb-stick hints (screen px). */
+export interface StickEvent {
+  phase: "start" | "move" | "end";
+  id: number;
+  kind: StickKind;
+  x0: number;
+  y0: number;
+  x: number;
+  y: number;
+}
+
+interface Stick { kind: StickKind; x0: number; y0: number; x: number; y: number; t0: number; moved: boolean; py?: number; mate?: number }
+
+/** Stick deflection in -1..1 from a displacement in px, with the dead zone. */
+export function stickAxis(d: number): number {
+  const a = Math.abs(d) - TOUCH_DEAD;
+  if (a <= 0) return 0;
+  return Math.sign(d) * Math.min(1, a / TOUCH_FULL);
+}
 
 export interface Waypoint {
   position: [number, number, number];
@@ -31,9 +65,11 @@ export class CameraRig {
   tourSecondsPerLeg = 4;
   onPick: ((x: number, y: number) => void) | null = null;
   onModeRequest: ((m: RigMode) => void) | null = null;
+  /** Touch stick feedback (UI hints); not needed for the rig to work. */
+  onTouch: ((e: StickEvent) => void) | null = null;
   private keys: Record<string, boolean> = {};
   private drag: { x: number; y: number; moved: boolean; id: number } | null = null;
-  private sticks: Record<number, { kind: "move" | "look"; x0: number; y0: number; x: number; y: number; t0: number }> = {};
+  private sticks: Record<number, Stick> = {};
   private readonly el: HTMLElement;
   private readonly off: (() => void)[] = [];
 
@@ -86,8 +122,24 @@ export class CameraRig {
 
   private pointerDown(e: PointerEvent): void {
     if (e.pointerType === "touch") {
-      const kind = e.clientX < window.innerWidth / 2 ? "move" : "look";
-      this.sticks[e.pointerId] = { kind, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now() };
+      const now = performance.now();
+      const left = e.clientX < window.innerWidth / 2;
+      const st = { kind: (left ? "move" : "look") as StickKind, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: now, moved: false } as Stick;
+      // A second finger close to a fresh, still unmoved one on the same half: a height pair.
+      for (const [id, o] of Object.entries(this.sticks)) {
+        if (o.kind === "height" || o.moved || now - o.t0 > PAIR_MS) continue;
+        if ((o.x0 < window.innerWidth / 2) !== left || Math.hypot(o.x0 - e.clientX, o.y0 - e.clientY) > PAIR_DIST) continue;
+        o.kind = "height";
+        o.mate = e.pointerId;
+        o.py = o.y;
+        st.kind = "height";
+        st.mate = Number(id);
+        st.py = st.y;
+        this.onTouch?.({ phase: "start", id: Number(id), kind: "height", x0: o.x0, y0: o.y0, x: o.x, y: o.y });
+        break;
+      }
+      this.sticks[e.pointerId] = st;
+      this.onTouch?.({ phase: "start", id: e.pointerId, kind: st.kind, x0: st.x0, y0: st.y0, x: st.x, y: st.y });
       return;
     }
     if (this.mode === "walk" && !this.locked) {
@@ -103,6 +155,14 @@ export class CameraRig {
     if (st) {
       st.x = e.clientX;
       st.y = e.clientY;
+      if (Math.hypot(st.x - st.x0, st.y - st.y0) >= TAP_SLOP) st.moved = true;
+      if (st.kind === "height") {
+        // Each finger contributes half of its vertical motion: the pair's mean drag.
+        const dy = e.clientY - (st.py ?? e.clientY);
+        st.py = e.clientY;
+        if (this.mode === "fly") this.position.y = Math.max(0.3, this.position.y - dy * 0.5 * HEIGHT_PER_PX);
+      }
+      this.onTouch?.({ phase: "move", id: e.pointerId, kind: st.kind, x0: st.x0, y0: st.y0, x: st.x, y: st.y });
       return;
     }
     if (this.locked) {
@@ -123,7 +183,12 @@ export class CameraRig {
     const st = this.sticks[e.pointerId];
     if (st) {
       delete this.sticks[e.pointerId];
-      if (Math.hypot(st.x - st.x0, st.y - st.y0) < 8 && performance.now() - st.t0 < 300) this.onPick?.(e.clientX, e.clientY);
+      this.onTouch?.({ phase: "end", id: e.pointerId, kind: st.kind, x0: st.x0, y0: st.y0, x: st.x, y: st.y });
+      if (st.kind === "height") {
+        // The mate stays a height finger until it lifts (it never turns back into a stick).
+        return;
+      }
+      if (e.type === "pointerup" && !st.moved && performance.now() - st.t0 < TAP_MS) this.onPick?.(e.clientX, e.clientY);
       return;
     }
     if (this.locked && e.target === this.el) {
@@ -165,13 +230,15 @@ export class CameraRig {
     if (k.KeyE) u += 1;
     if (k.KeyQ) u -= 1;
     for (const st of Object.values(this.sticks)) {
-      const dx = (st.x - st.x0) / 60;
-      const dy = (st.y - st.y0) / 60;
+      if (st.kind === "height") continue;
+      const dx = stickAxis(st.x - st.x0);
+      const dy = stickAxis(st.y - st.y0);
       if (st.kind === "move") {
-        f -= Math.max(-1, Math.min(1, dy));
-        s += Math.max(-1, Math.min(1, dx));
+        f -= dy;
+        s += dx;
       } else {
-        this.look(dx * 6, dy * 6);
+        // Look rate: full deflection turns 1.5 rad/s (look() takes 0.0025 rad per px; 600 px/s).
+        this.look(dx * 600 * dt, dy * 600 * dt);
       }
     }
     const run = k.ShiftLeft || k.ShiftRight;

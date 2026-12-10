@@ -20,13 +20,15 @@ from `sim/`.
 | `ui/src/inspector.ts` | InspectorModel: operations, parameter kinds, citations, live stats |
 | `ui/build/sources_plugin.ts` | `docs/sources.md` to JSON at build time (`virtual:hp-sources`) |
 | `ui/src/hooks.ts` | `window.__hp` |
+| `ui/src/layout.ts` | screen layout (view only): compact layout on coarse pointers or windows under 820 x 560 px (top bar, slim time bar, one bottom sheet / landscape drawer at a time: KPIs, what-if, inspector, settings), hidden interface (`U`, hide buttons, `?ui=0`), one-time touch hint; tests in `ui/test/layout.test.ts` |
+| `ui/src/touchhints.ts` | faint thumb-stick rings where a thumb lands (move, look, two-finger height) |
 | `world/src/world.ts` | scene roots, props, staged units, stock, chain and sprockets, worker proxies, picking, heatmap |
 | `world/src/lineLayout.ts` | line geometry from the sim layout, params and `world/layout/<line>_<state>.json` |
 | `world/src/assets.ts`, `instancing.ts` | manifest loading (LODs, sockets, spin/fill parts), GPU instancing per asset |
 | `world/src/envBuild.ts` | building shell + `expandEnvInstances()` components (built once, both states) |
 | `world/src/cameras.ts` | matched cameras from `world/cameras/R0xx.json` |
 | `world/src/photo1914.ts` | "1914 photo" post-process (first version; lighting agent owns the look) |
-| `world/src/camera.ts` | walk / fly / tour / matched rig, touch sticks |
+| `world/src/camera.ts` | walk / fly / tour / matched rig, touch sticks (dead zone, tap = pick, two fingers on one side = height in fly) |
 | `world/src/frame.ts`, `layout.ts`, `instances.ts` | environment agent's frame conversion, plant.json loader, instance expansion |
 
 - `npm run render -- --camera R001 --state A --t 1800 --mode photo1914|colour --out renders/dev/ui/`

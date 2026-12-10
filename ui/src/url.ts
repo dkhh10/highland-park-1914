@@ -1,5 +1,6 @@
 // URL state (ui_state.md §8): ?state=B&slice=magneto&seed=1&t=3600&cam=fly&tier=medium
-// (t in simulated seconds). Extra dev keys: renderer=webgl2, scenario=<id>.
+// (t in simulated seconds). Extra dev keys: renderer=webgl2, scenario=<id>. View key: ui=0
+// (interface hidden; kept in the address by layout.ts while hidden).
 
 import type { CameraMode, StateId, Tier } from "./store";
 
@@ -18,6 +19,8 @@ export interface UrlState {
   render: boolean;
   /** Background layer (D014) on unless ?bg=0. */
   background: boolean;
+  /** ?ui=0: start with the interface hidden (only the restore button; ui/src/layout.ts). */
+  uiHidden: boolean;
 }
 
 export function readUrl(search = location.search): UrlState {
@@ -38,6 +41,7 @@ export function readUrl(search = location.search): UrlState {
     photo: q.get("photo") === "1",
     render: q.get("render") === "1",
     background: q.get("bg") !== "0",
+    uiHidden: q.get("ui") === "0",
     forceWebGL: q.get("renderer") === "webgl2",
     scenario: q.get("scenario"),
   };
