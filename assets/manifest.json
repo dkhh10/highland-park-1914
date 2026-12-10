@@ -36,15 +36,15 @@
       "triangles": [
         13573,
         4808,
-        1437
+        1436
       ],
       "trianglesVisibleMax": [
         8211,
         2692,
-        722
+        721
       ],
-      "bytes": 2016976,
-      "bytesRaw": 8678724,
+      "bytes": 1981712,
+      "bytesRaw": 8678652,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -162,17 +162,17 @@
         ]
       },
       "triangles": [
-        1437,
-        1437,
-        1437
+        1436,
+        1436,
+        1436
       ],
       "trianglesVisibleMax": [
-        722,
-        722,
-        722
+        721,
+        721,
+        721
       ],
-      "bytes": 23912,
-      "bytesRaw": 56868,
+      "bytes": 23876,
+      "bytesRaw": 56816,
       "vatFiles": [
         "assets/char/vat/char.worker.b1.idle.vat.bin",
         "assets/char/vat/char.worker.b1.walk.vat.bin",
@@ -188,7 +188,7 @@
         "assets/char/vat/char.worker.b1.push.slide.vat.bin",
         "assets/char/vat/char.worker.b1.work.generic.vat.bin"
       ],
-      "vatBytes": 54975024,
+      "vatBytes": 54922816,
       "boneTexture": "assets/char/vat/char.worker.b1.bones.bin",
       "boneTextureBytes": 3445728,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
@@ -234,7 +234,7 @@
         2665,
         720
       ],
-      "bytes": 2013092,
+      "bytes": 1975364,
       "bytesRaw": 8674452,
       "skinned": true,
       "joints": 30,
@@ -425,7 +425,7 @@
         2698,
         725
       ],
-      "bytes": 2026868,
+      "bytes": 1989300,
       "bytesRaw": 8679832,
       "skinned": true,
       "joints": 30,
@@ -608,16 +608,16 @@
       },
       "triangles": [
         13561,
-        4807,
+        4808,
         1444
       ],
       "trianglesVisibleMax": [
         8236,
-        2713,
+        2714,
         722
       ],
-      "bytes": 2010568,
-      "bytesRaw": 8681968,
+      "bytes": 1968844,
+      "bytesRaw": 8681972,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -744,7 +744,7 @@
         722,
         722
       ],
-      "bytes": 24304,
+      "bytes": 24332,
       "bytesRaw": 57612,
       "vatFiles": [
         "assets/char/vat/char.worker.b4.idle.vat.bin",
@@ -807,7 +807,7 @@
         2686,
         729
       ],
-      "bytes": 2021952,
+      "bytes": 1983580,
       "bytesRaw": 8681532,
       "skinned": true,
       "joints": 30,
@@ -935,7 +935,7 @@
         729,
         729
       ],
-      "bytes": 24344,
+      "bytes": 24328,
       "bytesRaw": 58060,
       "vatFiles": [
         "assets/char/vat/char.worker.b5.idle.vat.bin",

@@ -1246,6 +1246,25 @@ VARIANTS = {
 }
 BODY_VARIANT = {"b1": "v0", "b2": "v1", "b3": "v2", "b4": "v0", "b5": "v1"}
 
+# Per-body habit (2026-12-10, after the garment block: "stiff, repeated poses"): small personal
+# differences of stance width (m, added to the work stance), trunk lean (deg, added to the
+# posture profile), head tilt (deg, + = chin down) and head yaw (deg, + = to his left), baked into
+# every clip of that body on top of the clip's posture variant, so two men playing the same clip
+# and variant still differ. Estimates by eye (R001, R003, R108: the tall man stands wide and
+# upright with his head well down, the heavy man wide and upright, the youth narrow and leaning
+# in); confidence low. Hands keep their targets (IK); the posture search absorbs the lean.
+BODY_HABIT = {
+    "b1": dict(width=0.00, lean=0.0, head_tilt=0.0, head_yaw=0.0),
+    "b2": dict(width=0.035, lean=-2.5, head_tilt=5.0, head_yaw=3.0),
+    "b3": dict(width=0.025, lean=2.5, head_tilt=-3.0, head_yaw=-4.0),
+    "b4": dict(width=0.05, lean=-1.5, head_tilt=2.5, head_yaw=-2.0),
+    "b5": dict(width=-0.02, lean=3.5, head_tilt=-5.0, head_yaw=5.0),
+}
+
+
+def habit_of(sk):
+    return BODY_HABIT.get(sk.bt.get("id"), BODY_HABIT["b1"])
+
 
 def variant_name(sk):
     """The posture variant in force: sk.variant when a builder sets it (named clip variants
@@ -1263,7 +1282,7 @@ def posture_profile(name, sk):
     p = dict(PROFILES[name])
     v = variant_of(sk)
     for k in ("nat", "cap", "hard"):
-        p[k] = max(0.0, p[k] + v["lean"])
+        p[k] = max(0.0, p[k] + v["lean"] + habit_of(sk)["lean"])
     p["crouch"] = max(0.0, p["crouch"] + v["crouch"])
     return p
 
@@ -1315,8 +1334,9 @@ def apply_variant(spec, sk, clip):
         s["pelvis"] = (pq.x, pq.y + v["back"], po[2])
         pr = s.get("pelvis_rot", (0.0, 0.0, 0.0))
         s["pelvis_rot"] = (pr[0] + v["turn"], pr[1], pr[2])
-    s["head_tilt"] = s.get("head_tilt", 0.0) + v["head_tilt"]
-    s["head_yaw_add"] = s.get("head_yaw_add", 0.0) + v["head_yaw"]
+    hb = habit_of(sk)
+    s["head_tilt"] = s.get("head_tilt", 0.0) + v["head_tilt"] + hb["head_tilt"]
+    s["head_yaw_add"] = s.get("head_yaw_add", 0.0) + v["head_yaw"] + hb["head_yaw"]
     s["shift"] = s.get("shift", 0.0) + v["hip"]
     return s
 
