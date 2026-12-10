@@ -1,0 +1,541 @@
+"""Per-LOD garment meshes from the dense drape (char_garments.py): decimation, then thickness at
+every opening built from the decimated boundary loops, apron thickness, braces and apron straps,
+and the bare skin that stays visible (head and neck above the collar, forearms below a rolled
+sleeve, hands, boots).
+
+Openings (estimates by eye from R001, R003, R108; reference only):
+- hem: a lip turned in by the cloth thickness and a facing 1.5-2 cm inside, so an opening seen
+  from below shows cloth, not a one-sided edge and the void behind it;
+- rolled cuff: a band about 4.5 cm wide and 1 cm proud, rolled to just below the elbow;
+- buttoned cuff: a 5 cm band 3 mm proud at the wrist;
+- band collar (collarless shirt): a 2 cm stand;
+- soft collar (long-sleeved shirt) and jacket collar: a stand with a turned-down fall, deeper at
+  the front points;
+- trouser waistband: a 3.5 cm band over the shirt, held up by braces.
+"""
+
+import math
+
+import bpy
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+import char_garments as cg
+import char_rig as cr
+
+R = cr.R
+B = cr.BONE_ORDER.index
+
+FABRIC_T = {"shirt_long": 0.0025, "shirt_rolled": 0.0025, "trousers": 0.004, "overalls": 0.0045,
+            "waistcoat": 0.004, "jacket": 0.0045, "apron_long": 0.003, "apron_half": 0.003}
+
+
+# ------------------------------------------------------------------ decimation
+
+def decimate(V, F, Wd, freg, target):
+    """Blender collapse decimation keeping per-face labels and dense bone weights."""
+    me = bpy.data.meshes.new("gdec")
+    me.from_pydata([tuple(map(float, v)) for v in V], [], [tuple(int(i) for i in f) for f in F])
+    me.update()
+    at = me.attributes.new("reg", "INT", "FACE")
+    at.data.foreach_set("value", np.asarray(freg, dtype=np.int32))
+    ob = bpy.data.objects.new("gdec", me)
+    bpy.context.scene.collection.objects.link(ob)
+    for bi, bn in enumerate(cr.BONE_ORDER):
+        idx = np.where(Wd[:, bi] > 1e-4)[0]
+        if len(idx) == 0:
+            continue
+        g = ob.vertex_groups.new(name=bn)
+        for i in idx:
+            g.add([int(i)], float(Wd[i, bi]), "REPLACE")
+    if target < len(F):
+        m = ob.modifiers.new("dec", "DECIMATE")
+        m.decimate_type = "COLLAPSE"
+        m.ratio = max(0.01, target / len(F))
+        m.use_collapse_triangulate = True
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = ob.evaluated_get(dg)
+    em = ev.to_mesh()
+    em.calc_loop_triangles()
+    nv = len(em.vertices)
+    Vo = np.zeros(nv * 3)
+    em.vertices.foreach_get("co", Vo)
+    Vo = Vo.reshape(-1, 3)
+    tris = np.zeros(len(em.loop_triangles) * 3, dtype=np.int64)
+    em.loop_triangles.foreach_get("vertices", tris)
+    tris = tris.reshape(-1, 3)
+    tpoly = np.zeros(len(em.loop_triangles), dtype=np.int64)
+    em.loop_triangles.foreach_get("polygon_index", tpoly)
+    preg = np.zeros(len(em.polygons), dtype=np.int32)
+    em.attributes["reg"].data.foreach_get("value", preg)
+    gname = {g.index: g.name for g in ob.vertex_groups}
+    Wf = np.zeros((nv, len(cr.BONE_ORDER)))
+    for v in em.vertices:
+        for g in v.groups:
+            n = gname.get(g.group)
+            if n in cr.BONE_ORDER:
+                Wf[v.index, B(n)] = g.weight
+    ev.to_mesh_clear()
+    bpy.data.objects.remove(ob, do_unlink=True)
+    bpy.data.meshes.remove(me)
+    s = Wf.sum(axis=1, keepdims=True)
+    Wf = np.where(s > 1e-8, Wf / np.maximum(s, 1e-8), 0.0)
+    Wf[s[:, 0] <= 1e-8, B("hips")] = 1.0
+    return Vo, tris, preg[tpoly].astype(np.int64), Wf
+
+
+def split_labels(V, tris, tlab, Wf):
+    """Duplicate vertices along label borders (hard colour edges); returns per-vertex labels."""
+    key = {}
+    src, nL, F = [], [], []
+    for t, r in zip(tris, tlab):
+        row = []
+        for v in t:
+            k = (int(v), int(r))
+            if k not in key:
+                key[k] = len(src)
+                src.append(int(v))
+                nL.append(r)
+            row.append(key[k])
+        F.append(row)
+    src = np.array(src, dtype=np.int64)
+    split_labels.src = src
+    return V[src], np.array(F, dtype=np.int64), Wf[src], np.array(nL, dtype=np.int64)
+
+
+def face_label(F, vlab):
+    out = np.zeros(len(F), dtype=np.int64)
+    for k, f in enumerate(F):
+        vals, cnt = np.unique(vlab[f], return_counts=True)
+        out[k] = vals[cnt.argmax()]
+    return out
+
+
+# ------------------------------------------------------------------ parts
+
+def part(V, F, Wd, reg, piece, layer, N=None):
+    V = np.asarray(V, dtype=np.float64)
+    F = np.asarray(F, dtype=np.int64).reshape(-1, 3)
+    reg = np.broadcast_to(np.asarray(reg, dtype=np.int64), (len(V),)).copy()
+    J4, W4 = cg.top4(np.asarray(Wd))
+    return dict(V=V, F=F, N=cr.vertex_normals(V, F) if N is None else N, J=J4, W=W4, REG=reg,
+                PIECE=np.full(len(V), cr.PC[piece], dtype=np.int64), LAYER=np.full(len(V), layer, dtype=np.int64))
+
+
+def merge(parts):
+    out = {k: [] for k in ("V", "F", "N", "J", "W", "REG", "PIECE", "LAYER")}
+    off = 0
+    for p in parts:
+        for k in out:
+            out[k].append(p[k] + off if k == "F" else p[k])
+        off += len(p["V"])
+    return {k: np.concatenate(v) for k, v in out.items()}
+
+
+def _orient(Vr, F, want):
+    """Flip triangles whose normal points against the wanted direction (per-vertex vectors)."""
+    out = []
+    for f in F:
+        a, b, c = Vr[f[0]], Vr[f[1]], Vr[f[2]]
+        n = np.cross(b - a, c - a)
+        w = want[f[0]] + want[f[1]] + want[f[2]]
+        out.append((f[0], f[2], f[1]) if np.dot(n, w) < 0 else tuple(f))
+    return out
+
+
+def rings(P, Nn, A, Wl, spec, closed=True):
+    """Strips between rings P + A*d + N*r; spec: list of (d, r) and per strip a facing
+    ('out' +N, 'in' -N, 'up' -A, 'down' +A). Returns V, F, W."""
+    pts, specs, faces = [], spec["rings"], []
+    n = len(P)
+    for d, r in specs:
+        dd = np.broadcast_to(d, (n,))
+        rr = np.broadcast_to(r, (n,))
+        pts.append(P + A * dd[:, None] + Nn * rr[:, None])
+    V = np.concatenate(pts)
+    W = np.concatenate([Wl] * len(specs))
+    want = np.zeros_like(V)
+    F = []
+    m = n if closed else n - 1
+    for k, face in enumerate(spec["faces"]):
+        if face is None:
+            continue
+        dirv = {"out": Nn, "in": -Nn, "up": -A, "down": A}[face]
+        strip = []
+        for i in range(m):
+            j = (i + 1) % n
+            a, b, c, e = k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i
+            strip += [(a, b, c), (a, c, e)]
+            for q in (a, b, c, e):
+                want[q] = dirv[q % n]
+        F += _orient(V, strip, want)
+    return V, np.array(F, dtype=np.int64), W
+
+
+def loop_frames(V, F, N, loop):
+    """For a boundary loop: points, outward normals and the direction into the garment."""
+    nb = cg.adjacency(len(V), F)
+    bset = set(loop)
+    P = V[loop]
+    Nn = N[loop].copy()
+    A = np.zeros_like(P)
+    for k, i in enumerate(loop):
+        inner = [j for j in nb[i] if j not in bset]
+        if not inner:
+            inner = list(nb[i])
+        d = (V[inner] - V[i]).mean(axis=0)
+        d -= Nn[k] * d.dot(Nn[k])
+        A[k] = d / max(np.linalg.norm(d), 1e-9)
+    # smooth the frames along the loop (decimated loops zigzag)
+    for _ in range(3):
+        A = 0.5 * A + 0.25 * (np.roll(A, 1, axis=0) + np.roll(A, -1, axis=0))
+        Nn = 0.5 * Nn + 0.25 * (np.roll(Nn, 1, axis=0) + np.roll(Nn, -1, axis=0))
+    A /= np.maximum(np.linalg.norm(A, axis=1, keepdims=True), 1e-9)
+    Nn -= A * np.sum(Nn * A, axis=1, keepdims=True)
+    Nn /= np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-9)
+    return P, Nn, A
+
+
+def opening_spec(kind, t, s, lod):
+    """Ring profiles (d along into the garment, r along the outward normal), metres."""
+    if kind == "hem":
+        if lod == 0:
+            return dict(rings=[(0.0, 0.0), (0.0, -t), (0.018 * s, -t)], faces=["up", "in"])
+        return dict(rings=[(0.0, 0.0), (0.0, -t), (0.012 * s, -t)], faces=["up", "in"])
+    if kind == "rolled_cuff":
+        if lod == 0:
+            pr = [(0.012 * s, -t), (0.0, -t), (-0.004 * s, 0.003 * s), (0.008 * s, 0.009 * s),
+                  (0.024 * s, 0.0105 * s), (0.040 * s, 0.008 * s), (0.048 * s, 0.0015 * s)]
+            return dict(rings=pr, faces=["in", "up", "out", "out", "out", "out"])
+        pr = [(0.0, -t), (-0.004 * s, 0.003 * s), (0.022 * s, 0.010 * s), (0.046 * s, 0.002 * s)]
+        return dict(rings=pr, faces=["up", "out", "out"])
+    if kind == "cuff":
+        if lod == 0:
+            pr = [(0.015 * s, -t), (0.0, -t), (0.0, 0.003 * s), (0.050 * s, 0.003 * s), (0.054 * s, 0.0)]
+            return dict(rings=pr, faces=["in", "up", "out", "out"])
+        return dict(rings=[(0.0, 0.0), (0.0, -t), (0.010 * s, -t)], faces=["up", "in"])
+    if kind == "waistband":
+        if lod == 0:
+            pr = [(0.020 * s, -t), (0.0, -t), (0.0, 0.003 * s), (0.034 * s, 0.003 * s), (0.037 * s, 0.0)]
+            return dict(rings=pr, faces=["in", "up", "out", "out"])
+        return dict(rings=[(0.012 * s, -t), (0.0, -t), (0.0, 0.003 * s), (0.034 * s, 0.0)],
+                    faces=["in", "up", "out"])
+    if kind == "band_collar":
+        pr = [(0.0, 0.0015 * s), (-0.021 * s, -0.001 * s), (-0.021 * s, -0.001 * s - t), (0.0, -t)]
+        return dict(rings=pr, faces=["out", "up", "in"])
+    if kind in ("soft_collar", "jacket_collar"):
+        k = 1.0 if kind == "soft_collar" else 1.35
+        if lod == 0:
+            pr = [(0.0, -t), (-0.016 * s * k, -t), (-0.020 * s * k, 0.006 * s), (-0.006 * s * k, 0.014 * s * k),
+                  (0.014 * s * k, 0.019 * s * k), (0.013 * s * k, 0.015 * s * k)]
+            return dict(rings=pr, faces=["in", "up", "out", "out", "down"])
+        pr = [(0.0, -t), (-0.018 * s * k, 0.004 * s), (0.012 * s * k, 0.018 * s * k)]
+        return dict(rings=pr, faces=["in", "out"])
+    raise KeyError(kind)
+
+
+def classify(gid, P, L):
+    """Which opening a boundary loop is, from its centroid."""
+    c = P.mean(axis=0)
+    s, H = L["s"], L["H"]
+    if gid in ("trousers", "overalls"):
+        return "top" if c[2] > 0.45 * H else "leg"
+    if abs(c[0]) > 0.17 * s:
+        return "sleeve"
+    if c[2] > L["neck"][2] - 0.16 * s and abs(c[0]) < 0.08 * s:
+        return "neck"
+    if gid == "waistcoat" and abs(c[0]) > 0.08 * s:
+        return "armhole"
+    return "hem"
+
+
+KIND = {
+    ("shirt_rolled", "sleeve"): "rolled_cuff", ("shirt_long", "sleeve"): "cuff",
+    ("shirt_rolled", "neck"): "band_collar", ("shirt_long", "neck"): "soft_collar",
+    ("shirt_rolled", "hem"): None, ("shirt_long", "hem"): None,
+    ("jacket", "neck"): "jacket_collar", ("jacket", "sleeve"): "hem", ("jacket", "hem"): "hem",
+    ("trousers", "top"): "waistband", ("trousers", "leg"): "hem",
+    ("overalls", "top"): "hem", ("overalls", "leg"): "hem",
+    ("waistcoat", "neck"): "hem", ("waistcoat", "armhole"): "hem", ("waistcoat", "hem"): "hem",
+    ("waistcoat", "sleeve"): "hem",
+}
+
+LAYER = {"shirt_long": 1, "shirt_rolled": 1, "trousers": 1, "overalls": 2, "waistcoat": 2, "jacket": 2,
+         "apron_long": 3, "apron_half": 3, "braces": 3}
+
+
+def front_points(P, L, s):
+    """Extra fall at the collar's front points (the collar opens at the throat)."""
+    d = P[:, :2] - L["neck"][:2]
+    d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+    front = np.clip(-d[:, 1], 0.0, 1.0) ** 4
+    return front * 0.016 * s
+
+
+def garment_lod(gid, g, lod, L, target):
+    s = L["s"]
+    t = FABRIC_T[gid] * s
+    freg = face_label(g["F"], g["REG"])
+    V, tris, treg, Wf = decimate(g["V"], g["F"], g["W"], freg, target)
+    V = cg.smooth_loops(V, tris, 3)
+    surf_tris = len(tris)
+    N = cr.vertex_normals(V, tris)
+    parts = []
+    Vs, Fs, Ws, Rs = split_labels(V, tris, treg, Wf)
+    parts.append(part(Vs, Fs, Ws, Rs, gid, LAYER[gid], N=N[split_labels.src]))
+    if gid.startswith("apron"):
+        if lod < 2:
+            parts += apron_thickness(gid, V, tris, N, Wf, t, lod)
+    elif lod < 2:
+        vreg = _vertex_region(tris, treg, len(V))
+        for loop in cg.boundary_loops(tris):
+            P, Nn, A = loop_frames(V, tris, N, loop)
+            where = classify(gid, P, L)
+            kind = KIND.get((gid, where), "hem")
+            if kind is None:
+                continue
+            # a fixed number of points per opening (a decimated loop zigzags and costs more)
+            nwant = {"sleeve": 14, "neck": 18, "leg": 14, "armhole": 14}.get(where, 22)
+            if lod == 1:
+                nwant = max(8, nwant // 2)
+            P, Nn, A, Wl = resample_loop(P, Nn, A, Wf[loop], nwant)
+            spec = opening_spec(kind, t, s, lod)
+            if kind in ("soft_collar", "jacket_collar"):
+                fp = front_points(P, L, s)
+                last = spec["rings"][-2:]
+                spec = dict(spec, rings=spec["rings"][:-2] + [(d + fp, r) for d, r in last])
+            Vr, Fr, Wr = rings(P, Nn, A, Wl, spec)
+            # an opening takes the region of the faces at its edge (sleeve, torso, bib, ...)
+            reg = int(np.bincount(vreg[loop]).argmax())
+            parts.append(part(Vr, Fr, Wr, reg, gid, LAYER[gid]))
+    if gid in ("shirt_long", "shirt_rolled") and lod < 2:
+        parts += placket(V, tris, Wf, L, lod, gid)
+    out = merge(parts)
+    out["surface_tris"] = surf_tris
+    return out
+
+
+def placket(V, tris, Wf, L, lod, gid):
+    """Shirt front placket (a 2.8 cm band 1.5 mm proud from the collar to the waist) and, at
+    lod0, four bone buttons (region eyes: the sclera's light grey-brown)."""
+    s, waist = L["s"], L["waist"]
+    bvh = BVHTree.FromPolygons([tuple(map(float, v)) for v in V], [tuple(int(i) for i in f) for f in tris])
+    from mathutils.kdtree import KDTree
+    kd = KDTree(len(V))
+    for i, v in enumerate(V):
+        kd.insert(Vector(v), i)
+    kd.balance()
+
+    def wfn(P):
+        return np.array([Wf[kd.find(Vector(p))[1]] for p in P])
+    z0, z1 = L["neck"][2] - 0.030 * s, waist + 0.015 * s
+    path = [_ray(bvh, (0.0, -1, z), (0, 1, 0)) for z in np.linspace(z0, z1, 5)]
+    out = [strap(path, bvh, 0.028 * s, 0.0015 * s, 0.0, 8 if lod == 0 else 4, wfn, R["torso_upper"], gid,
+                 LAYER[gid], lod)]
+    if lod == 0:
+        for z in np.linspace(z0 - 0.02 * s, z1 + 0.08 * s, 4):
+            c = _ray(bvh, (0.0, -1, z), (0, 1, 0))
+            bp = [c + np.array([0, 0, 0.0045 * s]), c - np.array([0, 0, 0.0045 * s])]
+            out.append(strap(bp, bvh, 0.009 * s, 0.0035 * s, 0.0, 2, wfn, R["eyes"], gid, LAYER[gid], lod))
+    return out
+
+
+def resample_loop(P, Nn, A, W, n):
+    """n points evenly along a closed loop; frames and weights interpolated."""
+    if len(P) <= n:
+        return P, Nn, A, W
+    seg = np.linalg.norm(np.roll(P, -1, axis=0) - P, axis=1)
+    Lc = np.concatenate([[0.0], np.cumsum(seg)])
+    out = [[], [], [], []]
+    for u in np.linspace(0, Lc[-1], n, endpoint=False):
+        k = min(int(np.searchsorted(Lc, u, side="right") - 1), len(P) - 1)
+        t = (u - Lc[k]) / max(seg[k], 1e-9)
+        k2 = (k + 1) % len(P)
+        for o, X in zip(out, (P, Nn, A, W)):
+            o.append(X[k] + (X[k2] - X[k]) * t)
+    P2, N2, A2, W2 = (np.array(o) for o in out)
+    N2 /= np.maximum(np.linalg.norm(N2, axis=1, keepdims=True), 1e-9)
+    A2 /= np.maximum(np.linalg.norm(A2, axis=1, keepdims=True), 1e-9)
+    return P2, N2, A2, W2
+
+
+def _vertex_region(tris, treg, nv):
+    vr = np.zeros(nv, dtype=np.int64)
+    for f, r in zip(tris, treg):
+        vr[f] = r
+    return vr
+
+
+def apron_thickness(gid, V, tris, N, Wf, t, lod):
+    """Canvas thickness: a back face 3 mm behind the front and a rim round the edge."""
+    Vb = V - N * t
+    Fb = tris[:, [0, 2, 1]]
+    parts = [part(Vb, Fb, Wf, R["apron"], gid, LAYER[gid])]
+    for loop in cg.boundary_loops(tris):
+        P, Nn, A = loop_frames(V, tris, N, loop)
+        Vr, Fr, Wr = rings(P, Nn, A, Wf[loop], dict(rings=[(0.0, 0.0), (0.0, -t)], faces=["up"]))
+        parts.append(part(Vr, Fr, Wr, R["apron"], gid, LAYER[gid]))
+    return parts
+
+
+# ------------------------------------------------------------------ straps
+
+def _catmull(P, n):
+    P = np.asarray(P, dtype=np.float64)
+    seg = np.linalg.norm(np.diff(P, axis=0), axis=1)
+    L = np.concatenate([[0.0], np.cumsum(seg)])
+    out = []
+    for u in np.linspace(0, L[-1], n):
+        k = min(int(np.searchsorted(L, u, side="right") - 1), len(P) - 2)
+        tt = (u - L[k]) / max(seg[k], 1e-9)
+        p0, p1, p2, p3 = P[max(k - 1, 0)], P[k], P[k + 1], P[min(k + 2, len(P) - 1)]
+        out.append(0.5 * ((2 * p1) + (-p0 + p2) * tt + (2 * p0 - 5 * p1 + 4 * p2 - p3) * tt * tt
+                          + (-p0 + 3 * p1 - 3 * p2 + p3) * tt ** 3))
+    return np.array(out)
+
+
+def strap(path, surf_bvh, width, off, thick, n, Wfn, region, piece, layer, lod):
+    """A flat strap along a path, laid onto a surface (nearest point + normal offset)."""
+    C = _catmull(path, n)
+    Pn, Nn = [], []
+    for p in C:
+        q, nrm, _, _ = surf_bvh.find_nearest(Vector(p))
+        if q is None:
+            q, nrm = Vector(p), Vector((0, -1, 0))
+        Pn.append(np.array(q + nrm * off))
+        Nn.append(np.array(nrm))
+    Pn, Nn = np.array(Pn), np.array(Nn)
+    T = np.gradient(Pn, axis=0)
+    T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
+    S = np.cross(T, Nn)
+    S /= np.maximum(np.linalg.norm(S, axis=1, keepdims=True), 1e-9)
+    h = 0.5 * width
+    # one ribbon (the strap's edges are 2 mm: not worth their triangles at the crowd's distances)
+    rr = [(-h, thick), (h, thick)]
+    faces = [("top", 0)]
+    V = np.concatenate([Pn + S * a + Nn * b for a, b in rr])
+    m = len(Pn)
+    F, want = [], np.zeros_like(V)
+    for k, (kind, sg) in enumerate(faces):
+        strip = []
+        for i in range(m - 1):
+            a, b, c, e = k * m + i, k * m + i + 1, (k + 1) * m + i + 1, (k + 1) * m + i
+            strip += [(a, b, c), (a, c, e)]
+            for q in (a, b, c, e):
+                want[q] = Nn[q % m] if kind == "top" else S[q % m] * sg
+        F += _orient(V, strip, want)
+    W = Wfn(V)
+    return part(V, F, W, region, piece, layer)
+
+
+def _bvh_union(meshes):
+    Vs, Fs, off = [], [], 0
+    for V, F in meshes:
+        Vs.append(V)
+        Fs.append(np.asarray(F) + off)
+        off += len(V)
+    V, F = np.concatenate(Vs), np.concatenate(Fs)
+    return BVHTree.FromPolygons([tuple(map(float, v)) for v in V], [tuple(int(i) for i in f) for f in F])
+
+
+def _ray(bvh, o, d):
+    hit = bvh.ray_cast(Vector(o), Vector(d), 3.0)[0]
+    return np.array(hit) if hit is not None else np.array(o)
+
+
+def braces(G, base, L, lod):
+    """Braces over the rolled-sleeve shirt (the shirt_braces outfit): two straps from the front
+    waistband over the shoulders, crossed on the back (X-back, estimate)."""
+    s, H, waist = L["s"], L["H"], L["waist"]
+    sh = G["shirt_rolled"]
+    bvh = _bvh_union([(sh["V"], sh["F"])])
+    shz = max(L["sh_l"][2], L["sh_r"][2])
+    parts = []
+    n = 22 if lod == 0 else 12
+    bw = _weights_fn(base)
+    for sg in (1.0, -1.0):
+        x = 0.072 * s * sg
+        path = [_ray(bvh, (x, -1, waist + 0.025 * s), (0, 1, 0)),
+                _ray(bvh, (x * 1.05, -1, 0.70 * H), (0, 1, 0)),
+                _ray(bvh, (x * 1.15, -1, 0.77 * H), (0, 1, 0)),
+                _ray(bvh, (x * 1.20, L["yc"] - 0.01, 2.5), (0, 0, -1)),
+                _ray(bvh, (x * 1.05, 1, 0.77 * H), (0, -1, 0)),
+                _ray(bvh, (x * 0.30, 1, 0.66 * H), (0, -1, 0)),
+                _ray(bvh, (-x * 0.85, 1, waist + 0.025 * s), (0, -1, 0))]
+        parts.append(strap(path, bvh, 0.034 * s, 0.003 * s, 0.002 * s, n, bw, R["overall_bib"], "braces",
+                           LAYER["braces"], lod))
+    return merge(parts)
+
+
+def apron_straps(gid, G, A, base, L, lod):
+    """Neck strap (bib apron) and waist tie with a knot at the back."""
+    s, H, waist = L["s"], L["H"], L["waist"]
+    bw = _weights_fn(base)
+    under = [k for k in (("shirt_long", "shirt_rolled", "trousers") if gid == "apron_long"
+                         else ("waistcoat", "jacket", "trousers")) if k in G]
+    bvh = _bvh_union([(G[k]["V"], G[k]["F"]) for k in under])
+    parts = []
+    n = 18 if lod == 0 else 10
+    Vd = A["V"]
+    nr, nc = A["grid"]
+    grid = Vd.reshape(nr, nc, 3)
+    if gid == "apron_long":
+        # the neck strap from both top corners round the back of the neck
+        l, r = grid[0, -1], grid[0, 0]
+        if l[0] < r[0]:
+            l, r = r, l
+        nk = L["neck"]
+        path = [l, _ray(bvh, (0.075 * s, nk[1], 2.5), (0, 0, -1)),
+                _ray(bvh, (0.0, 1, nk[2] - 0.035 * s), (0, -1, 0)),
+                _ray(bvh, (-0.075 * s, nk[1], 2.5), (0, 0, -1)), r]
+        parts.append(strap(path, bvh, 0.022 * s, 0.003 * s, 0.002 * s, n, bw, R["apron"], gid, LAYER[gid], lod))
+        iw = int(np.argmin(np.abs(grid[:, 0, 2] - (waist + 0.01 * s))))
+    else:
+        iw = 0
+    zt = grid[iw, 0, 2]
+    for side in (0, -1):
+        p0 = grid[iw, side]
+        sg = np.sign(p0[0])
+        path = [p0, _ray(bvh, (sg * 1.0, 0.0, zt), (-sg, 0, 0)),
+                _ray(bvh, (sg * 0.10 * s, 1, zt), (0, -1, 0)), _ray(bvh, (sg * 0.01 * s, 1, zt), (0, -1, 0))]
+        parts.append(strap(path, bvh, 0.020 * s, 0.004 * s, 0.002 * s, n // 2 + 2, bw, R["apron"], gid,
+                           LAYER[gid], lod))
+    if lod == 0:
+        # the knot and two short hanging ends
+        kc = _ray(bvh, (0.0, 1, zt), (0, -1, 0))
+        for dx, ln in ((0.012, 0.11), (-0.010, 0.09)):
+            path = [kc + np.array([dx * s, 0, 0]), kc + np.array([dx * 1.5 * s, 0.004, -ln * 0.5 * s]),
+                    kc + np.array([dx * 1.8 * s, 0.006, -ln * s])]
+            parts.append(strap(path, bvh, 0.018 * s, 0.006 * s, 0.002 * s, 6, bw, R["apron"], gid, LAYER[gid], lod))
+    return merge(parts)
+
+
+def _weights_fn(base):
+    bvh = cg.bvh_of(base["V"], base["T"])
+
+    def fn(P):
+        W, _ = cg.bary_weights(P, base["V"], base["T"], base["W"], bvh)
+        return W
+    return fn
+
+
+# ------------------------------------------------------------------ skin
+
+def skin_field(V, W, L):
+    """> 0 where the bare body stays: head and neck to 1.6 cm under the collar line, the forearm
+    from a quarter of its length (under the rolled cuff) to the fingertips, the boots and the shin
+    to 2 cm above the trouser hem."""
+    s = L["s"]
+    # the neck cylinder only bounds the collar region: the face lies outside it, in front
+    head = np.maximum(0.016 * s - cg.neck_field(V, L), V[:, 2] - (L["neck"][2] + 0.040 * s))
+    arm = np.full(len(V), -1.0)
+    for sd, S in (("l", "L"), ("r", "R")):
+        af = np.clip(cg.arm_weight(W, S, fore_only=True), 0.0, 1.0)
+        u = cg.forearm_u(V, L, sd)
+        arm = np.maximum(arm, -(1.0 - af) * 0.5 + af * (u - 0.25) * 0.25)
+    feet = (L["hem"] + 0.020 * s) - V[:, 2]
+    return np.maximum.reduce([head, arm, feet])
+
+
+FOREARM_SPLIT = 0.90     # forearm skin below this (along elbow->wrist) belongs to shirt_rolled

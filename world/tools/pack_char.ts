@@ -25,7 +25,7 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const COMPRESSION =
-  'EXT_meshopt_compression (level medium) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; ' +
+  'EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; ' +
   'positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), ' +
   'via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)';
 
@@ -73,7 +73,7 @@ async function main() {
     doc
       .createExtension(EXTMeshoptCompression)
       .setRequired(true)
-      .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
+      .setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
     const out = join(root, e.file);
     await io.write(out, doc);
     e.bytesRaw = statSync(src).size;

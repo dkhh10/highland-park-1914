@@ -245,30 +245,57 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
         sk = cr.Skeleton(cr.BODY_TYPES[bid])
         sol = cr.Solver(sk)
         arr = cr.body_arrays(sk, lod)
+        ref = arr["REF"]                      # the whole bare body (not shipped)
         P_ = arr["PIECE"]
         F = arr["F"]
-        body_f = F[(P_[F] == cr.PC["body"]).all(axis=1)]
-        wc_f = F[(P_[F] == cr.PC["waistcoat"]).all(axis=1)]
+        body_f = ref["F"]
+        # since 2026-12-10 the garments are their own meshes and the shipped skin is only what shows
+        # (head, neck, forearms under a rolled sleeve, hands, boots). Counted, per posed frame:
+        #  - "<garment>": garment vertices more than 2 mm inside the VISIBLE skin (within 3 cm of it);
+        #  - "<outer>/<inner>": layering, an outer garment's vertex under the garment it is worn
+        #    over (heights along the hidden body's normal, as the apron/waistcoat check before).
+        # Cloth inside the hidden whole body (REF) cannot show skin (none is drawn there); it is
+        # reported separately as "hidden" and not budgeted.
+        skin_v = (P_ == cr.PC["body"]) | ((P_ == cr.PC["shirt_rolled"]) & (arr["REG"] == cr.R["forearm_lower"]))
+        skin_f = F[skin_v[F].all(axis=1)]
+        # long sleeves and jackets are never worn with the rolled-sleeve forearm skin: their own
+        # visible skin is the body piece only
+        body_only_f = F[(P_[F] == cr.PC["body"]).all(axis=1)]
         test = {}
-        for name in ("apron_long", "apron_half", "waistcoat", "overall_bib", "jacket_hem", "cuff_roll") + \
-                tuple(p for p in ("braces",) if p in cr.PC):
-            test[name] = np.where(P_ == cr.PC[name])[0]
+        for name in ("shirt_long", "shirt_rolled", "trousers", "overalls", "waistcoat", "jacket",
+                     "apron_long", "apron_half", "braces"):
+            test[name] = np.where((P_ == cr.PC[name]) & ~skin_v)[0]
+        garm_f = {n: F[(P_[F] == cr.PC[n]).all(axis=1) & ~skin_v[F].any(axis=1)] for n in test}
+        LAYERS = [("waistcoat", "shirt_long"), ("waistcoat", "shirt_rolled"), ("apron_long", "shirt_long"),
+                  ("apron_long", "shirt_rolled"), ("apron_long", "trousers"), ("apron_half", "waistcoat"),
+                  ("apron_half", "jacket"), ("braces", "shirt_rolled"), ("overalls", "shirt_rolled"),
+                  ("jacket", "trousers")]
         for c in cc.make_clips(sk, ctx):
             for t, P in _pose_frames(sk, sol, c):
                 S = cr.skin_matrices(sk, P)
                 X, _ = cr.lbs(arr, S)
+                Xr, _ = cr.lbs(ref, S)
                 frames_checked += 1
-                bvh = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in body_f])
-                bvh_w = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in wc_f]) if len(wc_f) else None
-                checks = [(n, idx, bvh) for n, idx in test.items()]
-                if bvh_w is not None:
-                    checks.append(("apron_half/waistcoat", test["apron_half"], bvh_w))
+                bvh = BVHTree.FromPolygons([tuple(v) for v in Xr], [tuple(int(i) for i in f) for f in body_f])
+                bvh_s = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in skin_f])
+                bvh_b = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in body_only_f])
+                checks = [(n, idx, "skin_body" if n in ("shirt_long", "jacket") else "skin") for n, idx in test.items()]
+                checks += [("hidden " + n, idx, "hidden") for n, idx in test.items()]
+                for o, inn in LAYERS:
+                    if len(garm_f[inn]):
+                        tw = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in garm_f[inn]])
+                        checks.append(("%s/%s" % (o, inn), test[o], tw))
                 for name, idx, tree in checks:
                     bad = 0
                     for i in idx:
                         v = Vector(X[i])
-                        if tree is bvh:
-                            q, n, _, _ = tree.find_nearest(v)
+                        if tree in ("skin", "skin_body"):
+                            q, n, _, d = (bvh_s if tree == "skin" else bvh_b).find_nearest(v, 0.03)
+                            if q is not None and (v - q).dot(n) < -inside:
+                                bad += 1
+                            continue
+                        if tree == "hidden":
+                            q, n, _, _ = bvh.find_nearest(v)
                             if q is not None and (v - q).dot(n) < -inside:
                                 bad += 1
                             continue
@@ -291,14 +318,16 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                         r["frames"] += 1
                         if bad > r["worst"]:
                             r["worst"], r["at"] = bad, "%s t=%.2f" % (bid, t)
-                        total += bad
+                        if not name.startswith("hidden"):
+                            total += bad
     out = sorted(rows.values(), key=lambda r: -r["count"])
     by_piece = {}
     for r in out:
         by_piece[r["piece"]] = by_piece.get(r["piece"], 0) + r["count"]
-    print("penetration: %d piece vertex-frames more than %.0f mm inside, over %d posed frames (%s)" % (
-        total, inside * 1000, frames_checked, ", ".join("%s %d" % kv for kv in sorted(by_piece.items()))))
-    for r in out[:25]:
+    print("penetration: %d piece vertex-frames more than %.0f mm inside visible skin or the garment beneath, "
+          "over %d posed frames (%s)" % (total, inside * 1000, frames_checked,
+                                         ", ".join("%s %d" % kv for kv in sorted(by_piece.items()))))
+    for r in [r for r in out if not r["piece"].startswith("hidden")][:25]:
         print("  %-36s %-22s %6d over %3d frames, worst %d at %s" % (r["clip"], r["piece"], r["count"], r["frames"], r["worst"], r["at"]))
     return total, frames_checked, by_piece, out
 
@@ -312,8 +341,8 @@ def check_footprint(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), fps=15):
     for bid in bodies:
         sk = cr.Skeleton(cr.BODY_TYPES[bid])
         sol = cr.Solver(sk)
-        arr = cr.body_arrays(sk, 2)
-        body = arr["PIECE"] == cr.PC["body"]
+        arr = cr.body_arrays(sk, 2)["REF"]     # the whole bare body (not shipped)
+        body = np.ones(len(arr["V"]), dtype=bool)
         V0 = arr["V"][body]
         zs = sk.bones["upperarm_L"][0].z
         band = V0[np.abs(V0[:, 2] - zs) < 0.06]
@@ -366,15 +395,21 @@ def check_neighbours(ctx, body_l="b3", body_r="b4", lod=2, n_t=24, step=3, phase
         sk.variant = var
         sol = cr.Solver(sk)
         arr = cr.body_arrays(sk, lod)
-        body_f = arr["F"][(arr["PIECE"][arr["F"]] == cr.PC["body"]).all(axis=1)]
+        # the surface is the whole bare reference body (REF, not shipped; the shipped skin has
+        # no torso since the garments are their own meshes); the tested vertices are every piece
+        # plus the reference body, appended after them
+        ref = arr["REF"]
+        body_f = ref["F"] + len(arr["V"])
         c = [c for c in cc.make_clips(sk, ctx) if c.name == clip_name][0]
         fps = n_t / c.duration
         ts, poses, _, _ = cb.sample(sk, sol, c, fps)
         out = []
         for k in range(n_t):
             i = min(len(ts) - 1, int(round(k * (len(ts) - 1) / n_t)))
-            X, _ = cr.lbs(arr, cr.skin_matrices(sk, poses[i]))
-            out.append(np.asarray(X, dtype=float))
+            S = cr.skin_matrices(sk, poses[i])
+            X, _ = cr.lbs(arr, S)
+            Xr, _ = cr.lbs(ref, S)
+            out.append(np.concatenate([np.asarray(X, dtype=float), np.asarray(Xr, dtype=float)]))
         sk.variant = None
         cache[key] = (out, body_f)
         return cache[key]
