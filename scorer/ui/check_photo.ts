@@ -126,6 +126,7 @@ writeFileSync(f, JSON.stringify(out, null, 2) + "\n");
 for (const r of results) console.log(`${r.pass ? "ok  " : "FAIL"} ${r.block.padEnd(6)} rgb ${JSON.stringify(r.colour).padEnd(18)} got ${r.got.join(" ")}  want ${r.want.join(" ")}  |err| ${r.maxErr}`);
 console.log(`curve ${curvePass ? "PASS" : "FAIL"} (${results.filter((r) => r.pass).length}/${results.length}, backend ${backend})`);
 if (fixed) {
+  for (const [id, c] of Object.entries(fixed.cameras)) if (c.stale) console.log(`FAIL fixed ${id} ${c.stale.message}`);
   for (const [id, c] of Object.entries(fixed.cameras)) for (const p of c.baked) console.log(`${p.pass === null ? "n/a " : p.pass ? "ok  " : "FAIL"} fixed ${id} ${p.id.padEnd(16)} ratio ${p.ratio}${p.clipped ? " (clipped)" : ""}${p.visible ? "" : " (hidden)"}`);
   console.log(`fixed points ${fixed.pass ? "PASS" : "FAIL"} (tolerance ${fixed.tolerance})`);
 }
