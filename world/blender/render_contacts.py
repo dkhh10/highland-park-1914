@@ -22,10 +22,10 @@ OUT = os.path.join(REPO, "renders", "dev", "mach")
 
 
 def asset_path(aid):
-    """Raw Blender export (assets/<cls>/src/, git-ignored) if present, else the shipped file.
-    The shipped files are Meshopt-compressed, which Blender's glTF importer may not read."""
+    """Raw Blender export (build/assets/<cls>/, world/blender/build_paths.py) if present, else the
+    shipped file. The shipped files are Meshopt-compressed, which Blender's glTF importer may not read."""
     cls = aid.split(".")[0]
-    src = os.path.join(REPO, "assets", cls, "src", aid + ".glb")
+    src = os.path.join(REPO, "build", "assets", cls, aid + ".glb")
     return src if os.path.exists(src) else os.path.join(REPO, "assets", cls, aid + ".glb")
 
 

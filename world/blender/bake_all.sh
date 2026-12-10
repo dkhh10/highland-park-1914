@@ -17,6 +17,12 @@ export CYCLES_CONCURRENT_STATES_MAX=2097152
 PARTS="${*:-floor shell inst bg probes lineao}"
 mkdir -p build/light
 npx tsx world/tools/expand_instances.ts
+# pass 5: the bake reads the slot textures from build/tex (gen_textures.py); a fresh tree has none,
+# so they are generated first (deterministic: the shipped assets/tex files come out unchanged
+# unless world/materials/library.json changed)
+/usr/bin/time -l blender -b --factory-startup --python-exit-code 1 -P world/materials/gen_textures.py \
+  > build/light/log_textures.txt 2> build/light/time_textures.txt || { tail -30 build/light/log_textures.txt; tail -30 build/light/time_textures.txt; exit 1; }
+grep -E "peak memory footprint" build/light/time_textures.txt
 for p in $PARTS; do
   echo "=== bake part $p"
   /usr/bin/time -l blender -b --factory-startup --python-exit-code 1 -P world/blender/light_pass.py -- --bake-part "$p" \

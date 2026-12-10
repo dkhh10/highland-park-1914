@@ -25,7 +25,7 @@ def load(p):
 
 rows = []
 for s in LIB["slots"]:
-    cells = [load(os.path.join(ROOT, f"assets/tex/src/{s['id']}.{k}.png")) for k in ("albedo", "normal", "orm")]
+    cells = [load(os.path.join(ROOT, f"build/tex/{s['id']}.{k}.png")) for k in ("albedo", "normal", "orm")]
     a = cells[0]
     tiled = np.concatenate([np.concatenate([a, a], 1), np.concatenate([a, a], 1)], 0)
     ys = (np.arange(C) * 2).astype(int)

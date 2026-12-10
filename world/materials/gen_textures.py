@@ -170,18 +170,56 @@ def woodPlank(p, R, rng, tile):
         base *= (1 - spread + spread * 1.6 * tone)[..., None]
     grain = fbm(rng, R, 48, 5, aspect=16.0)
     base *= (0.8 + 0.35 * grain)[..., None]
-    e = np.minimum(np.minimum(fv, 1 - fv) * w, du)
-    joint = 1 - smooth(0.0006, 0.0025, e)
+    # pass 5 (blind-pair tell "empty, even floor"): per-seam gap width (boards shrink unevenly: some
+    # seams tight, some open and black with packed dirt), patched boards (short replacement pieces,
+    # paler and less oiled, with their own butt joints and nail pairs), worn crowns, oil drips
+    gw = p.get("gap_m", [0.0006, 0.0006])
+    gap = (gw[0] + (gw[1] - gw[0]) * rng.random(nv + 1).astype(np.float32) ** 2)
+    gap_v = np.where(fv < 0.5, gap[row % nv], gap[(row + 1) % nv])
+    jgap = (gw[0] + (gw[1] - gw[0]) * rng.random((nv, 2)).astype(np.float32) ** 2)[row % nv, seg.astype(int)]
+    ev, eu = np.minimum(fv, 1 - fv) * w, du
+    joint = np.maximum(1 - smooth(gap_v * 0.4, gap_v * 1.6, ev), 1 - smooth(jgap * 0.4, jgap * 1.6, eu))
     nails = np.zeros_like(U)
     for cu0 in np.arange(0.3, tile, 0.6):
         for side in (0.2, 0.8):
             d2 = ((U - cu0) / 0.004) ** 2 + ((fv - side) * w / 0.004) ** 2
             nails = np.maximum(nails, np.exp(-d2))
+    patch = np.zeros_like(U)
+    share = p.get("patchShare", 0.0)
+    if share:
+        npatch = int(round(share * nv * tile / 0.8))
+        for _ in range(npatch):
+            r_ = int(rng.integers(0, nv))
+            u0 = float(rng.random() * tile)
+            ln = 0.35 + 0.7 * float(rng.random())
+            uu = (U - u0) % tile
+            inside = (row % nv == r_) & (uu < ln)
+            patch = np.maximum(patch, inside.astype(np.float32))
+            edge = np.minimum(uu, ln - uu) * inside
+            joint = np.maximum(joint, inside * (1 - smooth(0.0005, 0.002, edge)))
+            for end in (0.03, ln - 0.03):
+                for side in (0.25, 0.75):
+                    d2 = (((uu - end) / 0.0045) ** 2 + ((fv - side) * w / 0.0045) ** 2)
+                    nails = np.maximum(nails, np.exp(-d2) * inside)
+        pt = col(p.get("patchColor", p["colors"][0]))
+        base = lerp(base, pt * (0.85 + 0.3 * grain)[..., None], (patch * 0.8)[..., None])
     stain = smooth(0.55, 0.8, fbm(rng, R, 14, 5))
-    oil = np.clip(stain * 0.85 + joint * 0.5 + nails * 0.6, 0, 1)
+    oil = np.clip(stain * 0.85 * (1 - 0.6 * patch) + joint * 0.5 + nails * 0.6, 0, 1)
+    nd = p.get("drips_per_m2", 0)
+    if nd:
+        drip = np.zeros_like(U)
+        Vm = V * w                                       # metres across the planks
+        for _ in range(int(nd * tile * tile)):
+            cx, cy, rr = float(rng.random() * tile), float(rng.random() * tile), 0.006 + 0.03 * float(rng.random()) ** 2
+            dx = (U - cx + tile / 2) % tile - tile / 2
+            dy = (Vm - cy + tile / 2) % tile - tile / 2
+            d = np.sqrt(dx * dx + dy * dy) / rr
+            drip = np.maximum(drip, (1 - smooth(0.7, 1.0, d)) * (0.6 + 0.4 * smooth(0.6, 0.95, d)))   # darker rim
+        oil = np.clip(np.maximum(oil, drip * 0.95), 0, 1)
     alb = lerp(base, col(p["oil"]), oil[..., None])
+    alb = lerp(alb, col([0.02, 0.018, 0.015]), (joint * smooth(0.0012, 0.0025, np.maximum(gap_v, jgap)) * 0.8)[..., None])   # open seams packed with black dirt
     alb *= (1 - 0.25 * smooth(0.6, 0.9, fbm(rng, R, 24, 3, aspect=8.0)))[..., None]   # scuffs
-    h = -joint * 0.003 + (grain - 0.5) * 0.0008 + (pid - 0.5) * 0.001 - nails * 0.0008
+    h = -joint * (0.002 + np.maximum(gap_v, jgap)) + (grain - 0.5) * 0.0008 + (pid - 0.5) * 0.001 - nails * 0.0008 + patch * 0.0008
     r0, r1 = p["roughness"]
     rough = lerp(r1, r0, oil) + (grain - 0.5) * 0.1
     return alb, None, h, rough, np.zeros_like(h)
@@ -213,10 +251,26 @@ def paint(p, R, rng, tile):
         seam = np.zeros((R, R), np.float32)
     alb = lerp(alb, col(p["under"]), chips[..., None])
     alb *= (1 - soot)[..., None]
+    met = np.zeros((R, R), np.float32)
+    if p.get("bareChips"):
+        # pass 5: handled edges and knocks chip through the primer to bare iron (light grey,
+        # metallic), in clusters rather than an even sprinkle
+        cl = smooth(0.45, 0.8, fbm(rng, R, 6, 4))
+        bare = smooth(1 - p["bareChips"] - 0.015, 1 - p["bareChips"] + 0.015, fbm(rng, R, 40, 4) * (0.7 + 0.6 * cl))
+        alb = lerp(alb, col([0.36, 0.35, 0.33]), bare[..., None])
+        met = np.maximum(met, bare * 0.8)
+        chips = np.maximum(chips, bare)
+    oilf = 0.0
+    if p.get("oilRuns"):
+        # pass 5: oil films and runs (troughs, machine bodies): darker, smoother streaks
+        runs = smooth(0.5, 0.85, fbm(rng, R, 5, 4, aspect=0.08)) * p["oilRuns"]
+        alb *= (1 - 0.45 * runs)[..., None]
+        oilf = runs
     h = chips * -0.0003 + (fine - 0.5) * 0.00015 - seam * 0.002
     r0, r1 = p["roughness"]
     rough = lerp(r0, r1, np.clip(n * 0.6 + soot, 0, 1))
-    return alb, None, h, rough, np.zeros_like(h)
+    rough = lerp(rough, r0 * 0.7, oilf)
+    return alb, None, h, rough, met
 
 
 def enamel(p, R, rng, tile):
@@ -369,6 +423,21 @@ def canvas(p, R, rng, tile):
     wv = 0.5 + 0.5 * np.sin(x)[:, None] * np.ones((1, R))
     checker = (np.sin(x)[None, :] * np.sin(x)[:, None] > 0).astype(np.float32)
     weave = lerp(wu, wv, checker)
+    if p["weave_m"] / (tile / R) < 3:
+        weave = np.full((R, R), 0.5, np.float32)        # pass 5: unresolved at the larger tile: its mean
+    if p.get("stains") == "hung":
+        # pass 5 (critic round 06: the tarpaulins read as green camouflage): a hung sheet greys
+        # evenly with soot, with long water and oil runs and soft hanging folds; no blotches. No
+        # height gradient: the box-projected UV0 tiles over the sheet, so a gradient would seam.
+        runs = smooth(0.55, 0.9, fbm(rng, R, 6, 4, aspect=0.06))
+        soft = fbm(rng, R, 2, 4)
+        dirt = np.clip(0.4 + 0.35 * runs + 0.3 * (soft - 0.5), 0, 1)
+        fold = 0.5 + 0.5 * np.sin((np.arange(R) + 0.5) / R * 2 * math.pi * p.get("folds", 5) + fbm(rng, R, 3, 3)[0] * 4)[None, :] * np.ones((R, 1))
+        alb = lerp(col(p["color"]), col(p["dirt"]), dirt[..., None]) * (0.95 + 0.05 * weave)[..., None]
+        alb *= (0.88 + 0.24 * fold)[..., None]
+        h = weave * 0.0004 + fold * 0.004
+        r0, r1 = p["roughness"]
+        return alb, None, h, lerp(r0, r1, weave), np.zeros_like(h)
     dirt = smooth(0.4, 0.85, fbm(rng, R, 4, 6))
     fold = fbm(rng, R, 3, 3, aspect=0.2)
     alb = lerp(col(p["color"]), col(p["dirt"]), (dirt * 0.8)[..., None]) * (0.88 + 0.12 * weave)[..., None]
@@ -383,11 +452,16 @@ def glassWired(p, R, rng, tile):
     wire = np.zeros((R, R), np.float32)
     if p["wirePitch_m"] > 0:
         pitch = tile / round(tile / p["wirePitch_m"])
-        for A in (U, V):
-            d = np.abs(((A + pitch / 2) % pitch) - pitch / 2)
-            wire = np.maximum(wire, 1 - smooth(0.0002, 0.0007, d))
+        if pitch / (tile / R) >= 4:
+            for A in (U, V):
+                d = np.abs(((A + pitch / 2) % pitch) - pitch / 2)
+                wire = np.maximum(wire, 1 - smooth(0.0002, 0.0007, d))
+        else:
+            # pass 5: the larger tile does not resolve the 12.5 mm mesh; its mean cover instead
+            # (two 0.7 mm wires per pitch), no aliasing
+            wire = np.full((R, R), 2 * 0.0007 / pitch, np.float32)
     rib = np.zeros((R, R), np.float32)
-    if p["ribPitch_m"] > 0:
+    if p["ribPitch_m"] > 0 and p["ribPitch_m"] / (tile / R) >= 4:
         pitch = tile / round(tile / p["ribPitch_m"])
         rib = 0.5 + 0.5 * np.cos(U * 2 * math.pi / pitch)
     dirt = np.clip(fbm(rng, R, 4, 6) * 0.7 + (1 - V / tile) * 0.15 + smooth(0.6, 0.9, fbm(rng, R, 16, 4, aspect=0.15)) * 0.3, 0, 1)
@@ -405,21 +479,50 @@ def glassWired(p, R, rng, tile):
         fpv = V / ph - iv
         streak = fbm(rng, R, 48, 3, aspect=0.08)
         pane = lo + (hi - lo) * (1 - lvl[iv % nv, iu % nu])
+        # pass 5 (blind-pair tell "clean, even glazing"): whole-tile soot gradient (the sloped
+        # glazing fouls more towards its foot, where rain water and soot run down), whole columns
+        # of panes darker (a sash cleaned or replaced at another time), and odd panes painted out
+        # (opaque, dark from inside) or broken and open (clean sky light; params paneBroken,
+        # panePainted are shares of panes)
+        grad = p.get("footDirt", 0.0)
+        if grad:
+            pane = pane * (1 - grad * smooth(0.0, 1.0, V / tile))
+        cols_ = p.get("sashColumnSpread", 0.0)
+        if cols_:
+            pane = pane * (1 - cols_ * rng.random(nu + 1).astype(np.float32)[iu % nu])
         pane = pane * (1 - 0.25 * smooth(0.6, 1.0, fpv)) * (0.85 + 0.3 * streak)
+        sel = rng.random((nv + 1, nu + 1)).astype(np.float32)[iv % nv, iu % nu]
+        painted = (sel < p.get("panePainted", 0.0)).astype(np.float32)
+        broken = ((sel >= p.get("panePainted", 0.0)) & (sel < p.get("panePainted", 0.0) + p.get("paneBroken", 0.0))).astype(np.float32)
+    else:
+        painted = broken = np.zeros((R, R), np.float32)
     dirt = np.clip(dirt + (1 - pane) * 0.8, 0, 1)
     alb = lerp(col(p["tint"]), col(p["dirt"]), dirt[..., None]) * pane[..., None]
-    # normalise in linear light so the mean pane luminance equals the clean tint's: the slot's
-    # `transmission` is then the MEAN transmission (runtime: albedo / tintLum x transmission)
+    # normalise in linear light so the mean pane luminance equals the clean tint's times meanScale:
+    # the slot's `transmission` is then the transmission of a pane whose map value equals the clean
+    # tint (runtime: albedo / tintLum x transmission), and the MEAN is transmission x meanScale
+    # (pass 5: room above the mean for broken panes; pass 2-4 had meanScale 1)
     lin = lambda c: np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
     enc = lambda c: np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.clip(c, 0, None), 1 / 2.4) - 0.055)
     lum = lambda c: c[..., 0] * 0.2126 + c[..., 1] * 0.7152 + c[..., 2] * 0.0722
     tl = float(lum(lin(col(p["tint"]))).mean())
+    ms = p.get("meanScale", 1.0)
+    M = tl * ms                                           # target mean (linear luminance of the map)
+    B = 1.0                                               # broken: open to the sky (map 1 = T / tintLum)
+    Pv = float(lum(lin(col(p.get("paintColor", [0.1, 0.1, 0.095])))).mean())   # painted out: nearly opaque
+    fb, fp = float(broken.mean()), float(painted.mean())
+    normal_ = (1 - broken - painted)
     al = lin(alb)
-    alb = enc(np.clip(al * (tl / max(float(lum(al).mean()), 1e-6)), 0, 1))
-    alb = lerp(alb, col([0.05, 0.05, 0.05]), wire[..., None])
+    m_norm = float((lum(al) * normal_).sum() / max(normal_.sum(), 1))
+    m0 = (M - fb * B - fp * Pv) / max(1 - fb - fp, 1e-6)
+    al = al * (m0 / max(m_norm, 1e-6)) * normal_[..., None] + B * broken[..., None] + lin(col(p.get("paintColor", [0.1, 0.1, 0.095]))) * painted[..., None]
+    alb = enc(np.clip(al, 0, 1))
+    alb = lerp(alb, col([0.05, 0.05, 0.05]), (wire * (1 - broken))[..., None])
     # alpha = opacity of the straight-through share: wire opaque, dirt diffuses (the rest of
-    # the transmitted light leaves diffusely, library.json params.diffuseShare)
+    # the transmitted light leaves diffusely, library.json params.diffuseShare); a broken pane is
+    # an open hole (all straight), a painted pane scatters what little it passes
     alpha = np.clip(p.get("diffuseShare", 0.6) + dirt * 0.15 + wire, 0, 1)
+    alpha = alpha * (1 - broken) + painted
     h = rib * 0.0006
     r0, r1 = p["roughness"]
     return alb, alpha, h, lerp(r0, r1, dirt), wire * 0.8

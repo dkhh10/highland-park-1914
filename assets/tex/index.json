@@ -25,7 +25,7 @@
     "normal": "assets/tex/mat.env.wood_plank.normal.webp",
     "orm": "assets/tex/mat.env.wood_plank.orm.webp"
    },
-   "bytes": 89068
+   "bytes": 88618
   },
   {
    "id": "mat.env.steel_dark",
@@ -37,7 +37,7 @@
     "normal": "assets/tex/mat.env.steel_dark.normal.webp",
     "orm": "assets/tex/mat.env.steel_dark.orm.webp"
    },
-   "bytes": 97004
+   "bytes": 94050
   },
   {
    "id": "mat.env.deck_paint",
@@ -67,25 +67,25 @@
    "id": "mat.env.glass_wired",
    "srcPx": 1024,
    "shipPx": 512,
-   "tile_m": 2.032,
+   "tile_m": 6.096,
    "files": {
     "albedo": "assets/tex/mat.env.glass_wired.albedo.webp",
     "normal": "assets/tex/mat.env.glass_wired.normal.webp",
     "orm": "assets/tex/mat.env.glass_wired.orm.webp"
    },
-   "bytes": 149440
+   "bytes": 33456
   },
   {
    "id": "mat.env.glass_window",
    "srcPx": 1024,
    "shipPx": 512,
-   "tile_m": 2.0,
+   "tile_m": 6.4,
    "files": {
     "albedo": "assets/tex/mat.env.glass_window.albedo.webp",
     "normal": "assets/tex/mat.env.glass_window.normal.webp",
     "orm": "assets/tex/mat.env.glass_window.orm.webp"
    },
-   "bytes": 96654
+   "bytes": 98152
   },
   {
    "id": "mat.env.roofing",
@@ -157,19 +157,19 @@
     "normal": "assets/tex/mat.env.enamel_dome.normal.webp",
     "orm": "assets/tex/mat.env.enamel_dome.orm.webp"
    },
-   "bytes": 25528
+   "bytes": 26584
   },
   {
    "id": "mat.env.canvas",
-   "srcPx": 512,
+   "srcPx": 1024,
    "shipPx": 512,
-   "tile_m": 0.5,
+   "tile_m": 2.0,
    "files": {
     "albedo": "assets/tex/mat.env.canvas.albedo.webp",
     "normal": "assets/tex/mat.env.canvas.normal.webp",
     "orm": "assets/tex/mat.env.canvas.orm.webp"
    },
-   "bytes": 69488
+   "bytes": 8244
   },
   {
    "id": "mat.mach.cast_iron",
@@ -241,7 +241,7 @@
     "normal": "assets/tex/mat.mach.painted_pipe.normal.webp",
     "orm": "assets/tex/mat.mach.painted_pipe.orm.webp"
    },
-   "bytes": 24042
+   "bytes": 24190
   },
   {
    "id": "mat.mach.oiled_wood",
@@ -280,7 +280,7 @@
    "bytes": 29356
   }
  ],
- "totalBytes": 1717260,
+ "totalBytes": 1539330,
  "detail": [
   {
    "id": "tex.cloth.woven",

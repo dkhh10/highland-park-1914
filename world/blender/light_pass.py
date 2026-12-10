@@ -57,6 +57,9 @@ BAKE_SCALE = float(ARGS[ARGS.index("--bake-scale") + 1]) if "--bake-scale" in AR
 # are real per-instance geometry; everything else is linked (shared mesh data, Cycles instancing).
 PART = ARGS[ARGS.index("--bake-part") + 1] if "--bake-part" in ARGS else None
 BAKE_PARTS = ("floor", "shell", "inst", "bg", "probes", "lineao")
+ARG_DB = ARGS[ARGS.index("--diffuse-bounces") + 1] if "--diffuse-bounces" in ARGS else None
+ARG_CLAMP = ARGS[ARGS.index("--clamp-indirect") + 1] if "--clamp-indirect" in ARGS else None
+ARG_PROBE_SPP = int(ARGS[ARGS.index("--probe-samples") + 1]) if "--probe-samples" in ARGS else None
 assert PART is None or PART in BAKE_PARTS, f"unknown bake part {PART}"
 FT = 0.3048
 
@@ -69,7 +72,9 @@ OUT_LIGHT = os.path.join(ROOT, "assets/light")
 # scanned trees (D017 item 5: the leakage scan reads git-ignored files under assets/ too).
 SRC_LIGHT = os.path.join(ROOT, "build/light")
 RENDER_DIR = os.path.join(ROOT, "renders/dev/light")
-CAMERAS = ["R001", "R003", "R004", "R006", "R108"]
+CAMERAS = ["R001", "R003", "R004", "R006", "R108", "R002", "R110", "R111", "R112"]
+if "--cameras" in ARGS:      # pass 5: a subset, e.g. --cameras R001,R003
+    CAMERAS = ARGS[ARGS.index("--cameras") + 1].split(",")
 BS = LIGHT["bakeSettings"]
 SLOTS = {s["id"]: s for s in LIB["slots"]}
 FACTOR = {s["id"]: s for s in LIB["factorOnly"]}
@@ -296,7 +301,24 @@ def split_shell(coll):
 
 # ---- 2. materials -----------------------------------------------------------------------------
 def tex_path(slot, kind):
-    return os.path.join(ROOT, f"build/tex/{slot}.{kind}.png")
+    p = os.path.join(ROOT, f"build/tex/{slot}.{kind}.png")
+    if not os.path.exists(p):
+        raise SystemExit(f"{p} missing: run `blender -b --factory-startup -P world/materials/gen_textures.py` first (bake_all.sh does)")
+    return p
+
+
+def floor_mask_png():
+    """Lossless floor mask for the materials of every part (pass 5: on a fresh tree only the floor
+    part wrote build/light/shop_se.floor_mask.png, so any other part run on its own failed). When the
+    floor part has not run in this tree, the shipped lossless webp is decoded to the same png (same
+    row order: light_finalize.py writes the webp from that png)."""
+    p = os.path.join(SRC_LIGHT, "shop_se.floor_mask.png")
+    if not os.path.exists(p):
+        src = os.path.join(OUT_LIGHT, "shop_se.floor_mask.webp")
+        os.makedirs(SRC_LIGHT, exist_ok=True)
+        save_np(load_np(src)[..., :3], p, "PNG")     # load_np row 0 = top; save_np keeps it
+        log("floor mask png decoded from", src)
+    return p
 
 
 _imgs = {}
@@ -521,7 +543,7 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         fm.inputs["Location"].default_value = (-X0 / Wf, -Y0 / Hf, 0)
         fm.inputs["Scale"].default_value = (1 / Wf, 1 / Hf, 1)
         nb.link(mtc.outputs["Position"], fm.inputs["Vector"])
-        mk = nb.n("ShaderNodeTexImage", image=image(os.path.join(SRC_LIGHT, "shop_se.floor_mask.png")), extension="EXTEND")
+        mk = nb.n("ShaderNodeTexImage", image=image(floor_mask_png()), extension="EXTEND")
         nb.link(fm.outputs[0], mk.inputs["Vector"])
         ms = nb.n("ShaderNodeSeparateColor")
         nb.link(mk.outputs["Color"], ms.inputs[0])
@@ -669,15 +691,20 @@ def setup_cycles(samples):
     except Exception as ex:
         log("GPU not available:", ex)
     sc.cycles.samples = samples
-    sc.cycles.max_bounces = 8
-    sc.cycles.diffuse_bounces = 4
-    sc.cycles.glossy_bounces = 2
-    sc.cycles.transmission_bounces = 4
+    # pass 5: bounce depth and indirect clamp from shop_se.json bakeSettings.lightPaths (the
+    # convergence study there); --diffuse-bounces / --clamp-indirect override them for that study
+    lp = BS.get("lightPaths", {})
+    db = int(ARG_DB) if ARG_DB is not None else int(lp.get("diffuseBounces", 4))
+    sc.cycles.diffuse_bounces = db
+    sc.cycles.max_bounces = max(8, db + 4)
+    sc.cycles.glossy_bounces = int(lp.get("glossyBounces", 2))
+    sc.cycles.transmission_bounces = int(lp.get("transmissionBounces", 4))
     sc.cycles.transparent_max_bounces = 16
     sc.cycles.volume_bounces = 1
     sc.cycles.caustics_reflective = False
     sc.cycles.caustics_refractive = False
-    sc.cycles.sample_clamp_indirect = 4.0
+    sc.cycles.sample_clamp_indirect = float(ARG_CLAMP) if ARG_CLAMP is not None else float(lp.get("clampIndirect", 4.0))
+    log(f"light paths: diffuse {sc.cycles.diffuse_bounces}, max {sc.cycles.max_bounces}, clamp indirect {sc.cycles.sample_clamp_indirect}")
     sc.cycles.use_light_tree = True
     if PART:
         # pass 4 (memory): the bake renders the whole target image as one tile by default; the
@@ -734,8 +761,13 @@ def add_lamps(inst, coll):
     ld.color = L["color_linear"]
     ld.shadow_soft_size = 0.04
     for i, t in enumerate(inst["assets"]["env.shop.lamp_pendant"]):
+        # pass 5 (change request to the environment builder and the frontend: lamps not identical):
+        # a lamp instance marked `lit: false` (burnt out, switched off) does not light the bake;
+        # a per-instance drop `dZ` (ft) moves its bulb. Neither exists in plant.json yet.
+        if t.get("lit", True) is False:
+            continue
         o = bpy.data.objects.new(f"light.lamp#{i}", ld)
-        o.location = (t["X"] * FT, t["Y"] * FT, zb)
+        o.location = (t["X"] * FT, t["Y"] * FT, zb + t.get("dZ", 0.0) * FT)
         coll.objects.link(o)
 
 
@@ -778,8 +810,16 @@ def add_haze(coll):
 
 # ---- 4. floor mask (geometry-driven grime in plan) --------------------------------------------
 def floor_mask(inst):
+    """Plan mask of the floor grime (library.json grimeModel.floorMask): R oil and dirt, G worn
+    traffic. Pass 5 (blind-pair tell 'empty, even floor'; critic round 06: 'a cloud-like dirt
+    mask'): full floor-atlas resolution (8.9 cm, pass 4 had 17.8 cm), the broad value-noise
+    modulation that made the clouds is weakened, and the grime is structured by what makes it:
+    discrete oil drips and a narrow soaked strip under the line, tight pools and spray under the
+    machine tools, swarf and grit in front of the benches, flat-topped traffic lanes with dirt
+    packed along their edges, and the men's standing lane along the working side of the line."""
     fl = BS["atlases"]["floor"]
-    W, H = fl["px"][0] // 2, fl["px"][1] // 2
+    sc_ = BS.get("floorMask", {}).get("scale", 1)
+    W, H = fl["px"][0] // sc_, fl["px"][1] // sc_
     X0, X1 = fl["X_ft"]
     Y0, Y1 = fl["Y_ft"]
     s = (X1 - X0) / W
@@ -788,55 +828,124 @@ def floor_mask(inst):
     XX, YY = np.meshgrid(X, Y)                       # row 0 = Y0 (south) = Blender bottom row
     oil = np.zeros((H, W), np.float32)
     wear = np.zeros((H, W), np.float32)
+    rng = np.random.default_rng(1913)
+
+    def win(px, py, r):
+        i0, i1 = max(int((py - Y0 - r) / s), 0), min(int((py - Y0 + r) / s) + 1, H)
+        j0, j1 = max(int((px - X0 - r) / s), 0), min(int((px - X0 + r) / s) + 1, W)
+        return (slice(i0, i1), slice(j0, j1)) if i1 > i0 and j1 > j0 else None
 
     def splat(arr, pts, r, a):
         for (px, py) in pts:
-            i0, i1 = int((py - Y0 - 3 * r) / s), int((py - Y0 + 3 * r) / s) + 1
-            j0, j1 = int((px - X0 - 3 * r) / s), int((px - X0 + 3 * r) / s) + 1
-            i0, j0 = max(i0, 0), max(j0, 0)
-            if i1 <= 0 or j1 <= 0 or i0 >= H or j0 >= W:
+            w_ = win(px, py, 3 * r)
+            if w_ is None:
                 continue
-            d2 = (XX[i0:i1, j0:j1] - px) ** 2 + (YY[i0:i1, j0:j1] - py) ** 2
-            arr[i0:i1, j0:j1] = np.maximum(arr[i0:i1, j0:j1], a * np.exp(-d2 / (r * r)))
-    splat(oil, [(t["X"], t["Y"]) for t in inst["assets"]["env.shop.column"]], 1.6, 0.75)
+            d2 = (XX[w_] - px) ** 2 + (YY[w_] - py) ** 2
+            arr[w_] = np.maximum(arr[w_], a * np.exp(-d2 / (r * r)))
+
+    def spot(arr, px, py, r, a):
+        """Flat-topped drip or pool with a soft edge (radius r ft), darker rim."""
+        w_ = win(px, py, 1.3 * r)
+        if w_ is None:
+            return
+        d = np.hypot(XX[w_] - px, YY[w_] - py) / r
+        v = a * (1 - np.clip((d - 0.75) / 0.3, 0, 1)) * (0.8 + 0.2 * np.clip((d - 0.5) / 0.4, 0, 1))
+        arr[w_] = np.maximum(arr[w_], v)
+
+    def spray(arr, cx, cy, rad, n, rmin, rmax, a):
+        for _ in range(n):
+            ang, dist = rng.random() * 2 * math.pi, rad * math.sqrt(rng.random())
+            spot(arr, cx + dist * math.cos(ang), cy + dist * math.sin(ang), rmin + (rmax - rmin) * rng.random() ** 2, a * (0.5 + 0.5 * rng.random()))
+
+    def seg_dist(xa, ya, xb, yb):
+        dx, dy = xb - xa, yb - ya
+        L2 = max(dx * dx + dy * dy, 1e-9)
+        tt = np.clip(((XX - xa) * dx + (YY - ya) * dy) / L2, 0, 1)
+        return np.hypot(XX - (xa + tt * dx), YY - (ya + tt * dy)), dx, dy, L2
+
+    # columns: a small oil and dirt ring where brooms do not reach
+    splat(oil, [(t["X"], t["Y"]) for t in inst["assets"]["env.shop.column"]], 1.1, 0.6)
+    # belt drops: cutting-oil and belt-dressing spray thrown off the belt below each drop
     for t in inst["assets"]["mach.shafting.belt_drop"]:
         a = math.radians(t["rotZ"])
-        splat(oil, [(t["X"] - 1.5 * math.sin(a), t["Y"] + 1.5 * math.cos(a))], 4.0, 0.9)
+        cx, cy = t["X"] - 1.5 * math.sin(a), t["Y"] + 1.5 * math.cos(a)
+        splat(oil, [(cx, cy)], 2.2, 0.55)
+        spray(oil, cx, cy, 3.0, 10, 0.12, 0.45, 0.9)
+    # the magneto lines (both states; the floor is shared): a narrow soaked strip under the
+    # rail, discrete drips along it (oiled studs and screws, the men's oily hands), and the men's
+    # standing lane on the working side
     for st in ("A", "B"):
         lay = json.load(open(os.path.join(ROOT, f"world/layout/magneto_{st}.json")))
+        ws = 1.0 if lay["sides"]["workingSide"] == "N" else -1.0
         for tp in lay["transports"]:
-            p = tp["path"]
-            for k in range(len(p) - 1):
-                xa, ya, xb, yb = p[k]["X"], p[k]["Y"], p[k + 1]["X"], p[k + 1]["Y"]
-                dx, dy = xb - xa, yb - ya
-                L2 = dx * dx + dy * dy
-                tt = np.clip(((XX - xa) * dx + (YY - ya) * dy) / L2, 0, 1)
-                d = np.hypot(XX - (xa + tt * dx), YY - (ya + tt * dy))
-                inside = ((XX - xa) * dx + (YY - ya) * dy >= -8 * math.sqrt(L2)) & ((XX - xa) * dx + (YY - ya) * dy <= L2 + 8 * math.sqrt(L2))
-                oil = np.maximum(oil, 0.85 * np.exp(-(d / 2.0) ** 2) * inside)
-                # wear lanes (pass 2): where the men stand, on the working side (layout `sides`),
-                # stand-off plus half a body from the line axis; a lighter lane on the other side
-                side = np.sign((XX - xa) * (-dy) + (YY - ya) * dx)        # +1 left of the flow = north for +X flow
-                ws = 1.0 if lay["sides"]["workingSide"] == "N" else -1.0
-                lane = np.exp(-((d - 3.0) / 1.1) ** 2) * inside
-                wear = np.maximum(wear, np.where(side == ws, 0.95, 0.45) * lane)
-        splat(oil, [(pr["at"]["X"], pr["at"]["Y"]) for pr in lay["props"]], 2.0, 0.35)
-    # background layer (D014): oil under the machine tools and benches that stand there in both
-    # states (lathes and millers drip cutting oil; benches collect it where the men stand)
+            pth = tp["path"]
+            for k in range(len(pth) - 1):
+                xa, ya, xb, yb = pth[k]["X"], pth[k]["Y"], pth[k + 1]["X"], pth[k + 1]["Y"]
+                d, dx, dy, L2 = seg_dist(xa, ya, xb, yb)
+                oil = np.maximum(oil, 0.55 * np.exp(-(d / 1.0) ** 2))
+                Ls = math.sqrt(L2)
+                for _ in range(int(Ls * 1.2)):
+                    t_ = rng.random()
+                    off = rng.normal(0, 0.9)
+                    nx_, ny_ = -dy / Ls, dx / Ls
+                    spot(oil, xa + t_ * dx + off * nx_, ya + t_ * dy + off * ny_, 0.1 + 0.45 * rng.random() ** 2, 0.7 + 0.3 * rng.random())
+                side = np.sign((XX - xa) * (-dy) + (YY - ya) * dx)
+                tt = ((XX - xa) * dx + (YY - ya) * dy) / L2
+                inside = (tt > -0.05) & (tt < 1.05)
+                lane = np.clip(1 - np.abs(d - 3.0) / 1.4, 0, 1) ** 0.5 * inside
+                wear = np.maximum(wear, np.where(side == ws, 0.9, 0.35) * lane)
+        for pr in lay["props"]:
+            spray(oil, pr["at"]["X"], pr["at"]["Y"], 1.2, 3, 0.1, 0.35, 0.6)
+    # background layer (D014): tight pools and spray under the machine tools; swarf and grit
+    # in front of the benches and a worn standing strip along their working edge
     bgl = json.load(open(os.path.join(ROOT, "world/layout/background_se.json")))
-    splat(oil, [(p["at"]["X"], p["at"]["Y"]) for p in bgl["placements"] if p["state"] == "AB" and p["asset"].startswith("mach.")], 3.0, 0.8)
-    splat(oil, [(p["at"]["X"], p["at"]["Y"]) for p in bgl["placements"] if p["state"] == "AB" and "bench" in p["asset"]], 3.5, 0.45)
+    for pl in bgl["placements"]:
+        if pl["state"] != "AB":
+            continue
+        cx, cy = pl["at"]["X"], pl["at"]["Y"]
+        if pl["asset"].startswith("mach."):
+            spot(oil, cx, cy, 1.6 + 0.8 * rng.random(), 0.85)
+            spray(oil, cx, cy, 4.0, 18, 0.1, 0.5, 0.9)
+        elif "bench" in pl["asset"]:
+            a = math.radians(pl.get("rotZ", 0))
+            ux, uy = math.cos(a), math.sin(a)
+            half = 7.0
+            for sgn in (1, -1):
+                fx_, fy_ = cx - uy * 3.2 * sgn, cy + ux * 3.2 * sgn       # strip 3.2 ft off the bench axis
+                d, *_ = seg_dist(fx_ - ux * half, fy_ - uy * half, fx_ + ux * half, fy_ + uy * half)
+                band = np.clip(1 - d / 1.6, 0, 1)
+                w_ = win(cx, cy, half + 5)
+                if w_ is None:
+                    continue
+                bd = band[w_]
+                wear[w_] = np.maximum(wear[w_], 0.6 * bd)
+                g = (rng.random(bd.shape).astype(np.float32) ** 6) * 0.7 + 0.25    # swarf and grit: sparse dark speckle
+                oil[w_] = np.maximum(oil[w_], bd * g * 0.8)
+    # traffic aisles: flat-topped worn lanes with dirt packed along their edges (brooms push it
+    # there); cross paths every other bay between the aisle and the line (estimate)
     for dpt in PLANT["departments"]:
         if "aisle" in dpt["id"]:
             fx, fy = dpt["footprint"]["X"], dpt["footprint"]["Y"]
             cy = (fy[0] + fy[1]) / 2
-            hw = (fy[1] - fy[0]) / 2
-            band = np.exp(-((YY - cy) / max(hw * 0.6, 2.0)) ** 2) * ((XX > fx[0]) & (XX < fx[1]))
-            wear = np.maximum(wear, 0.7 * band)
+            hw = (fy[1] - fy[0]) / 2 * 0.7
+            inx = ((XX > fx[0]) & (XX < fx[1])).astype(np.float32)
+            dy_ = np.abs(YY - cy)
+            wear = np.maximum(wear, 0.8 * np.clip((hw - dy_) / 2.0, 0, 1) * inx)
+            oil = np.maximum(oil, 0.45 * np.exp(-((dy_ - hw - 0.8) / 0.9) ** 2) * inx)
+            # cross paths from the aisle into the bays, mid-bay between column lines, every other
+            # bay (estimate: trucking and walking routes to the benches and the line)
+            colx = sorted({round(t["X"], 1) for t in inst["assets"]["env.shop.column"] if fx[0] <= t["X"] <= fx[1]})
+            for k in range(0, len(colx) - 1, 2):
+                xm = (colx[k] + colx[k + 1]) / 2
+                yfar = cy + (85.0 if cy < 140 else -50.0)
+                yl, yh = min(cy, yfar), max(cy, yfar)
+                iny = ((YY > yl) & (YY < yh)).astype(np.float32) * np.clip(1 - np.abs(YY - yfar) / 25.0, 0.25, 1)
+                dx_ = np.abs(XX - xm)
+                wear = np.maximum(wear, 0.55 * np.clip((2.2 - dx_) / 1.2, 0, 1) * iny)
+                oil = np.maximum(oil, 0.25 * np.exp(-((dx_ - 2.6) / 0.7) ** 2) * iny)
     for b in PLANT["structure"]["bldg.shop"]["blocks"]:
         for edge in (b["Y"][0], b["Y"][1]):
             oil = np.maximum(oil, 0.35 * np.exp(-((YY - edge) / 2.5) ** 2) * ((XX > b["X"][0]) & (XX < b["X"][1])))
-    rng = np.random.default_rng(1913)
     FLOOR_MASK_META["px"] = [W, H]
 
     def vn(c):
@@ -847,10 +956,11 @@ def floor_mask(inst):
         fy, fx = (yi - y0)[:, None], (xi - x0)[None, :]
         a = g[np.ix_(y0, x0)]; bb = g[np.ix_(y0, x0 + 1)]; c_ = g[np.ix_(y0 + 1, x0)]; d = g[np.ix_(y0 + 1, x0 + 1)]
         return (a * (1 - fx) + bb * fx) * (1 - fy) + (c_ * (1 - fx) + d * fx) * fy
+    # mild modulation only (pass 4: 0.45 + 1.1 n, the clouds); a faint general film of dirt
     n1 = 0.6 * vn(60) + 0.3 * vn(180) + 0.1 * vn(600)
     n2 = 0.6 * vn(40) + 0.4 * vn(240)
-    oil = np.clip(oil * (0.45 + 1.1 * n1) + 0.08 * np.clip(n1 * 2 - 1.1, 0, 1), 0, 1)
-    wear = np.clip(wear * (0.5 + n2), 0, 1)
+    oil = np.clip(oil * (0.8 + 0.4 * n1) + 0.06 * np.clip(n1 * 2 - 1.0, 0, 1), 0, 1)
+    wear = np.clip(wear * (0.75 + 0.5 * n2), 0, 1)
     img = np.zeros((H, W, 4), np.float32)
     img[..., 0], img[..., 1], img[..., 3] = oil, wear, 1.0
     os.makedirs(SRC_LIGHT, exist_ok=True)
@@ -1089,6 +1199,80 @@ def read_probes(res, pts, geom, dims):
     }
 
 
+def probe_line_stats(probes, z_ft=5.0):
+    """Mean Rec.709 luminance per world face of the probes at the level nearest z_ft over the
+    magneto line (the lineAO rect + 20 ft): the numbers of the bounce-convergence study (pass 5).
+    World faces +x = plant east (towards the sawtooth glazing), -x = plant west, +y up, -y down,
+    +z = plant south, -z = plant north."""
+    la = BS["atlases"]["lineAO"]
+    nx, ny, nz = probes["dims"]
+    v = np.array(probes["data"]).reshape(nz, ny, nx, 6, 3) @ np.array([0.2126, 0.7152, 0.0722])
+    k = int(np.argmin([abs(z - z_ft) for z in probes["Z_ft"]]))
+    sel = []
+    for j in range(ny):
+        for i in range(nx):
+            X = probes["origin_ft"]["X"] + i * probes["step_ft"]
+            Y = probes["origin_ft"]["Y"] + j * probes["step_ft"]
+            if la["X_ft"][0] - 20 <= X <= la["X_ft"][1] + 20 and la["Y_ft"][0] - 20 <= Y <= la["Y_ft"][1] + 20:
+                sel.append(v[k, j, i])
+    s = np.array(sel)
+    names = ["east(+x)", "west(-x)", "up(+y)", "down(-y)", "south(+z)", "north(-z)"]
+    return {"n": len(sel), "Z_ft": probes["Z_ft"][k], **{n: round(float(s[:, f].mean()), 6) for f, n in enumerate(names)},
+            "minWest": round(float(s[:, 1].min()), 6)}
+
+
+def probe_view(at_ft, px=160):
+    """Diagnostic (pass 5, fill-light study): what a probe at plant (X, Y, Z) ft sees. Renders the
+    six cube faces of the bake scene (same materials, sky, lamps and light paths as the probe bake)
+    as 90-degree views and reports, per face, the cosine-weighted mean radiance (= the probe face
+    value) and the share of it from each band of the view (upper half / lower half), so a dark
+    face can be traced to what it sees. Writes build/light/probe_view_<X>_<Y>_<Z>.exr / .png."""
+    sc = bpy.context.scene
+    cd = bpy.data.cameras.new("probe_view")
+    cd.type = "PERSP"
+    cd.sensor_fit = "HORIZONTAL"
+    cd.angle = math.radians(90)
+    cam = bpy.data.objects.new("probe_view", cd)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    cam.location = Vector(at_ft) * FT
+    sc.render.resolution_x = sc.render.resolution_y = px
+    sc.render.resolution_percentage = 100
+    sc.cycles.samples = 256
+    sc.cycles.use_denoising = False
+    sc.render.film_transparent = False
+    # Blender frame: +X plant east, +Y plant north, +Z up; camera looks down its -Z
+    faces = {"east": (90, 0, -90), "west": (90, 0, 90), "north": (90, 0, 0), "south": (90, 0, 180), "up": (180, 0, 0), "down": (0, 0, 0)}
+    # weights: cosine to the face normal (camera axis) x solid angle of the pixel, normalised so
+    # a uniform radiance L gives L (the probe face value is E/pi of a Lambertian face)
+    u = (np.arange(px) + 0.5) / px * 2 - 1
+    xx, yy = np.meshgrid(u, u)
+    w = 1.0 / (1 + xx ** 2 + yy ** 2) ** 2          # cos^4-type: cos(theta) x dOmega on a z=1 plane
+    out, strips = {}, []
+    tag = "_".join(f"{v:g}" for v in at_ft)
+    for nm, rot in faces.items():
+        cam.rotation_euler = [math.radians(a) for a in rot]
+        exr = os.path.join(SRC_LIGHT, f"probe_view_{tag}_{nm}.exr")
+        sc.render.image_settings.file_format = "OPEN_EXR"
+        sc.render.image_settings.color_depth = "32"
+        sc.view_settings.view_transform = "Standard"
+        sc.render.filepath = exr
+        bpy.ops.render.render(write_still=True)
+        lin = load_np(exr)[..., :3]
+        lum = lin @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+        # the 90-degree face covers the central cone only; the probe face integrates the whole
+        # hemisphere, so this is the cos-weighted mean over the central 90-degree square
+        tot = float((lum * w).sum() / w.sum())
+        top = float((lum[: px // 2] * w[: px // 2]).sum() / w.sum())
+        out[nm] = {"meanCos": round(tot, 6), "upperHalfShare": round(top / max(tot, 1e-9), 3), "p95": round(float(np.percentile(lum, 95)), 5), "median": round(float(np.median(lum)), 6)}
+        strips.append(lin)
+    log(f"probe view at {at_ft} ft:", json.dumps(out))
+    strip = np.concatenate(strips, 1)
+    k = 0.18 / max(float(np.median(strip @ np.array([0.2126, 0.7152, 0.0722]))), 1e-6)
+    save_np(np.clip(srgb_enc(strip * k / (1 + strip * k)), 0, 1), os.path.join(SRC_LIGHT, f"probe_view_{tag}.png"), "PNG")
+    return out
+
+
 def key_light(probes):
     """Single shadow-casting key for the runtime (frontend change request): the mean dominant
     lobe of the probes at 4 ft over the magneto line, Ld-weighted."""
@@ -1252,8 +1436,14 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
             "use": "runtime: bind TEXCOORD_1 of each background placement whose id is listed here to the bg atlas with its lightmapST, decoded like the other atlases; placements not listed (no UV2) and the men take the probes. Verify assets[id].sha256 against the loaded .glb as for the env bake."}
     elif part == "probes":
         po, pts, geom, dims = make_probes(bpy.context.scene.collection)
-        res = bake_group("probes", [po], geom[0], geom[1], BS["samples"]["probes"])
+        res = bake_group("probes", [po], geom[0], geom[1], ARG_PROBE_SPP or BS["samples"]["probes"])
         probes = read_probes(res, pts, geom, dims)
+        log("probe faces over the line at 5 ft:", probe_line_stats(probes))
+        if "--probe-out" in ARGS:
+            # convergence study (pass 5): write elsewhere, leave the shipped probes untouched
+            json.dump(probes, open(ARGS[ARGS.index("--probe-out") + 1], "w"))
+            log("study run: probes written to", ARGS[ARGS.index("--probe-out") + 1])
+            return frag
         json.dump(probes, open(os.path.join(OUT_LIGHT, "shop_se.probes.json"), "w"))
         bpy.data.objects.remove(po)
         frag["probes"] = "assets/light/shop_se.probes.json"
@@ -1305,7 +1495,14 @@ def photo1914(lin, cid=None):
     y = y * (1 - vg["strength"] * r ** vg["power"])
     ex = P["exposure"]
     key = np.percentile(near_field(y), ex["keyPercentile"])
-    y = y * (ex["keyValue"] / max(key, 1e-6))
+    # pass 5: the print stage is always on here, so the key is the medium's (keyValueByMedium), as
+    # the runtime does with the stage on (world/src/photo1914.ts: printOn ? keyValueByMedium[medium]
+    # : keyValue); pass 4 keyed every medium with the curve-only keyValue 0.0475
+    med_name = print_medium(cid)
+    kv = ex.get("keyValueByMedium", {}).get(med_name, ex["keyValue"])
+    scale = kv / max(float(key), 1e-6)
+    EXPOSURE_LOG[cid or "?"] = {"medium": med_name, "keyValue": kv, "nearFieldMedianOrtho": round(float(key), 6), "exposureScale": round(scale, 4)}
+    y = y * scale
     ha = P["halation"]
     cc = P["characteristicCurve"]
     hi = np.clip(y - ha["threshold_rel"] * cc["midIn"], 0, ha.get("sourceCap_rel", 1e9) * cc["midIn"])
@@ -1327,6 +1524,7 @@ def photo1914(lin, cid=None):
     return v[..., None] * np.array(P["printTone"]["rgb"], np.float32)[None, None, :]
 
 
+EXPOSURE_LOG = {}    # pass 5: per camera the medium, key, near-field median and exposure scale used
 NEAR_FIELD = {"x": (0.15, 0.85), "y": (0.5, 0.95)}   # mirrors NEAR_FIELD, world/src/photo1914.constants.ts
 COLOUR_MAP = {"shoulder": 4.0, "gain": 1.25}         # mirrors COLOUR_MAP there; the key is photo1914.params.json colourPreview
 
@@ -1514,6 +1712,9 @@ def main():
     G = run_build_env()
     log("build_env done")
     inst = json.load(open(os.path.join(ROOT, G["BP"].ENV_INSTANCES)))
+    if "--mask-only" in ARGS:      # pass 5: write the floor mask alone (review)
+        floor_mask(inst)
+        return
     coll = bpy.data.collections.new("light_scene")
     bpy.context.scene.collection.children.link(coll)
     # pass 4 (memory): only the part being baked is real per-instance geometry with its own atlas
@@ -1569,6 +1770,9 @@ def main():
             # (the milky air the photographs show) reaches the probes' shadow sides as fill
             add_haze(coll)
             log("haze volumes in the bake")
+        if "--probe-view" in ARGS:
+            probe_view([float(v) for v in ARGS[ARGS.index("--probe-view") + 1].split(",")])
+            return
         bake_part(PART, scene_objs, st_gltf, inst_px, bg=bg, dress=dress, lines=lines)
         log("done (bake part)")
         return
@@ -1585,7 +1789,10 @@ def main():
         for c in dress.values():
             c.hide_render = True        # the preview shows baked surfaces only
         report["preview_s"] = preview_baked(G, scene_objs, meta, lines, flash)
+    report["photo1914Exposure"] = EXPOSURE_LOG
     json.dump(report, open(os.path.join(SRC_LIGHT, "last_run.json"), "w"), indent=1)
+    if EXPOSURE_LOG:
+        json.dump(EXPOSURE_LOG, open(os.path.join(RENDER_DIR, "photo1914_exposure.json"), "w"), indent=1)
     log("done", report)
 
 
