@@ -15,6 +15,7 @@
 // (`station` on the prop), else to the trough nearest the station's place on the line. Troughs
 // and boards without a sim buffer keep the authored picture and are listed as unbound.
 
+import { instanceCap } from "./instancing";
 import * as THREE from "three/webgpu";
 import type { Layout, ViewState } from "../../sim/src/index";
 import { gltfName, piecesAt, type LoadedAsset, type Piece } from "./assets";
@@ -55,7 +56,7 @@ export class StockParts {
   private readonly levels: { pieces: Piece[]; meshes: THREE.InstancedMesh[]; n: number }[] = [];
   private readonly cap: number;
   constructor(readonly asset: LoadedAsset, private readonly parts: string[], readonly mode: "scale" | "toggle", parent: THREE.Object3D, readonly name: string, cap: number) {
-    this.cap = Math.max(1, cap);
+    this.cap = instanceCap(cap);
     for (let l = 0; l < 3; l++) {
       const pieces = piecesAt(asset, l).filter((p) => parts.includes(p.part));
       const meshes = pieces.map((p) => {

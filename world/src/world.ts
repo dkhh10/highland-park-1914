@@ -17,7 +17,7 @@ import type { Layout, UnitView, ViewState, WorkerView } from "../../sim/src/inde
 import { CameraRig, EYE_HEIGHT, type Waypoint } from "./camera";
 import { pointAlong, stageFor, type LineGeometry, type StationGeom, type TransportGeom, type V3 } from "./lineLayout";
 import { loadAsset, MANIFEST, piecesAt, setMaterialBinder, type LoadedAsset } from "./assets";
-import { AssetInstances, CulledInstances, inShadowRegion } from "./instancing";
+import { AssetInstances, CulledInstances, inShadowRegion, instanceCap } from "./instancing";
 import { SHADOW_ONLY_LAYER } from "./lit/lit";
 import { buildDressing, buildEnv, envInstanceMatrices, type DressingResult, type EnvResult } from "./envBuild";
 import { tierSettings, type Tier, type TierSettings } from "./renderer";
@@ -83,6 +83,7 @@ class Instances {
   mesh: THREE.InstancedMesh;
   count = 0;
   constructor(private readonly geometry: THREE.BufferGeometry, private readonly material: THREE.Material, private cap: number, private readonly parent: THREE.Object3D, name: string, castShadow = true) {
+    this.cap = instanceCap(cap);
     this.mesh = this.make(name, castShadow);
   }
   private make(name: string, castShadow: boolean): THREE.InstancedMesh {
@@ -281,7 +282,7 @@ export class World {
     this.roots.light.add(this.lit.light, ...this.lit.lampLights, this.lit.flash, this.lit.key, this.lit.key.target);
     renderer.shadowMap.enabled = false;
     renderer.shadowMap.type = THREE.PCFShadowMap; // soft via shadow.radius (PCFSoftShadowMap is gone in WebGPURenderer)
-    this.post = new PostPass(renderer, this.scene, this.rig.camera, tierSettings(initialTier).antialias ? undefined : 0);
+    this.post = new PostPass(renderer, this.scene, this.rig.camera, tierSettings(initialTier).antialias && !World.diagNoMsaa ? undefined : 0);
     this.dressMach.name = "mach.dressing";
     this.roots.mach.add(this.dressMach);
 
@@ -357,6 +358,7 @@ export class World {
   /** (Re)builds line-bound content for a scenario. */
   async setGeometry(geom: LineGeometry, layout: Layout): Promise<void> {
     const seq = ++this.buildSeq;
+    const tA = performance.now();
     this.built = false;
     this.geom = geom;
     this.layout = layout;
@@ -366,16 +368,18 @@ export class World {
         this.roots[k].remove(c);
       }
     }
-    for (const s of [...this.staticSets, ...Object.values(this.stageSets)]) s.dispose();
-    this.stock?.dispose();
-    this.chain?.dispose();
-    this.fallbackUnits?.dispose();
-    this.unitShadow?.dispose();
+    // The old line's sets are detached now but disposed only after the new line has been drawn
+    // (retireAfterDraw): disposing them first released the last users of their pipelines, and
+    // the identical sets of the new line compiled them again, a 200 to 250 ms frame per segment
+    // rebuild in the check-5 script (QA round 06, 16 frames over 100 ms).
+    const old: { dispose(): void }[] = [...this.staticSets, ...Object.values(this.stageSets), ...Object.values(this.stockParts), ...(this.rackSets ?? [])];
+    for (const o of [this.stock, this.chain, this.fallbackUnits, this.unitShadow]) if (o) old.push(o);
+    for (const o of old) for (const m of (o as { meshes?: THREE.Object3D[] }).meshes ?? []) m.removeFromParent();
+    for (const o of [this.fallbackUnits, this.unitShadow]) o?.mesh.removeFromParent();
+    this.retired.push({ frames: 3, list: old });
     this.unitShadow = null;
-    for (const sp of Object.values(this.stockParts)) sp.dispose();
     this.stockParts = {};
     this.stockBind = null;
-    for (const r of this.rackSets ?? []) r.dispose();
     this.rackSets = null;
     this.staticSets = [];
     this.stageSets = {};
@@ -395,6 +399,7 @@ export class World {
     this.rig.colliders = [];
     this.gaps = this.gaps.filter((g) => /^(env:|lighting:|dressing)/.test(g)); // scenario-independent gaps stay
 
+    const clearMs = performance.now() - tA;
     const lvl = this.lodLevel();
     const stageIds = geom.stages ? [...new Set([geom.stages.initial, ...Object.values(geom.stages.afterOp)])] : [];
     // Progressive: the first view needs the structure, the line and the initial unit stage; the
@@ -408,6 +413,7 @@ export class World {
       Promise.all([...firstStages, ...propIds, ...chainIds].map(async (id) => [id, await loadAsset(id, this.assetErrors)] as const)),
     ]);
     if (seq !== this.buildSeq) return; // a newer scenario was requested while loading
+    const tB = performance.now();
     const A: Record<string, LoadedAsset> = {};
     for (const [id, a] of loaded) if (a) A[id] = a;
 
@@ -462,7 +468,18 @@ export class World {
     this.applyTier(this.tier);
     this.built = true;
     this.startStreaming();
+    this.buildTimes.push({ clearMs: Math.round(clearMs), buildMs: Math.round(performance.now() - tB) });
   }
+  /** Sets of a replaced line, disposed once the new line has been drawn `frames` more times. */
+  private readonly retired: { frames: number; list: { dispose(): void }[] }[] = [];
+  private retireAfterDraw(): void {
+    if (!this.built) return;
+    for (const r of this.retired) r.frames--;
+    while (this.retired.length && this.retired[0].frames <= 0) for (const o of this.retired.shift()!.list) o.dispose();
+  }
+
+  /** Main-thread time of each setGeometry: clearing the old line, building the new one after the loads (diagnosis). */
+  readonly buildTimes: { clearMs: number; buildMs: number }[] = [];
 
   /**
    * Second stage of the progressive load, after the first view: full-resolution lightmaps (if the
@@ -753,6 +770,9 @@ export class World {
     for (const o of objs) this.warmQueue.push(o);
   }
 
+  /** Diagnosis only (`?diag=perf&msaa=0`, scorer/ui/perf_passes.ts): scene pass without MSAA. */
+  static diagNoMsaa = false;
+
   /** Diagnosis only (`?warm=0`, scorer/ui/perf_profile.ts A/B runs): no load-time warm-up. */
   static warmOff = false;
 
@@ -765,11 +785,20 @@ export class World {
   private warmPerFrame = 2;
   private static readonly WARM_HIGH_MS = 30;
   private static readonly WARM_LOW_MS = 12;
+  /** New GPU pipelines per warm-up frame above which the batch is halved (about 15 to 25 ms each on this Mac). */
+  private static readonly WARM_MAX_PIPELINES = 3;
+  /** Render pipelines the renderer holds (three's pipeline cache; 0 when not exposed). */
+  private pipelineCount(): number {
+    return (this.renderer as unknown as { _pipelines?: { caches?: Map<unknown, unknown> } })._pipelines?.caches?.size ?? 0;
+  }
 
   /** Called after a warm-up frame's render with its duration (ms). */
-  private warmCost(renderMs: number): void {
-    if (renderMs > World.WARM_HIGH_MS) this.warmPerFrame = Math.max(1, this.warmPerFrame >> 1);
-    else if (renderMs < World.WARM_LOW_MS) this.warmPerFrame = Math.min(32, this.warmPerFrame * 2);
+  private warmCost(renderMs: number, newPipelines: number): void {
+    // A new GPU pipeline is compiled in the GPU process: the render call returns quickly and the
+    // NEXT frame waits for it (QA round 06: warm-up frames of 2 to 3 ms render time followed by
+    // 300 ms gaps with 15 new pipelines). So the count of new pipelines limits the batch too.
+    if (renderMs > World.WARM_HIGH_MS || newPipelines > World.WARM_MAX_PIPELINES) this.warmPerFrame = Math.max(1, this.warmPerFrame >> 1);
+    else if (renderMs < World.WARM_LOW_MS && newPipelines <= World.WARM_MAX_PIPELINES / 2) this.warmPerFrame = Math.min(32, this.warmPerFrame * 2);
     if (renderMs > this.warmStats.maxRenderMs) this.warmStats.maxRenderMs = Math.round(renderMs);
   }
 
@@ -1683,6 +1712,32 @@ export class World {
     }
   }
 
+  /**
+   * Diagnosis only (`?diag=perf`, scorer/ui/perf_passes.ts): switches one GPU cost off or back on
+   * to measure it by difference. Never used by the visitor app or a scored run.
+   */
+  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean }): void {
+    if (o.gtao !== undefined) this.post.setAO(o.gtao && this.settings.gtao);
+    if (o.gtaoScale !== undefined || o.gtaoSamples !== undefined || o.gtaoRadius !== undefined) this.post.diagAO(o.gtaoScale, o.gtaoSamples, o.gtaoRadius);
+    if (o.shadow !== undefined) {
+      this.renderer.shadowMap.enabled = o.shadow && this.settings.keyShadowM > 0;
+      this.lit.key.castShadow = o.shadow;
+    }
+    if (o.haze !== undefined) {
+      this.diagHaze ??= this.scene.fogNode;
+      this.scene.fogNode = o.haze ? this.diagHaze : null;
+    }
+    if (o.lamps !== undefined) this.lit.lampLights.forEach((l, i) => (l.visible = o.lamps! && i < Lighting.lampCount(this.tier)));
+    if (o.key !== undefined) this.lit.key.visible = o.key && this.settings.keyShadowM > 0;
+    if (o.crowd !== undefined) this.roots.crowd.visible = o.crowd;
+    if (o.crowdNear !== undefined) this.crowd.maxNear = o.crowdNear ? this.settings.nearWorkers : 0;
+    if (o.bg !== undefined) this.background?.setVisible(o.bg && this.bgOn);
+    if (o.env !== undefined) this.roots.env.visible = o.env;
+    if (o.mach !== undefined) this.roots.mach.visible = o.mach;
+    if (o.flow !== undefined) this.roots.flow.visible = o.flow;
+  }
+  private diagHaze: THREE.Scene["fogNode"] | undefined;
+
   render(): void {
     const info = this.renderer.info as unknown as { render: { drawCalls?: number; calls?: number; triangles: number } };
     this.rig.camera.updateMatrixWorld();
@@ -1700,12 +1755,14 @@ export class World {
     }
     const unwarm = this.drawWarm();
     const r0 = performance.now();
+    const p0 = this.pipelineCount();
     prof.time("render", () => this.post.render(this.lastDt));
     if (unwarm) {
       unwarm();
-      this.warmCost(performance.now() - r0);
+      this.warmCost(performance.now() - r0, this.pipelineCount() - p0);
       prof.add("warm.frame", 1);
     }
+    this.retireAfterDraw();
     this.stats.drawCalls = info.render.drawCalls ?? info.render.calls ?? 0;
     this.stats.triangles = info.render.triangles;
   }
