@@ -204,6 +204,9 @@ def _regions(sk, J, V, W, eye_mask):
     waist_z = cr.WAIST_Z_H * H
     boot_z = J["l-ankle"].z + 0.045 * H
     reg = np.zeros(len(V), dtype=np.int64)
+    # crowd pass 9: under the chin the collar opening (char_garments.neck_field), not a height,
+    # decides shirt or skin: the throat inside the opening is skin since the cloth island there is gone
+    nf = cg.neck_field(np.asarray(V), dict(neck=np.array(J["neck"]), s=H / 1.7))
     for i, (p, b) in enumerate(zip(V, dom)):
         x, y, z = p
         if eye_mask[i]:
@@ -228,11 +231,12 @@ def _regions(sk, J, V, W, eye_mask):
         elif b in ("head", "neck") and hf[i] > HAIR_DEEP * H / 1.7:
             r = R["hair"]
         elif b in ("head", "neck") and z < J["neck"].z + 0.018 * H / 1.7:
-            r = R["torso_upper"]      # under the chin, below the collar line: shirt (was jagged skin)
+            # below the collar line: shirt (was jagged skin); inside the opening: skin
+            r = R["torso_upper"] if nf[i] > 0 else R["neck"]
         elif b == "head":
             r = R["skin_head"]
         elif b == "neck":
-            r = R["neck"] if z > J["neck"].z + 0.018 * H / 1.7 else R["torso_upper"]
+            r = R["neck"] if (z > J["neck"].z + 0.018 * H / 1.7 or nf[i] <= 0) else R["torso_upper"]
         elif b.startswith(("hand_", "fingers_", "fingers2_", "thumb_")):
             r = R["skin_hands"]
         elif b.startswith("forearm_"):
@@ -249,6 +253,8 @@ def _regions(sk, J, V, W, eye_mask):
         else:  # hips, spine, chest, clavicles (the front of the neck is often chest-weighted)
             r = R["torso_upper"] if z >= waist_z else R["trousers"]
             if z > J["neck"].z + 0.018 * H / 1.7 and abs(x) < 0.07 * H / 1.7:
+                r = R["neck"]
+            elif nf[i] <= 0 and z > J["neck"].z - 0.10 * H / 1.7:
                 r = R["neck"]
         reg[i] = r
     return reg

@@ -319,7 +319,13 @@ def neck_field(V, L, drop=0.0, radius=0.085, tilt=22.0):
     c = L["neck"] + np.array([0.0, 0.0, 0.004 * s - drop])
     below = -((V - c) @ n)
     r = np.hypot(V[:, 0] - c[0], V[:, 1] - c[1])
-    return np.maximum(below, r - radius * s)
+    # crowd pass 9: outside the cylinder counts as cloth only behind and beside the neck (the
+    # trapezius may rise over the collar plane). In front, above the neck joint, the throat and the
+    # underside of the chin lie outside the cylinder (the joint sits at the back of the neck) and
+    # were kept as a cloth island (b3: 145 vertices, neck +1 to +33 mm), on whose edge
+    # char_garment_lod built a second, head-weighted collar: the collar over the jaw in the renders.
+    fwd = np.maximum(0.0, (c[1] - V[:, 1]) - 0.03 * s) * np.clip((V[:, 2] - c[2] + 0.010 * s) / (0.008 * s), 0.0, 1.0)
+    return np.maximum(below, r - radius * s - 4.0 * fwd)
 
 
 def field(gid, V, W, L):
