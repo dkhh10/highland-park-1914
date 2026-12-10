@@ -17,7 +17,7 @@
       "Scored baseline is both-sides working (D022 item 2; sim/params/magneto_B.json magneto.B.workers.side_of_line both_sides). All three 1914 plates show men south of the line or at its ends: R002 north 1, south 1 (+1 dim); R003 far (north) 3, near (south) or beyond the work band 6; R004 north 0, south or east end 5-7 (docs/research/magneto_layout_evidence.md sec.2.1). One-sided working (D010 b) is a sensitivity only and is not drawn.",
       "Which station stands on which side is the sim parameter (side 1 or 2 per station, chosen by the fewest re-presentations of the far half; a method, not a source). Which compass side side 1 is is not in any source; it is a layout estimate taken from the plates: side 1 is drawn SOUTH and side 2 NORTH because (a) the plates show more men south than north (1 + 6 + 5-7 against 1 + 3 + 0) and side 1 holds 8 of the 14 men; (b) R004 shows the east end worked from the south with the racks of finished flywheels NORTH of the line, and on the 14-man line the last station (op29 'remove to rack') is side 2, so it stands north beside the racks and does not carry the unit across the chain, and stations 11-13 (side 1) stand south at the east end as R004's group does. On the 18-man start-up line the last station (s18, op28 + op29) is side 1 by the parameter and so stands south, across the chain from the racks (known conflict, not resolved here).",
       "R003 ('Middle of ...'): men with geared drivers on the far side face the camera, which looks west (the overhead is the opaque back of the sawtooth, plant.json glazingFaces_src), so the far side is NORTH; the apron row and two dark figures stand on the near (south) side or beyond the end of the work band.",
-      "Parts: no 1914 photo shows the parts. The 35 in line has the chain under the work, so the 1913 under-rail troughs on the far side would be out of reach of upright men (crowd builder's reach check). Each man's trough and magnet tray therefore sit on a ledge on HIS side, inner edge 1.5 in outside the flywheel and centre 14 in from the line axis (within 0.25 m of the working edge). This is an estimate; the line_b bay asset carries the ledge on its front (north) side only, a south ledge is needed.",
+      "Parts: no 1914 photo shows the parts. The 35 in line has the chain under the work, so the 1913 under-rail troughs on the far side would be out of reach of upright men (crowd builder's reach check). Each man's trough and magnet tray therefore sit on a ledge on HIS side, inner edge 1.5 in outside the flywheel and centre 14 in from the line axis (within 0.25 m of the working edge). This is an estimate; each station has its own ledge section (mach.magneto.line_b.ledge) on its side (pass four).",
       "Confidence low: R003's direction rests on the overhead reading; whether R003's and R004's south-side men are line operators is low-medium and low (R002's is medium). The July 1914 Engineering Magazine plates (S106 seq 581-583) would settle it."
     ]
   },
@@ -523,7 +523,7 @@
       "id": "magneto.B.prop.pipebay01",
       "asset": "mach.magneto.line_b.pipe_bay",
       "at": {
-        "X": 533.5,
+        "X": 533.329,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -537,7 +537,7 @@
       "id": "magneto.B.prop.pipebay02",
       "asset": "mach.magneto.line_b.pipe_bay",
       "at": {
-        "X": 537.5,
+        "X": 536.987,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -551,7 +551,7 @@
       "id": "magneto.B.prop.bay01",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 542.0,
+        "X": 541.316,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -565,7 +565,7 @@
       "id": "magneto.B.prop.bay02",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 547.0,
+        "X": 546.316,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -579,7 +579,7 @@
       "id": "magneto.B.prop.bay03",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 552.0,
+        "X": 551.316,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -593,7 +593,7 @@
       "id": "magneto.B.prop.bay04",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 557.0,
+        "X": 556.316,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -607,7 +607,7 @@
       "id": "magneto.B.prop.bay05",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 562.0,
+        "X": 561.316,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -621,7 +621,7 @@
       "id": "magneto.B.prop.bay06",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 567.0,
+        "X": 566.316,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -635,7 +635,7 @@
       "id": "magneto.B.prop.bay07",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 572.0,
+        "X": 571.316,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -649,7 +649,7 @@
       "id": "magneto.B.prop.bay08",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 577.0,
+        "X": 576.316,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -663,7 +663,7 @@
       "id": "magneto.B.prop.bay09",
       "asset": "mach.magneto.line_b.bay",
       "at": {
-        "X": 582.0,
+        "X": 581.316,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -709,48 +709,48 @@
       "asset": "prop.skid.flywheel",
       "at": {
         "X": 526.0,
-        "Y": 152.0,
+        "Y": 151.0,
         "Z": 0.0
       },
       "rotZ": 90.0,
       "source": "estimate",
-      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer"
+      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer, on the south side beside the man who loads the line (pass four: station 1 stands on side 1 = S, side_18[0]; R002, looking east from the west end, shows stacked parts on shelves on the left (north, kept as the background stock rack) and a man, a large round object and a box on the floor on the right (south); nothing there contradicts the flywheel stock beside the loader)"
     },
     {
       "id": "magneto.B.prop.skid02",
       "asset": "prop.skid.flywheel",
       "at": {
         "X": 526.0,
-        "Y": 155.5,
+        "Y": 147.5,
         "Z": 0.0
       },
       "rotZ": 90.0,
       "source": "estimate",
-      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer"
+      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer, on the south side beside the man who loads the line (pass four: station 1 stands on side 1 = S, side_18[0]; R002, looking east from the west end, shows stacked parts on shelves on the left (north, kept as the background stock rack) and a man, a large round object and a box on the floor on the right (south); nothing there contradicts the flywheel stock beside the loader)"
     },
     {
       "id": "magneto.B.prop.skid03",
       "asset": "prop.skid.flywheel",
       "at": {
         "X": 522.5,
-        "Y": 152.0,
+        "Y": 151.0,
         "Z": 0.0
       },
       "rotZ": 90.0,
       "source": "estimate",
-      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer"
+      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer, on the south side beside the man who loads the line (pass four: station 1 stands on side 1 = S, side_18[0]; R002, looking east from the west end, shows stacked parts on shelves on the left (north, kept as the background stock rack) and a man, a large round object and a box on the floor on the right (south); nothing there contradicts the flywheel stock beside the loader)"
     },
     {
       "id": "magneto.B.prop.skid04",
       "asset": "prop.skid.flywheel",
       "at": {
         "X": 522.5,
-        "Y": 155.5,
+        "Y": 147.5,
         "Z": 0.0
       },
       "rotZ": 90.0,
       "source": "estimate",
-      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer"
+      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer, on the south side beside the man who loads the line (pass four: station 1 stands on side 1 = S, side_18[0]; R002, looking east from the west end, shows stacked parts on shelves on the left (north, kept as the background stock rack) and a man, a large round object and a box on the floor on the right (south); nothing there contradicts the flywheel stock beside the loader)"
     },
     {
       "id": "magneto.B.prop.handtruck01",
@@ -780,7 +780,7 @@
       "id": "magneto.B.prop.rack01",
       "asset": "prop.rack.magneto_finished",
       "at": {
-        "X": 591.25,
+        "X": 590.965,
         "Y": 154.9,
         "Z": 0.0
       },
@@ -790,24 +790,37 @@
       "photoRef": "R004"
     },
     {
+      "id": "magneto.B_early.s01.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 534.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "station": "magneto.B_early.s01",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
+    },
+    {
       "id": "magneto.B_early.s01.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 533.7,
-        "Y": 150.333,
+        "X": 533.757,
+        "Y": 150.39,
         "Z": 2.675
       },
       "rotZ": 0.0,
       "station": "magneto.B_early.s01",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s01.prop.board",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 535.3,
-        "Y": 150.333,
+        "X": 535.243,
+        "Y": 150.39,
         "Z": 2.667
       },
       "rotZ": 0.0,
@@ -816,24 +829,37 @@
       "reason": "magnet tray of 16 (S144 trays; magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
     },
     {
+      "id": "magneto.B_early.s02.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 537.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "station": "magneto.B_early.s02",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
+    },
+    {
       "id": "magneto.B_early.s02.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 536.7,
-        "Y": 150.333,
+        "X": 536.757,
+        "Y": 150.39,
         "Z": 2.675
       },
       "rotZ": 0.0,
       "station": "magneto.B_early.s02",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s02.prop.board",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 538.3,
-        "Y": 150.333,
+        "X": 538.243,
+        "Y": 150.39,
         "Z": 2.667
       },
       "rotZ": 0.0,
@@ -842,24 +868,37 @@
       "reason": "magnet tray of 16 (S144 trays; magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
     },
     {
+      "id": "magneto.B_early.s03.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 540.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "station": "magneto.B_early.s03",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
+    },
+    {
       "id": "magneto.B_early.s03.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 539.7,
-        "Y": 152.667,
+        "X": 539.757,
+        "Y": 152.61,
         "Z": 2.675
       },
       "rotZ": 180.0,
       "station": "magneto.B_early.s03",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s03.prop.board",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 541.3,
-        "Y": 152.667,
+        "X": 541.243,
+        "Y": 152.61,
         "Z": 2.667
       },
       "rotZ": 180.0,
@@ -868,212 +907,407 @@
       "reason": "magnet tray of 16 (S144 trays; magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
     },
     {
+      "id": "magneto.B_early.s04.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 543.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "station": "magneto.B_early.s04",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
+    },
+    {
       "id": "magneto.B_early.s04.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 542.7,
-        "Y": 152.667,
+        "X": 542.757,
+        "Y": 152.61,
         "Z": 2.675
       },
       "rotZ": 180.0,
       "station": "magneto.B_early.s04",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s04.prop.board",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 544.3,
-        "Y": 152.667,
+        "X": 544.243,
+        "Y": 152.61,
         "Z": 2.667
       },
       "rotZ": 180.0,
       "station": "magneto.B_early.s04",
       "source": "estimate",
       "reason": "magnet tray of 16 (S144 trays; magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
+    },
+    {
+      "id": "magneto.B_early.s05.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 546.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "station": "magneto.B_early.s05",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s05.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 546.5,
-        "Y": 150.333,
+        "Y": 150.39,
         "Z": 2.675
       },
       "rotZ": 0.0,
       "station": "magneto.B_early.s05",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
+    },
+    {
+      "id": "magneto.B_early.s06.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 549.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "station": "magneto.B_early.s06",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s06.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 549.5,
-        "Y": 152.667,
+        "Y": 152.61,
         "Z": 2.675
       },
       "rotZ": 180.0,
       "station": "magneto.B_early.s06",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
+    },
+    {
+      "id": "magneto.B_early.s07.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 552.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "station": "magneto.B_early.s07",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s07.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 552.5,
-        "Y": 150.333,
+        "Y": 150.39,
         "Z": 2.675
       },
       "rotZ": 0.0,
       "station": "magneto.B_early.s07",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
+    },
+    {
+      "id": "magneto.B_early.s08.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 555.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "station": "magneto.B_early.s08",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s08.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 555.5,
-        "Y": 152.667,
+        "Y": 152.61,
         "Z": 2.675
       },
       "rotZ": 180.0,
       "station": "magneto.B_early.s08",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
+    },
+    {
+      "id": "magneto.B_early.s09.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 558.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "station": "magneto.B_early.s09",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s09.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 558.5,
-        "Y": 150.333,
+        "Y": 150.39,
         "Z": 2.675
       },
       "rotZ": 0.0,
       "station": "magneto.B_early.s09",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
+    },
+    {
+      "id": "magneto.B_early.s10.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 561.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "station": "magneto.B_early.s10",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s10.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 561.5,
-        "Y": 150.333,
+        "Y": 150.39,
         "Z": 2.675
       },
       "rotZ": 0.0,
       "station": "magneto.B_early.s10",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
+    },
+    {
+      "id": "magneto.B_early.s11.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 564.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "station": "magneto.B_early.s11",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s11.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 564.5,
-        "Y": 152.667,
+        "Y": 152.61,
         "Z": 2.675
       },
       "rotZ": 180.0,
       "station": "magneto.B_early.s11",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
+    },
+    {
+      "id": "magneto.B_early.s12.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 567.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "station": "magneto.B_early.s12",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s12.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 567.5,
-        "Y": 150.333,
+        "Y": 150.39,
         "Z": 2.675
       },
       "rotZ": 0.0,
       "station": "magneto.B_early.s12",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
+    },
+    {
+      "id": "magneto.B_early.s13.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 570.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "station": "magneto.B_early.s13",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s13.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 570.5,
-        "Y": 150.333,
+        "Y": 150.39,
         "Z": 2.675
       },
       "rotZ": 0.0,
       "station": "magneto.B_early.s13",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
+    },
+    {
+      "id": "magneto.B_early.s14.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 573.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "station": "magneto.B_early.s14",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s14.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 573.5,
-        "Y": 150.333,
+        "Y": 150.39,
         "Z": 2.675
       },
       "rotZ": 0.0,
       "station": "magneto.B_early.s14",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
+    },
+    {
+      "id": "magneto.B_early.s15.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 576.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "station": "magneto.B_early.s15",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s15.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 576.5,
-        "Y": 152.667,
+        "Y": 152.61,
         "Z": 2.675
       },
       "rotZ": 180.0,
       "station": "magneto.B_early.s15",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
+    },
+    {
+      "id": "magneto.B_early.s16.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 579.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "station": "magneto.B_early.s16",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s16.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 579.5,
-        "Y": 150.333,
+        "Y": 150.39,
         "Z": 2.675
       },
       "rotZ": 0.0,
       "station": "magneto.B_early.s16",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
+    },
+    {
+      "id": "magneto.B_early.s17.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 582.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "station": "magneto.B_early.s17",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s17.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 582.5,
-        "Y": 152.667,
+        "Y": 152.61,
         "Z": 2.675
       },
       "rotZ": 180.0,
       "station": "magneto.B_early.s17",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
+    },
+    {
+      "id": "magneto.B_early.s18.prop.ledge",
+      "asset": "mach.magneto.line_b.ledge",
+      "at": {
+        "X": 585.5,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "station": "magneto.B_early.s18",
+      "source": "estimate",
+      "reason": "pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per station on the man's own side, hung from the rail on that side (both sides worked, D022 item 2); carries his trough and magnet tray. R003 shows light small parts at line height on the near (south) side; the 1914 parts presentation is otherwise not visible (R002, R003, R004)"
     },
     {
       "id": "magneto.B_early.s18.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 585.5,
-        "Y": 150.333,
+        "Y": 150.39,
         "Z": 2.675
       },
       "rotZ": 0.0,
       "station": "magneto.B_early.s18",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of his mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)"
     }
   ],
   "stages": {

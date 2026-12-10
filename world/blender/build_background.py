@@ -49,6 +49,9 @@ WOOD, PIPE = "mat.mach.oiled_wood", "mat.mach.painted_pipe"
 # Merged materials (draw calls, world_scene.md §11): box wood and bulk fill share the bench wood
 # and the cast iron; at background distances the difference does not read.
 RAW, BULK = WOOD, IRON
+# Flywheel outside diameter from the parameter tables (magneto.A.flywheel.diameter, S311, D023).
+FW_OD_IN = float(next(p for p in json.load(open(os.path.join(ROOT, "sim", "params", "magneto_A.json")))["params"]
+                      if p["id"] == "magneto.A.flywheel.diameter")["value"])
 
 
 def seg(lod, n0):
@@ -143,7 +146,7 @@ def lathe(lod):
     return mb
 
 
-DRILL = {"cone": (-0.75, 0.72, BELT_Z)}
+DRILL = {"cone": (-0.75, 0.72, BELT_Z), "table": 2.78, "spindle_y": -0.6}
 
 
 def drill_press(lod):
@@ -173,7 +176,12 @@ def drill_press(lod):
     return mb
 
 
-MILL = {"cone": (0.0, 2.3, BELT_Z)}
+# Pass four (men audit 2026-12-10): the table was at 3.48 ft, above the operator's hands (work.generic
+# fingers at 3.13 ft, 1.54 ft in front of his feet), and his head ran into the overarm. The knee,
+# saddle and table come down 0.7 ft, the work (prop.bg.wip.mill_work, 0.35 ft high) stands on the
+# table at the hands, the arbor is lowered so the cutter touches its top, and the overarm and
+# arbor support end 1.15 ft in front of the column face.
+MILL = {"cone": (0.0, 2.3, BELT_Z), "table": 2.78, "work_y": -0.75, "work_h": 0.35, "cutter_r": 0.32}
 
 
 def miller(lod):
@@ -183,20 +191,23 @@ def miller(lod):
     mb = MB()
     mb.box(-1.1, 1.1, -0.7, 2.3, 0, 0.4, IRON)                      # plinth
     mb.box(-0.85, 0.85, 0.25, 2.05, 0.4, 5.3, IRON)                  # column
-    cyl_axis(mb, (0, 2.0, 5.0), (0, -1.6, 5.0), 0.22, seg(lod, 12), IRON)   # overarm
-    mb.box(-0.18, 0.18, -1.6, -1.25, 3.9, 4.85, IRON)                # arbor support
-    mb.box(-0.7, 0.7, -1.0, 0.25, 1.9, 3.0, IRON)                    # knee
-    mb.box(-0.6, 0.6, -1.25, 0.1, 3.0, 3.22, IRON)                   # saddle
-    mb.box(-2.4, 2.4, -1.0, -0.3, 3.22, 3.48, IRON)                  # table
-    cyl_axis(mb, (0, 0.25, 4.25), (0, -1.3, 4.25), 0.09, seg(lod, 8), STEEL)  # arbor
-    cyl_axis(mb, (0, -0.75, 4.25), (0, -0.55, 4.25), 0.32, seg(lod, 16), STEEL)  # cutter
+    tt = MILL["table"]
+    az = tt + MILL["work_h"] + MILL["cutter_r"]                       # arbor axis: cutter on the work
+    cyl_axis(mb, (0, 2.0, 5.0), (0, -1.15, 5.0), 0.22, seg(lod, 12), IRON)   # overarm
+    mb.box(-0.18, 0.18, -1.15, -0.95, az - 0.15, 4.85, IRON)         # arbor support
+    mb.box(-0.7, 0.7, -1.0, 0.25, tt - 1.58, tt - 0.48, IRON)        # knee
+    mb.box(-0.6, 0.6, -1.25, 0.1, tt - 0.48, tt - 0.26, IRON)        # saddle
+    mb.box(-2.4, 2.4, -1.0, -0.3, tt - 0.26, tt, IRON)               # table
+    cyl_axis(mb, (0, 0.25, az), (0, -1.0, az), 0.09, seg(lod, 8), STEEL)  # arbor
+    wy = MILL["work_y"]
+    cyl_axis(mb, (0, wy - 0.1, az), (0, wy + 0.1, az), MILL["cutter_r"], seg(lod, 16), STEEL)  # cutter
     x, y, z = MILL["cone"]
     cone(mb, x, y, z, (0.42, 0.33, 0.25), 0.22, lod)
     if lod < 2:
-        handwheel(mb, (-2.5, -0.65, 3.35), "x", 0.3, lod)
-        handwheel(mb, (2.5, -0.65, 3.35), "x", 0.3, lod)
-        handwheel(mb, (0.0, -1.1, 2.4), "y", 0.28, lod)
-        vcyl(mb, 0, -0.4, 0.4, 1.9, 0.12, 8, STEEL)                  # elevating screw
+        handwheel(mb, (-2.5, -0.65, tt - 0.13), "x", 0.3, lod)
+        handwheel(mb, (2.5, -0.65, tt - 0.13), "x", 0.3, lod)
+        handwheel(mb, (0.0, -1.1, tt - 1.08), "y", 0.28, lod)
+        vcyl(mb, 0, -0.4, 0.4, tt - 1.58, 0.12, 8, STEEL)            # elevating screw
     return mb
 
 
@@ -334,7 +345,7 @@ def rack_stock(lod):
 def rack_flywheel(lod):
     """prop.bg.rack_flywheel: tall rack of finished flywheel magnetos stacked flat, four stacks
     per shelf on three shelves (R004 right: 'racks stacked high with flywheels', light stacks
-    about 3-6.5 ft above the floor). 7 x 1.75 ft, 6.75 ft high; flywheel Ø16 in (D013 baseline),
+    about 3-6.5 ft above the floor). 7 x 1.75 ft, 6.75 ft high; flywheel Ø14.63 in (S311, D023),
     2.5 in per wheel in the stack; sizes estimated. Not the simulated finished-goods racks
     (prop.rack.magneto_finished): static stock beyond them."""
     mb = MB()
@@ -343,7 +354,7 @@ def rack_flywheel(lod):
     for x in (-L + 0.08, 0.0, L - 0.08):
         for y in (-D + 0.08, D - 0.08):
             vcyl(mb, x, y, 0, H, 0.07, n, PIPE)
-    r = 8 / 12.0
+    r = FW_OD_IN / 24.0
     nw = seg(lod, 18)
     for z in (0.9, 3.0, 5.0):
         mb.box(-L, L, -D, D, z, z + 0.1, RAW)
@@ -446,6 +457,133 @@ def chain_elevator(lod):
     return mb
 
 
+
+# ---- work in progress at the men's hands (pass four, men audit 2026-12-10, D021 item 3) -------
+# Each piece is placed by world/tools/make_background.ts at the work point of the man's clip
+# (tool tip or fingers, measured from the shipped clips), on the bench, line or machine table.
+# Origin: the work point on the supporting surface; the man stands on the local +Y side.
+
+def wip_piston_rod(lod):
+    """prop.bg.wip.piston_rod: a piston-and-rod assembly lying on the bench for the wrist-pin
+    clamp screw or the rod bolts (R110 front man at a rod with a wrench; R111, R112): Model T
+    piston (3 3/4 in bore, S001 p.105 context) lying across, its rod running away from the man.
+    Top 0.31 ft (0.095 m) above the bench; the brace and wrench clips put the tool tip there."""
+    mb = MB()
+    r = 3.75 / 24.0
+    n = seg(lod, 12)
+    cyl_axis(mb, (-0.18, 0.0, r), (0.18, 0.0, r), r, n, STEEL)                  # piston, axis along X
+    mb.beam((0.0, -0.05, 0.035), (0.0, -0.78, 0.035), 0.09, 0.07, STEEL)        # rod, lying flat
+    cyl_axis(mb, (-0.13, -0.86, 0.07), (0.13, -0.86, 0.07), 0.12, seg(lod, 10), STEEL)   # big end + cap
+    if lod < 2:
+        for x in (-0.09, 0.09):                                                  # cap bolts
+            vcyl(mb, x, -0.86, 0.19, 0.24, 0.035, 6, STEEL)
+    return mb
+
+
+def wip_rod_parts(lod):
+    """prop.bg.wip.rod_parts: loose parts being placed or fitted at the bench: a shallow wooden tray
+    of small parts (bolts, rings) at the fingers, a connecting rod and its cap lying on top of the
+    fill (R110, R112 parts on the bench top; illustrative). About 0.16 ft (0.05 m) high; the
+    place.small_part and work.generic clips put the fingers just above it."""
+    mb = MB()
+    tray(mb, -0.42, 0.42, -0.5, 0.22, 0.0, 0.14, lod)             # fill top 0.098 ft
+    zf = 0.098
+    mb.beam((0.0, 0.1, zf + 0.03), (0.0, -0.45, zf + 0.03), 0.09, 0.06, STEEL)   # rod
+    mb.box(0.12, 0.32, -0.35, -0.27, zf, zf + 0.05, STEEL)        # cap
+    if lod < 2:
+        for k in range(3):                                         # rings
+            cyl_axis(mb, (-0.22, -0.2, zf), (-0.22, -0.2, zf + 0.015 * (k + 1)), 0.13, seg(lod, 10), STEEL)
+    return mb
+
+
+def wip_drill_jig(lod):
+    """prop.bg.wip.drill_jig: a small casting clamped in a box drill jig, standing on the drill
+    table under the spindle (R118: castings at the drills; R040 lower: drills with fixtures).
+    0.27 ft high so the drill point (3.05 ft) touches its bushing plate on the 2.78 ft table.
+    Generic, not an identified part (illustrative)."""
+    mb = MB()
+    mb.box(-0.38, 0.38, -0.3, 0.3, 0.0, 0.06, IRON)              # base plate
+    mb.box(-0.26, 0.26, -0.2, 0.2, 0.06, 0.2, BULK)              # casting
+    for x in (-0.36, 0.3):
+        mb.box(x, x + 0.06, -0.3, 0.3, 0.06, 0.27, IRON)          # jig sides
+    mb.box(-0.36, 0.36, -0.1, 0.1, 0.22, 0.27, IRON)              # bushing plate across
+    if lod < 2:
+        vcyl(mb, 0.0, 0.0, 0.27, 0.29, 0.05, 8, STEEL)            # bushing
+    return mb
+
+
+def wip_mill_work(lod):
+    """prop.bg.wip.mill_work: a casting held in a machine vise on the miller table, 0.35 ft high,
+    under the cutter (generic, illustrative)."""
+    mb = MB()
+    mb.box(-0.5, 0.5, -0.25, 0.25, 0.0, 0.12, IRON)               # vise base
+    mb.box(-0.5, -0.4, -0.22, 0.22, 0.12, 0.3, IRON)              # fixed jaw
+    mb.box(0.4, 0.5, -0.22, 0.22, 0.12, 0.3, IRON)                # moving jaw
+    mb.box(-0.4, 0.4, -0.18, 0.18, 0.12, 0.35, BULK)              # casting
+    if lod < 2:
+        cyl_axis(mb, (0.5, 0.0, 0.2), (0.8, 0.0, 0.2), 0.04, 6, STEEL)
+    return mb
+
+
+# ---- the State A "second line" at its photographed height (D022 item 4) -----------------------
+# R001: the dressing's pipe line (prop.line.pipe_bench_20ft) had its heights scaled against a 35 in
+# rail, but the magneto line in the same photograph is 27 in (D015); every length read off the
+# photograph is rescaled by 27/35. Plank deck flush with the rail tops: R001 shows the work heaped
+# on the line top. The trough is a separate asset (prop.bg.trough_27) so that the layout can put it
+# between the men.
+L2K = 27.0 / 35.0
+L2 = {"rail_h": 34.0 * L2K / 12, "rail_r": 1.9 * L2K / 24, "w": 20.0 * L2K / 12, "leg": 6.667, "L": 20.0,
+      "tw": 14.0 * L2K / 12, "td": 9.0 * L2K / 12, "tt": 28.0 * L2K / 12}
+L2["deck"] = L2["rail_h"] + L2["rail_r"]
+
+
+def line_pipe_27(lod):
+    """prop.bg.line_pipe_27: 20 ft of the second pipe line, rails at 26.2 in, deck top at 27 in.
+    Origin on the floor at the west end of the line axis; line along local X; near side local -Y."""
+    mb = MB()
+    L, hw, r, H = L2["L"], L2["w"] / 2, L2["rail_r"], L2["rail_h"]
+    n = {0: 8, 1: 6, 2: 4}[lod]
+    if lod == 2:
+        mb.box(0, L, -hw - r, hw + r, H - 0.15, L2["deck"], PIPE)
+        return mb
+    for y in (-hw, hw):
+        cyl_axis(mb, (0, y, H), (L, y, H), r, n, PIPE)
+    nl = int(round(L / L2["leg"]))
+    for k in range(nl):
+        x = k * L2["leg"] + L2["leg"] / 2
+        for y in (-hw, hw):
+            cyl_axis(mb, (x, y, 0.02), (x, y, H), r * 0.9, n, PIPE)
+            if lod == 0:
+                cyl_axis(mb, (x, y, 0.0), (x, y, 0.05), 0.2, 6, PIPE)
+        cyl_axis(mb, (x, -hw, H - 0.12), (x, hw, H - 0.12), r * 0.8, n, PIPE)    # cross pipe
+    # plank deck between the rails, top flush with the rail tops
+    np_ = 2 if lod == 0 else 1
+    for k in range(np_):
+        y0 = -hw + r + k * (2 * (hw - r) / np_)
+        mb.box(0.05, L - 0.05, y0 + 0.01, y0 + 2 * (hw - r) / np_ - 0.01, L2["deck"] - 0.1, L2["deck"], WOOD)
+    return mb
+
+
+def trough_27(lod):
+    """prop.bg.trough_27: a 3-ft sheet-steel trough of small parts on the near side of the second
+    line (R001: heaped parts low on the near side), at the rescaled height (top 21.6 in), on two
+    pipe legs. Origin on the line axis at the floor, trough centred on local X, near side local -Y."""
+    mb = MB()
+    hw = L2["w"] / 2
+    y0, y1 = -hw - L2["tw"], -hw - 0.02
+    zt = L2["tt"]
+    zb = zt - L2["td"]
+    t = 0.04
+    mb.box(-1.5, 1.5, y0, y1, zb, zb + t, SHEET)
+    mb.box(-1.5, 1.5, y0, y0 + t, zb, zt, SHEET)
+    mb.box(-1.5, 1.5, y1 - t, y1, zb, zt, SHEET)
+    for x in (-1.5, 1.5 - t):
+        mb.box(x, x + t, y0, y1, zb, zt, SHEET)
+    mb.box(-1.5 + t, 1.5 - t, y0 + t, y1 - t, zb + t, zt - 0.12, BULK)          # heaped parts
+    for x in (-1.2, 1.2):
+        vcyl(mb, x, 0.5 * (y0 + y1), 0.0, zb, L2["rail_r"] * 0.9, seg(lod, 8), PIPE)
+    return mb
+
 ASSETS = {
     "mach.bg.lathe": lathe,
     "mach.bg.drill_press": drill_press,
@@ -457,17 +595,27 @@ ASSETS = {
     "prop.bg.rack_stock": rack_stock,
     "prop.bg.rack_flywheel": rack_flywheel,
     "prop.bg.pile_castings": pile_castings,
+    "prop.bg.wip.piston_rod": wip_piston_rod,
+    "prop.bg.wip.rod_parts": wip_rod_parts,
+    "prop.bg.wip.drill_jig": wip_drill_jig,
+    "prop.bg.wip.mill_work": wip_mill_work,
+    "prop.bg.line_pipe_27": line_pipe_27,
+    "prop.bg.trough_27": trough_27,
 }
 # Sockets (plant feet, local frame): "belt" = where the dressing's belt drop ends (the driving
 # cone), "operator" = feet of a background man working the machine, facing local +Y.
 SOCKETS = {
     "mach.bg.lathe": {"belt": (LATHE["cone_x"], 0.0, LATHE["centre"]), "operator": (-0.4, -2.05, 0.0)},
-    "mach.bg.drill_press": {"belt": DRILL["cone"], "operator": (0.0, -2.2, 0.0)},
-    "mach.bg.miller": {"belt": MILL["cone"], "operator": (0.0, -2.35, 0.0)},
+    "mach.bg.drill_press": {"belt": DRILL["cone"], "operator": (0.0, -2.2, 0.0),
+                            "work": (0.0, DRILL["spindle_y"], DRILL["table"])},
+    "mach.bg.miller": {"belt": MILL["cone"], "operator": (0.0, -2.35, 0.0),
+                       "work": (0.0, MILL["work_y"], MILL["table"])},
+    "prop.bg.line_pipe_27": {"deck": (0.0, 0.0, L2["deck"]), "nearRail": (0.0, -L2["w"] / 2, L2["deck"])},
 }
 # Plan footprint (plant feet, local frame, [x0, x1, y0, y1]) used by the layer generator for
 # clearance checks; measured from lod0 below and written to the build report.
-STATE = {"mach.bg.chain_elevator": "B", "prop.bg.rack_flywheel": "B"}
+STATE = {"mach.bg.chain_elevator": "B", "prop.bg.rack_flywheel": "B", "prop.bg.line_pipe_27": "A",
+         "prop.bg.trough_27": "A"}
 PHOTOS = {
     "mach.bg.lathe": ["R001", "R113", "R040"],
     "mach.bg.drill_press": ["R001", "R113", "R118"],
@@ -479,6 +627,12 @@ PHOTOS = {
     "prop.bg.rack_stock": ["R114", "R118", "R002"],
     "prop.bg.rack_flywheel": ["R004"],
     "prop.bg.pile_castings": ["R041", "R006"],
+    "prop.bg.wip.piston_rod": ["R110", "R111", "R112"],
+    "prop.bg.wip.rod_parts": ["R110", "R112"],
+    "prop.bg.wip.drill_jig": ["R118", "R040"],
+    "prop.bg.wip.mill_work": ["R040"],
+    "prop.bg.line_pipe_27": ["R001"],
+    "prop.bg.trough_27": ["R001"],
 }
 LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "mach.bg.lathe": 128,
          "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128}

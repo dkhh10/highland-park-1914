@@ -88,7 +88,7 @@ SIDES_B = {
         "under-rail troughs on the far side would be out of reach of upright men (crowd builder's reach check). "
         "Each man's trough and magnet tray therefore sit on a ledge on HIS side, inner edge 1.5 in outside the "
         "flywheel and centre 14 in from the line axis (within 0.25 m of the working edge). This is an estimate; "
-        "the line_b bay asset carries the ledge on its front (north) side only, a south ledge is needed.",
+        "each station has its own ledge section (mach.magneto.line_b.ledge) on its side (pass four).",
         "Confidence low: R003's direction rests on the overhead reading; whether R003's and R004's south-side "
         "men are line operators is low-medium and low (R002's is medium). The July 1914 Engineering Magazine "
         "plates (S106 seq 581-583) would settle it.",
@@ -121,15 +121,22 @@ for _f in ("magneto_A.json", "magneto_B.json"):
 TO_FT = {"in": 1 / 12, "ft": 1.0}
 # Layout-side parameters: geometry values the layout needs that sim/params does not (yet) carry
 # correctly. Same record shape as sim/params so ft() resolves them; they never feed the sim.
+_OD_IN = float(PARAMS["magneto.A.flywheel.diameter"]["value"])     # 14.63 in (S311, D023)
+_K_PHOTO = _OD_IN / 16.0          # photo lengths read against the old 16 in OD, rescaled (pass four)
+_A_BAY_WHEELS = 3                 # build_magneto.A_BAY_WHEELS: flywheels per pipe-leg bay (D015 rule)
 LAYOUT_PARAMS = [
-    {"id": "layout.magneto.A.pipe_leg_bay", "value": 4.0, "unit": "ft", "kind": "estimate",
-     "source": "S001", "locator": "R001 (S001 p.19 photo): legs measured against the 16 in flywheels; "
-     "D015; docs/research/magneto_A_layout_review.md sec.3", "confidence": "low-medium",
-     "range": [3.5, 4.7],
-     "notes": "1913 pipe-leg bay of the slide (build_magneto.A_BAY = 48 in). D015 measures 3.5-4.7 ft "
-              "in R001; 4 ft is taken inside that range. The sim parameter "
-              "magneto.A.line.pipe_leg_spacing (5.5 ft, 'about 4 flywheels') disagrees with the photo "
-              "and is not used for geometry; correction requested from the historian."},
+    {"id": "layout.magneto.A.pipe_leg_bay", "value": round(_A_BAY_WHEELS * _OD_IN / 12, 3), "unit": "ft",
+     "kind": "estimate",
+     "source": "S001", "locator": "R001 (S001 p.19 photo): legs measured in flywheel diameters "
+     "(2.6-3.5 wheels per bay); D015; docs/research/magneto_A_layout_review.md sec.3; OD from S311 (D023)",
+     "confidence": "low-medium",
+     "range": [round(3.5 * _K_PHOTO, 2), round(4.7 * _K_PHOTO, 2)],
+     "notes": "1913 pipe-leg bay of the slide (build_magneto.A_BAY = 3 x OD). D015 measures 2.6-3.5 wheel "
+              "diameters per bay in R001 (3.5-4.7 ft at the old 16 in OD); the rule '3 flywheels per bay' "
+              "gives 3 x 14.63 in = 3.66 ft at the S311 OD (D023; was 4 ft). The sim parameter "
+              "magneto.A.line.pipe_leg_spacing (%.2f ft, 'about 4 flywheels' at queue spacing) reads the "
+              "same legs differently and is not used for geometry." % float(
+                  PARAMS["magneto.A.line.pipe_leg_spacing"]["value"])},
 ]
 for _p in LAYOUT_PARAMS:
     if _p["id"] in PARAMS:
@@ -224,17 +231,19 @@ def prop(pid, asset, x, y, z, rot=0.0, **kw):
     return d
 
 
-def common_stock(state, props, buffers, buf_id, x_west):
-    """Flywheel stock skids at the west end, on the working side."""
+def common_stock(state, props, buffers, buf_id, x_west, side="N", why=""):
+    """Flywheel stock skids at the west end, on the side of the man who loads the line (station 1)."""
     cap = int(PARAMS["magneto.%s.flywheel_stock.capacity" % state]["value"])
     n_skids = -(-cap // 10)
+    sg = 1.0 if side == "N" else -1.0
     slots = []
     for k in range(n_skids):
         sid = "magneto.%s.prop.skid%02d" % (state, k + 1)
         props.append(prop(sid, "prop.skid.flywheel", x_west - 4.0 - (k // 2) * 3.5,
-                          LINE_Y + 0.5 + (k % 2) * 3.5, 0.0, 90.0,
+                          LINE_Y + sg * (0.5 + (k % 2) * 3.5), 0.0, 90.0,
                           **est("R002 shows stacked round parts at the west end; skids of ten "
-                                "(prop.skid.flywheel) to hold the stock buffer")))
+                                "(prop.skid.flywheel) to hold the stock buffer, on the %s side beside the man who "
+                                "loads the line%s" % ({"N": "north", "S": "south"}[side], why))))
         slots.append({"prop": sid, "sockets": "slot_00..slot_09"})
     buffers.append({"id": buf_id, "asset": "prop.skid.flywheel", "slots": slots,
                     "capacityCheck": {"param": "magneto.%s.flywheel_stock.capacity" % state},
@@ -248,7 +257,7 @@ def common_stock(state, props, buffers, buf_id, x_west):
 # last man carry the unit "to a rack, 3 paces". Centre 1.5 ft east of the line end, near edge
 # 2.6 ft north of the axis: clear of the drive bed (1 ft half-width) and of the last man's place.
 RACK_DX, RACK_DY = 1.5, 3.4
-RACK_LEN = 5 * 18.0 / 12     # build_magneto.RACK: 5 stacks at 18 in pitch, long side along the line
+RACK_LEN = 5 * (_OD_IN + 2.0) / 12   # build_magneto.RACK: 5 stacks at OD + 2 in pitch, long side along the line
 RACK_GAP = 0.5               # ft between the end of the last work zone and the west end of the stand
 
 
@@ -283,15 +292,16 @@ def layout_A(table):
     props, buffers = [], []
     n_bays = int(-(-L // bay))
     trough_off = 15.5 / 12      # build_magneto.A_TROUGH_Y (socket 'bin'), parts side = south (D015: 0.33-0.45 m)
-    trough_top = H - 4.0 / 12   # build_magneto.A_TROUGH_TOP (rail top - 4 in)
+    trough_top = H - 4.0 * _K_PHOTO / 12   # build_magneto.A_TROUGH_TOP (rail top - 4 in x OD/16, pass four)
     for k in range(n_bays):
         props.append(prop("magneto.A.prop.bay%02d" % (k + 1), "mach.magneto.slide_a.bay",
                           x0 + bay * (k + 0.5), LINE_Y, 0.0, ROT_WORKERS_NORTH,
                           **est("bays repeat at the pipe-leg spacing measured in R001 (layout parameter %s = "
-                                "%.1f ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim "
-                                "parameter) from the west end of the placeholder path; %d bays cover "
-                                "%.1f ft; turned so the worker side (asset front) faces north (sides)"
-                                % (A_BAY_PID, bay, n_bays, n_bays * bay))))
+                                "%.2f ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the "
+                                "%.2f ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the "
+                                "placeholder path; %d bays cover %.1f ft; turned so the worker side (asset front) "
+                                "faces north (sides)"
+                                % (A_BAY_PID, bay, ft("magneto.A.line.pipe_leg_spacing"), n_bays, n_bays * bay))))
         props.append(prop("magneto.A.prop.trough%02d" % (k + 1), "prop.bin.trough",
                           x0 + bay * (k + 0.5), LINE_Y - trough_off, trough_top, ROT_WORKERS_NORTH,
                           attach={"to": "magneto.A.prop.bay%02d" % (k + 1), "socket": "bin"},
@@ -371,10 +381,11 @@ def layout_A(table):
 
 # ------------------------------------------------------------------ state B
 
-B_LEDGE_Y = 14.0 / 12        # build_magneto: ledge centre 14 in from the axis, worker side
-B_LEDGE_TOP = (35.0 - 3.0) / 12
-B_TROUGH_L = 18.0 / 12
-B_BOARD_L = 18.0 / 12
+# build_magneto (pass four): ledge inner angle 1.5 in outside the wheel, 9 in slot -> centre OD/2 + 6 in
+B_LEDGE_Y = (_OD_IN / 2 + 1.5 + 4.5) / 12
+B_LEDGE_TOP = (float(PARAMS["magneto.B.line.height"]["value"]) - 3.0) / 12
+B_TROUGH_L = float(PARAMS["magneto.B.work.pitch"]["value"]) / 12    # trough one work pitch long
+B_BOARD_L = float(PARAMS["magneto.B.work.pitch"]["value"]) / 12     # magnet tray one work pitch long
 MAGNET_OPS = {"magneto.op02", "magneto.op03", "magneto.op04", "magneto.op05"}
 
 
@@ -414,13 +425,17 @@ def layout_B(table, early=False):
                       2.0, 0.0, attach={"to": "magneto.B.prop.drive", "socket": "belt"},
                       spanTo="overhead line shaft (env, height from plant.json)",
                       **est("belt from the overhead line shaft (R004 shows shafting and belts)")))
-    common_stock("B", props, buffers, "magneto.B.buf.flywheel", x0)
-    trucks("B", props, x0, x1 + 4.0)
-
     side_pid = "magneto.B_early.stations.side_18" if early else "magneto.B.stations.side_14"
     sides = PARAMS[side_pid]["value"]
     if len(sides) != len(sc["stations"]):
         sys.exit("%s has %d entries for %d stations" % (side_pid, len(sides), len(sc["stations"])))
+    side_st1 = SIDES_B["side1"] if sides[0] == 1 else SIDES_B["side2"]
+    common_stock("B", props, buffers, "magneto.B.buf.flywheel", x0, side_st1,
+                 " (pass four: station 1 stands on side %d = %s, %s[0]; R002, looking east from the west end, "
+                 "shows stacked parts on shelves on the left (north, kept as the background stock rack) and a man, "
+                 "a large round object and a box on the floor on the right (south); nothing there contradicts "
+                 "the flywheel stock beside the loader)" % (sides[0], side_st1, side_pid.split(".")[-1]))
+    trucks("B", props, x0, x1 + 4.0)
     if early:
         groups = grouping("magneto.B_early.stations.grouping_18")
     else:
@@ -462,13 +477,20 @@ def layout_B(table, early=False):
         sgn = 1.0 if side == "N" else -1.0
         has_magnets = any(op in MAGNET_OPS for op in expand(table, grp))
         xt = xc - (B_BOARD_L / 2 + 0.05) if has_magnets else xc
+        props.append(prop("%s.prop.ledge" % st["id"], "mach.magneto.line_b.ledge",
+                          xc, LINE_Y, 0.0, R if side == "N" else 0.0, station=st["id"],
+                          **est("pass four: one ledge section (mach.magneto.line_b.ledge, zone_length long) per "
+                                "station on the man's own side, hung from the rail on that side (both sides worked, "
+                                "D022 item 2); carries his trough and magnet tray. R003 shows light small parts at "
+                                "line height on the near (south) side; the 1914 parts presentation is otherwise not "
+                                "visible (R002, R003, R004)")))
         props.append(prop("%s.prop.trough" % st["id"], "prop.bin.trough.short",
                           xt, LINE_Y + sgn * B_LEDGE_Y, B_LEDGE_TOP + 0.1 / 12,
                           R if side == "N" else 0.0,
                           station=st["id"],
                           **est("1914 parts presentation not visible in R003/R004; a short trough per man "
-                                "on the ledge on his own side of the line (socket 'ledge' of the line_b bays, "
-                                "north face only so far), within 0.25 m of the working edge (sides)")))
+                                "on the ledge on his own side of the line (socket 'ledge' of his "
+                                "mach.magneto.line_b.ledge), within 0.25 m of the working edge (sides)")))
         if has_magnets:
             props.append(prop("%s.prop.board" % st["id"], "prop.board.magnets16",
                               xc + (B_TROUGH_L / 2 + 0.05), LINE_Y + sgn * B_LEDGE_Y, B_LEDGE_TOP,

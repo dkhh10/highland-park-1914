@@ -1222,21 +1222,21 @@
       "id": "magneto.A.prop.bay01",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 532.0,
+        "X": 531.829,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough01",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 532.0,
+        "X": 531.829,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1252,21 +1252,21 @@
       "id": "magneto.A.prop.bay02",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 536.0,
+        "X": 535.487,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough02",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 536.0,
+        "X": 535.487,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1282,21 +1282,21 @@
       "id": "magneto.A.prop.bay03",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 540.0,
+        "X": 539.145,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough03",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 540.0,
+        "X": 539.145,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1312,21 +1312,21 @@
       "id": "magneto.A.prop.bay04",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 544.0,
+        "X": 542.803,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough04",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 544.0,
+        "X": 542.803,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1342,21 +1342,21 @@
       "id": "magneto.A.prop.bay05",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 548.0,
+        "X": 546.461,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough05",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 548.0,
+        "X": 546.461,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1372,21 +1372,21 @@
       "id": "magneto.A.prop.bay06",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 552.0,
+        "X": 550.119,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough06",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 552.0,
+        "X": 550.119,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1402,21 +1402,21 @@
       "id": "magneto.A.prop.bay07",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 556.0,
+        "X": 553.777,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough07",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 556.0,
+        "X": 553.777,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1432,21 +1432,21 @@
       "id": "magneto.A.prop.bay08",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 560.0,
+        "X": 557.435,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough08",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 560.0,
+        "X": 557.435,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1462,21 +1462,21 @@
       "id": "magneto.A.prop.bay09",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 564.0,
+        "X": 561.093,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough09",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 564.0,
+        "X": 561.093,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1492,21 +1492,21 @@
       "id": "magneto.A.prop.bay10",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 568.0,
+        "X": 564.751,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough10",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 568.0,
+        "X": 564.751,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1522,21 +1522,21 @@
       "id": "magneto.A.prop.bay11",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 572.0,
+        "X": 568.409,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough11",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 572.0,
+        "X": 568.409,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1552,21 +1552,21 @@
       "id": "magneto.A.prop.bay12",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 576.0,
+        "X": 572.067,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough12",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 576.0,
+        "X": 572.067,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1582,21 +1582,21 @@
       "id": "magneto.A.prop.bay13",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 580.0,
+        "X": 575.725,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough13",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 580.0,
+        "X": 575.725,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1612,21 +1612,21 @@
       "id": "magneto.A.prop.bay14",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 584.0,
+        "X": 579.383,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough14",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 584.0,
+        "X": 579.383,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
@@ -1642,25 +1642,85 @@
       "id": "magneto.A.prop.bay15",
       "asset": "mach.magneto.slide_a.bay",
       "at": {
-        "X": 588.0,
+        "X": 583.041,
         "Y": 151.5,
         "Z": 0.0
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough15",
       "asset": "prop.bin.trough",
       "at": {
-        "X": 588.0,
+        "X": 583.041,
         "Y": 150.208,
-        "Z": 1.917
+        "Z": 1.945
       },
       "rotZ": 180.0,
       "attach": {
         "to": "magneto.A.prop.bay15",
+        "socket": "bin"
+      },
+      "source": "S107",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
+      "confidence": "medium",
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
+    },
+    {
+      "id": "magneto.A.prop.bay16",
+      "asset": "mach.magneto.slide_a.bay",
+      "at": {
+        "X": 586.699,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "source": "estimate",
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
+    },
+    {
+      "id": "magneto.A.prop.trough16",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 586.699,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "attach": {
+        "to": "magneto.A.prop.bay16",
+        "socket": "bin"
+      },
+      "source": "S107",
+      "locator": "NARA 1633486 lower half; S001 p.19 (R108) lower left; magneto.A.parts.bin_layout",
+      "confidence": "medium",
+      "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
+    },
+    {
+      "id": "magneto.A.prop.bay17",
+      "asset": "mach.magneto.slide_a.bay",
+      "at": {
+        "X": 590.357,
+        "Y": 151.5,
+        "Z": 0.0
+      },
+      "rotZ": 180.0,
+      "source": "estimate",
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
+    },
+    {
+      "id": "magneto.A.prop.trough17",
+      "asset": "prop.bin.trough",
+      "at": {
+        "X": 590.357,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "attach": {
+        "to": "magneto.A.prop.bay17",
         "socket": "bin"
       },
       "source": "S107",
@@ -1684,7 +1744,7 @@
       "id": "magneto.A.prop.end_e",
       "asset": "mach.magneto.slide_a.end",
       "at": {
-        "X": 590.0,
+        "X": 592.186,
         "Y": 151.5,
         "Z": 0.0
       },
@@ -1696,7 +1756,7 @@
       "id": "magneto.A.prop.bench01",
       "asset": "prop.bench.work",
       "at": {
-        "X": 538.583,
+        "X": 538.417,
         "Y": 156.0,
         "Z": 0.0
       },
@@ -1708,7 +1768,7 @@
       "id": "magneto.A.prop.board01",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 536.75,
+        "X": 536.65,
         "Y": 155.4,
         "Z": 2.837
       },
@@ -1724,7 +1784,7 @@
       "id": "magneto.A.prop.board02",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 538.583,
+        "X": 538.417,
         "Y": 155.4,
         "Z": 2.837
       },
@@ -1740,7 +1800,7 @@
       "id": "magneto.A.prop.board03",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 540.417,
+        "X": 540.183,
         "Y": 155.4,
         "Z": 2.837
       },
@@ -1756,7 +1816,7 @@
       "id": "magneto.A.prop.board04",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 542.25,
+        "X": 541.95,
         "Y": 155.4,
         "Z": 2.837
       },
@@ -1814,7 +1874,7 @@
       },
       "rotZ": 90.0,
       "source": "estimate",
-      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer"
+      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer, on the north side beside the man who loads the line"
     },
     {
       "id": "magneto.A.prop.skid02",
@@ -1826,7 +1886,7 @@
       },
       "rotZ": 90.0,
       "source": "estimate",
-      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer"
+      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer, on the north side beside the man who loads the line"
     },
     {
       "id": "magneto.A.prop.skid03",
@@ -1838,7 +1898,7 @@
       },
       "rotZ": 90.0,
       "source": "estimate",
-      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer"
+      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer, on the north side beside the man who loads the line"
     },
     {
       "id": "magneto.A.prop.skid04",
@@ -1850,13 +1910,13 @@
       },
       "rotZ": 90.0,
       "source": "estimate",
-      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer"
+      "reason": "R002 shows stacked round parts at the west end; skids of ten (prop.skid.flywheel) to hold the stock buffer, on the north side beside the man who loads the line"
     },
     {
       "id": "magneto.A.prop.rack01",
       "asset": "prop.rack.magneto_finished",
       "at": {
-        "X": 591.5,
+        "X": 593.686,
         "Y": 154.9,
         "Z": 0.0
       },
@@ -1881,7 +1941,7 @@
       "id": "magneto.A.prop.platformtruck01",
       "asset": "prop.truck.platform",
       "at": {
-        "X": 598.0,
+        "X": 600.186,
         "Y": 159.5,
         "Z": 0.0
       },
