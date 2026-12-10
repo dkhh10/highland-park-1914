@@ -30,7 +30,7 @@ from PIL import Image
 ROOT = os.getcwd()
 META = os.path.join(ROOT, "assets/light/shop_se.lightmap.json")
 PROBES = os.path.join(ROOT, "assets/light/shop_se.probes.json")
-RUN = sys.argv[sys.argv.index("--run") + 1] if "--run" in sys.argv else "pass2-2026-12-09"
+RUN = sys.argv[sys.argv.index("--run") + 1] if "--run" in sys.argv else "pass3-2026-12-10"
 
 
 def sha(path):
@@ -56,12 +56,20 @@ def main():
     m["bakeRun"] = RUN
     ids = list(m["instances"].keys()) + [m["atlases"]["shell"]["asset"]]
     m["assets"] = {i: {"sha256": sha(os.path.join(ROOT, f"assets/env/{i}.glb"))} for i in ids}
+    if "background" in m:
+        # background layer (D014): hashes of the placed assets with a bg-atlas rect, from their
+        # manifest files (assets/mach, assets/prop), kept apart from `assets` so the env bake
+        # check (world/src/lit/bakeCheck.ts) does not wait for files it does not load
+        man = {a["id"]: a for a in json.load(open(os.path.join(ROOT, "assets/manifest.json")))["assets"]}
+        used = sorted({p["asset"] for p in m["background"]["placements"].values()})
+        m["background"]["assets"] = {a: {"file": man[a]["file"], "sha256": sha(os.path.join(ROOT, man[a]["file"]))} for a in used}
     for k, a in m["atlases"].items():
         src = os.path.join(ROOT, a["file"])
         low = a["file"].replace(".lm.webp", ".lm.low.webp")
         a["fileLow"] = low
         a["bytesLow"] = half(src, os.path.join(ROOT, low))
         a["bytes"] = os.path.getsize(src)
+    m["haze"] = lighting["haze"]      # runtime-only parameter: the copy follows the lighting file
     json.dump(m, open(META, "w"), separators=(",", ":"))
     p = json.load(open(PROBES))
     dom = np.array(p["dominantLobe"]["data"] if "dominantLobe" in p else p["dominant"]["data"]).reshape(-1, 6)
