@@ -70,6 +70,21 @@ export function renderCheck5(c: CheckResult): string[] {
     for (const r of changed) L.push(`- ${r.id}: ${r.kpiRowsChanged.length ? r.kpiRowsChanged.join(", ") : "none"}`);
     L.push("");
   }
+  const fl = d.flow as Record<string, Any> | undefined;
+  if (fl && Object.keys(fl).length) {
+    L.push("C4d and C4e, flow or supply effect (v0.5): flow = a throughput, WIP, lead-time, interval or labour-per-unit row moved by more than seed noise (sample SD of that panel figure over the scorer's seeds in the no-change run of the same protocol, headless); other rows alone are a supply effect only (the capability passes, excellent is withheld).", "");
+    const g = (x: number | null | undefined, n = 3) => (x === null || x === undefined || !Number.isFinite(x) ? "n/a" : Number(x.toFixed(n)).toString());
+    for (const [id, f] of Object.entries(fl)) {
+      L.push(`**${id}: ${f.flow ? "flow" : "supply effect only"}.** Evidence: ${esc(f.evidence)} (${esc(f.evidenceNote)}); seeds ${(f.seeds as number[]).join(", ")}${id === "C4e" ? `, t0 per seed ${(f.t0s as number[]).map((t) => (t / 60000).toFixed(1)).join(", ")} min` : ""}. Supply rows that changed: ${(f.supplyRows as string[]).length ? (f.supplyRows as string[]).join(", ") : "none"}.`, "");
+      const rows = (f.rows as Any[]).filter((r) => (r.delta !== null && r.delta !== 0) || (r.meanEffect !== null && Math.abs(r.meanEffect) > 1e-9));
+      if (rows.length) {
+        L.push("| Flow row | Before | After | Change | Seed noise (SD) | Beyond noise | Mean change over seeds |", "|---|---|---|---|---|---|---|");
+        for (const r of rows) L.push(`| ${r.row} | ${g(r.before)} | ${g(r.after)} | ${g(r.delta)} | ${g(r.noise)} | ${r.beyondNoise ? "yes" : "no"} | ${g(r.meanEffect)} |`);
+        L.push("");
+      } else L.push("No flow row changed in the browser run or on average over the seeds.", "");
+    }
+  }
+  for (const p of (d.flowProblems ?? []) as string[]) L.push(`- Flow evaluation: ${esc(p)}`);
   const e = d.excellentDetail ?? {};
   L.push(`Excellent: ${d.excellent ? "yes" : "no"}. Console errors ${e.consoleErrors === null ? "n/a" : e.consoleErrors.length}, page errors ${e.pageErrors === null ? "n/a" : e.pageErrors.length}, frames over 100 ms ${e.longFramesOver100ms ?? "n/a"} of ${e.framesSeen ?? "n/a"}, max frame ${f2(e.maxFrameMsLast600)} ms (last 600 frames per page load). Measurement note from the script: ${esc(e.measurementNote ?? "none")}.`, "");
   return L;

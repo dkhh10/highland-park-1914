@@ -6,6 +6,9 @@ import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } fro
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { canonicalWaypoints, readTour, tourReview, tourSha256, type TourFile } from "../checks/check4_visual";
+import { flowEvaluations, hashesFromCheckText, REQUIRED_CAPABILITIES, scoreUiResult } from "../checks/check5_interaction";
+import { classifyFlow, FLOW_ROWS, isFlowRow, type Figures, type ProtocolRun } from "../lib/flow_noise";
+import { defaultContext } from "../run";
 
 const REPO = join(__dirname, "..", "..");
 const FX = join(__dirname, "fixtures");
@@ -57,5 +60,57 @@ describe("tour approval tied to the waypoint content (N9.3)", () => {
     const r = tourReview(REPO, t.tour);
     if (typeof t.tour.approvedSha256 !== "string") expect(r.reason).toMatch(/not tied to content/);
     else if (t.tour.approvedSha256 !== tourSha256(t.tour)) expect(r.status).toBe("not_run");
+  });
+});
+
+describe("check 5: C4d/C4e count as flow only beyond seed noise (N9.5)", () => {
+  it("flow rows are throughput, WIP, lead time, interval and labour per unit; the rest is supply", () => {
+    for (const r of ["kpi-throughput-hour.window", "kpi-throughput-shift.total", "kpi-units.window", "kpi-wip.total", "kpi-lead-mean.window", "kpi-lead-p90.total", "kpi-interval.window", "kpi-labour.total"]) expect(isFlowRow(r)).toBe(true);
+    for (const r of ["kpi-waitPartMin.window", "kpi-station-magneto.B.s01", "kpi-bottleneck.total", "kpi-parts-stock-x.window", "kpi-workers.total", "kpi-throughput.window"]) expect(isFlowRow(r)).toBe(false);
+    expect(FLOW_ROWS).toHaveLength(16);
+  });
+
+  const figs = (o: Record<string, number>): Figures => Object.fromEntries(FLOW_ROWS.map((r) => [r, o[r] ?? 10]));
+  const runs = (units: number[], wip: number[] = units.map(() => 40)): ProtocolRun[] => units.map((u, i) => ({ seed: i + 1, t0Ms: 0, base: figs({ "kpi-units.window": u, "kpi-wip.window": wip[i] }), changed: figs({ "kpi-units.window": u - 1, "kpi-wip.window": wip[i] }), hashBase: "a", hashChanged: "b" }));
+
+  it("a change larger than the seed SD is flow; a smaller one, or none, is supply effect only", () => {
+    const rs = runs([20, 21, 22, 21]); // SD 0.816
+    const big = classifyFlow("C4d", { before: figs({ "kpi-units.window": 21 }), after: figs({ "kpi-units.window": 19 }) }, rs, ["kpi-units.window", "kpi-waitPartMin.window"], "recorded values", "");
+    expect(big.flow).toBe(true);
+    expect(big.supplyRows).toEqual(["kpi-waitPartMin.window"]);
+    expect(big.rows.find((r) => r.row === "kpi-units.window")).toMatchObject({ delta: -2, beyondNoise: true, meanEffect: -1 });
+    const small = classifyFlow("C4d", { before: figs({ "kpi-units.window": 21 }), after: figs({ "kpi-units.window": 20.5 }) }, rs, [], "recorded values", "");
+    expect(small.flow).toBe(false);
+    const none = classifyFlow("C4e", null, rs, ["kpi-waitPartMin.window"], "none", "no values");
+    expect(none.flow).toBe(false);
+  });
+
+  it("a figure without seed variation counts only when the panel shows the change at its precision", () => {
+    const rs = runs([20, 21, 22], [40, 40, 40]); // WIP window SD 0
+    const tiny = classifyFlow("C4d", { before: figs({ "kpi-wip.window": 40 }), after: figs({ "kpi-wip.window": 39.999 }) }, rs, [], "recorded values", "");
+    expect(tiny.flow).toBe(false); // 40.00 on the panel either way
+    const seen = classifyFlow("C4d", { before: figs({ "kpi-wip.window": 40 }), after: figs({ "kpi-wip.window": 39.5 }) }, rs, [], "recorded values", "");
+    expect(seen.flow).toBe(true);
+  });
+
+  it("supply effect only withholds excellent and is reported beside the ledger flag", () => {
+    const caps = REQUIRED_CAPABILITIES.map((c) => ({ id: c.id, capability: c.id, pass: true, checks: [{ name: "x", pass: true, detail: "ok" }], ...(c.id === "C4d" || c.id === "C4e" ? { info: { kpiRowsChanged: ["kpi-waitPartMin.window", "kpi-station-s01"] } } : {}) }));
+    const res = { capabilities: caps, excellent: { consoleErrors: [], pageErrors: [], longFramesOver100ms: 0, maxFrameMsLast600: 20 } };
+    const s = scoreUiResult(res, { C4d: { flow: false }, C4e: { flow: true } });
+    expect([s.pass, s.excellent]).toEqual([true, false]);
+    expect(s.ledgerOnly).toEqual([]);
+    expect(s.supplyOnly).toEqual(["C4d"]);
+    expect(scoreUiResult(res, { C4d: { flow: true }, C4e: { flow: true } }).excellent).toBe(true);
+  });
+
+  it("round 06's C4d is replayed exactly in Node (same state hashes) and is a supply effect only", () => {
+    expect(hashesFromCheckText([{ name: "simulation state diverges from the no-change run", detail: "351c090dd6bf429b vs 8aa2c2b15950d3a3" }])).toEqual({ base: "351c090dd6bf429b", after: "8aa2c2b15950d3a3" });
+    const ui = JSON.parse(readFileSync(join(REPO, "docs", "qa", "round-06.ui.json"), "utf8"));
+    const ctx = { ...defaultContext(REPO, "slice1"), seeds: [1, 2, 3] };
+    const { evals, problems } = flowEvaluations(ctx, { capabilities: ui.capabilities.filter((c: { id: string }) => c.id === "C4d") });
+    expect(problems).toEqual([]);
+    expect(evals.C4d?.evidence).toBe("Node replay of the browser run (state hashes equal)");
+    expect(evals.C4d?.flow).toBe(false);
+    expect(evals.C4d?.rows.filter((r) => r.delta !== 0)).toEqual([]);
   });
 });

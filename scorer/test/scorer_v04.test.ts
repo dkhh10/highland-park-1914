@@ -180,9 +180,9 @@ describe("check 5: buffer size and parts delivery on ledger rows only are flagge
     expect(ledger.ledgerOnly).toEqual(["C4d", "C4e"]);
     expect(ledger.excellent).toBe(false);
     expect(scoreUiResult(res(null)).excellent).toBe(false);
-    const flow = scoreUiResult(res(["kpi-parts-stock-x.window", "kpi-throughput.window"]));
+    const flow = scoreUiResult(res(["kpi-parts-stock-x.window", "kpi-throughput.window"]), { C4d: { flow: true }, C4e: { flow: true } });
     expect(flow.ledgerOnly).toEqual([]);
-    expect(flow.excellent).toBe(true);
+    expect(flow.excellent).toBe(true); // v0.5: needs the flow evaluation too (scorer_v05.test.ts)
     expect(ledgerRowsOnly([])).toBe(true);
   });
 });
