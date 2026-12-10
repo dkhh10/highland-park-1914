@@ -1,0 +1,480 @@
+{
+ "check": "sides",
+ "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+ "renderer": "default",
+ "transport": {
+  "id": "magneto.B.line",
+  "side": [
+   0,
+   0,
+   1
+  ],
+  "dir": [
+   1,
+   0,
+   0
+  ]
+ },
+ "men": 14,
+ "menSidePlus": 8,
+ "menSideMinus": 6,
+ "facingFailures": [],
+ "sideFailures": [],
+ "pickFailures": [],
+ "stationFailures": [],
+ "layoutFindings": [],
+ "menWithoutBoundTrough": [
+  "magneto.B.s05",
+  "magneto.B.s06",
+  "magneto.B.s11",
+  "magneto.B.s12",
+  "magneto.B.s13",
+  "magneto.B.s14"
+ ],
+ "pass": true,
+ "perMan": [
+  {
+   "id": "w1",
+   "station": "magneto.B.s01",
+   "side": 1,
+   "lateralM": 0.609,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [
+    {
+     "prop": "magneto.B.s01.prop.trough",
+     "side": 1,
+     "lateralM": 0.356,
+     "alongM": 1.128
+    }
+   ],
+   "troughOnHisSide": true
+  },
+  {
+   "id": "w2",
+   "station": "magneto.B.s02",
+   "side": 1,
+   "lateralM": 0.609,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [
+    {
+     "prop": "magneto.B.s02.prop.trough",
+     "side": 1,
+     "lateralM": 0.356,
+     "alongM": 2.322
+    }
+   ],
+   "troughOnHisSide": true
+  },
+  {
+   "id": "w3",
+   "station": "magneto.B.s03",
+   "side": -1,
+   "lateralM": -0.61,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [
+    {
+     "prop": "magneto.B.s03.prop.trough",
+     "side": -1,
+     "lateralM": -0.356,
+     "alongM": 3.515
+    }
+   ],
+   "troughOnHisSide": true
+  },
+  {
+   "id": "w4",
+   "station": "magneto.B.s04",
+   "side": -1,
+   "lateralM": -0.61,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [
+    {
+     "prop": "magneto.B.s04.prop.trough",
+     "side": -1,
+     "lateralM": -0.356,
+     "alongM": 4.709
+    }
+   ],
+   "troughOnHisSide": true
+  },
+  {
+   "id": "w5",
+   "station": "magneto.B.s05",
+   "side": 1,
+   "lateralM": 0.609,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [],
+   "troughOnHisSide": null
+  },
+  {
+   "id": "w6",
+   "station": "magneto.B.s06",
+   "side": -1,
+   "lateralM": -0.61,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [],
+   "troughOnHisSide": null
+  },
+  {
+   "id": "w7",
+   "station": "magneto.B.s07",
+   "side": 1,
+   "lateralM": 0.609,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [
+    {
+     "prop": "magneto.B.s07.prop.trough",
+     "side": 1,
+     "lateralM": 0.356,
+     "alongM": 8.534
+    }
+   ],
+   "troughOnHisSide": true
+  },
+  {
+   "id": "w8",
+   "station": "magneto.B.s08",
+   "side": -1,
+   "lateralM": -0.61,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [
+    {
+     "prop": "magneto.B.s08.prop.trough",
+     "side": -1,
+     "lateralM": -0.356,
+     "alongM": 9.728
+    }
+   ],
+   "troughOnHisSide": true
+  },
+  {
+   "id": "w9",
+   "station": "magneto.B.s09",
+   "side": 1,
+   "lateralM": 0.609,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [
+    {
+     "prop": "magneto.B.s09.prop.trough",
+     "side": 1,
+     "lateralM": 0.356,
+     "alongM": 10.922
+    }
+   ],
+   "troughOnHisSide": true
+  },
+  {
+   "id": "w10",
+   "station": "magneto.B.s10",
+   "side": -1,
+   "lateralM": -0.61,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [
+    {
+     "prop": "magneto.B.s10.prop.trough",
+     "side": -1,
+     "lateralM": -0.356,
+     "alongM": 12.116
+    }
+   ],
+   "troughOnHisSide": true
+  },
+  {
+   "id": "w11",
+   "station": "magneto.B.s11",
+   "side": 1,
+   "lateralM": 0.609,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [],
+   "troughOnHisSide": null
+  },
+  {
+   "id": "w12",
+   "station": "magneto.B.s12",
+   "side": 1,
+   "lateralM": 0.609,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [],
+   "troughOnHisSide": null
+  },
+  {
+   "id": "w13",
+   "station": "magneto.B.s13",
+   "side": 1,
+   "lateralM": 0.609,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [],
+   "troughOnHisSide": null
+  },
+  {
+   "id": "w14",
+   "station": "magneto.B.s14",
+   "side": -1,
+   "lateralM": -0.61,
+   "facingDot": 1,
+   "facingOk": true,
+   "sideOk": true,
+   "troughs": [],
+   "troughOnHisSide": null
+  }
+ ],
+ "picks": [
+  {
+   "id": "w1",
+   "side": 1,
+   "screen": [
+    799.8923091954415,
+    328.256325517827
+   ],
+   "selected": "worker:w1",
+   "ok": true
+  },
+  {
+   "id": "w2",
+   "side": 1,
+   "screen": [
+    800.0673033646514,
+    328.256325517827
+   ],
+   "selected": "worker:w2",
+   "ok": true
+  },
+  {
+   "id": "w3",
+   "side": -1,
+   "screen": [
+    800.0015544691039,
+    599.8483969760687
+   ],
+   "selected": "worker:w3",
+   "ok": true
+  },
+  {
+   "id": "w4",
+   "side": -1,
+   "screen": [
+    800.0458159314604,
+    599.8483969760687
+   ],
+   "selected": "worker:w4",
+   "ok": true
+  },
+  {
+   "id": "w5",
+   "side": 1,
+   "screen": [
+    800.0203563539505,
+    328.256325517827
+   ],
+   "selected": "worker:w5",
+   "ok": true
+  },
+  {
+   "id": "w6",
+   "side": -1,
+   "screen": [
+    799.9731376830488,
+    599.8483969760687
+   ],
+   "selected": "worker:w6",
+   "ok": true
+  },
+  {
+   "id": "w7",
+   "side": 1,
+   "screen": [
+    799.9296336952896,
+    328.256325517827
+   ],
+   "selected": "worker:w7",
+   "ok": true
+  },
+  {
+   "id": "w8",
+   "side": -1,
+   "screen": [
+    799.9994545722504,
+    599.8483969760687
+   ],
+   "selected": "worker:w8",
+   "ok": true
+  },
+  {
+   "id": "w9",
+   "side": 1,
+   "screen": [
+    800.1013480791087,
+    328.256325517827
+   ],
+   "selected": "worker:w9",
+   "ok": true
+  },
+  {
+   "id": "w10",
+   "side": -1,
+   "screen": [
+    799.9226038015051,
+    599.8483969760687
+   ],
+   "selected": "worker:w10",
+   "ok": true
+  },
+  {
+   "id": "w11",
+   "side": 1,
+   "screen": [
+    799.9668497724685,
+    328.256325517827
+   ],
+   "selected": "worker:w11",
+   "ok": true
+  },
+  {
+   "id": "w12",
+   "side": 1,
+   "screen": [
+    800.0106254204351,
+    328.256325517827
+   ],
+   "selected": "worker:w12",
+   "ok": true
+  },
+  {
+   "id": "w13",
+   "side": 1,
+   "screen": [
+    800.0981767163745,
+    328.256325517827
+   ],
+   "selected": "worker:w13",
+   "ok": true
+  },
+  {
+   "id": "w14",
+   "side": -1,
+   "screen": [
+    799.91941304914,
+    599.8483969760687
+   ],
+   "selected": "worker:w14",
+   "ok": true
+  }
+ ],
+ "stationPicks": [
+  {
+   "station": "magneto.B.s01",
+   "side": 1,
+   "inspector": "station:magneto.B.s01",
+   "ok": true
+  },
+  {
+   "station": "magneto.B.s02",
+   "side": 1,
+   "inspector": "station:magneto.B.s02",
+   "ok": true
+  },
+  {
+   "station": "magneto.B.s03",
+   "side": -1,
+   "inspector": "station:magneto.B.s03",
+   "ok": true
+  },
+  {
+   "station": "magneto.B.s04",
+   "side": -1,
+   "inspector": "station:magneto.B.s04",
+   "ok": true
+  },
+  {
+   "station": "magneto.B.s05",
+   "side": 1,
+   "inspector": "station:magneto.B.s05",
+   "ok": true
+  },
+  {
+   "station": "magneto.B.s06",
+   "side": -1,
+   "inspector": "station:magneto.B.s06",
+   "ok": true
+  },
+  {
+   "station": "magneto.B.s07",
+   "side": 1,
+   "inspector": "station:magneto.B.s07",
+   "ok": true
+  },
+  {
+   "station": "magneto.B.s08",
+   "side": -1,
+   "inspector": "station:magneto.B.s08",
+   "ok": true
+  },
+  {
+   "station": "magneto.B.s09",
+   "side": 1,
+   "inspector": "station:magneto.B.s09",
+   "ok": true
+  },
+  {
+   "station": "magneto.B.s10",
+   "side": -1,
+   "inspector": "station:magneto.B.s10",
+   "ok": true
+  },
+  {
+   "station": "magneto.B.s11",
+   "side": 1,
+   "inspector": "station:magneto.B.s11",
+   "ok": true
+  },
+  {
+   "station": "magneto.B.s12",
+   "side": 1,
+   "inspector": "station:magneto.B.s12",
+   "ok": true
+  },
+  {
+   "station": "magneto.B.s13",
+   "side": 1,
+   "inspector": "station:magneto.B.s13",
+   "ok": true
+  },
+  {
+   "station": "magneto.B.s14",
+   "side": -1,
+   "inspector": "station:magneto.B.s14",
+   "ok": true
+  }
+ ],
+ "shots": [
+  "/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a31d05257e66a9435/renders/dev/fe/pass_defects/sides/stateB_sides_above.png",
+  "/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a31d05257e66a9435/renders/dev/fe/pass_defects/sides/stateB_sides_side_plus.png",
+  "/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a31d05257e66a9435/renders/dev/fe/pass_defects/sides/stateB_sides_side_minus.png"
+ ]
+}

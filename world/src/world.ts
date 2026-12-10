@@ -1404,7 +1404,7 @@ export class World {
   private stationIdx = new Map<string, number>();
   private stationIdxGeom: LineGeometry | null = null;
   /** Where each man was drawn this frame (sceneInfo.placements): his station, the unit he follows, along before and after the spacing rule. */
-  private placements: { id: string; station: string; stationAlong: number; unit: number | null; follow: boolean; alongBeforeSpacing: number; along: number; state: string }[] = [];
+  private placements: { id: string; station: string; stationAlong: number; unit: number | null; follow: boolean; alongBeforeSpacing: number; along: number; state: string; side: 1 | -1; lateral: number; xz: [number, number]; yaw: number }[] = [];
   /** Follower spacing this frame (sceneInfo): men moved, largest move (m), pairs still closer than the minimum. */
   private spacing = { moved: 0, maxShiftM: 0, unresolved: 0 };
 
@@ -1558,6 +1558,8 @@ export class World {
       this.placements = placed.map((x) => ({
         id: x.w.id, station: x.pos.station.id, stationAlong: +x.pos.station.along.toFixed(3), unit: x.w.unit, follow: x.pos.follow,
         alongBeforeSpacing: +(before.get(x.w.id) ?? NaN).toFixed(3), along: +x.pos.along.toFixed(3), state: x.w.state,
+        // Side of the line (station sideSign: +1 along the transport's side vector), lateral offset, root and facing (yaw as drawn).
+        side: x.pos.station.sideSign, lateral: +x.pos.lateral.toFixed(3), xz: [+x.pos.p[0].toFixed(3), +x.pos.p[2].toFixed(3)], yaw: +x.pos.yaw.toFixed(4),
       }));
       const placedOf = new Map(placed.map((x) => [x.w.id, x.pos]));
       for (const { w, pos } of placed) {
@@ -2295,11 +2297,14 @@ export class World {
   }
 
   /** Stock binding as drawn (tests): trough fills, boards shown, units on the racks. */
-  stockInfo(): { troughs: { prop: string; buffers: string[] }[]; boards: { props: string[]; buffer: string | null }; racks: { props: string[]; buffer: string | null }; drawn: Record<string, number>; rackUnits: number } | null {
+  stockInfo(): { troughs: { prop: string; buffers: string[]; xz: [number, number] | null }[]; boards: { props: string[]; buffer: string | null }; racks: { props: string[]; buffer: string | null }; drawn: Record<string, number>; rackUnits: number } | null {
     const b = this.stockBind;
     if (!b) return null;
     return {
-      troughs: b.troughs.map((t) => ({ prop: t.prop, buffers: [...t.buffers] })), boards: { props: [...b.boards.props], buffer: b.boards.buffer }, racks: { props: [...b.racks.props], buffer: b.racks.buffer },
+      troughs: b.troughs.map((t) => {
+        const m = this.propMatrix[t.prop];
+        return { prop: t.prop, buffers: [...t.buffers], xz: m ? ([+m.elements[12].toFixed(3), +m.elements[14].toFixed(3)] as [number, number]) : null };
+      }), boards: { props: [...b.boards.props], buffer: b.boards.buffer }, racks: { props: [...b.racks.props], buffer: b.racks.buffer },
       drawn: Object.fromEntries(Object.entries(this.stockParts).map(([k, sp]) => [k, sp.drawn])),
       rackUnits: (this.rackSets?.[0].count ?? 0) + (this.rackSets?.[1].count ?? 0),
     };
