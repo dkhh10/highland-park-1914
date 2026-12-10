@@ -62,6 +62,20 @@ Main research findings:
 | 22 | 2026-12-09 | Historian: magneto line location and shop interior | Opus | high | 354k, 12 min | `docs/research/magneto_location.md`; shell too tall, ridges north-south in the SE block |
 | 23-27 | 2026-12-09 | Frontend, crowd, sim engineer (segments), environment pass 2, historian (D010) | Opus | medium/high | not final | Interrupted by suspension; see handoff notes |
 | 28-40 | 2026-12-09 | Second half of the day: D010 parameters, segments and scorer v0.2, CAL-04, round 04, environment pass 2, machinery pass 2, workers pass 1, frontend (three runs), lighting and materials pass 1 | Opus | medium/high | roughly 4.5 M tokens in total across the runs (sum of the agents' own estimates) | All merged except the two runs named in the handoff notes |
+| 41-48 | 2026-12-10 (morning to round 06) | Instance-lightmap fix, D014 background, scorer v0.4, sim v0.5 stocks, garments as meshes, machinery pass 3, light passes 3 and 4, QA rounds 05 and 06 | Opus (critic Opus high) | medium/high | not summed | Round 06 overall 70.5 |
+| 49 | 2026-12-10 | Historian: cameras (R108, R003, R004 re-derived; R002, R110 to R112 new), least-squares re-solve | Opus | high | not recorded | Merged; R108 moved 16 ft west, rms 0.54 px; R001 rms 13.65 px |
+| 50 | 2026-12-10 | Sim engineer: State B input audit (D019), fixed points and stale-reference guard | Opus / Sonnet (mechanical parts) | high / medium | not recorded | Merged |
+| 51 | 2026-12-10 | Frontend: runtime block, warm-up by cost, AVIF lightmaps, phone layout, `?perf=1` | Opus | high | not recorded | Merged; bundle 46.3 to 36.6 MB |
+| 52 | 2026-12-10 | Environment pass 6 (hangings, lamp rule, floor per block); light pass 5 | Opus | high | not recorded | Merged |
+| 53 | 2026-12-10 | Crowd pass 7 | Opus | high | not recorded | Code merged; assets not shipped (sheet artefact) |
+| 54 | 2026-12-10 | QA: men audit (107 men) | Opus | high | not recorded | `docs/qa/men_audit_2026-12-10.md`; 62 correct, 45 faulty -> D021 |
+| 55 | 2026-12-10 | Historian: layout evidence, flywheel diameter search | Opus | high | not recorded | D022, D023 |
+| 56 | 2026-12-10 | Sim engineer: State B both sides as baseline (D022) | Opus | high | about 250k, 21 min | Merged; check 1 77.0 to 82.2 |
+| 57 | 2026-12-10 | Frontend: running-line start, why-waiting, carried flywheel (D021) | Opus | high | about 450k, 38 min | Merged; check:ui 13/13; perf untrusted |
+| 58 | 2026-12-10 | Lighting pass 6 | Opus | high | about 290k, 98 min | Merged; self-score 1.5 of 5; far hall still too bright |
+| 59 | 2026-12-10 | Crowd pass 8 (two runs: code, then build) | Opus | high | about 1.6 M + 160k | Code merged; assets not shipped (collars over faces, cap spots) |
+| 60 | 2026-12-10 | Sim engineer: scorer maintenance, D023 parameters | Opus | high | about 450k, 31 min | Merged; check 1 82.2 to 82.4 |
+| 61-63 | 2026-12-10 | Running: machinery pass 4 (new diameter, south side, men's work), crowd pass 9 (collar, caps), historian (cameras, four rules, far hall) | Opus | high | pending | |
 
 Lead session (Fable, high): setup, decisions, interfaces, review. Token use not measured
 from inside the session; read it from the session cost report.
@@ -118,18 +132,57 @@ light passes 3 and 4, D016 to D018). `crowd-garment-wip` is parked, not for merg
 GitHub `main` is at `e51fdd1`; everything after is local. Open with Dennis: permission to
 download MakeHuman CC0 skin, eye, teeth and hair assets; the phone run.
 
+### State on 2026-12-10, evening (after round 06, no new round yet)
+
+Local `main` is at "Merge crowd pass 8 code" (`1e31859`) plus this file; GitHub `main`
+is at `c593890` (snapshot 17). Decisions D019 to D024 are new since round 06.
+
+Scratch scores at `1e31859` (`npm run score -- --skip-ui --no-write`, not a round):
+check 1 = 82.4 PASS (60.4 at neutral pace, would fail), check 3 = 99.7 PASS (State B
+bottleneck relief 7.10 against a noise threshold of 8.32), check 7 = 100, leakage 0
+hits. Tests 472 of 472, typecheck clean. `check:ui` 13 of 13 (agent run).
+`check:perf` runs again; last run untrusted (4.1 competing cores): WebGPU tiers median
+30 (capped in that run), 1 % low 26.5 to 28.9; WebGL2 medium 1 % low 6.2; phone proxy
+(compact layout) 29.9 / 14.6. `check:photo`: curve 20 of 20; R003 8 of 8 and R004 6 of
+6 fixed points pass; R001 and R108 fail as stale (references predate the re-solve).
+Phone: one owner run on an iPhone (median 58.8 fps, 1 % low 28.2, low tier, WebGL2) at
+build `df1c81c`, recorded as stale; a new run is needed on the round 07 build.
+
+What changed in the product: State B worked from both sides (D022); flywheel 14.63 in
+with pitch 16.63 in (D023); viewer opens on a running line, inspector says why a man
+waits, carried flywheel drawn in the hands, no position jumps (D021); halftone ceiling,
+flash for four cameras and haze albedo in light pass 6; phone layout; eight matched
+cameras. Not changed: shipped worker assets (passes 7 and 8 failed their ship rule).
+
+Known defects: far hall empty and too bright with end windows in view; no dense
+overhead; R001, R002, R003 off-pose; south-side troughs float and assets are still at
+16 in until machinery pass 4 lands; 41 background men without proper work (audit);
+load-time warm-up shows deliberately hidden objects for a few frames (`World.drawWarm`);
+runtime does not bind the workers' TEXCOORD_2 soil, normal and head textures; KPI panel
+shows n/a for a moment after load and reset; check 5 does not cover five warm-start
+behaviours (D024 item 1).
+
+Live preview: worktree `preview-08` on port 5180. Phone server: port 4173 on the local
+network (`npx vite preview --config ui/vite.config.ts --host 0.0.0.0 --port 4173`).
+MakeHuman data: `build/vendor/makehuman` (git-ignored; `HP_MAKEHUMAN_DIR`).
+
 ## Next steps
-1. Land the instance-lightmap fix; snapshot 11; then QA round 05 by the critic with
-   `--round` on a quiet machine (formal visual round with blind pairs from
-   `npm run blind:pairs`, tour renders, `round-05.visual.json`).
-2. Decide the 1913 layout review when the historian reports (adopt what the evidence
-   says, in either direction; re-run calibration only if inputs change).
-3. D014 background layer around the line; crowd clean-up (cuffs, armholes, faces,
-   clothing albedo); machinery (State B skids and racks distance, brace height,
-   trays instead of boards, merge stage pieces).
-4. Sim: trough and rack stocks from `sim/params/magneto_stocks.json`; UI binds them.
-5. Slice 2 preparation: chassis parameters review, holdout file by a separate session
-   (D003), worker spread and allowance as fixed in D013.
+1. Collect machinery pass 4, crowd pass 9 and the historian block; merge each after
+   typecheck, tests and a scratch score; snapshot after each visible merge.
+2. Lighting: re-render Blender references for R001 and R108 at the re-solved cameras
+   (and any camera the historian re-solves), then the scorer owner re-picks their
+   fixed points; point `env.shop.hanging_dark` at `mat.env.canvas_dark`.
+3. Environment: far hall beyond the slice-1 background and the dense overhead, from
+   `docs/research/far_hall_evidence.md` when it exists; State A stagger and turn of
+   the men (D022); State B magnet boards per side.
+4. Frontend: `drawWarm` must respect hidden roots; bind TEXCOORD_2 worker textures and
+   the age seed once rebuilt workers ship; n/a flash in the KPI panel. Sim engineer:
+   warm-start assertions for check 5.
+5. QA round 07 by the critic on a quiet machine (no Blender running): scorer with
+   `--round`, matched renders for eight cameras, tour, blind pairs, a specific review
+   of D023. Then ask Dennis for a one-minute phone run on that build (`?perf=1`).
+6. Slice 1 gate needs checks 4 and 6; slice 2 preparation as before (chassis
+   parameters review; holdout file by a separate session, D003).
 
 ## Open questions for Dennis
 None that block work (D005). For information only:
@@ -139,3 +192,7 @@ None that block work (D005). For information only:
 - Manual download wanted most: Engineering Magazine July 1914, HathiTrust
   `mdp.39015011400986` seq 581 to 583 (three pages; automated access is blocked). They decide
   sides worked, pitch and carriers on the 1914 magneto line.
+- Open, not urgent: whether the 1914 magneto target should carry a wider tolerance
+  given D019 and D023 (lead's recommendation: leave it and keep reporting the
+  neutral-pace miss).
+- Local `main` is well ahead of GitHub (`c593890`); it is pushed only on Dennis's word.
