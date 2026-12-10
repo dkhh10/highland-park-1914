@@ -1,8 +1,8 @@
 /**
- * Packs the raw Blender exports (assets/env/src/*.glb) into shipped runtime files:
+ * Packs the raw Blender exports (build/assets/env/*.glb, world/tools/build_paths.ts) into shipped runtime files:
  *  - assets/env/<assetId>.glb       one per component, Meshopt + quantised, LOD nodes inside
  *  - assets/env/env.bldg.shop_se.glb  the assembled south-east shop: every component's LOD
- *    meshes once, placed with EXT_mesh_gpu_instancing from assets/env/src/env_instances.json
+ *    meshes once, placed with EXT_mesh_gpu_instancing from build/assets/env/env_instances.json
  * and registers them in assets/manifest.json (docs/interfaces/world_scene.md §6).
  * Run after the Blender build: npx tsx world/tools/pack_env.ts
  */
@@ -16,10 +16,11 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { plantRotZToWorldQuat, plantScaleToWorld, plantToWorld } from '../src/frame';
 import { RETIRED_ASSETS, type Instance, type InstanceSet } from '../src/instances';
 import type { DressingSet } from './dressing';
+import { DRESSING_INSTANCES, ENV_INSTANCES, ENV_UV2_REPORT, rawGlb } from './build_paths';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(root, 'assets/env');
-const srcOf = (id: string) => join(root, 'assets', id.split('.')[0], 'src', `${id}.glb`);
+const srcOf = (id: string) => rawGlb(root, id);
 const outOf = (id: string) => join(root, 'assets', id.split('.')[0], `${id}.glb`);
 
 interface ManifestEntry {
@@ -78,10 +79,10 @@ async function main() {
   const io = new NodeIO()
     .registerExtensions(ALL_EXTENSIONS)
     .registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
-  const inst: InstanceSet = JSON.parse(readFileSync(join(root, 'assets/env/src/env_instances.json'), 'utf8'));
+  const inst: InstanceSet = JSON.parse(readFileSync(join(root, ENV_INSTANCES), 'utf8'));
   // Dressing (world/tools/dressing.ts via expand_instances.ts): instances by state tag. The
   // assembled preview file shows AB and A-only items together; A-only nodes carry extras.state.
-  const dress: DressingSet = JSON.parse(readFileSync(join(root, 'assets/env/src/dressing_instances.json'), 'utf8'));
+  const dress: DressingSet = JSON.parse(readFileSync(join(root, DRESSING_INSTANCES), 'utf8'));
   const stateOf: Record<string, string> = {};
   const placed: Record<string, Instance[]> = { ...inst.assets };
   for (const [tag, assets] of Object.entries(dress.byState)) {
@@ -92,7 +93,7 @@ async function main() {
     }
   }
   // UV2 (lightmap) layout per asset, measured by build_env.py lightmap_check()
-  const uv2Path = join(root, 'assets/env/src/uv2_report.json');
+  const uv2Path = join(root, ENV_UV2_REPORT);
   const uv2: Record<string, Record<string, unknown>> = existsSync(uv2Path) ? JSON.parse(readFileSync(uv2Path, 'utf8')) : {};
 
   const triCount = (mesh: Mesh | null) =>

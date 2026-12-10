@@ -1,6 +1,6 @@
 /**
  * Packs the background-layer assets (decision D014) built by world/blender/build_background.py
- * (assets/<class>/src/<id>.glb, git-ignored) into shipped files assets/<class>/<id>.glb
+ * (build/assets/<class>/<id>.glb, git-ignored; world/tools/build_paths.ts) into shipped files assets/<class>/<id>.glb
  * (Meshopt + quantised, LOD nodes inside) and registers them in assets/manifest.json. Only the
  * ids listed in META are touched; every other manifest entry is kept as it is.
  * Run after the Blender build: npx tsx world/tools/pack_background.ts
@@ -12,9 +12,10 @@ import { NodeIO, type Mesh, type Node, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, quantize } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+import { BACKGROUND_BUILD, rawGlb } from './build_paths';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const srcOf = (id: string) => join(root, 'assets', id.split('.')[0], 'src', `${id}.glb`);
+const srcOf = (id: string) => rawGlb(root, id);
 const outOf = (id: string) => join(root, 'assets', id.split('.')[0], `${id}.glb`);
 
 const RIGHTS = 'Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).';
@@ -41,7 +42,7 @@ async function main() {
   await MeshoptEncoder.ready;
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
-  const build: Record<string, BuildEntry> = JSON.parse(readFileSync(join(root, 'assets/prop/src/background_build.json'), 'utf8'));
+  const build: Record<string, BuildEntry> = JSON.parse(readFileSync(join(root, BACKGROUND_BUILD), 'utf8'));
   const triCount = (mesh: Mesh | null) =>
     mesh ? mesh.listPrimitives().reduce((s, p) => s + (p.getIndices() ? p.getIndices()!.getCount() : p.getAttribute('POSITION')!.getCount()) / 3, 0) : 0;
   const entries: ({ id: string } & Record<string, unknown>)[] = [];

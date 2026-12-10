@@ -1513,7 +1513,7 @@ def main():
         return post_only()
     G = run_build_env()
     log("build_env done")
-    inst = json.load(open(os.path.join(ROOT, "assets/env/src/env_instances.json")))
+    inst = json.load(open(os.path.join(ROOT, G["BP"].ENV_INSTANCES)))
     coll = bpy.data.collections.new("light_scene")
     bpy.context.scene.collection.children.link(coll)
     # pass 4 (memory): only the part being baked is real per-instance geometry with its own atlas

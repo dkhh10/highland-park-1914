@@ -32,9 +32,11 @@ def load_asset(aid):
         return _cache[aid]
     cls = aid.split(".")[0]
     before = set(bpy.data.objects)
-    # raw Blender export if present (git-ignored, written by build_magneto.py); the shipped
-    # file is Meshopt-compressed (world/tools/pack_mach.ts)
-    src = os.path.join(REPO, "assets", cls, "src", aid + ".glb")
+    # raw Blender export if present (git-ignored, written by build_magneto.py under build/,
+    # world/blender/build_paths.py); the shipped file is Meshopt-compressed (world/tools/pack_mach.ts)
+    sys.path.insert(0, HERE)
+    import build_paths as BP
+    src = BP.raw_glb(REPO, aid)
     path = src if os.path.exists(src) else os.path.join(REPO, "assets", cls, aid + ".glb")
     bpy.ops.import_scene.gltf(filepath=path)
     new = [o for o in bpy.data.objects if o not in before]

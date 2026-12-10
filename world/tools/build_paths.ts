@@ -1,0 +1,26 @@
+/**
+ * Where the generators put their intermediate files: raw Blender exports, instance lists and
+ * build reports. All of them live under build/ (git-ignored), outside the trees the leakage scan
+ * reads (sim/, ui/, world/, assets/; decision D017 item 5), so a coincidental number in an
+ * intermediate can never trip it. Only shipped files go under assets/.
+ *
+ * The Python twin is world/blender/build_paths.py: keep both in step (world/test/build_paths.test.ts
+ * compares them). Paths are relative to the repository root.
+ */
+import { join } from 'node:path';
+
+/** Raw exports per asset class: build/assets/<class>/<assetId>.glb (was assets/<class>/src/). */
+export const RAW_ASSETS = 'build/assets';
+/** Instance list of plant.json, written by world/tools/expand_instances.ts. */
+export const ENV_INSTANCES = 'build/assets/env/env_instances.json';
+/** Instance list of dressing_se.json, written by world/tools/expand_instances.ts. */
+export const DRESSING_INSTANCES = 'build/assets/env/dressing_instances.json';
+/** Triangles per environment asset and LOD, written by world/blender/build_env.py. */
+export const ENV_TRIS = 'build/assets/env/tris.json';
+/** UV2 (lightmap) report of the environment assets, written by world/blender/build_env.py. */
+export const ENV_UV2_REPORT = 'build/assets/env/uv2_report.json';
+/** Background-layer build report, written by world/blender/build_background.py. */
+export const BACKGROUND_BUILD = 'build/assets/prop/background_build.json';
+
+/** Absolute path of the raw export of an asset id (class = first id segment). */
+export const rawGlb = (root: string, id: string) => join(root, RAW_ASSETS, id.split('.')[0], `${id}.glb`);

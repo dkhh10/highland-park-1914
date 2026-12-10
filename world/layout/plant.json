@@ -107,7 +107,7 @@
       "frame": {"value": "structural steel on concrete foundations, brick or concrete side walls", "src": "#s001_44"},
       "blocks": [
         {"id": "west", "name": "West half (Building A strip to Craneway No. 1)", "X": [268, 427], "Y": [30, 850], "ridgeDirection": "E-W", "glazingFaces": "N",
-          "X_src": "#s106p20_S",
+          "X_src": {"source": "S106", "locator": "Engineering Magazine v.47 p.20 ground plan (20 Feb 1914), scaled (architecture.md §1.3 old-plant table): west edge = east face of the Building A east strip X ≈268, east edge = west inner line of Craneway No. 1 X 427", "code": "S", "confidence": "medium"},
           "Y_src": {"source": "estimate", "reason": "South wall Y 30 = north face of the Manchester wing (S106 p.20 scaled). The north wall is not given in architecture.md; the Automatic Screw Machines department is scaled at Y 776-846 (S106 p.20), so the wall is put 4 ft beyond it at Y 850 (estimate, ±10 ft)."},
           "ridgeDirection_src": "#s001_47_strips",
           "glazingFaces_src": {"source": "estimate", "reason": "No source states the glazing side. With E-W ridges the glazing faces N or S; north light, the usual purpose of a sawtooth roof c.1910, is taken (plant north is 15° west of true north, so NNW). Unconfirmed (gap)."}},
@@ -117,7 +117,7 @@
           "ridgeDirection_src": "#s001_47_strips",
           "glazingFaces_src": {"source": "estimate", "reason": "Unsourced; judged from the photographs against the known flow of the magneto line (W to E, chain drive and finished racks at the east end, S001 p.110 captions). R108 (S001 p.19, 1913) looks downstream ('work is moving toward the back of the picture', so east) and shows sloping roof glazing at the top of the frame: in a sawtooth roof the glass is seen when looking the way it faces, so the glass faces east. R004 and R003 (S001 p.110) look west and show a dark, opaque overhead with a light beam grid (the back slopes). R001 looks east too; its distant top band is bright and hazy, which does not contradict east glazing (with a 10° downward tilt the glass enters the frame only beyond about 40-75 ft). R006 and R109 look upward with no known direction. Depends on the 1913 line flowing W to E like the 1914 line (rebuilt in place, S001 p.109). Confidence low-medium."}},
         {"id": "ne", "name": "North-east block (annealing furnaces, trans. pan, stock rooms) north of Craneway No. 2", "X": [483, 741], "Y": [621, 775], "ridgeDirection": "E-W", "glazingFaces": "N",
-          "X_src": "#s106p20_S",
+          "X_src": {"source": "S106", "locator": "v.47 p.20 scaled (architecture.md §1.3 old-plant table): west edge = Craneway No. 1 east inner line X 483, east edge = John R building west wall X 741 (same edges as the south-east block)", "code": "S", "confidence": "medium"},
           "Y_src": {"source": "S106", "locator": "v.47 p.20 scaled: north edge of Craneway No. 2 Y 621 to the south side of the Power House No. 2 strip Y≈775", "code": "S", "confidence": "medium"},
           "ridgeDirection_src": "#s001_47_strips",
           "glazingFaces_src": {"source": "estimate", "reason": "as the west half: north light assumed, unconfirmed (gap)."}}

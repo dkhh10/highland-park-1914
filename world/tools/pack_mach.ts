@@ -1,6 +1,6 @@
 /**
  * Packs the raw Blender exports of the slice 1 machinery, prop and part assets
- * (assets/{mach,prop,part}/src/<id>.glb, written by world/blender/build_magneto.py) into the
+ * (build/assets/{mach,prop,part}/<id>.glb, world/tools/build_paths.ts; written by world/blender/build_magneto.py) into the
  * shipped runtime files assets/{mach,prop,part}/<id>.glb: Meshopt (EXT_meshopt_compression)
  * + quantisation (KHR_mesh_quantization), LOD nodes, child parts, sockets, pick proxies,
  * material names and extras kept. Updates `bytes`, `bytesRaw` and `compression` of the
@@ -17,6 +17,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, quantize } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+import { rawGlb } from './build_paths';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const GENERATOR_TAG = 'build_magneto.py';
@@ -50,8 +51,7 @@ async function main() {
   for (const e of man.assets) {
     if (!(e.generator ?? '').includes(GENERATOR_TAG)) continue;
     if (only && !e.id.startsWith(only)) continue;
-    const cls = e.id.split('.')[0];
-    const src = join(root, 'assets', cls, 'src', `${e.id}.glb`);
+    const src = rawGlb(root, e.id);
     if (!existsSync(src)) throw new Error(`missing ${src}: run world/blender/build_magneto.py first`);
     const doc = await io.read(src);
     // Quantisation stores a dequantisation offset and scale in the transform of every node
