@@ -153,6 +153,18 @@ async function sha256Hex(buf: ArrayBuffer): Promise<string | null> {
 
 const LOD_RE = /_lod(\d)$/;
 
+/**
+ * Socket key of a node (asset convention "<asset id>_socket_<key>", sanitised), else null. The
+ * marker must follow the asset id directly: a child part whose own name contains "_socket_"
+ * (prop.tool.brace/bit_socket_lod0, the socket bit of the brace) is a mesh, not a socket. The
+ * old test `name.indexOf("_socket_") >= 0 && name.startsWith(sid)` took that bit for a socket,
+ * so the near men's brace on the magnet bolts was drawn without its bit (about 9 cm short).
+ */
+export function socketKey(nodeName: string, sid: string): string | null {
+  const pre = `${sid}_socket_`;
+  return nodeName.startsWith(pre) ? nodeName.slice(pre.length) : null;
+}
+
 function split(id: string, scene: THREE.Object3D, bytes: number): LoadedAsset {
   scene.updateMatrixWorld(true);
   // GLTFLoader sanitises node names (PropertyBinding.sanitizeNodeName drops ".", "/", ":", "[", "]"),
@@ -169,9 +181,9 @@ function split(id: string, scene: THREE.Object3D, bytes: number): LoadedAsset {
   root.traverse((o) => {
     if (o === root) return;
     const name = o.name;
-    const sock = name.indexOf("_socket_");
-    if (sock >= 0 && name.startsWith(sid)) {
-      sockets[name.slice(sock + 8)] = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+    const sock = socketKey(name, sid);
+    if (sock !== null) {
+      sockets[sock] = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
       return;
     }
     const ud = o.userData as { spin?: { axis_gltf?: number[]; radiansPerChainMetre?: number }; fill?: unknown; pick?: boolean };
