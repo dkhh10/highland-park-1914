@@ -281,6 +281,9 @@ def landmarks(sk, base):
         T = np.asarray(base["T"])
         hf = T[(reg[T] == R["skin_head"]).all(axis=1) & (V[T][:, :, 2] > L["neck"][2]).all(axis=1)]
         L["jaw_bvh"] = bvh_of(V, hf) if len(hf) else None
+        # the whole body: a collar moved down off the jaw must not sink into the neck base
+        # (crowd pass 8 check: 56 collar vertices per frame 6-20 mm inside the visible neck skin)
+        L["body_bvh"] = bvh_of(V, T)
     return L
 
 

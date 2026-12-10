@@ -130,17 +130,23 @@ def layout_sources(scn, P):
     lay = json.load(open(os.path.join(REPO, "world", "layout", "magneto_%s.json" % scn)))
     t = lay["transports"][0]
     x0, yc = t["path"][0]["X"], t["path"][0]["Y"]
-    st = {}
+    st, side = {}, {}
     for s in lay["stations"]:
         a = s["along"]
         st[s["id"]] = x0 + (length_m(a["base"], P) + length_m(a["step"], P) * a["index"]) / FT
+        side[s["id"]] = s.get("side", "N")
     out = {}
     for p in lay["props"]:
         if not p["asset"].startswith(("prop.bin.trough", "prop.board")):
             continue
         X, Y, Z = p["at"]["X"], p["at"]["Y"], p["at"].get("Z", 0.0)
-        sid = min(st, key=lambda k: abs(st[k] - X))
-        out.setdefault(p["asset"], []).append((sid, (X - st[sid]) * FT, (Y - yc) * FT, Z * FT))
+        # D022 (State B men on both sides): a prop belongs to the nearest station on its own side
+        # of the line when there is one (State A: all men north, the trough beyond the line south);
+        # a man on the south side faces north, so his left is plant -X and "towards him" is -Y
+        own = [k for k in st if (side[k] == "N") == (Y >= yc)] or list(st)
+        sid = min(own, key=lambda k: abs(st[k] - X))
+        sg = -1.0 if side[sid] == "S" else 1.0
+        out.setdefault(p["asset"], []).append((sid, sg * (X - st[sid]) * FT, sg * (Y - yc) * FT, Z * FT))
     return out, lay
 
 

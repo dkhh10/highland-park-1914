@@ -113,23 +113,23 @@
     "trough": {
      "asset": "prop.bin.trough.short",
      "stations": 14,
-     "dx_used": 0.0,
+     "dx_used": -0.0,
      "dx_range": [
       -0.244,
-      0.0
+      0.244
      ],
-     "dy_from_line_centre": -0.3557,
+     "dy_from_line_centre": 0.3557,
      "grip_z": 0.8226
     },
     "board": {
      "asset": "prop.board.magnets16",
      "stations": 4,
-     "dx_used": 0.2438,
+     "dx_used": 0.2437,
      "dx_range": [
-      0.244,
+      -0.244,
       0.244
      ],
-     "dy_from_line_centre": -0.3557,
+     "dy_from_line_centre": 0.3557,
      "grip_z": 0.841
     }
    }
@@ -745,7 +745,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 38.0,
+   "maxTrunkFlex_deg_b1": 10.7,
    "flowDependent": true,
    "notes": "blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream"
   },
@@ -769,7 +769,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 38.0,
+   "maxTrunkFlex_deg_b1": 9.5,
    "flowDependent": false,
    "notes": "spool or clamp: take one from the trough (State A: beyond the line, over the edge pipe; State B: on the worker-side ledge), set it at the screw circle and start the screw with the fingers"
   },
@@ -793,7 +793,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 38.0,
+   "maxTrunkFlex_deg_b1": 9.9,
    "flowDependent": false,
    "notes": "State B magnets: take a magnet from the board on the worker-side ledge at his left with the left hand, seat it with both hands"
   },
@@ -1417,7 +1417,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 34.0,
+   "maxTrunkFlex_deg_b1": 19.4,
    "flowDependent": true,
    "notes": "blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream",
    "variantOf": "wait.h35",
@@ -1443,7 +1443,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 34.0,
+   "maxTrunkFlex_deg_b1": 15.4,
    "flowDependent": false,
    "notes": "spool or clamp: take one from the trough (State A: beyond the line, over the edge pipe; State B: on the worker-side ledge), set it at the screw circle and start the screw with the fingers",
    "variantOf": "place.small_part.h35",
@@ -1469,7 +1469,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 34.0,
+   "maxTrunkFlex_deg_b1": 14.7,
    "flowDependent": false,
    "notes": "State B magnets: take a magnet from the board on the worker-side ledge at his left with the left hand, seat it with both hands",
    "variantOf": "place.small_part.magnet.h35",
@@ -2075,7 +2075,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 43.0,
+   "maxTrunkFlex_deg_b1": 14.8,
    "flowDependent": true,
    "notes": "blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream",
    "variantOf": "wait.h35",
@@ -2101,7 +2101,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 43.0,
+   "maxTrunkFlex_deg_b1": 12.6,
    "flowDependent": false,
    "notes": "spool or clamp: take one from the trough (State A: beyond the line, over the edge pipe; State B: on the worker-side ledge), set it at the screw circle and start the screw with the fingers",
    "variantOf": "place.small_part.h35",
@@ -2127,7 +2127,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 43.0,
+   "maxTrunkFlex_deg_b1": 13.7,
    "flowDependent": false,
    "notes": "State B magnets: take a magnet from the board on the worker-side ledge at his left with the left hand, seat it with both hands",
    "variantOf": "place.small_part.magnet.h35",
@@ -2733,7 +2733,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 35.5,
+   "maxTrunkFlex_deg_b1": 21.5,
    "flowDependent": true,
    "notes": "blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream",
    "variantOf": "wait.h35",
@@ -2759,7 +2759,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 35.5,
+   "maxTrunkFlex_deg_b1": 8.5,
    "flowDependent": false,
    "notes": "spool or clamp: take one from the trough (State A: beyond the line, over the edge pipe; State B: on the worker-side ledge), set it at the screw circle and start the screw with the fingers",
    "variantOf": "place.small_part.h35",
@@ -2785,7 +2785,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 35.5,
+   "maxTrunkFlex_deg_b1": 11.0,
    "flowDependent": false,
    "notes": "State B magnets: take a magnet from the board on the worker-side ledge at his left with the left hand, seat it with both hands",
    "variantOf": "place.small_part.magnet.h35",
@@ -3194,7 +3194,7 @@
     "bboxMax": [
      0.59201,
      1.77557,
-     0.96515
+     0.88871
     ],
     "fps": 15,
     "sets": {
@@ -4325,7 +4325,7 @@
     "bboxMax": [
      0.58148,
      1.87728,
-     0.97558
+     0.89288
     ],
     "fps": 15,
     "sets": {
@@ -5456,7 +5456,7 @@
     "bboxMax": [
      0.61086,
      1.69395,
-     0.93091
+     0.88465
     ],
     "fps": 15,
     "sets": {
@@ -6587,7 +6587,7 @@
     "bboxMax": [
      0.59873,
      1.80429,
-     0.92685
+     0.88603
     ],
     "fps": 15,
     "sets": {
@@ -7718,7 +7718,7 @@
     "bboxMax": [
      0.5841,
      1.72104,
-     0.96249
+     0.88711
     ],
     "fps": 15,
     "sets": {

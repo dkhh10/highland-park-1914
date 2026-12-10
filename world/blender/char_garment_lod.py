@@ -326,6 +326,7 @@ def garment_lod(gid, g, lod, L, target):
 
 
 JAW_CLEAR = 0.012     # m at H 1.7: collar points keep this far from the face and jaw skin (estimate)
+JAW_HOLD = 0.004      # m at H 1.7: a moved collar point keeps this far out of the body (char_resolve.CLEAR_LAYER)
 
 
 def jaw_clear(Vr, L):
@@ -338,7 +339,10 @@ def jaw_clear(Vr, L):
     clear = JAW_CLEAR * L["s"]
     Vr = Vr.copy()
     nk = L["neck"]
+    b = L.get("body_bvh")
+    hold = JAW_HOLD * L["s"]
     for i in range(len(Vr)):
+        moved = False
         for _ in range(6):
             q, _, _, d = t.find_nearest(Vector(Vr[i]), clear)
             if q is None:
@@ -346,6 +350,15 @@ def jaw_clear(Vr, L):
             out = np.array([Vr[i][0] - nk[0], Vr[i][1] - nk[1], 0.0])
             out /= max(np.linalg.norm(out), 1e-9)
             Vr[i] = Vr[i] + (np.array([0.0, 0.0, -1.0]) * 0.8 + out * 0.2) * (clear - d + 0.001)
+            moved = True
+        # a point moved down off the jaw stays outside the neck base (crowd pass 8 check: moved
+        # collar points sat 6-20 mm inside the visible neck skin), along the body normal
+        if b is not None and moved:
+            q, n, _, _ = b.find_nearest(Vector(Vr[i]))
+            if q is not None:
+                h = (Vector(Vr[i]) - q).dot(n)
+                if h < hold:
+                    Vr[i] = np.array(Vector(Vr[i]) + n * (hold - h))
     return Vr
 
 
