@@ -58,28 +58,40 @@ SIDES_A = {
     ],
 }
 SIDES_B = {
-    "workingSide": "N", "partsSide": "N", "facing": "S",
-    "source": "S001", "locator": "p.110 photos (R003 upper, R004 lower), leaf 133", "confidence": "low",
+    # D022 item 2 (2026-12-10): both sides worked. Each station's side is the sim parameter
+    # magneto.B.stations.side_14 / magneto.B_early.stations.side_18 (1 or 2); side1 / side2 say
+    # which compass side each number is drawn on. "workingSide" stays a compass letter for older
+    # readers: it is the side of side 1.
+    "workingSide": "S", "side1": "S", "side2": "N", "partsSide": "each man's own side", "facing": "towards the line",
+    "source": "S001", "locator": "p.109 photo (R002, leaf 132); p.110 upper (R003) and lower (R004) photos, leaf 133",
+    "confidence": "low",
     "reasoning": [
-        "Scored baseline is one-sided working (D010 b; magneto.B.stations.side_14 / side_18 all 1). "
-        "Both-sides is a sensitivity only and is not drawn.",
-        "R003 ('Middle of ...'): the main row of men (aprons, geared drivers) stands on the FAR side of "
-        "the line and faces the camera; the line runs from the right foreground to the left distance. "
-        "With the camera looking west (the overhead is the opaque back of the sawtooth, plant.json "
-        "glazingFaces_src) the far side is NORTH. The two dark figures on the near side with their "
-        "backs to the camera are read as stock men or a foreman (not counted, D010 b).",
-        "R004 ('Eastern End ...', looking west from beyond the drive): the racks of finished "
-        "flywheels stand right of the line, i.e. NORTH, where the last man (op29, 'remove to rack') "
-        "can set the unit down without crossing the line.",
-        "Continuity: same department and the same place as 1913 (magneto_location.md sec.3), so the "
-        "aisle and the men's side are kept (NORTH); only the parts move.",
-        "Parts side: no 1914 photo shows the parts. The 35 in line has the chain under the work, so "
-        "the 1913 under-rail troughs on the far side would be out of reach of upright men (crowd "
-        "builder's reach check). Troughs and magnet boards therefore sit on a ledge on the WORKING "
-        "side, inner edge 1.5 in outside the flywheel and centre 14 in from the line axis (within "
-        "0.25 m of the working edge). This is an estimate.",
-        "Confidence low: R003's direction rests on the overhead reading and R004's men at the left "
-        "may be aisle traffic. The July 1914 Engineering Magazine plates (S106 seq 581-583) would settle it.",
+        "Scored baseline is both-sides working (D022 item 2; sim/params/magneto_B.json "
+        "magneto.B.workers.side_of_line both_sides). All three 1914 plates show men south of the line or at "
+        "its ends: R002 north 1, south 1 (+1 dim); R003 far (north) 3, near (south) or beyond the work band 6; "
+        "R004 north 0, south or east end 5-7 (docs/research/magneto_layout_evidence.md sec.2.1). One-sided "
+        "working (D010 b) is a sensitivity only and is not drawn.",
+        "Which station stands on which side is the sim parameter (side 1 or 2 per station, chosen by the "
+        "fewest re-presentations of the far half; a method, not a source). Which compass side side 1 is "
+        "is not in any source; it is a layout estimate taken from the plates: side 1 is drawn SOUTH and side 2 "
+        "NORTH because (a) the plates show more men south than north (1 + 6 + 5-7 against 1 + 3 + 0) and side 1 "
+        "holds 8 of the 14 men; (b) R004 shows the east end worked from the south with the racks of finished "
+        "flywheels NORTH of the line, and on the 14-man line the last station (op29 'remove to rack') is side 2, "
+        "so it stands north beside the racks and does not carry the unit across the chain, and stations 11-13 "
+        "(side 1) stand south at the east end as R004's group does. On the 18-man start-up line the last station "
+        "(s18, op28 + op29) is side 1 by the parameter and so stands south, across the chain from the racks "
+        "(known conflict, not resolved here).",
+        "R003 ('Middle of ...'): men with geared drivers on the far side face the camera, which looks west "
+        "(the overhead is the opaque back of the sawtooth, plant.json glazingFaces_src), so the far side is NORTH; "
+        "the apron row and two dark figures stand on the near (south) side or beyond the end of the work band.",
+        "Parts: no 1914 photo shows the parts. The 35 in line has the chain under the work, so the 1913 "
+        "under-rail troughs on the far side would be out of reach of upright men (crowd builder's reach check). "
+        "Each man's trough and magnet tray therefore sit on a ledge on HIS side, inner edge 1.5 in outside the "
+        "flywheel and centre 14 in from the line axis (within 0.25 m of the working edge). This is an estimate; "
+        "the line_b bay asset carries the ledge on its front (north) side only, a south ledge is needed.",
+        "Confidence low: R003's direction rests on the overhead reading; whether R003's and R004's south-side "
+        "men are line operators is low-medium and low (R002's is medium). The July 1914 Engineering Magazine "
+        "plates (S106 seq 581-583) would settle it.",
     ],
 }
 
@@ -244,7 +256,7 @@ def finished_racks(state, props, x_centre, where):
     props.append(prop("magneto.%s.prop.rack01" % state, "prop.rack.magneto_finished",
                       x_centre, LINE_Y + RACK_DY, 0.0, 0.0,
                       **est("R004: stacks of light round parts, about 2-3 ft high, at least five, beside the "
-                            "east end of the line on the right looking west = north, the working side "
+                            "east end of the line on the right looking west = north "
                             "(sides.reasoning); stand and spindles not resolvable; " + where,
                             photoRef="R004")))
 
@@ -395,8 +407,9 @@ def layout_B(table, early=False):
                           note="standard spacing 5 ft is an estimate"))
     props.append(prop("magneto.B.prop.drive", "mach.magneto.line_b.drive", x1, LINE_Y, 0.0, R,
                       source="S001", locator="p.110 lower photo and caption (leaf 133)",
-                      confidence="medium", note="drive at the east end (caption); worm on the rear = "
-                      "south (non-working) side; geometry estimate"))
+                      confidence="medium", note="drive at the east end (caption); worm on the asset's rear = "
+                      "south side (with both sides worked, D022, the south side is also worked; the worm's side is "
+                      "not visible in R004); geometry estimate"))
     props.append(prop("magneto.B.prop.belt01", "prop.belt.flat", x1 + 14.0 / 12, LINE_Y - 18.5 / 12,
                       2.0, 0.0, attach={"to": "magneto.B.prop.drive", "socket": "belt"},
                       spanTo="overhead line shaft (env, height from plant.json)",
@@ -429,9 +442,9 @@ def layout_B(table, early=False):
                    "%s and zone_length), so it stands beside the last man" % step_pid.split(".")[-1])
     stations = []
     for i, (st, grp) in enumerate(zip(sc["stations"], groups)):
-        side1 = sides[i] == 1
-        work = SIDES_B["workingSide"]
-        side = work if side1 else {"N": "S", "S": "N"}[work]
+        if sides[i] not in (1, 2):
+            sys.exit("%s[%d] = %r: expected 1 or 2" % (side_pid, i, sides[i]))
+        side = SIDES_B["side1"] if sides[i] == 1 else SIDES_B["side2"]
         stations.append({
             "id": st["id"], "side": side, "standOff": {"ft": 2.0},
             "facing": {"N": "S", "S": "N"}[side],
@@ -441,8 +454,8 @@ def layout_B(table, early=False):
             **est(("zone centre from the scenario's zone rule (contiguous zones of zone_length)" if early else
                    "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x "
                    "zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2)")
-                  + "; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man "
-                  "stands behind the worker-side ledge with its trough")})
+                  + "; side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north "
+                  "(layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side")})
         # parts within reach: one short trough per man on the ledge, plus the magnet board for
         # the magnet-placing men; on the man's own side of the line
         xc = x0 + entry + pitch * (i + half)
@@ -454,8 +467,8 @@ def layout_B(table, early=False):
                           R if side == "N" else 0.0,
                           station=st["id"],
                           **est("1914 parts presentation not visible in R003/R004; a short trough per man "
-                                "on the worker-side ledge (socket 'ledge' of the line_b bays), within "
-                                "0.25 m of the working edge (sides)")))
+                                "on the ledge on his own side of the line (socket 'ledge' of the line_b bays, "
+                                "north face only so far), within 0.25 m of the working edge (sides)")))
         if has_magnets:
             props.append(prop("%s.prop.board" % st["id"], "prop.board.magnets16",
                               xc + (B_TROUGH_L / 2 + 0.05), LINE_Y + sgn * B_LEDGE_Y, B_LEDGE_TOP,
