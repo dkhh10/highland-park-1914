@@ -240,6 +240,8 @@ What follows (estimate):
 
 ## 3. Flywheel outside diameter
 
+> **Superseded on the outside diameter (D023, 2026-12-10).** The dimensioned Ford record print of T-701-C (S311) gives 14.625-14.635 in finish; `magneto.A.flywheel.diameter` is 14.63 in (sourced, medium, range 14.5-16 in). The 16 in reading and the 16-20 in range below are kept as history only.
+
 ### 3.1 Every constraint found
 
 | # | Constraint | Source (date) | What it gives | Depends on | Confidence |

@@ -245,17 +245,17 @@
     },
     {
       "id": "magneto.B.work.pitch",
-      "value": 18,
+      "value": 16.63,
       "unit": "in",
       "kind": "estimate",
-      "source": "S135",
+      "source": "S311",
       "locator": "flywheel OD (magneto.A.flywheel.diameter) + 2 in for a pusher lug",
       "quote": "",
       "ocr_verified": false,
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "NOT measurable on the available scans (S001 p.110 photos are too dark; zoom at 600 dpi shows no resolvable flywheel edges). Physical lower bound = OD 16 in; 2 in added for a chain dog between wheels. Range 16-36 in (36 = every other dog occupied). This is the single most consequential State B input: it must be fixed from a better scan (HathiTrust copy of S001) or another photo, never from output and chain speed (D004). Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. As tabled, the lower side holds (the longest station time exceeds p/60 min) but the upper side does not: in State B 8 of the 14 station times (st01, st05, st09, st10, st11, st12, st13, st14; largest st11) exceed p/44 min at this pitch, and in magneto_B_early 4 of the 18 (s01, s05, s12, s14). The tabled pitch and the tabled station times therefore do not satisfy the bound together; the inputs alone do not say which gives (audit sec.5). Recorded as a consistency check on inputs; per D019 no time and no pitch is moved by it."
+      "notes": "NOT measurable on the available scans (S001 p.110 photos are too dark; zoom at 600 dpi shows no resolvable flywheel edges). Physical lower bound = OD 14.63 in (magneto.A.flywheel.diameter, S311, D023); 2 in added for a chain dog between wheels: 14.63 + 2 = 16.63 in (was 16 + 2 = 18 in before D023). Range 14.63-33.26 in (33.26 = every other dog occupied, 2 x 16.63). This is the single most consequential State B input: it must be fixed from a better scan (HathiTrust copy of S001) or another photo, never from output and chain speed (D004). Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. As tabled, the lower side holds (the longest station time exceeds p/60 min) but the upper side does not: at the pitch of 16.63 in (p/60 min = 16.63 s, p/44 min = 22.68 s) in State B 12 of the 14 station times (st01, st02, st03, st04, st05, st06, st09, st10, st11, st12, st13, st14; largest st11) exceed p/44 min, and in magneto_B_early 9 of the 18 (s01, s02, s03, s04, s05, s06, s12, s13, s14) (recomputed for D023; at the former 18 in pitch: 8 of 14 and 4 of 18). The tabled pitch and the tabled station times therefore do not satisfy the bound together; the inputs alone do not say which gives (audit sec.5). Recorded as a consistency check on inputs; per D019 no time and no pitch is moved by it."
     },
     {
       "id": "magneto.B.station.zone_length",
@@ -283,7 +283,7 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Distance from the start of one State B work zone to the start of the next (D018). No source places the 14 men (S001 pp.114-115 says only that 4 of the 18 were taken out of the line, not which, and not that the line was shortened); the 14 zones are spread evenly over the working length the 18-man line had, so the last man (op29, 'remove to rack') works beside the finished-work racks at the drive end (R004). Derived: (magneto.B.line.length - 2 x magneto.B.line.entry_length - magneto.B.station.zone_length) / (magneto.B.stations.count - 1) = (720 - 72 - 36) / 13 = 47.1 in, taken as 47 in. Zone length stays magneto.B.station.zone_length (36 in), so 11 in of chain lie between zones (less than the 18 in follow tolerance). Zone k (k = 0..13) starts at entry_length + k x 47 in: first zone 36 to 72 in, last zone 647 to 683 in, plus the follow tolerance 701 in of the 720 in line. State B only; magneto_B_early keeps 18 contiguous zones (18 x 36 in already fills the line). Reasoning in docs/research/magneto_B_station_extent.md sec.4; decided on the layout evidence before any run with this placement (D018)."
+      "notes": "Distance from the start of one State B work zone to the start of the next (D018). No source places the 14 men (S001 pp.114-115 says only that 4 of the 18 were taken out of the line, not which, and not that the line was shortened); the 14 zones are spread evenly over the working length the 18-man line had, so the last man (op29, 'remove to rack') works beside the finished-work racks at the drive end (R004). Derived: (magneto.B.line.length - 2 x magneto.B.line.entry_length - magneto.B.station.zone_length) / (magneto.B.stations.count - 1) = (720 - 72 - 36) / 13 = 47.1 in, taken as 47 in. Zone length stays magneto.B.station.zone_length (36 in), so 11 in of chain lie between zones (less than the 16.63 in follow tolerance). Zone k (k = 0..13) starts at entry_length + k x 47 in: first zone 36 to 72 in, last zone 647 to 683 in, plus the follow tolerance 699.6 in of the 720 in line (D023: follow tolerance 16.63 in; the zone pitch itself does not use the flywheel diameter). State B only; magneto_B_early keeps 18 contiguous zones (18 x 36 in already fills the line). Reasoning in docs/research/magneto_B_station_extent.md sec.4; decided on the layout evidence before any run with this placement (D018)."
     },
     {
       "id": "magneto.B.line.length",
@@ -897,7 +897,7 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Modelling choice for slice 1 (sim engineer, Phase 2): no source describes how flywheels reached the head of the magneto line, and no source says the line ever waited for them, so supply is modelled as ample. No output figure of the line was used. 10 flywheels per trip; with magneto.B.flywheel_supply.interval 5 per minute, about twice the most the chain can take: one flywheel per pitch, magneto.B.conveyor.speed / magneto.B.work.pitch = 44 / 18 = 2.44 per minute. So supply cannot bind."
+      "notes": "Modelling choice for slice 1 (sim engineer, Phase 2): no source describes how flywheels reached the head of the magneto line, and no source says the line ever waited for them, so supply is modelled as ample. No output figure of the line was used. 10 flywheels per trip; with magneto.B.flywheel_supply.interval 5 per minute, about twice the most the chain can take: one flywheel per pitch, magneto.B.conveyor.speed / magneto.B.work.pitch = 44 / 16.63 = 2.65 per minute (D023; 2.44 at 18 in). So supply cannot bind."
     },
     {
       "id": "magneto.B.flywheel_supply.interval",
@@ -929,17 +929,17 @@
     },
     {
       "id": "magneto.B.incomplete.follow_tolerance",
-      "value": 18,
+      "value": 16.63,
       "unit": "in",
       "kind": "derived",
-      "source": "S001; S135",
+      "source": "S001; S311",
       "locator": "D007 (c); = magneto.B.work.pitch",
       "quote": "",
       "ocr_verified": false,
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "D007 (c): a man whose work is not finished when the flywheel leaves his zone follows it for up to one pitch; if still unfinished the chain stops until he is done. Derived: = magneto.B.work.pitch (18 in, estimate from the flywheel OD, S135). S001 names no repair man in the 14 and says the chain was 'hurrying the slow men' (p.114), which is why the man follows instead of passing work on."
+      "notes": "D007 (c): a man whose work is not finished when the flywheel leaves his zone follows it for up to one pitch; if still unfinished the chain stops until he is done. Derived: = magneto.B.work.pitch (16.63 in = flywheel OD 14.63 in from S311 + 2 in lug estimate; 18 in before D023). S001 names no repair man in the 14 and says the chain was 'hurrying the slow men' (p.114), which is why the man follows instead of passing work on."
     },
     {
       "id": "magneto.B.line.entry_length",
@@ -967,7 +967,7 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Estimate. S001 gives no chain speed for the 18-man line of about 1 March 1914 (D019 item 1; P1 and P2 of docs/research/magneto_B_input_audit.md). The three trial speeds (60, 18, 44 in/min; S001 p.114, leaf 137; p.140, leaf 163) are undated, and the text order on p.114 with Ford 1922 (S120 ch. V) ties 44 in/min to the 14-man line after the trials (magneto.B.conveyor.speed), not to the start-up. Baseline kept at 44 in/min, the working value since D007 (b), for reasons that use no output of the line: (1) it is the only speed S001 says stayed in use ('yet in use', p.114; 'yet retained', p.140), so it is the one speed certainly run on this line by a crew that had settled into the work; (2) S001 does not say which trial speeds the 18 men worked at, so no candidate is better dated than another, and keeping the State B speed lets the two 1914 scenarios differ in crew, grouping and zones only; (3) S001 calls 60 in/min 'much too fast' (p.114; p.140 'proved much too fast'), so it was not the settled speed of any configuration, although the 18 men may have worked at it for a time. Candidate kept as a sensitivity: 60 in/min (first trial, magneto.B.conveyor.speed_trial1), table sim/params/sensitivity/magneto_B_early_speed60.json, declared in sim/scenarios/magneto_B_early.json as magneto_B_early.speed60 (unscored, reported next to the baseline). Candidate excluded: 18 in/min (second trial, 'much too slow'). From inputs alone: at any pitch of at least 16 in (flywheel OD, magneto.A.flywheel.diameter) the chain would present a flywheel at most once every 16/18 min (53 s), longer than every tabled 18-man station time (magneto.B_early.station.s01-s18.time_s, all under 32 s), so the chain and not the men's work would cap the line at less than 60 % of the rate its slowest tabled station allows, far below the stated crew's work. Under reading R2 of magneto.B.crew.total_at_install (18 men on the old low hand-pushed line) no chain speed applies at all; R2 is recorded but not modelled (D007 b)."
+      "notes": "Estimate. S001 gives no chain speed for the 18-man line of about 1 March 1914 (D019 item 1; P1 and P2 of docs/research/magneto_B_input_audit.md). The three trial speeds (60, 18, 44 in/min; S001 p.114, leaf 137; p.140, leaf 163) are undated, and the text order on p.114 with Ford 1922 (S120 ch. V) ties 44 in/min to the 14-man line after the trials (magneto.B.conveyor.speed), not to the start-up. Baseline kept at 44 in/min, the working value since D007 (b), for reasons that use no output of the line: (1) it is the only speed S001 says stayed in use ('yet in use', p.114; 'yet retained', p.140), so it is the one speed certainly run on this line by a crew that had settled into the work; (2) S001 does not say which trial speeds the 18 men worked at, so no candidate is better dated than another, and keeping the State B speed lets the two 1914 scenarios differ in crew, grouping and zones only; (3) S001 calls 60 in/min 'much too fast' (p.114; p.140 'proved much too fast'), so it was not the settled speed of any configuration, although the 18 men may have worked at it for a time. Candidate kept as a sensitivity: 60 in/min (first trial, magneto.B.conveyor.speed_trial1), table sim/params/sensitivity/magneto_B_early_speed60.json, declared in sim/scenarios/magneto_B_early.json as magneto_B_early.speed60 (unscored, reported next to the baseline). Candidate excluded: 18 in/min (second trial, 'much too slow'). From inputs alone: at any pitch of at least 14.63 in (flywheel OD, magneto.A.flywheel.diameter, S311, D023) the chain would present a flywheel at most once every 14.63/18 min (48.8 s), longer than every tabled 18-man station time (magneto.B_early.station.s01-s18.time_s, all under 32 s), so the chain and not the men's work would cap the line at about 62 % of the rate its slowest tabled station (30.2 s) allows (recomputed for D023; at 16 in: 53 s, under 60 %), far below the stated crew's work. Under reading R2 of magneto.B.crew.total_at_install (18 men on the old low hand-pushed line) no chain speed applies at all; R2 is recorded but not modelled (D007 b)."
     },
     {
       "id": "magneto.B_early.station.workers",
