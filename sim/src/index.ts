@@ -26,3 +26,4 @@ export type {
 export { NOT_IMPLEMENTED_COMMANDS } from "./types";
 export { toSI, unitInfo } from "./load/units";
 export { SLICE2_KINDS } from "./model/slice2";
+export { WARMUP_SHIFTS, warmupMs } from "./protocol";

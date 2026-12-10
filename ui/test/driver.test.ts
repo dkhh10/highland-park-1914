@@ -3,10 +3,10 @@
 
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { createSim, type Command } from "../../sim/src/index";
+import { createSim, warmupMs, WARMUP_SHIFTS, type Command } from "../../sim/src/index";
 import { SimClient } from "../../sim/worker/client";
 import { loopbackWorker } from "../../sim/worker/loopback";
-import { SimDriver, type DriverListener } from "../src/simdriver";
+import { LOG_RETAIN_MS, SimDriver, type DriverListener } from "../src/simdriver";
 import { scenarioInputs } from "../src/data/scenarios";
 import { parseSources } from "../build/sources_plugin";
 import { ParamIndex } from "../src/data/params";
@@ -122,6 +122,74 @@ describe("SimDriver", () => {
     await d.scrubTo(52 * MIN);
     expect((await d.stateHash()).hash).toBe(h);
     expect(d.layout!.geometryVersion).toBe(3);
+  }, 60000);
+});
+
+describe("SimDriver: warm start (D021)", () => {
+  const shift = (id: string) => {
+    const { scenario, params } = scenarioInputs(id);
+    return createSim(scenario, params, { seed: 1 }).shiftMs;
+  };
+  // The viewer's sim keeps LOG_RETAIN_MS of KPI history (part of the state hash): the reference
+  // run does the same; its model state is the scorer's (same scenario, seed and code).
+  const direct = (id: string, until: number, _c: []) => {
+    const { scenario, params } = scenarioInputs(id);
+    const sim = createSim(scenario, params, { seed: 1, logRetainMs: LOG_RETAIN_MS });
+    sim.step(until);
+    return sim.stateHash();
+  };
+
+  for (const id of ["magneto_A", "magneto_B"]) {
+    it(`${id}: opens at the end of the scorer's warm-up with the state of a direct run, and both reset targets work`, async () => {
+      const d = new SimDriver(new SimClient(loopbackWorker()), quiet);
+      await d.load(id, 1, { start: "warm" });
+      const warm = warmupMs(shift(id));
+      expect(warm).toBe(WARMUP_SHIFTS * shift(id));
+      expect(d.now).toBe(warm);
+      expect(d.warmup.mode).toBe("warm");
+      expect(d.warmup.originMs).toBe(warm);
+      expect(d.scrubMin).toBe(warm);
+      const hWarm = (await d.stateHash()).hash;
+      expect(hWarm).toBe(direct(id, warm, []));
+      // The run goes on from there exactly as a direct run does.
+      await d.stepBy(7 * MIN);
+      expect((await d.stateHash()).hash).toBe(direct(id, warm + 7 * MIN, []));
+      await d.reset();
+      expect(d.now).toBe(warm);
+      expect((await d.stateHash()).hash).toBe(hWarm);
+      // Start of shift (empty line), and back.
+      await d.resetTo("cold");
+      expect(d.now).toBe(0);
+      expect(d.warmup.originMs).toBe(0);
+      const fresh = new SimDriver(new SimClient(loopbackWorker()), quiet);
+      await fresh.load(id, 1, { start: "cold" });
+      expect((await d.stateHash()).hash).toBe((await fresh.stateHash()).hash);
+      await d.stepBy(3 * MIN);
+      await fresh.stepBy(3 * MIN);
+      expect((await d.stateHash()).hash).toBe((await fresh.stateHash()).hash);
+      await d.reset();
+      expect(d.now).toBe(0);
+      await d.resetTo("warm");
+      expect(d.now).toBe(warm);
+      expect((await d.stateHash()).hash).toBe(hWarm);
+    }, 120000);
+  }
+
+  it("a URL time before the end of the warm-up opens cold (absolute time keeps its meaning)", async () => {
+    const d = new SimDriver(new SimClient(loopbackWorker()), quiet);
+    await d.load("magneto_B", 1, { start: "warm", untilMs: 1800 * 1000 });
+    expect(d.now).toBe(0);
+    expect(d.warmup.mode).toBe("cold");
+  });
+
+  it("the cold reset target equals a fresh cold load, warm-up computed on demand", async () => {
+    const d = new SimDriver(new SimClient(loopbackWorker()), quiet);
+    await d.load("magneto_B", 1);
+    expect(d.now).toBe(0);
+    await d.resetTo("warm");
+    const warm = warmupMs(shift("magneto_B"));
+    expect(d.now).toBe(warm);
+    expect((await d.stateHash()).hash).toBe(direct("magneto_B", warm, []));
   }, 60000);
 });
 

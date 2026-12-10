@@ -147,6 +147,11 @@ async function main(): Promise<void> {
     onError(where, message) {
       notify(`${where}: ${message}`, "error");
     },
+    onWarmup(doneMs, totalMs) {
+      // D021: the worker runs the warm-up shift from the empty line while the world loads.
+      const f = totalMs > 0 ? doneMs / totalMs : 1;
+      S.load.value = { ...S.load.value, phase: `running the line through the warm-up shift (${Math.round(f * 100)} %)`, progress: 0.5 + 0.4 * f };
+    },
   });
   function onKpis(report: KpiReport | null, window: KpiReport | null): void {
       const k = S.kpi.value;
@@ -184,7 +189,7 @@ async function main(): Promise<void> {
     setPhoto: (on) => world.setPhoto(on),
     setPhotoFlash: (on) => world.setPhotoFlash(on),
     setBackground: (on) => world.setBackgroundVisible(on),
-  });
+  }, { start: url.start, firstUntilMs: url.t !== null && url.t >= 0 ? url.t * 1000 : null });
   ctx.actions = actions;
   world.rig.onTouch = createStickHints();
   world.rig.onPick = (x, y) => {
@@ -200,7 +205,7 @@ async function main(): Promise<void> {
     if (!sel || !layout || !sc) return null;
     return buildInspector({
       selection: sel, layout, view: live.view.value, report: S.kpi.value.report, window: S.kpi.value.window,
-      windowMin: S.kpi.value.windowMin, scenario: sc, params,
+      windowMin: S.kpi.value.windowMin, scenario: sc, params, originMs: S.time.value.start.originMs,
     });
   });
 
@@ -325,7 +330,7 @@ async function main(): Promise<void> {
     const vt = view ? view.t : 0;
     const T = running ? Math.min(Math.max(driver.target, vt), vt + (now - viewWall) * speed) : vt;
     prof.time("rig", () => world.rig.update(dt));
-    world.update({ view, t: T, speed, running, dt, unitOps: driver.unitOps });
+    world.update({ view, t: T, speed, running, dt, unitOps: driver.unitOps, lastEnd: driver.lastEnd });
     world.render();
     prof.time("labels", () => world.updateLabels(window.innerWidth, window.innerHeight));
     const work = performance.now() - now;
@@ -369,7 +374,7 @@ async function main(): Promise<void> {
     if (now - lastUrl > 2000 && S.load.value.phase === "ready") {
       lastUrl = now;
       const sc = S.scenario.value;
-      writeUrl({ state: sc.state, slice: sc.slice, seed: sc.seed, tSec: driver.now / 1000, cam: S.camera.value.mode, tier: S.quality.value.tier, background: S.overlays.value.background });
+      writeUrl({ state: sc.state, slice: sc.slice, seed: sc.seed, tSec: driver.now / 1000, cam: S.camera.value.mode, tier: S.quality.value.tier, background: S.overlays.value.background, start: S.time.value.start.mode });
     }
   });
 
@@ -378,7 +383,8 @@ async function main(): Promise<void> {
   try {
     if (first === scenarioFor(url.slice, url.state)) await actions.setState(url.state);
     else await actions.setScenario(first);
-    if (url.t && url.t > 0) await actions.stepBy(url.t * 1000);
+    // ?t is absolute simulated time from the empty line (the run opened cold when it is earlier than the warm-up's end).
+    if (url.t && url.t > 0 && url.t * 1000 > driver.now) await actions.stepBy(url.t * 1000 - driver.now);
     if (url.matched) actions.setCamera("matched", url.matched);
     if (url.render) {
       document.body.classList.add("render-mode");

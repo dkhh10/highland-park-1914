@@ -3,7 +3,7 @@
 // __hp test hooks all call these same functions.
 
 import type { AddSegmentCommand, Command } from "../../sim/src/index";
-import type { SimDriver } from "./simdriver";
+import type { SimDriver, StartMode } from "./simdriver";
 import { S, notify, type CameraMode, type Heatmap, type SelectionKind, type StateId, type Tier } from "./store";
 import { SLICES, scenarioFor } from "./data/scenarios";
 
@@ -31,6 +31,11 @@ export interface Actions {
   scrubTo(ms: number): Promise<void>;
   stepBy(ms: number): Promise<void>;
   reset(): Promise<void>;
+  /**
+   * D021: make "cold" (the empty line at the start of the first shift) or "warm" (the line after
+   * the warm-up shift) the reset target and the start of later state switches, and reset to it.
+   */
+  resetToStart(mode: StartMode): Promise<void>;
   setCamera(mode: CameraMode, id?: string): void;
   teleport(position: [number, number, number], yaw: number, pitch: number): void;
   select(kind: SelectionKind, id: string): void;
@@ -55,7 +60,15 @@ export interface Actions {
   setTier(t: Tier): void;
 }
 
-export function createActions(driver: SimDriver, world: WorldPort): Actions {
+export function createActions(driver: SimDriver, world: WorldPort, opts: { start?: StartMode; firstUntilMs?: number | null } = {}): Actions {
+  // The start of every load (D021): warm unless the visitor (or ?t0=cold) chose the empty line.
+  let startMode: StartMode = opts.start ?? "warm";
+  // The URL's t applies to the first load only (absolute simulated ms from the empty line).
+  let untilMs: number | null = opts.firstUntilMs ?? null;
+  const publishStart = () => {
+    const w = driver.warmup;
+    S.time.value = { ...S.time.value, start: { mode: w.mode, originMs: w.originMs, warmMs: w.warmMs, warmWallMs: w.wallMs } };
+  };
   const whatIf = async (cmd: Command): Promise<WhatIfResult> => {
     const r = await driver.apply(cmd);
     if (r.ok) {
@@ -71,7 +84,9 @@ export function createActions(driver: SimDriver, world: WorldPort): Actions {
     const sc = S.scenario.value;
     S.load.value = { ...S.load.value, phase: `loading ${id}`, progress: 0.5 };
     S.selection.value = null;
-    await driver.load(id, sc.seed);
+    await driver.load(id, sc.seed, { start: startMode, untilMs });
+    untilMs = null;
+    publishStart();
     S.scenario.value = { ...sc, state, scenarioId: id, scenarioIds: [id] };
     S.whatIf.value = { commands: [], dirty: false, lastError: null };
     S.kpi.value = { ...S.kpi.value, report: null, window: null, history: [] };
@@ -115,6 +130,12 @@ export function createActions(driver: SimDriver, world: WorldPort): Actions {
     },
     reset() {
       return driver.reset();
+    },
+    async resetToStart(mode) {
+      startMode = mode;
+      S.kpi.value = { ...S.kpi.value, report: null, window: null, history: [] };
+      await driver.resetTo(mode);
+      publishStart();
     },
     setCamera(mode, id) {
       world.setCameraMode(mode, id);

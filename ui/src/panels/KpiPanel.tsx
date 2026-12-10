@@ -17,6 +17,7 @@ export function KpiPanel() {
   const live0 = layout ? layout.stations.filter((s) => s.ordinal >= 0).sort((a, b) => a.ordinal - b.ordinal).map((s) => ({ id: s.id, label: String(s.ordinal + 1), active: true })) : [];
   const removed = (src?.stations ?? []).filter((s) => !s.active && !live0.some((x) => x.id === s.id)).map((s) => ({ id: s.id, label: "×", active: false }));
   const order = [...live0, ...removed];
+  const origin = S.time.value.start.originMs;
   const hist = k.history;
   const maxH = Math.max(1, ...hist.map((h) => h.perHour));
   return (
@@ -29,7 +30,7 @@ export function KpiPanel() {
           <tr>
             <th></th>
             <th title={`Rolling window of the last ${k.windowMin} simulated minutes`}>last {k.windowMin} min</th>
-            <th title="Window from t = 0 to now; on long runs the sim keeps the last 3 h of KPI history (logRetainMs), and the column covers that">{longWindowLabel(r)}</th>
+            <th title={`Window from ${origin > 0 ? "the end of the warm-up shift (excluded, as in the scorer; D006, D021)" : "t = 0"} to now; on long runs the sim keeps the last 3 h of KPI history (logRetainMs), and the column covers that`}>{longWindowLabel(r, origin)}</th>
           </tr>
         </thead>
         <tbody>
@@ -89,7 +90,7 @@ export function KpiPanel() {
         <details class="stocks" data-testid="kpi-stocks">
           <summary>
             <span class="def" tabIndex={0}>
-              Line-side stocks ({src!.stocks.length}, {w ? `last ${k.windowMin} min` : "since start"})
+              Line-side stocks ({src!.stocks.length}, {w ? `last ${k.windowMin} min` : longWindowLabel(r, origin)})
               <span class="tip" role="tooltip">Every parts buffer from the sim (KpiReport.stocks): level now / capacity, mean level, share of the time empty, and worker-minutes waiting for it. Click a row to inspect the buffer.</span>
             </span>
           </summary>
@@ -126,7 +127,7 @@ export function KpiPanel() {
       )}
       <h3>
         <span class="def" tabIndex={0}>
-          Per station: {metric} ({w ? `last ${k.windowMin} min` : "since start"})
+          Per station: {metric} ({w ? `last ${k.windowMin} min` : longWindowLabel(r, origin)})
           <span class="tip" role="tooltip">{UTILISATION_DEF}</span>
         </span>
       </h3>

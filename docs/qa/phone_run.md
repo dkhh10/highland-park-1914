@@ -29,9 +29,17 @@ The following query parameters are optional:
 - `&perfSeconds=60`: length of the measured tour, from 5 to 300 s. The default is 60.
 - `&tier=low`: forces a tier. Without it, a phone gets `low` (coarse pointer or small screen, `world/src/renderer.ts`).
 - `&state=A`: the September 1913 state. The default is B, April 1914.
+- `&t0=cold`: start from the empty line at t = 0 instead of after the warm-up shift (see below).
 
 ## What the run does
 
+0. Since D021 (2026-12-10) the page opens on the running line: while the plant loads, the simulation worker runs the
+   warm-up shift from the empty line (the same shift the scorer discards; 8 h of simulated work for State B, 9 h for A), and
+   the tour starts from there. This was chosen for the phone run too, because it is what a visitor sees and it draws a full
+   line (more men working, more units on the line) instead of the nearly empty line of t = 0. The warm-up runs in the worker,
+   in parallel with the asset loading; on the Mac it took about 0.1 s (B) and 0.3 to 0.9 s (A) headless. Its cost is part
+   of `ready`. `&t0=cold` restores the old start (the empty line at t = 0) if a comparison with earlier phone records is
+   wanted; such a run is a different scene and must be labelled so.
 1. It loads the plant. The site's own `?perf=1` mode then waits until the streaming load stage is `complete`: bodies,
    lightmaps, dressing and the load-time warm-up. It waits at most 120 s.
 2. It switches to the camera tour at 60x with the simulation running and waits 2 s.

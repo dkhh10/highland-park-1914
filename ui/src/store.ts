@@ -14,6 +14,18 @@ export type SelectionKind = "station" | "worker" | "unit" | "transport" | "buffe
 /** A what-if command with the simulated time it was applied at (needed for deterministic replay). */
 export type TimedCommand = Command & { atMs: number };
 
+/**
+ * How the run opened (D021). mode "warm": after the warm-up shift; originMs is its end, where
+ * KPIs "since start" begin (the warm-up is excluded, as in the scorer). "cold": the empty line
+ * at t = 0. warmMs: the scenario's warm-up length; warmWallMs: wall ms it took in the worker.
+ */
+export interface StartInfo {
+  mode: "warm" | "cold";
+  originMs: number;
+  warmMs: number;
+  warmWallMs: number | null;
+}
+
 export interface KpiSample {
   t: number;
   perHour: number;
@@ -24,7 +36,8 @@ export interface KpiSample {
 
 export interface UiState {
   scenario: { state: StateId; slice: string; scenarioIds: string[]; seed: number; scenarioId: string };
-  time: { simMs: number; running: boolean; speed: number; clock: string; scrub: { minMs: number; maxMs: number } };
+  /** start: how the run opened (D021), see StartInfo. */
+  time: { simMs: number; running: boolean; speed: number; clock: string; scrub: { minMs: number; maxMs: number }; start: StartInfo };
   camera: { mode: CameraMode; matchedId?: string; position: [number, number, number]; yaw: number; pitch: number };
   /** "background": an item of the background layer (D014, not simulated). */
   selection: null | { kind: SelectionKind; id: string };
@@ -39,7 +52,7 @@ export interface UiState {
 
 export const S = {
   scenario: signal<UiState["scenario"]>({ state: "B", slice: "magneto", scenarioIds: [], seed: 1, scenarioId: "" }),
-  time: signal<UiState["time"]>({ simMs: 0, running: false, speed: 1, clock: "", scrub: { minMs: 0, maxMs: 0 } }),
+  time: signal<UiState["time"]>({ simMs: 0, running: false, speed: 1, clock: "", scrub: { minMs: 0, maxMs: 0 }, start: { mode: "warm", originMs: 0, warmMs: 0, warmWallMs: null } }),
   camera: signal<UiState["camera"]>({ mode: "fly", position: [0, 6, 14], yaw: 0, pitch: -0.35 }),
   selection: signal<UiState["selection"]>(null),
   whatIf: signal<UiState["whatIf"]>({ commands: [], dirty: false, lastError: null }),

@@ -27,7 +27,10 @@ export interface RunResult {
   kpis: KpiReport; // measured shift
 }
 
-export const WARMUP_SHIFTS = 1;
+// The warm-up length lives in sim/src/protocol.ts so the viewer's warm start (D021) reads the
+// same parameter without importing the scorer.
+export { WARMUP_SHIFTS } from "../../sim/src/protocol";
+import { WARMUP_SHIFTS } from "../../sim/src/protocol";
 
 /** Warm-up shift, then one measured shift. Commands are applied at t = 0. */
 export function runShift(model: Model, seed: number, commands: Command[] = []): RunResult {
