@@ -1,5 +1,5 @@
 /**
- * Packs the raw worker glbs (assets/char/src/char.worker.<body>[.far].glb, written by
+ * Packs the raw worker glbs (build/assets/char/char.worker.<body>[.far].glb, build_paths.ts rawGlb; written by
  * world/blender/build_workers.py) into the shipped assets/char/<id>.glb with Meshopt
  * (EXT_meshopt_compression) and partial quantisation (KHR_mesh_quantization), and updates
  * `bytes`, `bytesRaw` and `compression` of those entries in assets/manifest.json.
@@ -11,7 +11,8 @@
  *  - TEXCOORD_1 is not quantised: x is the vertex index the VAT rows are addressed by and y the
  *    piece id; both are exact integers.
  *  - Animations are resampled (redundant keys dropped, tolerance 1e-4) before compression.
- * NORMAL (10 bit), TEXCOORD_0 (12 bit: region index and AO) and WEIGHTS_0 (8 bit) are quantised.
+ * NORMAL (10 bit), TEXCOORD_0 (12 bit: region index and AO), TEXCOORD_2 (12 bit: the shared atlas,
+ * 4 steps per texel at 1024) and WEIGHTS_0 (8 bit) are quantised.
  *
  * Run after the Blender build: npx tsx world/tools/pack_char.ts
  */
@@ -22,6 +23,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { dedup, prune, quantize, resample } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
+import { rawGlb } from './build_paths';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const COMPRESSION =
@@ -30,7 +32,7 @@ const COMPRESSION =
   'via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)';
 
 const QUANT = {
-  pattern: /^(NORMAL|TEXCOORD_0|WEIGHTS_0)$/,
+  pattern: /^(NORMAL|TEXCOORD_0|TEXCOORD_2|WEIGHTS_0)$/,
   quantizeNormal: 10,
   quantizeTexcoord: 12,
   quantizeWeight: 8,
@@ -58,7 +60,7 @@ async function main() {
   let n = 0;
   for (const e of man.assets) {
     if (!e.id.startsWith('char.worker.')) continue;
-    const src = join(root, 'assets', 'char', 'src', `${e.id}.glb`);
+    const src = rawGlb(root, e.id);
     if (!existsSync(src)) throw new Error(`missing ${src}: run world/blender/build_workers.py first`);
     const doc = await io.read(src);
     await doc.transform(
