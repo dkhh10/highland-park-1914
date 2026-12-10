@@ -1,0 +1,34 @@
+#!/bin/sh
+# Lighting bake, pass 4: one Blender process per bake part, run one after the other (memory: the
+# pass-3 single-process bake peaked at 15.1 GB against the 8 GB instruction, D017 item 4). Each
+# part holds only its own targets as real per-instance geometry; everything else is linked
+# (shared mesh data). Peak memory per process is recorded by /usr/bin/time -l in
+# build/light/time_<part>.txt and copied into shop_se.lightmap.json (peakMemory_GB) by
+# light_finalize.py. Run from the repository root:
+#
+#     sh world/blender/bake_all.sh [part ...]        (default: every part)
+#
+# Machine limit: at most two Cycles bakes project-wide; this script runs one at a time.
+set -e
+# Cycles (Metal) grows its pool of integrator states to fill the free unified memory: 5.3 GB of
+# path states on this 24 GB Mac, a process footprint of 8.6-10.3 GB per part even with the split.
+# Capped at 2M states the shell part's footprint is 2.7 GB at the same speed (measured 2026-12-10).
+export CYCLES_CONCURRENT_STATES_MAX=2097152
+PARTS="${*:-floor shell inst bg probes lineao}"
+mkdir -p build/light
+npx tsx world/tools/expand_instances.ts
+for p in $PARTS; do
+  echo "=== bake part $p"
+  /usr/bin/time -l blender -b --factory-startup --python-exit-code 1 -P world/blender/light_pass.py -- --bake-part "$p" \
+    > "build/light/log_$p.txt" 2> "build/light/time_$p.txt" || { tail -30 "build/light/log_$p.txt"; tail -30 "build/light/time_$p.txt"; exit 1; }
+  grep -E "maximum resident set size|peak memory footprint" "build/light/time_$p.txt"
+  grep -E "bake part .* done" "build/light/log_$p.txt" || true
+done
+BPY=$(ls -d /Applications/Blender.app/Contents/Resources/*/python/bin/python3* 2>/dev/null | head -1)
+"${BPY:-python3}" world/blender/light_finalize.py
+# The environment builder's expand_instances.ts and build_env.py (run inside every part) write
+# their intermediates under assets/env/src (git-ignored: instance lists, raw .glb exports,
+# tris.json, uv2_report.json); the leakage scan reads git-ignored files under assets/ (D017
+# item 5), so they are removed once the bake has used them (both regenerate them on the next
+# run; change request to the environment builder: write them to build/).
+rm -rf assets/env/src

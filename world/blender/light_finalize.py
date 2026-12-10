@@ -1,11 +1,15 @@
 """
-Finalise a bake for the runtime's bake check (world/src/lit/bakeCheck.ts), after
-world/blender/light_pass.py --bake. No Blender needed (numpy + Pillow; Blender's bundled Python
-has both):
+Finalise a bake for the runtime's bake check (world/src/lit/bakeCheck.ts), after the bake parts of
+world/blender/light_pass.py --bake-part <part> (pass 4: one Blender process per part, each writing
+a fragment build/light/part_<part>.json). No Blender needed (numpy + Pillow; Blender's bundled
+Python has both):
 
-    <blender python> world/blender/light_finalize.py
+    <blender python> world/blender/light_finalize.py [--run <id>] [--keep-old]
 
-Writes into assets/light/shop_se.lightmap.json:
+Merges the fragments into assets/light/shop_se.lightmap.json (every part must be present unless
+--keep-old, which keeps the previous file's entries for parts not re-baked), re-encodes the floor
+mask LOSSLESSLY from build/light/shop_se.floor_mask.png (pass 4: the lossy webp leaked chroma
+between its channels), and writes into assets/light/shop_se.lightmap.json:
   bakeId          the lighting condition baked (world/lighting/shop_se.json bakes[].id)
   bakeRun         which bake run made the files (date, pass)
   assets          {asset id: {sha256}} of every .glb the bake addresses (the instanced assets and
@@ -30,7 +34,9 @@ from PIL import Image
 ROOT = os.getcwd()
 META = os.path.join(ROOT, "assets/light/shop_se.lightmap.json")
 PROBES = os.path.join(ROOT, "assets/light/shop_se.probes.json")
-RUN = sys.argv[sys.argv.index("--run") + 1] if "--run" in sys.argv else "pass3-2026-12-10"
+RUN = sys.argv[sys.argv.index("--run") + 1] if "--run" in sys.argv else "pass4-2026-12-10"
+BUILD = os.path.join(ROOT, "build/light")
+PARTS = ("floor", "shell", "inst", "bg", "probes", "lineao")
 
 
 def sha(path):
@@ -48,7 +54,61 @@ def half(src, dst):
     return os.path.getsize(dst)
 
 
+def merge():
+    """Assemble shop_se.lightmap.json from the per-part fragments of the bake."""
+    lighting = json.load(open(os.path.join(ROOT, "world/lighting/shop_se.json")))
+    old = json.load(open(META)) if os.path.exists(META) else {}
+    bs = lighting["bakeSettings"]
+    m = {"schema": "lightmap/0.1", "bake": lighting["bakes"][0],
+         "generator": "world/blender/light_pass.py --bake-part <part> (one Blender process per part, world/blender/bake_all.sh) + world/blender/light_finalize.py",
+         "encoding": {"rgb": "stored = (L / range)^(1/2.2); L = outgoing radiance of a white Lambertian surface (E/pi) relative to overcast zenith radiance 1.0",
+                      "alpha": "baked ambient occlusion, distance %.1f m (1 = open); the same distance drives the grime AO of the Blender reference (pass 4)" % bs["aoDistance_m"],
+                      "three": "material.lightMap = texture (colorSpace NoColorSpace, flipY false for atlases); decode in the shader: L = pow(texel.rgb, 2.2) * range"},
+         "atlases": {}, "instances": {}, "timings_s": {}, "peakMemory_GB": {}}
+    for part in PARTS:
+        f = os.path.join(BUILD, f"part_{part}.json")
+        if not os.path.exists(f):
+            assert "--keep-old" in sys.argv, f"missing bake fragment {f}"
+            print("keeping the previous entries for", part)
+            continue
+        fr = json.load(open(f))
+        for k, v in fr.items():
+            if k in ("atlases", "timings_s", "instances"):
+                m[k].update(v)
+            else:
+                m[k] = v
+        mem = os.path.join(BUILD, f"time_{part}.txt")
+        if os.path.exists(mem):
+            for line in open(mem):
+                if "maximum resident set size" in line:
+                    m["peakMemory_GB"][part] = round(int(line.split()[0]) / 1e9, 2)
+                if "peak memory footprint" in line:
+                    m["peakMemory_GB"][part + ".footprint"] = round(int(line.split()[0]) / 1e9, 2)
+    if "--keep-old" in sys.argv:
+        for k in ("floorMask", "probes", "keyLight", "lineAO", "background", "instanceOrder"):
+            if k not in m and k in old:
+                m[k] = old[k]
+        for k in ("atlases", "instances"):
+            for kk, v in old.get(k, {}).items():
+                m[k].setdefault(kk, v)
+    # floor mask: lossless, exact (R oil, G wear, B 0)
+    src = os.path.join(BUILD, "shop_se.floor_mask.png")
+    if os.path.exists(src):
+        im = Image.open(src).convert("RGB")
+        a = np.asarray(im).copy()
+        a[..., 2] = 0
+        dst = os.path.join(ROOT, "assets/light/shop_se.floor_mask.webp")
+        Image.fromarray(a).save(dst, "WEBP", lossless=True, exact=True, quality=100, method=6)
+        back = np.asarray(Image.open(dst).convert("RGB"))
+        assert (back == a).all(), "floor mask webp is not lossless"
+        m.setdefault("floorMask", {})["encoding"] = "lossless webp (pass 4): R oil/dirt, G worn paths, B 0 exactly"
+        m["floorMask"]["bytes"] = os.path.getsize(dst)
+    json.dump(m, open(META, "w"), separators=(",", ":"))
+
+
 def main():
+    if os.path.isdir(BUILD) and any(f.startswith("part_") for f in os.listdir(BUILD)):
+        merge()
     m = json.load(open(META))
     lighting = json.load(open(os.path.join(ROOT, "world/lighting/shop_se.json")))
     m["bakeId"] = m["bake"]["id"]
