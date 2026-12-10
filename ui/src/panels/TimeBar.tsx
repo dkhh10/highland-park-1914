@@ -63,7 +63,31 @@ export function TimeBar({ compact = false }: { compact?: boolean }) {
       </span>
       {!compact && <TimeRange />}
       {!compact && <ResetButton />}
+      {!compact && <StartOfShiftButton />}
     </footer>
+  );
+}
+
+/**
+ * D021: the viewer opens on the line as it stands after the warm-up shift; this control makes
+ * the empty line at the start of the first shift the reset target instead (and back).
+ */
+export function StartOfShiftButton() {
+  const loading = S.load.value.phase !== "ready";
+  const st = S.time.value.start;
+  const cold = st.mode === "cold";
+  const explain = cold
+    ? `Now from the empty line (t = 0, start of shift 1). "Running line" returns to the line after the warm-up shift (${fmtT(st.warmMs)} of simulated work, KPIs counted after it, as in the scorer).`
+    : `The view opened after one warm-up shift (${fmtT(st.warmMs)} of simulated work from an empty line, same seed); KPIs count from its end. "Start of shift" shows the line filling up from empty instead.`;
+  return (
+    <span class="start-of-shift">
+      <button data-testid="time-reset-empty" disabled={loading} onClick={() => void ctx.actions.resetToStart(cold ? "warm" : "cold")} title={explain}>
+        {cold ? "Running line (after warm-up)" : "Start of shift (empty line)"}
+      </button>
+      <span class="muted start-note" data-testid="time-start-note">
+        {cold ? "from the empty line" : "opened after a warm-up shift"}
+      </span>
+    </span>
   );
 }
 
@@ -79,7 +103,7 @@ function StepButton() {
 function ResetButton() {
   const loading = S.load.value.phase !== "ready";
   return (
-    <button data-testid="time-reset" disabled={loading} onClick={() => void ctx.actions.reset()} title="Restore the initial state (what-if changes stay recorded and replay at their times)">
+    <button data-testid="time-reset" disabled={loading} onClick={() => void ctx.actions.reset()} title="Restore the start of this run: the line after the warm-up shift, or the empty line if you chose the start of shift (what-if changes stay recorded and replay at their times)">
       ⟲ reset
     </button>
   );
@@ -101,6 +125,9 @@ export function TimeExtras() {
       <div class="row">
         <StepButton />
         <ResetButton />
+      </div>
+      <div class="row">
+        <StartOfShiftButton />
       </div>
       <TimeRange />
     </div>

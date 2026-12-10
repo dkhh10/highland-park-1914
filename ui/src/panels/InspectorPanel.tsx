@@ -45,6 +45,26 @@ export function InspectorPanel() {
       </button>
       <h2>{m.title}</h2>
       <div class="muted">{m.subtitle}</div>
+      {m.why && (
+        <div class="why" data-testid="inspector-why" data-state={m.why.state}>
+          <div class="why-head">{m.why.headline}</div>
+          <div class="why-cause" data-testid="inspector-why-cause">{m.why.cause}</div>
+          {m.why.balance && <div class="why-balance muted">{m.why.balance}</div>}
+          {m.why.shares.length > 0 && (
+            <table class="live why-shares" data-testid="inspector-why-shares">
+              <caption class="muted">{m.why.sharesLabel}</caption>
+              <tbody>
+                {m.why.shares.map((s) => (
+                  <tr data-testid={`inspector-why-${s.key}`}>
+                    <th>{s.label}</th>
+                    <td>{s.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
       {m.operations.length > 0 && <h3>Operation{m.operations.length > 1 ? "s" : ""}</h3>}
       {m.operations.map((o) => (
         <div class="op" data-testid="inspector-op" data-op={o.id}>

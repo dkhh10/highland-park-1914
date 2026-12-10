@@ -8,6 +8,10 @@
 // result carrying the run id it generated; allPass and passed here are informative, the scorer
 // recomputes every capability from its checks.)
 // Exit code 0 when every capability passes, 1 otherwise.
+//
+// The page is opened with ?t0=cold (D021): the viewer opens after the warm-up shift by default;
+// this script's times (WHATIF.t0Ms, "time restarts at 0", "reset returns to t = 0") are
+// absolute simulated times from the empty line, so it asks for the empty-line start explicitly.
 
 // Browser globals inside page.evaluate callbacks (this file is type-checked without the DOM library).
 declare const window: any;
@@ -216,7 +220,7 @@ let healthBeforeReload: { consoleErrors: string[]; longFrames: number; longFrame
 let maxFrameBeforeReload = 0;
 
 try {
-  await page.goto(`${served.url}?state=B&slice=magneto&seed=1`);
+  await page.goto(`${served.url}?state=B&slice=magneto&seed=1&t0=cold`);
   await idle(page);
   backend = await hp(page, (h) => h.getState().quality.renderer);
   const B = "magneto_B";
@@ -584,7 +588,7 @@ try {
     check(c, "reset returns to t = 0", (await hp(page, (h) => h.simNow())) === 0, "t = 0");
     healthBeforeReload = await hp(page, (h) => h.health());
     maxFrameBeforeReload = Math.max(0, ...((await hp(page, (h) => h.frameTimes())) as number[]));
-    await page.goto(`${served.url}?state=B&slice=magneto&seed=1`);
+    await page.goto(`${served.url}?state=B&slice=magneto&seed=1&t0=cold`);
     await idle(page);
     const hFresh = await hp(page, (h) => h.stateHash());
     check(c, "reset state equals a fresh load", h0 === hFresh, `${h0} / ${hFresh}`);

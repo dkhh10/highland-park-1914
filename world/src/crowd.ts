@@ -62,8 +62,8 @@ export interface CrowdWorker {
   flow: [number, number];
   /**
    * Background layer man (D014, not simulated): body given by the placement (not the id hash),
-   * one looping idle-safe clip on the decorative clock with a phase offset. Always drawn in the
-   * far (instanced) crowd and counted there; never a near rig, never a proxy.
+   * one looping idle-safe clip on the decorative clock with a phase offset. Near the camera he
+   * takes a near rig under the same distance rule as the simulated men (D021); never a proxy.
    */
   fixed?: { clip: string; phaseS: number; body: string };
   /**
@@ -362,8 +362,9 @@ export interface CrowdStats {
   bodiesFailed: string[];
   clips: Record<string, number>;
   clamped: number;
-  /** Background-layer men drawn this frame (in `far`) and those waiting for their body. */
+  /** Background-layer men drawn this frame (near or far; backgroundNear of them as near rigs) and those waiting for their body. */
   background: number;
+  backgroundNear: number;
   backgroundPending: number;
   /** Men playing a suffixed posture-variant clip this frame, by suffix (the unsuffixed clip is the body's own variant). */
   variants: Record<string, number>;
@@ -385,14 +386,29 @@ export class Crowd {
   private toolErrors: string[] = [];
   /** Workers drawn as proxies this frame (their body is not loaded yet, or failed). */
   proxyIds: string[] = [];
-  stats: CrowdStats = { nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundPending: 0, variants: {}, gaps: [], loadLog: [] };
+  stats: CrowdStats = { nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], loadLog: [] };
   maxNear = 24;
   nearDistM = 12;
   /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
   farTools = true;
   castShadowNear = true;
-  /** Resolves "unit" props and stage ids (set by world.ts); null = not drawn. */
+  /** Resolves tool and part props (set by world.ts); null = not drawn. "unit" goes through `carry`. */
   propAssetFor: (prop: string, clip: string) => string | null = (p) => (p === "unit" || p === "part" ? null : p);
+  /**
+   * Carried units this frame (D021, world.ts updateCarry): worker id -> stage asset in his hands.
+   * Drawn on every tier (also where farTools is off), because the unit is not drawn anywhere else
+   * meanwhile.
+   */
+  readonly carry = new Map<string, string>();
+  /** Starts loading a carried unit's asset (instanced set and near templates), ahead of the pick. */
+  prepareCarry(assetId: string): void {
+    this.toolSet(assetId);
+  }
+  /** True once the carried unit's asset can be drawn in a hand (else world.ts keeps it on the line). */
+  carryReady(assetId: string): boolean {
+    const t = this.tools[assetId];
+    return !!t && !!t.asset && t.far.length > 0;
+  }
   private readonly mtmp = new THREE.Matrix4();
   private readonly mtmp2 = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
@@ -748,7 +764,7 @@ export class Crowd {
    */
   update(list: CrowdWorker[], T: number, mode: "clip" | "pooled" | "pose", wallS: number, camera: THREE.Camera): void {
     const nearTris: number[] = [];
-    const st: CrowdStats = { ...this.stats, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundPending: 0, variants: {}, gaps: [], bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
+    const st: CrowdStats = { ...this.stats, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
     this.proxyIds = [];
     this.newNearThisFrame = 0;
     for (const b of Object.values(this.bodies)) {
@@ -791,9 +807,19 @@ export class Crowd {
       const row = this.rowFor(x.w.id);
       this.q.setFromAxisAngle(this.axisY, x.yaw);
       this.mtmp.compose(this.v.set(x.pos[0], x.pos[1], x.pos[2]), this.q, this.s.set(mirror ? -1 : 1, 1, 1));
-      const propAsset = choice.prop && choice.propShown ? this.propAssetFor(choice.prop, choice.clip) : null;
+      // A carried unit (D021, carry.ts): the stage asset world.ts put in `carry` for this man, only
+      // while the clip holds it; any other prop through propAssetFor.
+      const isCarry = choice.prop === "unit";
+      const propAsset = !choice.propShown || !choice.prop ? null : isCarry ? this.carry.get(x.w.id) ?? null : this.propAssetFor(choice.prop, choice.clip);
       // Near man: from the pool, or a new clone within this frame's allowance (else far this frame).
-      if (!x.fixed && nNear < this.maxNear && d <= this.nearDistM && (this.newNearThisFrame < this.maxNewNearPerFrame || body.nearPool.some((n) => !n.inUse && n.mirrored === mirror))) {
+      // D021 / men audit finding 3: background men take the near rig under the same rule as the
+      // simulated men (nearest first, within nearDistM, at most maxNear in all), so a man 1 m from
+      // the camera is never the low-poly far mesh.
+      if (nNear < this.maxNear && d <= this.nearDistM && (this.newNearThisFrame < this.maxNewNearPerFrame || body.nearPool.some((n) => !n.inUse && n.mirrored === mirror))) {
+        if (x.fixed) {
+          st.background++;
+          st.backgroundNear++;
+        }
         nNear++;
         const man = this.nearMan(body, mirror);
         man.inUse = true;
@@ -835,7 +861,7 @@ export class Crowd {
       set.anim.setXYZW(i, r.a, r.b, r.bl, row);
       st.far++;
       if (x.fixed) st.background++;
-      if (propAsset && this.farTools) {
+      if (propAsset && (this.farTools || isCarry)) {
         const t = this.toolSet(propAsset);
         if (t.far.length && t.count < 64) {
           this.propMatrix(body, r.a, r.b, r.bl, this.mtmp2).premultiply(this.mtmp);

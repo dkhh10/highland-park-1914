@@ -9,10 +9,30 @@
 // atMs >= t at their times reproduces the first pass exactly (tested by check:ui through
 // __hp.stateHash()).
 
-import type { Command, KpiReport, Layout, SimEvent, Snapshot, ViewState } from "../../sim/src/index";
+import { warmupMs, type Command, type KpiReport, type Layout, type SimEvent, type Snapshot, type ViewState } from "../../sim/src/index";
 import type { SimClient } from "../../sim/worker/client";
 import type { TimedCommand } from "./store";
 import { scenarioInputs } from "./data/scenarios";
+
+/**
+ * Where a run opens (D021). "warm": the line as it stands after the scorer's warm-up shift
+ * (sim/src/protocol.ts warmupMs; the same simulation and seed run from the empty line, in the
+ * worker, before the first view); "cold": the empty line at t = 0 (start of the first shift).
+ */
+export type StartMode = "warm" | "cold";
+
+/** Simulated ms per warm-up request: the warm-up is cut in pieces only to report progress (the sim's result does not depend on how step() calls are cut). */
+export const WARMUP_CHUNK_MS = 60 * 60 * 1000;
+
+export interface WarmupInfo {
+  mode: StartMode;
+  /** Simulated ms the run opened at (0 for cold). */
+  originMs: number;
+  /** Warm-up length of this scenario (warmupMs(shiftMs)), whether or not it was run. */
+  warmMs: number;
+  /** Wall-clock ms the warm-up took in the worker (null when the run opened cold). */
+  wallMs: number | null;
+}
 
 export const SNAPSHOT_EVERY_MS = 5 * 60 * 1000;
 export const SNAPSHOT_RANGE_MS = 2 * 60 * 60 * 1000;
@@ -30,6 +50,14 @@ export const LOG_RETAIN_MS = 3 * 60 * 60 * 1000;
 interface Stats {
   /** Completed operation ids per unit in process, in order (drives the unit's visual stage). */
   unitOps: Record<number, string[]>;
+  /** Per station: the last op.end event (time and unit), so the world can blend a man's step back to the next unit (D021). */
+  lastEnd: Record<string, LastEnd>;
+}
+
+/** The last op.end of a station: simulated ms and the unit it ended on. */
+export interface LastEnd {
+  t: number;
+  unit: number;
 }
 
 /** A segment.state event (sim_api v0.4 §4) as the driver forwards it. */
@@ -59,10 +87,12 @@ export interface DriverListener {
   onSegment?(e: SegmentNotice): void;
   onCommands(commands: TimedCommand[]): void;
   onError(where: string, message: string): void;
+  /** Warm-up progress while a run opens warm (doneMs of totalMs simulated), and once more when it is done. */
+  onWarmup?(doneMs: number, totalMs: number): void;
 }
 
 const cloneStats = (s: Stats): Stats => JSON.parse(JSON.stringify(s)) as Stats;
-const emptyStats = (): Stats => ({ unitOps: {} });
+const emptyStats = (): Stats => ({ unitOps: {}, lastEnd: {} });
 
 export class SimDriver {
   layout: Layout | null = null;
@@ -76,7 +106,13 @@ export class SimDriver {
   windowMin = 10;
   commands: TimedCommand[] = [];
   private nextCmd = 0;
+  /** The reset target of the current start mode (warm or cold). */
   private initial: Snap | null = null;
+  /** The empty line at t = 0 and (once run) the line after the warm-up: the two reset targets. */
+  private coldInitial: Snap | null = null;
+  private warmInitial: Snap | null = null;
+  /** How the run opened, where KPIs "since start" begin, and what the warm-up cost (D021). */
+  warmup: WarmupInfo = { mode: "cold", originMs: 0, warmMs: 0, wallMs: null };
   private snaps: Snap[] = [];
   private stats: Stats = emptyStats();
   private q: Promise<unknown> = Promise.resolve();
@@ -116,7 +152,13 @@ export class SimDriver {
 
   // ------------------------------------------------------------------ loading
 
-  load(scenarioId: string, seed: number): Promise<void> {
+  /**
+   * Loads a scenario. start "warm" (D021) runs the warm-up shift from the empty line before the
+   * first view; "cold" opens on the empty line at t = 0. With `untilMs` (a URL time, absolute
+   * simulated ms) earlier than the end of the warm-up the run opens cold, so that time keeps
+   * meaning what it always meant (renders at t = 1800 s see the same state as before D021).
+   */
+  load(scenarioId: string, seed: number, opts: { start?: StartMode; untilMs?: number | null } = {}): Promise<void> {
     return this.enqueue(async () => {
       const { scenario, params } = scenarioInputs(scenarioId);
       const r = await this.client.load(scenario, params, seed, { logRetainMs: LOG_RETAIN_MS, events: { enabled: true, types: ["op.end", "unit.completed", "command.applied", "segment.state"] } });
@@ -130,14 +172,40 @@ export class SimDriver {
       this.nextCmd = 0;
       this.stats = emptyStats();
       const snap = await this.client.snapshot();
-      this.initial = { t: r.now, snap, stats: emptyStats() };
-      this.snaps = [this.initial];
+      this.coldInitial = { t: r.now, snap, stats: emptyStats() };
+      this.warmInitial = null;
+      const warmMs = warmupMs(r.shiftMs);
+      const untilMs = opts.untilMs ?? null;
+      const mode: StartMode = (opts.start ?? "cold") === "warm" && !(untilMs !== null && untilMs < warmMs) ? "warm" : "cold";
+      this.warmup = { mode: "cold", originMs: 0, warmMs, wallMs: null };
+      // The world starts building (assets) while the worker runs the warm-up.
       this.L.onLoaded(r.layout, scenarioId);
       this.L.onCommands(this.commands);
+      if (mode === "warm") await this.runWarmup(warmMs);
+      else this.initial = this.coldInitial;
+      this.snaps = [this.initial!];
       await this.refreshView();
       this.kpiDirty = true;
       this.publishTime();
     });
+  }
+
+  /** From the empty line at t = 0 to the end of the warm-up, then the warm reset target. Inside the queue. */
+  private async runWarmup(warmMs: number): Promise<void> {
+    const w0 = performance.now();
+    this.L.onWarmup?.(0, warmMs);
+    for (let t = this.now; t < warmMs; ) {
+      t = Math.min(warmMs, t + WARMUP_CHUNK_MS);
+      await this.client.step(t);
+      this.now = t;
+      this.L.onWarmup?.(t, warmMs);
+    }
+    this.target = this.now;
+    this.furthest = this.now;
+    const snap = await this.client.snapshot();
+    this.warmInitial = { t: this.now, snap, stats: cloneStats(this.stats) };
+    this.initial = this.warmInitial;
+    this.warmup = { mode: "warm", originMs: warmMs, warmMs, wallMs: Math.round(performance.now() - w0) };
   }
 
   // ------------------------------------------------------------------ time
@@ -225,14 +293,16 @@ export class SimDriver {
 
   private async refreshKpis(): Promise<void> {
     this.kpiDirty = false;
-    if (this.now === 0) {
+    const origin = this.warmup.originMs;
+    if (this.now <= origin) {
       this.L.onKpis(null, null);
       return;
     }
-    // "Since start" while the retained KPI history reaches t = 0, the last LOG_RETAIN_MS after that.
-    const from = Math.max(0, this.now - LOG_RETAIN_MS);
+    // "Since start" (from the run's origin: t = 0, or the end of the warm-up, which is excluded as
+    // in the scorer) while the retained KPI history reaches it, the last LOG_RETAIN_MS after that.
+    const from = Math.max(origin, this.now - LOG_RETAIN_MS);
     const report = await this.client.kpis(from > 0 ? { fromMs: from, toMs: this.now } : undefined);
-    const window: KpiReport = await this.client.kpis({ fromMs: Math.max(0, this.now - this.windowMin * 60000), toMs: this.now });
+    const window: KpiReport = await this.client.kpis({ fromMs: Math.max(origin, this.now - this.windowMin * 60000), toMs: this.now });
     this.L.onKpis(report, window);
   }
 
@@ -272,16 +342,48 @@ export class SimDriver {
 
   /** Restores the initial snapshot and replays nothing; recorded commands are re-applied at their times as the run passes them again. */
   reset(): Promise<void> {
+    return this.enqueue(() => this.resetInQueue());
+  }
+
+  /**
+   * Changes the reset target and resets to it (D021): "cold" is the start of the first shift
+   * with an empty line, "warm" the line after the warm-up shift (run now from the empty line if
+   * this scenario has not run it yet). KPIs "since start" then begin at the new origin.
+   */
+  resetTo(mode: StartMode): Promise<void> {
     return this.enqueue(async () => {
-      if (!this.initial) return;
-      await this.restoreSnap(this.initial);
-      this.target = this.now;
-      this.furthest = this.now;
-      this.snaps = [this.initial];
-      await this.refreshView();
-      this.kpiDirty = true;
-      this.publishTime();
+      if (!this.coldInitial || !this.layout) return;
+      if (mode === "cold") {
+        this.initial = this.coldInitial;
+        this.warmup = { ...this.warmup, mode: "cold", originMs: 0 };
+      } else if (this.warmInitial) {
+        this.initial = this.warmInitial;
+        this.warmup = { ...this.warmup, mode: "warm", originMs: this.warmInitial.t };
+      } else {
+        await this.restoreSnap(this.coldInitial);
+        await this.runWarmup(this.warmup.warmMs);
+      }
+      // What-if changes recorded before the new origin cannot replay (the warm-up runs the
+      // scenario as loaded, as the scorer does): they are dropped, and the visitor is told.
+      const keep = this.commands.filter((c) => c.atMs >= this.warmup.originMs);
+      if (keep.length < this.commands.length) {
+        this.L.onError("whatif", `${this.commands.length - keep.length} what-if change(s) made before the end of the warm-up dropped: the warm-up runs the line as loaded`);
+        this.commands = keep;
+        this.L.onCommands(this.commands);
+      }
+      await this.resetInQueue();
     });
+  }
+
+  private async resetInQueue(): Promise<void> {
+    if (!this.initial) return;
+    await this.restoreSnap(this.initial);
+    this.target = this.now;
+    this.furthest = this.now;
+    this.snaps = [this.initial];
+    await this.refreshView();
+    this.kpiDirty = true;
+    this.publishTime();
   }
 
   // ------------------------------------------------------------------ what-if
@@ -362,8 +464,16 @@ export class SimDriver {
         this.L.onSegment?.({ t: e.t, segment: String(e.segment), transport: String(e.transport), status: e.status as SegmentNotice["status"], geometryVersion: Number(e.geometryVersion), fresh: e.t >= this.furthest });
         continue;
       }
-      if (e.type === "op.end") (st.unitOps[e.unit as number] ??= []).push(String(e.op));
+      if (e.type === "op.end") {
+        (st.unitOps[e.unit as number] ??= []).push(String(e.op));
+        st.lastEnd[String(e.station)] = { t: e.t, unit: e.unit as number };
+      }
     }
+  }
+
+  /** The last op.end per station (restored with every snapshot, like unitOps). */
+  get lastEnd(): Readonly<Record<string, LastEnd>> {
+    return this.stats.lastEnd;
   }
 
   /** Completed operations per unit in process (restored with every snapshot, so scrubbing shows the right stages). */

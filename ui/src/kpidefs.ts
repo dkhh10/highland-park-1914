@@ -79,9 +79,13 @@ export function bottleneckId(b: KpiReport["bottleneck"] | null | undefined): str
   return b.kind === "transport" ? b.transportId : b.stationId;
 }
 
-/** Label of the long KPI window: "since start" until the retained history stops reaching t = 0. */
-export function longWindowLabel(r: KpiReport | null | undefined): string {
-  if (!r || r.windowMs[0] <= 0) return "since start";
+/**
+ * Label of the long KPI window: "since start" until the retained history stops reaching the
+ * run's origin (t = 0, or the end of the warm-up shift when the run opened warm, D021: then
+ * "since warm-up").
+ */
+export function longWindowLabel(r: KpiReport | null | undefined, originMs = 0): string {
+  if (!r || r.windowMs[0] <= originMs) return originMs > 0 ? "since warm-up" : "since start";
   return `last ${((r.windowMs[1] - r.windowMs[0]) / 3600000).toFixed(0)} h`;
 }
 

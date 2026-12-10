@@ -8,7 +8,12 @@ import type { KpiReport, Layout, ViewState } from "../../sim/src/index";
 import type { ParamIndex, ParamKind, ParamRecord } from "./data/params";
 import type { ScenarioJson } from "./data/scenarios";
 import { resolveSource, type ResolvedSource } from "./data/sources";
-import { longWindowLabel } from "./kpidefs";
+import { longWindowLabel as longLabel0 } from "./kpidefs";
+import { waitReason, type WaitReason } from "./waitcause";
+
+// The long window starts at the run's origin (D021); the label says so.
+let originMs = 0;
+const longWindowLabel = (r: KpiReport | null | undefined) => longLabel0(r, originMs);
 import { backgroundItem } from "../../world/src/background";
 import type { UiState } from "./store";
 
@@ -50,6 +55,8 @@ export interface InspectorModel {
   gaps: string[];
   /** Background layer item (D014): provenance instead of parameters and live figures. */
   provenance?: { label: string; value: string }[];
+  /** Worker not working (D021): why, from the sim's view, and his time shares since the origin. */
+  why?: WaitReason | null;
 }
 
 export interface InspectorContext {
@@ -61,6 +68,8 @@ export interface InspectorContext {
   windowMin: number;
   scenario: ScenarioJson;
   params: ParamIndex;
+  /** Start of the long KPI window (D021: end of the warm-up shift, or 0). */
+  originMs?: number;
 }
 
 const pct = (x: number | undefined | null) => (x === undefined || x === null || !Number.isFinite(x) ? "n/a" : `${(x * 100).toFixed(1)} %`);
@@ -173,6 +182,7 @@ export function backgroundInspector(id: string): InspectorModel | null {
 
 export function buildInspector(ctx: InspectorContext): InspectorModel | null {
   const { selection: sel, layout, view } = ctx;
+  originMs = ctx.originMs ?? 0;
   if (sel.kind === "background") return backgroundInspector(sel.id);
   if (sel.kind === "station") {
     const ls = layout.stations.find((s) => s.id === sel.id);
@@ -208,6 +218,7 @@ export function buildInspector(ctx: InspectorContext): InspectorModel | null {
       params: ls ? stationParams(ctx, ls.id) : [],
       live: [...live, ...(ls ? stationLive(ctx, ls.id).map((s) => ({ ...s, key: `station.${s.key}`, label: `station: ${s.label}` })) : [])],
       gaps: [],
+      why: view ? waitReason({ worker: w, layout, view, report: ctx.report, reportLabel: longWindowLabel(ctx.report), opName: (id) => ctx.params.op(id)?.name ?? null }) : null,
     };
   }
   if (sel.kind === "unit") {

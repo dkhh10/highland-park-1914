@@ -27,11 +27,13 @@ import { printMediumFor, sceneLinearForDisplay } from "./photo1914.constants";
 import { Lighting, LIGHTMAP_META, loadTilingTexture, pendingTextures } from "./lit/lit";
 import { CLAMPED_ALBEDO, OWN_VARIANT } from "./crowd";
 import { Crowd, CLIPS, ANIM_MAP, setCrowdDetailLoader, type CrowdWorker } from "./crowd";
-import { lineKeyFor } from "./workerAnim";
+import { chooseClip, lineKeyFor } from "./workerAnim";
 import { prof } from "./perf";
 import { buildBackground, inState, type BackgroundResult } from "./background";
 import { bindStocks, fillsOf, RACK_ASSET, StockParts, stockPartsOf, withoutParts, type StockBinding } from "./stocks";
 import staggerRaw from "../layout/crowd_stagger.json";
+import { followAlong } from "./followPos";
+import { carryPhase, type CarryPhase } from "./carry";
 
 /** D015 per-station posture variants (crowd builder, world/layout/crowd_stagger.json). */
 const STAGGER = staggerRaw as unknown as { lines: Record<string, { pattern: string[] }> };
@@ -86,6 +88,8 @@ export interface FrameInput {
   dt: number; // wall seconds since the last frame
   /** Completed operation ids per unit, in order (from op.end events; restored with snapshots). */
   unitOps?: Record<number, readonly string[]>;
+  /** Last op.end per station (op.end events; restored with snapshots). */
+  lastEnd?: Readonly<Record<string, { t: number; unit: number }>>;
 }
 
 /** Thinning rules of world_scene.md §7 by time scale. */
@@ -256,6 +260,10 @@ export class World {
   private labelEls: Record<string, HTMLDivElement> = {};
   private animClock = 0;
   private lastView: ViewState | null = null;
+  /** Last op.end per station (FrameInput.lastEnd, driver stats): the step back of a State B man (followPos.ts). */
+  private lastEnd: Readonly<Record<string, { t: number; unit: number }>> = {};
+  /** Units carried in the hands this frame (D021): unit id -> carry phase of the man who holds it. */
+  private carried = new Map<number, CarryPhase & { worker: string }>();
   private pickables: THREE.Object3D[] = [];
   private readonly raycaster = new THREE.Raycaster();
   private buildSeq = 0;
@@ -1054,6 +1062,8 @@ export class World {
     this.lastView = v;
     const mode = motionMode(f.speed);
     const T = mode === "pose" || !v ? (v ? v.t : 0) : f.t;
+    this.lastEnd = f.lastEnd ?? {};
+    prof.time("upd.carry", () => this.updateCarry(v, T, mode, f.unitOps ?? {}));
     prof.time("upd.units", () => this.updateUnits(v, T, mode, f.unitOps ?? {}));
     prof.time("upd.workers", () => this.updateWorkers(v, T, mode));
     prof.time("upd.stock", () => this.updateStock(v));
@@ -1147,7 +1157,62 @@ export class World {
     s.end();
   }
 
-  private readonly unitTodo: { id: number; p: THREE.Vector3; d2: number; stage: string | null }[] = [];
+  private readonly unitTodo: { id: number; p: THREE.Vector3; d2: number; stage: string | null; m: THREE.Matrix4 | null }[] = [];
+  /** Carried units drawn in a hand this frame, by stage (sceneInfo: they are drawn, at their stage, by the crowd). */
+  private carriedInHands: Record<string, number> = {};
+
+  /**
+   * D021: which units are being loaded or unloaded and where each is drawn (carry.ts). Before
+   * the pick of a load the unit is still on the stock skid, in the hand from pick to place, on
+   * the line after; for an unload on the line, in the hand, then on the rack of finished units.
+   * The crowd draws the in-hand unit at the clip's prop joint (Crowd.carry).
+   */
+  private updateCarry(v: ViewState | null, T: number, mode: "clip" | "pooled" | "pose", unitOps: Record<number, readonly string[]>): void {
+    this.carried.clear();
+    this.crowd.carry.clear();
+    const g = this.geom;
+    if (!v || !g?.stages) return;
+    for (const w of v.workers) {
+      if (w.state !== "working" || !w.op || w.unit === null || !w.transport) continue;
+      const choice = chooseClip({ id: w.id, state: w.state, op: w.op, transport: w.transport }, T, mode, this.animClock, ANIM_MAP, CLIPS);
+      const ph = carryPhase(choice, CLIPS, mode);
+      if (!ph) continue;
+      const stage = stageFor(g.stages, unitOps[w.unit]);
+      if (!stage) continue;
+      this.crowd.prepareCarry(stage);
+      if (ph.where === "hands") {
+        // Until the asset can be drawn in a hand, the unit stays where the sim puts it.
+        if (!this.crowd.carryReady(stage)) continue;
+        this.crowd.carry.set(w.id, stage);
+      }
+      this.carried.set(w.unit, { ...ph, worker: w.id });
+    }
+  }
+
+  /** Where a unit in the stock (next skid place) or on the rack (next seat) is drawn during a carry; null = no free place (then on the line). */
+  private carryPlace(unit: UnitView, where: "stock" | "rack", v: ViewState): THREE.Matrix4 | null {
+    const g = this.geom!;
+    if (where === "stock") {
+      const t = g.transports[unit.transport];
+      const b = Object.values(g.buffers).find((x) => x.kind === "parts" && x.transport === t?.id && x.slots.length);
+      const level = b ? v.buffers.find((x) => x.id === b.id)?.level ?? 0 : 0;
+      if (!b || level >= b.slots.length) return null;
+      const m = this.slotMatrix(b.slots[level].prop, b.slots[level].socket);
+      return m ? m.clone() : null;
+    }
+    const bind = this.stockBind;
+    if (!bind?.racks.buffer) return null;
+    let n = v.buffers.find((x) => x.id === bind.racks.buffer)?.level ?? 0;
+    for (const prop of bind.racks.props) {
+      for (let k = 0; ; k++) {
+        const m = this.slotMatrix(prop, `slot_${String(k).padStart(2, "0")}`);
+        if (!m) break;
+        if (n === 0) return m.clone();
+        n--;
+      }
+    }
+    return null;
+  }
 
   private coarseStage(id: string): string {
     const st = this.geom?.stages;
@@ -1199,6 +1264,7 @@ export class World {
     const maxExact = this.settings.stageDetailMax;
     const todo = this.unitTodo;
     todo.length = 0;
+    this.carriedInHands = {};
     if (v) {
       for (const u of v.units) {
         const a = this.unitAlong(u, T, v, mode);
@@ -1207,7 +1273,16 @@ export class World {
         const keep = this.unitPosPool.get(u.id) ?? new THREE.Vector3();
         this.unitPosPool.set(u.id, keep);
         this.unitPos.set(u.id, keep.set(p[0], p[1], p[2]));
-        todo.push({ id: u.id, p: keep, d2: keep.distanceToSquared(cam), stage: stageFor(g.stages, unitOps[u.id]) });
+        const stage = stageFor(g.stages, unitOps[u.id]);
+        // D021 carry: in a hand (drawn by the crowd, once), on the skid before the pick, on the rack after the place.
+        const c = this.carried.get(u.id);
+        if (c && c.where === "hands" && stage) {
+          this.carriedInHands[stage] = (this.carriedInHands[stage] ?? 0) + 1;
+          continue;
+        }
+        const m = c && (c.where === "stock" || c.where === "rack") ? this.carryPlace(u, c.where, v) : null;
+        if (m) keep.setFromMatrixPosition(m);
+        todo.push({ id: u.id, p: keep, d2: keep.distanceToSquared(cam), stage, m });
       }
     }
     // Stage detail (tier): the nearest units keep their own stage, up to stageDetailMax distinct
@@ -1223,7 +1298,8 @@ export class World {
         if (ok) exact.add(stage);
         else stage = this.coarseStage(stage);
       }
-      tmpM.compose(e.p, tmpQ.identity(), ONE);
+      if (e.m) tmpM.copy(e.m);
+      else tmpM.compose(e.p, tmpQ.identity(), ONE);
       const set = stage ? this.stageSet(stage) ?? this.stageSet(g.stages!.initial) : null;
       if (set) {
         set.push(tmpM, e.id);
@@ -1331,7 +1407,21 @@ export class World {
     const nMen = sv ? sv.workers.length : 1;
     along += (k - (nMen - 1) / 2) * 0.55;
     let follow = false;
-    if (w.unit !== null && (s.zone || w.following)) {
+    if (s.zone && nMen === 1) {
+      // Paced chain (D021): continuous position, a step to each unit and back (followPos.ts).
+      const tv = v.transports.find((x) => x.id === s.transport);
+      const r = followAlong({
+        zone: s.zone, T, unit: w.unit, opStartT: w.op?.startT ?? null, speedMps: mode === "pose" ? 0 : tv?.running ? tv.speedMps ?? 0 : 0,
+        unitAlong: (id) => {
+          const u = v.units.find((x) => x.id === id);
+          const a = u ? this.unitAlong(u, T, v, mode) : null;
+          return a && a.t === t ? a.along : null;
+        },
+        lastEnd: this.lastEnd[s.id] ?? null,
+      });
+      along = r.along;
+      follow = r.follow;
+    } else if (w.unit !== null && (s.zone || w.following)) {
       const u = v.units.find((x) => x.id === w.unit);
       if (u) {
         const a = this.unitAlong(u, T, v, mode);
@@ -2070,6 +2160,8 @@ export class World {
     background: { visible: boolean; state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number>; men: number; menPending: number } | null;
     unboundStocks: { asset: string; drawn: string; why: string }[];
     stocks: ReturnType<World["stockInfo"]>;
+    /** D021: units being loaded or unloaded this frame and where each is drawn (stock, hands, line, rack). */
+    carried: { unit: number; worker: string; kind: string; where: string; clip: string; t: number }[];
   } {
     const pos: [number, number, number][] = [];
     const ids: number[] = [];
@@ -2079,6 +2171,8 @@ export class World {
     }
     const stages: Record<string, number> = {};
     for (const [k, s] of Object.entries(this.stageSets)) if (s.count) stages[k] = s.count;
+    // D021: a unit in a hand is drawn at its stage by the crowd (prop joint), not by a stage set.
+    for (const [k, n] of Object.entries(this.carriedInHands)) stages[k] = (stages[k] ?? 0) + n;
     const angles: number[] = [];
     for (const a of this.animated) for (const s of a.spins) {
       tmpM.copy(s.base).invert().multiply(s.mesh.matrix);
@@ -2112,6 +2206,7 @@ export class World {
       // not loaded by the sim today): drawn as a fixed picture, listed here and in gaps.
       unboundStocks: this.unboundStocks(),
       stocks: this.stockInfo(),
+      carried: [...this.carried].map(([unit, c]) => ({ unit, worker: c.worker, kind: c.kind, where: c.where, clip: c.clip, t: +c.t.toFixed(3) })),
     };
   }
 
