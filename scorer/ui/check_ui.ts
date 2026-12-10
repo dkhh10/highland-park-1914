@@ -17,6 +17,17 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import type { Page } from "playwright-core";
 import { buildAndServe, launchChrome, REPO } from "./harness";
+import { FLOW_ROWS, WHATIF } from "../lib/flow_noise";
+
+/** v0.5: the panel's flow rows before and after (raw data-attribute strings) and the protocol facts the scorer replays for seed noise. */
+async function flowInfo(page: Page, r: { changed: string[]; baseline: Record<string, string>; after: Record<string, string>; hashBase: string; hashAfter: string }, t0Ms: number): Promise<Record<string, unknown>> {
+  const sc = (await hp(page, (h) => h.getState().scenario)) as { scenarioId: string; seed: number };
+  return {
+    kpiRowsChanged: r.changed,
+    flowValues: Object.fromEntries(FLOW_ROWS.map((row) => [row, [r.baseline[row] ?? null, r.after[row] ?? null]])),
+    t0Ms, compareAtMs: t0Ms + WHATIF.spanMs, scenarioId: sc.scenarioId, seed: sc.seed, hashBase: r.hashBase, hashAfter: r.hashAfter,
+  };
+}
 
 interface CapResult {
   id: string;
@@ -426,13 +437,14 @@ try {
   await cap("C4d", "What-if: buffer size", async (c) => {
     await clearWhatIf(page);
     // Sim v0.5 line-side stock: a trough of capacity 0 holds no bolts, so station s01 waits for parts (flow KPIs move, not only ledger rows).
-    const r = await whatIfWithin2Min(page, T0, () => setCtl(page, "whatif-buffer", "magneto.B.s01.trough.magnet_bolt", 0));
+    // Protocol constants shared with the scorer's seed-noise replay (scorer/lib/flow_noise.ts, v0.5).
+    const r = await whatIfWithin2Min(page, WHATIF.t0Ms, () => setCtl(page, "whatif-buffer", WHATIF.C4d.bufferId, WHATIF.C4d.n));
     check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? "ok");
     check(c, "simulation state diverges from the no-change run", r.hashBase !== r.hashAfter, `${r.hashBase} vs ${r.hashAfter}`);
     // Checklist 5: the KPI panel reflects the change within 2 simulated minutes (QA round 04, C3 of the critic's notes).
     check(c, "KPI panel differs from the no-change run after 2 min", r.changed.length > 0, r.changed.length ? `changed: ${r.changed.slice(0, 6).join(", ")}` : "no panel figure changed within 2 simulated minutes");
     check(c, "panel equals the sim's KpiReport", r.match.pass, r.match.detail);
-    c.info = { kpiRowsChanged: r.changed };
+    c.info = await flowInfo(page, r, WHATIF.t0Ms);
   });
 
   await cap("C4e", "What-if: parts delivery", async (c) => {
@@ -440,29 +452,30 @@ try {
     // Sim v0.5 reorder supply: the delivery delay only bites while a stock is empty and on order.
     // Set-up (in both runs, before t0): the s01 magnet tray reorders only when empty (reorder point 0);
     // run until the tray is nearly empty; then t0 = now and the change is the delivery delay (30 s).
-    const TRAY = "magneto.B.s01.tray.magnets";
-    const SUP = `${TRAY}.replenish`;
+    const E = WHATIF.C4e;
+    const TRAY = E.tray;
+    const SUP = E.supplyId;
     const setSupply = async (field: string, v: number) => {
       await page.selectOption('[data-testid="whatif-supply-target"]', SUP);
       await page.selectOption('[data-testid="whatif-supply-field"]', field);
       await page.fill('[data-testid="whatif-supply-value"]', String(v));
       await page.click('[data-testid="whatif-supply-apply"]');
     };
-    await scrub(page, T0);
-    await setSupply("reorderPoint", 0);
+    await scrub(page, WHATIF.t0Ms);
+    await setSupply("reorderPoint", E.setupReorderPoint);
     await idle(page);
-    const trayLevel = async () => ((await hp(page, (h) => h.kpis().report?.stocks?.find((s: any) => s.buffer === "magneto.B.s01.tray.magnets")?.level ?? -1)) as number);
-    for (let i = 0; i < 40 && (await trayLevel()) > 12; i++) await runTo(page, ((await hp(page, (h) => h.simNow())) as number) + 4 * 60000);
-    for (let i = 0; i < 12 && (await trayLevel()) > 3; i++) await stepMinutes(page, 1);
+    const trayLevel = async () => ((await hp(page, (h, tray) => h.kpis().report?.stocks?.find((s: any) => s.buffer === tray)?.level ?? -1, TRAY)) as number);
+    for (let i = 0; i < E.coarse.max && (await trayLevel()) > E.coarse.above; i++) await runTo(page, ((await hp(page, (h) => h.simNow())) as number) + E.coarse.stepMs);
+    for (let i = 0; i < E.fine.max && (await trayLevel()) > E.fine.above; i++) await stepMinutes(page, E.fine.stepMs / 60000);
     const t0e = (await hp(page, (h) => h.simNow())) as number;
     const lvl0 = await trayLevel();
-    const r = await whatIfWithin2Min(page, t0e, () => setSupply("deliveryDelayS", 30));
-    check(c, "set-up: tray nearly empty at t0", lvl0 >= 0 && lvl0 <= 3, `tray level ${lvl0} at t0 = ${(t0e / 60000).toFixed(1)} min`);
+    const r = await whatIfWithin2Min(page, t0e, () => setSupply("deliveryDelayS", E.deliveryDelayS));
+    check(c, "set-up: tray nearly empty at t0", lvl0 >= 0 && lvl0 <= E.fine.above,`tray level ${lvl0} at t0 = ${(t0e / 60000).toFixed(1)} min`);
     check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? "ok");
     check(c, "simulation state diverges from the no-change run", r.hashBase !== r.hashAfter, `${r.hashBase} vs ${r.hashAfter}`);
     check(c, "KPI panel differs from the no-change run after 2 min", r.changed.length > 0, r.changed.length ? `changed: ${r.changed.slice(0, 6).join(", ")}` : "no panel figure changed within 2 simulated minutes");
     check(c, "panel equals the sim's KpiReport", r.match.pass, r.match.detail);
-    c.info = { kpiRowsChanged: r.changed };
+    c.info = { ...(await flowInfo(page, r, t0e)), trayLevelAtT0: lvl0 };
   });
 
   await cap("C4f", "What-if: add and remove a conveyor segment (world redrawn from the new layout)", async (c) => {

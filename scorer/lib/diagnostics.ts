@@ -21,7 +21,8 @@ import { loadModel, runShift } from "./runner";
 import { inScope, type ScorerContext } from "./types";
 import { join } from "node:path";
 import { sensitivity, type SensitivityRow } from "./sensitivity";
-import { layoutShares, type LayoutShare } from "./layout_share";
+import { layoutShares, photoIdsOf, type LayoutShare } from "./layout_share";
+import { parseSourceIds } from "../checks/check7_sourcing";
 import { neutralPace, type NeutralPace } from "./neutral_pace";
 
 export interface PacedLineConsistency {
@@ -194,7 +195,7 @@ export function diagnostics(ctx: ScorerContext): Diagnostics {
   return {
     consistency, policies, fitted: fittedFlags(ctx.paramDir, ctx.decisionsPath, usedBy),
     sensitivity: sensitivity(ctx),
-    layout: layoutShares(join(ctx.root, "world", "layout")),
+    layout: layoutShares(join(ctx.root, "world", "layout"), { sourceIds: existsSync(ctx.sourcesPath) ? parseSourceIds(readFileSync(ctx.sourcesPath, "utf8")) : [], photoIds: photoIdsOf(ctx.root) }),
     neutralPace: neutralPace(ctx),
   };
 }

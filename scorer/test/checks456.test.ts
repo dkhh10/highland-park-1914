@@ -24,13 +24,16 @@ describe("check 5: interaction scored by the scorer", () => {
     // C4d/C4e must move a flow KPI row (not only parts-ledger rows) for excellent (scorer v0.4, N4.3)
     const flow = { info: { kpiRowsChanged: ["kpi-throughput.window", "kpi-parts-stock-x.window"] } };
     const all = REQUIRED_CAPABILITIES.map((c) => cap(c.id, true, c.id === "C4d" || c.id === "C4e" ? flow : {}));
-    const s = scoreUiResult(uiResult(all));
+    // v0.5 (N9.5): and the flow evaluation must show a flow row beyond seed noise
+    const FLOW = { C4d: { flow: true }, C4e: { flow: true } };
+    const s = scoreUiResult(uiResult(all), FLOW);
     expect([s.score, s.pass, s.excellent]).toEqual([100, true, true]);
+    expect(scoreUiResult(uiResult(all)).excellent).toBe(false);
     const ledgerOnly = scoreUiResult(uiResult(REQUIRED_CAPABILITIES.map((c) => cap(c.id))));
     expect([ledgerOnly.score, ledgerOnly.pass, ledgerOnly.excellent]).toEqual([100, true, false]);
-    expect(scoreUiResult(uiResult(all, { longFramesOver100ms: 1 })).excellent).toBe(false);
-    expect(scoreUiResult(uiResult(all, { consoleErrors: ["boom"] })).excellent).toBe(false);
-    expect(scoreUiResult(uiResult(all, { maxFrameMsLast600: 100.5 })).excellent).toBe(false);
+    expect(scoreUiResult(uiResult(all, { longFramesOver100ms: 1 }), FLOW).excellent).toBe(false);
+    expect(scoreUiResult(uiResult(all, { consoleErrors: ["boom"] }), FLOW).excellent).toBe(false);
+    expect(scoreUiResult(uiResult(all, { maxFrameMsLast600: 100.5 }), FLOW).excellent).toBe(false);
   });
 
   it("recomputes each capability from its checks and fails a missing one (a declared pass is not trusted)", () => {

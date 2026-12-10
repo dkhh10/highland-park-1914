@@ -39,11 +39,12 @@ export function renderDiagnostics(diag: Diagnostics): string[] {
     }
     L.push("");
   }
-  L.push("### Estimated share of world layout values (world/layout/*.json)", "");
-  L.push("Each number in a layout file counted under its nearest attribution (\"source\" on an enclosing object, \"src\" to a provenance entry, or a sibling \"<key>_src\"). Parameter references are covered by check 7.", "");
-  L.push("| File | Numbers | Estimate | Sourced | Unattributed | Estimate share |", "|---|---|---|---|---|---|");
+  L.push("### Attribution of world layout values (world/layout/*.json)", "");
+  L.push("Each number in a layout file counted under its nearest attribution (\"source\" on an enclosing object, \"src\" to a provenance entry, a sibling \"<key>_src\", or v0.5 per-item photo provenance: resolving photo ids + confidence + a reason, read as an estimate). A source counts only if every id resolves in docs/sources.md; \"estimate\" and \"derived\" are estimates. Shares over one fixed denominator (all numbers), so adding unattributed numbers can only raise the unattributed and not-sourced shares. Unattributed numbers are a failure line of check 7 (v0.5). Parameter references are covered by check 7.", "");
+  L.push("| File | Numbers | Sourced | Estimate (of which photo provenance) | Unattributed (of which unresolved) | Sourced share | Estimate share | Unattributed share | Not sourced (estimate + unattributed) |", "|---|---|---|---|---|---|---|---|---|");
+  const pc = (x: number | null) => (x === null ? "n/a" : `${(100 * x).toFixed(1)} %`);
   for (const x of [...diag.layout.files, diag.layout.total]) {
-    L.push(`| ${x.file === "all" ? "**all**" : x.file} | ${x.numbers} | ${x.estimate} | ${x.sourced} | ${x.unattributed} | ${x.estimateShare === null ? "n/a" : `${(100 * x.estimateShare).toFixed(1)} %`} |`);
+    L.push(`| ${x.file === "all" ? "**all**" : x.file} | ${x.numbers} | ${x.sourced} | ${x.estimate} (${x.photoEstimate}) | ${x.unattributed} (${x.unresolved}) | ${pc(x.sourcedShare)} | ${pc(x.estimateShare)} | ${pc(x.unattributedShare)} | ${pc(x.notSourcedShare)} |`);
   }
   L.push("");
   return L;
@@ -65,7 +66,7 @@ export function nextRound(qaDir: string): number {
 }
 
 /** The scorer version the round header names (docs/interfaces/scorer.md). */
-export const SCORER_VERSION = "v0.4";
+export const SCORER_VERSION = "v0.5";
 
 /** Tracked files with modifications (staged or not), from `git status --porcelain` lines; untracked ("??") excluded. */
 export function modifiedTrackedFrom(porcelain: string): string[] {
@@ -211,6 +212,17 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
       L.push(`| ${sid} | ${a.named ?? "none"} (${a.kind}) | ${a.relief} | ${a.capUnitsPerShift === null ? "no chain" : `${f1(a.capUnitsPerShift)} (${a.capTransport})`} | ${a.capped ? "yes" : "no"} | ${f1(a.baseUnitsMean, 2)} | ${f1(a.relievedUnitsMean, 2)} | ${f1(a.gain, 2)} | ${f1(a.noiseThreshold, 2)} | ${a.raised === null ? "n/a" : a.raised ? "yes" : "NO"} | ${a.counted ? "yes" : "no (reported separately)"} |`);
     }
     L.push("");
+    const withPairs = arms.filter(([, a]) => Array.isArray(a.diffs));
+    if (withPairs.length) {
+      L.push("Paired view of the same runs (v0.5, QA round 06 N9.7; information only, the noise rule above stays the gate): per seed, units per shift of the base and the relieved run share the seed, so the per-seed difference removes the variation they have in common. Paired t = mean difference / (SD of differences / sqrt(n)), df = n - 1, one-sided p for \"relief raises output\".", "");
+      L.push("| Scenario | Seeds | Base units per seed | Relieved units per seed | Difference per seed | Mean difference | SD of differences | Paired t | df | One-sided p |", "|---|---|---|---|---|---|---|---|---|---|");
+      const pv = (p: number | null) => (p === null ? "n/a" : p < 1e-4 ? p.toExponential(1) : p.toFixed(4));
+      for (const [sid, a] of withPairs) {
+        const p = a.paired ?? {};
+        L.push(`| ${sid} | ${(a.seeds as number[]).join(",")} | ${(a.baseUnits as number[]).join(", ")} | ${(a.relievedUnits as number[]).join(", ")} | ${(a.diffs as number[]).join(", ")} | ${f1(p.meanDiff, 2)} | ${f1(p.sdDiff, 2)} | ${p.t === null || p.t === undefined ? `n/a${p.degenerate ? ` (${p.degenerate})` : ""}` : f1(p.t, 2)} | ${p.df ?? "n/a"} | ${pv(p.pOneSided ?? null)} |`);
+      }
+      L.push("");
+    }
   }
   if (c3.failures.length) {
     L.push("Failures:", "");
@@ -233,9 +245,10 @@ export function renderRound(ctx: ScorerContext, git: { commit: string; dirty: bo
   L.push(`- Used by scenarios: ${sh.usedByScenarios.entries} entries (${kinds(sh.usedByScenarios.byKind)}); estimate share ${(100 * sh.usedByScenarios.estimateShareOfValued).toFixed(1)} % of valued, derived ${(100 * sh.usedByScenarios.derivedShareOfValued).toFixed(1)} %.`);
   const sens = (d7.sensitivityTables ?? []) as Any[];
   L.push(`- Sensitivity tables (sim/params/sensitivity/, never a baseline): ${sens.length ? sens.map((t) => `${t.file}: ${t.resolved} of ${t.total} sources resolve`).join("; ") : "none"}.`);
-  if (diag) {
-    const lt = diag.layout.total;
-    L.push(`- World layout values (information only, not part of the score): ${lt.numbers} numbers in world/layout/*.json, estimate share ${lt.estimateShare === null ? "n/a" : `${(100 * lt.estimateShare).toFixed(1)} %`} (per file in the diagnostics section).`);
+  if (d7.layout) {
+    const lt = d7.layout.total;
+    const pc = (x: number | null) => (x === null ? "n/a" : `${(100 * x).toFixed(1)} %`);
+    L.push(`- World layout values (v0.5: unattributed numbers are a failure line above ${d7.layout.threshold}; not part of the score): ${lt.numbers} numbers in world/layout/*.json: sourced ${lt.sourced} (${pc(lt.sourcedShare)}), estimate ${lt.estimate} (${pc(lt.estimateShare)}; ${lt.photoEstimate} by per-item photo provenance), unattributed ${lt.unattributed} (${pc(lt.unattributedShare)}; ${lt.unresolved} unresolved); not sourced ${pc(lt.notSourcedShare)}. ${d7.layout.pass ? "Line met." : "**Line NOT met.**"} Per file in the diagnostics section.`);
   }
   L.push("");
   const bad = (d7.scenarioRefs.rows as Any[]).filter((r) => !r.ok);

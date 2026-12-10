@@ -33,13 +33,20 @@
 //   the numbers are reported with the reason.
 // - Load: first interactive view = max(ready, first frame, world built) of the 50 Mbit/s load; a
 //   figure faster than its bytes can cross the link (physicallyConsistent false) is not accepted.
-// - Phone: there is no device. An emulated device is not a phone measurement: "not measured".
+// - Phone (v0.5): the owner's run on a real iPhone, entered with `npm run phone:record` as
+//   docs/qa/phone/round-NN.phone.json (scorer/lib/phone.ts). phone.loads = a valid record for this
+//   build (same commit, or an ancestor with only non-build paths changed since) from iPhone Safari on
+//   a reduced tier whose load completed and whose tour ran its full requested time (>= 60 s);
+//   phone.fps = the lowest median of those records >= 30 fps (1 % low reported, flagged below 30).
+//   A record for another build is "stale, not counted". OWNER-REPORTED, not machine-verified.
+//   An emulated device is never a phone measurement.
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { CheckResult, ScorerContext } from "../lib/types";
 import { competingLoadNow, descendantsOf, type PsRow } from "../lib/proc_load";
 import { browserLaunchFailed, runMeasurementScript, type ScriptRun } from "../lib/ui_runs";
+import { evaluatePhoneRecords, OWNER_REPORTED_NOTE, type PhoneEvaluation } from "../lib/phone";
 
 export const PERF_SCHEMA = "hp-check6-perf/2";
 export const BUDGET = { desktopMedianFps: 60, desktopLow1Fps: 45, firstInteractiveMs: 8000, throttleMbit: 50, phoneFps: 30 } as const;
@@ -148,13 +155,56 @@ export function competingLoadVerdict(ml: { samples?: { competingCores?: number }
   return { busy: peak > BUSY_COMPETING_CORES, peak, mean, detail: `peak competing load ${peak.toFixed(2)} cores, mean ${mean.toFixed(2)} (threshold ${BUSY_COMPETING_CORES} cores in any 5 s interval, ${xs.length} samples)` };
 }
 
+export interface GpuSummary {
+  samples: number;
+  peakDeviceUtilPct: number | null;
+  meanDeviceUtilPct: number | null;
+  /** GPU-holding processes outside the run's own tree that used CPU, with the most cores seen in any interval. */
+  competingGpuClients: { comm: string; pids: number[]; maxCores: number; intervals: number }[];
+  note: string;
+}
+
+/**
+ * Pure (v0.5, information only; the trust rule is unchanged): whole-GPU utilisation and competing
+ * GPU clients from the samples' gpu field (scorer/lib/proc_load.ts). Null when no sample has it.
+ */
+export function gpuSummary(ml: { samples?: { gpu?: { deviceUtilPct?: number | null; busyCompetingGpuClients?: { pid: number; comm: string; cores: number }[] } | null }[] } | undefined): GpuSummary | null {
+  const gs = (ml?.samples ?? []).map((s) => s.gpu).filter((g): g is NonNullable<typeof g> => !!g);
+  if (gs.length === 0) return null;
+  const u = gs.map((g) => g.deviceUtilPct).filter((x): x is number => typeof x === "number" && Number.isFinite(x));
+  const by = new Map<string, { comm: string; pids: number[]; maxCores: number; intervals: number }>();
+  for (const g of gs) {
+    for (const c of g.busyCompetingGpuClients ?? []) {
+      const e = by.get(c.comm) ?? { comm: c.comm, pids: [], maxCores: 0, intervals: 0 };
+      if (!e.pids.includes(c.pid)) e.pids.push(c.pid);
+      e.maxCores = Math.max(e.maxCores, c.cores);
+      e.intervals++;
+      by.set(c.comm, e);
+    }
+  }
+  const competingGpuClients = [...by.values()].sort((a, b) => b.maxCores - a.maxCores || a.comm.localeCompare(b.comm));
+  return {
+    samples: gs.length,
+    peakDeviceUtilPct: u.length ? Math.max(...u) : null,
+    meanDeviceUtilPct: u.length ? Math.round((u.reduce((a, x) => a + x, 0) / u.length) * 10) / 10 : null,
+    competingGpuClients,
+    note: "whole-GPU utilisation from the driver (ioreg PerformanceStatistics), the run's own rendering included; macOS gives no per-process GPU time without privileges, so competing GPU clients are processes outside the run's own tree that hold a GPU connection and used CPU. Information only: the trust rule is CPU competing load.",
+  };
+}
+
 /** Busy flag recomputed from the script's raw machine-load samples (competing load, D012). */
 export function machineBusy(r: Record<string, unknown>): { busy: boolean; peak: number | null; mean: number | null; detail: string } {
   return competingLoadVerdict(r.machineLoad as { samples?: { competingCores?: number }[] } | undefined);
 }
 
-/** Pure: applies the checklist budgets to one hp-check6-perf/1 result. */
-export function scorePerfResult(r: Record<string, unknown>): { budgets: Budget[]; desktopMet: boolean; pass: boolean; excellent: boolean; score: number; desktop: FrameStats | null; desktopRun: Run | null } {
+const NO_PHONE: PhoneEvaluation = {
+  records: [], note: OWNER_REPORTED_NOTE,
+  loads: { met: false, measured: false, value: "not measured", detail: "no phone record evaluated" },
+  fps: { met: false, measured: false, value: "not measured", detail: "no phone record evaluated" },
+};
+
+/** Pure: applies the checklist budgets to one hp-check6-perf result and the evaluated phone records. */
+export function scorePerfResult(r: Record<string, unknown>, phone: PhoneEvaluation = NO_PHONE): { budgets: Budget[]; desktopMet: boolean; pass: boolean; excellent: boolean; score: number; desktop: FrameStats | null; desktopRun: Run | null } {
   const runs = (Array.isArray(r.runs) ? r.runs : []) as Run[];
   const desktopRun = runs.find((x) => x.tier === "high" && x.speed === 60 && x.backend !== "webgl2") ?? null;
   const vp = r.viewport === DESKTOP_VIEWPORT;
@@ -192,8 +242,8 @@ export function scorePerfResult(r: Record<string, unknown>): { budgets: Budget[]
       detail: after === null ? "the progressive part (worker bodies) did not finish within the script's timeout" : `${L.transferredBytesAtBuilt} bytes before the first view, ${L.transferredBytesAtCrowd} by the end of the progressive load`,
     });
   }
-  budgets.push({ id: "phone.loads", what: "phone (recent iPhone, Safari) loads on a reduced tier", met: false, measured: false, value: "not measured", detail: "no phone device available; an emulated device is not a phone measurement" });
-  budgets.push({ id: "phone.fps", what: "phone runs at >= 30 fps", met: false, measured: false, value: "not measured", detail: "no phone device available; an emulated device is not a phone measurement" });
+  budgets.push({ id: "phone.loads", what: "phone (recent iPhone, Safari) loads on a reduced tier", met: phone.loads.met, measured: phone.loads.measured, value: phone.loads.value, detail: phone.loads.detail });
+  budgets.push({ id: "phone.fps", what: "phone runs at >= 30 fps", met: phone.loads.met && phone.fps.met, measured: phone.fps.measured, value: phone.fps.value, detail: phone.loads.met || !phone.fps.measured ? phone.fps.detail : `${phone.fps.detail}; not met without phone.loads` });
   const met = (id: string) => budgets.find((b) => b.id === id)?.met === true;
   const desktopMet = met("desktop.median") && met("desktop.low1");
   const pass = desktopMet && met("phone.loads");
@@ -202,21 +252,23 @@ export function scorePerfResult(r: Record<string, unknown>): { budgets: Budget[]
   return { budgets, desktopMet, pass, excellent, score, desktop: st, desktopRun };
 }
 
-export function check6FromRuns(runs: ScriptRun[], reasonIfNone: string, waited: string | null = null, ownChildren: string | null = null): CheckResult {
+export function check6FromRuns(runs: ScriptRun[], reasonIfNone: string, waited: string | null = null, ownChildren: string | null = null, phone: PhoneEvaluation = NO_PHONE): CheckResult {
   const base = { check: 6, name: "Performance" } as const;
-  if (runs.length === 0) return { ...base, score: 0, pass: false, status: "not_run", reason: reasonIfNone, failures: [], details: null };
+  if (runs.length === 0) return { ...base, score: 0, pass: false, status: "not_run", reason: reasonIfNone, failures: [], details: { phone } };
   const last = runs[runs.length - 1];
   const attempts = runs.map((x) => ({ runId: x.runId, commit: x.commit, exitCode: x.exitCode, seconds: x.seconds, problem: x.problem, busy: x.result ? machineBusy(x.result) : null, file: x.file }));
   if (!last.result) {
     const why = browserLaunchFailed(`${last.problem} ${last.stderrTail}`) ? `no browser could be launched: ${last.problem}` : `no valid result: ${last.problem}`;
-    return { ...base, score: 0, pass: false, status: "not_run", reason: why, failures: [], details: { attempts, stderrTail: last.stderrTail } };
+    return { ...base, score: 0, pass: false, status: "not_run", reason: why, failures: [], details: { attempts, stderrTail: last.stderrTail, phone } };
   }
-  const s = scorePerfResult(last.result);
+  const s = scorePerfResult(last.result, phone);
   const busy = machineBusy(last.result);
   const r = last.result;
   const details = {
     attempts, ownChildrenBeforeRun: ownChildren, waitedForIdle: waited, measuredAt: r.measuredAt, browser: r.browser, machine: r.machine, viewport: r.viewport, bundleBytes: r.bundleBytes,
-    budgets: s.budgets, desktop: s.desktop, desktopMet: s.desktopMet, excellent: s.excellent, scoreIfTrusted: s.score, busy,
+    budgets: s.budgets, desktop: s.desktop, desktopMet: s.desktopMet, excellent: s.excellent, scoreIfTrusted: s.score, busy, phone,
+    desktopRun: s.desktopRun ? { tier: s.desktopRun.tier ?? null, backend: s.desktopRun.backend ?? null, speed: s.desktopRun.speed ?? null } : null,
+    gpu: gpuSummary(r.machineLoad as Parameters<typeof gpuSummary>[0]),
     runs: ((r.runs ?? []) as (Run & Record<string, unknown>)[]).map(({ frameTimesMs, samples, ...rest }) => ({ ...rest, rawFrames: Array.isArray(frameTimesMs) ? frameTimesMs.length : 0, scorer: Array.isArray(frameTimesMs) ? frameStats(frameTimesMs) : null, hitches: Array.isArray(frameTimesMs) ? hitchAnalysis(frameTimesMs) : null })),
     load: r.load,
   };
@@ -230,9 +282,15 @@ export function check6FromRuns(runs: ScriptRun[], reasonIfNone: string, waited: 
   }
   return {
     ...base, score: s.score, pass: s.pass, status: "scored",
-    reason: `${s.budgets.filter((b) => b.met).length} of ${s.budgets.length} budgets met; desktop ${s.desktopMet ? "met" : "NOT met"}; phone not measured${s.pass ? "" : " (pass needs desktop met and phone loads)"}`,
+    reason: `${s.budgets.filter((b) => b.met).length} of ${s.budgets.length} budgets met; desktop ${s.desktopMet ? "met" : "NOT met"}; ${phoneSummary(phone)}${s.pass ? "" : " (pass needs desktop met and phone loads)"}`,
     failures, details,
   };
+}
+
+/** One phrase for the summary line: what the phone records gave, always saying they are owner-reported. */
+export function phoneSummary(p: PhoneEvaluation): string {
+  if (!p.loads.measured) return p.records.length ? `phone not measured (${p.records.length} record(s), none counts for this build)` : "phone not measured";
+  return `phone ${p.loads.met ? "loads" : "does NOT load"}, ${p.fps.value} (${p.fps.met && p.loads.met ? "met" : "NOT met"}); phone figures owner-reported, not machine-verified`;
 }
 
 /** Waits until the competing load (10 s windows, outside the scorer's process tree) is at or below the threshold; returns a note. */
@@ -271,8 +329,9 @@ export async function waitForOwnChildren(maxS: number, rootPid = process.pid): P
 
 /** Runs the measurement in this invocation (re-measuring once on an idle machine if needed) and scores it. */
 export async function check6(ctx: ScorerContext, commit: string, opts: { skip?: string; skipBuild?: boolean } = {}): Promise<{ result: CheckResult; runs: ScriptRun[] }> {
-  if (!existsSync(join(ctx.root, "ui"))) return { result: check6FromRuns([], "not built: no ui/ directory"), runs: [] };
-  if (opts.skip) return { result: check6FromRuns([], `not run: ${opts.skip}`), runs: [] };
+  const phone = evaluatePhoneRecords(ctx.root, commit);
+  if (!existsSync(join(ctx.root, "ui"))) return { result: check6FromRuns([], "not built: no ui/ directory", null, null, phone), runs: [] };
+  if (opts.skip) return { result: check6FromRuns([], `not run: ${opts.skip}`, null, null, phone), runs: [] };
   // The scorer's simulation work (checks 1 to 4, 7) is synchronous and done by now; its browsers
   // (parity, check 5) must have exited too, so the measurement starts with nothing of ours running.
   const ownChildren = await waitForOwnChildren(OWN_CHILDREN_WAIT_S);
@@ -286,5 +345,5 @@ export async function check6(ctx: ScorerContext, commit: string, opts: { skip?: 
     waited = w.note;
     if (w.idle) runs.push(await runMeasurementScript(ctx.root, "scorer/ui/check_perf.ts", PERF_SCHEMA, commit, ["--skip-build", ...root]));
   }
-  return { result: check6FromRuns(runs, "", waited, ownChildren), runs };
+  return { result: check6FromRuns(runs, "", waited, ownChildren, phone), runs };
 }
