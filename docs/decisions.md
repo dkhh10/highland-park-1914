@@ -698,3 +698,22 @@ Format: id, date, decision, options considered, evidence, who decided.
 4. Open, not changed: finished rack capacity 40 was computed with the 1.75 in rim
    (about 45 at 1.06 in); the 48 in bay as "3 flywheels"; floor flanges south of the
    State A line in R001; a pale panel south of the axis in R004 against D020.
+
+## D026 (2026-12-11): finished-rack capacity 45; warm-start behaviours now in check 5
+
+1. **Finished-rack capacity 40 to 45** (closes D025 item 4, first part).
+   `magneto.B.stock.finished.rack_capacity` and the State A value that follows it.
+   Arithmetic, fixed before any run: height per unit 1.06 in rim + 2.25 in magnets and
+   clamps = 3.31 in; stack 30 in (middle of the 2 to 3 ft photo reading); 30 / 3.31 =
+   9.06, nearest whole unit 9 (the original's 30 / 4 = 7.5 to 8 fits the same rule);
+   5 stacks x 9 = 45. Range 23 to 90 (half to double, as before). Still an estimate.
+   Rounding up instead would give 50; not taken, because nearest is the plainer reading
+   of the original and of the historian's "about 45". Effect, seeds 1 to 10: none on
+   any figure (A 1487.1, B 1107.7, B_early 1261.5 units per shift; chain stopped
+   12.77 % and 0.67 %); the rack never holds more than 11 units, before or after.
+   The round-06 replay test now reads the stocks table from the round-06 commit, by
+   the rule it already used for the State B table; its assertions are unchanged.
+2. **Check 5 warm-start gap closed** (D024 item 1). Six added checks on the default
+   warm open cover the five behaviours; all pass; no existing assertion or cold run
+   changed. Page health of the warm phase is reported but not counted in the
+   "excellent" figures; to be decided with QA round 07, not now.
