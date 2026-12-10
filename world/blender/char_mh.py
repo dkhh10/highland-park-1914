@@ -1,7 +1,8 @@
 """MakeHuman (CC0) base mesh for the worker bodies.
 
-Data: assets/char/src/makehuman/ (base.obj hm08 and macro targets, CC0 1.0; fetched by
-world/tools/fetch_makehuman.sh; licence note in that folder). Only data files are read here;
+Data: build_paths.makehuman_dir() ($HP_MAKEHUMAN_DIR, build/assets/char/makehuman/ or the legacy
+assets/char/src/makehuman/; base.obj hm08 and macro targets, CC0 1.0; fetched by
+world/tools/fetch_makehuman.sh; licence note in that folder), read in place. Only data files are read here;
 no MakeHuman code is used.
 
 Frames: MakeHuman is Y up, decimetres, the figure faces +Z, his left is +X. The character
@@ -16,8 +17,10 @@ import os
 import numpy as np
 from mathutils import Vector
 
+import build_paths
+
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SRC = os.path.join(REPO, "assets", "char", "src", "makehuman")
+SRC = build_paths.makehuman_dir(REPO)
 
 # Body type -> macro target weights. The male young/old targets carry the male shape at
 # gender 1; the universal targets add weight and muscle; the height targets stretch the
@@ -39,7 +42,7 @@ MIX = {
 
 
 # Face variants (QA round 05: "doll-like uniform faces"): MakeHuman CC0 face targets
-# (assets/char/src/makehuman/face/, fetch_makehuman.sh) mixed per body type so the five bodies
+# (<makehuman dir>/face/, fetch_makehuman.sh) mixed per body type so the five bodies
 # carry five distinct faces; weights are estimates chosen for plain, weathered working faces
 # (longer or broader noses, stronger chins and jaws, lower brows), not portraits of anyone.
 FACE = {

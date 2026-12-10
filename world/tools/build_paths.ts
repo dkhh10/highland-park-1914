@@ -21,6 +21,13 @@ export const ENV_TRIS = 'build/assets/env/tris.json';
 export const ENV_UV2_REPORT = 'build/assets/env/uv2_report.json';
 /** Background-layer build report, written by world/blender/build_background.py. */
 export const BACKGROUND_BUILD = 'build/assets/prop/background_build.json';
+/** Character pipeline working files (garment drape cache, generated texture sources, build reports). */
+export const CHAR_BUILD = 'build/assets/char';
+export const CHAR_GARMENT_CACHE = 'build/assets/char/garments';
+export const CHAR_TEX_BUILD = 'build/assets/char/tex';
+/** MakeHuman CC0 source data, read in place ($HP_MAKEHUMAN_DIR first, then these two). */
+export const MAKEHUMAN_DIR = 'build/assets/char/makehuman';
+export const MAKEHUMAN_LEGACY_DIR = 'assets/char/src/makehuman';
 
 /** Absolute path of the raw export of an asset id (class = first id segment). */
 export const rawGlb = (root: string, id: string) => join(root, RAW_ASSETS, id.split('.')[0], `${id}.glb`);
