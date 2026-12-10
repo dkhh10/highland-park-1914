@@ -23,6 +23,7 @@
 import { createSimFromModel, type Command, type KpiReport, type Model, type Sim } from "../../sim/src/index";
 import { listScenarioIds } from "../../sim/node/files";
 import { mean } from "../lib/formula";
+import { pairedT, type PairedT } from "../lib/paired";
 import { loadModel, runShift, runShifts, WARMUP_SHIFTS } from "../lib/runner";
 import { inScope, type CheckResult, type ScorerContext } from "../lib/types";
 
@@ -113,6 +114,13 @@ export interface CausalArm {
   raised: boolean | null;
   counted: boolean;
   seeds: number[];
+  /** v0.5 (QA round 06 N9.7): units per shift per seed, same order as seeds. */
+  baseUnits: number[];
+  relievedUnits: number[] | null;
+  /** relieved - base per seed (common random numbers). */
+  diffs: number[] | null;
+  /** Paired t over diffs, reported beside the noise rule; information only, the noise rule is the gate. */
+  paired: PairedT | null;
 }
 
 /** Units per shift a paced chain can carry at most (one unit per pitch slot), or null for other lines. */
@@ -154,9 +162,12 @@ export function causalArm(model: Model, seeds: number[]): CausalArm {
   const noise = Math.max(sdBase, sdRelieved);
   const gain = relievedMean === null ? null : relievedMean - baseMean;
   const raised = gain === null ? null : gain > noise;
+  const baseUnits = base.map((k) => k.throughput.units);
+  const diffs = relievedUnits ? relievedUnits.map((u, i) => u - baseUnits[i]) : null;
   return {
     named: bn.stationId ?? bn.transportId, kind: bn.kind, relief, capped, capUnitsPerShift: cap?.units ?? null, capTransport: cap?.transport ?? null,
     baseUnitsMean: baseMean, relievedUnitsMean: relievedMean, gain, noiseThreshold: noise, sdBase, sdRelieved, raised, counted: !capped && commands !== null, seeds,
+    baseUnits, relievedUnits, diffs, paired: diffs ? pairedT(diffs) : null,
   };
 }
 
@@ -200,7 +211,7 @@ export function bottleneckSubtest(model: Model, seed: number, armSeeds: number[]
   if (arm.counted) {
     n++;
     if (arm.raised) correct++;
-    else failures.push(`causal arm: relieving the named bottleneck ${arm.named} (${arm.relief}) did not raise throughput above run-to-run noise: ${arm.baseUnitsMean.toFixed(2)} -> ${arm.relievedUnitsMean?.toFixed(2)} units per shift (gain ${arm.gain?.toFixed(2)}, noise threshold ${arm.noiseThreshold.toFixed(2)} = larger seed SD; mean of seeds ${arm.seeds.join(",")}); the named bottleneck is not what limits the line`);
+    else failures.push(`causal arm: relieving the named bottleneck ${arm.named} (${arm.relief}) did not raise throughput above run-to-run noise: ${arm.baseUnitsMean.toFixed(2)} -> ${arm.relievedUnitsMean?.toFixed(2)} units per shift (gain ${arm.gain?.toFixed(2)}, noise threshold ${arm.noiseThreshold.toFixed(2)} = larger seed SD; mean of seeds ${arm.seeds.join(",")}); the named bottleneck is not what limits the line${arm.paired ? `; paired view (information only): mean per-seed difference ${arm.paired.meanDiff?.toFixed(2)}, ${arm.paired.t === null ? (arm.paired.degenerate ?? "t undefined") : `paired t ${arm.paired.t.toFixed(2)} (df ${arm.paired.df})`}, one-sided p ${arm.paired.pOneSided === null ? "n/a" : arm.paired.pOneSided.toPrecision(2)}` : ""}`);
   }
   return { score: n === 0 ? 0 : (100 * correct) / n, detail: { seed, baselineBottleneck: b0 ?? base.bottleneck.transportId, rows, causalArm: arm }, failures: n === 0 ? ["no work station"] : failures };
 }

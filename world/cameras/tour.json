@@ -2,6 +2,7 @@
   "schema": "tour/0.1",
   "purpose": "The 10 fixed free-camera waypoints of check 4c (docs/quality_checklist.md, docs/interfaces/scorer.md v0.3). Rendered at 3840 px by `npm run render -- --tour` (or --waypoint W0x). Plant-frame feet like the matched cameras; hfov in degrees. Chosen by the frontend agent for neutral coverage of slice 1 (both line ends, both sides, close and overview, each state), not to flatter the model; the chief architect or the QA critic may replace them before a round. Eye height 5.2 ft = 1.58 m.",
   "approvedBy": "chief architect (Claude Fable 5.2), 2026-12-10, after viewing renders of all ten waypoints at commit beb55af",
+  "approvedSha256": "6efbec30186203d5892ebae29a4f662e6bf44b8604d59f882485e25c722a05b2",
   "source": "estimate",
   "reason": "No source fixes tour poses; the magneto line axis (X 530-590, Y 151.5) is taken from world/layout/magneto_A.json and magneto_B.json.",
   "waypoints": [

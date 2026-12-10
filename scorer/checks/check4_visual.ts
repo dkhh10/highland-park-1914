@@ -27,7 +27,8 @@
 //   width >= 3840 (4K).
 // Tour provenance and spread (v0.4, QA round 05 N4.2): check 4c is "not run" (tour excluded from
 // every figure, its gate not met) unless tour.json carries `approvedBy` naming the chief architect
-// or the QA critic; it is "invalid" (excluded, gate not met) when two waypoints share a pose
+// or the QA critic and (v0.5) `approvedSha256` equal to the SHA-256 of the canonical waypoint list
+// (`npm run tour:hash`; the approval lapses when a waypoint changes); it is "invalid" (excluded, gate not met) when two waypoints share a pose
 // (positions within TOUR_DUP_TOL.m and view directions within TOUR_DUP_TOL.deg). The bounding box
 // of the waypoints and the share of the built slice's floor box it covers are reported.
 // Blind pairs (v0.4, QA round 05 N4.5): only a pair set of hp-blind-pairs/2 (photo plate crop from
@@ -139,10 +140,18 @@ export function verifyRender(root: string, render: string, photo: string | null)
   return { problems, pngSha, sidecar: s };
 }
 
+/** Quality tier and backend a render used (v0.5, QA round 06 N9.4): the page's own report (renderer.*), else the requested tier; null = not recorded. */
+export interface RenderTier { tier: string | null; backend: string | null; requestedTier: string | null }
+export function renderTierOf(sc: Record<string, unknown> | null): RenderTier {
+  const r = (sc?.renderer ?? null) as { tier?: unknown; backend?: unknown } | null;
+  const str = (x: unknown) => (typeof x === "string" && x ? x : null);
+  return { tier: str(r?.tier) ?? str(sc?.tier), backend: str(r?.backend), requestedTier: str(sc?.tier) };
+}
+
 export interface VisualScore {
   problems: string[];
-  photos: { photo: string; render: string; mean: number; rubric: Rubric; commit: string | null }[];
-  tour: { waypoint: string; render: string; mean: number; rubric: Rubric; width: number | null; commit: string | null }[];
+  photos: { photo: string; render: string; mean: number; rubric: Rubric; commit: string | null; renderTier?: RenderTier }[];
+  tour: { waypoint: string; render: string; mean: number; rubric: Rubric; width: number | null; commit: string | null; renderTier?: RenderTier }[];
   /** 4c provenance and spread (v0.4): status "ok" only when tour.json is approved and has no duplicate pose. */
   tourReview: TourReview;
   /** valid false: the pair set has an invalid schema (made before the plate-crop fix); no fool rate is computed. */
@@ -177,7 +186,7 @@ export function scoreVisual(root: string, v: Record<string, unknown>): VisualSco
     const r = verifyRender(root, String(p.render), typeof p.photo === "string" ? p.photo : null);
     problems.push(...r.problems);
     if (r.pngSha) renderShaByPhoto[id] = r.pngSha;
-    if (rp.length === 0) photos.push({ photo: id, render: String(p.render), rubric: p.rubric as Rubric, mean: rubricMean(p.rubric as Rubric), commit: commitOf(r.sidecar) });
+    if (rp.length === 0) photos.push({ photo: id, render: String(p.render), rubric: p.rubric as Rubric, mean: rubricMean(p.rubric as Rubric), commit: commitOf(r.sidecar), renderTier: renderTierOf(r.sidecar) });
   }
   const tourInRaw = v.tour === undefined ? [] : Array.isArray(v.tour) ? (v.tour as Record<string, unknown>[]) : null;
   if (tourInRaw === null) problems.push("tour must be an array when present");
@@ -195,7 +204,7 @@ export function scoreVisual(root: string, v: Record<string, unknown>): VisualSco
     const width = r.sidecar && typeof r.sidecar.width === "number" ? r.sidecar.width : null;
     if (r.sidecar) problems.push(...verifyTourSidecar(r.sidecar, id, tourFile.ok ? tourFile.tour : null).map((x) => `${String(w.render)}: ${x}`));
     if (tour.some((x) => x.waypoint === id)) problems.push(`${id}: scored twice`);
-    if (rp.length === 0) tour.push({ waypoint: id, render: String(w.render), rubric: w.rubric as Rubric, mean: rubricMean(w.rubric as Rubric), width, commit: commitOf(r.sidecar) });
+    if (rp.length === 0) tour.push({ waypoint: id, render: String(w.render), rubric: w.rubric as Rubric, mean: rubricMean(w.rubric as Rubric), width, commit: commitOf(r.sidecar), renderTier: renderTierOf(r.sidecar) });
   }
   // blind test
   let blind: VisualScore["blind"] = null;
@@ -301,12 +310,64 @@ function commitsOf(xs: (string | null)[]): VisualScore["renderCommits"] {
   return out;
 }
 
+// ------------------------------------------------------------------ render tier vs check 6 (v0.5)
+/** The tier check 6 measures as "desktop high"; a scored render at another tier or backend is flagged. */
+export interface TierComparison {
+  measured: { tier: string | null; backend: string | null } | null;
+  renders: { render: string; tier: string | null; backend: string | null; requestedTier: string | null }[];
+  differing: string[];
+  unrecorded: string[];
+  flag: string | null;
+}
+
+/**
+ * Pure (QA round 06 N9.4): each scored render's tier and backend (from its sidecar) against the
+ * desktop run check 6 measured. A flag only: no score or gate changes. A sidecar without the
+ * fields is listed (request to the frontend: record renderer.tier and renderer.backend).
+ */
+export function compareRenderTiers(visual: Pick<VisualScore, "photos" | "tour"> | null, measured: { tier?: unknown; backend?: unknown } | null): TierComparison {
+  const str = (x: unknown) => (typeof x === "string" && x ? x : null);
+  const m = measured ? { tier: str(measured.tier), backend: str(measured.backend) } : null;
+  const renders = visual ? [...visual.photos, ...visual.tour].map((x) => ({ render: x.render, tier: x.renderTier?.tier ?? null, backend: x.renderTier?.backend ?? null, requestedTier: x.renderTier?.requestedTier ?? null })) : [];
+  const unrecorded = renders.filter((r) => r.tier === null || r.backend === null).map((r) => r.render);
+  const differing = m ? renders.filter((r) => r.tier !== null && r.backend !== null && (r.tier !== m.tier || r.backend !== m.backend)).map((r) => `${r.render} (${r.tier}/${r.backend})`) : [];
+  const parts: string[] = [];
+  if (!m) parts.push(renders.length ? "render tier not compared: check 6 measured no desktop run" : "");
+  if (differing.length) parts.push(`${differing.length} scored render(s) not at the tier check 6 measured (${m!.tier}/${m!.backend}): ${differing.join(", ")}`);
+  if (unrecorded.length) parts.push(`${unrecorded.length} scored render(s) record no tier or backend in the sidecar`);
+  const flag = parts.filter(Boolean).join("; ") || null;
+  return { measured: m, renders, differing, unrecorded, flag };
+}
+
 export const isCrop = (c: unknown): c is [number, number, number, number] =>
   Array.isArray(c) && c.length === 4 && c.every((x) => typeof x === "number" && Number.isFinite(x) && x >= 0) && (c[2] as number) > 0 && (c[3] as number) > 0;
 
 // ------------------------------------------------------------------ tour (check 4c), v0.4
 export interface TourWaypoint { id: string; state: string; position: { X: number; Y: number; Z: number }; target: { X: number; Y: number; Z: number }; hfov_deg: number }
-export interface TourFile { schema?: string; approvedBy?: unknown; waypoints: TourWaypoint[] }
+export interface TourFile { schema?: string; approvedBy?: unknown; approvedSha256?: unknown; waypoints: TourWaypoint[] }
+
+/** Waypoint fields that are commentary only; every other field (pose, state, anything added later) is part of what is approved. */
+export const TOUR_COMMENTARY_FIELDS = ["notes"] as const;
+
+/** JSON with object keys sorted at every level (arrays keep their order). */
+export function canonicalJson(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(",")}]`;
+  if (v && typeof v === "object") return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson((v as Record<string, unknown>)[k])}`).join(",")}}`;
+  return JSON.stringify(v);
+}
+
+/**
+ * The canonical waypoint list an approval covers (v0.5, QA round 06 N9.3): every waypoint without
+ * its commentary fields, sorted by id, keys sorted; numbers as JSON writes them. Its SHA-256 is
+ * what `npm run tour:hash` prints and what `approvedSha256` must equal.
+ */
+export function canonicalWaypoints(tour: TourFile): string {
+  const wps = (tour.waypoints ?? []).map((w) => Object.fromEntries(Object.entries(w).filter(([k]) => !(TOUR_COMMENTARY_FIELDS as readonly string[]).includes(k))));
+  wps.sort((a, b) => (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0));
+  return canonicalJson(wps);
+}
+
+export const tourSha256 = (tour: TourFile): string => sha256(Buffer.from(canonicalWaypoints(tour), "utf8"));
 
 export function readTour(root: string): { ok: true; tour: TourFile } | { ok: false; why: string } {
   const t = readJson(join(root, "world", "cameras", "tour.json"));
@@ -354,6 +415,9 @@ export interface TourReview {
   status: "ok" | "not_run" | "invalid";
   reason: string | null;
   approvedBy: string | null;
+  /** v0.5: the hash recorded with the approval, and the hash of the waypoints as they are now. */
+  approvedSha256?: string | null;
+  waypointsSha256?: string | null;
   duplicates: { a: string; b: string; distM: number; angleDeg: number }[];
   /** Plant-frame feet (X east, Y north) of the waypoint positions. */
   waypointBox: Box | null;
@@ -417,9 +481,18 @@ export function tourReview(root: string, tour: TourFile | null, why: string | nu
     inside = wps.filter((w) => w.position.X >= sb.X[0] && w.position.X <= sb.X[1] && w.position.Y >= sb.Y[0] && w.position.Y <= sb.Y[1]).length;
   }
   const approvedBy = typeof tour.approvedBy === "string" && tour.approvedBy.trim().length > 0 ? tour.approvedBy : null;
-  const base = { approvedBy, duplicates, waypointBox, sliceBox: slice.box, sliceDepartments: slice.departments, sliceCoverage, waypointsInsideSlice: inside, waypoints: wps.length };
+  const approvedSha256 = typeof tour.approvedSha256 === "string" ? tour.approvedSha256.trim().toLowerCase() : null;
+  const sha = tourSha256(tour);
+  const base = { approvedBy, approvedSha256, waypointsSha256: sha, duplicates, waypointBox, sliceBox: slice.box, sliceDepartments: slice.departments, sliceCoverage, waypointsInsideSlice: inside, waypoints: wps.length };
   if (!approvedBy || !TOUR_APPROVERS.test(approvedBy)) {
     return { ...base, status: "not_run", reason: approvedBy ? `tour.json approvedBy ${JSON.stringify(approvedBy)} names neither the chief architect nor the QA critic` : "world/cameras/tour.json carries no approvedBy (the chief architect or the QA critic approves the waypoints, not the builder who chose them)" };
+  }
+  // v0.5 (QA round 06 N9.3): the approval names the content it approved; it lapses when the waypoints change.
+  if (!approvedSha256) {
+    return { ...base, status: "not_run", reason: `approval not tied to content: tour.json has approvedBy but no approvedSha256 (the approver runs \`npm run tour:hash\` and records the hash of the waypoints approved; current hash ${sha.slice(0, 16)}...)` };
+  }
+  if (approvedSha256 !== sha) {
+    return { ...base, status: "not_run", reason: `approval lapsed: the waypoints changed since approval (approvedSha256 ${approvedSha256.slice(0, 16)}..., current ${sha.slice(0, 16)}...); re-approval needed (\`npm run tour:hash\`)` };
   }
   if (duplicates.length) return { ...base, status: "invalid", reason: `waypoints with the same pose: ${duplicates.map((d) => `${d.a} = ${d.b} (${d.distM.toFixed(2)} m apart, ${d.angleDeg.toFixed(1)} deg)`).join("; ")}` };
   return { ...base, status: "ok", reason: null };

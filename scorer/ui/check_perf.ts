@@ -243,6 +243,7 @@ out.machineLoad = {
   samples: sampler.samples, sampleErrors: sampler.errors,
   peakCompetingCores: verdict.peak, meanCompetingCores: verdict.mean, busyThresholdCompetingCores: BUSY_COMPETING_CORES, busy: verdict.busy,
   peakLoad1PerCore: sampler.samples.length ? Math.max(...sampler.samples.map((x) => x.load1PerCore)) : null,
+  gpuRule: "information only (v0.5): samples[].gpu = whole-GPU utilisation from ioreg PerformanceStatistics at the end of each interval, and GPU-holding processes outside the own tree that used CPU in it; macOS gives no per-process GPU time without privileges",
 };
 out.trustworthy = !verdict.busy && (out.load as LoadResult[]).every((l) => l.physicallyConsistent !== false);
 out.notes = [
@@ -269,5 +270,6 @@ for (const f of targets) {
 //            samples: [...], crowd: {near, far, proxies, bodiesReady}, simMinutesAtEnd }],
 //   phoneProxy?: { label, viewport, cpuThrottle, ...run } (informative desktop proxy, never a phone measurement; not read by the scorer),
 //   soak?, machineLoad: {rule, ownRootPid, ownRootFromScorer, cores, samples: [{atS, intervalS, competingCores, ownCores, ownProcesses,
-//   topCompeting: [{pid, comm, cores}], load1, load1PerCore, freeMemGB}], sampleErrors, peakCompetingCores, meanCompetingCores,
-//   busyThresholdCompetingCores, busy, peakLoad1PerCore}, trustworthy, notes }
+//   topCompeting: [{pid, comm, cores}], load1, load1PerCore, freeMemGB, gpu (v0.5, null off macOS): {deviceUtilPct, rendererUtilPct,
+//   tilerUtilPct, clientsOutsideOwnTree, busyCompetingGpuClients: [{pid, comm, cores}]}}], sampleErrors, peakCompetingCores, meanCompetingCores,
+//   busyThresholdCompetingCores, busy, peakLoad1PerCore, gpuRule}, trustworthy, notes }

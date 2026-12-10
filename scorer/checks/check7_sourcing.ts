@@ -10,6 +10,10 @@
 // reported separately, as is the leakage scan. v0.4 (chief architect's ruling on QA round 05
 // N4.1): a failing leakage scan (any hit, a stale allowlist entry, an invalid allowlist) FAILS
 // check 7 and caps its score at 0; the item score is kept in details.itemScore.
+// v0.5 (QA round 06 N7, N9.6; guardrail 2): numbers in world/layout/*.json without an attribution
+// that resolves (scorer/lib/layout_share.ts) are a failure line of check 7 above
+// LAYOUT_UNATTRIBUTED_MAX; the line withholds the pass, the score (the checklist's sim-parameter
+// measure) is unchanged. Shares over one fixed denominator: sourced, estimate, unattributed.
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -18,6 +22,17 @@ import { listParamTables, listScenarioIds, loadScenarioFiles, readParamTable } f
 import { inScope, type CheckResult, type ScorerContext } from "../lib/types";
 import { leakageScan, type Allowlist, type LeakagePatterns } from "./leakage";
 import { SENSITIVITY_DIR } from "../lib/sensitivity";
+import { layoutShares, photoIdsOf } from "../lib/layout_share";
+
+/**
+ * Unattributed numbers allowed in world/layout/*.json before check 7 lists the failure (v0.5): 0.
+ * Guardrail 2 has no tolerance for an input value without provenance; every unattributed number
+ * found so far is cured by one attribution field in a generator or file (a "derived" note on
+ * bookkeeping counts and mesh statistics, a "_src" on a plant value); and any positive allowance is
+ * headroom that new numbers could fill unseen, which is how 694 unattributed numbers arrived in
+ * round 06 without a failure (N7). The line withholds the pass only.
+ */
+export const LAYOUT_UNATTRIBUTED_MAX = 0;
 
 /** The reviewed allowlist next to the patterns file (scorer/leakage_allow.json); absent = empty. */
 export function readAllowlist(patternsPath: string): Allowlist {
@@ -186,16 +201,26 @@ export function check7(ctx: ScorerContext): CheckResult {
     reason = `FAIL, capped at 0: the leakage scan fails (${parts.join(", ")}); sourcing items alone would score ${itemScore.toFixed(1)}`;
     failures.unshift(`leakage scan fails (${parts.join(", ")}): check 7 is capped at 0 until it is clean (guardrail 1)`);
   }
+  // world layout attribution (v0.5): a failure line above the threshold; the score is unchanged
+  const layout = layoutShares(join(ctx.root, "world", "layout"), { sourceIds, photoIds: photoIdsOf(ctx.root) });
+  const lt = layout.total;
+  const layoutOk = lt.unattributed <= LAYOUT_UNATTRIBUTED_MAX;
+  if (!layoutOk) {
+    const per = layout.files.filter((f) => f.unattributed > 0).map((f) => `${f.file} ${f.unattributed}${f.unresolved ? ` (${f.unresolved} unresolved)` : ""}`).join(", ");
+    failures.push(`world layout: ${lt.unattributed} of ${lt.numbers} numbers in world/layout/*.json carry no attribution that resolves (allowed: ${LAYOUT_UNATTRIBUTED_MAX}; guardrail 2): ${per}; e.g. ${layout.files.flatMap((f) => f.unattributedPaths.slice(0, 2)).join("; ")}`);
+    reason = reason ?? `FAIL: ${lt.unattributed} unattributed number(s) in world/layout/ (allowed ${LAYOUT_UNATTRIBUTED_MAX}); sim-parameter items ${passed} of ${items.length}`;
+  }
   const usedIds = new Set(scenarioRows.map((r) => r.id));
   return {
     check: 7,
     name: "Sourcing",
     score,
-    pass: leak.pass && items.length > 0 && passed === items.length,
+    pass: leak.pass && items.length > 0 && passed === items.length && layoutOk,
     status: "scored",
     reason,
     failures,
     details: {
+      layout: { ...layout, threshold: LAYOUT_UNATTRIBUTED_MAX, pass: layoutOk },
       items: { total: items.length, passed },
       itemScore,
       leakageGate: { pass: leak.pass, capped: !leak.pass },
