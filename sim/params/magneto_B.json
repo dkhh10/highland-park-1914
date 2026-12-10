@@ -161,17 +161,17 @@
     },
     {
       "id": "magneto.B.workers.side_of_line",
-      "value": "one_side",
+      "value": "both_sides",
       "unit": "enum",
       "kind": "estimate",
       "source": "S001",
-      "locator": "p.109 photo (leaf 132) and p.110 upper photo (leaf 133)",
+      "locator": "p.109 photo (leaf 132, R002); p.110 upper and lower photos (leaf 133, R003, R004)",
       "quote": "Middle of Flywheel-Magneto Assembling Line",
       "ocr_verified": true,
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Scored baseline: one side worked, as on the 1913 line (magneto.A.workers.side_of_line), every re-presentation charged. D010 (b), 2026-12-09: D009 (d) both_sides withdrawn as the baseline and kept as a declared sensitivity in sim/params/sensitivity/magneto_B_bothsides.json, because the blind Phase 0 reading of the same photos already said 'probably both sides' and chose not to model it, and no new source has arrived (QA round 03, N5). Evidence for both sides, unchanged: p.109 'West End' shows one man on each side of the 35-in line facing each other across the work; p.110 'Middle' shows men on the far side and two dark-clad men on the near side bent over the line. Against: the near-side men could be stock men or supervisors; S001's text says nothing about sides. To be decided by the July 1914 Engineering Magazine photographs (S106) under docs/research/protocol_em_july1914_photos.md. Values before: possibly_both_sides (Phase 0), both_sides (D009)."
+      "notes": "Scored baseline since D022 (2026-12-10): both sides worked. Plate counts (docs/research/magneto_layout_evidence.md sec.2.1, cameras of docs/research/matched_cameras_slice1.md sec.3): R002 (S001 p.109, leaf 132, 'West End', camera end-on looking east): north 1, south 1 (+1 dim), one man between beyond the stand; R003 (S001 p.110 upper, leaf 133, 'Middle'): far (north) side 3 with geared drivers on the work, near (south) side or beyond the work band 6 (4 men in long bib aprons, 2 dark-clad figures); R004 (S001 p.110 lower, leaf 133, 'Eastern End', looking west): north 0, south or east end 5 to 7, the racks of finished flywheels north of the line. Total south or ends 1 + 6 + 5-7 against north 1 + 3 + 0. So the one-sided baseline of D010 (b) is not tenable for the line as photographed. Whether the south-side men are line operators: medium for R002 (apron, hands at the work at the first stand), low-medium for R003 (apron row; facing odd for line work), low for R004 (2 to 7.5 ft off the axis); no text names an inspector, stock man or foreman on this line (evidence note sec.2.2). Confidence: low by the schema (read from photographs), low to medium in D022's words. S001's text says nothing about sides (searched pp.102-115 and 136-140). Whether a flywheel could be turned on the chain is not visible; station times keep a re-presentation for work on the far half (docs/research/magneto_inputs_review.md item 3). The one-sided table (D010 b) is the declared sensitivity sim/params/sensitivity/magneto_B_onesided.json. History: possibly_both_sides (Phase 0), both_sides (D009 d), one_side (D010 b), both_sides (D022). The July 1914 Engineering Magazine plates (S106, docs/research/protocol_em_july1914_photos.md) may still settle sides, carriers and pitch."
     },
     {
       "id": "magneto.B.output.transfer",
@@ -255,7 +255,7 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "NOT measurable on the available scans (S001 p.110 photos are too dark; zoom at 600 dpi shows no resolvable flywheel edges). Physical lower bound = OD 16 in; 2 in added for a chain dog between wheels. Range 16-36 in (36 = every other dog occupied). This is the single most consequential State B input: it must be fixed from a better scan (HathiTrust copy of S001) or another photo, never from output and chain speed (D004). Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. As tabled, the lower side holds (the longest station time exceeds p/60 min) but the upper side does not: in State B 9 of the 14 station times (st01, st05, st06, st09, st10, st11, st12, st13, st14; largest st11) exceed p/44 min at this pitch, and in magneto_B_early 6 of the 18 (s01, s06, s07, s12, s13, s14). The tabled pitch and the tabled station times therefore do not satisfy the bound together; the inputs alone do not say which gives (audit sec.5). Recorded as a consistency check on inputs; per D019 no time and no pitch is moved by it."
+      "notes": "NOT measurable on the available scans (S001 p.110 photos are too dark; zoom at 600 dpi shows no resolvable flywheel edges). Physical lower bound = OD 16 in; 2 in added for a chain dog between wheels. Range 16-36 in (36 = every other dog occupied). This is the single most consequential State B input: it must be fixed from a better scan (HathiTrust copy of S001) or another photo, never from output and chain speed (D004). Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. As tabled, the lower side holds (the longest station time exceeds p/60 min) but the upper side does not: in State B 8 of the 14 station times (st01, st05, st09, st10, st11, st12, st13, st14; largest st11) exceed p/44 min at this pitch, and in magneto_B_early 4 of the 18 (s01, s05, s12, s14). The tabled pitch and the tabled station times therefore do not satisfy the bound together; the inputs alone do not say which gives (audit sec.5). Recorded as a consistency check on inputs; per D019 no time and no pitch is moved by it."
     },
     {
       "id": "magneto.B.station.zone_length",
@@ -380,36 +380,36 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Contiguous grouping of the 26 reconstructed operations left after items 1-2 (magneto_A.json; ops 07-09 taken whole) by the D007 (a) rule (minimise the largest station time), 1914 element times (geared driver, no push). A method assumption (Ford balanced by trial), not a source. The grouping committed under D009 (both sides) also attains the minimum of the largest station under one-sided working (36.3 s, st11; 37 groupings tie), so it is kept (tie rule: keep the committed grouping if it attains the minimum). Station times are the operations magneto.B.st01-st14. D010 (b), 2026-12-09: one-sided baseline; see docs/research/magneto_inputs_review.md item 12. Earlier revision 2026-12-09 (D009), item 9."
+      "notes": "Contiguous grouping of the 26 reconstructed operations left after items 1-2 (magneto_A.json; ops 07-09 taken whole) chosen to minimise the largest station time with the 1914 element times (geared driver, no push, both sides worked: each man stands on the side that needs fewest re-presentations). A method assumption (Ford balanced by trial), not a source. The minimum of the largest station is unique, the grouping of the other stations is not. Station times are the operations magneto.B.st01-st14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9. D022 (2026-12-10): baseline again (both sides); the same grouping is also a minimiser under one-sided times (36.3 s), see sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B.stations.side_14",
       "value": [
         1,
         1,
+        2,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        2,
         1,
         1,
         1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1
+        2
       ],
       "unit": "list of side per station (1 = faces flywheel positions 1-8, 2 = positions 9-16)",
       "kind": "estimate",
       "source": "S001",
-      "locator": "pp.109-110 photos (leaves 132-133); method docs/research/magneto_inputs_review.md item 3",
+      "locator": "pp.109-110 photos (leaves 132-133; R002, R003, R004); method docs/research/magneto_inputs_review.md item 3",
       "quote": "",
       "ocr_verified": false,
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Side of the line each man works from. One-sided working is the scored baseline (D010 (b), 2026-12-09; D009 d withdrawn): every man on side 1, the working side, as in the 1913 views (magneto.A.workers.side_of_line). Which compass side that was in 1914 is unknown. For 3D placement; with one-sided working the side does not change station times. The D009 per-station sides are in sim/params/sensitivity/magneto_B_bothsides.json."
+      "notes": "Side of the line each of the 14 men works from, chosen per station to minimise re-presentations of the far half of the flywheel (method, not a source). For 3D placement of workers and for the station times. Both-sides working rests on two 1914 photos (item 3), confidence low-medium. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 3. Station by station the side is NOT read from the plates: it is chosen by a method (each man on the side that needs the fewest re-presentations of the far half of the flywheel; tie to side 1), not a source; nothing in the plates confirms or contradicts it station by station (evidence note sec.2.2). Kind estimate, confidence low. Line-level evidence for both sides: see magneto.B.workers.side_of_line (R002, R003, R004 counts). Baseline since D022 (2026-12-10); the one-sided values (all 1) are in sim/params/sensitivity/magneto_B_onesided.json. Which compass side is side 1 is a layout estimate (world/layout/magneto_B.json 'sides'), not a parameter."
     },
     {
       "id": "magneto.B.station.tool_pickup_s",
@@ -499,14 +499,14 @@
         ],
         [
           "op06",
-          "op07"
+          "op07",
+          "op08"
         ],
         [
-          "op08",
-          "op09"
+          "op09",
+          "op10"
         ],
         [
-          "op10",
           "op11"
         ],
         [
@@ -556,44 +556,44 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Contiguous grouping of the 26 reconstructed operations into 18 one-man stations by the D007 (a) rule (minimise the largest station time), with the one-sided 1914 element times (geared driver, no push, every re-presentation charged). Ties: keep the committed grouping if it attains the minimum; otherwise take, among the minimisers, the one whose station times sorted from largest down are smallest in order (lexicographic minimax). The committed D009 grouping does not attain the one-sided minimum (largest station 33.4 s against 31.7 s), so the stations are regrouped; two groupings attain 31.7 s and differ only at the end (op24 | op28+op29 against op24+op28 | op29); the rule picks the first. Assumes the geared drivers were already in use at the start-up. D010 (b), 2026-12-09; D009 grouping kept in the sensitivity table. See docs/research/magneto_inputs_review.md item 12."
+      "notes": "Same method as grouping_14. Assumes the geared drivers were already in use at the start-up. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9. D022 (2026-12-10): baseline again (both sides). Under both-sides element times twelve contiguous groupings attain the minimum largest station (30.2 s, s12); this one (the D009 grouping) is the lexicographic-minimax choice among them and the grouping committed for both-sides working since D009. The one-sided regrouping of D010 (op06+op07 | op08+op09 | op10+op11) also attains 30.2 s under both-sides times but is larger in the second station (29.7 s against 29.4 s); it stays with the one-sided sensitivity table. Check: docs/research/d010_scripts/regroup.py."
     },
     {
       "id": "magneto.B_early.stations.side_18",
       "value": [
         1,
         1,
+        2,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        1,
+        2,
         1,
         1,
         1,
+        2,
         1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
+        2,
         1
       ],
       "unit": "list of side per station (1 = faces flywheel positions 1-8, 2 = positions 9-16)",
       "kind": "estimate",
       "source": "S001",
-      "locator": "pp.109-110 photos (leaves 132-133); method docs/research/magneto_inputs_review.md item 3",
+      "locator": "pp.109-110 photos (leaves 132-133; R002, R003, R004); method docs/research/magneto_inputs_review.md item 3",
       "quote": "",
       "ocr_verified": false,
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Side of the line each man works from. One-sided working is the scored baseline (D010 (b), 2026-12-09; D009 d withdrawn): every man on side 1, the working side, as in the 1913 views (magneto.A.workers.side_of_line). Which compass side that was in 1914 is unknown. For 3D placement; with one-sided working the side does not change station times. The D009 per-station sides are in sim/params/sensitivity/magneto_B_bothsides.json."
+      "notes": "As magneto.B.stations.side_14, for the 18-man start-up grouping. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 3. Station by station the side is NOT read from the plates: it is chosen by a method (each man on the side that needs the fewest re-presentations of the far half of the flywheel; tie to side 1), not a source; nothing in the plates confirms or contradicts it station by station (evidence note sec.2.2). Kind estimate, confidence low. Line-level evidence for both sides: see magneto.B.workers.side_of_line (R002, R003, R004 counts). Baseline since D022 (2026-12-10); the one-sided values (all 1) are in sim/params/sensitivity/magneto_B_onesided.json. Which compass side is side 1 is a layout estimate (world/layout/magneto_B.json 'sides'), not a parameter."
     },
     {
       "id": "magneto.B_early.work_content_total_s",
-      "value": 416.7,
+      "value": 386.8,
       "unit": "s per magneto (sum of 18 stations)",
       "kind": "estimate",
       "source": "S133",
@@ -603,10 +603,66 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Range 329-575 s. Aggregate only (sum of the 18 rounded station values; unrounded 416.71 s). D010 (b), 2026-12-09: one-sided working restored as the scored baseline and the 18 stations regrouped by the D007 (a) rule (magneto.B_early.stations.grouping_18); the D009 both-sides value 386.8 s is in sim/params/sensitivity/magneto_B_bothsides.json. Value before D009: 510.6 s. See docs/research/magneto_inputs_review.md item 12."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. Range 305-536 s. Aggregate only. Previous value 510.6 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s01.time_s",
+      "value": 28.4,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op01: 1 x load 144.8 TMU | op02: 4 x magnet_set 151.1 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 22.7-36.9 s. Ops op01, op02. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
+    },
+    {
+      "id": "magneto.B_early.station.s02.time_s",
+      "value": 23.2,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op03: 4 x magnet_set 151.1 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 18.5-30.1 s. Ops op03. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
+    },
+    {
+      "id": "magneto.B_early.station.s03.time_s",
+      "value": 23.2,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op04: 4 x magnet_set 151.1 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 2 (faces positions 9-16)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 18.5-30.1 s. Ops op04. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
+    },
+    {
+      "id": "magneto.B_early.station.s04.time_s",
+      "value": 23.2,
+      "unit": "s",
+      "kind": "estimate",
+      "source": "S133",
+      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op05: 4 x magnet_set 151.1 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 2 (faces positions 9-16)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 18.5-30.1 s. Ops op05. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
+    },
+    {
+      "id": "magneto.B_early.station.s05.time_s",
       "value": 29.4,
       "unit": "s",
       "kind": "estimate",
@@ -617,67 +673,11 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op01: 1 x load 144.8 TMU | op02: 4 x magnet_set 151.1 TMU; plus 1 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 23.5-38.2 s. Ops op01, op02. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 28.4 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
-    },
-    {
-      "id": "magneto.B_early.station.s02.time_s",
-      "value": 24.1,
-      "unit": "s",
-      "kind": "estimate",
-      "source": "S133",
-      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-      "quote": "",
-      "ocr_verified": false,
-      "confidence": "low",
-      "applies_from": "1914-03",
-      "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op03: 4 x magnet_set 151.1 TMU; plus 1 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 19.3-31.4 s. Ops op03. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 23.2 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
-    },
-    {
-      "id": "magneto.B_early.station.s03.time_s",
-      "value": 24.1,
-      "unit": "s",
-      "kind": "estimate",
-      "source": "S133",
-      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-      "quote": "",
-      "ocr_verified": false,
-      "confidence": "low",
-      "applies_from": "1914-03",
-      "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op04: 4 x magnet_set 151.1 TMU; plus 1 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 19.3-31.4 s. Ops op04. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 23.2 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
-    },
-    {
-      "id": "magneto.B_early.station.s04.time_s",
-      "value": 24.1,
-      "unit": "s",
-      "kind": "estimate",
-      "source": "S133",
-      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-      "quote": "",
-      "ocr_verified": false,
-      "confidence": "low",
-      "applies_from": "1914-03",
-      "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op05: 4 x magnet_set 151.1 TMU; plus 1 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 19.3-31.4 s. Ops op05. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 23.2 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
-    },
-    {
-      "id": "magneto.B_early.station.s05.time_s",
-      "value": 22.1,
-      "unit": "s",
-      "kind": "estimate",
-      "source": "S133",
-      "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-      "quote": "",
-      "ocr_verified": false,
-      "confidence": "low",
-      "applies_from": "1914-03",
-      "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op06: 1 x align_check 121.0 TMU | op07: 4 x rundown_geared 71.4 TMU; plus 5 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 17.1-32.8 s. Ops op06, op07. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 29.4 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op06: 1 x align_check 121.0 TMU | op07: 4 x rundown_geared 71.4 TMU | op08: 4 x rundown_geared 71.4 TMU; plus 2 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 22.5-46.4 s. Ops op06, op07, op08. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s06.time_s",
-      "value": 25.0,
+      "value": 23,
       "unit": "s",
       "kind": "estimate",
       "source": "S133",
@@ -687,11 +687,11 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op08: 4 x rundown_geared 71.4 TMU | op09: 4 x rundown_geared 71.4 TMU; plus 2 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 19.0-40.8 s. Ops op08, op09. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 23 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op09: 4 x rundown_geared 71.4 TMU | op10: 4 x rundown_geared 71.4 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 2 (faces positions 9-16)), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 17.4-38.2 s. Ops op09, op10. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s07.time_s",
-      "value": 31.7,
+      "value": 17.3,
       "unit": "s",
       "kind": "estimate",
       "source": "S133",
@@ -701,11 +701,11 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op10: 4 x rundown_geared 71.4 TMU | op11: 8 x support 55.3 TMU; plus 3 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 24.8-45.3 s. Ops op10, op11. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 17.3 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op11: 8 x support 55.3 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 13.9-22.5 s. Ops op11. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s08.time_s",
-      "value": 19.3,
+      "value": 17.3,
       "unit": "s",
       "kind": "estimate",
       "source": "S133",
@@ -715,11 +715,11 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op12: 8 x support 55.3 TMU; plus 2 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 15.4-25.1 s. Ops op12. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 17.3 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op12: 8 x support 55.3 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 2 (faces positions 9-16)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 13.9-22.5 s. Ops op12. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s09.time_s",
-      "value": 18.8,
+      "value": 17.8,
       "unit": "s",
       "kind": "estimate",
       "source": "S133",
@@ -729,11 +729,11 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op13: 4 x clamp_screw 113.9 TMU; plus 1 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 15.0-24.4 s. Ops op13. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 17.8 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op13: 4 x clamp_screw 113.9 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 14.2-23.1 s. Ops op13. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s10.time_s",
-      "value": 18.8,
+      "value": 17.8,
       "unit": "s",
       "kind": "estimate",
       "source": "S133",
@@ -743,11 +743,11 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op14: 4 x clamp_screw 113.9 TMU; plus 1 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 15.0-24.4 s. Ops op14. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 17.8 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op14: 4 x clamp_screw 113.9 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 14.2-23.1 s. Ops op14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s11.time_s",
-      "value": 18.8,
+      "value": 17.8,
       "unit": "s",
       "kind": "estimate",
       "source": "S133",
@@ -757,11 +757,11 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op15: 4 x clamp_screw 113.9 TMU; plus 1 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 15.0-24.4 s. Ops op15. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 17.8 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op15: 4 x clamp_screw 113.9 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 2 (faces positions 9-16)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 14.2-23.1 s. Ops op15. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s12.time_s",
-      "value": 31.2,
+      "value": 30.2,
       "unit": "s",
       "kind": "estimate",
       "source": "S133",
@@ -771,11 +771,11 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op16: 4 x clamp_screw 113.9 TMU | op17: 4 x rundown_geared 71.4 TMU; plus 2 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 24.4-44.6 s. Ops op16, op17. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 30.2 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op16: 4 x clamp_screw 113.9 TMU | op17: 4 x rundown_geared 71.4 TMU; plus 1 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 23.6-43.3 s. Ops op16, op17. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s13.time_s",
-      "value": 25.0,
+      "value": 24,
       "unit": "s",
       "kind": "estimate",
       "source": "S133",
@@ -785,11 +785,11 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op18: 4 x rundown_geared 71.4 TMU | op19: 4 x rundown_geared 71.4 TMU; plus 2 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 19.0-40.8 s. Ops op18, op19. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 24 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op18: 4 x rundown_geared 71.4 TMU | op19: 4 x rundown_geared 71.4 TMU; plus 1 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 18.2-39.5 s. Ops op18, op19. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s14.time_s",
-      "value": 30.7,
+      "value": 28.7,
       "unit": "s",
       "kind": "estimate",
       "source": "S133",
@@ -799,11 +799,11 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op20: 4 x rundown_geared 71.4 TMU | op21: 8 x tighten 48.0 TMU; plus 3 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 2 tool pick-up(s) 30.3 TMU (driver, wrench) and return walk 1.40 s. Range 24.0-44.0 s. Ops op20, op21. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 28.7 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op20: 4 x rundown_geared 71.4 TMU | op21: 8 x tighten 48.0 TMU; plus 1 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 2 tool pick-up(s) 30.3 TMU (driver, wrench) and return walk 1.40 s. Range 22.4-41.4 s. Ops op20, op21. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s15.time_s",
-      "value": 18.3,
+      "value": 16.3,
       "unit": "s",
       "kind": "estimate",
       "source": "S133",
@@ -813,11 +813,11 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op22: 8 x tighten 48.0 TMU; plus 2 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 1 tool pick-up(s) 30.3 TMU (wrench) and return walk 1.40 s. Range 14.6-23.8 s. Ops op22. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 16.3 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op22: 8 x tighten 48.0 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 2 (faces positions 9-16)), 1 tool pick-up(s) 30.3 TMU (wrench) and return walk 1.40 s. Range 13.0-21.2 s. Ops op22. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s16.time_s",
-      "value": 18.3,
+      "value": 16.3,
       "unit": "s",
       "kind": "estimate",
       "source": "S133",
@@ -827,11 +827,11 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op23: 8 x tighten 48.0 TMU; plus 2 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 1 tool pick-up(s) 30.3 TMU (wrench) and return walk 1.40 s. Range 14.6-23.8 s. Ops op23. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 16.3 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op23: 8 x tighten 48.0 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 1 tool pick-up(s) 30.3 TMU (wrench) and return walk 1.40 s. Range 13.0-21.2 s. Ops op23. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s17.time_s",
-      "value": 18.3,
+      "value": 16.3,
       "unit": "s",
       "kind": "estimate",
       "source": "S133",
@@ -841,11 +841,11 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op24: 8 x tighten 48.0 TMU; plus 2 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 1 tool pick-up(s) 30.3 TMU (wrench) and return walk 1.40 s. Range 14.6-23.8 s. Ops op24. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 16.3 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op24: 8 x tighten 48.0 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 2 (faces positions 9-16)), 1 tool pick-up(s) 30.3 TMU (wrench) and return walk 1.40 s. Range 13.0-21.2 s. Ops op24. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B_early.station.s18.time_s",
-      "value": 18.7,
+      "value": 16.7,
       "unit": "s",
       "kind": "estimate",
       "source": "S133",
@@ -855,7 +855,7 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op28: 1 x inspect 232.0 TMU | op29: 1 x unload 138.9 TMU; plus 4 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 15.0-24.3 s. Ops op28, op29. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 16.7 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+      "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op28: 1 x inspect 232.0 TMU | op29: 1 x unload 138.9 TMU; plus 2 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 13.4-21.7 s. Ops op28, op29. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
     },
     {
       "id": "magneto.B.flywheel_stock.capacity",
@@ -925,7 +925,7 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "How many men can usefully work on one flywheel in one zone of the chain line at the same time (divisor of the station time when more men are assigned; men beyond it add no speed). The 1914 line was probably worked from both sides (magneto.B.workers.side_of_line; magneto_estimates.md sec.1.4), so one man per side. Used only by what-if changes and by the check-3 worker test: every scenario station has one man. Range 1-2. D010 (b), 2026-12-09: the scored baseline is one-sided working (magneto.B.workers.side_of_line); a second man in a zone would need the far side, which only the both-sides sensitivity assumes. Value unchanged (what-if use only)."
+      "notes": "How many men can usefully work on one flywheel in one zone of the chain line at the same time (divisor of the station time when more men are assigned; men beyond it add no speed). The 1914 line was probably worked from both sides (magneto.B.workers.side_of_line; magneto_estimates.md sec.1.4), so one man per side. Used only by what-if changes and by the check-3 worker test: every scenario station has one man. Range 1-2. D022 (2026-12-10): both-sides working is the baseline again, so a second man in a zone can take the far side."
     },
     {
       "id": "magneto.B.incomplete.follow_tolerance",
@@ -1000,13 +1000,13 @@
         "confidence": "medium"
       },
       "time_s": {
-        "value": 407.8,
+        "value": 380,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. AGGREGATE ONLY: sum of the 14 station operations magneto.B.st01-st14 below (range 322-563 s). Do not simulate both this entry and the stations. D010 (b), 2026-12-09: one-sided working restored as the scored baseline; the D009 both-sides value 380 s is in sim/params/sensitivity/magneto_B_bothsides.json. Values before D009: 503.9 s. See docs/research/magneto_inputs_review.md item 12."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. AGGREGATE ONLY: sum of the 14 station operations magneto.B.st01-st14 below (range 300-527 s). Do not simulate both this entry and the stations. Previous value 503.9 s; with the same grouping but worked from one side (all re-presentations kept) the sum would be 407.8 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
       },
       "parts_in": [
         "flywheel T-701",
@@ -1019,8 +1019,129 @@
       "op_id": "magneto.B.st01",
       "seq": 2,
       "name": "Station 1 of 14: Load bare flywheel onto line; Place magnets 1-4, washers, start bolts [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op01, op02 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
+      "description": "Grouped reconstructed operations op01, op02 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 1 (faces positions 1-8).",
       "station": "station 1 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 28.4,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op01: 1 x load 144.8 TMU | op02: 4 x magnet_set 151.1 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 22.7-36.9 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
+      },
+      "parts_in": [
+        "flywheel T-701 (finished, with 3 triple-gear pins)",
+        "magnet x4",
+        "magnet bolt 3/8-24, drilled head x4",
+        "magnet bolt washer x4"
+      ],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
+    },
+    {
+      "op_id": "magneto.B.st02",
+      "seq": 3,
+      "name": "Station 2 of 14: Place magnets 5-8, washers, start bolts [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op03 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 1 (faces positions 1-8).",
+      "station": "station 2 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 23.2,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op03: 4 x magnet_set 151.1 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 18.5-30.1 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
+      },
+      "parts_in": [
+        "magnet x4",
+        "magnet bolt 3/8-24, drilled head x4",
+        "magnet bolt washer x4"
+      ],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
+    },
+    {
+      "op_id": "magneto.B.st03",
+      "seq": 4,
+      "name": "Station 3 of 14: Place magnets 9-12, washers, start bolts [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op04 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 2 (faces positions 9-16).",
+      "station": "station 3 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 23.2,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op04: 4 x magnet_set 151.1 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 2 (faces positions 9-16)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 18.5-30.1 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
+      },
+      "parts_in": [
+        "magnet x4",
+        "magnet bolt 3/8-24, drilled head x4",
+        "magnet bolt washer x4"
+      ],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
+    },
+    {
+      "op_id": "magneto.B.st04",
+      "seq": 5,
+      "name": "Station 4 of 14: Place magnets 13-16, washers, start bolts [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op05 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 2 (faces positions 9-16).",
+      "station": "station 4 of 14 (chain line)",
+      "workers": {
+        "value": 1,
+        "kind": "estimate",
+        "source": "S001",
+        "locator": "pp.114-115 (leaves 137-138)",
+        "quote": "14 men working 8 hours",
+        "confidence": "low"
+      },
+      "time_s": {
+        "value": 23.2,
+        "kind": "estimate",
+        "source": "S133",
+        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
+        "quote": "",
+        "confidence": "low",
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op05: 4 x magnet_set 151.1 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 2 (faces positions 9-16)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 18.5-30.1 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
+      },
+      "parts_in": [
+        "magnet x4",
+        "magnet bolt 3/8-24, drilled head x4",
+        "magnet bolt washer x4"
+      ],
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
+    },
+    {
+      "op_id": "magneto.B.st05",
+      "seq": 6,
+      "name": "Station 5 of 14: Align magnets and check polarity; Run down magnet bolts 1-4; Run down magnet bolts 5-8 [reconstruction, estimate]",
+      "description": "Grouped reconstructed operations op06, op07, op08 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 1 (faces positions 1-8).",
+      "station": "station 5 of 14 (chain line)",
       "workers": {
         "value": 1,
         "kind": "estimate",
@@ -1036,137 +1157,16 @@
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op01: 1 x load 144.8 TMU | op02: 4 x magnet_set 151.1 TMU; plus 1 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 23.5-38.2 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 28.4 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
-      },
-      "parts_in": [
-        "flywheel T-701 (finished, with 3 triple-gear pins)",
-        "magnet x4",
-        "magnet bolt 3/8-24, drilled head x4",
-        "magnet bolt washer x4"
-      ],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
-    },
-    {
-      "op_id": "magneto.B.st02",
-      "seq": 3,
-      "name": "Station 2 of 14: Place magnets 5-8, washers, start bolts [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op03 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
-      "station": "station 2 of 14 (chain line)",
-      "workers": {
-        "value": 1,
-        "kind": "estimate",
-        "source": "S001",
-        "locator": "pp.114-115 (leaves 137-138)",
-        "quote": "14 men working 8 hours",
-        "confidence": "low"
-      },
-      "time_s": {
-        "value": 24.1,
-        "kind": "estimate",
-        "source": "S133",
-        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-        "quote": "",
-        "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op03: 4 x magnet_set 151.1 TMU; plus 1 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 19.3-31.4 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 23.2 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
-      },
-      "parts_in": [
-        "magnet x4",
-        "magnet bolt 3/8-24, drilled head x4",
-        "magnet bolt washer x4"
-      ],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
-    },
-    {
-      "op_id": "magneto.B.st03",
-      "seq": 4,
-      "name": "Station 3 of 14: Place magnets 9-12, washers, start bolts [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op04 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
-      "station": "station 3 of 14 (chain line)",
-      "workers": {
-        "value": 1,
-        "kind": "estimate",
-        "source": "S001",
-        "locator": "pp.114-115 (leaves 137-138)",
-        "quote": "14 men working 8 hours",
-        "confidence": "low"
-      },
-      "time_s": {
-        "value": 24.1,
-        "kind": "estimate",
-        "source": "S133",
-        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-        "quote": "",
-        "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op04: 4 x magnet_set 151.1 TMU; plus 1 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 19.3-31.4 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 23.2 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
-      },
-      "parts_in": [
-        "magnet x4",
-        "magnet bolt 3/8-24, drilled head x4",
-        "magnet bolt washer x4"
-      ],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
-    },
-    {
-      "op_id": "magneto.B.st04",
-      "seq": 5,
-      "name": "Station 4 of 14: Place magnets 13-16, washers, start bolts [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op05 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
-      "station": "station 4 of 14 (chain line)",
-      "workers": {
-        "value": 1,
-        "kind": "estimate",
-        "source": "S001",
-        "locator": "pp.114-115 (leaves 137-138)",
-        "quote": "14 men working 8 hours",
-        "confidence": "low"
-      },
-      "time_s": {
-        "value": 24.1,
-        "kind": "estimate",
-        "source": "S133",
-        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-        "quote": "",
-        "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op05: 4 x magnet_set 151.1 TMU; plus 1 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 19.3-31.4 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 23.2 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
-      },
-      "parts_in": [
-        "magnet x4",
-        "magnet bolt 3/8-24, drilled head x4",
-        "magnet bolt washer x4"
-      ],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
-    },
-    {
-      "op_id": "magneto.B.st05",
-      "seq": 6,
-      "name": "Station 5 of 14: Align magnets and check polarity; Run down magnet bolts 1-4; Run down magnet bolts 5-8 [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op06, op07, op08 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
-      "station": "station 5 of 14 (chain line)",
-      "workers": {
-        "value": 1,
-        "kind": "estimate",
-        "source": "S001",
-        "locator": "pp.114-115 (leaves 137-138)",
-        "quote": "14 men working 8 hours",
-        "confidence": "low"
-      },
-      "time_s": {
-        "value": 33.4,
-        "kind": "estimate",
-        "source": "S133",
-        "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
-        "quote": "",
-        "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op06: 1 x align_check 121.0 TMU | op07: 4 x rundown_geared 71.4 TMU | op08: 4 x rundown_geared 71.4 TMU; plus 6 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 25.7-51.6 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 29.4 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op06: 1 x align_check 121.0 TMU | op07: 4 x rundown_geared 71.4 TMU | op08: 4 x rundown_geared 71.4 TMU; plus 2 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 22.5-46.4 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
       },
       "parts_in": [],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
     },
     {
       "op_id": "magneto.B.st06",
       "seq": 7,
       "name": "Station 6 of 14: Run down magnet bolts 9-12; Run down magnet bolts 13-16 [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op09, op10 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
+      "description": "Grouped reconstructed operations op09, op10 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 2 (faces positions 9-16).",
       "station": "station 6 of 14 (chain line)",
       "workers": {
         "value": 1,
@@ -1177,22 +1177,22 @@
         "confidence": "low"
       },
       "time_s": {
-        "value": 25.0,
+        "value": 23,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op09: 4 x rundown_geared 71.4 TMU | op10: 4 x rundown_geared 71.4 TMU; plus 2 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 19.0-40.8 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 23 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op09: 4 x rundown_geared 71.4 TMU | op10: 4 x rundown_geared 71.4 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 2 (faces positions 9-16)), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 17.4-38.2 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
       },
       "parts_in": [],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
     },
     {
       "op_id": "magneto.B.st07",
       "seq": 8,
       "name": "Station 7 of 14: Slip supports 1-8 under magnet ends [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op11 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
+      "description": "Grouped reconstructed operations op11 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 1 (faces positions 1-8).",
       "station": "station 7 of 14 (chain line)",
       "workers": {
         "value": 1,
@@ -1203,24 +1203,24 @@
         "confidence": "low"
       },
       "time_s": {
-        "value": 19.3,
+        "value": 17.3,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op11: 8 x support 55.3 TMU; plus 2 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 15.4-25.1 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 17.3 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op11: 8 x support 55.3 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 13.9-22.5 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
       },
       "parts_in": [
         "magnet support (spool) x8"
       ],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
     },
     {
       "op_id": "magneto.B.st08",
       "seq": 9,
       "name": "Station 8 of 14: Slip supports 9-16 under magnet ends [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op12 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
+      "description": "Grouped reconstructed operations op12 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 2 (faces positions 9-16).",
       "station": "station 8 of 14 (chain line)",
       "workers": {
         "value": 1,
@@ -1231,24 +1231,24 @@
         "confidence": "low"
       },
       "time_s": {
-        "value": 19.3,
+        "value": 17.3,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op12: 8 x support 55.3 TMU; plus 2 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 15.4-25.1 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 17.3 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op12: 8 x support 55.3 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 2 (faces positions 9-16)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 13.9-22.5 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
       },
       "parts_in": [
         "magnet support (spool) x8"
       ],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
     },
     {
       "op_id": "magneto.B.st09",
       "seq": 10,
       "name": "Station 9 of 14: Place clamps 1-4, start brass screws; Place clamps 5-8, start brass screws [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op13, op14 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
+      "description": "Grouped reconstructed operations op13, op14 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 1 (faces positions 1-8).",
       "station": "station 9 of 14 (chain line)",
       "workers": {
         "value": 1,
@@ -1259,13 +1259,13 @@
         "confidence": "low"
       },
       "time_s": {
-        "value": 36.2,
+        "value": 34.2,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op13: 4 x clamp_screw 113.9 TMU | op14: 4 x clamp_screw 113.9 TMU; plus 2 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 28.9-47.0 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 34.2 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op13: 4 x clamp_screw 113.9 TMU | op14: 4 x clamp_screw 113.9 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 27.3-44.4 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
       },
       "parts_in": [
         "magnet clamp x4",
@@ -1273,13 +1273,13 @@
         "magnet clamp x4",
         "brass clamp screw No.14-24 x4"
       ],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
     },
     {
       "op_id": "magneto.B.st10",
       "seq": 11,
       "name": "Station 10 of 14: Place clamps 9-12, start brass screws; Place clamps 13-16, start brass screws [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op15, op16 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
+      "description": "Grouped reconstructed operations op15, op16 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 2 (faces positions 9-16).",
       "station": "station 10 of 14 (chain line)",
       "workers": {
         "value": 1,
@@ -1290,13 +1290,13 @@
         "confidence": "low"
       },
       "time_s": {
-        "value": 36.2,
+        "value": 34.2,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op15: 4 x clamp_screw 113.9 TMU | op16: 4 x clamp_screw 113.9 TMU; plus 2 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 28.9-47.0 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 34.2 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op15: 4 x clamp_screw 113.9 TMU | op16: 4 x clamp_screw 113.9 TMU; plus 0 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 2 (faces positions 9-16)), 0 tool pick-up(s) 30.3 TMU (none) and return walk 1.40 s. Range 27.3-44.4 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
       },
       "parts_in": [
         "magnet clamp x4",
@@ -1304,13 +1304,13 @@
         "magnet clamp x4",
         "brass clamp screw No.14-24 x4"
       ],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
     },
     {
       "op_id": "magneto.B.st11",
       "seq": 12,
       "name": "Station 11 of 14: Run down brass screws 1-4; Run down brass screws 5-8; Run down brass screws 9-12 [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op17, op18, op19 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
+      "description": "Grouped reconstructed operations op17, op18, op19 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 1 (faces positions 1-8).",
       "station": "station 11 of 14 (chain line)",
       "workers": {
         "value": 1,
@@ -1321,22 +1321,22 @@
         "confidence": "low"
       },
       "time_s": {
-        "value": 36.3,
+        "value": 34.3,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op17: 4 x rundown_geared 71.4 TMU | op18: 4 x rundown_geared 71.4 TMU | op19: 4 x rundown_geared 71.4 TMU; plus 3 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 27.5-59.5 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 34.3 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op17: 4 x rundown_geared 71.4 TMU | op18: 4 x rundown_geared 71.4 TMU | op19: 4 x rundown_geared 71.4 TMU; plus 1 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 1 tool pick-up(s) 30.3 TMU (driver) and return walk 1.40 s. Range 25.9-56.9 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
       },
       "parts_in": [],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
     },
     {
       "op_id": "magneto.B.st12",
       "seq": 13,
       "name": "Station 12 of 14: Run down brass screws 13-16; Tighten brass screws 1-8 [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op20, op21 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
+      "description": "Grouped reconstructed operations op20, op21 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 1 (faces positions 1-8).",
       "station": "station 12 of 14 (chain line)",
       "workers": {
         "value": 1,
@@ -1347,22 +1347,22 @@
         "confidence": "low"
       },
       "time_s": {
-        "value": 30.7,
+        "value": 28.7,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op20: 4 x rundown_geared 71.4 TMU | op21: 8 x tighten 48.0 TMU; plus 3 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 2 tool pick-up(s) 30.3 TMU (driver, wrench) and return walk 1.40 s. Range 24.0-44.0 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 28.7 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op20: 4 x rundown_geared 71.4 TMU | op21: 8 x tighten 48.0 TMU; plus 1 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 2 tool pick-up(s) 30.3 TMU (driver, wrench) and return walk 1.40 s. Range 22.4-41.4 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
       },
       "parts_in": [],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
     },
     {
       "op_id": "magneto.B.st13",
       "seq": 14,
       "name": "Station 13 of 14: Tighten brass screws 9-16; Tighten magnet bolts 1-8 [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op22, op23 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
+      "description": "Grouped reconstructed operations op22, op23 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 1 (faces positions 1-8).",
       "station": "station 13 of 14 (chain line)",
       "workers": {
         "value": 1,
@@ -1373,22 +1373,22 @@
         "confidence": "low"
       },
       "time_s": {
-        "value": 34.1,
+        "value": 32.1,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op22: 8 x tighten 48.0 TMU | op23: 8 x tighten 48.0 TMU; plus 4 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 1 tool pick-up(s) 30.3 TMU (wrench) and return walk 1.40 s. Range 27.3-44.3 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 32.1 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op22: 8 x tighten 48.0 TMU | op23: 8 x tighten 48.0 TMU; plus 2 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 1 (faces positions 1-8)), 1 tool pick-up(s) 30.3 TMU (wrench) and return walk 1.40 s. Range 25.7-41.8 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
       },
       "parts_in": [],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
     },
     {
       "op_id": "magneto.B.st14",
       "seq": 15,
       "name": "Station 14 of 14: Tighten magnet bolts 9-16; Final inspection; Remove finished flywheel magneto to rack [reconstruction, estimate]",
-      "description": "Grouped reconstructed operations op24, op28, op29 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. One-sided working (all men on side 1), D010 (b), 2026-12-09; both-sides placement in the sensitivity table.",
+      "description": "Grouped reconstructed operations op24, op28, op29 (see magneto_A.json for content; ops 07-09 there are split into halves, here taken whole). Run-downs with a geared hand driver; work moves on the chain at magneto.B.conveyor.speed. Man works from side 2 (faces positions 9-16).",
       "station": "station 14 of 14 (chain line)",
       "workers": {
         "value": 1,
@@ -1399,16 +1399,16 @@
         "confidence": "low"
       },
       "time_s": {
-        "value": 35.6,
+        "value": 31.6,
         "kind": "estimate",
         "source": "S133",
         "locator": "docs/research/magneto_estimates.md sec.3 (element tables)",
         "quote": "",
         "confidence": "low",
-        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (excluding re-presentations): op24: 8 x tighten 48.0 TMU | op28: 1 x inspect 232.0 TMU | op29: 1 x unload 138.9 TMU; plus 6 x rotate 27.5 TMU (re-presentations, one-sided working: every re-presentation of the 1913 method charged), 1 tool pick-up(s) 30.3 TMU (wrench) and return walk 1.40 s. Range 28.5-46.3 s. D010 (b), 2026-12-09: one-sided working restored as the scored baseline (D009 d withdrawn); recomputed by the D007 (a) rule with the other D009 changes kept, see docs/research/magneto_inputs_review.md item 12. Both-sides value 31.6 s is in sim/params/sensitivity/magneto_B_bothsides.json. Earlier revision 2026-12-09 (D009), items 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time."
+        "notes": "Blind bottom-up estimate (guardrail 1): no output figure of this line was used. MTM-1 normal time, no allowances. Element ops (no re-presentations): op24: 8 x tighten 48.0 TMU | op28: 1 x inspect 232.0 TMU | op29: 1 x unload 138.9 TMU; plus 2 x rotate 27.5 TMU (re-presentations for work on the far half, man on side 2 (faces positions 9-16)), 1 tool pick-up(s) 30.3 TMU (wrench) and return walk 1.40 s. Range 25.3-41.1 s. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 1-4 and 9. Consistency note (D019 item 3; notes only, no value changed): S001's speed trials bound the longest station time t_max on the chain line relative to the pitch p: 60 in/min was 'much too fast' (p.114, leaf 137; p.140, leaf 163), with p.140's criterion 'the time of transit past this station must be sufficient for good work and no more', so t_max > p/60 min; 44 in/min 'answered so well that it is yet retained' (p.140) and 'could now be increased to advantage' (p.114), so t_max <= p/44 min. Together: p (in) < t_max (s) <= 1.364 x p (in). S001 does not say which crew (18 or 14) ran the trials. This time is checked against that bound in the notes of magneto.B.work.pitch; the bound is recorded as a check on inputs and is not used to move any time. D022 (2026-12-10): both-sides working is the scored baseline again; the one-sided value is in sim/params/sensitivity/magneto_B_onesided.json."
       },
       "parts_in": [],
-      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09 (D009), item 9; side values all 1 since D010 (b), 2026-12-09."
+      "notes": "One man per station is an assumption. Grouping: magneto.B.stations.grouping_14; side: magneto.B.stations.side_14. Revised 2026-12-09, see docs/research/magneto_inputs_review.md item 9."
     }
   ],
   "gaps": [
@@ -1423,6 +1423,6 @@
     "Destination/transfer of finished magnetos in April 1914 specifically (the chain elevator description is probably late 1914 and for a combined transmission-and-magneto line).",
     "Whether and when the magneto line was merged with transmission assembly (the 'Transmission and Magneto Assembling Line' of pp.284-285, 98 lb each; its output figure is in docs/research/kpi_evidence_magneto.md).",
     "Work pitch on the chain (magneto.B.work.pitch) could not be measured: the S001 p.110 halftones are too dark. Needs a better scan (HathiTrust) or another photo.",
-    "Whether men worked both sides of the 1914 line: two 1914 photos (p.109 west end, p.110 middle) show men on both sides at the work, but the near-side men may be stock men or supervisors and no text says so. Scored baseline one side (D010 b, 2026-12-09); both sides is a sensitivity table (sim/params/sensitivity/magneto_B_bothsides.json). To be measured on the July 1914 Engineering Magazine printing (S106, not held) under docs/research/protocol_em_july1914_photos.md."
+    "Whether men worked both sides of the 1914 line: all three 1914 plates show men south of the line or at its ends (R002 1 + 1 dim, R003 6, R004 5-7 against north 1, 3, 0; docs/research/magneto_layout_evidence.md sec.2). Baseline both sides since D022 (2026-12-10) (one side is the sensitivity sim/params/sensitivity/magneto_B_onesided.json). Still open: which station stood on which side, and whether the near-side men in R003 and R004 are line operators. The July 1914 Engineering Magazine printing (S106, not held) could settle it under docs/research/protocol_em_july1914_photos.md."
   ]
 }

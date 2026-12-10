@@ -122,14 +122,14 @@
       "value": "one_side",
       "unit": "enum",
       "kind": "estimate",
-      "source": "S001",
-      "locator": "p.19 photo (leaf 40)",
+      "source": "S001; S107",
+      "locator": "p.19 photo (leaf 40, R108); NARA 1633486 (S107, R001)",
       "quote": "Assembling the Flywheel Magneto. A Characteristic Example of Team Work",
       "ocr_verified": true,
-      "confidence": "low",
+      "confidence": "medium",
       "applies_from": "1913-04",
       "applies_to": "1914-03-01",
-      "notes": "From the photo only: about 6 to 8 men are visible standing side by side on the far side of a low two-rail line, stooping; the near side holds a long trough of small parts below rail level. The photo is undated; it is attributed to the low 1913 line only because the men stoop (the 1914 high-line photos on p.110 show men upright). The caption adds 'The work is moving toward the back of the picture, approaching completion by successive operations as it passes from team to team.'"
+      "notes": "From the photo only: about 6 to 8 men are visible standing side by side on the far side of a low two-rail line, stooping; the near side holds a long trough of small parts below rail level. The photo is undated; it is attributed to the low 1913 line only because the men stoop (the 1914 high-line photos on p.110 show men upright). The caption adds 'The work is moving toward the back of the picture, approaching completion by successive operations as it passes from team to team.' D015 (2026-12-09): confidence raised to medium with S107 added. R001 (NARA 1633486) and R108 (S001 p.19): no man on the trough (camera) side, about 9 to 10 men on the far side; flywheels touching on the slide; men staggered in depth and turned (docs/research/magneto_A_layout_review.md, historian blind to scores). D022 item 1 (2026-12-10): both-sides working in 1913 is rejected (no near-side men in either plate; layout L3 of docs/research/magneto_layout_evidence.md sec.1.5)."
     },
     {
       "id": "magneto.A.parts.presentation",
@@ -423,7 +423,7 @@
       "confidence": "low",
       "applies_from": null,
       "applies_to": null,
-      "notes": "Men stand shoulder to shoulder and partly overlap in the photo; about 1.3 flywheels per man => 1.3 x 16.5 = 21.5 in. Range 18-30 in. Secondary source S101 says 18-36 in between men (not used for the value)."
+      "notes": "Men stand shoulder to shoulder and partly overlap in the photo; about 1.3 flywheels per man => 1.3 x 16.5 = 21.5 in. Range 18-42 in (D022 item 1; was 18-30). Secondary source S101 says 18-36 in between men (not used for the value). D015 (2026-12-09): the spacing is tied to the flywheel pitch: about 1.4 flywheel pitches per man (range 1.2-1.6), read from hands and tools on the wheels in R001 (S107) and independent of the camera's focal length, i.e. spacing = 1.4 x magneto.A.work.min_pitch (1.4 x 16.5 = 23.1 in; 22-23 in on a 16 in wheel, about 25 in on an 18 in wheel). The value stays 22 in (D015, D022 item 1); any diameter or pitch sensitivity moves the spacing by the same factor 1.4. The men are not square to the rail at that spacing: in R001 they stand staggered in depth and turned, outlines overlapping (docs/research/magneto_A_layout_review.md). D022 item 1 (2026-12-10, docs/research/magneto_layout_evidence.md sec.1): R001 gives eight heads at about 23 in (20-26 in over all camera variants); the re-solved R108 shows only five measurable heads at 3.4, 2.8, 3.6 and 6.8 ft (about 40 in, 34-46 in on the head-plane choices), close to 2, 2, 2 and 4 times 1.75 ft, which fits every second man being hidden by the depth stagger R001 shows (suggestive only). The upper bound 42 in covers R108 read at face value (every man visible; layout L2 of the evidence note). Textual basis for uneven spacing: S001 p.19 caption (leaf 40) 'as it passes from team to team' and p.102 (leaf 125) 'past successive groups of workmen'. No text gives the spacing, the line length or the sides (A11 of the evidence note). Confidence stays low."
     },
     {
       "id": "magneto.A.station.buffer_capacity",
@@ -451,7 +451,7 @@
       "confidence": "low",
       "applies_from": null,
       "applies_to": null,
-      "notes": "29 men x 22 in = 53 ft of working rail + about 4 ft at each end for loading stack and finished-work rack = about 60 ft. Range 45-80 ft. One-sided working assumed (existing magneto.A.workers.side_of_line). Not found in any source."
+      "notes": "29 men x 22 in = 53 ft of working rail + about 4 ft at each end for loading stack and finished-work rack = about 60 ft. Range 45-110 ft (D022 item 1; was 45-80). One-sided working assumed (existing magneto.A.workers.side_of_line). Not found in any source. D022 item 1 (2026-12-10): the upper bound covers layout L2 of docs/research/magneto_layout_evidence.md sec.1.5 (one side, about 3-3.5 ft per man, every man visible in R108): 29 men x 3-3.5 ft + 8 ft ends = 95-110 ft. L2 needs the line to start between X 503 and 532 so that it ends by X 627 (Transmission Assembly bay), trough bays rising from 15 to about 26 at the 4 ft layout bay, stocks re-bound to the nearest trough and the D020 hangings extended; no column clash (the line at Y 151.5 runs between girder rows Y 141.5 and 161.5). The baseline stays the L1 reading (about 22 in per man, staggered), which the evidence ranks first."
     },
     {
       "id": "magneto.A.line.pipe_leg_spacing",
@@ -479,7 +479,7 @@
       "confidence": "medium",
       "applies_from": null,
       "applies_to": null,
-      "notes": "Contents visible: hex-head bolts and cap screws, washers, spool-shaped supports, flat pieces (clamps). Magnets are not seen in the bins (see magnet.supply_form). Bins are on the side opposite the men; reach under the line about 20 in."
+      "notes": "Contents visible: hex-head bolts and cap screws, washers, spool-shaped supports, flat pieces (clamps). Magnets are not seen in the bins (see magnet.supply_form). Bins are on the side opposite the men; reach under the line about 20 in. D015 (2026-12-09): trough centre 0.33 to 0.45 m (13-18 in) from the line axis on the side away from the men, not 0.55 m; troughs are visible only in the first three bays of R001 but along at least three bays in R108 (open whether they ran the whole line)."
     },
     {
       "id": "magneto.A.parts.bin_capacity_sets",

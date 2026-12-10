@@ -5,19 +5,20 @@
   "building": "bldg.shop.transmission_assembly",
   "buildingNote": "Department id per world_scene.md sec.12 and world/layout/plant.json. The Feb 1914 plan's only TRANSMISSION ASSEMBLY bay is X 503-627, Y 133-170; the magneto line is not labelled on that plan. Same place in both states (docs/research/magneto_location.md sec.3: rebuilt in place, S001 p.109 caption).",
   "sides": {
-    "workingSide": "N",
-    "partsSide": "N",
-    "facing": "S",
+    "workingSide": "S",
+    "side1": "S",
+    "side2": "N",
+    "partsSide": "each man's own side",
+    "facing": "towards the line",
     "source": "S001",
-    "locator": "p.110 photos (R003 upper, R004 lower), leaf 133",
+    "locator": "p.109 photo (R002, leaf 132); p.110 upper (R003) and lower (R004) photos, leaf 133",
     "confidence": "low",
     "reasoning": [
-      "Scored baseline is one-sided working (D010 b; magneto.B.stations.side_14 / side_18 all 1). Both-sides is a sensitivity only and is not drawn.",
-      "R003 ('Middle of ...'): the main row of men (aprons, geared drivers) stands on the FAR side of the line and faces the camera; the line runs from the right foreground to the left distance. With the camera looking west (the overhead is the opaque back of the sawtooth, plant.json glazingFaces_src) the far side is NORTH. The two dark figures on the near side with their backs to the camera are read as stock men or a foreman (not counted, D010 b).",
-      "R004 ('Eastern End ...', looking west from beyond the drive): the racks of finished flywheels stand right of the line, i.e. NORTH, where the last man (op29, 'remove to rack') can set the unit down without crossing the line.",
-      "Continuity: same department and the same place as 1913 (magneto_location.md sec.3), so the aisle and the men's side are kept (NORTH); only the parts move.",
-      "Parts side: no 1914 photo shows the parts. The 35 in line has the chain under the work, so the 1913 under-rail troughs on the far side would be out of reach of upright men (crowd builder's reach check). Troughs and magnet boards therefore sit on a ledge on the WORKING side, inner edge 1.5 in outside the flywheel and centre 14 in from the line axis (within 0.25 m of the working edge). This is an estimate.",
-      "Confidence low: R003's direction rests on the overhead reading and R004's men at the left may be aisle traffic. The July 1914 Engineering Magazine plates (S106 seq 581-583) would settle it."
+      "Scored baseline is both-sides working (D022 item 2; sim/params/magneto_B.json magneto.B.workers.side_of_line both_sides). All three 1914 plates show men south of the line or at its ends: R002 north 1, south 1 (+1 dim); R003 far (north) 3, near (south) or beyond the work band 6; R004 north 0, south or east end 5-7 (docs/research/magneto_layout_evidence.md sec.2.1). One-sided working (D010 b) is a sensitivity only and is not drawn.",
+      "Which station stands on which side is the sim parameter (side 1 or 2 per station, chosen by the fewest re-presentations of the far half; a method, not a source). Which compass side side 1 is is not in any source; it is a layout estimate taken from the plates: side 1 is drawn SOUTH and side 2 NORTH because (a) the plates show more men south than north (1 + 6 + 5-7 against 1 + 3 + 0) and side 1 holds 8 of the 14 men; (b) R004 shows the east end worked from the south with the racks of finished flywheels NORTH of the line, and on the 14-man line the last station (op29 'remove to rack') is side 2, so it stands north beside the racks and does not carry the unit across the chain, and stations 11-13 (side 1) stand south at the east end as R004's group does. On the 18-man start-up line the last station (s18, op28 + op29) is side 1 by the parameter and so stands south, across the chain from the racks (known conflict, not resolved here).",
+      "R003 ('Middle of ...'): men with geared drivers on the far side face the camera, which looks west (the overhead is the opaque back of the sawtooth, plant.json glazingFaces_src), so the far side is NORTH; the apron row and two dark figures stand on the near (south) side or beyond the end of the work band.",
+      "Parts: no 1914 photo shows the parts. The 35 in line has the chain under the work, so the 1913 under-rail troughs on the far side would be out of reach of upright men (crowd builder's reach check). Each man's trough and magnet tray therefore sit on a ledge on HIS side, inner edge 1.5 in outside the flywheel and centre 14 in from the line axis (within 0.25 m of the working edge). This is an estimate; the line_b bay asset carries the ledge on its front (north) side only, a south ledge is needed.",
+      "Confidence low: R003's direction rests on the overhead reading; whether R003's and R004's south-side men are line operators is low-medium and low (R002's is medium). The July 1914 Engineering Magazine plates (S106 seq 581-583) would settle it."
     ]
   },
   "transports": [
@@ -63,11 +64,11 @@
   "stations": [
     {
       "id": "magneto.B_early.s01",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 0
@@ -82,15 +83,15 @@
         "index": 0.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s02",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 1
@@ -105,7 +106,7 @@
         "index": 1.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s03",
@@ -128,7 +129,7 @@
         "index": 2.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s04",
@@ -151,15 +152,15 @@
         "index": 3.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s05",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 4
@@ -174,7 +175,7 @@
         "index": 4.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s06",
@@ -197,15 +198,15 @@
         "index": 5.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s07",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 6
@@ -220,7 +221,7 @@
         "index": 6.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s08",
@@ -243,15 +244,15 @@
         "index": 7.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s09",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 8
@@ -266,15 +267,15 @@
         "index": 8.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s10",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 9
@@ -289,7 +290,7 @@
         "index": 9.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s11",
@@ -312,15 +313,15 @@
         "index": 10.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s12",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 11
@@ -335,15 +336,15 @@
         "index": 11.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s13",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 12
@@ -358,15 +359,15 @@
         "index": 12.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s14",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 13
@@ -381,7 +382,7 @@
         "index": 13.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s15",
@@ -404,15 +405,15 @@
         "index": 14.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s16",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 15
@@ -427,7 +428,7 @@
         "index": 15.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s17",
@@ -450,15 +451,15 @@
         "index": 16.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     },
     {
       "id": "magneto.B_early.s18",
-      "side": "N",
+      "side": "S",
       "standOff": {
         "ft": 2.0
       },
-      "facing": "S",
+      "facing": "N",
       "sideParam": {
         "param": "magneto.B_early.stations.side_18",
         "index": 17
@@ -473,7 +474,7 @@
         "index": 17.5
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (contiguous zones of zone_length); side from the sim parameter (both sides worked, D022 item 2): side 1 drawn south, side 2 north (layout 'sides'); stand-off 2 ft so the man stands behind the ledge with his trough on his own side"
     }
   ],
   "buffers": [
@@ -684,7 +685,7 @@
       "source": "S001",
       "locator": "p.110 lower photo and caption (leaf 133)",
       "confidence": "medium",
-      "note": "drive at the east end (caption); worm on the rear = south (non-working) side; geometry estimate"
+      "note": "drive at the east end (caption); worm on the asset's rear = south side (with both sides worked, D022, the south side is also worked; the worm's side is not visible in R004); geometry estimate"
     },
     {
       "id": "magneto.B.prop.belt01",
@@ -785,7 +786,7 @@
       },
       "rotZ": 0.0,
       "source": "estimate",
-      "reason": "R004: stacks of light round parts, about 2-3 ft high, at least five, beside the east end of the line on the right looking west = north, the working side (sides.reasoning); stand and spindles not resolvable; the last man carries the unit 'to a rack, 3 paces' (magneto_estimates.md sec.3): the stand starts 0.5 ft past the end of the last work zone (derived from entry_length, zone_length and zone_length), so it stands beside the last man",
+      "reason": "R004: stacks of light round parts, about 2-3 ft high, at least five, beside the east end of the line on the right looking west = north (sides.reasoning); stand and spindles not resolvable; the last man carries the unit 'to a rack, 3 paces' (magneto_estimates.md sec.3): the stand starts 0.5 ft past the end of the last work zone (derived from entry_length, zone_length and zone_length), so it stands beside the last man",
       "photoRef": "R004"
     },
     {
@@ -793,23 +794,23 @@
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 533.7,
-        "Y": 152.667,
+        "Y": 150.333,
         "Z": 2.675
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "station": "magneto.B_early.s01",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s01.prop.board",
       "asset": "prop.board.magnets16",
       "at": {
         "X": 535.3,
-        "Y": 152.667,
+        "Y": 150.333,
         "Z": 2.667
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "station": "magneto.B_early.s01",
       "source": "estimate",
       "reason": "magnet tray of 16 (S144 trays; magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
@@ -819,23 +820,23 @@
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 536.7,
-        "Y": 152.667,
+        "Y": 150.333,
         "Z": 2.675
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "station": "magneto.B_early.s02",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s02.prop.board",
       "asset": "prop.board.magnets16",
       "at": {
         "X": 538.3,
-        "Y": 152.667,
+        "Y": 150.333,
         "Z": 2.667
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "station": "magneto.B_early.s02",
       "source": "estimate",
       "reason": "magnet tray of 16 (S144 trays; magneto.B.magnet.supply_form) beside the trough on the ledge, for the men whose operations place magnets"
@@ -851,7 +852,7 @@
       "rotZ": 180.0,
       "station": "magneto.B_early.s03",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s03.prop.board",
@@ -877,7 +878,7 @@
       "rotZ": 180.0,
       "station": "magneto.B_early.s04",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s04.prop.board",
@@ -897,13 +898,13 @@
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 546.5,
-        "Y": 152.667,
+        "Y": 150.333,
         "Z": 2.675
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "station": "magneto.B_early.s05",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s06.prop.trough",
@@ -916,20 +917,20 @@
       "rotZ": 180.0,
       "station": "magneto.B_early.s06",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s07.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 552.5,
-        "Y": 152.667,
+        "Y": 150.333,
         "Z": 2.675
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "station": "magneto.B_early.s07",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s08.prop.trough",
@@ -942,33 +943,33 @@
       "rotZ": 180.0,
       "station": "magneto.B_early.s08",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s09.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 558.5,
-        "Y": 152.667,
+        "Y": 150.333,
         "Z": 2.675
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "station": "magneto.B_early.s09",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s10.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 561.5,
-        "Y": 152.667,
+        "Y": 150.333,
         "Z": 2.675
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "station": "magneto.B_early.s10",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s11.prop.trough",
@@ -981,46 +982,46 @@
       "rotZ": 180.0,
       "station": "magneto.B_early.s11",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s12.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 567.5,
-        "Y": 152.667,
+        "Y": 150.333,
         "Z": 2.675
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "station": "magneto.B_early.s12",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s13.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 570.5,
-        "Y": 152.667,
+        "Y": 150.333,
         "Z": 2.675
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "station": "magneto.B_early.s13",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s14.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 573.5,
-        "Y": 152.667,
+        "Y": 150.333,
         "Z": 2.675
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "station": "magneto.B_early.s14",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s15.prop.trough",
@@ -1033,20 +1034,20 @@
       "rotZ": 180.0,
       "station": "magneto.B_early.s15",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s16.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 579.5,
-        "Y": 152.667,
+        "Y": 150.333,
         "Z": 2.675
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "station": "magneto.B_early.s16",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s17.prop.trough",
@@ -1059,20 +1060,20 @@
       "rotZ": 180.0,
       "station": "magneto.B_early.s17",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     },
     {
       "id": "magneto.B_early.s18.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
         "X": 585.5,
-        "Y": 152.667,
+        "Y": 150.333,
         "Z": 2.675
       },
-      "rotZ": 180.0,
+      "rotZ": 0.0,
       "station": "magneto.B_early.s18",
       "source": "estimate",
-      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the worker-side ledge (socket 'ledge' of the line_b bays), within 0.25 m of the working edge (sides)"
+      "reason": "1914 parts presentation not visible in R003/R004; a short trough per man on the ledge on his own side of the line (socket 'ledge' of the line_b bays, north face only so far), within 0.25 m of the working edge (sides)"
     }
   ],
   "stages": {
@@ -1083,8 +1084,8 @@
       "magneto.B_early.station.s02": "part.flywheel.magnets08",
       "magneto.B_early.station.s03": "part.flywheel.magnets12",
       "magneto.B_early.station.s04": "part.flywheel.magnets16",
-      "magneto.B_early.station.s05": "part.flywheel.boltsdown04",
-      "magneto.B_early.station.s06": "part.flywheel.boltsdown12",
+      "magneto.B_early.station.s05": "part.flywheel.boltsdown08",
+      "magneto.B_early.station.s06": "part.flywheel.boltsdown16",
       "magneto.B_early.station.s07": "part.flywheel.supports08",
       "magneto.B_early.station.s08": "part.flywheel.supports16",
       "magneto.B_early.station.s09": "part.flywheel.clamps04",
@@ -1113,9 +1114,7 @@
     "magneto.B_early.station.s06": [
       "prop.tool.geared_driver"
     ],
-    "magneto.B_early.station.s07": [
-      "prop.tool.geared_driver"
-    ],
+    "magneto.B_early.station.s07": [],
     "magneto.B_early.station.s08": [],
     "magneto.B_early.station.s09": [],
     "magneto.B_early.station.s10": [],

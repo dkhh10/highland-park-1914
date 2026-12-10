@@ -3,7 +3,7 @@
  "generatedBy": "world/tools/make_anim_map.mjs",
  "clipCatalogue": "assets/char/char.worker.anim.json",
  "frame": "clips assume the line in front of the worker (glTF +Z) at the layout standOff, measured from the line centre to the midpoint of his ankle joints (= the asset root), and material flowing to his right (-X)",
- "sides": "A worker may stand on either side of the line (D010: one-sided baseline, both sides as a sensitivity). Place him facing the line centre at standOff. Clips with flowDependent = true in the clip catalogue (push.slide, place.heavy_part.*) need flow to his right: where it runs to his left, mirror the instance (scale x -1, flip triangle winding); all other clips are flow-independent and stay right-handed. Parts sources are the layout props: State A reaches across the line into the trough beyond it and turns to the magnet boards on the bench behind; State B takes parts from the trough and magnet board on the worker-side ledge (char.worker.anim.json lineHeights.*.partsSources).",
+ "sides": "A worker may stand on either side of the line (State A one side, D015; State B both sides per magneto.B.stations.side_14 / side_18, D022). Place him facing the line centre at standOff. Clips with flowDependent = true in the clip catalogue (push.slide, place.heavy_part.*) need flow to his right: where it runs to his left, mirror the instance (scale x -1, flip triangle winding); all other clips are flow-independent and stay right-handed. Parts sources are the layout props: State A reaches across the line into the trough beyond it and turns to the magnet boards on the bench behind; State B takes parts from the trough and magnet board on the ledge on his own side (char.worker.anim.json lineHeights.*.partsSources).",
  "stateClips": {
   "working": "by operation (ops below)",
   "blocked": "wait.<line>",
@@ -155,10 +155,10 @@
      "set": "work.generic",
      "clip": "work.generic.h35",
      "note": "align magnets and check polarity by hand",
-     "weight": 0.231,
+     "weight": 0.131,
      "weight_src": {
       "source": "estimate",
-      "reason": "display only: share of the station time, op time_s / sum over magneto.op06, magneto.op07 (sim/params op times, at least one an estimate; sources S133)"
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op06, magneto.op07, magneto.op08 (sim/params op times, at least one an estimate; sources S133)"
      }
     },
     {
@@ -167,10 +167,22 @@
      "clip": "fasten.geared_driver.bolt.h35",
      "tool": "prop.tool.geared_driver",
      "action": "bolt",
-     "weight": 0.769,
+     "weight": 0.435,
      "weight_src": {
       "source": "estimate",
-      "reason": "display only: share of the station time, op time_s / sum over magneto.op06, magneto.op07 (sim/params op times, at least one an estimate; sources S133)"
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op06, magneto.op07, magneto.op08 (sim/params op times, at least one an estimate; sources S133)"
+     }
+    },
+    {
+     "op": "magneto.op08",
+     "set": "fasten.geared_driver",
+     "clip": "fasten.geared_driver.bolt.h35",
+     "tool": "prop.tool.geared_driver",
+     "action": "bolt",
+     "weight": 0.435,
+     "weight_src": {
+      "source": "estimate",
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op06, magneto.op07, magneto.op08 (sim/params op times, at least one an estimate; sources S133)"
      }
     }
    ]
@@ -185,61 +197,49 @@
    "groupingParam": "magneto.B_early.stations.grouping_18",
    "segments": [
     {
-     "op": "magneto.op08",
-     "set": "fasten.geared_driver",
-     "clip": "fasten.geared_driver.bolt.h35",
-     "tool": "prop.tool.geared_driver",
-     "action": "bolt",
-     "weight": 0.5,
-     "weight_src": {
-      "source": "estimate",
-      "reason": "display only: share of the station time, op time_s / sum over magneto.op08, magneto.op09 (sim/params op times, at least one an estimate; sources S133)"
-     }
-    },
-    {
      "op": "magneto.op09",
      "set": "fasten.geared_driver",
      "clip": "fasten.geared_driver.bolt.h35",
      "tool": "prop.tool.geared_driver",
      "action": "bolt",
-     "weight": 0.5,
+     "weight": 0.509,
      "weight_src": {
       "source": "estimate",
-      "reason": "display only: share of the station time, op time_s / sum over magneto.op08, magneto.op09 (sim/params op times, at least one an estimate; sources S133)"
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op09, magneto.op10 (sim/params op times, at least one an estimate; sources S133)"
      }
-    }
-   ]
-  },
-  "magneto.B_early.station.s07": {
-   "set": "fasten.geared_driver",
-   "clip": "fasten.geared_driver.bolt.h35",
-   "tool": "prop.tool.geared_driver",
-   "hand": "right",
-   "line": "h35",
-   "state": "B_early",
-   "groupingParam": "magneto.B_early.stations.grouping_18",
-   "segments": [
+    },
     {
      "op": "magneto.op10",
      "set": "fasten.geared_driver",
      "clip": "fasten.geared_driver.bolt.h35",
      "tool": "prop.tool.geared_driver",
      "action": "bolt",
-     "weight": 0.598,
+     "weight": 0.491,
      "weight_src": {
       "source": "estimate",
-      "reason": "display only: share of the station time, op time_s / sum over magneto.op10, magneto.op11 (sim/params op times, at least one an estimate; sources S133)"
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op09, magneto.op10 (sim/params op times, at least one an estimate; sources S133)"
      }
-    },
+    }
+   ]
+  },
+  "magneto.B_early.station.s07": {
+   "set": "place.small_part",
+   "clip": "place.small_part.h35",
+   "prop": "part.spool.support",
+   "hand": "right",
+   "line": "h35",
+   "state": "B_early",
+   "groupingParam": "magneto.B_early.stations.grouping_18",
+   "segments": [
     {
      "op": "magneto.op11",
      "set": "place.small_part",
      "clip": "place.small_part.h35",
      "prop": "part.spool.support",
-     "weight": 0.402,
+     "weight": 1,
      "weight_src": {
       "source": "estimate",
-      "reason": "display only: share of the station time, op time_s / sum over magneto.op10, magneto.op11 (sim/params op times, at least one an estimate; sources S133)"
+      "reason": "display only: share of the station time, op time_s / sum over magneto.op11 (sim/params op times, at least one an estimate; sources S133)"
      }
     }
    ]
