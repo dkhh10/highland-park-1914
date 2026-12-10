@@ -246,9 +246,30 @@ and period periodicals (S142-S148). Source reports: `docs/research/magneto_estim
   Ignition System & Spark Timing" (undated article, fordmodelt.net).**
   https://www.fordmodelt.net/downloads/Model%20T%20Ignition.pdf ; drawing credited "From the
   Research Center collection of the Henry Ford Museum & Greenfield Village". Rights: article
-  copyrighted, drawing held by The Henry Ford; reference only. Good for: flywheel geometry (OD
-  measured from it). Better: request the full T-701 drawing from the Benson Ford Research Center.
-  Confidence: low.
+  copyrighted, drawing held by The Henry Ford; reference only. What it is: a cropped, undated
+  reproduction of the same Ford drawing number as S311 (T-701-C, flywheel), showing the later
+  ring-gear-era part. Correction 2026-12-10 (D023): the 16 in outside diameter scaled from this
+  crop on 2026-12-08 (magneto_estimates.md; `magneto.A.flywheel.diameter` until D023) was a
+  misreading: the printed outside diameter on the full record print (S311) is 14.625-14.635 in
+  finish; the 16 in was most likely a misreading of the drawing, which carries "16 holes" (D023
+  wording). Not to be used for dimensions; use S311. Confidence: low (superseded as a dimension
+  source).
+- **S311 Ford Motor Company, factory drawing "Flywheel", part T-701-C, record print, latest
+  change 20 January 1927.** The Henry Ford, Ford Motor Company Part Drawing Collection, object
+  ID 86.1.1701.T.701.C.01201927 (record https://www.thehenryford.org/collections/explore/artifact/463921;
+  images thf400155, thf400156, thf400157). Read at full resolution by the chief architect on
+  2026-12-10 after the owner approved the download (D023); local copy under
+  `docs/reference/restricted/` (git-ignored, not in the repository). Rights: "From the
+  Collections of The Henry Ford. Gift of Ford Motor Company."; public-domain status
+  unconfirmed: reference only, never shipped. Good for: flywheel outside diameter, section view
+  "14.640 / 14.655 dia. rough turn", "14.625 / 14.635 dia. finish" (used: 14.63 in,
+  `magneto.A.flywheel.diameter`); ring-gear seat "13.435 / 13.437 dia. finish" (a post-1919
+  feature); 16 holes on "7 R." at 22 deg 30 min; "weight after machining 36 lbs. approx."
+  (agrees with S001 p.277, 35 lb). Limits (D023): the print is the 1927 part; suppliers list a
+  separate non-starter flywheel for 1911-1919 and no source found says its outside diameter
+  differed; weight and hole count agree with the 1913 sources, but identity of the 1913
+  diameter is inferred, not shown. Confidence: high for the printed dimensions of the 1927
+  part; medium as the 1913/14 value (range 14.5-16 in).
 - **S136 McCalley, Bruce, "Model T Ford Encyclopedia," MTFCA, page "1914" (comprehensive).**
   Copyrighted; cite and paraphrase. Archived
   https://web.archive.org/web/2002/http://www.mtfca.com:80/encyclo/1914H.htm . Good for: magnets

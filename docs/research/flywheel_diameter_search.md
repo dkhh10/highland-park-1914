@@ -1,5 +1,7 @@
 # Flywheel outside diameter: second targeted web search (2026-12-10)
 
+> **Superseded on the outside diameter (D023, 2026-12-10).** The dimensioned Ford record print of T-701-C (S311) gives 14.625-14.635 in finish; `magneto.A.flywheel.diameter` is 14.63 in (sourced, medium, range 14.5-16 in). The 16 in reading and the 16-20 in range below are kept as history only.
+
 Question: outside diameter (OD) of the Model T flywheel as assembled with its 16 magnets, 1913-14, with a dimensioned citable source. Earlier work: `magneto_layout_evidence.md` §3 and `flywheel_dimension.md`. This note adds only new web results.
 
 ## Result

@@ -12,6 +12,9 @@
 // The page is opened with ?t0=cold (D021): the viewer opens after the warm-up shift by default;
 // this script's times (WHATIF.t0Ms, "time restarts at 0", "reset returns to t = 0") are
 // absolute simulated times from the empty line, so it asks for the empty-line start explicitly.
+// The default open itself is tested once, first: a page opened without t0 must stand at or past
+// the warm-up length (computed here in Node from the scenario, not read from the page) with
+// units in progress on the line (check "default open is warm" in C1a).
 
 // Browser globals inside page.evaluate callbacks (this file is type-checked without the DOM library).
 declare const window: any;
@@ -22,6 +25,9 @@ import { dirname, resolve } from "node:path";
 import type { Page } from "playwright-core";
 import { buildAndServe, launchChrome, REPO } from "./harness";
 import { FLOW_ROWS, WHATIF } from "../lib/flow_noise";
+import { loadModel } from "../lib/runner";
+import { createSimFromModel } from "../../sim/src/index";
+import { warmupMs } from "../../sim/src/protocol";
 
 /** v0.5: the panel's flow rows before and after (raw data-attribute strings) and the protocol facts the scorer replays for seed noise. */
 async function flowInfo(page: Page, r: { changed: string[]; baseline: Record<string, string>; after: Record<string, string>; hashBase: string; hashAfter: string }, t0Ms: number): Promise<Record<string, unknown>> {
@@ -219,13 +225,39 @@ let backend = "unknown";
 let healthBeforeReload: { consoleErrors: string[]; longFrames: number; longFramesAll?: number; maxFrameMsAll?: number; frames: number } | null = null;
 let maxFrameBeforeReload = 0;
 
+// D021: the default open (no t0) is the line after the warm-up shift. The expected warm-up length
+// comes from the scenario in Node (same protocol constant the scorer uses), not from the page.
+let warmOpen: { simMs: number; expectedWarmMs: number; startMode: unknown; unitsDrawn: number; unitsInProcess: number | null } | null = null;
+let warmOpenError: string | null = null;
+
 try {
+  try {
+    const m = loadModel("magneto_B", resolve(REPO, "sim", "scenarios"), resolve(REPO, "sim", "params"));
+    if (!m.ok) throw new Error(`magneto_B does not load: ${m.errors.slice(0, 2).join("; ")}`);
+    const expectedWarmMs = warmupMs(createSimFromModel(m.model, { seed: 1 }).shiftMs);
+    await page.goto(`${served.url}?state=B&slice=magneto&seed=1`);
+    await idle(page);
+    // The KPI report is published only once time runs (paused open: null); the drawn units come from the sim's view.
+    await page.waitForFunction(() => (window as any).__hp.getState().kpi.report !== null, null, { timeout: 5000 }).catch(() => undefined);
+    const w = (await hp(page, (h) => ({ simMs: h.simNow(), start: h.getState().time.start?.mode ?? null, units: h.scene().units, inProcess: h.getState().kpi.report?.conservation.unitsInProcess ?? null }))) as { simMs: number; start: unknown; units: number; inProcess: number | null };
+    warmOpen = { simMs: w.simMs, expectedWarmMs, startMode: w.start, unitsDrawn: w.units, unitsInProcess: w.inProcess };
+  } catch (e) {
+    warmOpenError = String((e as Error).message ?? e).split("\n")[0];
+  }
   await page.goto(`${served.url}?state=B&slice=magneto&seed=1&t0=cold`);
   await idle(page);
   backend = await hp(page, (h) => h.getState().quality.renderer);
   const B = "magneto_B";
 
   await cap("C1a", "Watch production (units and men drawn from the sim, moving)", async (c) => {
+    // D021: a visitor who opens the viewer (no t0) sees a running line, not an empty one.
+    const wo = warmOpen as typeof warmOpen;
+    check(
+      c,
+      "default open (no t0) is warm: clock at or past the warm-up length, units in progress on the line",
+      !!wo && wo.simMs >= wo.expectedWarmMs && wo.unitsDrawn > 0 && (wo.unitsInProcess === null || wo.unitsInProcess === wo.unitsDrawn),
+      wo ? `t = ${wo.simMs} ms (warm-up ${wo.expectedWarmMs} ms from the scenario), start ${String(wo.startMode)}, units drawn from the sim view ${wo.unitsDrawn}, KPI ledger in process ${wo.unitsInProcess ?? "not published while paused"}` : `not measured: ${warmOpenError ?? "unknown"}`,
+    );
     await runTo(page, 6 * 60000);
     const s1 = await hp(page, (h) => h.scene());
     const v1 = await hp(page, (h) => ({ units: h.getState().kpi.report?.conservation.unitsInProcess }));

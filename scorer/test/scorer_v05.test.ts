@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { canonicalWaypoints, compareRenderTiers, readTour, renderTierOf, tourReview, tourSha256, type TourFile } from "../checks/check4_visual";
@@ -241,10 +242,12 @@ describe("check 5: C4d/C4e count as flow only beyond seed noise (N9.5)", () => {
     expect(hashesFromCheckText([{ name: "simulation state diverges from the no-change run", detail: "351c090dd6bf429b vs 8aa2c2b15950d3a3" }])).toEqual({ base: "351c090dd6bf429b", after: "8aa2c2b15950d3a3" });
     const ui = JSON.parse(readFileSync(join(REPO, "docs", "qa", "round-06.ui.json"), "utf8"));
     // Round 06 ran magneto_B on the one-sided table (D010 b); since D022 that table is the declared
-    // sensitivity. The replay uses the inputs of the run it replays, so the hashes must still match exactly.
+    // sensitivity. The replay uses the inputs of the run it replays, so the hashes must still match exactly:
+    // the State B table is read from git at the commit round 06 recorded (since D023, 2026-12-10, the
+    // current one-sided table carries the 16.63 in pitch, so it is no longer the table round 06 ran on).
     const paramDir = mkdtempSync(join(tmpdir(), "hp-r06-params-"));
     for (const f of ["magneto_A.json", "magneto_stocks.json", "worker_performance.json", "chassis_A.json", "chassis_B.json"]) copyFileSync(join(REPO, "sim", "params", f), join(paramDir, f));
-    copyFileSync(join(REPO, "sim", "params", "sensitivity", "magneto_B_onesided.json"), join(paramDir, "magneto_B.json"));
+    writeFileSync(join(paramDir, "magneto_B.json"), execFileSync("git", ["show", `${ui.commit}:sim/params/magneto_B.json`], { cwd: REPO, encoding: "utf8" }));
     const ctx = { ...defaultContext(REPO, "slice1"), seeds: [1, 2, 3], paramDir };
     const { evals, problems } = flowEvaluations(ctx, { capabilities: ui.capabilities.filter((c: { id: string }) => c.id === "C4d") });
     expect(problems).toEqual([]);

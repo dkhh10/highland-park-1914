@@ -203,17 +203,17 @@
     },
     {
       "id": "magneto.A.flywheel.diameter",
-      "value": 16,
+      "value": 14.63,
       "unit": "in",
-      "kind": "estimate",
-      "source": "S135",
-      "locator": "Fig.4 \"Flywheel Drawing T-701-C (partial)\", p.2; scale from the \"13 1/8 DIA\" callout",
-      "quote": "",
+      "kind": "sourced",
+      "source": "S311",
+      "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927 (The Henry Ford 86.1.1701.T.701.C.01201927), section view: largest turned diameter",
+      "quote": "14.625 / 14.635 dia. finish",
       "ocr_verified": false,
-      "confidence": "low",
+      "confidence": "medium",
       "applies_from": null,
       "applies_to": null,
-      "notes": "Measured on the partial drawing: scale from the 13 1/8 in diameter callout (about 87 px/in at 200 dpi) gives the 16 outer tapped holes on a circle of about 14 in and the outermost arc at a radius of about 7.7-7.9 in, so OD about 15.5-16 in; the drawing is cropped at the top so the true OD may be slightly larger. Range 15.5-16.5 in. Cross-check: on the 1913 photo (S107) four flywheels fill one pipe-leg bay estimated at about 5.5 ft. Not found as a printed number in S001. Re-examined 2026-12-09 (docs/research/magneto_inputs_review.md item 5): no printed figure for the flywheel outside diameter or the magnet circle found in Pagé 1915 and 1917, the 1914 Ford Manual, the Ford parts price lists 1909-1915 or the Cyclopedia of Automobile Engineering vol.3; value stays."
+      "notes": "D023 (2026-12-10): read on the dimensioned record print of T-701-C (S311) by the chief architect: rough turn '14.640 / 14.655 dia.', finish '14.625 / 14.635 dia.' (value: the finish band, 14.63 in); a smaller step '13.435 / 13.437 dia. finish' (seat of the starter ring gear, a post-1919 feature); 16 holes on a 7 in radius (14 in circle) at 22 deg 30 min; 'weight after machining 36 lbs. approx.', which agrees with the 35 lb of S001 p.277. Limits (D023): the print is the 1927 part; no source found says the outside diameter changed from the 1911-1919 non-starter flywheel, and weight and hole count agree with 1913 sources, but identity of the 1913 diameter is inferred, not shown. Range 14.5-16 in. History: 16 in (estimate, low, 2026-12-08 to 2026-12-10) was scaled from the cropped reproduction of the same drawing number in S135 (Fig.4) and is above the printed outside diameter, most likely a misreading of that crop (it carries '16 holes', D023); D022 item 3 had widened the range to 16-20 in on 'perhaps 18 in' (S154, Colvin) and a 19.8 in photo fit of R001, both superseded by the printed dimension. Derived from this value by their stated rules (D023 item 2): magneto.B.work.pitch (OD + 2 in), magneto.A.work.min_pitch (OD + up to 0.5 in) and what follows from those."
     },
     {
       "id": "magneto.A.flywheel.rim_thickness",
@@ -399,7 +399,7 @@
     },
     {
       "id": "magneto.A.work.min_pitch",
-      "value": 16.5,
+      "value": 15.13,
       "unit": "in",
       "kind": "estimate",
       "source": "S107",
@@ -409,7 +409,7 @@
       "confidence": "low",
       "applies_from": null,
       "applies_to": null,
-      "notes": "On the 1913 slide the flywheels lie touching or nearly so (front bare flywheel overlaps the second; downstream rims contiguous). Hand-pushed line: no fixed pitch, this is the queue spacing = OD + up to 0.5 in. Used to convert rail length into queue capacity."
+      "notes": "On the 1913 slide the flywheels lie touching or nearly so (front bare flywheel overlaps the second; downstream rims contiguous). Hand-pushed line: no fixed pitch, this is the queue spacing = OD + up to 0.5 in = 14.63 + 0.5 = 15.13 in (D023: OD from S311; was 16 + 0.5 = 16.5 in). Used to convert rail length into queue capacity."
     },
     {
       "id": "magneto.A.station.spacing",
@@ -437,7 +437,7 @@
       "confidence": "low",
       "applies_from": null,
       "applies_to": null,
-      "notes": "Derived from spacing 22 in vs pitch 16.5 in: each man has room for the flywheel he works on plus about a third of a flywheel; a waiting flywheel sits partly in his neighbour's reach. Range 0-2. The sim should treat this as a free-flow line with very small buffers and blocking."
+      "notes": "Derived from spacing 22 in vs pitch 15.13 in (D023; was 16.5 in): each man has room for the flywheel he works on plus about 0.45 of a flywheel (was about a third), still one place; a waiting flywheel sits partly in his neighbour's reach. Range 0-2. The sim should treat this as a free-flow line with very small buffers and blocking."
     },
     {
       "id": "magneto.A.line.length",
@@ -455,7 +455,7 @@
     },
     {
       "id": "magneto.A.line.pipe_leg_spacing",
-      "value": 5.5,
+      "value": 5.04,
       "unit": "ft",
       "kind": "estimate",
       "source": "S107",
@@ -465,7 +465,7 @@
       "confidence": "low",
       "applies_from": null,
       "applies_to": null,
-      "notes": "About 4 flywheels (4 x 16.5 in) between successive pipe legs in the perspective view. For 3D. Range 4.5-7 ft."
+      "notes": "About 4 flywheels (4 x 15.13 in = 60.5 in = 5.04 ft; was 4 x 16.5 in = 5.5 ft before D023) between successive pipe legs in the perspective view. For 3D. Range 4.5-7 ft."
     },
     {
       "id": "magneto.A.parts.bin_layout",

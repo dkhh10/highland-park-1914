@@ -13,11 +13,19 @@
 // corner (r about 0.9, vignette). Tolerance 0.012 in display value (8-bit step 0.004, grain
 // mean over the block about 0.0005, sRGB 8-bit quantisation of the canvas).
 //
-// Second check (fixed points, scorer/ui/fixed_points.ts): for R001 and R003 the runtime's
+// Second check (fixed points, scorer/ui/fixed_points.ts): for every camera of scorer/ui/fixed_points.json the runtime's
 // baked-only view is compared with the Blender baked preview (renders/dev/light/<id>_baked_color.png)
 // at fixed world points (scorer/ui/fixed_points.json), each image normalised by its own
 // near-field median; a point passes when runtime/Blender is within 1 +- 0.2 (log-symmetric).
 // Writes scorer/out/check_photo.json; exit 1 on a mismatch in either check.
+//
+// Set-up (2026-12-10): the field test starts only once the world's load stage is "complete". While
+// the load-time warm-up is still drawing (stage "streaming"), World.drawWarm makes each warm-up
+// object's hidden ancestors visible for that frame, scene roots included, so the roots that
+// photoTest hides are drawn over the field on warm-up frames (since D021 the viewer opens on a
+// warmed line, so the unit sets sit across the centre of the frame). That made the centre blocks
+// fail with values that changed between runs. Waiting for "complete" removes the cause; the
+// tolerance and the expected values are unchanged. The load stage at each capture is recorded.
 
 declare const window: any;
 declare const document: any;
@@ -65,7 +73,7 @@ const blocks = [
 
 const served = await buildAndServe({ skipBuild: args.includes("--skip-build") });
 const { browser, how } = await launchChrome();
-const results: { colour: number[]; block: string; got: number[]; want: number[]; maxErr: number; pass: boolean }[] = [];
+const results: { colour: number[]; block: string; got: number[]; want: number[]; maxErr: number; pass: boolean; loadStage: string }[] = [];
 let backend = "";
 let fixed: Awaited<ReturnType<typeof compareFixedPoints>> | null = null;
 try {
@@ -74,12 +82,15 @@ try {
   if (renderer) q.set("renderer", renderer);
   await page.goto(`${served.url}?${q}`);
   await page.waitForFunction(() => window.__hp?.getState().load.phase === "ready" && window.__hp.scene().built, null, { timeout: 180000 });
+  // No warm-up frame may draw scene content over the test field (see the set-up note above).
+  await page.waitForFunction(() => window.__hp.lighting().loadStage === "complete", null, { timeout: 300000, polling: 250 });
   backend = (await page.evaluate(() => window.__hp.render().backend)) as string;
   const decoder = await browser.newPage();
   for (const c of COLOURS) {
     await page.evaluate((col: number[]) => window.__hp.photoTest({ exposure: 1, grain: true, field: col }), c);
     await page.evaluate("new Promise((ok) => { let n = 0; const f = () => (++n >= 6 ? ok(null) : requestAnimationFrame(f)); requestAnimationFrame(f); })");
     const png = (await page.locator("canvas#world").screenshot({ type: "png" })).toString("base64");
+    const loadStage = (await page.evaluate(() => window.__hp.lighting().loadStage)) as string;
     for (const b of blocks) {
       const got = (await decoder.evaluate(
         async ([data, bx]: [string, { x0: number; y0: number; w: number; h: number }]) => {
@@ -107,7 +118,7 @@ try {
           for (let k = 0; k < 3; k++) want[k] += e[k] / (b.w * b.h);
         }
       const maxErr = Math.max(...want.map((w, k) => Math.abs(w - got[k])));
-      results.push({ colour: c, block: b.id, got: got.map((v) => +v.toFixed(4)), want: want.map((v) => +v.toFixed(4)), maxErr: +maxErr.toFixed(4), pass: maxErr <= TOL });
+      results.push({ colour: c, block: b.id, got: got.map((v) => +v.toFixed(4)), want: want.map((v) => +v.toFixed(4)), maxErr: +maxErr.toFixed(4), pass: maxErr <= TOL, loadStage });
     }
   }
   await page.evaluate(() => window.__hp.photoTest({ exposure: 0, grain: true, field: null }));
@@ -119,7 +130,7 @@ try {
 }
 const curvePass = results.length > 0 && results.every((r) => r.pass);
 const pass = curvePass && (fixed ? fixed.pass : true);
-const out = { schema: "hp-check-photo/2", measuredAt: new Date().toISOString(), browser: how, backend, tolerance: TOL, params: "world/src/photo1914.params.json", reference: "world/src/lighting/photo1914ref.ts", pass, curvePass, results, fixedPoints: fixed };
+const out = { schema: "hp-check-photo/2", setup: "field test after world.loadStage === complete (no load-time warm-up frames)", measuredAt: new Date().toISOString(), browser: how, backend, tolerance: TOL, params: "world/src/photo1914.params.json", reference: "world/src/lighting/photo1914ref.ts", pass, curvePass, results, fixedPoints: fixed };
 const f = resolve(REPO, "scorer", "out", `check_photo${renderer ? `_${renderer}` : ""}.json`);
 mkdirSync(dirname(f), { recursive: true });
 writeFileSync(f, JSON.stringify(out, null, 2) + "\n");
