@@ -77,12 +77,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 0.5
+        "index": 0.3829787234042553
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     },
     {
       "id": "magneto.B.s02",
@@ -100,12 +100,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 1.5
+        "index": 1.3829787234042552
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     },
     {
       "id": "magneto.B.s03",
@@ -123,12 +123,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 2.5
+        "index": 2.382978723404255
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     },
     {
       "id": "magneto.B.s04",
@@ -146,12 +146,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 3.5
+        "index": 3.382978723404255
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     },
     {
       "id": "magneto.B.s05",
@@ -169,12 +169,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 4.5
+        "index": 4.382978723404255
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     },
     {
       "id": "magneto.B.s06",
@@ -192,12 +192,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 5.5
+        "index": 5.382978723404255
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     },
     {
       "id": "magneto.B.s07",
@@ -215,12 +215,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 6.5
+        "index": 6.382978723404255
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     },
     {
       "id": "magneto.B.s08",
@@ -238,12 +238,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 7.5
+        "index": 7.382978723404255
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     },
     {
       "id": "magneto.B.s09",
@@ -261,12 +261,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 8.5
+        "index": 8.382978723404255
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     },
     {
       "id": "magneto.B.s10",
@@ -284,12 +284,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 9.5
+        "index": 9.382978723404255
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     },
     {
       "id": "magneto.B.s11",
@@ -307,12 +307,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 10.5
+        "index": 10.382978723404255
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     },
     {
       "id": "magneto.B.s12",
@@ -330,12 +330,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 11.5
+        "index": 11.382978723404255
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     },
     {
       "id": "magneto.B.s13",
@@ -353,12 +353,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 12.5
+        "index": 12.382978723404255
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     },
     {
       "id": "magneto.B.s14",
@@ -376,12 +376,12 @@
           "param": "magneto.B.line.entry_length"
         },
         "step": {
-          "param": "magneto.B.station.zone_length"
+          "param": "magneto.B.station.zone_pitch"
         },
-        "index": 13.5
+        "index": 13.382978723404255
       },
       "source": "estimate",
-      "reason": "zone centre from the scenario's zone rule; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
+      "reason": "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2); side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man stands behind the worker-side ledge with its trough"
     }
   ],
   "buffers": [
@@ -739,7 +739,7 @@
       "id": "magneto.B.s02.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 536.742,
+        "X": 537.658,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -752,7 +752,7 @@
       "id": "magneto.B.s02.prop.board",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 538.3,
+        "X": 539.217,
         "Y": 152.667,
         "Z": 2.667
       },
@@ -765,7 +765,7 @@
       "id": "magneto.B.s03.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 539.742,
+        "X": 541.575,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -778,7 +778,7 @@
       "id": "magneto.B.s03.prop.board",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 541.3,
+        "X": 543.133,
         "Y": 152.667,
         "Z": 2.667
       },
@@ -791,7 +791,7 @@
       "id": "magneto.B.s04.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 542.742,
+        "X": 545.492,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -804,7 +804,7 @@
       "id": "magneto.B.s04.prop.board",
       "asset": "prop.board.magnets16",
       "at": {
-        "X": 544.3,
+        "X": 547.05,
         "Y": 152.667,
         "Z": 2.667
       },
@@ -817,7 +817,7 @@
       "id": "magneto.B.s05.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 546.5,
+        "X": 550.167,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -830,7 +830,7 @@
       "id": "magneto.B.s06.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 549.5,
+        "X": 554.083,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -843,7 +843,7 @@
       "id": "magneto.B.s07.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 552.5,
+        "X": 558.0,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -856,7 +856,7 @@
       "id": "magneto.B.s08.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 555.5,
+        "X": 561.917,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -869,7 +869,7 @@
       "id": "magneto.B.s09.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 558.5,
+        "X": 565.833,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -882,7 +882,7 @@
       "id": "magneto.B.s10.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 561.5,
+        "X": 569.75,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -895,7 +895,7 @@
       "id": "magneto.B.s11.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 564.5,
+        "X": 573.667,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -908,7 +908,7 @@
       "id": "magneto.B.s12.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 567.5,
+        "X": 577.583,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -921,7 +921,7 @@
       "id": "magneto.B.s13.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 570.5,
+        "X": 581.5,
         "Y": 152.667,
         "Z": 2.675
       },
@@ -934,7 +934,7 @@
       "id": "magneto.B.s14.prop.trough",
       "asset": "prop.bin.trough.short",
       "at": {
-        "X": 573.5,
+        "X": 585.417,
         "Y": 152.667,
         "Z": 2.675
       },
