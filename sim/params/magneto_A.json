@@ -343,17 +343,17 @@
     },
     {
       "id": "magneto.A.magnet.supply_form",
-      "value": "boards of 16 in assembly order",
+      "value": "tray holding one set of 16 charged magnets laid in polarity order, one tray per flywheel",
       "unit": "text",
-      "kind": "estimate",
-      "source": "S130",
-      "locator": "par.284, p.78",
-      "quote": "When new magnets are shipped from the factory they are placed on a board",
-      "ocr_verified": false,
-      "confidence": "low",
-      "applies_from": null,
+      "kind": "sourced",
+      "source": "S144",
+      "locator": "American Machinist v.39 no.8, 21 Aug 1913, p.313, right column (page image n318)",
+      "quote": "They are then placed in trays, as shown at the left, in their proper position with regard to the polarity of the magnets, each tray holding a set of magnets for one motor.",
+      "ocr_verified": true,
+      "confidence": "high",
+      "applies_from": "1913-08",
       "applies_to": null,
-      "notes": "S130 (1925): new magnets \"are placed on a board ... in identically the same relation to each other as they should be when installed\"; S132 p.52 (1922): magnets put on \"in the same order that they come in the boxes\". Factory practice in 1913/14 not found; the dark V-shaped items stacked in trays beside the c.1913 bench (S138) are consistent. Magnets arrive charged (charging off-line, not modelled)."
+      "notes": "Corrected 2026-12-10 (D019 item 1, P3; D013 F2): the earlier estimate 'boards of 16 in assembly order' from 1922-25 service books (S130 par.284, p.78: new magnets 'are placed on a board ... in identically the same relation to each other as they should be when installed'; S132 p.52, 1922) is replaced by the sourced factory practice of August 1913 (S144 p.313): charged magnets laid in trays in polarity order, one set per tray, 'kept in this position until they are assembled on the flywheel'. Dated by the issue (21 Aug 1913), i.e. State A. Same as magneto.A.stock.magnet.supply_form in magneto_stocks.json, which the scenario uses. Text only; no element time depends on it. Quote checked on the local page image docs/reference/periodicals/american-machinist/AM1913-08-21_p313_figs6-7_coil-winding-magnet-trays-text.jpg."
     },
     {
       "id": "magneto.A.fastener.revs_to_seat",
