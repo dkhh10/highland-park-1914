@@ -166,6 +166,28 @@ Live preview: worktree `preview-08` on port 5180. Phone server: port 4173 on the
 network (`npx vite preview --config ui/vite.config.ts --host 0.0.0.0 --port 4173`).
 MakeHuman data: `build/vendor/makehuman` (git-ignored; `HP_MAKEHUMAN_DIR`).
 
+### Pause on 2026-12-10, late evening (owner offline; resume from here)
+
+Local `main` is clean at snapshot 19 (`06fe702`) plus this note: decisions to D025,
+machinery pass 4, frontend defect pass, historian follow-ups all merged and verified
+(tests 478 of 478, check 1 = 82.4, check 3 = 99.7, check 7 = 100, leakage 0 hits).
+GitHub is still at `c593890`; nothing is pushed without Dennis's word.
+
+Two agents were stopped mid-run and told to commit work in progress:
+- Environment pass 7 (far hall, boundaries, overhead, State A stagger): branch
+  `worktree-agent-ad7a1e3e80b1e91d9`, note in that worktree's `build/handoff_env7.md`.
+- Crowd pass 9 (collar over jaw, cap spots; must merge `main` for the new flywheel
+  heights): branch `worktree-agent-a7decb688d107614d`, note in `build/handoff_crowd9.md`.
+Neither is merged. To resume: read each note, then restart the role with its brief
+(the briefs are in the session transcript; in short as listed above) from that branch.
+
+After those: machinery follow-up (bench workpieces are crude and wood-textured), rack
+capacity 40 against about 45 at the 1.06 in rim as its own sim step, lighting
+re-render of R001 and R108 references then fixed-point re-pick, warm-start assertions
+for check 5, QA round 07 on a quiet machine, then a phone run by Dennis.
+Background servers (preview on 5180, phone server on 4173, `caffeinate`) do not
+survive a restart; restart commands are in the handoff notes above.
+
 ## Next steps
 1. Collect machinery pass 4, crowd pass 9 and the historian block; merge each after
    typecheck, tests and a scratch score; snapshot after each visible merge.
