@@ -26,7 +26,10 @@ HAIR = [("#1b1512", 4), ("#2d211a", 4), ("#46321f", 3), ("#6a4e34", 1.5), ("#8b8
 # 2026-12-10: brighter and slightly blue-grey, 0.50 to 0.54 under the orthochromatic weights (the
 # photo1914 clamp ceiling is 0.552), so a shirt no longer prints as grey as skin
 SHIRT_LIGHT = [("#bcc0c4", 4), ("#b8bcc2", 3), ("#b4b9be", 2), ("#c2c3bf", 2)]   # white, off-white, chambray, unbleached
-SHIRT_STRIPE = [("#6f757c", 2), ("#62686f", 1)]                                 # pinstripe reads mid-dark at distance (R001)
+# pinstripe on a light ground, blue-grey: 0.36 to 0.41 under the orthochromatic weights (was
+# #6f757c at 0.17, the grey of skin: a man in it read as bare-chested in the 2026-12-10 runtime
+# render R003 B)
+SHIRT_STRIPE = [("#9aa4b2", 2), ("#8e99a8", 1)]
 TROUSERS = [("#2e2c29", 4), ("#3b3631", 3), ("#2a2e35", 2), ("#45403a", 1)]
 DENIM = [("#2b3441", 3), ("#38404c", 2), ("#252a30", 1)]
 JACKET = [("#33302b", 3), ("#3e3a33", 2), ("#2a2a2c", 2), ("#4a4338", 1)]
