@@ -97,6 +97,7 @@ Conventions
   tilt about 15 deg down, HFOV about 40 deg (portrait crop). Flash-lit (white aprons, black
   background). Confidence: medium (direction inferred from the caption: the camera is at the
   west end).
+- **Camera file (2026-12-10):** `world/cameras/R002.json`, low; see `docs/research/matched_cameras_slice1.md`.
 - **Use:** line-end hardware, people. **Quality 2.**
 - **Room (added 2026-12-09):** same room and line as R001 (the caption says this is the first
   line with its 1913 pipe stands still in place), one-storey machine shop; confidence medium.
@@ -112,6 +113,8 @@ Conventions
 - **Camera:** about 2 m from the line on the operator side, looking along it at a shallow angle,
   lens about 1.5 m, tilt about 5 deg down, HFOV about 55 deg. Flash from the camera position.
   Compass unknown (line runs E-W). Confidence: medium.
+- **Camera file (2026-12-10):** `world/cameras/R003.json` re-derived: the camera looks almost
+  across the line (about 70 deg to it), not along it; low-medium; see `docs/research/matched_cameras_slice1.md`.
 - **Use:** people count and spacing (operator pitch), clothing. **Quality 2.**
 - **Room (added 2026-12-09):** same room as R001/R002 (one-storey machine shop); overhead not
   readable, sheets hung above the far side. Confidence medium.
@@ -126,6 +129,7 @@ Conventions
 - **Camera:** at the east end, beyond the drive, looking west back along the line; lens about
   1.6 m; HFOV about 55 deg. Mixed light, mostly flash. Confidence: medium (direction from the
   caption).
+- **Camera file (2026-12-10):** `world/cameras/R004.json` re-derived, low; see `docs/research/matched_cameras_slice1.md`.
 - **Use:** drive-end geometry, column positions, flywheel racks. **Quality 2.**
 - **Room (added 2026-12-09):** same room as R001 (one-storey machine shop): thin round pipe
   columns, a flat-looking grid of light-painted girders and purlins with pendant lamps, no
@@ -180,6 +184,8 @@ Conventions
   directly above the line; a row of lamps; a large dark hanging behind the men.
 - **Camera:** near side of the line, lens about 1.6 m, looking along it, tilt about 10 deg down,
   HFOV about 55 deg; flash plus roof daylight. Compass unknown. Confidence low-medium.
+- **Camera file (2026-12-10):** `world/cameras/R108.json` re-derived (lens about 1.3 m, tilt about
+  3 deg); low-medium; see `docs/research/matched_cameras_slice1.md`.
 - **Room:** one-storey machine shop with sawtooth glazing (same line as R001 seen toward the
   glazed faces). Confidence medium.
 - **Use:** proves roof glazing over the 1913 line; people, bins. **Quality 2.**
@@ -1350,6 +1356,10 @@ rules that the relative confidence is what counts for a matched render of the *m
 subject, R002 (relative medium) could get a camera file at once, and the existing low files
 R001, R003, R004 and R108 stay as they are.
 
+*Cross-reference 2026-12-10:* camera files now exist for R002, R110, R111 and R112, and R003, R004
+and R108 were re-derived; method, residuals, the R003 side finding and the per-slice count are in
+`docs/research/matched_cameras_slice1.md`.
+
 **Compass.** Directions in S001 captions ("looking east", "west end") are taken as plant
 directions (plant north is the plan's north, about 15 deg west of true north). Three captions
 in this set give a direction (R002, R004, R110/R111); R041 gives one for the craneway.
@@ -1362,19 +1372,19 @@ lines or machines in the photo; `no` = not built.
 | # | Id | Photo (source, page/fig) | State | Date evidence | Rights | Shows | Camera relative (conf.) | Plant frame: position, direction (conf.) | Camera file | Built? |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | R001 | NARA 1633486 (S107) | A | THF "April 1913"; pipe line | PD-ship | magneto line 1913, troughs, men, shafting | medium | X 527 Y 148 Z 4.9 ft, looking E (low-medium) | yes (low, existing) | line |
-| 2 | R108 | S001 p.19, leaf 40 | A | low pipe line, stooping men (1913 hardware) | PD-ship | magneto line, sloping roof glazing | low-medium | X 526 Y 147.5, looking E (low) | yes (low, existing) | line |
-| 3 | R002 | S001 p.109, leaf 132 | B (A hardware at W end) | caption: old pipe construction "yet remains"; spring 1914 | PD-ship | W end of the line, pipe stand, men on both sides | medium (end-on, caption) | W end of line about X 525, Y 151.5, looking E (low-medium) | no | line |
-| 4 | R003 | S001 p.110 upper, leaf 133 | B | gray-iron line, chain (Mar 1914 on) | PD-ship | middle of the line, men with geared drivers | low-medium | X 572 Y 144, looking W (low) | yes (low, existing; note stale, see below) | line |
-| 5 | R004 | S001 p.110 lower, leaf 133 | B | chain drive, east end | PD-ship | drive end, round columns, finished racks | medium (caption) | X 608 Y 150.5, looking W (low-medium) | yes (low, existing) | line |
+| 2 | R108 | S001 p.19, leaf 40 | A | low pipe line, stooping men (1913 hardware) | PD-ship | magneto line, sloping roof glazing | low-medium | X 526 Y 147.5, looking E (low) | `world/cameras/R108.json` (re-derived 2026-12-10: X 541 Y 146.75, looking ENE; low-medium) | line |
+| 3 | R002 | S001 p.109, leaf 132 | B (A hardware at W end) | caption: old pipe construction "yet remains"; spring 1914 | PD-ship | W end of the line, pipe stand, men on both sides | medium (end-on, caption) | W end of line about X 525, Y 151.5, looking E (low-medium) | `world/cameras/R002.json` (new 2026-12-10: X 524 Y 151.5, looking E; low) | line |
+| 4 | R003 | S001 p.110 upper, leaf 133 | B | gray-iron line, chain (Mar 1914 on) | PD-ship | middle of the line, men with geared drivers | low-medium | X 572 Y 144, looking W (low) | `world/cameras/R003.json` (re-derived 2026-12-10: X 559.5 Y 135.4, looking NNW across the line; low-medium) | line |
+| 5 | R004 | S001 p.110 lower, leaf 133 | B | chain drive, east end | PD-ship | drive end, round columns, finished racks | medium (caption) | X 608 Y 150.5, looking W (low-medium) | `world/cameras/R004.json` (re-derived 2026-12-10: X 608.6 Y 149.9, looking W; low) | line |
 | 6 | R006 | S001 p.285, leaf 308 | post-B | combined line, mid/late 1914 | PD-ship | chain elevator, chutes, glazed roof | low | unresolved (conflict C1) | yes (low, existing) | shell (no elevator) |
 | 7 | R109 | S001 p.284, leaf 307 | post-B | caption "Installed, August, 1914" | PD-ship | roof glazing of the motor-assembling floor, chute | low | motor-assembling floor, unknown (low) | no | shell |
 | 8 | R028 | S001 p.111, leaf 134 | B | spring 1914 text | PD-ship | transmission-casing benches, overhead shafting | low-medium | TRANSMISSION ASSEMBLY bay X 503-627, Y 133-170 (low) | no | shell |
 | 9 | R029 | S001 p.113 upper, leaf 136 | B | motor list "May 8, 1914" (p.117) | PD-ship | babbitting station, furnace hood | low-medium | MOTOR ASSEMBLY X 484-627, Y 62-133 (low) | no | shell |
 | 10 | R030 | S001 p.113 lower, leaf 136 | B | as R029 | PD-ship | cylinder cleansing wheel, cylinder racks | low-medium | MOTOR ASSEMBLY (low) | no | shell |
 | 11 | R031 | S001 p.122, leaf 145 | B | as R029 | PD-ship | motor benches and ways, "Electric Drill" op 72 | low-medium | MOTOR ASSEMBLY (low) | no | shell |
-| 12 | R110 | S001 p.105, leaf 128 (new) | B | text: changed "within the last two months" (spring 1914) | PD-ship | piston-and-rod bench, about 10 men, both sides | medium (caption: "South bench, looking east") | assembling department, bench position unknown; looking E (direction medium, position low) | no | shell |
-| 13 | R111 | S001 p.107 upper, leaf 130 (new) | B | as R110 | PD-ship | north piston bench from its SW corner | medium (caption) | as R110; looking NE to E (low) | no | shell |
-| 14 | R112 | S001 p.107 lower, leaf 130 (new) | B | as R110 | PD-ship | north bench, four shelves, inspector | low-medium | as R110, direction unknown | no | shell |
+| 12 | R110 | S001 p.105, leaf 128 (new) | B | text: changed "within the last two months" (spring 1914) | PD-ship | piston-and-rod bench, about 10 men, both sides | medium (caption: "South bench, looking east") | assembling department, bench position unknown; looking E (direction medium, position low) | `world/cameras/R110.json` (new 2026-12-10, against the estimated background bench; low) | shell + background bench |
+| 13 | R111 | S001 p.107 upper, leaf 130 (new) | B | as R110 | PD-ship | north piston bench from its SW corner | medium (caption) | as R110; looking NE to E (low) | `world/cameras/R111.json` (new 2026-12-10, against the estimated background bench; low) | shell + background bench |
+| 14 | R112 | S001 p.107 lower, leaf 130 (new) | B | as R110 | PD-ship | north bench, four shelves, inspector | low-medium | as R110, direction unknown | `world/cameras/R112.json` (new 2026-12-10, against the estimated background bench; low) | shell + background bench |
 | 15 | R113 | S001 p.118, leaf 141 (new) | B | motor list of May 1914 | PD-ship | second motor line start, crankshaft rack | low-medium | MOTOR ASSEMBLY (low) | no | shell |
 | 16 | R114 | S001 p.120 upper, leaf 143 (new) | B | as R113 | PD-ship | gray-iron flat-top bench, motors in a row, parts racks | low-medium | MOTOR ASSEMBLY (low) | no | shell |
 | 17 | R115 | S001 p.120 lower, leaf 143 (new) | B | as R113 | PD-ship | motor line ops 48-57, pipe-frame benches | low-medium | MOTOR ASSEMBLY (low) | no | shell |
@@ -1409,6 +1419,8 @@ side statement and its "facing right" argument are wrong. The direction "west" r
 layout's glazing argument (opaque overhead = back of the sawtooth, glazing faces east, itself an
 estimate), not on the people. Recommendation for the environment builder: replace the note
 text; no evidence moves the geometry.
+*Resolved 2026-12-10:* `world/cameras/R003.json` was re-derived and its note rewritten; see
+`docs/research/matched_cameras_slice1.md` §R003.
 
 ### R110 S001 p.105 (leaf 128): "Piston-and-Rod-Assembling Bench with Men at Work. South bench, looking east; inspector at left front." (added 2026-12-09)
 - **File:** `photos/S001_leaf128_piston-rod-bench-south-looking-east.jpg` (page image, photo in
@@ -1430,6 +1442,8 @@ text; no evidence moves the geometry.
   bench's position in the department is not known (low).
 - **Use:** men at benches (posture, clothing, density), bench and slide props, the department's
   overhead. **Quality 3.** **Built:** shell only.
+- **Camera file (2026-12-10):** `world/cameras/R110.json`, low, matched to the estimated
+  background bench (D014); the slide's vanishing point gives a tilt of about 19 deg, not 30; see `docs/research/matched_cameras_slice1.md`.
 
 ### R111 S001 p.107 upper (leaf 130): "North Bench for Piston and Rod Assembling. Looking from the southwest corner; inspector at the left front." (added 2026-12-09)
 - **File:** `photos/S001_leaf130_piston-rod-north-bench-two-views.jpg` (upper photo).
@@ -1441,6 +1455,8 @@ text; no evidence moves the geometry.
   looking north-east to east along the bench; HFOV about 60 deg; flash plus a little daylight.
   Relative: medium (caption). Plant frame: low (bench position unknown). **Quality 2.**
   **Built:** shell only.
+- **Camera file (2026-12-10):** `world/cameras/R111.json`, low, matched to the estimated
+  background bench; see `docs/research/matched_cameras_slice1.md`.
 
 ### R112 S001 p.107 lower (leaf 130): "Another View of the North Bench for Piston and Rod Assembling. Showing four assembling shelves at the left; the inspector, also at the left, is trying the stiffness of the rod movement" (added 2026-12-09)
 - **File:** as R111 (lower photo).
@@ -1450,6 +1466,8 @@ text; no evidence moves the geometry.
   top, line shafting beyond.
 - **Camera:** lens about 1.7 m, about 2 m from the bench end, tilt about 15 deg down, HFOV about
   60 deg; flash. Direction not given. Relative: low-medium. **Quality 2.** **Built:** shell only.
+- **Camera file (2026-12-10):** `world/cameras/R112.json`, low, matched to the estimated
+  background bench (direction NE chosen to fit it); see `docs/research/matched_cameras_slice1.md`.
 
 ### R113 S001 p.118 (leaf 141): "Operations 29 to 34, Inclusive - Beginning of Second Assembly Line; Placing the Crank Shafts" (added 2026-12-09)
 - **File:** `photos/S001_leaf141_motor-second-line-ops29-34.jpg` (photo in the lower half; the

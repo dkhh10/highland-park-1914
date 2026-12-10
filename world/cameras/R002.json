@@ -1,0 +1,47 @@
+{
+  "photo": "R002",
+  "state": "B",
+  "position": {
+    "X": 524.0,
+    "Y": 151.5,
+    "Z": 4.2
+  },
+  "target": {
+    "X": 562.81,
+    "Y": 151.5,
+    "Z": -5.48
+  },
+  "hfov_deg": 40.0,
+  "focalLength_mm_35eq": 49.5,
+  "sensorAspect": 0.809,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "photoFile": "docs/reference/photos/S001_leaf132_magneto-line-west-end.jpg",
+  "photoCrop": [
+    464,
+    438,
+    321,
+    397
+  ],
+  "notes": "New 2026-12-10. S001 p.109, leaf 132, 'West End of Flywheel-Magneto Assembling Line. This is the first of the Ford sliding assembly lines, and at this end the old pipe construction yet remains in place.' State B (spring 1914) with State A pipe hardware at the west end. Camera on the line axis 6 ft west of the line start (X 530), looking EAST down the line, lens 4.2 ft, pitch -14 deg, hfov 40 (portrait plate). Pose from three heights in the plate (stand top, lower cross bar, floor) and the head level; no point resection (few unambiguous features, small and dark plate). Three poses were tried (Z 5.5/pitch -16, Z 2.8-3.0/pitch -5 to -7.5, this one); the low ones looked up at the rail where the plate looks down onto the stand.",
+  "match": {
+    "method": "historian camera pass 2026-12-10 (Opus 5.5): plate-only crop; resection by Nelder-Mead over camera X, Y, Z, yaw, pitch (roll, hfov where stated) against image points of modelled features (scratchpad tool resect.mjs, not committed); verified with one runtime render (photo1914, t 1800 s) beside the crop; residuals in plate pixels of the crop. Plant-frame feet.",
+    "featuresUsed": [
+      "end stand top (rail Z 2.917) at plate v about 140",
+      "lower cross bar at v about 305 (height about 1 ft, read from the plate)",
+      "floor under the stand at v about 380",
+      "standing men's heads at v 40-60"
+    ],
+    "residualsPx": {
+      "stand": "stand top about 35 px low in the render (9 % of plate height); stand width agrees within about 15 %",
+      "method": "visual, not least squares"
+    },
+    "rollDeg": {
+      "solvedIfFree": null,
+      "applied": 0
+    },
+    "renderCheck": "renders/dev/cam/R002_B_t1800_photo1914.png",
+    "residualMisfit": "content: the plate shows men on BOTH sides of the end stand (one on the right, south); the model has men only on the north side. A large wheel or drum stands at the right edge (u 270-320, v 150-320); not modelled. The plate is small (321 x 397 px) and dark, so the match is weak.",
+    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001)."
+  }
+}

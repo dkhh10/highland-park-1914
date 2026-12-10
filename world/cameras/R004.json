@@ -2,26 +2,47 @@
   "photo": "R004",
   "state": "B",
   "position": {
-    "X": 608,
-    "Y": 150.5,
+    "X": 608.57,
+    "Y": 149.85,
     "Z": 5.2
   },
   "target": {
-    "X": 568.1,
-    "Y": 152.6,
-    "Z": 3.1
+    "X": 568.59,
+    "Y": 150.76,
+    "Z": 4.2
   },
-  "hfov_deg": 55,
+  "hfov_deg": 55.0,
   "focalLength_mm_35eq": 34.6,
-  "sensorAspect": 1.89,
+  "sensorAspect": 1.894,
   "timeOfDay": "10:00",
   "confidence": "low",
   "photoFile": "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
   "photoCrop": [
-    140,
-    838,
-    690,
-    365
+    142,
+    840,
+    678,
+    358
   ],
-  "notes": "Revised 2026-12-09. Photo index R004 (S001 p.110 lower): at the east end beyond the chain drive, looking west back along the line, lens about 1.6 m, HFOV about 55°. Moved east to X 608 so that the two near round columns of the photo (left and right) correspond to the grid columns at X ≈ 602, Y 141.5 and 161.5 (grid estimate). Finished-flywheel racks on the right = north side, as in magneto_B.json. Plant-frame feet."
+  "notes": "Re-derived 2026-12-10 (pose close to the earlier file; pitch -1.4 instead of -3.0). S001 p.110 lower, leaf 133, 'Eastern End ... Showing Part of Chain Drive', State B. Camera on the line axis, east of the drive, looking WEST (caption: east end), lens 5.2 ft (fixed), hfov 55 (fixed; free hfov collapses). Solved from the round column pair of row X 582.25 (Y 141.5 at u 118, Y 161.5 at u 621) and the head-level horizon. The model's columns at X 582.25 stand 26 ft from the lens, level with model man s14 (X 585.4, 23 ft), so the round-06 note 'columns far behind' is not reproduced in geometry. Feature identities are uncertain: the left verticals carry fittings and may be pipes, not columns; a column-pair hypothesis one bay further gives the same rms (4.63 px family), so along-line position is low confidence. At hfov 50 the solution moves to X 611.6.",
+  "match": {
+    "method": "historian camera pass 2026-12-10 (Opus 5.5): plate-only crop; resection by Nelder-Mead over camera X, Y, Z, yaw, pitch (roll, hfov where stated) against image points of modelled features (scratchpad tool resect.mjs, not committed); verified with one runtime render (photo1914, t 1800 s) beside the crop; residuals in plate pixels of the crop. Plant-frame feet.",
+    "featuresUsed": [
+      "column (582.25, 141.5) at u 118",
+      "column (582.25, 161.5) at u 621",
+      "vanishing point of the west direction at (330, 165), weight 0.5"
+    ],
+    "residualsPx": {
+      "rms": 0.84,
+      "n": 3,
+      "fixed": "Z 5.2, hfov 55",
+      "note": "nearly as many unknowns as observations; low rms does not prove the pose"
+    },
+    "rollDeg": {
+      "solvedIfFree": null,
+      "applied": 0
+    },
+    "renderCheck": "renders/dev/cam/R004_B_t1800_photo1914.png: horizon and head level agree; drive box at bottom centre",
+    "residualMisfit": "content: the plate's men stand LEFT of the line end (south, looking west) while the model's 14 men are north (right); a low transverse panelled structure in the right foreground (u 450-690, v 240-340) with stacked flywheel racks behind it is not modelled in that form.",
+    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001)."
+  }
 }
