@@ -245,9 +245,11 @@ describe("check 5: C4d/C4e count as flow only beyond seed noise (N9.5)", () => {
     // sensitivity. The replay uses the inputs of the run it replays, so the hashes must still match exactly:
     // the State B table is read from git at the commit round 06 recorded (since D023, 2026-12-10, the
     // current one-sided table carries the 16.63 in pitch, so it is no longer the table round 06 ran on).
+    // The stocks table likewise (2026-12-10, D025 item 4: finished rack capacity 40 -> 45, which the
+    // state hash covers): read from git at the same commit.
     const paramDir = mkdtempSync(join(tmpdir(), "hp-r06-params-"));
-    for (const f of ["magneto_A.json", "magneto_stocks.json", "worker_performance.json", "chassis_A.json", "chassis_B.json"]) copyFileSync(join(REPO, "sim", "params", f), join(paramDir, f));
-    writeFileSync(join(paramDir, "magneto_B.json"), execFileSync("git", ["show", `${ui.commit}:sim/params/magneto_B.json`], { cwd: REPO, encoding: "utf8" }));
+    for (const f of ["magneto_A.json", "worker_performance.json", "chassis_A.json", "chassis_B.json"]) copyFileSync(join(REPO, "sim", "params", f), join(paramDir, f));
+    for (const f of ["magneto_B.json", "magneto_stocks.json"]) writeFileSync(join(paramDir, f), execFileSync("git", ["show", `${ui.commit}:sim/params/${f}`], { cwd: REPO, encoding: "utf8" }));
     const ctx = { ...defaultContext(REPO, "slice1"), seeds: [1, 2, 3], paramDir };
     const { evals, problems } = flowEvaluations(ctx, { capabilities: ui.capabilities.filter((c: { id: string }) => c.id === "C4d") });
     expect(problems).toEqual([]);
