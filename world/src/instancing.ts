@@ -261,7 +261,9 @@ export class CulledInstances {
   private set(level: number): AssetInstances {
     // Levels the asset does not have fall back to the next finer one (piecesAt), so share sets by actual pieces.
     let s = this.levels[level];
-    if (!s) s = this.levels[level] = new AssetInstances(this.asset, level, this.parent, `${this.name}@lod${level}`, 16, this.opts);
+    // Capacity = every placement: a level never grows on the tour (a grown set is a new mesh whose
+    // pipeline compiles mid-frame once the old mesh's is released; low tier, craneway lod1).
+    if (!s) s = this.levels[level] = new AssetInstances(this.asset, level, this.parent, `${this.name}@lod${level}`, Math.max(16, this.mats.length), this.opts);
     return s;
   }
 

@@ -16,6 +16,8 @@ export interface UrlState {
   matched: string | null;
   photo: boolean;
   render: boolean;
+  /** Background layer (D014) on unless ?bg=0. */
+  background: boolean;
 }
 
 export function readUrl(search = location.search): UrlState {
@@ -35,12 +37,13 @@ export function readUrl(search = location.search): UrlState {
     matched: q.get("matched"),
     photo: q.get("photo") === "1",
     render: q.get("render") === "1",
+    background: q.get("bg") !== "0",
     forceWebGL: q.get("renderer") === "webgl2",
     scenario: q.get("scenario"),
   };
 }
 
-export function writeUrl(s: { state: StateId; slice: string; seed: number; tSec: number; cam: CameraMode; tier: Tier }): void {
+export function writeUrl(s: { state: StateId; slice: string; seed: number; tSec: number; cam: CameraMode; tier: Tier; background?: boolean }): void {
   const q = new URLSearchParams(location.search);
   q.set("state", s.state);
   q.set("slice", s.slice);
@@ -48,6 +51,8 @@ export function writeUrl(s: { state: StateId; slice: string; seed: number; tSec:
   q.set("t", String(Math.floor(s.tSec)));
   q.set("cam", s.cam);
   q.set("tier", s.tier);
+  if (s.background === false) q.set("bg", "0");
+  else q.delete("bg");
   const url = `${location.pathname}?${q.toString()}`;
   if (url !== `${location.pathname}${location.search}`) history.replaceState(null, "", url);
 }

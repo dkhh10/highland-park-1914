@@ -10,8 +10,38 @@
   "height": 858,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+  "commit": "2641ebabd6fe9e0160d7aeae17d44026d6ccfc2c",
+  "treeClean": false,
+  "modifiedTracked": [
+    "assets/light/shop_se.floor.lm.low.webp",
+    "assets/light/shop_se.floor.lm.webp",
+    "assets/light/shop_se.floor_mask.webp",
+    "assets/light/shop_se.inst.lm.low.webp",
+    "assets/light/shop_se.inst.lm.webp",
+    "assets/light/shop_se.lightmap.json",
+    "assets/light/shop_se.lineAO_A.webp",
+    "assets/light/shop_se.lineAO_B.webp",
+    "assets/light/shop_se.probes.json",
+    "assets/light/shop_se.shell.lm.low.webp",
+    "assets/light/shop_se.shell.lm.webp",
+    "renders/dev/light/R001_baked_color.png",
+    "renders/dev/light/R001_baked_photo1914.png",
+    "renders/dev/light/R003_baked_color.png",
+    "renders/dev/light/R003_baked_photo1914.png",
+    "renders/dev/light/R004_baked_color.png",
+    "renders/dev/light/R004_baked_photo1914.png",
+    "renders/dev/light/R006_baked_color.png",
+    "renders/dev/light/R006_baked_photo1914.png",
+    "renders/dev/light/R108_baked_color.png",
+    "renders/dev/light/R108_baked_photo1914.png",
+    "renders/dev/light/runtime/R001_A_t1800_photo1914.json",
+    "renders/dev/light/runtime/R001_A_t1800_photo1914.png",
+    "world/blender/light_finalize.py",
+    "world/blender/light_pass.py",
+    "world/lighting/shop_se.json"
+  ],
   "simNowMs": 1800000,
-  "stateHash": "584f32b7e7b9ead1",
+  "stateHash": "c39f759fcee72b71",
   "renderer": {
     "drawCalls": 225,
     "triangles": 897201,
@@ -53,16 +83,16 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 64.18086477999351,
+    "exposure": 88.71433074866428,
     "key": {
-      "colour": 0.0008432425537968984,
-      "ortho": 0.000740095979741406,
-      "readbacks": 11,
+      "colour": 0.0006556514431497785,
+      "ortho": 0.000535426459278285,
+      "readbacks": 10,
       "samples": 704
     },
     "settled": true,
     "pendingTextures": 0,
-    "flashIntensity": 0.4850471955381016,
+    "flashIntensity": 0.4712573694581616,
     "lightmapScale": 1,
     "lampLights": 3,
     "mode": "photo1914",
@@ -84,7 +114,8 @@
       "lowRes": {
         "floor": "assets/light/shop_se.floor.lm.low.webp",
         "shell": "assets/light/shop_se.shell.lm.low.webp",
-        "inst": "assets/light/shop_se.inst.lm.low.webp"
+        "inst": "assets/light/shop_se.inst.lm.low.webp",
+        "bg": "assets/light/shop_se.bg.lm.low.webp"
       }
     },
     "lightmaps": {
@@ -95,16 +126,16 @@
     },
     "keyLight": {
       "on": true,
-      "source": "probe dominant direction",
+      "source": "shop_se.json keyLight",
       "dirToLight": [
-        0.7177,
-        0.6938,
-        0.0598
+        0.6679,
+        0.7409,
+        0.07
       ],
       "irradiance": [
-        0.01397,
-        0.01381,
-        0.01191
+        0.0134,
+        0.01321,
+        0.01137
       ],
       "shadowMap": 2048,
       "boxHalfM": 6
@@ -115,13 +146,13 @@
   "units": 39,
   "workers": 14,
   "unitStages": {
-    "part.flywheel.bare": 12,
     "part.flywheel.screwsdown16": 15,
     "part.flywheel.screwsdown12": 1,
     "part.flywheel.clamps08": 4,
     "part.flywheel.supports16": 3,
     "part.flywheel.supports08": 2,
-    "part.flywheel.boltsdown16": 2
+    "part.flywheel.boltsdown16": 2,
+    "part.flywheel.bare": 12
   },
   "gaps": [
     "finished-flywheel racks drawn empty: the sim has no finished-goods stock (a completed unit leaves the model; view() buffers are parts and wip only, and nothing empties a rack)"
@@ -154,28 +185,28 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 217,
-        "bytes": 3282868
+        "ms": 1197,
+        "bytes": 2737404
       },
       {
         "body": "b2",
-        "ms": 44,
-        "bytes": 3239380
+        "ms": 36,
+        "bytes": 2703984
       },
       {
         "body": "b5",
-        "ms": 39,
-        "bytes": 3268420
+        "ms": 28,
+        "bytes": 2714904
       },
       {
         "body": "b3",
-        "ms": 28,
-        "bytes": 3293952
+        "ms": 29,
+        "bytes": 2711388
       },
       {
         "body": "b4",
-        "ms": 30,
-        "bytes": 3304320
+        "ms": 29,
+        "bytes": 2744948
       }
     ]
   },
@@ -198,12 +229,12 @@
       "mat.env.roofing": "mat.env.roofing",
       "mat.env.deck_paint": "mat.env.deck_paint",
       "mat.env.glass_wired": "mat.env.glass_wired",
-      "mat.mach.steel_shaft": "mat.env.shaft_steel",
-      "mat.mach.iron_cast": "mat.mach.cast_iron",
       "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
+      "mat.mach.steel_shaft": "mat.env.shaft_steel",
+      "mat.mach.iron_cast": "mat.mach.cast_iron",
       "mat.mach.belt_leather": "mat.env.belt_leather",
       "mat.env.canvas": "mat.env.canvas",
       "mat.env.interior_dark": "mat.env.interior_dark",
@@ -226,9 +257,18 @@
       "mat.mach.sheet_steel": "mat.mach.sheet_steel"
     },
     "unbound": [],
-    "pendingAliases": []
+    "clampedAlbedo": [
+      "torso_upper #d6cdb5 (linear lum 0.613)",
+      "sleeve_upper #d6cdb5 (linear lum 0.613)",
+      "apron #e6e1d4 (linear lum 0.754)",
+      "apron #d9d2bf (linear lum 0.646)",
+      "torso_upper #dcd8cc (linear lum 0.687)",
+      "sleeve_upper #dcd8cc (linear lum 0.687)",
+      "torso_upper #cfccc2 (linear lum 0.603)",
+      "sleeve_upper #cfccc2 (linear lum 0.603)"
+    ]
   },
-  "pngSha256": "76508ebdb76172b3398bc643f6edd659b17da4e2ca8c71ae9730614759fe4eb2",
+  "pngSha256": "426a4eb71f6e6999e1a2cdafd3d9ddfea1ea7de1fbf8104e5522f462ba1aa1bf",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

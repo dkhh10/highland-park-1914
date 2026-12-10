@@ -429,3 +429,31 @@ Format: id, date, decision, options considered, evidence, who decided.
      not adjusted.
   6. **Background layer (D014) merged**: 10 assets, 93 placements, 64 placement-only men,
      all `simulated: false`, enforced by test.
+
+- **D017 (2026-12-10, chief architect): People approach changed; photo-mode print range; draw-call count.**
+  1. **Clothing as coloured body regions is abandoned.** After three passes the men score
+     about 1.5 of 5 (round 05: 1.30; pass 3.5). Seen in the runtime renders: garments are
+     skin-tight with no folds, and under the orthochromatic response light shirts and
+     skin print the same grey (0.35 to 0.44 against 0.41), so men read as bare-chested.
+     New approach: garments as separate draped meshes with thickness and folds, body
+     removed underneath; State A at-line clips re-authored with the body turned to the
+     line so neighbours at 22 in clear. Textured heads (skin, eyes, teeth, hair from
+     MakeHuman CC0 asset packs) wait for the owner's permission to download. Options
+     rejected: more region tuning (ceiling reached); bought or scanned characters (rights
+     and cost; not needed before the CC0 route is tried).
+  2. **Photo mode models the print range of its source.** The S001 halftone pages print
+     white at about 0.55 to 0.6; the runtime reaches 0.93 in the window band. The 1914
+     mode gets a declared print stage (paper white and black from measured page values
+     per source: halftone book page, or photographic print for the NARA images), chosen by
+     the matched camera's source, default photographic print. This is a property of the
+     reproduction, sourced from the page scans themselves; it is not tuned per camera.
+  3. **Draw-call budgets are read on the renderer's own per-frame count, worst frame**
+     (it includes the shadow pass and is what the GPU executes). State A is close: 345 of
+     350 on high, 115 of 120 on low. New visible detail in State A needs merging first.
+  4. **Bake memory:** light pass 3 peaked at 15.1 GB against the 8 GB instruction. Next
+     bake splits the atlases into separate sequential processes; until then no second
+     Blender job runs beside a bake.
+  5. **Leakage scan and local build files:** the scan reads git-ignored generated files
+     under `assets/` (a plant coordinate in `assets/env/src/env_instances.json` tripped
+     it). The scan stays as strict as it is; generators must write intermediate files
+     outside the scanned trees.

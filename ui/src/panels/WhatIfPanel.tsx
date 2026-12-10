@@ -189,6 +189,64 @@ function SegmentControls() {
   );
 }
 
+type SupplyField = "batch" | "intervalS" | "reorderPoint" | "deliveryDelayS";
+const SUPPLY_FIELDS: Record<string, { field: SupplyField; label: string; step: number }[]> = {
+  periodic: [
+    { field: "batch", label: "batch size (0 cuts supply)", step: 1 },
+    { field: "intervalS", label: "interval (s)", step: 10 },
+  ],
+  removal: [
+    { field: "intervalS", label: "removal interval (s)", step: 10 },
+    { field: "batch", label: "units taken per round (0: never cleared)", step: 1 },
+  ],
+  reorder: [
+    { field: "deliveryDelayS", label: "delivery delay (s)", step: 30 },
+    { field: "reorderPoint", label: "reorder point", step: 1 },
+    { field: "batch", label: "lot size (0 cuts supply)", step: 1 },
+  ],
+};
+
+/**
+ * Parts delivery (sim v0.5 supplies): flywheel deliveries (periodic), trough and tray
+ * replenishment (reorder: lot, reorder point, delivery delay) and rack removal. The fields shown
+ * follow the supply's kind; the sim refuses a field its kind does not take.
+ */
+function SupplyCtl(props: { supplies: { id: string; kind: string }[] }) {
+  const [target, setTarget] = useState(props.supplies[0]?.id ?? "");
+  const [field, setField] = useState<SupplyField | "">("");
+  const [val, setVal] = useState("");
+  const t = props.supplies.find((s) => s.id === target) ?? props.supplies[0];
+  const fields = SUPPLY_FIELDS[t?.kind ?? "periodic"] ?? SUPPLY_FIELDS.periodic;
+  const f = fields.find((x) => x.field === field) ?? fields[0];
+  const apply = () => {
+    if (!t || val === "") return;
+    const v = Number(val);
+    void ctx.actions.setSupply(t.id, { [f.field]: f.field === "batch" || f.field === "reorderPoint" ? Math.round(v) : v });
+  };
+  return (
+    <div class="ctl" data-testid="whatif-supply">
+      <div class="ctl-title">Parts delivery</div>
+      <select data-testid="whatif-supply-target" value={t?.id ?? ""} disabled={!t} onChange={(e) => setTarget((e.target as HTMLSelectElement).value)}>
+        {props.supplies.map((s) => (
+          <option value={s.id}>
+            {s.id} ({s.kind})
+          </option>
+        ))}
+      </select>
+      <select data-testid="whatif-supply-field" value={f.field} disabled={!t} onChange={(e) => setField((e.target as HTMLSelectElement).value as SupplyField)}>
+        {fields.map((x) => (
+          <option value={x.field}>{x.label}</option>
+        ))}
+      </select>
+      <input data-testid="whatif-supply-value" type="number" min={0} step={f.step} value={val} disabled={!t} onInput={(e) => setVal((e.target as HTMLInputElement).value)} />
+      <button data-testid="whatif-supply-apply" disabled={!t || val === ""} onClick={apply}>
+        apply
+      </button>
+      {props.supplies.length === 0 && <div class="muted hint">This scenario has no parts supply.</div>}
+    </div>
+  );
+}
+
 function Ctl(props: { id: string; title: string; options: { value: string; label: string }[]; value: number; step?: number; min?: number; hint?: string; disabled?: boolean; onApply: (target: string, v: number) => void; children?: preact.ComponentChildren }) {
   const [target, setTarget] = useState<string>(props.options[0]?.value ?? "");
   const [val, setVal] = useState<string>("");
@@ -233,7 +291,9 @@ export function WhatIfPanel() {
   for (const t of layout.transports) if (t.pushOp) ops.push({ value: t.pushOp, label: `${t.pushOp} (push)` });
   const chains = layout.transports.filter((t) => t.kind === "paced_chain");
   const buffers = layout.buffers.map((b) => ({ value: b.id, label: `${b.id} (${b.kind})` }));
-  const supplies = (sc.supply ?? []).map((s) => ({ value: s.id, label: s.id }));
+  // Supply kind from the live view (BufferView.supply, sim v0.5), else the scenario file.
+  const kindOf = new Map((view?.buffers ?? []).filter((b) => b.supply).map((b) => [b.supply!.id, b.supply!.kind as string]));
+  const supplies = (sc.supply ?? []).map((s) => ({ id: s.id, kind: kindOf.get(s.id) ?? s.kind ?? "periodic" }));
   const sel = S.selection.value;
   const selStation = sel?.kind === "station" ? sel.id : null;
   const curWorkers = view?.stations.find((s) => s.id === (selStation ?? stations[0]?.id))?.target ?? 1;
@@ -255,8 +315,8 @@ export function WhatIfPanel() {
         hint={chains.length === 0 ? "This state's line is pushed by hand: it has no chain speed." : undefined}
         onApply={(t, v) => void a.setLineSpeed(t, v, "in/min")}
       />
-      <Ctl id="whatif-buffer" title="Buffer capacity" options={buffers} value={bufCap} onApply={(t, v) => void a.setBufferCapacity(t, Math.round(v))} />
-      <Ctl id="whatif-supply" title="Parts delivery: batch size (0 cuts supply)" options={supplies} value={10} disabled={supplies.length === 0} onApply={(t, v) => void a.setSupply(t, { batch: Math.round(v) })} />
+      <Ctl id="whatif-buffer" title="Buffer capacity (flywheel stock, troughs, trays, finished rack)" options={buffers} value={bufCap} onApply={(t, v) => void a.setBufferCapacity(t, Math.round(v))} />
+      <SupplyCtl supplies={supplies} />
       <SegmentControls />
       {wi.lastError && (
         <div class="error" data-testid="whatif-error" role="alert">
