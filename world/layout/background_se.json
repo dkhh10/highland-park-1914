@@ -1,11 +1,11 @@
 {
  "schema": "background/0.1",
- "about": "Background layer around the magneto line (decision D014): what the slice-1 photographs show within about 80 ft of the line, as placements that are NOT simulated. Nothing here has a station id or any link to the simulation; it has no effect on any KPI and must be excluded from utilisation and heatmap displays; the inspector shows \"not yet simulated\". The layer is switchable as a whole and is replaced group by group when a slice simulates that area.",
+ "about": "Background layer around the magneto line (decision D014): what the slice-1 photographs show within about 80 ft of the line, as placements that are NOT simulated; since environment pass 7 (D025 item 3) also the men of the far-hall fill out to the plan boundaries (groups with farHall: true; their static pieces are dressing_se.json placements far.*). Nothing here has a station id or any link to the simulation; it has no effect on any KPI and must be excluded from utilisation and heatmap displays; the inspector shows \"not yet simulated\". The layer is switchable as a whole and is replaced group by group when a slice simulates that area.",
  "generator": "world/tools/make_background.ts (do not edit by hand: change the generator and re-run). Assets: world/blender/build_background.py + world/tools/pack_background.ts.",
  "frame": "plant frame, feet (world_scene.md §2): X east, Y north, Z up; rotZ in degrees counter-clockwise seen from above, applied to the asset as in world/src/instances.ts; asset origin and local axes per its manifest entry.",
  "fields": {
   "assets": "{id, file, simulated: false, own (true = built for this layer, ids mach.bg.* / prop.bg.*), photo: photograph ids the form comes from, confidence, note?}; triangle counts per LOD are in assets/manifest.json",
-  "groups": "{id, photo, confidence, state, what, why, period?}: provenance of a set of placements and men; period marks items photographed outside the two modelled states",
+  "groups": "{id, photo, confidence, state, what, why, period?, farHall?}: provenance of a set of placements and men; period marks items photographed outside the two modelled states; farHall marks the far-hall fill of environment pass 7 (D025 item 3), whose static pieces are dressing_se.json placements far.<group>.<nn> and whose men are listed here",
   "placements": "{id (bg.<group>.<nn>), asset, at {X, Y, Z} feet, rotZ, state \"A\" | \"B\" | \"AB\", simulated: false, photo, confidence, group, note?}",
   "men": "{id (bg.man.<group>.<nn>), at {X, Y, Z: 0} = feet (ankle midpoint, anim.json standOffDefinition), rotZ (a man with rotZ 0 faces plant -Y, i.e. south), body (b1-b5, char.worker.<body>), clip (idle-safe: looping and not flow-dependent in char.worker.anim.json), state, simulated: false, illustrative: true, photo, confidence, group}. Appearance: decode the id with world/src/workerVariant.ts decodeWorker() but keep the body given here."
  },
@@ -358,6 +358,95 @@
    "state": "AB",
    "what": "stock racks, floor piles, tote stacks, barrels and hand trucks around the benches",
    "why": "R002 (stacked parts on shelves at the west end), R109 (barrels and boxes of parts on the floor of the motor-assembling department), R114/R118 (parts racks, pipe-frame racks), R041 (piled stock). Positions estimated."
+  },
+  {
+   "id": "far_piston_bench",
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "farHall": true,
+   "what": "one more piston-and-rod bench east of section 1 on the same row (Y 131.5), men on both sides",
+   "why": "R110 (S001 p.105, looking east along the south bench): at least 15 to 20 heads crowd both sides of the bench as it continues east at 20-60+ ft (far_hall_evidence.md, R110 far centre); R111 and R112 show men beyond the bench on both sides. One 14-ft bench (S001 pp.106/109) mid-bay east of X 602; the next bay east is Block Test on the plan (S106 p.20) and takes test stands (7c). Estimate, low."
+  },
+  {
+   "id": "far_motor_bench",
+   "photo": [
+    "R110",
+    "R113",
+    "R114"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "farHall": true,
+   "what": "a second row of motor benches with cylinder blocks (Y 91.5) and a line of parts racks between the rows, one man at each bench",
+   "why": "R110 far right (south of the subject bench, bearings -26 to -16 deg, about 40-80 ft): rows of short horizontal highlights, parts in racks or machines (far_hall_evidence.md); the plan puts Motor Assembly at X 484-627, Y 62-133 (S106 p.20). Bench form from R113/R114 (as section 1, motor_bench); bench row Y 91.5 mid-bay between girder rows 81.5 and 101.5, rack line Y 105.7 (estimates)."
+  },
+  {
+   "id": "far_block_test",
+   "photo": [
+    "R033",
+    "R080"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "farHall": true,
+   "what": "motor running-in stands (bench, block at the belt end) under the countershafts of Block Test, an attendant at some",
+   "why": "S106 p.20 (20 Feb 1914) puts Block Test at X 627-691, Y 62-160, between the magneto line and the John R building. R033 (S001 p.130, spring 1914): a single motor-testing block with the motor in place for running in, belt drive, tarpaulin behind; R080 (post-B): rows of test stands. One stand per countershaft of dressing_se.json rules.countershafts (Block Test added in pass 7), the motor block at the belt end (bench prop.bg.bench_motor and block prop.bg.wip.cylinder_block as stand-ins; no test-stand asset exists). Stand form and count are illustrative."
+  },
+  {
+   "id": "far_machines",
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "farHall": true,
+   "what": "generic machine tools on the lower ends of the small belt drops north of the line and under the countershafts of the machining departments, beyond section 2, some with an operator; a tote stack beside about one in four",
+   "why": "R112 (S001 p.107 lower): rows of countershafts with flat and cone pulleys at 7-13 ft, 20-50 ft beyond the bench; R001: belts dropping to machines beyond the line; R038/R040: machine tools in close rows, each belt-driven from overhead. The plan (S106 p.20) puts Transmission Cover, Differential Gears, Cylinder Machining and the piston departments here. One machine per belt end where it fits, as section 2; types generic, not identified."
+  },
+  {
+   "id": "far_craneway_stock",
+   "photo": [
+    "R041",
+    "R076"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "farHall": true,
+   "what": "stock piled in rows along both sides of the railway siding in Craneway No. 1 (castings, crates, barrels, racks), no men",
+   "why": "S106 p.20: Craneway No. 1 (X 427-483) bounds the south-east block on the west and is open to it (no wall on the plan); S001 p.37: the craneway covers a railway siding. R041 (S001 p.419, 1914): stock piled in neat rows on the craneway floor; R076 (post-B): piles of rough stock, bars, castings, crates and barrels along a central aisle. Rows 10.5 ft either side of the siding axis X 455 (plant.json), every 12 ft from Y 52 to 250 (estimates), clear of the craneway columns."
+  },
+  {
+   "id": "far_west_stock",
+   "photo": [
+    "R002",
+    "R041"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "farHall": true,
+   "what": "a row of parts shelving (prop.bg.rack_stock) along X 492, across the line bay (Y 110-176 where free; the belt-driven machines of section 2 take the north part) between the craneway column line X 483 and the line's west end, with crate stacks between",
+   "why": "R002 (S001 p.109, West End of Flywheel-Magneto Assembling Line, 1914): stacked parts on shelves at the west end (as bg.stock.03); R041: stock in neat rows at the craneway. R004 (looking west along the line) closes at about 30-80 ft and does not show Craneway No. 1 at 125 ft (far_hall_evidence.md R004). Row position X 492 (9 ft east of the craneway columns), Y 110-176, 9-ft pitch (estimates, low)."
+  },
+  {
+   "id": "far_overhead",
+   "photo": [
+    "R004",
+    "R111",
+    "R001"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "farHall": true,
+   "what": "hung pipe runs continued east along girder row Y 141.5 to the John R wall; drop cords over the far benches and test stands",
+   "why": "R004 (S001 p.110 lower): at least 6 to 8 parallel E-W round members at about 8-10 ft over the south half of the line, converging on its vanishing point; R111 (S001 p.107 upper): a long bright horizontal 8-10 ft high at 20-40 ft east of the bench; R001: 8 to 10 thin verticals (belts or lamp cords) per frame. Pipe run asset and height as dress.pipe01-06 (dimensions.pipeHung); cords as dress.cord01 (dimensions.dropCord). Thinned beyond 40 m like the floor."
   }
  ],
  "placements": [
@@ -2852,8 +2941,8 @@
    "id": "bg.stock.05",
    "asset": "prop.bg.pile_castings",
    "at": {
-    "X": 606.5,
-    "Y": 136,
+    "X": 598.5,
+    "Y": 112.5,
     "Z": 0
    },
    "rotZ": 70,
@@ -3251,11 +3340,11 @@
    "id": "bg.stock.24",
    "asset": "prop.barrel.parts",
    "at": {
-    "X": 604.5,
-    "Y": 131,
+    "X": 597.5,
+    "Y": 126.8,
     "Z": 0
    },
-   "rotZ": 69.758,
+   "rotZ": 23.861,
    "state": "AB",
    "simulated": false,
    "photo": [
@@ -4769,6 +4858,885 @@
    ],
    "confidence": "low",
    "group": "r006_elevator"
+  },
+  {
+   "id": "bg.man.far_piston_bench.01",
+   "at": {
+    "X": 607.95,
+    "Y": 134.75,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "body": "b5",
+   "clip": "fasten.wrench.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench"
+  },
+  {
+   "id": "bg.man.far_piston_bench.02",
+   "at": {
+    "X": 612.95,
+    "Y": 134.75,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "body": "b5",
+   "clip": "fasten.wrench.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench"
+  },
+  {
+   "id": "bg.man.far_piston_bench.03",
+   "at": {
+    "X": 617.95,
+    "Y": 134.75,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "body": "b5",
+   "clip": "fasten.wrench.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench"
+  },
+  {
+   "id": "bg.man.far_piston_bench.04",
+   "at": {
+    "X": 606.05,
+    "Y": 128.25,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b5",
+   "clip": "place.small_part.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench"
+  },
+  {
+   "id": "bg.man.far_piston_bench.05",
+   "at": {
+    "X": 611.05,
+    "Y": 128.25,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b5",
+   "clip": "fasten.brace.screw.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench"
+  },
+  {
+   "id": "bg.man.far_piston_bench.06",
+   "at": {
+    "X": 616.05,
+    "Y": 128.25,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b5",
+   "clip": "place.small_part.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench"
+  },
+  {
+   "id": "bg.man.far_motor_bench.01",
+   "at": {
+    "X": 534.815,
+    "Y": 88.22,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b5",
+   "clip": "place.small_part.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110",
+    "R113",
+    "R114"
+   ],
+   "confidence": "low",
+   "group": "far_motor_bench"
+  },
+  {
+   "id": "bg.man.far_motor_bench.02",
+   "at": {
+    "X": 554.662,
+    "Y": 88.22,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b5",
+   "clip": "fasten.brace.screw.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110",
+    "R113",
+    "R114"
+   ],
+   "confidence": "low",
+   "group": "far_motor_bench"
+  },
+  {
+   "id": "bg.man.far_motor_bench.03",
+   "at": {
+    "X": 574.508,
+    "Y": 88.22,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b5",
+   "clip": "fasten.brace.screw.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110",
+    "R113",
+    "R114"
+   ],
+   "confidence": "low",
+   "group": "far_motor_bench"
+  },
+  {
+   "id": "bg.man.far_motor_bench.04",
+   "at": {
+    "X": 594.354,
+    "Y": 88.22,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b4",
+   "clip": "fasten.wrench.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110",
+    "R113",
+    "R114"
+   ],
+   "confidence": "low",
+   "group": "far_motor_bench"
+  },
+  {
+   "id": "bg.man.far_motor_bench.05",
+   "at": {
+    "X": 614.2,
+    "Y": 88.22,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b5",
+   "clip": "fasten.brace.screw.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110",
+    "R113",
+    "R114"
+   ],
+   "confidence": "low",
+   "group": "far_motor_bench"
+  },
+  {
+   "id": "bg.man.far_block_test.01",
+   "at": {
+    "X": 659.804,
+    "Y": 69.22,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R033",
+    "R080"
+   ],
+   "confidence": "low",
+   "group": "far_block_test"
+  },
+  {
+   "id": "bg.man.far_block_test.02",
+   "at": {
+    "X": 639.958,
+    "Y": 89.22,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R033",
+    "R080"
+   ],
+   "confidence": "low",
+   "group": "far_block_test"
+  },
+  {
+   "id": "bg.man.far_block_test.03",
+   "at": {
+    "X": 659.804,
+    "Y": 89.22,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R033",
+    "R080"
+   ],
+   "confidence": "low",
+   "group": "far_block_test"
+  },
+  {
+   "id": "bg.man.far_block_test.04",
+   "at": {
+    "X": 639.958,
+    "Y": 109.22,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b5",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R033",
+    "R080"
+   ],
+   "confidence": "low",
+   "group": "far_block_test"
+  },
+  {
+   "id": "bg.man.far_block_test.05",
+   "at": {
+    "X": 659.804,
+    "Y": 109.22,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b5",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R033",
+    "R080"
+   ],
+   "confidence": "low",
+   "group": "far_block_test"
+  },
+  {
+   "id": "bg.man.far_block_test.06",
+   "at": {
+    "X": 639.958,
+    "Y": 129.22,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R033",
+    "R080"
+   ],
+   "confidence": "low",
+   "group": "far_block_test"
+  },
+  {
+   "id": "bg.man.far_machines.01",
+   "at": {
+    "X": 714.442,
+    "Y": 134.55,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b2",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.02",
+   "at": {
+    "X": 667.315,
+    "Y": 186.42,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b2",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.03",
+   "at": {
+    "X": 647.469,
+    "Y": 206.42,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b2",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.04",
+   "at": {
+    "X": 515.981,
+    "Y": 234.55,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b2",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.05",
+   "at": {
+    "X": 537.977,
+    "Y": 235.42,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b2",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.06",
+   "at": {
+    "X": 558.573,
+    "Y": 237.15,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b2",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.07",
+   "at": {
+    "X": 510.046,
+    "Y": 236.58,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b2",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.08",
+   "at": {
+    "X": 551.965,
+    "Y": 234.85,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b2",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.09",
+   "at": {
+    "X": 609.277,
+    "Y": 236.58,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b2",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.10",
+   "at": {
+    "X": 643.429,
+    "Y": 237.45,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.11",
+   "at": {
+    "X": 731.331,
+    "Y": 236.58,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.12",
+   "at": {
+    "X": 531.369,
+    "Y": 246.42,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.13",
+   "at": {
+    "X": 568.912,
+    "Y": 245.55,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.14",
+   "at": {
+    "X": 578.09,
+    "Y": 245.55,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.15",
+   "at": {
+    "X": 600.087,
+    "Y": 246.42,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.16",
+   "at": {
+    "X": 617.783,
+    "Y": 245.55,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.17",
+   "at": {
+    "X": 627.623,
+    "Y": 246.42,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.18",
+   "at": {
+    "X": 630.6,
+    "Y": 246.42,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.19",
+   "at": {
+    "X": 499.035,
+    "Y": 257.15,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.20",
+   "at": {
+    "X": 518.131,
+    "Y": 255.42,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b5",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.21",
+   "at": {
+    "X": 537.977,
+    "Y": 255.42,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b5",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.22",
+   "at": {
+    "X": 618.112,
+    "Y": 257.15,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b5",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.23",
+   "at": {
+    "X": 637.208,
+    "Y": 255.42,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b5",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.24",
+   "at": {
+    "X": 572.562,
+    "Y": 256.58,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b5",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
   }
  ]
 }

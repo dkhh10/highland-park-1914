@@ -974,9 +974,9 @@
         ]
       },
       "triangles": [
-        1739534,
-        833082,
-        217902
+        1761730,
+        844394,
+        220412
       ],
       "textures": [],
       "state": "AB",
@@ -1000,7 +1000,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
       "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = \"A\"; prop.box.tote of the dressing is the machinery builder's asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 1245684
+      "bytes": 1235872
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -1230,7 +1230,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the cord",
-      "instances": 7,
+      "instances": 30,
       "bytes": 18584,
       "notes": "Electric drop cord from the roof framing (12.5 ft) to about 5.5 ft with a brass key socket and wire lamp guard; R001 shows long single cords straight down to the men at the line. Placed explicitly over the magneto line (dressing_se.json placements).",
       "lightmapUV2": {
@@ -1312,9 +1312,9 @@
         ]
       },
       "triangles": [
-        384,
-        132,
-        4
+        234,
+        108,
+        2
       ],
       "textures": [],
       "state": "AB",
@@ -1328,15 +1328,15 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local -Y",
-      "instances": 3,
-      "bytes": 24296,
-      "notes": "Pass 6 (finding F1): dark canvas sheet 15 ft wide on a batten and bent straps from the girder flange, straight top edge 8.5 ft, lower edge about 4 ft, vertical folds, uneven hem (dressing_se.json hangingDark). Material mat.env.steel_dark stands in for a dark canvas slot (change request mat.env.canvas_dark). The stand-in slot is single-sided paint, so the sheet carries a back face 0.02 ft behind its front.",
+      "instances": 6,
+      "bytes": 19196,
+      "notes": "Pass 6 (finding F1): dark canvas sheet 15 ft wide on a batten and bent straps from the girder flange, straight top edge 8.5 ft, lower edge about 4 ft, vertical folds, uneven hem (dressing_se.json hangingDark). Pass 7: material mat.env.canvas_dark (double-sided slot of light pass 6; the stand-in mat.env.steel_dark and its back face are gone).",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 5,
+        "islands": 4,
         "texelsPerMetre": 12.1,
-        "uvCoverage": 0.4501,
-        "minPadPx": 3,
+        "uvCoverage": 0.2278,
+        "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 24,
@@ -1424,7 +1424,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "same transform as env.shop.girder.20ft (floor point below the girder start, along local X); the runs hang 1.75 ft towards local -Y",
-      "instances": 6,
+      "instances": 11,
       "bytes": 21056,
       "notes": "Pass 6: three light-painted runs (2, 1, 1 in) at 7.75 ft on rod hangers with cross bars every 10 ft from the girder bottom flange, coupling collars (dressing_se.json pipeHung; R004 left side; heights and sizes estimated).",
       "lightmapUV2": {
@@ -1560,7 +1560,7 @@
         2
       ],
       "textures": [],
-      "state": "AB",
+      "state": "B",
       "sources": [
         "S107",
         "S001"
@@ -1573,7 +1573,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local +Y",
-      "instances": 6,
+      "instances": 7,
       "bytes": 20748,
       "notes": "Canvas sheet one girder bay wide (0.3 ft gap at each end: joint at the column, R003) on a batten hung from bracket straps 1.75 ft off the girder line (clear of the 3-in pipe run and the girder flange); straight top edge 8.5 ft, lower edge about 5.75 ft with vertical folds and an uneven hem (pass 6, R001 and R003, plant.json tarpaulins); double-sided cloth material (open sheet).",
       "lightmapUV2": {
@@ -1699,9 +1699,9 @@
         ]
       },
       "triangles": [
-        242,
-        122,
-        50
+        244,
+        124,
+        52
       ],
       "textures": [],
       "state": "AB",
@@ -1716,20 +1716,20 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "bottom-left corner of the opening on the facade plane",
       "instances": 84,
-      "bytes": 20784,
-      "notes": "Steel sash 14 x 10 ft, 10 x 8 panes (estimate); S001 p.24 \"75 per cent of glass, double strength, in steel sash\".",
+      "bytes": 20720,
+      "notes": "Steel sash 14 x 10 ft, 10 x 8 panes (estimate); S001 p.24 \"75 per cent of glass, double strength, in steel sash\". Pass 7 (D025 item 3): placed only in faces of other buildings seen from the shop (Manchester wing north face, north walls towards Power House No. 2), so the panes are mat.env.interior_dark (the dim room behind), not sky-lit glass: estimate, low.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 2,
-        "texelsPerMetre": 12.76,
-        "uvCoverage": 0.5544,
+        "texelsPerMetre": 7.87,
+        "uvCoverage": 0.3938,
         "minPadPx": 3,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 114,
+        "sharedTexelFaces": 120,
         "pass": true
       },
-      "lodNote": "lod2 is 21 % of lod0 (50 of 242 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+      "lodNote": "lod2 is 21 % of lod0 (52 of 244 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "env.wall.sash.16x11_5",
@@ -1748,9 +1748,9 @@
         ]
       },
       "triangles": [
-        290,
-        134,
-        50
+        292,
+        136,
+        52
       ],
       "textures": [],
       "state": "AB",
@@ -1763,20 +1763,20 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "bottom-left corner of the opening on the facade plane",
       "instances": 78,
-      "bytes": 22504,
-      "notes": "Ground-storey sash of the 4-storey bay, 15 x 7 panes (estimate).",
+      "bytes": 22336,
+      "notes": "Ground-storey sash of the 4-storey bay, 15 x 7 panes (estimate). Pass 7 (D025 item 3): seen from the shop these openings look into the John R building (X 741, S106 p.20) and Building A (X 268), not outdoors, so the panes are mat.env.interior_dark: estimate, low.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 2,
-        "texelsPerMetre": 11.2,
-        "uvCoverage": 0.5568,
+        "texelsPerMetre": 6.85,
+        "uvCoverage": 0.3913,
         "minPadPx": 3,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 138,
+        "sharedTexelFaces": 144,
         "pass": true
       },
-      "lodNote": "lod2 is 17 % of lod0 (50 of 290 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+      "lodNote": "lod2 is 18 % of lod0 (52 of 292 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "env.wall.sash.16x8_5",
@@ -3089,7 +3089,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the countershaft centre; shaft along local X; the drive belt rises towards local -Y to the line shaft 10 ft away",
-      "instances": 198,
+      "instances": 213,
       "bytes": 60188,
       "notes": "Machine-tool countershaft: 1 7/16-in shaft at 7.5 ft on two drop hangers with stringers to the roof-frame bottom chords, 12-in tight-and-loose pulley pair, three-step cone (6/8/10 in), belt up to the line shaft, belt down to a placeholder machine pulley, belt-shifter rod to 6 ft. Sizes typical of the period, not measured (dressing_se.json dimensions.countershaft). One per line-shaft segment over the machining departments only (R038, R040); none over the assembly lines (R001-R004).",
       "lightmapUV2": {
@@ -7769,7 +7769,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "centre of the barrel base on the floor",
-      "instances": 4,
+      "instances": 10,
       "bytes": 32176,
       "notes": "Dry-goods barrel 34 in high, 20-in heads, 24-in bilge, hoops, open with parts heaped inside (R109 shows barrels and boxes of parts on the floor of the motor-assembling department; size estimated).",
       "lightmapUV2": {
@@ -9023,7 +9023,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "centre of the crate base on the floor",
-      "instances": 3,
+      "instances": 19,
       "bytes": 13952,
       "notes": "Nailed board box 36 x 24 x 20 in with parts (R109; size estimated). Stacked in twos at the line ends.",
       "lightmapUV2": {
@@ -9061,7 +9061,7 @@
         24
       ],
       "textures": [],
-      "state": "A",
+      "state": "AB",
       "sources": [
         "S107"
       ],
@@ -9072,7 +9072,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point at the west end of the bench centre line; bench along local X, trough on local -Y",
-      "instances": 2,
+      "instances": 0,
       "bytes": 46764,
       "notes": "State A only. The second line behind the magneto line in R001: pipe rails (Ø1.9 in) at 34 in on pipe legs every 6.67 ft, 20 in wide, open parts trough 14 x 9 in at 28 in on the near side, small parts in the trough. Heights scaled against the main line in R001 (±3 in).",
       "lightmapUV2": {

@@ -30,6 +30,11 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const J = (p: string) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 const plant = J('world/layout/plant.json');
 const dressing = J('world/layout/dressing_se.json');
+// Environment pass 7: the far-hall fill (section 7) writes its static pieces into dressing_se.json as
+// placements with ids far.*; they are this generator's output, so they are dropped from the input
+// here and re-written at the end (idempotent).
+const FAR_PREFIX = 'far.';
+dressing.placements = dressing.placements.filter((p: any) => !String(p.id).startsWith(FAR_PREFIX));
 const manifest = J('assets/manifest.json');
 const variants = J('assets/char/char.worker.variants.json');
 const anim = J('assets/char/char.worker.anim.json');
@@ -40,7 +45,7 @@ type Conf = 'low' | 'low-medium' | 'medium';
 interface P { X: number; Y: number; Z: number }
 interface Placement { id: string; asset: string; at: P; rotZ: number; state: State; simulated: false; photo: string[]; confidence: Conf; group: string; note?: string }
 interface Man { id: string; at: P; rotZ: number; body: string; clip: string; state: State; simulated: false; illustrative: true; photo: string[]; confidence: Conf; group: string }
-interface Group { id: string; photo: string[]; confidence: Conf; state: State; what: string; why: string; period?: string }
+interface Group { id: string; photo: string[]; confidence: Conf; state: State; what: string; why: string; period?: string; farHall?: true }
 
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 const rot = (x: number, y: number, deg: number) => {
@@ -295,16 +300,182 @@ place(gStock, 'prop.bg.rack_stock', 512.8, 126.0, 0);
 place(gStock, 'prop.bg.rack_stock', 592.2, 122.6, 0);
 place(gStock, 'prop.bg.rack_stock', 510.5, 166.5, 90);
 place(gStock, 'prop.bg.pile_castings', 516.0, 139.0, 20);
-place(gStock, 'prop.bg.pile_castings', 606.5, 136.0, 70);
+place(gStock, 'prop.bg.pile_castings', 598.5, 112.5, 70);   // pass 7: moved from (606.5, 136), clear of the far piston bench (section 7a)
 for (const [X, Y] of [[542.5, 131.0], [562.4, 132.0], [582.2, 131.2], [542.5, 170.6], [612.5, 168.0]] as [number, number][]) {
   const p = place(gStock, 'prop.box.tote', X, Y, hash01(X, Y, 1) * 20 - 10);
   if (p) for (let k = 1; k < 3; k++) place(gStock, 'prop.box.tote', X + 0.03 * k, Y, p.rotZ + (k % 2 ? 4 : -3), k * 0.667, { check: false });
 }
-for (const [X, Y] of [[523.5, 116.0], [521.5, 112.5], [561.8, 116.2], [604.5, 131.0]] as [number, number][]) place(gStock, 'prop.barrel.parts', X, Y, hash01(X, Y, 2) * 90);
+for (const [X, Y] of [[523.5, 116.0], [521.5, 112.5], [561.8, 116.2], [597.5, 126.8]] as [number, number][]) place(gStock, 'prop.barrel.parts', X, Y, hash01(X, Y, 2) * 90);
 for (const [X, Y, r] of [[566.0, 124.0, 30], [507.0, 136.0, 90], [604.0, 117.0, -20]] as [number, number, number][]) place(gStock, 'prop.truck.hand', X, Y, r);
 place(gStock, 'prop.truck.platform', 540.0, 121.5 - 3.5, 0);
 place(gStock, 'prop.crate.parts', 586.0, 112.0, 10);
 place(gStock, 'prop.crate.parts', 586.1, 112.0, 13, 1.667, { check: false });
+
+// 7. Far hall (environment pass 7; D025 item 3, docs/research/far_hall_evidence.md) ---------------
+// From the edge of sections 1-6 to the boundaries the 20 Feb 1914 plan gives (S106 p.20): the John R
+// building face at X 741, Craneway No. 1 at X 427-483 with the west half beyond, the Manchester wing
+// at Y 30; north the fill stops at the depth the matched cameras reach (FAR_Y_MAX). Static pieces go
+// to dressing_se.json (ids far.*, drawn as probe-lit instanced sets with distance LOD, no lightmap
+// pages); the men join this layer (crowd far LOD, idle-safe clips) with their work in front of them
+// (D021 item 3). Groups carry farHall: true (background.test.ts: the 80-ft rule of D014 does not
+// apply to them; they must stay inside the shop and the craneway). Everything is illustrative unless
+// a photograph or the plan says what stood there; machine types are generic (no plate resolves them).
+// Thinning rule (stated in the group texts): beyond FAR_THIN_FT of the line centre one in two static
+// pieces and overhead extras is dropped (deterministic hash), and men stand at one machine or stand
+// in five instead of about one in two: at 40 m and more a piece is a few pixels in haze; the
+// instanced sets keep their draw calls while their instance counts halve.
+interface FarPl { id: string; asset: string; at: P; rotZ: number; state: State; photoRef: string[]; source: 'estimate'; reason: string }
+const farPl: FarPl[] = [];
+const FAR_C = { X: 562, Y: 151.5 };               // line centre (magneto_*.json axis Y 151.5, X 518-606)
+const FAR_THIN_FT = 40 / FT;                      // 40 m (thin beyond 40 m), 131.2 ft
+const FAR_Y_MAX = 262;                            // deepest floor point the matched cameras reach (R001/R112 frusta at about 150 ft)
+const farD = (X: number, Y: number) => Math.hypot(X - FAR_C.X, Y - FAR_C.Y);
+const thinned = (X: number, Y: number, salt: number) => farD(X, Y) > FAR_THIN_FT && hash01(Math.round(X * 10), Math.round(Y * 10), salt) < 0.5;
+const farReason = (g: Group, extra = '') => `far hall (environment pass 7): see group ${g.id} in world/layout/background_se.json (what, why); illustrative, confidence ${g.confidence}${extra ? `; ${extra}` : ''}`;
+const farPlace = (g: Group, asset: string, X: number, Y: number, rotZ: number, Z = 0, opts: { check?: boolean; thin?: boolean; note?: string } = {}) => {
+  if (!man.has(asset)) throw new Error(`asset ${asset} not in manifest`);
+  if (opts.thin !== false && thinned(X, Y, 23)) return null;
+  const pre = `${FAR_PREFIX}${g.id}.`;
+  const id = `${pre}${String(farPl.filter((p) => p.id.startsWith(pre)).length + 1).padStart(2, '0')}`;
+  if (opts.check !== false) {
+    const b = { ...fp(asset, X, Y, rotZ), tag: id };
+    const o = hit(b);
+    if (o) {
+      skipped.push(`${id} ${asset} at (${r3(X)}, ${r3(Y)}) hits ${o.tag}`);
+      return null;
+    }
+    obstacles.push(b);
+  }
+  const p: FarPl = { id, asset, at: { X: r3(X), Y: r3(Y), Z: r3(Z) }, rotZ: r3(rotZ), state: g.state, photoRef: g.photo, source: 'estimate', reason: farReason(g, opts.note) };
+  farPl.push(p);
+  return p;
+};
+const farGroup = (g: Group & { farHall: true }) => (groups.push(g), g);
+const inFp = (x: number, y: number, f: { X: number[]; Y: number[] }) => x >= f.X[0] && x <= f.X[1] && y >= f.Y[0] && y <= f.Y[1];
+
+// 7a. Piston-and-rod bench continued east (R110: 15-20 heads at 20-60+ ft along the bench's line).
+const gFarPiston = farGroup({ id: 'far_piston_bench', photo: ['R110', 'R111', 'R112'], confidence: 'low', state: 'AB', farHall: true, what: 'one more piston-and-rod bench east of section 1 on the same row (Y 131.5), men on both sides', why: 'R110 (S001 p.105, looking east along the south bench): at least 15 to 20 heads crowd both sides of the bench as it continues east at 20-60+ ft (far_hall_evidence.md, R110 far centre); R111 and R112 show men beyond the bench on both sides. One 14-ft bench (S001 pp.106/109) mid-bay east of X 602; the next bay east is Block Test on the plan (S106 p.20) and takes test stands (7c). Estimate, low.' });
+{
+  const X = mid(610), Y = 131.5;
+  if (farPlace(gFarPiston, 'prop.bg.bench_flat', X, Y, 0, 0, { thin: false })) {
+    const atBench = (mx: number, my: number, rz: number, clip: string) => {
+      person(gFarPiston, mx, my, rz, clip);
+      const w = workPoint(mx, my, rz, clip);
+      farPlace(gFarPiston, /brace|wrench/.test(clip) ? 'prop.bg.wip.piston_rod' : 'prop.bg.wip.rod_parts', w.X, w.Y, rz, BENCH_TOP, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
+    };
+    VISE_X.forEach((dx, k) => atBench(X + dx + 0.95, Y + BENCH_HALF_W + STAND, FACE_S, clipFor(70 + k, 1)));
+    VISE_X.forEach((dx, k) => atBench(X + dx - 0.95, Y - BENCH_HALF_W - STAND, FACE_N, clipFor(70 + k, 2)));
+  }
+}
+
+// 7b. Motor benches and parts racks south of the piston row (R110 far right; motor assembly on the plan).
+const gFarMotor = farGroup({ id: 'far_motor_bench', photo: ['R110', 'R113', 'R114'], confidence: 'low', state: 'AB', farHall: true, what: 'a second row of motor benches with cylinder blocks (Y 91.5) and a line of parts racks between the rows, one man at each bench', why: 'R110 far right (south of the subject bench, bearings -26 to -16 deg, about 40-80 ft): rows of short horizontal highlights, parts in racks or machines (far_hall_evidence.md); the plan puts Motor Assembly at X 484-627, Y 62-133 (S106 p.20). Bench form from R113/R114 (as section 1, motor_bench); bench row Y 91.5 mid-bay between girder rows 81.5 and 101.5, rack line Y 105.7 (estimates).' });
+[mid(530), mid(550), mid(570), mid(590), mid(610)].forEach((X, i) => {
+  const Y = 91.5;
+  if (!farPlace(gFarMotor, 'prop.bg.bench_motor', X, Y, 0)) return;
+  for (const dx of [-4.5, 0, 4.5]) farPlace(gFarMotor, 'prop.bg.wip.cylinder_block', X + dx, Y, hash01(i, dx, 15) < 0.5 ? 0 : 180, 35 / 12, { check: false, thin: false });
+  const clip = clipFor(80 + i, 3);
+  const my = Y - 2.03 - STAND;   // bench_motor half depth 2.03 ft (manifest footprint)
+  person(gFarMotor, X + 2.2, my, FACE_N, clip);
+  const w = workPoint(X + 2.2, my, FACE_N, clip);
+  farPlace(gFarMotor, 'prop.bg.wip.rod_parts', w.X, w.Y, FACE_N, 35 / 12, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
+});
+for (const X of [585.5, 596, 606.5, 617]) farPlace(gFarMotor, 'prop.bg.rack_stock', X, 105.7, 0);
+
+// 7c. Block Test: belt-driven running-in stands under the countershafts of the plan's Block Test.
+const gTest = farGroup({ id: 'far_block_test', photo: ['R033', 'R080'], confidence: 'low', state: 'AB', farHall: true, what: 'motor running-in stands (bench, block at the belt end) under the countershafts of Block Test, an attendant at some', why: 'S106 p.20 (20 Feb 1914) puts Block Test at X 627-691, Y 62-160, between the magneto line and the John R building. R033 (S001 p.130, spring 1914): a single motor-testing block with the motor in place for running in, belt drive, tarpaulin behind; R080 (post-B): rows of test stands. One stand per countershaft of dressing_se.json rules.countershafts (Block Test added in pass 7), the motor block at the belt end (bench prop.bg.bench_motor and block prop.bg.wip.cylinder_block as stand-ins; no test-stand asset exists). Stand form and count are illustrative.' });
+const csAll = (dress.byState.AB['mach.shafting.countershaft'] ?? []) as Instance[];
+const CS_END = { x: 4.5 / 2 - 1.1, y: 1.0 };   // dressing countershaft: machine pulley at (length/2 - 1.1, +1.0) ft, 4 ft up (build_env.py countershaft, dimensions.countershaft.length 4.5 ft)
+const testDept = plant.departments.find((d: any) => d.id === 'bldg.shop.block_test').footprint;
+csAll.filter((c) => inFp(c.X, c.Y, testDept)).sort((a, b) => a.Y - b.Y || a.X - b.X).forEach((c, k) => {
+  const bx = c.X + CS_END.x, by = c.Y + CS_END.y;
+  const X = bx + 5.6, Y = by;                    // bench along X with its west end under the belt
+  if (!farPlace(gTest, 'prop.bg.bench_motor', X, Y, 0)) return;
+  farPlace(gTest, 'prop.bg.wip.cylinder_block', bx + 1.2, Y, 0, 35 / 12, { check: false, thin: false, note: 'block on the stand, its crank end at the belt' });
+  if (hash01(k, 31, 4) < (farD(X, Y) > FAR_THIN_FT ? 0.2 : 0.45)) {
+    const clip = 'work.generic.h35';
+    const my = Y - 2.03 - STAND;
+    person(gTest, bx + 2.0, my, FACE_N, clip);
+    const w = workPoint(bx + 2.0, my, FACE_N, clip);
+    farPlace(gTest, 'prop.bg.wip.rod_parts', w.X, w.Y, FACE_N, 35 / 12, { check: false, thin: false, note: `work of ${men[men.length - 1].id}: attending the stand` });
+  }
+});
+
+// 7d. Machine tools on every belt end the sections above left empty, to the depth the cameras reach.
+const gFarMach = farGroup({ id: 'far_machines', photo: ['R001', 'R038', 'R040', 'R112'], confidence: 'low', state: 'AB', farHall: true, what: 'generic machine tools on the lower ends of the small belt drops north of the line and under the countershafts of the machining departments, beyond section 2, some with an operator; a tote stack beside about one in four', why: 'R112 (S001 p.107 lower): rows of countershafts with flat and cone pulleys at 7-13 ft, 20-50 ft beyond the bench; R001: belts dropping to machines beyond the line; R038/R040: machine tools in close rows, each belt-driven from overhead. The plan (S106 p.20) puts Transmission Cover, Differential Gears, Cylinder Machining and the piston departments here. One machine per belt end where it fits, as section 2; types generic, not identified.' });
+const usedBelts = new Set(placements.filter((p) => p.group === 'machines' && p.note).map((p) => p.note));
+const farEnds: { X: number; Y: number; s: number; tag: string }[] = [];
+for (const b of belts) if (!usedBelts.has(`driven by the belt drop at shaft (${r3(b.X)}, ${r3(b.Y)})`)) farEnds.push({ X: b.end.X, Y: b.end.Y, s: b.s, tag: b.tag });
+csAll.filter((c) => !inFp(c.X, c.Y, testDept)).forEach((c, i) => {
+  const tag = `cs${i}`;
+  obstacles.push({ x0: c.X + CS_END.x - 0.4, x1: c.X + CS_END.x + 0.4, y0: c.Y + CS_END.y - 0.3, y1: c.Y + CS_END.y + 0.3, tag });
+  farEnds.push({ X: c.X + CS_END.x, Y: c.Y + CS_END.y, s: 1, tag });
+});
+farEnds
+  .filter((e) => e.Y < FAR_Y_MAX && e.X > 486 && e.X < 738 && !inAisle(e.X, e.Y))
+  .sort((a, b) => a.Y - b.Y || a.X - b.X)
+  .forEach((e, k) => {
+    if (thinned(e.X, e.Y, 29)) return;
+    const rotZ = e.s > 0 ? 180 : 0;
+    const first = Math.floor(hash01(Math.round(e.X * 10), Math.round(e.Y), 13) * 3);
+    for (let t = 0; t < 3; t++) {
+      const asset = TYPES[(first + t) % 3];
+      const so = man.get(asset).sockets_ft as Record<string, number[]>;
+      const s = rot(so.belt[0], so.belt[1], rotZ);
+      const X = e.X - s.x, Y = e.Y - s.y;
+      const box = { ...fp(asset, X, Y, rotZ, 0.3), tag: `fm${k}` };
+      if (obstacles.find((q) => q.tag !== e.tag && box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0)) continue;
+      const op = rot(so.operator[0], so.operator[1], rotZ);
+      const opBox = { x0: X + op.x - 0.8, x1: X + op.x + 0.8, y0: Y + op.y - 0.8, y1: Y + op.y + 0.8 };
+      const pMan = farD(X, Y) > FAR_THIN_FT ? 0.2 : 0.45;
+      const withMan = hash01(k, 41, 4) < pMan && !obstacles.some((q) => opBox.x0 < q.x1 && opBox.x1 > q.x0 && opBox.y0 < q.y1 && opBox.y1 > q.y0);
+      obstacles.push(box);
+      farPlace(gFarMach, asset, X, Y, rotZ, 0, { check: false, thin: false, note: `driven by the belt end at (${r3(e.X)}, ${r3(e.Y)})` });
+      if (withMan) {
+        person(gFarMach, X + op.x, Y + op.y, rotZ + 180, 'work.generic.h35');
+        if (so.work) {
+          const wk = rot(so.work[0], so.work[1], rotZ);
+          farPlace(gFarMach, asset === 'mach.bg.drill_press' ? 'prop.bg.wip.drill_jig' : 'prop.bg.wip.mill_work', X + wk.x, Y + wk.y, rotZ, so.work[2], { check: false, thin: false, note: `work in the machine of ${men[men.length - 1].id}` });
+        }
+      }
+      // floor stock beside about one machine in four: a tote stack (R109, R114)
+      if (hash01(k, 43, 2) < 0.25) {
+        const side = rot(3.2, -2.9, rotZ);
+        const tp = farPlace(gFarMach, 'prop.box.tote', X + side.x, Y + side.y, rotZ + 8, 0, { thin: false, note: 'tote stack beside the machine (R109, R114)' });
+        if (tp) farPlace(gFarMach, 'prop.box.tote', X + side.x + 0.02, Y + side.y, rotZ + 4, 0.667, { check: false, thin: false });
+      }
+      return;
+    }
+    skipped.push(`far belt end (${r3(e.X)}, ${r3(e.Y)}): no machine fits`);
+  });
+
+// 7e. Craneway No. 1: stock piled in rows either side of the siding (the west boundary seen from the line).
+const gCw = farGroup({ id: 'far_craneway_stock', photo: ['R041', 'R076'], confidence: 'low', state: 'AB', farHall: true, what: 'stock piled in rows along both sides of the railway siding in Craneway No. 1 (castings, crates, barrels, racks), no men', why: 'S106 p.20: Craneway No. 1 (X 427-483) bounds the south-east block on the west and is open to it (no wall on the plan); S001 p.37: the craneway covers a railway siding. R041 (S001 p.419, 1914): stock piled in neat rows on the craneway floor; R076 (post-B): piles of rough stock, bars, castings, crates and barrels along a central aisle. Rows 10.5 ft either side of the siding axis X 455 (plant.json), every 12 ft from Y 52 to 250 (estimates), clear of the craneway columns.' });
+{
+  const kinds = ['prop.bg.pile_castings', 'prop.crate.parts', 'prop.bg.pile_castings', 'prop.barrel.parts', 'prop.bg.rack_stock'];
+  for (let Y = 52; Y <= 250; Y += 12) for (const X of [444.5, 465.5]) {
+    const asset = kinds[Math.floor(hash01(Math.round(Y), Math.round(X), 51) * kinds.length)];
+    const r = asset === 'prop.bg.rack_stock' ? 90 : Math.round(hash01(Y, X, 52) * 40 - 20);
+    const p = farPlace(gCw, asset, X, Y, r);
+    if (p && asset === 'prop.crate.parts') farPlace(gCw, asset, X + 0.05, Y, r + 3, 1.667, { check: false, thin: false });
+  }
+}
+// West end of the line bay, at the craneway opening: shelving with stacked parts across the bay, so the
+// view west along the line (R004) closes on stock in front of the craneway rather than on the craneway.
+const gWest = farGroup({ id: 'far_west_stock', photo: ['R002', 'R041'], confidence: 'low', state: 'AB', farHall: true, what: 'a row of parts shelving (prop.bg.rack_stock) along X 492, across the line bay (Y 110-176 where free; the belt-driven machines of section 2 take the north part) between the craneway column line X 483 and the line\'s west end, with crate stacks between', why: 'R002 (S001 p.109, West End of Flywheel-Magneto Assembling Line, 1914): stacked parts on shelves at the west end (as bg.stock.03); R041: stock in neat rows at the craneway. R004 (looking west along the line) closes at about 30-80 ft and does not show Craneway No. 1 at 125 ft (far_hall_evidence.md R004). Row position X 492 (9 ft east of the craneway columns), Y 110-176, 9-ft pitch (estimates, low).' });
+for (let Y = 110; Y <= 176; Y += 9) {
+  if (!farPlace(gWest, 'prop.bg.rack_stock', 492, Y, 90, 0, { thin: false })) continue;
+  if (hash01(Math.round(Y * 10), 61) < 0.5) {
+    const c = farPlace(gWest, 'prop.crate.parts', 495.5, Y + 4.3, 90, 0, { thin: false });
+    if (c) farPlace(gWest, 'prop.crate.parts', 495.55, Y + 4.3, 93, 1.667, { check: false, thin: false });
+  }
+}
+
+// 7f. Overhead extras: hung pipe runs continued east on the line's south girder row (R004 E-W members,
+// R111 a long horizontal at 8-10 ft), drop cords over the far benches and stands (R001 thin verticals).
+const gOver = farGroup({ id: 'far_overhead', photo: ['R004', 'R111', 'R001'], confidence: 'low', state: 'AB', farHall: true, what: 'hung pipe runs continued east along girder row Y 141.5 to the John R wall; drop cords over the far benches and test stands', why: 'R004 (S001 p.110 lower): at least 6 to 8 parallel E-W round members at about 8-10 ft over the south half of the line, converging on its vanishing point; R111 (S001 p.107 upper): a long bright horizontal 8-10 ft high at 20-40 ft east of the bench; R001: 8 to 10 thin verticals (belts or lamp cords) per frame. Pipe run asset and height as dress.pipe01-06 (dimensions.pipeHung); cords as dress.cord01 (dimensions.dropCord). Thinned beyond 40 m like the floor.' });
+for (let X = 623; X < 741 - 1; X += 20) farPlace(gOver, 'env.shop.pipe_hung.20ft', X, 141.5, 0, 0, { check: false });
+for (const p of farPl.filter((q) => q.asset === 'prop.bg.bench_flat' || q.asset === 'prop.bg.bench_motor')) farPlace(gOver, 'env.shop.drop_cord', p.at.X - 3, p.at.Y + 0.5, 0, 0, { check: false });
 
 // ---- camera counts (frustum test of the object centre; no occlusion) -------------------
 function inFrame(cam: any, p: P, h: number) {
@@ -345,12 +516,12 @@ const assets = [...new Set(placements.map((p) => p.asset))].sort().map((id) => {
 
 const out = {
   schema: 'background/0.1',
-  about: 'Background layer around the magneto line (decision D014): what the slice-1 photographs show within about 80 ft of the line, as placements that are NOT simulated. Nothing here has a station id or any link to the simulation; it has no effect on any KPI and must be excluded from utilisation and heatmap displays; the inspector shows "not yet simulated". The layer is switchable as a whole and is replaced group by group when a slice simulates that area.',
+  about: 'Background layer around the magneto line (decision D014): what the slice-1 photographs show within about 80 ft of the line, as placements that are NOT simulated; since environment pass 7 (D025 item 3) also the men of the far-hall fill out to the plan boundaries (groups with farHall: true; their static pieces are dressing_se.json placements far.*). Nothing here has a station id or any link to the simulation; it has no effect on any KPI and must be excluded from utilisation and heatmap displays; the inspector shows "not yet simulated". The layer is switchable as a whole and is replaced group by group when a slice simulates that area.',
   generator: 'world/tools/make_background.ts (do not edit by hand: change the generator and re-run). Assets: world/blender/build_background.py + world/tools/pack_background.ts.',
   frame: 'plant frame, feet (world_scene.md §2): X east, Y north, Z up; rotZ in degrees counter-clockwise seen from above, applied to the asset as in world/src/instances.ts; asset origin and local axes per its manifest entry.',
   fields: {
     assets: '{id, file, simulated: false, own (true = built for this layer, ids mach.bg.* / prop.bg.*), photo: photograph ids the form comes from, confidence, note?}; triangle counts per LOD are in assets/manifest.json',
-    groups: '{id, photo, confidence, state, what, why, period?}: provenance of a set of placements and men; period marks items photographed outside the two modelled states',
+    groups: '{id, photo, confidence, state, what, why, period?, farHall?}: provenance of a set of placements and men; period marks items photographed outside the two modelled states; farHall marks the far-hall fill of environment pass 7 (D025 item 3), whose static pieces are dressing_se.json placements far.<group>.<nn> and whose men are listed here',
     placements: '{id (bg.<group>.<nn>), asset, at {X, Y, Z} feet, rotZ, state "A" | "B" | "AB", simulated: false, photo, confidence, group, note?}',
     men: '{id (bg.man.<group>.<nn>), at {X, Y, Z: 0} = feet (ankle midpoint, anim.json standOffDefinition), rotZ (a man with rotZ 0 faces plant -Y, i.e. south), body (b1-b5, char.worker.<body>), clip (idle-safe: looping and not flow-dependent in char.worker.anim.json), state, simulated: false, illustrative: true, photo, confidence, group}. Appearance: decode the id with world/src/workerVariant.ts decodeWorker() but keep the body given here.',
   },
@@ -361,10 +532,28 @@ const out = {
   men,
 };
 writeFileSync(join(root, 'world/layout/background_se.json'), JSON.stringify(out, null, 1) + '\n');
+// far-hall static pieces (section 7) into dressing_se.json: the generated lines far.* replace the previous
+// ones; the hand-written part of the file is kept byte for byte
+{
+  const dpath = join(root, 'world/layout/dressing_se.json');
+  const lines = readFileSync(dpath, 'utf8').split('\n').filter((l) => !l.startsWith(`    {"id": "${FAR_PREFIX}`));
+  const close = lines.lastIndexOf('  ]');
+  if (close < 0) throw new Error('dressing_se.json: closing bracket of placements not found');
+  let k = close - 1;
+  while (k > 0 && lines[k].trim() === '') k--;
+  const gen = farPl.map((p) => '    ' + JSON.stringify(p).replace(/","/g, '", "').replace(/":/g, '": ').replace(/,"/g, ', "'));
+  if (gen.length) {
+    if (!lines[k].endsWith(',')) lines[k] += ',';
+    gen.forEach((g, i) => (gen[i] = i < gen.length - 1 ? g + ',' : g));
+  } else if (lines[k].endsWith(',')) lines[k] = lines[k].slice(0, -1);
+  lines.splice(k + 1, 0, ...gen);
+  writeFileSync(dpath, lines.join('\n'));
+}
 // derived figures: a generated report outside world/layout/ (see the header)
 const report = {
   about: 'Derived figures of world/layout/background_se.json, written by world/tools/make_background.ts on every run. Not a layout: counts computed from the placements, the dressing belts, the matched cameras (frustum test of the object centre, no occlusion) and assets/manifest.json.',
   summary: { placements: placements.length, men: men.length, beltEnds: beltsTotal, beltEndsWithMachine: beltsUsed, skipped },
+  farHall: { dressingPlacements: farPl.length, byAsset: Object.fromEntries([...new Set(farPl.map((p) => p.asset))].sort().map((a) => [a, farPl.filter((p) => p.asset === a).length])), men: men.filter((m) => groups.find((g) => g.id === m.group)?.farHall).length },
   cameras,
   triangles: Object.fromEntries(assets.map((a) => [a.id, man.get(a.id).triangles])),
 };
@@ -373,3 +562,4 @@ writeFileSync(join(root, 'build/background_se.report.json'), JSON.stringify(repo
 console.log(`background_se.json: ${placements.length} placements, ${men.length} men; belt ends ${beltsUsed}/${beltsTotal} with a machine; skipped ${skipped.length}`);
 for (const s of skipped) console.log('  skipped', s);
 console.log(JSON.stringify(cameras));
+console.log('far hall:', JSON.stringify(report.farHall));
