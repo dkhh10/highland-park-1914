@@ -717,3 +717,32 @@ Format: id, date, decision, options considered, evidence, who decided.
    warm open cover the five behaviours; all pass; no existing assertion or cold run
    changed. Page health of the warm phase is reported but not counted in the
    "excellent" figures; to be decided with QA round 07, not now.
+
+## D027 (2026-12-11): rulings on environment pass 7
+
+1. **R004 pale panel against D020.** D020 put hanging sheets on the north side only.
+   Plate R004 shows one pale flat panel with horizontal streaks left of centre, 2 to
+   10 degrees south of the view axis, top at about 8.5 ft. Ruling: the plate outranks
+   the general rule; D020 stands for the dark sheets, with this one pale panel as a
+   sourced exception (`dress.panel01`, State B, confidence low; it may be a board, not
+   cloth). As built it covers 5 to 28 degrees, wider than the plate: to be narrowed to
+   the plate's extent in the next environment pass.
+2. **Background-layer test scope.** The 85 ft rule is kept for every item outside a
+   closed list of seven `far_*` groups; those groups hold men only (41) and must stand
+   inside the hall bounds. Accepted: the exemption is a closed list in the test, so a
+   new exempt group needs a visible edit. All other assertions apply to far men too.
+3. **Line shafting stays east-west.** R004 and R001 show it; R108 is ambiguous; R111
+   and R112 cannot be oriented.
+4. **Dark party-face panes.** East, south and west boundaries are interior panes
+   (plan S106 p.20), an estimate, confidence low. They change the bake light; the zone
+   table moved toward the plates in R002, R004, R108 (far window), R110 and R112, and
+   away in R111 (roof 1.3 to 2.12 against 1.22). Roof glazing stays the largest miss
+   (R108 3.29 against 1.14; R001 1.16 against 5.6) and belongs to the lighting owner.
+5. **Performance, not settled.** High tier, WebGPU: median 59.9 fps before, 52.4 and
+   55.9 after, all three runs flagged untrusted (machine under load). The 2 fps limit
+   is therefore neither met nor shown broken. Merged on these terms: a quiet-machine
+   measurement decides; if the loss is real, the remedy is a shorter high-tier
+   distance for far dressing in the runtime (no re-bake), then thinning as second
+   resort. Draw calls 368 to 406, triangles 1.25 M to 1.34 M, bundle 247 bytes less.
+6. **Far benches lit by probes beside baked near benches.** Accepted as an open
+   visual item for QA round 07.
