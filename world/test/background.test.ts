@@ -71,8 +71,17 @@ describe('background layer (D014)', () => {
     }
   });
 
-  it('stays within about 80 ft of the line', () => {
+  it('stays within about 80 ft of the line (far-hall groups: inside the shop block or Craneway No. 1)', () => {
+    // Environment pass 7 (D025 item 3): groups marked farHall fill the hall out to the plan's
+    // boundaries; they must still stand inside the south-east block (X 483-741, Y 30-568) or
+    // Craneway No. 1 (X 427-483), and carry farHall only together with a far_ group id.
+    const far = new Set(layer.groups.filter((g: any) => g.farHall === true).map((g: any) => g.id));
+    for (const g of far) expect(String(g), String(g)).toMatch(/^far_/);
     for (const x of items) {
+      if (far.has(x.group)) {
+        expect(x.at.X >= 427 && x.at.X <= 741 && x.at.Y >= 30 && x.at.Y <= 568, x.id).toBe(true);
+        continue;
+      }
       const dx = Math.max(0, 530 - x.at.X, x.at.X - 590);
       expect(Math.hypot(dx, x.at.Y - 151.5), x.id).toBeLessThanOrEqual(85);
     }
