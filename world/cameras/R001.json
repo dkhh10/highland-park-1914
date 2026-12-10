@@ -2,16 +2,16 @@
   "photo": "R001",
   "state": "A",
   "position": {
-    "X": 528.342,
-    "Y": 147.383,
-    "Z": 4.143
+    "X": 528.252,
+    "Y": 147.308,
+    "Z": 4.083
   },
   "target": {
-    "X": 564.193,
-    "Y": 164.445,
-    "Z": -0.719
+    "X": 564.09,
+    "Y": 164.385,
+    "Z": -0.812
   },
-  "hfov_deg": 40.51,
+  "hfov_deg": 40.48,
   "focalLength_mm_35eq": 48.8,
   "sensorAspect": 1.386,
   "timeOfDay": "10:00",
@@ -23,57 +23,115 @@
     3916,
     2826
   ],
-  "notes": "Re-solved 2026-12-10, camera pass 2 (replaces the 2026-12-09 estimate X 527 Y 148 Z 4.9, hfov 57, pitch about -13, which was set by eye). Photo NARA 1633486 (S107), 'magneto line 1913', State A pipe line, full frame 3916 x 2826. Camera south of the line, 4.1 ft south of the axis (Y 151.5, magneto_A.json, estimate) and about 6.6 ft west of the first station, lens 4.14 ft, looking ENE downstream, pitch -7.0 deg. Least-squares resection (world/cameras/registration/R001.corr.json, world/cameras/tools/solve_camera.mjs) from the E-W vanishing direction (16 long segments), the outline of the bare flywheel (OD 16 in, S135 low; rim top at the 27 in rail, magneto.A.line.height S001 p.111 medium) and the wheel's station: the wheel is placed at st01 X 534.917 (magneto_A.json, estimate), which is what fixes the camera along the line. The focal length is the weakest parameter (hfov 40.5, 1-sigma about 4 deg). Pose numbers are the 'operative' variant (roll 0, centred principal point).",
+  "notes": "Re-solved 2026-12-10, camera pass 3, without any flywheel outline (D023 corrected the diameter to 14.63 in and the line is being rebuilt). Pass 2 (X 528.342 Y 147.383 Z 4.143, yaw 25.5, pitch -7.0, hfov 40.51) took its scale from the outline of a 16 in wheel. Photo NARA 1633486 (S107), 'magneto line 1913', State A pipe line, full frame 3916 x 2826. Camera south of the line, 4.2 ft south of the axis (Y 151.5, magneto_A.json, estimate), lens 4.08 ft, looking ENE downstream, pitch -7.0 deg. Fitted: E-W vanishing direction (16 segments), verticals (5), the near rail top read on luminance profiles (9 points, rail 27 in, S001 p.111), a weak head-height prior on six far-row men, and an along-line anchor (the bare wheel's position, not its outline, at station st01). The focal length is NOT determined by these features: it is fixed at the pass-2 value hfov 40.5; a true-size 14.63 in rim fitted as information gives hfov 40.0. Pose numbers are the 'operative' variant (roll 0, centred principal point).",
   "match": {
-    "method": "historian camera pass 2, 2026-12-10 (Opus 5.5): Levenberg-Marquardt resection over X, Y, Z, yaw, pitch, f with the flywheel station fixed; tool world/cameras/tools/solve_camera.mjs; correspondences world/cameras/registration/R001.corr.json (every observation carries its source); solution world/cameras/registration/R001.solution.json. Pixels are full-plate pixels (3916 x 2826). Plant-frame feet.",
+    "method": "historian camera pass 3, 2026-12-10 (Opus 5.5): Levenberg-Marquardt resection (world/cameras/tools/solve_camera.mjs) over X, Y, Z, yaw, pitch with roll 0 and f fixed at 5310 px; correspondences world/cameras/registration/R001.corr.json (sources per observation; 'droppedPass3' lists the dropped wheel outlines); solution world/cameras/registration/R001.solution.json. Pixels are full-plate pixels (3916 x 2826). Plant-frame feet.",
     "correspondences": "world/cameras/registration/R001.corr.json",
     "featuresUsed": [
-      "vanishing direction E-W: 16 long plate segments (rail, trough and bench edges), world direction +X; fit residuals within +-3.6 px",
-      "bare flywheel rim top: horizontal circle r 0.667 ft (OD 16 in, S135, low) at Z 2.396 (27 in rail + 1.75 in rim, S107 low), centre (534.917, 151.5), 10 outline points, sigma 15 px",
-      "bare flywheel side band bottom on the rail: same circle at Z 2.25, 3 points"
+      "vanishing direction E-W: 16 long plate segments (rail, trough and bench edges), world +X",
+      "verticals: 5 segments (drop cords, a vertical member, a pipe leg), fitted",
+      "near rail top: centre of the bright band the wheels rest on, 9 points u 300-2600 from luminance profiles, on the E-W line Y 150.917 Z 2.25 (27 in rail, S001 p.111, medium; 7 in south of the axis, estimate)",
+      "far-row heads M2, M3, M5-M8: weak prior, E-W line Y 152.8 Z 4.55 ft, sigma 60 px",
+      "along-line anchor: the bare wheel's rim-ellipse centre (1348, 1965) on a vertical line at st01 X 534.917 (estimates); sets X only"
     ],
     "residualsPx": {
-      "variant": "operative (roll 0, centred principal point, f free)",
-      "rmsFit": 13.65,
-      "nResiduals": 29,
-      "dof": 23,
-      "flywheelRim": [
-        37.89,
-        21.86,
-        13.83,
-        2.73,
-        19.7,
-        19.7,
-        2.62,
-        6.13,
-        9.5,
-        29.24
+      "variant": "operative (roll 0, centred principal point, f fixed 5310 px)",
+      "rmsFit": 19.43,
+      "nResiduals": 37,
+      "dof": 32,
+      "rigidOnlyRms": 1.92,
+      "railTopBand": [
+        -0.6,
+        0.1,
+        0.13,
+        -3.66,
+        -0.71,
+        0.88,
+        2.92,
+        2.77,
+        0.73
       ],
-      "flywheelBottom": [
-        27.89,
-        22.15,
-        14.51
+      "verticals": [
+        -3.6,
+        0.56,
+        0.52,
+        3.67,
+        2.67
       ],
-      "vanishingEWmaxAbs": 3.23,
-      "before": "pass 1/12-09: no residuals recorded (pose by eye); the brief reported it internally inconsistent"
+      "farRowHeads": [
+        -62.98,
+        -40.61,
+        0.37,
+        67.17,
+        45.01,
+        41.24
+      ],
+      "vanishingEWmaxAbs": 3.83,
+      "leaveOneOut": "rigid units (30: 16 vp segments, 5 verticals, 9 rail points): rms 2.15 px, max 5.0 px; with the 6 heads: rms 24.3 px, max 87 px; the along-line anchor is the only X observation and cannot be left out",
+      "before": "pass 2: rms 13.65 px on 29 residuals, scale from a 16 in wheel outline"
     },
     "sensitivity": {
       "sigma1": {
-        "X": 0.79,
-        "Y": 0.12,
-        "Z": 0.07,
-        "yawDeg": 2.3,
-        "pitchDeg": 0.72,
-        "fPx": 555
+        "X": 0.295,
+        "Y": 0.179,
+        "Z": 0.093,
+        "yaw": 0.192,
+        "pitch": 0.117
       },
-      "hfovDeg": 40.51,
-      "correlations": "yaw~f -0.994, yaw~pitch -0.993, X~f -0.974, pitch~f 0.976",
-      "poorlyConstrained": "f (hfov 40.5, 1-sigma about 4 deg) and with it yaw and X; f fixed at 4100 px (hfov 51) gives X 530.07 yaw 31.4 pitch -9.0 at rms 16.25 px; X is fixed only through the assumed wheel station (X trades 1:1 with it)"
+      "fUndetermined": "variant f_free: sigma of f infinite, optimum hfov 19.7 at rms 19.30 px against 19.43 px at hfov 40.5; every hfov from 35 to 57 fits within 0.6 px rms",
+      "hfovFamily": {
+        "hfov35": {
+          "X": 526.781,
+          "Y": 147.191,
+          "Z": 4.086,
+          "yaw": 22.216,
+          "pitch": -6.023,
+          "rms": 19.36
+        },
+        "operative": {
+          "X": 528.252,
+          "Y": 147.308,
+          "Z": 4.083,
+          "yaw": 25.478,
+          "pitch": -7.028,
+          "rms": 19.43
+        },
+        "hfov45": {
+          "X": 529.219,
+          "Y": 147.415,
+          "Z": 4.079,
+          "yaw": 28.096,
+          "pitch": -7.874,
+          "rms": 19.51
+        },
+        "hfov51": {
+          "X": 530.265,
+          "Y": 147.57,
+          "Z": 4.071,
+          "yaw": 31.458,
+          "pitch": -9.02,
+          "rms": 19.69
+        },
+        "hfov57": {
+          "X": 531.132,
+          "Y": 147.741,
+          "Z": 4.061,
+          "yaw": 34.759,
+          "pitch": -10.222,
+          "rms": 19.96
+        }
+      },
+      "wheel14_63_info": {
+        "hfov": 40.04,
+        "rimRms": "about 40 px (no circle on the rail top fits the outline well)",
+        "note": "information only"
+      },
+      "alongLineAnchor": "X moves 1:1 with the assumed station of the bare wheel; a 21.2 in station spacing would move st01 by -0.03 ft"
     },
     "checks": {
-      "verticals (5 segments)": "residuals -3.6 to 3.7 px with roll 0; roll free gives -0.25 +- 0.43 deg",
-      "floor flange A (3068, 2540) and B (3470, 2082) as the south pipe-leg flanges (Y 150.917)": "miss by -248 and -207 px; back-projected to the floor they sit at (540.2, 150.2) and (545.1, 150.1), i.e. about 16 in south of the axis and 4.8 ft apart, close to the trough centre line (15.5 in south, build_magneto.py), not at the modelled pipe legs 7 in south on a 4 ft bay",
-      "plate edges L6 and L0 as rail top / edge pipe": "miss by 75-92 and 147-280 px: neither identification holds at this pose"
+      "floor flanges A (3068, 2540), B (3470, 2082), C (3700, 1790)": "back-projected to the floor: (540.05, 150.09), (544.83, 150.00), (550.05, 150.00): a row 18 in south of the axis, 4.8 and 5.2 ft apart (at hfov 40.5; spacing scales with the assumed f); the model has no supports there",
+      "edge L0 as the edge pipe top": "misses by 92-177 px: the modelled cross-section below the rail does not match the plate",
+      "check_rim_14_63in": "outline residuals 9-104 px: a 14.63 in rim on the 27 in rail fits poorly at this pose"
     },
     "rollDeg": {
       "solvedIfFree": -0.25,
@@ -82,12 +140,9 @@
       "sign": "positive = image content clockwise (solve_camera.mjs)"
     },
     "principalPoint": "crop test (roll and cy free at f 4920): cy 902 +- 221 against the centre 1413 (2.3 sigma), pitch~cy -0.995, rms only 13.65 -> 12.92 px: not determined. The aspect 1.386 is close to a 5 x 7 in plate (1.4), consistent with a near-full-frame scan, not a halftone.",
-    "alternatives": [
-      "flywheel diameter free (D013) at f 4920: r 0.826 +- 0.032 ft, i.e. OD 19.8 +- 0.8 in, rms 7.63 px; conditional on the 27 in rail height and on f, so it is a hint that the wheel (or the rail) is larger than modelled, not a measurement",
-      "f fixed 4100 px (hfov 51.05): X 530.07 Y 147.44 Z 4.23 yaw 31.45 pitch -8.97, rms 16.25 px"
-    ],
-    "renderCheck": "renders/dev/cameras/pass2/R001_A_t1800_photo1914.png; overlay renders/dev/cameras/pass2/R001_v2_edges.png and _pair.png: line direction, near flywheel position and size roughly agree; the rails, troughs and floor flanges do not",
-    "residualMisfit": "model or identification, not settled by this plate: (1) the two floor flanges back-project about 16 in south of the axis and 4.8 ft apart, under the trough centre line where the model has no supports (pipe legs at 7 in on a 4 ft bay): probably trough supports that the model lacks, or a different cross-section than build_magneto.py; (2) the plate's near trough is larger and deeper than the render's; (3) no circle of 16 in fits the bare wheel better than about 14 px rms at any focal length tried (grid 46-57 deg and free), and the free-diameter fit asks for about 20 in.",
-    "rights": "NARA 1633486 (S107): US federal government record, public domain as recorded in docs/sources.md."
+    "renderCheck": "pass 3: renders/dev/cameras/pass3/R001_v3_pair.png and _edges.png",
+    "residualMisfit": "The pose barely moved from pass 2 (under 0.1 ft, 0.03 deg): the pass-2 position and direction were set by the rail-band geometry and the wheel's place, and its scale by the wheel's shape more than its size. What is not determined without the wheel is the focal length and with it the distance along the line: men's spacing in inches read from this plate scales with it (17.5 to 26 in for hfov 57 to 35).",
+    "rights": "NARA 1633486 (S107): US federal government record, public domain as recorded in docs/sources.md.",
+    "droppedPass3": "flywheel_rim_16in (10 points), flywheel_bottom_near (3) and flywheel_rim_free_r (10, check): outlines of a 16 in wheel"
   }
 }
