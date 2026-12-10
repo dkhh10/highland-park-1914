@@ -5,8 +5,8 @@
 # runtime loads the temporary WebP files next to the sources (assets/tex/*.webp,
 # assets/light/*.webp).
 #
-# Inputs:  assets/tex/src/<slot>.{albedo,normal,orm}.png   (world/materials/gen_textures.py)
-#          assets/light/src/shop_se.<atlas>.lm.png          (world/blender/light_pass.py --bake)
+# Inputs:  build/tex/<slot>.{albedo,normal,orm}.png   (world/materials/gen_textures.py)
+#          build/light/shop_se.<atlas>.lm.png               (world/blender/light_pass.py --bake-part)
 # Outputs: assets/tex/<slot>.<map>.ktx2, assets/light/shop_se.<atlas>.lm.ktx2
 # Policy:  normal maps UASTC (+RDO) linear; near-camera albedo (floors) UASTC sRGB; other
 #          albedo ETC1S sRGB; ORM ETC1S linear; lightmaps UASTC linear (smooth gradients band
@@ -24,7 +24,7 @@ if [[ -z "$TOKTX" && $DRY -eq 0 ]]; then
 fi
 run() { if [[ $DRY -eq 1 ]]; then echo "$*"; else "$@"; fi; }
 NEAR="mat.env.wood_block mat.env.wood_plank"
-for f in assets/tex/src/mat.*.png; do
+for f in build/tex/mat.*.png; do
   b=$(basename "$f" .png)            # <slot>.<map>
   slot=${b%.*}; map=${b##*.}
   out="assets/tex/$b.ktx2"
@@ -39,9 +39,10 @@ for f in assets/tex/src/mat.*.png; do
       fi ;;
   esac
 done
-run toktx --t2 --encode etc1s --clevel 4 --qlevel 192 --assign_oetf linear --genmipmap assets/tex/tex.macro.noise.ktx2 assets/tex/src/tex.macro.noise.png
-for f in assets/light/src/shop_se.*.lm.png; do
+run toktx --t2 --encode etc1s --clevel 4 --qlevel 192 --assign_oetf linear --genmipmap assets/tex/tex.macro.noise.ktx2 build/tex/tex.macro.noise.png
+for f in build/light/shop_se.*.lm.png; do
   b=$(basename "$f" .png)
   run toktx --t2 --encode uastc --uastc_quality 2 --uastc_rdo_l 0.5 --zcmp 18 --assign_oetf linear --genmipmap "assets/light/$b.ktx2" "$f"
 done
-run toktx --t2 --encode etc1s --clevel 4 --qlevel 160 --assign_oetf linear assets/light/shop_se.floor_mask.ktx2 assets/light/src/shop_se.floor_mask.png
+# floor mask: UASTC, not ETC1S (pass 4: a lossy codec that shares chroma leaks the oil channel into the wear channel)
+run toktx --t2 --encode uastc --uastc_quality 3 --zcmp 18 --assign_oetf linear --genmipmap assets/light/shop_se.floor_mask.ktx2 build/light/shop_se.floor_mask.png
