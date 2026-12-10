@@ -19,7 +19,7 @@ import { lightmapSTArray } from "./lighting/lightmap";
 import { LIGHTING, LIGHTMAP_META, type Lighting } from "./lit/lit";
 import { expandEnvInstances, type Instance } from "./instances";
 import { loadPlant } from "./layout";
-import { plantRotZToWorldQuat, plantScaleToWorld, plantToWorld } from "./frame";
+import { instanceMatrix, lampPlacement } from "./envPlace";
 import { expandDressing, validateDressing, type DressingRules } from "./dressing";
 
 export const SHELL_ID = "env.bldg.shop_se.shell";
@@ -31,16 +31,7 @@ export interface EnvResult {
   instances: number;
 }
 
-const pos = new THREE.Vector3();
-const quat = new THREE.Quaternion();
-const scl = new THREE.Vector3();
-
-export function instanceMatrix(i: Instance, out = new THREE.Matrix4()): THREE.Matrix4 {
-  const p = plantToWorld({ X: i.X, Y: i.Y, Z: i.Z });
-  const q = plantRotZToWorldQuat(i.rotZ);
-  const s = plantScaleToWorld({ sx: i.sx, sy: i.sy, sz: i.sz });
-  return out.compose(pos.set(p.x, p.y, p.z), quat.set(q[0], q[1], q[2], q[3]), scl.set(s[0], s[1], s[2]));
-}
+export { instanceMatrix };
 
 /** World matrices of every instanced env asset, in expandEnvInstances() order (test hooks). */
 export function envInstanceMatrices(): Record<string, THREE.Matrix4[]> {
@@ -88,8 +79,26 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
     const opts: InstanceOpts = {};
     if (lit && st) Object.assign(opts, { attr4: "lightmapST", materialFor: (p: Piece) => lit.bind(p.material, "inst") });
     const inst = new CulledInstances(a, parent, `env.${id}`, opts);
-    list.forEach((i, j) => inst.add(instanceMatrix(i, m), undefined, st ? st.subarray(j * 4, j * 4 + 4) : undefined));
-    if (id === LIGHTING.lamps.asset) for (const i of list) lamps.push(new THREE.Vector3(0, LAMP_BULB_UP_M, 0).applyMatrix4(instanceMatrix(i, m)));
+    if (id === LIGHTING.lamps.asset) {
+      // Per-instance lamp placement and state from the layout (lampPlacement); unlit lamps go to a
+      // second set whose glass does not glow, and give no lamp light.
+      const bb = MANIFEST_BY_ID[id]?.bbox_m;
+      const hangerY = bb && !Array.isArray(bb) ? bb.max[1] : LAMP_BULB_UP_M;
+      let off: CulledInstances | null = null;
+      list.forEach((i, j) => {
+        const p = lampPlacement(i, hangerY, LAMP_BULB_UP_M, m);
+        const extra = st ? st.subarray(j * 4, j * 4 + 4) : undefined;
+        if (p.lit) {
+          inst.add(p.matrix, undefined, extra);
+          lamps.push(p.bulb);
+        } else {
+          const usual = (q: Piece) => (opts.materialFor ? opts.materialFor(q) : q.material);
+          off ??= new CulledInstances(a, parent, `env.${id}.off`, { ...opts, materialFor: (q: Piece) => lit?.bindLampOff(q.material) ?? usual(q) });
+          off.add(p.matrix, undefined, extra);
+        }
+      });
+      if (off) sets.push(off);
+    } else list.forEach((i, j) => inst.add(instanceMatrix(i, m), undefined, st ? st.subarray(j * 4, j * 4 + 4) : undefined));
     sets.push(inst);
     n += list.length;
   });

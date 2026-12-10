@@ -23,6 +23,13 @@ export interface Instance {
   sz: number;
   /** optional per-instance text, e.g. the sectional mark painted on a column */
   label?: string;
+  /** Pendant lamps only (envBuild.ts lampPlacement; light_pass.py add_lamps): false = burnt out or switched off. */
+  lit?: boolean;
+  /** Pendant lamps only: drop change in ft (+ up), moves the whole pendant and its bulb. */
+  dZ?: number;
+  /** Pendant lamps only: swing from vertical about the hanger (degrees) and its plan direction (degrees, local frame). */
+  tiltDeg?: number;
+  tiltAzDeg?: number;
 }
 
 export interface InstanceSet {

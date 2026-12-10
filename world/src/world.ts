@@ -43,6 +43,36 @@ export const FOLLOW_GAP_M = 0.55;
 /** Instance transform of a warm-up draw: 1 km below the floor, outside every view and shadow box. */
 const WARM_FAR = new THREE.Matrix4().makeTranslation(0, -1000, 0);
 
+/**
+ * What decides a mesh's GPU pipelines (colour and shadow pass), as far as the world can tell
+ * without asking the renderer: material, vertex layout, instancing and its capacity (three
+ * declares the instance matrices as a uniform array of that size), skinning, shadow casting and
+ * the mirrored winding. One signature per mesh under `o`; objects sharing one cost almost nothing
+ * to warm once the first has been drawn.
+ */
+function warmSignatures(o: THREE.Object3D): { sigs: string[]; renderObjects: number } {
+  const out: string[] = [];
+  let renderObjects = 0;
+  o.traverse((x) => {
+    const m = x as THREE.Mesh;
+    if (!m.isMesh) return;
+    const mats = Array.isArray(m.material) ? m.material : [m.material];
+    const g = m.geometry;
+    let k = mats.map((t) => t.uuid).join("+") + "|";
+    for (const n of Object.keys(g.attributes).sort()) k += `${n}${g.attributes[n].itemSize},`;
+    k += g.index ? "i" : "n";
+    const im = m as unknown as THREE.InstancedMesh;
+    if (im.isInstancedMesh) k += `|inst${im.instanceMatrix.count}${im.instanceColor ? "c" : ""}`;
+    if ((m as THREE.SkinnedMesh).isSkinnedMesh) k += "|skin";
+    const casts = m.castShadow || m.userData.baseCastShadow === true;
+    if (casts) k += "|cast";
+    if (m.matrixWorld.determinant() < 0) k += "|mirror";
+    out.push(k);
+    renderObjects += mats.length * (casts ? 2 : 1);
+  });
+  return { sigs: out, renderObjects };
+}
+
 export type HeatKind = "off" | "utilisation" | "blocked" | "starved";
 /** "background": an item of the background layer (D014, not simulated; world/src/background.ts). */
 export type PickKind = "station" | "worker" | "unit" | "transport" | "buffer" | "background";
@@ -349,6 +379,7 @@ export class World {
   private ensureEnv(): Promise<void> {
     this.envPromise ??= buildEnv(this.roots.env, this.assetErrors, this.lit, this.gaps).then((r) => {
       this.env = r;
+      this.holdPlainMeshes(this.roots.env); // the shell: shown once warmed (first view)
       if (r.bounds) this.rig.bounds = { min: [r.bounds.min[0] + 0.5, r.bounds.min[1] + 0.5], max: [r.bounds.max[0] - 0.5, r.bounds.max[1] - 0.5] };
       if (!r.shell.length) this.gaps.push("env: shell asset missing; no floor or perimeter");
       for (const e of this.lit.errors) this.gaps.push(`env: lighting data: ${e}`);
@@ -373,9 +404,17 @@ export class World {
     // (retireAfterDraw): disposing them first released the last users of their pipelines, and
     // the identical sets of the new line compiled them again, a 200 to 250 ms frame per segment
     // rebuild in the check-5 script (QA round 06, 16 frames over 100 ms).
-    const old: { dispose(): void }[] = [...this.staticSets, ...Object.values(this.stageSets), ...Object.values(this.stockParts), ...(this.rackSets ?? [])];
+    // Unit stage sets depend only on their asset and level, not on the line: they are kept across
+    // rebuilds (emptied every frame anyway). New sets cost a node build per mesh and pass, about
+    // 100 to 150 ms for a magneto line's stages in the first frame after a state switch or a
+    // segment rebuild (`?diag=pipes`, window.__nodeLog).
+    const keepStages: Record<string, AssetInstances> = {};
+    const lvlNow = this.lodLevel();
+    for (const [id, s] of Object.entries(this.stageSets)) if (s.level === lvlNow) keepStages[id] = s;
+    const old: { dispose(): void }[] = [...this.staticSets, ...Object.entries(this.stageSets).filter(([id]) => !keepStages[id]).map(([, s]) => s), ...Object.values(this.stockParts), ...(this.rackSets ?? [])];
     for (const o of [this.stock, this.chain, this.fallbackUnits, this.unitShadow]) if (o) old.push(o);
     for (const o of old) for (const m of (o as { meshes?: THREE.Object3D[] }).meshes ?? []) m.removeFromParent();
+    for (const s of Object.values(keepStages)) for (const m of s.meshes) this.roots.flow.add(m);
     for (const o of [this.fallbackUnits, this.unitShadow]) o?.mesh.removeFromParent();
     this.retired.push({ frames: 3, list: old });
     this.unitShadow = null;
@@ -383,7 +422,7 @@ export class World {
     this.stockBind = null;
     this.rackSets = null;
     this.staticSets = [];
-    this.stageSets = {};
+    this.stageSets = keepStages;
     this.stageAssets = {};
     this.stock = null;
     this.chain = null;
@@ -467,6 +506,16 @@ export class World {
     for (const u of this.unboundStocks()) this.gaps.push(`stock ${u.asset} drawn ${u.drawn}: ${u.why}`);
     this.setupCamera(geom);
     this.applyTier(this.tier);
+    // First view: the line appears set by set as the warm-up reaches it (see heldPending). A
+    // rebuild (state switch, segment) shows at once: holding would leave a gap where the old line was.
+    if (!this.lineShownOnce) {
+      this.lineShownOnce = true;
+      const lvlH = this.settings.lod.minLevel;
+      for (const s of this.staticSets) this.queueHeld(s, s.prepareLevels(lvlH));
+      for (const ai of [this.chain, this.stock]) if (ai) this.queueHeld(ai, ai.meshes);
+      this.holdPlainMeshes(this.roots.mach);
+      this.holdPlainMeshes(this.roots.flow);
+    }
     this.built = true;
     this.startStreaming();
     this.buildTimes.push({ clearMs: Math.round(clearMs), buildMs: Math.round(performance.now() - tB) });
@@ -538,7 +587,7 @@ export class World {
   get loadStage(): "structure" | "streaming" | "complete" {
     if (!this.built) return "structure";
     const lmPending = (this.lit.bakeUsable && (["floor", "inst"] as const).some((k) => this.lit.lmState[k] !== "full")) || (this.lit.bgBaked && this.lit.lmState.bg !== "full");
-    const warming = this.warmQueue.length > 0;
+    const warming = this.warmQueue.length > 0 || this.warmAsyncPending > 0;
     const done = !!this.dressing && (!!this.background || this.backgroundFailed) && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending && !warming;
     return done ? "complete" : "streaming";
   }
@@ -754,21 +803,94 @@ export class World {
   private pumpWarm(): void {
     if (World.warmOff) return;
     const lvl = this.settings.lod.minLevel;
-    for (const s of this.env?.sets ?? []) this.queueWarm(s.prepareLevels(lvl));
+    // The building's sets are held until warmed (first view, built once); the line's sets of the
+    // first build are held in setGeometry, those of a rebuild show at once (the old line is gone).
+    for (const s of this.env?.sets ?? []) this.queueHeld(s, s.prepareLevels(lvl));
     for (const s of this.staticSets) this.queueWarm(s.prepareLevels(lvl));
-    for (const d of this.dressing?.sets ?? []) this.queueWarm(d.set.prepareLevels(lvl));
-    for (const b of this.background?.sets ?? []) this.queueWarm(b.set.prepareLevels(Math.max(1, lvl)));
+    // Dressing and background arrive after the first view: held back until warmed.
+    for (const d of this.dressing?.sets ?? []) this.queueHeld(d.set, d.set.prepareLevels(lvl));
+    for (const b of this.background?.sets ?? []) this.queueHeld(b.set, b.set.prepareLevels(Math.max(1, lvl)));
     for (const o of [...Object.values(this.stockParts), ...(this.rackSets ?? [])]) {
       if (this.stockWarmed.has(o)) continue;
       this.stockWarmed.add(o);
       this.queueWarm(o.meshes);
     }
-    if (this.built) for (const id of Object.keys(this.stageAssets)) if (!this.stageSets[id]) this.queueWarm(this.stageSet(id)?.meshes ?? []);
-    for (const g of this.crowd.takeWarm()) this.queueWarm(g);
+    if (this.built) for (const [id, a] of Object.entries(this.stageAssets)) if (this.stageSets[id]?.asset !== a) this.ensureStageSet(id);
+    for (const g of this.crowd.takeWarm()) {
+      if (g.holder) this.queueHeld(g.holder, g.objs);
+      else this.queueWarm(g.objs);
+    }
   }
 
   private queueWarm(objs: readonly THREE.Object3D[]): void {
     for (const o of objs) this.warmQueue.push(o);
+  }
+
+  /**
+   * Holders kept from drawing until the warm-up has drawn their meshes: instanced sets (`held`)
+   * and plain meshes (hidden). Content that arrives while the visitor looks (dressing, background)
+   * and the first view itself (building, line) then appear set by set, each set within the warm-up
+   * budget, instead of building every node material and pipeline in the one frame that first shows
+   * them (`?diag=pipes`: 28 node builds and 15 pipelines, 180 ms, for the building; 38 and 16,
+   * 230 ms, for the line).
+   */
+  private readonly heldPending = new Map<{ held: boolean }, Set<THREE.Object3D>>();
+  /** Set once the first line build has been queued for its held first view. */
+  private lineShownOnce = false;
+  private readonly heldOwner = new WeakMap<THREE.Object3D, { held: boolean }>();
+
+  /** A plain mesh hidden until warmed: `held` maps to its visibility. */
+  private static meshHolder(m: THREE.Object3D): { held: boolean } {
+    return {
+      get held() {
+        return !m.visible;
+      },
+      set held(v: boolean) {
+        m.visible = !v;
+      },
+    };
+  }
+
+  /** Holds the plain meshes under `root` that no instanced set manages (first view). */
+  private holdPlainMeshes(root: THREE.Object3D): void {
+    if (World.warmOff) return;
+    const list: THREE.Object3D[] = [];
+    root.traverse((x) => {
+      if ((x as THREE.Mesh).isMesh && x.visible && !x.userData.instances && !this.heldOwner.has(x)) list.push(x);
+    });
+    for (const m of list) this.queueHeld(World.meshHolder(m), [m]);
+  }
+
+  /** Queues a holder's meshes and keeps it from drawing until the warm-up has drawn them all. */
+  private queueHeld(set: { held: boolean }, objs: readonly THREE.Object3D[], front = false): void {
+    if (!objs.length) return;
+    if (World.warmOff) {
+      set.held = false; // no warm-up: drawn at once, as before
+      return;
+    }
+    let p = this.heldPending.get(set);
+    if (!p) this.heldPending.set(set, (p = new Set()));
+    for (const o of objs) {
+      p.add(o);
+      this.heldOwner.set(o, set);
+    }
+    set.held = true;
+    if (front) this.warmQueue.unshift(...objs);
+    else this.queueWarm(objs);
+  }
+
+  /** A warm-up object was drawn (or dropped): releases its set when it was the last one pending. */
+  private warmDone(o: THREE.Object3D): void {
+    const set = this.heldOwner.get(o);
+    if (!set) return;
+    this.heldOwner.delete(o);
+    const p = this.heldPending.get(set);
+    if (!p) return;
+    p.delete(o);
+    if (p.size === 0) {
+      this.heldPending.delete(set);
+      set.held = false;
+    }
   }
 
   /** Diagnosis only (`?diag=perf&msaa=0`, scorer/ui/perf_passes.ts): scene pass without MSAA. */
@@ -778,16 +900,56 @@ export class World {
   static warmOff = false;
 
   /**
-   * Objects drawn in the next warm-up frame, adapted to what the last one cost: a node build costs
-   * 5 to 30 ms per new material key on this Mac, several times that on a slower or busy machine and
-   * on a cold shader cache, and objects sharing a key cost almost nothing. Halved when a warm-up
-   * frame's render took over WARM_HIGH_MS, doubled under WARM_LOW_MS (1 to 32).
+   * Warm-up cost model (measured with `?diag=pipes`, window.__nodeLog): every new mesh costs a
+   * node build per pass it is drawn in (colour, and shadow when it casts), 5 to 15 ms each on this
+   * Mac and more on a busy one, because three's instanced meshes build object-specific nodes and
+   * share no node state; a new pipeline signature adds a GPU pipeline compile that the NEXT frame
+   * waits for. A warm-up frame takes objects until their estimated cost reaches WARM_BUDGET_MS, and
+   * at most WARM_NEW_SIGS new signatures. The ms per render object is learned from the frames.
    */
-  private warmPerFrame = 2;
-  private static readonly WARM_HIGH_MS = 30;
-  private static readonly WARM_LOW_MS = 12;
-  /** New GPU pipelines per warm-up frame above which the batch is halved (about 15 to 25 ms each on this Mac). */
-  private static readonly WARM_MAX_PIPELINES = 3;
+  private static readonly WARM_BUDGET_MS = 30;
+  /** Objects per warm-up frame at most. */
+  private static readonly WARM_MAX_OBJECTS = 32;
+  /** New pipeline signatures (warmSignatures) admitted per warm-up frame. */
+  private static readonly WARM_NEW_SIGS = 1;
+  /** Learned node-build cost per new render object (ms, moving average). */
+  private warmMsPerRO = 10;
+  /** Render objects and new signatures in the warm-up batch being drawn. */
+  private warmBatchRO = 0;
+  private warmBatchFresh = 0;
+  /** Pipeline signatures already drawn (by the warm-up or a real frame of a warmed object). */
+  private readonly warmSeen = new Set<string>();
+  /** Objects of the warm-up batch being drawn this frame (their new pipelines compile asynchronously). */
+  private readonly warmDrawing = new Set<THREE.Object3D>();
+  /** Asynchronous pipeline compiles started by the warm-up and not finished yet. */
+  private warmAsyncPending = 0;
+  private asyncInstalled = false;
+
+  /**
+   * A new pipeline of a warm-up object is created asynchronously: createRenderPipelineAsync on
+   * WebGPU, KHR_parallel_shader_compile on WebGL2 (three's compileAsync path; `?diag=pipes` on
+   * WebGL2 medium: a synchronous program link cost 350 to 500 ms per new pipeline on a busy
+   * machine, one long frame per warm-up frame). The object is drawn once the pipeline is ready;
+   * nothing waits for it. Real draws of other objects stay synchronous.
+   */
+  private installAsyncPipelines(): void {
+    if (this.asyncInstalled) return;
+    this.asyncInstalled = true;
+    const p = (this.renderer as unknown as { _pipelines?: { getForRender: (ro: { object?: THREE.Object3D }, promises?: Promise<unknown>[] | null) => unknown } })._pipelines;
+    if (!p) return;
+    const orig = p.getForRender.bind(p);
+    p.getForRender = (ro, promises = null) => {
+      if (promises || !ro.object || !this.warmDrawing.has(ro.object)) return orig(ro, promises);
+      const list: Promise<unknown>[] = [];
+      const r = orig(ro, list);
+      for (const q of list) {
+        this.warmAsyncPending++;
+        void q.finally(() => this.warmAsyncPending--);
+      }
+      return r;
+    };
+  }
+
   /** Render pipelines the renderer holds (three's pipeline cache; 0 when not exposed). */
   private pipelineCount(): number {
     return (this.renderer as unknown as { _pipelines?: { caches?: Map<unknown, unknown> } })._pipelines?.caches?.size ?? 0;
@@ -795,11 +957,12 @@ export class World {
 
   /** Called after a warm-up frame's render with its duration (ms). */
   private warmCost(renderMs: number, newPipelines: number): void {
-    // A new GPU pipeline is compiled in the GPU process: the render call returns quickly and the
-    // NEXT frame waits for it (QA round 06: warm-up frames of 2 to 3 ms render time followed by
-    // 300 ms gaps with 15 new pipelines). So the count of new pipelines limits the batch too.
-    if (renderMs > World.WARM_HIGH_MS || newPipelines > World.WARM_MAX_PIPELINES) this.warmPerFrame = Math.max(1, this.warmPerFrame >> 1);
-    else if (renderMs < World.WARM_LOW_MS && newPipelines <= World.WARM_MAX_PIPELINES / 2) this.warmPerFrame = Math.min(32, this.warmPerFrame * 2);
+    // Frames without a new pipeline measure the node builds alone (a pipeline's JS side would
+    // inflate the estimate). A floor of 3 ms is the scene's own render.
+    if (this.warmBatchRO > 0 && newPipelines <= 0 && this.warmBatchFresh === 0) {
+      const per = Math.max(0, renderMs - 3) / this.warmBatchRO;
+      this.warmMsPerRO = Math.min(60, Math.max(0.5, 0.6 * this.warmMsPerRO + 0.4 * per));
+    }
     if (renderMs > this.warmStats.maxRenderMs) this.warmStats.maxRenderMs = Math.round(renderMs);
   }
 
@@ -812,8 +975,36 @@ export class World {
     if (!this.warmQueue.length) return null;
     if (this.warmT0 < 0) this.warmT0 = performance.now();
     const undo: (() => void)[] = [];
-    for (const o of this.warmQueue.splice(0, this.warmPerFrame)) {
+    // Admission by estimated cost (see WARM_BUDGET_MS) and by new pipeline signatures (check 5:
+    // a batch of 32 objects with 13 new pipelines and 43 node builds made one 570 ms frame).
+    const batch: THREE.Object3D[] = [];
+    let fresh = 0;
+    let ro = 0;
+    let ms = 0;
+    for (let i = 0, scanned = 0; i < this.warmQueue.length && batch.length < World.WARM_MAX_OBJECTS && scanned < 256; scanned++) {
+      const o = this.warmQueue[i];
+      const w = warmSignatures(o);
+      const unseen = w.sigs.filter((s) => !this.warmSeen.has(s));
+      const cost = w.renderObjects * this.warmMsPerRO;
+      if (batch.length > 0 && (ms + cost > World.WARM_BUDGET_MS || (unseen.length > 0 && fresh + unseen.length > World.WARM_NEW_SIGS))) {
+        i++; // stays queued for a later frame; cheaper objects behind it may still go now
+        continue;
+      }
+      for (const s of unseen) this.warmSeen.add(s);
+      fresh += unseen.length;
+      ro += w.renderObjects;
+      ms += cost;
+      batch.push(o);
+      this.warmQueue.splice(i, 1);
+    }
+    this.warmBatchRO = ro;
+    this.warmBatchFresh = fresh;
+    this.installAsyncPipelines();
+    this.warmDrawing.clear();
+    for (const o of batch) {
+      this.warmDone(o); // released after this frame's draw: the set shows from the next frame
       if (!o.parent) continue; // disposed meanwhile (scenario rebuild)
+      o.traverse((x) => void this.warmDrawing.add(x));
       const m = o as THREE.InstancedMesh;
       if (m.isInstancedMesh) {
         const c = m.count;
@@ -848,6 +1039,7 @@ export class World {
     this.warmStats.ms = Math.round(performance.now() - this.warmT0);
     return () => {
       for (const f of undo) f();
+      this.warmDrawing.clear();
     };
   }
 
@@ -868,8 +1060,9 @@ export class World {
     prof.time("upd.chain", () => this.updateChain(v, T, mode));
     this.updateHeat();
     this.updateSelection();
-    prof.time("upd.cull", () => this.updateCulling());
+    // Warm-up queue first: sets created now are held (queueHeld) before culling could draw them.
     prof.time("warm", () => this.pumpWarm());
+    prof.time("upd.cull", () => this.updateCulling());
   }
 
   private readonly frustum = new THREE.Frustum();
@@ -968,13 +1161,32 @@ export class World {
     return order[k];
   }
 
+  /**
+   * The set drawing units at stage `id`, or null while it cannot draw: asset not loaded yet, or
+   * set new and not yet drawn by the warm-up (units then show the initial stage, as for a stage
+   * still loading; `?diag=pipes`: a dozen stage sets first drawn for real cost 18 to 21 node
+   * builds, 100 to 120 ms, in one frame).
+   */
   private stageSet(id: string): AssetInstances | null {
+    const s = this.ensureStageSet(id);
+    return s && !s.held ? s : null;
+  }
+
+  /** Creates the stage set when its asset is in (held for the warm-up), or returns the existing one. */
+  private ensureStageSet(id: string): AssetInstances | null {
     const s = this.stageSets[id];
-    if (s) return s;
     const a = this.stageAssets[id];
+    // A set kept from the previous line (setGeometry) serves once this line's asset is in.
+    if (s && a === s.asset) return s;
     if (!a) return null;
+    if (s) {
+      for (const m of s.meshes) m.removeFromParent();
+      this.retired.push({ frames: 3, list: [s] });
+    }
     prof.add("new.stageSet", 1);
-    return (this.stageSets[id] = new AssetInstances(a, this.lodLevel(), this.roots.flow, `flow.unit.${id}`, 16, { pick: "unit" }));
+    const n = (this.stageSets[id] = new AssetInstances(a, this.lodLevel(), this.roots.flow, `flow.unit.${id}`, 16, { pick: "unit" }));
+    this.queueHeld(n, n.meshes, true); // first in the queue: units show their real stage soon
+    return n;
   }
 
   private updateUnits(v: ViewState | null, T: number, mode: string, unitOps: Record<number, readonly string[]>): void {

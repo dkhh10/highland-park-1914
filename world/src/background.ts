@@ -64,7 +64,6 @@ export interface BgAsset {
   own: boolean;
   photo: string[];
   confidence: string;
-  triangles: number[];
   note?: string;
 }
 
