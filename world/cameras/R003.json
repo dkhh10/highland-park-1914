@@ -2,26 +2,53 @@
   "photo": "R003",
   "state": "B",
   "position": {
-    "X": 572,
-    "Y": 144,
-    "Z": 4.9
+    "X": 559.5,
+    "Y": 135.44,
+    "Z": 5.2
   },
   "target": {
-    "X": 533.1,
-    "Y": 153.3,
-    "Z": 2.5
+    "X": 545.21,
+    "Y": 172.49,
+    "Z": 0.45
   },
-  "hfov_deg": 55,
+  "hfov_deg": 55.0,
   "focalLength_mm_35eq": 34.6,
-  "sensorAspect": 1.865,
+  "sensorAspect": 1.869,
   "timeOfDay": "10:00",
-  "confidence": "low",
+  "confidence": "low-medium",
   "photoFile": "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
   "photoCrop": [
-    140,
+    141,
     210,
-    690,
-    370
+    684,
+    366
   ],
-  "notes": "New 2026-12-09; side note corrected 2026-12-09 (environment pass 2). Photo index R003 (S001 p.110 upper, 'Middle of Flywheel-Magneto Assembling Line'): camera about 2 m from the line, lens about 1.5 m, looking along the line, which recedes to the left of centre. The photo shows the main working row on the far side, bent over the work with box-headed geared drivers and facing the camera, two dark figures on the near side with their backs to the camera, and four men in light aprons at the left in profile facing left (historian's reading on the 300-ppi scan, photo_index.md section K, replacing the earlier 'facing right'); nothing in it fixes the compass direction, so it cannot tell whether the operators stood north or south of the line; the earlier note 'workers on the south side' was not supported by the photo and is withdrawn. The layouts put the operators on the north side (magneto_A/B stations side N); with this pose (camera south of the line, looking west) they stand on the far side. Pose unchanged; direction and position low confidence. Plant-frame feet."
+  "notes": "Re-derived 2026-12-10. S001 p.110 upper, leaf 133, 'Middle of Flywheel-Magneto Assembling Line', State B gray-iron line. The plate's line edges are nearly horizontal (streaks at v 182-198), so the camera looks almost ACROSS the line (about 70 deg to it), the line receding slightly to the left; the old file looked along the line at 13 deg, which put the line in the right third and the men apparently on the wrong side. Camera SOUTH of the line at Y 135.4 (about 16 ft from the axis), lens 5.2 ft, looking NNW (yaw 111 deg, pitch -6.8 deg), hfov 55 (fixed). Side: the main working row is on the far side facing the camera = NORTH, the modelled side; hung sheets show behind the working row as in R001 and R108 (model tarpaulins north). No sign of a mirrored print. Distance rests on head size (about 30 px) and hfov: hfov 45 gives Y 131.8, hfov 65 gives Y 138.2.",
+  "match": {
+    "method": "historian camera pass 2026-12-10 (Opus 5.5): plate-only crop; resection by Nelder-Mead over camera X, Y, Z, yaw, pitch (roll, hfov where stated) against image points of modelled features (scratchpad tool resect.mjs, not committed); verified with one runtime render (photo1914, t 1800 s) beside the crop; residuals in plate pixels of the crop. Plant-frame feet.",
+    "featuresUsed": [
+      "line top edge (rail, Z 2.917) as a 3D line, 3 points",
+      "far-side men's heads, line at Z about 5.3 (assumed height, low weight)",
+      "lower edge of hung sheets (assumed height, low weight)",
+      "column (542.55, 161.5) as check: projects at u 201-206 against a vertical at u about 225"
+    ],
+    "residualsPx": {
+      "rms": 10.3,
+      "railLine": [
+        -0.3,
+        -1.2,
+        0.6
+      ],
+      "headAndSheetLines": "6 to 17 (assumed heights)",
+      "fixed": "X 559.5, Z 5.2, hfov 55"
+    },
+    "rollDeg": {
+      "solvedIfFree": null,
+      "applied": 0,
+      "note": "roll not solved (too few independent features)"
+    },
+    "renderCheck": "renders/dev/cam/R003_B_t1800_photo1914.png: line crosses mid-frame at v 185-195 as in the plate; far-side crowd faces the camera",
+    "residualMisfit": "content: about 9-10 men within 20-25 ft of line in the plate against about 5-6 in the model; two dark near-side figures (backs to camera, 6-8 ft from the lens) are not modelled; the camera needs about 16 ft clear floor south of the line where the model's estimated piston-bench row (Y 131.5) stands; X along the line is set by keeping model columns out of the near field, not by a matched feature.",
+    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001)."
+  }
 }

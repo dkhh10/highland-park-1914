@@ -1,0 +1,46 @@
+{
+  "photo": "R112",
+  "state": "B",
+  "position": {
+    "X": 580.15,
+    "Y": 124.35,
+    "Z": 5.6
+  },
+  "target": {
+    "X": 612.51,
+    "Y": 147.01,
+    "Z": -0.66
+  },
+  "hfov_deg": 60.0,
+  "focalLength_mm_35eq": 31.2,
+  "sensorAspect": 1.49,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "photoFile": "docs/reference/photos/S001_leaf130_piston-rod-north-bench-two-views.jpg",
+  "photoCrop": [
+    98,
+    751,
+    754,
+    506
+  ],
+  "notes": "New 2026-12-10. S001 p.107 lower, leaf 130, 'Another View of the North Bench for Piston and Rod Assembling. Showing four assembling shelves at the left; the inspector, also at the left, is trying the stiffness of the rod movement.' State B (spring 1914). Subject is a NON-SIMULATED background bench (estimated position). Camera south of the bench near its corner at (580.15, 124.35), lens 5.6 ft, looking NE (yaw 35, pitch -9), hfov 60. Direction is not given by the caption (photo_index: direction unknown); the NE choice only fits the modelled bench. Plant-frame confidence low.",
+  "match": {
+    "method": "historian camera pass 2026-12-10 (Opus 5.5): plate-only crop; resection by Nelder-Mead over camera X, Y, Z, yaw, pitch (roll, hfov where stated) against image points of modelled features (scratchpad tool resect.mjs, not committed); verified with one runtime render (photo1914, t 1800 s) beside the crop; residuals in plate pixels of the crop. Plant-frame feet.",
+    "featuresUsed": [
+      "bench top extent (corner near u 260, v 440)",
+      "distant standing men's head level"
+    ],
+    "residualsPx": {
+      "benchExtent": "within about 40 px",
+      "headLevel": "within about 15 px",
+      "method": "visual, one adjustment (yaw -11, pitch -4.6)"
+    },
+    "rollDeg": {
+      "solvedIfFree": null,
+      "applied": 0
+    },
+    "renderCheck": "renders/dev/cam/R112_B_t1800_photo1914.png",
+    "residualMisfit": "the inspector in the left foreground and the four shelves at the left are not modelled; render roof and glazing are bright where the plate is dark.",
+    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001)."
+  }
+}

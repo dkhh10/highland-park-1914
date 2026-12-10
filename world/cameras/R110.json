@@ -1,0 +1,47 @@
+{
+  "photo": "R110",
+  "state": "B",
+  "position": {
+    "X": 540.7,
+    "Y": 132.1,
+    "Z": 7.0
+  },
+  "target": {
+    "X": 578.43,
+    "Y": 134.74,
+    "Z": -6.02
+  },
+  "hfov_deg": 60.0,
+  "focalLength_mm_35eq": 31.2,
+  "sensorAspect": 1.514,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "photoFile": "docs/reference/photos/S001_leaf128_piston-rod-bench-south-looking-east.jpg",
+  "photoCrop": [
+    107,
+    754,
+    754,
+    498
+  ],
+  "notes": "New 2026-12-10. S001 p.105, leaf 128, 'Piston-and-Rod-Assembling Bench with Men at Work. South bench, looking east; inspector at left front.' State B (text: changed 'within the last two months', spring 1914). Subject is a NON-SIMULATED background bench (background_se.json group piston_bench, position an estimate: row Y 131.5, benches 14 ft at X centres 532.6-592.2). Camera at the west end of the bench at X 540.7, 0.6 ft north of the bench centre line, lens 7 ft (above bench level; the plate looks down along the work slide), looking EAST (yaw +4, pitch -19), hfov 60. The pose matches the modelled bench, whose plant position is itself an estimate; plant-frame confidence is therefore low. The caption names a SOUTH bench and S001 p.107 a NORTH bench; the model has one row only.",
+  "match": {
+    "method": "historian camera pass 2026-12-10 (Opus 5.5): plate-only crop; resection by Nelder-Mead over camera X, Y, Z, yaw, pitch (roll, hfov where stated) against image points of modelled features (scratchpad tool resect.mjs, not committed); verified with one runtime render (photo1914, t 1800 s) beside the crop; residuals in plate pixels of the crop. Plant-frame feet.",
+    "featuresUsed": [
+      "work-slide vanishing point at plate (420, 20)",
+      "slide line from (500, 460) to the VP (lateral offset of the camera)",
+      "standing men's head level"
+    ],
+    "residualsPx": {
+      "vanishingPoint": "within about 15 px",
+      "benchWidth": "render bench about 40 % narrower in frame than the plate's",
+      "method": "visual, two adjustments (the first had the yaw sign wrong)"
+    },
+    "rollDeg": {
+      "solvedIfFree": null,
+      "applied": 0
+    },
+    "renderCheck": "renders/dev/cam/R110_B_t1800_photo1914.png",
+    "residualMisfit": "bench in the plate is wider and more crowded with parts; the work slide down the bench centre is not modelled on the background bench.",
+    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001)."
+  }
+}

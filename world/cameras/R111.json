@@ -1,0 +1,47 @@
+{
+  "photo": "R111",
+  "state": "B",
+  "position": {
+    "X": 558.9,
+    "Y": 124.45,
+    "Z": 6.0
+  },
+  "target": {
+    "X": 594.66,
+    "Y": 141.12,
+    "Z": -0.6
+  },
+  "hfov_deg": 60.0,
+  "focalLength_mm_35eq": 31.2,
+  "sensorAspect": 1.449,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "photoFile": "docs/reference/photos/S001_leaf130_piston-rod-north-bench-two-views.jpg",
+  "photoCrop": [
+    97,
+    155,
+    755,
+    521
+  ],
+  "notes": "New 2026-12-10. S001 p.107 upper, leaf 130, 'North Bench for Piston and Rod Assembling. Looking from the southwest corner; inspector at the left front.' State B (spring 1914). Subject is a NON-SIMULATED background bench (background_se.json piston_bench, estimated position). Camera south-west of the bench at (558.9, 124.45), lens 6 ft, looking ENE (yaw 25, pitch -9.5), hfov 60. Plant-frame confidence low; matched to the bench centred X 572.3 of the modelled single row.",
+  "match": {
+    "method": "historian camera pass 2026-12-10 (Opus 5.5): plate-only crop; resection by Nelder-Mead over camera X, Y, Z, yaw, pitch (roll, hfov where stated) against image points of modelled features (scratchpad tool resect.mjs, not committed); verified with one runtime render (photo1914, t 1800 s) beside the crop; residuals in plate pixels of the crop. Plant-frame feet.",
+    "featuresUsed": [
+      "bench near edge from lower left into the frame",
+      "far bench part at right",
+      "standing men's head level"
+    ],
+    "residualsPx": {
+      "benchEdge": "within about 30 px",
+      "headLevel": "render about 15-20 px low",
+      "method": "visual, one adjustment (yaw +8)"
+    },
+    "rollDeg": {
+      "solvedIfFree": null,
+      "applied": 0
+    },
+    "renderCheck": "renders/dev/cam/R111_B_t1800_photo1914.png",
+    "residualMisfit": "near inspector at left front (large, 4-5 ft from the lens) is not modelled; the plate's background is dark machinery where the render shows open, bright hall.",
+    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001)."
+  }
+}
