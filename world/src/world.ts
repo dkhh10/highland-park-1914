@@ -1033,21 +1033,76 @@ export class World {
           });
         }
       }
-      for (let x: THREE.Object3D | null = o; x && x !== this.scene; x = x.parent) {
-        if (x.visible) continue;
-        const y = x;
-        y.visible = true;
-        undo.push(() => {
-          y.visible = false;
-        });
-      }
+      // Hidden on the way to the scene (held by the warm-up, or hidden on purpose by a caller: a
+      // mode, a test page, a tier): the object is drawn this frame from the warm root, never by
+      // showing its ancestors, so nothing hidden reaches the presented frame.
+      let hidden = false;
+      for (let x: THREE.Object3D | null = o; x && x !== this.scene; x = x.parent) if (!x.visible) hidden = true;
+      if (hidden) undo.push(this.lendToWarmRoot(o));
       this.warmStats.objects++;
     }
     this.warmStats.frames++;
     this.warmStats.ms = Math.round(performance.now() - this.warmT0);
     return () => {
-      for (const f of undo) f();
+      // Reverse order: objects lent from one parent go back to their own child indices.
+      for (let i = undo.length - 1; i >= 0; i--) undo[i]();
       this.warmDrawing.clear();
+    };
+  }
+
+  /**
+   * Draw-only parent of the warm-up objects whose own chain is hidden: 10 km below the floor and
+   * scaled by 1e-6, so whatever is drawn from it covers no pixel and stays outside the key light's
+   * shadow box. The scale is positive, so a mirrored mesh keeps its negative determinant (its front
+   * face, part of the pipeline key). Lives in the scene (lights, fog and render context are those of
+   * the real frame, so the pipelines are the ones the real draw will ask for).
+   */
+  private readonly warmRoot = (() => {
+    const g = new THREE.Group();
+    g.name = "warm";
+    g.matrixAutoUpdate = false;
+    g.matrix.makeTranslation(0, -10000, 0).multiply(new THREE.Matrix4().makeScale(1e-6, 1e-6, 1e-6));
+    g.matrixWorldNeedsUpdate = true;
+    this.scene.add(g);
+    return g;
+  })();
+
+  /**
+   * Moves `o` under the warm root for one frame, keeping its world transform (times the warm root's),
+   * shows it and draws its meshes uncull'd. Ancestors are not touched. Returns the restore.
+   */
+  private lendToWarmRoot(o: THREE.Object3D): () => void {
+    const parent = o.parent!;
+    o.updateWorldMatrix(true, false);
+    const idx = parent.children.indexOf(o);
+    const matrix = o.matrix.clone();
+    const auto = o.matrixAutoUpdate;
+    const vis = o.visible;
+    const culled: THREE.Object3D[] = [];
+    o.traverse((x) => {
+      if ((x as THREE.Mesh).isMesh && x.frustumCulled) {
+        x.frustumCulled = false;
+        culled.push(x);
+      }
+    });
+    o.matrix.copy(o.matrixWorld);
+    o.matrixAutoUpdate = false;
+    o.visible = true;
+    parent.children.splice(idx, 1);
+    o.parent = this.warmRoot;
+    this.warmRoot.children.push(o);
+    o.matrixWorldNeedsUpdate = true;
+    return () => {
+      const k = this.warmRoot.children.indexOf(o);
+      if (k >= 0) this.warmRoot.children.splice(k, 1);
+      o.parent = parent;
+      parent.children.splice(Math.min(idx, parent.children.length), 0, o);
+      o.matrix.copy(matrix);
+      o.matrixAutoUpdate = auto;
+      o.visible = vis;
+      for (const x of culled) x.frustumCulled = true;
+      o.matrixWorldNeedsUpdate = true;
+      o.updateWorldMatrix(false, true);
     };
   }
 

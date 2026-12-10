@@ -1,0 +1,120 @@
+{
+ "check": "warm_hidden",
+ "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+ "backend": "webgl2",
+ "repo": "/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a31d05257e66a9435",
+ "stageAtStart": "streaming",
+ "samples": 15,
+ "streamingSamples": 14,
+ "warmFramesWhileSampling": 215,
+ "tolerance": 6,
+ "failingSamples": 0,
+ "pass": true,
+ "rows": [
+  {
+   "i": 0,
+   "stage": "streaming",
+   "warmFramesSincePrev": 30,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 1,
+   "stage": "streaming",
+   "warmFramesSincePrev": 26,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 2,
+   "stage": "streaming",
+   "warmFramesSincePrev": 13,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 3,
+   "stage": "streaming",
+   "warmFramesSincePrev": 15,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 4,
+   "stage": "streaming",
+   "warmFramesSincePrev": 13,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 5,
+   "stage": "streaming",
+   "warmFramesSincePrev": 12,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 6,
+   "stage": "streaming",
+   "warmFramesSincePrev": 13,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 7,
+   "stage": "streaming",
+   "warmFramesSincePrev": 13,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 8,
+   "stage": "streaming",
+   "warmFramesSincePrev": 14,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 9,
+   "stage": "streaming",
+   "warmFramesSincePrev": 15,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 10,
+   "stage": "streaming",
+   "warmFramesSincePrev": 15,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 11,
+   "stage": "streaming",
+   "warmFramesSincePrev": 13,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 12,
+   "stage": "streaming",
+   "warmFramesSincePrev": 10,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 13,
+   "stage": "streaming",
+   "warmFramesSincePrev": 13,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  },
+  {
+   "i": 14,
+   "stage": "complete",
+   "warmFramesSincePrev": 11,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  }
+ ]
+}
