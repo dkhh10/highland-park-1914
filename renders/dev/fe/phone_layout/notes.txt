@@ -1,0 +1,33 @@
+Chrome device emulation (headless system Chrome 158 through playwright-core; isMobile + hasTouch,
+DPR 2, tier low, renderer webgpu), NOT a real iPhone. Produced by phone_shots.mts in this folder
+(npx tsx renders/dev/fe/phone_layout/phone_shots.mts "$PWD"), PNGs converted to JPEG with sips.
+"small" lists visible controls under 44 px on a side (only the 14 KPI station bars, a chart).
+Measured lines:
+
+[portrait_390x844] {"coarse":true,"body":"layout-compact touch","help":false,"hint":true}
+[portrait_390x844] clean {"sheetOverBar":false,"sheetUnderTop":false,"topH":52,"barH":56,"hOverflow":false,"pageScroll":false,"small":[]}
+[portrait_390x844] tap at 47.62043997232553,462.2000311274474 for magneto.B.s06: selection {"kind":"worker","id":"w6"}, sheet inspector
+[portrait_390x844] inspector {"sheetOverBar":false,"sheetUnderTop":false,"topH":52,"barH":56,"sheetH":523.265625,"hOverflow":false,"pageScroll":false,"small":[]}
+[portrait_390x844] sticks moved camera: pos 164.688,3,-41.977 -> 167.235,1.812,-45.146, yaw -0.9601 -> -0.424
+[portrait_390x844] two-finger drag up: y 1.812 -> 6.612, yaw -0.424 -> -0.424
+[portrait_390x844] kpi {"sheetOverBar":false,"sheetUnderTop":false,"topH":52,"barH":56,"sheetH":523.265625,"hOverflow":false,"pageScroll":false,"small":["kpi-station-magneto.B.s01 25x90","kpi-station-magneto.B.s02 25x90","kpi-station-magneto.B.s03 25x90","kpi-station-magneto.B.s04 25x90","kpi-station-magneto.B.s05 25x90","kpi-station-magneto.B.s06 25x90","kpi-station-magneto.B.s07 25x90","kpi-station-magneto.B.s08 25x90","kpi-station-magneto.B.s09 25x90","kpi-station-magneto.B.s10 25x90","kpi-station-magneto.B.s11 25x90","kpi-station-magneto.B.s12 25x90","kpi-station-magneto.B.s13 25x90","kpi-station-magneto.B.s14 25x90"]}
+[portrait_390x844] bottleneck row [{"text":"chain: magneto.B.line ","clipped":false},{"text":"chain: magneto.B.line ","clipped":false}]
+[portrait_390x844] whatif {"sheetOverBar":false,"sheetUnderTop":false,"topH":52,"barH":56,"sheetH":523.265625,"hOverflow":false,"pageScroll":false,"small":[]}
+[portrait_390x844] settings {"sheetOverBar":false,"sheetUnderTop":false,"topH":52,"barH":56,"sheetH":523.265625,"hOverflow":false,"pageScroll":false,"small":[]}
+[portrait_390x844] hidden: running true -> true, speed 1 -> 1, simMs 8887 -> 10452, url state=B&tier=low&slice=magneto&seed=1&t=9&cam=fly&ui=0
+[portrait_390x844] restored: true
+[landscape_844x390] {"coarse":true,"body":"layout-compact touch","help":false,"hint":true}
+[landscape_844x390] clean {"sheetOverBar":false,"sheetUnderTop":false,"topH":48,"barH":52,"hOverflow":false,"pageScroll":false,"small":[]}
+[landscape_844x390] tap at 104.28612138107871,305.6862421773193 for magneto.B.s03: selection {"kind":"worker","id":"w3"}, sheet inspector
+[landscape_844x390] inspector {"sheetOverBar":false,"sheetUnderTop":false,"topH":48,"barH":52,"sheetH":290,"hOverflow":false,"pageScroll":false,"small":[]}
+[landscape_844x390] sticks moved camera: pos 164.688,3,-41.977 -> 167.787,1.283,-46.883, yaw -0.9601 -> -0.1852
+[landscape_844x390] two-finger drag up: y 1.283 -> 6.083, yaw -0.1852 -> -0.1852
+[landscape_844x390] kpi {"sheetOverBar":false,"sheetUnderTop":false,"topH":48,"barH":52,"sheetH":290,"hOverflow":false,"pageScroll":false,"small":["kpi-station-magneto.B.s01 30x90","kpi-station-magneto.B.s02 30x90","kpi-station-magneto.B.s03 30x90","kpi-station-magneto.B.s04 30x90","kpi-station-magneto.B.s05 30x90","kpi-station-magneto.B.s06 30x90","kpi-station-magneto.B.s07 30x90","kpi-station-magneto.B.s08 30x90","kpi-station-magneto.B.s09 30x90","kpi-station-magneto.B.s10 30x90","kpi-station-magneto.B.s11 30x90","kpi-station-magneto.B.s12 30x90","kpi-station-magneto.B.s13 30x90","kpi-station-magneto.B.s14 30x90"]}
+[landscape_844x390] bottleneck row [{"text":"chain: magneto.B.line ","clipped":false},{"text":"chain: magneto.B.line ","clipped":false}]
+[landscape_844x390] whatif {"sheetOverBar":false,"sheetUnderTop":false,"topH":48,"barH":52,"sheetH":290,"hOverflow":false,"pageScroll":false,"small":[]}
+[landscape_844x390] settings {"sheetOverBar":false,"sheetUnderTop":false,"topH":48,"barH":52,"sheetH":290,"hOverflow":false,"pageScroll":false,"small":[]}
+[landscape_844x390] hidden: running true -> true, speed 1 -> 1, simMs 9149 -> 10720, url state=B&tier=low&slice=magneto&seed=1&t=10&cam=fly&ui=0
+[landscape_844x390] restored: true
+[desktop] {"body":"","help":"drag to look · WASD/arrows · Q/E height · click to inspect · F walk · Space play · 1-5 speed · H heatmap · P 1914 photo · U hide interface","kpi":true,"whatif":true}
+[desktop] after U: show button true, url state=B&slice=magneto&seed=1&t=0&cam=fly&tier=high&ui=0
+[desktop] ?ui=0: kpi false, show true
