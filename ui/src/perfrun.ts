@@ -4,10 +4,12 @@
 // every animation-frame interval, and shows the result on screen as a short code to read back
 // or photograph. Nothing is sent anywhere. The figures use the definitions of check 6
 // (docs/interfaces/scorer.md): median of the frame times, 1 % low = 1000 / mean of the slowest
-// 1 % of frames.
+// 1 % of frames. The code is HP6/2 (scorer v0.5, ui/src/phonecode.ts); the owner enters it with
+// `npm run phone:record`.
 
 import type { Actions } from "./actions";
 import { S } from "./store";
+import { deviceLine, formatPhoneCode } from "./phonecode";
 
 export interface PerfRunDeps {
   actions: Actions;
@@ -19,9 +21,14 @@ export interface PerfRunDeps {
 }
 
 export interface PerfRunResult {
-  v: 1;
+  v: 2;
+  /** Short commit (7 hex) the bundle was built from and whether tracked files were modified (build-time `define`). */
+  commitShort: string;
+  dirtyBuild: boolean;
   frames: number;
+  /** Requested tour seconds (perfSeconds) and the measured ones (sum of the frame intervals). */
   seconds: number;
+  durationS: number;
   medianFps: number;
   low1Fps: number;
   p99Fps: number;
@@ -36,6 +43,10 @@ export interface PerfRunResult {
   canvas: string;
   screen: string;
   device: string;
+  /** The device line the code's `d` covers: "<w>x<h>@<dpr>; <userAgent>". */
+  deviceLine: string;
+  /** The HP6/2 result code. */
+  code: string;
 }
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -54,10 +65,15 @@ function summarise(dts: number[]): { median: number; low1: number; p99: number; 
   };
 }
 
-/** The result as one line to read back: fields separated by "|", numbers rounded. */
-export function resultCode(r: PerfRunResult): string {
-  const f = (x: number | null, d = 1) => (x === null ? "-" : x.toFixed(d));
-  return ["HP6", `med ${f(r.medianFps)}`, `low1 ${f(r.low1Fps)}`, `p99 ${f(r.p99Fps)}`, `max ${f(r.maxFrameMs, 0)}ms`, `long ${r.longFrames}`, `n ${r.frames}`, `ready ${f(r.readyS)}s`, `built ${f(r.builtS)}s`, `complete ${f(r.completeS)}s`, `${r.tier}/${r.backend}`, r.canvas].join(" | ");
+/** The HP6/2 result code of a run (scorer.md v0.5). */
+export function resultCode(r: Omit<PerfRunResult, "code">): string {
+  return formatPhoneCode(
+    {
+      commitShort: r.commitShort, dirtyBuild: r.dirtyBuild, durationS: r.durationS, requestedS: r.seconds, frames: r.frames, medianFps: r.medianFps, low1Fps: r.low1Fps,
+      p99Fps: r.p99Fps, maxFrameMs: r.maxFrameMs, longFrames: r.longFrames, readyS: r.readyS, builtS: r.builtS, completeS: r.completeS, tier: r.tier, backend: r.backend, canvas: r.canvas,
+    },
+    r.deviceLine,
+  );
 }
 
 export async function runPerf(deps: PerfRunDeps, seconds: number): Promise<PerfRunResult> {
@@ -95,13 +111,19 @@ export async function runPerf(deps: PerfRunDeps, seconds: number): Promise<PerfR
   const s = summarise(dts);
   const [cw, ch] = deps.canvasSize();
   const sec = (x: number | null) => (x === null ? null : +(x / 1000).toFixed(2));
-  const r: PerfRunResult = {
-    v: 1, frames: dts.length, seconds,
+  const dpr = window.devicePixelRatio || 1;
+  const base = {
+    v: 2 as const,
+    commitShort: typeof __HP_BUILD_COMMIT__ === "string" ? __HP_BUILD_COMMIT__ : "0000000",
+    dirtyBuild: typeof __HP_BUILD_DIRTY__ === "boolean" ? __HP_BUILD_DIRTY__ : true,
+    frames: dts.length, seconds, durationS: dts.reduce((a, b) => a + b, 0) / 1000,
     medianFps: s.median ? 1000 / s.median : 0, low1Fps: s.low1 ? 1000 / s.low1 : 0, p99Fps: s.p99 ? 1000 / s.p99 : 0, maxFrameMs: s.max, longFrames: s.long,
     readyS: sec(deps.timing.readyMs), firstFrameS: sec(deps.timing.firstFrameMs), builtS: sec(deps.timing.builtMs), completeS: sec(completeMs),
     tier: S.quality.value.tier, backend: S.quality.value.renderer, canvas: `${cw}x${ch}`,
-    screen: `${screen.width}x${screen.height}@${window.devicePixelRatio || 1}`, device: navigator.userAgent,
+    screen: `${screen.width}x${screen.height}@${dpr}`, device: navigator.userAgent,
+    deviceLine: deviceLine(screen.width, screen.height, dpr, navigator.userAgent),
   };
+  const r: PerfRunResult = { ...base, code: resultCode(base) };
   panel.result(r);
   (window as unknown as { __hpPerfResult: PerfRunResult }).__hpPerfResult = r;
   return r;
@@ -118,22 +140,25 @@ function overlay(initial: string): { text(t: string): void; result(r: PerfRunRes
       el.textContent = t;
     },
     result(r) {
-      const code = resultCode(r);
       el.textContent = "";
       const h = document.createElement("div");
-      h.textContent = "Performance run finished. Read back or photograph this code:";
+      h.textContent = "Performance run finished. Read back or photograph this code and the device line below:";
       const c = document.createElement("div");
       c.setAttribute("data-testid", "perf-code");
       c.style.cssText = "margin:8px 0;padding:8px;background:#000;color:#fff;font-size:15px;user-select:all;";
-      c.textContent = code;
+      c.textContent = r.code;
       const d = document.createElement("div");
-      d.style.cssText = "font-size:12px;opacity:0.85;";
-      d.textContent = `Device: ${r.screen}; ${r.device}`;
+      d.setAttribute("data-testid", "perf-device");
+      d.style.cssText = "font-size:12px;opacity:0.85;user-select:all;";
+      d.textContent = r.deviceLine;
+      const info = document.createElement("div");
+      info.style.cssText = "font-size:12px;opacity:0.7;margin-top:4px;";
+      info.textContent = `Build ${r.commitShort}${r.dirtyBuild ? "+ (modified tree: not counted)" : ""}; ${r.frames} frames in ${r.durationS.toFixed(1)} s of ${r.seconds} s requested.`;
       const b = document.createElement("button");
-      b.textContent = "Copy code and device";
+      b.textContent = "Copy code and device line";
       b.style.cssText = "margin-top:8px;padding:6px 10px;";
-      b.onclick = () => void navigator.clipboard?.writeText(`${code}\n${r.screen}\n${r.device}`);
-      el.append(h, c, d, b);
+      b.onclick = () => void navigator.clipboard?.writeText(`${r.code}\n${r.deviceLine}`);
+      el.append(h, c, d, info, b);
     },
   };
 }

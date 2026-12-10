@@ -42,6 +42,11 @@
     "mode": "key",
     "keyPercentile": 50,
     "keyValue": 0.0475,
+    "keyValueByMedium": {
+      "photographicPrint": 0.0517,
+      "halftonePage": 0.0816
+    },
+    "keyValueByMediumReasoning": "Used when the print stage is on (keyValue above stays the key of the curve alone: check:photo's photoTest and the colour of a frame without a medium). Derived, not tuned per camera: the exposed near-field median k for which printStage(characteristicCurve(k), medium) equals the medium's measured near-field median printed value (NEAR_FIELD region, scorer/ui/tone_stats.ts on the photographs inside photoCrop): photographic print R001 (NARA) 0.078 -> k 0.0517; halftone page = median of the four S001 views R003 0.067, R004 0.133, R006 0.173, R108 0.186 = 0.153 -> k 0.0816. keyValue 0.0475 was derived before the print stage existed (D017 item 2): through the stage it printed 0.070 on the photographic print and 0.095 on the halftone page. Solved with world/src/lighting/photo1914ref.ts (bisection). Vignette, grain and halation are not in the inversion; their residual is reported, not absorbed.",
     "region": "NEAR_FIELD of world/src/photo1914.constants.ts (x 15-85 %, y 50-95 % of the frame from the top: the lower-centre near field, where the photographer's subject is); light_pass.py mirrors it",
     "reasoning": "Pass 2, re-derived from the one true print in the set: the median printed value of R001 (NARA scan) in the near-field region is 0.078 (lower centre: troughs, rail, floor, aprons). The characteristic curve below maps an exposed orthochromatic luminance of 0.0475 to 0.078, so keying the render's near-field median to 0.0475 reproduces the photographer's exposure; everything else in the frame (far field, overhead, glazing) then prints where the scene's lighting puts it, which is what the comparison tests. Pass 1 keyed the whole-frame median to 0.12, which printed the near field at about 0.25 (renders/progress/08: lower third 0.18-0.28) and made the room look bright and even. The book halftones (R003, R004, R006, R108) print the same region at 0.07-0.19 on a compressed range (paper white about 0.45); they are not used for the key."
   },

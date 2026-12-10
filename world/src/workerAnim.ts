@@ -130,6 +130,16 @@ function hashUnit(s: string): number {
   return (h >>> 0) / 4294967296;
 }
 
+/**
+ * Spread of the per-worker playback speed of looped and pooled motion: +-8 %, a visual choice
+ * (no source; it varies only the decorative tempo, never an operation's duration).
+ */
+export const PLAYBACK_VARIATION = 0.08;
+/** Playback speed of a worker's looped motion, 1 +- PLAYBACK_VARIATION, fixed per worker id. */
+export function playbackSpeed(id: string): number {
+  return 1 + PLAYBACK_VARIATION * (2 * hashUnit(`${id}#tempo`) - 1);
+}
+
 const inRanges = (t: number, r: [number, number][]) => r.some(([a, b]) => t >= a && t <= b);
 
 /**
@@ -201,7 +211,10 @@ export function chooseClip(w: WorkerLike, T: number, mode: "clip" | "pooled" | "
   else if (mode === "pooled" || !(w.state === "working" && w.op)) {
     // Pooled motion, and the state loops (wait, idle): the clip loops at its authored rate,
     // phase-shifted per worker so a crew does not move in lockstep.
-    const clock = mode === "pooled" ? wallS : T / 1000;
+    // Per-worker tempo (+-PLAYBACK_VARIATION, from a second hash of the id) so neighbours drift
+    // apart instead of repeating in step. Timed operations keep the time warp: their clip has to
+    // end when the simulation's operation ends.
+    const clock = (mode === "pooled" ? wallS : T / 1000) * playbackSpeed(w.id);
     t = clip.loop ? (clock + phase) % clip.duration_s : Math.min(clip.duration_s, (clock + phase) % (clip.duration_s * 1.5));
   } else {
     const r = timeWarp(D, clip, local, map.timeWarp);

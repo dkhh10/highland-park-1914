@@ -5,15 +5,33 @@
 
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
+import { execSync } from "node:child_process";
 import { sourcesPlugin } from "./build/sources_plugin.ts";
+import { bonesPlugin } from "./build/bones_plugin.ts";
 
 const REPO = resolve(import.meta.dirname, "..");
+
+/**
+ * Build commit for the ?perf=1 result code (scorer.md v0.5): `git rev-parse --short=7 HEAD` and
+ * whether tracked files are modified (`git status --porcelain --untracked-files=no`).
+ */
+function buildCommit(): { commit: string; dirty: boolean } {
+  try {
+    const commit = execSync("git rev-parse --short=7 HEAD", { cwd: REPO, encoding: "utf8" }).trim();
+    const dirty = execSync("git status --porcelain --untracked-files=no", { cwd: REPO, encoding: "utf8" }).trim() !== "";
+    return { commit, dirty };
+  } catch {
+    return { commit: "0000000", dirty: true };
+  }
+}
+const BUILD = buildCommit();
 
 export default defineConfig({
   root: import.meta.dirname,
   base: "./",
   publicDir: false,
-  plugins: [sourcesPlugin(resolve(REPO, "docs", "sources.md"))],
+  define: { __HP_BUILD_COMMIT__: JSON.stringify(BUILD.commit), __HP_BUILD_DIRTY__: JSON.stringify(BUILD.dirty) },
+  plugins: [sourcesPlugin(resolve(REPO, "docs", "sources.md")), bonesPlugin(resolve(REPO, "assets", "char", "char.worker.anim.json"))],
   oxc: { jsx: { runtime: "automatic", importSource: "preact" } },
   server: { fs: { allow: [REPO] }, host: "127.0.0.1" },
   worker: { format: "es" },

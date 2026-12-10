@@ -12,6 +12,17 @@ export class FrameStats {
   frames = 0;
   /** Long frames are not counted during loading or right after a scenario rebuild. */
   quietUntil = 0;
+  /**
+   * Every frame over 100 ms with its page time and the last event noted before it (diagnosis:
+   * which action caused it; window.__hpLongLog). At most 200 kept.
+   */
+  readonly longLog: { t: number; dt: number; note: string; sinceNoteMs: number }[] = [];
+  private lastNote = "page start";
+  private lastNoteAt = 0;
+  note(s: string): void {
+    this.lastNote = s;
+    this.lastNoteAt = performance.now();
+  }
 
   mark(now: number): number {
     const dt = this.last < 0 ? 0 : now - this.last;
@@ -21,7 +32,10 @@ export class FrameStats {
       this.n++;
       this.frames++;
       if (dt > 100 && now > this.quietUntil) this.longFrames++;
-      if (dt > 100) this.longFramesAll++;
+      if (dt > 100) {
+        this.longFramesAll++;
+        if (this.longLog.length < 200) this.longLog.push({ t: +now.toFixed(1), dt: +dt.toFixed(1), note: this.lastNote, sinceNoteMs: Math.round(now - this.lastNoteAt) });
+      }
       if (dt > this.maxFrameMsAll) this.maxFrameMsAll = dt;
     }
     return dt;

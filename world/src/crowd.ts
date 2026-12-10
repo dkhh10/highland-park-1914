@@ -31,6 +31,8 @@ import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoi
 import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
 import { clothingAlbedoMax } from "./lit/litConstants";
 import { prof } from "./perf";
+import { unpackBones } from "./bonesPack";
+import { garmentDetailNodes, type TilingLoader } from "./garmentDetail";
 
 /** Linear albedo ceiling for clothing and every look colour (litConstants.ts clothingAlbedoMax). */
 const ALBEDO_MAX = clothingAlbedoMax();
@@ -321,15 +323,32 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.roughness = 0.85;
     this.metalness = 0;
     const { colour, shown } = lookNodes(look, this.row, false);
-    this.colorNode = colour;
+    // Weave detail on the garments (world/src/garmentDetail.ts); plain colour when not shipped.
+    const det = NearCrowdMaterial.detailOn && NearCrowdMaterial.detailLoader
+      ? garmentDetailNodes(NearCrowdMaterial.detailLoader, L.int(L.uv().x.mul(N_REGIONS).floor()), L.int(L.uv(1).y.add(0.5)), this.roughness, VARIANTS.pieces, CLIPS.regions, (m) => console.warn(m))
+      : null;
+    this.colorNode = det ? colour.mul(det.colourMul) : colour;
+    if (det) {
+      this.roughnessNode = det.roughness;
+      this.normalNode = det.normal;
+    }
     this.aoNode = bakedAO();
     this.shown = shown;
   }
+  /** Garment weave detail on (diagnosis switch). */
+  static detailOn = true;
+  /** Texture loader for the garment detail, set by the world (Crowd.setDetailLoader); none: plain garments. */
+  static detailLoader: TilingLoader | null = null;
   override setupPosition(builder: Builder) {
     const p = super.setupPosition(builder);
     hidePieces(this.shown);
     return p;
   }
+}
+
+/** Gives the near material its detail-texture loader (world.ts: lit.ts loadTilingTexture). */
+export function setCrowdDetailLoader(l: TilingLoader | null): void {
+  NearCrowdMaterial.detailLoader = l;
 }
 
 export interface CrowdStats {
@@ -502,7 +521,7 @@ export class Crowd {
       const scene = gltf.scene as unknown as THREE.Object3D;
       const W = info.bones.width;
       const H = info.bones.height;
-      const half = new Uint16Array(binBuf);
+      const half = binUrl.endsWith(".hpz") ? await unpackBones(binBuf) : new Uint16Array(binBuf);
       if (half.length !== W * H * 4) throw new Error(`bones.bin has ${half.length} halfs, expected ${W * H * 4}`);
       const bonesF = new Float32Array(half.length);
       for (let i = 0; i < half.length; i++) bonesF[i] = halfToFloat(half[i]);

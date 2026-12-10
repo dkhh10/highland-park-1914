@@ -26,6 +26,7 @@ import { gaussianBlur } from "three/examples/jsm/tsl/display/GaussianBlurNode.js
 import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
 import { COLOUR_MAP, NEAR_FIELD, PHOTO_PARAMS, REC709, photoConstants, printMedium, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
 import { gtaoConstants } from "./lit/litConstants";
+import { HalfDepthNode, bilateralAO } from "./lit/aoDepth";
 import { prof } from "./perf";
 
 type N = any; // TSL node
@@ -117,7 +118,11 @@ export class PostPass {
    */
   private aoFactor(): N {
     if (!this.aoPass) {
-      const p = ao(this.depth, null as unknown as N, this.camera) as N; // null normal: reconstructed from depth
+      // Half-resolution depth source and depth-aware upsample (lit/aoDepth.ts); ?diag=perf&ao=full
+      // restores three's default (full-resolution depth, bilinear upsample) for A/B measurement.
+      if (!PostPass.diagFullDepthAO) this.halfDepth = new HalfDepthNode(this.depth);
+      const src: N = this.halfDepth ? this.halfDepth.getTextureNode() : this.depth;
+      const p = ao(src, null as unknown as N, this.camera) as N; // null normal: reconstructed from depth
       p.resolutionScale = GTAO.resolutionScale;
       p.radius.value = GTAO.radius_m;
       p.distanceExponent.value = GTAO.distanceExponent;
@@ -126,8 +131,13 @@ export class PostPass {
       p.samples.value = GTAO.samples;
       this.aoPass = p;
     }
-    return mix(float(1), (this.aoPass as N).getTextureNode().sample(screenUV).r, GTAO.intensity);
+    const aoTex: N = (this.aoPass as N).getTextureNode();
+    const a: N = this.halfDepth ? bilateralAO(aoTex, this.halfDepth.getTextureNode(), this.depth, this.camera) : aoTex.sample(screenUV).r;
+    return mix(float(1), a, GTAO.intensity);
   }
+  private halfDepth: HalfDepthNode | null = null;
+  /** Diagnosis only (`?diag=perf&ao=full`): GTAO on the full-resolution depth, bilinear upsample. */
+  static diagFullDepthAO = false;
 
   /** The output node for a mode, built once and cached: only the passes it uses run each frame. */
   private outputFor(photoMode: boolean, gtao: boolean): N {
@@ -210,6 +220,15 @@ export class PostPass {
     }
   }
 
+  /** Diagnosis only (World.diag): GTAO resolution scale and sample count. */
+  diagAO(scale?: number, samples?: number, radius?: number): void {
+    const p = this.aoPass as { resolutionScale: number; samples: { value: number }; radius: { value: number } } | null;
+    if (!p) return;
+    if (radius !== undefined) p.radius.value = radius;
+    if (scale !== undefined) p.resolutionScale = scale;
+    if (samples !== undefined) p.samples.value = samples;
+  }
+
   /** GTAO on (high tier) or off. */
   setAO(on: boolean): void {
     this.gtao = on;
@@ -247,7 +266,8 @@ export class PostPass {
     const photo = this.mode.value > 0.5;
     const k = photo ? this.key.ortho : this.key.colour;
     if (!Number.isFinite(k) || k <= 0) return null;
-    return (photo ? this.C.keyValue : COLOUR_MAP.keyValue) / k;
+    const photoKey = this.printOn.value > 0.5 ? this.C.keyValueByMedium[this.printMedium] : this.C.keyValue;
+    return (photo ? photoKey : COLOUR_MAP.keyValue) / k;
   }
 
   render(dt: number): void {

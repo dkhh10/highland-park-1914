@@ -37,6 +37,20 @@ function shallowClone(g: THREE.BufferGeometry): THREE.BufferGeometry {
  * an instanced set spanning the line would otherwise cost one shadow draw per piece wherever the
  * camera is.
  */
+/**
+ * Instance capacity of a new InstancedMesh: the next power of two, at least 16. three's instancing
+ * node declares the matrix uniform buffer as array<mat4x4, capacity> (up to 1024), so the capacity
+ * is part of the shader code: every distinct capacity is a new shader and pipeline. Rounding keeps
+ * the number of distinct shaders small, and a scenario or segment rebuild with a few more stations
+ * or units reuses the pipelines already compiled (QA round 06: each segment rebuild in the check-5
+ * script compiled 4 or 5 new pipelines, a 200 to 250 ms frame each time).
+ */
+export function instanceCap(n: number): number {
+  let c = 16;
+  while (c < n) c *= 2;
+  return c;
+}
+
 export const shadowRegion: { x: number; z: number; r: number; on: boolean } = { x: 0, z: 0, r: 0, on: false };
 
 export function inShadowRegion(x: number, z: number, radius: number): boolean {
@@ -63,7 +77,7 @@ export class AssetInstances {
     initialCap = 16,
     private readonly opts: InstanceOpts = {},
   ) {
-    this.cap = Math.max(1, initialCap);
+    this.cap = instanceCap(initialCap);
     this.pieces = piecesAt(asset, level);
     for (const p of this.pieces) {
       // With a per-instance attribute each mesh needs its own geometry object (buffers shared).

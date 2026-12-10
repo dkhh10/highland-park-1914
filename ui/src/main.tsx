@@ -17,6 +17,7 @@ import { readUrl, writeUrl } from "./url";
 import { App } from "./panels/App";
 import { createRenderer, defaultTier } from "../../world/src/renderer";
 import { World } from "../../world/src/world";
+import { PostPass } from "../../world/src/photo1914";
 import { Lighting } from "../../world/src/lit/lit";
 import { buildGeometry } from "../../world/src/lineLayout";
 import { FrameStats, prof } from "../../world/src/perf";
@@ -47,13 +48,21 @@ async function main(): Promise<void> {
   // ?lightmaps=unverified (debugging the lighting data only): draw a bake that fails its check.
   if (new URLSearchParams(location.search).get("lightmaps") === "unverified") Lighting.forceUnverified = true;
   if (new URLSearchParams(location.search).get("warm") === "0") World.warmOff = true; // diagnosis A/B only
+  if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("msaa") === "0") World.diagNoMsaa = true;
+  if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("ao") === "full") PostPass.diagFullDepthAO = true;
   const world = new World(renderer, canvas, tier);
   world.applyTier(tier);
   // Background layer (D014): on by default, ?bg=0 turns it off (before the layer streams in).
   world.setBackgroundVisible(url.background);
   S.overlays.value = { ...S.overlays.value, background: url.background };
   if (import.meta.env.DEV) (window as unknown as { __hpWorld: World }).__hpWorld = world; // dev server only (debugging)
+  // Diagnosis (?diag=perf, scorer/ui/perf_passes.ts): GPU pass toggles by difference.
+  if (new URLSearchParams(location.search).get("diag") === "perf") Object.assign(window, { __hpDiag: (o: Parameters<World["diag"]>[0]) => world.diag(o), __hpDiagRenderer: renderer });
   const frames = new FrameStats();
+  // Long-frame log (diagnosis of check 5's frames over 100 ms): read-only, outside the __hp API.
+  (window as unknown as { __hpLongLog: FrameStats["longLog"] }).__hpLongLog = frames.longLog;
+  (window as unknown as { __hpNote: (s: string) => void }).__hpNote = (s) => frames.note(s);
+  (window as unknown as { __hpDiagWorld: { buildTimes: World["buildTimes"] } }).__hpDiagWorld = { buildTimes: world.buildTimes };
   const resize = () => world.resize(window.innerWidth, window.innerHeight);
   resize();
   window.addEventListener("resize", resize);
@@ -76,8 +85,10 @@ async function main(): Promise<void> {
       const geom = buildGeometry(layout, params, layout);
       if (geom.estimates.length) console.info(`[world] ${scenarioId}: placeholder placement\n- ${geom.estimates.join("\n- ")}`);
       frames.quietUntil = performance.now() + 500;
+      frames.note(`scenario loaded: ${scenarioId}`);
       world.setDressingState(S.scenario.value.state);
       void world.setGeometry(geom, layout).then(() => {
+        frames.note(`world built: ${scenarioId}`);
         if (timing.builtMs === null && world.built) timing.builtMs = performance.now();
         if (firstLoad) {
           firstLoad = false;
@@ -98,7 +109,8 @@ async function main(): Promise<void> {
       live.layout.value = layout;
       const geom = buildGeometry(layout, params, loadedLayout ?? layout);
       frames.quietUntil = performance.now() + 500;
-      void world.setGeometry(geom, layout);
+      frames.note("geometry rebuild (segment)");
+      void world.setGeometry(geom, layout).then(() => frames.note("geometry rebuilt (segment)"));
     },
     onSegment(e) {
       live.segmentLog.value = [...live.segmentLog.value.filter((x) => x.t <= e.t), { t: e.t, segment: e.segment, status: e.status }].slice(-50);
