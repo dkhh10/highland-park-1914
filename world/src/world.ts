@@ -1010,6 +1010,12 @@ export class World {
     this.installAsyncPipelines();
     this.warmDrawing.clear();
     for (const o of batch) {
+      // Hidden on the way to the scene, judged before the release below (a held plain mesh is
+      // shown again by warmDone): held by the warm-up, or hidden on purpose by a caller (a mode, a
+      // test page, a tier). Such an object is drawn this frame from the warm root, never by showing
+      // its ancestors, so nothing hidden reaches the presented frame.
+      let hidden = false;
+      for (let x: THREE.Object3D | null = o; x && x !== this.scene; x = x.parent) if (!x.visible) hidden = true;
       this.warmDone(o); // released after this frame's draw: the set shows from the next frame
       if (!o.parent) continue; // disposed meanwhile (scenario rebuild)
       o.traverse((x) => void this.warmDrawing.add(x));
@@ -1033,21 +1039,80 @@ export class World {
           });
         }
       }
-      for (let x: THREE.Object3D | null = o; x && x !== this.scene; x = x.parent) {
-        if (x.visible) continue;
-        const y = x;
-        y.visible = true;
-        undo.push(() => {
-          y.visible = false;
-        });
-      }
+      if (hidden) undo.push(this.lendToWarmRoot(o));
+      else undo.push(World.uncull(o)); // in place: drawn by both passes even outside their frusta (clipped, nothing shows)
       this.warmStats.objects++;
     }
     this.warmStats.frames++;
     this.warmStats.ms = Math.round(performance.now() - this.warmT0);
     return () => {
-      for (const f of undo) f();
+      // Reverse order: objects lent from one parent go back to their own child indices.
+      for (let i = undo.length - 1; i >= 0; i--) undo[i]();
       this.warmDrawing.clear();
+    };
+  }
+
+  /**
+   * Draw-only parent of the warm-up objects whose own chain is hidden: 10 km below the floor and
+   * scaled by 1e-6, so whatever is drawn from it covers no pixel and stays outside the key light's
+   * shadow box. The scale is positive, so a mirrored mesh keeps its negative determinant (its front
+   * face, part of the pipeline key). Lives in the scene (lights, fog and render context are those of
+   * the real frame, so the pipelines are the ones the real draw will ask for).
+   */
+  private readonly warmRoot = (() => {
+    const g = new THREE.Group();
+    g.name = "warm";
+    g.matrixAutoUpdate = false;
+    g.matrix.makeTranslation(0, -10000, 0).multiply(new THREE.Matrix4().makeScale(1e-6, 1e-6, 1e-6));
+    g.matrixWorldNeedsUpdate = true;
+    this.scene.add(g);
+    return g;
+  })();
+
+  /** Turns frustum culling off for the meshes under `o` for one frame; returns the restore. */
+  private static uncull(o: THREE.Object3D): () => void {
+    const culled: THREE.Object3D[] = [];
+    o.traverse((x) => {
+      if ((x as THREE.Mesh).isMesh && x.frustumCulled) {
+        x.frustumCulled = false;
+        culled.push(x);
+      }
+    });
+    return () => {
+      for (const x of culled) x.frustumCulled = true;
+    };
+  }
+
+  /**
+   * Moves `o` under the warm root for one frame, keeping its world transform (times the warm root's),
+   * shows it and draws its meshes uncull'd. Ancestors are not touched. Returns the restore.
+   */
+  private lendToWarmRoot(o: THREE.Object3D): () => void {
+    const parent = o.parent!;
+    o.updateWorldMatrix(true, false);
+    const idx = parent.children.indexOf(o);
+    const matrix = o.matrix.clone();
+    const auto = o.matrixAutoUpdate;
+    const vis = o.visible;
+    const recull = World.uncull(o);
+    o.matrix.copy(o.matrixWorld);
+    o.matrixAutoUpdate = false;
+    o.visible = true;
+    parent.children.splice(idx, 1);
+    o.parent = this.warmRoot;
+    this.warmRoot.children.push(o);
+    o.matrixWorldNeedsUpdate = true;
+    return () => {
+      const k = this.warmRoot.children.indexOf(o);
+      if (k >= 0) this.warmRoot.children.splice(k, 1);
+      o.parent = parent;
+      parent.children.splice(Math.min(idx, parent.children.length), 0, o);
+      o.matrix.copy(matrix);
+      o.matrixAutoUpdate = auto;
+      o.visible = vis;
+      recull();
+      o.matrixWorldNeedsUpdate = true;
+      o.updateWorldMatrix(false, true);
     };
   }
 
@@ -1339,7 +1404,7 @@ export class World {
   private stationIdx = new Map<string, number>();
   private stationIdxGeom: LineGeometry | null = null;
   /** Where each man was drawn this frame (sceneInfo.placements): his station, the unit he follows, along before and after the spacing rule. */
-  private placements: { id: string; station: string; stationAlong: number; unit: number | null; follow: boolean; alongBeforeSpacing: number; along: number; state: string }[] = [];
+  private placements: { id: string; station: string; stationAlong: number; unit: number | null; follow: boolean; alongBeforeSpacing: number; along: number; state: string; side: 1 | -1; lateral: number; xz: [number, number]; yaw: number }[] = [];
   /** Follower spacing this frame (sceneInfo): men moved, largest move (m), pairs still closer than the minimum. */
   private spacing = { moved: 0, maxShiftM: 0, unresolved: 0 };
 
@@ -1493,6 +1558,8 @@ export class World {
       this.placements = placed.map((x) => ({
         id: x.w.id, station: x.pos.station.id, stationAlong: +x.pos.station.along.toFixed(3), unit: x.w.unit, follow: x.pos.follow,
         alongBeforeSpacing: +(before.get(x.w.id) ?? NaN).toFixed(3), along: +x.pos.along.toFixed(3), state: x.w.state,
+        // Side of the line (station sideSign: +1 along the transport's side vector), lateral offset, root and facing (yaw as drawn).
+        side: x.pos.station.sideSign, lateral: +x.pos.lateral.toFixed(3), xz: [+x.pos.p[0].toFixed(3), +x.pos.p[2].toFixed(3)], yaw: +x.pos.yaw.toFixed(4),
       }));
       const placedOf = new Map(placed.map((x) => [x.w.id, x.pos]));
       for (const { w, pos } of placed) {
@@ -2161,7 +2228,7 @@ export class World {
     unboundStocks: { asset: string; drawn: string; why: string }[];
     stocks: ReturnType<World["stockInfo"]>;
     /** D021: units being loaded or unloaded this frame and where each is drawn (stock, hands, line, rack). */
-    carried: { unit: number; worker: string; kind: string; where: string; clip: string; t: number }[];
+    carried: { unit: number; worker: string; kind: string; where: string; clip: string; t: number; hand: "near" | "far" | "none" | null; drawn: number }[];
   } {
     const pos: [number, number, number][] = [];
     const ids: number[] = [];
@@ -2206,7 +2273,12 @@ export class World {
       // not loaded by the sim today): drawn as a fixed picture, listed here and in gaps.
       unboundStocks: this.unboundStocks(),
       stocks: this.stockInfo(),
-      carried: [...this.carried].map(([unit, c]) => ({ unit, worker: c.worker, kind: c.kind, where: c.where, clip: c.clip, t: +c.t.toFixed(3) })),
+      // drawn: how many times the unit is drawn this frame (1 expected): on the stock, line or rack
+      // (where it is not "hands"), plus in the hand as the crowd drew it (Crowd.stats.carryDrawn).
+      carried: [...this.carried].map(([unit, c]) => {
+        const hand = this.crowd.stats.carryDrawn[c.worker];
+        return { unit, worker: c.worker, kind: c.kind, where: c.where, clip: c.clip, t: +c.t.toFixed(3), hand: hand ?? null, drawn: (c.where === "hands" ? 0 : 1) + (hand === "near" || hand === "far" ? 1 : 0) };
+      }),
     };
   }
 
@@ -2225,11 +2297,14 @@ export class World {
   }
 
   /** Stock binding as drawn (tests): trough fills, boards shown, units on the racks. */
-  stockInfo(): { troughs: { prop: string; buffers: string[] }[]; boards: { props: string[]; buffer: string | null }; racks: { props: string[]; buffer: string | null }; drawn: Record<string, number>; rackUnits: number } | null {
+  stockInfo(): { troughs: { prop: string; buffers: string[]; xz: [number, number] | null }[]; boards: { props: string[]; buffer: string | null }; racks: { props: string[]; buffer: string | null }; drawn: Record<string, number>; rackUnits: number } | null {
     const b = this.stockBind;
     if (!b) return null;
     return {
-      troughs: b.troughs.map((t) => ({ prop: t.prop, buffers: [...t.buffers] })), boards: { props: [...b.boards.props], buffer: b.boards.buffer }, racks: { props: [...b.racks.props], buffer: b.racks.buffer },
+      troughs: b.troughs.map((t) => {
+        const m = this.propMatrix[t.prop];
+        return { prop: t.prop, buffers: [...t.buffers], xz: m ? ([+m.elements[12].toFixed(3), +m.elements[14].toFixed(3)] as [number, number]) : null };
+      }), boards: { props: [...b.boards.props], buffer: b.boards.buffer }, racks: { props: [...b.racks.props], buffer: b.racks.buffer },
       drawn: Object.fromEntries(Object.entries(this.stockParts).map(([k, sp]) => [k, sp.drawn])),
       rackUnits: (this.rackSets?.[0].count ?? 0) + (this.rackSets?.[1].count ?? 0),
     };

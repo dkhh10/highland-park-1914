@@ -1,0 +1,169 @@
+{
+ "check": "warm_hidden",
+ "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+ "backend": "webgpu",
+ "repo": "/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a31d05257e66a9435",
+ "stageAtStart": "streaming",
+ "samples": 22,
+ "streamingSamples": 21,
+ "warmFramesWhileSampling": 224,
+ "tolerance": 6,
+ "failingSamples": 21,
+ "pass": false,
+ "rows": [
+  {
+   "i": 0,
+   "stage": "streaming",
+   "warmFramesSincePrev": 25,
+   "maxDiff": 92,
+   "pixelsOver": 6915
+  },
+  {
+   "i": 1,
+   "stage": "streaming",
+   "warmFramesSincePrev": 22,
+   "maxDiff": 92,
+   "pixelsOver": 252710
+  },
+  {
+   "i": 2,
+   "stage": "streaming",
+   "warmFramesSincePrev": 7,
+   "maxDiff": 92,
+   "pixelsOver": 252773
+  },
+  {
+   "i": 3,
+   "stage": "streaming",
+   "warmFramesSincePrev": 8,
+   "maxDiff": 92,
+   "pixelsOver": 254390
+  },
+  {
+   "i": 4,
+   "stage": "streaming",
+   "warmFramesSincePrev": 8,
+   "maxDiff": 92,
+   "pixelsOver": 254508
+  },
+  {
+   "i": 5,
+   "stage": "streaming",
+   "warmFramesSincePrev": 9,
+   "maxDiff": 92,
+   "pixelsOver": 254508
+  },
+  {
+   "i": 6,
+   "stage": "streaming",
+   "warmFramesSincePrev": 9,
+   "maxDiff": 92,
+   "pixelsOver": 6915
+  },
+  {
+   "i": 7,
+   "stage": "streaming",
+   "warmFramesSincePrev": 8,
+   "maxDiff": 92,
+   "pixelsOver": 16428
+  },
+  {
+   "i": 8,
+   "stage": "streaming",
+   "warmFramesSincePrev": 10,
+   "maxDiff": 92,
+   "pixelsOver": 17418
+  },
+  {
+   "i": 9,
+   "stage": "streaming",
+   "warmFramesSincePrev": 7,
+   "maxDiff": 92,
+   "pixelsOver": 17807
+  },
+  {
+   "i": 10,
+   "stage": "streaming",
+   "warmFramesSincePrev": 10,
+   "maxDiff": 92,
+   "pixelsOver": 255902
+  },
+  {
+   "i": 11,
+   "stage": "streaming",
+   "warmFramesSincePrev": 9,
+   "maxDiff": 92,
+   "pixelsOver": 29721
+  },
+  {
+   "i": 12,
+   "stage": "streaming",
+   "warmFramesSincePrev": 12,
+   "maxDiff": 92,
+   "pixelsOver": 29721
+  },
+  {
+   "i": 13,
+   "stage": "streaming",
+   "warmFramesSincePrev": 9,
+   "maxDiff": 92,
+   "pixelsOver": 29721
+  },
+  {
+   "i": 14,
+   "stage": "streaming",
+   "warmFramesSincePrev": 11,
+   "maxDiff": 92,
+   "pixelsOver": 37321
+  },
+  {
+   "i": 15,
+   "stage": "streaming",
+   "warmFramesSincePrev": 11,
+   "maxDiff": 92,
+   "pixelsOver": 37770
+  },
+  {
+   "i": 16,
+   "stage": "streaming",
+   "warmFramesSincePrev": 10,
+   "maxDiff": 92,
+   "pixelsOver": 18370
+  },
+  {
+   "i": 17,
+   "stage": "streaming",
+   "warmFramesSincePrev": 9,
+   "maxDiff": 92,
+   "pixelsOver": 18370
+  },
+  {
+   "i": 18,
+   "stage": "streaming",
+   "warmFramesSincePrev": 9,
+   "maxDiff": 92,
+   "pixelsOver": 18370
+  },
+  {
+   "i": 19,
+   "stage": "streaming",
+   "warmFramesSincePrev": 8,
+   "maxDiff": 92,
+   "pixelsOver": 18370
+  },
+  {
+   "i": 20,
+   "stage": "streaming",
+   "warmFramesSincePrev": 13,
+   "maxDiff": 92,
+   "pixelsOver": 21446
+  },
+  {
+   "i": 21,
+   "stage": "complete",
+   "warmFramesSincePrev": 2,
+   "maxDiff": 0,
+   "pixelsOver": 0
+  }
+ ]
+}
