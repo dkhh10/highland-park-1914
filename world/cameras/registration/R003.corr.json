@@ -1,0 +1,18 @@
+{
+ "camera": "R003",
+ "date": "2026-12-10",
+ "author": "historian camera pass 2 (Opus 5.5)",
+ "plate": {
+  "file": "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
+  "crop": [
+   141,
+   210,
+   684,
+   366
+  ],
+  "source": "S001 p.110 upper, scan leaf 133, Middle of Flywheel-Magneto Assembling Line; PD-ship"
+ },
+ "frame": "plant frame, feet: X east, Y north, Z up; pixels are plate-crop pixels (u right, v down)",
+ "observations": [],
+ "variants": {}
+}
