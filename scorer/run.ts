@@ -96,6 +96,8 @@ async function main(argv: string[]): Promise<void> {
   };
   console.log(`${round ? `Round ${String(ctx.round).padStart(2, "0")}` : "Scratch run (not a QA round)"} (commit ${git.commit.slice(0, 10)}${git.dirty ? ", dirty" : ""}, scope ${scope}, ${secs.toFixed(1)} s)\n`);
   console.log(summaryTable(checks, leak));
+  const phone = (checks[5].details as { phone?: { records: unknown[]; note: string } } | null)?.phone;
+  if (phone && phone.records.length) console.log(`\nCheck 6 phone: ${phone.records.length} record(s) in docs/qa/phone/; ${phone.note}.`);
   if (!write) console.log("\n(--no-write: nothing written)");
   else if (round) {
     const p = writeRound(ctx, md, json);

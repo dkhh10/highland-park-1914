@@ -13,6 +13,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p sim/tsconfig.json && tsc -p ui/tsconfig.json",
     "calibrate": "tsx scorer/calibrate.ts",
     "parity": "tsx scorer/parity.ts",
+    "phone:record": "tsx scorer/phone_record.ts",
+    "tour:hash": "tsx scorer/tour_hash.ts",
     "dev": "vite --config ui/vite.config.ts",
     "build:ui": "vite build --config ui/vite.config.ts",
     "check:ui": "tsx scorer/ui/check_ui.ts",

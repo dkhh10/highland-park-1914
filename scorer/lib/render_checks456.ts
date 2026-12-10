@@ -75,11 +75,32 @@ export function renderCheck5(c: CheckResult): string[] {
   return L;
 }
 
+/** The phone records check 6 read (v0.5), always with the owner-reported note. */
+export function renderPhone(p: Any): string[] {
+  if (!p) return [];
+  const L: string[] = [`Phone records (docs/qa/phone/, entered with \`npm run phone:record\`): **${esc(p.note)}.**`, ""];
+  if (!(p.records ?? []).length) return [...L, "No phone record.", ""];
+  L.push("| Record | Valid | Build | Counted | Device | Tier / backend | Viewport | Median fps | 1 % low fps | Frames | Tour | Load complete s | Qualifies for 'loads' | Entered by, at |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+  for (const e of p.records as Any[]) {
+    const r = e.record;
+    if (!r) {
+      L.push(`| ${e.file} | NO: ${esc(e.problems.join("; "))} | | no | | | | | | | | | | |`);
+      continue;
+    }
+    L.push(`| ${e.file} | yes | ${r.commit.slice(0, 10)}${r.code.dirtyBuild ? " (modified tree)" : ""}: ${esc(e.relation?.status)} | ${e.counted ? "yes" : "no"} | ${esc(r.browser)}; ${esc(r.device.screen ?? "?")} | ${r.tier} / ${r.backend} | ${r.viewport} | ${r.medianFps} | ${r.low1Fps} | ${r.frames} | ${r.code.durationS} of ${r.code.requestedS} s | ${r.code.completeS ?? "-"} | ${e.qualifies.loads ? "yes" : `no: ${esc(e.qualifies.why)}`} | ${esc(r.enteredBy)}, ${esc(r.enteredAt)} |`);
+  }
+  L.push("");
+  for (const e of (p.records as Any[]).filter((x) => x.relation)) L.push(`- ${e.file}: ${esc(e.relation.detail)}`);
+  L.push("");
+  return L;
+}
+
 export function renderCheck6(c: CheckResult): string[] {
   const L: string[] = [`## Check 6: ${c.name}`, "", c.reason ?? `score ${f2(c.score)}`, ""];
   const d = c.details as Any;
   if (!d || !d.budgets) {
     if (d?.stderrTail) L.push("```", String(d.stderrTail).trim().slice(-1200), "```", "");
+    L.push(...renderPhone(d?.phone));
     return L;
   }
   L.push(`Measured in this invocation (${(d.attempts as Any[]).map((a) => `run \`${a.runId}\`${a.busy ? `, ${a.busy.busy ? "BUSY" : "idle"}: ${a.busy.detail}` : ""}`).join("; ")})${d.waitedForIdle ? `; ${d.waitedForIdle}` : ""}. ${esc(d.browser)}; machine ${esc(d.machine?.cpu)} (${d.machine?.cores} cores); viewport ${d.viewport}; bundle ${d.bundleBytes} bytes.`, "");
@@ -87,6 +108,7 @@ export function renderCheck6(c: CheckResult): string[] {
   L.push("| Budget | Met | Measured | Detail |", "|---|---|---|---|");
   for (const b of d.budgets as Any[]) L.push(`| ${esc(b.what)} | ${b.met ? "yes" : b.measured ? "NO" : "not measured"} | ${esc(b.value)} | ${esc(b.detail)} |`);
   L.push("");
+  L.push(...renderPhone(d.phone));
   L.push("| Run | Speed | Frames | Median fps | 1 % low fps (mean slowest 1 %) | 99th pct fps | Max frame ms | Draw calls | Triangles (camera pass) |", "|---|---|---|---|---|---|---|---|---|");
   for (const r of d.runs as Any[]) L.push(`| ${r.backend} ${r.tier} | ${r.speed}x | ${r.rawFrames} | ${f2(r.scorer?.medianFps)} | ${f2(r.scorer?.low1Fps)} | ${f2(r.scorer?.p99Fps)} | ${f2(r.maxMs)} | ${r.drawCallsInfoMax} | ${r.trianglesCameraPassMax} |`);
   L.push("");
