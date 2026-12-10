@@ -168,6 +168,15 @@ export const pendingTextures = { n: 0 };
 
 export { swapTextureImage } from "./textureSwap";
 
+/**
+ * A tiling linear-data texture of assets/tex (`<id>.<kind>.webp`: normal, orm), mipmapped and
+ * repeating, or null when it is not shipped (detail textures of the crowd, world/src/garmentDetail.ts).
+ */
+export function loadTilingTexture(id: string, kind: string, onError: (m: string) => void, anisotropy = 4): THREE.Texture | null {
+  const u = urlOf(`assets/tex/${id}.${kind}.webp`);
+  return u ? loadBitmapTexture(u, { srgb: kind === "albedo", flip: false, mipmaps: true, repeat: true, anisotropy }, onError) : null;
+}
+
 function loadBitmapTexture(url: string, o: BitmapOpts, onError: (m: string) => void, into?: THREE.Texture, onLoad?: () => void): THREE.Texture {
   const t = into ?? new THREE.Texture();
   t.flipY = false; // orientation is fixed at decode time (imageOrientation), the same on both backends

@@ -32,6 +32,7 @@ import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./ass
 import { clothingAlbedoMax } from "./lit/litConstants";
 import { prof } from "./perf";
 import { unpackBones } from "./bonesPack";
+import { garmentDetailNodes } from "./garmentDetail";
 
 /** Linear albedo ceiling for clothing and every look colour (litConstants.ts clothingAlbedoMax). */
 const ALBEDO_MAX = clothingAlbedoMax();
@@ -322,10 +323,20 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.roughness = 0.85;
     this.metalness = 0;
     const { colour, shown } = lookNodes(look, this.row, false);
-    this.colorNode = colour;
+    // Weave detail on the garments (world/src/garmentDetail.ts); plain colour when not shipped.
+    const det = NearCrowdMaterial.detailOn
+      ? garmentDetailNodes(L.int(L.uv().x.mul(N_REGIONS).floor()), L.int(L.uv(1).y.add(0.5)), this.roughness, VARIANTS.pieces, CLIPS.regions, (m) => console.warn(m))
+      : null;
+    this.colorNode = det ? colour.mul(det.colourMul) : colour;
+    if (det) {
+      this.roughnessNode = det.roughness;
+      this.normalNode = det.normal;
+    }
     this.aoNode = bakedAO();
     this.shown = shown;
   }
+  /** Garment weave detail on (diagnosis: ?diag=perf&cloth=0 turns it off). */
+  static detailOn = true;
   override setupPosition(builder: Builder) {
     const p = super.setupPosition(builder);
     hidePieces(this.shown);
