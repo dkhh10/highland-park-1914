@@ -8,7 +8,9 @@ part and prop assets loaded from assets/ (their files and generators are not tou
 the scene from world/lighting/shop_se.json, and then:
 
   --bake     floor mask, lightmaps (floor planar atlas, per-instance atlas with lightmapST,
-             shell atlas), AO, irradiance probes  -> assets/light/
+             shell atlas, pass 3: background-layer atlas 'bg' with lightmapST per placement of
+             world/layout/background_se.json), AO, irradiance probes  -> assets/light/
+             (then world/blender/light_finalize.py for bake id, hashes and low-res atlases)
   --render   the five matched cameras, path traced with haze and the per-photo flash,
              in colour and in the 1914-photo mode (world/src/photo1914.params.json, applied
              here in numpy) -> renders/dev/light/
@@ -77,6 +79,9 @@ def run_build_env():
     sys.argv = [saved[0], "--", "--no-render"]
     try:
         G = runpy.run_path(os.path.join(ROOT, "world/blender/build_env.py"), run_name="build_env")
+        # build_env.py guards main() behind __name__ == "__main__" (background-layer block), so
+        # the build is called explicitly; with --no-render it builds the assets and returns
+        G["main"]()
     finally:
         sys.argv = saved
     for o in bpy.data.objects:
@@ -176,6 +181,62 @@ def link_instances(inst, coll):
             coll.objects.link(o)
             n += 1
     log(f"linked {n} non-baked instances")
+
+
+def place_background(dress):
+    """Background layer (D014, world/layout/background_se.json): every placement as its own mesh
+    copy in the dressing collection of its state tag, so AB placements are occluders and
+    reflectors in the static bake and A/B placements enter the per-state line AO and the renders
+    like the state-tagged dressing. Placements of assets that carry a lightmap UV2 (manifest
+    lightmapUV2) get a rect in the background atlas ('bg'); the others (shared props without
+    UV2) are occluders only and stay probe-lit. The placement-only men are not static: not baked."""
+    sys.path.insert(0, os.path.join(ROOT, "world/blender"))
+    import render_line as RL
+    layer = json.load(open(os.path.join(ROOT, "world/layout/background_se.json")))
+    man = {a["id"]: a for a in json.load(open(os.path.join(ROOT, "assets/manifest.json")))["assets"]}
+    W, H = int(BS["atlases"]["bg"]["px"][0] * BAKE_SCALE), int(BS["atlases"]["bg"]["px"][1] * BAKE_SCALE)
+    placed = []
+    for p in layer["placements"]:
+        tag = p["state"]
+        if tag not in dress:
+            c = bpy.data.collections.new(f"dress_{tag}")
+            bpy.context.scene.collection.children.link(c)
+            c.hide_render = True
+            dress[tag] = c
+        before = set(bpy.data.objects)
+        RL.place(p["asset"], Vector((p["at"]["X"], p["at"]["Y"], p["at"]["Z"])) * FT, p["rotZ"])
+        objs = []
+        for o in bpy.data.objects:
+            if o not in before and not o.hide_render:
+                o.data = o.data.copy()              # own mesh: the atlas UV is per placement
+                for c in list(o.users_collection):
+                    c.objects.unlink(o)
+                dress[tag].objects.link(o)
+                o.name = f"bg.{p['id']}"
+                objs.append(o)
+        uv2 = (man.get(p["asset"]) or {}).get("lightmapUV2")
+        if uv2 and all(len(o.data.uv_layers) > 1 for o in objs):
+            placed.append((p, objs, max(4, int(uv2["atlasPx"] * BS["atlases"]["bg"].get("texelScale", 1.0) * BAKE_SCALE))))
+    sizes = {p["id"]: [s] for p, _, s in placed}
+    rects = pack_atlas(sizes, W, H, BS["atlases"]["bg"]["padding_px"])
+    st, targets = {}, []
+    for p, objs, _ in placed:
+        x, y, s = rects[p["id"]][0]
+        su, sv, ou, ov = s / W, s / H, x / W, y / H
+        for o in objs:
+            me = o.data
+            src = me.uv_layers[1]
+            uv = np.empty(len(me.loops) * 2, np.float32)
+            src.data.foreach_get("uv", uv)
+            uv = uv.reshape(-1, 2) * (su, sv) + (ou, ov)
+            la = me.uv_layers.new(name="LMAtlas")
+            la.data.foreach_set("uv", uv.ravel())
+            me.uv_layers.active = la
+            targets.append(o)
+        st[p["id"]] = {"asset": p["asset"], "state": p["state"], "lightmapST": [round(su, 7), round(sv, 7), round(ou, 7), round(1 - sv - ov, 7)]}
+    log(f"background: {len(layer['placements'])} placements, {len(placed)} with a bg-atlas rect, {len(targets)} bake objects")
+    return {"targets": targets, "placements": st, "px": (W, H),
+            "assets": sorted({p["asset"] for p, _, _ in placed}), "files": {a: man[a]["file"] for a in {p["asset"] for p, _, _ in placed}}}
 
 
 def split_shell(coll):
@@ -374,7 +435,7 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         edge = nb.smooth(ew["edgeFrom"], ew["edgeTo"], dv.outputs["Value"])
         metal = s["recipe"] in ("metal", "castIron")
         lit_ = ew["lighten"]["metal" if metal else "other"]
-        target = (0.5, 0.5, 0.48) if metal else (0.62, 0.58, 0.52)
+        target = tuple(ew["target"]["metal" if metal else "other"])
         col = nb.mixrgb("MIX", nb.math("MULTIPLY", edge, lit_), col, target)
         rough = nb.math("MULTIPLY_ADD", edge, ew["edgeRoughnessAdd"], rough)
         cav = nb.n("ShaderNodeAmbientOcclusion", samples=4, only_local=True)
@@ -709,6 +770,11 @@ def floor_mask(inst):
                 lane = np.exp(-((d - 3.0) / 1.1) ** 2) * inside
                 wear = np.maximum(wear, np.where(side == ws, 0.95, 0.45) * lane)
         splat(oil, [(pr["at"]["X"], pr["at"]["Y"]) for pr in lay["props"]], 2.0, 0.35)
+    # background layer (D014): oil under the machine tools and benches that stand there in both
+    # states (lathes and millers drip cutting oil; benches collect it where the men stand)
+    bgl = json.load(open(os.path.join(ROOT, "world/layout/background_se.json")))
+    splat(oil, [(p["at"]["X"], p["at"]["Y"]) for p in bgl["placements"] if p["state"] == "AB" and p["asset"].startswith("mach.")], 3.0, 0.8)
+    splat(oil, [(p["at"]["X"], p["at"]["Y"]) for p in bgl["placements"] if p["state"] == "AB" and "bench" in p["asset"]], 3.5, 0.45)
     for dpt in PLANT["departments"]:
         if "aisle" in dpt["id"]:
             fx, fy = dpt["footprint"]["X"], dpt["footprint"]["Y"]
@@ -973,7 +1039,7 @@ def key_light(probes):
     nx, ny, nz = probes["dims"]
     dom = np.array(probes["dominantLobe"]["data"]).reshape(-1, 6)
     acc, w, cols = np.zeros(3), 0.0, []
-    k = probes["Z_ft"].index(4.0)
+    k = int(np.argmin([abs(z - 4.0) for z in probes["Z_ft"]]))     # the level nearest chest height
     for j in range(ny):
         for i in range(nx):
             X = probes["origin_ft"]["X"] + i * probes["step_ft"]
@@ -1070,7 +1136,7 @@ def bake_line_ao(lines, dress):
             "states": out}
 
 
-def bake_all(scene_objs, st_gltf, inst_px, inst):
+def bake_all(scene_objs, st_gltf, inst_px, inst, bg=None, dress=None):
     os.makedirs(OUT_LIGHT, exist_ok=True)
     setup_cycles(BS["samples"]["instances"])
     meta = {"schema": "lightmap/0.1", "bake": LIGHT["bakes"][0], "generator": "world/blender/light_pass.py --bake",
@@ -1101,6 +1167,27 @@ def bake_all(scene_objs, st_gltf, inst_px, inst):
         if name == "inst":
             a["uv"] = "per instance: uvAtlas = TEXCOORD_1 * lightmapST.xy + lightmapST.zw (glTF UV convention, flipY = false)"
         meta["atlases"][name] = a
+    if bg and bg["targets"]:
+        # background atlas (D014 layer): its state-tagged placements are visible while their own
+        # rects bake (the floor and instance atlases above saw the AB placements only)
+        tags = sorted({v["state"] for v in bg["placements"].values()} - {"AB"})
+        assert len(tags) <= 1, f"background placements of more than one state tag: {tags}"
+        for tg in tags:
+            dress[tg].hide_render = False
+        t = time.time()
+        W, H = bg["px"]
+        res = bake_group("bg", bg["targets"], W, H, BS["samples"]["bg"])
+        rng_, stats = encode_lightmap("bg", res)
+        for tg in tags:
+            dress[tg].hide_render = True
+        meta["timings_s"]["bg"] = round(time.time() - t, 1)
+        meta["atlases"]["bg"] = {"file": "assets/light/shop_se.bg.lm.webp", "px": [W, H], "range": round(rng_, 6), "stats": stats,
+                                 "uv": "per placement: uvAtlas = TEXCOORD_1 * lightmapST.xy + lightmapST.zw (glTF UV convention, flipY = false)"}
+        meta["background"] = {
+            "atlas": "bg", "layer": "world/layout/background_se.json",
+            "placements": bg["placements"],
+            "bakedWith": f"AB placements in every atlas and the probes (occluders and reflectors); {', '.join(tags) or 'no'}-tagged placements visible only while the bg atlas baked and in the per-state line AO",
+            "use": "runtime (change request to the frontend): bind TEXCOORD_1 of each background placement whose id is listed here to the bg atlas with its lightmapST, decoded like the other atlases; placements not listed (no UV2) and the men take the probes. Verify assets[id].sha256 against the loaded .glb as for the env bake."}
     meta["instances"] = {k: {"atlas": "inst", "count": len(v), "lightmapST": v} for k, v in st_gltf.items()}
     meta["instanceOrder"] = "index i = i-th entry of expandEnvInstances(plant).assets[assetId] (world/src/instances.ts); counts are checked at load"
     # probes
@@ -1355,6 +1442,7 @@ def main():
     # dressing of the environment builder (pass 2): one collection per state tag (AB, A, B)
     lod_meshes = {(o.name[:-5], 0): o for o in bpy.data.objects if o.name.endswith("_lod0")}
     dress = G["place_dressing"](lod_meshes)
+    bg = place_background(dress)
     mask = floor_mask(inst)
     lines = {"A": G["place_line"]("A"), "B": G["place_line"]("B")}
     lines["A"].hide_render = True
@@ -1378,12 +1466,19 @@ def main():
     if DO_BAKE:
         USE_AO_NODE[0] = False
         bind_materials()
+        # memory (pass 3: the half-scale trial peaked at 13 GB with every slot texture at full
+        # size on the GPU): the bake needs the surrounding albedo only for the bounce, so the
+        # slot textures are limited to 512 px while baking (BAKE_TEXTURE_LIMIT)
+        sc_ = bpy.context.scene
+        sc_.render.use_simplify = True
+        sc_.cycles.texture_limit_render = BS.get("bakeTextureLimit", "512")
         for tag, c in dress.items():
             c.hide_render = tag != "AB"     # state-tagged dressing is not static
-        meta = bake_all(scene_objs, st_gltf, inst_px, inst)
+        meta = bake_all(scene_objs, st_gltf, inst_px, inst, bg=bg, dress=dress)
         meta["lineAO"] = bake_line_ao(lines, dress)
         json.dump(meta, open(os.path.join(OUT_LIGHT, "shop_se.lightmap.json"), "w"), separators=(",", ":"))
         USE_AO_NODE[0] = True
+        sc_.render.use_simplify = False
         bind_materials()
     elif DO_LINEAO:
         meta = json.load(open(os.path.join(OUT_LIGHT, "shop_se.lightmap.json")))
