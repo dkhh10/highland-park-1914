@@ -556,9 +556,12 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             # a half step in with the left foot and the knees given, as R001's men do over the low line
             st = keys(t, [(0, 0), (0.4, 0), (1.0, 1), (2.0, 1), (2.7, 0), (6, 0)])
             lift = 0.04 * math.sin(math.pi * min(1, max(0, (t - 0.4) / 0.6))) + 0.04 * math.sin(math.pi * min(1, max(0, (t - 2.0) / 0.7)))
-            ft = feet(offL=(0.03 * st, -0.17 * st), liftL=max(0.0, lift))
+            # a man of the set-back stagger variant (D015, back > 0) steps that much further in, so
+            # the reach to the trough is the same for every man (b2/v1 missed it by 4.4 cm, pass 7)
+            bk = max(0.0, cr.variant_of(sk)["back"])
+            ft = feet(offL=(0.03 * st, (-0.17 - bk) * st), liftL=max(0.0, lift))
             crouch = 0.07 * st
-            pel = (0.0, -0.08 * st, 0.0)
+            pel = (0.0, (-0.08 - 0.8 * bk) * st, 0.0)
             # the trough is 0.8 m out beyond the line (layout): turn the right shoulder into the reach
             # (pelvis and trunk turned towards his left) instead of folding deeper at the hips
             tw = keys(t, [(0, 0), (0.8, 0), (1.35, 24), (1.95, 24), (2.6, 0), (6, 0)])
@@ -731,7 +734,15 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                 M = place_on(sockets, "tip", at, Rz(phi + 90))
                 head = pt(M, sockets["grip_head"])
                 crank = pt(M, sockets["grip_crank"])
-                hands = {"L": {"p": head, "y": (0.1, -1, -0.4), "palm": (0, 0, -1), "grip": "power"},
+                lh = {"p": head, "y": (0.1, -1, -0.4), "palm": (0, 0, -1), "grip": "power"}
+                if head.z > sk.bones["upperarm_L"][0].z - 0.10:
+                    # 2026-12-10 (QA round 06, R003: "hand at the face, elbow up"): at the 35 in line
+                    # the brace head stands at about shoulder height; he grasps the knob from his left
+                    # with the palm turned in and the forearm rising from below, elbow down, instead of
+                    # pressing on it from above with the elbow lifted
+                    lh = {"p": head, "y": (-0.25, -0.35, 0.9), "palm": (-1, 0.1, 0.1), "grip": "power",
+                          "pole": (0.6, 0.2, -1.0)}
+                hands = {"L": lh,
                          "R": {"p": crank, "y": tup(V(0.25, -1, 0) - (crank - at).normalized() * 0.3), "z": (0, 0, 1),
                                "grip": "power", "pole": (-0.9, 0.5, -0.3)}}
             else:
@@ -743,7 +754,13 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                 loc = shaft + (Matrix.Rotation(math.radians(phi), 3, "Y") @ (gc - shaft))
                 crank = pt(M, loc)
                 head = pt(M, sockets["grip_head"])
-                hands = {"L": {"p": head, "y": (-1, -0.2, -0.5), "palm": (0, 0, -1), "grip": "power"},
+                lh = {"p": head, "y": (-1, -0.2, -0.5), "palm": (0, 0, -1), "grip": "power"}
+                if head.z > sk.bones["upperarm_L"][0].z - 0.10:
+                    # T-handle at about shoulder height (35 in line): hand round the bar, palm turned
+                    # back and down, elbow kept down at his side (pass 7, as the brace above)
+                    lh = {"p": head, "y": (-1, -0.1, -0.15), "palm": (0, 0.55, -0.8), "grip": "power",
+                          "pole": (0.6, 0.3, -1.0)}
+                hands = {"L": lh,
                          "R": {"p": crank, "y": (0.6, -0.8, -0.2), "palm": (0.2, 0, -1), "grip": "power",
                                "pole": (-0.9, 0.6, -0.3)}}
             contacts = {"L": C("tool head grip", head), "R": C("tool crank grip", crank)}

@@ -18,14 +18,21 @@ SKIN = [  # estimate: range for a largely European-born workforce; darkest tones
     # 2026-12-10: redder and darker (frontend measurement: under the photo1914 orthochromatic
     # weights 0.06 R + 0.42 G + 0.52 B the lightest skin printed at 0.41, as grey as the light
     # shirts; orthochromatic plates darken skin). Now 0.33 at most, shirts 0.50 to 0.54.
-    ("#dea688", 3), ("#d29a7c", 4), ("#c48a6c", 4), ("#ae7556", 3), ("#8a5639", 1.2), ("#5e3a26", 0.6)]
+    # 2026-12-10 crowd pass 7: the same print greys (0.30-0.33 under the orthochromatic weights) with
+    # less chroma: the renders read salmon and orange beside the photographs' weathered faces
+    ("#d2a58c", 3), ("#c99a80", 4), ("#bb8c72", 4), ("#a57a60", 3), ("#86603f", 1.2), ("#5e4130", 0.6)]
 HAIR = [("#1b1512", 4), ("#2d211a", 4), ("#46321f", 3), ("#6a4e34", 1.5), ("#8b857c", 1.2)]
 # Albedo: no cloth above about 0.5 linear luminance (the runtime clamps at the library whitewash,
 # about 0.57; QA round 05: "white shirts blow out to pure white"); worn and washed cotton of a
 # machine shop, not new linen. Grime on top comes per vertex (COLOR_0.a, char_mh_build._wear).
 # 2026-12-10: brighter and slightly blue-grey, 0.50 to 0.54 under the orthochromatic weights (the
 # photo1914 clamp ceiling is 0.552), so a shirt no longer prints as grey as skin
-SHIRT_LIGHT = [("#bcc0c4", 4), ("#b8bcc2", 3), ("#b4b9be", 2), ("#c2c3bf", 2)]   # white, off-white, chambray, unbleached
+# 2026-12-10 crowd pass 7 (QA round 06: "shirts uniform and bright"; the plates show light shirts
+# as light to mid greys, rarely near white, and darker work shirts among them): washed white,
+# grey-white, faded chambray, dingy cream, grey work shirt, blue-grey chambray, dark grey flannel.
+# The per-vertex soiling (char_mh_build._wear) darkens cuffs, collar and front on top.
+SHIRT_LIGHT = [("#b6b7b2", 3), ("#aeb1b3", 3), ("#a3a8ae", 2), ("#b2ada0", 2), ("#9a9fa6", 1.5),
+               ("#8c939c", 1.0), ("#6e747b", 0.8)]
 # pinstripe on a light ground, blue-grey: 0.36 to 0.41 under the orthochromatic weights (was
 # #6f757c at 0.17, the grey of skin: a man in it read as bare-chested in the 2026-12-10 runtime
 # render R003 B)
@@ -34,12 +41,12 @@ TROUSERS = [("#2e2c29", 4), ("#3b3631", 3), ("#2a2e35", 2), ("#45403a", 1)]
 DENIM = [("#2b3441", 3), ("#38404c", 2), ("#252a30", 1)]
 JACKET = [("#33302b", 3), ("#3e3a33", 2), ("#2a2a2c", 2), ("#4a4338", 1)]
 WAISTCOAT = [("#26241f", 3), ("#34302a", 2), ("#2b2a2e", 1)]
-APRON = [("#c0baac", 4), ("#b6ae9b", 3), ("#a49c89", 2), ("#8d8573", 1)]          # bleached, canvas, worn, dirty (R001/R003: mostly white)
+APRON = [("#bab4a6", 4), ("#b0a895", 3), ("#a0987f", 2), ("#8a826f", 1.5)]          # bleached, canvas, worn, dirty (R001/R003: mostly white)
 CAP = [("#3a3631", 3), ("#2b2926", 3), ("#4b4338", 2), ("#5a564e", 1.5)]
 KNIT = [("#2e2b28", 2), ("#45403a", 1)]
 BOWLER = [("#1c1b1a", 1)]
 BOOTS = "#1f1813"
-EYES = "#857869"   # sclera in the shade of the brow (the iris is the hair colour, char_mh_build)
+EYES = "#a3988a"   # sclera in the shade of the brow (the iris is the hair colour, char_mh_build); pass 7 (2026-12-10): was #857869, the eye read as a black band at 3-5 m
 
 OUTFITS = [
     # id, weight, pieces (each garment its own mesh, char_garments.py, 2026-12-10), region colour
