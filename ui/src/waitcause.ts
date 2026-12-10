@@ -88,7 +88,13 @@ export function waitReason(x: WaitInput): WaitReason | null {
       }
       if (next) {
         const inZone = order.find((s) => s.zone && next!.d >= s.zone.startM - 1e-6 && next!.d < s.zone.endM - 1e-6);
-        const where = inZone ? `in ${stationName(inZone)}'s zone` : "at the head of the line, before the first man";
+        // Zones need not tile the chain: a unit outside every zone is either before the first man or in a gap between two zones.
+        const firstStart = Math.min(...order.filter((s) => s.zone).map((s) => s.zone!.startM));
+        const where = inZone
+          ? `in ${stationName(inZone)}'s zone`
+          : next.d < firstStart - 1e-6
+            ? "at the head of the line, before the first man"
+            : "on the chain between two men's zones";
         const gap = z0 - next.d;
         cause = `Waiting for the next ${word} on the chain: unit ${next.id} is ${where}, ${gap.toFixed(2)} m before his zone${tv && tv.running === false ? "; the chain is stopped" : ""}.`;
       } else cause = `No ${word} on the chain before his zone: the next one has not entered the line yet.`;
