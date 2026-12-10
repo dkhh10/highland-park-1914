@@ -217,17 +217,17 @@
     },
     {
       "id": "magneto.A.flywheel.rim_thickness",
-      "value": 1.75,
+      "value": 1.06,
       "unit": "in",
-      "kind": "estimate",
-      "source": "S107",
-      "locator": "NARA 1633486, bare flywheel at lower left, full-res px (890-1810, 1820-2150)",
-      "quote": "",
+      "kind": "sourced",
+      "source": "S311",
+      "locator": "Ford drawing 'Flywheel', part T-701-C, record print, latest change 20 Jan 1927, Section-AB, dimension at the top of the rim (read on the zoom tiles of thf400157)",
+      "quote": "1.160 / 1.175 ROUGH; 1.057 / 1.067 FINISH",
       "ocr_verified": false,
       "confidence": "low",
       "applies_from": null,
       "applies_to": null,
-      "notes": "Rim side height about 100 px vs OD 920 px on the bare flywheel, corrected for a view elevation of about 21 deg (ellipse minor/major 0.36): 16 x 0.109 / 0.93 = 1.9 in; rounded down for halftone blur. Range 1.4-2.0 in. For 3D only."
+      "notes": "2026-12-10 (docs/research/flywheel_diameter_followups.md b): axial width of the rim face to face, finished 1.057-1.067 in (value 1.06). The outermost lip (13.435 to 14.63 in dia.) is '.685 / .690' wide and carries the 16 holes on '7 R.'; beside it a 0.37 in step at '13.435 / 13.437 DIA. FINISH' is the starter ring-gear seat (post-1919). Use for 1913 is inferred, hence confidence low: the 1913 weight 'finished, 35 pounds' (S001 p.277, leaf 300) against 'weight after machining 36 lbs. approx.' (S311) leaves no room for a 1.75 in rim of the same diameters (about +9.6 lb of cast iron at 0.26 lb/cu in, estimate). Range 0.69-1.2 in (outer lip alone up to the rough width). Conflict: the R001 photo ratio below (rim side about 0.117 x OD, 1.71 in at 14.63 in) is 60 % above the drawing; not used. For 3D; magneto.B.stock.finished.rack_capacity's stacking note uses the rim (flagged, not changed). Superseded estimate: Rim side height about 100 px vs OD 920 px on the bare flywheel, corrected for a view elevation of about 21 deg (ellipse minor/major 0.36): 16 x 0.109 / 0.93 = 1.9 in; rounded down for halftone blur. Range 1.4-2.0 in. For 3D only."
     },
     {
       "id": "magneto.A.magnet.count",
