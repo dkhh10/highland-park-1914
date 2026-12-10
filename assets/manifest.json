@@ -16,35 +16,35 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see assets/char/src/makehuman/LICENSE_NOTE.txt); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b1",
       "file": "assets/char/char.worker.b1.glb",
       "class": "char",
       "bbox_m": {
         "min": [
-          -0.553,
-          -0.0006,
-          -0.1529
+          -0.5532,
+          -0.0004,
+          -0.1363
         ],
         "max": [
-          0.5531,
+          0.5532,
           1.7695,
-          0.3492
+          0.3491
         ]
       },
       "triangles": [
-        11658,
-        3964,
-        1436
+        13573,
+        4808,
+        1437
       ],
       "trianglesVisibleMax": [
-        9476,
-        3026,
-        904
+        8211,
+        2692,
+        722
       ],
-      "bytes": 3118744,
-      "bytesRaw": 8511476,
+      "bytes": 2016976,
+      "bytesRaw": 8678724,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -144,35 +144,35 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see assets/char/src/makehuman/LICENSE_NOTE.txt); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b1.far",
       "file": "assets/char/char.worker.b1.far.glb",
       "class": "char",
       "bbox_m": {
         "min": [
-          -0.5522,
-          -0.0007,
-          -0.1618
+          -0.5516,
+          -0.0008,
+          -0.1245
         ],
         "max": [
-          0.5496,
+          0.5516,
           1.7728,
-          0.3474
+          0.3473
         ]
       },
       "triangles": [
-        1436,
-        1436,
-        1436
+        1437,
+        1437,
+        1437
       ],
       "trianglesVisibleMax": [
-        904,
-        904,
-        904
+        722,
+        722,
+        722
       ],
-      "bytes": 28588,
-      "bytesRaw": 56860,
+      "bytes": 23912,
+      "bytesRaw": 56868,
       "vatFiles": [
         "assets/char/vat/char.worker.b1.idle.vat.bin",
         "assets/char/vat/char.worker.b1.walk.vat.bin",
@@ -207,35 +207,35 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see assets/char/src/makehuman/LICENSE_NOTE.txt); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b2",
       "file": "assets/char/char.worker.b2.glb",
       "class": "char",
       "bbox_m": {
         "min": [
-          -0.5741,
-          -0.0007,
-          -0.1357
+          -0.5745,
+          -0.0004,
+          -0.1203
         ],
         "max": [
-          0.5743,
+          0.5745,
           1.8747,
-          0.3775
+          0.3779
         ]
       },
       "triangles": [
-        11633,
-        3957,
-        1431
+        13521,
+        4798,
+        1440
       ],
       "trianglesVisibleMax": [
-        9451,
-        3019,
-        899
+        8154,
+        2665,
+        720
       ],
-      "bytes": 3097632,
-      "bytesRaw": 8506828,
+      "bytes": 2013092,
+      "bytesRaw": 8674452,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -335,35 +335,35 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see assets/char/src/makehuman/LICENSE_NOTE.txt); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b2.far",
       "file": "assets/char/char.worker.b2.far.glb",
       "class": "char",
       "bbox_m": {
         "min": [
-          -0.5711,
-          -0.0008,
-          -0.1455
+          -0.572,
+          0.0004,
+          -0.132
         ],
         "max": [
-          0.5713,
+          0.572,
           1.8783,
-          0.3779
+          0.3737
         ]
       },
       "triangles": [
-        1431,
-        1431,
-        1431
+        1440,
+        1440,
+        1440
       ],
       "trianglesVisibleMax": [
-        899,
-        899,
-        899
+        720,
+        720,
+        720
       ],
-      "bytes": 27932,
-      "bytesRaw": 55688,
+      "bytes": 23720,
+      "bytesRaw": 56488,
       "vatFiles": [
         "assets/char/vat/char.worker.b2.idle.vat.bin",
         "assets/char/vat/char.worker.b2.walk.vat.bin",
@@ -379,7 +379,7 @@
         "assets/char/vat/char.worker.b2.push.slide.vat.bin",
         "assets/char/vat/char.worker.b2.work.generic.vat.bin"
       ],
-      "vatBytes": 53617616,
+      "vatBytes": 54505152,
       "boneTexture": "assets/char/vat/char.worker.b2.bones.bin",
       "boneTextureBytes": 3445728,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
@@ -398,35 +398,35 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see assets/char/src/makehuman/LICENSE_NOTE.txt); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b3",
       "file": "assets/char/char.worker.b3.glb",
       "class": "char",
       "bbox_m": {
         "min": [
-          -0.5353,
-          -0.0004,
-          -0.1388
+          -0.5349,
+          -0.0005,
+          -0.1275
         ],
         "max": [
-          0.5353,
+          0.5349,
           1.6861,
           0.3329
         ]
       },
       "triangles": [
-        11663,
-        3974,
-        1435
+        13576,
+        4813,
+        1441
       ],
       "trianglesVisibleMax": [
-        9481,
-        3036,
-        903
+        8193,
+        2698,
+        725
       ],
-      "bytes": 3137128,
-      "bytesRaw": 8513432,
+      "bytes": 2026868,
+      "bytesRaw": 8679832,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -526,35 +526,35 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see assets/char/src/makehuman/LICENSE_NOTE.txt); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b3.far",
       "file": "assets/char/char.worker.b3.far.glb",
       "class": "char",
       "bbox_m": {
         "min": [
-          -0.5349,
-          -0.0012,
-          -0.147
+          -0.5328,
+          0.0002,
+          -0.1229
         ],
         "max": [
-          0.5325,
+          0.5328,
           1.6892,
-          0.3319
+          0.3334
         ]
       },
       "triangles": [
-        1435,
-        1435,
-        1435
+        1441,
+        1441,
+        1441
       ],
       "trianglesVisibleMax": [
-        903,
-        903,
-        903
+        725,
+        725,
+        725
       ],
-      "bytes": 28344,
-      "bytesRaw": 56460,
+      "bytes": 24088,
+      "bytesRaw": 56888,
       "vatFiles": [
         "assets/char/vat/char.worker.b3.idle.vat.bin",
         "assets/char/vat/char.worker.b3.walk.vat.bin",
@@ -570,7 +570,7 @@
         "assets/char/vat/char.worker.b3.push.slide.vat.bin",
         "assets/char/vat/char.worker.b3.work.generic.vat.bin"
       ],
-      "vatBytes": 54505152,
+      "vatBytes": 54975024,
       "boneTexture": "assets/char/vat/char.worker.b3.bones.bin",
       "boneTextureBytes": 3445728,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
@@ -589,35 +589,35 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see assets/char/src/makehuman/LICENSE_NOTE.txt); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b4",
       "file": "assets/char/char.worker.b4.glb",
       "class": "char",
       "bbox_m": {
         "min": [
-          -0.5387,
-          -0.0004,
-          -0.1466
+          -0.539,
+          -0.0006,
+          -0.1262
         ],
         "max": [
-          0.5387,
+          0.539,
           1.799,
-          0.343
+          0.3434
         ]
       },
       "triangles": [
-        11659,
-        3969,
-        1442
+        13561,
+        4807,
+        1444
       ],
       "trianglesVisibleMax": [
-        9477,
-        3031,
-        910
+        8236,
+        2713,
+        722
       ],
-      "bytes": 3121712,
-      "bytesRaw": 8516304,
+      "bytes": 2010568,
+      "bytesRaw": 8681968,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -717,35 +717,35 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see assets/char/src/makehuman/LICENSE_NOTE.txt); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b4.far",
       "file": "assets/char/char.worker.b4.far.glb",
       "class": "char",
       "bbox_m": {
         "min": [
-          -0.5354,
-          -0.0005,
-          -0.1587
+          -0.5341,
+          0.001,
+          -0.1286
         ],
         "max": [
-          0.534,
+          0.5341,
           1.8023,
-          0.3372
+          0.3389
         ]
       },
       "triangles": [
-        1442,
-        1442,
-        1442
+        1444,
+        1444,
+        1444
       ],
       "trianglesVisibleMax": [
-        910,
-        910,
-        910
+        722,
+        722,
+        722
       ],
-      "bytes": 28548,
-      "bytesRaw": 56984,
+      "bytes": 24304,
+      "bytesRaw": 57612,
       "vatFiles": [
         "assets/char/vat/char.worker.b4.idle.vat.bin",
         "assets/char/vat/char.worker.b4.walk.vat.bin",
@@ -761,7 +761,7 @@
         "assets/char/vat/char.worker.b4.push.slide.vat.bin",
         "assets/char/vat/char.worker.b4.work.generic.vat.bin"
       ],
-      "vatBytes": 55079440,
+      "vatBytes": 55810352,
       "boneTexture": "assets/char/vat/char.worker.b4.bones.bin",
       "boneTextureBytes": 3445728,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
@@ -780,35 +780,35 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see assets/char/src/makehuman/LICENSE_NOTE.txt); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b5",
       "file": "assets/char/char.worker.b5.glb",
       "class": "char",
       "bbox_m": {
         "min": [
-          -0.5358,
+          -0.536,
           -0.0002,
-          -0.1573
+          -0.1473
         ],
         "max": [
-          0.5359,
+          0.536,
           1.7141,
-          0.3384
+          0.3382
         ]
       },
       "triangles": [
-        11670,
-        3964,
-        1436
+        13574,
+        4802,
+        1445
       ],
       "trianglesVisibleMax": [
-        9488,
-        3026,
-        904
+        8267,
+        2686,
+        729
       ],
-      "bytes": 3116628,
-      "bytesRaw": 8512288,
+      "bytes": 2021952,
+      "bytesRaw": 8681532,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -908,35 +908,35 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see assets/char/src/makehuman/LICENSE_NOTE.txt); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b5.far",
       "file": "assets/char/char.worker.b5.far.glb",
       "class": "char",
       "bbox_m": {
         "min": [
-          -0.5335,
-          -0.0013,
-          -0.1646
+          -0.5347,
+          0.0007,
+          -0.1393
         ],
         "max": [
-          0.533,
+          0.5347,
           1.7171,
-          0.3387
+          0.3368
         ]
       },
       "triangles": [
-        1436,
-        1436,
-        1436
+        1445,
+        1445,
+        1445
       ],
       "trianglesVisibleMax": [
-        904,
-        904,
-        904
+        729,
+        729,
+        729
       ],
-      "bytes": 28388,
-      "bytesRaw": 56108,
+      "bytes": 24344,
+      "bytesRaw": 58060,
       "vatFiles": [
         "assets/char/vat/char.worker.b5.idle.vat.bin",
         "assets/char/vat/char.worker.b5.walk.vat.bin",
@@ -952,7 +952,7 @@
         "assets/char/vat/char.worker.b5.push.slide.vat.bin",
         "assets/char/vat/char.worker.b5.work.generic.vat.bin"
       ],
-      "vatBytes": 54087488,
+      "vatBytes": 56332432,
       "boneTexture": "assets/char/vat/char.worker.b5.bones.bin",
       "boneTextureBytes": 3445728,
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."

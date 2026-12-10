@@ -22,20 +22,21 @@
  ],
  "pieces": [
   "body",
-  "face_detail",
-  "cuff_roll",
+  "shirt_rolled",
+  "shirt_long",
   "apron_long",
   "apron_half",
   "waistcoat",
-  "overall_bib",
-  "jacket_hem",
+  "overalls",
+  "jacket",
   "cap_flat",
   "cap_knit",
   "hat_bowler",
   "moustache",
   "cap_flat_low",
   "cap_flat_back",
-  "braces"
+  "braces",
+  "trousers"
  ],
  "shader": "region = floor(TEXCOORD_0.x * 16); piece = TEXCOORD_1.y; a vertex whose piece bit is not set in the worker's piece mask is moved outside the clip volume (all its triangles are culled). Colours are sRGB hex; convert to linear.",
  "hash": "u(field) = fmix32(fnv1a32(utf8(workerId)) XOR (((fieldIndex + 1) * 0x9E3779B9) mod 2^32)) / 2^32; fnv1a32 offset 0x811C9DC5, prime 0x01000193; fmix32 = MurmurHash3 finaliser (h ^= h>>>16; h = imul(h, 0x85EBCA6B); h ^= h>>>13; h = imul(h, 0xC2B2AE35); h ^= h>>>16). pick(u, list) walks the cumulative normalised weights and returns the first entry with u < cumulative.",
@@ -80,8 +81,9 @@
    "id": "shirt_apron",
    "weight": 0.3,
    "pieces": [
-    "apron_long",
-    "cuff_roll"
+    "shirt_rolled",
+    "trousers",
+    "apron_long"
    ],
    "shirt": "light",
    "rolled": true,
@@ -91,6 +93,8 @@
    "id": "waistcoat_apron",
    "weight": 0.16,
    "pieces": [
+    "shirt_long",
+    "trousers",
     "waistcoat",
     "apron_half"
    ],
@@ -102,6 +106,8 @@
    "id": "stripe_bib_apron",
    "weight": 0.16,
    "pieces": [
+    "shirt_long",
+    "trousers",
     "apron_long"
    ],
    "shirt": "stripe",
@@ -112,8 +118,8 @@
    "id": "overalls",
    "weight": 0.1,
    "pieces": [
-    "overall_bib",
-    "cuff_roll"
+    "shirt_rolled",
+    "overalls"
    ],
    "shirt": "light",
    "rolled": true,
@@ -123,7 +129,8 @@
    "id": "jacket",
    "weight": 0.18,
    "pieces": [
-    "jacket_hem"
+    "jacket",
+    "trousers"
    ],
    "shirt": "jacket",
    "rolled": false,
@@ -133,7 +140,8 @@
    "id": "jacket_apron",
    "weight": 0.1,
    "pieces": [
-    "jacket_hem",
+    "jacket",
+    "trousers",
     "apron_half"
    ],
    "shirt": "jacket",
@@ -144,19 +152,21 @@
    "id": "stripe_rolled",
    "weight": 0.08,
    "pieces": [
-    "apron_half",
-    "cuff_roll"
+    "shirt_rolled",
+    "trousers",
+    "apron_long"
    ],
    "shirt": "stripe",
    "rolled": true,
-   "note": "R001 foreground: striped shirt, sleeves turned back, waist apron"
+   "note": "R001 foreground: striped shirt, sleeves turned back, bib apron"
   },
   {
    "id": "waistcoat_rolled",
    "weight": 0.16,
    "pieces": [
-    "waistcoat",
-    "cuff_roll"
+    "shirt_rolled",
+    "trousers",
+    "waistcoat"
    ],
    "shirt": "light",
    "rolled": true,
@@ -166,8 +176,9 @@
    "id": "shirt_braces",
    "weight": 0.12,
    "pieces": [
-    "braces",
-    "cuff_roll"
+    "shirt_rolled",
+    "trousers",
+    "braces"
    ],
    "shirt": "light",
    "rolled": true,
@@ -204,27 +215,27 @@
  "palettes": {
   "skin": [
    [
-    "#e6b899",
+    "#dea688",
     3
    ],
    [
-    "#d8a582",
+    "#d29a7c",
     4
    ],
    [
-    "#c88f6c",
+    "#c48a6c",
     4
    ],
    [
-    "#b47c5a",
+    "#ae7556",
     3
    ],
    [
-    "#8f5c3e",
+    "#8a5639",
     1.2
    ],
    [
-    "#603d29",
+    "#5e3a26",
     0.6
    ]
   ],
@@ -252,19 +263,19 @@
   ],
   "shirtLight": [
    [
-    "#bab6ab",
+    "#bcc0c4",
     4
    ],
    [
-    "#b0ada4",
+    "#b8bcc2",
     3
    ],
    [
-    "#a3a9ad",
+    "#b4b9be",
     2
    ],
    [
-    "#b2aa96",
+    "#c2c3bf",
     2
    ]
   ],

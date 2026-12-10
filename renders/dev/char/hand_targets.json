@@ -225,7 +225,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 28.0
+   "maxLean_deg": 46.0
   },
   {
    "clip": "fasten.brace.bolt.h27",
@@ -392,7 +392,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 28.0
+   "maxLean_deg": 46.0
   },
   {
    "clip": "fasten.brace.bolt.h27",
@@ -509,7 +509,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 28.0
+   "maxLean_deg": 42.9
   },
   {
    "clip": "fasten.brace.bolt.h27",
@@ -576,7 +576,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 28.0
+   "maxLean_deg": 46.0
   },
   {
    "clip": "fasten.brace.bolt.h35",
@@ -1100,7 +1100,7 @@
    "clip": "fasten.brace.screw.h27",
    "hand": "L",
    "target": "tool head grip",
-   "worst_m": 0.0,
+   "worst_m": 0.0011,
    "frames": 1805,
    "bodies": [
     "b1",
@@ -1261,7 +1261,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 28.0
+   "maxLean_deg": 32.5
   },
   {
    "clip": "fasten.brace.screw.h27",
@@ -1428,7 +1428,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 28.0
+   "maxLean_deg": 32.5
   },
   {
    "clip": "fasten.brace.screw.h27",
@@ -1545,7 +1545,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 16.9
+   "maxLean_deg": 28.0
   },
   {
    "clip": "fasten.brace.screw.h27",
@@ -1612,7 +1612,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 28.0
+   "maxLean_deg": 32.5
   },
   {
    "clip": "fasten.brace.screw.h35",
@@ -2297,7 +2297,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 21.7
+   "maxLean_deg": 31.9
   },
   {
    "clip": "fasten.geared_driver.bolt.h27",
@@ -2464,7 +2464,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 21.7
+   "maxLean_deg": 31.9
   },
   {
    "clip": "fasten.geared_driver.bolt.h27",
@@ -2581,7 +2581,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 20.7
+   "maxLean_deg": 28.6
   },
   {
    "clip": "fasten.geared_driver.bolt.h27",
@@ -2648,7 +2648,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 21.7
+   "maxLean_deg": 31.9
   },
   {
    "clip": "fasten.geared_driver.bolt.h35",
@@ -3333,7 +3333,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 16.1
+   "maxLean_deg": 28.0
   },
   {
    "clip": "fasten.geared_driver.screw.h27",
@@ -3500,7 +3500,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 16.1
+   "maxLean_deg": 28.0
   },
   {
    "clip": "fasten.geared_driver.screw.h27",
@@ -3617,7 +3617,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 15.5
+   "maxLean_deg": 28.0
   },
   {
    "clip": "fasten.geared_driver.screw.h27",
@@ -3684,7 +3684,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 16.1
+   "maxLean_deg": 28.0
   },
   {
    "clip": "fasten.geared_driver.screw.h35",
@@ -4269,7 +4269,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 22.8
+   "maxLean_deg": 23.7
   },
   {
    "clip": "fasten.lockwire.h35",
@@ -4871,7 +4871,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 32.0
+   "maxLean_deg": 33.3
   },
   {
    "clip": "inspect.gauge.h27",
@@ -4938,7 +4938,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 32.0
+   "maxLean_deg": 33.3
   },
   {
    "clip": "inspect.gauge.h35",
@@ -8064,7 +8064,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 32.0
+   "maxLean_deg": 32.6
   },
   {
    "clip": "wait.h35",
@@ -8314,7 +8314,7 @@
     "b5"
    ],
    "key": [],
-   "maxLean_deg": 37.0
+   "maxLean_deg": 34.6
   },
   {
    "clip": "work.generic.h27",
@@ -8330,7 +8330,7 @@
     "b5"
    ],
    "key": [],
-   "maxLean_deg": 37.0
+   "maxLean_deg": 34.6
   },
   {
    "clip": "work.generic.h35",
