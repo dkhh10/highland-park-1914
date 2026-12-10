@@ -18,6 +18,6 @@ describe("bone texture packing", () => {
       expect(out.length).toBe(src.length);
       expect(Buffer.from(out.buffer).equals(Buffer.from(src.buffer))).toBe(true);
       expect(packed.byteLength).toBeLessThan(raw.byteLength * 0.5);
-    });
+    }, 60_000); // packs a multi-megabyte texture; the 5 s default times out when Blender bakes load the machine
   }
 });
