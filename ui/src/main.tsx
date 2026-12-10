@@ -282,13 +282,31 @@ async function main(): Promise<void> {
       if (p.caches.size > n) {
         const keys = [...p.caches.keys()];
         const o = ro.object as { name?: string; parent?: { name?: string } | null; id?: number; matrixWorld?: { determinant(): number } } | undefined;
-        log.push({ t: Math.round(performance.now()), sim: driver.now, object: `${o?.name ?? "?"}#${o?.id ?? ""}${o?.matrixWorld && o.matrixWorld.determinant() < 0 ? " mirrored" : ""}`, material: `${ro.material?.type}:${ro.material?.name ?? ""}`, parent: `${o?.parent?.name ?? ""} key ${String(keys[keys.length - 1]).slice(0, 24)}` });
+        log.push({ t: Math.round(performance.now()), sim: driver.now, object: `${o?.name ?? "?"}#${o?.id ?? ""}${o?.matrixWorld && o.matrixWorld.determinant() < 0 ? " mirrored" : ""}${(o as { instanceMatrix?: { count: number } } | undefined)?.instanceMatrix ? ` cap ${(o as unknown as { instanceMatrix: { count: number } }).instanceMatrix.count}` : ""}`, material: `${ro.material?.type}:${ro.material?.name ?? ""}`, parent: `${o?.parent?.name ?? ""} key ${String(keys[keys.length - 1]).slice(0, 24)}` });
       }
       return r;
     };
+    // Node builds (JS shader generation, no new pipeline needed): calls over 2 ms (window.__nodeLog).
+    const nm = (renderer as unknown as { _nodes?: { getForRender: (ro: { object?: { name?: string; id?: number }; material?: { type?: string; name?: string } }, ...a: unknown[]) => unknown } })._nodes;
+    if (nm) {
+      const nlog: { t: number; ms: number; object: string; material: string }[] = ((window as unknown as { __nodeLog: unknown[] }).__nodeLog = []) as never;
+      const origN = nm.getForRender.bind(nm);
+      nm.getForRender = (ro, ...a) => {
+        const t0 = performance.now();
+        const r = origN(ro, ...a);
+        const ms = performance.now() - t0;
+        if (ms > 2) {
+          prof.add("nodes.ms", ms);
+          if (nlog.length < 2000) nlog.push({ t: Math.round(t0), ms: +ms.toFixed(1), object: `${ro.object?.name ?? "?"}#${ro.object?.id ?? ""}`, material: `${ro.material?.type}:${ro.material?.name ?? ""}` });
+        }
+        return r;
+      };
+    }
   }
   let lastProgs = 0;
   let lastHeap = 0;
+  let lastTex = 0;
+  let lastGeo = 0;
   renderer.setAnimationLoop(() => {
     const now = performance.now();
     const dt = (now - last) / 1000;
@@ -315,6 +333,16 @@ async function main(): Promise<void> {
       prof.add("new.programs", g - lastProgs);
       lastPipes = p;
       lastProgs = g;
+    }
+    {
+      // Textures and geometries the renderer holds: a rise is an upload in this frame (diagnosis).
+      const mi = (renderer.info as unknown as { memory?: { textures?: number; geometries?: number } }).memory;
+      const tx = mi?.textures ?? 0;
+      const gm = mi?.geometries ?? 0;
+      if (tx > lastTex) prof.add("new.textures", tx - lastTex);
+      if (gm > lastGeo) prof.add("new.geometries", gm - lastGeo);
+      lastTex = tx;
+      lastGeo = gm;
     }
     if (mem) {
       const h = mem.usedJSHeapSize;
