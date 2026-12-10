@@ -1,0 +1,14 @@
+{
+  "schema": "tone-regions/0.1",
+  "purpose": "Light pass 6: the plate-relative region table (world/materials/tone_regions.ts). Rectangles are fractions of the frame (x0, x1, y0, y1; y from the top), the SAME rectangle on the photograph (inside photoCrop) and on the render, picked by eye on the matched pairs of renders/dev/env/pass6 so that each covers the named zone in both. The cameras are matched to a few pixels on the line features, not on the far content, so the far regions are zones, not objects. Every value is reported relative to the image's own near-field median (NEAR_FIELD, world/src/photo1914.constants.ts), the zone the exposure is keyed on. Not a scorer input.",
+  "regions": {
+    "R001": {"roof": [0.30, 1.0, 0.0, 0.12], "farWindow": [0.85, 1.0, 0.10, 0.30], "farFloor": [0.88, 1.0, 0.35, 0.55], "menMid": [0.55, 0.85, 0.22, 0.40]},
+    "R002": {"roof": [0.0, 1.0, 0.0, 0.12], "farWindow": [0.60, 1.0, 0.15, 0.30], "farFloor": [0.60, 1.0, 0.30, 0.45], "menMid": [0.20, 0.60, 0.10, 0.45]},
+    "R003": {"roof": [0.0, 1.0, 0.0, 0.12], "farWindow": [0.05, 0.50, 0.25, 0.40], "farFloor": [0.0, 0.10, 0.55, 0.75], "menMid": [0.15, 0.40, 0.30, 0.75]},
+    "R004": {"roof": [0.0, 1.0, 0.0, 0.25], "farWindow": [0.20, 0.60, 0.33, 0.50], "farFloor": [0.25, 0.55, 0.52, 0.65], "menMid": [0.05, 0.50, 0.42, 0.70]},
+    "R108": {"roof": [0.0, 1.0, 0.0, 0.15], "farWindow": [0.85, 1.0, 0.33, 0.50], "farFloor": [0.80, 1.0, 0.50, 0.62], "menMid": [0.45, 0.75, 0.30, 0.55]},
+    "R110": {"roof": [0.0, 1.0, 0.0, 0.05], "farWindow": [0.20, 0.95, 0.0, 0.10], "farFloor": [0.10, 0.50, 0.12, 0.30], "menMid": [0.30, 0.70, 0.10, 0.45]},
+    "R111": {"roof": [0.0, 1.0, 0.0, 0.15], "farWindow": [0.55, 0.95, 0.20, 0.35], "farFloor": [0.60, 0.95, 0.38, 0.50], "menMid": [0.30, 0.70, 0.30, 0.60]},
+    "R112": {"roof": [0.0, 1.0, 0.0, 0.15], "farWindow": [0.40, 1.0, 0.22, 0.35], "farFloor": [0.40, 0.90, 0.36, 0.45], "menMid": [0.20, 0.60, 0.25, 0.50]}
+  }
+}

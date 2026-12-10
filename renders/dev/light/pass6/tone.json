@@ -1,0 +1,181 @@
+{
+  "dir": "/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-a9121d216c03bc0b6/renders/dev/light/pass6",
+  "rows": {
+    "R001": {
+      "plate": {
+        "nearAbs": 0.078,
+        "roof": 5.6,
+        "roofP90": 8.6,
+        "farWindow": 4.7,
+        "farWindowP90": 5.7,
+        "farFloor": 1.15,
+        "menMid": 2.5,
+        "brightFrac": 0.501
+      },
+      "render": {
+        "nearAbs": 0.07,
+        "roof": 1.5,
+        "roofP90": 3.41,
+        "farWindow": 2.84,
+        "farWindowP90": 12.51,
+        "farFloor": 1.68,
+        "menMid": 1,
+        "brightFrac": 0.137
+      }
+    },
+    "R002": {
+      "plate": {
+        "nearAbs": 0.114,
+        "roof": 0.97,
+        "roofP90": 2.07,
+        "farWindow": 0.93,
+        "farWindowP90": 1.93,
+        "farFloor": 0.79,
+        "menMid": 1.34,
+        "brightFrac": 0.117
+      },
+      "render": {
+        "nearAbs": 0.13,
+        "roof": 1.75,
+        "roofP90": 3.75,
+        "farWindow": 2.17,
+        "farWindowP90": 3.74,
+        "farFloor": 2.05,
+        "menMid": 2.21,
+        "brightFrac": 0.144
+      }
+    },
+    "R003": {
+      "plate": {
+        "nearAbs": 0.067,
+        "roof": 1,
+        "roofP90": 2.41,
+        "farWindow": 1.71,
+        "farWindowP90": 5.76,
+        "farFloor": 1.24,
+        "menMid": 2.06,
+        "brightFrac": 0.144
+      },
+      "render": {
+        "nearAbs": 0.146,
+        "roof": 0.78,
+        "roofP90": 1.43,
+        "farWindow": 0.95,
+        "farWindowP90": 2.56,
+        "farFloor": 0.78,
+        "menMid": 0.68,
+        "brightFrac": 0.031
+      }
+    },
+    "R004": {
+      "plate": {
+        "nearAbs": 0.133,
+        "roof": 0.94,
+        "roofP90": 2.59,
+        "farWindow": 1.26,
+        "farWindowP90": 2.44,
+        "farFloor": 0.88,
+        "menMid": 0.88,
+        "brightFrac": 0.081
+      },
+      "render": {
+        "nearAbs": 0.146,
+        "roof": 1.03,
+        "roofP90": 1.46,
+        "farWindow": 1.62,
+        "farWindowP90": 3.26,
+        "farFloor": 1.27,
+        "menMid": 1.27,
+        "brightFrac": 0.034
+      }
+    },
+    "R108": {
+      "plate": {
+        "nearAbs": 0.186,
+        "roof": 1.14,
+        "roofP90": 2.81,
+        "farWindow": 1.04,
+        "farWindowP90": 1.21,
+        "farFloor": 0.99,
+        "menMid": 1,
+        "brightFrac": 0.04
+      },
+      "render": {
+        "nearAbs": 0.142,
+        "roof": 1.25,
+        "roofP90": 3.49,
+        "farWindow": 1.92,
+        "farWindowP90": 3.46,
+        "farFloor": 1.5,
+        "menMid": 0.83,
+        "brightFrac": 0.199
+      }
+    },
+    "R110": {
+      "plate": {
+        "nearAbs": 0.18,
+        "roof": 0.52,
+        "roofP90": 1.09,
+        "farWindow": 0.56,
+        "farWindowP90": 1.29,
+        "farFloor": 0.68,
+        "menMid": 0.89,
+        "brightFrac": 0.067
+      },
+      "render": {
+        "nearAbs": 0.141,
+        "roof": 1.4,
+        "roofP90": 3.34,
+        "farWindow": 1.84,
+        "farWindowP90": 3.46,
+        "farFloor": 0.95,
+        "menMid": 1.06,
+        "brightFrac": 0.072
+      }
+    },
+    "R111": {
+      "plate": {
+        "nearAbs": 0.041,
+        "roof": 1.22,
+        "roofP90": 3.3,
+        "farWindow": 1.14,
+        "farWindowP90": 4.73,
+        "farFloor": 1.18,
+        "menMid": 1.03,
+        "brightFrac": 0.157
+      },
+      "render": {
+        "nearAbs": 0.145,
+        "roof": 1.3,
+        "roofP90": 3.39,
+        "farWindow": 1.95,
+        "farWindowP90": 3.39,
+        "farFloor": 1.28,
+        "menMid": 1.08,
+        "brightFrac": 0.098
+      }
+    },
+    "R112": {
+      "plate": {
+        "nearAbs": 0.074,
+        "roof": 0.87,
+        "roofP90": 3.69,
+        "farWindow": 0.85,
+        "farWindowP90": 3.29,
+        "farFloor": 1.06,
+        "menMid": 0.83,
+        "brightFrac": 0.192
+      },
+      "render": {
+        "nearAbs": 0.142,
+        "roof": 1.44,
+        "roofP90": 3.46,
+        "farWindow": 2.19,
+        "farWindowP90": 3.46,
+        "farFloor": 1.61,
+        "menMid": 1.44,
+        "brightFrac": 0.129
+      }
+    }
+  }
+}
