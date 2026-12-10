@@ -2216,7 +2216,7 @@ export class World {
     unboundStocks: { asset: string; drawn: string; why: string }[];
     stocks: ReturnType<World["stockInfo"]>;
     /** D021: units being loaded or unloaded this frame and where each is drawn (stock, hands, line, rack). */
-    carried: { unit: number; worker: string; kind: string; where: string; clip: string; t: number }[];
+    carried: { unit: number; worker: string; kind: string; where: string; clip: string; t: number; hand: "near" | "far" | "none" | null; drawn: number }[];
   } {
     const pos: [number, number, number][] = [];
     const ids: number[] = [];
@@ -2261,7 +2261,12 @@ export class World {
       // not loaded by the sim today): drawn as a fixed picture, listed here and in gaps.
       unboundStocks: this.unboundStocks(),
       stocks: this.stockInfo(),
-      carried: [...this.carried].map(([unit, c]) => ({ unit, worker: c.worker, kind: c.kind, where: c.where, clip: c.clip, t: +c.t.toFixed(3) })),
+      // drawn: how many times the unit is drawn this frame (1 expected): on the stock, line or rack
+      // (where it is not "hands"), plus in the hand as the crowd drew it (Crowd.stats.carryDrawn).
+      carried: [...this.carried].map(([unit, c]) => {
+        const hand = this.crowd.stats.carryDrawn[c.worker];
+        return { unit, worker: c.worker, kind: c.kind, where: c.where, clip: c.clip, t: +c.t.toFixed(3), hand: hand ?? null, drawn: (c.where === "hands" ? 0 : 1) + (hand === "near" || hand === "far" ? 1 : 0) };
+      }),
     };
   }
 
