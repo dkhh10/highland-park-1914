@@ -2,20 +2,20 @@
   "photo": "R108",
   "state": "A",
   "position": {
-    "X": 541.01,
-    "Y": 146.75,
-    "Z": 4.34
+    "X": 525.138,
+    "Y": 146.758,
+    "Z": 4.309
   },
   "target": {
-    "X": 577.3,
-    "Y": 163.46,
-    "Z": 2.29
+    "X": 562.015,
+    "Y": 162.157,
+    "Z": 2.583
   },
-  "hfov_deg": 55.8,
-  "focalLength_mm_35eq": 34.0,
+  "hfov_deg": 51.81,
+  "focalLength_mm_35eq": 37.1,
   "sensorAspect": 1.26,
   "timeOfDay": "10:00",
-  "confidence": "low-medium",
+  "confidence": "medium",
   "photoFile": "docs/reference/photos/S001_leaf040_magneto-team-work.jpg",
   "photoCrop": [
     74,
@@ -23,31 +23,70 @@
     774,
     614
   ],
-  "notes": "Re-derived 2026-12-10 (replaces the 2026-12-09 estimate, which sat 15 ft further west, before the line start, and duplicated R001). S001 p.19, leaf 40, 'Assembling the Flywheel Magneto', State A pipe line. Camera SOUTH of the line (4.75 ft south of the axis), looking ENE downstream ('the work is moving toward the back of the picture'): the near rail edge and the trough rims run from the lower left into the frame, the troughs are on the near side and the working row on the far side, which is the State A layout (troughs south, men north). Lens 4.3 ft (1.32 m), pitch -2.9 deg, hfov 55.8 deg. Along-line position is fixed only up to the trough bay chosen (bay 05, X 546-550); confidence on X is low.",
+  "notes": "Re-solved 2026-12-10, camera pass 2 (replaces the pass-1 pose at X 541.0, which sat 16 ft too far east: there the first man rendered about 1.5x too large). S001 p.19, scan leaf 40, 'Assembling the Flywheel Magneto', State A pipe line. Camera SOUTH of the line, 4.74 ft south of the axis (Y 151.5, magneto_A.json, estimate), about 9.8 ft west of the first station (st01 X 534.917, magneto_A.json, estimate), lens 4.31 ft, looking ENE downstream. Least-squares resection with explicit correspondences (world/cameras/registration/R108.corr.json, solver world/cameras/tools/solve_camera.mjs). The upper 'rising' dashed member and the glazing edges converge on one vanishing point left of the frame at the horizon, i.e. they are NORTH-SOUTH members (the south-east block has N-S sawtooth ridges, plant.json / S001 leaf 47): the horizon is level and no roll is needed (roll free: 0.14 +- 1.27 deg). Pose numbers are the 'operative' variant (roll 0, principal point centred, which is what the runtime renders).",
   "match": {
-    "method": "historian camera pass 2026-12-10 (Opus 5.5): plate-only crop; resection by Nelder-Mead over camera X, Y, Z, yaw, pitch (roll, hfov where stated) against image points of modelled features (scratchpad tool resect.mjs, not committed); verified with one runtime render (photo1914, t 1800 s) beside the crop; residuals in plate pixels of the crop. Plant-frame feet.",
+    "method": "historian camera pass 2, 2026-12-10 (Opus 5.5): Levenberg-Marquardt resection over X, Y, Z, yaw, pitch, f (roll and principal point in separate variants) against explicit correspondences; tool world/cameras/tools/solve_camera.mjs; correspondences world/cameras/registration/R108.corr.json (every observation carries its source); solution world/cameras/registration/R108.solution.json. Pixels are plate-crop pixels of photoCrop (774 x 614). Plant-frame feet.",
+    "correspondences": "world/cameras/registration/R108.corr.json",
     "featuresUsed": [
-      "rail outer top edge, line Y 150.833 Z 2.25 (5 points)",
-      "trough outer rim, line Y 149.687 Z 1.917 (4 points)",
-      "trough end corners of bay 05 at X 546.122 and 549.878",
-      "nearest flywheel on the axis at about X 546"
+      "vanishing direction E-W: 4 plate segments (rail and trough edges), world direction +X",
+      "vanishing direction N-S: 10 segments (dashed member, glazing edges), world direction +Y (N-S sawtooth, plant.json)",
+      "vertical: plate column at u 134 (v 115-185), world direction +Z",
+      "rail outer top edge, 3D line Y 150.833 Z 2.25 (rail top 27 in = magneto.A.line.height, S001 p.111 leaf 134, medium; flange 6-8 in from the axis, build_magneto.py), 3 points",
+      "trough outer rim, 3D line Y 149.708 Z 1.917 (trough 45 x 12 x 10 in, top 4 in below the rail, build_magneto.py / magneto_A.json, estimates), 5 points",
+      "first man (knitted cap) standing at station st01 X 534.917 Y 152.8, vertical line, weak (sigma 30 px)"
     ],
     "residualsPx": {
-      "rms": 0.48,
-      "n": 14,
-      "freeParameters": 6,
-      "max": 1.0
+      "variant": "operative (roll 0, centred principal point)",
+      "rmsFit": 0.54,
+      "nResiduals": 24,
+      "dof": 18,
+      "railTopOuter": [
+        -0.17,
+        -0.01,
+        0.25
+      ],
+      "troughOuterRim": [
+        0.01,
+        1.59,
+        -0.92,
+        -0.61,
+        -0.37
+      ],
+      "vanishingNSmaxAbs": 0.52,
+      "vertical": -0.98,
+      "before": "pass 1: rms 0.48 px on 14 residuals (Nelder-Mead, 6 free) at X 541.0 Y 146.75 Z 4.34 hfov 55.8; that pose put model column (542.55, 161.5) at u about 260 against the plate column at u 134"
+    },
+    "sensitivity": {
+      "sigma1": {
+        "X": 0.99,
+        "Y": 0.12,
+        "Z": 0.11,
+        "yawDeg": 1.53,
+        "pitchDeg": 0.99,
+        "fPx": 32
+      },
+      "correlations": "Y~Z -0.945, Z~pitch -0.977",
+      "poorlyConstrained": "X (along the line) rests on the first man and is confirmed independently by the column check (model column (542.55, 161.5) lands within 2 px of the plate column); Z depends on which edge is the rail top (see alternatives)",
+      "hfovDeg": 51.81
+    },
+    "checks": {
+      "column (542.55, 161.5)": "within 2 px of the plate column at u 134 (not fitted)",
+      "men 2-5 at st02-st05 (22 in spacing)": "model men land +40, +49, +63, +88 px right of the plate heads (model error, see residualMisfit)",
+      "line west end X 530": "projects at u 142, but the plate rail edge continues to u about 20 (X about 528.9)"
     },
     "rollDeg": {
-      "solvedIfFree": -1.8,
+      "solvedIfFree": 0.14,
+      "sigma": 1.27,
       "applied": 0,
-      "note": "camera files have no roll field; with roll free hfov 53.1, Z 4.13, rms 0.39 px"
+      "sign": "positive = image content clockwise (solve_camera.mjs)"
     },
-    "alternativesRejected": [
-      "line A = edge pipe Y 150.717 Z 1.983: rms 12.2 px"
+    "principalPoint": "crop test (cx, cy free): not determinable, cx/cy have no finite sigma and pitch~cy is -0.993; the plate is a halftone crop of a book page and may be a crop of a larger negative, which this plate cannot show",
+    "alternatives": [
+      "plate edge L0 as the edge pipe (Y 150.717 Z 2.05) instead of the rail top: X 526.5 Y 147.6 Z 3.62, same rms 0.54 px; kept the rail top because it puts the lens at the eye level of the stooping first man (horizon v 272.6, his eyes v about 265)",
+      "L0 as the trough inner rim gives Z 3.26; L0 as the far rail gives Z 6.1 (implausible)"
     ],
-    "renderCheck": "renders/dev/cam/R108_A_t1800_photo1914.png: rail edge, trough rim, near flywheel and vanishing direction within a few px",
-    "residualMisfit": "content, not pose: the photo has a dark hanging across the upper frame behind the men (girder height down to about head height); the model shows open hall and bright glazing there. A dark vertical at u about 135 (upper left) has no modelled column; model column (562.4, 161.5) projects at u about 260. Nearest model man at u 0-130, nearest photo man at u 160-280.",
+    "renderCheck": "renders/dev/cameras/pass2/R108_A_t1800_photo1914.png; overlay renders/dev/cameras/pass2/R108_v1_edges.png and _pair.png: rail, trough rim, column and first man align; first man's head about 50 px in plate and render",
+    "residualMisfit": "model, not camera: (1) men spacing: the plate heads back-project (Y 152.8) to X 534.9, 538.3, 541.2, 544.8, 550.9, i.e. 2.8-3.6 ft apart (mean about 3.3 ft) against the modelled 22 in (station.spacing, S107, low); (2) the model columns (562.4, 161.5), (582.25, 161.5), (562.4, 181.5), (582.25, 181.5) project at (402,158), (502,194), (90,177), (265,204) where the plate shows a dark hanging and no columns; (3) the plate rail starts at least 1-2 ft west of the modelled X 530, or the first man stands more than 4 ft from the start; (4) the render shows bright benches and glazing at u 0-250 v 200-450 and lamps at the right where the plate is dark.",
     "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001)."
   }
 }

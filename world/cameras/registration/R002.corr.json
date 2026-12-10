@@ -1,0 +1,18 @@
+{
+ "camera": "R002",
+ "date": "2026-12-10",
+ "author": "historian camera pass 2 (Opus 5.5)",
+ "plate": {
+  "file": "docs/reference/photos/S001_leaf132_magneto-line-west-end.jpg",
+  "crop": [
+   464,
+   438,
+   321,
+   397
+  ],
+  "source": "S001 p.109, scan leaf 132, West End of Flywheel-Magneto Assembling Line; PD-ship"
+ },
+ "frame": "plant frame, feet: X east, Y north, Z up; pixels are plate-crop pixels (u right, v down)",
+ "observations": [],
+ "variants": {}
+}
