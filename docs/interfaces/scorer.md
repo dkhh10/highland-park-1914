@@ -1,8 +1,125 @@
 # Interface: scorer (`scorer/`)
 
-Status: v0.4 (2026-12-09; v0.3 and v0.2 earlier the same day; v0.1 Phase 1). Owner: chief architect. The rubric is
+Status: v0.5 (2026-12-10; v0.4, v0.3 and v0.2 on 2026-12-09; v0.1 Phase 1). Owner: chief architect. The rubric is
 `docs/quality_checklist.md` (frozen); readings of it are in D001 and D006
 (`docs/decisions.md`). Never weaken a check to make a number pass.
+
+## Changes in v0.5 (QA round 06 critic notes N7, N9)
+
+Every change makes the scorer stricter or records more; no threshold was relaxed. Items 4, 6
+and 7 below are information only and change no score.
+
+1. **Check 6, phone result path.** The checklist's phone line ("loads and runs at >= 30 fps
+   on a reduced quality tier"; pass needs "phone loads") is now read from owner-reported records
+   `docs/qa/phone/round-NN.phone.json` (schema `hp-phone-record/1`), created only by
+   `npm run phone:record -- --code "<code>" --device "<device line>" --by "<who>" [--round NN] [--dry-run]`.
+   The command parses and validates the code, resolves the build commit in git, and writes the
+   record (never overwrites; a second record of a round gets `-2`, `-3`). Fields: device string
+   and its parsed model / browser, backend, tier, viewport, load times (ready, built, complete),
+   median fps, 1 % low, p99, max frame, long frames, frames, measured and requested duration,
+   build commit (short and full), the raw code, who entered it and when.
+   - **Code `HP6/2`** (one line, fields separated by ` | `):
+     `HP6/2 | c 1a2b3c4 | dur 60.0/60 | n 3580 | med 59.9 | low1 41.2 | p99 45.0 | max 83ms | long 0 | ready 1.2s | built 2.9s | complete 9.8s | low/webgl2 | 1170x2532 | d 9f3a01bc | k 4be2c7d0`.
+     `c` = short build commit (7 hex) with a trailing `+` when the build had uncommitted changes;
+     `dur` = measured / requested tour seconds; `n` = frames; `med`, `low1`, `p99` in fps;
+     `max` in ms; `long` = frames over 100 ms; `ready`, `built`, `complete` in s since navigation
+     (`complete -` when the tour did not complete); tier / backend; viewport in CSS pixels;
+     `d` = CRC-32 of the exact device line; `k` = CRC-32 of the canonical text of every field
+     before `k` (whitespace removed, lower-cased, fields joined by `|`). CRC-32 is the IEEE
+     polynomial (zlib `crc32`, check value `cbf43926` for "123456789"), 8 lower-case hex.
+     The parser refuses a v1 code (`HP6 | med ...`, no commit, no checksum) with a message naming
+     the frontend request below, a checksum mismatch (a misread digit), and inconsistent figures
+     (low1 <= p99 <= med, max frame >= 1000 / low1, frames per second of tour >= low1, mean fps
+     <= 130, complete >= ready and built, known tier and backend).
+   - **Rules.** Phone loads = a counted record (current build) on a recent iPhone in Safari
+     (parsed from the device line; Chrome, Firefox, Edge, Opera, Google app and DuckDuckGo on iOS
+     are not Safari) at a reduced tier (low or medium), whose tour completed
+     (`complete` present, measured duration >= 60 s and >= 95 % of the requested). Phone fps =
+     the lowest median fps of the counted, qualifying records >= 30 (the checklist says "runs at
+     >= 30 fps"; read as the median, as for the desktop budget); a 1 % low under 30 is flagged,
+     not failed. Phone fps is not met without phone loads. A record is re-checked on every run
+     (code parsed again, checksum, device CRC, figures equal to the code); an edited record is
+     refused.
+   - **Which build counts.** A record counts when its commit is the scored commit, or an
+     ancestor of it whose differences to the scored commit lie only under `docs/`, `renders/`,
+     `scorer/`, `.claude/`, `CLAUDE.md` or `README.md` (the site the phone loaded is then the
+     same; called "build-identical"). Any other commit is **"stale, not counted"**; a dirty build
+     (`c xxxxxxx+`) is never counted. This is a deliberate reading of "a record for another
+     commit is stale": the alternative would void a phone run whenever a QA note is committed.
+   - The scorer prints on every run with phone records: **phone figures are owner-reported and
+     not machine-verified** (the checksum detects misreading, not invention).
+   - **Frontend request (not done here; `ui/` is not the scorer's):** the `?perf=1` page must
+     (a) embed the build commit at build time (Vite `define`: `git rev-parse --short=7 HEAD`,
+     plus a dirty flag from `git status --porcelain --untracked-files=no`); (b) show the `HP6/2`
+     code above, with `c`, `dur` (measured/requested), `d` and `k` computed in the page exactly as
+     specified (reference encoder: `formatPhoneCode` in `scorer/lib/phone.ts`); (c) show the
+     device line `<w>x<h>@<dpr>; <navigator.userAgent>` that `d` covers; (d) make the copy button
+     copy the code and that exact device line. Until then no phone record can be made and phone
+     loads stay "no record".
+2. **Check 4c, tour approval tied to content.** `approvedBy` counts only with
+   `approvedSha256` = SHA-256 of the canonical waypoint list (`npm run tour:hash` prints it;
+   canonical = waypoints sorted by id, keys sorted, the commentary field `notes` left out, so a
+   pose, state or new field change lapses the approval). Missing hash: 4c "not run, approval not
+   tied to content"; different hash: "not run, approval lapsed". The scorer writes no approval.
+   The approval of round 06 has no hash and lapses by design until the chief architect or the
+   QA critic re-approves.
+3. **Check 5, C4d/C4e "flow".** A KPI panel row counts as flow only if it is throughput (per
+   hour, per shift, units), WIP, lead time (mean, p90), interval or labour per unit (window or
+   total) and it moved by more than seed noise: the sample SD of that panel figure in the
+   no-change run of the same protocol, replayed headless over the scorer's seeds, and visibly at
+   the panel's display precision. Other rows alone (wait for parts, station rows, bottleneck,
+   ledger) are **supply effect only**: the capability passes, "excellent" is withheld, and the
+   report lists both. `check_ui.ts` now records the panel values before and after, t0, scenario
+   and seed; the protocol constants live in `scorer/lib/flow_noise.ts` and are shared with the
+   UI script. Results without recorded values are judged by a Node replay only when its state
+   hashes equal the browser's (round 06 C4d: equal, `351c090dd6bf429b` / `8aa2c2b15950d3a3`,
+   no flow row changed: supply effect only); otherwise "no evidence", flow not shown.
+4. **Check 4, render tier (flag only).** Each scored render's tier and backend come from its
+   sidecar (`renderer.tier`, `renderer.backend`; the requested `tier` beside it). After check 6
+   the scorer compares them with the desktop run check 6 measured and flags a difference or a
+   sidecar without the fields. No score, gate or pass effect. The round-06 sidecars already carry
+   the fields (high / webgpu), so no frontend request.
+5. **World layout attribution (check 7 failure line).** Every number in `world/layout/*.json`
+   is counted once over a fixed denominator as sourced, estimate or unattributed (rules in
+   `scorer/lib/layout_share.ts`):
+   - sourced: under a `source` / `src` / `<key>_src` whose ids (S###, one or several) **all**
+     resolve in `docs/sources.md`; an id that does not resolve makes the number unattributed
+     ("unresolved");
+   - estimate: attribution text starting `estimate` or `derived`; and **per-item photo
+     provenance**, read explicitly as an estimate, never as sourced: an object with `photo` (one
+     or more ids, each a `### Rnnn` entry of `docs/reference/photo_index.md`), a non-empty
+     `confidence` and a reason (its own non-empty `why`, or a `group` naming a top-level `groups`
+     entry with a non-empty `why`). `simulated: false` and `illustrative: true` are not
+     attribution. A position judged from a photograph is an estimate with a photographic basis;
+   - unattributed: everything else.
+   Reported: sourced, estimate and unattributed shares (they add up to 1) and the not-sourced
+   share (estimate + unattributed), which adding unattributed numbers cannot improve (the v0.4
+   "estimate share" could). **Any** unattributed number (threshold `LAYOUT_UNATTRIBUTED_MAX` = 0)
+   is a check-7 failure line that withholds the pass; the score stays the sim-parameter item
+   score. Why 0: guardrail 2 allows no input value without provenance; each current case is
+   cured by one field (a `derived` note on counts and mesh statistics, a `_src` on a plant
+   value); and any allowance is headroom new numbers can fill unseen, as 690 did in round 06.
+   Current files: 2088 numbers; sourced 627 (30.0 %), estimate 1395 (66.8 %, of which 628 by
+   photo provenance), unattributed 66 (3.2 %: `background_se.json` 62 = `summary` 4,
+   `cameras` 10, `assets[].triangles` 48; `plant.json` 4 = `structure.bldg.shop.blocks[0,2].X`);
+   not sourced 70.0 %. Check 7 therefore fails on this line until those 66 are attributed.
+6. **Check 3, paired view of the relief arm.** The scores file now holds, per scenario, the
+   units per shift per seed of the base and the relieved runs, their per-seed differences and a
+   paired t (mean difference / (SD / sqrt n), df n - 1, one-sided p for "relief raises
+   output", Student t through the regularized incomplete beta). It is printed beside the noise
+   rule, which stays the gate. magneto_B (seeds 1-10, relieving `magneto.B.s10`): differences
+   7, 11, 6, 2, 1, 9, 4, 3, 3, 9; mean 5.5, SD 3.41, t = 5.10, df 9, one-sided p = 0.0003; the
+   noise rule (gain 5.5 vs threshold 6.40) still says "not raised". The two disagree because the
+   noise rule compares the gain with the seed-to-seed spread of single runs, the paired test with
+   the spread of the per-seed gains (common random numbers).
+7. **Check 6, GPU (information only).** Obtainable without privileges on macOS: `ioreg -r -l
+   -w0 -c IOAccelerator` gives the driver's whole-GPU Device / Renderer / Tiler utilisation and
+   the processes holding a GPU connection, about 20 ms per call; there is no per-process GPU time
+   (that needs `powermetrics`, i.e. root). Each competing-load sample now carries those figures
+   and the GPU-holding processes outside the run's own tree that used CPU in the interval;
+   check 6 reports peak and mean utilisation (own rendering included) and those clients. The
+   trust rule is unchanged (CPU competing load, D012).
+8. Scorer version `v0.5`. New commands: `npm run phone:record`, `npm run tour:hash`.
 
 ## Changes in v0.4 (QA round 05 critic notes N4.1 to N4.10, N6)
 
@@ -110,6 +227,11 @@ Every change makes the scorer more correct or stricter; no threshold was relaxed
 - `npm run score -- --round` : the same run, written as the next `docs/qa/round-NN.md` and
   `docs/qa/round-NN.scores.json` (refuses to overwrite). For the QA critic's rounds only.
 - `npm test` : unit tests of the engine and of the scorer itself.
+- `npm run phone:record -- --code "<HP6/2 code>" --device "<device line>" --by "<who>"` :
+  validates an owner-read phone code and writes `docs/qa/phone/round-NN.phone.json` (v0.5;
+  `--dry-run` writes nothing).
+- `npm run tour:hash` : prints the SHA-256 of the canonical tour waypoints for `approvedSha256`
+  and the current approval status; writes nothing (v0.5).
 
 ## `scorer/targets.json`
 

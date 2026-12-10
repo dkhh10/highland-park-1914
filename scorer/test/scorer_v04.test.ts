@@ -155,7 +155,7 @@ describe("round hygiene (N4.6, N4.9, N4.10)", () => {
     expect(() => assertRoundTree({ commit: "abc", modifiedTracked: modifiedTrackedFrom("?? x\n") })).not.toThrow();
   });
   it("the round header names the scorer version, and render.ts records the build commit", () => {
-    expect(SCORER_VERSION).toBe("v0.4");
+    expect(SCORER_VERSION).toBe("v0.5");
     expect(readFileSync(join(REPO, "scorer", "lib", "round.ts"), "utf8")).not.toMatch(/scorer v0\.2\)/);
     expect(readFileSync(join(REPO, "scorer", "ui", "render.ts"), "utf8")).toMatch(/commit: build\.commit, treeClean: build\.treeClean/);
   });

@@ -66,7 +66,7 @@ export function nextRound(qaDir: string): number {
 }
 
 /** The scorer version the round header names (docs/interfaces/scorer.md). */
-export const SCORER_VERSION = "v0.4";
+export const SCORER_VERSION = "v0.5";
 
 /** Tracked files with modifications (staged or not), from `git status --porcelain` lines; untracked ("??") excluded. */
 export function modifiedTrackedFrom(porcelain: string): string[] {
