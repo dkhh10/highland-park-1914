@@ -27,7 +27,8 @@
 //   width >= 3840 (4K).
 // Tour provenance and spread (v0.4, QA round 05 N4.2): check 4c is "not run" (tour excluded from
 // every figure, its gate not met) unless tour.json carries `approvedBy` naming the chief architect
-// or the QA critic; it is "invalid" (excluded, gate not met) when two waypoints share a pose
+// or the QA critic and (v0.5) `approvedSha256` equal to the SHA-256 of the canonical waypoint list
+// (`npm run tour:hash`; the approval lapses when a waypoint changes); it is "invalid" (excluded, gate not met) when two waypoints share a pose
 // (positions within TOUR_DUP_TOL.m and view directions within TOUR_DUP_TOL.deg). The bounding box
 // of the waypoints and the share of the built slice's floor box it covers are reported.
 // Blind pairs (v0.4, QA round 05 N4.5): only a pair set of hp-blind-pairs/2 (photo plate crop from
@@ -306,7 +307,30 @@ export const isCrop = (c: unknown): c is [number, number, number, number] =>
 
 // ------------------------------------------------------------------ tour (check 4c), v0.4
 export interface TourWaypoint { id: string; state: string; position: { X: number; Y: number; Z: number }; target: { X: number; Y: number; Z: number }; hfov_deg: number }
-export interface TourFile { schema?: string; approvedBy?: unknown; waypoints: TourWaypoint[] }
+export interface TourFile { schema?: string; approvedBy?: unknown; approvedSha256?: unknown; waypoints: TourWaypoint[] }
+
+/** Waypoint fields that are commentary only; every other field (pose, state, anything added later) is part of what is approved. */
+export const TOUR_COMMENTARY_FIELDS = ["notes"] as const;
+
+/** JSON with object keys sorted at every level (arrays keep their order). */
+export function canonicalJson(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonicalJson).join(",")}]`;
+  if (v && typeof v === "object") return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson((v as Record<string, unknown>)[k])}`).join(",")}}`;
+  return JSON.stringify(v);
+}
+
+/**
+ * The canonical waypoint list an approval covers (v0.5, QA round 06 N9.3): every waypoint without
+ * its commentary fields, sorted by id, keys sorted; numbers as JSON writes them. Its SHA-256 is
+ * what `npm run tour:hash` prints and what `approvedSha256` must equal.
+ */
+export function canonicalWaypoints(tour: TourFile): string {
+  const wps = (tour.waypoints ?? []).map((w) => Object.fromEntries(Object.entries(w).filter(([k]) => !(TOUR_COMMENTARY_FIELDS as readonly string[]).includes(k))));
+  wps.sort((a, b) => (String(a.id) < String(b.id) ? -1 : String(a.id) > String(b.id) ? 1 : 0));
+  return canonicalJson(wps);
+}
+
+export const tourSha256 = (tour: TourFile): string => sha256(Buffer.from(canonicalWaypoints(tour), "utf8"));
 
 export function readTour(root: string): { ok: true; tour: TourFile } | { ok: false; why: string } {
   const t = readJson(join(root, "world", "cameras", "tour.json"));
@@ -354,6 +378,9 @@ export interface TourReview {
   status: "ok" | "not_run" | "invalid";
   reason: string | null;
   approvedBy: string | null;
+  /** v0.5: the hash recorded with the approval, and the hash of the waypoints as they are now. */
+  approvedSha256?: string | null;
+  waypointsSha256?: string | null;
   duplicates: { a: string; b: string; distM: number; angleDeg: number }[];
   /** Plant-frame feet (X east, Y north) of the waypoint positions. */
   waypointBox: Box | null;
@@ -417,9 +444,18 @@ export function tourReview(root: string, tour: TourFile | null, why: string | nu
     inside = wps.filter((w) => w.position.X >= sb.X[0] && w.position.X <= sb.X[1] && w.position.Y >= sb.Y[0] && w.position.Y <= sb.Y[1]).length;
   }
   const approvedBy = typeof tour.approvedBy === "string" && tour.approvedBy.trim().length > 0 ? tour.approvedBy : null;
-  const base = { approvedBy, duplicates, waypointBox, sliceBox: slice.box, sliceDepartments: slice.departments, sliceCoverage, waypointsInsideSlice: inside, waypoints: wps.length };
+  const approvedSha256 = typeof tour.approvedSha256 === "string" ? tour.approvedSha256.trim().toLowerCase() : null;
+  const sha = tourSha256(tour);
+  const base = { approvedBy, approvedSha256, waypointsSha256: sha, duplicates, waypointBox, sliceBox: slice.box, sliceDepartments: slice.departments, sliceCoverage, waypointsInsideSlice: inside, waypoints: wps.length };
   if (!approvedBy || !TOUR_APPROVERS.test(approvedBy)) {
     return { ...base, status: "not_run", reason: approvedBy ? `tour.json approvedBy ${JSON.stringify(approvedBy)} names neither the chief architect nor the QA critic` : "world/cameras/tour.json carries no approvedBy (the chief architect or the QA critic approves the waypoints, not the builder who chose them)" };
+  }
+  // v0.5 (QA round 06 N9.3): the approval names the content it approved; it lapses when the waypoints change.
+  if (!approvedSha256) {
+    return { ...base, status: "not_run", reason: `approval not tied to content: tour.json has approvedBy but no approvedSha256 (the approver runs \`npm run tour:hash\` and records the hash of the waypoints approved; current hash ${sha.slice(0, 16)}...)` };
+  }
+  if (approvedSha256 !== sha) {
+    return { ...base, status: "not_run", reason: `approval lapsed: the waypoints changed since approval (approvedSha256 ${approvedSha256.slice(0, 16)}..., current ${sha.slice(0, 16)}...); re-approval needed (\`npm run tour:hash\`)` };
   }
   if (duplicates.length) return { ...base, status: "invalid", reason: `waypoints with the same pose: ${duplicates.map((d) => `${d.a} = ${d.b} (${d.distM.toFixed(2)} m apart, ${d.angleDeg.toFixed(1)} deg)`).join("; ")}` };
   return { ...base, status: "ok", reason: null };

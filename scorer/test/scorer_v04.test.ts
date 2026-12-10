@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { CRITERIA, expectedPose, INVALID_PAIRS_SCHEMAS, readTour, scoreVisual, sha256, tourReview, verifyTourSidecar, VISUAL_SCHEMA, type TourFile } from "../checks/check4_visual";
+import { CRITERIA, expectedPose, INVALID_PAIRS_SCHEMAS, readTour, scoreVisual, sha256, tourReview, tourSha256, verifyTourSidecar, VISUAL_SCHEMA, type TourFile } from "../checks/check4_visual";
 import { ledgerRowsOnly, REQUIRED_CAPABILITIES, scoreUiResult } from "../checks/check5_interaction";
 import { hitchAnalysis } from "../checks/check6_perf";
 import { check7 } from "../checks/check7_sourcing";
@@ -59,7 +59,8 @@ describe("check 4c: tour sidecars as render.ts writes them (QA round 05 N4.4)", 
 
   it("an approved tour is scored from the real sidecars; unapproved = 4c not run; same pose twice = invalid", () => {
     const visual = { schema: VISUAL_SCHEMA, photos: [], tour: [{ waypoint: "W01", render: "renders/t/W01_A_t1800_colour.png", rubric: rub(3) }] };
-    const ok = scoreVisual(tourRoot({ ...TOUR05, approvedBy: "chief architect (test)", waypoints: TOUR05.waypoints.filter((w) => w.id !== "W06") }), visual);
+    const kept = { ...TOUR05, waypoints: TOUR05.waypoints.filter((w) => w.id !== "W06") };
+    const ok = scoreVisual(tourRoot({ ...kept, approvedBy: "chief architect (test)", approvedSha256: tourSha256(kept) }), visual);
     expect(ok.problems).toEqual([]);
     expect(ok.tourReview.status).toBe("ok");
     expect(ok.tourAvg).toBe(3);
@@ -72,7 +73,7 @@ describe("check 4c: tour sidecars as render.ts writes them (QA round 05 N4.4)", 
     // a builder cannot approve its own choice
     expect(scoreVisual(tourRoot({ ...TOUR05, approvedBy: "frontend agent" }), visual).tourReview.status).toBe("not_run");
     // W01 and W06 of round 05 share a pose
-    const dup = scoreVisual(tourRoot({ ...TOUR05, approvedBy: "QA critic (test)" }), visual);
+    const dup = scoreVisual(tourRoot({ ...TOUR05, approvedBy: "QA critic (test)", approvedSha256: tourSha256(TOUR05) }), visual);
     expect(dup.tourReview.status).toBe("invalid");
     expect(dup.tourReview.duplicates.map((d) => `${d.a}=${d.b}`)).toEqual(["W01=W06"]);
     expect(dup.tourAvg).toBeNull();
