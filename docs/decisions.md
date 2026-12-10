@@ -547,3 +547,36 @@ Format: id, date, decision, options considered, evidence, who decided.
   background man either has the part, fixture and tool his motion needs in front of him
   at the right height, or he is removed. "Illustrative" is no excuse for miming at air.
   4. A carried part is drawn in the hands during load and unload.
+
+- **D022 (2026-12-10, chief architect): magneto layout inputs after the camera re-solve: spacing kept, State B worked from both sides, flywheel diameter range corrected.**
+  Evidence: `docs/research/magneto_layout_evidence.md` (assembled blind to targets and
+  scores, no runs) and `docs/research/matched_cameras_slice1.md` section 7. Decided
+  before any simulation run with the changed inputs.
+  1. State A man spacing stays at the 22 in estimate. The re-solved R108 seemed to show
+  heads about 40 in apart, but only five heads are measurable there and their gaps are
+  2, 2, 2 and 4 times 1.75 ft, which fits every second man being hidden by the depth
+  stagger that R001 shows; R001 gives eight heads at about 23 in (20 to 26 in over all
+  camera variants) and 1.4 flywheel pitches per man as in D015. A gap in the record
+  (the texts give no length, spacing or sides): the range of
+  `magneto.A.station.spacing` is widened to 18 to 42 in and of the line length to 45 to
+  110 ft. Consequence for the world: 22 in is barely above clothed shoulder breadth, so
+  State A men must stand staggered in depth and turned, as R001 shows; a row of men
+  square to the rail at 22 in is wrong. Both-sides working in 1913 is rejected (no
+  near-side men in either plate).
+  2. State B: all three plates show men south of the line or at its ends (R002 1 to 2,
+  R003 6, R004 5 to 7, against 1, 3 and 0 on the north), so the one-sided baseline of
+  D010 (b) is not tenable. The both-sides table, until now a sensitivity, becomes the
+  State B baseline and the one-sided table becomes the sensitivity. Which station stood
+  on which side is not sourced (confidence low to medium) and stays an estimate. The
+  resulting KPIs are reported as they fall; nothing else is adjusted in the same step.
+  3. Flywheel diameter: the 16 in of D013 was read from a cropped drawing and is a lower
+  bound; Colvin gives "perhaps 18 in" for the disk; the R001 fit gives 19.8 in with
+  about 2 in of systematic error. Correction applied whatever its effect: range 16 to
+  20 in. The baseline value stays 16 in until a dimensioned source is found (a targeted
+  search is ordered); moving it would amend D013 and require re-solving R001. For D019:
+  the minimum chain pitch is at least the diameter, so the tension between the 14-man
+  figure and the sourced chain speed stands at 16 in and grows with any larger value.
+  4. The "second line" north of the State A magneto line is an unidentified background
+  prop from R001 (possibly transmission assembly); its height was scaled against a
+  35 in rail where the photographed line is 27 in: to be corrected by the environment
+  builder. D015's rulings are to be written into the tables in full.
