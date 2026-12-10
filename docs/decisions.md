@@ -508,3 +508,23 @@ Format: id, date, decision, options considered, evidence, who decided.
   respects the sourced chain speed and flywheel size; whether that target should carry
   reading (ii) as a wider tolerance is the owner's call, since targets are not the
   builders' to change. 5. Open gaps: pitch, flywheel diameter, the September 1913 crew.
+
+- **D020 (2026-12-10, owner ruling and chief architect): matched-photograph count, hangings, floor.**
+  1. Owner ruling (Dennis, 2026-12-10, on the chief architect's recommendation): the
+  checklist's reference set of at least 20 period photographs with matched cameras is
+  judged across the whole project; each slice's visual gate is judged on the rubric and
+  blind-test thresholds for the photographs that exist for its scope. Evidence:
+  `docs/research/matched_cameras_slice1.md` (slice 1 can honestly have at most 8 matched
+  cameras; R006 is excluded as circular). The checklist text is not edited; the scorer
+  keeps reporting both the per-round count and the project count.
+  2. Hangings behind the magneto line: the plates disagree in tone. R108 shows a dark
+  featureless field behind the men; R001 and R003 show pale to mid-grey sheets from
+  about 5.75 to 8.5 ft on the girder row. Both are kept: pale sheets re-shaped to the
+  plates, and a dark hanging where R108 shows it (it cannot be excluded that part of
+  the R108 field is the unlit far hall). Confidence low; see environment pass 6 notes.
+  3. Floor: one finish per room. Planks in the south-east block (R001 is the only
+  photograph of that room); wood block in the west half and north-east block (Factory
+  Facts p.11, c.1916, Automatic Screw department). S001 p.23 does not decide.
+  4. Owner approval (2026-12-10): download of the MakeHuman CC0 skin, eye, teeth and
+  hair assets from the official source, for worker heads only; licence recorded in
+  `docs/sources.md` when fetched.
