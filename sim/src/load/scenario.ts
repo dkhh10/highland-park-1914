@@ -258,7 +258,7 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
   // ---- transports
   const transports: TransportDef[] = [];
   const trMaxMen: (number | undefined)[] = [];
-  const trZones: ({ start: number; length: number } | null)[] = [];
+  const trZones: ({ start: number; length: number; pitch: number } | null)[] = [];
   const trSides: (number[] | null)[] = [];
   const trRaw = arr(scn.transport, "transport");
   trRaw.forEach((t, i) => {
@@ -317,12 +317,22 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     // Team divisor cap for every team station of this line (a station may override it).
     trMaxMen.push(t.maxEffectiveMen === undefined ? undefined : num(t.maxEffectiveMen, "count", `${w}.maxEffectiveMen`, posInt));
     if (kind === "bench" && t.maxEffectiveMen !== undefined) err(`${w}.maxEffectiveMen: not used on a bench line (one man per unit)`);
-    // paced_chain: optional contiguous work zones in station order, {start, length}
+    // paced_chain: optional work zones of equal length in station order, {start, length, pitch?}:
+    // zone k starts at start + k x pitch; without pitch the zones are contiguous (pitch = length).
     trZones.push(null);
     if (t.zones !== undefined) {
       if (kind !== "paced_chain") err(`${w}.zones: only for paced_chain`);
-      else if (!isObj(t.zones)) err(`${w}.zones: expected {"start": {"param"}, "length": {"param"}}`);
-      else trZones[trZones.length - 1] = { start: num(t.zones.start, "length", `${w}.zones.start`, nonNeg), length: num(t.zones.length, "length", `${w}.zones.length`, positive) };
+      else if (!isObj(t.zones)) err(`${w}.zones: expected {"start": {"param"}, "length": {"param"}, "pitch"?: {"param"}}`);
+      else {
+        const start = num(t.zones.start, "length", `${w}.zones.start`, nonNeg);
+        const length = num(t.zones.length, "length", `${w}.zones.length`, positive);
+        let pitch = length;
+        if (t.zones.pitch !== undefined) {
+          pitch = num(t.zones.pitch, "length", `${w}.zones.pitch`, positive);
+          if (pitch < length - 1e-9) err(`${w}.zones.pitch: ${pitch.toFixed(4)} m is shorter than the zone length ${length.toFixed(4)} m (zones would overlap)`);
+        }
+        trZones[trZones.length - 1] = { start, length, pitch };
+      }
     }
     // hand_slide: optional push time to the next position (worked time, after every station but the last)
     if (t.push !== undefined) {
@@ -427,13 +437,13 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     }
   });
 
-  // ---- derived layout: contiguous zones; push op after every station but the last
+  // ---- derived layout: zones at start + k x pitch (contiguous without a pitch); push op after every station but the last
   for (const t of transports) {
     const z = trZones[t.idx];
     if (z) {
       t.stations.forEach((si, k) => {
         const d = stations[si];
-        d.atM = z.start + k * z.length;
+        d.atM = z.start + k * z.pitch;
         d.zoneM = z.length;
         const end = d.atM + d.zoneM + t.toleranceM;
         if (Number.isFinite(end) && Number.isFinite(t.lengthM) && end > t.lengthM + 1e-9) {

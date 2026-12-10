@@ -131,7 +131,7 @@ describe("magneto_B structure (14-man chain line)", () => {
     expect(Math.abs(sum - (param("magneto_B", "magneto.B.op_all.time_s") as number))).toBeLessThanOrEqual(0.05 * 14 + 1e-9);
     expect(m.ops["magneto.B.op_all"]).toBeUndefined();
   });
-  it("chain: 44 in/min, pitch, contiguous zones from the entry length, follow one pitch then line_stop (D007 c)", () => {
+  it("chain: 44 in/min, pitch, zones at magneto.B.station.zone_pitch from the entry length (D018), follow one pitch then line_stop (D007 c)", () => {
     expect(t.kind).toBe("paced_chain");
     expect(t.speedMps).toBeCloseTo((44 * IN) / 60, 12);
     expect(t.pitchM).toBeCloseTo((param("magneto_B", "magneto.B.work.pitch") as number) * IN, 12);
@@ -139,11 +139,33 @@ describe("magneto_B structure (14-man chain line)", () => {
     expect(t.fallback).toBe("line_stop");
     expect(t.toleranceM).toBeCloseTo(t.pitchM, 12);
     const zone = (param("magneto_B", "magneto.B.station.zone_length") as number) * IN;
+    const zonePitch = (param("magneto_B", "magneto.B.station.zone_pitch") as number) * IN;
     const start = (param("magneto_B", "magneto.B.line.entry_length") as number) * FT;
+    expect(zonePitch).toBeGreaterThanOrEqual(zone); // zones do not overlap
     t.stations.forEach((si, k) => {
-      expect(m.stations[si].atM).toBeCloseTo(start + k * zone, 9);
+      expect(m.stations[si].atM).toBeCloseTo(start + k * zonePitch, 9);
       expect(m.stations[si].zoneM).toBeCloseTo(zone, 9);
     });
+    // the last zone plus the follow tolerance stays on the line
+    const last = m.stations[t.stations[t.stations.length - 1]];
+    expect(last.atM + last.zoneM + t.toleranceM).toBeLessThanOrEqual(t.lengthM + 1e-9);
+  });
+  it("zones.pitch: a pitch shorter than the zone (overlap) or one that pushes a zone off the line is a load error", () => {
+    const f = files("magneto_B");
+    const errs = (pitchParam: string): string[] => {
+      const s = JSON.parse(JSON.stringify(f.scenario)) as { transport: { zones: Record<string, unknown> }[] };
+      s.transport[0].zones.pitch = { param: pitchParam };
+      try {
+        compileScenario(s, withTestWorker(f.tables));
+      } catch (e) {
+        if (e instanceof LoadError) return e.errors;
+        throw e;
+      }
+      return [];
+    };
+    expect(errs("magneto.B.work.pitch").some((e) => e.includes("zones.pitch") && e.includes("shorter than the zone length"))).toBe(true); // 18 in < 36 in
+    expect(errs("magneto.B.line.length").some((e) => e.includes("beyond the line length"))).toBe(true); // 60 ft per zone
+    expect(errs("magneto.B.station.zone_pitch")).toEqual([]);
   });
 });
 
@@ -174,6 +196,13 @@ describe("magneto_B_early structure (18-man chain line, about 1 March 1914)", ()
   });
   it("same chain as State B, speed from magneto.B_early.conveyor.speed", () => {
     expect(t.speedMps).toBeCloseTo(((param("magneto_B_early", "magneto.B_early.conveyor.speed") as number) * IN) / 60, 12);
+    // 18 contiguous zones of magneto.B.station.zone_length from the entry length (no zone pitch, D018)
+    const zone = (param("magneto_B_early", "magneto.B.station.zone_length") as number) * IN;
+    const start = (param("magneto_B_early", "magneto.B.line.entry_length") as number) * FT;
+    t.stations.forEach((si, k) => {
+      expect(m.stations[si].atM).toBeCloseTo(start + k * zone, 9);
+      expect(m.stations[si].zoneM).toBeCloseTo(zone, 9);
+    });
     const last = m.stations[t.stations[17]];
     expect(last.atM + last.zoneM + t.toleranceM).toBeLessThanOrEqual(t.lengthM + 1e-9);
   });

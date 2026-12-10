@@ -107,10 +107,25 @@ for _f in ("magneto_A.json", "magneto_B.json"):
         OPS[_o["op_id"]] = _o
 
 TO_FT = {"in": 1 / 12, "ft": 1.0}
-# 1913 pipe-leg bay used by the geometry (build_magneto.A_BAY = 48 in): D015 and
-# docs/research/magneto_A_layout_review.md sec.3 measure 3.5-4.7 ft in R001; the sim parameter
-# magneto.A.line.pipe_leg_spacing (5.5 ft, "about 4 flywheels") is not used for the geometry.
-A_BAY_FT = 4.0
+# Layout-side parameters: geometry values the layout needs that sim/params does not (yet) carry
+# correctly. Same record shape as sim/params so ft() resolves them; they never feed the sim.
+LAYOUT_PARAMS = [
+    {"id": "layout.magneto.A.pipe_leg_bay", "value": 4.0, "unit": "ft", "kind": "estimate",
+     "source": "S001", "locator": "R001 (S001 p.19 photo): legs measured against the 16 in flywheels; "
+     "D015; docs/research/magneto_A_layout_review.md sec.3", "confidence": "low-medium",
+     "range": [3.5, 4.7],
+     "notes": "1913 pipe-leg bay of the slide (build_magneto.A_BAY = 48 in). D015 measures 3.5-4.7 ft "
+              "in R001; 4 ft is taken inside that range. The sim parameter "
+              "magneto.A.line.pipe_leg_spacing (5.5 ft, 'about 4 flywheels') disagrees with the photo "
+              "and is not used for geometry; correction requested from the historian."},
+]
+for _p in LAYOUT_PARAMS:
+    if _p["id"] in PARAMS:
+        sys.exit("layout parameter %s is also in sim/params" % _p["id"])
+    if not _p["range"][0] <= _p["value"] <= _p["range"][1]:
+        sys.exit("layout parameter %s is outside its range" % _p["id"])
+    PARAMS[_p["id"]] = _p
+A_BAY_PID = "layout.magneto.A.pipe_leg_bay"
 
 
 def ft(pid):
@@ -221,15 +236,17 @@ def common_stock(state, props, buffers, buf_id, x_west):
 # last man carry the unit "to a rack, 3 paces". Centre 1.5 ft east of the line end, near edge
 # 2.6 ft north of the axis: clear of the drive bed (1 ft half-width) and of the last man's place.
 RACK_DX, RACK_DY = 1.5, 3.4
+RACK_LEN = 5 * 18.0 / 12     # build_magneto.RACK: 5 stacks at 18 in pitch, long side along the line
+RACK_GAP = 0.5               # ft between the end of the last work zone and the west end of the stand
 
 
-def finished_racks(state, props, x_end):
+def finished_racks(state, props, x_centre, where):
     props.append(prop("magneto.%s.prop.rack01" % state, "prop.rack.magneto_finished",
-                      x_end + RACK_DX, LINE_Y + RACK_DY, 0.0, 0.0,
+                      x_centre, LINE_Y + RACK_DY, 0.0, 0.0,
                       **est("R004: stacks of light round parts, about 2-3 ft high, at least five, beside the "
                             "east end of the line on the right looking west = north, the working side "
-                            "(sides.reasoning); stand and spindles not resolvable; 1913 (State A) has no "
-                            "evidence and uses the same stand at the same place", photoRef="R004")))
+                            "(sides.reasoning); stand and spindles not resolvable; " + where,
+                            photoRef="R004")))
 
 
 def trucks(state, props, x_west, x_east):
@@ -247,7 +264,7 @@ def layout_A(table):
     sc = load("sim/scenarios/magneto_A.json")
     H = ft("magneto.A.line.height")
     L = ft("magneto.A.line.length")
-    bay = A_BAY_FT
+    bay = ft(A_BAY_PID)
     spacing = ft("magneto.A.station.spacing")
     entry = 4.0  # ft, magneto_estimates.md sec.6: "29 x 22 in + 2 x 4 ft ends"
     x0, x1 = LINE_X0, LINE_X0 + L
@@ -258,10 +275,11 @@ def layout_A(table):
     for k in range(n_bays):
         props.append(prop("magneto.A.prop.bay%02d" % (k + 1), "mach.magneto.slide_a.bay",
                           x0 + bay * (k + 0.5), LINE_Y, 0.0, ROT_WORKERS_NORTH,
-                          **est("bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; "
-                                "4 ft used, not the 5.5 ft sim parameter) from the west end of the "
-                                "placeholder path; %d bays cover %.1f ft; turned so the worker side "
-                                "(asset front) faces north (sides)" % (n_bays, n_bays * bay))))
+                          **est("bays repeat at the pipe-leg spacing measured in R001 (layout parameter %s = "
+                                "%.1f ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim "
+                                "parameter) from the west end of the placeholder path; %d bays cover "
+                                "%.1f ft; turned so the worker side (asset front) faces north (sides)"
+                                % (A_BAY_PID, bay, n_bays, n_bays * bay))))
         props.append(prop("magneto.A.prop.trough%02d" % (k + 1), "prop.bin.trough",
                           x0 + bay * (k + 0.5), LINE_Y - trough_off, trough_top, ROT_WORKERS_NORTH,
                           attach={"to": "magneto.A.prop.bay%02d" % (k + 1), "socket": "bin"},
@@ -292,7 +310,9 @@ def layout_A(table):
                           **est("stock boxes for refilling the troughs, on the parts side; R001 background "
                                 "shows wooden boxes")))
     common_stock("A", props, buffers, "magneto.A.buf.flywheel", x0)
-    finished_racks("A", props, x0 + n_bays * bay)
+    finished_racks("A", props, x0 + n_bays * bay + RACK_DX,
+                   "1913 (State A) has no evidence and uses the same stand, centre 1.5 ft past the "
+                   "east end of the slide")
     trucks("A", props, x0, x0 + n_bays * bay)
 
     stations = []
@@ -350,7 +370,7 @@ def layout_B(table, early=False):
     scid = "magneto_B_early" if early else "magneto_B"
     sc = load("sim/scenarios/%s.json" % scid)
     L = ft("magneto.B.line.length")
-    pipe_bay = A_BAY_FT
+    pipe_bay = ft(A_BAY_PID)    # the remaining 1913 pipe bays keep the 1913 leg spacing
     gray_bay = 5.0          # build_magneto.BAY_B (60 in), estimate
     x0, x1 = LINE_X0, LINE_X0 + L
     props, buffers = [], []
@@ -382,7 +402,6 @@ def layout_B(table, early=False):
                       spanTo="overhead line shaft (env, height from plant.json)",
                       **est("belt from the overhead line shaft (R004 shows shafting and belts)")))
     common_stock("B", props, buffers, "magneto.B.buf.flywheel", x0)
-    finished_racks("B", props, x1 + 4.0)
     trucks("B", props, x0, x1 + 4.0)
 
     side_pid = "magneto.B_early.stations.side_18" if early else "magneto.B.stations.side_14"
@@ -397,6 +416,17 @@ def layout_B(table, early=False):
         sys.exit("grouping has %d groups for %d stations" % (len(groups), len(sc["stations"])))
     entry = ft("magneto.B.line.entry_length")
     zone = ft("magneto.B.station.zone_length")
+    # D018: the 14-man line spreads its zones at zone_pitch (zone k starts at entry + k x pitch,
+    # man at the zone centre); the 18-man early line keeps contiguous zones (pitch = zone length)
+    step_pid = "magneto.B.station.zone_length" if early else "magneto.B.station.zone_pitch"
+    pitch = ft(step_pid)
+    half = (zone / 2) / pitch           # index offset of the zone centre (18/47 on the 14-man line)
+    n_st = len(sc["stations"])
+    x_last_end = x0 + entry + pitch * (n_st - 1) + zone
+    finished_racks("B", props, x_last_end + RACK_GAP + RACK_LEN / 2,
+                   "the last man carries the unit 'to a rack, 3 paces' (magneto_estimates.md sec.3): the "
+                   "stand starts 0.5 ft past the end of the last work zone (derived from entry_length, "
+                   "%s and zone_length), so it stands beside the last man" % step_pid.split(".")[-1])
     stations = []
     for i, (st, grp) in enumerate(zip(sc["stations"], groups)):
         side1 = sides[i] == 1
@@ -407,13 +437,15 @@ def layout_B(table, early=False):
             "facing": {"N": "S", "S": "N"}[side],
             "sideParam": {"param": side_pid, "index": i},
             "along": {"base": {"param": "magneto.B.line.entry_length"},
-                      "step": {"param": "magneto.B.station.zone_length"}, "index": i + 0.5},
-            **est("zone centre from the scenario's zone rule; side 1 (the working side, all men in the "
-                  "D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man "
+                      "step": {"param": step_pid}, "index": i + half},
+            **est(("zone centre from the scenario's zone rule (contiguous zones of zone_length)" if early else
+                   "zone centre from the scenario's zone rule (D018: zone k starts at entry_length + k x "
+                   "zone_pitch; centre = entry_length + zone_pitch x (k + 18/47), i.e. + zone_length / 2)")
+                  + "; side 1 (the working side, all men in the D010 b baseline) is drawn on the north (layout 'sides'); stand-off 2 ft so the man "
                   "stands behind the worker-side ledge with its trough")})
         # parts within reach: one short trough per man on the ledge, plus the magnet board for
         # the magnet-placing men; on the man's own side of the line
-        xc = x0 + entry + zone * (i + 0.5)
+        xc = x0 + entry + pitch * (i + half)
         sgn = 1.0 if side == "N" else -1.0
         has_magnets = any(op in MAGNET_OPS for op in expand(table, grp))
         xt = xc - (B_BOARD_L / 2 + 0.05) if has_magnets else xc

@@ -272,6 +272,20 @@
       "notes": "Men stand upright and spaced, not shoulder to shoulder as in 1913; about 3 ft per man assumed. Feasibility check with inputs only: the longest estimated station (43 s) moves 32 in at 44 in/min, so 36 in suffices for the most-likely times but not for the high bounds (up to 80 s = 59 in). Range 30-60 in."
     },
     {
+      "id": "magneto.B.station.zone_pitch",
+      "value": 47,
+      "unit": "in",
+      "kind": "derived",
+      "source": "S001",
+      "locator": "D018 (docs/decisions.md); docs/research/magneto_B_station_extent.md sec.4-5 (option C); notes of magneto.B.line.length",
+      "quote": "",
+      "ocr_verified": false,
+      "confidence": "low",
+      "applies_from": "1914-03",
+      "applies_to": null,
+      "notes": "Distance from the start of one State B work zone to the start of the next (D018). No source places the 14 men (S001 pp.114-115 says only that 4 of the 18 were taken out of the line, not which, and not that the line was shortened); the 14 zones are spread evenly over the working length the 18-man line had, so the last man (op29, 'remove to rack') works beside the finished-work racks at the drive end (R004). Derived: (magneto.B.line.length - 2 x magneto.B.line.entry_length - magneto.B.station.zone_length) / (magneto.B.stations.count - 1) = (720 - 72 - 36) / 13 = 47.1 in, taken as 47 in. Zone length stays magneto.B.station.zone_length (36 in), so 11 in of chain lie between zones (less than the 18 in follow tolerance). Zone k (k = 0..13) starts at entry_length + k x 47 in: first zone 36 to 72 in, last zone 647 to 683 in, plus the follow tolerance 701 in of the 720 in line. State B only; magneto_B_early keeps 18 contiguous zones (18 x 36 in already fills the line). Reasoning in docs/research/magneto_B_station_extent.md sec.4; decided on the layout evidence before any run with this placement (D018)."
+    },
+    {
       "id": "magneto.B.line.length",
       "value": 60,
       "unit": "ft",
@@ -939,7 +953,7 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Length of line before the first work zone (loading end). Derived from the inputs the line-length estimate was built from: (magneto.B.line.length - magneto.B_early.stations.count x magneto.B.station.zone_length) / 2 = (60 ft - 18 x 3 ft) / 2 = 3 ft. The zones of the 14-man line start at the same place; its last 18 ft are then free line (the men were taken out, the line was not shortened)."
+      "notes": "Length of line before the first work zone (loading end). Derived from the inputs the line-length estimate was built from: (magneto.B.line.length - magneto.B_early.stations.count x magneto.B.station.zone_length) / 2 = (60 ft - 18 x 3 ft) / 2 = 3 ft. The zones of the 14-man line start at the same place (the men were taken out, the line was not shortened); they are spread at magneto.B.station.zone_pitch over the same working length, so the line also ends 3 ft past the last zone (D018). (Contiguous 36 in zones would leave the last 15 ft free, not 18 ft as this note said before D018.)"
     },
     {
       "id": "magneto.B_early.conveyor.speed",

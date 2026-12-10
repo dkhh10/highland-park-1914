@@ -1228,7 +1228,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough01",
@@ -1258,7 +1258,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough02",
@@ -1288,7 +1288,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough03",
@@ -1318,7 +1318,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough04",
@@ -1348,7 +1348,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough05",
@@ -1378,7 +1378,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough06",
@@ -1408,7 +1408,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough07",
@@ -1438,7 +1438,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough08",
@@ -1468,7 +1468,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough09",
@@ -1498,7 +1498,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough10",
@@ -1528,7 +1528,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough11",
@@ -1558,7 +1558,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough12",
@@ -1588,7 +1588,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough13",
@@ -1618,7 +1618,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough14",
@@ -1648,7 +1648,7 @@
       },
       "rotZ": 180.0,
       "source": "estimate",
-      "reason": "bays repeat at the pipe-leg spacing measured in R001 (D015: 3.5-4.7 ft; 4 ft used, not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
+      "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 4.0 ft, estimate inside the D015 range 3.5-4.7 ft; not the 5.5 ft sim parameter) from the west end of the placeholder path; 15 bays cover 60.0 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
       "id": "magneto.A.prop.trough15",
@@ -1862,7 +1862,7 @@
       },
       "rotZ": 0.0,
       "source": "estimate",
-      "reason": "R004: stacks of light round parts, about 2-3 ft high, at least five, beside the east end of the line on the right looking west = north, the working side (sides.reasoning); stand and spindles not resolvable; 1913 (State A) has no evidence and uses the same stand at the same place",
+      "reason": "R004: stacks of light round parts, about 2-3 ft high, at least five, beside the east end of the line on the right looking west = north, the working side (sides.reasoning); stand and spindles not resolvable; 1913 (State A) has no evidence and uses the same stand, centre 1.5 ft past the east end of the slide",
       "photoRef": "R004"
     },
     {

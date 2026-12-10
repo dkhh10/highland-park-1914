@@ -177,7 +177,7 @@ should NOT bless.
     {"id": "magneto.B.line", "kind": "paced_chain",
      "entry": {"buffer": "magneto.B.buf.flywheel"},
      "speed": {"param": "..."}, "pitch": {"param": "..."}, "length": {"param": "..."},
-     "zones": {"start": {"param": "..."}, "length": {"param": "..."}},
+     "zones": {"start": {"param": "..."}, "length": {"param": "..."}, "pitch": {"param": "..."}},  // pitch optional (D018)
      "incompletePolicy": {"kind": "follow", "tolerance": {"param": "..."}, "fallback": "line_stop"},
      "maxEffectiveMen": {"param": "..."},
      "sides": {"param": "magneto.B.stations.side_14"}}  // optional (v0.4): list, one side per work station
@@ -209,8 +209,9 @@ should NOT bless.
   and the next place is free; optional `push`: a worked time appended as the operation
   `<transportId>.push` to every station but the last), `paced_chain` (units placed every
   `pitch` while the entry has stock; each station has a work zone; `zones` lays out
-  contiguous zones of equal length from `start` in station order, otherwise each station
-  gives `position.at` and `position.zone`).
+  zones of equal length in station order, zone k starting at `start` + k x `zones.pitch`
+  (optional, >= `length`; without it the zones are contiguous, pitch = length; D018),
+  otherwise each station gives `position.at` and `position.zone`).
 - `incompletePolicy` (paced_chain): what happens when a unit leaves a zone with work
   pending. `line_stop`: the chain stops until the station finishes. `pass_on`: the rest of
   the work (worker-ms) is attached to the unit and done at the line's `role: "repair"`
