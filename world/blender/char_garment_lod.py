@@ -273,8 +273,15 @@ def front_points(P, L, s):
     return front * 0.016 * s
 
 
+# lod0 floor for the canvas aprons (crowd pass 8): at the char_garments budget of 220 triangles
+# the long apron's decimation left a 0.307 m sliver on b1 (workerMesh.test holds lod0 to 0.30 m)
+LOD0_MIN = {"apron_long": 320, "apron_half": 180}
+
+
 def garment_lod(gid, g, lod, L, target):
     s = L["s"]
+    if lod == 0:
+        target = max(target, LOD0_MIN.get(gid, 0))
     t = FABRIC_T[gid] * s
     freg = face_label(g["F"], g["REG"])
     V, tris, treg, Wf = decimate(g["V"], g["F"], g["W"], freg, target)

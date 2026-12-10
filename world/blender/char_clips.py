@@ -56,10 +56,12 @@ FT = 0.3048
 # magnet bolt heads seated at y 0.0518 (boltsdown16; started 0.0624 in boltsdown04 / magnets16),
 # clamp screw heads seated at y 0.0583 (screwsdown16; started 0.0689 in clamps16): the rise of
 # 0.417 in holds; the old 0.0840 put the bit tip 2.6 to 3.2 cm above the heads in the runtime.
-# The rim face is unchanged (0.0445). Not yet re-measured here: magnet_top, spool_top, clamp_top
-# (clamps16 reads 0.0502 beside the screw against 0.0943 below; left for the clip QA pass).
+# The rim face is unchanged (0.0445). Radial profiles (max y per 0.25 in bin, lod0) along the
+# feature angles: the magnets lie flat, top y 0.0502 from r 5.5 to 7.25 in (heel 0.0518 at the
+# bolts); the spools (supports16) top y 0.0502 at the screw; the clamp plates top y 0.0537 either
+# side of the screw (clamps16 at 252 and 265 deg). Old values 0.094 / 0.0756 / 0.0943.
 FLYWHEEL = dict(bolt_r=4.05 * IN, bolt_top=0.0518, screw_r=7.0 * IN, screw_top=0.0583, screw0=11.0,
-                rise=0.417 * IN, magnet_r=5.6 * IN, magnet_top=0.094, spool_top=0.0756, clamp_top=0.0943,
+                rise=0.417 * IN, magnet_r=5.6 * IN, magnet_top=0.0502, spool_top=0.0502, clamp_top=0.0537,
                 face_top=0.0444, rim_r=7.9 * IN)
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
