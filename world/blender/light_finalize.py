@@ -34,7 +34,7 @@ from PIL import Image
 ROOT = os.getcwd()
 META = os.path.join(ROOT, "assets/light/shop_se.lightmap.json")
 PROBES = os.path.join(ROOT, "assets/light/shop_se.probes.json")
-RUN = sys.argv[sys.argv.index("--run") + 1] if "--run" in sys.argv else "pass4-2026-12-10"
+RUN = sys.argv[sys.argv.index("--run") + 1] if "--run" in sys.argv else "pass5-2026-12-10"
 BUILD = os.path.join(ROOT, "build/light")
 PARTS = ("floor", "shell", "inst", "bg", "probes", "lineao")
 
@@ -46,12 +46,43 @@ def sha(path):
     return h.hexdigest()
 
 
-def half(src, dst):
+def half(src, dst, factor=2, quality=88):
+    """Low-resolution first-view copy (factor 2 in pass 4, 4 from pass 5: shop_se.json
+    bakeSettings.fileEncoding.lowFactor), RGBA channels resampled separately (no premultiplied AO)."""
     im = Image.open(src)
-    bands = [b.resize((max(1, im.width // 2), max(1, im.height // 2)), Image.Resampling.BOX) for b in im.split()]
+    bands = [b.resize((max(1, im.width // factor), max(1, im.height // factor)), Image.Resampling.BOX) for b in im.split()]
     out = Image.merge(im.mode, bands)
-    out.save(dst, "WEBP", quality=88, method=6, exact=True)
+    out.save(dst, "WEBP", quality=quality, method=6, exact=True)
     return os.path.getsize(dst)
+
+
+def decode_err(png, webp, rng_):
+    """Encoding error of a lightmap file against its lossless png, on covered texels (any rgb > 0):
+    relative error of the decoded irradiance (L = (v / 255)^2.2 x range) and absolute AO error."""
+    a = np.asarray(Image.open(png).convert("RGBA"), np.float32) / 255
+    b = np.asarray(Image.open(webp).convert("RGBA"), np.float32) / 255
+    cov = a[..., :3].max(-1) > 2 / 255
+    La = (a[..., :3] ** 2.2) @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    Lb = (b[..., :3] ** 2.2) @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    ok = cov & (La > 1e-4)
+    rel = np.abs(np.log2(np.maximum(Lb[ok], 1e-6) / La[ok]))
+    ao = np.abs(b[..., 3] - a[..., 3])[cov]
+    return {"log2LumMean": round(float(rel.mean()), 4), "log2LumP99": round(float(np.percentile(rel, 99)), 4),
+            "aoAbsMean": round(float(ao.mean()), 4), "aoAbsP99": round(float(np.percentile(ao, 99)), 4), "texels": int(ok.sum())}
+
+
+def encode_full(name, a, enc):
+    """Pass 5 (bundle size): re-encode a full-resolution lightmap from its lossless png
+    (build/light/shop_se.<name>.lm.png) with Pillow/libwebp at the quality of shop_se.json
+    bakeSettings.fileEncoding (method 6, alpha quality separate, exact: AO alpha 0 keeps its rgb)."""
+    src = os.path.join(BUILD, f"shop_se.{name}.lm.png")
+    dst = os.path.join(ROOT, a["file"])
+    if not os.path.exists(src):
+        print("no lossless png for", name, "- keeping", a["file"])
+        return
+    Image.open(src).convert("RGBA").save(dst, "WEBP", quality=enc["rgbQuality"], alpha_quality=enc["alphaQuality"], method=6, exact=True)
+    a["encodingError"] = decode_err(src, dst, a["range"])
+    a["encoding"] = f"lossy webp, rgb quality {enc['rgbQuality']}, alpha quality {enc['alphaQuality']}, method 6, exact (light_finalize.py, pass 5)"
 
 
 def merge():
@@ -123,11 +154,16 @@ def main():
         man = {a["id"]: a for a in json.load(open(os.path.join(ROOT, "assets/manifest.json")))["assets"]}
         used = sorted({p["asset"] for p in m["background"]["placements"].values()})
         m["background"]["assets"] = {a: {"file": man[a]["file"], "sha256": sha(os.path.join(ROOT, man[a]["file"]))} for a in used}
+    enc = lighting["bakeSettings"].get("fileEncoding", {})
     for k, a in m["atlases"].items():
+        if "rgbQuality" in enc and "--no-reencode" not in sys.argv:
+            encode_full(k, a, {**enc, **enc.get("perAtlas", {}).get(k, {})})
         src = os.path.join(ROOT, a["file"])
+        png = os.path.join(BUILD, f"shop_se.{k}.lm.png")
         low = a["file"].replace(".lm.webp", ".lm.low.webp")
         a["fileLow"] = low
-        a["bytesLow"] = half(src, os.path.join(ROOT, low))
+        a["bytesLow"] = half(png if os.path.exists(png) else src, os.path.join(ROOT, low), enc.get("lowFactor", 2), enc.get("lowQuality", 88))
+        a["lowFactor"] = enc.get("lowFactor", 2)
         a["bytes"] = os.path.getsize(src)
     m["haze"] = lighting["haze"]      # runtime-only parameter: the copy follows the lighting file
     json.dump(m, open(META, "w"), separators=(",", ":"))
