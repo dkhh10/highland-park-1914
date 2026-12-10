@@ -863,7 +863,10 @@ class Body:
         # brows, pushed back off the forehead)
         self.cap_flat()
         self.cap_flat(PC["cap_flat_low"], tilt=-17.0, dz=-0.010, dy=-0.004)
-        self.cap_flat(PC["cap_flat_back"], tilt=7.0, dz=0.006, dy=0.010)
+        # crowd pass 9: dz 0.006 -> 0.026; the pushed-back cap's peak ended 0.8-1.5 cm below the eyes
+        # at rest (b2, b3; diag_peak) and the side of its crown lay over the temples; at 0.016 it was
+        # still only 0.2-1.1 cm above them (about 1.7 cm per 0.010)
+        self.cap_flat(PC["cap_flat_back"], tilt=7.0, dz=0.026, dy=0.010)
         self.cap_knit()
         self.hat_bowler()
         self.moustache()
@@ -1067,7 +1070,7 @@ class Body:
             a = math.pi * (0.12 + 0.76 * k / nseg)
             ci, si = math.cos(a), math.sin(a)
             pi_ = c + rot @ vec(R0 * 0.95 * ci, -R0 * 1.06 * si, 0.002 * H)
-            po = c + rot @ vec(R0 * 1.05 * ci, -R0 * 1.06 * si - peak * H * si, -0.005 * H - 0.012 * H * si * si)
+            po = c + rot @ vec(R0 * 1.05 * ci, -R0 * 1.06 * si - peak * H * si, -0.005 * H - 0.006 * H * si * si)
             dn = rot @ vec(0, 0, -th)
             inner.append(geo.vert(pi_, w, R["cap"], piece))
             outer.append(geo.vert(po, w, R["cap"], piece))
@@ -1168,8 +1171,12 @@ MOUSTACHE = {"b1": (0.020, 0.0032, 0.004), "b2": (0.014, 0.0022, 0.002), "b3": (
              "b4": (0.028, 0.0050, 0.011), "b5": (0.021, 0.0030, 0.006)}
 # flat cap per body (crowd pass 8, estimates after R001/R108: no two caps alike): crown fullness,
 # front sag (fraction of H), slouch to the side (fraction of H per unit lateral), peak length
-CAP_VAR = {"b1": (1.00, 0.010, 0.002, 0.048), "b2": (0.94, 0.006, -0.003, 0.044), "b3": (1.08, 0.013, 0.004, 0.052),
-           "b4": (1.05, 0.012, -0.002, 0.050), "b5": (0.98, 0.009, 0.003, 0.046)}
+# crowd pass 9: peak lengths 0.044-0.052 H -> 0.028-0.034 H (estimate: a short peak of about 2 in, as on
+# the flat caps in R001/R003; the old peaks reached 8.4-9.3 cm past the brow with their edge 0.6-1.5 cm
+# above the eyes, so any downward head pitch put the peak's dark underside over the eyes and lower face:
+# the face "sheets" of the pass-9 close-ups, found by elimination renders, build/elim)
+CAP_VAR = {"b1": (1.00, 0.010, 0.002, 0.030), "b2": (0.94, 0.006, -0.003, 0.028), "b3": (1.08, 0.013, 0.004, 0.034),
+           "b4": (1.05, 0.012, -0.002, 0.032), "b5": (0.98, 0.009, 0.003, 0.029)}
 
 
 def vertex_normals(V, F):

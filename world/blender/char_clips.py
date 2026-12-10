@@ -73,6 +73,9 @@ FLYWHEEL = dict(bolt_r=3.705 * IN, bolt_top=0.0507, screw_r=7.0 * IN, screw_top=
 # a bolt head next to 270 deg: the bolts now pair either side of each magnet's axis, at 266.6 and
 # 273.4 deg (measured on part.flywheel.magnets16 lod0, crowd pass 9); 270 fell between two heads
 BOLT_270 = 273.4
+# trunk side lean (deg, solver 'side') for the run-down tools at the 35 in line: the head moves off the
+# tool's axis so the hand on the tool head is not in front of the face (crowd pass 9, diag_brace)
+BRACE_SIDE = {"prop.tool.brace": 12.0, "prop.tool.geared_driver": -18.0}
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
 # top of the parts in the troughs and on the boards above the prop origin (lod0 'fill' child and
@@ -793,14 +796,23 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             contacts = {"L": C("tool head grip", head), "R": C("tool crank grip", crank)}
             if seated:
                 contacts["tip"] = C("%s head at %.1f deg (tool tip)" % (kind, th_a), F)
-            return dict(hands=hands, feet=work_feet, look=tup(F), prop=M, contacts=contacts,
+            # crowd pass 9 (lead: "one State B man's raised arm covers his face while using the brace"):
+            # at the 35 in line the tool head stands at about shoulder height and looking straight down
+            # at the bit bowed his face (1.41-1.50 m) down behind his hands; a hand was in front of the
+            # face in 96-100 % of the geared-driver frames and up to 100 % of the brace frames (b1, b3,
+            # b5; diag_brace). He now looks at the work from above, past the bit, head up.
+            look = F + V(0, -0.35, 0.05) if hk == "h35" else F
+            side = BRACE_SIDE[tool] if hk == "h35" else 0.0
+            return dict(hands=hands, feet=work_feet, look=tup(look), prop=M, contacts=contacts, side=side,
                         pelvis=(0.006 * math.sin(math.radians(phi)), 0, 0), twist=2.0 * math.cos(math.radians(phi)) - 10.0,  # left shoulder turned in over the tool head
                         shift=0.01 * math.sin(2 * math.pi * t / (2 * Tf)))
         return fn, 2 * Tf
 
     short = {"prop.tool.brace": "brace", "prop.tool.geared_driver": "geared_driver"}
     for tool, (Tseat, Tturn, Tmove) in (("prop.tool.brace", (0.6, 4.6, 0.8)), ("prop.tool.geared_driver", (0.45, 1.65, 0.5))):
-        for kind, (a1, a2) in (("bolt", (270.0, 247.5)), ("screw", (258.5, 281.0))):
+        # bolts: the bolt pairs of the 14.63 in wheel at 273.4 and 250.9 deg (was 270 / 247.5, between
+        # heads); screws measured at 258.8 and 281.2 deg (part.flywheel.*16 lod0, crowd pass 9)
+        for kind, (a1, a2) in (("bolt", (BOLT_270, BOLT_270 - 22.5)), ("screw", (258.5, 281.0))):
             fn, dur = rundown(tool, kind, a1, a2, Tseat, Tturn, Tmove)
             nm = "fasten.%s.%s.%s" % (short[tool], kind, hk)
             clips.append(Clip(nm, "fasten." + short[tool], dur, True, fn, line=hk, prop=tool,
