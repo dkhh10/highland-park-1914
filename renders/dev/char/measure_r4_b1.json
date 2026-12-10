@@ -1,0 +1,833 @@
+{
+ "bodies": [
+  "b1"
+ ],
+ "posture": [
+  {
+   "clip": "carry.loop",
+   "maxLean_deg": 5.5,
+   "meanLean_deg": 5.2,
+   "worst": "b1 t=0.88",
+   "maxFaceDown_deg": -4.1,
+   "maxNeckFlex_deg": 12.6,
+   "elbowAtContact_median_deg": null,
+   "elbowAtContact_max_deg": null
+  },
+  {
+   "clip": "fasten.brace.bolt.h27",
+   "maxLean_deg": 26.3,
+   "meanLean_deg": 19.0,
+   "worst": "b1 t=9.13",
+   "maxFaceDown_deg": 46.4,
+   "maxNeckFlex_deg": 25.4,
+   "elbowAtContact_median_deg": 53.5,
+   "elbowAtContact_max_deg": 106.2
+  },
+  {
+   "clip": "fasten.brace.bolt.h35",
+   "maxLean_deg": 8.5,
+   "meanLean_deg": 7.2,
+   "worst": "b1 t=9.73",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 24.1,
+   "elbowAtContact_median_deg": 106.0,
+   "elbowAtContact_max_deg": 160.0
+  },
+  {
+   "clip": "fasten.brace.screw.h27",
+   "maxLean_deg": 19.3,
+   "meanLean_deg": 13.5,
+   "worst": "b1 t=8.53",
+   "maxFaceDown_deg": 46.6,
+   "maxNeckFlex_deg": 25.4,
+   "elbowAtContact_median_deg": 54.1,
+   "elbowAtContact_max_deg": 106.2
+  },
+  {
+   "clip": "fasten.brace.screw.h35",
+   "maxLean_deg": 7.5,
+   "meanLean_deg": 5.3,
+   "worst": "b1 t=9.20",
+   "maxFaceDown_deg": 47.5,
+   "maxNeckFlex_deg": 25.4,
+   "elbowAtContact_median_deg": 102.2,
+   "elbowAtContact_max_deg": 159.9
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27",
+   "maxLean_deg": 18.7,
+   "meanLean_deg": 13.1,
+   "worst": "b1 t=4.47",
+   "maxFaceDown_deg": 45.3,
+   "maxNeckFlex_deg": 25.4,
+   "elbowAtContact_median_deg": 49.1,
+   "elbowAtContact_max_deg": 106.2
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35",
+   "maxLean_deg": 8.8,
+   "meanLean_deg": 6.8,
+   "worst": "b1 t=4.47",
+   "maxFaceDown_deg": 47.3,
+   "maxNeckFlex_deg": 24.1,
+   "elbowAtContact_median_deg": 96.7,
+   "elbowAtContact_max_deg": 160.0
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27",
+   "maxLean_deg": 15.5,
+   "meanLean_deg": 11.0,
+   "worst": "b1 t=3.93",
+   "maxFaceDown_deg": 46.2,
+   "maxNeckFlex_deg": 25.4,
+   "elbowAtContact_median_deg": 39.2,
+   "elbowAtContact_max_deg": 106.1
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h35",
+   "maxLean_deg": 7.0,
+   "meanLean_deg": 4.9,
+   "worst": "b1 t=4.40",
+   "maxFaceDown_deg": 47.5,
+   "maxNeckFlex_deg": 25.4,
+   "elbowAtContact_median_deg": 97.4,
+   "elbowAtContact_max_deg": 160.0
+  },
+  {
+   "clip": "fasten.lockwire.h27",
+   "maxLean_deg": 15.3,
+   "meanLean_deg": 15.3,
+   "worst": "b1 t=0.40",
+   "maxFaceDown_deg": 45.3,
+   "maxNeckFlex_deg": 11.4,
+   "elbowAtContact_median_deg": 105.8,
+   "elbowAtContact_max_deg": 105.8
+  },
+  {
+   "clip": "fasten.lockwire.h35",
+   "maxLean_deg": 8.1,
+   "meanLean_deg": 8.1,
+   "worst": "b1 t=0.07",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 21.1,
+   "elbowAtContact_median_deg": 83.7,
+   "elbowAtContact_max_deg": 83.7
+  },
+  {
+   "clip": "fasten.wrench.h27",
+   "maxLean_deg": 27.1,
+   "meanLean_deg": 26.0,
+   "worst": "b1 t=0.60",
+   "maxFaceDown_deg": 46.0,
+   "maxNeckFlex_deg": 4.9,
+   "elbowAtContact_median_deg": 97.8,
+   "elbowAtContact_max_deg": 107.7
+  },
+  {
+   "clip": "fasten.wrench.h35",
+   "maxLean_deg": 8.9,
+   "meanLean_deg": 8.7,
+   "worst": "b1 t=0.87",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 21.1,
+   "elbowAtContact_median_deg": 97.0,
+   "elbowAtContact_max_deg": 106.0
+  },
+  {
+   "clip": "idle.stand",
+   "maxLean_deg": 3.0,
+   "meanLean_deg": 2.3,
+   "worst": "b1 t=3.00",
+   "maxFaceDown_deg": 44.8,
+   "maxNeckFlex_deg": 34.5,
+   "elbowAtContact_median_deg": null,
+   "elbowAtContact_max_deg": null
+  },
+  {
+   "clip": "inspect.gauge.h27",
+   "maxLean_deg": 26.7,
+   "meanLean_deg": 24.2,
+   "worst": "b1 t=2.93",
+   "maxFaceDown_deg": 44.9,
+   "maxNeckFlex_deg": 4.3,
+   "elbowAtContact_median_deg": 100.7,
+   "elbowAtContact_max_deg": 106.2
+  },
+  {
+   "clip": "inspect.gauge.h35",
+   "maxLean_deg": 13.0,
+   "meanLean_deg": 10.6,
+   "worst": "b1 t=3.00",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 19.2,
+   "elbowAtContact_median_deg": 92.2,
+   "elbowAtContact_max_deg": 106.1
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "maxLean_deg": 36.0,
+   "meanLean_deg": 19.6,
+   "worst": "b1 t=0.93",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 14.5,
+   "elbowAtContact_median_deg": 101.6,
+   "elbowAtContact_max_deg": 136.8
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "maxLean_deg": 36.0,
+   "meanLean_deg": 19.6,
+   "worst": "b1 t=0.93",
+   "maxFaceDown_deg": 47.1,
+   "maxNeckFlex_deg": 16.3,
+   "elbowAtContact_median_deg": 95.5,
+   "elbowAtContact_max_deg": 136.8
+  },
+  {
+   "clip": "place.heavy_part.unload.h27",
+   "maxLean_deg": 20.3,
+   "meanLean_deg": 15.2,
+   "worst": "b1 t=4.13",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 15.2,
+   "elbowAtContact_median_deg": 100.3,
+   "elbowAtContact_max_deg": 114.3
+  },
+  {
+   "clip": "place.heavy_part.unload.h35",
+   "maxLean_deg": 20.3,
+   "meanLean_deg": 15.6,
+   "worst": "b1 t=4.13",
+   "maxFaceDown_deg": 46.9,
+   "maxNeckFlex_deg": 15.7,
+   "elbowAtContact_median_deg": 100.9,
+   "elbowAtContact_max_deg": 114.3
+  },
+  {
+   "clip": "place.small_part.h27",
+   "maxLean_deg": 34.2,
+   "meanLean_deg": 22.8,
+   "worst": "b1 t=1.60",
+   "maxFaceDown_deg": 47.9,
+   "maxNeckFlex_deg": 10.2,
+   "elbowAtContact_median_deg": 95.5,
+   "elbowAtContact_max_deg": 143.3
+  },
+  {
+   "clip": "place.small_part.h35",
+   "maxLean_deg": 8.0,
+   "meanLean_deg": 7.7,
+   "worst": "b1 t=4.00",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 23.1,
+   "elbowAtContact_median_deg": 105.3,
+   "elbowAtContact_max_deg": 106.2
+  },
+  {
+   "clip": "place.small_part.magnet.h27",
+   "maxLean_deg": 15.7,
+   "meanLean_deg": 12.6,
+   "worst": "b1 t=0.00",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 25.4,
+   "elbowAtContact_median_deg": 105.8,
+   "elbowAtContact_max_deg": 106.0
+  },
+  {
+   "clip": "place.small_part.magnet.h35",
+   "maxLean_deg": 8.4,
+   "meanLean_deg": 7.8,
+   "worst": "b1 t=2.91",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 23.0,
+   "elbowAtContact_median_deg": 105.9,
+   "elbowAtContact_max_deg": 106.1
+  },
+  {
+   "clip": "push.slide.h27",
+   "maxLean_deg": 27.4,
+   "meanLean_deg": 27.2,
+   "worst": "b1 t=0.80",
+   "maxFaceDown_deg": 44.8,
+   "maxNeckFlex_deg": 5.1,
+   "elbowAtContact_median_deg": 98.7,
+   "elbowAtContact_max_deg": 119.6
+  },
+  {
+   "clip": "push.slide.h35",
+   "maxLean_deg": 9.4,
+   "meanLean_deg": 9.2,
+   "worst": "b1 t=0.67",
+   "maxFaceDown_deg": 42.0,
+   "maxNeckFlex_deg": 20.2,
+   "elbowAtContact_median_deg": 93.3,
+   "elbowAtContact_max_deg": 106.1
+  },
+  {
+   "clip": "wait.h27",
+   "maxLean_deg": 27.5,
+   "meanLean_deg": 26.5,
+   "worst": "b1 t=11.00",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 29.4,
+   "elbowAtContact_median_deg": 105.8,
+   "elbowAtContact_max_deg": 115.8
+  },
+  {
+   "clip": "wait.h35",
+   "maxLean_deg": 9.8,
+   "meanLean_deg": 9.5,
+   "worst": "b1 t=6.93",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 20.2,
+   "elbowAtContact_median_deg": 105.6,
+   "elbowAtContact_max_deg": 106.2
+  },
+  {
+   "clip": "walk.loop",
+   "maxLean_deg": 4.4,
+   "meanLean_deg": 3.5,
+   "worst": "b1 t=0.79",
+   "maxFaceDown_deg": 10.1,
+   "maxNeckFlex_deg": 10.6,
+   "elbowAtContact_median_deg": null,
+   "elbowAtContact_max_deg": null
+  },
+  {
+   "clip": "work.generic.h27",
+   "maxLean_deg": 27.1,
+   "meanLean_deg": 25.2,
+   "worst": "b1 t=0.33",
+   "maxFaceDown_deg": 45.9,
+   "maxNeckFlex_deg": 5.0,
+   "elbowAtContact_median_deg": 103.0,
+   "elbowAtContact_max_deg": 115.2
+  },
+  {
+   "clip": "work.generic.h35",
+   "maxLean_deg": 8.6,
+   "meanLean_deg": 8.2,
+   "worst": "b1 t=1.00",
+   "maxFaceDown_deg": 46.4,
+   "maxNeckFlex_deg": 19.7,
+   "elbowAtContact_median_deg": 104.7,
+   "elbowAtContact_max_deg": 106.0
+  }
+ ],
+ "penetration": {
+  "total": 19068,
+  "frames": 268,
+  "byPiece": {
+   "hidden shirt_long": 13126,
+   "hidden shirt_rolled": 9818,
+   "hidden jacket": 7544,
+   "hidden apron_half": 4546,
+   "hidden apron_long": 3918,
+   "hidden trousers": 8091,
+   "jacket/trousers": 1923,
+   "hidden waistcoat": 2771,
+   "apron_long/trousers": 2150,
+   "apron_half/jacket": 1139,
+   "apron_long": 1384,
+   "shirt_long": 960,
+   "trousers": 843,
+   "hidden overalls": 1560,
+   "waistcoat/shirt_rolled": 2375,
+   "waistcoat/shirt_long": 2164,
+   "overalls": 1163,
+   "shirt_rolled": 919,
+   "apron_half/waistcoat": 908,
+   "apron_half": 526,
+   "jacket": 883,
+   "waistcoat": 703,
+   "apron_long/shirt_long": 496,
+   "apron_long/shirt_rolled": 272,
+   "hidden braces": 186,
+   "braces": 135,
+   "overalls/shirt_rolled": 101,
+   "braces/shirt_rolled": 24
+  },
+  "rows": [
+   {
+    "clip": "fasten.brace.screw.h27",
+    "piece": "hidden shirt_long",
+    "count": 761,
+    "frames": 10,
+    "worst": 101,
+    "at": "b1 t=2.40"
+   },
+   {
+    "clip": "place.small_part.h27",
+    "piece": "hidden shirt_long",
+    "count": 695,
+    "frames": 10,
+    "worst": 86,
+    "at": "b1 t=0.00"
+   },
+   {
+    "clip": "fasten.brace.bolt.h27",
+    "piece": "hidden shirt_long",
+    "count": 674,
+    "frames": 10,
+    "worst": 86,
+    "at": "b1 t=4.80"
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "hidden shirt_long",
+    "count": 630,
+    "frames": 8,
+    "worst": 80,
+    "at": "b1 t=0.40"
+   },
+   {
+    "clip": "fasten.geared_driver.screw.h27",
+    "piece": "hidden shirt_rolled",
+    "count": 629,
+    "frames": 10,
+    "worst": 76,
+    "at": "b1 t=3.13"
+   },
+   {
+    "clip": "place.small_part.magnet.h27",
+    "piece": "hidden shirt_long",
+    "count": 628,
+    "frames": 9,
+    "worst": 87,
+    "at": "b1 t=1.07"
+   },
+   {
+    "clip": "fasten.geared_driver.screw.h27",
+    "piece": "hidden shirt_long",
+    "count": 626,
+    "frames": 10,
+    "worst": 94,
+    "at": "b1 t=1.07"
+   },
+   {
+    "clip": "fasten.geared_driver.bolt.h27",
+    "piece": "hidden shirt_long",
+    "count": 581,
+    "frames": 10,
+    "worst": 73,
+    "at": "b1 t=1.07"
+   },
+   {
+    "clip": "place.small_part.h27",
+    "piece": "hidden jacket",
+    "count": 572,
+    "frames": 10,
+    "worst": 75,
+    "at": "b1 t=0.00"
+   },
+   {
+    "clip": "fasten.brace.bolt.h27",
+    "piece": "hidden shirt_rolled",
+    "count": 565,
+    "frames": 10,
+    "worst": 62,
+    "at": "b1 t=2.40"
+   },
+   {
+    "clip": "fasten.brace.screw.h27",
+    "piece": "hidden shirt_rolled",
+    "count": 564,
+    "frames": 10,
+    "worst": 73,
+    "at": "b1 t=2.40"
+   },
+   {
+    "clip": "wait.h27",
+    "piece": "hidden apron_half",
+    "count": 560,
+    "frames": 11,
+    "worst": 55,
+    "at": "b1 t=1.47"
+   },
+   {
+    "clip": "place.small_part.magnet.h27",
+    "piece": "hidden shirt_rolled",
+    "count": 538,
+    "frames": 9,
+    "worst": 72,
+    "at": "b1 t=0.00"
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "hidden jacket",
+    "count": 536,
+    "frames": 8,
+    "worst": 71,
+    "at": "b1 t=0.87"
+   },
+   {
+    "clip": "fasten.brace.screw.h27",
+    "piece": "hidden jacket",
+    "count": 532,
+    "frames": 10,
+    "worst": 72,
+    "at": "b1 t=2.40"
+   },
+   {
+    "clip": "place.small_part.magnet.h27",
+    "piece": "hidden jacket",
+    "count": 511,
+    "frames": 9,
+    "worst": 78,
+    "at": "b1 t=0.00"
+   },
+   {
+    "clip": "wait.h27",
+    "piece": "hidden apron_long",
+    "count": 502,
+    "frames": 11,
+    "worst": 51,
+    "at": "b1 t=1.47"
+   },
+   {
+    "clip": "fasten.geared_driver.screw.h27",
+    "piece": "hidden jacket",
+    "count": 495,
+    "frames": 10,
+    "worst": 74,
+    "at": "b1 t=3.13"
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "hidden shirt_long",
+    "count": 471,
+    "frames": 7,
+    "worst": 84,
+    "at": "b1 t=0.20"
+   },
+   {
+    "clip": "place.small_part.h35",
+    "piece": "hidden shirt_long",
+    "count": 470,
+    "frames": 9,
+    "worst": 60,
+    "at": "b1 t=1.20"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "hidden apron_half",
+    "count": 468,
+    "frames": 9,
+    "worst": 64,
+    "at": "b1 t=1.07"
+   },
+   {
+    "clip": "fasten.geared_driver.bolt.h27",
+    "piece": "hidden shirt_rolled",
+    "count": 464,
+    "frames": 10,
+    "worst": 64,
+    "at": "b1 t=3.13"
+   },
+   {
+    "clip": "fasten.brace.bolt.h27",
+    "piece": "hidden jacket",
+    "count": 458,
+    "frames": 10,
+    "worst": 62,
+    "at": "b1 t=9.60"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "hidden apron_half",
+    "count": 454,
+    "frames": 9,
+    "worst": 65,
+    "at": "b1 t=1.33"
+   },
+   {
+    "clip": "fasten.lockwire.h27",
+    "piece": "hidden shirt_long",
+    "count": 453,
+    "frames": 8,
+    "worst": 59,
+    "at": "b1 t=0.00"
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "hidden shirt_long",
+    "count": 434,
+    "frames": 7,
+    "worst": 82,
+    "at": "b1 t=1.60"
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "hidden shirt_long",
+    "count": 428,
+    "frames": 10,
+    "worst": 55,
+    "at": "b1 t=7.20"
+   },
+   {
+    "clip": "wait.h35",
+    "piece": "hidden shirt_long",
+    "count": 424,
+    "frames": 11,
+    "worst": 67,
+    "at": "b1 t=9.60"
+   },
+   {
+    "clip": "fasten.brace.bolt.h35",
+    "piece": "hidden shirt_long",
+    "count": 424,
+    "frames": 10,
+    "worst": 48,
+    "at": "b1 t=2.40"
+   },
+   {
+    "clip": "fasten.wrench.h35",
+    "piece": "hidden shirt_long",
+    "count": 421,
+    "frames": 8,
+    "worst": 56,
+    "at": "b1 t=0.80"
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "hidden jacket",
+    "count": 414,
+    "frames": 7,
+    "worst": 67,
+    "at": "b1 t=1.60"
+   },
+   {
+    "clip": "place.small_part.magnet.h35",
+    "piece": "hidden shirt_long",
+    "count": 409,
+    "frames": 9,
+    "worst": 58,
+    "at": "b1 t=3.38"
+   },
+   {
+    "clip": "inspect.gauge.h27",
+    "piece": "hidden shirt_long",
+    "count": 403,
+    "frames": 8,
+    "worst": 55,
+    "at": "b1 t=2.40"
+   },
+   {
+    "clip": "place.small_part.h27",
+    "piece": "hidden apron_half",
+    "count": 378,
+    "frames": 10,
+    "worst": 46,
+    "at": "b1 t=1.20"
+   },
+   {
+    "clip": "work.generic.h35",
+    "piece": "hidden shirt_rolled",
+    "count": 371,
+    "frames": 7,
+    "worst": 76,
+    "at": "b1 t=1.60"
+   },
+   {
+    "clip": "fasten.wrench.h27",
+    "piece": "hidden apron_half",
+    "count": 367,
+    "frames": 8,
+    "worst": 49,
+    "at": "b1 t=0.80"
+   },
+   {
+    "clip": "push.slide.h35",
+    "piece": "hidden shirt_long",
+    "count": 366,
+    "frames": 7,
+    "worst": 55,
+    "at": "b1 t=0.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "hidden apron_half",
+    "count": 363,
+    "frames": 9,
+    "worst": 50,
+    "at": "b1 t=0.87"
+   },
+   {
+    "clip": "wait.h27",
+    "piece": "hidden shirt_long",
+    "count": 360,
+    "frames": 11,
+    "worst": 43,
+    "at": "b1 t=12.80"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "hidden apron_half",
+    "count": 352,
+    "frames": 9,
+    "worst": 47,
+    "at": "b1 t=0.87"
+   },
+   {
+    "clip": "fasten.geared_driver.bolt.h27",
+    "piece": "hidden jacket",
+    "count": 350,
+    "frames": 10,
+    "worst": 52,
+    "at": "b1 t=3.13"
+   },
+   {
+    "clip": "fasten.brace.screw.h35",
+    "piece": "hidden shirt_rolled",
+    "count": 348,
+    "frames": 10,
+    "worst": 50,
+    "at": "b1 t=9.60"
+   },
+   {
+    "clip": "push.slide.h27",
+    "piece": "hidden shirt_long",
+    "count": 346,
+    "frames": 7,
+    "worst": 54,
+    "at": "b1 t=0.93"
+   },
+   {
+    "clip": "inspect.gauge.h35",
+    "piece": "hidden shirt_long",
+    "count": 346,
+    "frames": 8,
+    "worst": 49,
+    "at": "b1 t=0.00"
+   },
+   {
+    "clip": "place.small_part.h27",
+    "piece": "hidden trousers",
+    "count": 339,
+    "frames": 10,
+    "worst": 40,
+    "at": "b1 t=3.27"
+   },
+   {
+    "clip": "fasten.lockwire.h35",
+    "piece": "hidden shirt_long",
+    "count": 338,
+    "frames": 7,
+    "worst": 49,
+    "at": "b1 t=0.00"
+   },
+   {
+    "clip": "fasten.geared_driver.bolt.h35",
+    "piece": "hidden shirt_long",
+    "count": 335,
+    "frames": 10,
+    "worst": 37,
+    "at": "b1 t=0.00"
+   },
+   {
+    "clip": "inspect.gauge.h27",
+    "piece": "hidden apron_half",
+    "count": 334,
+    "frames": 8,
+    "worst": 46,
+    "at": "b1 t=0.80"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "hidden shirt_long",
+    "count": 332,
+    "frames": 9,
+    "worst": 51,
+    "at": "b1 t=4.00"
+   },
+   {
+    "clip": "fasten.geared_driver.screw.h35",
+    "piece": "hidden shirt_long",
+    "count": 331,
+    "frames": 10,
+    "worst": 39,
+    "at": "b1 t=4.13"
+   },
+   {
+    "clip": "push.slide.h27",
+    "piece": "hidden apron_half",
+    "count": 328,
+    "frames": 7,
+    "worst": 50,
+    "at": "b1 t=0.73"
+   },
+   {
+    "clip": "wait.h35",
+    "piece": "hidden trousers",
+    "count": 328,
+    "frames": 11,
+    "worst": 35,
+    "at": "b1 t=9.60"
+   },
+   {
+    "clip": "push.slide.h27",
+    "piece": "hidden jacket",
+    "count": 327,
+    "frames": 7,
+    "worst": 55,
+    "at": "b1 t=0.93"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "hidden trousers",
+    "count": 326,
+    "frames": 9,
+    "worst": 51,
+    "at": "b1 t=0.93"
+   },
+   {
+    "clip": "wait.h27",
+    "piece": "hidden trousers",
+    "count": 325,
+    "frames": 11,
+    "worst": 31,
+    "at": "b1 t=4.93"
+   },
+   {
+    "clip": "wait.h35",
+    "piece": "hidden shirt_rolled",
+    "count": 323,
+    "frames": 11,
+    "worst": 46,
+    "at": "b1 t=9.47"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "hidden trousers",
+    "count": 323,
+    "frames": 9,
+    "worst": 51,
+    "at": "b1 t=0.93"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "hidden shirt_long",
+    "count": 320,
+    "frames": 9,
+    "worst": 51,
+    "at": "b1 t=4.00"
+   },
+   {
+    "clip": "push.slide.h35",
+    "piece": "hidden shirt_rolled",
+    "count": 308,
+    "frames": 7,
+    "worst": 55,
+    "at": "b1 t=0.73"
+   },
+   {
+    "clip": "work.generic.h27",
+    "piece": "hidden shirt_rolled",
+    "count": 307,
+    "frames": 7,
+    "worst": 54,
+    "at": "b1 t=1.60"
+   }
+  ]
+ }
+}
