@@ -435,6 +435,26 @@ Added 2026-12-09 (historian run: flywheel outside diameter, conflict F1; report
   variety only; MakeHuman's skeleton, weights and code are not used. Confidence: high
   (licence). Body mixes per type are estimates.
 
+- **S160 MakeHuman system assets pack, CC0 edition** (`makehuman_system_assets_cc0.zip`),
+  https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip,
+  listed on the official asset-pack page
+  https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html (which
+  marks every asset of this pack CC0). Fetched 2026-12-10 by `world/tools/fetch_makehuman_heads.ts`
+  (HTTP range reads of the listed zip members only, generic client name, nothing executed) into
+  `$HP_MAKEHUMAN_DIR/system_assets_cc0/` with `FETCHED.json` (member, bytes, sha256, licence per
+  file) and `LICENSE.CC0.txt` beside the files. Licence: CC0 1.0; each `.mhmat` states "This
+  asset was explicitly released as CC0 in september 2020"; a texture was taken only when a CC0
+  material in its own folder names it. Files (20): skins `young_caucasian_male`,
+  `middleage_caucasian_male`, `old_caucasian_male` (.mhmat and `*_lightskinned_male_diffuse.png`);
+  eyes `brown`, `brownlight`, `grey`, `blue` (.mhmat and `*_eye.png`); eyebrows `eyebrow001`,
+  `eyebrow010` (.mhmat, .png); teeth `teeth_base` (`teeth.mhmat`, `teeth.png`); added the same
+  day (D022) hair `short02` (`short02.mhmat`, `short02_diffuse.png`; same CC0 header), 22 files in
+  all. The hair mesh is not used. Download approved by the owner (D020, 2026-12-10), worker heads
+  only. Use: the head detail texture `assets/char/tex/tex.char.head.webp`
+  (`world/blender/gen_char_heads.py`: skin pores, creases and age from the young and old skins;
+  iris fibres from `brown_eye.png`; strand detail on the hair zone from `short02_diffuse.png`); the
+  shipped file is derived, CC0 source. Not historical evidence. Confidence: high (licence).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
