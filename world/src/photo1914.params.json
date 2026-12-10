@@ -9,6 +9,7 @@
     "exposure",
     "characteristicCurve",
     "grain",
+    "printStage",
     "printTone"
   ],
   "orthochromaticResponse": {
@@ -59,6 +60,36 @@
     "midtoneWeight": 0.7,
     "seed": 1914,
     "reasoning": "Silver grain plus the paper and halftone texture; strongest in the mid tones, weaker in the shadows and highlights. Size about 1 px at 1100 px width."
+  },
+  "printStage": {
+    "media": {
+      "photographicPrint": {
+        "paperWhite": 0.918,
+        "paperBlack": 0.012,
+        "scans": [
+          "docs/reference/photos/NARA_1633486_magneto-line-1913.jpg"
+        ],
+        "measure": "No border in the scan: paper white = 99.5th percentile, paper black = 0.5th percentile of the whole print (Rec. 709 luma of the 8-bit scan). Detail: 99.9th 0.957, 0.1st 0.012, median 0.200."
+      },
+      "halftonePage": {
+        "paperWhite": 0.757,
+        "paperBlack": 0.05,
+        "scans": [
+          "docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg",
+          "docs/reference/photos/S001_leaf308_transmission-magneto-line-chutes.jpg",
+          "docs/reference/photos/S001_leaf040_magneto-team-work.jpg"
+        ],
+        "measure": "Per page: paper white = the brighter of the medians of two 45 px strips of bare page beside the plate (10 px off its left and right edges, over the plate's rows; the other side holds text or the gutter shading); paper black = 0.5th percentile inside the plate (photoCrop). Pages: leaf 133 (R003, R004) white 0.773 black 0.031; leaf 308 (R006) 0.757 / 0.055; leaf 40 (R108) 0.735 / 0.050; the parameter is the median over the three pages. For the record, the brightest the plates themselves print (99.5th percentile inside the plate) is lower: 0.776, 0.565, 0.556 (the screen's smallest dot never reaches bare paper); the stage maps the plate's range onto the paper, it does not model the dot."
+      }
+    },
+    "bySource": {
+      "S001_": "halftonePage",
+      "NARA_": "photographicPrint"
+    },
+    "default": "photographicPrint",
+    "formula": "v' = paperBlack + (paperWhite - paperBlack) x (v - characteristicCurve.blackOut) / (characteristicCurve.whiteOut - characteristicCurve.blackOut), clamped to 0..1, with v the printed value after the curve and the grain; then the print tone.",
+    "reasoning": "D017 item 2. A reproduction cannot print whiter than its paper or blacker than its densest ink or silver; the S001 book pages are halftones on a greyish page, the NARA image a photographic print. The medium is chosen by the matched camera's photograph (bySource: prefix of the photoFile name; R003, R004, R006 and R108 are S001 pages, R001 the NARA print); a free camera takes the default, the photographic print. Measured on the scans themselves (npx tsx scorer/ui/print_measure.ts), not tuned per camera. The curve keeps its own black and white (the plate developed and printed on the photographer's paper); check:photo's curve test runs with the stage off (photoTest) and describes the curve before it.",
+    "confidence": "medium"
   },
   "printTone": {
     "rgb": [

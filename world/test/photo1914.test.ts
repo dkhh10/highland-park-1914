@@ -6,8 +6,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import params from "../src/photo1914.params.json";
-import { photoConstants } from "../src/photo1914.constants";
-import { characteristicCurve, halationSource, PHOTO1914, vignette } from "../src/lighting/photo1914ref";
+import { photoConstants, printMedium, printMediumFor } from "../src/photo1914.constants";
+import { characteristicCurve, halationSource, PHOTO1914, printStage, vignette } from "../src/lighting/photo1914ref";
 import { planeIrradianceOverPi, slopedNormal } from "../src/lit/sky";
 
 describe("photo1914 pass constants", () => {
@@ -31,7 +31,21 @@ describe("photo1914 pass constants", () => {
   });
 
   it("covers every step of the params' order", () => {
-    expect(params.order).toEqual(["orthochromaticResponse", "lensSoftness", "vignette", "halation", "exposure", "characteristicCurve", "grain", "printTone"]);
+    expect(params.order).toEqual(["orthochromaticResponse", "lensSoftness", "vignette", "halation", "exposure", "characteristicCurve", "grain", "printStage", "printTone"]);
+  });
+
+  it("print stage: medium by the matched camera's photograph, the curve's range onto the paper", () => {
+    expect(printMediumFor("docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg")).toBe("halftonePage");
+    expect(printMediumFor("docs/reference/photos/NARA_1633486_magneto-line-1913.jpg")).toBe("photographicPrint");
+    expect(printMediumFor(null)).toBe(params.printStage.default);
+    const c = params.characteristicCurve;
+    for (const m of ["halftonePage", "photographicPrint"] as const) {
+      const e = params.printStage.media[m];
+      expect(printMedium(m)).toEqual({ white: e.paperWhite, black: e.paperBlack });
+      expect(printStage(c.whiteOut, m)).toBeCloseTo(e.paperWhite, 12);
+      expect(printStage(c.blackOut, m)).toBeCloseTo(e.paperBlack, 12);
+      expect(e.paperWhite).toBeGreaterThan(e.paperBlack);
+    }
   });
 
   it("the GPU pass source carries no literal copy of a params number", () => {

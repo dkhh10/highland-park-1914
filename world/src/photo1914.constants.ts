@@ -54,3 +54,19 @@ export function photoConstants(p = PHOTO_PARAMS) {
 }
 export type PhotoConstants = ReturnType<typeof photoConstants>;
 
+export type PrintMedium = keyof typeof params.printStage.media;
+/** Paper white and black of a print medium (photo1914.params.json printStage). */
+export function printMedium(m: PrintMedium, p = PHOTO_PARAMS): { white: number; black: number } {
+  const e = p.printStage.media[m];
+  return { white: e.paperWhite, black: e.paperBlack };
+}
+/**
+ * The print medium of a matched camera's photograph (printStage.bySource: prefix of the photo
+ * file's name); null or an unknown source: the default, the photographic print.
+ */
+export function printMediumFor(photoFile: string | null | undefined, p = PHOTO_PARAMS): PrintMedium {
+  const name = (photoFile ?? "").split("/").pop() ?? "";
+  for (const [prefix, m] of Object.entries(p.printStage.bySource)) if (name.startsWith(prefix)) return m as PrintMedium;
+  return p.printStage.default as PrintMedium;
+}
+
