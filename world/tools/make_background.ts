@@ -49,12 +49,31 @@ const rot = (x: number, y: number, deg: number) => {
 };
 
 // ---- idle-safe clips (looping, not flow-dependent, from assets/char/char.worker.anim.json) ----
-const IDLE_SAFE = ['idle.stand', 'work.generic.h35', 'fasten.wrench.h35', 'place.small_part.h35', 'fasten.brace.screw.h35'];
+const IDLE_SAFE = ['idle.stand', 'work.generic.h35', 'fasten.wrench.h35', 'place.small_part.h35', 'fasten.brace.screw.h35',
+  'work.generic.h27', 'fasten.wrench.h27', 'place.small_part.h27', 'fasten.brace.screw.h27'];
 for (const c of IDLE_SAFE) {
   const k = anim.clips[c];
   if (!k || !k.loop || k.flowDependent) throw new Error(`clip ${c} is not idle-safe`);
 }
 const BENCH_CLIPS = ['work.generic.h35', 'fasten.wrench.h35', 'place.small_part.h35', 'fasten.brace.screw.h35'];
+const LINE27_CLIPS = ['work.generic.h27', 'fasten.wrench.h27', 'fasten.brace.screw.h27'];   // place.small_part.h27 leans the torso into the work on the 15 in deck
+// Work point of each clip in the man's frame (metres; x to his left, y up, z forward), measured from the
+// shipped char.worker.b1-b5 clips (identical for the five bodies; pass-four audit, hands.ts): the brace
+// tip 0.155 m below the prop joint, the wrench head at the prop joint, the mid point of the fingers for
+// the other clips. A man's workpiece is placed at this point (D021 item 3: no man without his work).
+const WORK_PT: Record<string, [number, number, number]> = {
+  'fasten.brace.screw.h35': [-0.035, 0.976, 0.436], 'fasten.wrench.h35': [0.022, 0.971, 0.429],
+  'work.generic.h35': [0.0, 0.953, 0.468], 'place.small_part.h35': [0.048, 0.952, 0.45],
+  'fasten.brace.screw.h27': [-0.036, 0.772, 0.283], 'fasten.wrench.h27': [0.022, 0.768, 0.276],
+  'work.generic.h27': [0.0, 0.749, 0.315], 'place.small_part.h27': [0.05, 0.755, 0.41],
+};
+const FT = 0.3048;
+/** Plant point (feet) of a clip's work point for a man at (X, Y) with rotZ (rotZ 0 faces plant -Y). */
+const workPoint = (X: number, Y: number, rotZ: number, clip: string) => {
+  const [lx, , lz] = WORK_PT[clip];
+  const a = (rotZ * Math.PI) / 180;
+  return { X: X + (lx * Math.cos(a) + lz * Math.sin(a)) / FT, Y: Y + (lx * Math.sin(a) - lz * Math.cos(a)) / FT };
+};
 const bodies: [string, number][] = variants.bodies;
 const pickBody = (u: number) => {
   const tot = bodies.reduce((s, b) => s + b[1], 0);
@@ -74,7 +93,7 @@ obstacles.push({ x0: 518, x1: 606.5, y0: 146.5, y1: 157.2, tag: 'line' });
 obstacles.push({ x0: 596, x1: 607, y0: 157.2, y1: 161, tag: 'line' });          // platform truck A/B
 const dress = expandDressing(plant, dressing);
 for (const p of dressing.placements) obstacles.push({ x0: p.at.X - 1.4, x1: p.at.X + 1.4, y0: p.at.Y - 1.4, y1: p.at.Y + 1.4, tag: 'dress' });
-obstacles.push({ x0: 505, x1: 545, y0: 158.4, y1: 160.6, tag: 'line2' });          // State A second line (dressing)
+obstacles.push({ x0: 505, x1: 545, y0: 158.4, y1: 160.6, tag: 'line2' });          // State A second line (prop.bg.line_pipe_27, section 3)
 // belt drops as thin strips from the shaft row to the belt end
 const belts: { X: number; Y: number; end: P; s: number; tag: string }[] = [];
 (dress.byState.AB['mach.shafting.belt_drop.d14'] ?? []).forEach((b: Instance, i: number) => {
@@ -135,12 +154,21 @@ const FACE_S = 0, FACE_N = 180, FACE_W = -90;
 const BENCH_HALF_W = 2.0;     // 4-ft bench (S001 p.106)
 const STAND = 1.25;           // ankles to the bench edge for the h35 clips (anim.json lineHeights.h35 standOff 2 ft from the work line)
 const VISE_X = [-5, 0, 5];    // vises 60 in apart (S001 p.109): one man per vise
+const BENCH_TOP = 35 / 12;    // build_background.BENCH['H']
 const benchRow = (g: Group, asset: string, xs: number[], Y: number, perSideN: number[], perSideS: number[], wipBlocks = false) => {
   xs.forEach((X, i) => {
     if (!place(g, asset, X, Y, 0)) return;
     if (wipBlocks) for (const dx of [-4.5, 0, 4.5]) place(g, 'prop.bg.wip.cylinder_block', X + dx, Y, hash01(i, dx, 5) < 0.5 ? 0 : 180, 35 / 12, { check: false });
-    VISE_X.slice(0, perSideN[i] ?? 0).forEach((dx, k) => person(g, X + dx + (k === 1 ? 0.6 : 0), Y + BENCH_HALF_W + STAND, FACE_S, clipFor(i * 10 + k, 1)));
-    VISE_X.slice(0, perSideS[i] ?? 0).forEach((dx, k) => person(g, X + dx - 0.8, Y - BENCH_HALF_W - STAND, FACE_N, clipFor(i * 10 + k, 2)));
+    // pass four: each man stands 0.95 ft beside his vise (the vise jaws stood where his tool tip lands)
+    // with his workpiece on the bench at his clip's work point: a piston-and-rod assembly for the brace
+    // and wrench clips, rod parts for the others (R110-R112; illustrative, confidence low)
+    const atBench = (mx: number, my: number, rz: number, clip: string) => {
+      person(g, mx, my, rz, clip);
+      const w = workPoint(mx, my, rz, clip);
+      place(g, /brace|wrench/.test(clip) ? 'prop.bg.wip.piston_rod' : 'prop.bg.wip.rod_parts', w.X, w.Y, rz, BENCH_TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip})` });
+    };
+    VISE_X.slice(0, perSideN[i] ?? 0).forEach((dx, k) => atBench(X + dx + 0.95, Y + BENCH_HALF_W + STAND, FACE_S, clipFor(i * 10 + k, 1)));
+    VISE_X.slice(0, perSideS[i] ?? 0).forEach((dx, k) => atBench(X + dx - 0.95, Y - BENCH_HALF_W - STAND, FACE_N, clipFor(i * 10 + k, 2)));
   });
 };
 // bench centres midway between the column lines (X = 483 + 19.846 n) so the 14-ft benches clear the columns
@@ -188,7 +216,16 @@ belts
       const withMan = hash01(k, 17, 4) < 0.45 && !obstacles.some((q) => opBox.x0 < q.x1 && opBox.x1 > q.x0 && opBox.y0 < q.y1 && opBox.y1 > q.y0);
       obstacles.push(box);
       placements.push({ id: `bg.machines.${String(placements.filter((p) => p.group === 'machines').length + 1).padStart(2, '0')}`, asset, at: { X: r3(X), Y: r3(Y), Z: 0 }, rotZ, state: 'AB', simulated: false, photo: gMach.photo, confidence: 'low', group: 'machines', note: `driven by the belt drop at shaft (${r3(b.X)}, ${r3(b.Y)})` });
-      if (withMan) person(gMach, X + op.x, Y + op.y, rotZ + 180, hash01(k, 5, 6) < 0.7 ? 'work.generic.h35' : 'idle.stand');
+      // pass four (D021 item 3): every operator works (no idle man at a machine) and a drill or miller
+      // with an operator has its work in it (socket "work" of the machine: on the table under the tool)
+      if (withMan) {
+        person(gMach, X + op.x, Y + op.y, rotZ + 180, 'work.generic.h35');
+        if (so.work) {
+          const wk = rot(so.work[0], so.work[1], rotZ);
+          const wip = asset === 'mach.bg.drill_press' ? 'prop.bg.wip.drill_jig' : 'prop.bg.wip.mill_work';
+          placements.push({ id: `bg.machines.${String(placements.filter((p) => p.group === 'machines').length + 1).padStart(2, '0')}`, asset: wip, at: { X: r3(X + wk.x), Y: r3(Y + wk.y), Z: r3(so.work[2]) }, rotZ, state: 'AB', simulated: false, photo: gMach.photo, confidence: 'low', group: 'machines', note: `work in the ${asset.split('.').pop()} of ${men[men.length - 1].id} (illustrative)` });
+        }
+      }
       beltsUsed++;
       return;
     }
@@ -196,14 +233,32 @@ belts
   });
 
 // 3. State A second line: men (the line itself is in dressing_se.json) ---------------------
-const gLine2: Group = { id: 'line2_men', photo: ['R001'], confidence: 'low', state: 'A', what: 'men at the second pipe line behind the magneto line, backs to the camera', why: 'R001 left: a man in a jacket works at the second line with his back to the camera, another beyond him (dressing_se.json placements dress.line2a/b).' };
+// Pass four (D022 item 4): the line is built here at its photographed 27 in (prop.bg.line_pipe_27,
+// two 20-ft sections from X 505 to 545 on Y 159.5, where the dressing had dress.line2a/b), the men use
+// the 27 in clips, stand clear of it with their work on the deck, and the near-side troughs
+// (prop.bg.trough_27) stand between them.
+const gLine2: Group = { id: 'line2_men', photo: ['R001'], confidence: 'low', state: 'A', what: 'the second pipe line behind the magneto line at 27 in, with men at it, backs to the camera', why: 'R001 left: a second line of pipe construction behind the magneto line, parallel to it, at hip height (27 in, the same as the magneto rails in that photograph, D022 item 4), work heaped on its top, small parts low on its near side; a man in a jacket works at it with his back to the camera, another beyond him. Position as the former dressing placements dress.line2a/b (8 ft north of the line axis, X 505-545); work on it unidentified (illustrative).' };
 groups.push(gLine2);
-for (const X of [511.5, 519.5, 531]) person(gLine2, X, 157.6, FACE_N, clipFor(Math.round(X), 7));
+const L2_Y = 159.5;
+const l2s = man.get('prop.bg.line_pipe_27').sockets_ft as Record<string, number[]>;
+const L2_DECK = l2s.deck[2], L2_NEAR = L2_Y + l2s.nearRail[1];
+for (const X of [505, 525]) place(gLine2, 'prop.bg.line_pipe_27', X, L2_Y, 0, 0, { check: false, note: 'line section (the obstacle box line2 covers it)' });
+for (const X of [507.5, 515.5, 525.0, 537.0, 542.0]) place(gLine2, 'prop.bg.trough_27', X, L2_Y, 0, 0, { check: false, note: 'near-side trough between the men' });
+for (const X of [511.5, 519.5, 531]) {
+  const clip = LINE27_CLIPS[Math.floor(hash01(Math.round(X), 7, 3) * LINE27_CLIPS.length)];
+  // feet so that the work point lands 0.15 ft inside the near rail, on the deck
+  const my = L2_NEAR + 0.15 - WORK_PT[clip][2] / FT;
+  person(gLine2, X, my, FACE_N, clip);
+  const w = workPoint(X, my, FACE_N, clip);
+  place(gLine2, 'prop.bg.wip.drill_jig', w.X, w.Y, FACE_N, L2_DECK, { check: false, note: `work of ${men[men.length - 1].id} (${clip}); a casting in a jig, illustrative` });
+}
+// the rest of the work heaped on the line top (R001), clear of the men's places
+for (const X of [507.0, 509.0, 514.5, 516.8, 523.0, 526.0, 528.2, 534.5, 537.3, 540.0, 543.0]) place(gLine2, 'prop.bg.wip.drill_jig', X, L2_Y + 0.1, hash01(X, 3, 9) < 0.5 ? 0 : 90, L2_DECK, { check: false, note: 'work on the line top (R001), illustrative' });
 
 // 4. R004: static flywheel stock racks beyond the simulated finished racks (State B) --------
 const gFly: Group = { id: 'flywheel_racks', photo: ['R004'], confidence: 'low', state: 'B', what: 'tall racks stacked with flywheels at the east end, north of the line', why: 'R004 right: racks stacked high with flywheels behind the drive end and one more beyond the right-hand column. The simulated finished racks (magneto_B.json, prop.rack.magneto_finished at Y 156) stay as they are; these static racks stand behind them and show no simulated quantity.' };
 groups.push(gFly);
-place(gFly, 'prop.bg.rack_flywheel', 583.5, 159.2, 0);
+place(gFly, 'prop.bg.rack_flywheel', 583.5, 158.75, 0);   // pass four: 0.45 ft south, clear of dress.hang03 (the committed layout predated it)
 place(gFly, 'prop.bg.rack_flywheel', 591.6, 159.2, 0);
 place(gFly, 'prop.bg.rack_flywheel', 597.0, 165.6, 0);
 
@@ -213,7 +268,17 @@ groups.push(gR006);
 place(gR006, 'prop.line.pipe_bench_20ft', 571.0, 100.0, 90, 0, { note: 'the line in front of the workman (R006); asset of the dressing reused' });
 place(gR006, 'mach.bg.chain_elevator', 577.0, 109.5, 0, 0, { check: false, note: 'foot 12 ft south of girder row Y 121.5 so the chutes clear it (asset notes)' });
 obstacles.push({ x0: 575.2, x1: 578.8, y0: 108.0, y1: 140, tag: 'elevator' });
-person(gR006, 573.6, 110.5, FACE_W, 'idle.stand');
+// pass four (D021 item 3): the man at the switch pedal stood idle; re-seated at the line on its
+// west side (the trough is on the east side), working at a magneto flywheel on the line top. The
+// transmission under the flywheel (98 lb unit, S001 p.285) is not modelled (illustrative).
+{
+  const clip = 'work.generic.h35', rz = 90;   // rotZ 90 faces plant +X
+  const railW = 571.0 - 10 / 12;   // west rail of the 20 in wide pipe line (dressing pipeBench width)
+  const fwR = 14.63 / 24;                                                          // flywheel radius (S311)
+  const mx = 571.0 - fwR + 0.05 - WORK_PT[clip][2] / FT;
+  person(gR006, mx, 110.5, rz, clip);
+  place(gR006, 'part.flywheel.lockwired16', 571.0, 110.5, 0, 34 / 12 + 1.9 / 24, { check: false, note: `work of ${men[men.length - 1].id}: a finished magneto flywheel on the line (rail top 34 in, dressing pipeBench); west rail at X ${r3(railW)}` });
+}
 place(gR006, 'prop.bg.pile_castings', 576.0, 103.0, 90);
 
 // 6. Stock racks, piles, totes, barrels, trucks -------------------------------------------
