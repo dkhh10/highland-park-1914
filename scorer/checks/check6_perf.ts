@@ -230,6 +230,7 @@ export function check6FromRuns(runs: ScriptRun[], reasonIfNone: string, waited: 
   const details = {
     attempts, ownChildrenBeforeRun: ownChildren, waitedForIdle: waited, measuredAt: r.measuredAt, browser: r.browser, machine: r.machine, viewport: r.viewport, bundleBytes: r.bundleBytes,
     budgets: s.budgets, desktop: s.desktop, desktopMet: s.desktopMet, excellent: s.excellent, scoreIfTrusted: s.score, busy, phone,
+    desktopRun: s.desktopRun ? { tier: s.desktopRun.tier ?? null, backend: s.desktopRun.backend ?? null, speed: s.desktopRun.speed ?? null } : null,
     runs: ((r.runs ?? []) as (Run & Record<string, unknown>)[]).map(({ frameTimesMs, samples, ...rest }) => ({ ...rest, rawFrames: Array.isArray(frameTimesMs) ? frameTimesMs.length : 0, scorer: Array.isArray(frameTimesMs) ? frameStats(frameTimesMs) : null, hitches: Array.isArray(frameTimesMs) ? hitchAnalysis(frameTimesMs) : null })),
     load: r.load,
   };

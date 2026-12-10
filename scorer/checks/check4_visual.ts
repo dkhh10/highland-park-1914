@@ -140,10 +140,18 @@ export function verifyRender(root: string, render: string, photo: string | null)
   return { problems, pngSha, sidecar: s };
 }
 
+/** Quality tier and backend a render used (v0.5, QA round 06 N9.4): the page's own report (renderer.*), else the requested tier; null = not recorded. */
+export interface RenderTier { tier: string | null; backend: string | null; requestedTier: string | null }
+export function renderTierOf(sc: Record<string, unknown> | null): RenderTier {
+  const r = (sc?.renderer ?? null) as { tier?: unknown; backend?: unknown } | null;
+  const str = (x: unknown) => (typeof x === "string" && x ? x : null);
+  return { tier: str(r?.tier) ?? str(sc?.tier), backend: str(r?.backend), requestedTier: str(sc?.tier) };
+}
+
 export interface VisualScore {
   problems: string[];
-  photos: { photo: string; render: string; mean: number; rubric: Rubric; commit: string | null }[];
-  tour: { waypoint: string; render: string; mean: number; rubric: Rubric; width: number | null; commit: string | null }[];
+  photos: { photo: string; render: string; mean: number; rubric: Rubric; commit: string | null; renderTier?: RenderTier }[];
+  tour: { waypoint: string; render: string; mean: number; rubric: Rubric; width: number | null; commit: string | null; renderTier?: RenderTier }[];
   /** 4c provenance and spread (v0.4): status "ok" only when tour.json is approved and has no duplicate pose. */
   tourReview: TourReview;
   /** valid false: the pair set has an invalid schema (made before the plate-crop fix); no fool rate is computed. */
@@ -178,7 +186,7 @@ export function scoreVisual(root: string, v: Record<string, unknown>): VisualSco
     const r = verifyRender(root, String(p.render), typeof p.photo === "string" ? p.photo : null);
     problems.push(...r.problems);
     if (r.pngSha) renderShaByPhoto[id] = r.pngSha;
-    if (rp.length === 0) photos.push({ photo: id, render: String(p.render), rubric: p.rubric as Rubric, mean: rubricMean(p.rubric as Rubric), commit: commitOf(r.sidecar) });
+    if (rp.length === 0) photos.push({ photo: id, render: String(p.render), rubric: p.rubric as Rubric, mean: rubricMean(p.rubric as Rubric), commit: commitOf(r.sidecar), renderTier: renderTierOf(r.sidecar) });
   }
   const tourInRaw = v.tour === undefined ? [] : Array.isArray(v.tour) ? (v.tour as Record<string, unknown>[]) : null;
   if (tourInRaw === null) problems.push("tour must be an array when present");
@@ -196,7 +204,7 @@ export function scoreVisual(root: string, v: Record<string, unknown>): VisualSco
     const width = r.sidecar && typeof r.sidecar.width === "number" ? r.sidecar.width : null;
     if (r.sidecar) problems.push(...verifyTourSidecar(r.sidecar, id, tourFile.ok ? tourFile.tour : null).map((x) => `${String(w.render)}: ${x}`));
     if (tour.some((x) => x.waypoint === id)) problems.push(`${id}: scored twice`);
-    if (rp.length === 0) tour.push({ waypoint: id, render: String(w.render), rubric: w.rubric as Rubric, mean: rubricMean(w.rubric as Rubric), width, commit: commitOf(r.sidecar) });
+    if (rp.length === 0) tour.push({ waypoint: id, render: String(w.render), rubric: w.rubric as Rubric, mean: rubricMean(w.rubric as Rubric), width, commit: commitOf(r.sidecar), renderTier: renderTierOf(r.sidecar) });
   }
   // blind test
   let blind: VisualScore["blind"] = null;
@@ -300,6 +308,35 @@ function commitsOf(xs: (string | null)[]): VisualScore["renderCommits"] {
     else out.push({ commit: c, treeClean: c === null ? null : !c.includes("modified tracked"), renders: 1 });
   }
   return out;
+}
+
+// ------------------------------------------------------------------ render tier vs check 6 (v0.5)
+/** The tier check 6 measures as "desktop high"; a scored render at another tier or backend is flagged. */
+export interface TierComparison {
+  measured: { tier: string | null; backend: string | null } | null;
+  renders: { render: string; tier: string | null; backend: string | null; requestedTier: string | null }[];
+  differing: string[];
+  unrecorded: string[];
+  flag: string | null;
+}
+
+/**
+ * Pure (QA round 06 N9.4): each scored render's tier and backend (from its sidecar) against the
+ * desktop run check 6 measured. A flag only: no score or gate changes. A sidecar without the
+ * fields is listed (request to the frontend: record renderer.tier and renderer.backend).
+ */
+export function compareRenderTiers(visual: Pick<VisualScore, "photos" | "tour"> | null, measured: { tier?: unknown; backend?: unknown } | null): TierComparison {
+  const str = (x: unknown) => (typeof x === "string" && x ? x : null);
+  const m = measured ? { tier: str(measured.tier), backend: str(measured.backend) } : null;
+  const renders = visual ? [...visual.photos, ...visual.tour].map((x) => ({ render: x.render, tier: x.renderTier?.tier ?? null, backend: x.renderTier?.backend ?? null, requestedTier: x.renderTier?.requestedTier ?? null })) : [];
+  const unrecorded = renders.filter((r) => r.tier === null || r.backend === null).map((r) => r.render);
+  const differing = m ? renders.filter((r) => r.tier !== null && r.backend !== null && (r.tier !== m.tier || r.backend !== m.backend)).map((r) => `${r.render} (${r.tier}/${r.backend})`) : [];
+  const parts: string[] = [];
+  if (!m) parts.push(renders.length ? "render tier not compared: check 6 measured no desktop run" : "");
+  if (differing.length) parts.push(`${differing.length} scored render(s) not at the tier check 6 measured (${m!.tier}/${m!.backend}): ${differing.join(", ")}`);
+  if (unrecorded.length) parts.push(`${unrecorded.length} scored render(s) record no tier or backend in the sidecar`);
+  const flag = parts.filter(Boolean).join("; ") || null;
+  return { measured: m, renders, differing, unrecorded, flag };
 }
 
 export const isCrop = (c: unknown): c is [number, number, number, number] =>

@@ -15,7 +15,7 @@ import { diagnostics } from "./lib/diagnostics";
 import { check1 } from "./checks/check1_fit";
 import { check2 } from "./checks/check2_holdout";
 import { check3 } from "./checks/check3_causal";
-import { check4 } from "./checks/check4_visual";
+import { check4, compareRenderTiers, type TierComparison, type VisualScore } from "./checks/check4_visual";
 import { check5 } from "./checks/check5_interaction";
 import { check6 } from "./checks/check6_perf";
 import { check7 } from "./checks/check7_sourcing";
@@ -65,10 +65,24 @@ export async function runAll(ctx: ScorerContext, opts: RunOptions): Promise<RunA
   const ui = await check5(ctx, opts.commit, { skip: opts.skipUi });
   const perf = await check6(ctx, opts.commit, { skip: opts.skipUi, skipBuild: ui.run !== null && ui.run.exitCode !== null });
   const perfRun = [...perf.runs].reverse().find((r) => r.result !== null) ?? null;
+  annotateRenderTiers(c4, perf.result);
   return {
     checks: [c1, c2, c3, c4, ui.result, perf.result, c7],
     rawFiles: { ui: ui.run?.result ? ui.run.file : null, perf: perfRun ? perfRun.file : null },
   };
+}
+
+/**
+ * v0.5 (QA round 06 N9.4): flags scored renders whose tier or backend differs from the desktop run
+ * check 6 measured. Information only: the score, gates and pass of check 4 are unchanged.
+ */
+export function annotateRenderTiers(c4: CheckResult, c6: CheckResult): void {
+  const d4 = c4.details as (VisualScore & { renderTierCheck?: TierComparison }) | null;
+  if (!d4 || !Array.isArray(d4.photos)) return;
+  const d6 = c6.details as { desktopRun?: { tier?: unknown; backend?: unknown } | null } | null;
+  const t = compareRenderTiers(d4, d6?.desktopRun ?? null);
+  d4.renderTierCheck = t;
+  if (t.flag) c4.reason = `${c4.reason ?? ""}; FLAG (no score effect): ${t.flag}`;
 }
 
 async function main(argv: string[]): Promise<void> {

@@ -35,6 +35,12 @@ export function renderCheck4(c: CheckResult): string[] {
   if ((d.renderCommits ?? []).length) {
     L.push(`Build commits recorded by the scored renders: ${(d.renderCommits as Any[]).map((x) => `${x.commit === null ? "none recorded (rendered before scorer v0.4)" : x.commit.slice(0, 10) + (x.treeClean === false ? " (modified tracked files)" : "")}: ${x.renders}`).join("; ")}.`, "");
   }
+  const tc = d.renderTierCheck as Any;
+  if (tc) {
+    const counts: Record<string, number> = {};
+    for (const r of tc.renders as Any[]) counts[`${r.tier ?? "?"}/${r.backend ?? "?"}`] = (counts[`${r.tier ?? "?"}/${r.backend ?? "?"}`] ?? 0) + 1;
+    L.push(`Render tier (v0.5, flag only, no score effect): scored renders by tier/backend from their sidecars: ${Object.entries(counts).map(([k, n]) => `${k}: ${n}`).join("; ") || "none"}; check 6 measured the desktop budgets at ${tc.measured ? `${tc.measured.tier}/${tc.measured.backend}` : "no desktop run"}. ${tc.flag ? `**FLAG: ${esc(tc.flag)}.**` : "Same tier and backend."}`, "");
+  }
   if (d.blind && !d.blind.valid) L.push(`Blind test INVALID: ${esc(d.blind.invalidReason)}. No fool rate is computed from it.`, "");
   if (d.blind && d.blind.valid) {
     L.push(`Blind test: viewer ${esc(d.blind.viewer ?? "?")}, ${d.blind.blind ? "blind" : "NOT blind (had seen the images)"}; fooled ${d.blind.fooled} of ${d.blind.pairs}.`, "");

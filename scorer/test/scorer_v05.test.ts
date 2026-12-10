@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { canonicalWaypoints, readTour, tourReview, tourSha256, type TourFile } from "../checks/check4_visual";
+import { canonicalWaypoints, compareRenderTiers, readTour, renderTierOf, tourReview, tourSha256, type TourFile } from "../checks/check4_visual";
 import { flowEvaluations, hashesFromCheckText, REQUIRED_CAPABILITIES, scoreUiResult } from "../checks/check5_interaction";
 import { classifyFlow, FLOW_ROWS, isFlowRow, type Figures, type ProtocolRun } from "../lib/flow_noise";
 import { defaultContext } from "../run";
@@ -60,6 +60,27 @@ describe("tour approval tied to the waypoint content (N9.3)", () => {
     const r = tourReview(REPO, t.tour);
     if (typeof t.tour.approvedSha256 !== "string") expect(r.reason).toMatch(/not tied to content/);
     else if (t.tour.approvedSha256 !== tourSha256(t.tour)) expect(r.status).toBe("not_run");
+  });
+});
+
+describe("check 4: render tier against the tier check 6 measured (N9.4, flag only)", () => {
+  const R001 = JSON.parse(readFileSync(join(REPO, "renders", "round-06", "R001_A_t1800_photo1914.json"), "utf8")) as Record<string, unknown>;
+  const vis = (sc: Record<string, unknown>[]) => ({ photos: sc.map((s, i) => ({ photo: `R00${i}`, render: `r${i}.png`, mean: 2, rubric: {} as never, commit: null, renderTier: renderTierOf(s) })), tour: [] });
+
+  it("reads the page's tier and backend from the sidecar (round 06: high / webgpu)", () => {
+    expect(renderTierOf(R001)).toEqual({ tier: "high", backend: "webgpu", requestedTier: "high" });
+    expect(renderTierOf({ tier: "high" })).toEqual({ tier: "high", backend: null, requestedTier: "high" });
+  });
+
+  it("no flag when the renders match the measured desktop run; a flag when they differ or record nothing", () => {
+    expect(compareRenderTiers(vis([R001]), { tier: "high", backend: "webgpu" }).flag).toBeNull();
+    const diff = compareRenderTiers(vis([R001]), { tier: "medium", backend: "webgl2" });
+    expect(diff.differing).toEqual(["r0.png (high/webgpu)"]);
+    expect(diff.flag).toMatch(/not at the tier check 6 measured \(medium\/webgl2\)/);
+    const none = compareRenderTiers(vis([{ tier: "high" }]), { tier: "high", backend: "webgpu" });
+    expect(none.unrecorded).toEqual(["r0.png"]);
+    expect(none.flag).toMatch(/record no tier or backend/);
+    expect(compareRenderTiers(vis([R001]), null).flag).toMatch(/not compared/);
   });
 });
 
