@@ -172,6 +172,18 @@
    "bytes": 8244
   },
   {
+   "id": "mat.env.canvas_dark",
+   "srcPx": 1024,
+   "shipPx": 512,
+   "tile_m": 2.0,
+   "files": {
+    "albedo": "assets/tex/mat.env.canvas_dark.albedo.webp",
+    "normal": "assets/tex/mat.env.canvas_dark.normal.webp",
+    "orm": "assets/tex/mat.env.canvas_dark.orm.webp"
+   },
+   "bytes": 5334
+  },
+  {
    "id": "mat.mach.cast_iron",
    "srcPx": 512,
    "shipPx": 512,
@@ -280,7 +292,7 @@
    "bytes": 29356
   }
  ],
- "totalBytes": 1539330,
+ "totalBytes": 1544664,
  "detail": [
   {
    "id": "tex.cloth.woven",
