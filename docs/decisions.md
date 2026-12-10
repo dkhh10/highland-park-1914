@@ -580,3 +580,44 @@ Format: id, date, decision, options considered, evidence, who decided.
   prop from R001 (possibly transmission assembly); its height was scaled against a
   35 in rail where the photographed line is 27 in: to be corrected by the environment
   builder. D015's rulings are to be written into the tables in full.
+
+- **D023 (2026-12-10, chief architect): flywheel outside diameter corrected from a dimensioned Ford drawing; supersedes D022 item 3 and amends D013 and D019.**
+  Evidence: Ford Motor Company factory drawing "Flywheel", part T-701-C, record print
+  with latest change date 20 January 1927, The Henry Ford, object
+  86.1.1701.T.701.C.01201927 (three images, read at full resolution by the chief
+  architect on 2026-12-10 after the owner approved the download; reference only, rights
+  unconfirmed, kept under `docs/reference/restricted/`, not shipped; ledger entry to be
+  added by the historian). Printed dimensions of the section view: largest turned
+  diameter "14.640 / 14.655 dia. rough turn", "14.625 / 14.635 dia. finish"; a smaller
+  step "13.435 / 13.437 dia. finish" (the seat of the starter ring gear, a post-1919
+  feature); a circle of 16 holes at "7 R." (14 in pitch circle) at 22°30'; "weight
+  after machining 36 lbs. approx.", which agrees with the 35 lb in S001.
+  What this overturns: the 16 in of D013 was not a lower bound read off a cropped
+  drawing, as D022 item 3 said on the evidence then available; it is above the
+  drawing's outside diameter, and most likely a misreading of that drawing (it carries
+  "16 holes"). The trade-press "perhaps 18 in" and the R001 photo fit of 19.8 in are
+  both too large; the photo fit's dependence on rail height and focal length was
+  flagged when it was made. An owner's measurement of "about 15 in", seen only in a
+  search summary, is consistent.
+  Limits: the drawing is the 1927 part. Suppliers list a separate non-starter flywheel
+  for 1911 to 1919; no source found says the outside diameter changed, and weight and
+  hole count agree with 1913 sources, but identity of the 1913 diameter is inferred,
+  not shown. Confidence medium.
+  Decisions: 1. `magneto.A.flywheel.diameter` becomes 14.63 in, kind sourced (drawing
+  of the later part), confidence medium, range 14.5 to 16 in. This is the correction
+  of a misreading and is applied whatever its effect. 2. Everything derived from the
+  diameter follows by its existing rule and by nothing else: the State B pitch stays
+  "outside diameter plus 2 in for a pusher lug" (the 2 in estimate is not touched),
+  the State A pitch and stock sizes likewise; assets and cameras that assumed 16 in
+  are rebuilt or re-solved (R001 assumed a 16 in wheel). 3. Declared openly, because
+  it bears on a target: a smaller wheel shortens the chain pitch and so raises the
+  State B chain ceiling, which moves the model towards the 14-man figure it could not
+  reach. The change was not looked for to that end: it came from the search ordered in
+  D022 after the camera work suggested a larger wheel, and it went the other way. The
+  critic is asked to review this step specifically. 4. D019 (c) is amended: with a
+  14.63 in wheel the 14-man figure at 44 in/min needs at most 15.8 in of chain per
+  unit, which is physically possible only with wheels nearly touching (about 1.2 in
+  between them); the tension is weaker than stated but remains at the modelled lug
+  allowance, and D019 (b), work content above paid labour, is untouched by this.
+  5. The research notes `magneto_layout_evidence.md` section 3 and
+  `flywheel_diameter_search.md` are superseded on this point and get a note saying so.
