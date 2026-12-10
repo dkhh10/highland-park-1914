@@ -5,6 +5,7 @@ No bpy: mathutils + numpy only. Called by build_workers.py and the preview rende
 
 import json
 import math
+import os
 import struct
 
 import numpy as np
@@ -184,7 +185,7 @@ def primitive(g, arr, style, skinned, material=0):
              "TEXCOORD_0": g.accessor(uv0, FLOAT, "VEC2", 34962),
              "TEXCOORD_1": g.accessor(uv1, FLOAT, "VEC2", 34962),
              "COLOR_0": g.accessor(colours_u8(arr, style), UBYTE, "VEC4", 34962, normalized=True)}
-    if "UV2" in arr:
+    if "UV2" in arr and os.environ.get("HP_CHAR_NO_UV2") != "1":
         # real texture coordinates of the shared character atlas (char_uv.py): TEXCOORD_0 keeps
         # region and AO and TEXCOORD_1 vertex index and piece, which the runtime reads today
         attrs["TEXCOORD_2"] = g.accessor(arr["UV2"].astype(np.float32), FLOAT, "VEC2", 34962)

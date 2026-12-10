@@ -735,7 +735,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                 head = pt(M, sockets["grip_head"])
                 crank = pt(M, sockets["grip_crank"])
                 lh = {"p": head, "y": (0.1, -1, -0.4), "palm": (0, 0, -1), "grip": "power"}
-                if head.z > sk.bones["upperarm_L"][0].z - 0.10:
+                if hk == "h35" and head.z > sk.bones["upperarm_L"][0].z - 0.10:
                     # 2026-12-10 (QA round 06, R003: "hand at the face, elbow up"): at the 35 in line
                     # the brace head stands at about shoulder height; he grasps the knob from his left
                     # with the palm turned in and the forearm rising from below, elbow down, instead of
@@ -755,7 +755,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                 crank = pt(M, loc)
                 head = pt(M, sockets["grip_head"])
                 lh = {"p": head, "y": (-1, -0.2, -0.5), "palm": (0, 0, -1), "grip": "power"}
-                if head.z > sk.bones["upperarm_L"][0].z - 0.10:
+                if hk == "h35" and head.z > sk.bones["upperarm_L"][0].z - 0.10:
                     # T-handle at about shoulder height (35 in line): hand round the bar, palm turned
                     # back and down, elbow kept down at his side (pass 7, as the brace above)
                     lh = {"p": head, "y": (-1, -0.1, -0.15), "palm": (0, 0.55, -0.8), "grip": "power",

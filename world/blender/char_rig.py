@@ -1006,9 +1006,10 @@ class Body:
         R0 = 0.050 * H * hb
         # 2026-12-10 (crowd pass 7, QA round 06: caps read as berets): the 1914 cap is a broad, flat
         # crown that spreads well past the band and is pulled forward over the peak (R001, R003):
-        # wider spread (1.30 R0), a flatter top and a longer front-to-back oval
+        # wider spread (1.30 R0) and a longer front-to-back oval; the top stays at the old height (a
+        # lower top let the hair through, pass 7 R001)
         prof = [(R0 * 0.98, -0.002 * H), (R0 * 1.16, 0.010 * H), (R0 * 1.30, 0.020 * H),
-                (R0 * 1.24, 0.028 * H), (R0 * 0.95, 0.034 * H), (R0 * 0.45, 0.037 * H), (R0 * 0.05, 0.038 * H)]
+                (R0 * 1.24, 0.030 * H), (R0 * 0.98, 0.038 * H), (R0 * 0.50, 0.042 * H), (R0 * 0.05, 0.044 * H)]
         self.lathe_piece(prof, c, 1.0, 1.16, lambda i: R["cap"] if i else R["cap_band"], piece,
                          tilt=math.radians(tilt))
         # peak: a curved half-disc in front (turned with the crown relative to the level-worn cap)
@@ -1318,6 +1319,7 @@ LIVE_SHIFT_M = 0.010
 LIVE_HEAD_DEG = 3.0
 LIVE_PERIOD_S = {"b1": 5.5, "b2": 6.5, "b3": 4.8, "b4": 7.2, "b5": 6.0}
 LIVE_PHASE = {"b1": 0.0, "b2": 2.1, "b3": 4.0, "b4": 1.1, "b5": 5.2}
+LIVE = {"on": True}   # off while the garments are draped over the working poses (char_garments)
 
 
 def apply_variant(spec, sk, clip, t=None):
@@ -1353,7 +1355,7 @@ def apply_variant(spec, sk, clip, t=None):
     s["head_tilt"] = s.get("head_tilt", 0.0) + v["head_tilt"] + hb["head_tilt"]
     s["head_yaw_add"] = s.get("head_yaw_add", 0.0) + v["head_yaw"] + hb["head_yaw"]
     s["shift"] = s.get("shift", 0.0) + v["hip"]
-    if t is not None and clip.name.startswith(STAGGER_CLIPS) and clip.duration > 0:
+    if LIVE["on"] and t is not None and clip.name.startswith(STAGGER_CLIPS) and clip.duration > 0:
         bid = sk.bt["id"]
         n = max(1, round(clip.duration / LIVE_PERIOD_S.get(bid, 6.0)))
         ph = 2 * math.pi * n * t / clip.duration + LIVE_PHASE.get(bid, 0.0)

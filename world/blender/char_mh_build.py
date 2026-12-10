@@ -942,7 +942,7 @@ SOIL = {"b1": (0.80, 0.7, 0.35), "b2": (0.55, 0.5, 0.0), "b3": (1.00, 0.9, 0.95)
 
 
 def _wear(sk, J, arr):
-    """Wear and grime per vertex (1 = clean, down to 0.45), stored in COLOR_0.a: the soil field of
+    """Wear and grime per vertex (1 = clean, down to 0.60 on cloth, 0.70 on the face), stored in COLOR_0.a: the soil field of
     the character atlas (gen_char_textures.py: oil and grease at cuffs, forearms, knees, thigh
     fronts, hems and apron fronts; sweat at collar, underarms and back; wool mottle; fold cavity;
     on the head the beard and stubble zone, the brows and the eye sockets) sampled at each
@@ -961,7 +961,11 @@ def _wear(sk, J, arr):
     head = np.isin(REG, [R["skin_head"], R["neck"]])
     kh = gt.RULE["head"]
     wh = (1 - kh["kBeard"] * oil * s2) * (1 - kh["kBrow"] * sweat) * (1 - kh["kCav"] * cav)
-    w = np.where(head, wh, w)
+    # floors (pass 7 runtime renders): at vertex resolution the full rule darkened brows, sockets and
+    # stubble into one band across the face and left apron and shirt blotches that read as holes;
+    # the vertex wear keeps the face above 0.70 and cloth above 0.60, the atlas carries the detail
+    w = np.clip(w, 0.60, 1.0)
+    w = np.where(head, np.clip(wh, 0.70, 1.0), w)
     hands = np.isin(REG, [R["skin_hands"], R["forearm_lower"]])
     w = np.where(hands, 1 - 0.30 * oil * s0, w)
     w = np.where(np.isin(REG, [R["eyes"], R["hair"], R["moustache"]]), 1.0, w)

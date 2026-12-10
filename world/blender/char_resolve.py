@@ -27,6 +27,7 @@ import char_rig as cr
 
 CLEAR_SKIN = 0.0035      # m over the visible skin
 CLEAR_LAYER = 0.0040     # m over the garment beneath
+NECK_PUSH = 0.006        # m, skin need against the head and neck (collars)
 MAX_PUSH = 0.022         # m (a need beyond it is a pose or weight problem, not ease)
 GARMENTS = ("shirt_long", "shirt_rolled", "trousers", "overalls", "waistcoat", "jacket", "apron_long",
             "apron_half", "braces")
@@ -107,8 +108,13 @@ def share_weights(arr, alpha=0.65, reach=0.035, log=print):
     skin_v = (P_ == cr.PC["body"]) | ((P_ == cr.PC["shirt_rolled"]) & (REG == cr.R["forearm_lower"]))
     arm_ids = [cr.BONE_ORDER.index(n + s_) for n in ("upperarm_", "forearm_", "hand_") for s_ in "LR"]
     a_arm = D[:, arm_ids].sum(axis=1)
+    arm_all = [i for i, n in enumerate(cr.BONE_ORDER)
+               if any(n.startswith(k) for k in ("upperarm_", "forearm_", "hand_", "thumb", "finger"))]
     Dn = D.copy()
-    for g in ("jacket", "overalls", "waistcoat", "braces", "apron_half", "apron_long"):
+    # not the aprons: an apron hangs free of the legs; with the thigh weights of the trousers its
+    # hem stretched between the legs into a sheet up to the chest when he turned to the magnet
+    # board (place.small_part.magnet, R001 foreground man, pass 7 dev sheet)
+    for g in ("jacket", "overalls", "waistcoat", "braces"):
         idx = np.where((P_ == cr.PC[g]) & ~skin_v)[0]
         faces = []
         for u in UNDER.get(g, ()):
@@ -126,6 +132,13 @@ def share_weights(arr, alpha=0.65, reach=0.035, log=print):
             a, b, c = faces[fi]
             w = cg._bary(np.array(q), V[a], V[b], V[c])
             wi = w[0] * D[a] + w[1] * D[b] + w[2] * D[c]
+            # never the arm bones: a waistcoat armhole or an apron bib that took the shirt's upper-arm
+            # weight stretched up to 6.7x in the brace and idle clips (pass 7 probe, R001 spike)
+            wi = wi.copy()
+            wi[arm_all] = 0.0
+            if wi.sum() < 1e-6:
+                continue
+            wi /= wi.sum()
             al = alpha * (1.0 - d / reach)
             Dn[i] = (1 - al) * D[i] + al * wi
             n += 1
@@ -177,6 +190,18 @@ def resolve(arr, sk, rounds=3, pose_list=None, log=print):
     for g in GARMENTS:
         for i in gv[g]:
             groups.setdefault((g,) + tuple(np.round(V[i] * 2e4).astype(np.int64)), []).append(i)
+    tot = np.zeros(len(V))
+    lim = np.full(len(V), MAX_PUSH)
+    layer = {"shirt_long": 0, "shirt_rolled": 0, "trousers": 0, "jacket": 1, "overalls": 1, "waistcoat": 1,
+             "braces": 1, "apron_half": 2, "apron_long": 2}
+    for g in GARMENTS:
+        # garment vertices next to the head and neck (collars): NECK_PUSH for the shirt, one more
+        # layer of ease for each garment over it (an outer collar capped like the shirt's let the
+        # shirt collar through the jacket, pass 7 dev sheet)
+        lim[gv[g][near[g] == 0]] = NECK_PUSH + 2 * CLEAR_LAYER * layer.get(g, 0)
+    for g in ("apron_half", "apron_long"):
+        # an apron is not pushed by the hands working in front of it (it billowed round them)
+        near[g] = np.where(np.isin(near[g], (1, 2)), -1, near[g])
     PHASES = (("shirt_long", "shirt_rolled", "trousers"), ("jacket", "overalls", "waistcoat", "braces"),
               ("apron_half", "apron_long"))
     for rnd, phase in [(r, ph) for r in range(rounds) for ph in PHASES]:
@@ -206,6 +231,11 @@ def resolve(arr, sk, rounds=3, pose_list=None, log=print):
                         q, n, _, _ = ts[nr[k]].find_nearest(v, 0.03)
                     if q is not None:
                         d = CLEAR_SKIN - (v - q).dot(n)
+                        if nr[k] == 0:
+                            # chin and jaw into the collar when he bends his head: pushing the
+                            # collar out by up to 22 mm flared it into a ruff over the jaw (pass 7
+                            # heads sheet); at most 6 mm here, the rest is left to the check
+                            d = min(d, NECK_PUSH)
                         if d > nd[k]:
                             nd[k] = d
                     if not under:
@@ -240,11 +270,15 @@ def resolve(arr, sk, rounds=3, pose_list=None, log=print):
             for key, members in groups.items():
                 if key[0] == g and len(members) > 1:
                     pv[members] = pv[members].max()
-            sel = idx[pv[idx] > 0]
+            # the caps hold for the whole pass, not per round (three rounds of 22 mm bloated aprons
+            # and waistcoats by up to 66 mm and flared collars, pass 7 probe)
+            pv = np.minimum(pv, np.maximum(lim - tot, 0.0))
+            sel = idx[pv[idx] > 1e-5]
             for i in sel:
                 q, n, _, _ = rest_ref.find_nearest(Vector(V[i]))
                 if q is not None:
                     V[i] = V[i] + np.array(n) * pv[i]
+                    tot[i] += pv[i]
             moved += len(sel)
             log("resolve %s round %d: %d of %d vertices pushed, max %.1f mm, mean %.2f mm (%d poses)"
                 % (g, rnd, len(sel), len(idx), 1000 * pv[idx].max(), 1000 * pv[sel].mean() if len(sel) else 0, len(mats)))

@@ -719,6 +719,9 @@ def working_poses(sk):
     import char_clips as cc
     sol = cr.Solver(sk)
     clips = {c.name: c for c in cc.make_clips(sk, cc.build_context())}
+    # the drape poses are the clip poses without the small living motion (char_rig.LIVE): the
+    # cloth rest shape should not depend on where in his sway the sample falls
+    cr.LIVE["on"] = False
     out = []
     for name, t in WORK_POSES:
         if name not in clips:
@@ -726,6 +729,7 @@ def working_poses(sk):
         ts, poses = cb.sample(sk, sol, clips[name], 10)[:2]
         i = min(range(len(ts)), key=lambda k: abs(ts[k] - t))
         out.append(poses[i])
+    cr.LIVE["on"] = True
     return out
 
 
