@@ -528,3 +528,22 @@ Format: id, date, decision, options considered, evidence, who decided.
   4. Owner approval (2026-12-10): download of the MakeHuman CC0 skin, eye, teeth and
   hair assets from the official source, for worker heads only; licence recorded in
   `docs/sources.md` when fetched.
+
+- **D021 (2026-12-10, chief architect): the viewer opens on a running line; every drawn man must have work in front of him.**
+  Evidence: `docs/qa/men_audit_2026-12-10.md` (independent audit of all 107 drawn men
+  after the owner's observation on his phone). Findings: the viewer starts at t = 0 with
+  an empty line, so at two minutes 13 of 14 State B men and 22 of 29 State A men wait,
+  and the last State B man gets his first flywheel only at 891 s; 27 of the 64
+  background men mime work over bare benches and empty drill tables; 7 stand idle at
+  machines; 7 stand inside objects; load and unload are mimed with empty hands.
+  Decisions: 1. The viewer opens on the line in its warmed-up state, using the same
+  one-shift warm-up the scorer already discards (D006): same simulation, same seed, no
+  KPI affected, since KPIs are measured after warm-up in both places. "Start of shift
+  (empty line)" stays available as an explicit choice and reset target, because the
+  fill-up of an empty line is real behaviour worth showing, not hiding. 2. Waiting is
+  not hidden: after warm-up State B stations 2 to 4, 7 and 8 still wait a third to half
+  of the time, a result of line balance at the sourced chain interval; nothing is tuned
+  and the inspector says why a man waits. 3. No man is drawn without his work: a
+  background man either has the part, fixture and tool his motion needs in front of him
+  at the right height, or he is removed. "Illustrative" is no excuse for miming at air.
+  4. A carried part is drawn in the hands during load and unload.
