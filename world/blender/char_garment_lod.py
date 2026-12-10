@@ -330,7 +330,10 @@ def garment_lod(gid, g, lod, L, target):
         target = max(target, LOD0_MIN.get(gid, 0))
     t = FABRIC_T[gid] * s
     freg = face_label(g["F"], g["REG"])
-    V, tris, treg, Wf = decimate(g["V"], g["F"], g["W"], freg, target, keep_border=True)
+    # borders kept at lod0 only: at the lod1/lod2 budgets the interior then took 0.52 m and 0.86 m
+    # edges (mesh check limits 0.50 / 0.70; b1 apron_long, overalls, trousers), and at their
+    # distances the zigzag does not show
+    V, tris, treg, Wf = decimate(g["V"], g["F"], g["W"], freg, target, keep_border=(lod == 0))
     V = cg.smooth_loops(V, tris, 3)
     surf_tris = len(tris)
     N = cr.vertex_normals(V, tris)
