@@ -1,0 +1,20 @@
+{
+ "R001": {
+  "medium": "photographicPrint",
+  "keyValue": 0.0517,
+  "nearFieldMedianOrtho": 0.000413,
+  "exposureScale": 125.1668
+ },
+ "R003": {
+  "medium": "halftonePage",
+  "keyValue": 0.0816,
+  "nearFieldMedianOrtho": 0.000323,
+  "exposureScale": 252.2934
+ },
+ "R108": {
+  "medium": "halftonePage",
+  "keyValue": 0.0816,
+  "nearFieldMedianOrtho": 0.000339,
+  "exposureScale": 240.8259
+ }
+}
