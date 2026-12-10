@@ -71,7 +71,7 @@ export class AssetInstances {
 
   constructor(
     readonly asset: LoadedAsset,
-    level: number,
+    readonly level: number,
     private readonly parent: THREE.Object3D,
     readonly name: string,
     initialCap = 16,
@@ -126,10 +126,13 @@ export class AssetInstances {
     if (id !== undefined) this.ids[i] = id;
   }
 
+  /** True: not drawn until the load-time warm-up has drawn its meshes (world.ts, first view). */
+  held = false;
+
   end(): void {
     for (const m of this.meshes) {
       m.count = this.count;
-      m.visible = this.count > 0;
+      m.visible = this.count > 0 && !this.held;
       m.instanceMatrix.needsUpdate = true;
       if (this.opts.attr4) m.geometry.getAttribute(this.opts.attr4).needsUpdate = true;
     }
@@ -230,6 +233,12 @@ export class CulledInstances {
   drawn = 0;
   /** False: nothing drawn (state-dependent dressing of the other state). */
   private on = true;
+  /**
+   * True: nothing drawn yet because the load-time warm-up has not drawn every mesh of the set
+   * (world.ts pumpWarm): content arriving while the visitor already looks around appears only once
+   * its pipelines exist, rather than compiling them all in the frame it first shows.
+   */
+  held = false;
 
   private readonly extras: (Float32Array | null)[] = [];
 
@@ -313,7 +322,7 @@ export class CulledInstances {
   update(camera: THREE.Camera, frustum: THREE.Frustum, bands: LodBands): void {
     camPos.setFromMatrixPosition(camera.matrixWorld);
     const e = camera.matrixWorld.elements;
-    const key = `${shadowRegion.on ? `${shadowRegion.x.toFixed(0)},${shadowRegion.z.toFixed(0)}` : "-"},${this.on},${camPos.x.toFixed(1)},${camPos.y.toFixed(1)},${camPos.z.toFixed(1)},${e[8].toFixed(3)},${e[9].toFixed(3)},${e[10].toFixed(3)},${(camera as THREE.PerspectiveCamera).fov ?? 0},${bands.minLevel},${bands.lod1M},${bands.lod2M},${bands.maxM},${bands.cullAngle ?? 0}`;
+    const key = `${shadowRegion.on ? `${shadowRegion.x.toFixed(0)},${shadowRegion.z.toFixed(0)}` : "-"},${this.on && !this.held},${camPos.x.toFixed(1)},${camPos.y.toFixed(1)},${camPos.z.toFixed(1)},${e[8].toFixed(3)},${e[9].toFixed(3)},${e[10].toFixed(3)},${(camera as THREE.PerspectiveCamera).fov ?? 0},${bands.minLevel},${bands.lod1M},${bands.lod2M},${bands.maxM},${bands.cullAngle ?? 0}`;
     if (key === this.lastKey) return;
     this.lastKey = key;
     const used = [false, false, false];
@@ -322,7 +331,7 @@ export class CulledInstances {
     for (let l = 0; l < 3; l++) this.levels[l]?.begin();
     let n = 0;
     const minAngle = bands.cullAngle ?? 0;
-    for (let i = 0; i < this.mats.length && this.on; i++) {
+    for (let i = 0; i < this.mats.length && this.on && !this.held; i++) {
       const c = this.centres[i];
       const r = this.radii[i];
       sph.center.copy(c);

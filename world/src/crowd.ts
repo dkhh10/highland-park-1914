@@ -494,12 +494,17 @@ export class Crowd {
 
   /**
    * Meshes created since the last call that have never been drawn (far bodies, one near man per
-   * body, tool sets and near-tool templates), for the world's load-time warm-up (check 6).
+   * body, tool sets and near-tool templates), for the world's load-time warm-up (check 6). A body's
+   * entry carries a holder: the body is not used (`ready` false, its men drawn as proxies) until
+   * the warm-up has drawn its meshes, so its first real frame builds no node material.
    */
-  takeWarm(): THREE.Object3D[][] {
+  takeWarm(): { holder?: { held: boolean }; objs: THREE.Object3D[] }[] {
     return this.warmList.splice(0);
   }
-  private readonly warmList: THREE.Object3D[][] = [];
+  private readonly warmList: { holder?: { held: boolean }; objs: THREE.Object3D[] }[] = [];
+  /** Near men cloned per frame at most (each clone's first draw builds its node materials). */
+  maxNewNearPerFrame = 1;
+  private newNearThisFrame = 0;
   private readonly toolLoads: Record<string, Promise<void>> = {};
 
   get ready(): boolean {
@@ -548,7 +553,6 @@ export class Crowd {
         bytes: glbBuf.byteLength + binBuf.byteLength, ms: 0,
       };
       body.ms = performance.now() - t0;
-      body.ready = true;
       this.bodies[id] = body;
       // Warm-up: both far sets and two near men per body, one plain and one mirrored (a mirrored
       // mesh needs its own pipeline: front face clockwise).
@@ -565,7 +569,15 @@ export class Crowd {
           if ((o as THREE.SkinnedMesh).isSkinnedMesh && o.name.endsWith("_lod0")) group.push(o);
         });
       }
-      this.warmList.push(group);
+      const holder = {
+        get held() {
+          return !body.ready;
+        },
+        set held(v: boolean) {
+          body.ready = !v;
+        },
+      };
+      this.warmList.push({ holder, objs: group });
       this.stats.loadLog.push({ body: id, ms: Math.round(body.ms), bytes: body.bytes });
     } catch (e) {
       fail((e as Error).message);
@@ -623,6 +635,7 @@ export class Crowd {
     const free = body.nearPool.find((n) => !n.inUse && n.mirrored === mirrored);
     if (free) return free;
     prof.add("new.nearMan", 1);
+    this.newNearThisFrame++;
     const root = cloneSkinned(body.scene);
     root.name = `crowd.near.${body.id}.${body.nearPool.length}`;
     const mat = (this.nearMat ??= new NearCrowdMaterial(this.look));
@@ -701,7 +714,7 @@ export class Crowd {
           group.push(m);
         }
       }
-      this.warmList.push(group);
+      this.warmList.push({ objs: group });
     });
     return t;
   }
@@ -735,8 +748,9 @@ export class Crowd {
    */
   update(list: CrowdWorker[], T: number, mode: "clip" | "pooled" | "pose", wallS: number, camera: THREE.Camera): void {
     const nearTris: number[] = [];
-    const st: CrowdStats = { ...this.stats, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundPending: 0, variants: {}, gaps: [], bodiesReady: Object.keys(this.bodies), bodiesFailed: this.stats.bodiesFailed };
+    const st: CrowdStats = { ...this.stats, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundPending: 0, variants: {}, gaps: [], bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
     this.proxyIds = [];
+    this.newNearThisFrame = 0;
     for (const b of Object.values(this.bodies)) {
       for (const f of b.far) f.count = 0;
       for (const n of b.nearPool) n.inUse = false;
@@ -778,7 +792,8 @@ export class Crowd {
       this.q.setFromAxisAngle(this.axisY, x.yaw);
       this.mtmp.compose(this.v.set(x.pos[0], x.pos[1], x.pos[2]), this.q, this.s.set(mirror ? -1 : 1, 1, 1));
       const propAsset = choice.prop && choice.propShown ? this.propAssetFor(choice.prop, choice.clip) : null;
-      if (!x.fixed && nNear < this.maxNear && d <= this.nearDistM) {
+      // Near man: from the pool, or a new clone within this frame's allowance (else far this frame).
+      if (!x.fixed && nNear < this.maxNear && d <= this.nearDistM && (this.newNearThisFrame < this.maxNewNearPerFrame || body.nearPool.some((n) => !n.inUse && n.mirrored === mirror))) {
         nNear++;
         const man = this.nearMan(body, mirror);
         man.inUse = true;
