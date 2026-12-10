@@ -56,10 +56,22 @@ export function grainWeight(v: number, p: Photo1914Params = PHOTO1914): number {
   return 1 - g.midtoneWeight + g.midtoneWeight * 4 * v * (1 - v);
 }
 
+/**
+ * Print stage (printStage): the curve's printed range [blackOut, whiteOut] mapped onto the
+ * reproduction's paper black and white, clamped to 0..1.
+ */
+export function printStage(v: number, medium: keyof Photo1914Params['printStage']['media'], p: Photo1914Params = PHOTO1914): number {
+  const c = p.characteristicCurve;
+  const m = p.printStage.media[medium];
+  const t = (v - c.blackOut) / (c.whiteOut - c.blackOut);
+  return Math.min(1, Math.max(0, m.paperBlack + (m.paperWhite - m.paperBlack) * t));
+}
+
 /** Per-pixel chain without the spatial steps: linear RGB (already exposure-scaled) -> print RGB. */
-export function printPixel(rgb: [number, number, number], r = 0, p: Photo1914Params = PHOTO1914): [number, number, number] {
+export function printPixel(rgb: [number, number, number], r = 0, p: Photo1914Params = PHOTO1914, medium: keyof Photo1914Params['printStage']['media'] | null = null): [number, number, number] {
   const y = orthoLuminance(rgb, p) * vignette(r, p);
-  const v = characteristicCurve(y, p);
+  const c = characteristicCurve(y, p);
+  const v = medium ? printStage(c, medium, p) : c;
   const t = p.printTone.rgb;
   return [v * t[0], v * t[1], v * t[2]];
 }

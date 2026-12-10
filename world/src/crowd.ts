@@ -90,6 +90,8 @@ function fmix32(h: number): number {
 }
 
 const VARIANT_NAMES = ["v0", "v1", "v2"];
+/** WorkerDraw.variant value: play the body's own posture variant (char.worker.anim.json bodies.<b>.postureVariant). */
+export const OWN_VARIANT = "own";
 /** char.worker.anim.json clipVariants rule for a man with no station index: v = [v0,v1,v2][floor(u*3)], u = fmix32(fnv1a32(id) ^ 0x7F4A7C15) / 2^32. */
 export function hashVariant(workerId: string): string {
   const u = fmix32((fnv1a32(workerId) ^ 0x7f4a7c15) >>> 0) / 4294967296;
@@ -128,6 +130,10 @@ interface FarSet {
 
 interface NearMan {
   root: THREE.Object3D;
+  /** The man's lod0 meshes and their full (every alternative garment) geometry. */
+  meshes: { mesh: THREE.SkinnedMesh; full: THREE.BufferGeometry }[];
+  /** Piece mask his meshes are drawn with (-1: full geometry). */
+  mask: number;
   mixer: THREE.AnimationMixer;
   actions: Record<string, THREE.AnimationAction>;
   current: string | null;
@@ -208,6 +214,57 @@ function hidePieces(shown: N): void {
 
 type Builder = Parameters<THREE.MeshStandardNodeMaterial["setupPosition"]>[0];
 
+/**
+ * Near men draw only the pieces they wear. A worker glb carries every alternative garment in one
+ * mesh (piece = uv1.y, one piece per triangle); the shader mask (hidePieces) moves a hidden
+ * piece's vertices out of the clip volume, but its triangles are still fetched and its vertices
+ * still skinned. For a near man the index is cut to the worn pieces instead: one geometry per
+ * (source mesh, piece mask), sharing the source's vertex attributes (one GPU copy), with its own
+ * index of the worn pieces' triangles. Same attribute layout, so the same pipeline; one draw call
+ * as before. Built once per combination and cached.
+ */
+const pieceIndex = new WeakMap<THREE.BufferGeometry, { byPiece: number[][]; subsets: Map<number, THREE.BufferGeometry> }>();
+function wornGeometry(full: THREE.BufferGeometry, mask: number): THREE.BufferGeometry {
+  let e = pieceIndex.get(full);
+  if (!e) {
+    const idx = full.index;
+    const u1 = full.getAttribute("uv1");
+    const byPiece: number[][] = [];
+    if (idx && u1) {
+      for (let t = 0; t < idx.count; t += 3) {
+        const a = idx.getX(t);
+        const p = Math.round(u1.getY(a));
+        (byPiece[p] ??= []).push(a, idx.getX(t + 1), idx.getX(t + 2));
+      }
+    }
+    e = { byPiece, subsets: new Map() };
+    pieceIndex.set(full, e);
+  }
+  if (!full.index || e.byPiece.length === 0) return full;
+  let g = e.subsets.get(mask);
+  if (g) return g;
+  let n = 0;
+  e.byPiece.forEach((tris, p) => {
+    if (tris && (mask >>> p) & 1) n += tris.length;
+  });
+  const Arr = full.index.array.constructor as new (n: number) => Uint16Array | Uint32Array;
+  const out = new Arr(n);
+  let o = 0;
+  e.byPiece.forEach((tris, p) => {
+    if (!tris || !((mask >>> p) & 1)) return;
+    out.set(tris, o);
+    o += tris.length;
+  });
+  g = new THREE.BufferGeometry();
+  g.name = `${full.name}.worn.${mask.toString(16)}`;
+  for (const [k, a] of Object.entries(full.attributes)) g.setAttribute(k, a);
+  g.setIndex(new THREE.BufferAttribute(out, 1));
+  if (full.boundingSphere) g.boundingSphere = full.boundingSphere.clone();
+  if (full.boundingBox) g.boundingBox = full.boundingBox.clone();
+  e.subsets.set(mask, g);
+  return g;
+}
+
 /** Far crowd material: GPU skinning from the bone texture, then the InstancedMesh transform. */
 class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   private readonly animNode: N;
@@ -277,6 +334,8 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
 
 export interface CrowdStats {
   near: number;
+  /** Triangles drawn per near man this frame (worn pieces only), min / mean / max; null with no near man. */
+  nearTriangles: { min: number; mean: number; max: number } | null;
   far: number;
   mirrored: number;
   proxies: number;
@@ -307,7 +366,7 @@ export class Crowd {
   private toolErrors: string[] = [];
   /** Workers drawn as proxies this frame (their body is not loaded yet, or failed). */
   proxyIds: string[] = [];
-  stats: CrowdStats = { near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundPending: 0, variants: {}, gaps: [], loadLog: [] };
+  stats: CrowdStats = { nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundPending: 0, variants: {}, gaps: [], loadLog: [] };
   maxNear = 24;
   nearDistM = 12;
   /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
@@ -549,6 +608,7 @@ export class Crowd {
     root.name = `crowd.near.${body.id}.${body.nearPool.length}`;
     const mat = (this.nearMat ??= new NearCrowdMaterial(this.look));
     const lodMeshes: THREE.Object3D[] = [];
+    const meshes: NearMan["meshes"] = [];
     let propBone: THREE.Object3D | null = null;
     const propName = gltfName(`char.worker.${body.id}/prop`);
     root.traverse((o) => {
@@ -559,6 +619,7 @@ export class Crowd {
       m.visible = keep;
       if (keep) {
         lodMeshes.push(m);
+        meshes.push({ mesh: m, full: m.geometry });
         m.userData.lookRow = 0;
         m.material = mat;
         m.castShadow = this.castShadowNear;
@@ -577,7 +638,7 @@ export class Crowd {
         return (lodMeshes[0]?.userData.lookRow as number | undefined) ?? 0;
       },
     };
-    const man: NearMan = { root, mixer: new THREE.AnimationMixer(root), actions: {}, current: null, lookRow, propBone, propHolder, propId: null, inUse: false, mirrored };
+    const man: NearMan = { root, meshes, mask: -1, mixer: new THREE.AnimationMixer(root), actions: {}, current: null, lookRow, propBone, propHolder, propId: null, inUse: false, mirrored };
     this.group.add(root);
     body.nearPool.push(man);
     return man;
@@ -654,7 +715,8 @@ export class Crowd {
    * Returns the ids drawn as proxies (body not ready).
    */
   update(list: CrowdWorker[], T: number, mode: "clip" | "pooled" | "pose", wallS: number, camera: THREE.Camera): void {
-    const st: CrowdStats = { ...this.stats, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundPending: 0, variants: {}, gaps: [], bodiesReady: Object.keys(this.bodies), bodiesFailed: this.stats.bodiesFailed };
+    const nearTris: number[] = [];
+    const st: CrowdStats = { ...this.stats, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundPending: 0, variants: {}, gaps: [], bodiesReady: Object.keys(this.bodies), bodiesFailed: this.stats.bodiesFailed };
     this.proxyIds = [];
     for (const b of Object.values(this.bodies)) {
       for (const f of b.far) f.count = 0;
@@ -679,7 +741,8 @@ export class Crowd {
       if (!choice) continue;
       if (!x.fixed) {
         // Posture variant: the offset and turn are in the clip; the root is not moved or turned.
-        const vc = variantClip(body.id, choice.clip, x.variant ?? hashVariant(x.w.id));
+        const v = x.variant === OWN_VARIANT ? ((CLIPS.bodies[body.id] as unknown as { postureVariant?: string }).postureVariant ?? "v0") : (x.variant ?? hashVariant(x.w.id));
+        const vc = variantClip(body.id, choice.clip, v);
         if (vc !== choice.clip) {
           const dBase = CLIPS.clips[choice.clip].duration_s;
           const dVar = CLIPS.clips[vc].duration_s;
@@ -705,6 +768,12 @@ export class Crowd {
         man.root.matrix.copy(this.mtmp);
         man.root.matrixWorldNeedsUpdate = true;
         man.lookRow.value = row;
+        const mask = this.lookOf(x.w.id).pieceMask;
+        if (man.mask !== mask) {
+          man.mask = mask;
+          for (const { mesh, full } of man.meshes) mesh.geometry = wornGeometry(full, mask);
+        }
+        for (const { mesh } of man.meshes) nearTris.push((mesh.geometry.index?.count ?? 0) / 3);
         const clip = body.clips.find((c) => c.name === choice.clip) ?? body.clips.find((c) => c.name === "idle.stand");
         if (clip) {
           let act = man.actions[clip.name];
@@ -757,6 +826,7 @@ export class Crowd {
     }
     st.proxies = this.proxyIds.length;
     st.gaps = [...gaps, ...this.toolErrors];
+    if (nearTris.length) st.nearTriangles = { min: Math.min(...nearTris), mean: Math.round(nearTris.reduce((a, b) => a + b, 0) / nearTris.length), max: Math.max(...nearTris) };
     this.stats = st;
   }
   private readonly mtmp3 = new THREE.Matrix4();

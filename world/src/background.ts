@@ -4,11 +4,17 @@
 // (distance LOD, frustum culling) by state tag; the men are drawn by the crowd (crowd.ts) from
 // their placement only, with a looping idle-safe clip on the decorative clock and a phase offset.
 // The layer is switchable as a whole (UI toggle, URL ?bg=0) and streams in after the first view.
+// Baked light (light pass 3): placements listed in lightmap.json background.placements take the
+// `bg` atlas through their lightmapST (TEXCOORD_1 x st.xy + st.zw), once the loaded assets'
+// hashes match background.assets (Lighting.verifyBackground); the rest (totes, hand trucks,
+// the platform truck: no UV2) and every placement of a rejected bake take the probes.
 
 import * as THREE from "three/webgpu";
 import backgroundRaw from "../layout/background_se.json";
 import { loadAsset, type LoadedAsset } from "./assets";
-import { CulledInstances } from "./instancing";
+import { CulledInstances, type InstanceOpts } from "./instancing";
+import { BG_BAKE, type Lighting } from "./lit/lit";
+import type { Piece } from "./assets";
 import { CLUTTER_MAX, instanceMatrix } from "./envBuild";
 import { plantToWorld } from "./frame";
 
@@ -128,6 +134,8 @@ export interface BackgroundResult {
   setState(state: "A" | "B"): void;
   /** The whole layer on or off (UI toggle, URL ?bg=0, World.lightTest bakedOnly). */
   setVisible(on: boolean): void;
+  /** Placements drawn with the bg atlas (verified bake) and with the probes. */
+  baked: { placements: number; probe: number };
   /** Low tier (draw-call budget, as the dressing): sets of at most CLUTTER_MAX placements are not drawn; the men stay. */
   setLowTier(low: boolean): void;
   readonly visible: boolean;
@@ -145,7 +153,7 @@ function hash01(s: string): number {
  * objects, world_scene.md §5), ids = placement ids for picking. Missing assets are reported in
  * `errors` and `gaps` and skipped; the rest is drawn.
  */
-export async function buildBackground(parent: THREE.Object3D, errors: string[], gaps: string[], initial: { state: "A" | "B"; visible: boolean }): Promise<BackgroundResult> {
+export async function buildBackground(parent: THREE.Object3D, errors: string[], gaps: string[], initial: { state: "A" | "B"; visible: boolean }, lit?: Lighting): Promise<BackgroundResult> {
   const v = validateBackground(BACKGROUND);
   if (v.length) gaps.push(`background_se.json: ${v.join("; ")}`);
   const ids = [...new Set(BACKGROUND.placements.map((p) => p.asset))];
@@ -154,6 +162,18 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
   ids.forEach((id, k) => {
     if (loaded[k]) A[id] = loaded[k]!;
   });
+  // Does the bg atlas belong to these files? Decided before any material is bound.
+  let bakedOn = false;
+  if (lit && BG_BAKE) {
+    const hashes: Record<string, string | null> = {};
+    for (const id of Object.keys(BG_BAKE.assets)) hashes[id] = (A[id] ?? (await loadAsset(id, errors)))?.sha256 ?? null;
+    const r = lit.verifyBackground(hashes);
+    bakedOn = r.status !== "rejected";
+    if (!bakedOn) gaps.push(`lighting: background layer lit by the probes: ${r.reasons.join("; ")}`);
+    else lit.loadBackgroundLightmap("full"); // the layer streams in after the first view: straight to the full atlas
+  }
+  const bakedOpts: InstanceOpts | null = lit && bakedOn ? { pick: "background", attr4: "lightmapST", materialFor: (p: Piece) => lit.bind(p.material, "bg") } : null;
+  const baked = { placements: 0, probe: 0 };
   const sets: BackgroundResult["sets"] = [];
   const count: Record<BgState, number> = { AB: 0, A: 0, B: 0 };
   const m = new THREE.Matrix4();
@@ -166,9 +186,18 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
         gaps.push(`background asset ${id} missing (${list.length} placements not drawn)`);
         continue;
       }
-      const set = new CulledInstances(a, parent, `bg.${tag}.${id}`, { pick: "background" });
-      for (const p of list) set.add(instanceMatrix({ X: p.at.X, Y: p.at.Y, Z: p.at.Z ?? 0, rotZ: p.rotZ, sx: 1, sy: 1, sz: 1 }, m), p.id);
-      sets.push({ tag, set });
+      // Split by baked or not: one material per set (the bg-atlas variant needs a lightmapST per instance).
+      const withST = bakedOpts ? list.filter((p) => BG_BAKE!.placements[p.id]?.asset === p.asset) : [];
+      const without = list.filter((p) => !withST.includes(p));
+      const parts: [BgPlacement[], InstanceOpts | null, string][] = [[withST, bakedOpts, ".lm"], [without, { pick: "background" }, ""]];
+      for (const [part, opts, suffix] of parts) {
+        if (!part.length || !opts) continue;
+        const set = new CulledInstances(a, parent, `bg.${tag}.${id}${suffix}`, opts);
+        for (const p of part) set.add(instanceMatrix({ X: p.at.X, Y: p.at.Y, Z: p.at.Z ?? 0, rotZ: p.rotZ, sx: 1, sy: 1, sz: 1 }, m), p.id, suffix ? BG_BAKE!.placements[p.id].lightmapST : undefined);
+        sets.push({ tag, set });
+      }
+      baked.placements += withST.length;
+      baked.probe += without.length;
       count[tag] += list.length;
     }
   }
@@ -185,7 +214,7 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
   };
   apply();
   return {
-    sets, men, instances: count,
+    sets, men, instances: count, baked,
     setState(s) {
       st = s;
       apply();

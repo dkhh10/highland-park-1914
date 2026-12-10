@@ -12,7 +12,9 @@
 //    orthochromatic weights, lens softness (gaussian sigma from centre to edge with r^2),
 //    vignette 1 - s r^p, halation (threshold x midIn on the exposed value, gaussian radius_w),
 //    exposure (key -> keyValue), log-logistic characteristic curve, grain (sigma, cell size_w,
-//    mid-tone weighting, fixed seed), print tone. All image lengths are fractions of the width.
+//    mid-tone weighting, fixed seed), print stage (the curve's range onto the paper white and
+//    black of the reproduction: halftone book page or photographic print, setPrintMedium), print
+//    tone. All image lengths are fractions of the width.
 //    world/src/lighting/photo1914ref.ts is the CPU reference; scorer/ui/check_photo.ts renders
 //    reference pixels through this pass and compares them with it.
 // Grain: seed 1914 from the params, fixed in QA renders (render=1); the live view advances it per
@@ -22,7 +24,7 @@ import * as THREE from "three/webgpu";
 import { Fn, clamp, dot, float, floor, fract, length, max, mix, pass, pow, screenSize, screenUV, select, sin, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
 import { gaussianBlur } from "three/examples/jsm/tsl/display/GaussianBlurNode.js";
 import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
-import { COLOUR_MAP, NEAR_FIELD, PHOTO_PARAMS, REC709, photoConstants, type PhotoConstants } from "./photo1914.constants";
+import { COLOUR_MAP, NEAR_FIELD, PHOTO_PARAMS, REC709, photoConstants, printMedium, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
 import { gtaoConstants } from "./lit/litConstants";
 import { prof } from "./perf";
 
@@ -46,6 +48,11 @@ export class PostPass {
   readonly exposure = uniform(1);
   readonly seed = uniform(PHOTO_PARAMS.grain.seed);
   readonly grainOn = uniform(1);
+  /** Print stage: paper white and black of the medium in use; printOn 0 = the curve's own range (check:photo). */
+  readonly printWhite = uniform(1);
+  readonly printBlack = uniform(0);
+  readonly printOn = uniform(1);
+  printMedium: PrintMedium = PHOTO_PARAMS.printStage.default as PrintMedium;
   /** Exposure override for tests (> 0: used instead of the key). */
   fixedExposure = 0;
   /** Freeze: grain seed fixed, exposure set directly from the key (deterministic renders). */
@@ -168,7 +175,10 @@ export class PostPass {
         const n = hash(cell.add(s)).add(hash(cell.add(s).add(17.3))).add(hash(cell.add(s).add(41.7))).add(hash(cell.add(s).add(73.1))).sub(2).mul(Math.sqrt(3));
         const w = float(1 - C.grainMidtoneWeight).add(v.mul(float(1).sub(v)).mul(4 * C.grainMidtoneWeight));
         v.addAssign(n.mul(C.grainSigma).mul(w).mul(this.grainOn));
-        return vec4(vec3(...C.printTone).mul(clamp(v, 0, 1)), 1);
+        // Print stage (params printStage): [blackOut, whiteOut] of the curve onto the paper.
+        const t = clamp(v, 0, 1).sub(cv.blackOut).div(cv.whiteOut - cv.blackOut);
+        const p = clamp(this.printBlack.add(this.printWhite.sub(this.printBlack).mul(t)), 0, 1);
+        return vec4(vec3(...C.printTone).mul(mix(clamp(v, 0, 1), p, this.printOn)), 1);
       })();
     } else {
       const srgb = (x: N) => select(x.lessThanEqual(0.0031308), x.mul(12.92), pow(x, 1 / 2.4).mul(1.055).sub(0.055));
@@ -216,6 +226,14 @@ export class PostPass {
     this.dirLensC.value.setScalar((C.lensSigmaCentre_w * W) / kernelSigma(LENS_S));
     this.dirLensE.value.setScalar((C.lensSigmaEdge_w * W) / kernelSigma(LENS_S));
     this.dirHal.value.setScalar((C.halationRadius_w * W * HAL_SCALE) / kernelSigma(HAL_S));
+  }
+
+  /** Print medium of the photograph the view is matched to (printMediumFor); default photographic print. */
+  setPrintMedium(m: PrintMedium): void {
+    this.printMedium = m;
+    const e = printMedium(m);
+    this.printWhite.value = e.white;
+    this.printBlack.value = e.black;
   }
 
   setMode(photo: boolean): void {

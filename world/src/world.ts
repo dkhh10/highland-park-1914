@@ -22,9 +22,10 @@ import { SHADOW_ONLY_LAYER } from "./lit/lit";
 import { buildDressing, buildEnv, envInstanceMatrices, type DressingResult, type EnvResult } from "./envBuild";
 import { tierSettings, type Tier, type TierSettings } from "./renderer";
 import { PostPass } from "./photo1914";
-import { sceneLinearForDisplay } from "./photo1914.constants";
+import { MATCHED_CAMERAS } from "./cameras";
+import { printMediumFor, sceneLinearForDisplay } from "./photo1914.constants";
 import { Lighting, LIGHTMAP_META, pendingTextures } from "./lit/lit";
-import { CLAMPED_ALBEDO } from "./crowd";
+import { CLAMPED_ALBEDO, OWN_VARIANT } from "./crowd";
 import { Crowd, CLIPS, ANIM_MAP, type CrowdWorker } from "./crowd";
 import { lineKeyFor } from "./workerAnim";
 import { prof } from "./perf";
@@ -34,6 +35,8 @@ import staggerRaw from "../layout/crowd_stagger.json";
 
 /** D015 per-station posture variants (crowd builder, world/layout/crowd_stagger.json). */
 const STAGGER = staggerRaw as unknown as { lines: Record<string, { pattern: string[] }> };
+/** States whose men do not take the station stagger pattern (each body plays its own posture variant). */
+const STAGGER_OFF_STATES: string[] = ["A"];
 /** Least distance along the line between two men who follow units (coordinator request; shoulder width about 0.5 m). */
 export const FOLLOW_GAP_M = 0.55;
 
@@ -468,6 +471,7 @@ export class World {
    */
   private startStreaming(): void {
     this.lit.loadLightmaps("full");
+    this.lit.loadBackgroundLightmap("full");
     this.dressingPromise ??= buildDressing(this.roots.env, this.dressMach, this.assetErrors, this.gaps)
       .then((d) => {
         this.dressing = d;
@@ -477,7 +481,7 @@ export class World {
       .catch((e: unknown) => {
         this.gaps.push(`dressing not drawn: ${(e as Error).message}`);
       });
-    this.backgroundPromise ??= buildBackground(this.roots.mach, this.assetErrors, this.gaps, { state: this.dressState, visible: this.bgOn })
+    this.backgroundPromise ??= buildBackground(this.roots.mach, this.assetErrors, this.gaps, { state: this.dressState, visible: this.bgOn }, this.lit)
       .then((b) => {
         this.background = b;
         b.setLowTier(this.tier === "low");
@@ -515,7 +519,7 @@ export class World {
    */
   get loadStage(): "structure" | "streaming" | "complete" {
     if (!this.built) return "structure";
-    const lmPending = this.lit.bakeUsable && (["floor", "inst"] as const).some((k) => this.lit.lmState[k] !== "full");
+    const lmPending = (this.lit.bakeUsable && (["floor", "inst"] as const).some((k) => this.lit.lmState[k] !== "full")) || (this.lit.bgBaked && this.lit.lmState.bg !== "full");
     const warming = this.warmQueue.length > 0;
     const done = !!this.dressing && (!!this.background || this.backgroundFailed) && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending && !warming;
     return done ? "complete" : "streaming";
@@ -1016,6 +1020,8 @@ export class World {
   }
   private stationIdx = new Map<string, number>();
   private stationIdxGeom: LineGeometry | null = null;
+  /** Where each man was drawn this frame (sceneInfo.placements): his station, the unit he follows, along before and after the spacing rule. */
+  private placements: { id: string; station: string; stationAlong: number; unit: number | null; follow: boolean; alongBeforeSpacing: number; along: number; state: string }[] = [];
   /** Follower spacing this frame (sceneInfo): men moved, largest move (m), pairs still closer than the minimum. */
   private spacing = { moved: 0, maxShiftM: 0, unresolved: 0 };
 
@@ -1150,7 +1156,12 @@ export class World {
         const pos = this.workerPos(w, v, T, mode);
         if (pos) placed.push({ w, pos });
       }
+      const before = new Map(placed.map((x) => [x.w.id, x.pos.along]));
       this.separateFollowers(placed);
+      this.placements = placed.map((x) => ({
+        id: x.w.id, station: x.pos.station.id, stationAlong: +x.pos.station.along.toFixed(3), unit: x.w.unit, follow: x.pos.follow,
+        alongBeforeSpacing: +(before.get(x.w.id) ?? NaN).toFixed(3), along: +x.pos.along.toFixed(3), state: x.w.state,
+      }));
       const placedOf = new Map(placed.map((x) => [x.w.id, x.pos]));
       for (const { w, pos } of placed) {
         tmpM.compose(tmpP.set(pos.p[0], 0, pos.p[2]), tmpQ.setFromAxisAngle(tmpV.set(0, 1, 0), pos.yaw), ONE);
@@ -1163,9 +1174,11 @@ export class World {
         this.contact.push(tmpM);
         // The asset faces +Z; the capsule's forward is -Z.
         // D015 stagger: the variant of his station index on the line (crowd_stagger.json); else the hash rule.
-        const pat = STAGGER.lines[pos.t.id]?.pattern;
+        // Not in State A (coordinator ruling 2026-12-10: on the 22 in pitch the pattern doubled the
+        // neighbour collisions, 91 pairs against 35): there every man plays his body's own variant.
+        const pat = STAGGER_OFF_STATES.includes(this.dressState) ? undefined : STAGGER.lines[pos.t.id]?.pattern;
         const si = this.stationIndexOf(pos.station.id);
-        const variant = pat && pat.length && si >= 0 ? pat[si % pat.length] : undefined;
+        const variant = pat && pat.length && si >= 0 ? pat[si % pat.length] : STAGGER_OFF_STATES.includes(this.dressState) ? OWN_VARIANT : undefined;
         list.push({ w: { id: w.id, state: w.state, op: w.op, transport: pos.t.id }, pos: [pos.p[0], 0, pos.p[2]], yaw: pos.yaw + Math.PI, flow: pos.flow, variant });
       }
       // Background men (D014): placed by the layer file, never linked to the sim; far crowd only.
@@ -1504,7 +1517,9 @@ export class World {
       lampLights: this.lit.lampLights.filter((l) => l.visible).length, mode: this.photoOn ? "photo1914" : "colour",
       /** Bake check (lit/bakeCheck.ts): verified, rejected (probes only) or forced; reasons and per-asset hash results. */
       bake: this.lit.bake ? { ...this.lit.bake } : null,
-      lightmaps: { ...this.lit.lmState, shellBaked: this.lit.shellBaked },
+      lightmaps: { ...this.lit.lmState, shellBaked: this.lit.shellBaked, bgBaked: this.lit.bgBaked },
+      /** Background-layer bake check (Lighting.verifyBackground) and the placements drawn with the bg atlas. */
+      bgBake: this.lit.bgBake ? { ...this.lit.bgBake, placements: this.background?.baked ?? null } : null,
       keyLight: k.visible
         ? { on: true, source: this.lit.keySource, dirToLight: k.position.clone().sub(k.target.position).normalize().toArray().map((x) => +x.toFixed(4)), irradiance: this.lit.uKeyE.value.toArray().map((x) => +x.toFixed(5)), shadowMap: k.shadow.mapSize.x, boxHalfM: k.shadow.camera.right }
         : { on: false },
@@ -1523,11 +1538,11 @@ export class World {
    * the rest of the environment with the probes; machinery, units, men, dressing, haze, lamp
    * lights, key light, flash and GTAO off. false restores the normal view.
    */
-  lightTest(o: { bakedOnly: boolean; white?: boolean; rectIds?: boolean; bakedL?: boolean; atlasUV?: boolean; preview?: boolean }): void {
+  lightTest(o: { bakedOnly: boolean; white?: boolean; rectIds?: boolean; bakedL?: boolean; atlasUV?: boolean; preview?: boolean; bakedAO?: boolean }): void {
     this.lit.uDebugWhite.value = o.white ? 1 : 0;
     // Debug outputs (lit.ts rectDebugOutput), drawn unmapped: rect codes or the decoded baked light.
-    this.lit.uDebugRect.value = o.rectIds ? 1 : o.bakedL ? 2 : o.atlasUV ? 3 : o.preview ? 4 : 0;
-    this.post.setRaw(!!(o.rectIds || o.bakedL || o.atlasUV));
+    this.lit.uDebugRect.value = o.rectIds ? 1 : o.bakedL ? 2 : o.atlasUV ? 3 : o.bakedAO ? 5 : o.preview ? 4 : 0;
+    this.post.setRaw(!!(o.rectIds || o.bakedL || o.atlasUV || o.bakedAO));
     if (this.post.frozen) this.post.remeasure();
     if (o.bakedOnly === this.bakedOnly) return;
     this.bakedOnly = o.bakedOnly;
@@ -1650,8 +1665,12 @@ export class World {
    * and optionally a uniform field of one scene-linear colour (every root hidden, the background
    * set to it) so reference pixels can be compared with photo1914ref.ts. field null restores.
    */
+  private printMediumSet = false;
+
+  /** Test hook (check:photo): a fixed exposure and a uniform field; the print stage is off while it runs (the curve test describes the curve before it). */
   photoTest(o: { exposure: number; grain: boolean; field?: [number, number, number] | null }): void {
     this.post.fixedExposure = o.exposure;
+    this.post.printOn.value = o.exposure > 0 || o.field ? 0 : 1;
     this.post.grainOn.value = o.grain ? 1 : 0;
     if (o.field) {
       this.savedBackground ??= (this.scene.background as THREE.Color).clone();
@@ -1673,6 +1692,12 @@ export class World {
     // free camera, if present); never in the colour view.
     this.lit.setFlash({ matched: this.flashFor, photo: this.photoOn, view: this.matchedId }, this.rig.camera);
     this.lit.uExposure.value = this.post.exposure.value;
+    // Print stage of the 1914 mode: the medium of the matched camera's photograph, else the default.
+    const pm = printMediumFor(MATCHED_CAMERAS[this.matchedId ?? this.flashFor ?? ""]?.photoFile);
+    if (pm !== this.post.printMedium || !this.printMediumSet) {
+      this.post.setPrintMedium(pm);
+      this.printMediumSet = true;
+    }
     const unwarm = this.drawWarm();
     const r0 = performance.now();
     prof.time("render", () => this.post.render(this.lastDt));
@@ -1764,6 +1789,7 @@ export class World {
     unitStages: Record<string, number>; transports: { id: string; start: V3; dir: V3; side: V3; lengthM: number; gaugeM: number }[];
     fromLayoutFile: boolean; estimates: string[]; gaps: string[]; built: boolean; stationAlong: Record<string, number>; trianglesBySet: Record<string, number>; assetErrors: string[]; envInstances: number; props: number; sprocketAngles: number[];
     geometryVersion: number; added: LineGeometry["added"]; stations: number; crowd: Crowd["stats"]; spacing: { moved: number; maxShiftM: number; unresolved: number }; bindingMismatches: string[];
+    placements: World["placements"];
     cameraPass: { triangles: number; drawCalls: number; castersTriangles: number };
     materials: { bound: Record<string, string>; unbound: string[]; clampedAlbedo: string[] };
     loadStage: "structure" | "streaming" | "complete";
@@ -1802,7 +1828,7 @@ export class World {
       ),
       built: this.built, envInstances: this.env?.instances ?? 0, props: this.geom?.props.length ?? 0, sprocketAngles: angles,
       geometryVersion: this.geom?.geometryVersion ?? 0, added: this.geom?.added ?? [], stations: Object.keys(this.geom?.stations ?? {}).length,
-      crowd: this.crowd.stats, spacing: { ...this.spacing }, bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
+      crowd: this.crowd.stats, spacing: { ...this.spacing }, placements: this.placements.map((x) => ({ ...x })), bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
       materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], clampedAlbedo: [...CLAMPED_ALBEDO] },
       loadStage: this.loadStage,
       warm: { ...this.warmStats, queued: this.warmQueue.length },
