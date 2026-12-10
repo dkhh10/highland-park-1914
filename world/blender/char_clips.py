@@ -264,13 +264,14 @@ def make_clips(sk, ctx):
     var = cr.variant_of(sk)
     rest_feet = feet(stagger=0.0)
     # the work stance of this body's posture variant: lead foot, stagger, stance width
-    work_feet = feet(lead=var["lead"], stagger=var["stagger"], width=2 * hipx + 0.02 + var["width"])
+    work_feet = feet(lead=var["lead"], stagger=var["stagger"], width=2 * hipx + 0.02 + var["width"] + cr.habit_of(sk)["width"])  # per-body stance (BODY_HABIT)
 
     # ------------------------------------------------------------ idle.stand (12 s)
     # free hands (hanging, on the hips, wiping) do not drive the stance search ("free": True)
     def hips_hand(s, t_out=0.0):
         sg = cr.side_sign(s)
-        return {"p": (sg * (0.112 * H * sk.bt["girth"] ** 0.5 + 0.02), 0.02, 0.585 * H), "y": (-sg * 0.25, 0.45, -1),
+        # 3.5 cm out from the hip (was 2 cm: the hand sank into the trousers' waistband, 2026-12-10)
+        return {"p": (sg * (0.112 * H * sk.bt["girth"] ** 0.5 + 0.035), 0.02, 0.585 * H), "y": (-sg * 0.25, 0.45, -1),
                 "palm": (-sg, 0.0, 0.2), "g": cr.GRIPS["rail"], "pole": (sg * 1.0, 0.5, 0.0), "free": True}
 
     def wipe_hand(s, u):
@@ -308,10 +309,13 @@ def make_clips(sk, ctx):
     def idle(t):
         w = 2 * math.pi * t / 12.0
         # 0-3 left hand on the hip, right at rest on the apron; 3.5-6.5 both hands on the hips;
-        # 7-9 wipes the hands down the front; 9.5-12 right hand on the hip, left at rest
+        # 7-9 wipes the right hand down the apron, the left stays on the hip; 9.5-12 right hand on
+        # the hip, left at rest. At no time do both hands hang or rest in front together (2026-12-10:
+        # a man standing with both hands in front of his thighs reads as idle and limp, R001 shows none)
         hips_u = keys(t, [(0, 0), (3.0, 0), (3.8, 1), (6.3, 1), (7.0, 0), (12, 0)])
         wipe_u = keys(t, [(0, 0), (6.8, 0), (7.3, 1), (9.0, 1), (9.6, 0), (12, 0)])
-        one_hip = {"L": keys(t, [(0, 1), (3.0, 1), (3.8, 0), (12, 0)]) + keys(t, [(0, 0), (11.2, 0), (12, 1)]),
+        one_hip = {"L": min(1.0, keys(t, [(0, 1), (3.0, 1), (3.8, 0), (12, 0)]) + keys(t, [(0, 0), (6.3, 0), (7.0, 1), (9.4, 1), (10.2, 0), (12, 0)])
+                            + keys(t, [(0, 0), (11.2, 0), (12, 1)])),
                    "R": keys(t, [(0, 0), (9.4, 0), (10.2, 1), (11.4, 1), (12, 0)])}
         stroke = 0.5 - 0.5 * math.cos(2 * math.pi * max(0.0, min(1.0, (t - 7.3) / 1.7)) * 2)
         hands = {}
@@ -321,8 +325,8 @@ def make_clips(sk, ctx):
                 a = blend_hand(a, hips_hand(s), min(1.0, one_hip[s]))
             if hips_u > 0:
                 a = blend_hand(a, hips_hand(s), hips_u)
-            if wipe_u > 0:
-                a = blend_hand(a, wipe_hand(s, stroke if s == "L" else 1 - stroke), wipe_u)
+            if wipe_u > 0 and s == "R":
+                a = blend_hand(a, wipe_hand(s, stroke), wipe_u)
             hands[s] = a
         look = keys(t, [(0, (1.5, -3.0, 1.5)), (2.0, (1.5, -3.0, 1.5)), (3.0, (-2.5, -3.0, 1.4)), (6.0, (-2.5, -2.5, 1.6)),
                         (7.0, (0, -0.5, 0.0)), (9.2, (0, -0.5, 0.0)), (10.2, (2.0, -4.0, 1.7)), (12, (1.5, -3.0, 1.5))])
@@ -464,40 +468,62 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
 
     # ---------------------------------------------------------------- wait (16 s)
     def wait(t):
+        """Between cycles at the line (blocked, starved, waiting for a part). What the men of R001,
+        R108 and R003 do when not on a fastener: lean on the line with both hands on the rails,
+        rest a hand on the flywheel rim or the far rail, look up the line for the next unit and
+        down it, sort parts in the trough with one hand, one hand on the hip. No phase has both
+        arms hanging or both hands in front of the body (2026-12-10: the first man of R001 stood
+        blocked in the old wipe-on-apron phase with both hands hanging in front of him)."""
         w = 2 * math.pi * t / 16.0
-        rail = {s: {"p": (cr.side_sign(s) * 0.17, yl + fr * 0.55, h + 0.03), "y": (0, -1, -0.45),
+        near = {s: {"p": (cr.side_sign(s) * 0.17, yl + fr * 0.55, h + 0.03), "y": (0, -1, -0.45),
                     "palm": (0, 0.2, -1), "grip": "rail"} for s in "LR"}
-        # 0-3.2 hands on the rail, glance up the line; 3.2-4.2 straighten; 4.2-8 hands on hips,
-        # watching for the next flywheel; 8.2-10.6 wipe the hands on the apron; 10.6-12.4 leans on
-        # the rail on his right hand, left hand on the hip, looks up the line; 12.4-16 both hands
-        # back on the rail, eyes on the work place (waiting men in R001/R108 lean on the line,
-        # none stands with his arms hanging)
-        on_rail_s = {"L": keys(t, [(0, 1), (3.2, 1), (4.2, 0), (12.4, 0), (13.6, 1), (16, 1)]),
-                     "R": keys(t, [(0, 1), (3.2, 1), (4.2, 0), (10.4, 0), (11.2, 1), (16, 1)])}
-        hip_l = keys(t, [(0, 0), (10.4, 0), (11.2, 1), (12.2, 1), (12.8, 0), (16, 0)])
-        hips_u = keys(t, [(0, 0), (3.4, 0), (4.4, 1), (7.8, 1), (8.4, 0), (16, 0)])
-        wipe_u = keys(t, [(0, 0), (8.2, 0), (8.7, 1), (10.2, 1), (10.8, 0), (16, 0)])
-        stroke = 0.5 - 0.5 * math.cos(2 * math.pi * max(0.0, min(1.0, (t - 8.7) / 1.5)) * 2)
-        hands = {}
-        for s in "LR":
-            a = hang_hand(s, 0.01 * math.sin(w))
-            if hips_u > 0:
-                a = blend_hand(a, hips_hand(s), hips_u)
-            if wipe_u > 0:
-                a = blend_hand(a, wipe_hand(s, stroke if s == "L" else 1 - stroke), wipe_u)
-            if s == "L" and hip_l > 0:
-                a = blend_hand(a, hips_hand(s), hip_l)
-            hands[s] = blend_hand(a, rail[s], on_rail_s[s])
+        # leaning down the line: the right hand on the near rail a step downstream (the far rail
+        # was 3.5-6 cm out of reach in the grip check, 2026-12-10)
+        far_r = {"p": (-0.22, yl + fr * 0.55, h + 0.03), "y": (-0.3, -1, -0.45), "palm": (0, 0.2, -1), "grip": "rail"}
+        # the trough (parts source of this line): his right hand sorts spools and clamps in it
+        if trough is not None and scn != "A":
+            # State B: the trough on the worker-side ledge (State A's hangs 0.8 m out beyond the
+            # line: sorting in it while waiting bent the trunk 49 deg, so there the hand rests on
+            # the far rail upstream instead)
+            tr = trough
+            sort = {"p": tup(tr + V(0.02 * math.sin(2 * math.pi * t / 1.3), 0.0, 0.035 + 0.012 * math.sin(2 * math.pi * t / 0.9))),
+                    "y": (0.2, -0.6, -1), "palm": (0.3, 0.2, -1), "grip": "relaxed"}
+        else:
+            sort = dict(near["R"])   # State A: hand stays on the near rail, he looks up the line (the upstream reach missed by 14 cm at h27)
+        # right hand: 0-3.6 near rail; 4.2-7.6 far rail (leans over, looks down the line);
+        # 8.2-10.8 sorts in the trough; 11.4-16 near rail
+        r_far = keys(t, [(0, 0), (3.6, 0), (4.2, 1), (7.6, 1), (8.2, 0), (16, 0)])
+        r_sort = keys(t, [(0, 0), (7.6, 0), (8.2, 1), (10.8, 1), (11.4, 0), (16, 0)])
+        # left hand: on the near rail except 11.6-14.0 (on the hip, the right still on the rail)
+        l_hip = keys(t, [(0, 0), (11.4, 0), (12.0, 1), (13.6, 1), (14.2, 0), (16, 0)])
+        hands = {"R": near["R"], "L": near["L"]}
+        if r_far > 0:
+            hands["R"] = blend_hand(hands["R"], far_r, r_far)
+        if r_sort > 0:
+            hands["R"] = blend_hand(hands["R"], sort, r_sort)
+        if l_hip > 0:
+            hands["L"] = blend_hand(near["L"], hips_hand("L"), l_hip)
         up_line = (2.2, yl, h + 0.15)   # clip frame: flow to his right, so the next flywheel comes from his left (+X)
+        down_line = (-2.4, yl, h + 0.10)
         work = (0.0, yl, h)
-        look = keys(t, [(0, work), (1.0, up_line), (2.6, up_line), (3.4, work), (4.6, up_line), (7.0, up_line),
-                        (8.4, (0, -0.4, 0.5 * H)), (10.4, (0, -0.4, 0.5 * H)), (11.2, (1.0, -4.0, 2.6)),
-                        (12.2, (3.0, -1.5, 1.6)), (13.6, work), (16, work)])
-        contacts = {s: C("near rail", rail[s]["p"]) for s in "LR" if on_rail_s[s] > 0.999}
-        return dict(hands=hands, feet=wf, look=look, breath=0.8 * math.sin(4 * w), shift=0.018 * math.sin(w),
-                    contacts=contacts)
-    clips.append(Clip("wait." + hk, "wait", 16.0, True, wait, line=hk, flow=True, key_times=[1.5, 6.0, 9.5, 14.8],
-                      notes="blocked, starved or waiting for parts: hands on the rail, glances up the line, hands on hips, wipes his hands on the apron, leans on one hand with the other on the hip; flow-dependent so he looks upstream"))
+        tr_look = tup(sort["p"])
+        look = keys(t, [(0, work), (1.0, up_line), (2.8, up_line), (3.6, work), (4.6, down_line), (6.8, down_line),
+                        (7.8, tr_look), (10.6, tr_look), (11.6, up_line), (13.4, up_line), (14.4, work), (16, work)])
+        contacts = {}
+        for s in "LR":
+            if s == "L" and l_hip < 0.001:
+                contacts["L"] = C("near rail", near["L"]["p"])
+        if r_far < 0.001 and r_sort < 0.001:
+            contacts["R"] = C("near rail", near["R"]["p"])
+        elif r_far > 0.999:
+            contacts["R"] = C("near rail, downstream", far_r["p"])
+        elif r_sort > 0.999 and scn == "A":
+            contacts["R"] = C("near rail", sort["p"])
+        lean = keys(t, [(0, 0), (3.6, 0), (4.4, 1), (7.4, 1), (8.2, 0), (16, 0)])
+        return dict(hands=hands, feet=wf, look=look, breath=0.8 * math.sin(4 * w), shift=0.018 * math.sin(w) - 0.01 * lean,
+                    twist=-4.0 * lean, contacts=contacts)
+    clips.append(Clip("wait." + hk, "wait", 16.0, True, wait, line=hk, flow=True, key_times=[1.5, 6.0, 9.5, 12.8, 15.0],
+                      notes="blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream"))
 
     # ------------------------------------------------- place.small_part (spools, clamps)
     def small(t):
@@ -791,16 +817,32 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
 
     # ------------------------------------------------- push.slide (State A hand slide)
     def push(t):
-        d = keys(t, [(0, 0.0), (0.2, 0.0), (0.85, 0.30), (1.2, 0.0)])
-        on = keys(t, [(0, 0.03), (0.2, 0.0), (0.85, 0.0), (1.0, 0.04), (1.2, 0.03)])
-        pL, pR = rim(250) + V(-d, 0, on), rim(210) + V(-d, 0, on)
-        hands = {"L": {"p": pL, "y": (-0.5, -0.7, -0.5), "palm": (-0.6, 0, -0.8), "grip": "flat"},
-                 "R": {"p": pR, "y": (-0.3, -0.9, -0.5), "palm": (-0.5, 0, -0.8), "grip": "flat"}}
-        contacts = {"L": C("flywheel rim (moving with it)", pL), "R": C("flywheel rim (moving with it)", pR)} if on < 0.001 else {}
-        return dict(hands=hands, feet=work_feet, pelvis=(-0.4 * d, -0.05 * d / 0.3, 0), pelvis_rot=(-6 * d / 0.3, 0, 0),
-                    look=tup(V(-0.4, yl, h)), twist=-8 * d / 0.3, contacts=contacts, shift=-0.05 * d / 0.3, crouch=0.04 * d / 0.3)
-    clips.append(Clip("push.slide." + hk, "push.slide", 1.2, False, push, line=hk, flow=True, key_times=[0.5],
-                      notes="State A: slide the flywheel along the rails to the next man (downstream); the unit moves with the sim's push"))
+        """Push within his own bay (22 in at State A, D015): the near (right) hand on the flywheel
+        rim at the point nearest him, a stroke of 0.24 m downstream that starts the unit sliding on
+        the rails; the far (left) hand trails on the rim's upstream quarter for the first part of
+        the stroke and lifts off. Both hands stay within about 0.25 m either side of his centre;
+        the old clip reached 0.47 m downstream with both hands and swept into the next man
+        (31 of 144 neighbour pairs touched, worst with push.slide)."""
+        D = 0.24
+        d = keys(t, [(0, 0.0), (0.25, 0.0), (0.80, D), (1.2, 0.0)])
+        dl = min(d, 0.10)                              # the trailing hand follows 0.10 m, then lets go
+        on = keys(t, [(0, 0.03), (0.25, 0.0), (0.80, 0.0), (0.95, 0.04), (1.2, 0.03)])
+        on_l = keys(t, [(0, 0.03), (0.25, 0.0), (0.50, 0.0), (0.70, 0.05), (1.2, 0.03)])
+        pR = rim(282) + V(-d, 0, on)
+        pL = rim(318) + V(-dl, 0, on_l)
+        hands = {"R": {"p": pR, "y": (-0.35, -0.85, -0.5), "palm": (-0.55, 0.1, -0.8), "grip": "flat"},
+                 "L": {"p": pL, "y": (-0.2, -0.9, -0.5), "palm": (-0.3, 0, -0.9), "grip": "flat"}}
+        contacts = {}
+        if on < 0.001:
+            contacts["R"] = C("flywheel rim, near side (moving with it)", pR)
+        if on_l < 0.001:
+            contacts["L"] = C("flywheel rim, upstream quarter (trailing)", pL)
+        u = d / D
+        return dict(hands=hands, feet=work_feet, pelvis=(-0.06 * u, -0.02 * u, 0), pelvis_rot=(-3 * u, 0, 0),
+                    look=tup(pR + V(-0.25, -0.05, -0.05)), twist=-5 * u, contacts=contacts, shift=-0.03 * u,
+                    crouch=0.03 * u)
+    clips.append(Clip("push.slide." + hk, "push.slide", 1.2, False, push, line=hk, flow=True, key_times=[0.5, 0.8],
+                      notes="State A: start the flywheel sliding along the rails to the next man (downstream) with the near hand on the rim, the far hand trailing; the arms stay in his own 22 in bay; the unit moves with the sim's push"))
 
     # ------------------------------------------------- work.generic
     def generic(t):
