@@ -21,7 +21,7 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import sharp from "sharp";
 import { buildAndServe, launchChrome, REPO } from "./harness";
-import { bakedLDecode, loadImg, nearMedian, openMatched, settle, type FixedPoint } from "./fixed_points";
+import { bakedLDecode, loadFixedPointFixture, loadImg, nearMedian, openMatched, settle } from "./fixed_points";
 import { NEAR_FIELD } from "../../world/src/photo1914.constants";
 import library from "../../world/materials/library.json";
 
@@ -64,10 +64,11 @@ const med = (v: number[]) => {
 const args = process.argv.slice(2);
 const served = await buildAndServe({ skipBuild: args.includes("--skip-build") });
 const { browser } = await launchChrome();
-const fixture = JSON.parse(readFileSync(resolve(REPO, "scorer", "ui", "fixed_points.json"), "utf8")) as { cameras: Record<string, FixedPoint[]> };
+const fixture = loadFixedPointFixture();
 const out: Record<string, unknown> = {};
 try {
-  for (const [id, points] of Object.entries(fixture.cameras)) {
+  for (const [id, cam] of Object.entries(fixture.cameras)) {
+    const points = cam.points;
     const { page } = await openMatched(browser, served.url, id, 1600);
     const shot = async (o: Record<string, boolean>) => {
       await page.evaluate((x: Record<string, boolean>) => window.__hp.lightTest({ bakedOnly: true, ...x }), o);

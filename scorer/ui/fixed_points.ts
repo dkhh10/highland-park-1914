@@ -3,8 +3,12 @@
 //   npx tsx scorer/ui/fixed_points.ts --pick R001 0.5,0.9 0.3,0.4 ...   ray picks -> world points
 //   npx tsx scorer/ui/fixed_points.ts [--skip-build] [--json scorer/out/fixed_points.json]
 //
-// World points per matched camera are fixed in scorer/ui/fixed_points.json (picked once with
-// --pick on surfaces named there: floor under the line, a column face, the deck, a far wall).
+//   npx tsx scorer/ui/fixed_points.ts --probe R003 candidates.json     candidate world points -> suitability, no ratio
+//
+// World points per matched camera are fixed in scorer/ui/fixed_points.json (picked once, from
+// known geometry projected through the camera, with --probe, or by ray with --pick). Each camera
+// carries the sha256 of its camera file at pick time; a camera whose file changed is reported as a
+// "stale reference" and fails without being measured (fixed_points_guard.ts).
 // For each camera the runtime renders the view twice in colour mode at the camera's sensor
 // aspect: `baked` (World.lightTest bakedOnly: what light_pass.py preview_baked shows: the static
 // shell with its decoded lightmaps, haze, lamps, key, flash, machinery, men and dressing off) and
@@ -25,6 +29,7 @@ import { dirname, resolve } from "node:path";
 import sharp from "sharp";
 import { COLOUR_MAP, NEAR_FIELD, REC709 } from "../../world/src/photo1914.constants";
 import { buildAndServe, launchChrome, REPO, type Browser } from "./harness";
+import { cameraFileSha256, checkCameraStamp, type StaleVerdict } from "./fixed_points_guard";
 
 /** Allowed deviation of a fixed point from the Blender baked preview (relative to the near-field key). */
 export const TOLERANCE = 0.2;
@@ -36,6 +41,14 @@ export interface FixedPoint {
   id: string;
   surface: string;
   world: [number, number, number];
+}
+/** One camera's entry in fixed_points.json: the points and the hash of the camera file they were picked for. */
+export interface CameraFixture {
+  cameraSha256?: string;
+  points: FixedPoint[];
+}
+export function loadFixedPointFixture(): { cameras: Record<string, CameraFixture> } {
+  return JSON.parse(readFileSync(resolve(REPO, "scorer", "ui", "fixed_points.json"), "utf8"));
 }
 export interface PointResult {
   id: string;
@@ -304,10 +317,26 @@ const median = (v: number[]) => {
   return s.length ? s[Math.floor(s.length / 2)] : NaN;
 };
 
+export interface CameraOutcome {
+  /** Set when the camera file changed since the points were picked: nothing is measured for it. */
+  stale: StaleVerdict | null;
+  baked: PointResult[];
+  full: PointResult[];
+  exposure: { baked: number[]; full: number[] };
+  decode: { id: string; runtimeL: number | null; lightmapL: number | null; ratio: number | null; ratios: (number | null)[] }[];
+}
+
 export async function compareFixedPoints(browser: Browser, url: string, outDir?: string, repeats = REPEATS) {
-  const fixture = JSON.parse(readFileSync(resolve(REPO, "scorer", "ui", "fixed_points.json"), "utf8")) as { cameras: Record<string, FixedPoint[]> };
-  const out: Record<string, { baked: PointResult[]; full: PointResult[]; exposure: { baked: number[]; full: number[] }; decode: { id: string; runtimeL: number | null; lightmapL: number | null; ratio: number | null; ratios: (number | null)[] }[] }> = {};
-  for (const [id, points] of Object.entries(fixture.cameras)) {
+  const fixture = loadFixedPointFixture();
+  const out: Record<string, CameraOutcome> = {};
+  for (const [id, cam] of Object.entries(fixture.cameras)) {
+    const points = cam.points;
+    const stale = checkCameraStamp(id, cam.cameraSha256, cameraFileSha256(REPO, id));
+    if (stale.stale) {
+      // The points belong to another view: a ratio here would compare unrelated pixels.
+      out[id] = { stale, baked: [], full: [], exposure: { baked: [], full: [] }, decode: [] };
+      continue;
+    }
     const runs: OneRun[] = [];
     for (let k = 0; k < repeats; k++) runs.push(await measureOnce(browser, url, id, points, outDir, k));
     const combine = (variant: "baked" | "full"): PointResult[] =>
@@ -322,7 +351,10 @@ export async function compareFixedPoints(browser: Browser, url: string, outDir?:
         const clipBl = Math.max(...rs.map((x) => x.clipBl));
         const clipped = clipRt > 0 || clipBl > 0;
         const within = ratio !== null && Math.abs(Math.log2(ratio)) <= Math.log2(1 + TOLERANCE);
-        const pass = ratio !== null && visible && !clipped ? within && stable : null;
+        // A point that is hidden in the runtime, or has no ratio (no Blender reference, a failed
+        // sample), is a broken fixed point and FAILS; only clipping (both pictures saturated, no
+        // information) leaves a point out of the verdict.
+        const pass = !visible || ratio === null ? false : clipped ? null : within && stable;
         return {
           id: p.id, surface: p.surface, screen: rs[0].screen.map((v) => +v.toFixed(4)) as [number, number], visible, material: rs[0].material,
           runtime: +median(rs.map((x) => x.r)).toFixed(4), blender: Number.isFinite(rs[0].q) ? +rs[0].q.toFixed(4) : null,
@@ -331,6 +363,7 @@ export async function compareFixedPoints(browser: Browser, url: string, outDir?:
         };
       });
     out[id] = {
+      stale: null,
       baked: combine("baked"), full: combine("full"),
       exposure: { baked: runs.map((r) => +r.exposure.baked.toFixed(3)), full: runs.map((r) => +r.exposure.full.toFixed(3)) },
       decode: points.map((p, i) => {
@@ -342,16 +375,21 @@ export async function compareFixedPoints(browser: Browser, url: string, outDir?:
     };
   }
   const verdicts = Object.values(out).flatMap((c) => c.baked.map((p) => p.pass)).filter((p) => p !== null);
-  const pass = verdicts.length > 0 && verdicts.every((p) => p);
+  const staleCameras = Object.entries(out).filter(([, c]) => c.stale).map(([id]) => id);
+  const pass = staleCameras.length === 0 && verdicts.length > 0 && verdicts.every((p) => p);
   return {
     tolerance: TOLERANCE, repeats, repeatTolerance: REPEAT_TOL,
-    measure: `luminance of the inverted colour mapping, mean over a ${BLOCK} x ${BLOCK} block, divided by the image's near-field median; ratio runtime / Blender, median of ${repeats} independent page loads; a point passes when visible, unclipped in both pictures, within the tolerance and stable (max/min of the repeats - 1 <= ${REPEAT_TOL})`,
-    pass, cameras: out,
+    measure: `luminance of the inverted colour mapping, mean over a ${BLOCK} x ${BLOCK} block, divided by the image's near-field median; ratio runtime / Blender, median of ${repeats} independent page loads; a point passes when visible, unclipped in both pictures, within the tolerance and stable (max/min of the repeats - 1 <= ${REPEAT_TOL}); a hidden point or one without a ratio fails; a camera whose file hash differs from the one recorded with its points is a stale reference and fails`,
+    staleCameras, pass, cameras: out,
   };
 }
 
 function printTable(r: Awaited<ReturnType<typeof compareFixedPoints>>) {
   for (const [id, c] of Object.entries(r.cameras)) {
+    if (c.stale) {
+      console.log(`FAIL ${id}  ${c.stale.message}`);
+      continue;
+    }
     console.log(`${id}  exposure baked ${c.exposure.baked.join("/")}  full ${c.exposure.full.join("/")}`);
     for (const d of c.decode) console.log(`  decode ${d.id.padEnd(16)} runtime L ${d.runtimeL}  lightmap L ${d.lightmapL}  ratio ${d.ratio}  (repeats ${d.ratios.join(" ")})`);
     for (const v of ["baked", "full"] as const)
@@ -361,13 +399,89 @@ function printTable(r: Awaited<ReturnType<typeof compareFixedPoints>>) {
   console.log(`fixed points vs Blender baked preview (tolerance ${r.tolerance}, ${r.repeats} repeats within ${r.repeatTolerance}): ${r.pass ? "PASS" : "FAIL"}`);
 }
 
+/**
+ * Suitability of candidate world points as fixed points, judged WITHOUT the ratio: per candidate
+ * the projected screen position, whether it is the first visible surface, its material, the
+ * clear half-width (largest square, in px of the 1600 px picture, over which every ray hits the
+ * same surface near the point; the Blender references are 1200 px wide, so 16 px here is 12 px
+ * there), whether a +-12 px window stays inside both frames, and the coefficient of variation
+ * (std / mean of the inverted luminance) of a 25 x 25 window in each picture. `minLevel` is the
+ * lower of the two pictures' levels relative to their own near-field median (a darkness gate); the
+ * two levels are not printed side by side so that picking stays independent of the ratio.
+ */
+export const PROBE_WIN = 12;
+export async function probeCandidates(browser: Browser, url: string, id: string, cands: { id: string; world: [number, number, number] }[]) {
+  const { page } = await openMatched(browser, url, id, 1600);
+  await page.evaluate(() => window.__hp.lightTest({ bakedOnly: true, preview: true }));
+  await settle(page);
+  const png = await page.locator("canvas#world").screenshot({ type: "png" });
+  const info = (await page.evaluate((p: [number, number, number][]) => window.__hp.lightPoints({ points: p }), cands.map((c) => c.world))) as { screen: [number, number]; visible: boolean; material: string | null; distance: number | null }[];
+  const rt = await loadImg(png);
+  const blFile = resolve(REPO, "renders", "dev", "light", `${id}_baked_color.png`);
+  const bl = await loadImg(blFile);
+  const kRt = nearMedian(rt), kBl = nearMedian(bl);
+  const Hpx = rt.h, Wpx = rt.w;
+  const radii = [4, 8, 12, 16, 20, 24];
+  const rows: object[] = [];
+  for (let i = 0; i < cands.length; i++) {
+    const c = cands[i], s = info[i];
+    // clear half-width from ray picks on square rings
+    const picks: [number, number][] = [];
+    const ringIdx: number[] = [];
+    for (const r of radii) {
+      for (let dx = -r; dx <= r; dx += 4) for (let dy = -r; dy <= r; dy += 4) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        picks.push([s.screen[0] + dx / Wpx, s.screen[1] + dy / Hpx]);
+        ringIdx.push(r);
+      }
+    }
+    const hits = (await page.evaluate((q: [number, number][]) => window.__hp.lightPoints({ pick: q }), picks)) as { point?: [number, number, number]; material: string | null }[];
+    const tol = Math.max(0.5, 0.05 * (s.distance ?? 0));
+    // A floor point is judged on its plane (a grazing ray's hit runs far along the floor within a few
+    // pixels); any other surface by distance from the point.
+    const onFloor = Math.abs(c.world[1]) < 0.05;
+    let clear = 0;
+    for (const r of radii) {
+      const ok = hits.every((h, k) => ringIdx[k] !== r || (h.material === s.material && h.point && (onFloor ? Math.abs(h.point[1] - c.world[1]) < 0.02 : Math.hypot(h.point[0] - c.world[0], h.point[1] - c.world[1], h.point[2] - c.world[2]) < tol + r * 0.05)));
+      if (!ok) break;
+      clear = r;
+    }
+    const win = (im: Img, w: number) => {
+      const cx = Math.round(s.screen[0] * im.w - 0.5), cy = Math.round(s.screen[1] * im.h - 0.5);
+      const v: number[] = [];
+      let inside = true;
+      for (let y = cy - PROBE_WIN; y <= cy + PROBE_WIN; y++) for (let x = cx - PROBE_WIN; x <= cx + PROBE_WIN; x++) {
+        if (x < 0 || y < 0 || x >= im.w || y >= im.h) { inside = false; continue; }
+        v.push(im.x[y * im.w + x]);
+      }
+      const m = v.reduce((a, b) => a + b, 0) / v.length;
+      const sd = Math.sqrt(v.reduce((a, b) => a + (b - m) * (b - m), 0) / v.length);
+      return { cov: sd / m, level: m / w, inside };
+    };
+    const a = win(rt, kRt), b = win(bl, kBl);
+    rows.push({
+      id: c.id, world: c.world, screen: s.screen.map((v) => +v.toFixed(4)), visible: s.visible, material: s.material, distance: s.distance === null ? null : +s.distance.toFixed(2),
+      clearPx1600: clear, clearPx1200: +(clear * 0.75).toFixed(1), insideFrames: a.inside && b.inside,
+      covRuntime: +a.cov.toFixed(3), covBlender: +b.cov.toFixed(3), minLevel: +Math.min(a.level, b.level).toFixed(3),
+    });
+  }
+  await page.close();
+  return rows as { id: string; world: [number, number, number]; screen: [number, number]; visible: boolean; material: string | null; distance: number | null; clearPx1600: number; clearPx1200: number; insideFrames: boolean; covRuntime: number; covBlender: number; minLevel: number }[];
+}
+
 const isMain = process.argv[1] && resolve(process.argv[1]) === resolve(REPO, "scorer", "ui", "fixed_points.ts");
 if (isMain) {
   const args = process.argv.slice(2);
   const served = await buildAndServe({ skipBuild: args.includes("--skip-build") });
   const { browser } = await launchChrome();
   try {
-    if (args.includes("--pick")) {
+    if (args.includes("--probe")) {
+      // --probe <camera> <candidates.json>: candidates = [{ "id": ..., "world": [x, y, z] }, ...]
+      const id = args[args.indexOf("--probe") + 1];
+      const cands = JSON.parse(readFileSync(resolve(args[args.indexOf("--probe") + 2]), "utf8"));
+      const rows = await probeCandidates(browser, served.url, id, cands);
+      for (const r of rows) console.log(JSON.stringify(r));
+    } else if (args.includes("--pick")) {
       const id = args[args.indexOf("--pick") + 1];
       const fr = args.filter((a) => /^[\d.]+,[\d.]+$/.test(a)).map((a) => a.split(",").map(Number) as [number, number]);
       const { page } = await openMatched(browser, served.url, id, 1600);
@@ -382,6 +496,7 @@ if (isMain) {
       mkdirSync(dir, { recursive: true });
       const r = await compareFixedPoints(browser, served.url, dir);
       printTable(r);
+      process.exitCode = r.pass ? 0 : 1;
       const jf = args.includes("--json") ? resolve(REPO, args[args.indexOf("--json") + 1]) : resolve(dir, "fixed_points.json");
       mkdirSync(dirname(jf), { recursive: true });
       writeFileSync(jf, JSON.stringify({ schema: "hp-fixed-points/1", measuredAt: new Date().toISOString(), ...r }, null, 2) + "\n");

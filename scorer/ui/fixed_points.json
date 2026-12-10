@@ -1,26 +1,36 @@
 {
-  "schema": "hp-fixed-points/1",
-  "note": "World points (glTF world frame, metres) on baked surfaces of the matched views, picked once with `npx tsx scorer/ui/fixed_points.ts --pick <camera> fx,fy ...` in the baked-only view (scorer/ui/fixed_points.ts). The surface names are what the ray hit (material); `screen` is where they were picked, for orientation only.",
+  "schema": "hp-fixed-points/2",
+  "note": "World points (glTF world frame, metres: x = plant X ft * 0.3048, y = height, z = -plant Y ft * 0.3048) on baked surfaces of the matched views (scorer/ui/fixed_points.ts). Per camera: `cameraSha256` is the sha256 of world/cameras/<id>.json (raw bytes) when the points were picked; if the file hashes differently the comparison reports a 'stale reference' and fails instead of measuring (scorer/ui/fixed_points_guard.ts). The surface names are what the ray hit (material); `screen` is where the point projects, for orientation only.",
   "cameras": {
-    "R001": [
-      { "id": "floor_line_near", "surface": "floor under the line, 3.7 m (mat.env.wood_plank)", "screen": [0.55, 0.75], "world": [163.7537, -0.0015, -46.349] },
-      { "id": "floor_mid", "surface": "floor beside the line, 8 m (mat.env.wood_plank)", "screen": [0.3, 0.45], "world": [167.0667, -0.0015, -50.0353] },
-      { "id": "column_near", "surface": "near column face, 6 m (mat.env.steel_dark)", "screen": [0.235, 0.45], "world": [165.2742, 0.3731, -49.1874] },
-      { "id": "column_mid", "surface": "column face, 11 m (mat.env.steel_dark)", "screen": [0.57, 0.25], "world": [171.3433, 1.1224, -49.158] },
-      { "id": "tarpaulin", "surface": "tarpaulin under the deck, 8 m (mat.env.canvas)", "screen": [0.3, 0.03], "world": [166.9227, 2.4727, -49.7799] },
-      { "id": "girder", "surface": "deck girder, 17 m (mat.env.steel_dark)", "screen": [0.75, 0.02], "world": [177.3883, 3.7157, -48.2419] },
-      { "id": "far_wall", "surface": "far end wall, 65 m (mat.env.brick)", "screen": [0.955, 0.23], "world": [225.8572, 0.4688, -44.1569] },
-      { "id": "far_floor", "surface": "far floor, 52 m (mat.env.wood_block)", "screen": [0.98, 0.25], "world": [212.2726, -0.0015, -43.1824] }
-    ],
-    "R003": [
-      { "id": "floor_near", "surface": "floor in front of the camera, 6 m (mat.env.wood_plank)", "screen": [0.5, 0.85], "world": [168.7194, -0.0015, -45.2363] },
-      { "id": "floor_line", "surface": "floor under the line, 13 m (mat.env.wood_plank)", "screen": [0.3, 0.6], "world": [161.209, -0.0015, -44.2637] },
-      { "id": "column_near", "surface": "near column face, 9 m (mat.env.steel_dark)", "screen": [0.18, 0.45], "world": [165.4641, 1.2226, -43.1169] },
-      { "id": "column_right", "surface": "column face, 10 m (mat.env.steel_dark)", "screen": [0.79, 0.45], "world": [165.3706, 1.1749, -49.1249] },
-      { "id": "whitewash", "surface": "whitewashed pier, 10 m (mat.env.paint_white)", "screen": [0.8, 0.3], "world": [165.4608, 1.9999, -49.1691] },
-      { "id": "deck_near", "surface": "deck soffit, 15 m (mat.env.deck_paint)", "screen": [0.27, 0.06], "world": [159.8112, 4.0813, -43.9279] },
-      { "id": "deck_mid", "surface": "deck soffit, 21 m (mat.env.deck_paint)", "screen": [0.35, 0.15], "world": [154.0214, 4.1905, -45.5461] },
-      { "id": "deck_far", "surface": "deck soffit, 54 m (mat.env.deck_paint)", "screen": [0.2, 0.3], "world": [120.2961, 4.1478, -40.2816] }
-    ]
+    "R001": {
+      "cameraSha256": "d72f50496aea4bd2e4268c2f38f2461c8fc9070a179e4da82165f1558d613274",
+      "stampNote": "Points picked 2026-12-09 for the R001 file of commit 034428a. The file changed once since (commit 996700c added photoCrop only; position, target, hfov and notes identical, checked with git diff), so the hash was stamped on 2026-12-10 for the current bytes. Points and ratios unchanged.",
+      "points": [
+        { "id": "floor_line_near", "surface": "floor under the line, 3.7 m (mat.env.wood_plank)", "screen": [0.55, 0.75], "world": [163.7537, -0.0015, -46.349] },
+        { "id": "floor_mid", "surface": "floor beside the line, 8 m (mat.env.wood_plank)", "screen": [0.3, 0.45], "world": [167.0667, -0.0015, -50.0353] },
+        { "id": "column_near", "surface": "near column face, 6 m (mat.env.steel_dark)", "screen": [0.235, 0.45], "world": [165.2742, 0.3731, -49.1874] },
+        { "id": "column_mid", "surface": "column face, 11 m (mat.env.steel_dark)", "screen": [0.57, 0.25], "world": [171.3433, 1.1224, -49.158] },
+        { "id": "tarpaulin", "surface": "tarpaulin under the deck, 8 m (mat.env.canvas)", "screen": [0.3, 0.03], "world": [166.9227, 2.4727, -49.7799] },
+        { "id": "girder", "surface": "deck girder, 17 m (mat.env.steel_dark)", "screen": [0.75, 0.02], "world": [177.3883, 3.7157, -48.2419] },
+        { "id": "far_wall", "surface": "far end wall, 65 m (mat.env.brick)", "screen": [0.955, 0.23], "world": [225.8572, 0.4688, -44.1569] },
+        { "id": "far_floor", "surface": "far floor, 52 m (mat.env.wood_block)", "screen": [0.98, 0.25], "world": [212.2726, -0.0015, -43.1824] }
+      ]
+    },
+    "R003": {
+      "cameraSha256": "f2212da9d29b131e9587d9f74f9a7da03a044196d6215c927c312166ac08f49f",
+      "pickedFor": "R003 re-derived 2026-12-10 (commit 0c1b032): lens (170.536, 1.585, -41.282) m, optical axis horizontal bearing (-0.3599, -0.9330) in (x, z), pitch -6.8 deg, hfov 55, aspect 1.869. Blender reference renders/dev/light/R003_baked_color.png (commit 29551c4, after the camera change).",
+      "pickRule": "Candidates were generated from known geometry only (ground points at stated distances along the lens axis and offsets across it; the magneto line axis Y 151.5 ft; the sawtooth-shop column grid X = 483 + 19.85 n ft, Y = 41.5 + 20 m ft from world/layout/plant.json, the camera-facing point of an 8 in pipe column; the tarpaulin plane z = -49.78 m known from the R001 point; the 6 to 7.5 ft whitewash band), projected through the runtime camera with `fixed_points.ts --probe R003 <candidates.json>`. Probe output carries NO runtime/Blender ratio: only visibility, material, clear half-width (rays from the runtime camera hit the same surface within the half-width; 12 px at the 1200 px Blender width), whether a 25 x 25 window stays in both frames, and the coefficient of variation of that window in each picture. Per kind, the candidate with the lowest max(CoV) of those visible, in-frame, with at least 12 px clear, was taken (tarpaulin: lowest in each of three distance bands 8-9.1, 9.1-10.2 and 10.2-12 m). Fixed before any ratio of the new points was computed.",
+      "substitutions": "Two kinds of the old set cannot be placed in this view. (1) 'column_right': the only column on the right inside the frame is the grid column X 562.4 ft, Y 161.5 ft at 7.9 m whose axis projects to u 0.996 to 1.0, on the right frame edge, so no window of 12 px fits; the next right-hand columns are 14 m or more away and under 17 px wide in the 1200 px reference. Replaced by floor_far (a distant, unoccluded floor point). (2) 'deck_near/mid/far': the sawtooth deck soffit (mat.env.deck_paint) is hidden behind the hung tarpaulins and shows only as a sliver of under 5 px at the top frame edge (8 of 4608 grid rays, 17.7 to 22.9 m). Replaced by the tarpaulin (mat.env.canvas), the overhead surface that is visible, at three distances (8.7, 9.2, 10.8 m). No bench is drawn in the baked-only view (machinery off).",
+      "points": [
+        { "id": "floor_near", "surface": "floor in front of the camera, 5.6 m (mat.env.wood_plank)", "screen": [0.1272, 0.8419], "world": [166.8703, -0.0015, -45.2274], "how": "floor (y -0.0015 m), 5.0 m along the horizontal lens axis and 2.0 m to the left of it", "probe": { "clearPx1200": 18, "covRuntime": 0.064, "covBlender": 0.089 } },
+        { "id": "floor_line", "surface": "floor under the line axis, 5.4 m (mat.env.wood_plank)", "screen": [0.5599, 0.8294], "world": [169.0, -0.0015, -46.1772], "how": "floor on the magneto line axis, plant Y 151.5 ft (z -46.1772 m), at x 169.0 m (plant X 554.5 ft)", "probe": { "clearPx1200": 18, "covRuntime": 0.205, "covBlender": 0.185 } },
+        { "id": "column_near", "surface": "near column face at 1.4 m height, 9.4 m (mat.env.steel_dark)", "screen": [0.2958, 0.3219], "world": [165.4246, 1.4, -49.14], "how": "pipe column on grid X 542.55 ft, Y 161.5 ft (axis 165.37, -49.225 m), the point of its 0.1016 m radius facing the lens, at height 1.4 m", "probe": { "clearPx1200": 12, "covRuntime": 0.313, "covBlender": 0.885 } },
+        { "id": "whitewash", "surface": "whitewashed pier of the same column at 2.0 m height, 9.4 m (mat.env.paint_white)", "screen": [0.2942, 0.2024], "world": [165.4246, 2.0, -49.14], "how": "same column face point, height 2.0 m inside the whitewash band 1.83 to 2.29 m (plant.json markings: bottom 6 ft, height 1.5 ft)", "probe": { "clearPx1200": 12, "covRuntime": 0.147, "covBlender": 0.187 } },
+        { "id": "tarp_near", "surface": "hung tarpaulin, 8.7 m (mat.env.canvas)", "screen": [0.6873, 0.1302], "world": [169.0, 2.3, -49.78], "how": "tarpaulin plane z -49.78 m (the camera-side face; the R001 tarpaulin point is on it), x 169.0 m, height 2.3 m", "probe": { "clearPx1200": 18, "covRuntime": 0.086, "covBlender": 0.116 } },
+        { "id": "tarp_mid", "surface": "hung tarpaulin, 9.2 m (mat.env.canvas)", "screen": [0.4745, 0.1625], "world": [167.0, 2.2, -49.78], "how": "tarpaulin plane z -49.78 m, x 167.0 m, height 2.2 m", "probe": { "clearPx1200": 18, "covRuntime": 0.141, "covBlender": 0.176 } },
+        { "id": "tarp_far", "surface": "hung tarpaulin, 10.8 m (mat.env.canvas)", "screen": [0.2112, 0.1395], "world": [164.0, 2.4, -49.78], "how": "tarpaulin plane z -49.78 m, x 164.0 m, height 2.4 m", "probe": { "clearPx1200": 15, "covRuntime": 0.251, "covBlender": 0.26 } },
+        { "id": "floor_far", "surface": "far floor, 20 m (mat.env.wood_block)", "screen": [0.6437, 0.4283], "world": [166.1375, -0.0015, -61.0218], "how": "floor, 20.0 m along the horizontal lens axis and 3.0 m to the right of it", "probe": { "clearPx1200": 18, "covRuntime": 0.193, "covBlender": 0.219 } }
+      ]
+    }
   }
 }
