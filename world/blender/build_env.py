@@ -95,7 +95,8 @@ HANGER_STEP = ft(SH["hangerSpacing"])                # 10 ft
 BELT_W = ft(SH["beltWidth"])                         # 3 in
 LAMP_D = ft(SHOP["lighting"]["diameter"])            # 18 in
 LAMP_BOTTOM = ft(SHOP["lighting"]["bottomHeight"])   # 8 ft
-TARP_BOTTOM = ft(SHOP["tarpaulins"]["bottomHeight"])  # 6.5 ft
+TARP_BOTTOM = ft(SHOP["tarpaulins"]["bottomHeight"])  # 5.75 ft (pass 6, R001/R003)
+TARP_TOP = ft(SHOP["tarpaulins"]["topHeight"])        # 8.5 ft (pass 6, R001/R003)
 TARP_W = ft(SHOP["tarpaulins"]["width"])             # 20 ft
 MARK = SHOP["markings"]["band"]
 MARK_Z0 = ft(MARK["bottom"])                         # 6 ft
@@ -140,6 +141,12 @@ CR_SIZE = [v / 12.0 for v in DIM["crate"]["size"]["in"]]
 CT = DIM["coats"]
 CT_HOOK, CT_LEN, CT_W = ft(CT["hookHeight"]), ft(CT["length"]), ft(CT["width"])
 TARP_OFF = 1.75  # sheet hung 1.75 ft off the girder line, clear of the 36-in pulleys (R 1.5 ft) on the shaft below
+HD = DIM["hangingDark"]   # environment pass 6: dark hanging behind the working row (R108, finding F1)
+HD_W, HD_TOP, HD_BOT, HD_OFF = ft(HD["width"]), ft(HD["top"]), ft(HD["bottom"]), ft(HD["offset"])
+PH = DIM["pipeHung"]      # environment pass 6: pipe runs hung below the girders (R004)
+PH_Z, PH_OFF, PH_STEP = ft(PH["height"]), ft(PH["offset"]), ft(PH["hangerSpacing"])
+PH_R = [d / 24.0 for d in PH["diameters"]["in"]]
+PH_GAP = ft(PH["spacing"])
 
 
 def bld(i):
@@ -1054,28 +1061,82 @@ def lamp_pendant(lod):
     return mb
 
 
-def tarpaulin(lod):
-    """env.shop.tarpaulin: canvas sheet hung from a girder, 20 ft along local X, top at the
-    girder underside, lower edge at TARP_BOTTOM, loose vertical folds. Open sheet:
-    double-sided material (world_scene.md §12)."""
-    mb = MB()
-    nx, nz = {0: (20, 4), 1: (8, 2), 2: (1, 1)}[lod]
-    z0, z1 = TARP_BOTTOM, G_UNDER - 0.25
-    yo = TARP_OFF
+def hung_sheet(mb, lod, w, z0, z1, yo, mat, seed, inset=0.0, back=False):
+    """Canvas sheet in the plane local Y = yo from x = inset to w - inset, straight top edge
+    at z1 on a batten, lower edge about z0 with vertical folds that grow towards the hem and an
+    uneven hem (pass 6: R003 shows vertical folds and a sagging lower edge, R001 a straight top
+    edge). Batten on bent straps from the girder bottom flange (local Y 0, G_UNDER)."""
+    nx, nz = {0: (max(8, int(w)), 5), 1: (max(4, int(w / 2.5)), 2), 2: (1, 1)}[lod]
+    x0, x1 = inset, w - inset
+    rnd = lambda k: math.sin(seed * 12.9898 + k * 78.233) * 0.5 + 0.5    # deterministic 0..1
     def pt(i, j):
-        x = TARP_W * i / nx
-        z = z1 - (z1 - z0) * j / nz
-        fold = 0.0 if lod == 2 else 0.25 * math.sin(i * math.pi * 0.9) * (j / nz) ** 0.7
-        sag = 0.35 * math.sin(math.pi * i / nx) * (j / nz) if lod < 2 else 0.0
-        return (x, yo + fold, z + sag * 0.3)
+        t = j / nz
+        x = x0 + (x1 - x0) * i / nx
+        if lod == 2:
+            return (x, yo, z1 - (z1 - z0) * t)
+        fold = 0.22 * math.sin(i * math.pi * 0.9 + seed) * t ** 0.7 * (0.6 + 0.4 * rnd(i))
+        hem = (0.25 * rnd(i + 31) - 0.12) * t if 0 < i < nx else 0.0     # uneven hem
+        sag = 0.12 * math.sin(math.pi * i / nx) * t
+        return (x, yo + fold, z1 - (z1 - z0) * t + sag - hem)
     for i in range(nx):
         for j in range(nz):
-            mb.face([pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j), pt(i, j)], "mat.env.canvas")
+            q = [pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j), pt(i, j)]
+            mb.face(q, mat)    # normal towards local -Y (the line side); single-sided slots show it from there
+            if back:           # single-sided stand-in slot: a back face 0.02 ft behind, facing +Y
+                mb.face([(p[0], p[1] + 0.02, p[2]) for p in q[::-1]], mat)
     if lod < 2:
-        mb.box(0, TARP_W, yo - 0.04, yo + 0.04, z1 - 0.05, z1 + 0.05, "mat.env.steel_dark")  # batten
-        for x in (1.0, TARP_W / 2, TARP_W - 1.0):  # bent-strap brackets from the girder flange
-            mb.box(x - 0.05, x + 0.05, 0.0, yo + 0.04, G_UNDER - 0.05, G_UNDER, "mat.env.steel_dark")
-            mb.box(x - 0.05, x + 0.05, yo - 0.04, yo + 0.04, z1, G_UNDER - 0.05, "mat.env.steel_dark")
+        S = "mat.env.steel_dark"
+        mb.box(x0, x1, yo - 0.04, yo + 0.04, z1 - 0.05, z1 + 0.05, S)  # batten
+        for x in (x0 + 1.0, (x0 + x1) / 2, x1 - 1.0):   # bent-strap brackets from the girder flange
+            ya, yb = (0.0, yo + 0.04) if yo >= 0 else (yo - 0.04, 0.0)
+            mb.box(x - 0.05, x + 0.05, ya, yb, G_UNDER - 0.05, G_UNDER, S)
+            mb.box(x - 0.05, x + 0.05, yo - 0.04, yo + 0.04, z1 + 0.05, G_UNDER - 0.05, S)
+    return mb
+
+
+def tarpaulin(lod):
+    """env.shop.tarpaulin: canvas sheet hung from a girder on a batten, 20 ft along local X,
+    1.75 ft towards local +Y. Pass 6 (R001, R003; plant.json tarpaulins): straight top edge at
+    TARP_TOP 8.5 ft, lower edge about TARP_BOTTOM 5.75 ft, a gap of about 0.6 ft at each end so
+    neighbouring sheets meet at the column with a joint (R003: gap on the column). Open sheet:
+    double-sided material (world_scene.md §12)."""
+    return hung_sheet(MB(), lod, TARP_W, TARP_BOTTOM, TARP_TOP, TARP_OFF, "mat.env.canvas", 1.0, inset=0.3)
+
+
+def hanging_dark(lod):
+    """env.shop.hanging_dark (pass 6, finding F1; dressing_se.json hangingDark): dark canvas
+    sheet HD_W ft along local X hung 1.75 ft towards local -Y (south of the girder line) from
+    HD_TOP 8.5 ft down to about HD_BOT 4 ft, on a batten and straps from the girder flange.
+    Placed by dressing placements on the north girder row of the magneto line, X 553 east (R108).
+    Material: mat.env.steel_dark stands in for a dark canvas slot that the library lacks
+    (change request mat.env.canvas_dark)."""
+    return hung_sheet(MB(), lod, HD_W, HD_BOT, HD_TOP, -HD_OFF, "mat.env.steel_dark", 2.0, inset=0.05, back=True)
+
+
+def pipe_hung(lod):
+    """env.shop.pipe_hung.20ft (pass 6; dressing_se.json pipeHung, R004): three parallel runs
+    (2, 1, 1 in) at PH_Z 7.75 ft, 1.75 ft towards local -Y off the girder line (clear of the 36-in
+    pulleys on the girder row's shaft), on rod hangers every PH_STEP from the girder bottom flange
+    with a cross bar under the runs; coupling collars every 10 ft. Painted light (R004)."""
+    mb = MB()
+    P = "mat.mach.painted_pipe"
+    L = PITCH
+    n = {0: 8, 1: 6, 2: 4}[lod]
+    ys = [-PH_OFF + (k - (len(PH_R) - 1) / 2) * PH_GAP for k in range(len(PH_R))]
+    for y, r in zip(ys, PH_R):
+        cyl_axis(mb, (0, y, PH_Z), (L, y, PH_Z), r, n, P, caps=lod < 2)
+        if lod == 0:
+            for x in (PH_STEP / 2, PH_STEP * 1.5):
+                cyl_axis(mb, (x - 0.1, y, PH_Z), (x + 0.1, y, PH_Z), r + 0.025, n, P)
+    if lod < 2:
+        S = "mat.env.steel_dark"
+        y0, y1 = min(ys) - 0.12, max(ys) + 0.12
+        zb = PH_Z - max(PH_R) - 0.03
+        for x in [PH_STEP * (k + 0.25) for k in range(int(L / PH_STEP))]:
+            mb.box(x - 0.04, x + 0.04, y0, y1, zb - 0.05, zb, S)                  # cross bar
+            for yr in (y0 + 0.03, y1 - 0.03):
+                mb.box(x - 0.02, x + 0.02, yr - 0.02, yr + 0.02, zb, G_UNDER, S)  # rods
+            mb.box(x - 0.05, x + 0.05, y0, 0.0, G_UNDER - 0.04, G_UNDER, S)       # strap on the flange
     return mb
 
 
@@ -1585,6 +1646,9 @@ ASSETS = {
     "prop.clothing.coats_on_hook": coats_on_hook,
     "prop.barrel.parts": barrel,
     "prop.crate.parts": crate,
+    # environment pass 6 (dressing_se.json hangingDark, pipeHung)
+    "env.shop.hanging_dark": hanging_dark,
+    "env.shop.pipe_hung.20ft": pipe_hung,
 }
 SOCKETS = {"env.shop.girder.20ft": girder_sockets}
 # Lightmap resolution per instance for assets the lighting definition does not bake yet: a
@@ -1615,13 +1679,13 @@ def shell():
                 a, b, c, d = gx[i], gx[i + 1], gy[j], gy[j + 1]
                 mb.face([(a, c, 0), (b, c, 0), (b, d, 0), (a, d, 0)], mat_of((a + b) / 2, (c + d) / 2))
 
-    def wood(x, y):
-        inside = lf["X"][0] <= x <= lf["X"][1] and lf["Y"][0] <= y <= lf["Y"][1]
-        return "mat.env.wood_plank" if inside else "mat.env.wood_block"
-
+    # pass 6: one floor type per room (plant.json floor.finishByBlock): planks over the whole
+    # south-east block (R001), wood block in the west half (Factory Facts p.11) and the north-east block
+    fin = SHOP["floor"]["finishByBlock"]
     conc = lambda x, y: "mat.env.concrete"
     for b in (west, se, ne):
-        floor(b["X"][0], b["X"][1], b["Y"][0], b["Y"][1], wood)
+        m = "mat.env." + fin[b["id"]]
+        floor(b["X"][0], b["X"][1], b["Y"][0], b["Y"][1], lambda x, y, m=m: m)
     xw1, xe0 = cw1["X"][0], cw1["X"][1]
     cwy0 = se["Y"][0] - PITCH
     y1 = max(b["Y"][1] for b in (west, se, ne))

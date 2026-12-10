@@ -974,9 +974,9 @@
         ]
       },
       "triangles": [
-        1735830,
-        831638,
-        217722
+        1739534,
+        833082,
+        217902
       ],
       "textures": [],
       "state": "AB",
@@ -1000,7 +1000,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
       "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = \"A\"; prop.box.tote of the dressing is the machinery builder's asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 1156496
+      "bytes": 1245684
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -1036,8 +1036,8 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin (geometry in plant coordinates)",
       "instances": 1,
-      "bytes": 33612,
-      "notes": "Unique geometry: wood-block shop floors (S147 p.11 photo), plank floor along the line in the transmission bay (R001), concrete craneway floors with flush siding rails, Craneway No. 1 end walls, Craneway No. 2 east end wall and the roofed strip X 734-741, wing end walls. lod0 only.",
+      "bytes": 33296,
+      "notes": "Unique geometry: one floor type per room (pass 6, plant.json floor.finishByBlock): planks over the whole south-east block (R001), wood block in the west half and the north-east block (S147 p.11 photo), concrete craneway floors with flush siding rails, Craneway No. 1 end walls, Craneway No. 2 east end wall and the roofed strip X 734-741, wing end walls. lod0 only.",
       "lightmapUV2": {
         "atlasPx": 2048,
         "islands": 16,
@@ -1230,7 +1230,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the cord",
-      "instances": 5,
+      "instances": 7,
       "bytes": 18584,
       "notes": "Electric drop cord from the roof framing (12.5 ft) to about 5.5 ft with a brass key socket and wire lamp guard; R001 shows long single cords straight down to the men at the line. Placed explicitly over the magneto line (dressing_se.json placements).",
       "lightmapUV2": {
@@ -1296,6 +1296,54 @@
       "lodNote": "lod2 is 11 % of lod0 (12 of 108 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
+      "id": "env.shop.hanging_dark",
+      "file": "assets/env/env.shop.hanging_dark.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0.015,
+          1.211,
+          0
+        ],
+        "max": [
+          4.557,
+          3.048,
+          0.582
+        ]
+      },
+      "triangles": [
+        384,
+        132,
+        4
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R108",
+        "R003"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local -Y",
+      "instances": 3,
+      "bytes": 24296,
+      "notes": "Pass 6 (finding F1): dark canvas sheet 15 ft wide on a batten and bent straps from the girder flange, straight top edge 8.5 ft, lower edge about 4 ft, vertical folds, uneven hem (dressing_se.json hangingDark). Material mat.env.steel_dark stands in for a dark canvas slot (change request mat.env.canvas_dark). The stand-in slot is single-sided paint, so the sheet carries a back face 0.02 ft behind its front.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 5,
+        "texelsPerMetre": 12.1,
+        "uvCoverage": 0.4501,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 24,
+        "pass": true
+      }
+    },
+    {
       "id": "env.shop.lamp_pendant",
       "file": "assets/env/env.shop.lamp_pendant.glb",
       "class": "env",
@@ -1340,6 +1388,54 @@
         "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 14,
+        "pass": true
+      }
+    },
+    {
+      "id": "env.shop.pipe_hung.20ft",
+      "file": "assets/env/env.shop.pipe_hung.20ft.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          2.312,
+          0
+        ],
+        "max": [
+          6.096,
+          3.048,
+          0.697
+        ]
+      },
+      "triangles": [
+        348,
+        156,
+        24
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R004",
+        "R001"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "same transform as env.shop.girder.20ft (floor point below the girder start, along local X); the runs hang 1.75 ft towards local -Y",
+      "instances": 6,
+      "bytes": 21056,
+      "notes": "Pass 6: three light-painted runs (2, 1, 1 in) at 7.75 ft on rod hangers with cross bars every 10 ft from the girder bottom flange, coupling collars (dressing_se.json pipeHung; R004 left side; heights and sizes estimated).",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 8,
+        "texelsPerMetre": 9.05,
+        "uvCoverage": 0.0425,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 78,
         "pass": true
       }
     },
@@ -1448,18 +1544,18 @@
       "class": "env",
       "bbox_m": {
         "min": [
-          0,
-          1.981,
-          -0.61
+          0.091,
+          1.728,
+          -0.599
         ],
         "max": [
-          6.096,
+          6.005,
           3.048,
           0
         ]
       },
       "triangles": [
-        244,
+        284,
         116,
         2
       ],
@@ -1478,14 +1574,14 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local +Y",
       "instances": 6,
-      "bytes": 18348,
-      "notes": "Canvas sheet 20 ft wide hung from bracket straps 1.75 ft off the girder line (clear of the 3-in pipe run and the girder flange) to about 6.5 ft, loose folds; double-sided cloth material (open sheet).",
+      "bytes": 20748,
+      "notes": "Canvas sheet one girder bay wide (0.3 ft gap at each end: joint at the column, R003) on a batten hung from bracket straps 1.75 ft off the girder line (clear of the 3-in pipe run and the girder flange); straight top edge 8.5 ft, lower edge about 5.75 ft with vertical folds and an uneven hem (pass 6, R001 and R003, plant.json tarpaulins); double-sided cloth material (open sheet).",
       "lightmapUV2": {
         "atlasPx": 128,
         "islands": 4,
-        "texelsPerMetre": 19.05,
-        "uvCoverage": 0.1379,
-        "minPadPx": 3,
+        "texelsPerMetre": 19.97,
+        "uvCoverage": 0.1228,
+        "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 24,
