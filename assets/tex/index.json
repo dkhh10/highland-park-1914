@@ -13,7 +13,7 @@
     "normal": "assets/tex/mat.env.wood_block.normal.webp",
     "orm": "assets/tex/mat.env.wood_block.orm.webp"
    },
-   "bytes": 206556
+   "bytes": 206120
   },
   {
    "id": "mat.env.wood_plank",
@@ -25,7 +25,7 @@
     "normal": "assets/tex/mat.env.wood_plank.normal.webp",
     "orm": "assets/tex/mat.env.wood_plank.orm.webp"
    },
-   "bytes": 86734
+   "bytes": 89068
   },
   {
    "id": "mat.env.steel_dark",
@@ -49,7 +49,7 @@
     "normal": "assets/tex/mat.env.deck_paint.normal.webp",
     "orm": "assets/tex/mat.env.deck_paint.orm.webp"
    },
-   "bytes": 13048
+   "bytes": 11758
   },
   {
    "id": "mat.env.paint_white",
@@ -196,6 +196,18 @@
    "bytes": 30748
   },
   {
+   "id": "mat.mach.cast_iron_machined",
+   "srcPx": 512,
+   "shipPx": 512,
+   "tile_m": 0.25,
+   "files": {
+    "albedo": "assets/tex/mat.mach.cast_iron_machined.albedo.webp",
+    "normal": "assets/tex/mat.mach.cast_iron_machined.normal.webp",
+    "orm": "assets/tex/mat.mach.cast_iron_machined.orm.webp"
+   },
+   "bytes": 95336
+  },
+  {
    "id": "mat.mach.magnet_steel",
    "srcPx": 512,
    "shipPx": 256,
@@ -217,7 +229,7 @@
     "normal": "assets/tex/mat.mach.brass.normal.webp",
     "orm": "assets/tex/mat.mach.brass.orm.webp"
    },
-   "bytes": 10764
+   "bytes": 12568
   },
   {
    "id": "mat.mach.painted_pipe",
@@ -268,7 +280,31 @@
    "bytes": 29356
   }
  ],
- "totalBytes": 1488198,
+ "totalBytes": 1717260,
+ "detail": [
+  {
+   "id": "tex.cloth.woven",
+   "srcPx": 512,
+   "shipPx": 256,
+   "tile_m": 0.05,
+   "files": {
+    "normal": "assets/tex/tex.cloth.woven.normal.webp",
+    "orm": "assets/tex/tex.cloth.woven.orm.webp"
+   },
+   "bytes": 64422
+  },
+  {
+   "id": "tex.cloth.canvas",
+   "srcPx": 512,
+   "shipPx": 256,
+   "tile_m": 0.05,
+   "files": {
+    "normal": "assets/tex/tex.cloth.canvas.normal.webp",
+    "orm": "assets/tex/tex.cloth.canvas.orm.webp"
+   },
+   "bytes": 66892
+  }
+ ],
  "macro": {
   "id": "tex.macro.noise",
   "file": "assets/tex/tex.macro.noise.webp",
