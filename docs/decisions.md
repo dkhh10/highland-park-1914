@@ -746,3 +746,43 @@ Format: id, date, decision, options considered, evidence, who decided.
    resort. Draw calls 368 to 406, triangles 1.25 M to 1.34 M, bundle 247 bytes less.
 6. **Far benches lit by probes beside baked near benches.** Accepted as an open
    visual item for QA round 07.
+
+## D028 (2026-12-11): rulings on lighting pass 7 and machinery pass 5
+
+1. **Why the roof is 3 times too bright in R108 and 5 times too dark in R001.**
+   Measured: in R108 the excess is the area of glazing in view (58 % of the roof zone
+   at or near clip against 22 % in the plate), not the brightness of glass, which
+   clips in both media. In R001 the roof zone holds no glass but dark steel and a dark
+   hanging, where the plate shows an open bright overhead; the print medium (D024)
+   accounts for a factor of about 1.77 of the 4.8, the rest is content. Ruling: both
+   are geometry faults and go to the environment owner (R108 glazing area and the
+   missing overhead band; R001 hanging; R111 sheet 0.8 m from the lens; R003 camera
+   15 ft from the far row where the plate suggests 19 ft). Lighting is not to
+   compensate for them.
+2. **Glass by what is behind it** (`glassView`): accepted. All its values are
+   estimates. Its runtime look where panes face a building and its frame cost are
+   unverified; both go to QA round 07 and the quiet-machine performance run.
+3. **Flash fitted per view to the plates' zones.** Allowed (image fit, no simulation
+   figure involved), but the fit as merged is not accepted as final: at 12.25 the
+   near shirts in R112 clip to flat white, and R004 and R111 share that value. The
+   fit minimised zone error only. Ruling: re-fit with a second term, the share of
+   clipped pixels on near figures against the plate's, and keep the lower flash where
+   the two disagree.
+4. **Fixed points re-picked for R001, R003, R108.** The candidate generator was
+   rewritten from the rule text (648 candidates against 628 recorded) because the old
+   one was never committed. No threshold changed; column and dark-hanging points are
+   left out where none is eligible, recorded as substitutions. Accepted; the generator
+   is now in the repo. R001 tarp passes narrowly (1.198 against a limit of 1.2).
+5. **Machinery pass 5.** Workpieces accepted for shape. Scene totals rose by 6 to 13
+   draw calls and 17k to 47k triangles per view: accepted until the quiet-machine run;
+   if the budget fails, workpiece materials are merged to one per part first. Standing
+   pistons still read as pale stone: flat-shaded 8-sided prisms and a 0.25 m speckle
+   on a 3.75 in part; to be corrected by smooth normals and a small-part variant of
+   the machined-iron material. `mat.babbitt` exists; the builder script still points
+   at `mat.parts_bulk`. The motor test stand is built from S001 p.130 to 132 and not
+   placed; the far block-test stands show belts where S001 shows electric direct
+   drive, to be replaced by the environment owner. The R112 duct is dropped: no record
+   of it in the repo and the plate cannot size it.
+6. **Rule breach recorded.** Lighting preview renders peaked at 9.2 to 9.8 GB against
+   the 8 GB rule (bake parts stayed under 8). The preview path is to get the same
+   memory cap as the bake.
