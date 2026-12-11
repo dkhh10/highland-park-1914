@@ -52,6 +52,7 @@ for ob in list(bpy.data.objects):
 sc.render.engine = "BLENDER_WORKBENCH"
 sc.display.shading.light = "STUDIO"
 sc.display.shading.color_type = "VERTEX"
+sc.display.shading.show_backface_culling = True   # as the runtime (single-sided)
 sc.render.resolution_x = sc.render.resolution_y = 520
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 sc.collection.objects.link(cam)
