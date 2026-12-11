@@ -1120,15 +1120,18 @@ def hanging_dark(lod):
 VALLEY_Z = 13.0   # valley beam underside, ft (plant.json shop: valley 13 ft)
 
 
-def screen_dark(lod):
-    """env.shop.screen_dark.20ft (environment pass 8, R108): dark canvas screen 20 ft along local X
-    in the plane local Y 0, straight top edge at 9.75 ft, lower edge about 6.5 ft (above the heads of
-    the men at the line), on straps up to the N-S valley beam (13 ft). Hung across the line bay
-    (rotZ 90) under the valley line X 542.38. Heights from the R108 plate: the dark field's top edge
-    and the bright dashed line on it run to the N-S vanishing point, so they lie in a N-S plane;
-    with the camera solve (matched_cameras_slice1.md 7.2) a plane at X 543 puts the top edge at
-    9.7 ft. Lower edge: estimate (low)."""
-    return hung_sheet(MB(), lod, 20.0, 6.5, 9.75, 0.0, "mat.env.canvas_dark", 3.0, inset=0.6, strap_top=VALLEY_Z)
+def screen_canvas(lod):
+    """env.shop.screen_canvas.20ft (environment pass 8 as env.shop.screen_dark.20ft; pass 9 in
+    canvas): canvas screen 20 ft along local X in the plane local Y 0, straight top edge at 9.75 ft,
+    lower edge about 6.5 ft (above the heads of the men at the line), on straps up to the N-S valley
+    beam (13 ft). Hung across the line bay (rotZ 90) under the valley line X 542.38. Heights from the
+    R108 plate: the dark field's top edge and the bright dashed line on it run to the N-S vanishing
+    point, so they lie in a N-S plane; with the camera solve (matched_cameras_slice1.md 7.2) a plane
+    at X 543 puts the top edge at 9.7 ft. Lower edge: estimate (low). Pass 9 (D031 item 3): material
+    mat.env.canvas (the tarpaulins' canvas) instead of mat.env.canvas_dark: measured against R108,
+    roof zone 0.65 -> 1.05 (plate 1.14) and the field under it (y 0.16-0.30) 0.55 -> 0.81 (plate
+    0.94); R001 does not see the screen (0.04 % of its pixels, top 1.6 % of rows)."""
+    return hung_sheet(MB(), lod, 20.0, 6.5, 9.75, 0.0, "mat.env.canvas", 3.0, inset=0.6, strap_top=VALLEY_Z)
 
 
 def panel_pale(lod):
@@ -1138,6 +1141,21 @@ def panel_pale(lod):
     extent, 2-10 deg south of the R004 axis at the valley line X 562.38 (estimate, low; it may be a
     board)."""
     return hung_sheet(MB(), lod, 6.8, TARP_BOTTOM, TARP_TOP, 0.0, "mat.env.canvas", 4.0, inset=0.0, strap_top=VALLEY_Z)
+
+
+def sheet_valley(lod, w, mat, seed):
+    """Environment pass 9 (D031 item 4, R110): canvas sheet w ft along local X in the plane local
+    Y 0, straight top edge at the tarpaulin height TARP_TOP 8.5 ft (plant.json tarpaulins), lower
+    edge about SHEET_BOT, on straps up to the N-S valley beam (13 ft), hung across the bay (rotZ 90)
+    like dress.panel01. R110's top tenth (an even dark field in the plate) meets the valley line
+    X 562.38 at 6.2 to 7.7 ft, 6.6 to 7.9 m from the lens (world/cameras/R110.json)."""
+    return hung_sheet(MB(), lod, w, SHEET_BOT, TARP_TOP, 0.0, mat, seed, inset=0.0, strap_top=VALLEY_Z)
+
+
+# ft, estimate: just under R110's top tenth on the valley line X 562.38 (6.2-6.3 ft there) and,
+# with the uneven hem (about -0.13 to +0.24 ft), above the men zone of R004 (rows below 0.42 of
+# the frame start at about 6.1 ft on that plane), so R004's measured zones keep their values.
+SHEET_BOT = 6.3
 
 
 def pipe_hung(lod):
@@ -1687,7 +1705,9 @@ ASSETS = {
     "prop.crate.parts": crate,
     # environment pass 6 (dressing_se.json hangingDark, pipeHung)
     "env.shop.hanging_dark": hanging_dark,
-    "env.shop.screen_dark.20ft": screen_dark,
+    "env.shop.screen_canvas.20ft": screen_canvas,
+    # environment pass 9 (D031 item 4): R110 sheet across the bay
+    "env.shop.sheet_dark.6_25ft": lambda lod: sheet_valley(lod, 6.25, "mat.env.canvas_dark", 5.0),
     "env.shop.panel_pale.7ft": panel_pale,
     "env.shop.pipe_hung.20ft": pipe_hung,
 }

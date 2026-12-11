@@ -974,9 +974,9 @@
         ]
       },
       "triangles": [
-        1749686,
-        837118,
-        218990
+        1751398,
+        838182,
+        219338
       ],
       "textures": [],
       "state": "AB",
@@ -1000,7 +1000,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
       "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = \"A\"; prop.box.tote of the dressing is the machinery builder's asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 1289316
+      "bytes": 1315024
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -1586,8 +1586,8 @@
       "lodNote": "lod2 is 11 % of lod0 (62 of 542 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
-      "id": "env.shop.screen_dark.20ft",
-      "file": "assets/env/env.shop.screen_dark.20ft.glb",
+      "id": "env.shop.screen_canvas.20ft",
+      "file": "assets/env/env.shop.screen_canvas.20ft.glb",
       "class": "env",
       "bbox_m": {
         "min": [
@@ -1618,13 +1618,60 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the end of the screen, in its plane; the screen runs along local X",
       "instances": 1,
-      "bytes": 20892,
-      "notes": "Environment pass 8: dark canvas screen 20 ft wide, top 9.75 ft, lower edge about 6.5 ft, on straps from the N-S valley beam (13 ft), hung across the line bay. R108: the dark field above the men and the bright dashed line on it converge to the N-S vanishing point, so they lie in a N-S plane; at the valley line X 542.4 the top edge reads 9.7 ft. Estimate, confidence low; State A only (dressing_se.json dress.screen01).",
+      "bytes": 20896,
+      "notes": "Environment pass 8 (as env.shop.screen_dark.20ft): canvas screen 20 ft wide, top 9.75 ft, lower edge about 6.5 ft, on straps from the N-S valley beam (13 ft), hung across the line bay. R108: the dark field above the men and the bright dashed line on it converge to the N-S vanishing point, so they lie in a N-S plane; at the valley line X 542.4 the top edge reads 9.7 ft. Pass 9 (D031 item 3): mat.env.canvas instead of mat.env.canvas_dark, the better of the two tested variants in R108 (roof zone 0.65 -> 1.05, plate 1.14) and neutral in R001, which sees the screen in 0.04 % of its pixels. Estimate, confidence low; State A only (dressing_se.json dress.screen01).",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 4,
         "texelsPerMetre": 9.61,
         "uvCoverage": 0.1339,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 24,
+        "pass": true
+      }
+    },
+    {
+      "id": "env.shop.sheet_dark.6_25ft",
+      "file": "assets/env/env.shop.sheet_dark.6_25ft.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          1.907,
+          -0.041
+        ],
+        "max": [
+          1.905,
+          3.962,
+          0.063
+        ]
+      },
+      "triangles": [
+        164,
+        100,
+        2
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R110"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the south end of the sheet, in its plane; the sheet runs along local X",
+      "instances": 1,
+      "bytes": 16620,
+      "notes": "Environment pass 9 (D031 item 4): dark canvas sheet 6.25 ft wide, top 8.5 ft (tarpaulin height), lower edge about 6.3 ft, on straps from the N-S valley beam (13 ft), hung across the bay on the valley line X 562.38 from Y 130 to 136.25. R110: the plate's top tenth is an even dark field; on that valley line the band lies at 6.2-7.7 ft, 6.6-7.9 m from the lens. Width limited to the part of the band that neither the R111 lens (1.2 m away south of Y 129.5) nor R004's measured zones (north of Y 136.5) see. Estimate, confidence low; State B only (dressing_se.json dress.sheet01).",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 4,
+        "texelsPerMetre": 12.28,
+        "uvCoverage": 0.0627,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
@@ -1667,7 +1714,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local +Y",
-      "instances": 6,
+      "instances": 3,
       "bytes": 20748,
       "notes": "Canvas sheet one girder bay wide (0.3 ft gap at each end: joint at the column, R003) on a batten hung from bracket straps 1.75 ft off the girder line (clear of the 3-in pipe run and the girder flange); straight top edge 8.5 ft, lower edge about 5.75 ft with vertical folds and an uneven hem (pass 6, R001 and R003, plant.json tarpaulins); double-sided cloth material (open sheet).",
       "lightmapUV2": {
@@ -3216,7 +3263,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the shaft pulley; drop towards local +Y",
-      "instances": 625,
+      "instances": 633,
       "bytes": 17288,
       "notes": "Open 2 1/2-in belt from a 14-in shaft pulley to a placeholder 8-in machine pulley at 4 ft, 2 ft offset; one under every d14 pulley (R001: belts drop nearly vertically to the benches and machines). Machine end is a placeholder.",
       "lightmapUV2": {
@@ -3362,7 +3409,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
-      "instances": 625,
+      "instances": 633,
       "bytes": 14944,
       "notes": "Small cast-iron spoked pulley Ø14 in, 4-in face (estimate: about half the large pulleys in R001). 2-4 per 20-ft segment on the shafts north of Y 155 ft, where R001 shows rows of small pulleys beyond the line (dressing_se.json rules.densePulleys).",
       "lightmapUV2": {

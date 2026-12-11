@@ -68,7 +68,7 @@ export const SHAFT_ASSETS = {
 } as const;
 
 /** Ids retired by the second pass (removed from the manifest by the packer). */
-export const RETIRED_ASSETS = ['env.shop.valley_truss.20ft'];
+export const RETIRED_ASSETS = ['env.shop.valley_truss.20ft', 'env.shop.screen_dark.20ft'];
 
 /** Nominal module of the instanced roof tile, girder, craneway bay and wall bay (ft). */
 export const MODULE_FT = 20;
