@@ -145,6 +145,14 @@ describe('material library', () => {
     expect(resolveMaterial(lib, 'mat.unknown_thing')).toBeNull();
     expect(baseMaterialName('mat.brass.012')).toBe('mat.brass');
   });
+  it('an alias may set its own texture repeat (small-part machined iron, light pass 7b)', () => {
+    const big = resolveMaterial(lib, 'mat.cast_iron_machined');
+    const small = resolveMaterial(lib, 'mat.cast_iron_machined_small');
+    expect(small && small.kind === 'slot' && small.slot.id).toBe('mat.mach.cast_iron_machined');
+    expect(big && big.kind === 'slot' && big.uvScale).toBeCloseTo(1 / 0.25, 9);
+    expect(small && small.kind === 'slot' && small.uvScale).toBeCloseTo(1 / 0.05, 9);
+    expect(resolveMaterial(lib, 'mat.babbitt')).not.toBeNull();
+  });
   it('has the eight machinery slots the machinery builder binds to', () => {
     for (const id of ['mat.mach.cast_iron', 'mat.mach.machined_steel', 'mat.mach.magnet_steel', 'mat.mach.brass', 'mat.mach.painted_pipe', 'mat.mach.oiled_wood', 'mat.mach.sheet_steel', 'mat.mach.canvas_belt'])
       expect(lib.slots.has(id)).toBe(true);

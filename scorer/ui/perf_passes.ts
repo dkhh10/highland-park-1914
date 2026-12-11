@@ -30,8 +30,9 @@ if (args.includes("--uncapped")) process.env.HP_CHROME_EXTRA_ARGS = `${process.e
 
 const stats = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
-  if (!s.length) return { n: 0, medianMs: 0, meanMs: 0, p95Ms: 0 };
-  return { n: s.length, medianMs: +s[Math.floor(s.length / 2)].toFixed(2), meanMs: +(s.reduce((a, b) => a + b, 0) / s.length).toFixed(2), p95Ms: +s[Math.floor(s.length * 0.95)].toFixed(2) };
+  if (!s.length) return { n: 0, medianMs: 0, meanMs: 0, p95Ms: 0, p99Ms: 0 };
+  // p99Ms: where the 1 % slowest frames start (1 % low = 1000 / p99Ms fps)
+  return { n: s.length, medianMs: +s[Math.floor(s.length / 2)].toFixed(2), meanMs: +(s.reduce((a, b) => a + b, 0) / s.length).toFixed(2), p95Ms: +s[Math.floor(s.length * 0.95)].toFixed(2), p99Ms: +s[Math.floor(s.length * 0.99)].toFixed(2) };
 };
 
 async function open(page: Page, url: string): Promise<void> {

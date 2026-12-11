@@ -123,7 +123,11 @@ try {
   }
   await page.evaluate(() => window.__hp.photoTest({ exposure: 0, grain: true, field: null }));
   await page.close();
-  if (!args.includes("--no-fixed-points")) fixed = await compareFixedPoints(browser, served.url, resolve(REPO, "scorer", "out"));
+  if (!args.includes("--no-fixed-points")) {
+    // The comparison writes its captures into scorer/out, which a fresh checkout does not have.
+    mkdirSync(resolve(REPO, "scorer", "out"), { recursive: true });
+    fixed = await compareFixedPoints(browser, served.url, resolve(REPO, "scorer", "out"));
+  }
 } finally {
   await browser.close();
   await served.close();

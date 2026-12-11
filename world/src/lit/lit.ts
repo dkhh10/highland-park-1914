@@ -64,7 +64,7 @@ import { swapTextureImage } from "./textureSwap";
 import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
 import { planarFloorUVTransform, validateLightmapMeta, type LightmapMeta } from "../lighting/lightmap";
 import { sampleAmbientCube, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
-import { type SkySpec } from "./sky";
+import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
 import { glassViewSpec, type GlassViewData } from "./glassView";
 import { glassFarENode } from "./glassViewNode";
 import plantRaw from "../../layout/plant.json";
@@ -344,6 +344,14 @@ export class Lighting {
   private readonly debugAO = new WeakMap<THREE.Material, N>();
   /** Diagnosis only (World.diag): flash strength multiplier and height above the lens (m, null = shop_se.json). */
   readonly diagFlash: { scale: number; up: number | null } = { scale: 1, up: null };
+  private readonly glassMats: { m: THREE.MeshBasicNodeMaterial; view: THREE.MeshBasicNodeMaterial["colorNode"]; flat: THREE.MeshBasicNodeMaterial["colorNode"] }[] = [];
+  /** Diagnosis only (World.diag glassView): the geometry-driven glass view on, or the open-sky constant per slope (frame-cost comparison). */
+  setGlassView(on: boolean): void {
+    for (const g of this.glassMats) {
+      g.m.colorNode = on ? g.view : g.flat;
+      g.m.needsUpdate = true;
+    }
+  }
   /** Visitor's flash toggle in the 1914 photo mode (shop_se.json flash.photoMode.default). */
   photoFlash = FLASH.photoModeOn;
   /** 1 once an atlas's texture (low or full resolution) has arrived; until then its faces take the probes. */
@@ -814,9 +822,25 @@ export class Lighting {
     // The albedo map carries tint, wire and dirt; normalised by the clean tint so its mean
     // transmission stays the slot's figure where the pane is clean.
     const map = texture(t.albedo, tiledUV(r.uvScale)).rgb.div(tintLum);
-    m.colorNode = map.mul(vec3(...sky.color_linear)).mul(eOverPi.mul(T));
+    // Specular reflection on the camera's side (pass 7b): Fresnel (Schlick, F0 = 0.04 for glass of
+    // index 1.5, ((n-1)/(n+1))^2) times the CIE overcast radiance in the mirror direction, the bake's
+    // ground radiance below the horizon. Buildings in the mirror direction are not tested (the sky is
+    // assumed open there). Negligible from inside (the mirror direction points down into the hall,
+    // 0.04 x 0.12 against T x E/pi of about 0.15); it is what a pane seen from outside mostly shows.
+    const V = cameraPosition.sub(positionWorld).normalize();
+    const nG = normalWorldGeometry.mul(select(dot(normalWorldGeometry, V).greaterThan(0), 1, -1));
+    const cosV = max(dot(nG, V), 0);
+    const Rd = nG.mul(cosV.mul(2)).sub(V);
+    const Lr = select(Rd.y.greaterThan(0), Rd.y.mul((1 - sky.horizonRatio) * sky.zenithRadiance).add(sky.horizonRatio * sky.zenithRadiance), float(sky.groundRadiance));
+    const fres = pow(float(1).sub(cosV), 5).mul(0.96).add(0.04);
+    const refl = vec3(...sky.color_linear).mul(Lr.mul(fres));
+    m.colorNode = map.mul(vec3(...sky.color_linear)).mul(eOverPi.mul(T)).add(refl);
     m.side = THREE.DoubleSide;
     m.userData.glass = true;
+    // Diagnosis (World.diag glassView: false): the pass-6 constant, open sky on the pane's slope.
+    const slope = r.slot.id === "mat.env.glass_wired" ? SAWTOOTH_GLASS_SLOPE_DEG : 90;
+    const flat = map.mul(vec3(...sky.color_linear)).mul(T * planeIrradianceOverPi(sky, slopedNormal(slope))).add(refl);
+    this.glassMats.push({ m, view: m.colorNode, flat });
     return m;
   }
 
