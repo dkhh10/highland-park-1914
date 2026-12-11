@@ -1,20 +1,36 @@
-Crowd pass 9 handoff (in progress; updated 2026-12-11).
+Crowd pass 9 handoff (2026-12-11). Status: NOT SHIPPED. The shipped worker assets are unchanged (as on main). Code fixes are committed; build 7 (current code, after merging main b41c745) was measured and rendered, then its assets were restored to main's.
 
-Render caveat: every pass-9 render made with `npm run render -- ... --skip-build` before 2026-12-11 shows the SHIPPED workers, because --skip-build serves dist/ui from its last vite build (2026-12-10 13:04, shipped glbs, b3 1,989,300 B). This includes the renders committed in aa82c7c. Renders from now on are made without --skip-build.
+Render caveat: every pass-9 render made with `--skip-build` before 2026-12-11 (including aa82c7c) shows the SHIPPED workers. --skip-build serves dist/ui from its last vite build. renders/dev/crowd/pass9 now holds build-7 renders made without --skip-build.
 
-Face defects, by elimination (build/elim.sh + build/elim.mts: drop one layer from the packed glbs, render the same close view through the runtime):
-- Lower-face sheets (close_A_w5) and the band across the eyes (close_B_w8): gone when the flat-cap peaks are removed. Not changed by removing the hair (region 7), cap band (15), region 6, or the whole cap_flat_back (piece 13). The temple triangle left after the peak cut is the peak's own side end: it goes when pieces 8 and 12 are removed.
-- Cause: the peak's shape, not skinning. Peak vertices are 100% head-weighted and move rigidly with the head (posed minus rigid-head 0.0 mm, diag_peak.py). At rest the peaks reached 8.4-9.3 cm past the brow, with their edge 0.6-1.5 cm above the eyes. cap_flat_back's peak edge was 3.3 cm below the eyes. Any downward head pitch put the dark underside over the eyes and the lower face.
-- Fix (cc2891a): CAP_VAR peaks 0.028-0.034 H, edge bend halved, cap_flat_back dz 0.026. Now reach 4.6-6.2 cm and edge 1.6-2.2 cm above the eyes (b2, b3). cap_flat_back measured 0.2-1.1 cm above at dz 0.016, and was raised again after that measurement. Its final value is not yet measured.
+Face defects, by elimination (build/elim.sh + build/elim.mts drop one layer from the packed glbs; the same close view is rendered through the runtime; evidence in renders/dev/crowd/pass9/elim):
+- The lower-face sheets (close_A_w5) and the band across the eyes (close_B_w8) are the flat-cap PEAK. Removing the peaks clears both. Removing the hair, cap band, region 6 or cap_flat_back changes nothing. The temple triangle is the peak's side end: it goes with pieces 8 and 12.
+- The cause is shape, not skinning: the peak vertices are 100% head-weighted and move rigidly with the head (0.0 mm, diag_peak.py). The old peaks reached 8.4-9.3 cm past the brow, with the edge 0.6-1.5 cm above the eyes. cap_flat_back sat 3.3 cm below the eyes. On a bowed head the dark underside lies over the face.
+- Fix (cc2891a): peaks 0.028-0.034 H, half the edge bend, cap_flat_back dz 0.026. Now the reach is 4.6-6.2 cm and the edge is 1.6-2.2 cm above the eyes (b2, b3).
+- NOT GONE: in the build-7 close views the peak still lies over the face on strongly bowed heads. close_A_w5 has two men (a black flap at one man's temple and cheek; a grey sheet over another man's mouth and chin). close_B_w4 has a black band over the eyes, and close_B_w8 has the peak edge across one eye. R003 has two men at the line with a band across the eyes. Next: tilt the peak up relative to the head (rot = tilt + 9 deg in cap_flat), and/or a lighter underside (a lined cloth underside, not near-black), and/or less neck flexion in the bench clips.
 
-Other fixes in this pass:
-- Collar: chin island and stand rings fixed.
-- Crown end fans wound like their wall, on all 5 headwear pieces. All pieces have 0 orientation conflicts.
-- Flywheel clip targets re-measured on the 14.63 in wheel: bolts r 3.705 in at 0.0507, screws 0.0508, magnets 0.0427, clamps 0.0462, rim grip r 7.2 in at 0.0269. The bolt clips aim at 273.4 and 250.9 deg.
+Other fixes:
+- Collar: chin island and stand rings. No collar over the jaw was seen in the build-7 close views.
+- Crown end fans wound like their wall (all 5 headwear pieces; 0 orientation conflicts in every piece).
+- Flywheel clip targets re-measured on the 14.63 in wheel. Bolt circle radius 3.705 in, bolt heads 0.0507; screw heads 0.0508; magnets and spools 0.0427; clamps 0.0462; rim grip at r 7.2 in, height 0.0269. The bolt clips aim at 273.4 and 250.9 deg.
 - Heavy-load crouch 0.25.
+- Run-down tools at h35: the man looks past the bit, with a trunk side lean (geared driver -18 deg, brace +6 deg).
 
-Q(b), brace man (State B, h35 line): it is the pose. At h35 the tool head stands at shoulder height. With "look at the bit" the face (1.41-1.50 m) bowed down behind the hands. Before the change a hand was in front of the face in 92-100% of geared-driver frames and up to 100% of brace frames (diag_brace.py). Now the man looks past the bit, and the trunk leans sideways: geared driver -18 deg, brace +6 deg. The brace lean is limited by reach: +12 put the crank hand 2.8 cm off the crank. Geared driver now 0-35% of frames. Brace still 99% (b1 bolt), 0% (b3), 4-44% (b5): open. Proposed: a stance offset in the clip, with the feet to the man's right of the tool axis.
+Measured on build 7 (current code), check_workers.py:
+- glb joint deviation 0.0000 m, VAT decode error 0.00002 m.
+- Hand-to-target 0.0040 m: PASS.
+- Penetration, default metric: 132.7 per frame (177728 / 1339). FAIL against the budget of 32.
+- Penetration, sleeves metric: 175.8 per frame (235449 / 1339). FAIL.
+- Shipped build under the same code (measured earlier this pass): 422.5 default, 430.2 sleeves.
+- Mesh check passed in the build; workerMesh 6/6 and npm test 478/478 on build 6 (the same meshes, before the clip-only brace change); typecheck passed.
+- Score (--skip-ui): check 7 at 100.0, leakage 0 hits; check 1 82.4; check 3 99.7.
 
-Q(a), dark triangles on shirts at middle distance (shipped build): these are the waistcoat piece. In shipped R003 they vanish when piece 5 is removed (build/shipped_nowaist). Near the camera the same waistcoats render whole, so it is the reduced LOD of the shipped waistcoat. My build-5 R003 shows none in that area (different outfit draw, see the final renders).
+Q(a), dark triangles on shirts at middle distance: this is the shipped waistcoat piece on the lower LODs. They vanish when piece 5 is removed (elim/R003_shipped vs R003_shipped_waistcoat_removed). Near the camera the same waistcoats render whole. Build-7 R003 shows none at middle distance.
 
-Measured on build 6 (before the brace change), default metric: hand-to-target 0.0281 m FAIL (brace crank, now fixed: reach-only 0.0040 m); penetration 132.7 per frame; workerMesh 6/6, npm test 478/478, typecheck pass. Shipped build under the same code: 422.5 (default), 430.2 (sleeves).
+Q(b), the State B man whose raised arm covers his face: it is the POSE, not the camera. At h35 the tool head stands at about shoulder height, and "look at the bit" bowed the face (1.41-1.50 m) behind the hands. A hand was in front of the face in 92-100% of geared-driver frames and in up to 100% of brace frames (diag_brace.py, which does not depend on the camera). Now the geared driver is at 0-35%; the brace is at 99% (b1 bolt), 0% (b3), 4-44% (b5). A +12 deg lean cleared more but put the crank hand 2.8 cm off the crank (hand-to-target fail). In build-7 R003 the brace man's face is visible. Proposed for the brace: a stance offset in the clip, with the feet to the man's right of the tool axis.
+
+Ship-rule items:
+- No collar over the jaw: met in the views inspected.
+- No skin through caps: the crown fans are fixed; no skin spot was seen in the inspected views.
+- Face defects gone: NOT met. This blocks shipping.
+- Penetration lower than shipped: met (132.7 vs 422.5).
+- Hand-to-target: met.

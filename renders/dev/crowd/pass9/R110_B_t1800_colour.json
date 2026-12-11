@@ -10,7 +10,7 @@
   "height": 1057,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "1ba6d835f2f25c133d9858cb431255a6e62baec4",
+  "commit": "a6fca7760f9392e18b7b617ab6131d7d5789a385",
   "treeClean": false,
   "modifiedTracked": [
     "assets/char/char.worker.anim.json",
@@ -31,13 +31,41 @@
     "assets/char/vat/char.worker.b3.bones.bin",
     "assets/char/vat/char.worker.b4.bones.bin",
     "assets/char/vat/char.worker.b5.bones.bin",
-    "assets/manifest.json"
+    "assets/manifest.json",
+    "renders/dev/crowd/pass9/R001_A_t1800_colour.json",
+    "renders/dev/crowd/pass9/R001_A_t1800_colour.png",
+    "renders/dev/crowd/pass9/R001_A_t1800_photo1914.json",
+    "renders/dev/crowd/pass9/R001_A_t1800_photo1914.png",
+    "renders/dev/crowd/pass9/R003_B_t1800_colour.json",
+    "renders/dev/crowd/pass9/R003_B_t1800_colour.png",
+    "renders/dev/crowd/pass9/R003_B_t1800_photo1914.json",
+    "renders/dev/crowd/pass9/R003_B_t1800_photo1914.png",
+    "renders/dev/crowd/pass9/R108_A_t1800_colour.json",
+    "renders/dev/crowd/pass9/R108_A_t1800_colour.png",
+    "renders/dev/crowd/pass9/R108_A_t1800_photo1914.json",
+    "renders/dev/crowd/pass9/R108_A_t1800_photo1914.png",
+    "renders/dev/crowd/pass9/R110_B_t1800_colour.json",
+    "renders/dev/crowd/pass9/R110_B_t1800_colour.png",
+    "renders/dev/crowd/pass9/R110_B_t1800_photo1914.json",
+    "renders/dev/crowd/pass9/R110_B_t1800_photo1914.png",
+    "renders/dev/crowd/pass9/close_A_w12/pose_A_t1800_colour.json",
+    "renders/dev/crowd/pass9/close_A_w12/pose_A_t1800_colour.png",
+    "renders/dev/crowd/pass9/close_A_w20/pose_A_t1800_colour.json",
+    "renders/dev/crowd/pass9/close_A_w20/pose_A_t1800_colour.png",
+    "renders/dev/crowd/pass9/close_A_w5/pose_A_t1800_colour.json",
+    "renders/dev/crowd/pass9/close_A_w5/pose_A_t1800_colour.png",
+    "renders/dev/crowd/pass9/close_B_w4/pose_B_t1800_colour.json",
+    "renders/dev/crowd/pass9/close_B_w4/pose_B_t1800_colour.png",
+    "renders/dev/crowd/pass9/close_B_w6/pose_B_t1800_colour.json",
+    "renders/dev/crowd/pass9/close_B_w6/pose_B_t1800_colour.png",
+    "renders/dev/crowd/pass9/close_B_w8/pose_B_t1800_colour.json",
+    "renders/dev/crowd/pass9/close_B_w8/pose_B_t1800_colour.png"
   ],
   "simNowMs": 1800000,
-  "stateHash": "d6742fa882ab6ec6",
+  "stateHash": "f28918d7f25d02ad",
   "renderer": {
-    "drawCalls": 317,
-    "triangles": 1137030,
+    "drawCalls": 359,
+    "triangles": 1197233,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -76,16 +104,16 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 39.14233696933591,
+    "exposure": 40.33685797558501,
     "key": {
-      "colour": 0.001532867085759442,
-      "ortho": 0.0012911226816115491,
-      "readbacks": 52,
+      "colour": 0.0014874733187279147,
+      "ortho": 0.0012245622409851019,
+      "readbacks": 48,
       "samples": 704
     },
     "settled": true,
     "pendingTextures": 0,
-    "flashIntensity": 0.6111324209365179,
+    "flashIntensity": 0.6090699553757178,
     "lightmapScale": 1,
     "lampLights": 3,
     "mode": "colour",
@@ -160,9 +188,9 @@
         0.07
       ],
       "irradiance": [
-        0.01724,
-        0.01589,
-        0.0127
+        0.01714,
+        0.01579,
+        0.01263
       ],
       "shadowMap": 2048,
       "boxHalfM": 6
@@ -174,12 +202,12 @@
   "workers": 14,
   "unitStages": {
     "part.flywheel.bare": 3,
+    "part.flywheel.magnets04": 3,
     "part.flywheel.magnets08": 3,
     "part.flywheel.magnets12": 2,
-    "part.flywheel.magnets04": 3,
     "part.flywheel.magnets16": 3,
-    "part.flywheel.boltsdown08": 3,
     "part.flywheel.boltsdown16": 17,
+    "part.flywheel.boltsdown08": 3,
     "part.flywheel.screwsdown16": 9
   },
   "gaps": [
@@ -190,12 +218,12 @@
   "pageErrors": [],
   "crowd": {
     "nearTriangles": {
-      "min": 6967,
-      "mean": 7658,
-      "max": 8207
+      "min": 6245,
+      "mean": 6979,
+      "max": 7748
     },
     "near": 24,
-    "far": 51,
+    "far": 92,
     "mirrored": 2,
     "proxies": 0,
     "bodiesReady": [
@@ -207,10 +235,10 @@
     ],
     "bodiesFailed": [],
     "clips": {
-      "fasten.brace.screw.h35": 13,
-      "place.small_part.h35": 13,
-      "work.generic.h35": 31,
-      "fasten.wrench.h35": 6,
+      "fasten.brace.screw.h35": 17,
+      "place.small_part.h35": 16,
+      "work.generic.h35": 61,
+      "fasten.wrench.h35": 10,
       "place.small_part.magnet.h35.v1": 1,
       "place.small_part.magnet.h35": 2,
       "work.generic.h35.v2": 1,
@@ -223,7 +251,7 @@
       "fasten.brace.screw.h35.v2": 1
     },
     "clamped": 0,
-    "background": 61,
+    "background": 102,
     "backgroundNear": 17,
     "backgroundPending": 0,
     "variants": {
@@ -235,66 +263,66 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 1479,
-        "bytes": 3464953
+        "ms": 655,
+        "bytes": 3695828
       },
       {
         "body": "b2",
-        "ms": 371,
-        "bytes": 3432971
+        "ms": 250,
+        "bytes": 3646670
       },
       {
         "body": "b5",
-        "ms": 305,
-        "bytes": 3459140
+        "ms": 279,
+        "bytes": 3718969
       },
       {
         "body": "b3",
-        "ms": 258,
-        "bytes": 3483129
+        "ms": 344,
+        "bytes": 3742382
       },
       {
         "body": "b4",
-        "ms": 323,
-        "bytes": 3430539
+        "ms": 194,
+        "bytes": 3652708
       }
     ],
     "carryDrawn": {}
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 767100,
-    "drawCalls": 239,
-    "castersTriangles": 377559
+    "triangles": 843593,
+    "drawCalls": 281,
+    "castersTriangles": 361269
   },
   "materials": {
     "bound": {
       "mat.belt_canvas": "mat.mach.canvas_belt",
-      "mat.env.steel_dark": "mat.env.steel_dark",
-      "mat.env.roofing": "mat.env.roofing",
-      "mat.env.deck_paint": "mat.env.deck_paint",
-      "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.wood_block": "mat.env.wood_block",
       "mat.env.wood_plank": "mat.env.wood_plank",
       "mat.env.concrete": "mat.env.concrete",
       "mat.env.steel_rail": "mat.env.shaft_steel",
       "mat.env.brick": "mat.env.brick",
       "mat.env.glass_window": "mat.env.glass_window",
+      "mat.env.steel_dark": "mat.env.steel_dark",
+      "mat.env.roofing": "mat.env.roofing",
+      "mat.env.deck_paint": "mat.env.deck_paint",
+      "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.paint_white": "mat.env.paint_white",
-      "mat.mach.steel_shaft": "mat.env.shaft_steel",
-      "mat.mach.iron_cast": "mat.mach.cast_iron",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
-      "mat.mach.belt_leather": "mat.env.belt_leather",
+      "mat.mach.steel_shaft": "mat.env.shaft_steel",
+      "mat.mach.iron_cast": "mat.mach.cast_iron",
       "mat.env.canvas": "mat.env.canvas",
+      "mat.mach.belt_leather": "mat.env.belt_leather",
       "mat.env.interior_dark": "mat.env.interior_dark",
       "mat.cast_iron_machined": "mat.mach.cast_iron_machined",
       "mat.steel_rolled": "mat.mach.sheet_steel",
+      "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.cast_iron": "mat.mach.cast_iron",
       "mat.steel_machined": "mat.mach.machined_steel",
       "mat.cast_iron_painted": "mat.mach.painted_pipe",
-      "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.wood_oiled": "mat.mach.oiled_wood",
       "mat.parts_bulk": "mat.mach.machined_steel",
@@ -304,12 +332,13 @@
       "mat.mach.painted_pipe": "mat.mach.painted_pipe",
       "mat.mach.brass": "mat.mach.brass",
       "mat.mach.oiled_wood": "mat.mach.oiled_wood",
+      "mat.env.canvas_dark": "mat.env.canvas_dark",
       "mat.mach.sheet_steel": "mat.mach.sheet_steel"
     },
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "8511c5d099efcb210b0886861d15cb539b190207c38d564cdc9d4a0ee237882e",
+  "pngSha256": "2b7d3d6b7ef159e65a94175fcfe48164af051a8dc2ce12ecf4416b3e964de047",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }
