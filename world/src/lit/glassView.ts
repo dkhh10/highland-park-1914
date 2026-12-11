@@ -1,6 +1,6 @@
 // What a diffusing pane of glass shows from the inside: the light arriving on its far side, from
 // the geometry around it (light pass 7, goal 2). No three.js; the TSL twin is in lit.ts
-// (Lighting.glassViewNode) and must stay a line-for-line mirror of paneEOverPi below.
+// (glassViewNode.ts) must stay a mirror of paneEOverPi below (test: world/test/glassView.test.ts).
 //
 // A ribbed or sooted pane passes on (diffusely) the irradiance on its outer face: its radiance seen
 // from the room is T x E_far / pi, with E_far the irradiance on the side AWAY from the viewer. Until
@@ -17,7 +17,8 @@
 //    a neighbour) shows the interior radiance glassView.interiorRadiance_rel.
 //  - Per azimuth sector the horizon is the highest box top (or ridge) along that direction; the
 //    sky above it is CIE overcast (bake.sky), the band below it the radiance of sky-lit building
-//    faces (glassView.exteriorRadiance_rel), below the horizon the bake's ground radiance.
+//    faces (glassView.exteriorRadiance_rel), below the horizon the bake's ground radiance. The
+//    elevation integral per azimuth sector is closed-form (sectorIntegral); azimuths are summed.
 //
 // Frame: plant feet (X east, Y north, Z up). World: x = X * 0.3048, y = Z * 0.3048, z = -Y * 0.3048.
 
@@ -40,8 +41,6 @@ export interface GlassViewSpec {
   exterior: number;
   offset_ft: number;
   azimuths: number;
-  elevSky: number;
-  elevBlocked: number;
   /** cos of the largest angle between the pane's far normal and its block's glazing direction for a sawtooth pane. */
   sawCos: number;
 }
@@ -55,7 +54,7 @@ export interface GlassViewData {
   interiorRadiance_rel: number;
   exteriorRadiance_rel: number;
   offset_ft: number;
-  quadrature: { azimuths: number; elevationSky: number; elevationBlocked: number };
+  quadrature: { azimuths: number };
   storeyRule: { groundStorey_ft: number; upperStorey_ft: number; parapet_ft: number };
   oneStoreyTop_ft: number;
   sawtoothCos: number;
@@ -93,8 +92,6 @@ export function glassViewSpec(plant: PlantLike, d: GlassViewData): GlassViewSpec
     exterior: d.exteriorRadiance_rel,
     offset_ft: d.offset_ft,
     azimuths: d.quadrature.azimuths,
-    elevSky: d.quadrature.elevationSky,
-    elevBlocked: d.quadrature.elevationBlocked,
     sawCos: d.sawtoothCos,
   };
 }
@@ -108,6 +105,28 @@ export function slabEntry(qX: number, qY: number, aX: number, aY: number, b: { X
   const tin = Math.max(Math.min(tx0, tx1), Math.min(ty0, ty1));
   const tout = Math.min(Math.max(tx0, tx1), Math.max(ty0, ty1));
   return tout >= tin && tin > 0 ? tin : null;
+}
+
+/**
+ * Elevation integral of one azimuth sector (per radian of azimuth, before the 1/pi):
+ * integral of max(0, a cos el + b sin el) cos el L(el) d el over [h, pi/2] with the CIE overcast
+ * L = c0 + c1 sin el, plus the same over [0, h] with the uniform exterior radiance. Closed form:
+ * with g = a cos + b sin = R cos(el - delta) the integrand is positive on [delta - pi/2, delta + pi/2],
+ * and F is the antiderivative of (a cos + b sin) cos (c0 + c1 sin).
+ */
+export function sectorIntegral(a: number, b: number, h: number, c0: number, c1: number, ext: number): number {
+  const d = Math.atan2(b, a);
+  const L0 = Math.max(0, d - Math.PI / 2), H0 = Math.min(Math.PI / 2, d + Math.PI / 2);
+  const F = (el: number, k0: number, k1: number) => {
+    const c = Math.cos(el), sn = Math.sin(el);
+    return a * k0 * (el / 2 + Math.sin(2 * el) / 4) - (a * k1 * c * c * c) / 3 + (b * k0 * sn * sn) / 2 + (b * k1 * sn * sn * sn) / 3;
+  };
+  let out = 0;
+  const lo1 = Math.max(h, L0), hi1 = H0;
+  if (hi1 > lo1) out += F(hi1, c0, c1) - F(lo1, c0, c1);
+  const lo2 = L0, hi2 = Math.min(h, H0);
+  if (hi2 > lo2) out += F(hi2, ext, 0) - F(lo2, ext, 0);
+  return out;
 }
 
 /**
@@ -136,7 +155,6 @@ export function paneEOverPi(sky: SkySpec, s: GlassViewSpec, p: [number, number, 
   for (let k = 0; k < K; k++) {
     const phi = (k + 0.5) * dphi;
     const aX = Math.cos(phi), aY = Math.sin(phi);
-    const an = aX * nX + aY * nY; // horizontal part of omega . n per cos(elevation)
     let T = 0;
     for (const b of s.boxes) {
       const t = slabEntry(q[0], q[1], aX, aY, b);
@@ -150,21 +168,7 @@ export function paneEOverPi(sky: SkySpec, s: GlassViewSpec, p: [number, number, 
       }
     }
     const h = Math.atan(Math.max(T, 0));
-    // sky above the horizon
-    const ds = (Math.PI / 2 - h) / s.elevSky;
-    for (let j = 0; j < s.elevSky; j++) {
-      const el = h + (j + 0.5) * ds;
-      const ce = Math.cos(el), se = Math.sin(el);
-      const w = Math.max(0, ce * an + se * nZ) * ce * ds;
-      e += w * Lz * (r + (1 - r) * se);
-    }
-    // building faces between the true horizon and the obstruction's top
-    const db = h / s.elevBlocked;
-    for (let j = 0; j < s.elevBlocked; j++) {
-      const el = (j + 0.5) * db;
-      const ce = Math.cos(el), se = Math.sin(el);
-      e += Math.max(0, ce * an + se * nZ) * ce * db * s.exterior;
-    }
+    e += sectorIntegral(aX * nX + aY * nY, nZ, h, r * Lz, (1 - r) * Lz, s.exterior);
   }
   e *= dphi / Math.PI;
   // ground below the horizon: uniform radiance, cosine-weighted share (1 - sin beta) / 2 of the
