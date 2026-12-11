@@ -840,3 +840,41 @@ wedge at the temple under the cap; trousers through the shirt at the waist on so
 men; brace man's hand before his face in 25 to 40 % of frames on three bodies;
 several background men hold a hand at the face (clip not identified); assets grew by
 0.9 MB; outfit weights changed with the pack (weights were already in code).
+
+## D031 (2026-12-11): rulings on lighting pass 7c
+
+Merged: tarpaulin extents per state as data (one sheet in State A, two in State B),
+state tag honoured by the bake, one full bake (peak 7.16 GB, under the 8 GB cap),
+Blender references of R001, R003, R004 and R108 renewed, fixed points re-picked by
+the rule. My checks on `main`: typecheck 0; tests 485 of 485; check 1 = 82.4,
+check 3 = 99.7, check 7 = 100, leakage 0; tour approval covers all ten waypoints.
+
+1. **`check:photo` still fails on `main`**: curve 20 of 20; fixed points 20 of 22.
+   R003 `tarp_near` 1.331 and R108 `whitewash` 0.811, tolerance 0.2 unchanged.
+   The decoded light agrees within 0.6 % and 2.6 %, so the fault is on the colour
+   side (albedo and grime), not in the bake. The earlier R108 0.772 was the same
+   fault on the same canvas, not a moved object. Cause not found. It is a real
+   disagreement between runtime and Blender materials and goes to the lighting
+   owner as a defect; the points stay.
+2. **R003 flash: keep 0.72, not 0.** The re-fit to 0 rests on clipped shares of
+   0.05 to 0.13 % that do not rise steadily with strength, the plate is described
+   as flash-lit, and R003's men at middle distance already read 0.76 against 2.06.
+   A fit on a signal that weak does not overrule the description of the plate.
+3. **R001 against R108 at X 542.** Both are State A, 1913, cameras 3 ft apart.
+   R001 (sharp NARA print) shows a pale sheet at upper left where the model shows
+   `dress.screen01`; R108 (halftone, undated) shows a dark field there. The
+   screen's lower edge of 6.5 ft was an estimate, and its note that the screen lies
+   above R001's frame is wrong: the sight line to the sheet crosses it at 5.5 to
+   7.9 ft. R001 is the better evidence. The environment owner tests two variants
+   and keeps the one with the better zone values in both views: (a) lower edge
+   raised to 8 ft; (b) the screen in canvas, pale under R001's flash. If neither
+   holds R108, R001 wins and R108's dark field is recorded as unexplained.
+4. **R110 overhead**: the plate's top band is an even dark field 7 to 8 m from the
+   camera; only near canvas (0.49) matches 0.52. Environment owner extends a sheet
+   across R110's top band, by state, without touching R004's narrowed panel.
+5. **Zone table after 7c** is in the lighting report and `renders/dev/light/pass7c/`.
+   Worst: R112 all zones about 2 times the plate; R001 roof 2.26 against 5.6;
+   R108 roof 0.65 against 1.14 with far zones 1.4 to 1.8; R003 dark throughout.
+   Lighting self-score stays 2 of 5.
+6. `tools/fixed_point_candidates.mts` was not on `main` although D028 said so; it
+   is now.
