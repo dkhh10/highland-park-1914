@@ -43,6 +43,8 @@ export interface AliasDef {
   slot: string;
   tint?: RGB;
   roughnessAdd?: number;
+  /** Texture repeat in metres for this alias (default: the slot's tile_m), e.g. a finer grain on small parts. */
+  tile_m?: number;
 }
 
 export interface MaterialLibrary {
@@ -99,6 +101,7 @@ export function validateLibrary(lib: MaterialLibrary): string[] {
   for (const [name, a] of Object.entries(lib.aliases)) {
     if (!lib.slots.some((s) => s.id === a.slot)) e.push(`alias ${name} -> unknown slot ${a.slot}`);
     if (ids.has(name)) e.push(`alias ${name} shadows a slot`);
+    if (a.tile_m !== undefined && !(a.tile_m > 0)) e.push(`alias ${name}: tile_m must be > 0`);
   }
   return e;
 }
@@ -119,7 +122,7 @@ export function resolveMaterial(lib: IndexedLibrary, gltfName: string): Resolved
     kind: 'slot', name, slot,
     tint: alias?.tint ?? [1, 1, 1],
     roughnessAdd: alias?.roughnessAdd ?? 0,
-    uvScale: 1 / slot.tile_m,
+    uvScale: 1 / (alias?.tile_m ?? slot.tile_m),
     isFloor: FLOOR_SLOTS.has(slot.id),
   };
 }

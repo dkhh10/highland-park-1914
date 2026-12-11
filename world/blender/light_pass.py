@@ -404,7 +404,7 @@ def world_pos(nb):
 USE_AO_NODE = [True]   # False while baking: the AO node costs 8 extra rays per shading point
 
 
-def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, lightmap=None):
+def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, lightmap=None, tile_m=None):
     """Full PBR + geometry-driven grime. box: object-space box projection (machinery assets,
     whose UV0 is not guaranteed to be in metres). lightmap: (image, kind) -> emission preview
     (albedo x decoded lightmap) instead of a BSDF."""
@@ -412,7 +412,7 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
     nb = NB(mat)
     out = nb.n("ShaderNodeOutputMaterial")
     bsdf = nb.n("ShaderNodeBsdfPrincipled")
-    tile = s["tile_m"]
+    tile = tile_m or s["tile_m"]  # an alias may set its own repeat (library.json aliases tile_m)
     if box:
         tc = nb.n("ShaderNodeTexCoord")
         vec = tc.outputs["Object"]
@@ -672,7 +672,7 @@ def bind_materials():
                 build_slot_material(m, nm, box=box)
         elif nm in ALIAS:
             a = ALIAS[nm]
-            build_slot_material(m, a["slot"], tint=a.get("tint"), rough_add=a.get("roughnessAdd", 0.0), box=True)
+            build_slot_material(m, a["slot"], tint=a.get("tint"), rough_add=a.get("roughnessAdd", 0.0), box=True, tile_m=a.get("tile_m"))
         elif nm in FACTOR:
             build_factor(m, FACTOR[nm])
         else:
