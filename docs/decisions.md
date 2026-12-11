@@ -1074,3 +1074,34 @@ Rulings:
    scorer are proposed to Dennis, never made to pass a number.
 8. Emptiness (black troughs, sparse benches, even spacing) is a contents item for
    machinery and environment after the men's data fixes.
+
+## D038 (2026-12-11): lighting pass 8, exposure per photograph
+
+Merged. My checks on `main`: typecheck 0; tests 524 passed, 4 skipped; check 1 =
+82.4, check 3 = 99.7, check 7 = 100; leakage 0; `check:photo` PASS; tour approval
+covers ten waypoints. Snapshot 29.
+
+1. **Cause of the over-bright views**: one exposure key per print medium printed
+   every halftone view's near field at about 0.14, while the plates' near fields
+   print from 0.041 to 0.186, and two plates on the same page differ by 2 times.
+   Accepted correction: one exposure key per matched photograph, derived by the
+   same bisection as the medium's key from that plate's near-field median, and
+   paper black per page. One number per plate, fitted on the near field only;
+   frame median, percentiles and zones are not fitted and stay as the measure.
+   Free cameras keep the medium's key. Estimate, a property of each photograph.
+2. **Whole-frame median, render over plate, before to after**: R111 3.76 to 1.04;
+   R112 3.19 to 1.81; R003 1.65 to 0.72; R002 1.24 to 0.93; R004 1.04 to 0.89;
+   R108 0.82 to 1.00; R110 1.07 to 1.28; R001 0.45 unchanged. R112's overhead
+   (3.3 times its near field against 0.87) and R003's dark far zones are scene
+   contents and light, not exposure. `tools/light_absolute.ts` is the measure.
+3. **Shirts printing as skin are an albedo matter, not the emulsion response**:
+   even a purely blue-sensitive response separates light skin and the lightest
+   shirt only 1.6 times; the R001 plate shows at least 2.6 printed. To the crowd
+   builder: light shirts to about 0.55 linear, skin blue over red about 0.3 to
+   0.37, fold and seam shading. The response weights [0.06, 0.42, 0.52] have no
+   ledger source; the historian is to find one (Mees 1909 is the candidate).
+4. **Corrected by me after the merge**: the pass had written the sRGB offset as
+   `1.055 - 1` so that the literal-copy test would not see 0.055, which is also
+   a page black in the params. A test is not to be stepped around by spelling.
+   The sRGB transfer constants are now a named constant in
+   `world/src/photo1914.constants.ts`, and the test is unchanged.

@@ -7,6 +7,8 @@ export const PHOTO_PARAMS_SOURCE = "world/src/photo1914.params.json";
 
 /** Rec. 709 luminance weights for the colour-mode exposure key. */
 export const REC709: [number, number, number] = [0.2126, 0.7152, 0.0722];
+/** sRGB transfer function (IEC 61966-2-1). Standard constants, not look parameters; kept here so the pass source carries no bare numbers that could collide with a params value. */
+export const SRGB_OETF = { cut: 0.0031308, slope: 12.92, scale: 1.055, offset: 0.055, gamma: 2.4 } as const;
 /**
  * Colour preview mapping of the lighting agent (light_pass.py display_color): the key from
  * photo1914.params.json colourPreview.keyValue; shoulder and gain mirror light_pass.py COLOUR_MAP.

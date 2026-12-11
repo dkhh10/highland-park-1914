@@ -24,7 +24,7 @@ import * as THREE from "three/webgpu";
 import { Fn, clamp, dot, float, floor, fract, length, max, mix, pass, pow, screenSize, screenUV, select, sin, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
 import { gaussianBlur } from "three/examples/jsm/tsl/display/GaussianBlurNode.js";
 import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
-import { COLOUR_MAP, NEAR_FIELD, PHOTO_PARAMS, REC709, photoConstants, photoPrintFor, printMedium, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
+import { COLOUR_MAP, NEAR_FIELD, PHOTO_PARAMS, REC709, SRGB_OETF, photoConstants, photoPrintFor, printMedium, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
 import { gtaoConstants } from "./lit/litConstants";
 import { HalfDepthNode, bilateralAO } from "./lit/aoDepth";
 import { prof } from "./perf";
@@ -195,7 +195,7 @@ export class PostPass {
         return vec4(vec3(...C.printTone).mul(mix(clamp(v, 0, 1), p, this.printOn)), 1);
       })();
     } else {
-      const srgb = (x: N) => select(x.lessThanEqual(0.0031308), x.mul(12.92), pow(x, 1 / 2.4).mul(1.055).sub(1.055 - 1)); // sRGB offset written as 1.055 - 1: 0.055 is also a page black in the params (literal-copy test)
+      const srgb = (x: N) => select(x.lessThanEqual(SRGB_OETF.cut), x.mul(SRGB_OETF.slope), pow(x, 1 / SRGB_OETF.gamma).mul(SRGB_OETF.scale).sub(SRGB_OETF.offset));
       out = Fn(() => {
         const x: N = lin.mul(this.exposure).toVar();
         const m: N = x.div(x.div(COLOUR_MAP.shoulder).add(1)).mul(COLOUR_MAP.gain);
