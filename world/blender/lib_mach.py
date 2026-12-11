@@ -45,6 +45,7 @@ MATERIALS = {
     "mat.sheet_steel": ((0.13, 0.13, 0.125), 0.7, 0.60),          # parts troughs, bench covers
     "mat.belt_canvas": ((0.42, 0.38, 0.30), 0.0, 0.85),           # stitched canvas drive belt
     "mat.parts_bulk": ((0.20, 0.20, 0.19), 0.8, 0.55),            # base mound under heaped parts
+    "mat.parts_heap_steel": ((0.75, 0.75, 0.73), 1.0, 0.25),      # loose steel pieces on the trough heaps (pass 6)
     "mat.hole_dark": ((0.01, 0.01, 0.01), 0.0, 0.90),             # drilled/tapped hole markers
     "mat.pick": ((1.0, 0.0, 1.0), 0.0, 1.0),                      # picking proxies (not rendered)
 }

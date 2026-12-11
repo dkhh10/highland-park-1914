@@ -206,6 +206,18 @@
    "confidence": "low"
   },
   {
+   "id": "prop.bg.wip.piston_rod_block",
+   "file": "assets/prop/prop.bg.wip.piston_rod_block.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low"
+  },
+  {
    "id": "prop.bg.wip.rod_parts",
    "file": "assets/prop/prop.bg.wip.rod_parts.glb",
    "simulated": false,
@@ -468,6 +480,18 @@
    "farHall": true,
    "what": "hung pipe runs continued east along girder row Y 141.5 to the John R wall; drop cords over the far benches and test stands",
    "why": "R004 (S001 p.110 lower): at least 6 to 8 parallel E-W round members at about 8-10 ft over the south half of the line, converging on its vanishing point; R111 (S001 p.107 upper): a long bright horizontal 8-10 ft high at 20-40 ft east of the bench; R001: 8 to 10 thin verticals (belts or lamp cords) per frame. Pipe run asset and height as dress.pipe01-06 (dimensions.pipeHung); cords as dress.cord01 (dimensions.dropCord). Thinned beyond 40 m like the floor."
+  },
+  {
+   "id": "bench_load",
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "state": "B",
+   "what": "blocks of piston-and-rod assemblies standing close on the piston-and-rod benches, four blocks per bench along its centre",
+   "why": "R110 (S001 p.105, \"South bench, looking east\"), plate crop of world/cameras/R110.json, u 350-550, v 125-498: assemblies standing on their crowns with the rods up, packed in clusters along the bench centre; R111 (u 100-350, v 225-440) and R112 (u 150-440, v 240-440): bench tops crowded with assemblies. The model's bench carries two sparse rows only. Block centres at local X -4.6, -2.5, 1.0 and 4.6 ft (estimate: the free lengths of the bench centre between its parts boxes and inside the rows' ends at +-5.8 ft). State B: the three plates are spring 1914; no State A photograph shows a bench top. Estimate, low."
   }
  ],
  "placements": [
@@ -1620,6 +1644,216 @@
   },
   {
    "id": "bg.machines.03",
+   "asset": "mach.bg.lathe",
+   "at": {
+    "X": 575.112,
+    "Y": 159.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "driven by the belt drop at shaft (571.812, 161.5)"
+  },
+  {
+   "id": "bg.machines.04",
+   "asset": "mach.bg.lathe",
+   "at": {
+    "X": 577.69,
+    "Y": 163.5,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "driven by the belt drop at shaft (580.99, 161.5)"
+  },
+  {
+   "id": "bg.machines.05",
+   "asset": "mach.bg.miller",
+   "at": {
+    "X": 591.658,
+    "Y": 165.8,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "driven by the belt drop at shaft (591.658, 161.5)"
+  },
+  {
+   "id": "bg.machines.06",
+   "asset": "mach.bg.drill_press",
+   "at": {
+    "X": 600.087,
+    "Y": 164.22,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "driven by the belt drop at shaft (600.837, 161.5)"
+  },
+  {
+   "id": "bg.machines.07",
+   "asset": "prop.bg.wip.drill_jig",
+   "at": {
+    "X": 600.087,
+    "Y": 164.82,
+    "Z": 2.78
+   },
+   "rotZ": 180,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "work in the drill_press of bg.man.machines.01 (illustrative)"
+  },
+  {
+   "id": "bg.machines.08",
+   "asset": "mach.bg.drill_press",
+   "at": {
+    "X": 609.277,
+    "Y": 158.78,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "driven by the belt drop at shaft (608.527, 161.5)"
+  },
+  {
+   "id": "bg.machines.09",
+   "asset": "mach.bg.drill_press",
+   "at": {
+    "X": 612.254,
+    "Y": 158.78,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "driven by the belt drop at shaft (611.504, 161.5)"
+  },
+  {
+   "id": "bg.machines.10",
+   "asset": "prop.bg.wip.drill_jig",
+   "at": {
+    "X": 612.254,
+    "Y": 158.18,
+    "Z": 2.78
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "work in the drill_press of bg.man.machines.02 (illustrative)"
+  },
+  {
+   "id": "bg.machines.11",
+   "asset": "mach.bg.drill_press",
+   "at": {
+    "X": 629.123,
+    "Y": 158.78,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "driven by the belt drop at shaft (628.373, 161.5)"
+  },
+  {
+   "id": "bg.machines.12",
+   "asset": "mach.bg.lathe",
+   "at": {
+    "X": 628.05,
+    "Y": 163.5,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "driven by the belt drop at shaft (631.35, 161.5)"
+  },
+  {
+   "id": "bg.machines.13",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 648.969,
@@ -1640,7 +1874,28 @@
    "note": "driven by the belt drop at shaft (648.219, 161.5)"
   },
   {
-   "id": "bg.machines.04",
+   "id": "bg.machines.14",
+   "asset": "prop.bg.wip.drill_jig",
+   "at": {
+    "X": 648.969,
+    "Y": 158.18,
+    "Z": 2.78
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "work in the drill_press of bg.man.machines.04 (illustrative)"
+  },
+  {
+   "id": "bg.machines.15",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 654.496,
@@ -1661,7 +1916,7 @@
    "note": "driven by the belt drop at shaft (651.196, 161.5)"
   },
   {
-   "id": "bg.machines.05",
+   "id": "bg.machines.16",
    "asset": "mach.bg.miller",
    "at": {
     "X": 492.427,
@@ -1682,7 +1937,7 @@
    "note": "driven by the belt drop at shaft (492.427, 181.5)"
   },
   {
-   "id": "bg.machines.06",
+   "id": "bg.machines.17",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 498.306,
@@ -1703,7 +1958,7 @@
    "note": "driven by the belt drop at shaft (501.606, 181.5)"
   },
   {
-   "id": "bg.machines.07",
+   "id": "bg.machines.18",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 508.973,
@@ -1724,7 +1979,7 @@
    "note": "driven by the belt drop at shaft (512.273, 181.5)"
   },
   {
-   "id": "bg.machines.08",
+   "id": "bg.machines.19",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 522.202,
@@ -1745,28 +2000,7 @@
    "note": "driven by the belt drop at shaft (521.452, 181.5)"
   },
   {
-   "id": "bg.machines.09",
-   "asset": "prop.bg.wip.drill_jig",
-   "at": {
-    "X": 522.202,
-    "Y": 178.18,
-    "Z": 2.78
-   },
-   "rotZ": 0,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines",
-   "note": "work in the drill_press of bg.man.machines.02 (illustrative)"
-  },
-  {
-   "id": "bg.machines.10",
+   "id": "bg.machines.20",
    "asset": "mach.bg.miller",
    "at": {
     "X": 529.142,
@@ -1787,7 +2021,28 @@
    "note": "driven by the belt drop at shaft (529.142, 181.5)"
   },
   {
-   "id": "bg.machines.11",
+   "id": "bg.machines.21",
+   "asset": "prop.bg.wip.mill_work",
+   "at": {
+    "X": 529.142,
+    "Y": 176.45,
+    "Z": 2.78
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "work in the miller of bg.man.machines.07 (illustrative)"
+  },
+  {
+   "id": "bg.machines.22",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 528.819,
@@ -1808,7 +2063,7 @@
    "note": "driven by the belt drop at shaft (532.119, 181.5)"
   },
   {
-   "id": "bg.machines.12",
+   "id": "bg.machines.23",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 542.048,
@@ -1829,7 +2084,7 @@
    "note": "driven by the belt drop at shaft (541.298, 181.5)"
   },
   {
-   "id": "bg.machines.13",
+   "id": "bg.machines.24",
    "asset": "prop.bg.wip.drill_jig",
    "at": {
     "X": 542.048,
@@ -1847,10 +2102,10 @@
    ],
    "confidence": "low",
    "group": "machines",
-   "note": "work in the drill_press of bg.man.machines.04 (illustrative)"
+   "note": "work in the drill_press of bg.man.machines.08 (illustrative)"
   },
   {
-   "id": "bg.machines.14",
+   "id": "bg.machines.25",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 548.238,
@@ -1871,7 +2126,7 @@
    "note": "driven by the belt drop at shaft (548.988, 181.5)"
   },
   {
-   "id": "bg.machines.15",
+   "id": "bg.machines.26",
    "asset": "prop.bg.wip.drill_jig",
    "at": {
     "X": 548.238,
@@ -1889,10 +2144,10 @@
    ],
    "confidence": "low",
    "group": "machines",
-   "note": "work in the drill_press of bg.man.machines.05 (illustrative)"
+   "note": "work in the drill_press of bg.man.machines.09 (illustrative)"
   },
   {
-   "id": "bg.machines.16",
+   "id": "bg.machines.27",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 552.715,
@@ -1913,7 +2168,28 @@
    "note": "driven by the belt drop at shaft (551.965, 181.5)"
   },
   {
-   "id": "bg.machines.17",
+   "id": "bg.machines.28",
+   "asset": "prop.bg.wip.drill_jig",
+   "at": {
+    "X": 552.715,
+    "Y": 178.18,
+    "Z": 2.78
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "work in the drill_press of bg.man.machines.10 (illustrative)"
+  },
+  {
+   "id": "bg.machines.29",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 565.535,
@@ -1934,7 +2210,7 @@
    "note": "driven by the belt drop at shaft (568.835, 181.5)"
   },
   {
-   "id": "bg.machines.18",
+   "id": "bg.machines.30",
    "asset": "mach.bg.miller",
    "at": {
     "X": 580.99,
@@ -1955,7 +2231,7 @@
    "note": "driven by the belt drop at shaft (580.99, 181.5)"
   },
   {
-   "id": "bg.machines.19",
+   "id": "bg.machines.31",
    "asset": "prop.bg.wip.mill_work",
    "at": {
     "X": 580.99,
@@ -1973,10 +2249,10 @@
    ],
    "confidence": "low",
    "group": "machines",
-   "note": "work in the miller of bg.man.machines.06 (illustrative)"
+   "note": "work in the miller of bg.man.machines.11 (illustrative)"
   },
   {
-   "id": "bg.machines.20",
+   "id": "bg.machines.32",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 589.431,
@@ -1997,7 +2273,28 @@
    "note": "driven by the belt drop at shaft (588.681, 181.5)"
   },
   {
-   "id": "bg.machines.21",
+   "id": "bg.machines.33",
+   "asset": "prop.bg.wip.drill_jig",
+   "at": {
+    "X": 589.431,
+    "Y": 178.18,
+    "Z": 2.78
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "work in the drill_press of bg.man.machines.12 (illustrative)"
+  },
+  {
+   "id": "bg.machines.34",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 592.408,
@@ -2018,28 +2315,7 @@
    "note": "driven by the belt drop at shaft (591.658, 181.5)"
   },
   {
-   "id": "bg.machines.22",
-   "asset": "prop.bg.wip.drill_jig",
-   "at": {
-    "X": 592.408,
-    "Y": 178.18,
-    "Z": 2.78
-   },
-   "rotZ": 0,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines",
-   "note": "work in the drill_press of bg.man.machines.07 (illustrative)"
-  },
-  {
-   "id": "bg.machines.23",
+   "id": "bg.machines.35",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 597.537,
@@ -2060,7 +2336,7 @@
    "note": "driven by the belt drop at shaft (600.837, 181.5)"
   },
   {
-   "id": "bg.machines.24",
+   "id": "bg.machines.36",
    "asset": "mach.bg.miller",
    "at": {
     "X": 611.504,
@@ -2081,7 +2357,7 @@
    "note": "driven by the belt drop at shaft (611.504, 181.5)"
   },
   {
-   "id": "bg.machines.25",
+   "id": "bg.machines.37",
    "asset": "prop.bg.wip.mill_work",
    "at": {
     "X": 611.504,
@@ -2099,10 +2375,10 @@
    ],
    "confidence": "low",
    "group": "machines",
-   "note": "work in the miller of bg.man.machines.08 (illustrative)"
+   "note": "work in the miller of bg.man.machines.14 (illustrative)"
   },
   {
-   "id": "bg.machines.26",
+   "id": "bg.machines.38",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 621.433,
@@ -2123,7 +2399,7 @@
    "note": "driven by the belt drop at shaft (620.683, 181.5)"
   },
   {
-   "id": "bg.machines.27",
+   "id": "bg.machines.39",
    "asset": "prop.bg.wip.drill_jig",
    "at": {
     "X": 621.433,
@@ -2141,10 +2417,10 @@
    ],
    "confidence": "low",
    "group": "machines",
-   "note": "work in the drill_press of bg.man.machines.09 (illustrative)"
+   "note": "work in the drill_press of bg.man.machines.15 (illustrative)"
   },
   {
-   "id": "bg.machines.28",
+   "id": "bg.machines.40",
    "asset": "mach.bg.miller",
    "at": {
     "X": 628.373,
@@ -2165,7 +2441,7 @@
    "note": "driven by the belt drop at shaft (628.373, 181.5)"
   },
   {
-   "id": "bg.machines.29",
+   "id": "bg.machines.41",
    "asset": "prop.bg.wip.mill_work",
    "at": {
     "X": 628.373,
@@ -2183,10 +2459,10 @@
    ],
    "confidence": "low",
    "group": "machines",
-   "note": "work in the miller of bg.man.machines.10 (illustrative)"
+   "note": "work in the miller of bg.man.machines.16 (illustrative)"
   },
   {
-   "id": "bg.machines.30",
+   "id": "bg.machines.42",
    "asset": "mach.bg.miller",
    "at": {
     "X": 631.35,
@@ -2207,7 +2483,7 @@
    "note": "driven by the belt drop at shaft (631.35, 181.5)"
   },
   {
-   "id": "bg.machines.31",
+   "id": "bg.machines.43",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 639.779,
@@ -2228,28 +2504,7 @@
    "note": "driven by the belt drop at shaft (640.529, 181.5)"
   },
   {
-   "id": "bg.machines.32",
-   "asset": "prop.bg.wip.drill_jig",
-   "at": {
-    "X": 639.779,
-    "Y": 184.82,
-    "Z": 2.78
-   },
-   "rotZ": 180,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines",
-   "note": "work in the drill_press of bg.man.machines.11 (illustrative)"
-  },
-  {
-   "id": "bg.machines.33",
+   "id": "bg.machines.44",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 647.469,
@@ -2270,28 +2525,7 @@
    "note": "driven by the belt drop at shaft (648.219, 181.5)"
   },
   {
-   "id": "bg.machines.34",
-   "asset": "prop.bg.wip.drill_jig",
-   "at": {
-    "X": 647.469,
-    "Y": 184.82,
-    "Z": 2.78
-   },
-   "rotZ": 180,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines",
-   "note": "work in the drill_press of bg.man.machines.12 (illustrative)"
-  },
-  {
-   "id": "bg.machines.35",
+   "id": "bg.machines.45",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 650.446,
@@ -2312,7 +2546,28 @@
    "note": "driven by the belt drop at shaft (651.196, 181.5)"
   },
   {
-   "id": "bg.machines.36",
+   "id": "bg.machines.46",
+   "asset": "prop.bg.wip.drill_jig",
+   "at": {
+    "X": 650.446,
+    "Y": 184.82,
+    "Z": 2.78
+   },
+   "rotZ": 180,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "work in the drill_press of bg.man.machines.17 (illustrative)"
+  },
+  {
+   "id": "bg.machines.47",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 486.15,
@@ -2333,7 +2588,7 @@
    "note": "driven by the belt drop at shaft (489.45, 201.5)"
   },
   {
-   "id": "bg.machines.37",
+   "id": "bg.machines.48",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 491.677,
@@ -2354,28 +2609,7 @@
    "note": "driven by the belt drop at shaft (492.427, 201.5)"
   },
   {
-   "id": "bg.machines.38",
-   "asset": "prop.bg.wip.drill_jig",
-   "at": {
-    "X": 491.677,
-    "Y": 204.82,
-    "Z": 2.78
-   },
-   "rotZ": 180,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines",
-   "note": "work in the drill_press of bg.man.machines.14 (illustrative)"
-  },
-  {
-   "id": "bg.machines.39",
+   "id": "bg.machines.49",
    "asset": "mach.bg.miller",
    "at": {
     "X": 512.273,
@@ -2396,7 +2630,7 @@
    "note": "driven by the belt drop at shaft (512.273, 201.5)"
   },
   {
-   "id": "bg.machines.40",
+   "id": "bg.machines.50",
    "asset": "prop.bg.wip.mill_work",
    "at": {
     "X": 512.273,
@@ -2414,10 +2648,10 @@
    ],
    "confidence": "low",
    "group": "machines",
-   "note": "work in the miller of bg.man.machines.15 (illustrative)"
+   "note": "work in the miller of bg.man.machines.19 (illustrative)"
   },
   {
-   "id": "bg.machines.41",
+   "id": "bg.machines.51",
    "asset": "mach.bg.miller",
    "at": {
     "X": 521.452,
@@ -2438,28 +2672,7 @@
    "note": "driven by the belt drop at shaft (521.452, 201.5)"
   },
   {
-   "id": "bg.machines.42",
-   "asset": "prop.bg.wip.mill_work",
-   "at": {
-    "X": 521.452,
-    "Y": 196.45,
-    "Z": 2.78
-   },
-   "rotZ": 0,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines",
-   "note": "work in the miller of bg.man.machines.16 (illustrative)"
-  },
-  {
-   "id": "bg.machines.43",
+   "id": "bg.machines.52",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 529.892,
@@ -2480,7 +2693,28 @@
    "note": "driven by the belt drop at shaft (529.142, 201.5)"
   },
   {
-   "id": "bg.machines.44",
+   "id": "bg.machines.53",
+   "asset": "prop.bg.wip.drill_jig",
+   "at": {
+    "X": 529.892,
+    "Y": 198.18,
+    "Z": 2.78
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines",
+   "note": "work in the drill_press of bg.man.machines.20 (illustrative)"
+  },
+  {
+   "id": "bg.machines.54",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 528.819,
@@ -2501,7 +2735,7 @@
    "note": "driven by the belt drop at shaft (532.119, 201.5)"
   },
   {
-   "id": "bg.machines.45",
+   "id": "bg.machines.55",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 549.738,
@@ -2522,7 +2756,7 @@
    "note": "driven by the belt drop at shaft (548.988, 201.5)"
   },
   {
-   "id": "bg.machines.46",
+   "id": "bg.machines.56",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 555.265,
@@ -2543,7 +2777,7 @@
    "note": "driven by the belt drop at shaft (551.965, 201.5)"
   },
   {
-   "id": "bg.machines.47",
+   "id": "bg.machines.57",
    "asset": "mach.bg.drill_press",
    "at": {
     "X": 561.894,
@@ -2564,28 +2798,7 @@
    "note": "driven by the belt drop at shaft (561.144, 201.5)"
   },
   {
-   "id": "bg.machines.48",
-   "asset": "prop.bg.wip.drill_jig",
-   "at": {
-    "X": 561.894,
-    "Y": 198.18,
-    "Z": 2.78
-   },
-   "rotZ": 0,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines",
-   "note": "work in the drill_press of bg.man.machines.18 (illustrative)"
-  },
-  {
-   "id": "bg.machines.49",
+   "id": "bg.machines.58",
    "asset": "mach.bg.miller",
    "at": {
     "X": 571.812,
@@ -2606,7 +2819,7 @@
    "note": "driven by the belt drop at shaft (571.812, 201.5)"
   },
   {
-   "id": "bg.machines.50",
+   "id": "bg.machines.59",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 584.29,
@@ -2627,7 +2840,7 @@
    "note": "driven by the belt drop at shaft (580.99, 201.5)"
   },
   {
-   "id": "bg.machines.51",
+   "id": "bg.machines.60",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 585.381,
@@ -2648,7 +2861,7 @@
    "note": "driven by the belt drop at shaft (588.681, 201.5)"
   },
   {
-   "id": "bg.machines.52",
+   "id": "bg.machines.61",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 594.958,
@@ -2669,7 +2882,7 @@
    "note": "driven by the belt drop at shaft (591.658, 201.5)"
   },
   {
-   "id": "bg.machines.53",
+   "id": "bg.machines.62",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 605.227,
@@ -2690,7 +2903,7 @@
    "note": "driven by the belt drop at shaft (608.527, 201.5)"
   },
   {
-   "id": "bg.machines.54",
+   "id": "bg.machines.63",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 614.804,
@@ -2711,7 +2924,7 @@
    "note": "driven by the belt drop at shaft (611.504, 201.5)"
   },
   {
-   "id": "bg.machines.55",
+   "id": "bg.machines.64",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 625.073,
@@ -2732,7 +2945,7 @@
    "note": "driven by the belt drop at shaft (628.373, 201.5)"
   },
   {
-   "id": "bg.machines.56",
+   "id": "bg.machines.65",
    "asset": "mach.bg.lathe",
    "at": {
     "X": 634.65,
@@ -2775,23 +2988,6 @@
    "at": {
     "X": 591.6,
     "Y": 159.2,
-    "Z": 0
-   },
-   "rotZ": 0,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R004"
-   ],
-   "confidence": "low",
-   "group": "flywheel_racks"
-  },
-  {
-   "id": "bg.flywheel_racks.03",
-   "asset": "prop.bg.rack_flywheel",
-   "at": {
-    "X": 597,
-    "Y": 165.6,
     "Z": 0
    },
    "rotZ": 0,
@@ -3503,6 +3699,566 @@
    ],
    "confidence": "low",
    "group": "stock"
+  },
+  {
+   "id": "bg.bench_load.01",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 528.015,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.01, block 1 of 4"
+  },
+  {
+   "id": "bg.bench_load.02",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 530.115,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.01, block 2 of 4"
+  },
+  {
+   "id": "bg.bench_load.03",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 533.615,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.01, block 3 of 4"
+  },
+  {
+   "id": "bg.bench_load.04",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 537.215,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.01, block 4 of 4"
+  },
+  {
+   "id": "bg.bench_load.05",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 547.862,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.08, block 1 of 4"
+  },
+  {
+   "id": "bg.bench_load.06",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 549.962,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.08, block 2 of 4"
+  },
+  {
+   "id": "bg.bench_load.07",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 553.462,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.08, block 3 of 4"
+  },
+  {
+   "id": "bg.bench_load.08",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 557.062,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.08, block 4 of 4"
+  },
+  {
+   "id": "bg.bench_load.09",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 567.708,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.15, block 1 of 4"
+  },
+  {
+   "id": "bg.bench_load.10",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 569.808,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.15, block 2 of 4"
+  },
+  {
+   "id": "bg.bench_load.11",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 573.308,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.15, block 3 of 4"
+  },
+  {
+   "id": "bg.bench_load.12",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 576.908,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.15, block 4 of 4"
+  },
+  {
+   "id": "bg.bench_load.13",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 587.554,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.21, block 1 of 4"
+  },
+  {
+   "id": "bg.bench_load.14",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 589.654,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.21, block 2 of 4"
+  },
+  {
+   "id": "bg.bench_load.15",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 593.154,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.21, block 3 of 4"
+  },
+  {
+   "id": "bg.bench_load.16",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 596.754,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on bg.piston_bench.21, block 4 of 4"
+  },
+  {
+   "id": "bg.bench_load.17",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 607.4,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on far.far_piston_bench.01, block 1 of 4"
+  },
+  {
+   "id": "bg.bench_load.18",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 609.5,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on far.far_piston_bench.01, block 2 of 4"
+  },
+  {
+   "id": "bg.bench_load.19",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 613,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on far.far_piston_bench.01, block 3 of 4"
+  },
+  {
+   "id": "bg.bench_load.20",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 616.6,
+    "Y": 131.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on far.far_piston_bench.01, block 4 of 4"
+  },
+  {
+   "id": "bg.bench_load.21",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 567.708,
+    "Y": 143,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on far.far_piston_bench_north.01, block 1 of 4"
+  },
+  {
+   "id": "bg.bench_load.22",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 569.808,
+    "Y": 143,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on far.far_piston_bench_north.01, block 2 of 4"
+  },
+  {
+   "id": "bg.bench_load.23",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 573.308,
+    "Y": 143,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on far.far_piston_bench_north.01, block 3 of 4"
+  },
+  {
+   "id": "bg.bench_load.24",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 576.908,
+    "Y": 143,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on far.far_piston_bench_north.01, block 4 of 4"
+  },
+  {
+   "id": "bg.bench_load.25",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 607.4,
+    "Y": 143,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on far.far_piston_bench_north.08, block 1 of 4"
+  },
+  {
+   "id": "bg.bench_load.26",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 609.5,
+    "Y": 143,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on far.far_piston_bench_north.08, block 2 of 4"
+  },
+  {
+   "id": "bg.bench_load.27",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 613,
+    "Y": 143,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on far.far_piston_bench_north.08, block 3 of 4"
+  },
+  {
+   "id": "bg.bench_load.28",
+   "asset": "prop.bg.wip.piston_rod_block",
+   "at": {
+    "X": 616.6,
+    "Y": 143,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "bench_load",
+   "note": "on far.far_piston_bench_north.08, block 4 of 4"
   }
  ],
  "men": [
@@ -4367,8 +5123,8 @@
   {
    "id": "bg.man.machines.01",
    "at": {
-    "X": 498.706,
-    "Y": 185.55,
+    "X": 600.087,
+    "Y": 166.42,
     "Z": 0
    },
    "rotZ": 360,
@@ -4389,8 +5145,8 @@
   {
    "id": "bg.man.machines.02",
    "at": {
-    "X": 522.202,
-    "Y": 176.58,
+    "X": 612.254,
+    "Y": 156.58,
     "Z": 0
    },
    "rotZ": 180,
@@ -4411,8 +5167,8 @@
   {
    "id": "bg.man.machines.03",
    "at": {
-    "X": 529.219,
-    "Y": 185.55,
+    "X": 628.45,
+    "Y": 165.55,
     "Z": 0
    },
    "rotZ": 360,
@@ -4432,6 +5188,94 @@
   },
   {
    "id": "bg.man.machines.04",
+   "at": {
+    "X": 648.969,
+    "Y": 156.58,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b3",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines"
+  },
+  {
+   "id": "bg.man.machines.05",
+   "at": {
+    "X": 654.096,
+    "Y": 157.45,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b3",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines"
+  },
+  {
+   "id": "bg.man.machines.06",
+   "at": {
+    "X": 509.373,
+    "Y": 185.55,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b3",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines"
+  },
+  {
+   "id": "bg.man.machines.07",
+   "at": {
+    "X": 529.142,
+    "Y": 174.85,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b3",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines"
+  },
+  {
+   "id": "bg.man.machines.08",
    "at": {
     "X": 542.048,
     "Y": 176.58,
@@ -4453,7 +5297,7 @@
    "group": "machines"
   },
   {
-   "id": "bg.man.machines.05",
+   "id": "bg.man.machines.09",
    "at": {
     "X": 548.238,
     "Y": 186.42,
@@ -4475,98 +5319,10 @@
    "group": "machines"
   },
   {
-   "id": "bg.man.machines.06",
-   "at": {
-    "X": 580.99,
-    "Y": 174.85,
-    "Z": 0
-   },
-   "rotZ": 180,
-   "body": "b3",
-   "clip": "work.generic.h35",
-   "state": "AB",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines"
-  },
-  {
-   "id": "bg.man.machines.07",
-   "at": {
-    "X": 592.408,
-    "Y": 176.58,
-    "Z": 0
-   },
-   "rotZ": 180,
-   "body": "b3",
-   "clip": "work.generic.h35",
-   "state": "AB",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines"
-  },
-  {
-   "id": "bg.man.machines.08",
-   "at": {
-    "X": 611.504,
-    "Y": 188.15,
-    "Z": 0
-   },
-   "rotZ": 360,
-   "body": "b3",
-   "clip": "work.generic.h35",
-   "state": "AB",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines"
-  },
-  {
-   "id": "bg.man.machines.09",
-   "at": {
-    "X": 621.433,
-    "Y": 176.58,
-    "Z": 0
-   },
-   "rotZ": 180,
-   "body": "b3",
-   "clip": "work.generic.h35",
-   "state": "AB",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines"
-  },
-  {
    "id": "bg.man.machines.10",
    "at": {
-    "X": 628.373,
-    "Y": 174.85,
+    "X": 552.715,
+    "Y": 176.58,
     "Z": 0
    },
    "rotZ": 180,
@@ -4587,11 +5343,11 @@
   {
    "id": "bg.man.machines.11",
    "at": {
-    "X": 639.779,
-    "Y": 186.42,
+    "X": 580.99,
+    "Y": 174.85,
     "Z": 0
    },
-   "rotZ": 360,
+   "rotZ": 180,
    "body": "b2",
    "clip": "work.generic.h35",
    "state": "AB",
@@ -4609,7 +5365,117 @@
   {
    "id": "bg.man.machines.12",
    "at": {
-    "X": 647.469,
+    "X": 589.431,
+    "Y": 176.58,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines"
+  },
+  {
+   "id": "bg.man.machines.13",
+   "at": {
+    "X": 597.937,
+    "Y": 185.55,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines"
+  },
+  {
+   "id": "bg.man.machines.14",
+   "at": {
+    "X": 611.504,
+    "Y": 188.15,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines"
+  },
+  {
+   "id": "bg.man.machines.15",
+   "at": {
+    "X": 621.433,
+    "Y": 176.58,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines"
+  },
+  {
+   "id": "bg.man.machines.16",
+   "at": {
+    "X": 628.373,
+    "Y": 174.85,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R118"
+   ],
+   "confidence": "low",
+   "group": "machines"
+  },
+  {
+   "id": "bg.man.machines.17",
+   "at": {
+    "X": 650.446,
     "Y": 186.42,
     "Z": 0
    },
@@ -4629,7 +5495,7 @@
    "group": "machines"
   },
   {
-   "id": "bg.man.machines.13",
+   "id": "bg.man.machines.18",
    "at": {
     "X": 486.55,
     "Y": 205.55,
@@ -4651,29 +5517,7 @@
    "group": "machines"
   },
   {
-   "id": "bg.man.machines.14",
-   "at": {
-    "X": 491.677,
-    "Y": 206.42,
-    "Z": 0
-   },
-   "rotZ": 360,
-   "body": "b1",
-   "clip": "work.generic.h35",
-   "state": "AB",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines"
-  },
-  {
-   "id": "bg.man.machines.15",
+   "id": "bg.man.machines.19",
    "at": {
     "X": 512.273,
     "Y": 208.15,
@@ -4695,58 +5539,14 @@
    "group": "machines"
   },
   {
-   "id": "bg.man.machines.16",
+   "id": "bg.man.machines.20",
    "at": {
-    "X": 521.452,
-    "Y": 194.85,
-    "Z": 0
-   },
-   "rotZ": 180,
-   "body": "b1",
-   "clip": "work.generic.h35",
-   "state": "AB",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines"
-  },
-  {
-   "id": "bg.man.machines.17",
-   "at": {
-    "X": 554.865,
-    "Y": 197.45,
-    "Z": 0
-   },
-   "rotZ": 180,
-   "body": "b1",
-   "clip": "work.generic.h35",
-   "state": "AB",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R001",
-    "R038",
-    "R040",
-    "R118"
-   ],
-   "confidence": "low",
-   "group": "machines"
-  },
-  {
-   "id": "bg.man.machines.18",
-   "at": {
-    "X": 561.894,
+    "X": 529.892,
     "Y": 196.58,
     "Z": 0
    },
    "rotZ": 180,
-   "body": "b1",
+   "body": "b2",
    "clip": "work.generic.h35",
    "state": "AB",
    "simulated": false,
@@ -4761,14 +5561,14 @@
    "group": "machines"
   },
   {
-   "id": "bg.man.machines.19",
+   "id": "bg.man.machines.21",
    "at": {
-    "X": 583.89,
-    "Y": 197.45,
+    "X": 585.781,
+    "Y": 205.55,
     "Z": 0
    },
-   "rotZ": 180,
-   "body": "b1",
+   "rotZ": 360,
+   "body": "b2",
    "clip": "work.generic.h35",
    "state": "AB",
    "simulated": false,
@@ -4783,9 +5583,9 @@
    "group": "machines"
   },
   {
-   "id": "bg.man.machines.20",
+   "id": "bg.man.machines.22",
    "at": {
-    "X": 594.558,
+    "X": 634.25,
     "Y": 197.45,
     "Z": 0
    },

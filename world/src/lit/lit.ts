@@ -349,7 +349,7 @@ export class Lighting {
   /** Slot-texture UV per material (debug output 6; light pass 7d colour diagnosis). */
   private readonly debugTexUV = new WeakMap<THREE.Material, N>();
   /** Diagnosis only (World.diag): flash strength multiplier and height above the lens (m, null = shop_se.json). */
-  readonly diagFlash: { scale: number; up: number | null } = { scale: 1, up: null };
+  readonly diagFlash: { scale: number; up: number | null; side?: number | null; cutoff?: number | null; soft?: number | null } = { scale: 1, up: null, side: null, cutoff: null, soft: null };
   private readonly glassMats: { m: THREE.MeshBasicNodeMaterial; view: THREE.MeshBasicNodeMaterial["colorNode"]; flat: THREE.MeshBasicNodeMaterial["colorNode"] }[] = [];
   /** Diagnosis only (World.diag glassView): the geometry-driven glass view on, or the open-sky constant per slope (frame-cost comparison). */
   setGlassView(on: boolean): void {
@@ -370,6 +370,13 @@ export class Lighting {
   readonly uProbeGain = uniform(1);
   readonly lampLights: THREE.PointLight[] = [];
   readonly flash: THREE.PointLight;
+  /**
+   * The flash with the pan's lower cutoff (light pass 9b): a spot of half-angle 90 degrees lights
+   * the half-space above a plane through the source; the plane's normal is tilted from vertical
+   * towards the camera's horizontal forward by cutoff_deg, so directions more than cutoff_deg
+   * below the horizontal (forward) are shaded. Used instead of `flash` when a cutoff is set.
+   */
+  readonly flashSpot: THREE.SpotLight;
   /** Near-field key light (lit.ts header); off on low. */
   readonly key: THREE.DirectionalLight;
   /** Key irradiance (E, relative units) and unit direction towards the light, set per frame. */
@@ -450,6 +457,9 @@ export class Lighting {
     this.flash = new THREE.PointLight(0xffffff, 0, 0, 2);
     this.flash.name = "light.flash";
     this.flash.visible = false;
+    this.flashSpot = new THREE.SpotLight(0xffffff, 0, 0, Math.PI / 2, 0, 2);
+    this.flashSpot.name = "light.flash.pan";
+    this.flashSpot.visible = false;
     this.key = new THREE.DirectionalLight(0xffffff, 0);
     this.key.name = "light.key";
     this.key.castShadow = true;
@@ -1224,9 +1234,17 @@ export class Lighting {
     if (this.debugBakedOnly) s = 0;
     else if (o.matched) s = FLASH.perCamera[o.matched] ?? FLASH.defaultStrength;
     else if (o.photo && this.photoFlash) s = o.view ? FLASH.perCamera[o.view] ?? FLASH.photoModeStrength : FLASH.photoModeStrength;
-    this.flash.visible = s > 0;
+    const pan = (o.matched ? FLASH.pan[o.matched] : o.view ? FLASH.pan[o.view] : undefined) ?? {};
+    // diag cutoff: null = shop_se.json, negative = no cutoff (plain point source)
+    const dc = this.diagFlash.cutoff ?? null;
+    const cutoff = dc === null ? pan.cutoff_deg ?? null : dc < 0 ? null : dc;
+    const L = cutoff === null ? this.flash : this.flashSpot;
+    const other = L === this.flash ? this.flashSpot : this.flash;
+    other.visible = false;
+    other.intensity = 0;
+    L.visible = s > 0;
     if (s <= 0) {
-      this.flash.intensity = 0;
+      L.intensity = 0;
       return 0;
     }
     camera.updateMatrixWorld();
@@ -1235,10 +1253,24 @@ export class Lighting {
     const lum = (c: number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     const eDay = (Math.PI * (lum(cube[0]) + lum(cube[1]) + lum(cube[4]) + lum(cube[5]))) / 4;
     const off = FLASH.offset_m;
-    const up = this.diagFlash.up ?? off[2];
-    this.flash.position.set(cp.x + off[0], cp.y + up, cp.z - off[1]);
-    this.flash.intensity = s * this.diagFlash.scale * eDay * FLASH.referenceDistance_m * FLASH.referenceDistance_m;
-    return this.flash.intensity;
+    const up = this.diagFlash.up ?? pan.up_m ?? off[2];
+    const side = this.diagFlash.side ?? pan.side_m ?? 0;
+    // camera axes: right (local +x) and horizontal forward (local -z projected on the floor plane)
+    const e = camera.matrixWorld.elements;
+    const right = new THREE.Vector3(e[0], 0, e[2]).normalize();
+    const fwd = new THREE.Vector3(-e[8], 0, -e[10]).normalize();
+    L.position.set(cp.x + off[0] + right.x * side, cp.y + up, cp.z - off[1] + right.z * side);
+    if (L === this.flashSpot) {
+      const a = THREE.MathUtils.degToRad(cutoff as number);
+      const soft = this.diagFlash.soft ?? pan.cutoffSoft_deg ?? 0;
+      const n = new THREE.Vector3(0, Math.cos(a), 0).addScaledVector(fwd, Math.sin(a));
+      this.flashSpot.target.position.copy(L.position).add(n);
+      this.flashSpot.target.updateMatrixWorld();
+      // three's penumbra: fraction of the cone angle over which the edge fades
+      this.flashSpot.penumbra = Math.min(1, Math.max(0, soft / 90));
+    }
+    L.intensity = s * this.diagFlash.scale * eDay * FLASH.referenceDistance_m * FLASH.referenceDistance_m;
+    return L.intensity;
   }
 
   /**
