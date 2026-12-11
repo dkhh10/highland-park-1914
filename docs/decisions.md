@@ -898,3 +898,36 @@ points 22 of 22, nothing changed in points, tolerance or references); typecheck 
 tests 485 of 485; check 1 = 82.4, check 3 = 99.7, check 7 = 100; leakage 0.
 The 7c zone table and flash fits were taken on the lossy atlas and are re-measured
 after the next bake. R003 flash is 0.72 by ruling (D031 item 2).
+
+## D033 (2026-12-11): rulings on environment pass 9; two of my D031 rulings withdrawn
+
+Merged `env-pass9`. My checks on `main`: typecheck 0; tests 485 of 485; check 1 =
+82.4, check 3 = 99.7, check 7 = 100; leakage 0; tour approval covers ten waypoints.
+
+1. **D031 item 3 was wrong in its premise.** `dress.screen01` does not hide R001's
+   pale sheet: with the screen removed 0.043 % of R001's pixels change. The sight
+   lines of R001's pale-sheet zone pass the screen plane at 4.6 to 6.0 ft, under
+   its 6.5 ft edge, and end on the State A tarpaulin, which prints 0.71 against
+   8.15 on the plate and is too small in frame (x 0.04 to 0.14 against 0 to 0.25,
+   lower edge y 0.13 against 0.21). Light and tarpaulin extent, not the screen.
+   The screen is now canvas (`env.shop.screen_canvas.20ft`): R108 roof 0.65 to
+   1.05 (plate 1.14), dark field 0.55 to 0.81 (plate 0.94). Measured before bake.
+2. **D031 item 4 withdrawn.** The top band of R110's plate is not an overhead
+   surface; it is men (15 to 20 heads) and dark mass beyond the end of our bench,
+   and a second parallel bench at upper left. A hung sheet reached the zone value
+   with an object the plate does not show; it was built, viewed by me and removed.
+   R004 and R110 are back to the renders before the pass (12 and 27 pixels differ,
+   run-to-run noise 1 and 28). Rule from this: no geometry is added to move a zone
+   value unless the plate shows that object.
+3. **R110 open items, by measurement**: vanishing point agrees within 5 px; the
+   near field is 1.3 to 1.4 times larger on the plate (camera 25 to 30 % closer or
+   lens near hfov 45; the plate does not separate them); the top band is missing
+   contents: the bench line beyond X 599 and a second bench row.
+4. **R001 roof is light, not geometry**: the plate's darkest tenth of the roof zone
+   reads 3.95 and a near dark pulley 2.5 against about 0.6 in the model; brightness
+   on near dark objects is veiling or print medium. To the lighting owner.
+5. **R003 camera stays**: gap over head size is at least 3.44 for any pose with
+   upright heads against the plate's 2.83; the pose gives 85 px with head centres
+   at 4.6 ft, men bent over the line. A posture item for the crowd.
+6. The bake is stale in effect (old screen as occluder); no test detects it. One
+   bake by the lighting owner follows.
