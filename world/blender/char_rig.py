@@ -1108,7 +1108,11 @@ class Body:
             # the peak's underside down onto the face, 2-4 cm below the eyes (b1/b3 cap_flat_low,
             # cap_flat_back), and its rim walled the face: the dark sheet over the lower face
             inner_b.append(geo.vert(pi_ + dn, w, R["cap"], piece))
-            outer_b.append(geo.vert(po + dn, w, R["cap"], piece))
+            # crowd pass 11 (coordinator on the pass-10 close views: on a bowed head seen level the
+            # peak reads as a thick black slab at brow level): the peak thins to its edge, as a
+            # stitched cloth peak over a thin board does; the outer rim keeps PEAK_EDGE of the root
+            # thickness and the underside rises to meet it
+            outer_b.append(geo.vert(po + dn * PEAK_EDGE, w, R["cap"], piece))
         for k in range(nseg):
             geo.quad(inner[k], outer[k], outer[k + 1], inner[k + 1])
             geo.quad(inner_b[k], inner_b[k + 1], outer_b[k + 1], outer_b[k])
@@ -1206,6 +1210,8 @@ MOUSTACHE = {"b1": (0.020, 0.0032, 0.004), "b2": (0.014, 0.0022, 0.002), "b3": (
 # the face "sheets" of the pass-9 close-ups, found by elimination renders, build/elim)
 # crowd pass 10: 0.028-0.034 H -> 0.025-0.028 H, 4.4-4.9 cm at H 1.75 out from the band (estimate; the
 # coordinator's reading of 1910s flat caps, "about 4 to 5 cm long")
+# share of the peak's root thickness (0.0015 H, about 2.6 mm) kept at its outer edge (crowd pass 11, estimate)
+PEAK_EDGE = 0.30
 CAP_VAR = {"b1": (1.00, 0.010, 0.002, 0.026), "b2": (0.94, 0.006, -0.003, 0.025), "b3": (1.08, 0.013, 0.004, 0.028),
            "b4": (1.05, 0.012, -0.002, 0.027), "b5": (0.98, 0.009, 0.003, 0.025)}
 

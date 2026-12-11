@@ -100,6 +100,69 @@ def _dense(J, W, n):
 # 6 cm off the thigh)
 SHARE_ALPHA = {"jacket": 1.0}
 SHARE_REACH = {"jacket": 0.065}
+# crowd pass 11: at every height (not only below the hip line), (blend at contact, reach m, fall-off
+# 0 = the full blend over the whole reach, 1 = linear to 0 at the reach). Estimates, set with the
+# penetration check (waistcoat over the shirts was the largest share left after pass 10, 31.9k).
+# Measured (check_workers --measure, all five bodies, 1339 posed frames): waistcoat 1.0/0.06/0 took
+# waistcoat/shirt_long + waistcoat/shirt_rolled from 31.8k to 4.6k vertex-frames (total 128.5k ->
+# 105.2k with the waist share below), and moved 4.1k onto apron_half/waistcoat (9.0k -> 13.1k).
+# Tried and dropped (with the garment changes of this pass, total 136.9k): the waist apron taking
+# the waistcoat's/jacket's weights above the hip line (apron_half/* 23.3k -> 25.6k), the jacket at
+# every height (jacket/trousers 12.4k -> 11.0k, with the rest unclear), and leaving the waistcoat's
+# arm-weighted armhole vertices out of the share (waistcoat/shirt 4.6k -> 36.0k: keep them in).
+SHARE_ALL = {"waistcoat": (1.0, 0.06, 0.0)}
+SLEEVED = ("jacket", "overalls")
+_X = __import__("os").environ.get("HP_SHARE_EXP")
+if _X:
+    SHARE_ALL = {}
+    for _it in _X.split(";"):
+        _g, _a, _r, _f = _it.split(",")
+        SHARE_ALL[_g] = (float(_a), float(_r), float(_f))
+
+
+# Crowd pass 11 (coordinator, pass-10 close views: "trousers show through the shirt at the waist on
+# some men", jagged dark patches across the back of a white shirt): the shirt blouses over the
+# waistband, but its weights follow the spine while the waistband follows the hips and thighs, so in
+# a bend the two cross. The shirt's lower part takes the trousers' weights (nearest point on the
+# trousers, arm bones left out): fully from the tuck up to WAIST_SHARE[0] m above the trouser top,
+# fading to its own weights WAIST_SHARE[1] m higher. Estimates, set with diag_waist.py.
+# diag_waist.py (trouser vertices out through the shirt, 2 mm, per posed frame, five bodies, both
+# shirts): 3.0 -> 1.4. Tried and dropped: also holding the shirt over the waistband in the working
+# poses in the clearance pass (4.3: it pushed more of the shirt over the band at rest).
+WAIST_SHARE = (0.02, 0.06)
+_W = __import__("os").environ.get("HP_WAIST_EXP")
+if _W:
+    WAIST_SHARE = tuple(float(x) for x in _W.split(",")) if _W != "off" else None
+
+
+def _waist_share(V, P_, F, skin_v, a_arm, arm_all, D, Dn, log):
+    import char_garments as cg
+    tv = P_ == cr.PC["trousers"]
+    top = float(V[tv, 2].max())
+    tf = F[(P_[F] == cr.PC["trousers"]).all(axis=1)]
+    t = _bvh(V, tf)
+    full, fade = WAIST_SHARE
+    for g in ("shirt_long", "shirt_rolled"):
+        idx = np.where((P_ == cr.PC[g]) & ~skin_v & (a_arm < 0.3) & (V[:, 2] < top + full + fade))[0]
+        n = 0
+        for i in idx:
+            al = 1.0 - min(1.0, max(0.0, (V[i, 2] - top - full) / fade))
+            if al <= 0:
+                continue
+            q, _, fi, _ = t.find_nearest(Vector(V[i]), 0.08)
+            if q is None:
+                continue
+            a, b, c = tf[fi]
+            w = cg._bary(np.array(q), V[a], V[b], V[c])
+            wi = w[0] * D[a] + w[1] * D[b] + w[2] * D[c]
+            wi = wi.copy()
+            wi[arm_all] = 0.0
+            if wi.sum() < 1e-6:
+                continue
+            wi /= wi.sum()
+            Dn[i] = (1 - al) * D[i] + al * wi
+            n += 1
+        log("waist share %s: %d of %d shirt vertices near the waistband take the trousers' weights" % (g, n, len(idx)))
 
 
 def share_weights(arr, alpha=0.65, reach=0.035, log=print):
@@ -118,6 +181,10 @@ def share_weights(arr, alpha=0.65, reach=0.035, log=print):
     arm_all = [i for i, n in enumerate(cr.BONE_ORDER)
                if any(n.startswith(k) for k in ("upperarm_", "forearm_", "hand_", "thumb", "finger"))]
     Dn = D.copy()
+    if WAIST_SHARE and (P_ == cr.PC["trousers"]).any():
+        _waist_share(V, P_, F, skin_v, a_arm, arm_all, D, Dn, log)
+        # the garments over the shirts follow the shirts' new weights
+        D = Dn.copy()
     # not the aprons: an apron hangs free of the legs; with the thigh weights of the trousers its
     # hem stretched between the legs into a sheet up to the chest when he turned to the magnet
     # board (place.small_part.magnet, R001 foreground man, pass 7 dev sheet)
@@ -136,6 +203,11 @@ def share_weights(arr, alpha=0.65, reach=0.035, log=print):
         for i in idx:
             low = V[i, 2] < cr_hip_z
             rch = SHARE_REACH.get(g, reach) if low else reach
+            if g in SHARE_ALL:
+                if g in SLEEVED and a_arm[i] > 0.5:
+                    # a sleeve never takes the torso garment's weights (it would leave the arm)
+                    continue
+                rch = SHARE_ALL[g][1]
             q, _, fi, d = t.find_nearest(Vector(V[i]), rch)
             if q is None:
                 continue
@@ -153,6 +225,9 @@ def share_weights(arr, alpha=0.65, reach=0.035, log=print):
             # weights (jacket/trousers was the third penetration share, 23.5k, thigh 17.6k)
             a_g = SHARE_ALPHA.get(g, alpha) if low else alpha
             al = a_g * (1.0 - d / rch)
+            if g in SHARE_ALL:
+                a_g, _, fo = SHARE_ALL[g]
+                al = a_g * (1.0 - fo * d / rch)
             Dn[i] = (1 - al) * D[i] + al * wi
             n += 1
         log("share weights %s: %d of %d vertices blended towards the garment beneath" % (g, n, len(idx)))
@@ -312,6 +387,8 @@ def resolve_cached(arr, sk, lod, log=print):
         h.update(open(os.path.join(here, f), "rb").read())
     for k in ("V", "F", "J", "W", "PIECE", "REG"):
         h.update(np.ascontiguousarray(arr[k]).tobytes())
+    h.update(repr(sorted(SHARE_ALL.items())).encode())
+    h.update(repr(WAIST_SHARE).encode())
     import build_paths
     d = os.path.join(os.path.dirname(os.path.dirname(here)), build_paths.CHAR_BUILD, "resolve")
     os.makedirs(d, exist_ok=True)

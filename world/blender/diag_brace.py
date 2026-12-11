@@ -35,6 +35,7 @@ for bid in BODIES:
             continue
         ts, poses, _, lean = cb.sample(sk, sol, c, 15)
         cover, gaps = 0, []
+        by_hand = {"hand_L": 0, "hand_R": 0}
         for P in poses:
             S = cr.skin_matrices(sk, P)
             Sh = Matrix(np.array(S[cr.BONE_ORDER.index("head")]).tolist())
@@ -50,7 +51,9 @@ for bid in BODIES:
                 best = min(best, dist)
                 if d.y < 0.02 and abs(d.x) < 0.09 and abs(d.z) < 0.09:
                     hit = True
+                    by_hand[hb] += 1
             cover += hit
             gaps.append(best)
-        print("%s %-34s frames %3d: a hand in front of the face in %3d (%.0f%%); nearest hand to face min %.1f cm, median %.1f cm; face z %.2f m" % (
-            bid, c.name, len(poses), cover, 100.0 * cover / len(poses), 100 * min(gaps), 100 * float(np.median(gaps)), face.z))
+        print("%s %-34s frames %3d: a hand in front of the face in %3d (%.0f%%); nearest hand to face min %.1f cm, median %.1f cm; face z %.2f m (L %d, R %d)" % (
+            bid, c.name, len(poses), cover, 100.0 * cover / len(poses), 100 * min(gaps), 100 * float(np.median(gaps)), face.z,
+            by_hand["hand_L"], by_hand["hand_R"]))

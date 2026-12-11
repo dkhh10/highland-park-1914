@@ -80,13 +80,25 @@ BRACE_SIDE = {"prop.tool.brace": 6.0, "prop.tool.geared_driver": -18.0}
 # bolt frames, diag_brace): at the 35 in line he stands with both feet this far to his right of the
 # work stance (m, + = his left), so the tool axis and the left hand on the knob are off to his left
 # instead of in front of his face (estimate; set with diag_brace and the hand-to-target check)
-BRACE_STEP = {"prop.tool.brace": -0.10, "prop.tool.geared_driver": 0.0}
+# crowd pass 11: -0.10 -> -0.12 with BRACE_TWIST 24 and BRACE_LOOK (below)
+BRACE_STEP = {"prop.tool.brace": -0.12, "prop.tool.geared_driver": 0.0}
 # with the step, the trunk twist (deg) is eased by this much so the right shoulder comes forward to
 # the crank (estimate). Measured (hand-to-target, worst crank): step -0.10 twist 0: 5.7 cm; -0.07/0:
 # 3.9 cm; -0.10/10: 2.9 cm; -0.13/16: 3.1 cm; -0.10/20: 0.0 cm (kept). Hand in front of the face
 # (diag_brace, brace bolt/screw h35) b1 99/54 -> 25/33 %, b2 77/55 -> 4/25, b3 0/0 -> 0/0,
 # b4 91/55 -> 30/40, b5 44/4 -> 8/25 (with -0.10 and no twist change: b1 0/10 but the crank missed)
-BRACE_TWIST = 20.0
+BRACE_TWIST = 24.0
+# crowd pass 11 (coordinator: the brace man's hand before his face in 25-40 % of frames on three
+# bodies; the background men "with a hand at the face" run the same clip, fasten.brace.screw.h35:
+# diag_brace over every background clip, b1 33 %, b2 25 %, b5 25 %, all the LEFT hand on the knob;
+# work.generic, wrench, small_part 0 %). Where he looks at the 35 in line, offset (m, character x:
+# + = his left; z: + = up) from the point past the bit: down along the line to his right of the tool
+# instead of along it, so his face turns away from the knob hand. Scanned (scratch scan, diag_brace
+# test and hand-to-target, worst brace contact), step/side/twist/look x,z: -0.10/6/20/0,0 (pass 10)
+# 24-39 % on b1 b2 b4 b5, grip 0.0 cm; side 14: 0 % but b5 crank hand 29 %, grip 2.9 cm (fails);
+# -0.14/8/26: b5 crank 28 %; look -0.45,0 alone: b3 screw 18 %; -0.12/6/22/-0.50,0.25: 0 %, 0.33 cm;
+# -0.12/6/24/-0.60,0.25: 0 % on every body and clip, grip 0.0 cm (kept). Estimates.
+BRACE_LOOK = {"prop.tool.brace": (-0.60, 0.25)}
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
 # top of the parts in the troughs and on the boards above the prop origin (lod0 'fill' child and
@@ -816,7 +828,8 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             # at the bit bowed his face (1.41-1.50 m) down behind his hands; a hand was in front of the
             # face in 96-100 % of the geared-driver frames and up to 100 % of the brace frames (b1, b3,
             # b5; diag_brace). He now looks at the work from above, past the bit, head up.
-            look = F + V(0, -0.35, 0.05) if hk == "h35" else F
+            lx, lz = BRACE_LOOK.get(tool, (0.0, 0.0)) if hk == "h35" else (0.0, 0.0)
+            look = F + V(lx, -0.35, 0.05 + lz) if hk == "h35" else F
             side = BRACE_SIDE[tool] if hk == "h35" else 0.0
             return dict(hands=hands, feet=stance, look=tup(look), prop=M, contacts=contacts, side=side,
                         # the pelvis goes with the feet (the solver places it from 'pelvis', not the feet)
