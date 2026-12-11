@@ -248,3 +248,46 @@ Next after "continue": resume lighting and crowd; merge lighting with machinery 
 one bake, snapshot; performance on a quiet machine (D027 item 5); narrow the R004
 panel; place the test stand; State A stagger; QA round 07; then ask Dennis for a
 phone run.
+
+## State on 2026-12-11, afternoon (after "continue")
+
+Merged into `main` since the pause note, each after my own typecheck, tests and
+scratch score:
+- lighting pass 7 with machinery pass 5 (snapshot 21, D028);
+- lighting pass 7b (flash re-fit with a clipping term);
+- environment pass 8 with machinery 5b (snapshot 22, D029);
+- crowd pass 10, rebuilt workers shipped (snapshot 23, D030);
+- lighting pass 7c with the frontend tarpaulin work: one sheet in State A, two in
+  State B, full re-bake, references and fixed points renewed (snapshot 24, D031).
+
+Scores on `main` at `7f6e03b`, measured by me: typecheck 0; tests 485 of 485;
+check 1 = 82.4 PASS; check 3 = 99.7 PASS (1 failure line); check 7 = 100 PASS;
+leakage 0; tour approval covers all ten waypoints. Checks 4, 5 and 6 not run in the
+scratch score (no round 07 yet). `check:ui` 13 of 13 with the warm-start
+assertions as reported by the frontend agent, not rerun by me.
+
+Failing, not hidden:
+- `check:photo` FAIL: curve 20 of 20; fixed points 20 of 22 (R003 `tarp_near`
+  1.331, R108 `whitewash` 0.811, tolerance 0.2). Colour-side disagreement between
+  runtime and Blender; cause not yet found (D031 item 1).
+- Garment penetration 96.0 per frame against a budget of 32 (D030).
+- Lighting self-score 2 of 5. Zone table after 7c: R112 about 2 times the plate in
+  all zones; R001 roof 2.26 against 5.6; R110 roof 1.54 against 0.52; R003 dark.
+- Performance not settled: all figures so far were taken on a loaded machine.
+
+Running now (2026-12-11): environment pass 9 (`env-pass9`: R001/R108 screen, R110
+overhead, R001 roof, R003 camera); crowd pass 11 (`crowd-pass11`: penetration,
+waist, brace man, hand at face, peak edge); lighting pass 7d part 1 (`light-pass7d`:
+cause of the colour disagreement, R003 flash back to 0.72, no bake).
+
+Next: merge environment pass 9; one bake by the lighting owner, with the pistons
+moved to `mat.cast_iron_machined_small`; renew references; snapshot. Then the
+performance run on a quiet machine (D027 item 5), QA round 07 with the critic's
+review of D023 and of the warm phase, then ask Dennis for a phone run.
+
+Agent runs since the pause note (model, rough tokens): lighting 7 to 7c (Opus 5.5,
+about 450k for 7c alone); machinery 5 and 5b (Opus 5.5); environment 8 (Opus 5.5);
+crowd 10 (Opus 5.5); frontend tarpaulins (Opus 5.5). Figures for the others are in
+their hand-backs and not all recorded here.
+
+`main` is ahead of GitHub (`b41c745`); pushed only on Dennis's word.
