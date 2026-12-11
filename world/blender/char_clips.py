@@ -98,7 +98,13 @@ BRACE_TWIST = 24.0
 # 24-39 % on b1 b2 b4 b5, grip 0.0 cm; side 14: 0 % but b5 crank hand 29 %, grip 2.9 cm (fails);
 # -0.14/8/26: b5 crank 28 %; look -0.45,0 alone: b3 screw 18 %; -0.12/6/22/-0.50,0.25: 0 %, 0.33 cm;
 # -0.12/6/24/-0.60,0.25: 0 % on every body and clip, grip 0.0 cm (kept). Estimates.
-BRACE_LOOK = {"prop.tool.brace": (-0.60, 0.25)}
+# The geared driver at the 35 in line (fasten.geared_driver.screw.h35, the magneto men "with a hand
+# at the face" in R003) had the left hand before the face in 35-39 % of frames on b1 b2 b4 b5 with
+# side -18 and no look offset. Scanned side/look: -21: 7-32 %; -22: 2-31 %; -24: 0 %; -26: b5 6 %;
+# look -0.6,0.25: up to 91 %; look 0,0.3: 37 %; -20 + look 0.3,0.15: 0 %; -22 + look 0.3,0.15: 0 %
+# on every body and clip, grip 0.0 cm (kept, BRACE_SIDE below). Estimates.
+BRACE_LOOK = {"prop.tool.brace": (-0.60, 0.25), "prop.tool.geared_driver": (0.30, 0.15)}
+BRACE_SIDE["prop.tool.geared_driver"] = -22.0
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
 # top of the parts in the troughs and on the boards above the prop origin (lod0 'fill' child and

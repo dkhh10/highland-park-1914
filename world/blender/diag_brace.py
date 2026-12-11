@@ -26,11 +26,30 @@ def opt(name, default):
 
 BODIES = opt("--bodies", "b1,b3,b5").split(",")
 MATCH = opt("--match", "brace").split(",")
+# crowd pass 11: --variants v0,v1,v2 also tests the named posture variants (<clip>.<v>, which
+# build_workers.py bakes for every body and the runtime picks per worker); default: the body's own
+VARIANTS = [v for v in opt("--variants", "").split(",") if v]
+# half size (m) of the box before the face that counts as covering it (--box; 0.09 as in pass 9)
+BOX = float(opt("--box", "0.09"))
 ctx = cc.build_context()
+
+
+def clips_of(sk):
+    if not VARIANTS:
+        yield from cc.make_clips(sk, ctx)
+        return
+    for v in VARIANTS:
+        sk.variant = v
+        for c in cc.make_clips(sk, ctx):
+            c.name = "%s.%s" % (c.name, v)
+            yield c
+    sk.variant = None
+
+
 for bid in BODIES:
     sk = cr.Skeleton(cr.BODY_TYPES[bid])
     sol = cr.Solver(sk)
-    for c in cc.make_clips(sk, ctx):
+    for c in clips_of(sk):
         if not any(m in c.name for m in MATCH):
             continue
         ts, poses, _, lean = cb.sample(sk, sol, c, 15)
@@ -49,7 +68,7 @@ for bid in BODIES:
                 d = hp - face
                 dist = d.length
                 best = min(best, dist)
-                if d.y < 0.02 and abs(d.x) < 0.09 and abs(d.z) < 0.09:
+                if d.y < 0.02 and abs(d.x) < BOX and abs(d.z) < BOX:
                     hit = True
                     by_hand[hb] += 1
             cover += hit

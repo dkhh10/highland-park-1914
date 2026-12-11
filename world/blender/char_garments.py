@@ -372,7 +372,13 @@ def ease(gid, V, W, L):
     neckness = smoothstep(L["neck"][2] - 0.10 * s, L["neck"][2], z)
     if gid in ("shirt_long", "shirt_rolled"):
         torso = 0.020 + 0.016 * smoothstep(0.80 * H, waist + 0.04 * s, z)       # fuller to the waist
-        torso = torso - 0.028 * smoothstep(waist + 0.012 * s, waist - 0.030 * s, z)   # tucked in the trousers
+        # tucked in the trousers. Crowd pass 11 (coordinator: trousers show through the shirt at the
+        # waist, a jagged dark band across the back, R001 and close views): the tuck ran from the
+        # trouser top (waist + 0.012) down to waist - 0.030 while the trousers keep about 0.016 of
+        # ease, so the two surfaces crossed at a grazing angle some 2-3 cm below the waistband and
+        # the crossing followed the triangles. Now the shirt goes in over 2 cm ending just above the
+        # trouser top, so it passes inside the waistband at its edge, at a steep angle.
+        torso = torso - 0.030 * smoothstep(waist + 0.032 * s, waist + 0.010 * s, z)
         sleeve = 0.024 if gid == "shirt_long" else 0.020
         e = (1 - a_arm) * torso + a_arm * sleeve
         return (e * (1 - 0.65 * neckness)) * s

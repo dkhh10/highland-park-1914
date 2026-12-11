@@ -1163,6 +1163,12 @@ def _ao_at(V, N, F, vids, rays, dist=0.22):
     return out
 
 
+# crowd pass 11: triangles added to a garment's LOD budget (char_garments.BUDGET; kept here so the
+# drape cache, keyed by char_garments.py, stays valid). The waistcoat's back at lod0 had a 0.307 m rest
+# edge on b3 after the clearance pass of the waistcoat's new weights (mesh check limit 0.30).
+LOD_EXTRA = {("waistcoat", 0): 60}
+
+
 def body_arrays(sk, lod):
     key = (sk.bt["id"], lod)
     if key in _LOD:
@@ -1189,7 +1195,7 @@ def body_arrays(sk, lod):
         if gid == "braces":
             g = gl.braces(G, b, L, lod)
         else:
-            g = gl.garment_lod(gid, G[gid], lod, L, cg.BUDGET[gid][lod])
+            g = gl.garment_lod(gid, G[gid], lod, L, cg.BUDGET[gid][lod] + LOD_EXTRA.get((gid, lod), 0))
             g.pop("surface_tris", None)
             if gid.startswith("apron"):
                 g = gl.merge([g, gl.apron_straps(gid, G, G[gid], b, L, lod)])
