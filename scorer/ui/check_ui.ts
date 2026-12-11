@@ -15,6 +15,10 @@
 // The default open itself is tested once, first: a page opened without t0 must stand at or past
 // the warm-up length (computed here in Node from the scenario, not read from the page) with
 // units in progress on the line (check "default open is warm" in C1a).
+// D024 item 1: the five warm-start behaviours (state switch reruns the warm-up, reset and "Start of
+// shift" targets, scrub minimum, what-if changes filtered by the origin, KPI long column from the
+// origin) are asserted on a second default open, before the cold-start runs (warmStartPhase), and
+// reported as checks "warm start: ..." of C2, C5 and C6. The cold-start runs are unchanged.
 
 // Browser globals inside page.evaluate callbacks (this file is type-checked without the DOM library).
 declare const window: any;
@@ -230,6 +234,161 @@ let maxFrameBeforeReload = 0;
 let warmOpen: { simMs: number; expectedWarmMs: number; startMode: unknown; unitsDrawn: number; unitsInProcess: number | null } | null = null;
 let warmOpenError: string | null = null;
 
+// D024 item 1: the five warm-start behaviours of ui_state.md §4, §4a and §5 (v0.3), asserted on the
+// default (warm) open in a phase of their own, before the cold-start runs and on a page that is
+// reloaded cold afterwards, so every cold-start capability runs exactly as before. Expected values
+// (warm-up length per state, units completed since the origin) are computed here in Node from the
+// scenarios with the scorer's protocol constant, never read from the page. Each result is added to
+// the capability it belongs to (C2 state switch; C5 reset, scrub and what-if replay; C6 KPI panel),
+// so a failing warm-start assertion fails that capability.
+type WarmCap = "C2" | "C5" | "C6";
+const WARM_NAMES = {
+  switch: "warm start: a state switch reruns the warm-up (clock at one shift, units on the line, in the new state)",
+  reset: "warm start: reset returns to the warm start point (end of the warm-up, same state as the open)",
+  empty: "warm start: \"Start of shift (empty line)\" returns to t = 0 (origin 0)",
+  scrub: "warm start: the scrub minimum is the warm start point (scrubbing does not go before it)",
+  whatIf: "warm start: what-if changes made before the new origin are dropped with a notice, later ones kept",
+  kpi: "warm start: the KPI long column starts at the end of the warm-up (\"measuring…\" at open, then a window from the origin)",
+} as const;
+const WARM_CAP: Record<keyof typeof WARM_NAMES, WarmCap> = { switch: "C2", reset: "C5", empty: "C5", scrub: "C5", whatIf: "C5", kpi: "C6" };
+const warmChecks: Record<WarmCap, { name: string; pass: boolean; detail: string }[]> = { C2: [], C5: [], C6: [] };
+let warmPhaseHealth: unknown = null;
+const warmCheck = (k: keyof typeof WARM_NAMES, pass: boolean, detail: string) => warmChecks[WARM_CAP[k]].push({ name: WARM_NAMES[k], pass, detail });
+const warmDone = (k: keyof typeof WARM_NAMES) => warmChecks[WARM_CAP[k]].some((x) => x.name === WARM_NAMES[k]);
+/** Runs one warm-start step; an exception fails the step's checks that are not recorded yet, with the reason. */
+async function warmStep(keys: (keyof typeof WARM_NAMES)[], f: () => Promise<void>): Promise<void> {
+  try {
+    await f();
+  } catch (e) {
+    const why = String((e as Error).message ?? e).split("\n")[0];
+    for (const k of keys) if (!warmDone(k)) warmCheck(k, false, `not measured: ${why}`);
+  }
+}
+/** Adds the warm-start checks of one capability (C2, C5, C6) to its result. */
+function addWarmChecks(c: CapResult, id: WarmCap): void {
+  for (const x of warmChecks[id]) check(c, x.name, x.pass, x.detail);
+}
+
+async function warmStartPhase(): Promise<void> {
+  const ALL = Object.keys(WARM_NAMES) as (keyof typeof WARM_NAMES)[];
+  await warmStep(ALL, async () => {
+    const mB = loadModel("magneto_B", resolve(REPO, "sim", "scenarios"), resolve(REPO, "sim", "params"));
+    const mA = loadModel("magneto_A", resolve(REPO, "sim", "scenarios"), resolve(REPO, "sim", "params"));
+    if (!mB.ok) throw new Error(`magneto_B does not load: ${mB.errors.slice(0, 2).join("; ")}`);
+    if (!mA.ok) throw new Error(`magneto_A does not load: ${mA.errors.slice(0, 2).join("; ")}`);
+    const warmB = warmupMs(createSimFromModel(mB.model, { seed: 1 }).shiftMs);
+    const warmA = warmupMs(createSimFromModel(mA.model, { seed: 1 }).shiftMs);
+    await page.goto(`${served.url}?state=B&slice=magneto&seed=1`);
+    await idle(page);
+    const st = () => hp(page, (h) => { const s = h.getState(); return { simMs: h.simNow(), start: s.time.start, scrub: s.time.scrub, scenario: s.scenario, commands: s.whatIf.commands.map((x: any) => x.type) as string[] }; });
+    const notices = () => page.$$eval('[data-testid="notices"] [data-testid^="notice-"]', (els) => els.map((e) => e.textContent ?? ""));
+
+    // At the open, paused at the origin: KPI long column, scrub range, state hash of the warm start point.
+    const open = await st();
+    const h0 = await hp(page, (h) => h.stateHash());
+    const head0 = await page.$eval('[data-testid="kpi-total-head"]', (e) => ({ measuring: e.getAttribute("data-measuring"), text: e.textContent ?? "" }));
+    const row0 = await page.$eval('[data-testid="kpi-panel"] [data-testid="kpi-throughput-hour"]', (e) => ({ total: e.getAttribute("data-total"), cells: Array.from(e.querySelectorAll("td")).map((td: any) => td.textContent ?? "") }));
+    const report0 = await hp(page, (h) => { const r = h.getState().kpi.report; return r ? r.windowMs : null; });
+    const scrubAttr0 = Number(await page.getAttribute('[data-testid="time-scrub"]', "min"));
+
+    // (5) KPI windows start at the end of the warm-up.
+    await warmStep(["kpi"], async () => {
+      await runTo(page, warmB + 3 * 60000);
+      const a = (await hp(page, (h) => { const s = h.getState(); const r = s.kpi.report; return { simMs: h.simNow(), originMs: s.time.start.originMs, win: r ? r.windowMs : null, units: r ? r.throughput.units : null }; })) as { simMs: number; originMs: number; win: [number, number] | null; units: number | null };
+      const head1 = await page.$eval('[data-testid="kpi-total-head"]', (e) => e.getAttribute("data-measuring"));
+      const hs = createSimFromModel(mB.model, { seed: 1 });
+      hs.step(a.simMs);
+      const unitsFromOrigin = hs.kpis({ fromMs: warmB, toMs: a.simMs }).throughput.units;
+      const unitsFrom0 = hs.kpis({ fromMs: 0, toMs: a.simMs }).throughput.units;
+      const totalCell = row0.cells[row0.cells.length - 1] ?? "";
+      const atOpen = open.start.mode === "warm" && open.start.originMs === warmB && open.simMs === warmB && Number(head0.measuring) > 0 && /measuring/.test(totalCell) && (report0 === null || report0[0] >= warmB);
+      const later = !!a.win && a.win[0] === warmB && a.units === unitsFromOrigin && head1 === "";
+      warmCheck("kpi", atOpen && later,
+        `at open: t = ${open.simMs}, start ${open.start.mode} origin ${open.start.originMs} (warm-up ${warmB} ms from the scenario), kpi-total-head data-measuring "${head0.measuring}", long-column cell "${totalCell.trim().slice(0, 40)}", data-total "${row0.total}", report window ${report0 ? report0.join("-") : "none"}; ` +
+        `at t = ${a.simMs}: report window ${a.win ? a.win.join("-") : "none"}, units ${a.units} (headless seed 1: ${unitsFromOrigin} since the origin, ${unitsFrom0} since t = 0), data-measuring "${head1}"`);
+    });
+
+    // (3) Scrub minimum = warm start point; a scrub request before it stays at or after it.
+    await warmStep(["scrub"], async () => {
+      const a = await st();
+      const attr = Number(await page.getAttribute('[data-testid="time-scrub"]', "min"));
+      await scrub(page, warmB - 10 * 60000);
+      const b = await st();
+      const hb = await hp(page, (h) => h.stateHash());
+      warmCheck("scrub", open.scrub.minMs === warmB && scrubAttr0 === warmB && a.scrub.minMs === warmB && attr === warmB && b.simMs >= warmB,
+        `at open: scrub.minMs ${open.scrub.minMs}, slider min ${scrubAttr0}; at t = ${a.simMs}: scrub.minMs ${a.scrub.minMs}, slider min ${attr}; scrub to ${warmB - 10 * 60000} ms gave t = ${b.simMs} (warm start ${warmB} ms; state ${hb === h0 ? "equals" : "differs from"} the open)`);
+    });
+
+    // (2a) Reset returns to the warm start point.
+    await warmStep(["reset"], async () => {
+      await runTo(page, warmB + 5 * 60000);
+      const t1 = await hp(page, (h) => h.simNow());
+      await page.click('[data-testid="time-reset"]');
+      await idle(page);
+      const a = await st();
+      const ha = await hp(page, (h) => h.stateHash());
+      warmCheck("reset", a.simMs === warmB && a.start.mode === "warm" && a.start.originMs === warmB && ha === h0,
+        `reset from t = ${t1}: t = ${a.simMs}, start ${a.start.mode} origin ${a.start.originMs} (warm start ${warmB} ms); state hash ${ha} / open ${h0}`);
+    });
+
+    // (1) A state switch reruns the warm-up in the new state.
+    await warmStep(["switch"], async () => {
+      await pause(page);
+      await page.click('[data-testid="state-switch"]');
+      await idle(page);
+      const a = await st();
+      const sc = (await hp(page, (h) => { const s = h.scene(); return { units: s.units, workers: s.workers, chainDogs: s.chainDogs }; })) as { units: number; workers: number; chainDogs: number };
+      const win = (await hp(page, (h) => { const w = h.kpis().window; return w ? { inProcess: w.conservation.unitsInProcess, to: w.windowMs[1], workers: w.workersAssigned } : null; })) as { inProcess: number; to: number; workers: number } | null;
+      await page.click('[data-testid="state-switch"]');
+      await idle(page);
+      const back = await st();
+      warmCheck("switch",
+        a.scenario.state === "A" && a.scenario.scenarioId === "magneto_A" && a.start.mode === "warm" && a.start.originMs === warmA && a.simMs === warmA &&
+          sc.units > 0 && sc.chainDogs === 0 && sc.workers >= 29 && (win === null || (win.inProcess === sc.units && win.to === warmA)),
+        `after the switch: ${a.scenario.state} ${a.scenario.scenarioId}, t = ${a.simMs}, start ${a.start.mode} origin ${a.start.originMs} (State A warm-up ${warmA} ms from the scenario); ` +
+        `units drawn ${sc.units}, sim window ${win ? `in process ${win.inProcess} at t = ${win.to}, ${win.workers} men` : "none"}, chain dogs ${sc.chainDogs}, workers drawn ${sc.workers}; back to ${back.scenario.scenarioId} at t = ${back.simMs}`);
+    });
+
+    // (2b) "Start of shift (empty line)" returns to t = 0; (4) what-if changes filtered by the origin.
+    await warmStep(["empty", "whatIf"], async () => {
+      await page.click('[data-testid="time-reset-empty"]');
+      await idle(page);
+      const c0 = await st();
+      const units0 = (await hp(page, (h) => h.scene().units)) as number;
+      warmCheck("empty", c0.simMs === 0 && c0.start.mode === "cold" && c0.start.originMs === 0 && units0 === 0,
+        `t = ${c0.simMs}, start ${c0.start.mode} origin ${c0.start.originMs}, units drawn ${units0}`);
+      // A change made at 1 min (before the warm origin) is dropped, with a notice, when the warm start is chosen again.
+      await stepMinutes(page, 1);
+      await setCtl(page, "whatif-optime", "magneto.B.st03", 2.5);
+      await idle(page);
+      const x1 = await st();
+      const before = await notices();
+      await page.click('[data-testid="time-reset-empty"]');
+      await idle(page);
+      const w1 = await st();
+      const fresh = (await notices()).filter((t) => !before.includes(t));
+      // A change made after the warm origin is kept through both changes of the start.
+      await stepMinutes(page, 1);
+      await setCtl(page, "whatif-workers", "magneto.B.s05", 2);
+      await idle(page);
+      const y1 = await st();
+      await page.click('[data-testid="time-reset-empty"]');
+      await idle(page);
+      const c1 = await st();
+      await page.click('[data-testid="time-reset-empty"]');
+      await idle(page);
+      const w2 = await st();
+      const only = (l: string[], type: string) => l.length === 1 && l[0] === type;
+      warmCheck("whatIf",
+        only(x1.commands, "setOpTimeFactor") && w1.start.mode === "warm" && w1.start.originMs === warmB && w1.commands.length === 0 && fresh.length > 0 &&
+          only(y1.commands, "setWorkers") && c1.start.mode === "cold" && only(c1.commands, "setWorkers") && w2.start.mode === "warm" && only(w2.commands, "setWorkers"),
+        `change at t = ${x1.simMs} [${x1.commands.join(",")}] -> warm start (origin ${w1.start.originMs}): [${w1.commands.join(",")}], new notice "${(fresh[0] ?? "none").slice(0, 120)}"; ` +
+        `change at t = ${y1.simMs} [${y1.commands.join(",")}] -> empty line: [${c1.commands.join(",")}] -> warm start: [${w2.commands.join(",")}]`);
+    });
+    warmPhaseHealth = await hp(page, (h) => h.health());
+  });
+}
+
 try {
   try {
     const m = loadModel("magneto_B", resolve(REPO, "sim", "scenarios"), resolve(REPO, "sim", "params"));
@@ -244,6 +403,7 @@ try {
   } catch (e) {
     warmOpenError = String((e as Error).message ?? e).split("\n")[0];
   }
+  await warmStartPhase();
   await page.goto(`${served.url}?state=B&slice=magneto&seed=1&t0=cold`);
   await idle(page);
   backend = await hp(page, (h) => h.getState().quality.renderer);
@@ -356,6 +516,7 @@ try {
   let bLabour: number | null = null;
   let aLabour: number | null = null;
   await cap("C2", "Switch State A / B (sim reloads; KPIs come from the new state)", async (c) => {
+    addWarmChecks(c, "C2"); // measured in the warm-start phase (D024 item 1)
     await runTo(page, 60 * 60000);
     const kb = await hp(page, (h) => h.kpis());
     bLabour = kb.report.labourMinPerUnit;
@@ -575,6 +736,7 @@ try {
   });
 
   await cap("C5", "Time controls: pause, 1x to 1000x, scrub, reset", async (c) => {
+    addWarmChecks(c, "C5"); // measured in the warm-start phase (D024 item 1)
     await clearWhatIf(page);
     // Pause holds time.
     const a0 = await hp(page, (h) => h.simNow());
@@ -627,6 +789,7 @@ try {
   });
 
   await cap("C6", "KPI panel: live figures, D001 tooltips, utilisation and bottleneck heatmap", async (c) => {
+    addWarmChecks(c, "C6"); // measured in the warm-start phase (D024 item 1)
     await runTo(page, 20 * 60000);
     const p1 = await panel(page);
     await runTo(page, 35 * 60000);
@@ -682,6 +845,8 @@ try {
       maxFrameMsAll: Math.max(hb?.maxFrameMsAll ?? 0, health?.maxFrameMsAll ?? 0),
       maxFrameMsLast600: Math.max(maxFrameBeforeReload, ...(ft.length ? ft : [0])),
       note: "frames > 100 ms counted by the page over the whole life of both page loads of the script, loading and scenario rebuilds INCLUDED (longFramesOver100ms, maxFrameMsAll); the ui_state §7 figure that excludes 500 ms after a load or rebuild is longFramesOver100msExcludingLoads; maxFrameMsLast600 is the largest of the last 600 frames per page load",
+      // Reported only: the warm-start phase's page load (D024 item 1) is not part of the counts above, which keep their earlier meaning (page errors of every load are in pageErrors).
+      warmStartPhaseHealth: warmPhaseHealth,
     },
     seconds: Math.round((Date.now() - tStart) / 1000),
   };

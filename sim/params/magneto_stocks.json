@@ -287,7 +287,7 @@
     },
     {
       "id": "magneto.A.stock.finished.rack_capacity",
-      "value": 40,
+      "value": 45,
       "unit": "flywheels",
       "kind": "estimate",
       "source": "S001",
@@ -297,11 +297,11 @@
       "confidence": "low",
       "applies_from": "1913-05",
       "applies_to": null,
-      "notes": "No 1913 photograph or text shows the finish end of the hand-pushed line (gap). The 1914 rack estimate (magneto.B.stock.finished.rack_capacity) is used."
+      "notes": "No 1913 photograph or text shows the finish end of the hand-pushed line (gap). The 1914 rack estimate (magneto.B.stock.finished.rack_capacity) is used, with its range 23-90 (45 since 2026-12-10, rim 1.06 in; was 40)."
     },
     {
       "id": "magneto.B.stock.finished.rack_capacity",
-      "value": 40,
+      "value": 45,
       "unit": "flywheels",
       "kind": "estimate",
       "source": "S001",
@@ -311,7 +311,7 @@
       "confidence": "low",
       "applies_from": "1914-03",
       "applies_to": null,
-      "notes": "Photo reading 2026-12-09: at least five vertical stacks of light round objects, each roughly 2-3 ft high, stand on a low structure right of the line end (north side in the layout); probably finished flywheel magnetos, not certain; single units not countable. An assembled flywheel stacks at about 4 in (rim 1.75 in, magnets and clamps above it, estimate), so about 8 per stack; 5 stacks x 8 = 40. Range 20-80."
+      "notes": "Photo reading 2026-12-09: at least five vertical stacks of light round objects, each roughly 2-3 ft high, stand on a low structure right of the line end (north side in the layout); probably finished flywheel magnetos, not certain; single units not countable. Original derivation (2026-12-09): an assembled flywheel stacks at about 4 in (rim 1.75 in, magnets and clamps above it, estimate), so about 8 per stack; 5 stacks x 8 = 40; range 20-80. Redone 2026-12-10 for the rim of D025 item 1 (b) (magneto.A.flywheel.rim_thickness 1.06 in, S311), by the same arithmetic and nothing else, value fixed before any run: magnets and clamps above the rim = 4 - 1.75 = 2.25 in (kept, the estimate does not involve the rim); height per unit = 1.06 + 2.25 = 3.31 in; stack height 2.5 ft = 30 in, the middle of the 2-3 ft reading (the original's 8 per stack is 30 / 4 = 7.5 rounded to the nearest whole unit, half up); per stack 30 / 3.31 = 9.06, nearest whole unit 9; 5 stacks x 9 = 45. Range: 20-80 was half to double the value; the same gives 22.5-90 (equally the old range x 45/40), rounded by the same rule to 23-90. The outside diameter (magneto.A.flywheel.diameter, 14.63 in since D023) does not enter: the stack height is axial (rim width plus magnet and clamp height), and the note does not record that the 2-3 ft reading was scaled from the wheel. Superseded value: 40 (rim 1.75 in)."
     },
     {
       "id": "magneto.both.stock.finished.destination",
@@ -367,7 +367,7 @@
       "confidence": "low",
       "applies_from": null,
       "applies_to": null,
-      "notes": "Round trip within the same bay, about 200 ft at about 150 ft/min with a loaded truck (about 1.5 min) plus loading and unloading 10 units (about 1.5 min). Check from inputs only: 10 per 3 min is 200 per hour, above the input-derived maxima (see summary), so with magneto.B.stock.finished.rack_capacity 40 the rack does not fill in the base case. Range 2-10 min."
+      "notes": "Round trip within the same bay, about 200 ft at about 150 ft/min with a loaded truck (about 1.5 min) plus loading and unloading 10 units (about 1.5 min). Check from inputs only: 10 per 3 min is 200 per hour, above the input-derived maxima (see summary), so with magneto.B.stock.finished.rack_capacity 45 (40 before 2026-12-10) the rack does not fill in the base case. Range 2-10 min."
     },
     {
       "id": "magneto.both.stock.finished.last_man_blocks_when_full",

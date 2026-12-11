@@ -173,6 +173,7 @@ MATS = {
     "mat.env.lamp_glass": ((0.85, 0.82, 0.70), 0.2, 0.0, 1.0, False),
     "mat.env.cord": ((0.03, 0.03, 0.03), 0.8, 0.0, 1.0, False),
     "mat.env.canvas": ((0.42, 0.40, 0.34), 0.95, 0.0, 1.0, True),
+    "mat.env.canvas_dark": ((0.022, 0.020, 0.018), 0.95, 0.0, 1.0, True),
     "mat.mach.steel_shaft": ((0.25, 0.24, 0.22), 0.4, 0.8, 1.0, False),
     "mat.mach.iron_cast": ((0.09, 0.09, 0.085), 0.6, 0.2, 1.0, False),
     "mat.mach.belt_leather": ((0.12, 0.07, 0.04), 0.7, 0.0, 1.0, False),
@@ -1108,9 +1109,9 @@ def hanging_dark(lod):
     sheet HD_W ft along local X hung 1.75 ft towards local -Y (south of the girder line) from
     HD_TOP 8.5 ft down to about HD_BOT 4 ft, on a batten and straps from the girder flange.
     Placed by dressing placements on the north girder row of the magneto line, X 553 east (R108).
-    Material: mat.env.steel_dark stands in for a dark canvas slot that the library lacks
-    (change request mat.env.canvas_dark)."""
-    return hung_sheet(MB(), lod, HD_W, HD_BOT, HD_TOP, -HD_OFF, "mat.env.steel_dark", 2.0, inset=0.05, back=True)
+    Pass 7: on mat.env.canvas_dark (light pass 6 added the slot; double-sided, so the back face
+    of the single-sided stand-in is gone)."""
+    return hung_sheet(MB(), lod, HD_W, HD_BOT, HD_TOP, -HD_OFF, "mat.env.canvas_dark", 2.0, inset=0.05)
 
 
 def pipe_hung(lod):
@@ -1594,14 +1595,25 @@ WALL2 = dict(storeys=[16, 14], parapet=3, pier=3, sill=3.5, sash=(14, 10), depth
 WALL4 = dict(storeys=[16, 13, 13, 13], parapet=4, pier=2, sill=3, sash=[(16, 11.5), (16, 8.5), (16, 8.5), (16, 8.5)], depth=40, pier_mat="mat.env.concrete")
 
 
-def sash(lod, w, h, cols, rows):
+def sash(lod, w, h, cols, rows, glass="mat.env.glass_window"):
     """Steel sash unit w x h ft. Origin at the bottom-left corner of the opening on the facade
-    plane; the unit sits 0.4 ft inside (Y = -0.4), glass facing +Y."""
+    plane; the unit sits 0.4 ft inside (Y = -0.4), glass facing +Y.
+    Environment pass 7 (D025 item 3, docs/research/far_hall_evidence.md section 3): `glass` is
+    mat.env.interior_dark for the sash units that are only ever placed in faces of OTHER buildings
+    seen from the shop (instances.ts: 16x11.5 = ground storey of the John R and Building A faces,
+    14x10 = Manchester wing north face and the shop's north walls towards Power House No. 2): by
+    the 20 Feb 1914 plan none of them looks outdoors from the shop, so their panes show the dim
+    interior behind them, not sky (estimate, confidence low: no photograph shows these faces)."""
     mb = MB()
     S = "mat.env.steel_dark"
     y = -0.4
     fr = 0.2
-    mb.face([(0, y, 0), (w, y, 0), (w, y, h), (0, y, h)], "mat.env.glass_window")
+    mb.face([(0, y, 0), (w, y, 0), (w, y, h), (0, y, h)], glass)
+    if glass != "mat.env.glass_window":
+        # the dark panes are an opaque single-sided factor material at runtime: give them a back
+        # face, because the same unit is placed facing into the shop on some faces and out of it on others
+        yb = y - 0.02
+        mb.face([(0, yb, h), (w, yb, h), (w, yb, 0), (0, yb, 0)], glass)
     mb.box(0, w, y - 0.08, y + 0.08, 0, fr, S)
     mb.box(0, w, y - 0.08, y + 0.08, h - fr, h, S)
     mb.box(0, fr, y - 0.08, y + 0.08, fr, h - fr, S)
@@ -1629,8 +1641,9 @@ ASSETS = {
     "env.wall.bay_2storey": lambda lod: wall_bay(lod, **WALL2),
     "env.wall.bay_4storey": lambda lod: wall_bay(lod, **WALL4),
     # pane grids: 14x10 estimate (1.4 x 1.25 ft panes); 16x8.5 = 15 x 5 = 75 panes per S004; 16x11.5 estimate
-    "env.wall.sash.14x10": lambda lod: sash(lod, 14, 10, 10, 8),
-    "env.wall.sash.16x11_5": lambda lod: sash(lod, 16, 11.5, 15, 7),
+    # pass 7: party faces seen from the shop (see sash()): panes into the dim interior behind
+    "env.wall.sash.14x10": lambda lod: sash(lod, 14, 10, 10, 8, glass="mat.env.interior_dark"),
+    "env.wall.sash.16x11_5": lambda lod: sash(lod, 16, 11.5, 15, 7, glass="mat.env.interior_dark"),
     "env.wall.sash.16x8_5": lambda lod: sash(lod, 16, 8.5, 15, 5),
     "mach.shafting.line_shaft.20ft": line_shaft,
     "mach.shafting.pulley.d24": lambda lod: pulley(lod, 24),

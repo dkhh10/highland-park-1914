@@ -33,7 +33,7 @@ opened; everything else is OCR and is marked as such.
   - Carriers: the clearing-house truckmen, outside the line crew (estimate built on S001 p.67).
   - Rule: reorder at one lot (50 sets), fill in lots of 50, 15 min lead time (all estimates).
 - **Finished units.**
-  - Rack capacity 40 in both states (estimate from R004; State A has no evidence at all).
+  - Rack capacity 40 in both states (estimate from R004; State A has no evidence at all). 2026-12-10: 45 after the rim change of D025 item 1 (b), same arithmetic (see the table note).
   - Removal: a carrier takes up to 10 units every 3 min to transmission assembly (estimates).
   - The last man blocks when the rack is full (estimate, physical reasoning).
 - **Input-only check.** These estimates supply 200 per hour. The fastest rates the inputs allow are about 165 per hour in State B (chain 44 in/min over a pitch of at least 16 in) and about 135 per hour in State A (op10 at 26.6 s). So the stocks do not bind in the base case. This is a check on the inputs, not a target.
