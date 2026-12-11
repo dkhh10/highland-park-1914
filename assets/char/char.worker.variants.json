@@ -185,6 +185,30 @@
    "note": "shirt sleeves rolled, high-waisted trousers held by braces, no apron or waistcoat (estimate: the period norm for men in shirt sleeves; braces are not distinct in R001/R003 at their scale)"
   }
  ],
+ "outfitWeightsByState": {
+  "A": {
+   "jacket": 0.59,
+   "waistcoat_apron": 0.13,
+   "jacket_apron": 0.08,
+   "stripe_bib_apron": 0.08,
+   "waistcoat_rolled": 0.04,
+   "shirt_braces": 0.02,
+   "shirt_apron": 0.02,
+   "stripe_rolled": 0.02,
+   "overalls": 0.02
+  },
+  "B": {
+   "shirt_apron": 0.28,
+   "jacket": 0.2,
+   "waistcoat_rolled": 0.14,
+   "waistcoat_apron": 0.14,
+   "shirt_braces": 0.09,
+   "jacket_apron": 0.09,
+   "stripe_bib_apron": 0.02,
+   "stripe_rolled": 0.02,
+   "overalls": 0.02
+  }
+ },
  "headwear": [
   [
    "cap_flat",
@@ -211,6 +235,24 @@
    0.16
   ]
  ],
+ "headwearByState": {
+  "A": {
+   "cap_flat": 0.416,
+   "cap_flat_low": 0.187,
+   "cap_flat_back": 0.156,
+   "cap_knit": 0.103,
+   "hat_bowler": 0.069,
+   "none": 0.069
+  },
+  "B": {
+   "cap_flat": 0.335,
+   "cap_flat_low": 0.151,
+   "cap_flat_back": 0.126,
+   "cap_knit": 0.02,
+   "hat_bowler": 0.02,
+   "none": 0.389
+  }
+ },
  "moustacheProbability": 0.45,
  "palettes": {
   "skin": [
@@ -447,6 +489,8 @@
   "torso colour = jacket if outfit.shirt == 'jacket' else shirt",
   "forearm_lower = skin if outfit.rolled else torso colour",
   "cap_band = #121110 for hat_bowler, else capColour; overall_bib = trousers; moustache = hair",
-  "pieces = body, face_detail, outfit.pieces, headwear (unless none), moustache (if u < p)"
+  "pieces = body, face_detail, outfit.pieces, headwear (unless none), moustache (if u < p)",
+  "outfit weights: outfitWeightsByState[state] when the plant state (A or B) is known (missing id = 0), else outfit.weight",
+  "headwear weights: headwearByState[state] when the plant state is known (missing kind = 0), else headwear"
  ]
 }

@@ -1,0 +1,23 @@
+{
+ "trial": {
+  "vertices": 6717,
+  "triangles": 13500
+ },
+ "shipped": {
+  "triangles_all_pieces": 13511,
+  "triangles_this_outfit": 6358,
+  "vertices": 9179
+ },
+ "penetration": {
+  "frames": 268,
+  "cloth_inside_visible_skin": 2176,
+  "per_frame_skin": 8.12,
+  "cloth_inside_bare_body": 20055,
+  "per_frame_bare_body": 74.83,
+  "note": "check_workers' budget is 32 per frame (visible skin and layer-under counts); the trial has no layers"
+ },
+ "bytes": {
+  "trial_npz_raw_arrays": 1183776,
+  "shipped_b1_glb_packed": 2056880
+ }
+}

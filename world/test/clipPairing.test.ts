@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { CLIPS, ANIM_MAP, CLIP_EXCLUSIONS, OWN_VARIANT } from "../src/crowd";
 import { carryBody, isExcluded, resolvePairing, type PairingCatalogue } from "../src/clipPairing";
-import { bgJitter, BG_ROW_JITTER_M } from "../src/background";
+import { bgJitter, BG_ROW_JITTER_M } from "../src/bgJitter";
 import bgRaw from "../layout/background_se.json";
 
 const cat = CLIPS as unknown as PairingCatalogue;

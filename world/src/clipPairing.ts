@@ -9,7 +9,7 @@
 
 export interface ClipExclusions {
   /** body id -> catalogue clip name -> measured values (face cover % of frames; carry intrusion) */
-  excluded: Record<string, Record<string, Record<string, number>>>;
+  excluded: Record<string, Record<string, string>>;
   /** bodies to draw a carrying man with, in order, when his own body is excluded for the carry clip */
   carryBodies?: string[];
   /** base clip with "<line>" for the line key -> ordered substitute base clips (same notation) */

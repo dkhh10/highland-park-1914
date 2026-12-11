@@ -17,6 +17,7 @@ import { BG_BAKE, type Lighting } from "./lit/lit";
 import type { Piece } from "./assets";
 import { CLUTTER_MAX, instanceMatrix } from "./envBuild";
 import { plantToWorld } from "./frame";
+import { bgJitter } from "./bgJitter";
 
 export type BgState = "A" | "B" | "AB";
 
@@ -145,20 +146,6 @@ function hash01(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return (h >>> 0) / 4294967296;
-}
-
-/** Seeded shift along a bench row (m), crowd r07; bench pitch in the layer is 1.52 m, so two men stay at least 0.92 m apart. */
-export const BG_ROW_JITTER_M = 0.3;
-/** Seeded shift for men not at a bench row (machines, line, elevator), m. */
-export const BG_JITTER_M = 0.08;
-/** Seeded turn, deg. */
-export const BG_YAW_JITTER_DEG = 8;
-
-/** Seeded shift along the row (m) and turn (rad) of a background man (crowd r07). */
-export function bgJitter(id: string, group: string): { along: number; yaw: number } {
-  const a = 2 * hash01(`${id}#along`) - 1;
-  const y = 2 * hash01(`${id}#yaw`) - 1;
-  return { along: a * (/bench/.test(group) ? BG_ROW_JITTER_M : BG_JITTER_M), yaw: (y * BG_YAW_JITTER_DEG * Math.PI) / 180 };
 }
 
 /**

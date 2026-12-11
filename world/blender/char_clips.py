@@ -105,14 +105,6 @@ BRACE_TWIST = 24.0
 # on every body and clip, grip 0.0 cm (kept, BRACE_SIDE below). Estimates.
 BRACE_LOOK = {"prop.tool.brace": (-0.60, 0.25), "prop.tool.geared_driver": (0.30, 0.15)}
 BRACE_SIDE["prop.tool.geared_driver"] = -22.0
-# crowd r07 (QA round 07 W04, diag_carry.py): the carried flywheel in transit between skid, line
-# and rack is held 0.42 m in front of the ankles at 0.80 m (at least 8 cm over the line), instead of
-# 0.30-0.32 m at 0.84-0.95 m; estimates (a 35-47 lb wheel is carried low on straight arms)
-CARRY_OUT = -0.42
-CARRY_Z = 0.80
-# at the pick and the place he looks at a point this far above the wheel's bottom face, not into
-# it: on the shorter, heavier bodies (b3, b4) the face otherwise came down into the wheel
-LOOK_ABOVE = 0.0
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
 # top of the parts in the troughs and on the boards above the prop origin (lod0 'fill' child and
@@ -730,15 +722,11 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
     def heavy(t, load):
         fwt = ctx["fw_top"]
         src = V(0.44, 0.06, 0.10 + 4 * fwt) if load else V(0.0, yl, h)
-        # crowd r07: the rack seat further in front of him and turned to (was -0.52, -0.06 at -42
-        # deg: the right forearm passed through the wheel on b3 and b4); estimates
-        dst = V(0.0, yl, h) if load else V(-0.55, -0.30, 0.92)
+        dst = V(0.0, yl, h) if load else V(-0.52, -0.06, 0.92)
         yaw_src = 75.0 if load else 0.0
-        yaw_dst = 0.0 if load else -60.0
+        yaw_dst = 0.0 if load else -42.0
         if load:
-            # crowd r07 (QA round 07, W04): carried lower and further out (was 0.28, -0.32, h + 0.12):
-            # on the bigger bodies leaning over the 27 in line the wheel came up through the head and arm
-            c = keys(t, [(0, tup(src)), (1.3, tup(src)), (2.5, (0.28, CARRY_OUT, max(CARRY_Z, h + 0.08))), (3.6, tup(dst + V(0, 0, 0.10))),
+            c = keys(t, [(0, tup(src)), (1.3, tup(src)), (2.5, (0.28, -0.32, max(0.84, h + 0.12))), (3.6, tup(dst + V(0, 0, 0.10))),
                          (4.3, tup(dst)), (5.2, tup(dst))])
             yaw = keys(t, [(0, 0), (0.8, yaw_src), (1.4, yaw_src), (3.2, 0), (5.2, 0)])
             held = 1.0 <= t <= 4.35
@@ -746,17 +734,13 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             nb = keys(t, [(0, 1.0), (0.9, 0.0), (4.4, 0.0), (5.2, 1.0)])
             cyaw = keys(t, [(0, yaw_src), (1.3, yaw_src), (3.4, yaw_dst), (5.2, yaw_dst)])
         else:
-            c = keys(t, [(0, tup(src)), (0.9, tup(src)), (1.5, tup(src + V(0, 0, 0.10))), (2.4, (-0.30, CARRY_OUT, max(CARRY_Z, h + 0.08))),
+            c = keys(t, [(0, tup(src)), (0.9, tup(src)), (1.5, tup(src + V(0, 0, 0.10))), (2.4, (-0.30, -0.30, max(0.95, h + 0.12))),
                          (3.6, tup(dst + V(0, 0, 0.06))), (4.1, tup(dst)), (5.0, tup(dst))])
             yaw = keys(t, [(0, 0), (1.4, 0), (3.2, yaw_dst), (4.3, yaw_dst), (5.0, 0)])
             held = 0.75 <= t <= 4.15
             rel = keys(t, [(0, 0.18), (0.7, 0.0), (4.15, 0.0), (4.8, 0.18), (5.0, 0.18)])
             nb = keys(t, [(0, 1.0), (0.7, 0.0), (4.15, 0.0), (5.0, 1.0)])
             cyaw = keys(t, [(0, 0), (1.5, 0), (3.6, yaw_dst), (5.0, yaw_dst)])
-        # crowd r07: in transit he looks where the wheel goes, not down at the wheel against his
-        # chest (the look at the part turned the head 70-82 deg on the chest: "broken neck", W04)
-        lw = keys(t, [(0, 0.0), (1.4, 0.0), (2.0, 1.0), (3.4, 1.0), (3.9, 0.0), (5.2, 0.0)]) if load else \
-            keys(t, [(0, 0.0), (1.4, 0.0), (2.0, 1.0), (3.3, 1.0), (3.8, 0.0), (5.0, 0.0)])
         Rw = Rz(cyaw)
         cen = V(*c)
         hands = {}
@@ -774,8 +758,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             if held and rel < 0.001:
                 contacts[s] = C("flywheel rim (held)", grip)
         return dict(hands=hands, feet=rest_feet, pelvis=(0, 0, 0), pelvis_rot=(yaw * 0.55, 0, 0), twist=yaw * 0.45,
-                    look=tup((cen + V(0, 0, LOOK_ABOVE)).lerp(dst + V(0, 0, 0.05), lw)), prop=(T(cen) @ Rz(cyaw)) if held else None,
-                    prop_visible=held, contacts=contacts,
+                    look=tup(cen), prop=(T(cen) @ Rz(cyaw)) if held else None, prop_visible=held, contacts=contacts,
                     crouch=keys(t, [(0, 0), (0.9, 0.25), (1.4, 0.25), (2.4, 0.0), (5.2, 0)]) if load else 0.0)
     # crowd pass 9: 0.20 -> 0.25; the skid stack of four 14.63 in wheels puts the pick 3.3 cm lower
     # (0.376 m), and b2/b4 fell 3.1-3.5 cm short of the rim at 0.20

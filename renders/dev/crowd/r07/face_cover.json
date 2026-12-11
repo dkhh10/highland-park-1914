@@ -834,7 +834,7 @@
     "tool": 0.0
    },
    "place.heavy_part.unload.h27": {
-    "hand": 23.5,
+    "hand": 3.9,
     "head": 0.0,
     "tool": 0.0
    },
@@ -899,12 +899,12 @@
     "tool": 0.0
    },
    "place.heavy_part.load.h35": {
-    "hand": 1.9,
+    "hand": 0.0,
     "head": 0.0,
     "tool": 0.0
    },
    "place.heavy_part.unload.h35": {
-    "hand": 35.3,
+    "hand": 9.8,
     "head": 0.0,
     "tool": 0.0
    },
@@ -1628,7 +1628,7 @@
     "tool": 0.0
    },
    "place.heavy_part.unload.h27": {
-    "hand": 9.8,
+    "hand": 0.0,
     "head": 0.0,
     "tool": 0.0
    },
@@ -1693,12 +1693,12 @@
     "tool": 0.0
    },
    "place.heavy_part.load.h35": {
-    "hand": 5.7,
+    "hand": 3.8,
     "head": 0.0,
     "tool": 0.0
    },
    "place.heavy_part.unload.h35": {
-    "hand": 19.6,
+    "hand": 3.9,
     "head": 0.0,
     "tool": 0.0
    },

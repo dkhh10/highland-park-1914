@@ -14,11 +14,13 @@ const table = JSON.parse(fs.readFileSync(path.resolve(REPO, src), "utf8")) as {
   box: number; fps: number; rows: Record<string, Record<string, { hand: number; head: number; tool: number }>>;
 };
 
-const excluded: Record<string, Record<string, Record<string, number>>> = {};
+// the reason is kept as text: these are measurements (renders/dev/crowd/r07/*.json), not layout
+// inputs, and must not read as unattributed layout numbers (check 7, world/layout/*.json)
+const excluded: Record<string, Record<string, string>> = {};
 for (const [body, clips] of Object.entries(table.rows)) {
   excluded[body] = {};
   for (const [clip, s] of Object.entries(clips).sort(([a], [b]) => a.localeCompare(b))) {
-    if (s.hand > 0 || s.head > 0) excluded[body][clip] = { ...s };
+    if (s.hand > 0 || s.head > 0) excluded[body][clip] = `face: hand ${s.hand}%, tool head ${s.head}% of frames`;
   }
 }
 // carried flywheel through the carrier (world/blender/diag_carry.py): a carry pair is excluded when
@@ -30,7 +32,7 @@ const carrySrc = process.argv[3] ?? "renders/dev/crowd/r07/carry.json";
 const carry = JSON.parse(fs.readFileSync(path.resolve(REPO, carrySrc), "utf8")) as { rows: Record<string, Record<string, { hit: number; arm: number; trunk: number }>> };
 for (const [body, clips] of Object.entries(carry.rows)) {
   for (const [clip, s] of Object.entries(clips)) {
-    if (s.arm + s.trunk > CARRY_MAX) (excluded[body] ??= {})[clip] = { ...(excluded[body]?.[clip] ?? {}), carryHit: s.hit, carryArm: s.arm, carryTrunk: s.trunk };
+    if (s.arm + s.trunk > CARRY_MAX) (excluded[body] ??= {})[clip] = [excluded[body]?.[clip], `carry: wheel through ${s.arm} arm and ${s.trunk} trunk/head vertices`].filter(Boolean).join("; ");
   }
 }
 
@@ -53,8 +55,6 @@ const out = {
   carryRule: "A carry clip (prop unit: place.heavy_part.load/unload, carry.loop) is excluded on a body when the carried wheel holds more than 20 vertices of the carrier's body (hands and fingers not counted) more than 1 cm inside its volume in a held frame (diag_carry.py, 15 fps). A carry clip is never replaced; the man is drawn with another body (carryBodies order, first clean) from the first time he is seen with it.",
   carryBodies: ["b1", "b2", "b5", "b4", "b3"],
   assignment: "Wanted posture variant when clean on the body; else another clean variant of the same clip; else the first clean substitute (substitutes, then work.generic.<line>); background men take backgroundSubstitutes (looping, idle-safe) only.",
-  box_m: table.box,
-  fps: table.fps,
   excluded,
   substitutes,
   backgroundSubstitutes: ["fasten.wrench.<line>", "work.generic.<line>", "place.small_part.<line>"],
