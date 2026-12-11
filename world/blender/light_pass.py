@@ -88,6 +88,7 @@ ALIAS = LIB["aliases"]
 GRIME = LIB["grimeModel"]
 FLOOR_MATS = {"mat.env.wood_block", "mat.env.wood_plank", "mat.env.concrete"}
 BAKED_ASSETS = list(BS["atlases"]["inst"]["texelsPerInstance"].keys())
+INST_LIST = {}   # env instances per asset (build/assets/env/env_instances.json), set in main()
 LINKED_ASSETS = ["env.shop.lamp_pendant", "env.wall.sash.14x10", "env.wall.sash.16x11_5", "env.wall.sash.16x8_5",
                  "mach.shafting.line_shaft.20ft", "mach.shafting.pulley.d24", "mach.shafting.pulley.d36", "mach.shafting.belt_drop"]
 T0 = time.time()
@@ -159,9 +160,23 @@ def join(objs, name):
     return objs[0]
 
 
-def realize_baked(inst, coll):
+def state_coll(tagged, tag):
+    """Collection of the env instances that stand in one state only (Instance.state, e.g. the
+    tarpaulins of plant.json tarpaulins.extents); treated as the state-tagged dressing: hidden in
+    the static bake of every atlas and the probes, visible in its own state's line AO and renders,
+    and visible (with its state's dressing) while its own instance-atlas rects bake (light pass 7c)."""
+    if tag not in tagged:
+        c = bpy.data.collections.new(f"inst_state_{tag}")
+        bpy.context.scene.collection.children.link(c)
+        c.hide_render = True
+        tagged[tag] = c
+    return tagged[tag]
+
+
+def realize_baked(inst, coll, tagged):
     """One joined mesh per baked asset; each instance's TEXCOORD_1 ('Lightmap') is transformed
-    into its atlas rect and written to the 'LMAtlas' layer used by the bake."""
+    into its atlas rect and written to the 'LMAtlas' layer used by the bake. Instances with a
+    state tag are joined per state into their own object in state_coll (key '<asset>@<state>')."""
     W, H = BS["atlases"]["inst"]["px"]
     W, H = int(W * BAKE_SCALE), int(H * BAKE_SCALE)
     sizes = {a: [max(4, int(texels_for(a, t) * BAKE_SCALE)) for t in inst["assets"][a]] for a in BAKED_ASSETS}
@@ -171,6 +186,7 @@ def realize_baked(inst, coll):
     for a in BAKED_ASSETS:
         src = lod0(a)
         objs = []
+        per_state = {}
         st_gltf[a] = []
         for i, t in enumerate(inst["assets"][a]):
             me = src.data.copy()
@@ -185,24 +201,34 @@ def realize_baked(inst, coll):
             la.data.foreach_set("uv", uv.ravel())
             o = bpy.data.objects.new(f"{a}#{i}", me)
             apply_xform(o, t)
-            coll.objects.link(o)
-            objs.append(o)
+            if t.get("state"):
+                state_coll(tagged, t["state"]).objects.link(o)
+                per_state.setdefault(t["state"], []).append(o)
+            else:
+                coll.objects.link(o)
+                objs.append(o)
             # glTF/three convention (v down, texture flipY = false): v' = 1 - v
             st_gltf[a].append([round(su, 7), round(sv, 7), round(ou, 7), round(1 - sv - ov, 7)])
-        objs_by_asset[a] = join(objs, f"bake.{a}")
-        objs_by_asset[a].data.uv_layers.active = objs_by_asset[a].data.uv_layers["LMAtlas"]
-        log(f"realized {a}: {len(objs)} instances")
+        for key, group in [(a, objs)] + [(f"{a}@{s}", g) for s, g in sorted(per_state.items())]:
+            if not group:
+                continue
+            objs_by_asset[key] = join(group, f"bake.{key}")
+            objs_by_asset[key].data.uv_layers.active = objs_by_asset[key].data.uv_layers["LMAtlas"]
+        log(f"realized {a}: {len(objs)} instances" + "".join(f", {len(g)} in state {s} only" for s, g in sorted(per_state.items())))
     return objs_by_asset, st_gltf, (W, H)
 
 
-def link_instances(inst, coll, assets=None):
+def link_instances(inst, coll, assets=None, tagged=None):
     n = 0
     for a in assets or LINKED_ASSETS:
         src = lod0(a)
         for i, t in enumerate(inst["assets"].get(a, [])):
             o = bpy.data.objects.new(f"{a}#{i}", src.data)
             apply_xform(o, t)
-            coll.objects.link(o)
+            if t.get("state"):
+                state_coll(tagged, t["state"]).objects.link(o)
+            else:
+                coll.objects.link(o)
             n += 1
     log(f"linked {n} non-baked instances")
 
@@ -1306,7 +1332,7 @@ def key_light(probes):
             "how": "Ld-weighted mean of probes.dominant at Z 4 ft within 20 ft of the lineAO rect; direction points TOWARDS the light (world frame); irradiance = pi x Ld in the bake's relative unit"}
 
 
-def bake_line_ao(lines, dress):
+def bake_line_ao(lines, dress, tagged):
     """Per-state floor AO of the magneto line (and the state's dressing) alone, on a planar
     rect (bakeSettings.atlases.lineAO). Everything else is hidden for the bake."""
     la = BS["atlases"]["lineAO"]
@@ -1341,14 +1367,17 @@ def bake_line_ao(lines, dress):
     out = {}
     sc = bpy.context.scene
     for st in la["perState"]:
-        keep = set(lines[st].all_objects) | (set(dress[st].all_objects) if st in dress else set()) | {plane}
+        # the state's dressing and its state-tagged env instances (state_coll), as the dressing
+        keep = set(lines[st].all_objects) | (set(dress[st].all_objects) if st in dress else set()) | (set(tagged[st].all_objects) if st in tagged else set()) | {plane}
         for o in bpy.data.objects:
             o.hide_render = (o not in keep) or saved.get(o.name, False)
         lines[st].hide_render = False
         if st in dress:
             dress[st].hide_render = False
-        for c in list(lines.values()) + list(dress.values()):
-            if c not in (lines[st], dress.get(st)):
+        if st in tagged:
+            tagged[st].hide_render = False
+        for c in list(lines.values()) + list(dress.values()) + list(tagged.values()):
+            if c not in (lines[st], dress.get(st), tagged.get(st)):
                 c.hide_render = True
         img = bpy.data.images.new(f"lineao.{st}", W, H, alpha=True, float_buffer=True)
         set_bake_target([plane], img)
@@ -1372,7 +1401,7 @@ def bake_line_ao(lines, dress):
     for o in bpy.data.objects:
         if o.name in saved:
             o.hide_render = saved[o.name]
-    for c in list(lines.values()) + list(dress.values()):
+    for c in list(lines.values()) + list(dress.values()) + list(tagged.values()):
         c.hide_render = True
     bpy.context.scene.world.light_settings.distance = world_dist
     bpy.data.objects.remove(plane)
@@ -1391,7 +1420,7 @@ def meta_skeleton():
             "atlases": {}, "instances": {}, "timings_s": {}}
 
 
-def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=None):
+def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=None, tagged=None):
     """Bake one part and write its fragment to build/light/part_<part>.json; light_finalize.py
     merges the fragments into assets/light/shop_se.lightmap.json."""
     os.makedirs(OUT_LIGHT, exist_ok=True)
@@ -1405,8 +1434,27 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         elif part == "shell":
             objs, W, H, spp = [scene_objs["shell"]["rest"]], int(BS["atlases"]["shell"]["px"][0] * BAKE_SCALE), int(BS["atlases"]["shell"]["px"][1] * BAKE_SCALE), BS["samples"]["shell"]
         else:
-            objs, (W, H), spp = list(scene_objs["baked"].values()), inst_px, BS["samples"]["instances"]
+            objs, (W, H), spp = [o for k, o in scene_objs["baked"].items() if "@" not in k], inst_px, BS["samples"]["instances"]
         res = bake_group(part, objs, W, H, spp)
+        if part == "inst":
+            # light pass 7c: env instances of one state only (state_coll) are hidden while the AB
+            # rects bake (as the state-tagged dressing in every static atlas); their own rects are
+            # baked afterwards, per state, with that state's instances and dressing visible, and
+            # added in (the rects are disjoint and the bake does not clear: zero elsewhere)
+            for s in sorted((tagged or {}).keys()):
+                tobj = [o for k, o in scene_objs["baked"].items() if k.endswith(f"@{s}")]
+                if not tobj:
+                    continue
+                tagged[s].hide_render = False
+                if s in (dress or {}):
+                    dress[s].hide_render = False
+                r2 = bake_group(f"{part}@{s}", tobj, W, H, spp)
+                for kind in res:
+                    res[kind] = res[kind] + r2[kind]
+                del r2
+                tagged[s].hide_render = True
+                if s in (dress or {}):
+                    dress[s].hide_render = True
         rng_, stats = encode_lightmap(part, res)
         del res
         a = {"file": f"assets/light/shop_se.{part}.lm.webp", "px": [W, H], "range": round(rng_, 6), "stats": stats}
@@ -1421,6 +1469,9 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
             a["uv"] = "per instance: uvAtlas = TEXCOORD_1 * lightmapST.xy + lightmapST.zw (glTF UV convention, flipY = false)"
             frag["instances"] = {k: {"atlas": "inst", "count": len(v), "lightmapST": v} for k, v in st_gltf.items()}
             frag["instanceOrder"] = "index i = i-th entry of expandEnvInstances(plant).assets[assetId] (world/src/instances.ts); counts are checked at load"
+            states = {a: [t.get("state", "AB") for t in INST_LIST[a]] for a in st_gltf if any(t.get("state") for t in INST_LIST[a])}
+            if states:
+                frag["instanceStates"] = {"perAsset": states, "bakedWith": "instances tagged A or B (Instance.state) are hidden in the static bake of every atlas and the probes, as the state-tagged dressing; each tagged instance's own rect was baked with its state's tagged instances and dressing visible; the per-state line AO includes them"}
         frag["atlases"][part] = a
     elif part == "bg":
         # background atlas (D014 layer): its state-tagged placements are visible while their own
@@ -1455,7 +1506,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         frag["probes"] = "assets/light/shop_se.probes.json"
         frag["keyLight"] = key_light(probes)
     elif part == "lineao":
-        frag["lineAO"] = bake_line_ao(lines, dress)
+        frag["lineAO"] = bake_line_ao(lines, dress, tagged or {})
     frag["timings_s"][part] = round(time.time() - t, 1)
     os.makedirs(SRC_LIGHT, exist_ok=True)
     json.dump(frag, open(os.path.join(SRC_LIGHT, f"part_{part}.json"), "w"), separators=(",", ":"))
@@ -1608,7 +1659,7 @@ def camera_setup(G, cfg, cid, flash_obj):
     return co
 
 
-def render_cameras(G, lines, flash, tag="", cams=None, dress=None):
+def render_cameras(G, lines, flash, tag="", cams=None, dress=None, tagged=None):
     sc = bpy.context.scene
     sc.render.film_transparent = False
     sc.cycles.use_denoising = True
@@ -1624,6 +1675,8 @@ def render_cameras(G, lines, flash, tag="", cams=None, dress=None):
         cfg = json.load(open(os.path.join(ROOT, f"world/cameras/{cid}.json")))
         for st, coll in lines.items():
             coll.hide_render = st != cfg["state"][0]
+        for tg, coll in (tagged or {}).items():   # one-state env instances (state_coll)
+            coll.hide_render = tg != cfg["state"][0]
         for tg, coll in (dress or {}).items():
             coll.hide_render = tg not in ("AB", cfg["state"][0])
         camera_setup(G, cfg, cid, flash)
@@ -1648,7 +1701,7 @@ def render_cameras(G, lines, flash, tag="", cams=None, dress=None):
     return out
 
 
-def preview_baked(G, scene_objs, meta, lines, flash):
+def preview_baked(G, scene_objs, meta, lines, flash, tagged=None):
     """Runtime-equivalent view: every baked surface emits albedo x decoded lightmap; nothing
     else is lit (machinery and haze hidden, flash and lamps off, sky visible through glass)."""
     for coll in lines.values():
@@ -1688,7 +1741,7 @@ def preview_baked(G, scene_objs, meta, lines, flash):
                 build_slot_material(m, slot, box=nm.startswith("mat.mach"), lightmap=(nb_img, 1.0))
     sc = bpy.context.scene
     sc.cycles.samples = 16
-    return render_cameras(G, {}, flash, tag="_baked")
+    return render_cameras(G, {}, flash, tag="_baked", tagged=tagged)
 
 
 def post_only():
@@ -1718,6 +1771,8 @@ def main():
     G = run_build_env()
     log("build_env done")
     inst = json.load(open(os.path.join(ROOT, G["BP"].ENV_INSTANCES)))
+    INST_LIST.update(inst["assets"])
+    tagged = {}   # light pass 7c: one-state env instances, one collection per state (state_coll)
     if "--mask-only" in ARGS:      # pass 5: write the floor mask alone (review)
         floor_mask(inst)
         return
@@ -1726,13 +1781,13 @@ def main():
     # pass 4 (memory): only the part being baked is real per-instance geometry with its own atlas
     # UV; every other instance is linked to the shared lod0 mesh (Cycles instancing)
     if PART == "inst" or DO_PREVIEW:
-        baked, st_gltf, inst_px = realize_baked(inst, coll)
+        baked, st_gltf, inst_px = realize_baked(inst, coll, tagged)
     else:
         baked, st_gltf, inst_px = {}, {}, None
-        link_instances(inst, coll, BAKED_ASSETS)
+        link_instances(inst, coll, BAKED_ASSETS, tagged=tagged)
         log("baked env assets linked as occluders")
     shell = split_shell(coll)
-    link_instances(inst, coll)
+    link_instances(inst, coll, tagged=tagged)
     # dressing of the environment builder (pass 2): one collection per state tag (AB, A, B)
     lod_meshes = {(o.name[:-5], 0): o for o in bpy.data.objects if o.name.endswith("_lod0")}
     dress = G["place_dressing"](lod_meshes)
@@ -1779,7 +1834,7 @@ def main():
         if "--probe-view" in ARGS:
             probe_view([float(v) for v in ARGS[ARGS.index("--probe-view") + 1].split(",")])
             return
-        bake_part(PART, scene_objs, st_gltf, inst_px, bg=bg, dress=dress, lines=lines)
+        bake_part(PART, scene_objs, st_gltf, inst_px, bg=bg, dress=dress, lines=lines, tagged=tagged)
         log("done (bake part)")
         return
     elif os.path.exists(os.path.join(OUT_LIGHT, "shop_se.lightmap.json")):
@@ -1788,13 +1843,13 @@ def main():
     if DO_RENDER:
         haze = add_haze(coll)
         setup_cycles(SAMPLES)
-        report["render_s"] = render_cameras(G, lines, flash, dress=dress)
+        report["render_s"] = render_cameras(G, lines, flash, dress=dress, tagged=tagged)
         for h in haze:
             h.hide_render = True
     if DO_PREVIEW and meta:
         for c in dress.values():
             c.hide_render = True        # the preview shows baked surfaces only
-        report["preview_s"] = preview_baked(G, scene_objs, meta, lines, flash)
+        report["preview_s"] = preview_baked(G, scene_objs, meta, lines, flash, tagged=tagged)
     report["photo1914Exposure"] = EXPOSURE_LOG
     json.dump(report, open(os.path.join(SRC_LIGHT, "last_run.json"), "w"), indent=1)
     if EXPOSURE_LOG:

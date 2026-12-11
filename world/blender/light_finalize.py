@@ -116,7 +116,7 @@ def merge():
                 if "peak memory footprint" in line:
                     m["peakMemory_GB"][part + ".footprint"] = round(int(line.split()[0]) / 1e9, 2)
     if "--keep-old" in sys.argv:
-        for k in ("floorMask", "probes", "keyLight", "lineAO", "background", "instanceOrder"):
+        for k in ("floorMask", "probes", "keyLight", "lineAO", "background", "instanceOrder", "instanceStates"):
             if k not in m and k in old:
                 m[k] = old[k]
         for k in ("atlases", "instances"):
