@@ -1120,15 +1120,18 @@ def hanging_dark(lod):
 VALLEY_Z = 13.0   # valley beam underside, ft (plant.json shop: valley 13 ft)
 
 
-def screen_dark(lod):
-    """env.shop.screen_dark.20ft (environment pass 8, R108): dark canvas screen 20 ft along local X
-    in the plane local Y 0, straight top edge at 9.75 ft, lower edge about 6.5 ft (above the heads of
-    the men at the line), on straps up to the N-S valley beam (13 ft). Hung across the line bay
-    (rotZ 90) under the valley line X 542.38. Heights from the R108 plate: the dark field's top edge
-    and the bright dashed line on it run to the N-S vanishing point, so they lie in a N-S plane;
-    with the camera solve (matched_cameras_slice1.md 7.2) a plane at X 543 puts the top edge at
-    9.7 ft. Lower edge: estimate (low)."""
-    return hung_sheet(MB(), lod, 20.0, 6.5, 9.75, 0.0, "mat.env.canvas_dark", 3.0, inset=0.6, strap_top=VALLEY_Z)
+def screen_canvas(lod):
+    """env.shop.screen_canvas.20ft (environment pass 8 as env.shop.screen_dark.20ft; pass 9 in
+    canvas): canvas screen 20 ft along local X in the plane local Y 0, straight top edge at 9.75 ft,
+    lower edge about 6.5 ft (above the heads of the men at the line), on straps up to the N-S valley
+    beam (13 ft). Hung across the line bay (rotZ 90) under the valley line X 542.38. Heights from the
+    R108 plate: the dark field's top edge and the bright dashed line on it run to the N-S vanishing
+    point, so they lie in a N-S plane; with the camera solve (matched_cameras_slice1.md 7.2) a plane
+    at X 543 puts the top edge at 9.7 ft. Lower edge: estimate (low). Pass 9 (D031 item 3): material
+    mat.env.canvas (the tarpaulins' canvas) instead of mat.env.canvas_dark: measured against R108,
+    roof zone 0.65 -> 1.05 (plate 1.14) and the field under it (y 0.16-0.30) 0.55 -> 0.81 (plate
+    0.94); R001 does not see the screen (0.04 % of its pixels, top 1.6 % of rows)."""
+    return hung_sheet(MB(), lod, 20.0, 6.5, 9.75, 0.0, "mat.env.canvas", 3.0, inset=0.6, strap_top=VALLEY_Z)
 
 
 def panel_pale(lod):
@@ -1687,7 +1690,7 @@ ASSETS = {
     "prop.crate.parts": crate,
     # environment pass 6 (dressing_se.json hangingDark, pipeHung)
     "env.shop.hanging_dark": hanging_dark,
-    "env.shop.screen_dark.20ft": screen_dark,
+    "env.shop.screen_canvas.20ft": screen_canvas,
     "env.shop.panel_pale.7ft": panel_pale,
     "env.shop.pipe_hung.20ft": pipe_hung,
 }
