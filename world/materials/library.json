@@ -62,6 +62,7 @@
     "mat.mach.steel_shaft": {"slot": "mat.env.shaft_steel"},
     "mat.env.steel_rail": {"slot": "mat.env.shaft_steel", "tint": [0.6, 0.58, 0.55]},
     "mat.parts_bulk": {"slot": "mat.mach.machined_steel", "tint": [0.55, 0.55, 0.55], "roughnessAdd": 0.2},
+    "mat.babbitt": {"slot": "mat.mach.machined_steel", "tint": [0.8, 0.8, 0.78], "roughnessAdd": 0.35, "src": {"source": "estimate", "reason": "Light pass 7, request of machinery pass 5: babbitt (tin-based bearing metal; S001 p.197 'capped and babbitted', p.118-119 babbitted main bearings) bored or scraped, a dull grey-white. Machined-steel slot with a lighter, neutral tint (0.8 x the slot colour, slightly less blue) and roughness raised by 0.35 so its specular reflection is weaker and broader than turned steel: under the shop's diffuse light it reads as a matte pale grey beside darker, glintier steel. No text gives its tone; by reasoning only."}},
     "mat.belt_canvas": {"slot": "mat.mach.canvas_belt"},
     "mat.cast_iron": {"slot": "mat.mach.cast_iron"},
     "mat.steel_rolled": {"slot": "mat.mach.sheet_steel"},

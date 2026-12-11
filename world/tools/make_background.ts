@@ -166,11 +166,13 @@ const benchRow = (g: Group, asset: string, xs: number[], Y: number, perSideN: nu
     if (wipBlocks) for (const dx of [-4.5, 0, 4.5]) place(g, 'prop.bg.wip.cylinder_block', X + dx, Y, hash01(i, dx, 5) < 0.5 ? 0 : 180, 35 / 12, { check: false });
     // pass four: each man stands 0.95 ft beside his vise (the vise jaws stood where his tool tip lands)
     // with his workpiece on the bench at his clip's work point: a piston-and-rod assembly for the brace
-    // and wrench clips, rod parts for the others (R110-R112; illustrative, confidence low)
+    // and wrench clips, rod parts for the others (R110-R112; illustrative, confidence low). Pass five:
+    // at the motor benches the work is the main-bearing caps with their liners and bolts (S001 p.118-119)
     const atBench = (mx: number, my: number, rz: number, clip: string) => {
       person(g, mx, my, rz, clip);
       const w = workPoint(mx, my, rz, clip);
-      place(g, /brace|wrench/.test(clip) ? 'prop.bg.wip.piston_rod' : 'prop.bg.wip.rod_parts', w.X, w.Y, rz, BENCH_TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip})` });
+      const wip = wipBlocks ? 'prop.bg.wip.main_caps' : /brace|wrench/.test(clip) ? 'prop.bg.wip.piston_rod' : 'prop.bg.wip.rod_parts';
+      place(g, wip, w.X, w.Y, rz, BENCH_TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip})` });
     };
     VISE_X.slice(0, perSideN[i] ?? 0).forEach((dx, k) => atBench(X + dx + 0.95, Y + BENCH_HALF_W + STAND, FACE_S, clipFor(i * 10 + k, 1)));
     VISE_X.slice(0, perSideS[i] ?? 0).forEach((dx, k) => atBench(X + dx - 0.95, Y - BENCH_HALF_W - STAND, FACE_N, clipFor(i * 10 + k, 2)));
@@ -378,7 +380,7 @@ const gFarMotor = farGroup({ id: 'far_motor_bench', photo: ['R110', 'R113', 'R11
   const my = Y - 2.03 - STAND;   // bench_motor half depth 2.03 ft (manifest footprint)
   person(gFarMotor, X + 2.2, my, FACE_N, clip);
   const w = workPoint(X + 2.2, my, FACE_N, clip);
-  farPlace(gFarMotor, 'prop.bg.wip.rod_parts', w.X, w.Y, FACE_N, 35 / 12, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
+  farPlace(gFarMotor, 'prop.bg.wip.main_caps', w.X, w.Y, FACE_N, 35 / 12, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
 });
 for (const X of [585.5, 596, 606.5, 617]) farPlace(gFarMotor, 'prop.bg.rack_stock', X, 105.7, 0);
 

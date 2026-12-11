@@ -1905,7 +1905,7 @@
       "triangles": [
         568,
         328,
-        140
+        68
       ],
       "textures": [],
       "state": "AB",
@@ -1950,7 +1950,7 @@
           2.78
         ]
       },
-      "bytes": 42284,
+      "bytes": 38220,
       "notes": "Generic upright drill press about 6.4 ft high (estimate): box base, round column, round table, head with spindle and quill, feed handwheel; drive by a horizontal shaft at the back at 4 ft with a three-step cone (socket \"belt\") and a vertical shaft to the head. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -1964,7 +1964,7 @@
         "signedVolume_ft3": 4.661,
         "pass": true
       },
-      "lodNote": "lod2 is 25 % of lod0 (140 of 568): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+      "lodNote": "lod2 is 12 % of lod0 (68 of 568): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "mach.bg.lathe",
@@ -1985,7 +1985,7 @@
       "triangles": [
         820,
         496,
-        228
+        86
       ],
       "textures": [],
       "state": "AB",
@@ -2025,7 +2025,7 @@
           0
         ]
       },
-      "bytes": 56504,
+      "bytes": 50348,
       "notes": "Generic engine lathe, about 18-in swing and 8-ft bed (estimate; not an identified make): cabinet legs, box-way bed, headstock with a three-step cone on the spindle at 4 ft, faceplate, work between centres, tailstock, carriage with apron and tool post, lead screw. Socket \"belt\" = the cone, placed on the end of a dressing belt drop (mach.shafting.belt_drop.d14, 8-in pulley at 4 ft); socket \"operator\" = feet of a background man. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -2039,7 +2039,7 @@
         "signedVolume_ft3": 8.211,
         "pass": true
       },
-      "lodNote": "lod2 is 28 % of lod0 (228 of 820): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+      "lodNote": "lod2 is 10 % of lod0 (86 of 820): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "mach.bg.miller",
@@ -2060,7 +2060,7 @@
       "triangles": [
         784,
         384,
-        144
+        90
       ],
       "textures": [],
       "state": "AB",
@@ -2104,7 +2104,7 @@
           2.78
         ]
       },
-      "bytes": 49096,
+      "bytes": 45544,
       "notes": "Generic plain column-and-knee milling machine (estimate): plinth, box column 5.3 ft, round overarm and arbor support, knee, saddle and 4.8-ft table (top 2.78 ft, lowered in pass four so the work is at the operator's hands) with handwheels, arbor and cutter; drive cone at the back of the column at 4 ft (socket \"belt\"); socket \"work\" = base of the work on the table under the cutter. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -2118,7 +2118,89 @@
         "signedVolume_ft3": 21.728,
         "pass": true
       },
-      "lodNote": "lod2 is 18 % of lod0 (144 of 784): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+      "lodNote": "lod2 is 11 % of lod0 (90 of 784): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "mach.bg.motor_test_block",
+      "file": "assets/mach/mach.bg.motor_test_block.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.945,
+          0,
+          -0.305
+        ],
+        "max": [
+          0.945,
+          1.692,
+          0.305
+        ]
+      },
+      "triangles": [
+        1484,
+        684,
+        40
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R033",
+        "R080"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the stand centre; motor axis along local X, the direct-current motor at local -X, the attendant on local -Y (socket \"operator\")",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.env.paint_white",
+        "mat.mach.iron_cast",
+        "mat.mach.painted_pipe",
+        "mat.mach.sheet_steel",
+        "mat.steel_machined"
+      ],
+      "footprint_ft": [
+        -3.1,
+        3.1,
+        -1,
+        1
+      ],
+      "height_ft": 5.55,
+      "sockets_ft": {
+        "operator": [
+          1.8,
+          -2.35,
+          0
+        ],
+        "work": [
+          1.8,
+          -0.55,
+          3.2
+        ],
+        "coupling": [
+          -0.76,
+          0,
+          2.75
+        ]
+      },
+      "bytes": 82352,
+      "notes": "Pass five: motor-testing block after S001 p.132 (leaf 155) and its plate p.130 (leaf 153, R033): a direct-current shunt-wound electric motor on its own pedestal, coupled direct to the transmission shaft of a Model T motor held in line on a stand, with Weston instruments on an upright board. No belt drive (the text names an electric motor driving the motor under test). Frame diameter, stand height and board position are estimates read against the men in R033. State A use is not confirmed by a 1913 source. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 15,
+        "texelsPerMetre": 19.75,
+        "uvCoverage": 0.2388,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 432,
+        "signedVolume_ft3": 17.886,
+        "pass": true
+      }
     },
     {
       "id": "mach.magneto.chain.segment",
@@ -7907,14 +7989,14 @@
         ],
         "max": [
           2.134,
-          1.179,
+          1.15,
           0.747
         ]
       },
       "triangles": [
-        3012,
-        1604,
-        372
+        4596,
+        2748,
+        84
       ],
       "textures": [],
       "state": "AB",
@@ -7932,6 +8014,7 @@
       "simulated": false,
       "layer": "background",
       "materials": [
+        "mat.cast_iron_machined",
         "mat.mach.iron_cast",
         "mat.mach.oiled_wood",
         "mat.mach.sheet_steel",
@@ -7943,22 +8026,21 @@
         -2.45,
         2.45
       ],
-      "height_ft": 3.867,
-      "bytes": 145740,
+      "height_ft": 3.772,
+      "bytes": 211616,
       "notes": "Flat-top sheet-metal covered bench 14 x 4 ft (S001 p.106, leaf 129, OCR) with vises 60 in apart (S001 p.109, page image) along both long edges; top at 35 in (estimate: S001 p.120 caption, the bench is of the line height); iron leg frames, low shelf with parts boxes; piston-and-rod assemblies in rows on the top (R110). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 30,
+        "islands": 29,
         "texelsPerMetre": 13.89,
-        "uvCoverage": 0.2752,
+        "uvCoverage": 0.2731,
         "minPadPx": 2,
         "borderPx": 2,
         "overlapTexels": 0,
-        "sharedTexelFaces": 1038,
-        "signedVolume_ft3": 17.133,
+        "sharedTexelFaces": 2418,
+        "signedVolume_ft3": 17.129,
         "pass": true
-      },
-      "lodNote": "lod2 is 12 % of lod0 (372 of 3012): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+      }
     },
     {
       "id": "prop.bg.bench_motor",
@@ -7979,7 +8061,7 @@
       "triangles": [
         300,
         300,
-        156
+        84
       ],
       "textures": [],
       "state": "AB",
@@ -8007,7 +8089,7 @@
         2.03
       ],
       "height_ft": 2.917,
-      "bytes": 29672,
+      "bytes": 26516,
       "notes": "The same 14 x 4 ft flat-top bench without vises as a motor bench (R113, R114); cylinder blocks are separate instances (prop.bg.wip.cylinder_block). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -8021,7 +8103,7 @@
         "signedVolume_ft3": 15.085,
         "pass": true
       },
-      "lodNote": "lod2 is 52 % of lod0 (156 of 300): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+      "lodNote": "lod2 is 28 % of lod0 (84 of 300): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bg.line_pipe_27",
@@ -8237,7 +8319,7 @@
       "triangles": [
         1800,
         1444,
-        144
+        88
       ],
       "textures": [],
       "state": "AB",
@@ -8266,7 +8348,7 @@
         1
       ],
       "height_ft": 6.5,
-      "bytes": 105144,
+      "bytes": 101008,
       "notes": "Open pipe-frame shelf rack 8 x 2 x 6.5 ft (estimate), four plank shelves with rough castings and boxes of parts (R114, R118, R002). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -8349,24 +8431,25 @@
       "class": "prop",
       "bbox_m": {
         "min": [
-          -0.329,
+          -0.325,
           0,
-          -0.128
+          -0.165
         ],
         "max": [
-          0.329,
-          0.37,
-          0.128
+          0.324,
+          0.356,
+          0.165
         ]
       },
       "triangles": [
-        224,
-        128,
-        48
+        664,
+        328,
+        20
       ],
       "textures": [],
       "state": "AB",
       "sources": [
+        "S001",
         "estimate"
       ],
       "photoRefs": [
@@ -8376,35 +8459,35 @@
       ],
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
-      "origin": "centre of the pan rail on its support",
+      "origin": "centre of the deck face resting on the bench; machined pan-rail face up",
       "simulated": false,
       "layer": "background",
       "materials": [
         "mat.mach.iron_cast",
-        "mat.mach.steel_shaft"
+        "mat.parts_bulk",
+        "mat.steel_machined"
       ],
       "footprint_ft": [
-        -1.08,
-        1.08,
-        -0.42,
-        0.42
+        -1.067,
+        1.062,
+        -0.542,
+        0.542
       ],
-      "height_ft": 1.215,
-      "bytes": 16756,
-      "notes": "Model T cylinder block with upper crankcase as work in progress, about 26 x 10 x 15 in (estimate from the men in R113), four bores on the deck. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "height_ft": 1.167,
+      "bytes": 38308,
+      "notes": "Pass five: Model T cylinder casting upside down with the crankshaft laid in its three babbitted main bearings (S001 p.118-119, leaves 141-142: cylinders babbitted, bearings and liners fitted on the motor line; crank radius 2 in, S001 p.197). Raw gray iron, machined pan rail, babbitt seats, forged crankshaft with machined journals. Casting about 23 x 11 x 10.5 in: estimate from the men in R113, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 2,
-        "texelsPerMetre": 30.42,
-        "uvCoverage": 0.2757,
-        "minPadPx": 4,
+        "islands": 3,
+        "texelsPerMetre": 28.37,
+        "uvCoverage": 0.2829,
+        "minPadPx": 3,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 68,
-        "signedVolume_ft3": 1.894,
+        "sharedTexelFaces": 238,
+        "signedVolume_ft3": 1.527,
         "pass": true
-      },
-      "lodNote": "lod2 is 21 % of lod0 (48 of 224): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+      }
     },
     {
       "id": "prop.bg.wip.drill_jig",
@@ -8414,18 +8497,18 @@
         "min": [
           -0.116,
           0,
-          -0.091
+          -0.108
         ],
         "max": [
           0.116,
-          0.088,
-          0.091
+          0.094,
+          0.121
         ]
       },
       "triangles": [
-        88,
-        88,
-        60
+        656,
+        472,
+        148
       ],
       "textures": [],
       "state": "AB",
@@ -8443,30 +8526,108 @@
       "layer": "background",
       "materials": [
         "mat.mach.iron_cast",
-        "mat.mach.steel_shaft"
+        "mat.steel_machined"
       ],
       "footprint_ft": [
         -0.38,
         0.38,
-        -0.3,
-        0.3
+        -0.397,
+        0.355
       ],
-      "height_ft": 0.29,
-      "bytes": 9680,
-      "notes": "Pass four: a small casting in a box jig, 0.27 ft high, on the drill table so a drill with an operator is not running empty; also used as the work on the State A second line. Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "height_ft": 0.31,
+      "sockets_ft": {
+        "work": [
+          0,
+          0,
+          0.27
+        ]
+      },
+      "bytes": 48024,
+      "notes": "Pass five: a cast-iron box jig with a machined bushing plate holding a connecting rod for drilling, bushing and clamp screws in steel; 0.27 ft high. Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 2,
-        "texelsPerMetre": 112.03,
-        "uvCoverage": 0.4978,
-        "minPadPx": 3,
+        "texelsPerMetre": 92.13,
+        "uvCoverage": 0.2801,
+        "minPadPx": 4,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 28,
-        "signedVolume_ft3": 0.079,
+        "sharedTexelFaces": 296,
+        "signedVolume_ft3": 0.053,
         "pass": true
       },
-      "lodNote": "lod2 is 68 % of lod0 (60 of 88): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+      "lodNote": "lod2 is 23 % of lod0 (148 of 656): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "prop.bg.wip.main_caps",
+      "file": "assets/prop/prop.bg.wip.main_caps.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.151,
+          0,
+          -0.025
+        ],
+        "max": [
+          0.151,
+          0.048,
+          0.025
+        ]
+      },
+      "triangles": [
+        492,
+        444,
+        156
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R113"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "bench top under the middle cap; the man stands on local +Y; socket \"work\" on the middle cap",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.brass",
+        "mat.mach.iron_cast",
+        "mat.parts_bulk",
+        "mat.steel_machined"
+      ],
+      "footprint_ft": [
+        -0.497,
+        0.497,
+        -0.083,
+        0.083
+      ],
+      "height_ft": 0.158,
+      "sockets_ft": {
+        "work": [
+          0,
+          0,
+          0.15833333333333333
+        ]
+      },
+      "bytes": 38252,
+      "notes": "Pass five: the three main-bearing caps of a Model T motor laid out for fitting, babbitted half bores, brass liners and two bolts each (S001 p.118-119, ops 22-26: front, centre and rear bearings fitted with liners and bolts on the motor line). Cap lengths 1.4, 1.8 and 2.0 in are estimates. Top 0.048 m above the bench. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 6,
+        "texelsPerMetre": 279.4,
+        "uvCoverage": 0.3204,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 141,
+        "signedVolume_ft3": 0.008,
+        "pass": true
+      },
+      "lodNote": "lod2 is 32 % of lod0 (156 of 492): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bg.wip.mill_work",
@@ -8479,15 +8640,15 @@
           -0.076
         ],
         "max": [
-          0.244,
+          0.251,
           0.107,
           0.076
         ]
       },
       "triangles": [
-        68,
-        68,
-        48
+        136,
+        136,
+        84
       ],
       "textures": [],
       "state": "AB",
@@ -8504,30 +8665,37 @@
       "layer": "background",
       "materials": [
         "mat.mach.iron_cast",
-        "mat.mach.steel_shaft"
+        "mat.steel_machined"
       ],
       "footprint_ft": [
         -0.5,
-        0.8,
+        0.825,
         -0.25,
         0.25
       ],
       "height_ft": 0.35,
-      "bytes": 8852,
-      "notes": "Pass four: a casting in a machine vise, 0.35 ft high, under the cutter. Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "sockets_ft": {
+        "work": [
+          0,
+          0,
+          0.35
+        ]
+      },
+      "bytes": 14972,
+      "notes": "Pass five: a rough gray-iron casting with a milled top face held in a machine vise with steel jaws, 0.35 ft high. Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 2,
-        "texelsPerMetre": 82.02,
-        "uvCoverage": 0.3768,
-        "minPadPx": 3,
-        "borderPx": 2,
+        "texelsPerMetre": 78.35,
+        "uvCoverage": 0.3173,
+        "minPadPx": 4,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 20,
+        "sharedTexelFaces": 52,
         "signedVolume_ft3": 0.143,
         "pass": true
       },
-      "lodNote": "lod2 is 71 % of lod0 (48 of 68): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+      "lodNote": "lod2 is 62 % of lod0 (84 of 136): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bg.wip.piston_rod",
@@ -8535,24 +8703,25 @@
       "class": "prop",
       "bbox_m": {
         "min": [
-          -0.055,
-          -0.013,
+          -0.048,
+          -0.004,
           -0.048
         ],
         "max": [
-          0.055,
-          0.095,
-          0.299
+          0.048,
+          0.096,
+          0.216
         ]
       },
       "triangles": [
-        132,
-        92,
-        36
+        1344,
+        928,
+        124
       ],
       "textures": [],
       "state": "AB",
       "sources": [
+        "S001",
         "estimate"
       ],
       "photoRefs": [
@@ -8562,34 +8731,44 @@
       ],
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
-      "origin": "the work point on the bench top (wrist-pin clamp screw); the man stands on local +Y",
+      "origin": "bench top under the wrist pin of the piston lying across the bench; the man stands on local +Y; socket \"work\" on the pin boss",
       "simulated": false,
       "layer": "background",
       "materials": [
-        "mat.mach.steel_shaft"
+        "mat.cast_iron_machined",
+        "mat.mach.iron_cast",
+        "mat.parts_bulk",
+        "mat.steel_machined"
       ],
       "footprint_ft": [
-        -0.18,
-        0.18,
-        -0.98,
-        0.156
+        -0.156,
+        0.156,
+        -0.71,
+        0.158
       ],
-      "height_ft": 0.312,
-      "bytes": 14364,
-      "notes": "Pass four (men audit, D021 item 3): piston-and-rod assembly lying on the bench at a brace or wrench man's tool tip; piston 3 3/4 in bore, top 0.095 m above the bench. Illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "height_ft": 0.313,
+      "sockets_ft": {
+        "work": [
+          0,
+          0,
+          0.3125
+        ]
+      },
+      "bytes": 85736,
+      "notes": "Pass five: piston and connecting rod assembled, lying on the bench. Piston 3 3/4 in diameter, gray-iron casting finished outside with three ring grooves (S001 p.18 and p.197); rod a steel drop forging with the pin clamped in its top eye, big end babbitted and capped with two bolts and brass liners (S001 p.197); 7.5 in centres and the piston length 4.1 in are estimates (crank radius 2 in, S001 p.197; proportions of the 1913 motor). Top 0.095 m above the bench. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 3,
-        "texelsPerMetre": 77.3,
-        "uvCoverage": 0.1382,
-        "minPadPx": 3,
-        "borderPx": 3,
+        "islands": 4,
+        "texelsPerMetre": 262.2,
+        "uvCoverage": 0.4521,
+        "minPadPx": 2,
+        "borderPx": 2,
         "overlapTexels": 0,
-        "sharedTexelFaces": 16,
-        "signedVolume_ft3": 0.042,
+        "sharedTexelFaces": 639,
+        "signedVolume_ft3": 0.011,
         "pass": true
       },
-      "lodNote": "lod2 is 27 % of lod0 (36 of 132): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+      "lodNote": "lod2 is 9 % of lod0 (124 of 1344): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bg.wip.rod_parts",
@@ -8597,24 +8776,25 @@
       "class": "prop",
       "bbox_m": {
         "min": [
-          -0.128,
-          0,
-          -0.067
+          -0.025,
+          -0.01,
+          -0.061
         ],
         "max": [
-          0.128,
-          0.048,
-          0.152
+          0.203,
+          0.061,
+          0.016
         ]
       },
       "triangles": [
-        188,
-        148,
-        96
+        576,
+        384,
+        100
       ],
       "textures": [],
       "state": "AB",
       "sources": [
+        "S001",
         "estimate"
       ],
       "photoRefs": [
@@ -8623,36 +8803,44 @@
       ],
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
-      "origin": "the work point on the bench top; the man stands on local +Y",
+      "origin": "bench top under the big end of a connecting rod lying flat; the man stands on local +Y; socket \"work\" on the big end",
       "simulated": false,
       "layer": "background",
       "materials": [
+        "mat.brass",
         "mat.mach.iron_cast",
-        "mat.mach.oiled_wood",
-        "mat.mach.steel_shaft"
+        "mat.parts_bulk",
+        "mat.steel_machined"
       ],
       "footprint_ft": [
-        -0.42,
-        0.42,
-        -0.5,
-        0.22
+        -0.083,
+        0.667,
+        -0.052,
+        0.201
       ],
-      "height_ft": 0.158,
-      "bytes": 19000,
-      "notes": "Pass four: a shallow tray of small parts with a connecting rod, its cap and rings on the fill, at the fingers of a man placing or fitting small parts; about 0.05 m high. Illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "height_ft": 0.199,
+      "sockets_ft": {
+        "work": [
+          0,
+          0,
+          0.16666666666666666
+        ]
+      },
+      "bytes": 44100,
+      "notes": "Pass five: a forged connecting rod lying flat with its babbitted big end, cap, brass liners and bolts, and a loose machined piston pin beside it (S001 p.197). Eye and shank sizes are estimates. Top 0.05 m above the bench. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 2,
-        "texelsPerMetre": 102.53,
-        "uvCoverage": 0.5755,
-        "minPadPx": 3,
+        "islands": 1,
+        "texelsPerMetre": 495.57,
+        "uvCoverage": 0.303,
+        "minPadPx": null,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 70,
-        "signedVolume_ft3": 0.081,
+        "sharedTexelFaces": 256,
+        "signedVolume_ft3": 0.004,
         "pass": true
       },
-      "lodNote": "lod2 is 51 % of lod0 (96 of 188): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+      "lodNote": "lod2 is 17 % of lod0 (100 of 576): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bin.trough",
