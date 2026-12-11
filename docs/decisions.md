@@ -822,3 +822,21 @@ Format: id, date, decision, options considered, evidence, who decided.
 9. **Machinery 5b**: draw calls R003 311, R004 378, R108 359 before the environment
    changes, at or below the totals before pass 5; brass dropped from workpieces at
    the drawn levels; pistons round, to take `mat.cast_iron_machined_small`.
+
+## D030 (2026-12-11): rebuilt workers shipped (crowd pass 10)
+
+Ship rule of D024 met and checked by me on the pass-10 R003 render, enlarged: no
+collar over the jaw, no skin through cap or hat, no sheet over lower faces, eyes
+visible on men seen level. Measured by the builder on the final build: eye rays
+blocked by the cap peak 0 frames on all five bodies (before: 75 to 553 of 587);
+hand-to-target 0.0000 m; penetration 96.0 per frame default and 139.2 with sleeves
+(shipped before: 422.5 and 430.2). Penetration remains 3 times the budget of 32 and
+stays a failing item; next largest contributor waistcoat over shirt.
+Cause of the face defects, recorded: the cap peak was not rotated with the tilted
+crown and bent down, so its edge sat 1.7 to 2.2 cm above the eyes.
+Open: on men with bowed heads the peak still reads as a dark slab at brow level from
+a level camera (correct for a bowed head, but its edge is thick and black); a dark
+wedge at the temple under the cap; trousers through the shirt at the waist on some
+men; brace man's hand before his face in 25 to 40 % of frames on three bodies;
+several background men hold a hand at the face (clip not identified); assets grew by
+0.9 MB; outfit weights changed with the pack (weights were already in code).

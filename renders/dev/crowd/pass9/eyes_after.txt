@@ -1,0 +1,445 @@
+garment b1 lod0 shirt_long: 1226 triangles
+garment b1 lod0 shirt_rolled: 1185 triangles
+garment b1 lod0 trousers: 928 triangles
+garment b1 lod0 overalls: 900 triangles
+garment b1 lod0 waistcoat: 652 triangles
+garment b1 lod0 jacket: 1279 triangles
+garment b1 lod0 apron_long: 930 triangles
+garment b1 lod0 apron_half: 552 triangles
+garment b1 lod0 braces: 84 triangles
+skin b1 lod0: 3313 triangles (target 3040; headwear 1624, garments 7736)
+headwear clear b1: 73 vertex moves
+share weights jacket: 209 of 840 vertices blended towards the garment beneath
+share weights overalls: 176 of 605 vertices blended towards the garment beneath
+share weights waistcoat: 490 of 518 vertices blended towards the garment beneath
+share weights braces: 88 of 88 vertices blended towards the garment beneath
+resolve shirt_long round 0: 377 of 786 vertices pushed, max 22.0 mm, mean 4.71 mm (107 poses)
+resolve shirt_rolled round 0: 139 of 767 vertices pushed, max 6.0 mm, mean 1.78 mm (107 poses)
+resolve trousers round 0: 36 of 574 vertices pushed, max 8.2 mm, mean 0.96 mm (107 poses)
+resolve jacket round 0: 664 of 840 vertices pushed, max 22.0 mm, mean 9.70 mm (107 poses)
+resolve overalls round 0: 304 of 605 vertices pushed, max 22.0 mm, mean 7.05 mm (107 poses)
+resolve waistcoat round 0: 513 of 518 vertices pushed, max 22.0 mm, mean 8.17 mm (107 poses)
+resolve braces round 0: 82 of 88 vertices pushed, max 13.3 mm, mean 3.69 mm (107 poses)
+resolve apron_half round 0: 420 of 448 vertices pushed, max 22.0 mm, mean 10.56 mm (107 poses)
+resolve apron_long round 0: 704 of 720 vertices pushed, max 22.0 mm, mean 14.83 mm (107 poses)
+resolve shirt_long round 1: 318 of 786 vertices pushed, max 14.0 mm, mean 2.89 mm (107 poses)
+resolve shirt_rolled round 1: 83 of 767 vertices pushed, max 0.8 mm, mean 0.14 mm (107 poses)
+resolve trousers round 1: 38 of 574 vertices pushed, max 8.9 mm, mean 0.92 mm (107 poses)
+resolve jacket round 1: 437 of 840 vertices pushed, max 16.0 mm, mean 3.46 mm (107 poses)
+resolve overalls round 1: 203 of 605 vertices pushed, max 16.1 mm, mean 2.04 mm (107 poses)
+resolve waistcoat round 1: 440 of 518 vertices pushed, max 20.1 mm, mean 3.31 mm (107 poses)
+resolve braces round 1: 64 of 88 vertices pushed, max 14.7 mm, mean 4.82 mm (107 poses)
+resolve apron_half round 1: 331 of 448 vertices pushed, max 13.0 mm, mean 4.47 mm (107 poses)
+resolve apron_long round 1: 377 of 720 vertices pushed, max 17.3 mm, mean 5.59 mm (107 poses)
+resolve shirt_long round 2: 249 of 786 vertices pushed, max 11.3 mm, mean 2.68 mm (107 poses)
+resolve shirt_rolled round 2: 68 of 767 vertices pushed, max 0.4 mm, mean 0.09 mm (107 poses)
+resolve trousers round 2: 40 of 574 vertices pushed, max 5.5 mm, mean 0.88 mm (107 poses)
+resolve jacket round 2: 275 of 840 vertices pushed, max 10.1 mm, mean 1.59 mm (107 poses)
+resolve overalls round 2: 188 of 605 vertices pushed, max 14.7 mm, mean 1.94 mm (107 poses)
+resolve waistcoat round 2: 290 of 518 vertices pushed, max 14.4 mm, mean 1.88 mm (107 poses)
+resolve braces round 2: 32 of 88 vertices pushed, max 5.5 mm, mean 1.01 mm (107 poses)
+resolve apron_half round 2: 196 of 448 vertices pushed, max 12.6 mm, mean 1.72 mm (107 poses)
+resolve apron_long round 2: 226 of 720 vertices pushed, max 14.5 mm, mean 3.43 mm (107 poses)
+body b1 lod0: 13516 triangles (budget 13500)
+REST b1 cap_flat       band front lowest 5.0 cm above the eyes; peak tip 5.9 cm ahead of the cornea, 5.3 cm above the eyes (42 deg up from the cornea); lowest front point 5.0 cm above the eyes; band back lowest 2.0 cm
+REST b1 cap_flat_low   band front lowest 4.6 cm above the eyes; peak tip 6.2 cm ahead of the cornea, 5.7 cm above the eyes (43 deg up from the cornea); lowest front point 4.6 cm above the eyes; band back lowest -2.0 cm
+REST b1 cap_flat_back  band front lowest 7.1 cm above the eyes; peak tip 4.4 cm ahead of the cornea, 9.8 cm above the eyes (66 deg up from the cornea); lowest front point 5.3 cm above the eyes; band back lowest 8.1 cm
+PITCH b1 head pitch (deg, - = face down): median -44, 10th pct -48, min -48; frames below -20: 487 / 587
+EYES b1 cap_flat       blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b1 cap_flat_low   blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b1 cap_flat_back  blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+garment b2 shirt_long ...
+fold b2 shirt_long pose 0: raw max 0.144 m (p99 0.129), 190 over 0.10 m dropped; blend cond max 18.8 (old inverse would scale by up to 18.8x)
+fold b2 shirt_long pose 1: raw max 0.062 m (p99 0.042), 0 over 0.10 m dropped; blend cond max 1.5 (old inverse would scale by up to 1.5x)
+fold b2 shirt_long pose 2: raw max 0.051 m (p99 0.033), 0 over 0.10 m dropped; blend cond max 2.7 (old inverse would scale by up to 2.7x)
+fold b2 shirt_long: median over 3 poses, max 0.040 m after cap 0.040 (3 capped)
+fold b2 shirt_long: edge guard reverted 0 vertices
+garment b2 shirt_rolled ...
+fold b2 shirt_rolled pose 0: raw max 0.114 m (p99 0.103), 32 over 0.10 m dropped; blend cond max 28.8 (old inverse would scale by up to 28.8x)
+fold b2 shirt_rolled pose 1: raw max 0.048 m (p99 0.025), 0 over 0.10 m dropped; blend cond max 1.5 (old inverse would scale by up to 1.5x)
+fold b2 shirt_rolled pose 2: raw max 0.049 m (p99 0.039), 0 over 0.10 m dropped; blend cond max 2.7 (old inverse would scale by up to 2.7x)
+fold b2 shirt_rolled: median over 3 poses, max 0.040 m after cap 0.040 (2 capped)
+fold b2 shirt_rolled: edge guard reverted 0 vertices
+garment b2 trousers ...
+fold b2 trousers pose 0: raw max 0.013 m (p99 0.011), 0 over 0.10 m dropped; blend cond max 1.0 (old inverse would scale by up to 1.0x)
+fold b2 trousers pose 1: raw max 0.055 m (p99 0.033), 0 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b2 trousers pose 2: raw max 0.026 m (p99 0.024), 0 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b2 trousers: median over 3 poses, max 0.019 m after cap 0.040 (0 capped)
+fold b2 trousers: edge guard reverted 0 vertices
+garment b2 overalls ...
+fold b2 overalls pose 0: raw max 0.015 m (p99 0.013), 0 over 0.10 m dropped; blend cond max 1.0 (old inverse would scale by up to 1.0x)
+fold b2 overalls pose 1: raw max 0.053 m (p99 0.041), 0 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b2 overalls pose 2: raw max 0.037 m (p99 0.028), 0 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b2 overalls: median over 3 poses, max 0.023 m after cap 0.040 (0 capped)
+fold b2 overalls: edge guard reverted 0 vertices
+garment b2 waistcoat ...
+fold b2 waistcoat pose 0: raw max 0.083 m (p99 0.068), 0 over 0.10 m dropped; blend cond max 2.7 (old inverse would scale by up to 2.7x)
+fold b2 waistcoat pose 1: raw max 0.058 m (p99 0.042), 0 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b2 waistcoat pose 2: raw max 0.073 m (p99 0.043), 0 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b2 waistcoat: median over 3 poses, max 0.040 m after cap 0.040 (4 capped)
+fold b2 waistcoat: edge guard reverted 0 vertices
+garment b2 jacket ...
+fold b2 jacket pose 0: raw max 0.132 m (p99 0.099), 28 over 0.10 m dropped; blend cond max 5.2 (old inverse would scale by up to 5.2x)
+fold b2 jacket pose 1: raw max 0.086 m (p99 0.053), 0 over 0.10 m dropped; blend cond max 1.4 (old inverse would scale by up to 1.4x)
+fold b2 jacket pose 2: raw max 0.086 m (p99 0.068), 0 over 0.10 m dropped; blend cond max 2.4 (old inverse would scale by up to 2.4x)
+fold b2 jacket: median over 3 poses, max 0.040 m after cap 0.040 (148 capped)
+fold b2 jacket: edge guard reverted 0 vertices
+garment b2 apron_long ...
+fold b2 apron_long pose 0: raw max 0.251 m (p99 0.242), 174 over 0.10 m dropped; blend cond max 1.2 (old inverse would scale by up to 1.2x)
+fold b2 apron_long pose 1: raw max 0.205 m (p99 0.188), 54 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b2 apron_long pose 2: raw max 0.185 m (p99 0.146), 30 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b2 apron_long: median over 3 poses, max 0.030 m after cap 0.030 (220 capped)
+fold b2 apron_long: edge guard reverted 0 vertices
+garment b2 apron_half ...
+fold b2 apron_half pose 0: raw max 0.091 m (p99 0.074), 0 over 0.10 m dropped; blend cond max 1.0 (old inverse would scale by up to 1.0x)
+fold b2 apron_half pose 1: raw max 0.198 m (p99 0.166), 18 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b2 apron_half pose 2: raw max 0.320 m (p99 0.281), 46 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b2 apron_half: median over 3 poses, max 0.030 m after cap 0.030 (81 capped)
+fold b2 apron_half: edge guard reverted 0 vertices
+garment b2 lod0 shirt_long: 1226 triangles
+garment b2 lod0 shirt_rolled: 1186 triangles
+garment b2 lod0 trousers: 928 triangles
+garment b2 lod0 overalls: 900 triangles
+garment b2 lod0 waistcoat: 651 triangles
+garment b2 lod0 jacket: 1368 triangles
+garment b2 lod0 apron_long: 930 triangles
+garment b2 lod0 apron_half: 552 triangles
+garment b2 lod0 braces: 84 triangles
+skin b2 lod0: 3227 triangles (target 2951; headwear 1624, garments 7825)
+headwear clear b2: 67 vertex moves
+share weights jacket: 305 of 889 vertices blended towards the garment beneath
+share weights overalls: 174 of 599 vertices blended towards the garment beneath
+share weights waistcoat: 512 of 514 vertices blended towards the garment beneath
+share weights braces: 88 of 88 vertices blended towards the garment beneath
+resolve shirt_long round 0: 366 of 784 vertices pushed, max 22.0 mm, mean 3.51 mm (107 poses)
+resolve shirt_rolled round 0: 204 of 767 vertices pushed, max 22.0 mm, mean 2.20 mm (107 poses)
+resolve trousers round 0: 126 of 568 vertices pushed, max 9.8 mm, mean 1.35 mm (107 poses)
+resolve jacket round 0: 706 of 889 vertices pushed, max 22.0 mm, mean 9.91 mm (107 poses)
+resolve overalls round 0: 363 of 599 vertices pushed, max 22.0 mm, mean 6.26 mm (107 poses)
+resolve waistcoat round 0: 508 of 514 vertices pushed, max 22.0 mm, mean 7.02 mm (107 poses)
+resolve braces round 0: 73 of 88 vertices pushed, max 18.1 mm, mean 4.23 mm (107 poses)
+resolve apron_half round 0: 406 of 448 vertices pushed, max 22.0 mm, mean 10.54 mm (107 poses)
+resolve apron_long round 0: 713 of 720 vertices pushed, max 22.0 mm, mean 15.75 mm (107 poses)
+resolve shirt_long round 1: 322 of 784 vertices pushed, max 16.6 mm, mean 2.51 mm (107 poses)
+resolve shirt_rolled round 1: 165 of 767 vertices pushed, max 2.5 mm, mean 0.47 mm (107 poses)
+resolve trousers round 1: 101 of 568 vertices pushed, max 8.1 mm, mean 0.56 mm (107 poses)
+resolve jacket round 1: 537 of 889 vertices pushed, max 14.6 mm, mean 3.28 mm (107 poses)
+resolve overalls round 1: 266 of 599 vertices pushed, max 20.4 mm, mean 2.72 mm (107 poses)
+resolve waistcoat round 1: 465 of 514 vertices pushed, max 18.3 mm, mean 3.18 mm (107 poses)
+resolve braces round 1: 64 of 88 vertices pushed, max 14.8 mm, mean 3.87 mm (107 poses)
+resolve apron_half round 1: 298 of 448 vertices pushed, max 20.8 mm, mean 4.59 mm (107 poses)
+resolve apron_long round 1: 376 of 720 vertices pushed, max 19.2 mm, mean 4.98 mm (107 poses)
+resolve shirt_long round 2: 283 of 784 vertices pushed, max 13.0 mm, mean 2.04 mm (107 poses)
+resolve shirt_rolled round 2: 146 of 767 vertices pushed, max 2.5 mm, mean 0.42 mm (107 poses)
+resolve trousers round 2: 77 of 568 vertices pushed, max 6.8 mm, mean 0.55 mm (107 poses)
+resolve jacket round 2: 407 of 889 vertices pushed, max 14.2 mm, mean 1.95 mm (107 poses)
+resolve overalls round 2: 210 of 599 vertices pushed, max 15.1 mm, mean 1.24 mm (107 poses)
+resolve waistcoat round 2: 348 of 514 vertices pushed, max 12.3 mm, mean 1.39 mm (107 poses)
+resolve braces round 2: 46 of 88 vertices pushed, max 9.2 mm, mean 1.58 mm (107 poses)
+resolve apron_half round 2: 203 of 448 vertices pushed, max 11.4 mm, mean 1.49 mm (107 poses)
+resolve apron_long round 2: 194 of 720 vertices pushed, max 13.6 mm, mean 2.43 mm (107 poses)
+body b2 lod0: 13500 triangles (budget 13500)
+REST b2 cap_flat       band front lowest 5.3 cm above the eyes; peak tip 5.8 cm ahead of the cornea, 5.7 cm above the eyes (44 deg up from the cornea); lowest front point 5.3 cm above the eyes; band back lowest 2.3 cm
+REST b2 cap_flat_low   band front lowest 4.8 cm above the eyes; peak tip 6.1 cm ahead of the cornea, 6.0 cm above the eyes (45 deg up from the cornea); lowest front point 4.8 cm above the eyes; band back lowest -1.8 cm
+REST b2 cap_flat_back  band front lowest 7.6 cm above the eyes; peak tip 4.0 cm ahead of the cornea, 6.1 cm above the eyes (57 deg up from the cornea); lowest front point 5.8 cm above the eyes; band back lowest 8.5 cm
+PITCH b2 head pitch (deg, - = face down): median -41, 10th pct -47, min -53; frames below -20: 491 / 587
+EYES b2 cap_flat       blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b2 cap_flat_low   blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b2 cap_flat_back  blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+garment b3 shirt_long ...
+fold b3 shirt_long pose 0: raw max 0.211 m (p99 0.190), 297 over 0.10 m dropped; blend cond max 11.3 (old inverse would scale by up to 11.3x)
+fold b3 shirt_long pose 1: raw max 0.120 m (p99 0.086), 9 over 0.10 m dropped; blend cond max 1.6 (old inverse would scale by up to 1.6x)
+fold b3 shirt_long pose 2: raw max 0.051 m (p99 0.031), 0 over 0.10 m dropped; blend cond max 2.7 (old inverse would scale by up to 2.7x)
+fold b3 shirt_long: median over 3 poses, max 0.040 m after cap 0.040 (3 capped)
+fold b3 shirt_long: edge guard reverted 0 vertices
+garment b3 shirt_rolled ...
+fold b3 shirt_rolled pose 0: raw max 0.111 m (p99 0.092), 12 over 0.10 m dropped; blend cond max 11.4 (old inverse would scale by up to 11.4x)
+fold b3 shirt_rolled pose 1: raw max 0.047 m (p99 0.027), 0 over 0.10 m dropped; blend cond max 1.6 (old inverse would scale by up to 1.6x)
+fold b3 shirt_rolled pose 2: raw max 0.047 m (p99 0.029), 0 over 0.10 m dropped; blend cond max 2.7 (old inverse would scale by up to 2.7x)
+fold b3 shirt_rolled: median over 3 poses, max 0.016 m after cap 0.040 (0 capped)
+fold b3 shirt_rolled: edge guard reverted 0 vertices
+garment b3 trousers ...
+fold b3 trousers pose 0: raw max 0.033 m (p99 0.017), 0 over 0.10 m dropped; blend cond max 1.0 (old inverse would scale by up to 1.0x)
+fold b3 trousers pose 1: raw max 0.067 m (p99 0.025), 0 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b3 trousers pose 2: raw max 0.014 m (p99 0.013), 0 over 0.10 m dropped; blend cond max 1.0 (old inverse would scale by up to 1.0x)
+fold b3 trousers: median over 3 poses, max 0.016 m after cap 0.040 (0 capped)
+fold b3 trousers: edge guard reverted 0 vertices
+garment b3 overalls ...
+fold b3 overalls pose 0: raw max 0.039 m (p99 0.018), 0 over 0.10 m dropped; blend cond max 1.0 (old inverse would scale by up to 1.0x)
+fold b3 overalls pose 1: raw max 0.058 m (p99 0.025), 0 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b3 overalls pose 2: raw max 0.016 m (p99 0.014), 0 over 0.10 m dropped; blend cond max 1.0 (old inverse would scale by up to 1.0x)
+fold b3 overalls: median over 3 poses, max 0.014 m after cap 0.040 (0 capped)
+fold b3 overalls: edge guard reverted 0 vertices
+garment b3 waistcoat ...
+fold b3 waistcoat pose 0: raw max 0.167 m (p99 0.072), 9 over 0.10 m dropped; blend cond max 5.6 (old inverse would scale by up to 5.6x)
+fold b3 waistcoat pose 1: raw max 0.064 m (p99 0.048), 0 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b3 waistcoat pose 2: raw max 0.076 m (p99 0.043), 0 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b3 waistcoat: median over 3 poses, max 0.039 m after cap 0.040 (0 capped)
+fold b3 waistcoat: edge guard reverted 0 vertices
+garment b3 jacket ...
+fold b3 jacket pose 0: raw max 0.206 m (p99 0.183), 291 over 0.10 m dropped; blend cond max 11.4 (old inverse would scale by up to 11.4x)
+fold b3 jacket pose 1: raw max 0.115 m (p99 0.084), 8 over 0.10 m dropped; blend cond max 1.6 (old inverse would scale by up to 1.6x)
+fold b3 jacket pose 2: raw max 0.055 m (p99 0.033), 0 over 0.10 m dropped; blend cond max 2.7 (old inverse would scale by up to 2.7x)
+fold b3 jacket: median over 3 poses, max 0.040 m after cap 0.040 (13 capped)
+fold b3 jacket: edge guard reverted 0 vertices
+garment b3 apron_long ...
+fold b3 apron_long pose 0: raw max 0.220 m (p99 0.186), 65 over 0.10 m dropped; blend cond max 1.2 (old inverse would scale by up to 1.2x)
+fold b3 apron_long pose 1: raw max 0.336 m (p99 0.277), 142 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b3 apron_long pose 2: raw max 0.271 m (p99 0.231), 96 over 0.10 m dropped; blend cond max 1.0 (old inverse would scale by up to 1.0x)
+fold b3 apron_long: median over 3 poses, max 0.030 m after cap 0.030 (279 capped)
+fold b3 apron_long: edge guard reverted 0 vertices
+garment b3 apron_half ...
+fold b3 apron_half pose 0: raw max 0.071 m (p99 0.060), 0 over 0.10 m dropped; blend cond max 1.0 (old inverse would scale by up to 1.0x)
+fold b3 apron_half pose 1: raw max 0.245 m (p99 0.231), 45 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b3 apron_half pose 2: raw max 0.065 m (p99 0.060), 0 over 0.10 m dropped; blend cond max 1.0 (old inverse would scale by up to 1.0x)
+fold b3 apron_half: median over 3 poses, max 0.030 m after cap 0.030 (21 capped)
+fold b3 apron_half: edge guard reverted 0 vertices
+garment b3 lod0 shirt_long: 1225 triangles
+garment b3 lod0 shirt_rolled: 1185 triangles
+garment b3 lod0 trousers: 927 triangles
+garment b3 lod0 overalls: 900 triangles
+garment b3 lod0 waistcoat: 651 triangles
+garment b3 lod0 jacket: 1280 triangles
+garment b3 lod0 apron_long: 930 triangles
+garment b3 lod0 apron_half: 552 triangles
+garment b3 lod0 braces: 84 triangles
+skin b3 lod0: 3316 triangles (target 3042; headwear 1624, garments 7734)
+headwear clear b3: 121 vertex moves
+share weights jacket: 231 of 829 vertices blended towards the garment beneath
+share weights overalls: 195 of 602 vertices blended towards the garment beneath
+share weights waistcoat: 522 of 522 vertices blended towards the garment beneath
+share weights braces: 88 of 88 vertices blended towards the garment beneath
+resolve shirt_long round 0: 388 of 795 vertices pushed, max 22.0 mm, mean 4.68 mm (107 poses)
+resolve shirt_rolled round 0: 311 of 783 vertices pushed, max 22.0 mm, mean 2.13 mm (107 poses)
+resolve trousers round 0: 48 of 572 vertices pushed, max 4.8 mm, mean 0.62 mm (107 poses)
+resolve jacket round 0: 674 of 829 vertices pushed, max 22.0 mm, mean 10.45 mm (107 poses)
+resolve overalls round 0: 347 of 602 vertices pushed, max 22.0 mm, mean 6.17 mm (107 poses)
+resolve waistcoat round 0: 520 of 522 vertices pushed, max 22.0 mm, mean 9.52 mm (107 poses)
+resolve braces round 0: 79 of 88 vertices pushed, max 12.8 mm, mean 5.19 mm (107 poses)
+resolve apron_half round 0: 415 of 448 vertices pushed, max 22.0 mm, mean 9.08 mm (107 poses)
+resolve apron_long round 0: 716 of 720 vertices pushed, max 22.0 mm, mean 15.47 mm (107 poses)
+resolve shirt_long round 1: 338 of 795 vertices pushed, max 15.8 mm, mean 4.11 mm (107 poses)
+resolve shirt_rolled round 1: 165 of 783 vertices pushed, max 7.1 mm, mean 0.59 mm (107 poses)
+resolve trousers round 1: 28 of 572 vertices pushed, max 4.1 mm, mean 0.49 mm (107 poses)
+resolve jacket round 1: 467 of 829 vertices pushed, max 18.3 mm, mean 2.91 mm (107 poses)
+resolve overalls round 1: 262 of 602 vertices pushed, max 19.3 mm, mean 2.47 mm (107 poses)
+resolve waistcoat round 1: 435 of 522 vertices pushed, max 18.4 mm, mean 4.23 mm (107 poses)
+resolve braces round 1: 74 of 88 vertices pushed, max 13.9 mm, mean 6.44 mm (107 poses)
+resolve apron_half round 1: 386 of 448 vertices pushed, max 19.4 mm, mean 4.95 mm (107 poses)
+resolve apron_long round 1: 388 of 720 vertices pushed, max 21.8 mm, mean 5.96 mm (107 poses)
+resolve shirt_long round 2: 249 of 795 vertices pushed, max 11.1 mm, mean 2.86 mm (107 poses)
+resolve shirt_rolled round 2: 97 of 783 vertices pushed, max 1.4 mm, mean 0.26 mm (107 poses)
+resolve trousers round 2: 28 of 572 vertices pushed, max 4.3 mm, mean 0.52 mm (107 poses)
+resolve jacket round 2: 303 of 829 vertices pushed, max 10.4 mm, mean 1.53 mm (107 poses)
+resolve overalls round 2: 224 of 602 vertices pushed, max 9.3 mm, mean 1.30 mm (107 poses)
+resolve waistcoat round 2: 294 of 522 vertices pushed, max 17.2 mm, mean 2.51 mm (107 poses)
+resolve braces round 2: 27 of 88 vertices pushed, max 10.7 mm, mean 3.50 mm (107 poses)
+resolve apron_half round 2: 270 of 448 vertices pushed, max 9.9 mm, mean 1.91 mm (107 poses)
+resolve apron_long round 2: 205 of 720 vertices pushed, max 15.8 mm, mean 3.34 mm (107 poses)
+body b3 lod0: 13527 triangles (budget 13500)
+REST b3 cap_flat       band front lowest 4.8 cm above the eyes; peak tip 6.4 cm ahead of the cornea, 8.7 cm above the eyes (54 deg up from the cornea); lowest front point 4.8 cm above the eyes; band back lowest 1.7 cm
+REST b3 cap_flat_low   band front lowest 4.4 cm above the eyes; peak tip 6.5 cm ahead of the cornea, 5.6 cm above the eyes (41 deg up from the cornea); lowest front point 4.3 cm above the eyes; band back lowest -2.2 cm
+REST b3 cap_flat_back  band front lowest 6.9 cm above the eyes; peak tip 5.6 cm ahead of the cornea, 8.8 cm above the eyes (58 deg up from the cornea); lowest front point 4.8 cm above the eyes; band back lowest 7.6 cm
+PITCH b3 head pitch (deg, - = face down): median -41, 10th pct -45, min -47; frames below -20: 479 / 587
+EYES b3 cap_flat       blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b3 cap_flat_low   blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b3 cap_flat_back  blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+garment b4 shirt_long ...
+fold b4 shirt_long pose 0: raw max 0.232 m (p99 0.209), 501 over 0.10 m dropped; blend cond max 4.1 (old inverse would scale by up to 4.1x)
+fold b4 shirt_long pose 1: raw max 0.172 m (p99 0.147), 108 over 0.10 m dropped; blend cond max 1.5 (old inverse would scale by up to 1.5x)
+fold b4 shirt_long pose 2: raw max 0.100 m (p99 0.087), 0 over 0.10 m dropped; blend cond max 2.6 (old inverse would scale by up to 2.6x)
+fold b4 shirt_long: median over 3 poses, max 0.040 m after cap 0.040 (45 capped)
+fold b4 shirt_long: edge guard reverted 0 vertices
+garment b4 shirt_rolled ...
+fold b4 shirt_rolled pose 0: raw max 0.129 m (p99 0.100), 21 over 0.10 m dropped; blend cond max 9.3 (old inverse would scale by up to 9.3x)
+fold b4 shirt_rolled pose 1: raw max 0.051 m (p99 0.029), 0 over 0.10 m dropped; blend cond max 1.5 (old inverse would scale by up to 1.5x)
+fold b4 shirt_rolled pose 2: raw max 0.080 m (p99 0.065), 0 over 0.10 m dropped; blend cond max 3.1 (old inverse would scale by up to 3.1x)
+fold b4 shirt_rolled: median over 3 poses, max 0.040 m after cap 0.040 (32 capped)
+fold b4 shirt_rolled: edge guard reverted 0 vertices
+garment b4 trousers ...
+fold b4 trousers pose 0: raw max 0.015 m (p99 0.014), 0 over 0.10 m dropped; blend cond max 1.0 (old inverse would scale by up to 1.0x)
+fold b4 trousers pose 1: raw max 0.050 m (p99 0.028), 0 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b4 trousers pose 2: raw max 0.021 m (p99 0.019), 0 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b4 trousers: median over 3 poses, max 0.019 m after cap 0.040 (0 capped)
+fold b4 trousers: edge guard reverted 0 vertices
+garment b4 overalls ...
+fold b4 overalls pose 0: raw max 0.016 m (p99 0.015), 0 over 0.10 m dropped; blend cond max 1.0 (old inverse would scale by up to 1.0x)
+fold b4 overalls pose 1: raw max 0.058 m (p99 0.024), 0 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b4 overalls pose 2: raw max 0.027 m (p99 0.024), 0 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b4 overalls: median over 3 poses, max 0.018 m after cap 0.040 (0 capped)
+fold b4 overalls: edge guard reverted 0 vertices
+garment b4 waistcoat ...
+fold b4 waistcoat pose 0: raw max 0.110 m (p99 0.081), 3 over 0.10 m dropped; blend cond max 2.6 (old inverse would scale by up to 2.6x)
+fold b4 waistcoat pose 1: raw max 0.072 m (p99 0.045), 0 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b4 waistcoat pose 2: raw max 0.070 m (p99 0.052), 0 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b4 waistcoat: median over 3 poses, max 0.032 m after cap 0.040 (0 capped)
+fold b4 waistcoat: edge guard reverted 0 vertices
+garment b4 jacket ...
+fold b4 jacket pose 0: raw max 0.252 m (p99 0.229), 370 over 0.10 m dropped; blend cond max 6.9 (old inverse would scale by up to 6.9x)
+fold b4 jacket pose 1: raw max 0.171 m (p99 0.136), 109 over 0.10 m dropped; blend cond max 1.5 (old inverse would scale by up to 1.5x)
+fold b4 jacket pose 2: raw max 0.109 m (p99 0.096), 13 over 0.10 m dropped; blend cond max 2.9 (old inverse would scale by up to 2.9x)
+fold b4 jacket: median over 3 poses, max 0.040 m after cap 0.040 (33 capped)
+fold b4 jacket: edge guard reverted 0 vertices
+garment b4 apron_long ...
+fold b4 apron_long pose 0: raw max 0.234 m (p99 0.211), 89 over 0.10 m dropped; blend cond max 1.2 (old inverse would scale by up to 1.2x)
+fold b4 apron_long pose 1: raw max 0.314 m (p99 0.269), 68 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b4 apron_long pose 2: raw max 0.195 m (p99 0.186), 70 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b4 apron_long: median over 3 poses, max 0.030 m after cap 0.030 (219 capped)
+fold b4 apron_long: edge guard reverted 0 vertices
+garment b4 apron_half ...
+fold b4 apron_half pose 0: raw max 0.053 m (p99 0.046), 0 over 0.10 m dropped; blend cond max 1.0 (old inverse would scale by up to 1.0x)
+fold b4 apron_half pose 1: raw max 0.289 m (p99 0.229), 20 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b4 apron_half pose 2: raw max 0.118 m (p99 0.101), 5 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b4 apron_half: median over 3 poses, max 0.030 m after cap 0.030 (13 capped)
+fold b4 apron_half: edge guard reverted 0 vertices
+garment b4 lod0 shirt_long: 1225 triangles
+garment b4 lod0 shirt_rolled: 1186 triangles
+garment b4 lod0 trousers: 928 triangles
+garment b4 lod0 overalls: 900 triangles
+garment b4 lod0 waistcoat: 652 triangles
+garment b4 lod0 jacket: 1280 triangles
+garment b4 lod0 apron_long: 930 triangles
+garment b4 lod0 apron_half: 552 triangles
+garment b4 lod0 braces: 84 triangles
+skin b4 lod0: 3313 triangles (target 3039; headwear 1624, garments 7737)
+headwear clear b4: 119 vertex moves
+share weights jacket: 196 of 833 vertices blended towards the garment beneath
+share weights overalls: 179 of 605 vertices blended towards the garment beneath
+share weights waistcoat: 518 of 522 vertices blended towards the garment beneath
+share weights braces: 88 of 88 vertices blended towards the garment beneath
+resolve shirt_long round 0: 375 of 791 vertices pushed, max 22.0 mm, mean 5.06 mm (108 poses)
+resolve shirt_rolled round 0: 301 of 776 vertices pushed, max 22.0 mm, mean 1.91 mm (108 poses)
+resolve trousers round 0: 93 of 573 vertices pushed, max 7.1 mm, mean 0.84 mm (108 poses)
+resolve jacket round 0: 677 of 833 vertices pushed, max 22.0 mm, mean 11.03 mm (108 poses)
+resolve overalls round 0: 373 of 605 vertices pushed, max 22.0 mm, mean 6.32 mm (108 poses)
+resolve waistcoat round 0: 516 of 522 vertices pushed, max 22.0 mm, mean 7.97 mm (108 poses)
+resolve braces round 0: 86 of 88 vertices pushed, max 13.7 mm, mean 3.40 mm (108 poses)
+resolve apron_half round 0: 420 of 448 vertices pushed, max 22.0 mm, mean 10.24 mm (108 poses)
+resolve apron_long round 0: 717 of 720 vertices pushed, max 22.0 mm, mean 16.26 mm (108 poses)
+resolve shirt_long round 1: 348 of 791 vertices pushed, max 14.2 mm, mean 3.64 mm (108 poses)
+resolve shirt_rolled round 1: 177 of 776 vertices pushed, max 12.7 mm, mean 0.78 mm (108 poses)
+resolve trousers round 1: 64 of 573 vertices pushed, max 3.5 mm, mean 0.31 mm (108 poses)
+resolve jacket round 1: 458 of 833 vertices pushed, max 19.1 mm, mean 3.74 mm (108 poses)
+resolve overalls round 1: 265 of 605 vertices pushed, max 22.0 mm, mean 2.45 mm (108 poses)
+resolve waistcoat round 1: 437 of 522 vertices pushed, max 16.7 mm, mean 4.20 mm (108 poses)
+resolve braces round 1: 65 of 88 vertices pushed, max 14.4 mm, mean 4.63 mm (108 poses)
+resolve apron_half round 1: 320 of 448 vertices pushed, max 12.7 mm, mean 5.11 mm (108 poses)
+resolve apron_long round 1: 363 of 720 vertices pushed, max 14.3 mm, mean 5.39 mm (108 poses)
+resolve shirt_long round 2: 262 of 791 vertices pushed, max 8.8 mm, mean 2.12 mm (108 poses)
+resolve shirt_rolled round 2: 81 of 776 vertices pushed, max 3.6 mm, mean 0.39 mm (108 poses)
+resolve trousers round 2: 35 of 573 vertices pushed, max 3.2 mm, mean 0.41 mm (108 poses)
+resolve jacket round 2: 247 of 833 vertices pushed, max 8.0 mm, mean 1.46 mm (108 poses)
+resolve overalls round 2: 213 of 605 vertices pushed, max 15.8 mm, mean 1.38 mm (108 poses)
+resolve waistcoat round 2: 306 of 522 vertices pushed, max 10.9 mm, mean 2.05 mm (108 poses)
+resolve braces round 2: 37 of 88 vertices pushed, max 8.2 mm, mean 1.85 mm (108 poses)
+resolve apron_half round 2: 186 of 448 vertices pushed, max 10.2 mm, mean 2.02 mm (108 poses)
+resolve apron_long round 2: 191 of 720 vertices pushed, max 12.5 mm, mean 2.52 mm (108 poses)
+body b4 lod0: 13493 triangles (budget 13500)
+REST b4 cap_flat       band front lowest 5.4 cm above the eyes; peak tip 6.2 cm ahead of the cornea, 5.6 cm above the eyes (42 deg up from the cornea); lowest front point 5.4 cm above the eyes; band back lowest 2.3 cm
+REST b4 cap_flat_low   band front lowest 4.9 cm above the eyes; peak tip 6.5 cm ahead of the cornea, 6.1 cm above the eyes (43 deg up from the cornea); lowest front point 4.9 cm above the eyes; band back lowest -1.9 cm
+REST b4 cap_flat_back  band front lowest 7.4 cm above the eyes; peak tip 5.3 cm ahead of the cornea, 9.8 cm above the eyes (62 deg up from the cornea); lowest front point 5.5 cm above the eyes; band back lowest 8.4 cm
+PITCH b4 head pitch (deg, - = face down): median -43, 10th pct -45, min -48; frames below -20: 484 / 587
+EYES b4 cap_flat       blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b4 cap_flat_low   blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b4 cap_flat_back  blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+garment b5 shirt_long ...
+fold b5 shirt_long pose 0: raw max 0.158 m (p99 0.139), 200 over 0.10 m dropped; blend cond max 4.7 (old inverse would scale by up to 4.7x)
+fold b5 shirt_long pose 1: raw max 0.153 m (p99 0.128), 64 over 0.10 m dropped; blend cond max 1.7 (old inverse would scale by up to 1.7x)
+fold b5 shirt_long pose 2: raw max 0.074 m (p99 0.061), 0 over 0.10 m dropped; blend cond max 2.7 (old inverse would scale by up to 2.7x)
+fold b5 shirt_long: median over 3 poses, max 0.040 m after cap 0.040 (32 capped)
+fold b5 shirt_long: edge guard reverted 0 vertices
+garment b5 shirt_rolled ...
+fold b5 shirt_rolled pose 0: raw max 0.136 m (p99 0.117), 66 over 0.10 m dropped; blend cond max 4.7 (old inverse would scale by up to 4.7x)
+fold b5 shirt_rolled pose 1: raw max 0.056 m (p99 0.030), 0 over 0.10 m dropped; blend cond max 1.8 (old inverse would scale by up to 1.8x)
+fold b5 shirt_rolled pose 2: raw max 0.075 m (p99 0.064), 0 over 0.10 m dropped; blend cond max 3.2 (old inverse would scale by up to 3.2x)
+fold b5 shirt_rolled: median over 3 poses, max 0.040 m after cap 0.040 (25 capped)
+fold b5 shirt_rolled: edge guard reverted 0 vertices
+garment b5 trousers ...
+fold b5 trousers pose 0: raw max 0.010 m (p99 0.008), 0 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b5 trousers pose 1: raw max 0.029 m (p99 0.024), 0 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b5 trousers pose 2: raw max 0.028 m (p99 0.024), 0 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b5 trousers: median over 3 poses, max 0.020 m after cap 0.040 (0 capped)
+fold b5 trousers: edge guard reverted 0 vertices
+garment b5 overalls ...
+fold b5 overalls pose 0: raw max 0.012 m (p99 0.011), 0 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b5 overalls pose 1: raw max 0.039 m (p99 0.033), 0 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b5 overalls pose 2: raw max 0.035 m (p99 0.027), 0 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b5 overalls: median over 3 poses, max 0.017 m after cap 0.040 (0 capped)
+fold b5 overalls: edge guard reverted 0 vertices
+garment b5 waistcoat ...
+fold b5 waistcoat pose 0: raw max 0.117 m (p99 0.081), 4 over 0.10 m dropped; blend cond max 4.2 (old inverse would scale by up to 4.2x)
+fold b5 waistcoat pose 1: raw max 0.060 m (p99 0.045), 0 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b5 waistcoat pose 2: raw max 0.096 m (p99 0.053), 0 over 0.10 m dropped; blend cond max 1.2 (old inverse would scale by up to 1.2x)
+fold b5 waistcoat: median over 3 poses, max 0.040 m after cap 0.040 (3 capped)
+fold b5 waistcoat: edge guard reverted 0 vertices
+garment b5 jacket ...
+fold b5 jacket pose 0: raw max 0.150 m (p99 0.133), 196 over 0.10 m dropped; blend cond max 4.6 (old inverse would scale by up to 4.6x)
+fold b5 jacket pose 1: raw max 0.152 m (p99 0.133), 67 over 0.10 m dropped; blend cond max 1.7 (old inverse would scale by up to 1.7x)
+fold b5 jacket pose 2: raw max 0.081 m (p99 0.072), 0 over 0.10 m dropped; blend cond max 2.8 (old inverse would scale by up to 2.8x)
+fold b5 jacket: median over 3 poses, max 0.040 m after cap 0.040 (38 capped)
+fold b5 jacket: edge guard reverted 0 vertices
+garment b5 apron_long ...
+fold b5 apron_long pose 0: raw max 0.190 m (p99 0.172), 186 over 0.10 m dropped; blend cond max 1.2 (old inverse would scale by up to 1.2x)
+fold b5 apron_long pose 1: raw max 0.168 m (p99 0.151), 155 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b5 apron_long pose 2: raw max 0.122 m (p99 0.111), 13 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b5 apron_long: median over 3 poses, max 0.030 m after cap 0.030 (353 capped)
+fold b5 apron_long: edge guard reverted 0 vertices
+garment b5 apron_half ...
+fold b5 apron_half pose 0: raw max 0.087 m (p99 0.078), 0 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b5 apron_half pose 1: raw max 0.255 m (p99 0.234), 103 over 0.10 m dropped; blend cond max 1.3 (old inverse would scale by up to 1.3x)
+fold b5 apron_half pose 2: raw max 0.290 m (p99 0.256), 55 over 0.10 m dropped; blend cond max 1.1 (old inverse would scale by up to 1.1x)
+fold b5 apron_half: median over 3 poses, max 0.030 m after cap 0.030 (90 capped)
+fold b5 apron_half: edge guard reverted 0 vertices
+garment b5 lod0 shirt_long: 1226 triangles
+garment b5 lod0 shirt_rolled: 1186 triangles
+garment b5 lod0 trousers: 928 triangles
+garment b5 lod0 overalls: 900 triangles
+garment b5 lod0 waistcoat: 650 triangles
+garment b5 lod0 jacket: 1280 triangles
+garment b5 lod0 apron_long: 930 triangles
+garment b5 lod0 apron_half: 552 triangles
+garment b5 lod0 braces: 84 triangles
+skin b5 lod0: 3314 triangles (target 3040; headwear 1624, garments 7736)
+headwear clear b5: 78 vertex moves
+share weights jacket: 201 of 840 vertices blended towards the garment beneath
+share weights overalls: 202 of 611 vertices blended towards the garment beneath
+share weights waistcoat: 499 of 518 vertices blended towards the garment beneath
+share weights braces: 88 of 88 vertices blended towards the garment beneath
+resolve shirt_long round 0: 369 of 789 vertices pushed, max 22.0 mm, mean 4.89 mm (107 poses)
+resolve shirt_rolled round 0: 231 of 772 vertices pushed, max 13.3 mm, mean 1.74 mm (107 poses)
+resolve trousers round 0: 100 of 573 vertices pushed, max 9.9 mm, mean 0.97 mm (107 poses)
+resolve jacket round 0: 635 of 840 vertices pushed, max 22.0 mm, mean 8.49 mm (107 poses)
+resolve overalls round 0: 417 of 611 vertices pushed, max 22.0 mm, mean 6.39 mm (107 poses)
+resolve waistcoat round 0: 514 of 518 vertices pushed, max 22.0 mm, mean 7.97 mm (107 poses)
+resolve braces round 0: 84 of 88 vertices pushed, max 15.9 mm, mean 4.10 mm (107 poses)
+resolve apron_half round 0: 411 of 448 vertices pushed, max 22.0 mm, mean 9.50 mm (107 poses)
+resolve apron_long round 0: 708 of 720 vertices pushed, max 22.0 mm, mean 14.49 mm (107 poses)
+resolve shirt_long round 1: 336 of 789 vertices pushed, max 13.4 mm, mean 3.32 mm (107 poses)
+resolve shirt_rolled round 1: 130 of 772 vertices pushed, max 8.7 mm, mean 0.62 mm (107 poses)
+resolve trousers round 1: 90 of 573 vertices pushed, max 11.5 mm, mean 0.92 mm (107 poses)
+resolve jacket round 1: 467 of 840 vertices pushed, max 15.3 mm, mean 3.67 mm (107 poses)
+resolve overalls round 1: 284 of 611 vertices pushed, max 15.3 mm, mean 2.28 mm (107 poses)
+resolve waistcoat round 1: 446 of 518 vertices pushed, max 20.2 mm, mean 3.07 mm (107 poses)
+resolve braces round 1: 70 of 88 vertices pushed, max 13.9 mm, mean 4.99 mm (107 poses)
+resolve apron_half round 1: 376 of 448 vertices pushed, max 18.6 mm, mean 5.51 mm (107 poses)
+resolve apron_long round 1: 405 of 720 vertices pushed, max 16.6 mm, mean 5.50 mm (107 poses)
+resolve shirt_long round 2: 270 of 789 vertices pushed, max 8.9 mm, mean 2.04 mm (107 poses)
+resolve shirt_rolled round 2: 108 of 772 vertices pushed, max 6.1 mm, mean 0.34 mm (107 poses)
+resolve trousers round 2: 64 of 573 vertices pushed, max 9.0 mm, mean 0.85 mm (107 poses)
+resolve jacket round 2: 328 of 840 vertices pushed, max 15.0 mm, mean 1.91 mm (107 poses)
+resolve overalls round 2: 253 of 611 vertices pushed, max 16.3 mm, mean 1.59 mm (107 poses)
+resolve waistcoat round 2: 339 of 518 vertices pushed, max 12.0 mm, mean 1.51 mm (107 poses)
+resolve braces round 2: 41 of 88 vertices pushed, max 9.5 mm, mean 2.34 mm (107 poses)
+resolve apron_half round 2: 213 of 448 vertices pushed, max 9.3 mm, mean 2.41 mm (107 poses)
+resolve apron_long round 2: 238 of 720 vertices pushed, max 11.2 mm, mean 2.41 mm (107 poses)
+body b5 lod0: 13539 triangles (budget 13500)
+REST b5 cap_flat       band front lowest 5.0 cm above the eyes; peak tip 5.4 cm ahead of the cornea, 5.3 cm above the eyes (45 deg up from the cornea); lowest front point 5.0 cm above the eyes; band back lowest 2.1 cm
+REST b5 cap_flat_low   band front lowest 4.7 cm above the eyes; peak tip 5.6 cm ahead of the cornea, 5.8 cm above the eyes (46 deg up from the cornea); lowest front point 4.7 cm above the eyes; band back lowest -1.7 cm
+REST b5 cap_flat_back  band front lowest 7.0 cm above the eyes; peak tip 4.0 cm ahead of the cornea, 9.6 cm above the eyes (67 deg up from the cornea); lowest front point 5.3 cm above the eyes; band back lowest 7.9 cm
+PITCH b5 head pitch (deg, - = face down): median -37, 10th pct -46, min -51; frames below -20: 473 / 587
+EYES b5 cap_flat       blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b5 cap_flat_low   blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b5 cap_flat_back  blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+
+Blender quit
