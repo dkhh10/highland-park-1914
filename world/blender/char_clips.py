@@ -75,7 +75,7 @@ FLYWHEEL = dict(bolt_r=3.705 * IN, bolt_top=0.0507, screw_r=7.0 * IN, screw_top=
 BOLT_270 = 273.4
 # trunk side lean (deg, solver 'side') for the run-down tools at the 35 in line: the head moves off the
 # tool's axis so the hand on the tool head is not in front of the face (crowd pass 9, diag_brace)
-BRACE_SIDE = {"prop.tool.brace": 12.0, "prop.tool.geared_driver": -18.0}
+BRACE_SIDE = {"prop.tool.brace": 6.0, "prop.tool.geared_driver": -18.0}
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
 # top of the parts in the troughs and on the boards above the prop origin (lod0 'fill' child and
