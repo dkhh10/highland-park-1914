@@ -28,7 +28,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import type { Page } from "playwright-core";
 import { buildAndServe, launchChrome, REPO } from "./harness";
-import { FLOW_ROWS, WHATIF } from "../lib/flow_noise";
+import { FLOW_ROWS, WHATIF, runProtocol } from "../lib/flow_noise";
 import { loadModel } from "../lib/runner";
 import { createSimFromModel } from "../../sim/src/index";
 import { warmupMs } from "../../sim/src/protocol";
@@ -278,7 +278,7 @@ async function warmStartPhase(): Promise<void> {
     if (!mA.ok) throw new Error(`magneto_A does not load: ${mA.errors.slice(0, 2).join("; ")}`);
     const warmB = warmupMs(createSimFromModel(mB.model, { seed: 1 }).shiftMs);
     const warmA = warmupMs(createSimFromModel(mA.model, { seed: 1 }).shiftMs);
-    await page.goto(`${served.url}?state=B&slice=magneto&seed=1`);
+    await page.goto(`${served.url}?state=B&slice=magneto&seed=1&paused=1`); // v0.6: the determinism assertions run on the explicitly paused open (ui_state v0.4: the plain open runs)
     await idle(page);
     const st = () => hp(page, (h) => { const s = h.getState(); return { simMs: h.simNow(), start: s.time.start, scrub: s.time.scrub, scenario: s.scenario, commands: s.whatIf.commands.map((x: any) => x.type) as string[] }; });
     const notices = () => page.$$eval('[data-testid="notices"] [data-testid^="notice-"]', (els) => els.map((e) => e.textContent ?? ""));
@@ -389,12 +389,109 @@ async function warmStartPhase(): Promise<void> {
   });
 }
 
+// v0.6 (D037 item 5, ui_state v0.4): the plain default open (no URL parameters at all) RUNS: once
+// the first view is up the viewer plays at 1x without any input. Asserted on a page load of its
+// own, before every other phase, with no click, key or hook that changes state: only reads. A
+// paused default open fails this phase. The determinism assertions of the warm-start phase run on
+// the explicitly paused open (&paused=1) and keep their exact form.
+const RUN_OPEN = {
+  /** Wall time from the first view (sim ready, world built, first frame) to running at 1x. */
+  playWithinWallMs: 5000,
+  /** Sampled window for the rate at 1x; tolerance as the C5 line "1x runs at about real time". */
+  rateWallMs: 1500, rateMin: 0.7, rateMax: 1.3,
+  /** Extra wall time beyond (measuring window / rateMin) for the long KPI column to resolve. */
+  measuringSlackWallMs: 15000,
+  /** Crowd and disc samples while the phase runs. */
+  sampleEveryWallMs: 1000,
+} as const;
+const RUN_NAMES = {
+  plays: `running open: the plain default open (no parameters) plays at 1x within ${RUN_OPEN.playWithinWallMs / 1000} s (wall) of its first view, without any input`,
+  rate: "running open: sim time advances at about real time (1x) over a sampled window, without any input",
+  measuring: "running open: the KPI long column leaves \"measuring…\" on its own after its window",
+  proxies: "running open: no man is drawn as a placeholder (crowd proxies 0 in every sample; held and fading reported)",
+  discs: "running open: no worker-state floor discs with labels and heatmap off (every sample)",
+} as const;
+const RUN_CAP: Record<keyof typeof RUN_NAMES, "C1a" | "C6"> = { plays: "C1a", rate: "C1a", measuring: "C6", proxies: "C1a", discs: "C1a" };
+const runChecks: Record<"C1a" | "C6", { name: string; pass: boolean; detail: string }[]> = { C1a: [], C6: [] };
+let runPhaseInfo: Record<string, unknown> = {};
+const runCheck = (k: keyof typeof RUN_NAMES, pass: boolean, detail: string) => runChecks[RUN_CAP[k]].push({ name: RUN_NAMES[k], pass, detail });
+function addRunChecks(c: CapResult, id: "C1a" | "C6"): void {
+  for (const x of runChecks[id]) check(c, x.name, x.pass, x.detail);
+}
+
+async function runningOpenPhase(): Promise<void> {
+  const ALL = Object.keys(RUN_NAMES) as (keyof typeof RUN_NAMES)[];
+  const samples: { wall: number; simMs: number; running: boolean; proxies: number; held: number; fading: number; discsVisible: boolean | null; discInstances: number | null; labels: boolean; heatmap: string }[] = [];
+  const sample = async () => {
+    const s = (await hp(page, (h) => {
+      const st = h.getState();
+      const sc = h.scene();
+      return { simMs: h.simNow(), running: !!st.time.running, proxies: sc.crowd?.proxies ?? -1, held: sc.crowd?.held ?? -1, fading: sc.crowd?.fading ?? -1, discsVisible: sc.workerDiscs ? !!sc.workerDiscs.visible : null, discInstances: sc.workerDiscs ? sc.workerDiscs.instances : null, labels: !!st.overlays.labels, heatmap: String(st.overlays.heatmap) };
+    })) as Omit<(typeof samples)[number], "wall">;
+    samples.push({ wall: Date.now(), ...s });
+  };
+  try {
+    await page.goto(served.url);
+    // First view, as the viewer defines it for its autoplay (ui/src/main.tsx): sim ready, world built, a frame drawn.
+    await page.waitForFunction(() => { const t = (window as any).__hp?.timing(); return !!t && t.navToReadyMs !== null && t.navToWorldBuiltMs !== null && t.navToFirstFrameMs !== null; }, null, { timeout: 60000, polling: 20 });
+    // Wall time (page clock) from the first view to the first poll that sees time running at 1x.
+    const played = (await page.evaluate(async (limit: number) => {
+      const h = (window as any).__hp;
+      const t = h.timing();
+      const firstView = Math.max(t.navToReadyMs, t.navToWorldBuiltMs, t.navToFirstFrameMs);
+      for (;;) {
+        const s = h.getState().time;
+        if (s.running && s.speed === 1) return { firstViewMs: firstView, afterMs: performance.now() - firstView, speed: s.speed, running: true };
+        if (performance.now() - firstView > limit) return { firstViewMs: firstView, afterMs: performance.now() - firstView, speed: s.speed, running: !!s.running };
+        await new Promise((r) => setTimeout(r, 20));
+      }
+    }, RUN_OPEN.playWithinWallMs)) as { firstViewMs: number; afterMs: number; speed: number; running: boolean };
+    runCheck("plays", played.running && played.speed === 1 && played.afterMs <= RUN_OPEN.playWithinWallMs,
+      played.running && played.speed === 1 ? `running at ${played.speed}x ${Math.round(played.afterMs)} ms after the first view (first view ${Math.round(played.firstViewMs)} ms after navigation)` : `not running at 1x ${Math.round(played.afterMs)} ms after the first view (running ${played.running}, speed ${played.speed})`);
+    await sample();
+    // Rate at 1x over a sampled window, read only (no click).
+    const s0 = (await hp(page, (h) => h.simNow())) as number;
+    const w0 = Date.now();
+    await page.waitForTimeout(RUN_OPEN.rateWallMs);
+    const s1 = (await hp(page, (h) => h.simNow())) as number;
+    const r1 = (s1 - s0) / (Date.now() - w0);
+    runCheck("rate", r1 > RUN_OPEN.rateMin && r1 < RUN_OPEN.rateMax, `${r1.toFixed(3)} sim ms per wall ms over ${RUN_OPEN.rateWallMs} ms (wall)`);
+    // The long KPI column resolves on its own: wait for its window (simulated) at no less than the rate floor.
+    const head0 = await page.$eval('[data-testid="kpi-total-head"]', (e) => e.getAttribute("data-measuring") ?? "");
+    const leftMs = Number(head0) || 0;
+    const limit = leftMs / RUN_OPEN.rateMin + RUN_OPEN.measuringSlackWallMs;
+    const wStart = Date.now();
+    let resolved = head0 === "";
+    while (!resolved && Date.now() - wStart < limit) {
+      await page.waitForTimeout(RUN_OPEN.sampleEveryWallMs);
+      await sample();
+      resolved = (await page.$eval('[data-testid="kpi-total-head"]', (e) => e.getAttribute("data-measuring") ?? "")) === "";
+    }
+    const row = await page.$eval('[data-testid="kpi-panel"] [data-testid="kpi-throughput-hour"]', (e) => ({ total: e.getAttribute("data-total") ?? "", cell: (e.querySelectorAll("td")[1]?.textContent ?? "").trim() }));
+    runCheck("measuring", resolved && row.total !== "" && !/measuring/.test(row.cell),
+      `data-measuring "${head0}" ms left after the play check; ${resolved ? `resolved after ${((Date.now() - wStart) / 1000).toFixed(1)} s (wall)` : `still measuring after ${(limit / 1000).toFixed(1)} s (wall)`}; throughput row data-total "${row.total}", long cell "${row.cell.slice(0, 40)}"`);
+    await sample();
+    const maxOf = (k: "proxies" | "held" | "fading") => Math.max(...samples.map((x) => x[k]));
+    const badCrowd = samples.filter((x) => x.proxies !== 0);
+    runCheck("proxies", samples.length > 0 && badCrowd.length === 0,
+      `${samples.length} samples over ${((samples[samples.length - 1].wall - samples[0].wall) / 1000).toFixed(1)} s (wall): proxies max ${maxOf("proxies")}, held max ${maxOf("held")} (last ${samples[samples.length - 1].held}), fading max ${maxOf("fading")} (last ${samples[samples.length - 1].fading})`);
+    const badDisc = samples.filter((x) => x.labels || x.heatmap !== "off" || x.discsVisible !== false || x.discInstances !== 0);
+    runCheck("discs", samples.length > 0 && badDisc.length === 0,
+      badDisc.length ? `${badDisc.length} of ${samples.length} samples fail: first ${JSON.stringify(badDisc[0])}` : `${samples.length} samples: labels off, heatmap off, discs not visible, 0 disc instances`);
+    runPhaseInfo = { played, rate: r1, samples: samples.length, simMsAtEnd: samples[samples.length - 1]?.simMs ?? null, health: await hp(page, (h) => h.health()) };
+  } catch (e) {
+    const why = String((e as Error).message ?? e).split("\n")[0];
+    for (const k of ALL) if (!runChecks[RUN_CAP[k]].some((x) => x.name === RUN_NAMES[k])) runCheck(k, false, `not measured: ${why}`);
+  }
+}
+
 try {
+  await runningOpenPhase();
   try {
     const m = loadModel("magneto_B", resolve(REPO, "sim", "scenarios"), resolve(REPO, "sim", "params"));
     if (!m.ok) throw new Error(`magneto_B does not load: ${m.errors.slice(0, 2).join("; ")}`);
     const expectedWarmMs = warmupMs(createSimFromModel(m.model, { seed: 1 }).shiftMs);
-    await page.goto(`${served.url}?state=B&slice=magneto&seed=1`);
+    await page.goto(`${served.url}?state=B&slice=magneto&seed=1&paused=1`); // v0.6: explicitly paused (the plain open runs; see runningOpenPhase)
     await idle(page);
     // The KPI report is published only once time runs (paused open: null); the drawn units come from the sim's view.
     await page.waitForFunction(() => (window as any).__hp.getState().kpi.report !== null, null, { timeout: 5000 }).catch(() => undefined);
@@ -410,6 +507,7 @@ try {
   const B = "magneto_B";
 
   await cap("C1a", "Watch production (units and men drawn from the sim, moving)", async (c) => {
+    addRunChecks(c, "C1a"); // measured in the running-open phase (v0.6)
     // D021: a visitor who opens the viewer (no t0) sees a running line, not an empty one.
     const wo = warmOpen as typeof warmOpen;
     check(
@@ -662,12 +760,21 @@ try {
     await setSupply("reorderPoint", E.setupReorderPoint);
     await idle(page);
     const trayLevel = async () => ((await hp(page, (h, tray) => h.kpis().report?.stocks?.find((s: any) => s.buffer === tray)?.level ?? -1, TRAY)) as number);
-    for (let i = 0; i < E.coarse.max && (await trayLevel()) > E.coarse.above; i++) await runTo(page, ((await hp(page, (h) => h.simNow())) as number) + E.coarse.stepMs);
+    // v0.6: the coarse drain also goes by exact steps (the step button, 1 simulated minute each), as the
+    // headless protocol does (scorer/lib/flow_noise.ts runProtocol). Before v0.6 the coarse steps ran at
+    // 1000x and stopped by wall-clock polling; an overshoot past the moment the tray empties left the
+    // reorder already placed under the old lead time, so the delay change could not act within the window.
+    for (let i = 0; i < E.coarse.max && (await trayLevel()) > E.coarse.above; i++) await stepMinutes(page, E.coarse.stepMs / 60000);
     for (let i = 0; i < E.fine.max && (await trayLevel()) > E.fine.above; i++) await stepMinutes(page, E.fine.stepMs / 60000);
     const t0e = (await hp(page, (h) => h.simNow())) as number;
     const lvl0 = await trayLevel();
+    const onOrder0 = (await hp(page, (h, tray) => { const s = h.kpis().report?.stocks?.find((x: any) => x.buffer === tray); return s?.supply ? s.supply.onOrder : -1; }, TRAY)) as number;
+    const mE = loadModel(WHATIF.scenarioId, resolve(REPO, "sim", "scenarios"), resolve(REPO, "sim", "params"));
+    const nodeT0 = mE.ok ? runProtocol(mE.model, "C4e", WHATIF.seed).t0Ms : null;
     const r = await whatIfWithin2Min(page, t0e, () => setSupply("deliveryDelayS", E.deliveryDelayS));
     check(c, "set-up: tray nearly empty at t0", lvl0 >= 0 && lvl0 <= E.fine.above,`tray level ${lvl0} at t0 = ${(t0e / 60000).toFixed(1)} min`);
+    check(c, "set-up: no order on the way at t0 (the delivery change acts on the next order)", onOrder0 === 0, `${onOrder0} on order at t0`);
+    check(c, "set-up: t0 equals the headless protocol's t0 (exact steps, seed 1)", nodeT0 !== null && t0e === nodeT0, `browser t0 ${t0e} ms, headless ${nodeT0 ?? "model did not load"} ms`);
     check(c, "sim accepted the command", r.commands === 1 && !r.error, r.error ?? "ok");
     check(c, "simulation state diverges from the no-change run", r.hashBase !== r.hashAfter, `${r.hashBase} vs ${r.hashAfter}`);
     check(c, "KPI panel differs from the no-change run after 2 min", r.changed.length > 0, r.changed.length ? `changed: ${r.changed.slice(0, 6).join(", ")}` : "no panel figure changed within 2 simulated minutes");
@@ -790,6 +897,7 @@ try {
 
   await cap("C6", "KPI panel: live figures, D001 tooltips, utilisation and bottleneck heatmap", async (c) => {
     addWarmChecks(c, "C6"); // measured in the warm-start phase (D024 item 1)
+    addRunChecks(c, "C6"); // measured in the running-open phase (v0.6)
     await runTo(page, 20 * 60000);
     const p1 = await panel(page);
     await runTo(page, 35 * 60000);
@@ -847,6 +955,8 @@ try {
       note: "frames > 100 ms counted by the page over the whole life of both page loads of the script, loading and scenario rebuilds INCLUDED (longFramesOver100ms, maxFrameMsAll); the ui_state §7 figure that excludes 500 ms after a load or rebuild is longFramesOver100msExcludingLoads; maxFrameMsLast600 is the largest of the last 600 frames per page load",
       // Reported only: the warm-start phase's page load (D024 item 1) is not part of the counts above, which keep their earlier meaning (page errors of every load are in pageErrors).
       warmStartPhaseHealth: warmPhaseHealth,
+      // Reported only (v0.6): the running-open phase (play time after first view, 1x rate, samples, page health).
+      runningOpenPhase: runPhaseInfo,
     },
     seconds: Math.round((Date.now() - tStart) / 1000),
   };

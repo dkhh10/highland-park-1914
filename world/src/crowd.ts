@@ -15,8 +15,9 @@
 // - Tools and parts in the hand: the clip's `prop` joint carries the tool asset (near: a child of
 //   the bone; far: instanced, prop joint matrix decoded on the CPU from the same bone texture).
 //
-// Loading is progressive: the bodies are fetched after the line is built, most-used first; until
-// a body is ready its workers are drawn as the capsule proxies of world.ts.
+// Loading is progressive: the bodies are fetched as soon as the line's men are known (beside the
+// first view's assets), most-used first; until a body is ready its men are held back (not drawn,
+// no capsule stand-in), then fade in over FADE_MS (hashed dissolve, opaque pipeline).
 
 import * as THREE from "three/webgpu";
 import { attribute, float, int, ivec2, mix, normalLocal, positionLocal, select, textureLoad, uniform, uv, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
@@ -108,9 +109,16 @@ export function variantClip(bodyId: string, clip: string, v: string): string {
   return name && CLIPS.clips[name] && CLIPS.bodies[bodyId].bones.clips[name] ? name : clip;
 }
 
+/** Wall ms over which the men of a newly loaded body fade in (QA round 07 N7.3; 0 = at once). */
+export const FADE_MS = 600;
+
 interface Body {
   id: string;
   ready: boolean;
+  /** performance.now() when the body became drawable (warm-up done); drives the fade-in. */
+  readyAt: number;
+  /** Fade-in of this body's far men (0..1), read by its far material. */
+  appear: { value: number };
   failed: string | null;
   scene: THREE.Object3D;
   clips: THREE.AnimationClip[];
@@ -271,10 +279,14 @@ function wornGeometry(full: THREE.BufferGeometry, mask: number): THREE.BufferGeo
 class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   private readonly animNode: N;
   private readonly shownNode: N;
-  constructor(private readonly bones: THREE.DataTexture, anim: THREE.InstancedBufferAttribute, look: THREE.DataTexture) {
+  constructor(private readonly bones: THREE.DataTexture, anim: THREE.InstancedBufferAttribute, look: THREE.DataTexture, appear: { value: number }) {
     super();
     this.roughness = 0.88;
     this.metalness = 0;
+    // Fade-in after the body loads: hashed alpha (a dissolve; the material stays opaque, one
+    // pipeline from the warm-up on). At appear = 1 no fragment is discarded.
+    this.opacityNode = L.uniform(1).onRenderUpdate(() => appear.value);
+    this.alphaHash = true;
     this.animNode = L.instancedDynamicBufferAttribute(anim, "vec4");
     const { colour, shown } = lookNodes(look, this.animNode.w, true);
     this.colorNode = colour;
@@ -322,6 +334,9 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     super();
     this.roughness = 0.85;
     this.metalness = 0;
+    // Fade-in (see FarCrowdMaterial): per object, from mesh.userData.appear.
+    this.opacityNode = L.uniform(1).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => (object?.userData.appear as number | undefined) ?? 1);
+    this.alphaHash = true;
     const { colour, shown } = lookNodes(look, this.row, false);
     // Weave detail on the garments (world/src/garmentDetail.ts); plain colour when not shipped.
     const det = NearCrowdMaterial.detailOn && NearCrowdMaterial.detailLoader
@@ -357,7 +372,12 @@ export interface CrowdStats {
   nearTriangles: { min: number; mean: number; max: number } | null;
   far: number;
   mirrored: number;
+  /** Capsule stand-ins drawn (none since QA round 07; kept for the check-6 schema). */
   proxies: number;
+  /** Men held back this frame because their body has not loaded (not drawn; fade in when it does). */
+  held: number;
+  /** Men drawn this frame while their body still fades in. */
+  fading: number;
   bodiesReady: string[];
   bodiesFailed: string[];
   clips: Record<string, number>;
@@ -368,6 +388,14 @@ export interface CrowdStats {
   backgroundPending: number;
   /** Men playing a suffixed posture-variant clip this frame, by suffix (the unsuffixed clip is the body's own variant). */
   variants: Record<string, number>;
+  /**
+   * Diagnosis of the near/far choice (QA round 07): distance (m, camera to 1 m above the feet) of
+   * the nearest man drawn with the far body, and of those far men how many stand inside the view
+   * frustum within the tier's near distance; null with no far man.
+   */
+  nearestFarM: number | null;
+  nearestFarInViewM: number | null;
+  farInViewWithinNearM: number;
   gaps: string[];
   loadLog: { body: string; ms: number; bytes: number }[];
   /**
@@ -392,7 +420,7 @@ export class Crowd {
   private toolErrors: string[] = [];
   /** Workers drawn as proxies this frame (their body is not loaded yet, or failed). */
   proxyIds: string[] = [];
-  stats: CrowdStats = { nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], loadLog: [], carryDrawn: {} };
+  stats: CrowdStats = { held: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], loadLog: [], carryDrawn: {} };
   maxNear = 24;
   nearDistM = 12;
   /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
@@ -480,7 +508,11 @@ export class Crowd {
     this.loading ??= (async () => {
       // Tools first (small): their instanced and near-camera meshes join the load-time warm-up.
       for (const id of this.clipTools()) this.toolSet(id);
-      for (const b of order) await this.loadBody(b);
+      for (const b of order) {
+        await this.loadBody(b);
+        this.firstBodyDone();
+      }
+      this.firstBodyDone();
       await Promise.all(Object.values(this.toolLoads));
     })();
     return this.loading;
@@ -533,6 +565,20 @@ export class Crowd {
     return Object.values(this.bodies).some((b) => b.ready);
   }
 
+  /** True when the body can be drawn (loaded and warmed); its men are held back until then. */
+  bodyReady(id: string): boolean {
+    return !!this.bodies[id]?.ready;
+  }
+
+  /** Fade-in length (wall ms) of a newly loaded body's men; 0 in render mode (frozen frames). */
+  fadeMs = FADE_MS;
+
+  // Declared before firstBody: a class field declared after it would be re-initialised to
+  // undefined once the promise executor had set it (define semantics).
+  private firstBodyDone: () => void = () => undefined;
+  /** Resolves when the first body has loaded (or failed): later downloads wait for it (world.ts). */
+  readonly firstBody: Promise<void> = new Promise<void>((ok) => (this.firstBodyDone = ok));
+
   private async loadBody(id: string): Promise<void> {
     const t0 = performance.now();
     const info = CLIPS.bodies[id];
@@ -571,9 +617,10 @@ export class Crowd {
       if (propIdx >= 0 && far.skeleton.boneInverses[propIdx]) propBind.copy(far.skeleton.boneInverses[propIdx]).invert();
       const body: Body = {
         id, ready: false, failed: null, scene, clips: gltf.animations as unknown as THREE.AnimationClip[], bones, bonesF, width: W, propBind,
-        far: [this.makeFar(id, far.geometry, bones, false), this.makeFar(id, far.geometry, bones, true)], nearPool: [],
+        far: [] as unknown as [FarSet, FarSet], nearPool: [], readyAt: 0, appear: { value: this.fadeMs > 0 ? 0 : 1 },
         bytes: glbBuf.byteLength + binBuf.byteLength, ms: 0,
       };
+      body.far = [this.makeFar(id, far.geometry, bones, false, body.appear), this.makeFar(id, far.geometry, bones, true, body.appear)];
       body.ms = performance.now() - t0;
       this.bodies[id] = body;
       // Warm-up: both far sets and two near men per body, one plain and one mirrored (a mirrored
@@ -596,6 +643,7 @@ export class Crowd {
           return !body.ready;
         },
         set held(v: boolean) {
+          if (!v && !body.ready) body.readyAt = performance.now();
           body.ready = !v;
         },
       };
@@ -606,7 +654,7 @@ export class Crowd {
     }
   }
 
-  private makeFar(id: string, src: THREE.BufferGeometry, bones: THREE.DataTexture, mirrored: boolean): FarSet {
+  private makeFar(id: string, src: THREE.BufferGeometry, bones: THREE.DataTexture, mirrored: boolean, appear: { value: number }): FarSet {
     const g = new THREE.BufferGeometry();
     for (const k of ["position", "normal", "uv", "uv1", "skinIndex", "skinWeight"]) {
       const a = src.getAttribute(k);
@@ -633,7 +681,7 @@ export class Crowd {
     const cap = 256;
     const anim = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
     anim.setUsage(THREE.DynamicDrawUsage);
-    const mat = new FarCrowdMaterial(bones, anim, this.look);
+    const mat = new FarCrowdMaterial(bones, anim, this.look, appear);
     const mesh = new THREE.InstancedMesh(g, mat, cap);
     mesh.name = `crowd.far.${id}${mirrored ? ".mirrored" : ""}`;
     mesh.frustumCulled = false;
@@ -770,29 +818,35 @@ export class Crowd {
    */
   update(list: CrowdWorker[], T: number, mode: "clip" | "pooled" | "pose", wallS: number, camera: THREE.Camera): void {
     const nearTris: number[] = [];
-    const st: CrowdStats = { ...this.stats, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], carryDrawn: {}, bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
+    const st: CrowdStats = { ...this.stats, held: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], carryDrawn: {}, bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
     this.proxyIds = [];
     this.newNearThisFrame = 0;
+    const wallNow = performance.now();
     for (const b of Object.values(this.bodies)) {
       for (const f of b.far) f.count = 0;
       for (const n of b.nearPool) n.inUse = false;
+      b.appear.value = !b.ready ? 0 : this.fadeMs > 0 ? Math.min(1, Math.max(0, (wallNow - b.readyAt) / this.fadeMs)) : 1;
     }
     for (const t of Object.values(this.tools)) t.count = 0;
+    camera.updateMatrixWorld();
     const cam = this.v.setFromMatrixPosition(camera.matrixWorld).clone();
+    this.frustum.setFromProjectionMatrix(this.mtmp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), (camera as THREE.Camera & { coordinateSystem?: number }).coordinateSystem as never);
     const ranked = list
-      .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z) }))
+      .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z), inView: this.inView(x.pos) }))
       .sort((a, b) => a.d - b.d);
     let nNear = 0;
     const gaps = new Set<string>();
-    for (const { x, d } of ranked) {
+    for (const { x, d, inView } of ranked) {
       const look = this.lookOf(x.w.id);
       const body = this.bodies[x.fixed?.body ?? look.body];
       if (!body?.ready) {
+        // Held back until his body has loaded (no capsule stand-in), then faded in.
         if (this.carry.has(x.w.id)) st.carryDrawn[x.w.id] = "none";
         if (x.fixed) st.backgroundPending++;
-        else this.proxyIds.push(x.w.id);
+        else st.held++;
         continue;
       }
+      if (body.appear.value < 1) st.fading++;
       let choice = x.fixed ? fixedClip(x.fixed, mode, wallS) : chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS);
       if (!choice) continue;
       if (!x.fixed) {
@@ -822,8 +876,10 @@ export class Crowd {
       // Near man: from the pool, or a new clone within this frame's allowance (else far this frame).
       // D021 / men audit finding 3: background men take the near rig under the same rule as the
       // simulated men (nearest first, within nearDistM, at most maxNear in all), so a man 1 m from
-      // the camera is never the low-poly far mesh.
-      if (nNear < this.maxNear && d <= this.nearDistM && (this.newNearThisFrame < this.maxNewNearPerFrame || body.nearPool.some((n) => !n.inUse && n.mirrored === mirror))) {
+      // the camera is never the low-poly far mesh. QA round 07 (tour W03): only men in or at the
+      // edge of the view take a near slot; men behind the camera used up the 24 slots and left far
+      // bodies 5 m in front of it.
+      if (inView && nNear < this.maxNear && d <= this.nearDistM && (this.newNearThisFrame < this.maxNewNearPerFrame || body.nearPool.some((n) => !n.inUse && n.mirrored === mirror))) {
         if (x.fixed) {
           st.background++;
           st.backgroundNear++;
@@ -836,6 +892,7 @@ export class Crowd {
         man.root.matrix.copy(this.mtmp);
         man.root.matrixWorldNeedsUpdate = true;
         man.lookRow.value = row;
+        for (const { mesh } of man.meshes) mesh.userData.appear = body.appear.value;
         const mask = this.lookOf(x.w.id).pieceMask;
         if (man.mask !== mask) {
           man.mask = mask;
@@ -869,6 +926,9 @@ export class Crowd {
       const r = this.bodyRows(body, choice);
       set.anim.setXYZW(i, r.a, r.b, r.bl, row);
       st.far++;
+      if (st.nearestFarM === null) st.nearestFarM = +d.toFixed(2);
+      if (inView && st.nearestFarInViewM === null) st.nearestFarInViewM = +d.toFixed(2);
+      if (inView && d <= this.nearDistM) st.farInViewWithinNearM++;
       if (x.fixed) st.background++;
       if (propAsset && (this.farTools || isCarry)) {
         const t = this.toolSet(propAsset);
@@ -900,6 +960,14 @@ export class Crowd {
     this.stats = st;
   }
   private readonly mtmp3 = new THREE.Matrix4();
+  private readonly frustum = new THREE.Frustum();
+  private readonly sphere = new THREE.Sphere();
+  /** A standing man (sphere 1.2 m around his middle, a margin for arms and tools) touches the view frustum. */
+  private inView(pos: [number, number, number]): boolean {
+    this.sphere.center.set(pos[0], pos[1] + 0.9, pos[2]);
+    this.sphere.radius = 1.2;
+    return this.frustum.intersectsSphere(this.sphere);
+  }
 
   private setNearProp(man: NearMan, propAsset: string | null, toolPart: string | null): void {
     const key = propAsset ? `${propAsset}|${toolPart ?? ""}` : null;

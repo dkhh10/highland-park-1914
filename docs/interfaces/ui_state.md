@@ -98,6 +98,12 @@ the inspector's "since" figures start there ("since warm-up"), as the scorer exc
 The clock says so: t = 9:00:00 is "shift 2, 00:00:00 worked" in State A. No KPI target value is
 involved anywhere. `time.start.warmWallMs` is what the warm-up cost in the worker.
 `?t0=cold` opens on the empty line at t = 0 (origin 0), as every run did before v0.2.
+- v0.4 (frontend pass after QA round 07, D037 item 5): the default open runs. Once the first view
+  is up (scenario loaded, warm-up done, world built) the viewer plays at 1x without a key press,
+  so the long KPI column resolves on its own after its measuring window. It opens paused with
+  `?paused=1`, on `?t0=cold` (the explicit empty-line entry), for renders (`?render=1` or a
+  matched camera), for `?perf=1` (which starts its own run) and when the system asks for reduced
+  motion (with a notice). A state switch keeps the play state the visitor had.
 - Scrubbing backwards restores the nearest earlier snapshot and steps forward to the
   requested time with the recorded commands, so the result is identical to the first pass.
   Snapshots are kept every 5 simulated minutes inside a rolling 2-hour range.

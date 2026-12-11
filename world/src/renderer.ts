@@ -53,8 +53,9 @@ export interface TierSettings {
 export function tierSettings(tier: Tier): TierSettings {
   const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
   if (tier === "high") return { pixelRatio: Math.min(dpr, 2), shadows: true, shadowMapSize: 2048, antialias: true, workerDetail: "full", maxChainLinks: 400, lod: { minLevel: 0, lod1M: 18, lod2M: 45, maxM: 240, cullAngle: 0.003 }, nearWorkers: 24, nearWorkerM: 12, gtao: true, keyShadowM: 6, stageDetailM: 25, stageDetailMax: 6 };
-  // Medium: 0.8 x the display ratio (64 % of high's pixels at 1x), MSAA kept, no GTAO, a 1024 shadow map, a third of high's near men.
-  if (tier === "medium") return { pixelRatio: Math.min(dpr, 1.5) * 0.8, shadows: true, shadowMapSize: 1024, antialias: true, workerDetail: "full", maxChainLinks: 200, lod: { minLevel: 0, lod1M: 10, lod2M: 26, maxM: 120, cullAngle: 0.008 }, nearWorkers: 8, nearWorkerM: 8, gtao: false, keyShadowM: 5, stageDetailM: 15, stageDetailMax: 4 };
+  // Medium: 0.8 x the display ratio (64 % of high's pixels at 1x), MSAA kept, no GTAO, a 1024 shadow map, two thirds of
+  // high's near men within the same 12 m (QA round 07: with 8 men to 8 m, far bodies stood 5 to 7 m from the camera).
+  if (tier === "medium") return { pixelRatio: Math.min(dpr, 1.5) * 0.8, shadows: true, shadowMapSize: 1024, antialias: true, workerDetail: "full", maxChainLinks: 200, lod: { minLevel: 0, lod1M: 10, lod2M: 26, maxM: 120, cullAngle: 0.008 }, nearWorkers: 16, nearWorkerM: 12, gtao: false, keyShadowM: 5, stageDetailM: 15, stageDetailMax: 4 };
   // Low (phones): at most 1 device pixel per CSS pixel, no MSAA, no key light or shadows, lod1 only.
   return { pixelRatio: Math.min(dpr, 1), shadows: false, shadowMapSize: 512, antialias: false, workerDetail: "reduced", maxChainLinks: 0, lod: { minLevel: 1, lod1M: 0, lod2M: Infinity, maxM: 80, cullAngle: 0.012 }, nearWorkers: 4, nearWorkerM: 6, gtao: false, keyShadowM: 0, stageDetailM: 12, stageDetailMax: 3 };
 }
