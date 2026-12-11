@@ -41,6 +41,27 @@ export class FrameStats {
     return dt;
   }
 
+  /**
+   * Diagnosis (QA round 07, check 6 cap test): the same frames timed by the requestAnimationFrame
+   * timestamp (the frame's begin time, vsync-aligned) beside the callback-start time of mark().
+   */
+  private readonly rafBuf = new Float64Array(600);
+  private nr = 0;
+  private lastRaf = -1;
+  markRaf(ts: number): void {
+    if (this.lastRaf >= 0 && ts > this.lastRaf) {
+      this.rafBuf[this.nr % 600] = ts - this.lastRaf;
+      this.nr++;
+    }
+    this.lastRaf = ts;
+  }
+  rafTimes(): number[] {
+    const k = Math.min(this.nr, 600);
+    const out: number[] = [];
+    for (let i = this.nr - k; i < this.nr; i++) out.push(this.rafBuf[i % 600]);
+    return out;
+  }
+
   private readonly work = new Float64Array(600);
   private nw = 0;
   /** CPU time spent in the frame callback (sim tick, world update, render submission). */

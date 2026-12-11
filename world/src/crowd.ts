@@ -368,6 +368,14 @@ export interface CrowdStats {
   backgroundPending: number;
   /** Men playing a suffixed posture-variant clip this frame, by suffix (the unsuffixed clip is the body's own variant). */
   variants: Record<string, number>;
+  /**
+   * Diagnosis of the near/far choice (QA round 07): distance (m, camera to 1 m above the feet) of
+   * the nearest man drawn with the far body, and of those far men how many stand inside the view
+   * frustum within the tier's near distance; null with no far man.
+   */
+  nearestFarM: number | null;
+  nearestFarInViewM: number | null;
+  farInViewWithinNearM: number;
   gaps: string[];
   loadLog: { body: string; ms: number; bytes: number }[];
   /**
@@ -392,7 +400,7 @@ export class Crowd {
   private toolErrors: string[] = [];
   /** Workers drawn as proxies this frame (their body is not loaded yet, or failed). */
   proxyIds: string[] = [];
-  stats: CrowdStats = { nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], loadLog: [], carryDrawn: {} };
+  stats: CrowdStats = { nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], loadLog: [], carryDrawn: {} };
   maxNear = 24;
   nearDistM = 12;
   /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
@@ -770,7 +778,7 @@ export class Crowd {
    */
   update(list: CrowdWorker[], T: number, mode: "clip" | "pooled" | "pose", wallS: number, camera: THREE.Camera): void {
     const nearTris: number[] = [];
-    const st: CrowdStats = { ...this.stats, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], carryDrawn: {}, bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
+    const st: CrowdStats = { ...this.stats, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], carryDrawn: {}, bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
     this.proxyIds = [];
     this.newNearThisFrame = 0;
     for (const b of Object.values(this.bodies)) {
@@ -779,12 +787,13 @@ export class Crowd {
     }
     for (const t of Object.values(this.tools)) t.count = 0;
     const cam = this.v.setFromMatrixPosition(camera.matrixWorld).clone();
+    this.frustum.setFromProjectionMatrix(this.mtmp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const ranked = list
-      .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z) }))
+      .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z), inView: this.inView(x.pos) }))
       .sort((a, b) => a.d - b.d);
     let nNear = 0;
     const gaps = new Set<string>();
-    for (const { x, d } of ranked) {
+    for (const { x, d, inView } of ranked) {
       const look = this.lookOf(x.w.id);
       const body = this.bodies[x.fixed?.body ?? look.body];
       if (!body?.ready) {
@@ -869,6 +878,9 @@ export class Crowd {
       const r = this.bodyRows(body, choice);
       set.anim.setXYZW(i, r.a, r.b, r.bl, row);
       st.far++;
+      if (st.nearestFarM === null) st.nearestFarM = +d.toFixed(2);
+      if (inView && st.nearestFarInViewM === null) st.nearestFarInViewM = +d.toFixed(2);
+      if (inView && d <= this.nearDistM) st.farInViewWithinNearM++;
       if (x.fixed) st.background++;
       if (propAsset && (this.farTools || isCarry)) {
         const t = this.toolSet(propAsset);
@@ -900,6 +912,14 @@ export class Crowd {
     this.stats = st;
   }
   private readonly mtmp3 = new THREE.Matrix4();
+  private readonly frustum = new THREE.Frustum();
+  private readonly sphere = new THREE.Sphere();
+  /** A standing man (sphere 1.2 m around his middle, a margin for arms and tools) touches the view frustum. */
+  private inView(pos: [number, number, number]): boolean {
+    this.sphere.center.set(pos[0], pos[1] + 0.9, pos[2]);
+    this.sphere.radius = 1.2;
+    return this.frustum.intersectsSphere(this.sphere);
+  }
 
   private setNearProp(man: NearMan, propAsset: string | null, toolPart: string | null): void {
     const key = propAsset ? `${propAsset}|${toolPart ?? ""}` : null;

@@ -65,6 +65,8 @@ async function main(): Promise<void> {
   // Long-frame log (diagnosis of check 5's frames over 100 ms): read-only, outside the __hp API.
   (window as unknown as { __hpLongLog: FrameStats["longLog"] }).__hpLongLog = frames.longLog;
   (window as unknown as { __hpNote: (s: string) => void }).__hpNote = (s) => frames.note(s);
+  // Diagnosis (check 6 cap test): frame intervals by the rAF timestamp, beside __hp.frameTimes().
+  (window as unknown as { __hpRafTimes: () => number[] }).__hpRafTimes = () => frames.rafTimes();
   (window as unknown as { __hpDiagWorld: { buildTimes: World["buildTimes"] } }).__hpDiagWorld = { buildTimes: world.buildTimes };
   const resize = () => world.resize(window.innerWidth, window.innerHeight);
   resize();
@@ -317,8 +319,9 @@ async function main(): Promise<void> {
   let lastHeap = 0;
   let lastTex = 0;
   let lastGeo = 0;
-  renderer.setAnimationLoop(() => {
+  renderer.setAnimationLoop((rafTs?: number) => {
     const now = performance.now();
+    if (typeof rafTs === "number") frames.markRaf(rafTs);
     const dt = (now - last) / 1000;
     last = now;
     const fdt = frames.mark(now);
