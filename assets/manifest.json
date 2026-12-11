@@ -1000,7 +1000,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
       "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = \"A\"; prop.box.tote of the dressing is the machinery builder's asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 1316776
+      "bytes": 1316788
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -1715,15 +1715,15 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local +Y",
       "instances": 1,
-      "bytes": 20872,
+      "bytes": 20884,
       "notes": "env.shop.tarpaulin with the lower edge at 4.8 ft (plant.json tarpaulins.extents.A.bottomHeight; environment pass 10: R001 projected into the sheet plane Y 163.25 gives 4.74-4.91 ft); same width, top edge 8.5 ft, batten, straps, canvas and folds. The State A sheet; a separate asset because instance scale is limited to +-10 % (world_scene.md §12).",
       "lightmapUV2": {
-        "atlasPx": 64,
+        "atlasPx": 160,
         "islands": 4,
-        "texelsPerMetre": 9.41,
-        "uvCoverage": 0.1464,
+        "texelsPerMetre": 25.53,
+        "uvCoverage": 0.1726,
         "minPadPx": 2,
-        "borderPx": 3,
+        "borderPx": 2,
         "overlapTexels": 0,
         "sharedTexelFaces": 24,
         "pass": true
