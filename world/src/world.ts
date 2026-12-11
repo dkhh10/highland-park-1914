@@ -387,6 +387,7 @@ export class World {
   private ensureEnv(): Promise<void> {
     this.envPromise ??= buildEnv(this.roots.env, this.assetErrors, this.lit, this.gaps).then((r) => {
       this.env = r;
+      r.setState(this.dressState); // state-tagged env instances (tarpaulins)
       this.holdPlainMeshes(this.roots.env); // the shell: shown once warmed (first view)
       if (r.bounds) this.rig.bounds = { min: [r.bounds.min[0] + 0.5, r.bounds.min[1] + 0.5], max: [r.bounds.max[0] - 0.5, r.bounds.max[1] - 0.5] };
       if (!r.shell.length) this.gaps.push("env: shell asset missing; no floor or perimeter");
@@ -583,6 +584,7 @@ export class World {
   /** State-dependent dressing (dressing_se.json "A" and "B" sets) follows the state switch. */
   setDressingState(state: "A" | "B"): void {
     this.dressState = state;
+    this.env?.setState(state);
     this.dressing?.setState(state);
     this.background?.setState(state);
     this.lit.setLineState(state); // per-state line AO on the floor (lightmap.json lineAO)
@@ -2219,7 +2221,7 @@ export class World {
   sceneInfo(): {
     units: number; workers: number; chainDogs: number; stock: number; unitIds: number[]; workerIds: string[]; unitPositions: [number, number, number][];
     unitStages: Record<string, number>; transports: { id: string; start: V3; dir: V3; side: V3; lengthM: number; gaugeM: number }[];
-    fromLayoutFile: boolean; estimates: string[]; gaps: string[]; built: boolean; stationAlong: Record<string, number>; trianglesBySet: Record<string, number>; assetErrors: string[]; envInstances: number; props: number; sprocketAngles: number[];
+    fromLayoutFile: boolean; estimates: string[]; gaps: string[]; built: boolean; stationAlong: Record<string, number>; trianglesBySet: Record<string, number>; assetErrors: string[]; envInstances: number; envStateSets: { name: string; tag: "A" | "B"; size: number; enabled: boolean; drawn: number }[]; props: number; sprocketAngles: number[];
     geometryVersion: number; added: LineGeometry["added"]; stations: number; crowd: Crowd["stats"]; spacing: { moved: number; maxShiftM: number; unresolved: number }; bindingMismatches: string[];
     placements: World["placements"];
     cameraPass: { triangles: number; drawCalls: number; castersTriangles: number };
@@ -2262,7 +2264,9 @@ export class World {
         [...(this.env?.sets ?? []), ...(this.dressing?.sets.map((d) => d.set) ?? []), ...(this.background?.sets.map((b) => b.set) ?? []), ...this.staticSets, ...Object.values(this.stageSets), ...Object.values(this.stockParts), ...(this.rackSets ?? []), ...(this.stock ? [this.stock] : []), ...(this.chain ? [this.chain] : [])]
           .map((x) => [x.name, Math.round(x.triangles())] as [string, number]).filter(([, n]) => n > 0).sort((p, q) => q[1] - p[1]),
       ),
-      built: this.built, envInstances: this.env?.instances ?? 0, props: this.geom?.props.length ?? 0, sprocketAngles: angles,
+      built: this.built, envInstances: this.env?.instances ?? 0,
+      envStateSets: (this.env?.stateSets ?? []).map((s) => ({ name: s.set.name, tag: s.tag, size: s.set.size, enabled: s.set.enabled, drawn: s.set.enabled ? s.set.drawn : 0 })),
+      props: this.geom?.props.length ?? 0, sprocketAngles: angles,
       geometryVersion: this.geom?.geometryVersion ?? 0, added: this.geom?.added ?? [], stations: Object.keys(this.geom?.stations ?? {}).length,
       crowd: this.crowd.stats, spacing: { ...this.spacing }, placements: this.placements.map((x) => ({ ...x })), bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
       materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], clampedAlbedo: [...CLAMPED_ALBEDO] },

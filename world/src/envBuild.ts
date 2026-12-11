@@ -30,6 +30,10 @@ export interface EnvResult {
   shell: THREE.Object3D[];
   bounds: { min: [number, number]; max: [number, number] } | null;
   instances: number;
+  /** Sets of state-tagged env instances (Instance.state); the rest are drawn in both states. */
+  stateSets: { tag: "A" | "B"; set: CulledInstances }[];
+  /** Shows the state-tagged sets of `state`, hides the other state's. */
+  setState(state: "A" | "B"): void;
 }
 
 export { instanceMatrix };
@@ -73,6 +77,7 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
     lit.loadLightmaps("low");
   }
   const sets: CulledInstances[] = [];
+  const stateSets: EnvResult["stateSets"] = [];
   let n = 0;
   const m = new THREE.Matrix4();
   const lamps: THREE.Vector3[] = [];
@@ -92,7 +97,24 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
     const opts: InstanceOpts = {};
     if (lit && st) Object.assign(opts, { attr4: "lightmapST", materialFor: (p: Piece) => lit.bind(p.material, "inst") });
     const inst = new CulledInstances(a, parent, `env.${id}`, opts);
-    if (id === LIGHTING.lamps.asset) {
+    if (list.some((i) => i.state)) {
+      // State-tagged instances (tarpaulins, plant.json tarpaulins.extents): untagged ones in the
+      // always-drawn set, each state's own in a set that follows the state switch. The lightmap
+      // rect stays the one of the instance's index in expandEnvInstances order.
+      const own: Partial<Record<"A" | "B", CulledInstances>> = {};
+      list.forEach((i, j) => {
+        const extra = st ? st.subarray(j * 4, j * 4 + 4) : undefined;
+        if (!i.state) return inst.add(instanceMatrix(i, m), undefined, extra);
+        const s = (own[i.state] ??= new CulledInstances(a, parent, `env.${id}.${i.state}`, opts));
+        s.add(instanceMatrix(i, m), undefined, extra);
+      });
+      for (const tag of ["A", "B"] as const) {
+        const s = own[tag];
+        if (!s) continue;
+        sets.push(s);
+        stateSets.push({ tag, set: s });
+      }
+    } else if (id === LIGHTING.lamps.asset) {
       // Per-instance lamp placement and state from the layout (lampPlacement); unlit lamps go to a
       // second set whose glass does not glow, and give no lamp light.
       const hangerY = lampHangerY(id);
@@ -111,7 +133,7 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
       });
       if (off) sets.push(off);
     } else list.forEach((i, j) => inst.add(instanceMatrix(i, m), undefined, st ? st.subarray(j * 4, j * 4 + 4) : undefined));
-    sets.push(inst);
+    if (inst.size > 0 || !list.some((i) => i.state)) sets.push(inst);
     n += list.length;
   });
   lit?.setLampPositions(lamps);
@@ -133,7 +155,11 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
   }
   const bb = MANIFEST_BY_ID[SHELL_ID]?.bbox_m;
   const bounds = bb && !Array.isArray(bb) ? { min: [bb.min[0], bb.min[2]] as [number, number], max: [bb.max[0], bb.max[2]] as [number, number] } : null;
-  return { sets, shell, bounds, instances: n };
+  const setState = (state: "A" | "B") => {
+    for (const s of stateSets) s.set.enabled = s.tag === state;
+  };
+  setState("B");
+  return { sets, shell, bounds, instances: n, stateSets, setState };
 }
 
 export interface DressingResult {
