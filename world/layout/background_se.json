@@ -404,8 +404,8 @@
    "confidence": "low",
    "state": "AB",
    "farHall": true,
-   "what": "motor running-in stands (bench, block at the belt end) under the countershafts of Block Test, an attendant at some",
-   "why": "S106 p.20 (20 Feb 1914) puts Block Test at X 627-691, Y 62-160, between the magneto line and the John R building. R033 (S001 p.130, spring 1914): a single motor-testing block with the motor in place for running in, belt drive, tarpaulin behind; R080 (post-B): rows of test stands. One stand per countershaft of dressing_se.json rules.countershafts (Block Test added in pass 7), the motor block at the belt end (bench prop.bg.bench_motor and block prop.bg.wip.cylinder_block as stand-ins; no test-stand asset exists). Stand form and count are illustrative."
+   "what": "motor-testing blocks (mach.bg.motor_test_block) in rows across the plan's Block Test, an attendant at some",
+   "why": "S106 p.20 (20 Feb 1914) puts Block Test at X 627-691, Y 62-160, between the magneto line and the John R building. S001 pp.130-132 (leaves 153-155; plate p.130 = R033, spring 1914): each motor is run in on a testing block, driven by a direct-current electric motor coupled direct to it, instruments on a board; no belt. R080 (post-B): rows of test stands. Rows mid-bay between the girder rows (Y 71.5-151.5), four blocks per row at a 14-ft pitch (X 634-676): count and spacing are estimates; State A use is not confirmed by a 1913 source (asset note)."
   },
   {
    "id": "far_machines",
@@ -5103,8 +5103,8 @@
   {
    "id": "bg.man.far_block_test.01",
    "at": {
-    "X": 659.804,
-    "Y": 69.22,
+    "X": 649.8,
+    "Y": 69.15,
     "Z": 0
    },
    "rotZ": 180,
@@ -5123,8 +5123,8 @@
   {
    "id": "bg.man.far_block_test.02",
    "at": {
-    "X": 639.958,
-    "Y": 89.22,
+    "X": 635.8,
+    "Y": 89.15,
     "Z": 0
    },
    "rotZ": 180,
@@ -5143,8 +5143,8 @@
   {
    "id": "bg.man.far_block_test.03",
    "at": {
-    "X": 659.804,
-    "Y": 89.22,
+    "X": 663.8,
+    "Y": 89.15,
     "Z": 0
    },
    "rotZ": 180,
@@ -5163,8 +5163,8 @@
   {
    "id": "bg.man.far_block_test.04",
    "at": {
-    "X": 639.958,
-    "Y": 109.22,
+    "X": 635.8,
+    "Y": 129.15,
     "Z": 0
    },
    "rotZ": 180,
@@ -5183,8 +5183,8 @@
   {
    "id": "bg.man.far_block_test.05",
    "at": {
-    "X": 659.804,
-    "Y": 109.22,
+    "X": 649.8,
+    "Y": 129.15,
     "Z": 0
    },
    "rotZ": 180,
@@ -5203,12 +5203,52 @@
   {
    "id": "bg.man.far_block_test.06",
    "at": {
-    "X": 639.958,
-    "Y": 129.22,
+    "X": 663.8,
+    "Y": 129.15,
     "Z": 0
    },
    "rotZ": 180,
    "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R033",
+    "R080"
+   ],
+   "confidence": "low",
+   "group": "far_block_test"
+  },
+  {
+   "id": "bg.man.far_block_test.07",
+   "at": {
+    "X": 635.8,
+    "Y": 149.15,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b5",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R033",
+    "R080"
+   ],
+   "confidence": "low",
+   "group": "far_block_test"
+  },
+  {
+   "id": "bg.man.far_block_test.08",
+   "at": {
+    "X": 663.8,
+    "Y": 149.15,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b5",
    "clip": "work.generic.h35",
    "state": "AB",
    "simulated": false,
@@ -5245,6 +5285,28 @@
   {
    "id": "bg.man.far_machines.02",
    "at": {
+    "X": 680.221,
+    "Y": 154.85,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b2",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R038",
+    "R040",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_machines.03",
+   "at": {
     "X": 667.315,
     "Y": 186.42,
     "Z": 0
@@ -5265,7 +5327,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.03",
+   "id": "bg.man.far_machines.04",
    "at": {
     "X": 647.469,
     "Y": 206.42,
@@ -5287,7 +5349,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.04",
+   "id": "bg.man.far_machines.05",
    "at": {
     "X": 515.981,
     "Y": 234.55,
@@ -5309,7 +5371,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.05",
+   "id": "bg.man.far_machines.06",
    "at": {
     "X": 537.977,
     "Y": 235.42,
@@ -5331,7 +5393,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.06",
+   "id": "bg.man.far_machines.07",
    "at": {
     "X": 558.573,
     "Y": 237.15,
@@ -5353,7 +5415,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.07",
+   "id": "bg.man.far_machines.08",
    "at": {
     "X": 510.046,
     "Y": 236.58,
@@ -5375,7 +5437,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.08",
+   "id": "bg.man.far_machines.09",
    "at": {
     "X": 551.965,
     "Y": 234.85,
@@ -5397,14 +5459,14 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.09",
+   "id": "bg.man.far_machines.10",
    "at": {
     "X": 609.277,
     "Y": 236.58,
     "Z": 0
    },
    "rotZ": 180,
-   "body": "b2",
+   "body": "b1",
    "clip": "work.generic.h35",
    "state": "AB",
    "simulated": false,
@@ -5419,7 +5481,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.10",
+   "id": "bg.man.far_machines.11",
    "at": {
     "X": 643.429,
     "Y": 237.45,
@@ -5441,7 +5503,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.11",
+   "id": "bg.man.far_machines.12",
    "at": {
     "X": 731.331,
     "Y": 236.58,
@@ -5463,7 +5525,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.12",
+   "id": "bg.man.far_machines.13",
    "at": {
     "X": 531.369,
     "Y": 246.42,
@@ -5485,7 +5547,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.13",
+   "id": "bg.man.far_machines.14",
    "at": {
     "X": 568.912,
     "Y": 245.55,
@@ -5507,7 +5569,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.14",
+   "id": "bg.man.far_machines.15",
    "at": {
     "X": 578.09,
     "Y": 245.55,
@@ -5529,7 +5591,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.15",
+   "id": "bg.man.far_machines.16",
    "at": {
     "X": 600.087,
     "Y": 246.42,
@@ -5551,7 +5613,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.16",
+   "id": "bg.man.far_machines.17",
    "at": {
     "X": 617.783,
     "Y": 245.55,
@@ -5573,7 +5635,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.17",
+   "id": "bg.man.far_machines.18",
    "at": {
     "X": 627.623,
     "Y": 246.42,
@@ -5595,7 +5657,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.18",
+   "id": "bg.man.far_machines.19",
    "at": {
     "X": 630.6,
     "Y": 246.42,
@@ -5617,14 +5679,14 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.19",
+   "id": "bg.man.far_machines.20",
    "at": {
     "X": 499.035,
     "Y": 257.15,
     "Z": 0
    },
    "rotZ": 360,
-   "body": "b1",
+   "body": "b5",
    "clip": "work.generic.h35",
    "state": "AB",
    "simulated": false,
@@ -5639,7 +5701,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.20",
+   "id": "bg.man.far_machines.21",
    "at": {
     "X": 518.131,
     "Y": 255.42,
@@ -5661,7 +5723,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.21",
+   "id": "bg.man.far_machines.22",
    "at": {
     "X": 537.977,
     "Y": 255.42,
@@ -5683,7 +5745,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.22",
+   "id": "bg.man.far_machines.23",
    "at": {
     "X": 618.112,
     "Y": 257.15,
@@ -5705,7 +5767,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.23",
+   "id": "bg.man.far_machines.24",
    "at": {
     "X": 637.208,
     "Y": 255.42,
@@ -5727,7 +5789,7 @@
    "group": "far_machines"
   },
   {
-   "id": "bg.man.far_machines.24",
+   "id": "bg.man.far_machines.25",
    "at": {
     "X": 572.562,
     "Y": 256.58,

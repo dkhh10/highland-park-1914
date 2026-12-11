@@ -1062,11 +1062,14 @@ def lamp_pendant(lod):
     return mb
 
 
-def hung_sheet(mb, lod, w, z0, z1, yo, mat, seed, inset=0.0, back=False):
+def hung_sheet(mb, lod, w, z0, z1, yo, mat, seed, inset=0.0, back=False, strap_top=None):
     """Canvas sheet in the plane local Y = yo from x = inset to w - inset, straight top edge
     at z1 on a batten, lower edge about z0 with vertical folds that grow towards the hem and an
     uneven hem (pass 6: R003 shows vertical folds and a sagging lower edge, R001 a straight top
-    edge). Batten on bent straps from the girder bottom flange (local Y 0, G_UNDER)."""
+    edge). Batten on bent straps from the girder bottom flange (local Y 0, G_UNDER), or, with
+    strap_top (env pass 8: sheets hung across the bay under a N-S valley beam), on straps up to
+    that height."""
+    top = G_UNDER if strap_top is None else strap_top
     nx, nz = {0: (max(8, int(w)), 5), 1: (max(4, int(w / 2.5)), 2), 2: (1, 1)}[lod]
     x0, x1 = inset, w - inset
     rnd = lambda k: math.sin(seed * 12.9898 + k * 78.233) * 0.5 + 0.5    # deterministic 0..1
@@ -1090,8 +1093,8 @@ def hung_sheet(mb, lod, w, z0, z1, yo, mat, seed, inset=0.0, back=False):
         mb.box(x0, x1, yo - 0.04, yo + 0.04, z1 - 0.05, z1 + 0.05, S)  # batten
         for x in (x0 + 1.0, (x0 + x1) / 2, x1 - 1.0):   # bent-strap brackets from the girder flange
             ya, yb = (0.0, yo + 0.04) if yo >= 0 else (yo - 0.04, 0.0)
-            mb.box(x - 0.05, x + 0.05, ya, yb, G_UNDER - 0.05, G_UNDER, S)
-            mb.box(x - 0.05, x + 0.05, yo - 0.04, yo + 0.04, z1 + 0.05, G_UNDER - 0.05, S)
+            mb.box(x - 0.05, x + 0.05, ya, yb, top - 0.05, top, S)
+            mb.box(x - 0.05, x + 0.05, yo - 0.04, yo + 0.04, z1 + 0.05, top - 0.05, S)
     return mb
 
 
@@ -1112,6 +1115,29 @@ def hanging_dark(lod):
     Pass 7: on mat.env.canvas_dark (light pass 6 added the slot; double-sided, so the back face
     of the single-sided stand-in is gone)."""
     return hung_sheet(MB(), lod, HD_W, HD_BOT, HD_TOP, -HD_OFF, "mat.env.canvas_dark", 2.0, inset=0.05)
+
+
+VALLEY_Z = 13.0   # valley beam underside, ft (plant.json shop: valley 13 ft)
+
+
+def screen_dark(lod):
+    """env.shop.screen_dark.20ft (environment pass 8, R108): dark canvas screen 20 ft along local X
+    in the plane local Y 0, straight top edge at 9.75 ft, lower edge about 6.5 ft (above the heads of
+    the men at the line), on straps up to the N-S valley beam (13 ft). Hung across the line bay
+    (rotZ 90) under the valley line X 542.38. Heights from the R108 plate: the dark field's top edge
+    and the bright dashed line on it run to the N-S vanishing point, so they lie in a N-S plane;
+    with the camera solve (matched_cameras_slice1.md 7.2) a plane at X 543 puts the top edge at
+    9.7 ft. Lower edge: estimate (low)."""
+    return hung_sheet(MB(), lod, 20.0, 6.5, 9.75, 0.0, "mat.env.canvas_dark", 3.0, inset=0.6, strap_top=VALLEY_Z)
+
+
+def panel_pale(lod):
+    """env.shop.panel_pale.7ft (environment pass 8, R004 dress.panel01): pale canvas panel 6.8 ft
+    along local X in the plane local Y 0, top 8.5 ft, lower edge about 5.75 ft (the pale sheets of
+    plant.json tarpaulins), on straps up to the N-S valley beam (13 ft). Width from the plate's
+    extent, 2-10 deg south of the R004 axis at the valley line X 562.38 (estimate, low; it may be a
+    board)."""
+    return hung_sheet(MB(), lod, 6.8, TARP_BOTTOM, TARP_TOP, 0.0, "mat.env.canvas", 4.0, inset=0.0, strap_top=VALLEY_Z)
 
 
 def pipe_hung(lod):
@@ -1661,6 +1687,8 @@ ASSETS = {
     "prop.crate.parts": crate,
     # environment pass 6 (dressing_se.json hangingDark, pipeHung)
     "env.shop.hanging_dark": hanging_dark,
+    "env.shop.screen_dark.20ft": screen_dark,
+    "env.shop.panel_pale.7ft": panel_pale,
     "env.shop.pipe_hung.20ft": pipe_hung,
 }
 SOCKETS = {"env.shop.girder.20ft": girder_sockets}
