@@ -54,8 +54,70 @@ FW_OD_IN = float(next(p for p in json.load(open(os.path.join(ROOT, "sim", "param
                       if p["id"] == "magneto.A.flywheel.diameter")["value"])
 
 
+# Machinery pass five: workpiece materials. Names resolve in world/materials/library.json (aliases of
+# the machinery slots), so cast iron, machined iron, machined steel, forged steel, brass and babbitt
+# read differently at runtime. Babbitt has no slot of its own: it uses mat.parts_bulk (machined-steel
+# slot tinted 0.55, rougher), i.e. a dull matte metal between the oily machined iron and the bright
+# steel; a babbitt alias is a request to the lighting owner. Factors below are for offline renders only.
+CI_RAW = "mat.mach.iron_cast"            # rough gray-iron castings (slot mat.mach.cast_iron)
+CI_MACH = "mat.cast_iron_machined"       # machined gray iron: pistons finished all over (S001 p.197)
+STL_MACH = "mat.steel_machined"          # ground and turned steel: piston pins, bolts, crank journals
+FORGED = "mat.steel_rolled"              # steel drop forgings as forged (rods, crankshaft webs): dark, unbrushed
+BRASS = "mat.brass"                      # brass bushes and liners (S001 p.197)
+BABBITT = "mat.parts_bulk"               # babbitt linings (S001 p.197; see above)
+EXTRA_MATS = {
+    CI_MACH: ((0.30, 0.30, 0.29), 0.5, 0.85, 1.0, False),
+    STL_MACH: ((0.55, 0.55, 0.54), 0.3, 1.0, 1.0, False),
+    FORGED: ((0.13, 0.13, 0.135), 0.65, 0.7, 1.0, False),
+    BRASS: ((0.55, 0.42, 0.18), 0.4, 1.0, 1.0, False),
+}
+
+
+for _k, _v in EXTRA_MATS.items():   # this process only: build_env's table gains the workpiece materials
+    BE.MATS.setdefault(_k, _v)
+
+
+def revolve_selftest():
+    """revolve() must wind outward for a closed solid and for a hollow cup (signed volume > 0)."""
+    out = {}
+    for name, axis, prof in (("solid_z", (0, 0, 1), [(0, 0), (0.5, 0), (0.5, 1), (0.3, 1.2), (0, 1.2)]),
+                             ("solid_x", (1, 0, 0), [(0, 0), (0.5, 0), (0.5, 1), (0, 1)]),
+                             ("cup_y", (0, -1, 0), [(0, 0.8), (0.4, 0.8), (0.4, 0), (0.5, 0), (0.5, 1), (0, 1)])):
+        mb = MB()
+        revolve(mb, (0, 0, 0), axis, prof, 12, CI_MACH)
+        out[name] = round(BE.signed_volume(mb), 4)
+    print(f"[bg] revolve self-test: {out}")
+    if any(v <= 0 for v in out.values()):
+        raise RuntimeError(f"revolve() winds inward: {out}")
+
+
 def seg(lod, n0):
     return {0: n0, 1: max(6, n0 // 2), 2: 4}[lod]
+
+
+def revolve(mb, base, axis, prof, n, mat, mats=None):
+    """Solid of revolution about the line through `base` along unit vector `axis` (plant feet).
+    `prof` is a list of (r, t) points, t along the axis from base; a closed solid starts and ends on
+    the axis (r = 0) and runs along the outside with t increasing (hollow parts return inside with t
+    decreasing). Winding as build_env.cyl_axis: outward for that order. `mats` (optional) gives one
+    material per profile segment."""
+    a = Vector(axis).normalized()
+    s = a.cross(Vector((0, 0, 1)) if abs(a.z) < 0.9 else Vector((1, 0, 0))).normalized()
+    u = a.cross(s).normalized()
+    flip = s.cross(u).dot(a) < 0
+    B = Vector(base)
+    rings = [[B + a * t + (s * math.cos(2 * math.pi * k / n) + u * math.sin(2 * math.pi * k / n)) * r for k in range(n)]
+             for r, t in prof]
+    for i in range(len(prof) - 1):
+        lo, hi = rings[i], rings[i + 1]
+        m = mats[i] if mats else mat
+        if prof[i][0] == 0 and prof[i + 1][0] == 0:
+            continue
+        for k in range(n):
+            j = (k + 1) % n
+            q = [lo[k], lo[j], hi[j], hi[k]]
+            mb.face(q[::-1] if flip else q, m)
+
 
 
 def vcyl(mb, x, y, z0, z1, r, n, mat):
@@ -97,11 +159,88 @@ def handwheel(mb, c, axis, r, lod, mat=IRON):
 LATHE = {"bed": 8.0, "centre": BELT_Z, "cone_x": -3.3}
 
 
+# ---- far level (pass five) ------------------------------------------------------------------
+# lod2 is drawn beyond lod2M (45 m on the high tier, 26 m medium; world/src/renderer.ts). Pass five
+# rebuilds it for the machines and props of the far-hall fill as a few closed boxes in ONE material
+# (one draw call per level instead of two to four), on the lod0 outline: every box spans the extent
+# of the lod0 parts it stands for, so the silhouette does not change at that distance; parts thinner
+# than about 1 px at 45 m (handwheels, lead screws, spindles under 0.1 ft) are left out. Faces
+# that rest on the floor or on another box are not emitted.
+def far_boxes(boxes, mat):
+    mb = MB()
+    for b in boxes:
+        x0, x1, y0, y1, z0, z1 = b[:6]
+        mb.box(x0, x1, y0, y1, z0, z1, mat, skip=("-z",) if (z0 <= 0.001 or (len(b) > 6 and b[6])) else ())
+    return mb
+
+
+def lathe_far():
+    L, bt, cz = LATHE["bed"] / 2, 3.05, LATHE["centre"]
+    hx0, hx1, cx = -L, -L + 1.55, -0.4
+    return far_boxes([
+        (-L + 0.28, -L + 1.12, -0.55, 0.55, 0, bt - 0.45), (L - 1.12, L - 0.28, -0.55, 0.55, 0, bt - 0.45),  # legs
+        (-L, L, -0.48, 0.48, bt - 0.45, bt, True),                                                        # bed
+        (hx0, hx1, -0.42, 0.55, bt, cz + 0.42, True),                                                     # headstock + cone
+        (hx1 + 0.05, hx1 + 0.3, -0.5, 0.5, cz - 0.5, cz + 0.5),                                           # faceplate
+        (hx1 + 0.3, L - 2.1, -0.13, 0.13, cz - 0.13, cz + 0.13),                                          # work
+        (L - 2.1, L - 0.7, -0.38, 0.38, bt, cz + 0.2, True),                                              # tailstock
+        (cx - 0.7, cx + 0.7, -0.72, 0.6, bt - 0.75, bt + 0.62),                                           # carriage
+    ], IRON)
+
+
+def drill_far():
+    x, y, z = DRILL["cone"]
+    return far_boxes([
+        (-0.85, 0.85, -1.1, 0.95, 0, 0.35),                       # base
+        (-0.27, 0.27, 0.03, 0.57, 0.35, 6.4, True),               # column
+        (-0.85, 0.85, -1.4, 0.3, 2.45, 2.78),                     # arm and table
+        (-0.36, 0.36, -0.75, 0.55, 4.9, 6.4),                     # head and top bevel box
+        (-0.09, 0.09, -0.69, -0.51, 3.05, 4.9),                   # spindle, quill and drill
+        (x - 0.33, 0.42, y - 0.42, y + 0.42, z - 0.5, z + 0.42),  # back drive: cone and bracket
+    ], IRON)
+
+
+def miller_far():
+    tt = MILL["table"]
+    az = tt + MILL["work_h"] + MILL["cutter_r"]
+    x, y, z = MILL["cone"]
+    return far_boxes([
+        (-1.1, 1.1, -0.7, 2.3, 0, 0.4),                           # plinth
+        (-0.85, 0.85, 0.25, 2.05, 0.4, 5.3, True),                # column
+        (-0.22, 0.22, -1.15, 2.0, 4.78, 5.22),                    # overarm
+        (-0.18, 0.18, -1.15, -0.95, az - 0.15, 4.85),             # arbor support
+        (-0.7, 0.7, -1.25, 0.25, tt - 1.58, tt - 0.26),           # knee and saddle
+        (-2.4, 2.4, -1.0, -0.3, tt - 0.26, tt, True),             # table
+        (-0.1, 0.1, -1.0, 0.25, az - MILL["cutter_r"], az + MILL["cutter_r"]),   # arbor and cutter
+        (x - 0.33, x + 0.33, y - 0.42, y + 0.42, z - 0.42, z + 0.42),  # cone
+    ], IRON)
+
+
+def bench_far():
+    L, W, H = BENCH["L"] / 2, BENCH["W"] / 2, BENCH["H"]
+    bx = [(-L, L, -W - 0.03, W + 0.03, H - 0.25, H)]
+    for x in (-L + 0.4, 0.0, L - 0.4):
+        for y in (-W + 0.3, W - 0.3):
+            bx.append((x - 0.1, x + 0.1, y - 0.1, y + 0.1, 0, H - 0.25))
+    bx.append((-L + 0.3, L - 0.3, -W + 0.35, W - 0.35, 0.45, 0.68))   # shelf and its frame rails
+    return far_boxes(bx, SHEET)
+
+
+def rack_stock_far():
+    L, D, H = 4.0, 1.0, 6.5
+    bx = [(x - 0.08, x + 0.08, y - 0.08, y + 0.08, 0, H) for x in (-L + 0.1, L - 0.1) for y in (-D + 0.1, D - 0.1)]
+    for z in (0.35, 2.0, 3.65, 5.3):
+        bx.append((-L, L, -D, D, z, z + 0.85))                 # shelf with its load
+    return far_boxes(bx, IRON)
+
+
 def lathe(lod):
     """mach.bg.lathe: engine lathe, about 18-in swing, 8-ft bed (estimate). Headstock with a
     three-step cone on the spindle at 4 ft (the belt from the line shaft lands on it), back gear
     box, faceplate, work between centres, tailstock, carriage with apron and tool post, lead
     screw, two cabinet legs."""
+    if lod == 2:
+        return lathe_far()
     mb = MB()
     L = LATHE["bed"] / 2
     cz = LATHE["centre"]
@@ -154,6 +293,8 @@ def drill_press(lod):
     column, swinging round table, head with spindle and quill, feed handwheel; drive by a
     horizontal shaft at the back at 4 ft with a three-step cone (the belt lands on it) and a
     vertical shaft with bevel boxes up to the head."""
+    if lod == 2:
+        return drill_far()
     mb = MB()
     n = seg(lod, 14)
     mb.box(-0.85, 0.85, -1.1, 0.95, 0, 0.35, IRON)                  # base
@@ -188,6 +329,8 @@ def miller(lod):
     """mach.bg.miller: plain column-and-knee milling machine (estimate): plinth, box column,
     round overarm with an arbor support, knee, saddle and table (4.8 ft) with handwheels,
     arbor and cutter; drive by a three-step cone at the back of the column at 4 ft."""
+    if lod == 2:
+        return miller_far()
     mb = MB()
     mb.box(-1.1, 1.1, -0.7, 2.3, 0, 0.4, IRON)                      # plinth
     mb.box(-0.85, 0.85, 0.25, 2.05, 0.4, 5.3, IRON)                  # column
@@ -226,18 +369,127 @@ def vise(mb, x, y, z, side, lod):
         cyl_axis(mb, (x - 0.3, y - s * 0.42, z + 0.22), (x + 0.3, y - s * 0.42, z + 0.22), 0.025, 6, STEEL)
 
 
+# ---- Model T piston and connecting rod (machinery pass five) ---------------------------------
+# Inches; every figure is S001 or an estimate with its reasoning:
+#   piston_d 3.75   S001 p.18 (leaf 41): "pistons 3 3/4-inch diameter with 4-inch stroke"
+#   crank_r 2.0     half the 4-in stroke (S001 p.18); S001 p.197 (leaf 220) gives the crank radius
+#   grooves 3       S001 p.197: "three grooves cut in it to take gray-iron, eccentric piston rings"
+#   piston_L 4.1    estimate: about 1.1 x bore, inside the 1.0-1.3 x bore of period practice
+#   pin_d 0.75      estimate: S001 p.197 calls the Ford pin "of comparatively small diameter" (in brass bushes)
+#   pin_t 1.9       estimate: pin centre about half the piston length below the crown
+#   rod_cc 7.5      estimate: centre to centre about 1.9 x stroke, the usual ratio of the period
+#   big_bore 1.25   estimate: crank-pin diameter; big_ro 1.0, big_w 1.25 (eye) from it
+#   small_ro 0.5    estimate: eye round the 0.75 in pin; small_w 1.0
+#   shank           estimate: I-section 0.7 x 0.45 in, web 0.18 in (drop forging, S001 p.197)
+#   babbitt 0.095   estimate: lining thickness in the big end (S001 p.197: "capped and babbitted")
+#   liner 0.03      S001 p.197 gives about 0.006 in brass liners; drawn 5 x thicker so the line reads
+P = {"piston_d": 3.75, "piston_L": 4.1, "pin_d": 0.75, "pin_t": 1.9, "rod_cc": 7.5, "big_bore": 1.25,
+     "big_ro": 1.0, "big_w": 1.25, "small_ro": 0.5, "small_w": 1.0, "shank_w": 0.7, "shank_h": 0.45,
+     "web": 0.18, "babbitt": 0.095, "liner": 0.03, "crank_r": 2.0}
+IN = 1 / 12.0
+
+
+def piston(mb, base, axis, lod, detail=True, pin_dir=None):
+    """Model T piston, base = skirt bottom centre, axis towards the crown. Machined gray iron all
+    over outside (S001 p.197); with `detail` (lod 0-1) hollow skirt, three ring grooves and the pin
+    with brass bush ends across it, else a closed solid."""
+    R, L = P["piston_d"] / 2 * IN, P["piston_L"] * IN
+    n = {0: 18, 1: 14, 2: 6}[lod] if detail else {0: 10, 1: 8, 2: 4}[lod]
+    if lod == 2 or not detail:
+        revolve(mb, base, axis, [(0, 0), (R, 0), (R, L), (0, L)], n, CI_MACH)
+        return
+    w, d, wall = 0.16 * IN, 0.09 * IN, 0.2 * IN
+    prof = [(0, L - 0.45 * IN), (R - wall, L - 0.45 * IN), (R - wall, 0), (R, 0)]
+    for k in (2, 1, 0):                                   # grooves from the lowest up; crown land 0.22 in
+        top = L - (0.22 + k * 0.3) * IN
+        prof += [(R, top - w), (R - d, top - w), (R - d, top), (R, top)]
+    prof += [(R, L), (0, L)]
+    revolve(mb, base, axis, prof, n, CI_MACH)
+    # piston pin across, in brass bushes whose ends show on the skirt (S001 p.197)
+    a = Vector(axis).normalized()
+    side = Vector(pin_dir).normalized() if pin_dir else a.cross(Vector((0, 0, 1)) if abs(a.z) < 0.9 else Vector((1, 0, 0))).normalized()
+    c = Vector(base) + a * (L - P["pin_t"] * IN)
+    rb = P["pin_d"] / 2 * IN
+    for sg in (-1, 1):
+        tube(mb, c + side * sg * (R - 0.12 * IN), c + side * sg * (R + 0.012 * IN), rb + 0.07 * IN, rb, seg(lod, 12), BRASS)
+    cyl_axis(mb, c - side * (R - 0.05 * IN), c + side * (R - 0.05 * IN), rb, seg(lod, 12), STL_MACH)
+    return c, side
+
+
+def conrod(mb, small_c, big_c, eye_axis, lod, pin=False):
+    """Model T connecting rod (S001 p.197: steel drop forging, pin clamped in the top eye by a
+    pinch screw, big end capped and babbitted, cap on two bolts, brass liners between cap and rod).
+    small_c, big_c: eye centres; eye_axis: pin direction (perpendicular to the rod)."""
+    S, Bc = Vector(small_c), Vector(big_c)
+    d = (Bc - S).normalized()
+    e = Vector(eye_axis)
+    e = (e - d * e.dot(d)).normalized()
+    p = d.cross(e).normalized()                          # across the rod, in the plane of the eyes
+    nn = seg(lod, 14)
+    sro, bro, bri = P["small_ro"] * IN, P["big_ro"] * IN, P["big_bore"] / 2 * IN
+    sw, bw = P["small_w"] * IN, P["big_w"] * IN
+    # eyes
+    tube(mb, S - e * sw / 2, S + e * sw / 2, sro, P["pin_d"] / 2 * IN, nn, FORGED)
+    tube(mb, Bc - e * bw / 2, Bc + e * bw / 2, bro, bri + P["babbitt"] * IN, nn, FORGED)
+    if lod < 2:
+        tube(mb, Bc - e * (bw / 2 - 0.01 * IN), Bc + e * (bw / 2 - 0.01 * IN), bri + P["babbitt"] * IN, bri, nn, BABBITT)
+    # shank: I-section (flanges along the rod edges, thin web) from eye to eye
+    a0, a1 = S + d * (sro - 0.05 * IN), Bc - d * (bro - 0.05 * IN)
+    W, H = P["shank_w"] * IN, P["shank_h"] * IN
+    if lod < 2:
+        for sg in (-1, 1):
+            mb.beam(a0 + p * sg * (W / 2 - 0.08 * IN), a1 + p * sg * (W / 2 - 0.08 * IN), 0.16 * IN, H, FORGED, up=tuple(e))
+        mb.beam(a0, a1, W - 0.3 * IN, P["web"] * IN, FORGED, up=tuple(e))
+        # pinch-screw boss on the small eye and its screw (S001 p.106: "the pin-pinching screw in the rod top-end")
+        bc = S + p * (sro + 0.12 * IN)
+        mb.beam(bc - d * 0.22 * IN, bc + d * 0.22 * IN, 0.3 * IN, sw * 0.8, FORGED, up=tuple(e))
+        cyl_axis(mb, bc + p * 0.15 * IN - d * 0.3 * IN, bc + p * 0.15 * IN - d * 0.42 * IN, 0.12 * IN, 6, STL_MACH)
+    else:
+        mb.beam(a0, a1, W, H, FORGED, up=tuple(e))
+    # cap: bolt bosses either side of the big eye, brass liner at the joint, bolts with nuts
+    for sg in (-1, 1):
+        q = Bc + p * sg * (bro + 0.12 * IN)
+        mb.beam(q - d * 0.42 * IN, q + d * 0.42 * IN, 0.34 * IN, bw * 0.9, FORGED, up=tuple(e))
+        if lod < 2:
+            mb.beam(q - d * P["liner"] / 2 * IN, q + d * P["liner"] / 2 * IN, 0.4 * IN, bw * 0.94, BRASS, up=tuple(e))
+            cyl_axis(mb, q - d * 0.55 * IN, q + d * 0.5 * IN, 0.15 * IN, 6, STL_MACH)                # bolt
+            cyl_axis(mb, q + d * 0.42 * IN, q + d * 0.68 * IN, 0.26 * IN, 6, STL_MACH)               # nut
+    if pin:
+        cyl_axis(mb, S - e * 1.3 * IN, S + e * 1.3 * IN, P["pin_d"] / 2 * IN, seg(lod, 10), STL_MACH)
+    return d, e, p
+
+
 def piston_rod(mb, x, y, z, lod, lying=False):
-    """Piston (3 3/4-in bore) with its connecting rod, standing on the piston crown or lying."""
+    """A piston-and-rod assembly in the bench rows (R110: assemblies in rows on the bench top): standing on
+    the piston crown with the rod up, or lying with the rod along local X. Plain piston (no grooves) in
+    the rows; the assemblies at the men's hands are separate, detailed props (prop.bg.wip.*)."""
     if lod == 2:
         return
-    n = seg(lod, 10)
-    r = 3.75 / 24.0
+    lod = 1  # the background layer never draws lod0 nearer than lod1 (renderer minLevel 1): same rows
+    R, L = P["piston_d"] / 2 * IN, P["piston_L"] * IN
     if lying:
-        cyl_axis(mb, (x - 0.18, y, z + r), (x + 0.18, y, z + r), r, n, STEEL)
-        mb.beam((x + 0.18, y, z + 0.06), (x + 0.85, y, z + 0.06), 0.09, 0.05, STEEL)
+        piston(mb, (x - L / 2, y, z + R), (1, 0, 0), lod, detail=False)
+        pc = Vector((x - L / 2 + L - P["pin_t"] * IN, y, z + R))
+        rod_simple(mb, pc, Vector((pc.x + P["rod_cc"] * IN, y, z + P["big_w"] / 2 * IN)), (0, 0, 1), lod)
     else:
-        vcyl(mb, x, y, z, z + 0.36, r, n, STEEL)
-        mb.beam((x, y, z + 0.3), (x, y, z + 0.95), 0.09, 0.05, STEEL, up=(1, 0, 0))
+        piston(mb, (x, y, z + L), (0, 0, -1), lod, detail=False)
+        pc = Vector((x, y, z + P["pin_t"] * IN))
+        rod_simple(mb, pc, Vector((x, y, pc.z + P["rod_cc"] * IN)), (0, 1, 0), lod)
+
+
+def rod_simple(mb, S, Bc, eye_axis, lod):
+    """The rod of an assembly in the bench rows: forged shank, two eyes and the cap bosses (no
+    babbitt, liners or bolts: at bench-row size they are under a pixel beyond a few feet)."""
+    d = (Bc - S).normalized()
+    e = Vector(eye_axis)
+    e = (e - d * e.dot(d)).normalized()
+    p = d.cross(e).normalized()
+    nn = 8 if lod == 0 else 6
+    sro, bro = P["small_ro"] * IN, P["big_ro"] * IN
+    tube(mb, S - e * P["small_w"] / 2 * IN, S + e * P["small_w"] / 2 * IN, sro, P["pin_d"] / 2 * IN, nn, FORGED)
+    tube(mb, Bc - e * P["big_w"] / 2 * IN, Bc + e * P["big_w"] / 2 * IN, bro, P["big_bore"] / 2 * IN, nn, FORGED)
+    mb.beam(S + d * (sro - 0.05 * IN), Bc - d * (bro - 0.05 * IN), P["shank_w"] * IN, P["shank_h"] * IN, FORGED, up=tuple(e))
+    mb.beam(Bc - p * (bro + 0.3 * IN), Bc + p * (bro + 0.3 * IN), 0.7 * IN, P["big_w"] * 0.9 * IN, FORGED, up=tuple(e))
 
 
 def tray(mb, x0, x1, y0, y1, z, h, lod, fill=True):
@@ -257,6 +509,8 @@ def bench_flat(lod, vises=True, wip="pistons"):
     35 in (estimate: 'of the same height as the assembly line', S001 p.120 caption, R114), iron
     leg frames with a low shelf; vises 60 in apart along both long edges (S001 p.109); work in
     progress on the top (piston-and-rod assemblies in rows, R110) and two parts boxes."""
+    if lod == 2:
+        return bench_far()
     mb = MB()
     L, W, H = BENCH["L"] / 2, BENCH["W"] / 2, BENCH["H"]
     mb.box(-L, L, -W, W, H - 0.17, H, WOOD, top=SHEET)
@@ -295,19 +549,66 @@ def bench_motor(lod):
     return bench_flat(lod, vises=False, wip=None)
 
 
+# Cylinder casting on the motor bench (pass five). Inches, estimates unless noted:
+#   bore 3.75 (S001 p.18); bore pitch 4.75 (block length 21 = 3 x 4.75 + 3.75 bore + 2 x 1.5 end walls);
+#   cylinder body 21 x 9.5 x 7 (deck to the crankcase), crankcase half 23 x 11 x 3.5, pan-rail flange
+#   24 x 13 x 0.5 (machined); three main bearings (S001 p.119 ops 22-26: front, centre and rear
+#   bearings with liners and bolts) at x = -9, 0, +9; journals 1.25 dia; crank radius 2 (S001 p.18,
+#   p.197); throws 1 and 4 at 0 deg, 2 and 3 at 180 deg (four-cylinder practice).
+BLK = {"L": 21.0, "W": 9.5, "H": 7.0, "cc_L": 23.0, "cc_W": 11.0, "cc_H": 3.5, "fl_L": 24.0, "fl_W": 13.0, "fl_H": 0.5,
+       "pitch": 4.75, "bearings": (-9.0, 0.0, 9.0), "journal_d": 1.25}
+
+
+def crankshaft(mb, z_c, x0, x1, lod, up_throws=True):
+    """Model T crankshaft (S001 p.197: integral four-throw drop forging, heat-treated) along local X
+    at height z_c (inches given in BLK/P, converted here): journals machined, webs as forged, rear
+    flange for the flywheel at x1. With `up_throws`, throws 1 and 4 point +Z (2 and 3 -Z)."""
+    jr = BLK["journal_d"] / 2 * IN
+    cr = P["crank_r"] * IN
+    n = seg(lod, 12)
+    cyl_axis(mb, (x0, 0, z_c), (x1, 0, z_c), jr, n, STL_MACH)                     # journals and the shaft
+    for k in range(4):
+        cx = (-1.5 + k) * BLK["pitch"] * IN
+        sg = 1 if (k in (0, 3)) == up_throws else -1
+        pz = z_c + sg * cr
+        for wx in (cx - 0.85 * IN, cx + 0.85 * IN):                             # webs
+            mb.beam((wx, 0, z_c - sg * 0.7 * IN), (wx, 0, pz + sg * 0.75 * IN), 2.1 * IN, 0.38 * IN, FORGED, up=(1, 0, 0))
+        cyl_axis(mb, (cx - 0.7 * IN, 0, pz), (cx + 0.7 * IN, 0, pz), jr, n, STL_MACH)   # crank pin
+    cyl_axis(mb, (x1, 0, z_c), (x1 + 0.45 * IN, 0, z_c), 2.3 * IN, seg(lod, 16), STL_MACH)   # flywheel flange
+
+
 def cylinder_block(lod):
-    """prop.bg.wip.cylinder_block: Model T cylinder block with its upper crankcase as work in
-    progress (R113-R116); about 26 x 10 x 15 in (estimate from the men in R113), four bores
-    marked on the deck."""
+    """prop.bg.wip.cylinder_block: Model T cylinder casting upside down on the motor bench with the
+    crankshaft laid in its babbitted main bearings (R113, S001 p.118: "Placing the crank shafts";
+    S001 p.118 ops 1-11: the bearings are babbitted on the motor line). Raw gray iron with the
+    machined pan-rail face up; babbitt in the three bearing seats; crankshaft forged webs with
+    machined journals and pins; the rear flange takes the magneto flywheel. Deck face on the bench.
+    Total height 1.1 ft (the throws at the top)."""
     mb = MB()
-    mb.box(-1.08, 1.08, -0.42, 0.42, 0.0, 0.18, IRON)          # pan rail
-    mb.box(-1.0, 1.0, -0.36, 0.36, 0.18, 1.2, IRON)            # block
-    mb.box(-1.08, -0.95, -0.3, 0.3, 0.4, 1.0, IRON)            # end bosses
-    mb.box(0.95, 1.08, -0.3, 0.3, 0.4, 1.0, IRON)
-    if lod < 2:
-        for k in range(4):
-            x = -0.69 + k * 0.46
-            vcyl(mb, x, 0, 1.2, 1.215, 0.16, seg(lod, 12), STEEL)
+    L, W, H = BLK["L"] / 2 * IN, BLK["W"] / 2 * IN, BLK["H"] * IN
+    cL, cW, cH = BLK["cc_L"] / 2 * IN, BLK["cc_W"] / 2 * IN, BLK["cc_H"] * IN
+    fL, fW, fH = BLK["fl_L"] / 2 * IN, BLK["fl_W"] / 2 * IN, BLK["fl_H"] * IN
+    if lod == 2:
+        mb.box(-L, L, -W, W, 0, H + cH, CI_RAW, skip=("-z",))
+        mb.box(-fL, fL, -fW, fW, H + cH, H + cH + fH, CI_RAW, skip=("-z",))
+        return mb
+    mb.box(-L, L, -W, W, 0.0, H, CI_RAW)                                         # cylinder body (deck down)
+    mb.box(-L * 0.86, L * 0.86, -W - 1.4 * IN, -W, 0.9 * IN, H - 1.0 * IN, CI_RAW)   # valve chamber side
+    for k in range(4 if lod == 0 else 0):                                         # valve-chamber cover studs
+        vx = (-1.5 + k) * BLK["pitch"] * IN
+        cyl_axis(mb, (vx, -W - 1.4 * IN, H / 2), (vx, -W - 1.6 * IN, H / 2), 0.2 * IN, 6, STL_MACH)
+    cyl_axis(mb, (L, 0, H * 0.55), (L + 0.6 * IN, 0, H * 0.55), 1.6 * IN, seg(lod, 12), CI_RAW)   # timing boss
+    mb.box(-cL, cL, -cW, cW, H, H + cH, CI_RAW)                                   # crankcase half
+    z_f = H + cH + fH
+    mb.box(-fL, fL, -fW, fW, H + cH, z_f, CI_MACH)                                # pan-rail flange, machined
+    jr = BLK["journal_d"] / 2 * IN
+    for bx in BLK["bearings"]:                                                    # babbitt seats
+        mb.box(bx * IN - 0.8 * IN, bx * IN + 0.8 * IN, -jr - 0.35 * IN, jr + 0.35 * IN, z_f - 0.2 * IN, z_f + 0.02 * IN, BABBITT)
+    if lod == 0:
+        for sx in (-fL + 0.6 * IN, fL - 0.6 * IN):                                 # pan-rail bolt holes as studs
+            for sy in (-fW + 0.5 * IN, fW - 0.5 * IN):
+                vcyl(mb, sx, sy, z_f, z_f + 0.1 * IN, 0.2 * IN, 6, STL_MACH)
+    crankshaft(mb, z_f + jr * 0.4, -fL - 0.8 * IN, fL + 0.3 * IN, lod)
     return mb
 
 
@@ -316,6 +617,8 @@ def rack_stock(lod):
     shelves loaded with rough castings and boxes of parts (R114 'open shelf rack of small
     parts', R118 cylinder blocks on pipe-frame racks; R002 stacked parts on shelves).
     Sizes estimated."""
+    if lod == 2:
+        return rack_stock_far()
     mb = MB()
     L, D, H = 4.0, 1.0, 6.5
     n = seg(lod, 8)
@@ -458,70 +761,230 @@ def chain_elevator(lod):
 
 
 
+# ---- motor-testing block (pass five) ----------------------------------------------------------
+# S001 p.132 (leaf 155): "Each test-block consists of a Westinghouse direct-current shunt-wound motor,
+# constant speed, showing 20 horse power at 230 volts, 73 amperes and 750 revolutions per minute,
+# equipped with Weston instruments and supported on a stand adapted to take the motor and hold the
+# transmission shaft in line with the motor-armature shaft." R033 (S001 p.130, leaf 153, spring 1914):
+# the block with a motor in place: a round machine housing at the left end, two round dials one above
+# the other on an upright at the left, the Model T motor at hip-to-chest height on a low stand, a
+# sheet pan under it, a bent rod lever at the front. R080 (S147 p.19, post-B): rows of stands, "each
+# driven by an electric motor". Drive is electric and direct, not by belt.
+# Feet; estimates read against the two men in R033 (taken as about 5.7 ft) unless noted:
+#   crank and armature axis 2.75 (the motor's pan bottom at about 2.1 ft, a man's upper thigh);
+#   DC motor frame 2.0 dia x 2.0 long (a 20 hp, 750 rpm machine of the period; plate: the housing is
+#   about as tall as the Model T motor beside it), on a cast pedestal; coupling 0.7 dia;
+#   Model T motor: pan 3.6 long (block 21 in + transmission about 18 in + front cover), transmission
+#   housing 1.36 dia (the 14.63 in flywheel inside, S311), block 1.75 x 0.8 x 0.92 with head 0.2;
+#   stand: two rails 6.0 long at 2.05 ft on four legs; instrument board 0.7 x 1.45 with two dials
+#   0.6 dia, top 5.55 ft (plate: dials at about head height); drip pan 3.8 x 1.8 at 1.0 ft.
+TB = {"axis": 2.75, "dc_r": 1.0, "dc_x": (-3.0, -1.0), "pan_x": (-0.6, 3.0), "blk_x": (0.9, 2.65)}
+
+
+def motor_test_block(lod):
+    """mach.bg.motor_test_block: one motor-testing block with a Model T motor in place for running in
+    (S001 p.132 text, R033 plate, see above). Origin on the floor below the stand centre; shafts along
+    local X, the DC motor at -X, the attendant's side local -Y. Not belt-driven."""
+    mb = MB()
+    z = TB["axis"]
+    n = seg(lod, 16)
+    x0, x1 = TB["dc_x"]
+    P_ = PIPE
+    if lod == 2:
+        return far_boxes([
+            (-3.1, -0.9, -0.85, 0.85, 0, z + TB["dc_r"]),               # DC motor and pedestal
+            (-0.6, 3.0, -0.75, 0.75, 0, z + 0.68),                       # stand, pan, transmission
+            (0.9, 2.65, -0.55, 0.42, z + 0.68, z + 1.12, True),          # block and head
+            (-2.3, -1.6, 0.05, 0.35, 0, 5.55),                           # instrument post and board
+        ], CI_RAW)
+    # Westinghouse DC motor: frame, end bells, feet on a cast pedestal, shaft to the coupling
+    mb.box(x0 - 0.1, x1 + 0.1, -0.8, 0.8, 0.0, 0.35, CI_RAW)                          # base plate
+    mb.box(x0 + 0.2, x1 - 0.2, -0.6, 0.6, 0.35, z - TB["dc_r"] + 0.25, CI_RAW)        # pedestal
+    cyl_axis(mb, (x0 + 0.25, 0, z), (x1 - 0.25, 0, z), TB["dc_r"], n, CI_RAW)          # frame
+    for xa, xb in ((x0, x0 + 0.25), (x1 - 0.25, x1)):                                  # end bells
+        cyl_axis(mb, (xa, 0, z), (xb, 0, z), TB["dc_r"] * 0.78, n, CI_RAW)
+    if lod == 0:
+        for k in range(4):                                                             # frame bolts / lifting eye
+            a = 2 * math.pi * (k + 0.5) / 4
+            cyl_axis(mb, (x0 + 0.27, math.cos(a) * 0.9, z + math.sin(a) * 0.9), (x0 + 0.17, math.cos(a) * 0.9, z + math.sin(a) * 0.9), 0.05, 6, STL_MACH)
+        mb.box(-2.05, -1.95, -0.08, 0.08, z + TB["dc_r"] - 0.02, z + TB["dc_r"] + 0.2, CI_RAW)
+    cyl_axis(mb, (x1, 0, z), (-0.62, 0, z), 0.12, seg(lod, 10), STL_MACH)               # armature shaft
+    cyl_axis(mb, (-0.9, 0, z), (-0.62, 0, z), 0.35, seg(lod, 14), CI_MACH)              # coupling
+    # terminal box and conduit up to the instrument board (Weston instruments, S001 p.132)
+    mb.box(-2.15, -1.85, 0.75, 1.0, z - 0.3, z + 0.1, CI_RAW)
+    mb.beam((-2.0, 0.92, z + 0.1), (-2.0, 0.6, 4.2), 0.08, 0.08, P_)
+    # instrument upright and board, two round dials one above the other (R033)
+    mb.box(-2.05, -1.9, 0.15, 0.3, 0.0, 4.1, P_)                                       # upright
+    mb.box(-2.35, -1.6, 0.18, 0.32, 4.1, 5.55, CI_RAW)                                  # board
+    for dz in (4.5, 5.15):
+        cyl_axis(mb, (-1.975, 0.18, dz), (-1.975, 0.06, dz), 0.3, seg(lod, 16), CI_RAW)  # dial case
+        cyl_axis(mb, (-1.975, 0.06, dz), (-1.975, 0.05, dz), 0.25, seg(lod, 16), "mat.env.paint_white")  # dial face
+        if lod == 0:
+            mb.beam((-1.975, 0.04, dz), (-1.975 + 0.17, 0.04, dz + 0.1), 0.01, 0.01, CI_RAW)   # needle
+    # stand: two rails on four legs, adapted to take the motor (S001 p.132)
+    for y in (-0.55, 0.55):
+        mb.box(-0.7, 3.1, y - 0.12, y + 0.12, 1.85, 2.05, CI_RAW)
+        for x in (-0.55, 2.95):
+            mb.box(x - 0.13, x + 0.13, y - 0.13, y + 0.13, 0.0, 1.85, CI_RAW)
+    for x in (-0.55, 2.95):
+        mb.box(x - 0.1, x + 0.1, -0.55, 0.55, 0.3, 0.45, CI_RAW)                       # tie at the feet
+    # drip pan under the motor (R033 lower: a sheet pan)
+    pz, t = 1.0, 0.03
+    mb.box(-0.6, 3.0, -0.9, 0.9, pz, pz + t, SHEET)
+    for (a0, a1, b0, b1) in ((-0.6, 3.0, -0.9, -0.9 + t), (-0.6, 3.0, 0.9 - t, 0.9), (-0.6, -0.6 + t, -0.9, 0.9), (3.0 - t, 3.0, -0.9, 0.9)):
+        mb.box(a0, a1, b0, b1, pz, pz + 0.25, SHEET)
+    # --- the Model T motor in place ---------------------------------------------------------
+    px0, px1 = TB["pan_x"]
+    mb.box(px0 + 0.3, px1 - 0.2, -0.45, 0.45, 2.1, z, SHEET)                           # crankcase pan
+    mb.box(px0 + 0.2, px1 - 0.1, -0.58, 0.58, z - 0.05, z, SHEET)                       # pan flange on the rails' feet
+    for y in (-0.55, 0.55):                                                            # motor feet on the rails
+        mb.box(1.0, 1.3, y - 0.1, y + 0.1, 2.05, z - 0.05, CI_RAW)
+    cyl_axis(mb, (px0, 0, z), (0.9, 0, z), 0.68, seg(lod, 18), CI_RAW)                  # flywheel and transmission housing
+    if lod < 2:
+        cyl_axis(mb, (0.3, 0, z + 0.6), (0.8, 0, z + 0.6), 0.25, seg(lod, 10), CI_RAW)  # transmission cover boss
+    bx0, bx1 = TB["blk_x"]
+    mb.box(bx0, bx1, -0.4, 0.4, z, z + 0.92, CI_RAW)                                   # cylinder block
+    mb.box(bx0 + 0.15, bx1 - 0.15, -0.53, -0.4, z + 0.1, z + 0.75, CI_RAW)              # valve chamber
+    mb.box(bx0 - 0.02, bx1 + 0.02, -0.42, 0.42, z + 0.92, z + 1.12, CI_RAW)             # cylinder head
+    cyl_axis(mb, (bx1 - 0.3, 0, z + 1.12), (bx1 - 0.3, 0, z + 1.3), 0.13, seg(lod, 10), CI_RAW)   # water outlet
+    mb.beam((bx0 + 0.1, -0.55, z + 0.55), (bx1 - 0.1, -0.55, z + 0.55), 0.14, 0.2, CI_RAW)       # manifolds
+    cyl_axis(mb, (bx1, 0, z + 0.2), (px1, 0, z + 0.2), 0.42, seg(lod, 14), CI_RAW)       # timing gear cover
+    if lod == 0:
+        for k in range(8):                                                             # head bolts
+            hx = bx0 + 0.15 + k * (bx1 - bx0 - 0.3) / 7
+            for hy in (-0.3, 0.3):
+                vcyl(mb, hx, hy, z + 1.12, z + 1.16, 0.035, 6, STL_MACH)
+    # the tester's lever at the front (R033: a bent rod rising from the stand)
+    mb.beam((0.2, -0.75, 1.2), (0.0, -0.95, 3.4), 0.07, 0.07, P_, up=(0, 1, 0))
+    mb.beam((0.0, -0.95, 3.4), (-0.4, -0.95, 3.55), 0.07, 0.07, P_)
+    return mb
+
+
 # ---- work in progress at the men's hands (pass four, men audit 2026-12-10, D021 item 3) -------
 # Each piece is placed by world/tools/make_background.ts at the work point of the man's clip
 # (tool tip or fingers, measured from the shipped clips), on the bench, line or machine table.
 # Origin: the work point on the supporting surface; the man stands on the local +Y side.
 
 def wip_piston_rod(lod):
-    """prop.bg.wip.piston_rod: a piston-and-rod assembly lying on the bench for the wrist-pin
-    clamp screw or the rod bolts (R110 front man at a rod with a wrench; R111, R112): Model T
-    piston (3 3/4 in bore, S001 p.105 context) lying across, its rod running away from the man.
-    Top 0.31 ft (0.095 m) above the bench; the brace and wrench clips put the tool tip there."""
+    """prop.bg.wip.piston_rod: a Model T piston-and-rod assembly lying on the bench as it is put
+    together (S001 pp.106-109: pin through rod and piston, pinch screw turned in with the brace and
+    tightened with the open wrench; R110 front man at a rod with a wrench; R111, R112). The piston
+    lies on its skirt, crown towards the man (+Y), the pin vertical so a brass bush end is on top at
+    the origin (the work point of the brace and wrench clips); the rod runs away from the man to its
+    big end on the bench. Top 0.31 ft (0.095 m) above the bench, as in pass four. Machined gray-iron
+    piston, forged rod, machined pin and bolts, brass bushes and liners, babbitted big end."""
     mb = MB()
-    r = 3.75 / 24.0
-    n = seg(lod, 12)
-    cyl_axis(mb, (-0.18, 0.0, r), (0.18, 0.0, r), r, n, STEEL)                  # piston, axis along X
-    mb.beam((0.0, -0.05, 0.035), (0.0, -0.78, 0.035), 0.09, 0.07, STEEL)        # rod, lying flat
-    cyl_axis(mb, (-0.13, -0.86, 0.07), (0.13, -0.86, 0.07), 0.12, seg(lod, 10), STEEL)   # big end + cap
-    if lod < 2:
-        for x in (-0.09, 0.09):                                                  # cap bolts
-            vcyl(mb, x, -0.86, 0.19, 0.24, 0.035, 6, STEEL)
+    R, L = P["piston_d"] / 2 * IN, P["piston_L"] * IN
+    base = (0.0, -(L - P["pin_t"] * IN), R)             # skirt bottom, so that the pin axis passes the origin
+    piston(mb, base, (0, 1, 0), lod, pin_dir=(0, 0, 1))
+    S = Vector((0.0, 0.0, R))
+    Bc = Vector((0.0, -P["rod_cc"] * IN * 0.99, P["big_w"] / 2 * IN))
+    conrod(mb, S, Bc, (0, 0, 1), lod)
     return mb
 
 
 def wip_rod_parts(lod):
-    """prop.bg.wip.rod_parts: loose parts being placed or fitted at the bench: a shallow wooden tray
-    of small parts (bolts, rings) at the fingers, a connecting rod and its cap lying on top of the
-    fill (R110, R112 parts on the bench top; illustrative). About 0.16 ft (0.05 m) high; the
-    place.small_part and work.generic clips put the fingers just above it."""
+    """prop.bg.wip.rod_parts: parts at the fingers of a man placing or fitting them on the piston bench
+    (S001 p.106: "the rods come to the bench by themselves", the pistons with their pins in them):
+    a connecting rod lying on its side with its big end at the work point (origin), its cap on, and a
+    piston pin beside it. No tray (pass four's wooden tray read as the bench). Top 0.167 ft (the big
+    eye standing), about the 0.16 ft of pass four, so the fingers of the place.small_part and
+    work.generic clips stay just above it."""
     mb = MB()
-    tray(mb, -0.42, 0.42, -0.5, 0.22, 0.0, 0.14, lod)             # fill top 0.098 ft
-    zf = 0.098
-    mb.beam((0.0, 0.1, zf + 0.03), (0.0, -0.45, zf + 0.03), 0.09, 0.06, STEEL)   # rod
-    mb.box(0.12, 0.32, -0.35, -0.27, zf, zf + 0.05, STEEL)        # cap
+    bro = P["big_ro"] * IN
+    Bc = Vector((0.0, 0.0, bro))
+    S = Vector((P["rod_cc"] * IN, 0.0, P["small_ro"] * IN + 0.02 * IN))
+    conrod(mb, S, Bc, (0, 1, 0), lod)
     if lod < 2:
-        for k in range(3):                                         # rings
-            cyl_axis(mb, (-0.22, -0.2, zf), (-0.22, -0.2, zf + 0.015 * (k + 1)), 0.13, seg(lod, 10), STEEL)
+        rp = P["pin_d"] / 2 * IN
+        cyl_axis(mb, (0.12, 0.17, rp), (0.37, 0.17, rp), rp, seg(lod, 12), STL_MACH)          # loose piston pin
+    return mb
+
+
+def main_cap(mb, x, y, length, lod, bolts=True):
+    """One main-bearing cap lying with its babbitted half-bore up (S001 p.119 ops 22-26: bearings put
+    on "with liners and bolts"), its brass liners on the two joint faces and its two bolts pushed
+    through, threads up. Estimates: bore 1.25 in, babbitt 0.12 in, cap outer radius 1.3 in, ears
+    to +-2.0 in, bolts 3/8 in standing 0.6 in proud. Raw gray iron, babbitt, brass, machined steel."""
+    ri, rb, ro, ear = BLK["journal_d"] / 2 * IN, (BLK["journal_d"] / 2 + 0.12) * IN, 1.3 * IN, 2.0 * IN
+    h = ro                                             # joint faces on top
+    n = {0: 10, 1: 8, 2: 4}[lod]
+    # closed XZ profile, counter-clockwise seen from -Y (prism_y): left ear, outer back underneath,
+    # right ear, then the babbitted half-bore from right to left over the top (edge i = point i to i+1)
+    ed = 0.55 * IN                                     # ear depth below the joint face
+    a0 = math.asin(ed / ro)
+    prof = [(-ear, h), (-ear, h - ed)]
+    for k in range(n + 1):
+        a = math.pi + a0 + (math.pi - 2 * a0) * k / n
+        prof.append((ro * math.cos(a), h + ro * math.sin(a)))
+    prof += [(ear, h - ed), (ear, h)]
+    nb = len(prof)
+    for k in range(n + 1):
+        a = math.pi * k / n
+        prof.append((rb * math.cos(a), h - rb * math.sin(a)))
+    mats = [CI_RAW] * len(prof)
+    for i in range(nb, len(prof) - 1):
+        mats[i] = BABBITT
+    prof = [(px + x, pz) for px, pz in prof]
+    mb.prism_y(prof, y - length / 2, y + length / 2, mats + [CI_RAW])
+    if lod < 2:
+        for sg in (-1, 1):
+            ex = x + sg * (ri + 0.12 * IN + (ear - ri - 0.12 * IN) / 2)
+            mb.box(ex - 0.32 * IN, ex + 0.32 * IN, y - length / 2 + 0.05 * IN, y + length / 2 - 0.05 * IN, h, h + P["liner"] * IN, BRASS)
+            if bolts:
+                vcyl(mb, ex, y, h - 0.3 * IN, h + 0.6 * IN, 0.19 * IN, 6, STL_MACH)
+
+
+def wip_main_caps(lod):
+    """prop.bg.wip.main_caps: the work of a man at the motor bench (pass five, replacing pass four's
+    rod parts there): three main-bearing caps lying babbitt-up with liners and bolts, ready to go
+    on the bearings (S001 p.119 ops 22-26; R113 "placing the crank shafts"). Front, centre and rear
+    caps 1.4, 1.8 and 2.0 in long (estimates). The centre cap is at the origin (the work point); top
+    0.158 ft (the bolt ends), about the 0.16 ft of pass four's piece."""
+    mb = MB()
+    for x, Lc in ((-0.33, 1.4), (0.0, 1.8), (0.33, 2.0)):
+        main_cap(mb, x, 0.0, Lc * IN, lod, bolts=True)
     return mb
 
 
 def wip_drill_jig(lod):
-    """prop.bg.wip.drill_jig: a small casting clamped in a box drill jig, standing on the drill
-    table under the spindle (R118: castings at the drills; R040 lower: drills with fixtures).
-    0.27 ft high so the drill point (3.05 ft) touches its bushing plate on the 2.78 ft table.
-    Generic, not an identified part (illustrative)."""
+    """prop.bg.wip.drill_jig: a connecting-rod forging clamped in a box drill jig on the drill table under
+    the spindle (rod machining, S145 Colvin 26 Jun 1913 "crankshafts and rods" by title only; R118 drills
+    with work; R040 lower: drills with fixtures). The rod (Model T sizes as above) lies flat across the
+    jig, its eyes out either side; cast-iron jig with a machined bushing plate and a hardened steel
+    bushing. 0.27 ft high so the drill point (3.05 ft) touches the bushing on the 2.78 ft table.
+    Illustrative: which rod operation is not sourced."""
     mb = MB()
-    mb.box(-0.38, 0.38, -0.3, 0.3, 0.0, 0.06, IRON)              # base plate
-    mb.box(-0.26, 0.26, -0.2, 0.2, 0.06, 0.2, BULK)              # casting
+    mb.box(-0.38, 0.38, -0.3, 0.3, 0.0, 0.06, CI_RAW)                          # base plate
     for x in (-0.36, 0.3):
-        mb.box(x, x + 0.06, -0.3, 0.3, 0.06, 0.27, IRON)          # jig sides
-    mb.box(-0.36, 0.36, -0.1, 0.1, 0.22, 0.27, IRON)              # bushing plate across
+        mb.box(x, x + 0.06, -0.3, 0.3, 0.06, 0.27, CI_RAW)                      # jig sides
+    mb.box(-0.36, 0.36, -0.1, 0.1, 0.22, 0.27, CI_MACH)                         # bushing plate across
+    # the rod lies across (along local Y) with its eyes beyond the jig sides' open ends
+    rc = P["rod_cc"] * IN
+    conrod(mb, (0.0, rc / 2, 0.06 + P["small_w"] / 2 * IN), (0.0, -rc / 2, 0.06 + P["big_w"] / 2 * IN), (0, 0, 1), lod)
     if lod < 2:
-        vcyl(mb, 0.0, 0.0, 0.27, 0.29, 0.05, 8, STEEL)            # bushing
+        vcyl(mb, 0.0, 0.0, 0.27, 0.29, 0.05, seg(lod, 10), STL_MACH)            # bushing
+        for x in (-0.2, 0.2):                                                   # clamp screws
+            vcyl(mb, x, 0.0, 0.27, 0.31, 0.03, 6, STL_MACH)
     return mb
 
 
 def wip_mill_work(lod):
-    """prop.bg.wip.mill_work: a casting held in a machine vise on the miller table, 0.35 ft high,
-    under the cutter (generic, illustrative)."""
+    """prop.bg.wip.mill_work: a rough gray-iron casting with its top face milled, held in a machine vise
+    on the miller table under the cutter, 0.35 ft high (generic: the casting is not identified;
+    illustrative). Cast-iron vise body, machined steel jaws and screw, raw casting with a machined top."""
     mb = MB()
-    mb.box(-0.5, 0.5, -0.25, 0.25, 0.0, 0.12, IRON)               # vise base
-    mb.box(-0.5, -0.4, -0.22, 0.22, 0.12, 0.3, IRON)              # fixed jaw
-    mb.box(0.4, 0.5, -0.22, 0.22, 0.12, 0.3, IRON)                # moving jaw
-    mb.box(-0.4, 0.4, -0.18, 0.18, 0.12, 0.35, BULK)              # casting
+    mb.box(-0.5, 0.5, -0.25, 0.25, 0.0, 0.12, CI_RAW)              # vise base
+    mb.box(-0.5, -0.4, -0.22, 0.22, 0.12, 0.3, CI_RAW)             # fixed jaw body
+    mb.box(0.4, 0.5, -0.22, 0.22, 0.12, 0.3, CI_RAW)               # moving jaw body
+    mb.box(-0.4, -0.37, -0.2, 0.2, 0.14, 0.3, STL_MACH)             # jaw plates
+    mb.box(0.37, 0.4, -0.2, 0.2, 0.14, 0.3, STL_MACH)
+    mb.box(-0.37, 0.37, -0.16, 0.16, 0.12, 0.33, CI_RAW)           # casting (rough sides)
+    mb.box(-0.35, 0.35, -0.15, 0.15, 0.33, 0.35, CI_MACH)          # its milled top face
     if lod < 2:
-        cyl_axis(mb, (0.5, 0.0, 0.2), (0.8, 0.0, 0.2), 0.04, 6, STEEL)
+        mb.box(-0.12, 0.12, -0.17, 0.17, 0.25, 0.34, CI_RAW)       # a cored boss on the casting
+        cyl_axis(mb, (0.5, 0.0, 0.2), (0.8, 0.0, 0.2), 0.04, 6, STL_MACH)
+        cyl_axis(mb, (0.8, -0.15, 0.2), (0.8, 0.15, 0.2), 0.025, 6, STL_MACH)   # vise handle
     return mb
 
 
@@ -599,6 +1062,8 @@ ASSETS = {
     "prop.bg.wip.rod_parts": wip_rod_parts,
     "prop.bg.wip.drill_jig": wip_drill_jig,
     "prop.bg.wip.mill_work": wip_mill_work,
+    "prop.bg.wip.main_caps": wip_main_caps,
+    "mach.bg.motor_test_block": motor_test_block,
     "prop.bg.line_pipe_27": line_pipe_27,
     "prop.bg.trough_27": trough_27,
 }
@@ -611,6 +1076,15 @@ SOCKETS = {
     "mach.bg.miller": {"belt": MILL["cone"], "operator": (0.0, -2.35, 0.0),
                        "work": (0.0, MILL["work_y"], MILL["table"])},
     "prop.bg.line_pipe_27": {"deck": (0.0, 0.0, L2["deck"]), "nearRail": (0.0, -L2["w"] / 2, L2["deck"])},
+    # pass five: "work" of a workpiece = the point its man's tool tip or fingers act on (top at the origin)
+    "prop.bg.wip.piston_rod": {"work": (0.0, 0.0, P["piston_d"] * IN)},
+    "prop.bg.wip.rod_parts": {"work": (0.0, 0.0, 2 * P["big_ro"] * IN)},
+    "prop.bg.wip.main_caps": {"work": (0.0, 0.0, (1.3 + 0.6) * IN)},
+    "prop.bg.wip.drill_jig": {"work": (0.0, 0.0, 0.27)},
+    "prop.bg.wip.mill_work": {"work": (0.0, 0.0, 0.35)},
+    # test block: the attendant's feet (facing local +Y) and the side of the motor at his hands
+    "mach.bg.motor_test_block": {"operator": (1.8, -2.35, 0.0), "work": (1.8, -0.55, TB["axis"] + 0.45),
+                                 "coupling": (-0.76, 0.0, TB["axis"])},
 }
 # Plan footprint (plant feet, local frame, [x0, x1, y0, y1]) used by the layer generator for
 # clearance checks; measured from lod0 below and written to the build report.
@@ -631,16 +1105,20 @@ PHOTOS = {
     "prop.bg.wip.rod_parts": ["R110", "R112"],
     "prop.bg.wip.drill_jig": ["R118", "R040"],
     "prop.bg.wip.mill_work": ["R040"],
+    "prop.bg.wip.main_caps": ["R113"],
+    "mach.bg.motor_test_block": ["R033", "R080"],
     "prop.bg.line_pipe_27": ["R001"],
     "prop.bg.trough_27": ["R001"],
 }
 LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "mach.bg.lathe": 128,
-         "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128}
+         "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128,
+         "mach.bg.motor_test_block": 128}
 
 
 def main():
     BE.reset()
     BE.winding_selftest()
+    revolve_selftest()
     mats = BE.make_materials()
     report = {}
     for aid, fn in ASSETS.items():
