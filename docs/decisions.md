@@ -786,3 +786,39 @@ Format: id, date, decision, options considered, evidence, who decided.
 6. **Rule breach recorded.** Lighting preview renders peaked at 9.2 to 9.8 GB against
    the 8 GB rule (bake parts stayed under 8). The preview path is to get the same
    memory cap as the bake.
+
+## D029 (2026-12-11): rulings on lighting pass 7b, machinery pass 5b and environment pass 8
+
+1. **Flash re-fit kept.** With a clipping limit the near shirts no longer print flat
+   white. Cost before environment pass 8: zone error R108 0.240 to 0.448, R111 0.243
+   to 0.326, R112 0.134 to 1.034. The ruling of D028 item 3 stands: a flash strong
+   enough to bring the far zones of R112 to the plate was hiding a fault in the far
+   hall's brightness, not correcting it. The clipping measure uses the near-field
+   rectangle as a proxy for near figures; accepted, no masks drawn on plates.
+2. **R003 camera moved** from Y 135.44 to 138.5 (yaw 116.29, pitch -8.81) because the
+   lens stood inside the piston bench's row of men. Confidence low: the far row is
+   now at 16.7 ft against 15 to 16.4 ft from head size, but the line-to-head gap is
+   121 px against the plate's 85 (old pose 101). Accepted as the lesser fault; the
+   gap is an open item for a proper re-solve.
+3. **R108 screen** (`dress.screen01`, State A, 6.5 to 9.75 ft on valley line X 542.38)
+   and the pipe across it: accepted, confidence low; derived from the plate's
+   vanishing point, pose not at fault (solve rms 0.54 px). Roof 3.27 to 0.67 against
+   the plate's 1.14.
+4. **R001 hangings**: `hang01`, `hang02` State B only; `hang03` to `hang06` removed.
+   The grey tarpaulins placed by `world/src/instances.ts` still stand behind the men
+   in both states; to be limited to about X 524 to 564, and X <= 548 in State A, by
+   the frontend owner.
+5. **R004 pale panel** now 6.8 ft wide at the plate's extent (render u 415 to 595
+   against plate 420 to 590). Closes D027 item 1.
+6. **Block Test** stands replaced by 19 `mach.bg.motor_test_block` with direct
+   electric drive (S001 p.130 to 132) and taken out of the belted departments.
+7. **R110 got worse** (roof 0.55 to 1.43 against 0.52): the earlier good value was an
+   artefact of the pass-7 panel hanging across the view. Its overhead is an open
+   geometry item. R003's roof and far floor also fell (0.83 to 0.71, 0.72 to 0.58).
+8. **`check:photo` fails on `main` after this merge**: R003 reference stale (camera
+   moved), R108 "tarp" point 0.772 outside tolerance (screen added, sheets removed).
+   Curve 20 of 20. Not hidden and not loosened: the lighting owner renews the
+   references and re-picks by the rule.
+9. **Machinery 5b**: draw calls R003 311, R004 378, R108 359 before the environment
+   changes, at or below the totals before pass 5; brass dropped from workpieces at
+   the drawn levels; pistons round, to take `mat.cast_iron_machined_small`.
