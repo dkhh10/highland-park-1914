@@ -74,8 +74,12 @@ export function glassViewSpec(plant: PlantLike, d: GlassViewData): GlassViewSpec
     if (!(b.storeys > 0)) continue; // tanks, bins and docks: below the roofs
     let top: number;
     const st = plant.structure[b.id];
-    if (st?.eavesHeight) top = val(st.eavesHeight);
-    else if (b.id.startsWith("bldg.craneway") && plant.structure["bldg.craneway1"]?.eavesHeight) top = val(plant.structure["bldg.craneway1"].eavesHeight);
+    // Craneways: to the ridge, not the eaves; their glazed monitor stands between the two (pass 7b:
+    // with the box at the eaves the monitor's panes seen from outside showed open sky).
+    const cw = plant.structure["bldg.craneway1"];
+    if (st?.ridgeHeight) top = val(st.ridgeHeight);
+    else if (st?.eavesHeight) top = val(st.eavesHeight);
+    else if (b.id.startsWith("bldg.craneway") && cw?.ridgeHeight) top = val(cw.ridgeHeight);
     else if (st?.storeyHeights) top = (st.storeyHeights.ft as number[]).reduce((a, c) => a + c, 0) + (st.storeyHeights.parapet ?? 0);
     else if (b.storeys === 1) top = d.oneStoreyTop_ft;
     else top = sr.groundStorey_ft + sr.upperStorey_ft * (b.storeys - 1) + sr.parapet_ft;
