@@ -8525,9 +8525,7 @@
       "simulated": false,
       "layer": "background",
       "materials": [
-        "mat.brass",
         "mat.mach.iron_cast",
-        "mat.parts_bulk",
         "mat.steel_machined"
       ],
       "footprint_ft": [
@@ -8544,7 +8542,7 @@
           0.27
         ]
       },
-      "bytes": 53356,
+      "bytes": 48024,
       "notes": "Pass five: a cast-iron box jig with a machined bushing plate holding a connecting rod for drilling, bushing and clamp screws in steel; 0.27 ft high. Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -8737,7 +8735,6 @@
       "simulated": false,
       "layer": "background",
       "materials": [
-        "mat.brass",
         "mat.cast_iron_machined",
         "mat.mach.iron_cast",
         "mat.parts_bulk",
@@ -8757,7 +8754,7 @@
           0.3125
         ]
       },
-      "bytes": 89364,
+      "bytes": 85736,
       "notes": "Pass five: piston and connecting rod assembled, lying on the bench. Piston 3 3/4 in diameter, gray-iron casting finished outside with three ring grooves (S001 p.18 and p.197); rod a steel drop forging with the pin clamped in its top eye, big end babbitted and capped with two bolts and brass liners (S001 p.197); 7.5 in centres and the piston length 4.1 in are estimates (crank radius 2 in, S001 p.197; proportions of the 1913 motor). Top 0.095 m above the bench. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,

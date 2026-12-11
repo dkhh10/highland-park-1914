@@ -79,6 +79,11 @@ EXTRA_MATS = {
 WIP_FAR_MAT = {"prop.bg.wip.piston_rod": CI_MACH, "prop.bg.wip.rod_parts": CI_RAW,
                "prop.bg.wip.main_caps": CI_RAW, "prop.bg.wip.drill_jig": CI_RAW,
                "prop.bg.wip.mill_work": CI_RAW, "prop.bg.wip.cylinder_block": CI_RAW}
+# materials folded at every level where the part is under a few pixels even at the men's hands (one
+# draw call fewer each): the piston-pin bush ends of the assembled piston; the rod in the drilling jig
+# is drawn as one machined forging (its bearing is not yet lined at drilling)
+WIP_MERGE = {"prop.bg.wip.piston_rod": {BRASS: STL_MACH},
+             "prop.bg.wip.drill_jig": {BRASS: STL_MACH, BABBITT: STL_MACH}}
 
 
 for _k, _v in EXTRA_MATS.items():   # this process only: build_env's table gains the workpiece materials
@@ -1142,6 +1147,8 @@ def main():
         bbox = None
         for lod in (0, 1, 2):
             mb = fn(lod)
+            if aid in WIP_MERGE:
+                mb.f = [(idx, WIP_MERGE[aid].get(m, m)) for idx, m in mb.f]
             if lod == 2 and aid.startswith("prop.bg.wip."):
                 # a workpiece beyond 45 m is a few pixels: one material, one draw call at that level
                 mb.f = [(idx, WIP_FAR_MAT.get(aid, CI_RAW)) for idx, _m in mb.f]
