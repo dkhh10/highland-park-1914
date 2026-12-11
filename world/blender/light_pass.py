@@ -1589,6 +1589,8 @@ def photo1914(lin, cid=None):
     # : keyValue); pass 4 keyed every medium with the curve-only keyValue 0.0475
     med_name = print_medium(cid)
     kv = ex.get("keyValueByMedium", {}).get(med_name, ex["keyValue"])
+    # light pass 8: the camera's own exposure key (exposure.keyValueByCamera), mirrors photo1914.ts
+    kv = ex.get("keyValueByCamera", {}).get(cid or "", kv)
     scale = kv / max(float(key), 1e-6)
     EXPOSURE_LOG[cid or "?"] = {"medium": med_name, "keyValue": kv, "nearFieldMedianOrtho": round(float(key), 6), "exposureScale": round(scale, 4)}
     y = y * scale
@@ -1608,7 +1610,14 @@ def photo1914(lin, cid=None):
     v = np.clip(v + gr["sigma"] * wgt * n, 0, 1)
     # print stage (pass 4, mirrors world/src/photo1914.ts): the curve's paper range mapped onto the
     # reproduction's measured paper white and black
-    med = PHOTO["printStage"]["media"][print_medium(cid)]
+    med = dict(PHOTO["printStage"]["media"][print_medium(cid)])
+    # light pass 8: the page's paper black (printStage.paperBlackByPage), mirrors photoPrintFor
+    pname = ""
+    if cid and os.path.exists(os.path.join(ROOT, f"world/cameras/{cid}.json")):
+        pname = os.path.basename(json.load(open(os.path.join(ROOT, f"world/cameras/{cid}.json"))).get("photoFile", ""))
+    for pre, bk in PHOTO["printStage"].get("paperBlackByPage", {}).items():
+        if pname.startswith(pre):
+            med["paperBlack"] = bk
     v = np.clip(med["paperBlack"] + (med["paperWhite"] - med["paperBlack"]) * (v - cc["blackOut"]) / (cc["whiteOut"] - cc["blackOut"]), 0, 1)
     return v[..., None] * np.array(P["printTone"]["rgb"], np.float32)[None, None, :]
 

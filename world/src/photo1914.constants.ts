@@ -63,6 +63,20 @@ export function printMedium(m: PrintMedium, p = PHOTO_PARAMS): { white: number; 
   return { white: e.paperWhite, black: e.paperBlack };
 }
 /**
+ * Print stage and exposure key of one matched photograph (light pass 8): the medium's paper white,
+ * the page's paper black (printStage.paperBlackByPage, else the medium's) and the camera's own
+ * exposure key (exposure.keyValueByCamera, else null: the medium's key).
+ */
+export function photoPrintFor(cameraId: string | null | undefined, photoFile: string | null | undefined, p = PHOTO_PARAMS): { medium: PrintMedium; white: number; black: number; key: number | null } {
+  const medium = printMediumFor(photoFile, p);
+  const m = printMedium(medium, p);
+  const name = (photoFile ?? "").split("/").pop() ?? "";
+  let black = m.black;
+  for (const [prefix, b] of Object.entries(p.printStage.paperBlackByPage as Record<string, number>)) if (name.startsWith(prefix)) black = b;
+  const key = cameraId ? ((p.exposure.keyValueByCamera as Record<string, number>)[cameraId] ?? null) : null;
+  return { medium, white: m.white, black, key };
+}
+/**
  * The print medium of a matched camera's photograph (printStage.bySource: prefix of the photo
  * file's name); null or an unknown source: the default, the photographic print.
  */
