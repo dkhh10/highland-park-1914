@@ -79,7 +79,8 @@ EXTRA_MATS = {
 # the single material of each workpiece's far level (its largest visible surface)
 WIP_FAR_MAT = {"prop.bg.wip.piston_rod": CI_MACH, "prop.bg.wip.rod_parts": CI_RAW,
                "prop.bg.wip.main_caps": CI_RAW, "prop.bg.wip.drill_jig": CI_RAW,
-               "prop.bg.wip.mill_work": CI_RAW, "prop.bg.wip.cylinder_block": CI_RAW}
+               "prop.bg.wip.mill_work": CI_RAW, "prop.bg.wip.cylinder_block": CI_RAW,
+               "prop.bg.wip.piston_rod_block": CI_MACH}
 # materials folded at every level (pass 5b, D028 item 5: at most two materials per workpiece, each one
 # instanced draw call per LOD level). What each part keeps is the contrast that names it:
 #   piston_rod: machined iron piston against the dark forged rod (pin, bolts and bush ends are inside
@@ -104,7 +105,7 @@ MAT_MERGE = {"prop.bg.wip.piston_rod": {BRASS: CI_MACH, STL_MACH: CI_MACH, BABBI
 # (the sides of a 16-sided piston meet at 22.5 deg) and stay hard at the crown, ring grooves and every
 # box edge (90 deg); hex bolt heads (60 deg) stay faceted
 SMOOTH = {"prop.bg.wip.piston_rod", "prop.bg.wip.rod_parts", "prop.bg.wip.main_caps",
-          "prop.bg.wip.cylinder_block", "prop.bg.bench_flat"}
+          "prop.bg.wip.cylinder_block", "prop.bg.bench_flat", "prop.bg.wip.piston_rod_block"}
 SMOOTH_DEG = 40.0
 
 
@@ -921,6 +922,39 @@ def wip_piston_rod(lod):
     return mb
 
 
+# Machinery pass 6 (QA round 07 N9 item 7, N12 machinery item 2: "benches sparse in R110 to R112, the
+# plates are packed"): a block of assemblies stood close together, placed by make_background.ts on the
+# piston benches beside the rows that bench_flat carries (bench_flat itself is not changed: its .glb hash
+# is part of the background bake).
+BLOCK = {"n_along": 6, "pitch": 0.34}   # 6 along x 2 across; pitch: piston 3.75 in (S001 p.18) + 0.33 in gap (estimate)
+
+
+def wip_piston_rod_block(lod):
+    """prop.bg.wip.piston_rod_block: twelve piston-and-rod assemblies standing on their crowns with the
+    rods up, two across and six along, shoulder to shoulder (R110 plate crop of world/cameras/R110.json,
+    u 350-550, v 125-498: clusters of assemblies standing close along the bench centre with the rods'
+    big ends up; R111 and R112: bench tops crowded with assemblies). Pitch 0.34 ft: the 3.75 in piston
+    (S001 p.18) with about 1/3 in between (estimate: skirts nearly touching, as in R110); the second
+    row is set half a pitch along (estimate: stood as they come to hand, not on a grid). Origin: the
+    bench top under the block centre, block along local X; about 2.2 x 0.65 ft, 0.87 ft high (pin 1.9 in
+    above the crown + rod 7.5 in centres + big end 1 in, the same assembly as bench_flat's rows). The far level is one box of
+    the pistons' band and one of the rods' (one material)."""
+    mb = MB()
+    n, pt = BLOCK["n_along"], BLOCK["pitch"]
+    L = n * pt
+    R, PL = P["piston_d"] / 2 * IN, P["piston_L"] * IN
+    if lod == 2:
+        top = PL + (P["pin_t"] - P["piston_L"]) * IN + P["rod_cc"] * IN + P["big_ro"] * IN
+        mb.box(-L / 2, L / 2, -pt / 2 - R, pt / 2 + R, 0.0, PL, CI_MACH)
+        mb.box(-L / 2 + R, L / 2 - R, -pt / 2 - 0.04, pt / 2 + 0.04, PL, top, CI_MACH)
+        return mb
+    for j, y in enumerate((-pt / 2, pt / 2)):
+        for i in range(n):
+            x = -L / 2 + pt / 2 + i * pt + (pt / 2 if j else 0.0) - pt / 4
+            piston_rod(mb, x, y, 0.0, 1)
+    return mb
+
+
 def wip_rod_parts(lod):
     """prop.bg.wip.rod_parts: parts at the fingers of a man placing or fitting them on the piston bench
     (S001 p.106: "the rods come to the bench by themselves", the pistons with their pins in them):
@@ -1098,6 +1132,7 @@ ASSETS = {
     "prop.bg.pile_castings": pile_castings,
     "prop.bg.wip.piston_rod": wip_piston_rod,
     "prop.bg.wip.rod_parts": wip_rod_parts,
+    "prop.bg.wip.piston_rod_block": wip_piston_rod_block,
     "prop.bg.wip.drill_jig": wip_drill_jig,
     "prop.bg.wip.mill_work": wip_mill_work,
     "prop.bg.wip.main_caps": wip_main_caps,
@@ -1126,7 +1161,7 @@ SOCKETS = {
 }
 # Plan footprint (plant feet, local frame, [x0, x1, y0, y1]) used by the layer generator for
 # clearance checks; measured from lod0 below and written to the build report.
-STATE = {"mach.bg.chain_elevator": "B", "prop.bg.rack_flywheel": "B", "prop.bg.line_pipe_27": "A",
+STATE = {"mach.bg.chain_elevator": "B", "prop.bg.rack_flywheel": "B", "prop.bg.wip.piston_rod_block": "B", "prop.bg.line_pipe_27": "A",
          "prop.bg.trough_27": "A"}
 PHOTOS = {
     "mach.bg.lathe": ["R001", "R113", "R040"],
@@ -1141,6 +1176,7 @@ PHOTOS = {
     "prop.bg.pile_castings": ["R041", "R006"],
     "prop.bg.wip.piston_rod": ["R110", "R111", "R112"],
     "prop.bg.wip.rod_parts": ["R110", "R112"],
+    "prop.bg.wip.piston_rod_block": ["R110", "R111", "R112"],
     "prop.bg.wip.drill_jig": ["R118", "R040"],
     "prop.bg.wip.mill_work": ["R040"],
     "prop.bg.wip.main_caps": ["R113"],

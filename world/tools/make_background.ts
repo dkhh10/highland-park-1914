@@ -508,6 +508,26 @@ for (const p of farPl.filter((q) => q.asset === 'prop.bg.bench_flat' || q.asset 
   if (c) c.state = p.state;   // a cord over a one-state bench stands in that state only (pass 10)
 }
 
+// 8. Bench loads (machinery pass 6; QA round 07 N9 item 7: "benches are sparse in R110 to R112, the plates
+// are packed"). Blocks of twelve standing piston-and-rod assemblies (prop.bg.wip.piston_rod_block) in the
+// free band along the centre of every piston-and-rod bench (sections 1, 7a, 7a2), beside the two rows and
+// clear of the two parts boxes that prop.bg.bench_flat carries (rows at local Y +-0.55 ft, boxes at local
+// X -1.4..-0.3 and 2.3..3.3 ft, |Y| <= 0.25 ft: build_background.py bench_flat). Last section, own group
+// and ids: no earlier id or obstacle changes. Not on the north bench (R001 shows its men, not its top).
+const gLoad: Group = { id: 'bench_load', photo: ['R110', 'R111', 'R112'], confidence: 'low', state: 'B', what: 'blocks of piston-and-rod assemblies standing close on the piston-and-rod benches, four blocks per bench along its centre', why: 'R110 (S001 p.105, "South bench, looking east"), plate crop of world/cameras/R110.json, u 350-550, v 125-498: assemblies standing on their crowns with the rods up, packed in clusters along the bench centre; R111 (u 100-350, v 225-440) and R112 (u 150-440, v 240-440): bench tops crowded with assemblies. The model\'s bench carries two sparse rows only. Block centres at local X -4.6, -2.5, 1.0 and 4.6 ft (estimate: the free lengths of the bench centre between its parts boxes and inside the rows\' ends at +-5.8 ft). State B: the three plates are spring 1914; no State A photograph shows a bench top. Estimate, low.' };
+groups.push(gLoad);
+{
+  const benches = [
+    ...placements.filter((p) => p.group === 'piston_bench' && p.asset === 'prop.bg.bench_flat'),
+    ...farPl.filter((p) => (p.id.includes('far_piston_bench')) && p.asset === 'prop.bg.bench_flat'),
+  ];
+  const BLOCK_X = [-4.6, -2.5, 1.0, 4.6];
+  for (const b of benches) {
+    if (Math.abs(b.rotZ) > 1e-6) throw new Error(`bench ${b.id} is turned; bench loads assume rotZ 0`);
+    BLOCK_X.forEach((dx, k) => place(gLoad, 'prop.bg.wip.piston_rod_block', b.at.X + dx, b.at.Y, hash01(b.at.X, dx, 11) < 0.5 ? 0 : 180, BENCH_TOP, { check: false, note: `on ${b.id}, block ${k + 1} of ${BLOCK_X.length}` }));
+  }
+}
+
 // ---- camera counts (frustum test of the object centre; no occlusion) -------------------
 function inFrame(cam: any, p: P, h: number) {
   const c = cam.position, t = cam.target;
