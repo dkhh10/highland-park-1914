@@ -9,7 +9,11 @@ export interface VariantTables {
   fields: string[];
   bodies: Weighted[];
   outfits: { id: string; weight: number; shirt: string; rolled: boolean; pieces: string[] }[];
+  /** crowd r07: outfit weights per plant state (plate counts, estimates); absent id = weight 0 */
+  outfitWeightsByState?: Record<string, Record<string, number>>;
   headwear: Weighted[];
+  /** crowd r07: headwear weights per plant state (plate counts, estimates); absent kind = weight 0 */
+  headwearByState?: Record<string, Record<string, number>>;
   moustacheProbability: number;
   palettes: Record<string, Weighted[] | string>;
   pieces: string[];
@@ -57,7 +61,8 @@ function pick<T>(u: number, list: Weighted<T>[]): T {
   return list[list.length - 1][0];
 }
 
-export function decodeWorker(workerId: string, t: VariantTables): WorkerLook {
+/** Appearance of a worker; `state` (plant state A or B) selects the per-state outfit and headwear weights. */
+export function decodeWorker(workerId: string, t: VariantTables, state?: string): WorkerLook {
   const h0 = fnv1a32(workerId);
   const unit = (field: string): number => {
     const i = t.fields.indexOf(field);
@@ -65,9 +70,11 @@ export function decodeWorker(workerId: string, t: VariantTables): WorkerLook {
   };
   const P = t.palettes as Record<string, Weighted[]>;
   const body = pick(unit("body"), t.bodies);
-  const outfit = pick(unit("outfit"), t.outfits.map((o) => [o.id, o.weight] as Weighted));
+  const sw = state ? t.outfitWeightsByState?.[state] : undefined;
+  const outfit = pick(unit("outfit"), t.outfits.map((o) => [o.id, sw ? (sw[o.id] ?? 0) : o.weight] as Weighted));
   const o = t.outfits.find((x) => x.id === outfit)!;
-  const head = pick(unit("headwear"), t.headwear);
+  const hw = state ? t.headwearByState?.[state] : undefined;
+  const head = pick(unit("headwear"), t.headwear.map(([h, w]) => [h, hw ? (hw[h] ?? 0) : w] as Weighted));
   const skin = pick(unit("skin"), P.skin);
   const hair = pick(unit("hair"), P.hair);
   const shirt = pick(unit("shirt"), o.shirt === "stripe" ? P.shirtStripe : P.shirtLight);

@@ -147,6 +147,20 @@ function hash01(s: string): number {
   return (h >>> 0) / 4294967296;
 }
 
+/** Seeded shift along a bench row (m), crowd r07; bench pitch in the layer is 1.52 m, so two men stay at least 0.92 m apart. */
+export const BG_ROW_JITTER_M = 0.3;
+/** Seeded shift for men not at a bench row (machines, line, elevator), m. */
+export const BG_JITTER_M = 0.08;
+/** Seeded turn, deg. */
+export const BG_YAW_JITTER_DEG = 8;
+
+/** Seeded shift along the row (m) and turn (rad) of a background man (crowd r07). */
+export function bgJitter(id: string, group: string): { along: number; yaw: number } {
+  const a = 2 * hash01(`${id}#along`) - 1;
+  const y = 2 * hash01(`${id}#yaw`) - 1;
+  return { along: a * (/bench/.test(group) ? BG_ROW_JITTER_M : BG_JITTER_M), yaw: (y * BG_YAW_JITTER_DEG * Math.PI) / 180 };
+}
+
 /**
  * Builds the layer: one culled instanced set per (state tag, asset) under `parent` (mach-class
  * objects, world_scene.md §5), ids = placement ids for picking. Missing assets are reported in
@@ -201,9 +215,16 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
     }
   }
   const men = BACKGROUND.men.map((x) => {
-    const w = plantToWorld({ X: x.at.X, Y: x.at.Y, Z: 0 });
+    // crowd r07 (QA round 07: bench men evenly spaced, all square to the bench): a seeded shift
+    // along the row (perpendicular to his facing; bench rows +-BG_ROW_JITTER_M, other groups
+    // +-BG_JITTER_M) and a seeded turn of +-BG_YAW_JITTER_DEG. The layer file stays the truth; the
+    // shift keeps his hands on the bench top (along the bench, no change of depth).
+    const j = bgJitter(x.id, x.group);
+    const rz = (x.rotZ * Math.PI) / 180;
+    const ft = 0.3048;
+    const w = plantToWorld({ X: x.at.X + (Math.cos(rz) * j.along) / ft, Y: x.at.Y + (Math.sin(rz) * j.along) / ft, Z: 0 });
     const clip = x.clip;
-    return { ...x, pos: [w.x, 0, w.z] as [number, number, number], yaw: (x.rotZ * Math.PI) / 180, phaseS: hash01(x.id) * 60 + (clip.length % 7) };
+    return { ...x, pos: [w.x, 0, w.z] as [number, number, number], yaw: rz + j.yaw, phaseS: hash01(x.id) * 60 + (clip.length % 7) };
   });
   let st = initial.state;
   let vis = initial.visible;
