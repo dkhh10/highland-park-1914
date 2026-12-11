@@ -2157,7 +2157,6 @@
       "simulated": false,
       "layer": "background",
       "materials": [
-        "mat.cast_iron_machined",
         "mat.env.paint_white",
         "mat.mach.iron_cast",
         "mat.mach.painted_pipe",
@@ -2188,7 +2187,7 @@
           2.75
         ]
       },
-      "bytes": 85996,
+      "bytes": 82352,
       "notes": "Pass five: motor-testing block after S001 p.132 (leaf 155) and its plate p.130 (leaf 153, R033): a direct-current shunt-wound electric motor on its own pedestal, coupled direct to the transmission shaft of a Model T motor held in line on a stand, with Weston instruments on an upright board. No belt drive (the text names an electric motor driving the motor under test). Frame diameter, stand height and board position are estimates read against the men in R033. State A use is not confirmed by a 1913 source. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -7995,8 +7994,8 @@
         ]
       },
       "triangles": [
-        8292,
         4596,
+        2748,
         84
       ],
       "textures": [],
@@ -8019,8 +8018,7 @@
         "mat.mach.iron_cast",
         "mat.mach.oiled_wood",
         "mat.mach.sheet_steel",
-        "mat.mach.steel_shaft",
-        "mat.steel_rolled"
+        "mat.mach.steel_shaft"
       ],
       "footprint_ft": [
         -7,
@@ -8029,18 +8027,18 @@
         2.45
       ],
       "height_ft": 3.772,
-      "bytes": 308228,
+      "bytes": 211616,
       "notes": "Flat-top sheet-metal covered bench 14 x 4 ft (S001 p.106, leaf 129, OCR) with vises 60 in apart (S001 p.109, page image) along both long edges; top at 35 in (estimate: S001 p.120 caption, the bench is of the line height); iron leg frames, low shelf with parts boxes; piston-and-rod assemblies in rows on the top (R110). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
         "islands": 29,
         "texelsPerMetre": 13.89,
-        "uvCoverage": 0.2719,
+        "uvCoverage": 0.2731,
         "minPadPx": 2,
-        "borderPx": 3,
+        "borderPx": 2,
         "overlapTexels": 0,
-        "sharedTexelFaces": 4531,
-        "signedVolume_ft3": 17.127,
+        "sharedTexelFaces": 2418,
+        "signedVolume_ft3": 17.129,
         "pass": true
       }
     },
@@ -8465,11 +8463,9 @@
       "simulated": false,
       "layer": "background",
       "materials": [
-        "mat.cast_iron_machined",
         "mat.mach.iron_cast",
         "mat.parts_bulk",
-        "mat.steel_machined",
-        "mat.steel_rolled"
+        "mat.steel_machined"
       ],
       "footprint_ft": [
         -1.067,
@@ -8478,7 +8474,7 @@
         0.542
       ],
       "height_ft": 1.167,
-      "bytes": 39544,
+      "bytes": 38308,
       "notes": "Pass five: Model T cylinder casting upside down with the crankshaft laid in its three babbitted main bearings (S001 p.118-119, leaves 141-142: cylinders babbitted, bearings and liners fitted on the motor line; crank radius 2 in, S001 p.197). Raw gray iron, machined pan rail, babbitt seats, forged crankshaft with machined journals. Casting about 23 x 11 x 10.5 in: estimate from the men in R113, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -8530,11 +8526,9 @@
       "layer": "background",
       "materials": [
         "mat.brass",
-        "mat.cast_iron_machined",
         "mat.mach.iron_cast",
         "mat.parts_bulk",
-        "mat.steel_machined",
-        "mat.steel_rolled"
+        "mat.steel_machined"
       ],
       "footprint_ft": [
         -0.38,
@@ -8550,7 +8544,7 @@
           0.27
         ]
       },
-      "bytes": 58224,
+      "bytes": 53356,
       "notes": "Pass five: a cast-iron box jig with a machined bushing plate holding a connecting rod for drilling, bushing and clamp screws in steel; 0.27 ft high. Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -8621,7 +8615,7 @@
           0.15833333333333333
         ]
       },
-      "bytes": 39880,
+      "bytes": 38252,
       "notes": "Pass five: the three main-bearing caps of a Model T motor laid out for fitting, babbitted half bores, brass liners and two bolts each (S001 p.118-119, ops 22-26: front, centre and rear bearings fitted with liners and bolts on the motor line). Cap lengths 1.4, 1.8 and 2.0 in are estimates. Top 0.048 m above the bench. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -8672,7 +8666,6 @@
       "simulated": false,
       "layer": "background",
       "materials": [
-        "mat.cast_iron_machined",
         "mat.mach.iron_cast",
         "mat.steel_machined"
       ],
@@ -8690,7 +8683,7 @@
           0.35
         ]
       },
-      "bytes": 18764,
+      "bytes": 14972,
       "notes": "Pass five: a rough gray-iron casting with a milled top face held in a machine vise with steel jaws, 0.35 ft high. Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -8746,9 +8739,9 @@
       "materials": [
         "mat.brass",
         "mat.cast_iron_machined",
+        "mat.mach.iron_cast",
         "mat.parts_bulk",
-        "mat.steel_machined",
-        "mat.steel_rolled"
+        "mat.steel_machined"
       ],
       "footprint_ft": [
         -0.156,
@@ -8764,7 +8757,7 @@
           0.3125
         ]
       },
-      "bytes": 91084,
+      "bytes": 89364,
       "notes": "Pass five: piston and connecting rod assembled, lying on the bench. Piston 3 3/4 in diameter, gray-iron casting finished outside with three ring grooves (S001 p.18 and p.197); rod a steel drop forging with the pin clamped in its top eye, big end babbitted and capped with two bolts and brass liners (S001 p.197); 7.5 in centres and the piston length 4.1 in are estimates (crank radius 2 in, S001 p.197; proportions of the 1913 motor). Top 0.095 m above the bench. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -8818,9 +8811,9 @@
       "layer": "background",
       "materials": [
         "mat.brass",
+        "mat.mach.iron_cast",
         "mat.parts_bulk",
-        "mat.steel_machined",
-        "mat.steel_rolled"
+        "mat.steel_machined"
       ],
       "footprint_ft": [
         -0.083,
@@ -8836,7 +8829,7 @@
           0.16666666666666666
         ]
       },
-      "bytes": 44096,
+      "bytes": 44100,
       "notes": "Pass five: a forged connecting rod lying flat with its babbitted big end, cap, brass liners and bolts, and a loose machined piston pin beside it (S001 p.197). Eye and shank sizes are estimates. Top 0.05 m above the bench. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,

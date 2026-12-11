@@ -62,15 +62,23 @@ FW_OD_IN = float(next(p for p in json.load(open(os.path.join(ROOT, "sim", "param
 CI_RAW = "mat.mach.iron_cast"            # rough gray-iron castings (slot mat.mach.cast_iron)
 CI_MACH = "mat.cast_iron_machined"       # machined gray iron: pistons finished all over (S001 p.197)
 STL_MACH = "mat.steel_machined"          # ground and turned steel: piston pins, bolts, crank journals
-FORGED = "mat.steel_rolled"              # steel drop forgings as forged (rods, crankshaft webs): dark, unbrushed
+# steel drop forgings as forged (rods, crankshaft webs): dark, unbrushed. Drawn with the rough-iron
+# material: both are dark scaled metal at bench distance, and every extra material is one more
+# instanced draw call per LOD level (pass five draw-call budget)
+FORGED = CI_RAW
 BRASS = "mat.brass"                      # brass bushes and liners (S001 p.197)
 BABBITT = "mat.parts_bulk"               # babbitt linings (S001 p.197; see above)
 EXTRA_MATS = {
     CI_MACH: ((0.30, 0.30, 0.29), 0.5, 0.85, 1.0, False),
     STL_MACH: ((0.55, 0.55, 0.54), 0.3, 1.0, 1.0, False),
-    FORGED: ((0.13, 0.13, 0.135), 0.65, 0.7, 1.0, False),
     BRASS: ((0.55, 0.42, 0.18), 0.4, 1.0, 1.0, False),
 }
+
+
+# the single material of each workpiece's far level (its largest visible surface)
+WIP_FAR_MAT = {"prop.bg.wip.piston_rod": CI_MACH, "prop.bg.wip.rod_parts": CI_RAW,
+               "prop.bg.wip.main_caps": CI_RAW, "prop.bg.wip.drill_jig": CI_RAW,
+               "prop.bg.wip.mill_work": CI_RAW, "prop.bg.wip.cylinder_block": CI_RAW}
 
 
 for _k, _v in EXTRA_MATS.items():   # this process only: build_env's table gains the workpiece materials
@@ -394,7 +402,7 @@ def piston(mb, base, axis, lod, detail=True, pin_dir=None):
     over outside (S001 p.197); with `detail` (lod 0-1) hollow skirt, three ring grooves and the pin
     with brass bush ends across it, else a closed solid."""
     R, L = P["piston_d"] / 2 * IN, P["piston_L"] * IN
-    n = {0: 18, 1: 14, 2: 6}[lod] if detail else {0: 14, 1: 12, 2: 4}[lod]
+    n = {0: 18, 1: 14, 2: 6}[lod] if detail else {0: 12, 1: 10, 2: 4}[lod]
     if lod == 2 or not detail:
         revolve(mb, base, axis, [(0, 0), (R, 0), (R, L), (0, L)], n, CI_MACH)
         return
@@ -486,8 +494,9 @@ def rod_simple(mb, S, Bc, eye_axis, lod):
     p = d.cross(e).normalized()
     nn = 8 if lod == 0 else 6
     sro, bro = P["small_ro"] * IN, P["big_ro"] * IN
-    tube(mb, S - e * P["small_w"] / 2 * IN, S + e * P["small_w"] / 2 * IN, sro, P["pin_d"] / 2 * IN, nn, FORGED)
-    tube(mb, Bc - e * P["big_w"] / 2 * IN, Bc + e * P["big_w"] / 2 * IN, bro, P["big_bore"] / 2 * IN, nn, FORGED)
+    # the small eye sits inside the piston skirt (pin 1.9 in from the crown): not drawn; the big end is
+    # drawn solid (its bore, closed by the cap, is not seen in the rows)
+    cyl_axis(mb, Bc - e * P["big_w"] / 2 * IN, Bc + e * P["big_w"] / 2 * IN, bro, nn, FORGED)
     mb.beam(S + d * (sro - 0.05 * IN), Bc - d * (bro - 0.05 * IN), P["shank_w"] * IN, P["shank_h"] * IN, FORGED, up=tuple(e))
     mb.beam(Bc - p * (bro + 0.3 * IN), Bc + p * (bro + 0.3 * IN), 0.7 * IN, P["big_w"] * 0.9 * IN, FORGED, up=tuple(e))
 
@@ -600,7 +609,7 @@ def cylinder_block(lod):
     cyl_axis(mb, (L, 0, H * 0.55), (L + 0.6 * IN, 0, H * 0.55), 1.6 * IN, seg(lod, 12), CI_RAW)   # timing boss
     mb.box(-cL, cL, -cW, cW, H, H + cH, CI_RAW)                                   # crankcase half
     z_f = H + cH + fH
-    mb.box(-fL, fL, -fW, fW, H + cH, z_f, CI_MACH)                                # pan-rail flange, machined
+    mb.box(-fL, fL, -fW, fW, H + cH, z_f, STL_MACH)                               # pan-rail flange, machined
     jr = BLK["journal_d"] / 2 * IN
     for bx in BLK["bearings"]:                                                    # babbitt seats
         mb.box(bx * IN - 0.8 * IN, bx * IN + 0.8 * IN, -jr - 0.35 * IN, jr + 0.35 * IN, z_f - 0.2 * IN, z_f + 0.02 * IN, BABBITT)
@@ -809,7 +818,7 @@ def motor_test_block(lod):
             cyl_axis(mb, (x0 + 0.27, math.cos(a) * 0.9, z + math.sin(a) * 0.9), (x0 + 0.17, math.cos(a) * 0.9, z + math.sin(a) * 0.9), 0.05, 6, STL_MACH)
         mb.box(-2.05, -1.95, -0.08, 0.08, z + TB["dc_r"] - 0.02, z + TB["dc_r"] + 0.2, CI_RAW)
     cyl_axis(mb, (x1, 0, z), (-0.62, 0, z), 0.12, seg(lod, 10), STL_MACH)               # armature shaft
-    cyl_axis(mb, (-0.9, 0, z), (-0.62, 0, z), 0.35, seg(lod, 14), CI_MACH)              # coupling
+    cyl_axis(mb, (-0.9, 0, z), (-0.62, 0, z), 0.35, seg(lod, 14), STL_MACH)             # coupling
     # terminal box and conduit up to the instrument board (Weston instruments, S001 p.132)
     mb.box(-2.15, -1.85, 0.75, 1.0, z - 0.3, z + 0.1, CI_RAW)
     mb.beam((-2.0, 0.92, z + 0.1), (-2.0, 0.6, 4.2), 0.08, 0.08, P_)
@@ -958,7 +967,7 @@ def wip_drill_jig(lod):
     mb.box(-0.38, 0.38, -0.3, 0.3, 0.0, 0.06, CI_RAW)                          # base plate
     for x in (-0.36, 0.3):
         mb.box(x, x + 0.06, -0.3, 0.3, 0.06, 0.27, CI_RAW)                      # jig sides
-    mb.box(-0.36, 0.36, -0.1, 0.1, 0.22, 0.27, CI_MACH)                         # bushing plate across
+    mb.box(-0.36, 0.36, -0.1, 0.1, 0.22, 0.27, STL_MACH)                        # bushing plate across
     # the rod lies across (along local Y) with its eyes beyond the jig sides' open ends
     rc = P["rod_cc"] * IN
     conrod(mb, (0.0, rc / 2, 0.06 + P["small_w"] / 2 * IN), (0.0, -rc / 2, 0.06 + P["big_w"] / 2 * IN), (0, 0, 1), lod)
@@ -980,7 +989,7 @@ def wip_mill_work(lod):
     mb.box(-0.4, -0.37, -0.2, 0.2, 0.14, 0.3, STL_MACH)             # jaw plates
     mb.box(0.37, 0.4, -0.2, 0.2, 0.14, 0.3, STL_MACH)
     mb.box(-0.37, 0.37, -0.16, 0.16, 0.12, 0.33, CI_RAW)           # casting (rough sides)
-    mb.box(-0.35, 0.35, -0.15, 0.15, 0.33, 0.35, CI_MACH)          # its milled top face
+    mb.box(-0.35, 0.35, -0.15, 0.15, 0.33, 0.35, STL_MACH)         # its milled top face
     if lod < 2:
         mb.box(-0.12, 0.12, -0.17, 0.17, 0.25, 0.34, CI_RAW)       # a cored boss on the casting
         cyl_axis(mb, (0.5, 0.0, 0.2), (0.8, 0.0, 0.2), 0.04, 6, STL_MACH)
@@ -1133,6 +1142,9 @@ def main():
         bbox = None
         for lod in (0, 1, 2):
             mb = fn(lod)
+            if lod == 2 and aid.startswith("prop.bg.wip."):
+                # a workpiece beyond 45 m is a few pixels: one material, one draw call at that level
+                mb.f = [(idx, WIP_FAR_MAT.get(aid, CI_RAW)) for idx, _m in mb.f]
             ob = BE.to_object(mb, f"{aid}_lod{lod}", mats)
             ob.parent = root
             ob["lod"] = lod
