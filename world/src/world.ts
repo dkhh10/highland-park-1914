@@ -2160,9 +2160,12 @@ export class World {
     this.lit.setPhotoHaze(this.flashFor);
     this.lit.uExposure.value = this.post.exposure.value;
     // Print stage of the 1914 mode: the medium of the matched camera's photograph, else the default.
-    const pm = printMediumFor(MATCHED_CAMERAS[this.matchedId ?? this.flashFor ?? ""]?.photoFile);
-    if (pm !== this.post.printMedium || !this.printMediumSet) {
-      this.post.setPrintMedium(pm);
+    // Light pass 8: and that photograph's page black and exposure key (photo1914.params.json).
+    const camId = this.matchedId ?? this.flashFor ?? null;
+    const photoFile = MATCHED_CAMERAS[camId ?? ""]?.photoFile;
+    const pf = `${camId && MATCHED_CAMERAS[camId] ? camId : ""}|${photoFile ?? ""}`;
+    if (pf !== this.post.photoFor || !this.printMediumSet) {
+      this.post.setPhoto(camId && MATCHED_CAMERAS[camId] ? camId : null, photoFile);
       this.printMediumSet = true;
     }
     const unwarm = this.drawWarm();

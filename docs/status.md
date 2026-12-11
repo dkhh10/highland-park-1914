@@ -291,3 +291,52 @@ crowd 10 (Opus 5.5); frontend tarpaulins (Opus 5.5). Figures for the others are 
 their hand-backs and not all recorded here.
 
 `main` is ahead of GitHub (`b41c745`); pushed only on Dennis's word.
+
+## State on 2026-12-11, evening (after QA round 07)
+
+QA round 07 (`docs/qa/round-07.md`, critic on Opus 5.5, about 230k tokens), measured
+on `main` at `8b3ff31`:
+
+| Check | Round 06 | Round 07 |
+|---|---|---|
+| 1 Historical fit | 77.0 PASS | 82.4 PASS (60.4 at neutral pace: a fail) |
+| 3 Causal plausibility | 99.7 PASS | 99.7 PASS (State B arm below noise, third round) |
+| 4 Lifelike visuals | 13.3 FAIL | 12.4 FAIL (regression; people 1.39; fool rate 0 of 8) |
+| 5 Interaction | 100 PASS | 100 PASS |
+| 6 Performance | 33.3 FAIL | 50.0 FAIL (1 % low 51.0 met; median cap test; phone record stale) |
+| 7 Sourcing | 100 PASS | 100 PASS |
+| Overall (builders) | 70.5 | 74.1 |
+
+Slice 1 does not pass its gate. Decisions D031 to D037 cover the day; D037 holds the
+plan. Merged today after the pause: lighting 7 to 7e, machinery 5 and 5b, environment
+8 to 10, crowd 10 and 11, the tarpaulin data, two guard tests, snapshots 21 to 28.
+Crowd pass 12 did not ship and is not merged (branch `crowd-pass12`).
+
+Running now: simulation (`sim/cal04-bottleneck`: CAL-04 re-fit, State B bottleneck,
+what-ifs); frontend (`fe-pass-r07`: warm open paused, capsules, discs, far body at
+5 m, low-tier lightmaps, median cap frames); lighting pass 8 (`light-pass8`: absolute
+brightness, shirts printing as skin); crowd (`crowd-r07`: per-state outfits and clip
+exclusions to ship; one-body trial of single-surface clothing and sculpted head and
+cap, not to ship).
+
+Open, known and not hidden: `check:photo` passes but is blind to absolute
+brightness; background layout out of step with its generator (86 recorded
+differences, regenerate with the next bake); R001 pale sheet about 10 times too
+dark, unexplained; garment penetration 72.1 against 32; floor lightmap atlas lossy
+at 0.2487 against the 0.263 limit.
+
+Agent runs today (model, rough tokens): lighting 7c 450k, 7d 150k + 345k, 7e 230k
+(Opus 5.5); environment 9 300k + 60k, 10 375k (Opus 5.5); crowd 11 over 1M, 12
+about 1.3M (Opus 5.5); guard tests 150k (Sonnet 5.5); QA 07 230k (Opus 5.5).
+Routing note for D002: crowd passes cost most and returned least; the brief now
+caps what they read.
+
+## Open questions for Dennis (2026-12-11)
+
+- Scorer changes the critic proposes, yours to decide, none made: check 5 does not
+  see a paused open; check 4's photo check does not see absolute brightness; the
+  desktop median cap test (1 % of frames faster than the display interval) may be
+  uncalibrated.
+- A phone run (`?perf=1`) is wanted once the frontend pass lands; the phone record
+  is stale for this build.
+- `main` is ahead of GitHub (`b41c745`); pushed only on your word.
