@@ -319,7 +319,13 @@ def neck_field(V, L, drop=0.0, radius=0.085, tilt=22.0):
     c = L["neck"] + np.array([0.0, 0.0, 0.004 * s - drop])
     below = -((V - c) @ n)
     r = np.hypot(V[:, 0] - c[0], V[:, 1] - c[1])
-    return np.maximum(below, r - radius * s)
+    # crowd pass 9: outside the cylinder counts as cloth only behind and beside the neck (the
+    # trapezius may rise over the collar plane). In front, above the neck joint, the throat and the
+    # underside of the chin lie outside the cylinder (the joint sits at the back of the neck) and
+    # were kept as a cloth island (b3: 145 vertices, neck +1 to +33 mm), on whose edge
+    # char_garment_lod built a second, head-weighted collar: the collar over the jaw in the renders.
+    fwd = np.maximum(0.0, (c[1] - V[:, 1]) - 0.03 * s) * np.clip((V[:, 2] - c[2] + 0.010 * s) / (0.008 * s), 0.0, 1.0)
+    return np.maximum(below, r - radius * s - 4.0 * fwd)
 
 
 def field(gid, V, W, L):
@@ -653,6 +659,9 @@ def _apron(gid, base, L, colliders):
             yf = row[:, 1].min()
             front_row = yf if front_row is None else min(front_row, yf)
             row[:, 1] = np.minimum(row[:, 1], front_row + 0.05 * s * np.abs(np.linspace(-1, 1, nu + 1)) ** 2)
+            # crowd pass 10: 8 mm more ease in front of the thighs (canvas stands off the legs;
+            # estimate, with the thigh weights above)
+            row[:, 1] -= 0.008 * s * smoothstep(0.50, 0.42, zH)
         row[:, 1] -= 0.010 * s
         rows.append(row)
     G = np.array(rows)
@@ -682,11 +691,15 @@ def _apron(gid, base, L, colliders):
     Wd, _ = bary_weights(D, V, F, base["W"])
     # canvas hangs from the hips: below the crotch the weights are the pelvis and both thighs
     # evenly, not the nearer leg (the sheet would split as the legs part)
+    # crowd pass 10: hips 0.5 / thighs 0.25 each -> 0.2 / 0.4 each. With a quarter of each thigh the
+    # bent hip of every lean and crouch pushed the trouser thigh and knee through the canvas:
+    # apron_long/trousers was the largest penetration share, 54.9k of 177.2k vertex-frames (thigh 34.9k,
+    # shin 18.4k; check_workers parts). Still both thighs evenly, so the sheet does not split.
     low = smoothstep(0.50 * H, 0.40 * H, D[:, 2])
     hang = np.zeros_like(Wd)
-    hang[:, B("hips")] = 0.5
-    hang[:, B("thigh_L")] = 0.25
-    hang[:, B("thigh_R")] = 0.25
+    hang[:, B("hips")] = 0.2
+    hang[:, B("thigh_L")] = 0.4
+    hang[:, B("thigh_R")] = 0.4
     Wd = Wd * (1 - low[:, None]) + hang * low[:, None]
     return dict(V=D, F=Fq, W=Wd, pin=pin, grid=(nv + 1, nu + 1))
 

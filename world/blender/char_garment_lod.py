@@ -33,8 +33,12 @@ FABRIC_T = {"shirt_long": 0.0025, "shirt_rolled": 0.0025, "trousers": 0.004, "ov
 
 # ------------------------------------------------------------------ decimation
 
-def decimate(V, F, Wd, freg, target):
-    """Blender collapse decimation keeping per-face labels and dense bone weights."""
+def decimate(V, F, Wd, freg, target, keep_border=False):
+    """Blender collapse decimation keeping per-face labels and dense bone weights.
+    keep_border: the open edges (hems, cuffs, collar openings) are not collapsed (crowd pass 9:
+    collapsing them left a zigzag edge, 'jagged shirt hems and nape collar edges'; the interior
+    takes the whole reduction). Through the modifier's vertex group: a vertex outside the group
+    weighs 0 and its edges cost 2 x length x factor more to collapse."""
     me = bpy.data.meshes.new("gdec")
     me.from_pydata([tuple(map(float, v)) for v in V], [], [tuple(int(i) for i in f) for f in F])
     me.update()
@@ -54,6 +58,12 @@ def decimate(V, F, Wd, freg, target):
         m.decimate_type = "COLLAPSE"
         m.ratio = max(0.01, target / len(F))
         m.use_collapse_triangulate = True
+        if keep_border:
+            bnd = set(int(i) for e in cg.boundary_edges(np.asarray(F)) for i in e)
+            free = ob.vertex_groups.new(name="dec_free")
+            free.add([i for i in range(len(V)) if i not in bnd], 1.0, "REPLACE")
+            m.vertex_group = "dec_free"
+            m.vertex_group_factor = 1000.0
     dg = bpy.context.evaluated_depsgraph_get()
     ev = ob.evaluated_get(dg)
     em = ev.to_mesh()
@@ -144,15 +154,26 @@ def _orient(Vr, F, want):
     return out
 
 
-def rings(P, Nn, A, Wl, spec, closed=True):
+def rings(P, Nn, A, Wl, spec, closed=True, stand=None):
     """Strips between rings P + A*d + N*r; spec: list of (d, r) and per strip a facing
-    ('out' +N, 'in' -N, 'up' -A, 'down' +A). Returns V, F, W."""
+    ('out' +N, 'in' -N, 'up' -A, 'down' +A). Returns V, F, W.
+    stand=(U, Nb): a collar's stand. Rings with d < 0 rise up the neck along U (the neck surface,
+    upward) with r along the neck's normal Nb, instead of continuing the garment surface past the
+    opening along -A (crowd pass 9: at the neck base -A runs into the neck, so the stand and the
+    top of the fold sat 8-18 mm inside the neck in the rest pose, b3 soft collar rings 1-2)."""
     pts, specs, faces = [], spec["rings"], []
     n = len(P)
+    frames = []
     for d, r in specs:
         dd = np.broadcast_to(d, (n,))
         rr = np.broadcast_to(r, (n,))
-        pts.append(P + A * dd[:, None] + Nn * rr[:, None])
+        if stand is not None and float(np.mean(dd)) < 0:
+            U, Nb = stand
+            pts.append(P - U * dd[:, None] + Nb * rr[:, None])
+            frames.append((Nb, U))
+        else:
+            pts.append(P + A * dd[:, None] + Nn * rr[:, None])
+            frames.append((Nn, -A))
     V = np.concatenate(pts)
     W = np.concatenate([Wl] * len(specs))
     want = np.zeros_like(V)
@@ -161,16 +182,41 @@ def rings(P, Nn, A, Wl, spec, closed=True):
     for k, face in enumerate(spec["faces"]):
         if face is None:
             continue
-        dirv = {"out": Nn, "in": -Nn, "up": -A, "down": A}[face]
         strip = []
         for i in range(m):
             j = (i + 1) % n
             a, b, c, e = k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i
             strip += [(a, b, c), (a, c, e)]
             for q in (a, b, c, e):
-                want[q] = dirv[q % n]
+                No, Up = frames[q // n]
+                want[q] = {"out": No, "in": -No, "up": Up, "down": -Up}[face][q % n]
         F += _orient(V, strip, want)
     return V, np.array(F, dtype=np.int64), W
+
+
+def neck_frames(P, L):
+    """Per collar point: U, the neck surface's upward tangent, and Nb, the neck's outward normal
+    (nearest point of the whole bare body, L['body_bvh']); None without the body."""
+    b = L.get("body_bvh")
+    if b is None:
+        return None
+    U = np.zeros_like(P)
+    Nb = np.zeros_like(P)
+    for i, p in enumerate(P):
+        q, nrm, _, _ = b.find_nearest(Vector(p))
+        nb = np.array(nrm) if q is not None else np.array([p[0] - L["neck"][0], p[1] - L["neck"][1], 0.0])
+        nb /= max(np.linalg.norm(nb), 1e-9)
+        u = np.array([0.0, 0.0, 1.0]) - nb * nb[2]
+        U[i] = u / max(np.linalg.norm(u), 1e-9)
+        Nb[i] = nb
+    # smooth along the loop like loop_frames (a decimated body zigzags)
+    for _ in range(3):
+        U = 0.5 * U + 0.25 * (np.roll(U, 1, axis=0) + np.roll(U, -1, axis=0))
+        Nb = 0.5 * Nb + 0.25 * (np.roll(Nb, 1, axis=0) + np.roll(Nb, -1, axis=0))
+    Nb /= np.maximum(np.linalg.norm(Nb, axis=1, keepdims=True), 1e-9)
+    U -= Nb * np.sum(U * Nb, axis=1, keepdims=True)
+    U /= np.maximum(np.linalg.norm(U, axis=1, keepdims=True), 1e-9)
+    return U, Nb
 
 
 def loop_frames(V, F, N, loop):
@@ -284,7 +330,10 @@ def garment_lod(gid, g, lod, L, target):
         target = max(target, LOD0_MIN.get(gid, 0))
     t = FABRIC_T[gid] * s
     freg = face_label(g["F"], g["REG"])
-    V, tris, treg, Wf = decimate(g["V"], g["F"], g["W"], freg, target)
+    # borders kept at lod0 only: at the lod1/lod2 budgets the interior then took 0.52 m and 0.86 m
+    # edges (mesh check limits 0.50 / 0.70; b1 apron_long, overalls, trousers), and at their
+    # distances the zigzag does not show
+    V, tris, treg, Wf = decimate(g["V"], g["F"], g["W"], freg, target, keep_border=(lod == 0))
     V = cg.smooth_loops(V, tris, 3)
     surf_tris = len(tris)
     N = cr.vertex_normals(V, tris)
@@ -312,9 +361,21 @@ def garment_lod(gid, g, lod, L, target):
                 fp = front_points(P, L, s)
                 last = spec["rings"][-2:]
                 spec = dict(spec, rings=spec["rings"][:-2] + [(d + fp, r) for d, r in last])
-            Vr, Fr, Wr = rings(P, Nn, A, Wl, spec)
-            if kind in ("band_collar", "soft_collar", "jacket_collar"):
+            collar = kind in ("band_collar", "soft_collar", "jacket_collar")
+            Vr, Fr, Wr = rings(P, Nn, A, Wl, spec, stand=neck_frames(P, L) if collar else None)
+            if collar:
                 Vr = jaw_clear(Vr, L)
+                if kind != "band_collar":
+                    # crowd pass 10 (coordinator, build-7 R003: "a pale ring with beads at the neck"
+                    # of the light-blue-shirt man from behind; elimination render: it goes with piece
+                    # shirt_long): with back faces culled only the fold at the top of the soft collar
+                    # showed, a thin ring off the neck with skin under it, at rest and posed
+                    # (diag_neckview, b2); without culling the collar is whole. The turned-down collar
+                    # is two-sided: a second copy of its strips, reversed, on its own vertices (shared
+                    # vertices would cancel the normals, the 2026-12-10 black line under the cap)
+                    Fr = np.concatenate([Fr, Fr[:, ::-1] + len(Vr)])
+                    Vr = np.concatenate([Vr, Vr])
+                    Wr = np.concatenate([Wr, Wr])
             # an opening takes the region of the faces at its edge (sleeve, torso, bib, ...)
             reg = int(np.bincount(vreg[loop]).argmax())
             parts.append(part(Vr, Fr, Wr, reg, gid, LAYER[gid]))

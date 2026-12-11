@@ -95,6 +95,13 @@ def _dense(J, W, n):
     return D
 
 
+# per garment, below the hip line (12 cm under the trouser top): blend share (estimate, crowd pass 10)
+# (0.90 with the 3.5 cm reach took jacket/trousers only from 23.5k to 20.3k; the skirt hangs up to
+# 6 cm off the thigh)
+SHARE_ALPHA = {"jacket": 1.0}
+SHARE_REACH = {"jacket": 0.065}
+
+
 def share_weights(arr, alpha=0.65, reach=0.035, log=print):
     """Outer garments take on part of the skin weights of the garment beneath (nearest point on its
     body faces, barycentric), where they lie within `reach` of it in the rest pose: the two layers
@@ -125,8 +132,11 @@ def share_weights(arr, alpha=0.65, reach=0.035, log=print):
             continue
         t = _bvh(V, faces)
         n = 0
+        cr_hip_z = float(V[P_ == cr.PC["trousers"], 2].max()) - 0.12 if (P_ == cr.PC["trousers"]).any() else -1.0
         for i in idx:
-            q, _, fi, d = t.find_nearest(Vector(V[i]), reach)
+            low = V[i, 2] < cr_hip_z
+            rch = SHARE_REACH.get(g, reach) if low else reach
+            q, _, fi, d = t.find_nearest(Vector(V[i]), rch)
             if q is None:
                 continue
             a, b, c = faces[fi]
@@ -139,7 +149,10 @@ def share_weights(arr, alpha=0.65, reach=0.035, log=print):
             if wi.sum() < 1e-6:
                 continue
             wi /= wi.sum()
-            al = alpha * (1.0 - d / reach)
+            # crowd pass 10: the jacket skirt over the trouser thigh takes more of the trousers'
+            # weights (jacket/trousers was the third penetration share, 23.5k, thigh 17.6k)
+            a_g = SHARE_ALPHA.get(g, alpha) if low else alpha
+            al = a_g * (1.0 - d / rch)
             Dn[i] = (1 - al) * D[i] + al * wi
             n += 1
         log("share weights %s: %d of %d vertices blended towards the garment beneath" % (g, n, len(idx)))

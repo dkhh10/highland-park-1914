@@ -1,0 +1,31 @@
+penetration: 177244 piece vertex-frames more than 2 mm inside visible skin or the garment beneath, over 1339 posed frames (apron_half 5155, apron_half/jacket 9900, apron_half/waistcoat 8945, apron_long 7651, apron_long/shirt_long 1832, apron_long/shirt_rolled 1878, apron_long/trousers 54923, braces 620, braces/shirt_rolled 186, hidden apron_half 53810, hidden apron_long 66412, hidden braces 909, hidden jacket 41778, hidden overalls 8538, hidden shirt_long 33024, hidden shirt_rolled 29142, hidden trousers 4858, hidden waistcoat 22001, jacket 5355, jacket/trousers 23532, overalls 5314, overalls/shirt_rolled 821, shirt_long 7648, shirt_rolled 5120, trousers 3830, waistcoat 2683, waistcoat/shirt_long 16779, waistcoat/shirt_rolled 15072)
+  part apron_long/trousers    thigh       34922
+  part apron_long/trousers    shin        18391
+  part jacket/trousers        thigh       17591
+  part waistcoat/shirt_long   spine1       7906
+  part waistcoat/shirt_rolled spine1       7594
+  part apron_half/jacket      forearm      6241
+  part shirt_long             forearm      6173
+  part waistcoat/shirt_long   upperarm     5173
+  part apron_half/waistcoat   forearm      4739
+  part jacket/trousers        hips         4425
+  part waistcoat/shirt_rolled upperarm     4233
+  part apron_long             hips         3473
+  part jacket                 forearm      3456
+  part trousers               hips         3357
+  part overalls               hips         3321
+  part apron_half             thigh        2936
+  part waistcoat/shirt_long   clavicle     2669
+  part apron_long             thigh        2306
+  part shirt_rolled           upperarm     2270
+  part waistcoat/shirt_rolled clavicle     2246
+  part apron_half             hips         2219
+  part apron_half/waistcoat   hips         2191
+  part apron_long             spine1       1557
+  part shirt_rolled           hips         1462
+  part overalls               spine1       1377
+  part apron_half/jacket      hips         1184
+  part apron_long/shirt_rolled forearm       922
+  part jacket                 hips          811
+  part waistcoat              hips          805
+  part apron_long/shirt_long  forearm       784Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)

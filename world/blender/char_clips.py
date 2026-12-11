@@ -60,9 +60,33 @@ FT = 0.3048
 # feature angles: the magnets lie flat, top y 0.0502 from r 5.5 to 7.25 in (heel 0.0518 at the
 # bolts); the spools (supports16) top y 0.0502 at the screw; the clamp plates top y 0.0537 either
 # side of the screw (clamps16 at 252 and 265 deg). Old values 0.094 / 0.0756 / 0.0943.
-FLYWHEEL = dict(bolt_r=4.05 * IN, bolt_top=0.0518, screw_r=7.0 * IN, screw_top=0.0583, screw0=11.0,
-                rise=0.417 * IN, magnet_r=5.6 * IN, magnet_top=0.0502, spool_top=0.0502, clamp_top=0.0537,
-                face_top=0.0444, rim_r=7.9 * IN)
+# Crowd pass 9 (machinery pass 4, wheel 14.63 in, rim 1.06 in): re-measured on the shipped lod0
+# part.flywheel.* glbs (max z per 0.25 in radial bin, world/blender diag fwmeasure): bolt heads seated
+# 0.0507 at r 3.43-3.99 in (bolt circle 7.41 in), started 0.0612; screw heads seated 0.0508 at r 7.0,
+# started 0.0614 (rise 0.0105-0.0106 m = 0.413-0.417 in, kept); magnets and spools top 0.0427 over
+# r 5.0-6.75 in (centre 5.75); clamp plates 0.0462; rim top 0.0269 at r 6.75-7.25, outer radius 7.316 in.
+# The hub and its pins (0.0558) are unchanged, so face_top (gauge seat on the hub) is kept; the rim
+# grip now uses rim_top and rim_r 7.2 in (the old 7.9 in lay 15 mm outside the new wheel).
+FLYWHEEL = dict(bolt_r=3.705 * IN, bolt_top=0.0507, screw_r=7.0 * IN, screw_top=0.0508, screw0=11.0,
+                rise=0.417 * IN, magnet_r=5.75 * IN, magnet_top=0.0427, spool_top=0.0427, clamp_top=0.0462,
+                face_top=0.0444, rim_r=7.2 * IN, rim_top=0.0269)
+# a bolt head next to 270 deg: the bolts now pair either side of each magnet's axis, at 266.6 and
+# 273.4 deg (measured on part.flywheel.magnets16 lod0, crowd pass 9); 270 fell between two heads
+BOLT_270 = 273.4
+# trunk side lean (deg, solver 'side') for the run-down tools at the 35 in line: the head moves off the
+# tool's axis so the hand on the tool head is not in front of the face (crowd pass 9, diag_brace)
+BRACE_SIDE = {"prop.tool.brace": 6.0, "prop.tool.geared_driver": -18.0}
+# crowd pass 10 (coordinator: "the brace man's arm still covers his face on b1"; b1 99 % of the brace
+# bolt frames, diag_brace): at the 35 in line he stands with both feet this far to his right of the
+# work stance (m, + = his left), so the tool axis and the left hand on the knob are off to his left
+# instead of in front of his face (estimate; set with diag_brace and the hand-to-target check)
+BRACE_STEP = {"prop.tool.brace": -0.10, "prop.tool.geared_driver": 0.0}
+# with the step, the trunk twist (deg) is eased by this much so the right shoulder comes forward to
+# the crank (estimate). Measured (hand-to-target, worst crank): step -0.10 twist 0: 5.7 cm; -0.07/0:
+# 3.9 cm; -0.10/10: 2.9 cm; -0.13/16: 3.1 cm; -0.10/20: 0.0 cm (kept). Hand in front of the face
+# (diag_brace, brace bolt/screw h35) b1 99/54 -> 25/33 %, b2 77/55 -> 4/25, b3 0/0 -> 0/0,
+# b4 91/55 -> 30/40, b5 44/4 -> 8/25 (with -0.10 and no twist change: b1 0/10 but the crank missed)
+BRACE_TWIST = 20.0
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
 # top of the parts in the troughs and on the boards above the prop origin (lod0 'fill' child and
@@ -460,7 +484,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         return feat(theta, F_["screw_r"], F_["screw_top"] + rise)
 
     def rim(theta, dz=0.0):
-        return feat(theta, F_["rim_r"], F_["face_top"] + PINCH + dz)
+        return feat(theta, F_["rim_r"], F_["rim_top"] + PINCH + dz)
 
     # line props in the plant frame: y of the layout = north; the man stands north of the line,
     # so a prop north of the centre (dy > 0) is on his side: character y = -so + dy.
@@ -717,7 +741,9 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                 contacts[s] = C("flywheel rim (held)", grip)
         return dict(hands=hands, feet=rest_feet, pelvis=(0, 0, 0), pelvis_rot=(yaw * 0.55, 0, 0), twist=yaw * 0.45,
                     look=tup(cen), prop=(T(cen) @ Rz(cyaw)) if held else None, prop_visible=held, contacts=contacts,
-                    crouch=keys(t, [(0, 0), (0.9, 0.20), (1.4, 0.20), (2.4, 0.0), (5.2, 0)]) if load else 0.0)
+                    crouch=keys(t, [(0, 0), (0.9, 0.25), (1.4, 0.25), (2.4, 0.0), (5.2, 0)]) if load else 0.0)
+    # crowd pass 9: 0.20 -> 0.25; the skid stack of four 14.63 in wheels puts the pick 3.3 cm lower
+    # (0.376 m), and b2/b4 fell 3.1-3.5 cm short of the rim at 0.20
     clips.append(Clip("place.heavy_part.load." + hk, "place.heavy_part", 5.2, False, lambda t: heavy(t, True),
                       line=hk, prop="unit", flow=True, key_times=[1.3, 4.3],
                       notes="lift a flywheel (35 lb) from a stock skid at the worker's upstream side onto the rails; prop = unit while held"))
@@ -731,6 +757,10 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         fpos = bolt if kind == "bolt" else screw
         Tf = Tseat + Tturn + Tmove
         sockets = tools[tool]
+        # the work stance stepped sideways at the 35 in line (BRACE_STEP, + = his left)
+        dx = BRACE_STEP.get(tool, 0.0) if hk == "h35" else 0.0
+        stance = {s: dict(work_feet[s], p=(work_feet[s]["p"][0] + dx,) + tuple(work_feet[s]["p"][1:]))
+                  for s in "LR"} if dx else work_feet
 
         def fn(t):
             k = 0 if t < Tf else 1
@@ -781,14 +811,24 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             contacts = {"L": C("tool head grip", head), "R": C("tool crank grip", crank)}
             if seated:
                 contacts["tip"] = C("%s head at %.1f deg (tool tip)" % (kind, th_a), F)
-            return dict(hands=hands, feet=work_feet, look=tup(F), prop=M, contacts=contacts,
-                        pelvis=(0.006 * math.sin(math.radians(phi)), 0, 0), twist=2.0 * math.cos(math.radians(phi)) - 10.0,  # left shoulder turned in over the tool head
+            # crowd pass 9 (lead: "one State B man's raised arm covers his face while using the brace"):
+            # at the 35 in line the tool head stands at about shoulder height and looking straight down
+            # at the bit bowed his face (1.41-1.50 m) down behind his hands; a hand was in front of the
+            # face in 96-100 % of the geared-driver frames and up to 100 % of the brace frames (b1, b3,
+            # b5; diag_brace). He now looks at the work from above, past the bit, head up.
+            look = F + V(0, -0.35, 0.05) if hk == "h35" else F
+            side = BRACE_SIDE[tool] if hk == "h35" else 0.0
+            return dict(hands=hands, feet=stance, look=tup(look), prop=M, contacts=contacts, side=side,
+                        # the pelvis goes with the feet (the solver places it from 'pelvis', not the feet)
+                        pelvis=(dx + 0.006 * math.sin(math.radians(phi)), 0, 0), twist=2.0 * math.cos(math.radians(phi)) - 10.0 + BRACE_TWIST * (dx != 0),  # left shoulder turned in over the tool head
                         shift=0.01 * math.sin(2 * math.pi * t / (2 * Tf)))
         return fn, 2 * Tf
 
     short = {"prop.tool.brace": "brace", "prop.tool.geared_driver": "geared_driver"}
     for tool, (Tseat, Tturn, Tmove) in (("prop.tool.brace", (0.6, 4.6, 0.8)), ("prop.tool.geared_driver", (0.45, 1.65, 0.5))):
-        for kind, (a1, a2) in (("bolt", (270.0, 247.5)), ("screw", (258.5, 281.0))):
+        # bolts: the bolt pairs of the 14.63 in wheel at 273.4 and 250.9 deg (was 270 / 247.5, between
+        # heads); screws measured at 258.8 and 281.2 deg (part.flywheel.*16 lod0, crowd pass 9)
+        for kind, (a1, a2) in (("bolt", (BOLT_270, BOLT_270 - 22.5)), ("screw", (258.5, 281.0))):
             fn, dur = rundown(tool, kind, a1, a2, Tseat, Tturn, Tmove)
             nm = "fasten.%s.%s.%s" % (short[tool], kind, hk)
             clips.append(Clip(nm, "fasten." + short[tool], dur, True, fn, line=hk, prop=tool,
@@ -803,7 +843,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
     ws = tools["prop.tool.wrench"]
 
     def wrench(t):
-        F = bolt(270.0)
+        F = bolt(BOLT_270)
         up = keys(t, [(0, 0.03), (0.35, 0.0), (0.85, 0.0), (0.95, 0.01), (1.1, 0.0), (1.6, 0.0), (2.0, 0.03)])
         psi = keys(t, [(0, 0), (0.35, 0), (0.85, -38), (0.95, -38), (1.1, 0), (1.6, -38), (2.0, 0)])
         M = place_on(ws, "tip", F + V(0, 0, up - 0.006), Rz(-90 + psi))
@@ -819,7 +859,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
     ps_ = tools["prop.tool.pliers"]
 
     def lockwire(t):
-        F = bolt(270.0)
+        F = bolt(BOLT_270)
         roll = 65 * math.sin(2 * math.pi * (t - 0.4) / 0.75) if 0.4 < t < 1.9 else 0.0
         pull = keys(t, [(0, 0.04), (0.4, 0.0), (1.9, 0.0), (2.4, 0.04)])
         R = Rz(-90) @ Ry(25) @ Rx(roll)

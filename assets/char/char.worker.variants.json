@@ -79,7 +79,7 @@
  "outfits": [
   {
    "id": "shirt_apron",
-   "weight": 0.3,
+   "weight": 0.1,
    "pieces": [
     "shirt_rolled",
     "trousers",
@@ -91,7 +91,7 @@
   },
   {
    "id": "waistcoat_apron",
-   "weight": 0.16,
+   "weight": 0.06,
    "pieces": [
     "shirt_long",
     "trousers",
@@ -104,7 +104,7 @@
   },
   {
    "id": "stripe_bib_apron",
-   "weight": 0.16,
+   "weight": 0.03,
    "pieces": [
     "shirt_long",
     "trousers",
@@ -116,7 +116,7 @@
   },
   {
    "id": "overalls",
-   "weight": 0.1,
+   "weight": 0.06,
    "pieces": [
     "shirt_rolled",
     "overalls"
@@ -127,7 +127,7 @@
   },
   {
    "id": "jacket",
-   "weight": 0.18,
+   "weight": 0.26,
    "pieces": [
     "jacket",
     "trousers"
@@ -138,7 +138,7 @@
   },
   {
    "id": "jacket_apron",
-   "weight": 0.1,
+   "weight": 0.04,
    "pieces": [
     "jacket",
     "trousers",
@@ -150,7 +150,7 @@
   },
   {
    "id": "stripe_rolled",
-   "weight": 0.08,
+   "weight": 0.03,
    "pieces": [
     "shirt_rolled",
     "trousers",
@@ -174,7 +174,7 @@
   },
   {
    "id": "shirt_braces",
-   "weight": 0.12,
+   "weight": 0.26,
    "pieces": [
     "shirt_rolled",
     "trousers",
@@ -188,54 +188,54 @@
  "headwear": [
   [
    "cap_flat",
-   0.38
+   0.4
   ],
   [
    "cap_flat_low",
-   0.14
+   0.18
   ],
   [
    "cap_flat_back",
-   0.11
+   0.15
   ],
   [
    "cap_knit",
-   0.1
+   0.04
   ],
   [
    "hat_bowler",
-   0.08
+   0.07
   ],
   [
    "none",
-   0.19
+   0.16
   ]
  ],
  "moustacheProbability": 0.45,
  "palettes": {
   "skin": [
    [
-    "#dea688",
+    "#d2a58c",
     3
    ],
    [
-    "#d29a7c",
+    "#c99a80",
     4
    ],
    [
-    "#c48a6c",
+    "#bb8c72",
     4
    ],
    [
-    "#ae7556",
+    "#a57a60",
     3
    ],
    [
-    "#8a5639",
+    "#86603f",
     1.2
    ],
    [
-    "#5e3a26",
+    "#5e4130",
     0.6
    ]
   ],
@@ -263,20 +263,40 @@
   ],
   "shirtLight": [
    [
-    "#bcc0c4",
-    4
+    "#3a4250",
+    1.2
    ],
    [
-    "#b8bcc2",
-    3
+    "#4a4a48",
+    1.2
    ],
    [
-    "#b4b9be",
-    2
+    "#5b4636",
+    1.1
    ],
    [
-    "#c2c3bf",
-    2
+    "#7d8a9c",
+    1.6
+   ],
+   [
+    "#7a7a76",
+    1.3
+   ],
+   [
+    "#8f7f62",
+    1.1
+   ],
+   [
+    "#aeb1b3",
+    1.0
+   ],
+   [
+    "#a3a8ae",
+    1.0
+   ],
+   [
+    "#b2ada0",
+    0.5
    ]
   ],
   "shirtStripe": [
@@ -337,6 +357,14 @@
    [
     "#4a4338",
     1
+   ],
+   [
+    "#4f3f30",
+    1.5
+   ],
+   [
+    "#3d3229",
+    1
    ]
   ],
   "waistcoat": [
@@ -351,24 +379,28 @@
    [
     "#2b2a2e",
     1
+   ],
+   [
+    "#3f3226",
+    1
    ]
   ],
   "apron": [
    [
-    "#c0baac",
-    4
-   ],
-   [
-    "#b6ae9b",
+    "#bab4a6",
     3
    ],
    [
-    "#a49c89",
-    2
+    "#b0a895",
+    3
    ],
    [
-    "#8d8573",
-    1
+    "#a0987f",
+    2.5
+   ],
+   [
+    "#8a826f",
+    1.5
    ]
   ],
   "cap": [
@@ -406,7 +438,7 @@
    ]
   ],
   "boots": "#1f1813",
-  "eyes": "#857869"
+  "eyes": "#a3988a"
  },
  "rules": [
   "shirt palette: shirtStripe if outfit.shirt == 'stripe' else shirtLight",
