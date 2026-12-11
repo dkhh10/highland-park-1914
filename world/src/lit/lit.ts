@@ -64,7 +64,10 @@ import { swapTextureImage } from "./textureSwap";
 import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
 import { planarFloorUVTransform, validateLightmapMeta, type LightmapMeta } from "../lighting/lightmap";
 import { sampleAmbientCube, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
-import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
+import { type SkySpec } from "./sky";
+import { glassViewSpec, type GlassViewData } from "./glassView";
+import { glassFarENode } from "./glassViewNode";
+import plantRaw from "../../layout/plant.json";
 import { checkBake, recordedHashIn, type BakeCheck } from "./bakeCheck";
 import { KEY_CASTER_TOP_M, shadowRegion } from "../instancing";
 import { edgeWearConstants, flashConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "./litConstants";
@@ -120,6 +123,7 @@ export const LIGHTING = lightingRaw as unknown as {
   haze: LightmapMeta["haze"];
   flash: { unitPower_rel: number; offset_m: [number, number, number]; perCamera: Record<string, { strength: number }>; default?: { strength: number } };
   /** Optional (read defensively): the near-field key light. */
+  glassView: GlassViewData;
   keyLight?: { direction_plant?: { X: number; Y: number; Z: number }; elevation_deg?: number; azimuthPlant_deg?: number; share?: number };
 };
 
@@ -148,6 +152,8 @@ const LOBE_GRID: ProbeGrid | null = (() => {
   for (let i = 0; i < n; i++) for (let c = 0; c < 6; c++) data[i * 18 + c] = raw[i * 6 + c];
   return { ...g, data } as ProbeGrid;
 })();
+/** Occluders and constants of the glass view (shop_se.json glassView, plant.json buildings). */
+export const GLASS_VIEW = glassViewSpec(plantRaw as never, LIGHTING.glassView);
 /** Glass slope of the sawtooth glazing (shop_se.json sunPatchJudgement.geometry: "the glass sloping 70°"). */
 export const SAWTOOTH_GLASS_SLOPE_DEG = 70;
 
@@ -336,6 +342,8 @@ export class Lighting {
   private readonly debugUV = new WeakMap<THREE.Material, N>();
   /** Baked AO the grime model reads, per material (debug output 5). */
   private readonly debugAO = new WeakMap<THREE.Material, N>();
+  /** Diagnosis only (World.diag): flash strength multiplier and height above the lens (m, null = shop_se.json). */
+  readonly diagFlash: { scale: number; up: number | null } = { scale: 1, up: null };
   /** Visitor's flash toggle in the 1914 photo mode (shop_se.json flash.photoMode.default). */
   photoFlash = FLASH.photoModeOn;
   /** 1 once an atlas's texture (low or full resolution) has arrived; until then its faces take the probes. */
@@ -792,11 +800,11 @@ export class Lighting {
   }
 
   private glassMaterial(r: Extract<ResolvedMaterial, { kind: "slot" }>): THREE.Material {
-    // Diffusing glass seen from inside: transmission x E/pi of the overcast sky on the pane.
-    // Sawtooth glazing (mat.env.glass_wired) slopes 70°, wall sash (glass_window) is vertical.
+    // Diffusing glass: transmission x E/pi on the pane's far side (the side away from the camera),
+    // from the overcast sky with the plant's buildings in the way (light pass 7, glassView.ts):
+    // sky-facing sash bright, sash facing a building or seen from outside a dark hall dark.
     const sky = LIGHTMAP_META.bake.sky;
-    const slope = r.slot.id === "mat.env.glass_wired" ? SAWTOOTH_GLASS_SLOPE_DEG : 90;
-    const eOverPi = planeIrradianceOverPi(sky, slopedNormal(slope));
+    const eOverPi = glassFarENode(sky, GLASS_VIEW);
     const p = r.slot.params as { transmission?: number; tint?: RGB };
     const T = p.transmission ?? 0.6;
     const tint = srgbToLinear(p.tint ?? [1, 1, 1]);
@@ -806,7 +814,7 @@ export class Lighting {
     // The albedo map carries tint, wire and dirt; normalised by the clean tint so its mean
     // transmission stays the slot's figure where the pane is clean.
     const map = texture(t.albedo, tiledUV(r.uvScale)).rgb.div(tintLum);
-    m.colorNode = map.mul(vec3(...sky.color_linear)).mul(T * eOverPi);
+    m.colorNode = map.mul(vec3(...sky.color_linear)).mul(eOverPi.mul(T));
     m.side = THREE.DoubleSide;
     m.userData.glass = true;
     return m;
@@ -1170,8 +1178,9 @@ export class Lighting {
     const lum = (c: number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     const eDay = (Math.PI * (lum(cube[0]) + lum(cube[1]) + lum(cube[4]) + lum(cube[5]))) / 4;
     const off = FLASH.offset_m;
-    this.flash.position.set(cp.x + off[0], cp.y + off[2], cp.z - off[1]);
-    this.flash.intensity = s * eDay * FLASH.referenceDistance_m * FLASH.referenceDistance_m;
+    const up = this.diagFlash.up ?? off[2];
+    this.flash.position.set(cp.x + off[0], cp.y + up, cp.z - off[1]);
+    this.flash.intensity = s * this.diagFlash.scale * eDay * FLASH.referenceDistance_m * FLASH.referenceDistance_m;
     return this.flash.intensity;
   }
 
