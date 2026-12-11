@@ -2269,7 +2269,7 @@ export class World {
     units: number; workers: number; chainDogs: number; stock: number; unitIds: number[]; workerIds: string[]; unitPositions: [number, number, number][];
     unitStages: Record<string, number>; transports: { id: string; start: V3; dir: V3; side: V3; lengthM: number; gaugeM: number }[];
     fromLayoutFile: boolean; estimates: string[]; gaps: string[]; built: boolean; stationAlong: Record<string, number>; trianglesBySet: Record<string, number>; assetErrors: string[]; envInstances: number; envStateSets: { name: string; tag: "A" | "B"; size: number; enabled: boolean; drawn: number }[]; props: number; sprocketAngles: number[];
-    geometryVersion: number; added: LineGeometry["added"]; stations: number; crowd: Crowd["stats"]; spacing: { moved: number; maxShiftM: number; unresolved: number }; bindingMismatches: string[];
+    geometryVersion: number; added: LineGeometry["added"]; stations: number; crowd: Crowd["stats"]; workerDiscs: { visible: boolean; instances: number }; spacing: { moved: number; maxShiftM: number; unresolved: number }; bindingMismatches: string[];
     placements: World["placements"];
     cameraPass: { triangles: number; drawCalls: number; castersTriangles: number };
     materials: { bound: Record<string, string>; unbound: string[]; clampedAlbedo: string[] };
@@ -2315,7 +2315,7 @@ export class World {
       envStateSets: (this.env?.stateSets ?? []).map((s) => ({ name: s.set.name, tag: s.tag, size: s.set.size, enabled: s.set.enabled, drawn: s.set.enabled ? s.set.drawn : 0 })),
       props: this.geom?.props.length ?? 0, sprocketAngles: angles,
       geometryVersion: this.geom?.geometryVersion ?? 0, added: this.geom?.added ?? [], stations: Object.keys(this.geom?.stations ?? {}).length,
-      crowd: this.crowd.stats, spacing: { ...this.spacing }, placements: this.placements.map((x) => ({ ...x })), bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
+      crowd: this.crowd.stats, workerDiscs: { visible: this.discs.mesh.visible, instances: this.discs.count }, spacing: { ...this.spacing }, placements: this.placements.map((x) => ({ ...x })), bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
       materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], clampedAlbedo: [...CLAMPED_ALBEDO] },
       loadStage: this.loadStage,
       warm: { ...this.warmStats, queued: this.warmQueue.length },

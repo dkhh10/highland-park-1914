@@ -13,7 +13,7 @@
 // The noise is computed here, headless, with the same sim code path the browser runs (check 3
 // proves the parity). The protocol below is the one check_ui.ts drives through the UI; it imports
 // these constants, so the two cannot drift apart. For C4e the drain set-up depends on the seed;
-// each seed runs it with exact steps (the browser's 1000x run may overshoot a step, so its own t0
+// each seed runs it with exact steps (check_ui v0.6 drives the browser by the same exact steps; its own t0
 // is recorded and used for seed 1).
 
 import { createSimFromModel, type Command, type KpiReport, type Model } from "../../sim/src/index";
