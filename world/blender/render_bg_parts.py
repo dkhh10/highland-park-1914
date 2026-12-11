@@ -108,7 +108,7 @@ W = ["prop.bg.wip.piston_rod", "prop.bg.wip.rod_parts", "prop.bg.wip.main_caps",
 for i, aid in enumerate(W):
     load(aid, 1, (i * 0.45, 0.0, 0.0))
     load(aid, 0, (i * 0.45, 0.45, 0.0))
-camera((0.9, -0.95, 0.75), (0.9, 0.2, 0.0), lens=45)
+camera((0.9, -1.05, 0.8), (0.9, 0.22, 0.0), lens=26)
 shot("parts_workpieces.png")
 
 # 1b. the cylinder casting with its crankshaft (lod1) and a bench row piece of the piston bench
@@ -131,5 +131,5 @@ F = ["mach.bg.lathe", "mach.bg.drill_press", "mach.bg.miller", "prop.bg.bench_mo
 for i, aid in enumerate(F):
     load(aid, 1, (i * 3.4, 0.0, 0.0))
     load(aid, 2, (i * 3.4, 3.4, 0.0))
-camera((8.5, -14.0, 6.0), (8.5, 1.7, 0.6), lens=35)
+camera((8.5, -17.0, 7.0), (8.5, 1.7, 0.6), lens=30)
 shot("parts_far_level.png")
