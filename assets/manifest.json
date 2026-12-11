@@ -8660,8 +8660,7 @@
       "simulated": false,
       "layer": "background",
       "materials": [
-        "mat.mach.iron_cast",
-        "mat.steel_machined"
+        "mat.mach.iron_cast"
       ],
       "footprint_ft": [
         -0.5,
@@ -8677,7 +8676,7 @@
           0.35
         ]
       },
-      "bytes": 14972,
+      "bytes": 12744,
       "notes": "Pass five: a rough gray-iron casting with a milled top face held in a machine vise with steel jaws, 0.35 ft high. Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,

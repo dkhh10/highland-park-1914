@@ -96,7 +96,10 @@ MAT_MERGE = {"prop.bg.wip.piston_rod": {BRASS: CI_MACH, STL_MACH: CI_MACH, BABBI
              "prop.bg.wip.main_caps": {BRASS: BABBITT, STL_MACH: CI_RAW},
              "prop.bg.wip.cylinder_block": {BABBITT: STL_MACH},
              "prop.bg.wip.drill_jig": {BRASS: STL_MACH, BABBITT: STL_MACH},
-             "prop.bg.bench_flat": {STEEL: CI_MACH}}
+             "prop.bg.bench_flat": {STEEL: CI_MACH},
+             # the casting in the miller's vise: one material (the milled face is a few pixels under
+             # the cutter at any distance a visitor sees it from the floor)
+             "prop.bg.wip.mill_work": {STL_MACH: CI_RAW}}
 # smooth normals on turned parts (pass 5b): faces of one mesh shade smooth across edges under 40 deg
 # (the sides of a 16-sided piston meet at 22.5 deg) and stay hard at the crown, ring grooves and every
 # box edge (90 deg); hex bolt heads (60 deg) stay faceted
