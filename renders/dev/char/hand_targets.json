@@ -58,7 +58,7 @@
    }
   }
  },
- "worst_m": 0.004,
+ "worst_m": 0.0,
  "rows": [
   {
    "clip": "fasten.brace.bolt.h27",
@@ -749,7 +749,7 @@
    "clip": "fasten.brace.bolt.h35",
    "hand": "R",
    "target": "tool crank grip",
-   "worst_m": 0.004,
+   "worst_m": 0.0,
    "frames": 1805,
    "bodies": [
     "b1",
@@ -1779,7 +1779,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 27.4
+   "maxLean_deg": 28.6
   },
   {
    "clip": "fasten.brace.screw.h35",
@@ -1946,7 +1946,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 27.4
+   "maxLean_deg": 28.6
   },
   {
    "clip": "fasten.brace.screw.h35",
@@ -2130,7 +2130,7 @@
      ]
     ]
    ],
-   "maxLean_deg": 27.4
+   "maxLean_deg": 28.6
   },
   {
    "clip": "fasten.geared_driver.bolt.h27",
