@@ -394,7 +394,7 @@ def piston(mb, base, axis, lod, detail=True, pin_dir=None):
     over outside (S001 p.197); with `detail` (lod 0-1) hollow skirt, three ring grooves and the pin
     with brass bush ends across it, else a closed solid."""
     R, L = P["piston_d"] / 2 * IN, P["piston_L"] * IN
-    n = {0: 18, 1: 14, 2: 6}[lod] if detail else {0: 10, 1: 8, 2: 4}[lod]
+    n = {0: 18, 1: 14, 2: 6}[lod] if detail else {0: 14, 1: 12, 2: 4}[lod]
     if lod == 2 or not detail:
         revolve(mb, base, axis, [(0, 0), (R, 0), (R, L), (0, L)], n, CI_MACH)
         return

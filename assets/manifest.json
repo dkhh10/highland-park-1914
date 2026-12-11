@@ -7995,8 +7995,8 @@
         ]
       },
       "triangles": [
-        7588,
-        4244,
+        8292,
+        4596,
         84
       ],
       "textures": [],
@@ -8029,7 +8029,7 @@
         2.45
       ],
       "height_ft": 3.772,
-      "bytes": 285652,
+      "bytes": 308228,
       "notes": "Flat-top sheet-metal covered bench 14 x 4 ft (S001 p.106, leaf 129, OCR) with vises 60 in apart (S001 p.109, page image) along both long edges; top at 35 in (estimate: S001 p.120 caption, the bench is of the line height); iron leg frames, low shelf with parts boxes; piston-and-rod assemblies in rows on the top (R110). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -8037,10 +8037,10 @@
         "texelsPerMetre": 13.89,
         "uvCoverage": 0.2719,
         "minPadPx": 2,
-        "borderPx": 2,
+        "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 4003,
-        "signedVolume_ft3": 17.064,
+        "sharedTexelFaces": 4531,
+        "signedVolume_ft3": 17.127,
         "pass": true
       }
     },
