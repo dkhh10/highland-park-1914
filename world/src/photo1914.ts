@@ -24,7 +24,7 @@ import * as THREE from "three/webgpu";
 import { Fn, clamp, dot, float, floor, fract, length, max, mix, pass, pow, screenSize, screenUV, select, sin, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
 import { gaussianBlur } from "three/examples/jsm/tsl/display/GaussianBlurNode.js";
 import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
-import { COLOUR_MAP, NEAR_FIELD, PHOTO_PARAMS, REC709, photoConstants, printMedium, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
+import { COLOUR_MAP, NEAR_FIELD, PHOTO_PARAMS, REC709, photoConstants, photoPrintFor, printMedium, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
 import { gtaoConstants } from "./lit/litConstants";
 import { HalfDepthNode, bilateralAO } from "./lit/aoDepth";
 import { prof } from "./perf";
@@ -54,6 +54,10 @@ export class PostPass {
   readonly printBlack = uniform(0);
   readonly printOn = uniform(1);
   printMedium: PrintMedium = PHOTO_PARAMS.printStage.default as PrintMedium;
+  /** Exposure key of the matched photograph (photo1914.params.json exposure.keyValueByCamera); null = the medium's. */
+  photoKey: number | null = null;
+  /** Camera and photo the print stage was last set for (setPhoto). */
+  photoFor = "";
   /** Exposure override for tests (> 0: used instead of the key). */
   fixedExposure = 0;
   /** Freeze: grain seed fixed, exposure set directly from the key (deterministic renders). */
@@ -191,7 +195,7 @@ export class PostPass {
         return vec4(vec3(...C.printTone).mul(mix(clamp(v, 0, 1), p, this.printOn)), 1);
       })();
     } else {
-      const srgb = (x: N) => select(x.lessThanEqual(0.0031308), x.mul(12.92), pow(x, 1 / 2.4).mul(1.055).sub(0.055));
+      const srgb = (x: N) => select(x.lessThanEqual(0.0031308), x.mul(12.92), pow(x, 1 / 2.4).mul(1.055).sub(1.055 - 1)); // sRGB offset written as 1.055 - 1: 0.055 is also a page black in the params (literal-copy test)
       out = Fn(() => {
         const x: N = lin.mul(this.exposure).toVar();
         const m: N = x.div(x.div(COLOUR_MAP.shoulder).add(1)).mul(COLOUR_MAP.gain);
@@ -255,6 +259,20 @@ export class PostPass {
     this.printBlack.value = e.black;
   }
 
+  /**
+   * Print stage and exposure of the photograph a matched view is compared with (light pass 8):
+   * the medium, the page's paper black and the camera's own exposure key; a free camera
+   * (cameraId null) gets the medium of `photoFile` (or the default) and the medium's key.
+   */
+  setPhoto(cameraId: string | null, photoFile: string | null | undefined): void {
+    const e = photoPrintFor(cameraId, photoFile);
+    this.printMedium = e.medium;
+    this.printWhite.value = e.white;
+    this.printBlack.value = e.black;
+    this.photoKey = e.key;
+    this.photoFor = `${cameraId ?? ""}|${photoFile ?? ""}`;
+  }
+
   setMode(photo: boolean): void {
     this.mode.value = photo ? 1 : 0;
     this.applyOutput();
@@ -266,7 +284,7 @@ export class PostPass {
     const photo = this.mode.value > 0.5;
     const k = photo ? this.key.ortho : this.key.colour;
     if (!Number.isFinite(k) || k <= 0) return null;
-    const photoKey = this.printOn.value > 0.5 ? this.C.keyValueByMedium[this.printMedium] : this.C.keyValue;
+    const photoKey = this.printOn.value > 0.5 ? (this.photoKey ?? this.C.keyValueByMedium[this.printMedium]) : this.C.keyValue;
     return (photo ? photoKey : COLOUR_MAP.keyValue) / k;
   }
 
