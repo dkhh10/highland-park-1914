@@ -878,3 +878,23 @@ check 3 = 99.7, check 7 = 100, leakage 0; tour approval covers all ten waypoints
    Lighting self-score stays 2 of 5.
 6. `tools/fixed_point_candidates.mts` was not on `main` although D028 said so; it
    is now.
+
+## D032 (2026-12-11): instance lightmap atlas shipped lossless
+
+Cause of the `check:photo` failure of D031 item 1: the lossy WebP (quality 90) of
+the instance lightmap atlas, not albedo or grime. Measured by the lighting owner
+step by step at the fixed points: slot UVs agree within 0.004, albedo within 1.2 %,
+decoded light differs 1.311 and 0.821. Over the atlas, WebP against the bake's PNG:
+luminance ratio 0.828 to 1.213 (10th to 90th percentile), up to a factor of 2.7 on
+small tightly packed charts. D031 item 1 was wrong in saying the decoded light
+agreed: the pipeline's decode check compared the runtime with a CPU decode of the
+same lossy file. That check stays but proves only the decode, not the file.
+Ruling: the instance atlas ships lossless, 4.90 to 8.91 MB (+4.0 MB), streamed
+after the first-view copy. Load time not measured; it goes into the quiet-machine
+performance run. Floor, shell and background atlases stay lossy; the lighting
+owner measures their error against the PNG the same way at the next bake.
+Checked by me on `main` after the merge: `check:photo` PASS (curve 20 of 20, fixed
+points 22 of 22, nothing changed in points, tolerance or references); typecheck 0;
+tests 485 of 485; check 1 = 82.4, check 3 = 99.7, check 7 = 100; leakage 0.
+The 7c zone table and flash fits were taken on the lossy atlas and are re-measured
+after the next bake. R003 flash is 0.72 by ruling (D031 item 2).
