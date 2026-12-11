@@ -2090,7 +2090,7 @@ export class World {
    * Diagnosis only (`?diag=perf`, scorer/ui/perf_passes.ts): switches one GPU cost off or back on
    * to measure it by difference. Never used by the visitor app or a scored run.
    */
-  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; glassView?: boolean; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number }): void {
+  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; hazeScale?: number | null; glassView?: boolean; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number }): void {
     // Far-dressing bands (D027 item 5): a value <= 0 removes the override.
     const far = (k: "lod2M" | "maxM" | "thinFromM" | "thinKeep", v: number | undefined) => {
       if (v === undefined) return;
@@ -2104,6 +2104,8 @@ export class World {
     // Lighting diagnosis (tools/light_zone_variants.ts): flash strength multiplier and height above the lens.
     if (o.flashScale !== undefined) this.lit.diagFlash.scale = o.flashScale;
     if (o.flashUp !== undefined) this.lit.diagFlash.up = o.flashUp;
+    // Haze density multiplier of matched renders (light pass 7d fit); null = shop_se.json haze.perCamera.
+    if (o.hazeScale !== undefined) this.lit.diagHazeScale = o.hazeScale;
     // Frame cost of the glass view (light pass 7b): geometry-driven far-side light, or the open-sky constant.
     if (o.glassView !== undefined) this.lit.setGlassView(o.glassView);
     if (o.gtao !== undefined) this.post.setAO(o.gtao && this.settings.gtao);
@@ -2155,6 +2157,7 @@ export class World {
     // matched camera's flash, or shop_se.json flash.perCamera.photoMode / flash.default for a
     // free camera, if present); never in the colour view.
     this.lit.setFlash({ matched: this.flashFor, photo: this.photoOn, view: this.matchedId }, this.rig.camera);
+    this.lit.setPhotoHaze(this.flashFor);
     this.lit.uExposure.value = this.post.exposure.value;
     // Print stage of the 1914 mode: the medium of the matched camera's photograph, else the default.
     const pm = printMediumFor(MATCHED_CAMERAS[this.matchedId ?? this.flashFor ?? ""]?.photoFile);

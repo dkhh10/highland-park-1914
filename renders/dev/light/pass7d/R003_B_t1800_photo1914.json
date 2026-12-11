@@ -10,18 +10,9 @@
   "height": 856,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "7f6e03b790a0c247ff61d674b03f6acc7dcd1679",
-  "treeClean": false,
-  "modifiedTracked": [
-    "assets/light/shop_se.inst.lm.webp",
-    "assets/light/shop_se.lightmap.json",
-    "ui/src/hooks.ts",
-    "world/blender/light_finalize.py",
-    "world/blender/light_pass.py",
-    "world/lighting/shop_se.json",
-    "world/src/lit/lit.ts",
-    "world/src/world.ts"
-  ],
+  "commit": "ed12eeea72893a5144cf1732faaa4e2d437ef123",
+  "treeClean": true,
+  "modifiedTracked": [],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
@@ -65,16 +56,16 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 194.68675288945198,
+    "exposure": 194.28872035644673,
     "key": {
-      "colour": 0.0007383435057844502,
-      "ortho": 0.0005799059171946201,
+      "colour": 0.000737280884031813,
+      "ortho": 0.0005810939502451349,
       "readbacks": 49,
       "samples": 704
     },
     "settled": true,
     "pendingTextures": 0,
-    "flashIntensity": 0.10761031052746108,
+    "flashIntensity": 0.10819875946458216,
     "lightmapScale": 1,
     "lampLights": 3,
     "mode": "photo1914",
@@ -150,8 +141,8 @@
         0.07
       ],
       "irradiance": [
-        0.01778,
-        0.01641,
+        0.01779,
+        0.01642,
         0.01315
       ],
       "shadowMap": 2048,
@@ -225,27 +216,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 400,
+        "ms": 446,
         "bytes": 3688437
       },
       {
         "body": "b2",
-        "ms": 159,
+        "ms": 198,
         "bytes": 3639890
       },
       {
         "body": "b5",
-        "ms": 138,
+        "ms": 205,
         "bytes": 3715457
       },
       {
         "body": "b3",
-        "ms": 127,
+        "ms": 176,
         "bytes": 3733649
       },
       {
         "body": "b4",
-        "ms": 125,
+        "ms": 215,
         "bytes": 3648724
       }
     ],
@@ -271,12 +262,12 @@
       "mat.env.deck_paint": "mat.env.deck_paint",
       "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.paint_white": "mat.env.paint_white",
-      "mat.mach.steel_shaft": "mat.env.shaft_steel",
-      "mat.mach.iron_cast": "mat.mach.cast_iron",
-      "mat.mach.belt_leather": "mat.env.belt_leather",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
+      "mat.mach.steel_shaft": "mat.env.shaft_steel",
+      "mat.mach.iron_cast": "mat.mach.cast_iron",
+      "mat.mach.belt_leather": "mat.env.belt_leather",
       "mat.env.canvas": "mat.env.canvas",
       "mat.env.interior_dark": "mat.env.interior_dark",
       "mat.cast_iron_machined": "mat.mach.cast_iron_machined",
@@ -294,6 +285,7 @@
       "mat.mach.painted_pipe": "mat.mach.painted_pipe",
       "mat.mach.brass": "mat.mach.brass",
       "mat.mach.oiled_wood": "mat.mach.oiled_wood",
+      "mat.cast_iron_machined_small": "mat.mach.cast_iron_machined",
       "mat.mach.sheet_steel": "mat.mach.sheet_steel",
       "mat.babbitt": "mat.mach.machined_steel",
       "mat.env.canvas_dark": "mat.env.canvas_dark"
@@ -301,7 +293,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "551efe7c7897fd06e98b658076aacc0c60ef0a0e954df4d85a70c31253e69ee8",
+  "pngSha256": "6954769930b3ad2bbe5e1a99ca8181af067c8a076e81de06f5229f05136fa556",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

@@ -120,7 +120,7 @@ export const PROBES = probesRaw as unknown as ProbeGrid;
 export const LIGHTING = lightingRaw as unknown as {
   bakes?: { id: string }[];
   lamps: { asset: string; power_rel: number; bulbRadiance_rel: number; color_linear: RGB; on: boolean };
-  haze: LightmapMeta["haze"];
+  haze: LightmapMeta["haze"] & { perCamera?: Record<string, { densityScale: number }> };
   flash: { unitPower_rel: number; offset_m: [number, number, number]; perCamera: Record<string, { strength: number }>; default?: { strength: number } };
   /** Optional (read defensively): the near-field key light. */
   glassView: GlassViewData;
@@ -324,6 +324,10 @@ export class Lighting {
   readonly uExposure = uniform(1);
   /** Haze source per probe level (Z_ft): isotropic remainder and dominant lobe Ld (rgb), set per frame. */
   readonly uHazeIso = [uniform(new THREE.Color()), uniform(new THREE.Color()), uniform(new THREE.Color())];
+  /** Haze density multiplier of a matched photograph (shop_se.json haze.perCamera, light pass 7d); 1 elsewhere. */
+  readonly uHazeScale = uniform(1);
+  /** Diagnosis only (World.diag hazeScale): overrides the per-camera multiplier (null = shop_se.json). */
+  diagHazeScale: number | null = null;
   readonly uHazeLobe = [uniform(new THREE.Color()), uniform(new THREE.Color()), uniform(new THREE.Color())];
   /** Test: the Blender baked-preview configuration (no lamp lights, key light or flash). */
   debugBakedOnly = false;
@@ -991,7 +995,7 @@ export class Lighting {
     const sigma = (y: N): N => {
       const yft = y.div(FT);
       const s = mix(float(sFloor), float(sRoof), smoothstep(hz.heightFalloff.from_ft, hz.heightFalloff.to_ft, yft));
-      return select(yft.greaterThan(hz.top_ft), float(0), s);
+      return select(yft.greaterThan(hz.top_ft), float(0), s.mul(this.uHazeScale));
     };
     const Z = PROBES.Z_ft;
     const level = (u: N[], yft: N): N => {
@@ -1215,6 +1219,16 @@ export class Lighting {
     this.flash.position.set(cp.x + off[0], cp.y + up, cp.z - off[1]);
     this.flash.intensity = s * this.diagFlash.scale * eDay * FLASH.referenceDistance_m * FLASH.referenceDistance_m;
     return this.flash.intensity;
+  }
+
+  /**
+   * Haze density of the photograph a matched view is compared with (shop_se.json haze.perCamera
+   * densityScale: the air on that plate's day, fitted per plate like the flash); 1 for every other
+   * view, the visitor's walk included.
+   */
+  setPhotoHaze(matched: string | null): void {
+    const pc = LIGHTING.haze.perCamera ?? {};
+    this.uHazeScale.value = this.diagHazeScale ?? (matched ? pc[matched]?.densityScale ?? 1 : 1);
   }
 
   /** Light-map resolution in use (low tier: half, world_scene.md §9). */
