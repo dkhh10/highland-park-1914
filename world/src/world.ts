@@ -2086,10 +2086,12 @@ export class World {
    * Diagnosis only (`?diag=perf`, scorer/ui/perf_passes.ts): switches one GPU cost off or back on
    * to measure it by difference. Never used by the visitor app or a scored run.
    */
-  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null }): void {
+  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; glassView?: boolean }): void {
     // Lighting diagnosis (tools/light_zone_variants.ts): flash strength multiplier and height above the lens.
     if (o.flashScale !== undefined) this.lit.diagFlash.scale = o.flashScale;
     if (o.flashUp !== undefined) this.lit.diagFlash.up = o.flashUp;
+    // Frame cost of the glass view (light pass 7b): geometry-driven far-side light, or the open-sky constant.
+    if (o.glassView !== undefined) this.lit.setGlassView(o.glassView);
     if (o.gtao !== undefined) this.post.setAO(o.gtao && this.settings.gtao);
     if (o.gtaoScale !== undefined || o.gtaoSamples !== undefined || o.gtaoRadius !== undefined) this.post.diagAO(o.gtaoScale, o.gtaoSamples, o.gtaoRadius);
     if (o.shadow !== undefined) {

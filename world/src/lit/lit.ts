@@ -64,7 +64,7 @@ import { swapTextureImage } from "./textureSwap";
 import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
 import { planarFloorUVTransform, validateLightmapMeta, type LightmapMeta } from "../lighting/lightmap";
 import { sampleAmbientCube, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
-import { type SkySpec } from "./sky";
+import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
 import { glassViewSpec, type GlassViewData } from "./glassView";
 import { glassFarENode } from "./glassViewNode";
 import plantRaw from "../../layout/plant.json";
@@ -344,6 +344,14 @@ export class Lighting {
   private readonly debugAO = new WeakMap<THREE.Material, N>();
   /** Diagnosis only (World.diag): flash strength multiplier and height above the lens (m, null = shop_se.json). */
   readonly diagFlash: { scale: number; up: number | null } = { scale: 1, up: null };
+  private readonly glassMats: { m: THREE.MeshBasicNodeMaterial; view: THREE.MeshBasicNodeMaterial["colorNode"]; flat: THREE.MeshBasicNodeMaterial["colorNode"] }[] = [];
+  /** Diagnosis only (World.diag glassView): the geometry-driven glass view on, or the open-sky constant per slope (frame-cost comparison). */
+  setGlassView(on: boolean): void {
+    for (const g of this.glassMats) {
+      g.m.colorNode = on ? g.view : g.flat;
+      g.m.needsUpdate = true;
+    }
+  }
   /** Visitor's flash toggle in the 1914 photo mode (shop_se.json flash.photoMode.default). */
   photoFlash = FLASH.photoModeOn;
   /** 1 once an atlas's texture (low or full resolution) has arrived; until then its faces take the probes. */
@@ -817,6 +825,10 @@ export class Lighting {
     m.colorNode = map.mul(vec3(...sky.color_linear)).mul(eOverPi.mul(T));
     m.side = THREE.DoubleSide;
     m.userData.glass = true;
+    // Diagnosis (World.diag glassView: false): the pass-6 constant, open sky on the pane's slope.
+    const slope = r.slot.id === "mat.env.glass_wired" ? SAWTOOTH_GLASS_SLOPE_DEG : 90;
+    const flat = map.mul(vec3(...sky.color_linear)).mul(T * planeIrradianceOverPi(sky, slopedNormal(slope)));
+    this.glassMats.push({ m, view: m.colorNode, flat });
     return m;
   }
 
