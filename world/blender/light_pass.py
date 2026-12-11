@@ -46,6 +46,12 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 ROOT = os.getcwd()
+# Memory cap for every Cycles session this process starts (bake parts, --render, --preview):
+# Cycles (Metal) sizes its pool of integrator states to the free unified memory, which took the
+# preview renders of light pass 7 to a 9.2-9.8 GB footprint (D028 item 6). bake_all.sh sets the
+# same value for the bake parts (measured there: same speed, 2.7 GB for the shell part). Set here
+# before any Cycles session exists; an explicit value in the environment wins.
+os.environ.setdefault("CYCLES_CONCURRENT_STATES_MAX", "2097152")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 DO_RENDER = "--render" in ARGS
 DO_PREVIEW = "--preview" in ARGS
