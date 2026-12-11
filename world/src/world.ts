@@ -546,8 +546,10 @@ export class World {
    * line is built; later unit stages from setGeometry.
    */
   private startStreaming(): void {
-    this.lit.loadLightmaps("full");
-    this.lit.loadBackgroundLightmap("full");
+    // Full-resolution lightmaps (12.6 MB on high and medium) wait for the first worker body, so the
+    // first men are not queued behind them; the low tier stays on the quarter-resolution lossy set
+    // (D037 item 6). A tier switch to medium or high fetches the full set then (applyTier).
+    void Promise.race([this.crowd.firstBody, new Promise((ok) => setTimeout(ok, 8000))]).then(() => this.streamFullLightmaps());
     this.dressingPromise ??= buildDressing(this.roots.env, this.dressMach, this.assetErrors, this.gaps)
       .then((d) => {
         this.dressing = d;
@@ -570,6 +572,20 @@ export class World {
       });
   }
   private backgroundFailed = false;
+  private fullLightmapsDue = false;
+
+  /** The lightmap set a tier draws: "low" (quarter resolution, lossy) on low, "full" elsewhere. */
+  static lightmapStage(tier: Tier): "low" | "full" {
+    return tier === "low" ? "low" : "full";
+  }
+
+  /** Fetches the full-resolution lightmaps when the tier draws them (once the first body is in). */
+  private streamFullLightmaps(): void {
+    this.fullLightmapsDue = true;
+    if (World.lightmapStage(this.tier) !== "full") return;
+    this.lit.loadLightmaps("full");
+    this.lit.loadBackgroundLightmap("full");
+  }
 
   /** Background layer (D014) on or off: UI toggle "Surrounding shop (not simulated)", URL ?bg=0. */
   setBackgroundVisible(on: boolean): void {
@@ -596,7 +612,10 @@ export class World {
    */
   get loadStage(): "structure" | "streaming" | "complete" {
     if (!this.built) return "structure";
-    const lmPending = (this.lit.bakeUsable && (["floor", "inst"] as const).some((k) => this.lit.lmState[k] !== "full")) || (this.lit.bgBaked && this.lit.lmState.bg !== "full");
+    // The tier's lightmap set: full on high and medium, the quarter-resolution set on low.
+    const want = World.lightmapStage(this.tier);
+    const has = (k: "floor" | "inst" | "bg") => (want === "full" ? this.lit.lmState[k] === "full" : this.lit.lmState[k] !== "none");
+    const lmPending = (this.lit.bakeUsable && (["floor", "inst"] as const).some((k) => !has(k))) || (this.lit.bgBaked && !has("bg"));
     const warming = this.warmQueue.length > 0 || this.warmAsyncPending > 0;
     const done = !!this.dressing && (!!this.background || this.backgroundFailed) && this.pendingStages === 0 && pendingTextures.n === 0 && this.crowdDone && !lmPending && !warming;
     return done ? "complete" : "streaming";
@@ -775,6 +794,10 @@ export class World {
     // One near-field key light casts (high, medium; lit.ts); the bake and the probes carry the rest.
     this.renderer.shadowMap.enabled = this.settings.keyShadowM > 0;
     this.lit.setTier(tier, this.settings.keyShadowM, this.settings.shadowMapSize);
+    if (this.fullLightmapsDue && World.lightmapStage(tier) === "full") {
+      this.lit.loadLightmaps("full");
+      this.lit.loadBackgroundLightmap("full");
+    }
     this.post.setAO(this.settings.gtao);
     this.arms.mesh.visible = this.settings.workerDetail === "full";
     this.crowd.maxNear = this.settings.nearWorkers;
@@ -827,7 +850,10 @@ export class World {
     }
     if (this.built) for (const [id, a] of Object.entries(this.stageAssets)) if (this.stageSets[id]?.asset !== a) this.ensureStageSet(id);
     for (const g of this.crowd.takeWarm()) {
-      if (g.holder) this.queueHeld(g.holder, g.objs);
+      // A worker body goes to the front of the warm-up queue: its men are held back until it is
+      // warmed, and behind the building, line, dressing and background sets that took about 5 s
+      // (QA round 07: first real man 6 s after navigation).
+      if (g.holder) this.queueHeld(g.holder, g.objs, true);
       else this.queueWarm(g.objs);
     }
   }
@@ -1544,8 +1570,10 @@ export class World {
     this.bgPick.begin();
     this.bgPickIds = [];
     this.workerIds = [];
-    if (v && this.built && !this.crowdLoading) {
-      // Progressive: the bodies load after the line is built, the most-used body first.
+    if (v && !this.crowdLoading) {
+      // Progressive: the bodies load as soon as the line's men are known, beside the first view's
+      // assets, the most-used body first (QA round 07: the first men were capsules for 3 to 6 s
+      // while the bodies queued behind the full lightmaps).
       this.crowdLoading = true;
       void this.crowd.load(v.workers.map((w) => w.id)).finally(() => (this.crowdDone = true));
     }
@@ -1564,16 +1592,24 @@ export class World {
         // Side of the line (station sideSign: +1 along the transport's side vector), lateral offset, root and facing (yaw as drawn).
         side: x.pos.station.sideSign, lateral: +x.pos.lateral.toFixed(3), xz: [+x.pos.p[0].toFixed(3), +x.pos.p[2].toFixed(3)], yaw: +x.pos.yaw.toFixed(4),
       }));
-      const placedOf = new Map(placed.map((x) => [x.w.id, x.pos]));
+      // Worker-state discs on the floor are an analysis aid: drawn only with the labels or the
+      // heatmap on (QA round 07 N7.5), never in the plain view.
+      const discsOn = this.labelsOn || this.heat !== "off";
+      this.discs.mesh.visible = discsOn;
       for (const { w, pos } of placed) {
         tmpM.compose(tmpP.set(pos.p[0], 0, pos.p[2]), tmpQ.setFromAxisAngle(tmpV.set(0, 1, 0), pos.yaw), ONE);
         this.pickBodies.push(tmpM);
         this.workerIds.push(w.id);
-        tmpM.compose(tmpP.set(pos.p[0], 0.01, pos.p[2]), tmpQ.identity(), ONE);
-        this.discs.push(tmpM, trueColour(tcTmp.setHex(WORKER_STATE_COLOUR[w.state] ?? 0xffffff), this.post.exposure.value, tmpC));
-        // Contact shadow: ellipse 0.9 m across the shoulders, 0.7 m front to back, at the feet.
-        tmpM.compose(tmpP.set(pos.p[0], 0.004, pos.p[2]), tmpQ.setFromAxisAngle(tmpV.set(0, 1, 0), pos.yaw), tmpS.set(0.9, 1, 0.7));
-        this.contact.push(tmpM);
+        if (discsOn) {
+          tmpM.compose(tmpP.set(pos.p[0], 0.01, pos.p[2]), tmpQ.identity(), ONE);
+          this.discs.push(tmpM, trueColour(tcTmp.setHex(WORKER_STATE_COLOUR[w.state] ?? 0xffffff), this.post.exposure.value, tmpC));
+        }
+        // Contact shadow: ellipse 0.9 m across the shoulders, 0.7 m front to back, at the feet;
+        // none under a man held back until his body has loaded (QA round 07: no capsule stand-ins).
+        if (this.crowd.bodyReady(this.crowd.lookOf(w.id).body)) {
+          tmpM.compose(tmpP.set(pos.p[0], 0.004, pos.p[2]), tmpQ.setFromAxisAngle(tmpV.set(0, 1, 0), pos.yaw), tmpS.set(0.9, 1, 0.7));
+          this.contact.push(tmpM);
+        }
         // The asset faces +Z; the capsule's forward is -Z.
         // D015 stagger: the variant of his station index on the line (crowd_stagger.json); else the hash rule.
         // Not in State A (coordinator ruling 2026-12-10: on the 22 in pitch the pattern doubled the
@@ -1592,43 +1628,16 @@ export class World {
           tmpM.compose(tmpP.set(m.pos[0], 0, m.pos[2]), tmpQ, ONE);
           this.bgPick.push(tmpM);
           this.bgPickIds.push(m.id);
-          tmpM.compose(tmpP.set(m.pos[0], 0.004, m.pos[2]), tmpQ, tmpS.set(0.9, 1, 0.7));
-          this.contact.push(tmpM);
+          if (this.crowd.bodyReady(m.body)) {
+            tmpM.compose(tmpP.set(m.pos[0], 0.004, m.pos[2]), tmpQ, tmpS.set(0.9, 1, 0.7));
+            this.contact.push(tmpM);
+          }
           list.push({ w: { id: m.id, state: "idle", op: null, transport: null }, pos: m.pos, yaw: m.yaw, flow: [1, 0], fixed: { clip: m.clip, phaseS: m.phaseS, body: m.body } });
         }
       }
       prof.time("upd.crowd", () => this.crowd.update(list, T, mode, this.animClock, this.rig.camera));
-      const proxy = new Set(this.crowd.proxyIds);
-      for (const w of v.workers) {
-        if (!proxy.has(w.id)) continue;
-        const pos = placedOf.get(w.id);
-        if (!pos) continue;
-        const h = hash(w.id);
-        const busy = w.state === "working";
-        let armPitch = -1.25; // arms down
-        let lean = 0;
-        if (busy) {
-          if (mode === "pose") armPitch = -0.25;
-          else if (mode === "pooled") armPitch = -0.35 + 0.22 * Math.sin(this.animClock * 7.5 + (h % 628) / 100);
-          else if (w.op) {
-            // Per-operation clip proxy: a reach-and-turn cycle time-warped to the sampled duration.
-            const dur = Math.max(1, w.op.endT - w.op.startT);
-            const x = Math.max(0, Math.min(1, (T - w.op.startT) / dur));
-            const cycles = Math.max(1, Math.round(dur / 2500));
-            armPitch = -0.4 + 0.3 * Math.sin(x * cycles * Math.PI * 2);
-          }
-          lean = 0.12;
-        } else if (w.state === "blocked" || w.state === "waiting_part") armPitch = -0.9;
-        tmpP.set(pos.p[0], 0, pos.p[2]);
-        tmpQ.setFromEuler(tmpE.set(lean, pos.yaw, 0, "YXZ"));
-        tmpM.compose(tmpP, tmpQ, tmpS.set(1, 0.94 + ((h >> 4) % 13) / 100, 1));
-        this.bodies.push(tmpM, tmpC.setHex(CLOTH[h % CLOTH.length]));
-        this.heads.push(tmpM);
-        const shoulder = tmpV.set(0, 1.36, -0.05).applyQuaternion(tmpQ).add(tmpP);
-        tmpQ.setFromEuler(tmpE.set(armPitch, pos.yaw, 0, "YXZ"));
-        tmpM.compose(shoulder, tmpQ, tmpS.set(1, 1, 1));
-        this.arms.push(tmpM, tmpC.setHex(CLOTH[h % CLOTH.length]).multiplyScalar(0.85));
-      }
+      // Men whose body has not loaded yet are held back (not drawn) and fade in when it arrives
+      // (Crowd.update); the capsule stand-ins of earlier passes are gone (QA round 07 N7.3).
     }
     this.pickBodies.end();
     this.bgPick.end();
