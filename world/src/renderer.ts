@@ -21,6 +21,11 @@ export interface TierSettings {
    * draw call per piece, and lod1 of the whole low-tier view stays far under 400 k triangles.
    */
   lod: { minLevel: number; lod1M: number; lod2M: number; maxM: number; cullAngle: number };
+  /**
+   * Overrides of `lod` for the far-hall dressing (far.* placements of dressing_se.json, D027
+   * item 5): lod2M, maxM, thinFromM / thinKeep (instancing.ts hash thinning). Absent = `lod`.
+   */
+  farDress?: { lod2M?: number; maxM?: number; thinFromM?: number; thinKeep?: number };
   /** Screen-space ambient occlusion (GTAO) on the post pass. */
   gtao: boolean;
   /** Half-size (m) of the key light's shadow box around the near field (0 = no key light). */

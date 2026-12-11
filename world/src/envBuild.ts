@@ -166,6 +166,8 @@ export interface DressingResult {
   /** Culled sets by state tag ("AB" always drawn, "A" and "B" with their state). */
   sets: { tag: "AB" | "A" | "B"; set: CulledInstances }[];
   instances: Record<"AB" | "A" | "B", number>;
+  /** Instances of far.* placements (drawn with the far bands, world.ts farDressingBands). */
+  farInstances: number;
   /** Shows the A or B set; AB stays. */
   setState(state: "A" | "B"): void;
   /**
@@ -178,6 +180,9 @@ export interface DressingResult {
 }
 
 export const CLUTTER_MAX = 8;
+
+/** Placement id prefix of the far-hall dressing (dressing_se.json, environment pass 7). */
+export const FAR_PREFIX = "far.";
 
 /**
  * The dressing of world/layout/dressing_se.json as culled instanced sets: env.* assets under
@@ -197,6 +202,16 @@ export async function buildDressing(envParent: THREE.Object3D, machParent: THREE
   const out: DressingResult["sets"] = [];
   const count: DressingResult["instances"] = { AB: 0, A: 0, B: 0 };
   const m = new THREE.Matrix4();
+  // far.* placements (environment pass 7: the far hall) take the far bands of the update
+  // (world.ts farDressingBands); matched by state, asset and transform, as a multiset.
+  const farLeft = new Map<string, number>();
+  const keyOf = (tag: string, id: string, i: { X: number; Y: number; Z: number; rotZ: number }) => `${tag}|${id}|${i.X.toFixed(4)}|${i.Y.toFixed(4)}|${i.Z.toFixed(4)}|${i.rotZ}`;
+  for (const p of (dressingRaw as unknown as DressingRules).placements)
+    if (p.id.startsWith(FAR_PREFIX)) {
+      const k = keyOf(p.state, p.asset, { ...p.at, rotZ: p.rotZ });
+      farLeft.set(k, (farLeft.get(k) ?? 0) + 1);
+    }
+  let farN = 0;
   for (const tag of ["AB", "A", "B"] as const) {
     for (const [id, list] of Object.entries(ds.byState[tag])) {
       const a = A[id];
@@ -207,7 +222,13 @@ export async function buildDressing(envParent: THREE.Object3D, machParent: THREE
       if (!list.length) continue;
       const parent = id.startsWith("env.") ? envParent : machParent;
       const set = new CulledInstances(a, parent, `dress.${tag}.${id}`);
-      for (const i of list) set.add(instanceMatrix(i, m));
+      for (const i of list) {
+        const k = keyOf(tag, id, i);
+        const left = farLeft.get(k) ?? 0;
+        if (left > 0) farLeft.set(k, left - 1);
+        if (left > 0) farN++;
+        set.add(instanceMatrix(i, m), undefined, undefined, left > 0);
+      }
       out.push({ tag, set });
       count[tag] += list.length;
     }
@@ -218,9 +239,12 @@ export async function buildDressing(envParent: THREE.Object3D, machParent: THREE
   const apply = () => {
     for (const s of out) s.set.enabled = vis && (s.tag === "AB" || s.tag === st) && !(low && s.set.size <= CLUTTER_MAX);
   };
+  const unmatched = [...farLeft.values()].reduce((a, b) => a + b, 0);
+  if (unmatched) gaps?.push(`dressing: ${unmatched} far.* placements not matched to an instance (drawn with the near bands)`);
   return {
     sets: out,
     instances: count,
+    farInstances: farN,
     setState(state) {
       st = state;
       apply();

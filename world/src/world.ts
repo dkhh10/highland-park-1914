@@ -17,7 +17,7 @@ import type { Layout, UnitView, ViewState, WorkerView } from "../../sim/src/inde
 import { CameraRig, EYE_HEIGHT, type Waypoint } from "./camera";
 import { pointAlong, stageFor, type LineGeometry, type StationGeom, type TransportGeom, type V3 } from "./lineLayout";
 import { loadAsset, MANIFEST, piecesAt, setMaterialBinder, type LoadedAsset } from "./assets";
-import { AssetInstances, CulledInstances, inShadowRegion, instanceCap } from "./instancing";
+import { AssetInstances, CulledInstances, inShadowRegion, instanceCap, type LodBands } from "./instancing";
 import { SHADOW_ONLY_LAYER } from "./lit/lit";
 import { buildDressing, buildEnv, envInstanceMatrices, type DressingResult, type EnvResult } from "./envBuild";
 import { tierSettings, type Tier, type TierSettings } from "./renderer";
@@ -1153,7 +1153,8 @@ export class World {
     this.frustum.setFromProjectionMatrix(this.projView, cam.coordinateSystem);
     for (const s of this.env?.sets ?? []) s.update(cam, this.frustum, this.settings.lod);
     for (const s of this.staticSets) s.update(cam, this.frustum, this.settings.lod);
-    for (const d of this.dressing?.sets ?? []) d.set.update(cam, this.frustum, this.settings.lod);
+    const farB = this.farDressingBands();
+    for (const d of this.dressing?.sets ?? []) d.set.update(cam, this.frustum, this.settings.lod, farB);
     // Background layer (D014): from lod1 up on every tier (surrounding context, never the subject;
     // one level less per set keeps its draw calls within the high-tier budget in State A).
     const bgLod = { ...this.settings.lod, minLevel: Math.max(1, this.settings.lod.minLevel) };
@@ -2088,7 +2089,17 @@ export class World {
    * Diagnosis only (`?diag=perf`, scorer/ui/perf_passes.ts): switches one GPU cost off or back on
    * to measure it by difference. Never used by the visitor app or a scored run.
    */
-  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; glassView?: boolean }): void {
+  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; glassView?: boolean; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number }): void {
+    // Far-dressing bands (D027 item 5): a value <= 0 removes the override.
+    const far = (k: "lod2M" | "maxM" | "thinFromM" | "thinKeep", v: number | undefined) => {
+      if (v === undefined) return;
+      if (v > 0) this.farDiag[k] = v;
+      else delete this.farDiag[k];
+    };
+    far("lod2M", o.farLod2M);
+    far("maxM", o.farMaxM);
+    far("thinFromM", o.farThinFromM);
+    far("thinKeep", o.farThinKeep);
     // Lighting diagnosis (tools/light_zone_variants.ts): flash strength multiplier and height above the lens.
     if (o.flashScale !== undefined) this.lit.diagFlash.scale = o.flashScale;
     if (o.flashUp !== undefined) this.lit.diagFlash.up = o.flashUp;
@@ -2114,6 +2125,26 @@ export class World {
     if (o.flow !== undefined) this.roots.flow.visible = o.flow;
   }
   private diagHaze: THREE.Scene["fogNode"] | undefined;
+  /** Diagnosis overrides of the far-dressing bands (perf_passes.ts toggles farLod2M, farThinFromM, ...). */
+  private farDiag: { lod2M?: number; maxM?: number; thinFromM?: number; thinKeep?: number } = {};
+  private farBandsCache: { key: string; bands: LodBands } | null = null;
+
+  /** Bands of the far.* dressing: the tier's `lod` with its farDress overrides and the diagnosis overrides. */
+  farDressingBands(): LodBands {
+    const o = { ...(this.settings.farDress ?? {}), ...this.farDiag };
+    const key = `${JSON.stringify(this.settings.lod)}|${JSON.stringify(o)}`;
+    if (this.farBandsCache?.key !== key) {
+      const b: LodBands = { ...this.settings.lod };
+      if (o.lod2M !== undefined) b.lod2M = o.lod2M;
+      if (o.maxM !== undefined) b.maxM = o.maxM;
+      if (o.thinFromM !== undefined && o.thinFromM < b.maxM) {
+        b.thinFromM = o.thinFromM;
+        b.thinKeep = o.thinKeep ?? 0.5;
+      }
+      this.farBandsCache = { key, bands: b };
+    }
+    return this.farBandsCache.bands;
+  }
 
   render(): void {
     const info = this.renderer.info as unknown as { render: { drawCalls?: number; calls?: number; triangles: number } };
@@ -2229,7 +2260,7 @@ export class World {
     loadStage: "structure" | "streaming" | "complete";
     /** Load-time warm-up (pumpWarm, drawWarm): frames, objects drawn, ms, slowest warm-up render, objects still queued. */
     warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number };
-    dressing: { state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number> } | null;
+    dressing: { state: "A" | "B"; instances: Record<string, number>; farInstances: number; farBands: LodBands; drawn: Record<string, number> } | null;
     /** Background layer (D014): on/off, state, placements per state tag, instances drawn per set, men drawn. */
     background: { visible: boolean; state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number>; men: number; menPending: number } | null;
     unboundStocks: { asset: string; drawn: string; why: string }[];
@@ -2273,7 +2304,7 @@ export class World {
       loadStage: this.loadStage,
       warm: { ...this.warmStats, queued: this.warmQueue.length },
       dressing: this.dressing
-        ? { state: this.dressState, instances: { ...this.dressing.instances }, drawn: Object.fromEntries(this.dressing.sets.map((d) => [`${d.tag}:${d.set.asset.id}`, d.set.enabled ? d.set.drawn : 0])) }
+        ? { state: this.dressState, instances: { ...this.dressing.instances }, farInstances: this.dressing.farInstances, farBands: { ...this.farDressingBands() }, drawn: Object.fromEntries(this.dressing.sets.map((d) => [`${d.tag}:${d.set.asset.id}`, d.set.enabled ? d.set.drawn : 0])) }
         : null,
       background: this.background
         ? { visible: this.background.visible, state: this.background.state, instances: { ...this.background.instances }, drawn: Object.fromEntries(this.background.sets.map((b) => [`${b.tag}:${b.set.asset.id}`, b.set.enabled ? b.set.drawn : 0])), men: this.crowd.stats.background, menPending: this.crowd.stats.backgroundPending }
