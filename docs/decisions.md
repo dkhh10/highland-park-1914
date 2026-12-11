@@ -1264,3 +1264,38 @@ frame 66.7 ms); `check:photo` PASS, no point re-picked; tour approval holds. Sna
    one round only: it hides most of a trough draining. Cause: the sim's 150 sets
    fill about a quarter of the modelled compartment. To resolve by trough geometry
    or a sourced capacity (historian), not by the display mapping.
+
+## D043 (2026-12-12): QA round 08 and rulings
+
+Round 08 (critic, `3b87221`, at `5fc1e5a`): overall 77.1 (74.1). Check 1 = 82.4
+fitted, 60.4 neutral; check 3 = 99.7; check 4 = 13.6 FAIL (photo 1.88, tour 2.26,
+people 1.56, fool rate 0 of 8); check 5 = 100; check 6 = 66.7 FAIL (the rise comes
+from rAF frame timing, not speed; phone record stale); check 7 = 100. Slice 1 does
+not pass its gate. Snapshot 33.
+
+1. **The critic is right that matched-view light is fitted per photograph on the
+   plates it is judged against.** Ruling: one flash geometry (height, side, cutoff,
+   softness) shared by all flash plates; only the charge may differ per plate, as a
+   property of that exposure; residuals reported on surfaces held out of the fit.
+   R004's separate point flash and R108's refit (frame 1.22, 15 times the plate's
+   clipping, a regression) are withdrawn under this rule.
+2. **My cutoff hypothesis (brief for pass 9b) is half wrong:** the plate's near
+   troughs are its brightest foreground and the 34 degree cutoff blackens them. The
+   shared geometry is to be fitted with the near troughs and their contents as
+   surfaces.
+3. **Skin:** faces print near-black beside white shirts; skin was tuned with shirts
+   as the target. Refit skin against plate faces under the sourced response. The
+   skin-tone distribution has no source (guardrail 2): to the historian.
+4. **Substitute motions fail:** men hold drivers in the air, in R003 at chin height.
+   The exclusion route (D041 item 2) is withdrawn as a resting state; the crowd
+   builder makes a brace clip that works at line height below the chin and removes
+   tool-in-air substitutes. Men inside the W09 tarpaulin: fix placement.
+5. **Trough display mapping (D042 item 6) ends now:** resolve by geometry or
+   capacity. Bench loads read as chess pieces: rebuild from the plates with varied
+   lean and grouping, or remove.
+6. **Performance regression since D042, hidden by the score:** WebGL2 medium 1 % low
+   59.5 to 14.4 and 30.0; WebGPU high 1 % low about 23.5 in a repeat. To frontend,
+   before anything else is added.
+7. Largest gaps by rubric: men (1.94 short), surfaces too clean (1.67), density and
+   overhead (1.50). The first waits on the owner's answer on character assets.
+8. Owner to confirm or revert check 5 v0.6 (D040); recorded again.
