@@ -164,20 +164,75 @@ export function computeKpis(m: Model, s: SimState, from: number, to: number): Kp
   let leadSum = 0;
   for (const x of leads) leadSum += x;
 
-  // ---- bottleneck (rule v0.1, sim_api.md section 5)
+  // ---- bottleneck (rule v0.2, sim_api.md section 5)
+  const qualifies = (k: StationKpi) => k.active && k.workerMinutes > 0 && k.starvedShare <= k.utilisation;
   let best = -1;
   stations.forEach((k, i) => {
-    if (!k.active || k.workerMinutes <= 0 || k.starvedShare > k.utilisation) return;
+    if (!qualifies(k)) return;
     if (best < 0 || k.utilisation > stations[best].utilisation) best = i;
   });
+  // Capacity of a station in the window: units it would complete if it never waited (starved,
+  // blocked, parts, allowance) = window x average crew working in parallel / mean cycle. Team
+  // stations: the cycle already divides by the men who share one unit, so the factor is 1.
+  // Relative standard error of a mean cycle over n units: at most spread / sqrt(6 n) (a symmetric
+  // triangular draw of half-width `spread` has CV spread / sqrt(6); a cycle of several drawn
+  // operations varies less).
+  const winMin = winMs / 60000;
+  const cap = stations.map((k, i) => {
+    const d = m.stations[i];
+    if (!k.active || d.role !== "work" || k.unitsDone <= 0 || !(k.cycleMeanS !== null && k.cycleMeanS > 0)) return null;
+    const crew = d.mode === "parallel" ? k.workerMinutes / winMin : 1;
+    return { kappa: (winMs / 1000) * crew / k.cycleMeanS, rse: m.perf.spread / Math.sqrt(6 * k.unitsDone) };
+  });
+  const perShift = (x: number) => (x * m.shiftMs) / winMs;
+  const chainCeil = (): number | null => {
+    let c: number | null = null;
+    m.transports.forEach((t) => {
+      const rt = s.ch[t.idx];
+      if (t.kind !== "paced_chain" || !rt || !(t.pitchM > 0) || !(rt.speed > 0)) return;
+      const v = (m.shiftMs / 1000) * rt.speed / t.pitchM;
+      c = c === null ? v : Math.min(c, v);
+    });
+    return c;
+  };
   let bottleneck: KpiReport["bottleneck"];
   if (best >= 0) {
-    bottleneck = { kind: "station", stationId: stations[best].id, transportId: null, rule: "highest utilisation among stations not starved more than they work; ties to the upstream station" };
+    // Binding set: the primary and every qualifying station whose capacity is within two
+    // standard errors of the smallest qualifying capacity (indistinguishable at the window's own
+    // precision). Relieving one member of a set of several cannot lift output past the others.
+    const q = stations.map((k, i) => (qualifies(k) ? cap[i] : null));
+    let lo = -1;
+    q.forEach((c, i) => {
+      if (c && (lo < 0 || c.kappa < (q[lo] as { kappa: number }).kappa)) lo = i;
+    });
+    const inSet = stations.map((_, i) => i === best);
+    if (lo >= 0) {
+      const cl = q[lo]!;
+      q.forEach((c, i) => {
+        if (!c) return;
+        const a = c.rse * c.kappa, b = cl.rse * cl.kappa;
+        const tol = 2 * Math.sqrt(a * a + b * b);
+        if (c.kappa - cl.kappa <= tol) inSet[i] = true;
+      });
+    }
+    let next: number | null = chainCeil();
+    cap.forEach((c, i) => {
+      if (c && !inSet[i]) next = next === null ? perShift(c.kappa) : Math.min(next, perShift(c.kappa));
+    });
+    const ids = stations.filter((_, i) => inSet[i]).map((k) => k.id);
+    bottleneck = {
+      kind: "station", stationId: stations[best].id, transportId: null, stations: ids, nextCapacityPerShift: next,
+      rule: "v0.2: primary = highest utilisation among stations not starved more than they work (ties to the upstream station); binding set = the primary and every such station whose capacity (measuring span x parallel crew / mean cycle) is within two standard errors of the smallest; relieving one member of a set of several cannot lift output beyond the others",
+    };
   } else {
     const chain = m.transports.find((t) => t.kind === "paced_chain");
+    let next: number | null = null;
+    cap.forEach((c) => {
+      if (c) next = next === null ? perShift(c.kappa) : Math.min(next, perShift(c.kappa));
+    });
     bottleneck = chain
-      ? { kind: "transport", stationId: null, transportId: chain.id, rule: "every station is starved more than it works: the paced chain sets the rate" }
-      : { kind: "none", stationId: null, transportId: null, rule: "every station is starved more than it works: the line is starved from outside" };
+      ? { kind: "transport", stationId: null, transportId: chain.id, stations: [], nextCapacityPerShift: next, rule: "every station is starved more than it works: the paced chain sets the rate" }
+      : { kind: "none", stationId: null, transportId: null, stations: [], nextCapacityPerShift: null, rule: "every station is starved more than it works: the line is starved from outside" };
   }
 
   // ---- conservation ledger: scan every place a unit can be

@@ -40,6 +40,7 @@ button.ghost { background: transparent; }
 .bar .fill { width: 100%; display: block; }
 .bar .lbl { position: absolute; bottom: -1px; left: 0; right: 0; font-size: 9px; text-align: center; color: #000; mix-blend-mode: difference; filter: invert(1); }
 .bar.bottleneck { border-color: #fff; }
+.bar.cobottleneck { border-color: #fff; border-style: dashed; }
 .bar.selected { outline: 2px solid var(--accent); }
 .legend { display: flex; gap: 6px; align-items: center; font-size: 11px; margin-top: 4px; }
 .legend .ramp { width: 80px; height: 8px; background: linear-gradient(90deg, rgb(44,123,182), rgb(255,255,191), rgb(215,25,28)); }
