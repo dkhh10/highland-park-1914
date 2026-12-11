@@ -21,12 +21,30 @@
  * rewritten on every run); triangle counts stay in assets/manifest.json, owned by the packer.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expandDressing } from './dressing';
 import { expandEnvInstances, hash01, type Instance } from '../src/instances';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+
+export interface BackgroundResult {
+  /** Exact text of world/layout/background_se.json. */
+  backgroundText: string;
+  /** Exact text of world/layout/dressing_se.json (hand-written part kept, far.* lines regenerated). */
+  dressingText: string;
+  /** Contents of build/background_se.report.json. */
+  report: object;
+  /** The console summary lines of a run. */
+  log: string[];
+}
+
+/**
+ * The whole generator as a pure function of the files under `root`: reads, writes nothing.
+ * (Refactored out of the script body so world/test/backgroundGenerator.test.ts can compare the
+ * committed layout files with a re-run in memory; the output is unchanged.)
+ */
+export function generateBackground(root: string = REPO_ROOT): BackgroundResult {
 const J = (p: string) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 const plant = J('world/layout/plant.json');
 const dressing = J('world/layout/dressing_se.json');
@@ -544,9 +562,10 @@ const out = {
   placements,
   men,
 };
-writeFileSync(join(root, 'world/layout/background_se.json'), JSON.stringify(out, null, 1) + '\n');
+const backgroundText = JSON.stringify(out, null, 1) + '\n';
 // far-hall static pieces (section 7) into dressing_se.json: the generated lines far.* replace the previous
 // ones; the hand-written part of the file is kept byte for byte
+let dressingText = '';
 {
   const dpath = join(root, 'world/layout/dressing_se.json');
   const lines = readFileSync(dpath, 'utf8').split('\n').filter((l) => !l.startsWith(`    {"id": "${FAR_PREFIX}`));
@@ -560,7 +579,7 @@ writeFileSync(join(root, 'world/layout/background_se.json'), JSON.stringify(out,
     gen.forEach((g, i) => (gen[i] = i < gen.length - 1 ? g + ',' : g));
   } else if (lines[k].endsWith(',')) lines[k] = lines[k].slice(0, -1);
   lines.splice(k + 1, 0, ...gen);
-  writeFileSync(dpath, lines.join('\n'));
+  dressingText = lines.join('\n');
 }
 // derived figures: a generated report outside world/layout/ (see the header)
 const report = {
@@ -570,9 +589,21 @@ const report = {
   cameras,
   triangles: Object.fromEntries(assets.map((a) => [a.id, man.get(a.id).triangles])),
 };
-mkdirSync(join(root, 'build'), { recursive: true });
-writeFileSync(join(root, 'build/background_se.report.json'), JSON.stringify(report, null, 1) + '\n');
-console.log(`background_se.json: ${placements.length} placements, ${men.length} men; belt ends ${beltsUsed}/${beltsTotal} with a machine; skipped ${skipped.length}`);
-for (const s of skipped) console.log('  skipped', s);
-console.log(JSON.stringify(cameras));
-console.log('far hall:', JSON.stringify(report.farHall));
+const log = [
+  `background_se.json: ${placements.length} placements, ${men.length} men; belt ends ${beltsUsed}/${beltsTotal} with a machine; skipped ${skipped.length}`,
+  ...skipped.map((s) => `  skipped ${s}`),
+  JSON.stringify(cameras),
+  `far hall: ${JSON.stringify(report.farHall)}`,
+];
+return { backgroundText, dressingText, report, log };
+}
+
+// Script run (npx tsx world/tools/make_background.ts): write the three files. Importing the module writes nothing.
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const r = generateBackground();
+  writeFileSync(join(REPO_ROOT, 'world/layout/background_se.json'), r.backgroundText);
+  writeFileSync(join(REPO_ROOT, 'world/layout/dressing_se.json'), r.dressingText);
+  mkdirSync(join(REPO_ROOT, 'build'), { recursive: true });
+  writeFileSync(join(REPO_ROOT, 'build/background_se.report.json'), JSON.stringify(r.report, null, 1) + '\n');
+  for (const l of r.log) console.log(l);
+}
