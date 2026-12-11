@@ -24,7 +24,7 @@ let ids = args.filter((a, i) => /^R\d+$/.test(a) && !String(args[i - 1]).startsW
 if (!ids.length) ids = Object.keys(def);
 const variants = (opt("--variants", "base;nohaze") as string).split(";");
 const outDir = opt("--out", null);
-const RESET = { haze: true, flashScale: 1, flashUp: null };
+const RESET = { haze: true, flashScale: 1, flashUp: null, hazeScale: null };
 const VAR: Record<string, object> = { base: {}, nohaze: { haze: false }, noflash: { flashScale: 0 } };
 
 async function stats(png: Buffer, regions: Record<string, number[]>) {
