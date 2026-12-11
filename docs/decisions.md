@@ -1196,3 +1196,39 @@ PASS; tour approval covers ten waypoints.
    10 m, now 11 to 13 m; fast frames in the median test were our timing method
    (now the rAF timestamp, 0 %), and the 1 % low may read lower with it. A quiet
    run and a phone run are needed before check 6 is quoted.
+
+## D041 (2026-12-11): crowd r07 merged; character approach; trusted performance run
+
+Merged crowd r07 part A (conflict in `world/src/crowd.ts` resolved by me keeping
+both sides). My checks on `main`: typecheck 0; tests 532 passed, 4 skipped; check
+1 = 82.4 fitted (60.4 neutral); check 3 = 99.7; check 7 = 100; leakage 0;
+`check:ui` 13 of 13 (worst frame 83.4 ms); `check:photo` PASS; `check:warm-hidden`
+pass; tour approval covers ten waypoints. Snapshot 31.
+
+1. **Outfits and headwear per plant state**, counted from the plates, estimates:
+   State A jacket .59 and flat caps with a knit cap and a bowler; State B led by
+   shirt with apron .28, 39 % bare-headed.
+2. **Hands over faces are excluded at assignment** (102 body and clip pairs in
+   `world/layout/clip_exclusions.json`, 15 cm box). Known cost, an open fault: all
+   brace clips at 35 in are excluded on all bodies, so brace stations are drawn
+   with a geared-driver or wrench motion; the motion no longer matches the tool
+   the operation names. To be closed by a brace clip held below the chin.
+3. **Carry clip not corrected** (the correction raised penetration); carriers on
+   excluded bodies are drawn with a clean body. Head yaw at the pick 55 to 82
+   degrees remains.
+4. Penetration 72.0 against 32, unchanged, still failing.
+5. **One-piece trial (not shipped): not better than the shipped workers**, by the
+   builder's verdict and mine on the comparison image (weak folds, smeared eyes,
+   service-cap shape), though penetration falls to 8.1 per frame. Conclusion:
+   characters built from scripts on the MakeHuman base do not reach check 4's bar
+   in either form. The route I propose to the owner is ready-made CC0 clothed
+   character assets (cloth with real folds, sculpted heads), each a download for
+   his approval. Until he rules, no further character rebuild is ordered; only
+   albedo and clip corrections.
+6. **Performance, trusted run on a quiet machine** (peak 2.67, mean 1.58 competing
+   cores), with the rAF frame timing: WebGPU high, medium, low and WebGL2 medium
+   all median 59.9 fps, 1 % low 59.5 fps, p99 16.8 ms; worst frame 16.8 to 50 ms.
+   First frame 0.39 to 0.44 s; first real men 1.3 to 1.4 s; complete 5.8 to 6.0 s
+   unthrottled; 39.3 MB on high and medium, 26.9 MB on low. The desktop phone
+   proxy (4 times CPU throttle) reads median 59.9, 1 % low 15.0: the phone tier
+   is not proven and needs the owner's phone run.

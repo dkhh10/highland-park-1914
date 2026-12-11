@@ -340,3 +340,37 @@ caps what they read.
 - A phone run (`?perf=1`) is wanted once the frontend pass lands; the phone record
   is stale for this build.
 - `main` is ahead of GitHub (`b41c745`); pushed only on your word.
+
+## State on 2026-12-11, night
+
+`main` holds everything through D041 and snapshot 31. Since the round 07 note:
+lighting pass 8 (exposure per photograph; D038), historian (State B inputs are
+not 1914 facts; D039), simulation (CAL-08, bottleneck set; D040), frontend r07 with
+check 5 v0.6 (viewer runs at open; D040), crowd r07 part A (D041).
+
+Measured by me on `main`: typecheck 0; tests 532 passed, 4 skipped; check 1 = 82.4
+at the fitted pace and 60.4 at neutral pace (the fitted pace sits on its bound and
+absorbs unsourced State B work content, D039); check 3 = 99.7; check 7 = 100;
+leakage 0; check 5 = 13 of 13; `check:photo` PASS; performance run trusted: 1 % low
+59.5 fps on all desktop tiers, phone proxy 1 % low 15.0. Check 4 was last judged
+in round 07 (12.4, FAIL); not re-judged since.
+
+No agent is running. Agent runs since the round 07 note (Opus 5.5 unless said):
+lighting 8 about 180k; historian 170k; simulation 1.4M + 0.4M + 0.9M (too much
+re-reading of tool output; briefed to write long output to files); frontend 230k;
+crowd r07 over 1.5M.
+
+## Open questions for Dennis (2026-12-11, night)
+
+1. Calibration (D039 item 3): fit the worker pace on State A alone and report State
+   B as a prediction with its gaps named (my recommendation), keep the joint fit,
+   or widen State B's tolerance.
+2. Characters (D041 item 5): may candidates for ready-made CC0 clothed character
+   assets be listed for approval, one download at a time.
+3. Check 5 was made stricter through its owner (D040 item 2); revert if you
+   disagree. Still proposed, not made: check 3 relieving the binding set; check 4
+   seeing absolute brightness.
+4. Engineering Magazine July 1914, HathiTrust `mdp.39015011400986` seq 581 to 583:
+   manual download wanted (carrier, pitch, tool, sides worked).
+5. Phone run with `?perf=1`: wanted now; the phone record is stale.
+6. `main` is ahead of GitHub (`b41c745`); pushed only on your word.
