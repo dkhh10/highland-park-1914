@@ -40,17 +40,20 @@ export const FILL_MOUND_ONLY = 0.3;
  * ahead), so a surface is seen only within W tan(depression) of the rim, about 3 to 4 in of the
  * 9.1 in deep, 11.0 in wide 1913 trough (prop.bin.trough, build_magneto.py A_TROUGH): below about
  * 0.56 of the depth the heap is hidden by the near wall and the trough prints as an empty black
- * box; 0.6 keeps the lowest drawn surface just inside the seen band. Under the sim's
- * replenishment rule (magneto.both.stock.replenish.reorder_point_sets: refill at one lot of three)
- * the level runs between about 1/3 and full, i.e. mostly in that hidden band when drawn from the
- * floor. The plates (R001, R108) show the troughs heaped to near the rim. Conflict, recorded, not
- * resolved here: the sim's compartment capacity (150 sets, an estimate) is a parts count whose
- * loose volume (4 per set at a station: about 600 bolts and 600 washers, roughly 320 cubic in)
- * fills about a quarter of a 13.6 x 11 x 9.1 in compartment, while the plates show them nearly
- * full; the display therefore shows the
- * level as a share of the trough, not as a volume.
+ * box, and just above it only a thin strip shows. Under the sim's replenishment rule
+ * (magneto.both.stock.replenish.reorder_point_sets: refill at one lot of three) the level runs
+ * between about 1/3 and full, i.e. mostly in that hidden band when drawn from the floor. The plates
+ * (R001, R108) show the troughs heaped to the rim or just under it. 0.8: over the sim's usual levels
+ * the drawn surface stays between 0.87 and 1.0 of the full heap, within about 1.2 in of the authored
+ * full surface, where the plates have it, and still falls visibly (about 1.8 in from full to just
+ * above empty) as the stock is drawn down; at 0 the heap is hidden. A first try at 0.6 (just inside
+ * the seen band) left the heaps as narrow strips under the near rim (renders/dev/mach-pass6/).
+ * Conflict, recorded, not resolved here: the sim's compartment capacity (150 sets, an estimate) is a
+ * parts count whose loose volume (4 per set at a station: about 600 bolts and 600 washers, roughly
+ * 320 cubic in) fills about a quarter of a 13.6 x 11 x 9.1 in compartment, while the plates show
+ * them nearly full; the display therefore shows the level as a share of the trough, not as a volume.
  */
-export const TROUGH_VISIBLE_FLOOR = 0.6;
+export const TROUGH_VISIBLE_FLOOR = 0.8;
 
 /** Drawn heap height (share of the authored full heap) for a sim fill 0..1; 0 stays 0 (hidden). */
 export function troughDisplayFill(fill: number): number {
