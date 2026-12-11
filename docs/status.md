@@ -374,3 +374,14 @@ crowd r07 over 1.5M.
    manual download wanted (carrier, pitch, tool, sides worked).
 5. Phone run with `?perf=1`: wanted now; the phone record is stale.
 6. `main` is ahead of GitHub (`b41c745`); pushed only on your word.
+
+## State on 2026-12-11, late night
+
+`main` at D042, snapshot 32: lighting pass 9 (sourced plate response, white shirts,
+flash pan fitted on R001 and R108 surfaces, new bake) and machinery pass 6 (contents).
+Measured by me: typecheck 0; tests 532 passed, 4 skipped; check 1 = 82.4 fitted, 60.4
+neutral; check 3 = 99.7; check 7 = 100; leakage 0; check 5 = 13 of 13; `check:photo`
+PASS. Check 4 not re-judged since round 07 (12.4, FAIL); QA round 08 is the next step.
+Performance not re-measured after the added contents.
+Agent runs (Opus 5.5): lighting 9 part 1 about 150k, part 2 about 200k; machinery 6
+about 280k. Open questions for Dennis unchanged from the night note.

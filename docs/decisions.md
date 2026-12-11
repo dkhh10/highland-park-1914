@@ -1232,3 +1232,35 @@ pass; tour approval covers ten waypoints. Snapshot 31.
    unthrottled; 39.3 MB on high and medium, 26.9 MB on low. The desktop phone
    proxy (4 times CPU throttle) reads median 59.9, 1 % low 15.0: the phone tier
    is not proven and needs the owner's phone run.
+
+## D042 (2026-12-11): plate response sourced, flash pan fitted on surfaces, contents by the plates
+
+Merged lighting pass 9 parts 1 and 2 (part 2 carries machinery pass 6). My checks on
+`main` at `b28720b`: typecheck 0; tests 532 passed, 4 skipped; check 1 = 82.4 fitted
+(60.4 neutral); check 3 = 99.7; check 7 = 100; leakage 0; `check:ui` 13 of 13 (worst
+frame 66.7 ms); `check:photo` PASS, no point re-picked; tour approval holds. Snapshot 32.
+
+1. **Plate response** is now S161's 40 : 1 : 0 (blue, green, red), [0.0, 0.024, 0.976],
+   replacing the unsourced weights; closer on 5 of 6 surface comparisons. Plate type
+   and any filter remain unknown; stated in the params file. Closes D039 item 5.
+2. **Palette:** light shirts 0.52 to 0.56 linear, skin with less blue; estimates.
+3. **Flash is a pan model** (charge, height, side, lower cutoff, soft edge; inverse
+   square). R001: charge 42, 0.6 m up, cutoff 34 degrees; rms over ten surfaces
+   1.85 to 1.19 stops; face +0.07, men mid 2.37 against 2.5. Cutoff and charge are
+   constrained by the data; side offset and softness are not. The fit on zone
+   medians (D036, D038) could not see this and is superseded for R001.
+4. **Open after the fit:** R001 jacket -1.3 stops, pale sheet -2.0, machined disc
+   -2.2 (no flash reaches it; needs a smoother machined-iron material and roof
+   reflection, not changed), roof zone -1.2. R108 with the pan: men closer, but
+   frame ratio 0.98 to 1.22 and roof +0.54 stops; accepted for now, to be judged by
+   the critic. R004 keeps its point flash because the pan harmed it: two flash
+   forms in one model is an inconsistency to resolve, not a result.
+5. **Contents (machinery pass 6):** background layer regenerated and held equal to
+   its generator by test (the 86 differences are gone); trough heaps denser and
+   brighter; piston-and-rod blocks on State B benches from R110 to R112. Five plate
+   objects left out as unidentified. Cost 8 to 26 draw calls and 52k to 138k
+   triangles per view; frame rate not yet re-measured.
+6. **Trough display fill 0.8 + 0.2 × sim fill is a known distortion**, accepted for
+   one round only: it hides most of a trough draining. Cause: the sim's 150 sets
+   fill about a quarter of the modelled compartment. To resolve by trough geometry
+   or a sourced capacity (historian), not by the display mapping.
