@@ -370,6 +370,20 @@ const gFarPiston = farGroup({ id: 'far_piston_bench', photo: ['R110', 'R111', 'R
   }
 }
 
+// 7a2. The second, parallel piston-and-rod bench row north of the first (environment pass 10, D033 item 3).
+const gFarPistonN = farGroup({ id: 'far_piston_bench_north', photo: ['R110'], confidence: 'low', state: 'B', farHall: true, what: 'a second piston-and-rod bench row parallel to the first, Y 143, mid-bay between the columns (X 565-579 and 605-619), men on both sides', why: 'R110 (S001 p.105, "South bench, looking east"; State B, 1914), plate crop of world/cameras/R110.json, upper left: men at u 150-400, v 30-110 beyond and left of the subject bench and a long pale rod at u 150-270, v 45-35 running to the vanishing point (an east-west member), read in far_hall_evidence.md (R110 far left) as at least one more bench parallel to the subject; S001 pp.105 and 107 name a south and a north bench for piston and rod assembling. Position estimate: with the R110 camera a bench top on Y 143 projects to plate u 170-310, v 135-73 and the heads of its men (5.5 ft) to u 80-350, v 67-42, where the plate shows the men; there is no room nearer the first row (its north-side men stand at Y 134.75; Y 143 rather than the column line 141.5: the bench, 4.9 ft deep in its asset, clears the chute ends of the R006 elevator at Y 140 and the magneto line envelope from Y 146.5). The bay X 582-602 is left without a bench: the dressing\'s parts stock (dress.tote01-05, dress.barrel04 at X 595-598, Y 142.6-143.6) stands there. Benches mid-bay between the column lines as the first row (14 ft, S001 pp.106/109), X from the bay east of column 562.38 (the plate shows the row from u about 150) to the bay ending at column 621.8 (the plan\'s Block Test starts at X 627, S106 p.20). State B only: R110 is the 1914 plate; no State A photograph shows the row. The camera fit of R110 is uncertain (near field 1.3 to 1.4 times larger on the plate, D033 item 3), so Y may be off by a few feet. Estimate, low.' });
+[mid(570), mid(590), mid(610)].forEach((X, i) => {
+  const Y = 143;
+  if (!farPlace(gFarPistonN, 'prop.bg.bench_flat', X, Y, 0, 0, { thin: false })) return;
+  const atBench = (mx: number, my: number, rz: number, clip: string) => {
+    person(gFarPistonN, mx, my, rz, clip);
+    const w = workPoint(mx, my, rz, clip);
+    farPlace(gFarPistonN, /brace|wrench/.test(clip) ? 'prop.bg.wip.piston_rod' : 'prop.bg.wip.rod_parts', w.X, w.Y, rz, BENCH_TOP, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
+  };
+  VISE_X.forEach((dx, k) => atBench(X + dx + 0.95, Y + BENCH_HALF_W + STAND, FACE_S, clipFor(90 + i * 10 + k, 1)));
+  VISE_X.forEach((dx, k) => atBench(X + dx - 0.95, Y - BENCH_HALF_W - STAND, FACE_N, clipFor(90 + i * 10 + k, 2)));
+});
+
 // 7b. Motor benches and parts racks south of the piston row (R110 far right; motor assembly on the plan).
 const gFarMotor = farGroup({ id: 'far_motor_bench', photo: ['R110', 'R113', 'R114'], confidence: 'low', state: 'AB', farHall: true, what: 'a second row of motor benches with cylinder blocks (Y 91.5) and a line of parts racks between the rows, one man at each bench', why: 'R110 far right (south of the subject bench, bearings -26 to -16 deg, about 40-80 ft): rows of short horizontal highlights, parts in racks or machines (far_hall_evidence.md); the plan puts Motor Assembly at X 484-627, Y 62-133 (S106 p.20). Bench form from R113/R114 (as section 1, motor_bench); bench row Y 91.5 mid-bay between girder rows 81.5 and 101.5, rack line Y 105.7 (estimates).' });
 [mid(530), mid(550), mid(570), mid(590), mid(610)].forEach((X, i) => {
@@ -471,7 +485,10 @@ for (let Y = 110; Y <= 176; Y += 9) {
 // R111 a long horizontal at 8-10 ft), drop cords over the far benches and stands (R001 thin verticals).
 const gOver = farGroup({ id: 'far_overhead', photo: ['R004', 'R111', 'R001'], confidence: 'low', state: 'AB', farHall: true, what: 'hung pipe runs continued east along girder row Y 141.5 to the John R wall; drop cords over the far benches and test stands', why: 'R004 (S001 p.110 lower): at least 6 to 8 parallel E-W round members at about 8-10 ft over the south half of the line, converging on its vanishing point; R111 (S001 p.107 upper): a long bright horizontal 8-10 ft high at 20-40 ft east of the bench; R001: 8 to 10 thin verticals (belts or lamp cords) per frame. Pipe run asset and height as dress.pipe01-06 (dimensions.pipeHung); cords as dress.cord01 (dimensions.dropCord). Thinned beyond 40 m like the floor.' });
 for (let X = 623; X < 741 - 1; X += 20) farPlace(gOver, 'env.shop.pipe_hung.20ft', X, 141.5, 0, 0, { check: false });
-for (const p of farPl.filter((q) => q.asset === 'prop.bg.bench_flat' || q.asset === 'prop.bg.bench_motor' || q.asset === 'mach.bg.motor_test_block')) farPlace(gOver, 'env.shop.drop_cord', p.at.X - 3, p.at.Y + 0.5, 0, 0, { check: false });
+for (const p of farPl.filter((q) => q.asset === 'prop.bg.bench_flat' || q.asset === 'prop.bg.bench_motor' || q.asset === 'mach.bg.motor_test_block')) {
+  const c = farPlace(gOver, 'env.shop.drop_cord', p.at.X - 3, p.at.Y + 0.5, 0, 0, { check: false });
+  if (c) c.state = p.state;   // a cord over a one-state bench stands in that state only (pass 10)
+}
 
 // ---- camera counts (frustum test of the object centre; no occlusion) -------------------
 function inFrame(cam: any, p: P, h: number) {

@@ -102,7 +102,7 @@ export function expandDressing(plant: PlantLayout, dress: DressingRules): Dressi
   const north = lengthToFeet(dp.rowsNorthOf);
   const clear = lengthToFeet(dp.clearance);
   const big = [...(env.assets[SHAFT_ASSETS.pulley24] ?? []), ...(env.assets[SHAFT_ASSETS.pulley36] ?? [])];
-  const tarps = env.assets[ENV_ASSETS.tarp] ?? [];
+  const tarps = [...(env.assets[ENV_ASSETS.tarp] ?? []), ...(env.assets[ENV_ASSETS.tarpDeep] ?? [])];
   const shafts = (env.assets[SHAFT_ASSETS.shaft] ?? []).filter((s) => s.Y > north);
   shafts.forEach((s, k) => {
     const L = 20 * s.sx;

@@ -98,6 +98,7 @@ LAMP_BOTTOM = ft(SHOP["lighting"]["bottomHeight"])   # 8 ft
 TARP_BOTTOM = ft(SHOP["tarpaulins"]["bottomHeight"])  # 5.75 ft (pass 6, R001/R003)
 TARP_TOP = ft(SHOP["tarpaulins"]["topHeight"])        # 8.5 ft (pass 6, R001/R003)
 TARP_W = ft(SHOP["tarpaulins"]["width"])             # 20 ft
+TARP_BOTTOM_DEEP = ft(SHOP["tarpaulins"]["extents"]["A"]["bottomHeight"])  # 4.8 ft (pass 10, R001)
 MARK = SHOP["markings"]["band"]
 MARK_Z0 = ft(MARK["bottom"])                         # 6 ft
 MARK_H = ft(MARK["height"])                          # 1.5 ft
@@ -1107,6 +1108,15 @@ def tarpaulin(lod):
     return hung_sheet(MB(), lod, TARP_W, TARP_BOTTOM, TARP_TOP, TARP_OFF, "mat.env.canvas", 1.0, inset=0.3)
 
 
+def tarpaulin_deep(lod):
+    """env.shop.tarpaulin_deep: env.shop.tarpaulin with its lower edge at TARP_BOTTOM_DEEP 4.8 ft
+    (plant.json tarpaulins.extents.A.bottomHeight; environment pass 10: R001's sheet projected into
+    the sheet plane Y 163.25 has its lower edge at 4.74-4.91 ft). Same width, top, batten, straps,
+    material and fold seed; a separate asset because instance scale is limited to +-10 %
+    (world_scene.md §12)."""
+    return hung_sheet(MB(), lod, TARP_W, TARP_BOTTOM_DEEP, TARP_TOP, TARP_OFF, "mat.env.canvas", 1.0, inset=0.3)
+
+
 def hanging_dark(lod):
     """env.shop.hanging_dark (pass 6, finding F1; dressing_se.json hangingDark): dark canvas
     sheet HD_W ft along local X hung 1.75 ft towards local -Y (south of the girder line) from
@@ -1666,6 +1676,7 @@ ASSETS = {
     "env.shop.girder.20ft": girder,
     "env.shop.lamp_pendant": lamp_pendant,
     "env.shop.tarpaulin": tarpaulin,
+    "env.shop.tarpaulin_deep": tarpaulin_deep,
     "env.craneway.bay": craneway_bay,
     "env.wall.bay_2storey": lambda lod: wall_bay(lod, **WALL2),
     "env.wall.bay_4storey": lambda lod: wall_bay(lod, **WALL4),

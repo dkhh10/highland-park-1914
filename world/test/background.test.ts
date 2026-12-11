@@ -75,7 +75,7 @@ describe('background layer (D014)', () => {
     // The exemption is a closed list: adding a farHall group needs a change here, so no group can
     // leave the 85-ft rule by setting the flag alone. Far-hall groups hold men only; their static
     // pieces are dressing placements (dressing_se.json far.*), not background placements.
-    const FAR_GROUPS = ['far_piston_bench', 'far_motor_bench', 'far_block_test', 'far_machines', 'far_craneway_stock', 'far_west_stock', 'far_overhead'];
+    const FAR_GROUPS = ['far_piston_bench', 'far_piston_bench_north', 'far_motor_bench', 'far_block_test', 'far_machines', 'far_craneway_stock', 'far_west_stock', 'far_overhead'];
     const flagged = layer.groups.filter((g: any) => g.farHall === true).map((g: any) => g.id).sort();
     expect(flagged).toEqual([...FAR_GROUPS].sort());
     for (const p of layer.placements) expect(FAR_GROUPS.includes(p.group), p.id).toBe(false);
