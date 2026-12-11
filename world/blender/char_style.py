@@ -20,7 +20,14 @@ SKIN = [  # estimate: range for a largely European-born workforce; darkest tones
     # shirts; orthochromatic plates darken skin). Now 0.33 at most, shirts 0.50 to 0.54.
     # 2026-12-10 crowd pass 7: the same print greys (0.30-0.33 under the orthochromatic weights) with
     # less chroma: the renders read salmon and orange beside the photographs' weathered faces
-    ("#d2a58c", 3), ("#c99a80", 4), ("#bb8c72", 4), ("#a57a60", 3), ("#86603f", 1.2), ("#5e4130", 0.6)]
+    # 2026-12-11 light pass 9 (D038 item 3, D039 item 5): blue lowered. Skin reflects little blue and
+    # much red; the old tones had blue/red 0.41 (lightest) and printed as light as a mid shirt
+    # under any blue-weighted plate response. Now blue/red about 0.37 (lightest) falling to 0.2-0.28
+    # for darker tones, photopic luminance kept near the old values (0.34 to 0.06 linear).
+    # ESTIMATE: the shape (low blue, high red) is general knowledge of skin colour; no source in
+    # docs/sources.md gives the numbers (S162 is a citation only, contents unverified).
+    # Before: ("#d2a58c", 3), ("#c99a80", 4), ("#bb8c72", 4), ("#a57a60", 3), ("#86603f", 1.2), ("#5e4130", 0.6)
+    ("#c4947c", 3), ("#bb8b70", 4), ("#ad7f64", 4), ("#9a6f55", 3), ("#7e5838", 1.2), ("#5a3e2c", 0.6)]
 HAIR = [("#1b1512", 4), ("#2d211a", 4), ("#46321f", 3), ("#6a4e34", 1.5), ("#8b857c", 1.2)]
 # Albedo: no cloth above about 0.5 linear luminance (the runtime clamps at the library whitewash,
 # about 0.57; QA round 05: "white shirts blow out to pure white"); worn and washed cotton of a
@@ -41,11 +48,18 @@ HAIR = [("#1b1512", 4), ("#2d211a", 4), ("#46321f", 3), ("#6a4e34", 1.5), ("#8b8
 # (palette key stays "shirtLight": world/src/workerVariant.ts reads it by that name)
 SHIRT_LIGHT = [("#3a4250", 1.2), ("#4a4a48", 1.2), ("#5b4636", 1.1),              # dark  35 %
                ("#7d8a9c", 1.6), ("#7a7a76", 1.3), ("#8f7f62", 1.1),              # mid   40 %
-               ("#aeb1b3", 1.0), ("#a3a8ae", 1.0), ("#b2ada0", 0.5)]              # light 25 %
+               ("#c2c5c8", 1.0), ("#bcc1c7", 1.0), ("#c4bfb2", 0.5)]              # light 25 %
+# light pass 9 (D038 item 3): the light quarter raised from about 0.44 to 0.52-0.56 linear
+# (washed white cotton, a little blued; cream). The 0.5 cap above was set before the 1914 mode had a
+# print stage; the print stage now holds white at the reproduction's paper white, which is where the
+# R001 plate prints a light sleeve (0.90). Still below the runtime clamp (crowd.ts ALBEDO_MAX, the
+# whitewash, 0.57). Before: ("#aeb1b3", 1.0), ("#a3a8ae", 1.0), ("#b2ada0", 0.5). Estimate.
 # pinstripe on a light ground, blue-grey: 0.36 to 0.41 under the orthochromatic weights (was
 # #6f757c at 0.17, the grey of skin: a man in it read as bare-chested in the 2026-12-10 runtime
 # render R003 B)
-SHIRT_STRIPE = [("#9aa4b2", 2), ("#8e99a8", 1)]
+# light pass 9: light ground raised with the light shirts (0.38-0.44 linear; was #9aa4b2, #8e99a8 at
+# 0.33-0.37). Estimate.
+SHIRT_STRIPE = [("#a8b2c0", 2), ("#9ca7b6", 1)]
 TROUSERS = [("#2e2c29", 4), ("#3b3631", 3), ("#2a2e35", 2), ("#45403a", 1)]
 DENIM = [("#2b3441", 3), ("#38404c", 2), ("#252a30", 1)]
 # jackets and waistcoats print dark in every plate; browns print darker than they are, so mid
