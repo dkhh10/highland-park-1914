@@ -81,6 +81,12 @@ BRACE_SIDE = {"prop.tool.brace": 6.0, "prop.tool.geared_driver": -18.0}
 # work stance (m, + = his left), so the tool axis and the left hand on the knob are off to his left
 # instead of in front of his face (estimate; set with diag_brace and the hand-to-target check)
 BRACE_STEP = {"prop.tool.brace": -0.10, "prop.tool.geared_driver": 0.0}
+# with the step, the trunk twist (deg) is eased by this much so the right shoulder comes forward to
+# the crank (estimate). Measured (hand-to-target, worst crank): step -0.10 twist 0: 5.7 cm; -0.07/0:
+# 3.9 cm; -0.10/10: 2.9 cm; -0.13/16: 3.1 cm; -0.10/20: 0.0 cm (kept). Hand in front of the face
+# (diag_brace, brace bolt/screw h35) b1 99/54 -> 25/33 %, b2 77/55 -> 4/25, b3 0/0 -> 0/0,
+# b4 91/55 -> 30/40, b5 44/4 -> 8/25 (with -0.10 and no twist change: b1 0/10 but the crank missed)
+BRACE_TWIST = 20.0
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
 # top of the parts in the troughs and on the boards above the prop origin (lod0 'fill' child and
@@ -813,7 +819,8 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             look = F + V(0, -0.35, 0.05) if hk == "h35" else F
             side = BRACE_SIDE[tool] if hk == "h35" else 0.0
             return dict(hands=hands, feet=stance, look=tup(look), prop=M, contacts=contacts, side=side,
-                        pelvis=(0.006 * math.sin(math.radians(phi)), 0, 0), twist=2.0 * math.cos(math.radians(phi)) - 10.0,  # left shoulder turned in over the tool head
+                        # the pelvis goes with the feet (the solver places it from 'pelvis', not the feet)
+                        pelvis=(dx + 0.006 * math.sin(math.radians(phi)), 0, 0), twist=2.0 * math.cos(math.radians(phi)) - 10.0 + BRACE_TWIST * (dx != 0),  # left shoulder turned in over the tool head
                         shift=0.01 * math.sin(2 * math.pi * t / (2 * Tf)))
         return fn, 2 * Tf
 
