@@ -28,6 +28,36 @@ export const RACK_ASSET = "prop.rack.magneto_finished";
 /** Fill below which the mound-only level is drawn (asset note: strewn parts flatten badly below about 0.3). */
 export const FILL_MOUND_ONLY = 0.3;
 
+/**
+ * Display height of a trough heap for a sim fill (machinery pass 6, QA round 07 N9 item 7: "troughs
+ * print black or empty"). The hook is unchanged: the heap follows the sim's level, empties at 0 and
+ * is full at capacity. Only the drawn height changes: the heap's surface moves within the upper
+ * part of the trough, from TROUGH_VISIBLE_FLOOR of the authored (full) height just above empty to
+ * the full height at capacity, instead of from the trough floor.
+ *
+ * Why (estimate, the reasoning is the source): the matched cameras look down into the troughs at
+ * about 15 to 25 degrees over the near rim (R001, R108: lens 4.1 to 4.3 ft, troughs 2 to 3 ft
+ * ahead), so a surface is seen only within W tan(depression) of the rim, about 3 to 4 in of the
+ * 9.1 in deep, 11.0 in wide 1913 trough (prop.bin.trough, build_magneto.py A_TROUGH): below about
+ * 0.56 of the depth the heap is hidden by the near wall and the trough prints as an empty black
+ * box; 0.6 keeps the lowest drawn surface just inside the seen band. Under the sim's
+ * replenishment rule (magneto.both.stock.replenish.reorder_point_sets: refill at one lot of three)
+ * the level runs between about 1/3 and full, i.e. mostly in that hidden band when drawn from the
+ * floor. The plates (R001, R108) show the troughs heaped to near the rim. Conflict, recorded, not
+ * resolved here: the sim's compartment capacity (150 sets, an estimate) is a parts count whose
+ * loose volume (4 per set at a station: about 600 bolts and 600 washers, roughly 320 cubic in)
+ * fills about a quarter of a 13.6 x 11 x 9.1 in compartment, while the plates show them nearly
+ * full; the display therefore shows the
+ * level as a share of the trough, not as a volume.
+ */
+export const TROUGH_VISIBLE_FLOOR = 0.6;
+
+/** Drawn heap height (share of the authored full heap) for a sim fill 0..1; 0 stays 0 (hidden). */
+export function troughDisplayFill(fill: number): number {
+  if (!(fill > 0)) return 0;
+  return TROUGH_VISIBLE_FLOOR + (1 - TROUGH_VISIBLE_FLOOR) * Math.min(1, fill);
+}
+
 const tmp = new THREE.Matrix4();
 const tmpS = new THREE.Matrix4();
 const camPos = new THREE.Vector3();
@@ -84,8 +114,12 @@ export class StockParts {
     for (const l of this.levels) l.n = 0;
   }
 
-  /** One placement: `fill` 0..1 (scale) or shown when > 0 (toggle); level from the camera distance. */
-  push(instance: THREE.Matrix4, fill: number, camera: THREE.Camera, bands: LodBands): void {
+  /**
+   * One placement: `fill` 0..1 (scale) or shown when > 0 (toggle); level from the camera distance.
+   * `drawn` (scale mode): the height the fill child is scaled to, default `fill` (troughs pass
+   * troughDisplayFill(fill)); the mound-only rule still reads the sim's `fill`.
+   */
+  push(instance: THREE.Matrix4, fill: number, camera: THREE.Camera, bands: LodBands, drawn = fill): void {
     if (!(fill > 0)) return;
     camPos.setFromMatrixPosition(camera.matrixWorld);
     const d = p3.setFromMatrixPosition(instance).distanceTo(camPos);
@@ -95,7 +129,7 @@ export class StockParts {
     const L = this.levels[lvl];
     if (L.n >= this.cap || !L.pieces.length) return;
     const i = L.n++;
-    const f = Math.min(1, fill);
+    const f = Math.min(1, drawn);
     for (let k = 0; k < L.pieces.length; k++) {
       const p = L.pieces[k];
       if (this.mode === "scale" && p.pivot && p.inPivot) {

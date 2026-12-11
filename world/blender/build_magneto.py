@@ -1079,8 +1079,9 @@ def _bolt_lp(mb, lod, m, mat):
 
 
 def _washer_lp(mb, lod, m, mat):
-    """7/8 in washer: one flat hexagonal ring (both faces share it; 12 triangles)."""
-    n = 6
+    """7/8 in washer: one flat ring (both faces share it). Pass 6: 10 sides at lod 0 (20 triangles; the
+    hexagonal ring of pass three read as chips, R001 shows round rings), 6 at lod 1."""
+    n = 10 if lod == 0 else 6
     verts = []
     for i in range(n):
         a = 2 * math.pi * i / n
@@ -1105,16 +1106,36 @@ def _spool_lp(mb, lod, m, mat):
 
 BULK = "mat.parts_bulk"
 BRASS = "mat.brass"
+# Machinery pass 6 (QA round 07: "troughs print black or empty"; the plates R001 and R108 show the
+# heaps as the brightest foreground feature, a close jumble of bright oily steel with dark gaps):
+# the loose steel pieces take a bright machined-steel alias (mat.parts_heap_steel, library.json:
+# bolts, washers and clamps are machined or bright-drawn steel, magneto_stocks.json names them magnet_bolt,
+# magnet_bolt_washer, magnet_clamp), the mound under them keeps the dark bulk slot and reads as the
+# shadowed gaps. Three slots per heap (bulk mound, steel, brass): one more draw call per level.
+PIECE = "mat.parts_heap_steel"
 # Compartment kinds: mound material and the loose pieces strewn on top (piece, share, material,
-# lying). Pass three: two slots per heap at most (the dark bulk slot and brass), pieces at their
-# real size and mostly lying flat as poured parts do (R001 crop: washers lie flat and overlapped,
-# bolts lie on their sides, nothing stands upright).
+# lying). Pieces at their real size and mostly lying flat as poured parts do (R001 crop: washers lie
+# flat and overlapped, bolts lie on their sides, nothing stands upright). Compartments follow the
+# sim's stock list (sim/params/magneto_stocks.json, names only): magnet_bolt ("bolts") and
+# magnet_bolt_washer ("washers") each in its own compartment, as the stock list keeps them and the R001
+# near trough shows them (washers in one compartment, bolts in the next; pass three mixed them),
+# magnet_support (spools) + magnet_clamp ("clamps"), clamp_screw (brass, "screws"); the short 1914
+# trough keeps its mixed bolts-and-washers compartment ("bolts_washers") beside the screws.
 CONTENTS = {
-    "bolts": (BULK, [(_bolt_lp, 0.45, BULK, True), (_washer_lp, 0.55, BULK, False)]),
-    "washers": (BULK, [(_washer_lp, 1.0, BULK, False)]),
-    "clamps": (BULK, [(_clamp_lp, 0.6, BULK, False), (_spool_lp, 0.4, BRASS, True)]),
+    "bolts": (BULK, [(_bolt_lp, 1.0, PIECE, True)]),
+    "washers": (BULK, [(_washer_lp, 1.0, PIECE, False)]),
+    "bolts_washers": (BULK, [(_bolt_lp, 0.45, PIECE, True), (_washer_lp, 0.55, PIECE, False)]),
+    "clamps": (BULK, [(_clamp_lp, 0.6, PIECE, False), (_spool_lp, 0.4, BRASS, True)]),
     "screws": (BULK, [(_screw_lp, 1.0, BRASS, True)]),
 }
+# Pieces per square inch of heap at lod 0 and lod 1, and the depth of the layer they are dropped
+# through (below the mound surface), estimates: R001 (NARA 1633486, lower half, the near troughs)
+# shows the pieces touching and overlapping with no mound seen between them; a 7/8 in washer covers
+# about 0.6 sq in, so about 1.2 pieces per sq in, sunk 0 to 0.2 in into the mound, covers it
+# about two-thirds over (pass three had 0.45: the mound showed as a pale sheet with scattered dark
+# pieces, renders/dev/mach-pass6/). lod 1 (18-45 m on the high tier) keeps one piece in five.
+HEAP_DENSITY = (1.2, 0.24)
+HEAP_LAYER_IN = 0.2
 
 
 def heap(mb, lod, x0, x1, w, peak, kind, seed, base=0.0):
@@ -1140,7 +1161,7 @@ def heap(mb, lod, x0, x1, w, peak, kind, seed, base=0.0):
     mb.add(verts, faces, mound_mat)
     if lod == 2:
         return
-    count = int(L * w * (0.45 if lod == 0 else 0.05))
+    count = int(L * w * HEAP_DENSITY[lod])
     for _ in range(count):
         u, v = rng.uniform(0.08, 0.92), rng.uniform(0.1, 0.9)
         r = rng.random()
@@ -1151,7 +1172,7 @@ def heap(mb, lod, x0, x1, w, peak, kind, seed, base=0.0):
             if r <= acc:
                 fn, mat, lying = f, mt, ly
                 break
-        z = base + hz(u, v) - 0.05
+        z = base + hz(u, v) - rng.uniform(0.0, HEAP_LAYER_IN)
         tilt = rng.uniform(-20, 20)
         m = tr(x0 + L * u, -w / 2 + w * v, z) @ rotz(rng.uniform(0, 360))
         if lying:  # on its side, the axis roughly horizontal
@@ -1204,13 +1225,14 @@ def _trough_asset(L, W, D, kinds, seed, uv2):
 
 TROUGH_LOD_NOTE = ("The '/fill' child dominates: lod0 is a lumpy mound (0.75 in cells) under a dense layer of "
                    "loose bolts, washers, clamps, spools and screws at real size, mostly lying flat (seeded); "
-                   "lod1 a 2 in mound with a few pieces; lod2 the mound only. Two material slots in the fill "
-                   "(mat.parts_bulk, mat.brass) and one in the trough body.")
+                   "about 1.2 pieces per sq in (machinery pass 6); lod1 a 2 in mound with one piece in five; lod2 the "
+                   "mound only. Three material slots in the fill (mat.parts_bulk mound, mat.parts_heap_steel pieces, "
+                   "mat.brass) and one in the trough body.")
 
 asset("prop.bin.trough", "A", ["R001", "R108"], [
     DS("layout", "sheet-metal troughs on the side away from the men, 2-3 compartments per bay", "-", "S107",
        "magneto.A.parts.bin_layout (NARA 1633486, lower half); D015 position", "medium"),
-    DE("trough", "%.1f x %.1f x %.1f in deep, three compartments (bolts and washers; clamps and spools; brass screws)"
+    DE("trough", "%.1f x %.1f x %.1f in deep, three compartments (magnet bolts; washers; clamps and spools; pass 6, was bolts and washers; clamps and spools; brass screws)"
        % (A_TROUGH["L"], A_TROUGH["W"], A_TROUGH["D"]),
        "in", "R001 near troughs read against the flywheel and rescaled to the S311 OD (D023); one per pipe-leg bay "
              "(D015) with a 3 in "
@@ -1219,7 +1241,7 @@ asset("prop.bin.trough", "A", ["R001", "R108"], [
       "Three-compartment sheet-steel parts trough of the 1913 line, carried on the bay's U-straps "
       "(socket 'bin' of mach.magneto.slide_a.bay; origin = trough top centre). Child '/fill' holds the "
       "heaped parts (see extras.fill).", lod_note=TROUGH_LOD_NOTE)(
-    _trough_asset(A_TROUGH["L"], A_TROUGH["W"], A_TROUGH["D"], ["bolts", "clamps", "screws"], 1913, 64))
+    _trough_asset(A_TROUGH["L"], A_TROUGH["W"], A_TROUGH["D"], ["bolts", "washers", "clamps"], 1913, 64))
 
 asset("prop.bin.trough.short", "B", ["R001"], [
     DE("trough", "18 x 8.5 x 6 in, two compartments (bolts and washers; brass screws)", "in",
@@ -1229,7 +1251,7 @@ asset("prop.bin.trough.short", "B", ["R001"], [
       "Two-compartment trough for the 1914 line's worker-side ledge (socket 'ledge' height of the "
       "line_b bays; origin = trough top centre). Child '/fill' as prop.bin.trough.",
       lod_note=TROUGH_LOD_NOTE)(
-    _trough_asset(B_TROUGH["L"], B_TROUGH["W"], B_TROUGH["D"], ["bolts", "screws"], 1914, 32))
+    _trough_asset(B_TROUGH["L"], B_TROUGH["W"], B_TROUGH["D"], ["bolts_washers", "screws"], 1914, 32))
 
 
 @asset("prop.board.magnets16", "AB", ["R001"], [

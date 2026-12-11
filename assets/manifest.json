@@ -8991,14 +8991,15 @@
         ]
       },
       "triangles": [
-        5646,
-        586,
+        12704,
+        1814,
         138
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.parts_bulk",
+        "mat.parts_heap_steel",
         "mat.sheet_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -9023,7 +9024,7 @@
         },
         {
           "name": "trough",
-          "value": "40.9 x 11.0 x 9.1 in deep, three compartments (bolts and washers; clamps and spools; brass screws)",
+          "value": "40.9 x 11.0 x 9.1 in deep, three compartments (magnet bolts; washers; clamps and spools; pass 6, was bolts and washers; clamps and spools; brass screws)",
           "unit": "in",
           "source": "estimate",
           "reason": "R001 near troughs read against the flywheel and rescaled to the S311 OD (D023); one per pipe-leg bay (D015) with a 3 in gap at the legs; contents read in R001 (washers lying flat, bolts on their sides)"
@@ -9031,11 +9032,11 @@
       ],
       "dimensionsEstimated": "1 of 2",
       "notes": "Three-compartment sheet-steel parts trough of the 1913 line, carried on the bay's U-straps (socket 'bin' of mach.magneto.slide_a.bay; origin = trough top centre). Child '/fill' holds the heaped parts (see extras.fill).",
-      "lodNote": "The '/fill' child dominates: lod0 is a lumpy mound (0.75 in cells) under a dense layer of loose bolts, washers, clamps, spools and screws at real size, mostly lying flat (seeded); lod1 a 2 in mound with a few pieces; lod2 the mound only. Two material slots in the fill (mat.parts_bulk, mat.brass) and one in the trough body.",
+      "lodNote": "The '/fill' child dominates: lod0 is a lumpy mound (0.75 in cells) under a dense layer of loose bolts, washers, clamps, spools and screws at real size, mostly lying flat (seeded); about 1.2 pieces per sq in (machinery pass 6); lod1 a 2 in mound with one piece in five; lod2 the mound only. Three material slots in the fill (mat.parts_bulk mound, mat.parts_heap_steel pieces, mat.brass) and one in the trough body.",
       "childParts": {
         "fill": [
-          5522,
-          478,
+          12580,
+          1706,
           54
         ]
       },
@@ -9050,9 +9051,9 @@
         "sharedTexelFaces": 22,
         "pass": true
       },
-      "bytes": 143276,
+      "bytes": 318932,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 350468
+      "bytesRaw": 804784
     },
     {
       "id": "prop.bin.trough.short",
@@ -9071,14 +9072,15 @@
         ]
       },
       "triangles": [
-        1997,
-        248,
+        4662,
+        584,
         88
       ],
       "textures": [],
       "materials": [
         "mat.brass",
         "mat.parts_bulk",
+        "mat.parts_heap_steel",
         "mat.sheet_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -9100,11 +9102,11 @@
       ],
       "dimensionsEstimated": "1 of 1",
       "notes": "Two-compartment trough for the 1914 line's worker-side ledge (socket 'ledge' height of the line_b bays; origin = trough top centre). Child '/fill' as prop.bin.trough.",
-      "lodNote": "The '/fill' child dominates: lod0 is a lumpy mound (0.75 in cells) under a dense layer of loose bolts, washers, clamps, spools and screws at real size, mostly lying flat (seeded); lod1 a 2 in mound with a few pieces; lod2 the mound only. Two material slots in the fill (mat.parts_bulk, mat.brass) and one in the trough body.",
+      "lodNote": "The '/fill' child dominates: lod0 is a lumpy mound (0.75 in cells) under a dense layer of loose bolts, washers, clamps, spools and screws at real size, mostly lying flat (seeded); about 1.2 pieces per sq in (machinery pass 6); lod1 a 2 in mound with one piece in five; lod2 the mound only. Three material slots in the fill (mat.parts_bulk mound, mat.parts_heap_steel pieces, mat.brass) and one in the trough body.",
       "childParts": {
         "fill": [
-          1885,
-          152,
+          4550,
+          488,
           16
         ]
       },
@@ -9119,9 +9121,9 @@
         "sharedTexelFaces": 40,
         "pass": true
       },
-      "bytes": 66168,
+      "bytes": 137584,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 141788
+      "bytesRaw": 323592
     },
     {
       "id": "prop.board.magnets16",
