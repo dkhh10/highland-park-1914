@@ -60,14 +60,18 @@ export const KPI_DEFS: KpiDef[] = [
   },
   {
     key: "bottleneck", label: "Bottleneck", unit: "", digits: 0,
-    definition: "Bottleneck rule of the sim (sim_api §5, v0.3): the station with the highest utilisation among stations that are not starved more than they work; ties go upstream; if none qualifies and the line has a paced chain, the chain sets the rate (shown as 'chain: <id>').",
+    definition: "Bottleneck rule of the sim (sim_api §5, rule v0.2). Capacity of a station = units it would finish in the window if it never waited = window x men working in parallel / mean work time per unit. Primary: the station with the highest utilisation among stations that are not starved more than they work (ties go upstream). Binding set: the primary and every such station whose capacity is within two standard errors of the smallest (standard error of a mean work time over n units at most spread / sqrt(6 n)); when it holds several stations they are co-bottlenecks, shown together, and relieving one of them alone cannot lift output beyond the others. 'up to N/shift' = capacity of the tightest resource outside the set (another station or the chain's slot rate): relieving the whole set cannot lift output beyond it. If no station qualifies and the line has a paced chain, the chain sets the rate (shown as 'chain: <id>').",
     value: (r) => bottleneckLabel(r.bottleneck),
   },
 ];
 
-/** Display text of the sim's bottleneck (sim_api v0.3 shape {kind, stationId, transportId, rule}). */
+/** Display text of the sim's bottleneck (sim_api shape {kind, stationId, transportId, rule, stations, nextCapacityPerShift}, rule v0.2). */
 export function bottleneckLabel(b: KpiReport["bottleneck"] | null | undefined): string {
   if (!b) return "n/a";
+  if (b.kind === "station" && b.stationId && (b.stations?.length ?? 0) > 1) {
+    const next = b.nextCapacityPerShift;
+    return `${b.stations.join(" + ")} (co-bottlenecks${next !== null && Number.isFinite(next) ? `; all relieved: up to ${Math.round(next)}/shift` : ""})`;
+  }
   if (b.kind === "station" && b.stationId) return b.stationId;
   if (b.kind === "transport" && b.transportId) return `chain: ${b.transportId}`;
   return "none";

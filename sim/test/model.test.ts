@@ -166,6 +166,30 @@ describe("bottleneck detector", () => {
     expect(shiftKpis(t).bottleneck.stationId).toBe("syn.slide.st2");
   });
 
+  it("rule v0.2: two tied stations on a stopping chain form the binding set; one relief alone barely helps, both together do", () => {
+    const tie = (factors: [string, number][]) => {
+      const s = fixtureSim("synthetic_chain_stop");
+      for (const [op, f] of factors) s.apply({ type: "setOpTimeFactor", opId: op, factor: f });
+      return shiftKpis(s);
+    };
+    // op2 30 s x 2.2 = 66 s, op3 25 s x 2.64 = 66 s, slot 48 s: both hold the chain at the same rate
+    const both = tie([["synthetic.op2", 2.2], ["synthetic.op3", 2.64]]);
+    expect(both.bottleneck.kind).toBe("station");
+    expect(both.bottleneck.stations).toEqual(["syn.chain.st2", "syn.chain.st3"]);
+    expect(both.bottleneck.stations).toContain(both.bottleneck.stationId);
+    expect(both.bottleneck.rule.startsWith("v0.2:")).toBe(true);
+    // the next resource: station 1 (20 s) is far above; the chain's slot rate (480 min / 48 s = 600) is tighter
+    expect(both.bottleneck.nextCapacityPerShift).toBeCloseTo(600, 6);
+    const oneRelieved = tie([["synthetic.op2", 1], ["synthetic.op3", 2.64]]).throughput.units;
+    const twoRelieved = tie([["synthetic.op2", 1], ["synthetic.op3", 1]]).throughput.units;
+    expect(oneRelieved - both.throughput.units).toBeLessThan(0.1 * both.throughput.units);
+    expect(twoRelieved - both.throughput.units).toBeGreaterThan(0.25 * both.throughput.units);
+    // a single slow station is a set of one, and the set's members never include a starved station
+    const one = tie([["synthetic.op2", 2.2]]);
+    expect(one.bottleneck.stations).toEqual(["syn.chain.st2"]);
+    expect(one.bottleneck.nextCapacityPerShift).toBeGreaterThan(one.throughput.units);
+  });
+
   it("names the chain when every station is starved more than it works", () => {
     const s = fixtureSim("synthetic_chain_stop");
     for (const op of ["synthetic.op1", "synthetic.op2", "synthetic.op3"]) s.apply({ type: "setOpTimeFactor", opId: op, factor: 0.5 });

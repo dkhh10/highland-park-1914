@@ -137,8 +137,16 @@ function stationLive(ctx: InspectorContext, stationId: string): LiveStat[] {
     out.push({ key: "current", label: "current operation", value: sv.op ? `${sv.op.id} on unit ${sv.unit ?? "-"}, ${secs(sv.op.startT)} → ${secs(sv.op.endT)}` : "none" });
     if (sv.holdingChain) out.push({ key: "holding", label: "holding the chain", value: "yes" });
   }
-  if (ctx.report?.bottleneck.stationId === stationId) out.push({ key: "bottleneck", label: `bottleneck (${longWindowLabel(ctx.report)}, sim rule)`, value: "yes" });
-  if (ctx.window?.bottleneck.stationId === stationId) out.push({ key: "bottleneckWin", label: `bottleneck (last ${ctx.windowMin} min)`, value: "yes" });
+  // rule v0.2: a station in a binding set of several is a co-bottleneck; relieving it alone cannot lift output past the others
+  const bnText = (b: NonNullable<InspectorContext["report"]>["bottleneck"]): string | null => {
+    const set = b.stations ?? [];
+    if (b.stationId !== stationId && !set.includes(stationId)) return null;
+    return set.length > 1 ? `yes, with ${set.filter((x) => x !== stationId).join(", ")} (co-bottlenecks: relieve them together)` : "yes";
+  };
+  const bnR = ctx.report ? bnText(ctx.report.bottleneck) : null;
+  const bnW = ctx.window ? bnText(ctx.window.bottleneck) : null;
+  if (bnR) out.push({ key: "bottleneck", label: `bottleneck (${longWindowLabel(ctx.report)}, sim rule)`, value: bnR });
+  if (bnW) out.push({ key: "bottleneckWin", label: `bottleneck (last ${ctx.windowMin} min)`, value: bnW });
   return out;
 }
 

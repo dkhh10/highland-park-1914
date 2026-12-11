@@ -83,8 +83,16 @@ export interface KpiReport {
    * kind "station": stationId names the station (transportId null); kind "transport": every
    * station is starved more than it works on a line with a paced chain, which sets the rate
    * (transportId names it, stationId null); kind "none": no station qualifies and no chain.
+   * Rule v0.2 (additive): `stations` = the binding set, the primary stationId plus every
+   * qualifying station whose capacity in the window cannot be told from the smallest (empty
+   * unless kind "station"); `nextCapacityPerShift` = units per shift of the tightest resource
+   * outside the set (another station, or the paced chain's slot rate): relieving the whole set
+   * cannot lift output beyond it; null when nothing outside the set has a capacity.
    */
-  bottleneck: { kind: "station" | "transport" | "none"; stationId: string | null; transportId: string | null; rule: string };
+  bottleneck: {
+    kind: "station" | "transport" | "none"; stationId: string | null; transportId: string | null; rule: string;
+    stations: string[]; nextCapacityPerShift: number | null;
+  };
   conservation: {
     unitsCreated: number;
     unitsCompleted: number;

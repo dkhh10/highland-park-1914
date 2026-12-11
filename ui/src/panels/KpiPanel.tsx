@@ -148,13 +148,15 @@ export function KpiPanel() {
           const s = src?.stations.find((x) => x.id === st.id);
           const v = s ? (metric === "utilisation" ? s.utilisation : metric === "blocked" ? s.blockedShare : s.starvedShare) : undefined;
           const isB = src?.bottleneck.stationId === st.id;
+          // rule v0.2: the other members of a binding set (co-bottlenecks) get their own outline
+          const isCo = !isB && (src?.bottleneck.stations ?? []).includes(st.id);
           return (
             <button
-              class={`bar ${isB ? "bottleneck" : ""} ${st.active ? "" : "inactive"} ${sel?.kind === "station" && sel.id === st.id ? "selected" : ""}`}
+              class={`bar ${isB ? "bottleneck" : ""} ${isCo ? "cobottleneck" : ""} ${st.active ? "" : "inactive"} ${sel?.kind === "station" && sel.id === st.id ? "selected" : ""}`}
               data-testid={`kpi-station-${st.id}`}
               data-value={v === undefined ? "" : String(v)}
               data-active={String(st.active)}
-              title={`${st.id}: ${metric} ${v === undefined ? "n/a" : (v * 100).toFixed(1) + " %"}${isB ? " (bottleneck)" : ""}${st.active ? "" : " (removed with its segment; its worker-minutes still count)"}`}
+              title={`${st.id}: ${metric} ${v === undefined ? "n/a" : (v * 100).toFixed(1) + " %"}${isB ? " (bottleneck)" : isCo ? " (co-bottleneck)" : ""}${st.active ? "" : " (removed with its segment; its worker-minutes still count)"}`}
               onClick={() => st.active && ctx.actions.select("station", st.id)}
             >
               <span class="fill" style={{ height: `${Math.round((v ?? 0) * 100)}%`, background: heatCss(v) }} />
@@ -167,7 +169,7 @@ export function KpiPanel() {
         <span>0 %</span>
         <span class="ramp" />
         <span>100 %</span>
-        <span class="muted"> outlined: bottleneck ({bottleneckLabel(src?.bottleneck)})</span>
+        <span class="muted"> outlined: bottleneck, dashed: co-bottleneck ({bottleneckLabel(src?.bottleneck)})</span>
       </div>
     </section>
   );

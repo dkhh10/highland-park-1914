@@ -385,7 +385,9 @@ interface KpiReport {
              unitsDone: number;                        // v0.4: units whose work here ended in [from, to)
              cycleMeanS: number | null;                // v0.4: mean work time per unit here (s)
              cycleLastS: number | null}[];             // v0.4: that of the last unit done in the window; repair station included
-  bottleneck: {kind: "station" | "transport" | "none"; stationId: string | null; transportId: string | null; rule: string};
+  bottleneck: {kind: "station" | "transport" | "none"; stationId: string | null; transportId: string | null; rule: string;
+               stations: string[];                     // rule v0.2: binding set (primary included); [] unless kind "station"
+               nextCapacityPerShift: number | null};   // rule v0.2: tightest resource outside the set, units per shift
   conservation: {unitsCreated: number; unitsCompleted: number; unitsInProcess: number;   // at now
                  parts: {part: string; buffer: string; arrived: number; consumed: number; inBuffers: number}[];
                  workers: {created: number; assigned: number; reserve: number}};
@@ -407,6 +409,29 @@ upstream station (`kind: "station"`, `stationId`). If no station qualifies, `kin
 "transport"` with `transportId` = the first paced chain's id ("the chain sets the rate"),
 or `kind: "none"`; `stationId` is then null. The rule is part of the sim, the scorer only
 tests it.
+
+Bottleneck rule v0.2 (2026-12-11, additive; the primary `stationId` is chosen exactly as in
+v0.1, so the checklist's bottleneck test reads the same detector). Reason: on the State B
+magneto line three stations (s09, s10, s11) have work times within 0.3 % of each other; v0.1
+named whichever had the highest utilisation in the window (s09, s10 or s11 by seed), and
+relieving that one alone adds 0.4 to 0.6 % because the other two bind at almost the same
+rate (QA round 07 N3). Definitions:
+- *Capacity* of an active work station in the window = units it would complete if it never
+  waited (starved, blocked, parts, allowance) = window × men working in parallel (bench
+  stations: average crew; team stations: 1, their cycle already divides by the men sharing a
+  unit) ÷ `cycleMeanS`. Its relative standard error is taken as at most
+  spread ÷ √(6 n) (n = `unitsDone`; a symmetric triangular draw of half-width `spread` has
+  CV spread ÷ √6; a cycle of several drawn operations varies less).
+- *Binding set* `stations`: the primary plus every station that qualifies for the primary
+  (not starved more than it works) whose capacity κ is within two standard errors of the
+  smallest qualifying capacity κ_min: κ − κ_min ≤ 2 √((r κ)² + (r_min κ_min)²). In line
+  (station) order. With `spread` 0 only exact ties join. A set of several stations are
+  co-bottlenecks: relieving one alone cannot lift output beyond the others.
+- `nextCapacityPerShift`: the smallest capacity, per shift of the state's length, of every
+  active work station outside the set and of each paced chain's slot rate (shift × current
+  speed ÷ pitch): relieving the whole set cannot lift output beyond it. For `kind:
+  "transport"` it is the tightest station. null when nothing outside the set has a capacity.
+- The `rule` string begins with "v0.2:".
 
 ## 6. Views for the 3D world and the UI (new in v0.2)
 
