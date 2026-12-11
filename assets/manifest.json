@@ -974,9 +974,9 @@
         ]
       },
       "triangles": [
-        1751398,
-        838182,
-        219338
+        1751234,
+        838082,
+        219336
       ],
       "textures": [],
       "state": "AB",
@@ -1000,7 +1000,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
       "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = \"A\"; prop.box.tote of the dressing is the machinery builder's asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 1315024
+      "bytes": 1289980
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -1625,53 +1625,6 @@
         "islands": 4,
         "texelsPerMetre": 9.61,
         "uvCoverage": 0.1339,
-        "minPadPx": 2,
-        "borderPx": 3,
-        "overlapTexels": 0,
-        "sharedTexelFaces": 24,
-        "pass": true
-      }
-    },
-    {
-      "id": "env.shop.sheet_dark.6_25ft",
-      "file": "assets/env/env.shop.sheet_dark.6_25ft.glb",
-      "class": "env",
-      "bbox_m": {
-        "min": [
-          0,
-          1.907,
-          -0.041
-        ],
-        "max": [
-          1.905,
-          3.962,
-          0.063
-        ]
-      },
-      "triangles": [
-        164,
-        100,
-        2
-      ],
-      "textures": [],
-      "state": "B",
-      "sources": [
-        "estimate"
-      ],
-      "photoRefs": [
-        "R110"
-      ],
-      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
-      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
-      "origin": "floor point below the south end of the sheet, in its plane; the sheet runs along local X",
-      "instances": 1,
-      "bytes": 16620,
-      "notes": "Environment pass 9 (D031 item 4): dark canvas sheet 6.25 ft wide, top 8.5 ft (tarpaulin height), lower edge about 6.3 ft, on straps from the N-S valley beam (13 ft), hung across the bay on the valley line X 562.38 from Y 130 to 136.25. R110: the plate's top tenth is an even dark field; on that valley line the band lies at 6.2-7.7 ft, 6.6-7.9 m from the lens. Width limited to the part of the band that neither the R111 lens (1.2 m away south of Y 129.5) nor R004's measured zones (north of Y 136.5) see. Estimate, confidence low; State B only (dressing_se.json dress.sheet01).",
-      "lightmapUV2": {
-        "atlasPx": 64,
-        "islands": 4,
-        "texelsPerMetre": 12.28,
-        "uvCoverage": 0.0627,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,

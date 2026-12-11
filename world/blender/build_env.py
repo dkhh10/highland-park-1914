@@ -1143,21 +1143,6 @@ def panel_pale(lod):
     return hung_sheet(MB(), lod, 6.8, TARP_BOTTOM, TARP_TOP, 0.0, "mat.env.canvas", 4.0, inset=0.0, strap_top=VALLEY_Z)
 
 
-def sheet_valley(lod, w, mat, seed):
-    """Environment pass 9 (D031 item 4, R110): canvas sheet w ft along local X in the plane local
-    Y 0, straight top edge at the tarpaulin height TARP_TOP 8.5 ft (plant.json tarpaulins), lower
-    edge about SHEET_BOT, on straps up to the N-S valley beam (13 ft), hung across the bay (rotZ 90)
-    like dress.panel01. R110's top tenth (an even dark field in the plate) meets the valley line
-    X 562.38 at 6.2 to 7.7 ft, 6.6 to 7.9 m from the lens (world/cameras/R110.json)."""
-    return hung_sheet(MB(), lod, w, SHEET_BOT, TARP_TOP, 0.0, mat, seed, inset=0.0, strap_top=VALLEY_Z)
-
-
-# ft, estimate: just under R110's top tenth on the valley line X 562.38 (6.2-6.3 ft there) and,
-# with the uneven hem (about -0.13 to +0.24 ft), above the men zone of R004 (rows below 0.42 of
-# the frame start at about 6.1 ft on that plane), so R004's measured zones keep their values.
-SHEET_BOT = 6.3
-
-
 def pipe_hung(lod):
     """env.shop.pipe_hung.20ft (pass 6; dressing_se.json pipeHung, R004): three parallel runs
     (2, 1, 1 in) at PH_Z 7.75 ft, 1.75 ft towards local -Y off the girder line (clear of the 36-in
@@ -1706,8 +1691,6 @@ ASSETS = {
     # environment pass 6 (dressing_se.json hangingDark, pipeHung)
     "env.shop.hanging_dark": hanging_dark,
     "env.shop.screen_canvas.20ft": screen_canvas,
-    # environment pass 9 (D031 item 4): R110 sheet across the bay
-    "env.shop.sheet_dark.6_25ft": lambda lod: sheet_valley(lod, 6.25, "mat.env.canvas_dark", 5.0),
     "env.shop.panel_pale.7ft": panel_pale,
     "env.shop.pipe_hung.20ft": pipe_hung,
 }
