@@ -1157,3 +1157,42 @@ Rulings:
    number.
 6. Run-down tool (geared driver against brace) and the separate tightening pass
    stay as recorded conflicts until the photographs are read under the protocol.
+
+## D040 (2026-12-11): viewer runs at open; check 5 v0.6; simulation findings merged
+
+Merged: simulation (`sim/cal04-bottleneck`), then frontend pass r07 together with
+check 5 v0.6 (`sim/check5-running-open`). My checks on `main` after the last merge:
+typecheck 0; tests 528 passed, 4 skipped; check 1 = 82.4 at the fitted pace (60.4
+at neutral pace); check 3 = 99.7; check 7 = 100; leakage 0; `check:ui` 13 of 13
+with 0 console errors and no frame over 100 ms (worst 66.7 ms); `check:photo`
+PASS; tour approval covers ten waypoints.
+
+1. **The viewer plays at 1x from the first view** (cause of the paused open: no
+   call to play after the warm load). It stays paused for `?paused=1`, `?t0=cold`,
+   render and matched-camera modes, `?perf=1` and reduced motion.
+2. **Check 5 changed by me through its owner, stricter, and I say so because D037
+   item 7 said scorer changes go to the owner.** The old warm phase asserted a
+   paused open, which was the fault. Diff read by me: four lines removed (one
+   import, two URLs that now carry `&paused=1`, the wall-clock set-up loop of
+   C4e); every determinism assertion unchanged; five assertions added on the
+   plain default URL (plays within 5 s of first view, rate 0.7 to 1.3, long KPI
+   column resolves unaided, no placeholder men, no floor discs); C4e reaches its
+   start by exact steps and asserts no order is on the way. No threshold,
+   tolerance or window changed. The new phase fails on the old paused open (11 of
+   13 at `4cbb8a5`). C4e was flaky before (its set-up could overshoot the moment
+   the tray empties); now 10 of 10. The owner may revert this with one commit.
+3. **Bottleneck rule v0.2**: the report names the binding set (State B: s09, s10,
+   s11; relieving all three +88.5 units, any one within noise). Check 3's State B
+   arm still relieves one station and so still fails honestly; relieving the set
+   is a proposal for the owner, not made. Its State A arm overstates its gain
+   (the shared slide push is sped up too): recorded, not changed.
+4. **CAL-08** equals CAL-04's point, on all three bounds (D039).
+5. **State B labels**: the entries stay kind `estimate` because the schema keeps
+   `gap` for entries without a value and the loader refuses them; the notes carry
+   the historian's judgement. D039 item 1 is met in substance; a separate
+   "1914 status" field would need a schema change and waits.
+6. **Frontend, untrusted figures (loaded machine)**: first real man 6.0 to 2.4 s at
+   50 Mbit; low tier 39.3 to 26.9 MB; nearest far body on the high-tier tour 7 to
+   10 m, now 11 to 13 m; fast frames in the median test were our timing method
+   (now the rAF timestamp, 0 %), and the 1 % low may read lower with it. A quiet
+   run and a phone run are needed before check 6 is quoted.
