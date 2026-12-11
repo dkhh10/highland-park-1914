@@ -60,7 +60,7 @@ FW_OD_IN = float(next(p for p in json.load(open(os.path.join(ROOT, "sim", "param
 # slot tinted 0.55, rougher), i.e. a dull matte metal between the oily machined iron and the bright
 # steel; a babbitt alias is a request to the lighting owner. Factors below are for offline renders only.
 CI_RAW = "mat.mach.iron_cast"            # rough gray-iron castings (slot mat.mach.cast_iron)
-CI_MACH = "mat.cast_iron_machined"       # machined gray iron: pistons finished all over (S001 p.197)
+CI_MACH = "mat.cast_iron_machined_small"  # machined gray iron: pistons finished all over (S001 p.197); light pass 7d (D029 item 9): the small-part alias (0.05 m repeat, tint 0.7)
 STL_MACH = "mat.steel_machined"          # ground and turned steel: piston pins, bolts, crank journals
 # steel drop forgings as forged (rods, crankshaft webs): dark, unbrushed. Drawn with the rough-iron
 # material: both are dark scaled metal at bench distance, and every extra material is one more

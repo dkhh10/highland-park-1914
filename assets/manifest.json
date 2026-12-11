@@ -8108,7 +8108,7 @@
       "simulated": false,
       "layer": "background",
       "materials": [
-        "mat.cast_iron_machined",
+        "mat.cast_iron_machined_small",
         "mat.mach.iron_cast",
         "mat.mach.oiled_wood",
         "mat.mach.sheet_steel"
@@ -8120,7 +8120,7 @@
         2.45
       ],
       "height_ft": 3.772,
-      "bytes": 227640,
+      "bytes": 227648,
       "notes": "Flat-top sheet-metal covered bench 14 x 4 ft (S001 p.106, leaf 129, OCR) with vises 60 in apart (S001 p.109, page image) along both long edges; top at 35 in (estimate: S001 p.120 caption, the bench is of the line height); iron leg frames, low shelf with parts boxes; piston-and-rod assemblies in rows on the top (R110). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -8824,7 +8824,7 @@
       "simulated": false,
       "layer": "background",
       "materials": [
-        "mat.cast_iron_machined",
+        "mat.cast_iron_machined_small",
         "mat.mach.iron_cast"
       ],
       "footprint_ft": [
@@ -8841,7 +8841,7 @@
           0.3125
         ]
       },
-      "bytes": 79216,
+      "bytes": 79220,
       "notes": "Pass five: piston and connecting rod assembled, lying on the bench. Piston 3 3/4 in diameter, gray-iron casting finished outside with three ring grooves (S001 p.18 and p.197); rod a steel drop forging with the pin clamped in its top eye, big end babbitted and capped with two bolts and brass liners (S001 p.197); 7.5 in centres and the piston length 4.1 in are estimates (crank radius 2 in, S001 p.197; proportions of the 1913 motor). Top 0.095 m above the bench. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
