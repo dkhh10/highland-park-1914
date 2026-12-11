@@ -14,11 +14,11 @@
   ],
   "orthochromaticResponse": {
     "weights_linearRGB": [
-      0.06,
-      0.42,
-      0.52
+      0.0,
+      0.024,
+      0.976
     ],
-    "reasoning": "Glass plates and cut film of 1913 were ordinary (blue-sensitive) or orthochromatic emulsions: sensitive from the near UV to about 560-580 nm, peaking in the blue, blind to red beyond about 600 nm. Projected onto the sRGB primaries this gives almost nothing for R (only its orange tail), a moderate share for G and the largest share for B. Consequences that the photographs show: red brick, red-oxide paint, brown oil-soaked wood and tanned skin print dark; blue sky and bluish skylight print near white; brass prints darker than the eye sees it. Weights sum to 1.0. Panchromatic plates existed (Wratten 1906) but were rare in industrial work; confidence medium.",
+    "reasoning": "Light pass 9 (D039 item 5, D038): source S161 (Eastman Kodak, 'The Photography of Colored Objects', 1919 text of Mees 1909, ch. II): 'the sensitiveness of the ordinary orthochromatic plate is distributed in the ratio of 40 parts in the blue, one part in the green, and none in the red' (blue below 5,000 A, green 5,000-6,000 A, red above; the eye taken to see the three bands at equal intensity); the ordinary (non-colour-sensitive) plate sees objects 'only by the blue and violet light which they reflect'. Mapped onto the linear sRGB primaries as band weights 0 : 1/41 : 40/41 = [0.0, 0.024, 0.976] (sum 1). The two plate types are indistinguishable in our renders ([0, 0, 1] for the ordinary plate: frame medians within 0.001, surface values within 0.004 on the eight matched views). Tested on all eight matched views against the previous weights [0.06, 0.42, 0.52] (no source; close to an orthochromatic plate behind a yellow filter): whole-frame medians change by at most 0.008 (each view keys its own near field), and on the surfaces the response moves, S161 is nearer the plates in 5 of 6 comparisons (R001 shaded hand / light sleeve: plate 0.39, old 0.46, S161 0.36; R108 hand / white cloth: plate 0.56, old 0.77, S161 0.70; R108 hand 0.281: old 0.362, S161 0.333; wood floor R001 0.173: old 0.228, S161 0.208; R108 0.264: old 0.311, S161 0.306; R001 light shirt 0.902: old 0.813, S161 0.828); the R001 hand alone favours the old weights (0.349: old 0.373, S161 0.298). Uncertainty, stated: the plate type of each photograph is unknown. A plate exposed through a yellow filter would weight green more; S161 as read gives no proportion for that case, and no filter is recorded for the Ford photographs. The sRGB band mapping is approximate (the sRGB green primary reaches below 5,000 A). Consequences in the prints: red, brown and tan (brick, oiled wood, skin, brass) print dark; blue and blue-grey cloth and skylight light.",
     "confidence": "medium"
   },
   "lensSoftness": {
