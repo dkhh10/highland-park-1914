@@ -1940,11 +1940,12 @@ export class World {
    * the rest of the environment with the probes; machinery, units, men, dressing, haze, lamp
    * lights, key light, flash and GTAO off. false restores the normal view.
    */
-  lightTest(o: { bakedOnly: boolean; white?: boolean; rectIds?: boolean; bakedL?: boolean; atlasUV?: boolean; preview?: boolean; bakedAO?: boolean }): void {
+  lightTest(o: { bakedOnly: boolean; white?: boolean; rectIds?: boolean; bakedL?: boolean; atlasUV?: boolean; preview?: boolean; bakedAO?: boolean; texUV?: boolean; albedo?: boolean }): void {
     this.lit.uDebugWhite.value = o.white ? 1 : 0;
-    // Debug outputs (lit.ts rectDebugOutput), drawn unmapped: rect codes or the decoded baked light.
-    this.lit.uDebugRect.value = o.rectIds ? 1 : o.bakedL ? 2 : o.atlasUV ? 3 : o.bakedAO ? 5 : o.preview ? 4 : 0;
-    this.post.setRaw(!!(o.rectIds || o.bakedL || o.atlasUV || o.bakedAO));
+    // Debug outputs (lit.ts rectDebugOutput), drawn unmapped: rect codes or the decoded baked light;
+    // texUV (6) and albedo (7): slot-texture UV and final albedo (light pass 7d diagnosis).
+    this.lit.uDebugRect.value = o.rectIds ? 1 : o.bakedL ? 2 : o.atlasUV ? 3 : o.bakedAO ? 5 : o.texUV ? 6 : o.albedo ? 7 : o.preview ? 4 : 0;
+    this.post.setRaw(!!(o.rectIds || o.bakedL || o.atlasUV || o.bakedAO || o.texUV || o.albedo));
     if (this.post.frozen) this.post.remeasure();
     if (o.bakedOnly === this.bakedOnly) return;
     this.bakedOnly = o.bakedOnly;
