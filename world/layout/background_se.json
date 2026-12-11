@@ -383,6 +383,17 @@
    "why": "R110 (S001 p.105, looking east along the south bench): at least 15 to 20 heads crowd both sides of the bench as it continues east at 20-60+ ft (far_hall_evidence.md, R110 far centre); R111 and R112 show men beyond the bench on both sides. One 14-ft bench (S001 pp.106/109) mid-bay east of X 602; the next bay east is Block Test on the plan (S106 p.20) and takes test stands (7c). Estimate, low."
   },
   {
+   "id": "far_piston_bench_north",
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "state": "B",
+   "farHall": true,
+   "what": "a second piston-and-rod bench row parallel to the first, Y 143, mid-bay between the columns (X 565-579 and 605-619), men on both sides",
+   "why": "R110 (S001 p.105, \"South bench, looking east\"; State B, 1914), plate crop of world/cameras/R110.json, upper left: men at u 150-400, v 30-110 beyond and left of the subject bench and a long pale rod at u 150-270, v 45-35 running to the vanishing point (an east-west member), read in far_hall_evidence.md (R110 far left) as at least one more bench parallel to the subject; S001 pp.105 and 107 name a south and a north bench for piston and rod assembling. Position estimate: with the R110 camera a bench top on Y 143 projects to plate u 170-310, v 135-73 and the heads of its men (5.5 ft) to u 80-350, v 67-42, where the plate shows the men; there is no room nearer the first row (its north-side men stand at Y 134.75; Y 143 rather than the column line 141.5: the bench, 4.9 ft deep in its asset, clears the chute ends of the R006 elevator at Y 140 and the magneto line envelope from Y 146.5). The bay X 582-602 is left without a bench: the dressing's parts stock (dress.tote01-05, dress.barrel04 at X 595-598, Y 142.6-143.6) stands there. Benches mid-bay between the column lines as the first row (14 ft, S001 pp.106/109), X from the bay east of column 562.38 (the plate shows the row from u about 150) to the bay ending at column 621.8 (the plan's Block Test starts at X 627, S106 p.20). State B only: R110 is the 1914 plate; no State A photograph shows the row. The camera fit of R110 is uncertain (near field 1.3 to 1.4 times larger on the plate, D033 item 3), so Y may be off by a few feet. Estimate, low."
+  },
+  {
    "id": "far_motor_bench",
    "photo": [
     "R110",
@@ -4994,6 +5005,234 @@
    ],
    "confidence": "low",
    "group": "far_piston_bench"
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.01",
+   "at": {
+    "X": 568.258,
+    "Y": 146.25,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "body": "b3",
+   "clip": "fasten.brace.screw.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench_north"
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.02",
+   "at": {
+    "X": 573.258,
+    "Y": 146.25,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "body": "b3",
+   "clip": "work.generic.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench_north"
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.03",
+   "at": {
+    "X": 578.258,
+    "Y": 146.25,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "body": "b3",
+   "clip": "fasten.brace.screw.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench_north"
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.04",
+   "at": {
+    "X": 566.358,
+    "Y": 139.75,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b3",
+   "clip": "place.small_part.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench_north"
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.05",
+   "at": {
+    "X": 571.358,
+    "Y": 139.75,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b3",
+   "clip": "fasten.brace.screw.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench_north"
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.06",
+   "at": {
+    "X": 576.358,
+    "Y": 139.75,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b3",
+   "clip": "place.small_part.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench_north"
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.07",
+   "at": {
+    "X": 607.95,
+    "Y": 146.25,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "body": "b3",
+   "clip": "work.generic.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench_north"
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.08",
+   "at": {
+    "X": 612.95,
+    "Y": 146.25,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "body": "b3",
+   "clip": "fasten.wrench.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench_north"
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.09",
+   "at": {
+    "X": 617.95,
+    "Y": 146.25,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "body": "b3",
+   "clip": "place.small_part.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench_north"
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.10",
+   "at": {
+    "X": 606.05,
+    "Y": 139.75,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "fasten.brace.screw.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench_north"
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.11",
+   "at": {
+    "X": 611.05,
+    "Y": 139.75,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "fasten.wrench.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench_north"
+  },
+  {
+   "id": "bg.man.far_piston_bench_north.12",
+   "at": {
+    "X": 616.05,
+    "Y": 139.75,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "fasten.brace.screw.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "group": "far_piston_bench_north"
   },
   {
    "id": "bg.man.far_motor_bench.01",

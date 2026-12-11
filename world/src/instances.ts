@@ -10,7 +10,7 @@
  * X, Y, Z axes (assets are authored with local +X east, +Y north, +Z up before rotation).
  * Rotation r maps local (lx, ly) to plant (lx cos r − ly sin r, lx sin r + ly cos r).
  */
-import { lengthToFeet } from './frame';
+import { lengthToFeet, type Length } from './frame';
 import { building, type PlantLayout } from './layout';
 
 export interface Instance {
@@ -51,6 +51,8 @@ export const ENV_ASSETS = {
   girder: 'env.shop.girder.20ft',
   lamp: 'env.shop.lamp_pendant',
   tarp: 'env.shop.tarpaulin',
+  /** the same sheet with the lower edge of plant.json tarpaulins.extents.A.bottomHeight (R001, pass 10) */
+  tarpDeep: 'env.shop.tarpaulin_deep',
   craneBay: 'env.craneway.bay',
   wall2: 'env.wall.bay_2storey',
   wall4: 'env.wall.bay_4storey',
@@ -133,19 +135,25 @@ export function shopBlocks(plant: PlantLayout): ShopBlock[] {
  * extent (ft) on the girder row north of the line, divided into girder-bay modules. A sheet with
  * the same start and width in both states stands in both (no state tag); any other sheet carries
  * the one state it belongs to. Sorted by X, then state; one-state sheets after shared ones at
- * the same X.
+ * the same X. A state with its own lower edge (extents.<state>.bottomHeight, environment pass 10:
+ * R001) hangs the deeper sheet asset ENV_ASSETS.tarpDeep, built for extents.A.bottomHeight
+ * (world/blender/build_env.py); instance scale stays within MAX_SCALE_DEV (world_scene.md §12).
  */
-export function tarpaulinSheets(plant: PlantLayout): { X: number; sx: number; state?: 'A' | 'B' }[] {
-  const ext = plant.structure['bldg.shop'].tarpaulins?.extents as Record<'A' | 'B', { X: [number, number] }> | undefined;
+export function tarpaulinSheets(plant: PlantLayout): { X: number; sx: number; asset: string; state?: 'A' | 'B' }[] {
+  const tp = plant.structure['bldg.shop'].tarpaulins as { extents?: unknown } | undefined;
+  const ext = tp?.extents as Record<'A' | 'B', { X: [number, number]; bottomHeight?: Length }> | undefined;
   if (!ext?.A?.X || !ext?.B?.X) throw new Error('structure.bldg.shop.tarpaulins.extents.A/B.X missing');
+  const deep = ext.A.bottomHeight ? lengthToFeet(ext.A.bottomHeight) : null;
+  if (ext.B.bottomHeight && lengthToFeet(ext.B.bottomHeight) !== deep) throw new Error('tarpaulins.extents.B.bottomHeight must equal extents.A.bottomHeight (one deep sheet asset)');
   const per = (s: 'A' | 'B') => {
     const d = divide(ext[s].X[0], ext[s].X[1]);
-    return d.starts.map((x) => ({ X: r6(x), sx: r6(d.scale) }));
+    const asset: string = ext[s].bottomHeight ? ENV_ASSETS.tarpDeep : ENV_ASSETS.tarp;
+    return d.starts.map((x) => ({ X: r6(x), sx: r6(d.scale), asset }));
   };
   const a = per('A');
   const b = per('B');
-  const same = (p: { X: number; sx: number }, q: { X: number; sx: number }) => Math.abs(p.X - q.X) < 1e-6 && Math.abs(p.sx - q.sx) < 1e-6;
-  const out: { X: number; sx: number; state?: 'A' | 'B' }[] = [];
+  const same = (p: { X: number; sx: number; asset: string }, q: { X: number; sx: number; asset: string }) => Math.abs(p.X - q.X) < 1e-6 && Math.abs(p.sx - q.sx) < 1e-6 && p.asset === q.asset;
+  const out: { X: number; sx: number; asset: string; state?: 'A' | 'B' }[] = [];
   for (const p of a) out.push(b.some((q) => same(p, q)) ? { ...p } : { ...p, state: 'A' });
   for (const q of b) if (!a.some((p) => same(p, q))) out.push({ ...q, state: 'B' });
   return out.sort((p, q) => p.X - q.X || (p.state ? 1 : 0) - (q.state ? 1 : 0) || (p.state ?? '').localeCompare(q.state ?? ''));
@@ -249,7 +257,7 @@ export function expandEnvInstances(plant: PlantLayout): InstanceSet {
         for (const t of tarpaulinSheets(plant)) {
           const i = inst(t.X, tRow, 0, t.sx);
           if (t.state) i.state = t.state;
-          push(ENV_ASSETS.tarp, i);
+          push(t.asset, i);
         }
       }
     }
