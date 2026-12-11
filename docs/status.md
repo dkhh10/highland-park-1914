@@ -218,3 +218,33 @@ None that block work (D005). For information only:
   given D019 and D023 (lead's recommendation: leave it and keep reporting the
   neutral-pace miss).
 - Local `main` is well ahead of GitHub (`c593890`); it is pushed only on Dennis's word.
+
+## Pause on 2026-12-11
+
+All agents and helper processes of this session are stopped. Nothing resumes until
+Dennis says "continue". `main` is at the commit of this note; GitHub `main` is at
+`b41c745` (pushed 2026-12-11 on Dennis's word).
+
+Merged since the last pause: simulation step (finished-rack capacity 40 to 45, five
+warm-start assertions in check 5; D026); environment pass 7 (far hall filled and
+bounded, re-bake; D027); snapshot 20. Checks on `main` after those merges: typecheck
+clean, tests 479 of 479, check 1 = 82.4, check 3 = 99.7, check 7 = 100, leakage 0.
+
+Unmerged branches, each with a last commit "WIP at pause" where work was open:
+- `worktree-agent-ab3e9c0487c8437d1`, lighting pass 7. Not reported yet. Had baked,
+  re-rendered references for R001, R003, R004, R108 and re-picked fixed points. Still
+  to do: merge `mach-pass5` into it, final bake on the merged tree, babbitt material,
+  zone table, all checks, report.
+- `mach-pass5` (head `7e6b43d`), machinery pass 5. Finished and reported, unbaked. Its
+  assets invalidate the background lightmap until the lighting bake; merge it only
+  together with lighting. Scene totals rose by 6 to 13 draw calls and 17k to 47k
+  triangles. Test stand built but not placed (environment owner). R112 duct not placed.
+- `worktree-agent-a7decb688d107614d`, crowd pass 10 in progress. Rebuilt workers do
+  not ship: cap peak reads as a band across the eyes; neck ring on one man; brace
+  man's arm over his face on body b1; penetration 132.7 / 175.8 against budget 32
+  (shipped 422.5 / 430.2). Its instructions are my last message to that agent.
+
+Next after "continue": resume lighting and crowd; merge lighting with machinery after
+one bake, snapshot; performance on a quiet machine (D027 item 5); narrow the R004
+panel; place the test stand; State A stagger; QA round 07; then ask Dennis for a
+phone run.
