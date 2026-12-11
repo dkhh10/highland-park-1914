@@ -603,6 +603,7 @@ export class World {
     this.env?.setState(state);
     this.dressing?.setState(state);
     this.background?.setState(state);
+    this.crowd.setState(state); // outfit and headwear weights per plant state (crowd r07, D037 item 1a)
     this.lit.setLineState(state); // per-state line AO on the floor (lightmap.json lineAO)
   }
 

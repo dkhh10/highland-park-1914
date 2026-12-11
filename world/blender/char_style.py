@@ -89,6 +89,39 @@ OUTFITS = [
          note="shirt sleeves rolled, high-waisted trousers held by braces, no apron or waistcoat (estimate: "
               "the period norm for men in shirt sleeves; braces are not distinct in R001/R003 at their scale)"),
 ]
+
+# Crowd r07 (D037 item 1a; salvaged from the unshipped crowd pass 12, commit 733e125, outfit weights
+# only). Outfit weights per plant state from a count of the men whose outfit is legible in the
+# state's plates (docs/reference/photo_index.md; docs/sources.md has no clothing entries for them).
+# Appearance only: nothing under sim/ reads them. Counts (by eye, crowd pass 12):
+#   R001 (State A, NARA 1633486, dated April 1913; 16 men, 6 unclear): jacket 6, jacket_apron 1,
+#     waistcoat_apron 1, stripe_bib_apron 1, waistcoat with sleeves and apron unseen 1 (split half
+#     waistcoat_rolled, half waistcoat_apron); caps about 11 flat, 1-2 knitted, 1 felt hat, 1 bare.
+#   R108 (State A, S001 p.19 halftone; 5-6 men): jacket 1, the rest unclear (one man in a light
+#     collarless shirt or smock, no apron; fits no class).
+#   R002 (State B, S001 p.109): shirt_apron 1, jacket_apron 1 (low), waistcoat unseen 1, 2-3 unclear.
+#   R003 (State B, S001 p.110 top): shirt_apron 2, shirt_braces 1 (low), jacket 2 (low), waistcoat
+#     unseen 1, 3 unclear.  R004 (State B, S001 p.110 bottom): waistcoat unseen 1 (low), about 5 unclear.
+# Weights = counts normalised over the legible men (A 11, B 10), with 0.02 for each outfit not seen
+# (plausible, not evidence). ESTIMATES, confidence low (about ten men per state; one man moves a
+# class by about 0.09; the B plates are flash-lit halftones that print shirts and aprons light;
+# R001 is an April plate, so jackets may be seasonal). Sourced to the plates R001, R108, R002-R004.
+OUTFIT_WEIGHTS_BY_STATE = {
+    "A": {"jacket": 0.59, "waistcoat_apron": 0.13, "jacket_apron": 0.08, "stripe_bib_apron": 0.08,
+          "waistcoat_rolled": 0.04, "shirt_braces": 0.02, "shirt_apron": 0.02, "stripe_rolled": 0.02,
+          "overalls": 0.02},
+    "B": {"shirt_apron": 0.28, "jacket": 0.20, "waistcoat_rolled": 0.14, "waistcoat_apron": 0.14,
+          "shirt_braces": 0.09, "jacket_apron": 0.09, "stripe_bib_apron": 0.02, "stripe_rolled": 0.02,
+          "overalls": 0.02},
+}
+
+
+def outfit_weights(state=None):
+    """(id, weight) per outfit: the state's plate count when given, else the pooled weights."""
+    ws = OUTFIT_WEIGHTS_BY_STATE.get(state)
+    return [(o["id"], ws.get(o["id"], 0.0) if ws else o["weight"]) for o in OUTFITS]
+
+
 # the flat cap worn level, pulled down to the brows, or pushed back (R001 shows all three);
 # a few bowlers (R053 foremen and older men); some bareheaded
 # crowd pass 8 (PLATE_COUNT): caps on about three quarters of the men, one knitted cap (R001), soft
@@ -96,7 +129,25 @@ OUTFITS = [
 # a soft felt hat since pass 8), bare heads about one in six (most in R003)
 HEADWEAR = [("cap_flat", 0.40), ("cap_flat_low", 0.18), ("cap_flat_back", 0.15), ("cap_knit", 0.04),
             ("hat_bowler", 0.07), ("none", 0.16)]
-MOUSTACHE_P = 0.45   # PLATE_COUNT: about 6 of 15 legible faces (R108 2 of 3, R001 3 of 8, R003 1 of 4)
+# Crowd r07: headwear per plant state by the same plate counts (appearance only). ESTIMATES, low.
+#   A: R001 about 11 flat caps, 1-2 knitted (1.5), 1 felt hat, 1 bare (of about 14.5).
+#   B: R002 + R003 + R004 (PLATE_COUNT below): caps 2 + 3 + 6 = 11, felt hats 0, bare 2 + 4 + 1 = 7.
+# The flat caps are split over worn level / pulled low / pushed back in the pooled proportions
+# (0.40 : 0.18 : 0.15); a kind not seen in a state's plates keeps 0.02 (plausible, not evidence).
+HEADWEAR_BY_STATE = {
+    "A": {"cap_flat": 0.416, "cap_flat_low": 0.187, "cap_flat_back": 0.156, "cap_knit": 0.103,
+          "hat_bowler": 0.069, "none": 0.069},
+    "B": {"cap_flat": 0.335, "cap_flat_low": 0.151, "cap_flat_back": 0.126, "cap_knit": 0.02,
+          "hat_bowler": 0.02, "none": 0.389},
+}
+
+
+def headwear_weights(state=None):
+    ws = HEADWEAR_BY_STATE.get(state)
+    return [(h, ws.get(h, 0.0) if ws else w) for h, w in HEADWEAR]
+
+
+MOUSTACHE_P = 0.45  # PLATE_COUNT: about 6 of 15 legible faces (R108 2 of 3, R001 3 of 8, R003 1 of 4)
 
 # Count of the slice-1 plates (crowd pass 8, by eye on the scans at full resolution; halftones of
 # 970 px pages except R001, NARA print 3916 px). Per plate: men whose outer upper garment is legible,
@@ -154,12 +205,13 @@ def pick(u, weighted):
     return weighted[-1][0]
 
 
-def decode(worker_id):
-    """Appearance of a worker from his id (stable across runs and states)."""
+def decode(worker_id, state=None):
+    """Appearance of a worker from his id (stable across runs; outfit and headwear follow the plant
+    state's weights when a state is given, OUTFIT_WEIGHTS_BY_STATE, HEADWEAR_BY_STATE)."""
     body = pick(unit(worker_id, "body"), list(zip(BODY_IDS, BODY_WEIGHTS)))
-    outfit = pick(unit(worker_id, "outfit"), [(o["id"], o["weight"]) for o in OUTFITS])
+    outfit = pick(unit(worker_id, "outfit"), outfit_weights(state))
     o = next(x for x in OUTFITS if x["id"] == outfit)
-    head = pick(unit(worker_id, "headwear"), HEADWEAR)
+    head = pick(unit(worker_id, "headwear"), headwear_weights(state))
     skin = pick(unit(worker_id, "skin"), SKIN)
     hair = pick(unit(worker_id, "hair"), HAIR)
     shirt = pick(unit(worker_id, "shirt"), SHIRT_STRIPE if o["shirt"] == "stripe" else SHIRT_LIGHT)
@@ -210,7 +262,8 @@ def tables():
               "(h ^= h>>>16; h = imul(h, 0x85EBCA6B); h ^= h>>>13; h = imul(h, 0xC2B2AE35); h ^= h>>>16). "
               "pick(u, list) walks the cumulative normalised weights and returns the first entry with u < cumulative."),
         fields=FIELDS, bodies=[list(x) for x in zip(BODY_IDS, BODY_WEIGHTS)],
-        outfits=OUTFITS, headwear=HEADWEAR, moustacheProbability=MOUSTACHE_P,
+        outfits=OUTFITS, outfitWeightsByState=OUTFIT_WEIGHTS_BY_STATE, headwear=HEADWEAR,
+        headwearByState=HEADWEAR_BY_STATE, moustacheProbability=MOUSTACHE_P,
         palettes=dict(skin=SKIN, hair=HAIR, shirtLight=SHIRT_LIGHT, shirtStripe=SHIRT_STRIPE, trousers=TROUSERS,
                       denim=DENIM, jacket=JACKET, waistcoat=WAISTCOAT, apron=APRON, cap=CAP, knit=KNIT,
                       bowler=BOWLER, boots=BOOTS, eyes=EYES),
@@ -220,7 +273,9 @@ def tables():
                "torso colour = jacket if outfit.shirt == 'jacket' else shirt",
                "forearm_lower = skin if outfit.rolled else torso colour",
                "cap_band = #121110 for hat_bowler, else capColour; overall_bib = trousers; moustache = hair",
-               "pieces = body, face_detail, outfit.pieces, headwear (unless none), moustache (if u < p)"],
+               "pieces = body, face_detail, outfit.pieces, headwear (unless none), moustache (if u < p)",
+               "outfit weights: outfitWeightsByState[state] when the plant state (A or B) is known (missing id = 0), else outfit.weight",
+               "headwear weights: headwearByState[state] when the plant state is known (missing kind = 0), else headwear"],
     )
 
 

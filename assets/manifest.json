@@ -25,7 +25,7 @@
         "min": [
           -0.5533,
           -0.0004,
-          -0.1381
+          -0.1378
         ],
         "max": [
           0.5533,
@@ -43,8 +43,8 @@
         2609,
         683
       ],
-      "bytes": 2056924,
-      "bytesRaw": 8879088,
+      "bytes": 2056880,
+      "bytesRaw": 8879092,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -171,7 +171,7 @@
         683,
         683
       ],
-      "bytes": 26684,
+      "bytes": 26668,
       "bytesRaw": 74624,
       "vatFiles": [
         "assets/char/vat/char.worker.b1.idle.vat.bin",

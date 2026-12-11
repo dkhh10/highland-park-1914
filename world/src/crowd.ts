@@ -27,6 +27,8 @@ import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js
 import animCatRaw from "../../assets/char/char.worker.anim.json";
 import variantsRaw from "../../assets/char/char.worker.variants.json";
 import animMapRaw from "../layout/anim_map.json";
+import clipExclRaw from "../layout/clip_exclusions.json";
+import { carryBody, resolvePairing, type ClipExclusions, type PairingCatalogue } from "./clipPairing";
 import { decodeWorker, type VariantTables, type WorkerLook } from "./workerVariant";
 import { chooseClip, flowToLeft, type AnimMap, type ClipCatalogue, type ClipChoice, type WorkerLike } from "./workerAnim";
 import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./assets";
@@ -43,6 +45,8 @@ export const CLAMPED_ALBEDO: string[] = [];
 export const ANIM_MAP = animMapRaw as unknown as AnimMap;
 export const CLIPS = animCatRaw as unknown as ClipCatalogue;
 export const VARIANTS = variantsRaw as unknown as VariantTables;
+/** Excluded (body, clip) pairs: hand or tool head before the face (crowd r07, clipPairing.ts). */
+export const CLIP_EXCLUSIONS = clipExclRaw as unknown as ClipExclusions;
 
 const nearUrls = import.meta.glob(["../../assets/char/char.worker.b*.glb", "!../../assets/char/*.far.glb"], { query: "?url", import: "default", eager: true }) as Record<string, string>;
 const boneUrls = import.meta.glob("../../assets/char/vat/*.bones.bin", { query: "?url", import: "default", eager: true }) as Record<string, string>;
@@ -396,6 +400,10 @@ export interface CrowdStats {
   nearestFarM: number | null;
   nearestFarInViewM: number | null;
   farInViewWithinNearM: number;
+  /** crowd r07: men whose clip was replaced (no clean posture variant on their body), by "asked>played". */
+  substituted: Record<string, number>;
+  /** crowd r07: men playing another posture variant than asked, because the asked one is excluded on their body. */
+  variantChanged: number;
   gaps: string[];
   loadLog: { body: string; ms: number; bytes: number }[];
   /**
@@ -411,6 +419,8 @@ export class Crowd {
   private readonly look: THREE.DataTexture;
   private readonly lookData: Float32Array;
   private readonly rowOf = new Map<string, number>();
+  /** crowd r07: body a carrying man is drawn with instead of his own (carryBody, clip_exclusions.json). */
+  private readonly bodyOverride = new Map<string, string>();
   private readonly looks = new Map<string, WorkerLook>();
   private readonly bodies: Record<string, Body> = {};
   private loading: Promise<void> | null = null;
@@ -420,7 +430,7 @@ export class Crowd {
   private toolErrors: string[] = [];
   /** Workers drawn as proxies this frame (their body is not loaded yet, or failed). */
   proxyIds: string[] = [];
-  stats: CrowdStats = { held: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], loadLog: [], carryDrawn: {} };
+  stats: CrowdStats = { held: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, bodiesReady: [], bodiesFailed: [], clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, substituted: {}, variantChanged: 0, gaps: [], loadLog: [], carryDrawn: {} };
   maxNear = 24;
   nearDistM = 12;
   /** Tools in the hands of the far (instanced) men; off on the low tier (one draw call per tool piece). */
@@ -460,11 +470,24 @@ export class Crowd {
     this.look.minFilter = THREE.NearestFilter;
   }
 
-  /** Appearance of a worker (the hash rule; stable across runs and states). */
+  private plantState: string | undefined;
+  /**
+   * Plant state A or B (crowd r07, D037 item 1a): outfit and headwear weights follow it
+   * (variants outfitWeightsByState, headwearByState; plate counts, appearance only). The body
+   * does not depend on the state, so the loaded bodies stay valid.
+   */
+  setState(state: string): void {
+    if (state === this.plantState) return;
+    this.plantState = state;
+    this.looks.clear();
+    this.rowOf.clear();
+  }
+
+  /** Appearance of a worker (the hash rule; stable across runs; outfit and headwear by plant state). */
   lookOf(id: string): WorkerLook {
     let l = this.looks.get(id);
     if (!l) {
-      l = decodeWorker(id, VARIANTS);
+      l = decodeWorker(id, VARIANTS, this.plantState);
       this.looks.set(id, l);
     }
     return l;
@@ -818,7 +841,7 @@ export class Crowd {
    */
   update(list: CrowdWorker[], T: number, mode: "clip" | "pooled" | "pose", wallS: number, camera: THREE.Camera): void {
     const nearTris: number[] = [];
-    const st: CrowdStats = { ...this.stats, held: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, gaps: [], carryDrawn: {}, bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
+    const st: CrowdStats = { ...this.stats, held: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, substituted: {}, variantChanged: 0, gaps: [], carryDrawn: {}, bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
     this.proxyIds = [];
     this.newNearThisFrame = 0;
     const wallNow = performance.now();
@@ -838,7 +861,15 @@ export class Crowd {
     const gaps = new Set<string>();
     for (const { x, d, inView } of ranked) {
       const look = this.lookOf(x.w.id);
-      const body = this.bodies[x.fixed?.body ?? look.body];
+      let choice = x.fixed ? fixedClip(x.fixed, mode, wallS) : chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS);
+      // crowd r07: a carry clip excluded on his body (the wheel through him, diag_carry.py) is not
+      // replaced; the man is drawn with a clean body from the first time he is seen carrying, and
+      // keeps it (one change per session, at the load and unload stations only)
+      if (!x.fixed && choice) {
+        const cb = carryBody(CLIP_EXCLUSIONS, CLIPS as unknown as PairingCatalogue, this.bodyOverride.get(x.w.id) ?? look.body, choice.clip);
+        if (cb) this.bodyOverride.set(x.w.id, cb);
+      }
+      const body = this.bodies[x.fixed?.body ?? this.bodyOverride.get(x.w.id) ?? look.body];
       if (!body?.ready) {
         // Held back until his body has loaded (no capsule stand-in), then faded in.
         if (this.carry.has(x.w.id)) st.carryDrawn[x.w.id] = "none";
@@ -847,17 +878,35 @@ export class Crowd {
         continue;
       }
       if (body.appear.value < 1) st.fading++;
-      let choice = x.fixed ? fixedClip(x.fixed, mode, wallS) : chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS);
       if (!choice) continue;
-      if (!x.fixed) {
+      if (x.fixed) {
+        // crowd r07: a background man plays a seeded posture variant of his clip (stance variety),
+        // never an excluded (body, clip) pair; when none is clean, an idle-safe substitute.
+        const pr = resolvePairing(CLIP_EXCLUSIONS, CLIPS as unknown as PairingCatalogue, body.id, choice.clip, hashVariant(x.w.id), true);
+        if (pr.clip !== choice.clip) {
+          if (pr.substitutedFrom) st.substituted[`${pr.substitutedFrom}>${pr.clip}`] = (st.substituted[`${pr.substitutedFrom}>${pr.clip}`] ?? 0) + 1;
+          choice = fixedClip({ clip: pr.clip, phaseS: x.fixed.phaseS }, mode, wallS);
+        }
+      } else {
         // Posture variant: the offset and turn are in the clip; the root is not moved or turned.
+        // crowd r07: the (body, clip) pairing is resolved against the face-cover exclusions.
         const v = x.variant === OWN_VARIANT ? ((CLIPS.bodies[body.id] as unknown as { postureVariant?: string }).postureVariant ?? "v0") : (x.variant ?? hashVariant(x.w.id));
-        const vc = variantClip(body.id, choice.clip, v);
+        const pr = resolvePairing(CLIP_EXCLUSIONS, CLIPS as unknown as PairingCatalogue, body.id, choice.clip, v);
+        const vc = pr.clip;
         if (vc !== choice.clip) {
           const dBase = CLIPS.clips[choice.clip].duration_s;
           const dVar = CLIPS.clips[vc].duration_s;
-          choice = { ...choice, clip: vc, t: Math.abs(dBase - dVar) < 1e-6 ? choice.t : (choice.t / Math.max(1e-6, dBase)) * dVar };
-          st.variants[vc.slice(-2)] = (st.variants[vc.slice(-2)] ?? 0) + 1;
+          const t = Math.abs(dBase - dVar) < 1e-6 ? choice.t : (choice.t / Math.max(1e-6, dBase)) * dVar;
+          choice = { ...choice, clip: vc, t };
+          if (pr.substitutedFrom) {
+            // the substitute's own tool in the hands, shown in its own window
+            const sc = CLIPS.clips[vc];
+            const prop = sc.prop && sc.prop !== "unit" && sc.prop !== "part" ? sc.prop : null;
+            choice = { ...choice, prop, propShown: !!prop && sc.propVisible.some(([a, b]) => t >= a && t <= b), flowDependent: sc.flowDependent };
+            st.substituted[`${pr.substitutedFrom}>${vc}`] = (st.substituted[`${pr.substitutedFrom}>${vc}`] ?? 0) + 1;
+          }
+          if (pr.variantChanged) st.variantChanged++;
+          if (/\.v[012]$/.test(vc)) st.variants[vc.slice(-2)] = (st.variants[vc.slice(-2)] ?? 0) + 1;
         }
       }
       if (choice.gap) gaps.add(choice.gap);

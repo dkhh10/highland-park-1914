@@ -17,6 +17,7 @@ import { BG_BAKE, type Lighting } from "./lit/lit";
 import type { Piece } from "./assets";
 import { CLUTTER_MAX, instanceMatrix } from "./envBuild";
 import { plantToWorld } from "./frame";
+import { bgJitter } from "./bgJitter";
 
 export type BgState = "A" | "B" | "AB";
 
@@ -201,9 +202,16 @@ export async function buildBackground(parent: THREE.Object3D, errors: string[], 
     }
   }
   const men = BACKGROUND.men.map((x) => {
-    const w = plantToWorld({ X: x.at.X, Y: x.at.Y, Z: 0 });
+    // crowd r07 (QA round 07: bench men evenly spaced, all square to the bench): a seeded shift
+    // along the row (perpendicular to his facing; bench rows +-BG_ROW_JITTER_M, other groups
+    // +-BG_JITTER_M) and a seeded turn of +-BG_YAW_JITTER_DEG. The layer file stays the truth; the
+    // shift keeps his hands on the bench top (along the bench, no change of depth).
+    const j = bgJitter(x.id, x.group);
+    const rz = (x.rotZ * Math.PI) / 180;
+    const ft = 0.3048;
+    const w = plantToWorld({ X: x.at.X + (Math.cos(rz) * j.along) / ft, Y: x.at.Y + (Math.sin(rz) * j.along) / ft, Z: 0 });
     const clip = x.clip;
-    return { ...x, pos: [w.x, 0, w.z] as [number, number, number], yaw: (x.rotZ * Math.PI) / 180, phaseS: hash01(x.id) * 60 + (clip.length % 7) };
+    return { ...x, pos: [w.x, 0, w.z] as [number, number, number], yaw: rz + j.yaw, phaseS: hash01(x.id) * 60 + (clip.length % 7) };
   });
   let st = initial.state;
   let vis = initial.visible;
