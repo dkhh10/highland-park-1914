@@ -1105,3 +1105,55 @@ covers ten waypoints. Snapshot 29.
    a page black in the params. A test is not to be stepped around by spelling.
    The sRGB transfer constants are now a named constant in
    `world/src/photo1914.constants.ts`, and the test is unchanged.
+
+## D039 (2026-12-11): State B magneto inputs are not 1914 facts; what follows
+
+Evidence, two independent reports of today (simulation: branch
+`sim/cal04-bottleneck`, `docs/qa/calibration-08.md`; historian:
+`docs/research/magneto_B_work_content.md`):
+- The pace re-fit on the present model lands on the old point and on all three
+  bounds (pace 0.75, spread 0.5, allowance 0). State A alone fits at pace about
+  0.94; State B reaches its sourced output at no pace, because the chain's slot
+  rate at the estimated pitch (16.63 in at 44 in/min) caps it at 1270 per shift.
+- None of State B's 380.1 s of station time was observed on the 1914 line or on
+  any Ford line. All are MTM-1 normal times built on method steps from a 1913
+  photograph, a 1925 service manual and 1914 tapping data. The sources give no
+  operation list, time, tool, fixture or parts presentation for the 1914 line
+  (S001 p.112 says the story is not told in full). Pitch is sourced only as "at
+  least 14.63 in"; the 2 in above that has no source.
+- The only new evidence leans towards a hand brace for running down and a
+  separate tightening pass, both of which lengthen, not shorten, the work.
+
+Rulings:
+1. **No State B input is changed to reach an output.** No per-state pace, no
+   shortened station time, no pitch chosen for its ceiling. The 14 station times
+   and the pitch's 2 in allowance are relabelled `gap` or `estimate` with this
+   reasoning in `sim/params/magneto_B.json` by the simulation engineer; values
+   stay until a source moves them.
+2. **Check 1 is reported from now on with both figures side by side** in every
+   status: 82.4 at the fitted pace, 60.4 at neutral pace. The fitted pace of 0.75
+   on its bound is, on this evidence, absorbing unsourced State B work content
+   rather than measuring workers; that is said plainly wherever the score is
+   quoted. Whether the scorer should score neutral pace is the owner's call.
+3. **Question the approach (guardrail 5), for the owner**: slice 1 was meant to
+   calibrate on the magneto line and then predict the chassis line. If the 1914
+   magneto line cannot be modelled from operation-level sources, a calibration
+   taken from it carries its gaps into the holdout prediction. Options I see:
+   (a) calibrate the pace on State A alone, where the inputs are 1913 facts, and
+   report State B as a prediction with its gaps named; (b) keep the joint fit and
+   accept it as a nuisance parameter; (c) widen State B's tolerance. I recommend
+   (a): it is the only one that keeps the fit an operation-level quantity. It
+   changes the calibration procedure, so it waits for the owner.
+4. **The Engineering Magazine pages** (HathiTrust `mdp.39015011400986`, seq 581 to
+   583) could settle carrier, pitch, tool in hand and sides worked under the
+   committed protocol; no operation time. Still wanted as a manual download.
+5. **Plate response**: Mees (S161) gives the ordinary plate as 40 parts blue, 1
+   green, none red; the committed weights [0.06, 0.42, 0.52] conflict with it and
+   have no source. The lighting owner tests the sourced response on the matched
+   views together with the crowd's corrected shirt and skin albedos; the plate
+   type used for each photograph is unknown, so the choice is recorded as an
+   estimate between "ordinary" and "orthochromatic with filter". S162 (skin
+   reflectance) is a citation only, contents unverified, not to be cited for a
+   number.
+6. Run-down tool (geared driver against brace) and the separate tightening pass
+   stay as recorded conflicts until the photographs are read under the protocol.
