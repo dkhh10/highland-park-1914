@@ -514,7 +514,7 @@ for (const p of farPl.filter((q) => q.asset === 'prop.bg.bench_flat' || q.asset 
 // clear of the two parts boxes that prop.bg.bench_flat carries (rows at local Y +-0.55 ft, boxes at local
 // X -1.4..-0.3 and 2.3..3.3 ft, |Y| <= 0.25 ft: build_background.py bench_flat). Last section, own group
 // and ids: no earlier id or obstacle changes. Not on the north bench (R001 shows its men, not its top).
-const gLoad: Group = { id: 'bench_load', photo: ['R110', 'R111', 'R112'], confidence: 'low', state: 'B', what: 'blocks of piston-and-rod assemblies standing close on the piston-and-rod benches, four blocks per bench along its centre', why: 'R110 (S001 p.105, "South bench, looking east"), plate crop of world/cameras/R110.json, u 350-550, v 125-498: assemblies standing on their crowns with the rods up, packed in clusters along the bench centre; R111 (u 100-350, v 225-440) and R112 (u 150-440, v 240-440): bench tops crowded with assemblies. The model\'s bench carries two sparse rows only. Block centres at local X -4.6, -2.5, 1.0 and 4.6 ft (estimate: the free lengths of the bench centre between its parts boxes and inside the rows\' ends at +-5.8 ft). State B: the three plates are spring 1914; no State A photograph shows a bench top. Estimate, low.' };
+const gLoad: Group = { id: 'bench_load', photo: ['R110', 'R111', 'R112'], confidence: 'low', state: 'B', what: 'groups of piston-and-rod assemblies on the piston-and-rod benches (pass 7: irregular, standing with the rods leaning every way and lying, with loose pins), four groups per bench along its centre, each turned and shifted by seed', why: 'R110 (S001 p.105, "South bench, looking east"), plate crop of world/cameras/R110.json, u 350-550, v 125-498: assemblies standing on their crowns with the rods up and leaning, packed in clusters along the bench centre, others lying; R111 (u 100-350, v 225-440) and R112 (u 150-440, v 240-440): bench tops crowded with assemblies. The model\'s bench carries two sparse rows only. Block centres at local X -4.6, -2.5, 1.0 and 4.6 ft (estimate: the free lengths of the bench centre between its parts boxes and inside the rows\' ends at +-5.8 ft). State B: the three plates are spring 1914; no State A photograph shows a bench top. Estimate, low.' };
 groups.push(gLoad);
 {
   const benches = [
@@ -524,7 +524,9 @@ groups.push(gLoad);
   const BLOCK_X = [-4.6, -2.5, 1.0, 4.6];
   for (const b of benches) {
     if (Math.abs(b.rotZ) > 1e-6) throw new Error(`bench ${b.id} is turned; bench loads assume rotZ 0`);
-    BLOCK_X.forEach((dx, k) => place(gLoad, 'prop.bg.wip.piston_rod_block', b.at.X + dx, b.at.Y, hash01(b.at.X, dx, 11) < 0.5 ? 0 : 180, BENCH_TOP, { check: false, note: `on ${b.id}, block ${k + 1} of ${BLOCK_X.length}` }));
+    // machinery pass 7: each placement turned end for end by seed (as pass 6) and shifted along the bench
+    // by up to +-0.1 ft by seed, so neighbouring groups do not repeat in step (the group itself is irregular)
+    BLOCK_X.forEach((dx, k) => place(gLoad, 'prop.bg.wip.piston_rod_block', b.at.X + dx + (hash01(b.at.X, dx, 12) - 0.5) * 0.2, b.at.Y, hash01(b.at.X, dx, 11) < 0.5 ? 0 : 180, BENCH_TOP, { check: false, note: `on ${b.id}, group ${k + 1} of ${BLOCK_X.length}` }));
   }
 }
 

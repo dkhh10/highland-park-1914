@@ -926,32 +926,79 @@ def wip_piston_rod(lod):
 # plates are packed"): a block of assemblies stood close together, placed by make_background.ts on the
 # piston benches beside the rows that bench_flat carries (bench_flat itself is not changed: its .glb hash
 # is part of the background bake).
-BLOCK = {"n_along": 6, "pitch": 0.34}   # 6 along x 2 across; pitch: piston 3.75 in (S001 p.18) + 0.33 in gap (estimate)
+# Machinery pass 7 (QA round 08 N4: "identical dark cylinders on a thin stick with a small block on top,
+# set out in a regular grid; they read as chess rooks"): rebuilt from the plates. R110 (S001 p.105, lower
+# half of the page image): along the bench centre the assemblies stand on their crowns in a tight,
+# irregular cluster with the rods up and leaning every way, the big ends showing as open eyes at the top;
+# others lie on their sides. R112 (S001 p.107 lower): assemblies lying in groups among loose parts. Not
+# on a grid; no two leans alike.
+GROUP = {"standing": [(-0.88, -0.2), (-0.52, -0.2), (-0.16, -0.2), (-0.70, 0.2), (-0.34, 0.2), (0.02, 0.2)],
+         "jitter": 0.02, "lying_x": 0.38, "pins": 2, "lean": (3.0, 24.0), "x": (-1.05, 0.2), "seed": 110}
+# standing: two staggered rows 0.36 ft along and 0.4 ft across (the 3.75 in piston, S001 p.18, with a
+# hair between: skirts nearly touching, R110), jittered; lean 3-24 deg: rods resting against one another
+# in R110 (estimate); the two lying assemblies across the bench at the +X end, rods swung out flat
+# along the bench; all positions estimates. Group within |x| <= 1.1 ft, |y| <= 0.38 ft (the bench rows'
+# pistons start at |y| 0.39 ft, bench_flat).
+
+
+def _group_rod(mb, pc, d, e, n=6):
+    """Rod of a group assembly: forged shank and an open big-end eye (R110: the big ends show as
+    rings at the top of the standing rods), pin axis e, rod direction d from the pin centre pc."""
+    Bc = pc + d * P["rod_cc"] * IN
+    bro, bri, bw = P["big_ro"] * IN, P["big_bore"] / 2 * IN, P["big_w"] * IN
+    tube(mb, Bc - e * bw / 2, Bc + e * bw / 2, bro, bri, n, FORGED)
+    mb.beam(pc + d * (P["small_ro"] - 0.05) * IN, Bc - d * (bro - 0.03 * IN), P["shank_w"] * IN, P["shank_h"] * IN,
+            FORGED, up=tuple(e))
+    return Bc
 
 
 def wip_piston_rod_block(lod):
-    """prop.bg.wip.piston_rod_block: twelve piston-and-rod assemblies standing on their crowns with the
-    rods up, two across and six along, shoulder to shoulder (R110 plate crop of world/cameras/R110.json,
-    u 350-550, v 125-498: clusters of assemblies standing close along the bench centre with the rods'
-    big ends up; R111 and R112: bench tops crowded with assemblies). Pitch 0.34 ft: the 3.75 in piston
-    (S001 p.18) with about 1/3 in between (estimate: skirts nearly touching, as in R110); the second
-    row is set half a pitch along (estimate: stood as they come to hand, not on a grid). Origin: the
-    bench top under the block centre, block along local X; about 2.2 x 0.65 ft, 0.87 ft high (pin 1.9 in
-    above the crown + rod 7.5 in centres + big end 1 in, the same assembly as bench_flat's rows). The far level is one box of
-    the pistons' band and one of the rods' (one material)."""
+    """prop.bg.wip.piston_rod_block (pass 7): an irregular group of piston-and-rod assemblies as R110 and
+    R112 show them: six standing on their crowns in a tight staggered cluster with the rods up, each
+    leaning its own way about its pin (3-24 deg, seeded), two lying on their sides across the bench with
+    the pin upright and the rod swung out flat along it, and two loose piston pins. Piston 3.75 in (S001
+    p.18), 4.1 in long, rod 7.5 in centres (estimates, as bench_flat's rows). 12-sided pistons and
+    6-sided eyes keep the group well under the pass-6 block's 1296 triangles. Origin: the bench top under
+    the group centre, group along local X, within 2.2 x 0.76 ft. Placements vary it by turning it end for end and shifting it along
+    the bench (make_background.ts, seeded). Far level: two boxes (one material)."""
     mb = MB()
-    n, pt = BLOCK["n_along"], BLOCK["pitch"]
-    L = n * pt
     R, PL = P["piston_d"] / 2 * IN, P["piston_L"] * IN
+    pin_z = P["pin_t"] * IN
+    x0, x1 = GROUP["x"]
     if lod == 2:
-        top = PL + (P["pin_t"] - P["piston_L"]) * IN + P["rod_cc"] * IN + P["big_ro"] * IN
-        mb.box(-L / 2, L / 2, -pt / 2 - R, pt / 2 + R, 0.0, PL, CI_MACH)
-        mb.box(-L / 2 + R, L / 2 - R, -pt / 2 - 0.04, pt / 2 + 0.04, PL, top, CI_MACH)
+        top = pin_z + P["rod_cc"] * IN + P["big_ro"] * IN
+        mb.box(-1.05, 1.05, -0.3, 0.3, 0.0, PL * 0.8, CI_MACH)
+        mb.box(x0, x1, -0.2, 0.2, PL * 0.8, top * 0.92, CI_MACH)
         return mb
-    for j, y in enumerate((-pt / 2, pt / 2)):
-        for i in range(n):
-            x = -L / 2 + pt / 2 + i * pt + (pt / 2 if j else 0.0) - pt / 4
-            piston_rod(mb, x, y, 0.0, 1)
+    rng = random.Random(GROUP["seed"])
+    j = GROUP["jitter"]
+    for (x, y) in GROUP["standing"]:
+        x, y = x + rng.uniform(-j, j), y + rng.uniform(-j, j)
+        revolve(mb, (x, y, PL), (0, 0, -1), [(0, 0), (R, 0), (R, PL), (0, PL)], 12, CI_MACH)
+        yaw = rng.uniform(0, 2 * math.pi)
+        e = Vector((math.cos(yaw), math.sin(yaw), 0.0))                 # pin axis
+        q = Vector((-math.sin(yaw), math.cos(yaw), 0.0))                # the rod swings about the pin
+        lean = math.radians(rng.uniform(*GROUP["lean"])) * rng.choice((-1, 1))
+        if q.y * lean * y > 0:   # lean towards the group's centre line, clear of the bench rows beside it
+            lean = -lean
+        d = Vector((0, 0, 1)) * math.cos(lean) + q * math.sin(lean)
+        _group_rod(mb, Vector((x, y, pin_z)), d, e)
+    # two lying on their sides across the bench, crowns outward, pin upright, rods swung out flat along +X
+    for k, sg in enumerate((-1, 1)):
+        psi = math.radians(90 * sg + rng.uniform(-10, 10))
+        a = Vector((math.cos(psi), math.sin(psi), 0.0))                 # skirt -> crown
+        c = Vector((GROUP["lying_x"] + rng.uniform(-0.03, 0.03), sg * 0.19, R))
+        base = c - a * PL / 2
+        revolve(mb, tuple(base), tuple(a), [(0, 0), (R, 0), (R, PL), (0, PL)], 12, CI_MACH)
+        pc = base + a * (PL - pin_z)
+        d = Vector((1.0, sg * rng.uniform(0.0, 0.2), 0.0)).normalized()
+        _group_rod(mb, pc, d, Vector((0, 0, 1)))
+    # loose piston pins (S001 p.106: the pins come to the bench with the pistons)
+    for k in range(GROUP["pins"]):
+        ang = rng.uniform(0, math.pi)
+        c = Vector((rng.uniform(0.62, 0.8), rng.uniform(-0.08, 0.08) + (0.05 if k else -0.05), P["pin_d"] / 2 * IN))
+        h = Vector((math.cos(ang), math.sin(ang), 0.0)) * 1.3 * IN
+        cyl_axis(mb, c - h, c + h, P["pin_d"] / 2 * IN, 6, CI_MACH)
     return mb
 
 
