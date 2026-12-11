@@ -384,31 +384,25 @@ const gFarMotor = farGroup({ id: 'far_motor_bench', photo: ['R110', 'R113', 'R11
 });
 for (const X of [585.5, 596, 606.5, 617]) farPlace(gFarMotor, 'prop.bg.rack_stock', X, 105.7, 0);
 
-// 7c. Block Test: belt-driven running-in stands under the countershafts of the plan's Block Test.
-const gTest = farGroup({ id: 'far_block_test', photo: ['R033', 'R080'], confidence: 'low', state: 'AB', farHall: true, what: 'motor running-in stands (bench, block at the belt end) under the countershafts of Block Test, an attendant at some', why: 'S106 p.20 (20 Feb 1914) puts Block Test at X 627-691, Y 62-160, between the magneto line and the John R building. R033 (S001 p.130, spring 1914): a single motor-testing block with the motor in place for running in, belt drive, tarpaulin behind; R080 (post-B): rows of test stands. One stand per countershaft of dressing_se.json rules.countershafts (Block Test added in pass 7), the motor block at the belt end (bench prop.bg.bench_motor and block prop.bg.wip.cylinder_block as stand-ins; no test-stand asset exists). Stand form and count are illustrative.' });
-const csAll = (dress.byState.AB['mach.shafting.countershaft'] ?? []) as Instance[];
-const CS_END = { x: 4.5 / 2 - 1.1, y: 1.0 };   // dressing countershaft: machine pulley at (length/2 - 1.1, +1.0) ft, 4 ft up (build_env.py countershaft, dimensions.countershaft.length 4.5 ft)
-const testDept = plant.departments.find((d: any) => d.id === 'bldg.shop.block_test').footprint;
-csAll.filter((c) => inFp(c.X, c.Y, testDept)).sort((a, b) => a.Y - b.Y || a.X - b.X).forEach((c, k) => {
-  const bx = c.X + CS_END.x, by = c.Y + CS_END.y;
-  const X = bx + 5.6, Y = by;                    // bench along X with its west end under the belt
-  if (!farPlace(gTest, 'prop.bg.bench_motor', X, Y, 0)) return;
-  farPlace(gTest, 'prop.bg.wip.cylinder_block', bx + 1.2, Y, 0, 35 / 12, { check: false, thin: false, note: 'block on the stand, its crank end at the belt' });
-  if (hash01(k, 31, 4) < (farD(X, Y) > FAR_THIN_FT ? 0.2 : 0.45)) {
+// 7c. Block Test: electric motor-testing blocks (environment pass 8; pass 7 had belted bench stand-ins).
+const gTest = farGroup({ id: 'far_block_test', photo: ['R033', 'R080'], confidence: 'low', state: 'AB', farHall: true, what: 'motor-testing blocks (mach.bg.motor_test_block) in rows across the plan\'s Block Test, an attendant at some', why: 'S106 p.20 (20 Feb 1914) puts Block Test at X 627-691, Y 62-160, between the magneto line and the John R building. S001 pp.130-132 (leaves 153-155; plate p.130 = R033, spring 1914): each motor is run in on a testing block, driven by a direct-current electric motor coupled direct to it, instruments on a board; no belt. R080 (post-B): rows of test stands. Rows mid-bay between the girder rows (Y 71.5-151.5), four blocks per row at a 14-ft pitch (X 634-676): count and spacing are estimates; State A use is not confirmed by a 1913 source (asset note).' });
+const TB = { op: [1.8, -2.35] };   // mach.bg.motor_test_block sockets_ft (manifest): operator at local (1.8, -2.35, 0), on local -Y
+[71.5, 91.5, 111.5, 131.5, 151.5].forEach((Y, r) => [634, 648, 662, 676].forEach((X, c) => {
+  if (!farPlace(gTest, 'mach.bg.motor_test_block', X, Y, 0)) return;
+  if (hash01(r * 7 + c, 31, 4) < (farD(X, Y) > FAR_THIN_FT ? 0.2 : 0.45)) {
     const clip = 'work.generic.h35';
-    const my = Y - 2.03 - STAND;
-    person(gTest, bx + 2.0, my, FACE_N, clip);
-    const w = workPoint(bx + 2.0, my, FACE_N, clip);
-    farPlace(gTest, 'prop.bg.wip.rod_parts', w.X, w.Y, FACE_N, 35 / 12, { check: false, thin: false, note: `work of ${men[men.length - 1].id}: attending the stand` });
+    person(gTest, X + TB.op[0], Y + TB.op[1], FACE_N, clip);   // at the operator socket, facing the block (local +Y)
   }
-});
+}));
 
 // 7d. Machine tools on every belt end the sections above left empty, to the depth the cameras reach.
 const gFarMach = farGroup({ id: 'far_machines', photo: ['R001', 'R038', 'R040', 'R112'], confidence: 'low', state: 'AB', farHall: true, what: 'generic machine tools on the lower ends of the small belt drops north of the line and under the countershafts of the machining departments, beyond section 2, some with an operator; a tote stack beside about one in four', why: 'R112 (S001 p.107 lower): rows of countershafts with flat and cone pulleys at 7-13 ft, 20-50 ft beyond the bench; R001: belts dropping to machines beyond the line; R038/R040: machine tools in close rows, each belt-driven from overhead. The plan (S106 p.20) puts Transmission Cover, Differential Gears, Cylinder Machining and the piston departments here. One machine per belt end where it fits, as section 2; types generic, not identified.' });
 const usedBelts = new Set(placements.filter((p) => p.group === 'machines' && p.note).map((p) => p.note));
 const farEnds: { X: number; Y: number; s: number; tag: string }[] = [];
 for (const b of belts) if (!usedBelts.has(`driven by the belt drop at shaft (${r3(b.X)}, ${r3(b.Y)})`)) farEnds.push({ X: b.end.X, Y: b.end.Y, s: b.s, tag: b.tag });
-csAll.filter((c) => !inFp(c.X, c.Y, testDept)).forEach((c, i) => {
+const csAll = (dress.byState.AB["mach.shafting.countershaft"] ?? []) as Instance[];
+const CS_END = { x: 4.5 / 2 - 1.1, y: 1.0 };   // dressing countershaft: machine pulley at (length/2 - 1.1, +1.0) ft, 4 ft up (build_env.py countershaft, dimensions.countershaft.length 4.5 ft)
+csAll.forEach((c, i) => {   // pass 8: Block Test has no countershafts any more (dressing_se.json rules.countershafts.departments_pass8)
   const tag = `cs${i}`;
   obstacles.push({ x0: c.X + CS_END.x - 0.4, x1: c.X + CS_END.x + 0.4, y0: c.Y + CS_END.y - 0.3, y1: c.Y + CS_END.y + 0.3, tag });
   farEnds.push({ X: c.X + CS_END.x, Y: c.Y + CS_END.y, s: 1, tag });
@@ -477,7 +471,7 @@ for (let Y = 110; Y <= 176; Y += 9) {
 // R111 a long horizontal at 8-10 ft), drop cords over the far benches and stands (R001 thin verticals).
 const gOver = farGroup({ id: 'far_overhead', photo: ['R004', 'R111', 'R001'], confidence: 'low', state: 'AB', farHall: true, what: 'hung pipe runs continued east along girder row Y 141.5 to the John R wall; drop cords over the far benches and test stands', why: 'R004 (S001 p.110 lower): at least 6 to 8 parallel E-W round members at about 8-10 ft over the south half of the line, converging on its vanishing point; R111 (S001 p.107 upper): a long bright horizontal 8-10 ft high at 20-40 ft east of the bench; R001: 8 to 10 thin verticals (belts or lamp cords) per frame. Pipe run asset and height as dress.pipe01-06 (dimensions.pipeHung); cords as dress.cord01 (dimensions.dropCord). Thinned beyond 40 m like the floor.' });
 for (let X = 623; X < 741 - 1; X += 20) farPlace(gOver, 'env.shop.pipe_hung.20ft', X, 141.5, 0, 0, { check: false });
-for (const p of farPl.filter((q) => q.asset === 'prop.bg.bench_flat' || q.asset === 'prop.bg.bench_motor')) farPlace(gOver, 'env.shop.drop_cord', p.at.X - 3, p.at.Y + 0.5, 0, 0, { check: false });
+for (const p of farPl.filter((q) => q.asset === 'prop.bg.bench_flat' || q.asset === 'prop.bg.bench_motor' || q.asset === 'mach.bg.motor_test_block')) farPlace(gOver, 'env.shop.drop_cord', p.at.X - 3, p.at.Y + 0.5, 0, 0, { check: false });
 
 // ---- camera counts (frustum test of the object centre; no occlusion) -------------------
 function inFrame(cam: any, p: P, h: number) {

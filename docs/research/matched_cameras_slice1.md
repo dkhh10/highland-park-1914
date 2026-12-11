@@ -542,3 +542,43 @@ None is a flywheel feature. St01 depends on the station spacing: 21.2 in instead
   - `world/cameras/R002.json` and `R003.json` (`match.pass3` note only, pose unchanged).
 - **Evidence:** `renders/dev/cameras/pass3/R001_v3_pair.png` and `_edges.png`.
 - **R001's fixed points** (if the scorer owner keeps any for R001) need re-picking: the pose moved by under 0.1 ft.
+
+## 9. Environment pass 8 (2026-12-11): R003 re-aimed, R108 pose kept
+
+### 9.1 R003 (State B): moved 3.06 ft north
+
+**Why.**
+- At Y 135.44 the lens stood inside the 1914 piston bench group of the background layer. The bench `bg.piston_bench.08` stands at Y 131.5, and its men's row at Y 134.75. Man `bg.man.piston_bench.09` was 1.3 ft from the lens, and a piston rod 2.3 ft. The plate shows open floor at the photographer.
+- The bench rests on three other plates (R110 to R112), so it stays and the camera moves.
+- The plate's far-side heads (about 30 px, section 8.4) put the far row about 16.4 ft from the lens at hfov 55. The old pose put it at 19.3 ft.
+
+**Method.** This is a closed-form re-aim, not a least-squares resection: the plate has 3 to 4 rigid features (section 8.4).
+
+| Kept fixed | Solved | Constraint |
+|---|---|---|
+| X 559.5, Z 5.2, hfov 55 | Y 138.5 | far row (Y 153.5) at 16.7 ft |
+| | yaw 116.29 | column (542.55, 161.5) on the plate vertical at crop u 225 (the old pose put it at u 201 to 206) |
+| | pitch -8.81 | line top band (Y 150.83, Z 2.917) at crop v 190 at the image centre (plate streaks at v 182 to 198) |
+
+- Calculation: `world/cameras/R003.json`, fields `notes` and `match.pass8`.
+- Check: the column lands at u 223.
+
+**Against the move.**
+- A head centre at 5.5 ft on the far row now sits 121 px above the line band. The plate measures about 85 px, and the old pose gave about 101 px.
+- The head-size and band-separation readings cannot both hold with the modelled line and row positions. Either the plate's band is not the near top edge, or the far row stands further back.
+- So the move rests on head size and on the bench clash; it is low confidence.
+- The hfov trade-off of section 8.4 still applies: hfov 42 at the old position would also fit the head size, but not the bench clash.
+
+### 9.2 R108 (State A): pose kept
+
+Section 7.2 solved the pose with the glazing edges themselves: 10 N-S segments, rms 0.54 px. The excess glazing in the render is therefore content, not pose.
+
+**What the plate shows.**
+- The dark field above the men, its upper edge and the bright dashed line across it all run to the N-S vanishing point (-1424, 261).
+- The upper edge runs from (167, 83) to (744, 25); the dashed line from (167, 150) to (739, 111).
+- So the dark field is a plane running N-S, and the column at u 134 stands in front of it.
+
+**Where that plane sits.** With f 797 px:
+- The upper edge's elevation over distance is 0.311 per ft of X; the dashed line's is 0.2035.
+- On the valley line X 542.38 the upper edge is at 9.7 ft and the dashed line at 7.8 ft.
+- Built as `dress.screen01` and `dress.screen01_pipe` (`world/layout/dressing_se.json`).

@@ -67,11 +67,12 @@ STL_MACH = "mat.steel_machined"          # ground and turned steel: piston pins,
 # instanced draw call per LOD level (pass five draw-call budget)
 FORGED = CI_RAW
 BRASS = "mat.brass"                      # brass bushes and liners (S001 p.197)
-BABBITT = "mat.parts_bulk"               # babbitt linings (S001 p.197; see above)
+BABBITT = "mat.babbitt"                  # babbitt linings (S001 p.197): library alias of lighting pass 7
 EXTRA_MATS = {
     CI_MACH: ((0.30, 0.30, 0.29), 0.5, 0.85, 1.0, False),
     STL_MACH: ((0.55, 0.55, 0.54), 0.3, 1.0, 1.0, False),
     BRASS: ((0.55, 0.42, 0.18), 0.4, 1.0, 1.0, False),
+    BABBITT: ((0.44, 0.44, 0.43), 0.55, 0.8, 1.0, False),
 }
 
 
@@ -79,11 +80,32 @@ EXTRA_MATS = {
 WIP_FAR_MAT = {"prop.bg.wip.piston_rod": CI_MACH, "prop.bg.wip.rod_parts": CI_RAW,
                "prop.bg.wip.main_caps": CI_RAW, "prop.bg.wip.drill_jig": CI_RAW,
                "prop.bg.wip.mill_work": CI_RAW, "prop.bg.wip.cylinder_block": CI_RAW}
-# materials folded at every level where the part is under a few pixels even at the men's hands (one
-# draw call fewer each): the piston-pin bush ends of the assembled piston; the rod in the drilling jig
-# is drawn as one machined forging (its bearing is not yet lined at drilling)
-WIP_MERGE = {"prop.bg.wip.piston_rod": {BRASS: STL_MACH},
-             "prop.bg.wip.drill_jig": {BRASS: STL_MACH, BABBITT: STL_MACH}}
+# materials folded at every level (pass 5b, D028 item 5: at most two materials per workpiece, each one
+# instanced draw call per LOD level). What each part keeps is the contrast that names it:
+#   piston_rod: machined iron piston against the dark forged rod (pin, bolts and bush ends are inside
+#     the piston or under a few pixels; the big-end lining goes with the forging);
+#   rod_parts: dark forging against the bright machined pin and bolts (lining and liners go bright);
+#   main_caps: dark caps against the pale babbitt faces (the thin brass liners go with the babbitt,
+#     the bolt heads with the caps);
+#   cylinder_block: raw casting against the machined pan rail and crankshaft journals (the babbitt
+#     seats, mostly under the shaft, go bright);
+#   drill_jig: the rod in the jig as one machined forging (its bearing is not yet lined at drilling);
+#   bench_flat: the vise screws and handles with the machined iron of the pistons in the rows.
+MAT_MERGE = {"prop.bg.wip.piston_rod": {BRASS: CI_MACH, STL_MACH: CI_MACH, BABBITT: CI_RAW},
+             "prop.bg.wip.rod_parts": {BABBITT: STL_MACH, BRASS: STL_MACH},
+             "prop.bg.wip.main_caps": {BRASS: BABBITT, STL_MACH: CI_RAW},
+             "prop.bg.wip.cylinder_block": {BABBITT: STL_MACH},
+             "prop.bg.wip.drill_jig": {BRASS: STL_MACH, BABBITT: STL_MACH},
+             "prop.bg.bench_flat": {STEEL: CI_MACH},
+             # the casting in the miller's vise: one material (the milled face is a few pixels under
+             # the cutter at any distance a visitor sees it from the floor)
+             "prop.bg.wip.mill_work": {STL_MACH: CI_RAW}}
+# smooth normals on turned parts (pass 5b): faces of one mesh shade smooth across edges under 40 deg
+# (the sides of a 16-sided piston meet at 22.5 deg) and stay hard at the crown, ring grooves and every
+# box edge (90 deg); hex bolt heads (60 deg) stay faceted
+SMOOTH = {"prop.bg.wip.piston_rod", "prop.bg.wip.rod_parts", "prop.bg.wip.main_caps",
+          "prop.bg.wip.cylinder_block", "prop.bg.bench_flat"}
+SMOOTH_DEG = 40.0
 
 
 for _k, _v in EXTRA_MATS.items():   # this process only: build_env's table gains the workpiece materials
@@ -407,7 +429,9 @@ def piston(mb, base, axis, lod, detail=True, pin_dir=None):
     over outside (S001 p.197); with `detail` (lod 0-1) hollow skirt, three ring grooves and the pin
     with brass bush ends across it, else a closed solid."""
     R, L = P["piston_d"] / 2 * IN, P["piston_L"] * IN
-    n = {0: 18, 1: 14, 2: 6}[lod] if detail else {0: 12, 1: 10, 2: 4}[lod]
+    # 16 sides at lod1 for the rows (sides meet at 22.5 deg: smooth-shaded, the outline reads round
+    # at bench distance), 18 for the detailed piston at the men's hands
+    n = {0: 20, 1: 18, 2: 6}[lod] if detail else {0: 16, 1: 16, 2: 4}[lod]
     if lod == 2 or not detail:
         revolve(mb, base, axis, [(0, 0), (R, 0), (R, L), (0, L)], n, CI_MACH)
         return
@@ -1147,12 +1171,15 @@ def main():
         bbox = None
         for lod in (0, 1, 2):
             mb = fn(lod)
-            if aid in WIP_MERGE:
-                mb.f = [(idx, WIP_MERGE[aid].get(m, m)) for idx, m in mb.f]
+            if aid in MAT_MERGE:
+                mb.f = [(idx, MAT_MERGE[aid].get(m, m)) for idx, m in mb.f]
             if lod == 2 and aid.startswith("prop.bg.wip."):
                 # a workpiece beyond 45 m is a few pixels: one material, one draw call at that level
                 mb.f = [(idx, WIP_FAR_MAT.get(aid, CI_RAW)) for idx, _m in mb.f]
             ob = BE.to_object(mb, f"{aid}_lod{lod}", mats)
+            if aid in SMOOTH:
+                ob.data.shade_smooth()
+                ob.data.set_sharp_from_angle(angle=math.radians(SMOOTH_DEG))
             ob.parent = root
             ob["lod"] = lod
             tris.append(sum(len(p.vertices) - 2 for p in ob.data.polygons))

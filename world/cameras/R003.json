@@ -3,15 +3,15 @@
   "state": "B",
   "position": {
     "X": 559.5,
-    "Y": 135.44,
+    "Y": 138.5,
     "Z": 5.2
   },
   "target": {
-    "X": 545.21,
-    "Y": 172.49,
-    "Z": 0.45
+    "X": 541.99,
+    "Y": 173.94,
+    "Z": -0.93
   },
-  "hfov_deg": 55.0,
+  "hfov_deg": 55,
   "focalLength_mm_35eq": 34.6,
   "sensorAspect": 1.869,
   "timeOfDay": "10:00",
@@ -23,7 +23,7 @@
     684,
     366
   ],
-  "notes": "Re-derived 2026-12-10. S001 p.110 upper, leaf 133, 'Middle of Flywheel-Magneto Assembling Line', State B gray-iron line. The plate's line edges are nearly horizontal (streaks at v 182-198), so the camera looks almost ACROSS the line (about 70 deg to it), the line receding slightly to the left; the old file looked along the line at 13 deg, which put the line in the right third and the men apparently on the wrong side. Camera SOUTH of the line at Y 135.4 (about 16 ft from the axis), lens 5.2 ft, looking NNW (yaw 111 deg, pitch -6.8 deg), hfov 55 (fixed). Side: the main working row is on the far side facing the camera = NORTH, the modelled side; hung sheets show behind the working row as in R001 and R108 (model tarpaulins north). No sign of a mirrored print. Distance rests on head size (about 30 px) and hfov: hfov 45 gives Y 131.8, hfov 65 gives Y 138.2.",
+  "notes": "Environment pass 8 (2026-12-11, D028 item 1): moved 3.06 ft north (Y 135.44 to 138.5), re-aimed; X 559.5, Z 5.2 and hfov 55 kept fixed as before. Why: (1) at Y 135.44 the lens stood inside the 1914 piston bench group of the background layer (bench bg.piston_bench.08 at Y 131.5, its men's row at Y 134.75: man bg.man.piston_bench.09 1.3 ft and a piston rod 2.3 ft from the lens), where the plate shows open floor at the photographer; the bench rests on three other plates (R110-R112) and stays; (2) the plate's far-side heads (about 30 px, matched_cameras_slice1.md section 8.4) and the apron men's height put the far row 15-16.4 ft from the lens at hfov 55, the old pose 19.3 ft. At Y 138.5 the far row (Y 153.5) is 16.7 ft away and the bench men 3.75 ft behind the lens. Yaw 116.29 deg so the column (542.55, 161.5) falls on the plate vertical at crop u 225 (the old pose put it at u 201-206); pitch -8.81 deg so the line top band (Y 150.83, Z 2.917) at the image centre falls at v 190 (plate streaks v 182-198). Weak: Y rests on head size and an assumed 5.5-5.7 ft man (the hfov trade-off of section 8.4 still holds: hfov 42 at the old position would fit the size too); the bench clash decides for the move. Previous pose: position (559.5, 135.44, 5.2), target (545.21, 172.49, 0.45), yaw 111, pitch -6.8. Re-derived 2026-12-10. S001 p.110 upper, leaf 133, 'Middle of Flywheel-Magneto Assembling Line', State B gray-iron line. The plate's line edges are nearly horizontal (streaks at v 182-198), so the camera looks almost ACROSS the line (about 70 deg to it), the line receding slightly to the left; the old file looked along the line at 13 deg, which put the line in the right third and the men apparently on the wrong side. Camera SOUTH of the line at Y 135.4 (about 16 ft from the axis), lens 5.2 ft, looking NNW (yaw 111 deg, pitch -6.8 deg), hfov 55 (fixed). Side: the main working row is on the far side facing the camera = NORTH, the modelled side; hung sheets show behind the working row as in R001 and R108 (model tarpaulins north). No sign of a mirrored print. Distance rests on head size (about 30 px) and hfov: hfov 45 gives Y 131.8, hfov 65 gives Y 138.2.",
   "match": {
     "method": "historian camera pass 2026-12-10 (Opus 5.5): plate-only crop; resection by Nelder-Mead over camera X, Y, Z, yaw, pitch (roll, hfov where stated) against image points of modelled features (scratchpad tool resect.mjs, not committed); verified with one runtime render (photo1914, t 1800 s) beside the crop; residuals in plate pixels of the crop. Plant-frame feet.",
     "featuresUsed": [
@@ -50,6 +50,43 @@
     "renderCheck": "renders/dev/cam/R003_B_t1800_photo1914.png: line crosses mid-frame at v 185-195 as in the plate; far-side crowd faces the camera",
     "residualMisfit": "content: about 9-10 men within 20-25 ft of line in the plate against about 5-6 in the model; two dark near-side figures (backs to camera, 6-8 ft from the lens) are not modelled; the camera needs about 16 ft clear floor south of the line where the model's estimated piston-bench row (Y 131.5) stands; X along the line is set by keeping model columns out of the near field, not by a matched feature.",
     "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001).",
-    "pass3": "Camera pass 3 (2026-12-10, historian, Opus 5.5): not re-solved. Legible rigid features: the line's top band (streaks v 185-200), one vertical (u 225), two drop cords; at most 3-4 constraints. Man size says the far-side row stands about 15 ft from the lens at hfov 55 (about 19 ft in this file), so the render's men are about 1.3x too small; moving about 4-5 ft closer at hfov 55 or narrowing to about hfov 42 at this position both reproduce it, and the plate does not decide between them. Details: docs/research/matched_cameras_slice1.md sec.8.4."
+    "pass3": "Camera pass 3 (2026-12-10, historian, Opus 5.5): not re-solved. Legible rigid features: the line's top band (streaks v 185-200), one vertical (u 225), two drop cords; at most 3-4 constraints. Man size says the far-side row stands about 15 ft from the lens at hfov 55 (about 19 ft in this file), so the render's men are about 1.3x too small; moving about 4-5 ft closer at hfov 55 or narrowing to about hfov 42 at this position both reproduce it, and the plate does not decide between them. Details: docs/research/matched_cameras_slice1.md sec.8.4.",
+    "pass8": {
+      "method": "environment pass 8: closed-form re-aim with X, Z, hfov fixed (world/cameras/R003.json notes); not a least-squares resection (the plate has 3-4 rigid features, section 8.4)",
+      "fixed": {
+        "X": 559.5,
+        "Z": 5.2,
+        "hfov": 55
+      },
+      "Y": 138.5,
+      "yaw": 116.29,
+      "pitch": -8.81,
+      "constraints": [
+        "column (542.55, 161.5) at crop u 225",
+        "line top band (Y 150.83, Z 2.917) at crop v 190 at the image centre",
+        "far row (Y 153.5) at 16.7 ft (plate head size 30 px: 15-16.4 ft)"
+      ],
+      "check": {
+        "f": 657,
+        "yaw": 116.29,
+        "pitch": -8.81,
+        "farRowFt": 16.7,
+        "column": {
+          "u": 223.0770084718891,
+          "v": 61.89975165174583,
+          "dist": 27.673596351424486
+        },
+        "lineAtCentre": {
+          "u": 341.9999999999983,
+          "v": 189.99999999999986,
+          "dist": 13.940010465826521
+        },
+        "headAt5_5": {
+          "u": 341.9999999999996,
+          "v": 69.02161811733092,
+          "dist": 16.48706086890846
+        }
+      }
+    }
   }
 }
