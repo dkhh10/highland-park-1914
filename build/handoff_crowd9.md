@@ -48,3 +48,14 @@ Ship-rule items:
 - Face defects gone: NOT met. This blocks shipping.
 - Penetration lower than shipped: met (132.7 vs 422.5).
 - Hand-to-target: met.
+
+## Crowd pass 11 (branch crowd-pass11)
+
+Shipped: worker glbs, far glbs, VAT bones, anim.json, manifest rebuilt and packed (renders without --skip-build in renders/dev/crowd/pass11/).
+
+Changes: waistcoat takes the shirt's skin weights (char_resolve SHARE_ALL) and the shirt hem below the trouser top takes the trousers' (WAIST_SHARE); shirt tuck now ends at the trouser top over 2 cm instead of 3 cm below it (char_garments, the jagged waist band); long apron leans to its thigh (APRON_SIDE 0.20); long sleeve end 0.94; brace at the 35 in line: step -0.12, twist 24, look (-0.60, 0.25); geared driver at the 35 in line: side -22, look (0.30, 0.15); cap peak edge 0.30; hair over the ear (smooth ellipse round the ear, hairline 0.020); waistcoat lod0 budget +60 triangles (LOD_EXTRA in char_mh_build, 0.307 m edge on b3); TEXCOORD_2 left out of packed workers; diag_brace --variants and --box; diag_ear, diag_waist.
+
+Measured (check_workers.py, final build): penetration 72.1 per frame default (96477/1339; pass 10 96.0), sleeves metric 132.2 (177070/1339; pass 10 139.2) - still FAIL against 32. Largest left: hidden pieces, apron_half over jacket/waistcoat, jacket/trousers, apron_long/trousers. Hand-to-target 0.0006 m; glb 0.0000 m; VAT 0.00002 m; eye rays 0 blocked on all 25 body x headwear sets.
+diag_brace (9 cm box), brace and geared driver at h35, all bodies and all three posture variants: 0 %. Still open: with a 15 cm box, geared driver screw h35 39-46 % on b1 b2 b4 b5 and brace screw h35 57 % on b3 - the knob/tool head sits at face height ahead of the face, and the background men in R003 still read as "hand at the face". brace h27 named variants (v0-v2, with the D015 stagger) 85-100 % on b3 b5 and 51-95 % on b1 (which stations play them was not checked; not changed this pass).
+Assets: workers -248,248 B against pass 10 (near glbs about -45 KB each, far glbs about -5 KB each).
+Not found: the State A stagger "back_m 0.28" note (no match in docs, build or world/src); skipped.

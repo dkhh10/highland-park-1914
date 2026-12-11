@@ -168,8 +168,12 @@ def _finger_weights(sk, Vc, used, W):
 # line minus the hairline height at the azimuth round the skull (0 = front, pi/2 = side, pi =
 # back), metres at H 1.7 (estimate: short back and sides of the period, a sideburn to mid-ear,
 # the hair kept above the ear and down to the nape; R001, R003, R108 bareheaded men).
-HAIRLINE = [(0.0, 0.072), (0.5, 0.068), (1.0, 0.046), (1.25, 0.004), (1.42, -0.028), (1.58, 0.030),
-            (1.95, 0.030), (2.25, -0.050), (2.6, -0.066), (math.pi, -0.070)]
+HAIRLINE = [(0.0, 0.072), (0.5, 0.068), (1.0, 0.046), (1.25, 0.004), (1.42, -0.028), (1.58, 0.020),
+            (1.95, 0.020), (2.25, -0.050), (2.6, -0.066), (math.pi, -0.070)]
+# the ear kept clear of hair (crowd pass 11, diag_ear.py): ellipse centre (y - yc, z - eye) and radii,
+# metres at H 1.7, in the side plane, for vertices more than about 6 cm out from the head's mid-plane
+EAR_C = (0.013, -0.016)
+EAR_R = (0.025, 0.032)
 RECEDE = {"b4": 0.020, "b3": 0.007}   # receding front hairline (older and heavier men), m at H 1.7
 HAIR_DEEP = 0.022                     # scalp coloured as hair only this far inside the line (hidden)
 
@@ -186,8 +190,17 @@ def hair_field(P, J, bid, H):
     hl = hl + RECEDE.get(bid, 0.0) * s * np.clip(np.cos(th), 0.0, 1.0) ** 2
     c = (z - E) - hl
     zr = (z - E) / s
-    ear = (np.abs(x) > 0.064 * s) & (zr > -0.05) & (zr < 0.034) & (np.abs(y - (yc + 0.02 * s)) < 0.034 * s)
-    c = np.where(ear, np.minimum(c, -0.012 * s), c)
+    # crowd pass 11 (coordinator: "a dark wedge at the temple under the cap"): the ear was kept
+    # clear of hair by a box (|x| > 0.064, zr -0.05..0.034, y-yc -0.014..0.054) that reached 2 cm above
+    # the ear and in front of it, and its hard edge made the hair's cut line follow the triangles:
+    # under a cap the sideburn remained as a jagged black wedge in front of a bare skin patch.
+    # Measured (diag_ear.py, all five bodies): the ear stands out at zr -0.045..0.010, y-yc
+    # -0.006..0.035. Now a smooth ellipse round the ear (a signed field, so the cut is a clean curve)
+    # and the hairline over the ear lowered to just above it (HAIRLINE, 0.030 -> 0.020).
+    ey, ez = (y - yc) / s - EAR_C[0], zr - EAR_C[1]
+    e = np.sqrt((ey / EAR_R[0]) ** 2 + (ez / EAR_R[1]) ** 2)
+    lat = np.clip((np.abs(x) / s - 0.058) / 0.010, 0.0, 1.0)
+    c = np.minimum(c, (e - 1.0) * 0.015 * s + (1.0 - lat) * 0.05 * s)
     c = np.where(z < J["neck"].z + 0.02 * s, -1.0, c)
     return c
 
@@ -1150,6 +1163,12 @@ def _ao_at(V, N, F, vids, rays, dist=0.22):
     return out
 
 
+# crowd pass 11: triangles added to a garment's LOD budget (char_garments.BUDGET; kept here so the
+# drape cache, keyed by char_garments.py, stays valid). The waistcoat's back at lod0 had a 0.307 m rest
+# edge on b3 after the clearance pass of the waistcoat's new weights (mesh check limit 0.30).
+LOD_EXTRA = {("waistcoat", 0): 60}
+
+
 def body_arrays(sk, lod):
     key = (sk.bt["id"], lod)
     if key in _LOD:
@@ -1176,7 +1195,7 @@ def body_arrays(sk, lod):
         if gid == "braces":
             g = gl.braces(G, b, L, lod)
         else:
-            g = gl.garment_lod(gid, G[gid], lod, L, cg.BUDGET[gid][lod])
+            g = gl.garment_lod(gid, G[gid], lod, L, cg.BUDGET[gid][lod] + LOD_EXTRA.get((gid, lod), 0))
             g.pop("surface_tris", None)
             if gid.startswith("apron"):
                 g = gl.merge([g, gl.apron_straps(gid, G, G[gid], b, L, lod)])

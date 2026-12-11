@@ -64,6 +64,14 @@ BUDGET = {
     "apron_half":   (130, 56, 20),
     "braces":       (0, 0, 0),
 }
+# crowd pass 11 estimate (see _apron): the long apron's lean towards the thigh on its side below the
+# crotch (weight share at the side edges). Measured with the waistcoat share (check_workers
+# --measure): apron_long/trousers 16.5k -> 10.4k vertex-frames. Tried and dropped: the waist apron
+# narrowed from 0.118 to 0.104 H (apron_half over jacket and waistcoat 23.3k -> 26.9k, part forearm).
+APRON_SIDE = 0.20
+# long sleeve's end along the forearm (fraction; pass 10: 0.97): the buttoned cuff ended in the
+# wrist skin when the hand bent (shirt_long, part forearm, 6.2k vertex-frames)
+SLEEVE_LONG_END = 0.94
 
 
 # ------------------------------------------------------------------ small helpers
@@ -334,7 +342,7 @@ def field(gid, V, W, L):
     a_arm = np.maximum(arm_weight(W, "L"), arm_weight(W, "R"))
     head = (L["neck"][2] + 0.035 * s) - z
     if gid in ("shirt_long", "shirt_rolled"):
-        u_end = 0.97 if gid == "shirt_long" else 0.30
+        u_end = SLEEVE_LONG_END if gid == "shirt_long" else 0.30
         return np.minimum.reduce([z - (waist - 0.040 * s), neck_field(V, L), sleeve_field(V, W, L, u_end), head])
     if gid == "jacket":
         # sack coat to the hip, sleeves to the wrist; the open V is a colour region (_regions)
@@ -364,7 +372,13 @@ def ease(gid, V, W, L):
     neckness = smoothstep(L["neck"][2] - 0.10 * s, L["neck"][2], z)
     if gid in ("shirt_long", "shirt_rolled"):
         torso = 0.020 + 0.016 * smoothstep(0.80 * H, waist + 0.04 * s, z)       # fuller to the waist
-        torso = torso - 0.028 * smoothstep(waist + 0.012 * s, waist - 0.030 * s, z)   # tucked in the trousers
+        # tucked in the trousers. Crowd pass 11 (coordinator: trousers show through the shirt at the
+        # waist, a jagged dark band across the back, R001 and close views): the tuck ran from the
+        # trouser top (waist + 0.012) down to waist - 0.030 while the trousers keep about 0.016 of
+        # ease, so the two surfaces crossed at a grazing angle some 2-3 cm below the waistband and
+        # the crossing followed the triangles. Now the shirt goes in over 2 cm ending just above the
+        # trouser top, so it passes inside the waistband at its edge, at a steep angle.
+        torso = torso - 0.030 * smoothstep(waist + 0.032 * s, waist + 0.010 * s, z)
         sleeve = 0.024 if gid == "shirt_long" else 0.020
         e = (1 - a_arm) * torso + a_arm * sleeve
         return (e * (1 - 0.65 * neckness)) * s
@@ -698,8 +712,14 @@ def _apron(gid, base, L, colliders):
     low = smoothstep(0.50 * H, 0.40 * H, D[:, 2])
     hang = np.zeros_like(Wd)
     hang[:, B("hips")] = 0.2
-    hang[:, B("thigh_L")] = 0.4
-    hang[:, B("thigh_R")] = 0.4
+    # crowd pass 11: a smooth lean across the sheet towards the thigh on its side, APRON_SIDE at the
+    # side edges, none at the middle (apron_long/trousers was the largest share left, 16.5k, thigh
+    # 11.7k: a leg stepping forward came through the canvas in front of it). Continuous across the
+    # middle, so the sheet shears with the legs but does not split between them.
+    sL = np.sign(np.average(V[:, 0], weights=base["W"][:, B("thigh_L")] + 1e-12))
+    u = np.clip(D[:, 0] / (0.10 * H), -1.0, 1.0) * sL
+    hang[:, B("thigh_L")] = 0.4 + APRON_SIDE * u
+    hang[:, B("thigh_R")] = 0.4 - APRON_SIDE * u
     Wd = Wd * (1 - low[:, None]) + hang * low[:, None]
     return dict(V=D, F=Fq, W=Wd, pin=pin, grid=(nv + 1, nu + 1))
 

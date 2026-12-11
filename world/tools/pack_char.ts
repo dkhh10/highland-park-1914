@@ -29,6 +29,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const COMPRESSION =
   'EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; ' +
   'positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), ' +
+  'texcoord_2 (character atlas, no runtime binding) left out unless HP_CHAR_KEEP_UV2=1, ' +
   'via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)';
 
 const QUANT = {
@@ -63,6 +64,22 @@ async function main() {
     const src = rawGlb(root, e.id);
     if (!existsSync(src)) throw new Error(`missing ${src}: run world/blender/build_workers.py first`);
     const doc = await io.read(src);
+    // crowd pass 11 (coordinator: "assets grew by 0.9 MB in pass 10; take back what you can without
+    // visible loss"): TEXCOORD_2, the shared character atlas (char_uv.py), has no binding in the
+    // runtime (world/src reads uv and uv1 only; the cloth detail is triplanar, garmentDetail.ts), so
+    // it is left out of the shipped glbs. Vertex order and count are unchanged (the VAT rows are
+    // addressed by TEXCOORD_1.x). HP_CHAR_KEEP_UV2=1 keeps it, for when a runtime binding exists.
+    if (process.env.HP_CHAR_KEEP_UV2 !== '1') {
+      for (const m of doc.getRoot().listMeshes()) {
+        for (const p of m.listPrimitives()) {
+          const a = p.getAttribute('TEXCOORD_2');
+          if (a) {
+            p.setAttribute('TEXCOORD_2', null);
+            if (a.listParents().length <= 1) a.dispose();
+          }
+        }
+      }
+    }
     await doc.transform(
       dedup(),
       prune({ keepLeaves: true, keepAttributes: true, keepExtras: true }),
