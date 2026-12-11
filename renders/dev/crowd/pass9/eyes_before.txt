@@ -1,0 +1,93 @@
+garment b1 lod0 shirt_long: 1226 triangles
+garment b1 lod0 shirt_rolled: 1185 triangles
+garment b1 lod0 trousers: 928 triangles
+garment b1 lod0 overalls: 900 triangles
+garment b1 lod0 waistcoat: 652 triangles
+garment b1 lod0 jacket: 1279 triangles
+garment b1 lod0 apron_long: 930 triangles
+garment b1 lod0 apron_half: 552 triangles
+garment b1 lod0 braces: 84 triangles
+skin b1 lod0: 3313 triangles (target 3040; headwear 1624, garments 7736)
+headwear clear b1: 73 vertex moves
+resolve b1 lod0: cached b1_lod0_309f93ce03e5.npz
+body b1 lod0: 13516 triangles (budget 13500)
+EYES b1 cap_flat       blocked  415 /  587 frames (70.7 %); rays 6.9 %, level rays 9.6 %; worst clips [('wait.h27', 42), ('fasten.brace.bolt.h35', 37), ('fasten.brace.screw.h35', 37)]
+EYES b1 cap_knit       blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b1 hat_bowler     blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b1 cap_flat_low   blocked  457 /  587 frames (77.9 %); rays 8.4 %, level rays 10.7 %; worst clips [('wait.h27', 43), ('fasten.brace.bolt.h35', 37), ('fasten.brace.screw.h35', 37)]
+EYES b1 cap_flat_back  blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+garment b2 lod0 shirt_long: 1226 triangles
+garment b2 lod0 shirt_rolled: 1186 triangles
+garment b2 lod0 trousers: 928 triangles
+garment b2 lod0 overalls: 900 triangles
+garment b2 lod0 waistcoat: 651 triangles
+garment b2 lod0 jacket: 1368 triangles
+garment b2 lod0 apron_long: 930 triangles
+garment b2 lod0 apron_half: 552 triangles
+garment b2 lod0 braces: 84 triangles
+skin b2 lod0: 3227 triangles (target 2951; headwear 1624, garments 7825)
+headwear clear b2: 67 vertex moves
+resolve b2 lod0: cached b2_lod0_9a85053f91c2.npz
+body b2 lod0: 13500 triangles (budget 13500)
+EYES b2 cap_flat       blocked  549 /  587 frames (93.5 %); rays 7.3 %, level rays 4.6 %; worst clips [('wait.h27', 48), ('wait.h35', 48), ('fasten.brace.bolt.h27', 37)]
+EYES b2 cap_knit       blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b2 hat_bowler     blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b2 cap_flat_low   blocked  553 /  587 frames (94.2 %); rays 9.5 %, level rays 6.1 %; worst clips [('wait.h27', 49), ('wait.h35', 48), ('fasten.brace.bolt.h27', 37)]
+EYES b2 cap_flat_back  blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+garment b3 lod0 shirt_long: 1225 triangles
+garment b3 lod0 shirt_rolled: 1185 triangles
+garment b3 lod0 trousers: 927 triangles
+garment b3 lod0 overalls: 900 triangles
+garment b3 lod0 waistcoat: 651 triangles
+garment b3 lod0 jacket: 1280 triangles
+garment b3 lod0 apron_long: 930 triangles
+garment b3 lod0 apron_half: 552 triangles
+garment b3 lod0 braces: 84 triangles
+skin b3 lod0: 3316 triangles (target 3042; headwear 1624, garments 7734)
+headwear clear b3: 121 vertex moves
+resolve b3 lod0: cached b3_lod0_73bb50407693.npz
+body b3 lod0: 13527 triangles (budget 13500)
+EYES b3 cap_flat       blocked  267 /  587 frames (45.5 %); rays 4.2 %, level rays 4.2 %; worst clips [('wait.h27', 41), ('fasten.brace.bolt.h35', 37), ('fasten.brace.screw.h35', 37)]
+EYES b3 cap_knit       blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b3 hat_bowler     blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b3 cap_flat_low   blocked  251 /  587 frames (42.8 %); rays 3.6 %, level rays 3.6 %; worst clips [('wait.h27', 40), ('fasten.brace.bolt.h35', 37), ('fasten.brace.screw.h35', 37)]
+EYES b3 cap_flat_back  blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+garment b4 lod0 shirt_long: 1225 triangles
+garment b4 lod0 shirt_rolled: 1186 triangles
+garment b4 lod0 trousers: 928 triangles
+garment b4 lod0 overalls: 900 triangles
+garment b4 lod0 waistcoat: 652 triangles
+garment b4 lod0 jacket: 1280 triangles
+garment b4 lod0 apron_long: 930 triangles
+garment b4 lod0 apron_half: 552 triangles
+garment b4 lod0 braces: 84 triangles
+skin b4 lod0: 3313 triangles (target 3039; headwear 1624, garments 7737)
+headwear clear b4: 119 vertex moves
+resolve b4 lod0: cached b4_lod0_741deaf606e4.npz
+body b4 lod0: 13493 triangles (budget 13500)
+EYES b4 cap_flat       blocked   75 /  587 frames (12.8 %); rays 0.6 %, level rays 0.6 %; worst clips [('wait.h35', 28), ('wait.h27', 21), ('place.heavy_part.unload.h27', 6)]
+EYES b4 cap_knit       blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b4 hat_bowler     blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b4 cap_flat_low   blocked   77 /  587 frames (13.1 %); rays 0.7 %, level rays 0.7 %; worst clips [('wait.h35', 27), ('wait.h27', 24), ('place.heavy_part.unload.h27', 6)]
+EYES b4 cap_flat_back  blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+garment b5 lod0 shirt_long: 1226 triangles
+garment b5 lod0 shirt_rolled: 1186 triangles
+garment b5 lod0 trousers: 928 triangles
+garment b5 lod0 overalls: 900 triangles
+garment b5 lod0 waistcoat: 650 triangles
+garment b5 lod0 jacket: 1280 triangles
+garment b5 lod0 apron_long: 930 triangles
+garment b5 lod0 apron_half: 552 triangles
+garment b5 lod0 braces: 84 triangles
+skin b5 lod0: 3314 triangles (target 3040; headwear 1624, garments 7736)
+headwear clear b5: 78 vertex moves
+resolve b5 lod0: cached b5_lod0_da5c5c3a22ba.npz
+body b5 lod0: 13539 triangles (budget 13500)
+EYES b5 cap_flat       blocked  470 /  587 frames (80.1 %); rays 5.5 %, level rays 7.1 %; worst clips [('wait.h27', 45), ('wait.h35', 43), ('fasten.brace.bolt.h27', 37)]
+EYES b5 cap_knit       blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b5 hat_bowler     blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+EYES b5 cap_flat_low   blocked  470 /  587 frames (80.1 %); rays 6.9 %, level rays 8.5 %; worst clips [('wait.h27', 45), ('wait.h35', 44), ('fasten.brace.bolt.h27', 37)]
+EYES b5 cap_flat_back  blocked    0 /  587 frames (0.0 %); rays 0.0 %, level rays 0.0 %; worst clips []
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+
+Blender quit

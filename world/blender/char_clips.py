@@ -76,6 +76,11 @@ BOLT_270 = 273.4
 # trunk side lean (deg, solver 'side') for the run-down tools at the 35 in line: the head moves off the
 # tool's axis so the hand on the tool head is not in front of the face (crowd pass 9, diag_brace)
 BRACE_SIDE = {"prop.tool.brace": 6.0, "prop.tool.geared_driver": -18.0}
+# crowd pass 10 (coordinator: "the brace man's arm still covers his face on b1"; b1 99 % of the brace
+# bolt frames, diag_brace): at the 35 in line he stands with both feet this far to his right of the
+# work stance (m, + = his left), so the tool axis and the left hand on the knob are off to his left
+# instead of in front of his face (estimate; set with diag_brace and the hand-to-target check)
+BRACE_STEP = {"prop.tool.brace": -0.10, "prop.tool.geared_driver": 0.0}
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
 # top of the parts in the troughs and on the boards above the prop origin (lod0 'fill' child and
@@ -746,6 +751,10 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         fpos = bolt if kind == "bolt" else screw
         Tf = Tseat + Tturn + Tmove
         sockets = tools[tool]
+        # the work stance stepped sideways at the 35 in line (BRACE_STEP, + = his left)
+        dx = BRACE_STEP.get(tool, 0.0) if hk == "h35" else 0.0
+        stance = {s: dict(work_feet[s], p=(work_feet[s]["p"][0] + dx,) + tuple(work_feet[s]["p"][1:]))
+                  for s in "LR"} if dx else work_feet
 
         def fn(t):
             k = 0 if t < Tf else 1
@@ -803,7 +812,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             # b5; diag_brace). He now looks at the work from above, past the bit, head up.
             look = F + V(0, -0.35, 0.05) if hk == "h35" else F
             side = BRACE_SIDE[tool] if hk == "h35" else 0.0
-            return dict(hands=hands, feet=work_feet, look=tup(look), prop=M, contacts=contacts, side=side,
+            return dict(hands=hands, feet=stance, look=tup(look), prop=M, contacts=contacts, side=side,
                         pelvis=(0.006 * math.sin(math.radians(phi)), 0, 0), twist=2.0 * math.cos(math.radians(phi)) - 10.0,  # left shoulder turned in over the tool head
                         shift=0.01 * math.sin(2 * math.pi * t / (2 * Tf)))
         return fn, 2 * Tf

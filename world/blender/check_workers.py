@@ -244,6 +244,8 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
     rows = {}
     total = 0
     frames_checked = 0
+    # crowd pass 10: the body part under each counted vertex (its own dominant bone, sides merged)
+    parts = {}
     for bid in bodies:
         sk = cr.Skeleton(cr.BODY_TYPES[bid])
         sol = cr.Solver(sk)
@@ -310,6 +312,7 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                             q, n, _, d = (bvh_s if tree == "skin" else bvh_b).find_nearest(v, 0.03)
                             if q is not None and (v - q).dot(n) < -inside:
                                 bad += 1
+                                parts[(name, _part(arr, i))] = parts.get((name, _part(arr, i)), 0) + 1
                             continue
                         if tree == "hidden":
                             q, n, _, _ = bvh.find_nearest(v)
@@ -320,7 +323,7 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                         # guide; compare heights above the body along the body normal, for apron
                         # vertices that lie under the waistcoat (within 1 cm across the surface)
                         qw, _, _, _ = tree.find_nearest(v, 0.06)
-                        qb, n, _, _ = bvh.find_nearest(v)
+                        qb, n, fb, _ = bvh.find_nearest(v)
                         if qw is None or qb is None:
                             continue
                         dv = qw - v
@@ -328,6 +331,8 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                             continue
                         if (v - qb).dot(n) < (qw - qb).dot(n) - inside:
                             bad += 1
+                            pk = (name, _part(ref, int(body_f[fb][0])))
+                            parts[pk] = parts.get(pk, 0) + 1
                     if bad:
                         r = rows.setdefault((c.name, name), {"clip": c.name, "piece": name, "count": 0, "frames": 0,
                                                              "worst": 0, "at": None})
@@ -346,7 +351,17 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                                          ", ".join("%s %d" % kv for kv in sorted(by_piece.items()))))
     for r in [r for r in out if not r["piece"].startswith("hidden")][:25]:
         print("  %-36s %-22s %6d over %3d frames, worst %d at %s" % (r["clip"], r["piece"], r["count"], r["frames"], r["worst"], r["at"]))
+    for (name, part), n in sorted(parts.items(), key=lambda kv: -kv[1])[:30]:
+        if not name.startswith("hidden"):
+            print("  part %-22s %-10s %6d" % (name, part, n))
     return total, frames_checked, by_piece, out
+
+
+def _part(arr, i):
+    """Body part carrying vertex i: its dominant bone, side suffix dropped."""
+    j = int(arr["J"][i][int(np.argmax(arr["W"][i]))])
+    n = cr.BONE_ORDER[j]
+    return n[:-2] if n.endswith(("_L", "_R")) else n
 
 
 def check_footprint(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), fps=15):

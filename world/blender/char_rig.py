@@ -862,11 +862,12 @@ class Body:
         # --- headwear and moustache: the flat cap worn three ways (R001: level, pulled down to the
         # brows, pushed back off the forehead)
         self.cap_flat()
-        self.cap_flat(PC["cap_flat_low"], tilt=-17.0, dz=-0.010, dy=-0.004)
+        # crowd pass 10: the peak's fall is set against the head (slope), no longer by the crown tilt
+        self.cap_flat(PC["cap_flat_low"], tilt=-17.0, dz=-0.010, dy=-0.004, slope=20.0)
         # crowd pass 9: dz 0.006 -> 0.026; the pushed-back cap's peak ended 0.8-1.5 cm below the eyes
         # at rest (b2, b3; diag_peak) and the side of its crown lay over the temples; at 0.016 it was
         # still only 0.2-1.1 cm above them (about 1.7 cm per 0.010)
-        self.cap_flat(PC["cap_flat_back"], tilt=7.0, dz=0.026, dy=0.010)
+        self.cap_flat(PC["cap_flat_back"], tilt=7.0, dz=0.026, dy=0.010, slope=4.0)
         self.cap_knit()
         self.hat_bowler()
         self.moustache()
@@ -1023,10 +1024,19 @@ class Body:
             rings.append((pts, [{"head": 1.0}] * n, [region_fn(i)] * n, piece))
         loft(geo, rings, cap_start=False, cap_end=True)
 
-    def cap_flat(self, piece=None, tilt=-9.0, dz=0.0, dy=0.0):
+    def cap_flat(self, piece=None, tilt=-9.0, dz=0.0, dy=0.0, slope=14.0):
         """Eight-piece flat cap (R001, R003, R108): a soft, full crown of eight panels pulled forward
         over a short curved peak, sagging at the front and to one side; never a stiff uniform cap.
-        tilt (deg, - = peak down), dz / dy (fractions of H) give the ways it is worn."""
+        tilt (deg, - = peak down), dz / dy (fractions of H) give the ways it is worn; slope (deg,
+        + = down) is the peak's fall below the head's horizontal.
+
+        Crowd pass 10 (coordinator on build-7 R003: "the peak sits too low", a black band across the
+        eyes of four men): the peak leaves the head at the band's lower edge, which sits on the upper
+        forehead near the hairline (4.8-5.3 cm above the eyes, diag_eyes REST), runs out about 4.5 cm at
+        a shallow fall and follows the band's tilt; the crown's front comes down onto the peak's top,
+        so from the side crown and peak read as one wedge. Before, the peak was unrotated against a
+        crown tilted 9 deg front-down, bent 1.9 cm at its edge, and its tip was 1.7-2.2 cm above the
+        eyes; level eye rays met it in 13-94 % of all clip frames (diag_eyes)."""
         piece = PC["cap_flat"] if piece is None else piece
         nh, hb, H = self.head_frame()
         top = self.hz(0.159)
@@ -1035,11 +1045,21 @@ class Body:
         # crowd pass 8 (owner: "caps soft and varied, not stiff peaked uniform caps"; the pass-7 heads
         # sheet read as police caps: a vertical band under a flat disc and a stiff short peak).
         # Per body: crown fullness, front sag, slouch to one side, peak length (estimates after R001).
-        full, sag, slouch, peak = CAP_VAR.get(self.sk.bt.get("id"), (1.0, 0.010, 0.0, 0.050))
+        full, sag, slouch, peak = CAP_VAR.get(self.sk.bt.get("id"), (1.0, 0.010, 0.0, 0.026))
+        RY = 1.16
         prof = [(R0 * 0.99, -0.002 * H), (R0 * 1.12, 0.008 * H), (R0 * 1.27 * full, 0.017 * H),
                 (R0 * 1.33 * full, 0.025 * H), (R0 * 1.20 * full, 0.033 * H), (R0 * 0.90 * full, 0.039 * H),
                 (R0 * 0.50, 0.0425 * H), (R0 * 0.05, 0.0440 * H)]
         m = len(prof) - 1
+        th = 0.0015 * H
+        z_b = -0.002 * H                         # the band's lower edge, crown frame
+        # the peak's fall in the crown frame (the crown is already tilted by `tilt`)
+        tan_s = math.tan(math.radians(max(-10.0, slope + tilt)))
+        A0, A1 = 0.17, 0.83                      # the peak's arc, fractions of pi (about 115 deg)
+
+        def peak_top(d):
+            """z of the peak's top surface d metres out from the band (crown frame)."""
+            return z_b + th + 0.0010 * H - d * tan_s
 
         def mod(i, ux, uf, x, y, z):
             if i == 0:
@@ -1053,24 +1073,33 @@ class Body:
             x, y = x * k, y * k + 0.16 * R0 * t * full
             z = z - sag * H * front ** 1.5 * min(1.0, 1.6 * t) + slouch * H * ux * t \
                 + 0.0012 * H * math.cos(8 * ang) * t
+            # the crown's lowest front rings come down onto the peak (one wedge from the side)
+            if i <= 2 and front > math.cos(math.pi * (0.5 - A0)):
+                rb = math.hypot(ux * R0 * 0.99, uf * R0 * 0.99 * RY)
+                d = max(0.0, math.hypot(x, y) - rb)
+                wt = (front ** 3) * (1.0 if i == 1 else 0.45)
+                z = (1 - wt) * z + wt * max(peak_top(d) + 0.0012 * H, z - 0.030 * H)
             return x, y, z
-        self.soft_piece(prof, c, 1.16, lambda i: R["cap"] if i else R["cap_band"], piece, tilt=math.radians(tilt),
+        self.soft_piece(prof, c, RY, lambda i: R["cap"] if i else R["cap_band"], piece, tilt=math.radians(tilt),
                         mod=mod)
-        # peak: a curved half-disc in front, bent down at its edge, partly under the crown's sag
+        # peak: a curved half-disc in front from the band's lower edge, its sides falling a little
         geo = self.geo
         w = {"head": 1.0}
-        rot = Matrix.Rotation(math.radians(tilt + 9.0), 3, "X")
+        rot = Matrix.Rotation(math.radians(tilt), 3, "X")
         nseg = max(4, self.res["piece"] // 3)
-        # top and underside are separate vertices 2.5 mm apart with a rim (2026-12-10: the shared
-        # vertices of the two windings cancelled their normals and drew a black line under the
-        # cap front, QA heads sheet)
-        th = 0.0015 * H
+        # top and underside are separate vertices with a rim (2026-12-10: the shared vertices of the
+        # two windings cancelled their normals and drew a black line under the cap front)
         inner, outer, inner_b, outer_b = [], [], [], []
         for k in range(nseg + 1):
-            a = math.pi * (0.12 + 0.76 * k / nseg)
+            a = math.pi * (A0 + (A1 - A0) * k / nseg)
             ci, si = math.cos(a), math.sin(a)
-            pi_ = c + rot @ vec(R0 * 0.95 * ci, -R0 * 1.06 * si, 0.002 * H)
-            po = c + rot @ vec(R0 * 1.05 * ci, -R0 * 1.06 * si - peak * H * si, -0.005 * H - 0.006 * H * si * si)
+            # on the band ellipse, 4 mm inside it (under the band and the crown's front)
+            bx, by = R0 * 0.95 * ci, R0 * 0.95 * RY * si
+            dl = math.hypot(ci, RY * si)
+            ox, oy = ci / dl, RY * si / dl
+            d_out = peak * H * (0.30 + 0.70 * si * si) + 0.04 * R0
+            pi_ = c + rot @ vec(bx, -by, z_b + th)
+            po = c + rot @ vec(bx + ox * d_out, -(by + oy * d_out), z_b + th - d_out * tan_s - 0.0035 * H * ci * ci)
             dn = rot @ vec(0, 0, -th)
             inner.append(geo.vert(pi_, w, R["cap"], piece))
             outer.append(geo.vert(po, w, R["cap"], piece))
@@ -1175,8 +1204,10 @@ MOUSTACHE = {"b1": (0.020, 0.0032, 0.004), "b2": (0.014, 0.0022, 0.002), "b3": (
 # the flat caps in R001/R003; the old peaks reached 8.4-9.3 cm past the brow with their edge 0.6-1.5 cm
 # above the eyes, so any downward head pitch put the peak's dark underside over the eyes and lower face:
 # the face "sheets" of the pass-9 close-ups, found by elimination renders, build/elim)
-CAP_VAR = {"b1": (1.00, 0.010, 0.002, 0.030), "b2": (0.94, 0.006, -0.003, 0.028), "b3": (1.08, 0.013, 0.004, 0.034),
-           "b4": (1.05, 0.012, -0.002, 0.032), "b5": (0.98, 0.009, 0.003, 0.029)}
+# crowd pass 10: 0.028-0.034 H -> 0.025-0.028 H, 4.4-4.9 cm at H 1.75 out from the band (estimate; the
+# coordinator's reading of 1910s flat caps, "about 4 to 5 cm long")
+CAP_VAR = {"b1": (1.00, 0.010, 0.002, 0.026), "b2": (0.94, 0.006, -0.003, 0.025), "b3": (1.08, 0.013, 0.004, 0.028),
+           "b4": (1.05, 0.012, -0.002, 0.027), "b5": (0.98, 0.009, 0.003, 0.025)}
 
 
 def vertex_normals(V, F):
