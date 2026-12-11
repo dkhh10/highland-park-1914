@@ -10,14 +10,17 @@
   "height": 1154,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "4965448ab2a69c41a647b6025781f598ec449fda",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "2175b52e8c6eb4110b8f08fd8a1704857f6ca101",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/light/pass7/R001_A_t1800_colour.json",
+    "renders/dev/light/pass7/R001_A_t1800_colour.png"
+  ],
   "simNowMs": 1800000,
   "stateHash": "64cb68d15d545507",
   "renderer": {
-    "drawCalls": 353,
-    "triangles": 1115219,
+    "drawCalls": 360,
+    "triangles": 1130087,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -56,16 +59,16 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 74.08634970843907,
+    "exposure": 74.04918792253866,
     "key": {
-      "colour": 0.0008190264706666803,
-      "ortho": 0.0006978343541483855,
-      "readbacks": 53,
+      "colour": 0.0008186854555689025,
+      "ortho": 0.0006981845642126732,
+      "readbacks": 54,
       "samples": 704
     },
     "settled": true,
     "pendingTextures": 0,
-    "flashIntensity": 0.3953982419986959,
+    "flashIntensity": 0.39537759317144133,
     "lightmapScale": 1,
     "lampLights": 3,
     "mode": "photo1914",
@@ -116,6 +119,7 @@
         "prop.bg.rack_stock": "match",
         "prop.bg.wip.cylinder_block": "match",
         "prop.bg.wip.drill_jig": "match",
+        "prop.bg.wip.main_caps": "match",
         "prop.bg.wip.mill_work": "match",
         "prop.bg.wip.piston_rod": "match",
         "prop.bg.wip.rod_parts": "match",
@@ -140,9 +144,9 @@
         0.07
       ],
       "irradiance": [
-        0.01495,
-        0.0138,
-        0.01107
+        0.01496,
+        0.01381,
+        0.01108
       ],
       "shadowMap": 2048,
       "boxHalfM": 6
@@ -210,27 +214,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 377,
+        "ms": 390,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 270,
+        "ms": 177,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 208,
+        "ms": 128,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 253,
+        "ms": 150,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 209,
+        "ms": 113,
         "bytes": 3430539
       }
     ],
@@ -240,22 +244,22 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 811946,
-    "drawCalls": 255,
-    "castersTriangles": 307301
+    "triangles": 820174,
+    "drawCalls": 257,
+    "castersTriangles": 313941
   },
   "materials": {
     "bound": {
-      "mat.env.steel_dark": "mat.env.steel_dark",
-      "mat.env.roofing": "mat.env.roofing",
-      "mat.env.deck_paint": "mat.env.deck_paint",
-      "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.wood_block": "mat.env.wood_block",
       "mat.env.wood_plank": "mat.env.wood_plank",
       "mat.env.concrete": "mat.env.concrete",
       "mat.env.steel_rail": "mat.env.shaft_steel",
       "mat.env.brick": "mat.env.brick",
       "mat.env.glass_window": "mat.env.glass_window",
+      "mat.env.steel_dark": "mat.env.steel_dark",
+      "mat.env.roofing": "mat.env.roofing",
+      "mat.env.deck_paint": "mat.env.deck_paint",
+      "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
@@ -286,7 +290,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "a508f041ec536fbac7f4d42a14c8a357ee9623a35e54b393a0c89b3879949176",
+  "pngSha256": "21dd8365fee90d6bf1571ce802f1460ffebcd2fe97d34c518516149ecd7ec9c0",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

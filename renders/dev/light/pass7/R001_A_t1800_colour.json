@@ -10,14 +10,14 @@
   "height": 1154,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "4965448ab2a69c41a647b6025781f598ec449fda",
+  "commit": "2175b52e8c6eb4110b8f08fd8a1704857f6ca101",
   "treeClean": true,
   "modifiedTracked": [],
   "simNowMs": 1800000,
   "stateHash": "64cb68d15d545507",
   "renderer": {
-    "drawCalls": 344,
-    "triangles": 1115210,
+    "drawCalls": 351,
+    "triangles": 1130078,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -56,16 +56,16 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 73.25770551855366,
+    "exposure": 73.28822027051422,
     "key": {
-      "colour": 0.0008190264706666803,
-      "ortho": 0.0006978343541483855,
-      "readbacks": 53,
+      "colour": 0.0008186854555689025,
+      "ortho": 0.0006981845642126732,
+      "readbacks": 57,
       "samples": 704
     },
     "settled": true,
     "pendingTextures": 0,
-    "flashIntensity": 0.3953982419986959,
+    "flashIntensity": 0.39537759317144133,
     "lightmapScale": 1,
     "lampLights": 3,
     "mode": "colour",
@@ -116,6 +116,7 @@
         "prop.bg.rack_stock": "match",
         "prop.bg.wip.cylinder_block": "match",
         "prop.bg.wip.drill_jig": "match",
+        "prop.bg.wip.main_caps": "match",
         "prop.bg.wip.mill_work": "match",
         "prop.bg.wip.piston_rod": "match",
         "prop.bg.wip.rod_parts": "match",
@@ -140,9 +141,9 @@
         0.07
       ],
       "irradiance": [
-        0.01495,
-        0.0138,
-        0.01107
+        0.01496,
+        0.01381,
+        0.01108
       ],
       "shadowMap": 2048,
       "boxHalfM": 6
@@ -210,27 +211,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 353,
+        "ms": 424,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 188,
+        "ms": 196,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 154,
+        "ms": 133,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 165,
+        "ms": 158,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 150,
+        "ms": 129,
         "bytes": 3430539
       }
     ],
@@ -240,9 +241,9 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 811946,
-    "drawCalls": 255,
-    "castersTriangles": 307301
+    "triangles": 820174,
+    "drawCalls": 257,
+    "castersTriangles": 313941
   },
   "materials": {
     "bound": {
@@ -286,7 +287,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "0d6d098e45733867b4789574d01effa1a3095d86211bc46468ea2400733975ee",
+  "pngSha256": "18a6bd2518d046bdb329d32da6bf809f4f8dae44e7beb427616d8be8257a6f2c",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

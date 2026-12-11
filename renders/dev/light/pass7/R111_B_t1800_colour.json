@@ -10,18 +10,39 @@
   "height": 1104,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "4965448ab2a69c41a647b6025781f598ec449fda",
+  "commit": "2175b52e8c6eb4110b8f08fd8a1704857f6ca101",
   "treeClean": false,
   "modifiedTracked": [
-    "renders/dev/light/R001_baked_color.png",
-    "renders/dev/light/R001_baked_photo1914.png",
-    "renders/dev/light/photo1914_exposure.json"
+    "renders/dev/light/pass7/R001_A_t1800_colour.json",
+    "renders/dev/light/pass7/R001_A_t1800_colour.png",
+    "renders/dev/light/pass7/R001_A_t1800_photo1914.json",
+    "renders/dev/light/pass7/R001_A_t1800_photo1914.png",
+    "renders/dev/light/pass7/R002_B_t1800_colour.json",
+    "renders/dev/light/pass7/R002_B_t1800_colour.png",
+    "renders/dev/light/pass7/R002_B_t1800_photo1914.json",
+    "renders/dev/light/pass7/R002_B_t1800_photo1914.png",
+    "renders/dev/light/pass7/R003_B_t1800_colour.json",
+    "renders/dev/light/pass7/R003_B_t1800_colour.png",
+    "renders/dev/light/pass7/R003_B_t1800_photo1914.json",
+    "renders/dev/light/pass7/R003_B_t1800_photo1914.png",
+    "renders/dev/light/pass7/R004_B_t1800_colour.json",
+    "renders/dev/light/pass7/R004_B_t1800_colour.png",
+    "renders/dev/light/pass7/R004_B_t1800_photo1914.json",
+    "renders/dev/light/pass7/R004_B_t1800_photo1914.png",
+    "renders/dev/light/pass7/R108_A_t1800_colour.json",
+    "renders/dev/light/pass7/R108_A_t1800_colour.png",
+    "renders/dev/light/pass7/R108_A_t1800_photo1914.json",
+    "renders/dev/light/pass7/R108_A_t1800_photo1914.png",
+    "renders/dev/light/pass7/R110_B_t1800_colour.json",
+    "renders/dev/light/pass7/R110_B_t1800_colour.png",
+    "renders/dev/light/pass7/R110_B_t1800_photo1914.json",
+    "renders/dev/light/pass7/R110_B_t1800_photo1914.png"
   ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
-    "drawCalls": 354,
-    "triangles": 1255465,
+    "drawCalls": 371,
+    "triangles": 1274291,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -60,16 +81,16 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 39.2364131604591,
+    "exposure": 37.76896998561015,
     "key": {
-      "colour": 0.0015291917677242122,
-      "ortho": 0.0013101648133185776,
-      "readbacks": 51,
+      "colour": 0.0015886056734631577,
+      "ortho": 0.001329062717069843,
+      "readbacks": 50,
       "samples": 704
     },
     "settled": true,
     "pendingTextures": 0,
-    "flashIntensity": 1.980296630934394,
+    "flashIntensity": 1.9797274425712277,
     "lightmapScale": 1,
     "lampLights": 3,
     "mode": "colour",
@@ -120,6 +141,7 @@
         "prop.bg.rack_stock": "match",
         "prop.bg.wip.cylinder_block": "match",
         "prop.bg.wip.drill_jig": "match",
+        "prop.bg.wip.main_caps": "match",
         "prop.bg.wip.mill_work": "match",
         "prop.bg.wip.piston_rod": "match",
         "prop.bg.wip.rod_parts": "match",
@@ -144,9 +166,9 @@
         0.07
       ],
       "irradiance": [
-        0.0173,
-        0.01596,
-        0.01277
+        0.01728,
+        0.01594,
+        0.01275
       ],
       "shadowMap": 2048,
       "boxHalfM": 6
@@ -159,10 +181,10 @@
   "unitStages": {
     "part.flywheel.bare": 11,
     "part.flywheel.magnets16": 3,
-    "part.flywheel.supports08": 2,
-    "part.flywheel.boltsdown16": 6,
-    "part.flywheel.supports16": 4,
     "part.flywheel.boltsdown08": 3,
+    "part.flywheel.boltsdown16": 6,
+    "part.flywheel.supports08": 2,
+    "part.flywheel.supports16": 4,
     "part.flywheel.clamps08": 5,
     "part.flywheel.screwsdown16": 9
   },
@@ -219,27 +241,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 1273,
+        "ms": 375,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 432,
+        "ms": 134,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 327,
+        "ms": 117,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 392,
+        "ms": 161,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 256,
+        "ms": 120,
         "bytes": 3430539
       }
     ],
@@ -247,9 +269,9 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 883245,
-    "drawCalls": 279,
-    "castersTriangles": 380489
+    "triangles": 897059,
+    "drawCalls": 291,
+    "castersTriangles": 385501
   },
   "materials": {
     "bound": {
@@ -294,7 +316,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "3639e09f1c18d51bbdcfd49630bc8678d2c50aff065c8f424999924185243d3e",
+  "pngSha256": "caf2930cd305459735938e8161df14156c117f948b09736f5b073fd8dcf51faa",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

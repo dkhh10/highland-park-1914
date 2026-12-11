@@ -10,14 +10,21 @@
   "height": 1978,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "4965448ab2a69c41a647b6025781f598ec449fda",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "2175b52e8c6eb4110b8f08fd8a1704857f6ca101",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/light/pass7/R001_A_t1800_colour.json",
+    "renders/dev/light/pass7/R001_A_t1800_colour.png",
+    "renders/dev/light/pass7/R001_A_t1800_photo1914.json",
+    "renders/dev/light/pass7/R001_A_t1800_photo1914.png",
+    "renders/dev/light/pass7/R002_B_t1800_colour.json",
+    "renders/dev/light/pass7/R002_B_t1800_colour.png"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
-    "drawCalls": 367,
-    "triangles": 1209003,
+    "drawCalls": 375,
+    "triangles": 1228089,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -58,14 +65,14 @@
   "lighting": {
     "exposure": 76.95409990398335,
     "key": {
-      "colour": 0.0016789067347334117,
+      "colour": 0.0016772012549885619,
       "ortho": 0.0014671083170470038,
-      "readbacks": 57,
+      "readbacks": 53,
       "samples": 704
     },
     "settled": true,
     "pendingTextures": 0,
-    "flashIntensity": 1.1996686800577394,
+    "flashIntensity": 1.1997081412104602,
     "lightmapScale": 1,
     "lampLights": 3,
     "mode": "photo1914",
@@ -116,6 +123,7 @@
         "prop.bg.rack_stock": "match",
         "prop.bg.wip.cylinder_block": "match",
         "prop.bg.wip.drill_jig": "match",
+        "prop.bg.wip.main_caps": "match",
         "prop.bg.wip.mill_work": "match",
         "prop.bg.wip.piston_rod": "match",
         "prop.bg.wip.rod_parts": "match",
@@ -141,8 +149,8 @@
       ],
       "irradiance": [
         0.01542,
-        0.01423,
-        0.01142
+        0.01424,
+        0.01143
       ],
       "shadowMap": 2048,
       "boxHalfM": 6
@@ -215,27 +223,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 457,
+        "ms": 395,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 224,
+        "ms": 159,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 179,
+        "ms": 117,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 202,
+        "ms": 134,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 205,
+        "ms": 132,
         "bytes": 3430539
       }
     ],
@@ -243,9 +251,9 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 834673,
-    "drawCalls": 275,
-    "castersTriangles": 380118
+    "triangles": 847767,
+    "drawCalls": 281,
+    "castersTriangles": 386110
   },
   "materials": {
     "bound": {
@@ -261,11 +269,11 @@
       "mat.env.deck_paint": "mat.env.deck_paint",
       "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.paint_white": "mat.env.paint_white",
-      "mat.mach.steel_shaft": "mat.env.shaft_steel",
-      "mat.mach.iron_cast": "mat.mach.cast_iron",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
+      "mat.mach.steel_shaft": "mat.env.shaft_steel",
+      "mat.mach.iron_cast": "mat.mach.cast_iron",
       "mat.mach.belt_leather": "mat.env.belt_leather",
       "mat.env.canvas": "mat.env.canvas",
       "mat.env.interior_dark": "mat.env.interior_dark",
@@ -277,10 +285,10 @@
       "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.wood_oiled": "mat.mach.oiled_wood",
-      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.parts_bulk": "mat.mach.machined_steel",
       "mat.brass": "mat.mach.brass",
       "mat.sheet_steel": "mat.mach.sheet_steel",
+      "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.mach.painted_pipe": "mat.mach.painted_pipe",
       "mat.mach.brass": "mat.mach.brass",
       "mat.mach.oiled_wood": "mat.mach.oiled_wood",
@@ -290,7 +298,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "bb522041268aa907b7d95531edf21f3a6d35e961bfe86154bff9a12abfd903b2",
+  "pngSha256": "7a03ade371d6999434f32432e7c216fe1b43abd389ef34e0acbf08799a180273",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

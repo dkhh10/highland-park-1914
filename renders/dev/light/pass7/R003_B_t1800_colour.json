@@ -10,14 +10,23 @@
   "height": 856,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "4965448ab2a69c41a647b6025781f598ec449fda",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "2175b52e8c6eb4110b8f08fd8a1704857f6ca101",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/light/pass7/R001_A_t1800_colour.json",
+    "renders/dev/light/pass7/R001_A_t1800_colour.png",
+    "renders/dev/light/pass7/R001_A_t1800_photo1914.json",
+    "renders/dev/light/pass7/R001_A_t1800_photo1914.png",
+    "renders/dev/light/pass7/R002_B_t1800_colour.json",
+    "renders/dev/light/pass7/R002_B_t1800_colour.png",
+    "renders/dev/light/pass7/R002_B_t1800_photo1914.json",
+    "renders/dev/light/pass7/R002_B_t1800_photo1914.png"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
-    "drawCalls": 312,
-    "triangles": 1293753,
+    "drawCalls": 322,
+    "triangles": 1316629,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -56,16 +65,16 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 66.59820664211982,
+    "exposure": 66.18784208852533,
     "key": {
-      "colour": 0.0009009251603789161,
-      "ortho": 0.0007193204751321599,
+      "colour": 0.0009065108954564619,
+      "ortho": 0.000719558738684642,
       "readbacks": 51,
       "samples": 704
     },
     "settled": true,
     "pendingTextures": 0,
-    "flashIntensity": 0.5959004505826094,
+    "flashIntensity": 0.5964200173543197,
     "lightmapScale": 1,
     "lampLights": 3,
     "mode": "colour",
@@ -116,6 +125,7 @@
         "prop.bg.rack_stock": "match",
         "prop.bg.wip.cylinder_block": "match",
         "prop.bg.wip.drill_jig": "match",
+        "prop.bg.wip.main_caps": "match",
         "prop.bg.wip.mill_work": "match",
         "prop.bg.wip.piston_rod": "match",
         "prop.bg.wip.rod_parts": "match",
@@ -154,12 +164,12 @@
   "workers": 14,
   "unitStages": {
     "part.flywheel.bare": 11,
-    "part.flywheel.magnets16": 3,
-    "part.flywheel.boltsdown08": 3,
-    "part.flywheel.boltsdown16": 6,
-    "part.flywheel.supports16": 4,
     "part.flywheel.supports08": 2,
+    "part.flywheel.supports16": 4,
+    "part.flywheel.boltsdown16": 6,
+    "part.flywheel.boltsdown08": 3,
     "part.flywheel.clamps08": 5,
+    "part.flywheel.magnets16": 3,
     "part.flywheel.screwsdown16": 9
   },
   "gaps": [
@@ -215,27 +225,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 541,
+        "ms": 323,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 185,
+        "ms": 141,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 198,
+        "ms": 166,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 204,
+        "ms": 112,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 179,
+        "ms": 131,
         "bytes": 3430539
       }
     ],
@@ -243,23 +253,23 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 923878,
-    "drawCalls": 237,
-    "castersTriangles": 377032
+    "triangles": 937598,
+    "drawCalls": 242,
+    "castersTriangles": 386188
   },
   "materials": {
     "bound": {
       "mat.belt_canvas": "mat.mach.canvas_belt",
+      "mat.env.steel_dark": "mat.env.steel_dark",
+      "mat.env.roofing": "mat.env.roofing",
+      "mat.env.deck_paint": "mat.env.deck_paint",
+      "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.wood_block": "mat.env.wood_block",
       "mat.env.wood_plank": "mat.env.wood_plank",
       "mat.env.concrete": "mat.env.concrete",
       "mat.env.steel_rail": "mat.env.shaft_steel",
       "mat.env.brick": "mat.env.brick",
       "mat.env.glass_window": "mat.env.glass_window",
-      "mat.env.steel_dark": "mat.env.steel_dark",
-      "mat.env.roofing": "mat.env.roofing",
-      "mat.env.deck_paint": "mat.env.deck_paint",
-      "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
@@ -290,7 +300,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "3c598e5301d904a65fc0e9769e3cea2e0e77a0ca1acb24045fe6f5093b315b27",
+  "pngSha256": "b50a7982172d3797d31002fcd5267958052897e164ea3957095d27198076efd8",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

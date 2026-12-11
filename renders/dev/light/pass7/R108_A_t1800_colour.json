@@ -10,14 +10,31 @@
   "height": 1270,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "4965448ab2a69c41a647b6025781f598ec449fda",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "2175b52e8c6eb4110b8f08fd8a1704857f6ca101",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/light/pass7/R001_A_t1800_colour.json",
+    "renders/dev/light/pass7/R001_A_t1800_colour.png",
+    "renders/dev/light/pass7/R001_A_t1800_photo1914.json",
+    "renders/dev/light/pass7/R001_A_t1800_photo1914.png",
+    "renders/dev/light/pass7/R002_B_t1800_colour.json",
+    "renders/dev/light/pass7/R002_B_t1800_colour.png",
+    "renders/dev/light/pass7/R002_B_t1800_photo1914.json",
+    "renders/dev/light/pass7/R002_B_t1800_photo1914.png",
+    "renders/dev/light/pass7/R003_B_t1800_colour.json",
+    "renders/dev/light/pass7/R003_B_t1800_colour.png",
+    "renders/dev/light/pass7/R003_B_t1800_photo1914.json",
+    "renders/dev/light/pass7/R003_B_t1800_photo1914.png",
+    "renders/dev/light/pass7/R004_B_t1800_colour.json",
+    "renders/dev/light/pass7/R004_B_t1800_colour.png",
+    "renders/dev/light/pass7/R004_B_t1800_photo1914.json",
+    "renders/dev/light/pass7/R004_B_t1800_photo1914.png"
+  ],
   "simNowMs": 1800000,
   "stateHash": "64cb68d15d545507",
   "renderer": {
-    "drawCalls": 365,
-    "triangles": 1134884,
+    "drawCalls": 371,
+    "triangles": 1151632,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -56,16 +73,16 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 45.046715726565296,
+    "exposure": 45.045554417838765,
     "key": {
-      "colour": 0.0013319505991114095,
-      "ortho": 0.001126134620980973,
-      "readbacks": 54,
+      "colour": 0.0013319849378130649,
+      "ortho": 0.001130938506774445,
+      "readbacks": 55,
       "samples": 704
     },
     "settled": true,
     "pendingTextures": 0,
-    "flashIntensity": 1.4120327883923445,
+    "flashIntensity": 1.4119188091449353,
     "lightmapScale": 1,
     "lampLights": 3,
     "mode": "colour",
@@ -116,6 +133,7 @@
         "prop.bg.rack_stock": "match",
         "prop.bg.wip.cylinder_block": "match",
         "prop.bg.wip.drill_jig": "match",
+        "prop.bg.wip.main_caps": "match",
         "prop.bg.wip.mill_work": "match",
         "prop.bg.wip.piston_rod": "match",
         "prop.bg.wip.rod_parts": "match",
@@ -140,7 +158,7 @@
         0.07
       ],
       "irradiance": [
-        0.01547,
+        0.01548,
         0.01429,
         0.01147
       ],
@@ -210,17 +228,17 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 527,
+        "ms": 416,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 197,
+        "ms": 181,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 174,
+        "ms": 161,
         "bytes": 3459140
       },
       {
@@ -230,7 +248,7 @@
       },
       {
         "body": "b4",
-        "ms": 172,
+        "ms": 149,
         "bytes": 3430539
       }
     ],
@@ -240,9 +258,9 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 828112,
-    "drawCalls": 270,
-    "castersTriangles": 310393
+    "triangles": 837416,
+    "drawCalls": 271,
+    "castersTriangles": 317837
   },
   "materials": {
     "bound": {
@@ -254,14 +272,14 @@
       "mat.env.glass_window": "mat.env.glass_window",
       "mat.env.steel_dark": "mat.env.steel_dark",
       "mat.env.roofing": "mat.env.roofing",
+      "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.deck_paint": "mat.env.deck_paint",
       "mat.env.glass_wired": "mat.env.glass_wired",
-      "mat.env.paint_white": "mat.env.paint_white",
-      "mat.mach.steel_shaft": "mat.env.shaft_steel",
-      "mat.mach.iron_cast": "mat.mach.cast_iron",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
+      "mat.mach.steel_shaft": "mat.env.shaft_steel",
+      "mat.mach.iron_cast": "mat.mach.cast_iron",
       "mat.mach.belt_leather": "mat.env.belt_leather",
       "mat.env.canvas": "mat.env.canvas",
       "mat.env.interior_dark": "mat.env.interior_dark",
@@ -286,7 +304,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "edfd03882d0f9ad84fa3c80c70c8248f156146f7a90ddfe52f870df40d8177d6",
+  "pngSha256": "35a3318985a07e2f976243f5b401f45dc8809400c0ec697bf0ec58c8f088777a",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

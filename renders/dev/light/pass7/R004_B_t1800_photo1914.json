@@ -10,14 +10,29 @@
   "height": 845,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "4965448ab2a69c41a647b6025781f598ec449fda",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "2175b52e8c6eb4110b8f08fd8a1704857f6ca101",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/light/pass7/R001_A_t1800_colour.json",
+    "renders/dev/light/pass7/R001_A_t1800_colour.png",
+    "renders/dev/light/pass7/R001_A_t1800_photo1914.json",
+    "renders/dev/light/pass7/R001_A_t1800_photo1914.png",
+    "renders/dev/light/pass7/R002_B_t1800_colour.json",
+    "renders/dev/light/pass7/R002_B_t1800_colour.png",
+    "renders/dev/light/pass7/R002_B_t1800_photo1914.json",
+    "renders/dev/light/pass7/R002_B_t1800_photo1914.png",
+    "renders/dev/light/pass7/R003_B_t1800_colour.json",
+    "renders/dev/light/pass7/R003_B_t1800_colour.png",
+    "renders/dev/light/pass7/R003_B_t1800_photo1914.json",
+    "renders/dev/light/pass7/R003_B_t1800_photo1914.png",
+    "renders/dev/light/pass7/R004_B_t1800_colour.json",
+    "renders/dev/light/pass7/R004_B_t1800_colour.png"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
-    "drawCalls": 388,
-    "triangles": 1231976,
+    "drawCalls": 401,
+    "triangles": 1278736,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -60,12 +75,12 @@
     "key": {
       "colour": 0.000981928908926299,
       "ortho": 0.000782294450688323,
-      "readbacks": 47,
+      "readbacks": 48,
       "samples": 704
     },
     "settled": true,
     "pendingTextures": 0,
-    "flashIntensity": 1.5317671140040598,
+    "flashIntensity": 1.531069447161907,
     "lightmapScale": 1,
     "lampLights": 3,
     "mode": "photo1914",
@@ -116,6 +131,7 @@
         "prop.bg.rack_stock": "match",
         "prop.bg.wip.cylinder_block": "match",
         "prop.bg.wip.drill_jig": "match",
+        "prop.bg.wip.main_caps": "match",
         "prop.bg.wip.mill_work": "match",
         "prop.bg.wip.piston_rod": "match",
         "prop.bg.wip.rod_parts": "match",
@@ -140,9 +156,9 @@
         0.07
       ],
       "irradiance": [
-        0.01528,
-        0.01403,
-        0.01116
+        0.01525,
+        0.01401,
+        0.01115
       ],
       "shadowMap": 2048,
       "boxHalfM": 6
@@ -215,27 +231,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 528,
+        "ms": 401,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 280,
+        "ms": 169,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 204,
+        "ms": 127,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 198,
+        "ms": 132,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 196,
+        "ms": 117,
         "bytes": 3430539
       }
     ],
@@ -243,9 +259,9 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 859334,
-    "drawCalls": 298,
-    "castersTriangles": 375686
+    "triangles": 884134,
+    "drawCalls": 306,
+    "castersTriangles": 397646
   },
   "materials": {
     "bound": {
@@ -290,7 +306,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "1b627aedb1d13de5adacdb46ff665a788e666db3bb542d11af61ec6e472e938f",
+  "pngSha256": "b0265a9aab62cb277e0524c84a919c6eeecfa4696993a2fe6c70e4a685589d15",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

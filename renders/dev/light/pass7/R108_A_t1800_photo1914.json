@@ -10,14 +10,33 @@
   "height": 1270,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "4965448ab2a69c41a647b6025781f598ec449fda",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "2175b52e8c6eb4110b8f08fd8a1704857f6ca101",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/light/pass7/R001_A_t1800_colour.json",
+    "renders/dev/light/pass7/R001_A_t1800_colour.png",
+    "renders/dev/light/pass7/R001_A_t1800_photo1914.json",
+    "renders/dev/light/pass7/R001_A_t1800_photo1914.png",
+    "renders/dev/light/pass7/R002_B_t1800_colour.json",
+    "renders/dev/light/pass7/R002_B_t1800_colour.png",
+    "renders/dev/light/pass7/R002_B_t1800_photo1914.json",
+    "renders/dev/light/pass7/R002_B_t1800_photo1914.png",
+    "renders/dev/light/pass7/R003_B_t1800_colour.json",
+    "renders/dev/light/pass7/R003_B_t1800_colour.png",
+    "renders/dev/light/pass7/R003_B_t1800_photo1914.json",
+    "renders/dev/light/pass7/R003_B_t1800_photo1914.png",
+    "renders/dev/light/pass7/R004_B_t1800_colour.json",
+    "renders/dev/light/pass7/R004_B_t1800_colour.png",
+    "renders/dev/light/pass7/R004_B_t1800_photo1914.json",
+    "renders/dev/light/pass7/R004_B_t1800_photo1914.png",
+    "renders/dev/light/pass7/R108_A_t1800_colour.json",
+    "renders/dev/light/pass7/R108_A_t1800_colour.png"
+  ],
   "simNowMs": 1800000,
   "stateHash": "64cb68d15d545507",
   "renderer": {
-    "drawCalls": 374,
-    "triangles": 1134893,
+    "drawCalls": 380,
+    "triangles": 1151641,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -56,16 +75,16 @@
   },
   "cameraPoseVerified": true,
   "lighting": {
-    "exposure": 100.2544437375108,
+    "exposure": 99.82859308770254,
     "key": {
-      "colour": 0.0013319505991114095,
-      "ortho": 0.001126134620980973,
-      "readbacks": 58,
+      "colour": 0.0013319849378130649,
+      "ortho": 0.001130938506774445,
+      "readbacks": 55,
       "samples": 704
     },
     "settled": true,
     "pendingTextures": 0,
-    "flashIntensity": 1.4120327883923445,
+    "flashIntensity": 1.4119188091449353,
     "lightmapScale": 1,
     "lampLights": 3,
     "mode": "photo1914",
@@ -116,6 +135,7 @@
         "prop.bg.rack_stock": "match",
         "prop.bg.wip.cylinder_block": "match",
         "prop.bg.wip.drill_jig": "match",
+        "prop.bg.wip.main_caps": "match",
         "prop.bg.wip.mill_work": "match",
         "prop.bg.wip.piston_rod": "match",
         "prop.bg.wip.rod_parts": "match",
@@ -140,7 +160,7 @@
         0.07
       ],
       "irradiance": [
-        0.01547,
+        0.01548,
         0.01429,
         0.01147
       ],
@@ -157,10 +177,10 @@
     "part.flywheel.magnets04": 2,
     "part.flywheel.magnets08": 1,
     "part.flywheel.magnets12": 1,
-    "part.flywheel.screwsdown16": 5,
     "part.flywheel.magnets16": 2,
     "part.flywheel.boltsdown04": 5,
-    "part.flywheel.supports08": 11
+    "part.flywheel.supports08": 11,
+    "part.flywheel.screwsdown16": 5
   },
   "gaps": [
     "stock prop.bin.trough drawn full: 10 trough(s) with no station-stock buffer in the sim (magneto.A.prop.trough01, magneto.A.prop.trough05, magneto.A.prop.trough06, magneto.A.prop.trough07, magneto.A.prop.trough12, magneto.A.prop.trough13, magneto.A.prop.trough14, magneto.A.prop.trough15, magneto.A.prop.trough16, magneto.A.prop.trough17)",
@@ -210,27 +230,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 1154,
+        "ms": 451,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 429,
+        "ms": 190,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 403,
+        "ms": 144,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 255,
+        "ms": 170,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 269,
+        "ms": 144,
         "bytes": 3430539
       }
     ],
@@ -240,9 +260,9 @@
   },
   "bindingMismatches": [],
   "cameraPass": {
-    "triangles": 828112,
-    "drawCalls": 270,
-    "castersTriangles": 310393
+    "triangles": 837416,
+    "drawCalls": 271,
+    "castersTriangles": 317837
   },
   "materials": {
     "bound": {
@@ -267,11 +287,11 @@
       "mat.env.interior_dark": "mat.env.interior_dark",
       "mat.cast_iron_machined": "mat.mach.cast_iron_machined",
       "mat.steel_rolled": "mat.mach.sheet_steel",
+      "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.parts_bulk": "mat.mach.machined_steel",
       "mat.brass": "mat.mach.brass",
       "mat.sheet_steel": "mat.mach.sheet_steel",
       "mat.wood_oiled": "mat.mach.oiled_wood",
-      "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.cast_iron_painted": "mat.mach.painted_pipe",
@@ -286,7 +306,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "ae0f1f1680d2a865c2f8ba30c773fa72e87c1f6dceb2019506985d92e47d4d09",
+  "pngSha256": "179d8a87585b522b5a8593eb4ef2c1143f77b35eefe8b849965206c12f023097",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }
