@@ -365,6 +365,17 @@ def garment_lod(gid, g, lod, L, target):
             Vr, Fr, Wr = rings(P, Nn, A, Wl, spec, stand=neck_frames(P, L) if collar else None)
             if collar:
                 Vr = jaw_clear(Vr, L)
+                if kind != "band_collar":
+                    # crowd pass 10 (coordinator, build-7 R003: "a pale ring with beads at the neck"
+                    # of the light-blue-shirt man from behind; elimination render: it goes with piece
+                    # shirt_long): with back faces culled only the fold at the top of the soft collar
+                    # showed, a thin ring off the neck with skin under it, at rest and posed
+                    # (diag_neckview, b2); without culling the collar is whole. The turned-down collar
+                    # is two-sided: a second copy of its strips, reversed, on its own vertices (shared
+                    # vertices would cancel the normals, the 2026-12-10 black line under the cap)
+                    Fr = np.concatenate([Fr, Fr[:, ::-1] + len(Vr)])
+                    Vr = np.concatenate([Vr, Vr])
+                    Wr = np.concatenate([Wr, Wr])
             # an opening takes the region of the faces at its edge (sleeve, torso, bib, ...)
             reg = int(np.bincount(vreg[loop]).argmax())
             parts.append(part(Vr, Fr, Wr, reg, gid, LAYER[gid]))
