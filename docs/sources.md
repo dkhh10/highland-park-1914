@@ -425,6 +425,73 @@ Added 2026-12-09 (historian run: flywheel outside diameter, conflict F1; report
   starter ring gear, which the 1913/14 wheel did not have). No diameter or bolt circle given.
   Confidence: medium for the 1922 arrangement; low as evidence for 1913/14.
 
+Added 2026-12-11 (historian run: State B magneto work content and photographic response; report
+`docs/research/magneto_B_work_content.md`):
+
+- **S001 additions (page images read 2026-12-11).** p.102 (leaf 125): "it is common Ford practice
+  to drive the assembly in progress by means of a slow-moving chain, and if the components are
+  perfectly to gauge, so that all operations can be performed in predetermined times, it is better
+  to drive the assembly in progress at a fixed suitable speed by chain, at a uniform rate, than to
+  move it on the ways by pushing." p.108 (leaf 131), piston-and-rod job in the magneto line's own
+  assembling department (p.111), spring 1914: new-style "Operation 2. ... with screw-driver turn
+  pin to position to take screw, turn screw in with brace. Time 10 seconds. Operation 3. Tighten
+  screw with open wrench ... Time 10 seconds."; inspector counted in the crew. Good for: 1914 hand
+  tool (brace) and separate tightening as same-department practice (analogy only, not magneto).
+  p.189 (leaf 212) caption: "All the Ford chain-driven lines use the chain and sprockets of the
+  Link Belt Engineering Company, Chicago." and "The speed of each assembling line must be brought
+  to suit exactly the work performed on it." (front-axle chapter, 1914, month not established).
+  p.112 (leaf 135): the magneto story "will not be told in full at this time": S001 gives no 1914
+  magneto operation list, tool, time, fixture, parts presentation or inspection step (whole OCR
+  searched for brace, wrench, screw-driver, nut-runner, "by machine").
+- **S120 addition.** Ch. V passages read 2026-12-11 in the Project Gutenberg plain text (#7213,
+  `https://www.gutenberg.org/cache/epub/7213/pg7213.txt`) through a web-fetch summary, not on a
+  page image of the 1922 printing: the magneto job "spread into twenty-nine operations"; the line
+  raised eight inches, "this was in 1914"; "Further experimenting with the speed that the work
+  should move at" (the attached labour figures are outputs and are not repeated here); and, of the
+  chassis line, "The man who places a part does not fasten it--the part may not be fully in place
+  until after several operations later. The man who puts in a bolt does not put on the nut; the
+  man who puts on the nut does not tighten it." Good for: Ford's stated practice of separating
+  placing, starting and tightening (chassis context; analogy for the magneto). Confidence: high for
+  the wording (clean e-text), medium as a description of 1914 practice (memoir).
+- **S106 note (magneto plates).** July 1914 issue, HathiTrust `mdp.39015011400986` seq 581-583:
+  still not held (automated access blocked; not attempted 2026-12-11). The article text on the
+  magneto line matches S001 (HathiTrust OCR, earlier run), so only the plates can add evidence:
+  under `docs/research/protocol_em_july1914_photos.md` they could settle the chain carrier, the
+  flywheel pitch (with at least 4 measurable gaps), the run-down tool in hand, the sides worked and
+  the men in view. They cannot give any operation time, operation list or station grouping.
+- **S161 Eastman Kodak Co., "The Photography of Colored Objects," Third Edition (Rochester, N.Y.,
+  1919); first edition 1909 by C. E. Kenneth Mees ("The Photography of Coloured Objects," Wratten &
+  Wainwright, and Tennant & Ward; both 1909 issues listed by the Online Books Page with A. J.
+  Newton as associated name, HathiTrust page images; not seen), reprinted 1913, second edition 1916.**
+  Read: archive.org `photographyofcol00east`, OCR text
+  (`https://archive.org/stream/photographyofcol00east/photographyofcol00east_djvu.txt`) through a
+  web-fetch summary, characters 0-100,000 only; page images and figures not seen; the 1909 edition
+  (HathiTrust per the Online Books Page) not consulted. Rights: US public domain (published 1909,
+  1913, 1919); Mees died 1960, so the text is in copyright in the UK and EU until the end of 2030:
+  cite and quote briefly. The scan carries no licence of its own. Good for (ch. II, about
+  pp.20-21): ordinary plates have their "maximum of sensitiveness ... in the violet" and see objects
+  "only by the blue and violet light which they reflect"; erythrosine orthochromatic plates add "a
+  small maximum of sensitiveness in the yellow-green", with "very little sensitiveness indeed to
+  the blue-green" and "an absence of sensitiveness to the red"; with blue taken "up to 5,000"
+  (Angstrom), green 5,000-6,000 and red above, "the sensitiveness of the ordinary orthochromatic
+  plate is distributed in the ratio of 40 parts in the blue, one part in the green, and none in the
+  red" (assuming the eye sees the three parts at equal intensity). Fig. 11 gives sensitiveness
+  curves of ordinary, orthochromatic and panchromatic plates (not seen). No numeric wavelength
+  limits found in the part read. Bears on `world/src/photo1914.params.json`
+  `orthochromaticResponse.weights_linearRGB` [0.06, 0.42, 0.52]: the band ratio 40 : 1 : 0
+  (about [0.00, 0.02, 0.98] as R, G, B) does **not** support a green weight of 0.42 for an
+  unfiltered orthochromatic plate (conflict, see the report §5.1). Confidence: medium (period
+  manufacturer's handbook; read through OCR summary; 1919 text, not 1909).
+- **S162 Anderson, R. R. and Parrish, J. A., "The optics of human skin," Journal of Investigative
+  Dermatology 77(1):13-19 (1981), doi 10.1111/1523-1747.ep12479191, PMID 7252245.** Citation
+  verified 2026-12-11 on the Europe PMC record (not open access, "Subscription required"); the
+  publisher page (sciencedirect.com) refused automated access (HTTP 403) and was not pursued; the
+  abstract describes a review of optical transfer into skin (epidermal chromophores, Kubelka-Munk
+  model of the dermis) and gives no reflectance values. Rights: copyrighted (Society for
+  Investigative Dermatology / Elsevier); cite and paraphrase only. Good for: candidate source for
+  the spectral reflectance of lightly pigmented skin by wavelength; **contents not verified**, so
+  not to be cited for any number until read. Confidence: not stated.
+
 ## Modern assets (not historical evidence)
 
 - **S159 MakeHuman base mesh hm08 and macro targets** (male young/old, universal
