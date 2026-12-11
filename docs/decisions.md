@@ -931,3 +931,38 @@ Merged `env-pass9`. My checks on `main`: typecheck 0; tests 485 of 485; check 1 
    at 4.6 ft, men bent over the line. A posture item for the crowd.
 6. The bake is stale in effect (old screen as occluder); no test detects it. One
    bake by the lighting owner follows.
+
+## D034 (2026-12-11): rulings on lighting pass 7d part 2
+
+Merged. My checks on `main`: typecheck 0; tests 489 passed and 4 skipped of 493
+(the skipped ones recompute the encoding error and need the bake's PNGs on disk);
+check 1 = 82.4, check 3 = 99.7, check 7 = 100; leakage 0; `check:photo` PASS
+(curve 20 of 20, fixed points all within 0.2); tour approval covers ten waypoints.
+Snapshot 25.
+
+1. **Lossless atlases**: shell and background join the instance atlas (block p99
+   ratio error 0.395 and 0.291 lossy); floor stays lossy at 0.178, just under the
+   line. Full-resolution lightmaps total 12.57 MB (+6.65 MB against pass 7c).
+   Accepted; load time is measured in the quiet-machine run, and if the budget
+   fails the answer is a better codec setting, not the lossy files back.
+2. **Encoding ship gate accepted**: finalize fails above block-mean p99 |log2|
+   0.263 against the bake's PNG; `world/test/lightmapEncoding.test.ts` holds it.
+3. **R001 haze, per-camera density scale 3: accepted as a property of that plate,
+   estimate, low confidence.** Evidence: on the print the lift of the darks is
+   confined to the top sixth and contrast compresses towards the far end; veiling
+   glare and a print toe were tried and ruled out by the near field's paper black.
+   It applies to R001's matched render only, never to the visitor's view. It
+   overturns the pass-3 note "no per-camera value". Roof 2.26 to 3.79 (plate 5.6).
+   `check:photo` does not see haze; that limit is known.
+4. **R001 tarpaulin stays open and is not a photo property**: plate about 8.6 times
+   the near field, model 0.96; flash, flash height and haze move it between 0.83
+   and 1.25. Albedo cannot supply a factor of 9 either. Open hypotheses: direct
+   daylight on the sheet, or a nearer object. Extent the plate implies: to at least
+   X 550.4 (layout ends at X 548), lower edge 4.7 to 4.9 ft (layout 5.75 ft).
+5. **R111 flash stays 1.96** (fit 1.47 changes the zone error by 0.002).
+   R003 stays 0.72 (clip signal still a few pixels, not monotonic).
+6. **Seen by me on the R001 comparison, for the crowd**: the plate's men wear dark
+   jackets and waistcoats and a knit cap (cold season, 1913); ours stand in white
+   shirts and bend deeper. State A outfit weights and posture need a source check.
+7. Zone table after this bake is in the pass report; worst remain R112 (about 2
+   times the plate), R110 top band (contents, D033), R003 dark, R108 far zones.
