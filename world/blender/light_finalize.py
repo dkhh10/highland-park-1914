@@ -67,8 +67,30 @@ def decode_err(png, webp, rng_):
     ok = cov & (La > 1e-4)
     rel = np.abs(np.log2(np.maximum(Lb[ok], 1e-6) / La[ok]))
     ao = np.abs(b[..., 3] - a[..., 3])[cov]
+    # light pass 7d: the error a visible surface sees, on the means of fully covered 4 x 4 texel
+    # blocks (charts smaller than a block drop out); the ship gate (check_encoding) reads this one
+    H, W = La.shape
+    h, w = H // 4, W // 4
+    blk = lambda x: x[:h * 4, :w * 4].reshape(h, 4, w, 4).mean(axis=(1, 3))
+    Ba, Bb = blk(La), blk(Lb)
+    okb = (blk(cov.astype(np.float32)) == 1) & (Ba > 1e-4)
+    relb = np.abs(np.log2(np.maximum(Bb[okb], 1e-6) / Ba[okb])) if okb.any() else np.zeros(1)
     return {"log2LumMean": round(float(rel.mean()), 4), "log2LumP99": round(float(np.percentile(rel, 99)), 4),
-            "aoAbsMean": round(float(ao.mean()), 4), "aoAbsP99": round(float(np.percentile(ao, 99)), 4), "texels": int(ok.sum())}
+            "block4Log2LumMean": round(float(relb.mean()), 4), "block4Log2LumP99": round(float(np.percentile(relb, 99)), 4),
+            "aoAbsMean": round(float(ao.mean()), 4), "aoAbsP99": round(float(np.percentile(ao, 99)), 4), "texels": int(ok.sum()),
+            "pngSha256": sha(png), "fileSha256": sha(webp)}
+
+
+def check_encoding(name, a, enc):
+    """Light pass 7d ship gate: the shipped file against the bake's png. Fails (AssertionError) when
+    the 99th percentile |log2| luminance error on 4 x 4 texel block means exceeds
+    bakeSettings.fileEncoding.maxError.block4Log2LumP99 (log2 1.2: a visible surface moved by more
+    than the fixed-point tolerance of check:photo)."""
+    lim = enc.get("maxError", {}).get("block4Log2LumP99")
+    e = a.get("encodingError") or {}
+    if lim is None or "block4Log2LumP99" not in e:
+        return
+    assert e["block4Log2LumP99"] <= lim, f"{name}: shipped file moves 4x4 block means by p99 |log2| {e['block4Log2LumP99']} > {lim}; ship it lossless (perAtlas.{name}.lossless)"
 
 
 def encode_full(name, a, enc):
@@ -165,6 +187,7 @@ def main():
     for k, a in m["atlases"].items():
         if "rgbQuality" in enc and "--no-reencode" not in sys.argv:
             encode_full(k, a, {**enc, **enc.get("perAtlas", {}).get(k, {})})
+            check_encoding(k, a, enc)
         src = os.path.join(ROOT, a["file"])
         png = os.path.join(BUILD, f"shop_se.{k}.lm.png")
         low = a["file"].replace(".lm.webp", ".lm.low.webp")
