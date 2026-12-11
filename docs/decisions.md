@@ -999,3 +999,33 @@ Also recorded (from environment pass 10, D-number pending its merge): the commit
 `world/layout/background_se.json` no longer matches `world/tools/make_background.ts`
 (54 placements move and one rack drops on a re-run). The committed file is the
 truth until a deliberate regenerate with a bake; a test must hold the two together.
+
+## D036 (2026-12-11): environment pass 10 and lighting pass 7e merged
+
+My checks on `main`: typecheck 0; tests 489 passed, 4 skipped; check 1 = 82.4,
+check 3 = 99.7, check 7 = 100; leakage 0; `check:photo` PASS; tour approval covers
+ten waypoints. Snapshot 27. Bake peak 7.19 GB.
+
+1. **State A sheet by the R001 plate**: X 531 to 551, lower edge 4.8 ft, new asset
+   `env.shop.tarpaulin_deep`. The earlier end at X 548 came from projecting the
+   plate onto the girder line instead of the sheet plane.
+2. **Second piston bench row** (`far_piston_bench_north`, State B, twelve men):
+   R110 far floor 1.01 to 0.68 (plate 0.68), men 1.05 to 0.86 (plate 0.89). Kept
+   state-tagged B at a cost of about 20 draw calls in the B views. R110 top band
+   still 1.54 against 0.52: the plate's heads there stand over our Block Test area.
+3. **My near-field hypothesis (D035 context) is rejected by measurement**: with the
+   men masked, every gap in R001 and R003 widens; the plate's near men are the pale
+   ones. The near-field reference stays as defined.
+4. **R001 sheet is open and unexplained**: about 10 times more light needed on the
+   sheet than the model gives; flash cannot supply it. Direct sun would, but
+   conflicts with the overcast bake and with R108. No sun is added. Recorded as a
+   known mismatch of that plate, with the R001 upper zones (roof 3.74 against 5.6,
+   far window 1.9 against 4.7).
+5. **Two faults without a guard, found this round**: (a) a shipped asset's UV2 laid
+   out for another texel count than the bake used (R108 tarp read 2.564 until the
+   repack); (b) `background_se.json` out of step with its generator. Each gets a
+   test.
+6. Floor atlas gate value 0.2487 against the limit 0.263, lossy; close.
+7. Lighting stands at: R002, R004 near the plates; R112 about 2 times too bright
+   in all zones; R111 and R110 overhead too bright; R003 too dark; R001 upper
+   zones too dark. Self-score stays 2 of 5 until QA round 07 judges.
