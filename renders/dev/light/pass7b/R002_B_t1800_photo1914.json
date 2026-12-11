@@ -10,14 +10,17 @@
   "height": 1978,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "c7ce45e718d7ca987714c5ad8d0f3093241636a1",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "5301306f471eadc675def7b471a60990e15b9db0",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/light/pass7b/R001_A_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R001_A_t1800_photo1914.png"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
-    "drawCalls": 375,
-    "triangles": 1228089,
+    "drawCalls": 376,
+    "triangles": 1228090,
     "backend": "webgpu",
     "tier": "high"
   },
@@ -216,27 +219,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 497,
+        "ms": 590,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 166,
+        "ms": 156,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 197,
+        "ms": 243,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 206,
+        "ms": 167,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 143,
+        "ms": 202,
         "bytes": 3430539
       }
     ],
@@ -265,10 +268,10 @@
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
-      "mat.mach.steel_shaft": "mat.env.shaft_steel",
       "mat.mach.iron_cast": "mat.mach.cast_iron",
-      "mat.mach.belt_leather": "mat.env.belt_leather",
+      "mat.mach.steel_shaft": "mat.env.shaft_steel",
       "mat.env.canvas": "mat.env.canvas",
+      "mat.mach.belt_leather": "mat.env.belt_leather",
       "mat.env.interior_dark": "mat.env.interior_dark",
       "mat.cast_iron_machined": "mat.mach.cast_iron_machined",
       "mat.steel_rolled": "mat.mach.sheet_steel",
@@ -291,7 +294,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "fda55242bbef153332f08c0233e87051953bd9071ecbe047a2c577eda3b3fffe",
+  "pngSha256": "87f7bfe463200249c4f33c7600d78e3b6b39fe14867557f3a06cfdb7c0f40eca",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

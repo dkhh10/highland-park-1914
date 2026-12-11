@@ -10,9 +10,22 @@
   "height": 1104,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "c94e9066cc38d140f48e8bcff0654309373e58f0",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "5301306f471eadc675def7b471a60990e15b9db0",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/light/pass7b/R001_A_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R001_A_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R002_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R002_B_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R003_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R003_B_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R004_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R004_B_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R108_A_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R108_A_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R110_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R110_B_t1800_photo1914.png"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
@@ -155,12 +168,12 @@
   "workers": 14,
   "unitStages": {
     "part.flywheel.bare": 11,
-    "part.flywheel.supports08": 2,
-    "part.flywheel.boltsdown16": 6,
-    "part.flywheel.supports16": 4,
-    "part.flywheel.boltsdown08": 3,
-    "part.flywheel.clamps08": 5,
     "part.flywheel.magnets16": 3,
+    "part.flywheel.boltsdown08": 3,
+    "part.flywheel.boltsdown16": 6,
+    "part.flywheel.supports08": 2,
+    "part.flywheel.supports16": 4,
+    "part.flywheel.clamps08": 5,
     "part.flywheel.screwsdown16": 9
   },
   "gaps": [
@@ -216,27 +229,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 350,
+        "ms": 626,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 207,
+        "ms": 261,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 211,
+        "ms": 262,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 152,
+        "ms": 213,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 152,
+        "ms": 169,
         "bytes": 3430539
       }
     ],
@@ -262,12 +275,12 @@
       "mat.env.deck_paint": "mat.env.deck_paint",
       "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.paint_white": "mat.env.paint_white",
-      "mat.env.enamel_dome": "mat.env.enamel_dome",
-      "mat.env.lamp_glass": "mat.env.lamp_glass",
-      "mat.env.cord": "mat.env.cord",
       "mat.mach.steel_shaft": "mat.env.shaft_steel",
       "mat.mach.iron_cast": "mat.mach.cast_iron",
       "mat.mach.belt_leather": "mat.env.belt_leather",
+      "mat.env.enamel_dome": "mat.env.enamel_dome",
+      "mat.env.lamp_glass": "mat.env.lamp_glass",
+      "mat.env.cord": "mat.env.cord",
       "mat.env.canvas": "mat.env.canvas",
       "mat.env.interior_dark": "mat.env.interior_dark",
       "mat.cast_iron_machined": "mat.mach.cast_iron_machined",
@@ -291,7 +304,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "4fd0ab819f6730e934703702670af2aea980a60773b3c280fe01a4a2a2d340b1",
+  "pngSha256": "ecd5cefeaf92f2c2e874eed35fb39b9b76fc947557ce81c809115602a69735a8",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

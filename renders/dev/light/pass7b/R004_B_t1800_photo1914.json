@@ -10,9 +10,16 @@
   "height": 845,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "c94e9066cc38d140f48e8bcff0654309373e58f0",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "5301306f471eadc675def7b471a60990e15b9db0",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/light/pass7b/R001_A_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R001_A_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R002_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R002_B_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R003_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R003_B_t1800_photo1914.png"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
@@ -60,7 +67,7 @@
     "key": {
       "colour": 0.000981928908926299,
       "ortho": 0.000782294450688323,
-      "readbacks": 50,
+      "readbacks": 51,
       "samples": 704
     },
     "settled": true,
@@ -155,13 +162,13 @@
   "workers": 14,
   "unitStages": {
     "part.flywheel.bare": 17,
-    "part.flywheel.screwsdown16": 9,
-    "part.flywheel.screwsdown12": 1,
+    "part.flywheel.boltsdown16": 3,
+    "part.flywheel.supports08": 2,
     "part.flywheel.clamps16": 2,
+    "part.flywheel.screwsdown12": 1,
     "part.flywheel.clamps08": 5,
     "part.flywheel.supports16": 4,
-    "part.flywheel.supports08": 2,
-    "part.flywheel.boltsdown16": 3
+    "part.flywheel.screwsdown16": 9
   },
   "gaps": [
     "stock prop.bin.trough.short drawn full: 6 trough(s) with no station-stock buffer in the sim (magneto.B.s05.prop.trough, magneto.B.s06.prop.trough, magneto.B.s11.prop.trough, magneto.B.s12.prop.trough, magneto.B.s13.prop.trough, magneto.B.s14.prop.trough)",
@@ -216,27 +223,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 359,
+        "ms": 623,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 244,
+        "ms": 265,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 151,
+        "ms": 243,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 168,
+        "ms": 177,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 147,
+        "ms": 211,
         "bytes": 3430539
       }
     ],
@@ -291,7 +298,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "95b2eeaaf2751a21982ab2156f9e051949a4d88f09a84fc24ad543d5b296d435",
+  "pngSha256": "069af23c391e13a3fa924659d4d62dd9b8d6e381c280ee7f09b08444b394a448",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

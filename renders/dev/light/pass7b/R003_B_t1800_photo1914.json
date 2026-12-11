@@ -10,9 +10,14 @@
   "height": 856,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "c7ce45e718d7ca987714c5ad8d0f3093241636a1",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "5301306f471eadc675def7b471a60990e15b9db0",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/light/pass7b/R001_A_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R001_A_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R002_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R002_B_t1800_photo1914.png"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
@@ -60,7 +65,7 @@
     "key": {
       "colour": 0.0008016420035627992,
       "ortho": 0.000626245288486819,
-      "readbacks": 50,
+      "readbacks": 49,
       "samples": 704
     },
     "settled": true,
@@ -158,9 +163,9 @@
     "part.flywheel.magnets16": 3,
     "part.flywheel.boltsdown08": 3,
     "part.flywheel.boltsdown16": 6,
-    "part.flywheel.supports08": 2,
     "part.flywheel.supports16": 4,
     "part.flywheel.clamps08": 5,
+    "part.flywheel.supports08": 2,
     "part.flywheel.screwsdown16": 9
   },
   "gaps": [
@@ -216,27 +221,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 433,
+        "ms": 483,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 193,
+        "ms": 160,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 162,
+        "ms": 163,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 135,
+        "ms": 139,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 134,
+        "ms": 148,
         "bytes": 3430539
       }
     ],
@@ -291,7 +296,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "5379136b05e8f4a2e4ecf7353089906369f1feec37e1de4540263cee7f39de45",
+  "pngSha256": "284bb34773c719921cc0de49b49b1fee34da3962019b1b57aa3d4d16e80dd64e",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

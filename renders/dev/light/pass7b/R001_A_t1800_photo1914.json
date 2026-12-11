@@ -10,7 +10,7 @@
   "height": 1154,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "c7ce45e718d7ca987714c5ad8d0f3093241636a1",
+  "commit": "5301306f471eadc675def7b471a60990e15b9db0",
   "treeClean": true,
   "modifiedTracked": [],
   "simNowMs": 1800000,
@@ -211,27 +211,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 404,
+        "ms": 476,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 180,
+        "ms": 368,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 143,
+        "ms": 205,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 147,
+        "ms": 242,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 128,
+        "ms": 244,
         "bytes": 3430539
       }
     ],
@@ -247,28 +247,28 @@
   },
   "materials": {
     "bound": {
-      "mat.env.steel_dark": "mat.env.steel_dark",
-      "mat.env.paint_white": "mat.env.paint_white",
-      "mat.env.roofing": "mat.env.roofing",
-      "mat.env.deck_paint": "mat.env.deck_paint",
-      "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.wood_block": "mat.env.wood_block",
       "mat.env.wood_plank": "mat.env.wood_plank",
       "mat.env.concrete": "mat.env.concrete",
       "mat.env.steel_rail": "mat.env.shaft_steel",
       "mat.env.brick": "mat.env.brick",
       "mat.env.glass_window": "mat.env.glass_window",
+      "mat.env.steel_dark": "mat.env.steel_dark",
+      "mat.env.roofing": "mat.env.roofing",
+      "mat.env.deck_paint": "mat.env.deck_paint",
+      "mat.env.glass_wired": "mat.env.glass_wired",
+      "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
       "mat.mach.steel_shaft": "mat.env.shaft_steel",
       "mat.mach.iron_cast": "mat.mach.cast_iron",
-      "mat.env.canvas": "mat.env.canvas",
       "mat.mach.belt_leather": "mat.env.belt_leather",
+      "mat.env.canvas": "mat.env.canvas",
       "mat.env.interior_dark": "mat.env.interior_dark",
-      "mat.pipe_painted": "mat.mach.painted_pipe",
-      "mat.steel_rolled": "mat.mach.sheet_steel",
       "mat.cast_iron_machined": "mat.mach.cast_iron_machined",
+      "mat.steel_rolled": "mat.mach.sheet_steel",
+      "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.parts_bulk": "mat.mach.machined_steel",
       "mat.brass": "mat.mach.brass",
       "mat.sheet_steel": "mat.mach.sheet_steel",
@@ -276,8 +276,8 @@
       "mat.magnet_steel_bright": "mat.mach.magnet_steel",
       "mat.wood_raw": "mat.mach.oiled_wood",
       "mat.cast_iron_painted": "mat.mach.painted_pipe",
-      "mat.steel_machined": "mat.mach.machined_steel",
       "mat.cast_iron": "mat.mach.cast_iron",
+      "mat.steel_machined": "mat.mach.machined_steel",
       "mat.mach.painted_pipe": "mat.mach.painted_pipe",
       "mat.mach.brass": "mat.mach.brass",
       "mat.mach.oiled_wood": "mat.mach.oiled_wood",
@@ -287,7 +287,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "3f5551c921ea49e8d2b736aa87bbdf65e95d68fc2fdeda57bddadd9987b40557",
+  "pngSha256": "40e2075f1c024ca1fbffdb5b87ba5706cdd81662f4d945ec683e19699342f365",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

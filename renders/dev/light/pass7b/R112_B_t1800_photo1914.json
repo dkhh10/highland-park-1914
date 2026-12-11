@@ -10,9 +10,24 @@
   "height": 1074,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "c94e9066cc38d140f48e8bcff0654309373e58f0",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "5301306f471eadc675def7b471a60990e15b9db0",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/light/pass7b/R001_A_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R001_A_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R002_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R002_B_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R003_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R003_B_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R004_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R004_B_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R108_A_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R108_A_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R110_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R110_B_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R111_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R111_B_t1800_photo1914.png"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
@@ -60,7 +75,7 @@
     "key": {
       "colour": 0.0006355151834479375,
       "ortho": 0.0005242453441483045,
-      "readbacks": 50,
+      "readbacks": 55,
       "samples": 704
     },
     "settled": true,
@@ -158,8 +173,8 @@
     "part.flywheel.boltsdown16": 3,
     "part.flywheel.supports08": 2,
     "part.flywheel.supports16": 4,
-    "part.flywheel.clamps16": 2,
     "part.flywheel.clamps08": 5,
+    "part.flywheel.clamps16": 2,
     "part.flywheel.screwsdown12": 1,
     "part.flywheel.screwsdown16": 9
   },
@@ -216,27 +231,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 403,
+        "ms": 580,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 212,
+        "ms": 184,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 178,
+        "ms": 169,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 131,
+        "ms": 172,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 118,
+        "ms": 161,
         "bytes": 3430539
       }
     ],
@@ -291,7 +306,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "a87978a2fafecd6a7e579692166ee633b31ba6dda99258f91a61aa6435b10e4a",
+  "pngSha256": "dc750cc1a7c0905aa025cf7d6eada498fa0d5ae33a0aac8b4cc6d36fec673925",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }

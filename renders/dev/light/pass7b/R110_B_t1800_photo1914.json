@@ -10,9 +10,20 @@
   "height": 1057,
   "tier": "high",
   "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
-  "commit": "c94e9066cc38d140f48e8bcff0654309373e58f0",
-  "treeClean": true,
-  "modifiedTracked": [],
+  "commit": "5301306f471eadc675def7b471a60990e15b9db0",
+  "treeClean": false,
+  "modifiedTracked": [
+    "renders/dev/light/pass7b/R001_A_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R001_A_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R002_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R002_B_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R003_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R003_B_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R004_B_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R004_B_t1800_photo1914.png",
+    "renders/dev/light/pass7b/R108_A_t1800_photo1914.json",
+    "renders/dev/light/pass7b/R108_A_t1800_photo1914.png"
+  ],
   "simNowMs": 1800000,
   "stateHash": "f28918d7f25d02ad",
   "renderer": {
@@ -155,9 +166,9 @@
   "workers": 14,
   "unitStages": {
     "part.flywheel.bare": 3,
-    "part.flywheel.magnets04": 3,
     "part.flywheel.magnets08": 3,
     "part.flywheel.magnets12": 2,
+    "part.flywheel.magnets04": 3,
     "part.flywheel.magnets16": 3,
     "part.flywheel.boltsdown08": 3,
     "part.flywheel.boltsdown16": 17,
@@ -216,27 +227,27 @@
     "loadLog": [
       {
         "body": "b1",
-        "ms": 445,
+        "ms": 811,
         "bytes": 3464953
       },
       {
         "body": "b2",
-        "ms": 259,
+        "ms": 232,
         "bytes": 3432971
       },
       {
         "body": "b5",
-        "ms": 170,
+        "ms": 280,
         "bytes": 3459140
       },
       {
         "body": "b3",
-        "ms": 136,
+        "ms": 198,
         "bytes": 3483129
       },
       {
         "body": "b4",
-        "ms": 144,
+        "ms": 225,
         "bytes": 3430539
       }
     ],
@@ -251,32 +262,32 @@
   "materials": {
     "bound": {
       "mat.belt_canvas": "mat.mach.canvas_belt",
+      "mat.env.steel_dark": "mat.env.steel_dark",
+      "mat.env.roofing": "mat.env.roofing",
+      "mat.env.deck_paint": "mat.env.deck_paint",
+      "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.wood_block": "mat.env.wood_block",
       "mat.env.wood_plank": "mat.env.wood_plank",
       "mat.env.concrete": "mat.env.concrete",
       "mat.env.steel_rail": "mat.env.shaft_steel",
       "mat.env.brick": "mat.env.brick",
       "mat.env.glass_window": "mat.env.glass_window",
-      "mat.env.steel_dark": "mat.env.steel_dark",
-      "mat.env.roofing": "mat.env.roofing",
-      "mat.env.deck_paint": "mat.env.deck_paint",
-      "mat.env.glass_wired": "mat.env.glass_wired",
       "mat.env.paint_white": "mat.env.paint_white",
       "mat.env.enamel_dome": "mat.env.enamel_dome",
       "mat.env.lamp_glass": "mat.env.lamp_glass",
       "mat.env.cord": "mat.env.cord",
-      "mat.mach.steel_shaft": "mat.env.shaft_steel",
-      "mat.mach.iron_cast": "mat.mach.cast_iron",
       "mat.mach.belt_leather": "mat.env.belt_leather",
+      "mat.mach.iron_cast": "mat.mach.cast_iron",
+      "mat.mach.steel_shaft": "mat.env.shaft_steel",
       "mat.env.canvas": "mat.env.canvas",
       "mat.env.interior_dark": "mat.env.interior_dark",
       "mat.cast_iron_machined": "mat.mach.cast_iron_machined",
       "mat.steel_rolled": "mat.mach.sheet_steel",
-      "mat.cast_iron": "mat.mach.cast_iron",
-      "mat.steel_machined": "mat.mach.machined_steel",
-      "mat.cast_iron_painted": "mat.mach.painted_pipe",
       "mat.pipe_painted": "mat.mach.painted_pipe",
       "mat.wood_raw": "mat.mach.oiled_wood",
+      "mat.cast_iron_painted": "mat.mach.painted_pipe",
+      "mat.cast_iron": "mat.mach.cast_iron",
+      "mat.steel_machined": "mat.mach.machined_steel",
       "mat.wood_oiled": "mat.mach.oiled_wood",
       "mat.parts_bulk": "mat.mach.machined_steel",
       "mat.brass": "mat.mach.brass",
@@ -291,7 +302,7 @@
     "unbound": [],
     "clampedAlbedo": []
   },
-  "pngSha256": "cf9d2024622955611a7ba2d0f617b8650c8cb29f43e98f5bd580bed0348ccab1",
+  "pngSha256": "aa2defd23b4a50734f0550f981aab2fa253097e0921d42cb8c98946b1d6e8109",
   "repeats": 1,
   "identicalAcrossRepeats": true
 }
