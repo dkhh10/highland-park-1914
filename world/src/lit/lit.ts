@@ -336,6 +336,8 @@ export class Lighting {
   private readonly debugUV = new WeakMap<THREE.Material, N>();
   /** Baked AO the grime model reads, per material (debug output 5). */
   private readonly debugAO = new WeakMap<THREE.Material, N>();
+  /** Diagnosis only (World.diag): flash strength multiplier and height above the lens (m, null = shop_se.json). */
+  readonly diagFlash: { scale: number; up: number | null } = { scale: 1, up: null };
   /** Visitor's flash toggle in the 1914 photo mode (shop_se.json flash.photoMode.default). */
   photoFlash = FLASH.photoModeOn;
   /** 1 once an atlas's texture (low or full resolution) has arrived; until then its faces take the probes. */
@@ -1170,8 +1172,9 @@ export class Lighting {
     const lum = (c: number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     const eDay = (Math.PI * (lum(cube[0]) + lum(cube[1]) + lum(cube[4]) + lum(cube[5]))) / 4;
     const off = FLASH.offset_m;
-    this.flash.position.set(cp.x + off[0], cp.y + off[2], cp.z - off[1]);
-    this.flash.intensity = s * eDay * FLASH.referenceDistance_m * FLASH.referenceDistance_m;
+    const up = this.diagFlash.up ?? off[2];
+    this.flash.position.set(cp.x + off[0], cp.y + up, cp.z - off[1]);
+    this.flash.intensity = s * this.diagFlash.scale * eDay * FLASH.referenceDistance_m * FLASH.referenceDistance_m;
     return this.flash.intensity;
   }
 

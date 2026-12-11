@@ -2,9 +2,10 @@
 // world/materials/tone_regions.json measured on live 1914-mode matched views, with runtime parts
 // switched off one at a time (World.diag, `?diag=perf`), so a zone's level can be attributed.
 //
-//   npx tsx tools/light_zone_variants.ts [--skip-build] [--variants base,nohaze] [--json build/x.json] [--out dir] [R001 ...]
+//   npx tsx tools/light_zone_variants.ts [--skip-build] [--variants 'base;nohaze;{"flashScale":2}'] [--json build/x.json] [--out dir] [R001 ...]
 //
-// Variants: base (as rendered), nohaze (scene fog node off). Each capture is keyed on its own
+// Variants (';'-separated): base (as rendered), nohaze (scene fog node off), noflash, or a JSON
+// object of World.diag options (flashScale, flashUp, ...); each starts from the defaults. Each capture is keyed on its own
 // near field (the exposure re-keys), and every zone is divided by that capture's near-field median
 // (as tone_regions.ts). Diagnostic only; nothing reads its output.
 
@@ -21,9 +22,10 @@ const opt = (k: string, d: string | null) => (args.includes(k) ? args[args.index
 const def = JSON.parse(readFileSync(resolve(REPO, "world/materials/tone_regions.json"), "utf8")).regions as Record<string, Record<string, number[]>>;
 let ids = args.filter((a, i) => /^R\d+$/.test(a) && !String(args[i - 1]).startsWith("--"));
 if (!ids.length) ids = Object.keys(def);
-const variants = (opt("--variants", "base,nohaze") as string).split(",");
+const variants = (opt("--variants", "base;nohaze") as string).split(";");
 const outDir = opt("--out", null);
-const VAR: Record<string, object> = { base: { haze: true }, nohaze: { haze: false } };
+const RESET = { haze: true, flashScale: 1, flashUp: null };
+const VAR: Record<string, object> = { base: {}, nohaze: { haze: false }, noflash: { flashScale: 0 } };
 
 async function stats(png: Buffer, regions: Record<string, number[]>) {
   const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -59,7 +61,7 @@ try {
     await page.waitForFunction(() => window.__hp.lighting().pendingTextures === 0, null, { timeout: 180000 });
     rows[id] = {};
     for (const vname of variants) {
-      await page.evaluate((o: object) => window.__hpDiag(o), VAR[vname] ?? JSON.parse(vname));
+      await page.evaluate((o: object) => window.__hpDiag(o), { ...RESET, ...(VAR[vname] ?? JSON.parse(vname)) });
       await page.evaluate("new Promise((ok) => { let n = 0; const f = () => (++n >= 40 ? ok(null) : requestAnimationFrame(f)); requestAnimationFrame(f); })");
       await page.waitForFunction(() => window.__hp.lighting().settled, null, { timeout: 60000 });
       await page.evaluate("new Promise((ok) => { let n = 0; const f = () => (++n >= 4 ? ok(null) : requestAnimationFrame(f)); requestAnimationFrame(f); })");
@@ -69,7 +71,7 @@ try {
       rows[id][vname] = s;
       console.log(`${id} ${vname.padEnd(10)} ${JSON.stringify(s)}`);
     }
-    await page.evaluate((o: object) => window.__hpDiag(o), { haze: true });
+    await page.evaluate((o: object) => window.__hpDiag(o), RESET);
     await page.close();
   }
 } finally {
