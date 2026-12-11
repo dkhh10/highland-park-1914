@@ -24,9 +24,21 @@ interface KeyLightData {
   share: number;
   tiers?: Record<string, { shadowMapPx?: number; pcfRadius_px?: number; normalBias?: number; on?: boolean }>;
 }
+/**
+ * Light pass 9b: where the photographer held the flash pan, per photograph (shop_se.json
+ * flash.perCamera): height above the lens and offset to the camera's right (m), and the pan's lower
+ * cutoff: the tray and its lip shade what lies more than cutoff_deg below the horizontal, looking
+ * along the camera's horizontal forward direction, softened over cutoffSoft_deg.
+ */
+export interface FlashPan {
+  up_m?: number;
+  side_m?: number;
+  cutoff_deg?: number | null;
+  cutoffSoft_deg?: number;
+}
 interface FlashData {
   offset_m: [number, number, number];
-  perCamera: Record<string, { strength: number }>;
+  perCamera: Record<string, FlashPan & { strength: number }>;
   default?: { strength: number };
   photoMode?: { default?: string; strength?: number };
   /** Change request (optional): radius of the flash-powder cloud, m. */
@@ -109,6 +121,8 @@ export function flashConstants() {
   return {
     offset_m: f.offset_m,
     perCamera: Object.fromEntries(Object.entries(f.perCamera).map(([k, v]) => [k, v.strength])) as Record<string, number>,
+    /** Pan geometry per photograph (light pass 9b); missing fields: offset_m height, no side offset, no cutoff. */
+    pan: Object.fromEntries(Object.entries(f.perCamera).map(([k, v]) => [k, { up_m: v.up_m, side_m: v.side_m, cutoff_deg: v.cutoff_deg ?? null, cutoffSoft_deg: v.cutoffSoft_deg ?? 0 }])) as Record<string, FlashPan>,
     defaultStrength: f.default?.strength ?? 0,
     photoModeOn: (f.photoMode?.default ?? "off") === "on",
     photoModeStrength: f.photoMode?.strength ?? f.default?.strength ?? 0,

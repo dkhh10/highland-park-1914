@@ -1695,7 +1695,29 @@ def camera_setup(G, cfg, cid, flash_obj):
     lum = cube @ np.array([0.2126, 0.7152, 0.0722])
     e_day = math.pi * float(lum[0] + lum[1] + lum[4] + lum[5]) / 4
     flash_obj.data.energy = 4 * math.pi * 9 * s * e_day
-    flash_obj.location = co.location + Vector(fl["offset_m"])
+    # light pass 9b: the pan per photograph (mirrors lit.ts setFlash): height above the lens,
+    # offset to the camera's right, and the lower cutoff as a 180-degree spot whose plane is
+    # tilted from vertical towards the horizontal forward by cutoff_deg (Cycles spot power is
+    # that of the point light it masks)
+    pc = fl["perCamera"].get(cid, {})
+    off = Vector(fl["offset_m"])
+    up = pc.get("up_m", off.z)
+    side = pc.get("side_m", 0.0)
+    m3 = co.matrix_world.to_3x3()
+    right = Vector((m3.col[0].x, m3.col[0].y, 0.0)).normalized()
+    fwd = Vector((-m3.col[2].x, -m3.col[2].y, 0.0)).normalized()
+    flash_obj.location = co.location + Vector((off.x, off.y, up)) + right * side
+    cut = pc.get("cutoff_deg")
+    if cut is not None:
+        a = math.radians(cut)
+        n = Vector((0.0, 0.0, math.cos(a))) + fwd * math.sin(a)
+        flash_obj.data.type = "SPOT"
+        flash_obj.data.spot_size = math.pi
+        flash_obj.data.spot_blend = min(1.0, max(0.0, pc.get("cutoffSoft_deg", 0.0) / 90.0))
+        flash_obj.rotation_mode = "QUATERNION"
+        flash_obj.rotation_quaternion = n.to_track_quat("-Z", "Y")
+    else:
+        flash_obj.data.type = "POINT"
     log(f"flash {cid}: strength {s}, eDay {e_day:.4f}, power {flash_obj.data.energy:.3f}")
     return co
 

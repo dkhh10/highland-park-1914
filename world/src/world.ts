@@ -317,7 +317,7 @@ export class World {
     this.lit = new Lighting("high", 8);
     setMaterialBinder((m) => this.lit.bind(m, "probe"));
     this.scene.fogNode = this.lit.hazeFogNode();
-    this.roots.light.add(this.lit.light, ...this.lit.lampLights, this.lit.flash, this.lit.key, this.lit.key.target);
+    this.roots.light.add(this.lit.light, ...this.lit.lampLights, this.lit.flash, this.lit.flashSpot, this.lit.flashSpot.target, this.lit.key, this.lit.key.target);
     renderer.shadowMap.enabled = false;
     renderer.shadowMap.type = THREE.PCFShadowMap; // soft via shadow.radius (PCFSoftShadowMap is gone in WebGPURenderer)
     this.post = new PostPass(renderer, this.scene, this.rig.camera, tierSettings(initialTier).antialias && !World.diagNoMsaa ? undefined : 0);
@@ -1925,7 +1925,7 @@ export class World {
     const k = this.lit.key;
     return {
       exposure: this.post.exposure.value, key: { ...this.post.key }, settled: this.post.settled, pendingTextures: pendingTextures.n,
-      flashIntensity: this.lit.flash.visible ? this.lit.flash.intensity : 0, lightmapScale: this.lit.lightmapScale,
+      flashIntensity: this.lit.flash.visible ? this.lit.flash.intensity : this.lit.flashSpot.visible ? this.lit.flashSpot.intensity : 0, lightmapScale: this.lit.lightmapScale,
       lampLights: this.lit.lampLights.filter((l) => l.visible).length, mode: this.photoOn ? "photo1914" : "colour",
       /** Bake check (lit/bakeCheck.ts): verified, rejected (probes only) or forced; reasons and per-asset hash results. */
       bake: this.lit.bake ? { ...this.lit.bake } : null,
@@ -2100,7 +2100,7 @@ export class World {
    * Diagnosis only (`?diag=perf`, scorer/ui/perf_passes.ts): switches one GPU cost off or back on
    * to measure it by difference. Never used by the visitor app or a scored run.
    */
-  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; hazeScale?: number | null; glassView?: boolean; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number }): void {
+  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; hazeScale?: number | null; glassView?: boolean; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number }): void {
     // Far-dressing bands (D027 item 5): a value <= 0 removes the override.
     const far = (k: "lod2M" | "maxM" | "thinFromM" | "thinKeep", v: number | undefined) => {
       if (v === undefined) return;
@@ -2114,6 +2114,9 @@ export class World {
     // Lighting diagnosis (tools/light_zone_variants.ts): flash strength multiplier and height above the lens.
     if (o.flashScale !== undefined) this.lit.diagFlash.scale = o.flashScale;
     if (o.flashUp !== undefined) this.lit.diagFlash.up = o.flashUp;
+    if (o.flashSide !== undefined) this.lit.diagFlash.side = o.flashSide;
+    if (o.flashCutoff !== undefined) this.lit.diagFlash.cutoff = o.flashCutoff;
+    if (o.flashSoft !== undefined) this.lit.diagFlash.soft = o.flashSoft;
     // Haze density multiplier of matched renders (light pass 7d fit); null = shop_se.json haze.perCamera.
     if (o.hazeScale !== undefined) this.lit.diagHazeScale = o.hazeScale;
     // Frame cost of the glass view (light pass 7b): geometry-driven far-side light, or the open-sky constant.
