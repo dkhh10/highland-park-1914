@@ -966,3 +966,36 @@ Snapshot 25.
    shirts and bend deeper. State A outfit weights and posture need a source check.
 7. Zone table after this bake is in the pass report; worst remain R112 (about 2
    times the plate), R110 top band (contents, D033), R003 dark, R108 far zones.
+
+## D035 (2026-12-11): crowd pass 11 merged; open items
+
+My checks on `main` after the merge: typecheck 0; tests 489 passed, 4 skipped;
+check 1 = 82.4, check 3 = 99.7, check 7 = 100; leakage 0; `check:photo` PASS; tour
+approval covers ten waypoints. Snapshot 26.
+
+Measured by the builder: penetration 96.0 to 72.1 per frame (default) and 139.2 to
+132.2 (sleeves), budget 32, still FAILING; waistcoat over shirt 31.8k to 4.6k
+vertex-frames; brace man's hand before his face 0 % on all bodies (was up to 40 %);
+eye rays blocked 0 frames; assets 248 kB smaller.
+
+Seen by me on the pass-11 renders, not good enough yet:
+1. Two background men in R003 still stand with a whole hand over the face (clip
+   `fasten.brace.screw.h35` and the h27 variants, 51 to 100 % in a 15 cm box). The
+   9 cm box measure reads 0 % and so does not measure what the eye sees. The box
+   for this diagnostic is 15 cm from now on, and the tool head must come down.
+2. The cap peak on a bowed head is a flat grey strip lying across the brow at its
+   own angle, not a peak growing out of the cap front; eyebrows are black strokes.
+   Close views of faces are not lifelike; this is the largest gap to check 4 on
+   the men.
+3. From D034 item 6: State A men wear white shirts where the R001 plate shows dark
+   jackets, waistcoats and a knit cap; needs a source check of outfit weights by
+   state and season.
+4. Largest remaining penetration is hidden layers (apron over jacket and
+   waistcoat, jacket over trousers). Hidden-layer removal under covering garments
+   is the direct route to budget.
+Not done: State A stagger variant (note not found).
+
+Also recorded (from environment pass 10, D-number pending its merge): the committed
+`world/layout/background_se.json` no longer matches `world/tools/make_background.ts`
+(54 placements move and one rack drops on a re-run). The committed file is the
+truth until a deliberate regenerate with a bake; a test must hold the two together.
