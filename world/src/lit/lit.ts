@@ -390,6 +390,8 @@ export class Lighting {
   }
   /** What each atlas currently draws: nothing (probes), the low-resolution file or the full one. */
   readonly lmState: Record<"floor" | "inst" | "shell" | "bg", "none" | "low" | "full"> = { floor: "none", inst: "none", shell: "none", bg: "none" };
+  /** Atlas files requested ("<atlas>:<stage>"), so a second request while one is in flight fetches nothing. */
+  private readonly lmRequested = new Set<string>();
   keySource = "off";
   private keyHalfM = 0;
   private lampPositions: THREE.Vector3[] = [];
@@ -516,10 +518,25 @@ export class Lighting {
     return r;
   }
 
+  /**
+   * The low tier draws the quarter-resolution lossy atlases only and never fetches the full set
+   * (D037 item 6; QA round 07 N6: the phone downloaded the 12.6 MB lossless set it cannot use).
+   * A request for "full" on low takes the low file instead; a tier change re-requests the full set
+   * (World.applyTier).
+   */
+  get lowLightmapsOnly(): boolean {
+    return this.tier === "low";
+  }
+
   /** Streams the bg atlas once verifyBackground accepted it ("low" first, then "full"). */
   loadBackgroundLightmap(stage: "low" | "full"): void {
     if (!this.bgBaked || !BG_ATLAS) return;
+    if (stage === "full" && this.lowLightmapsOnly) stage = "low";
     if (this.lmState.bg === "full" || (stage === "low" && this.lmState.bg !== "none")) return;
+    // One request per atlas and stage: the background layer and the post-first-body stream may
+    // both ask for the full bg atlas before the first answer is decoded (2.26 MB fetched twice).
+    if (this.lmRequested.has(`bg:${stage}`)) return;
+    this.lmRequested.add(`bg:${stage}`);
     const file = stage === "low" ? BG_ATLAS.fileLow : BG_ATLAS.file;
     if (!file) return;
     const u = lightUrls(file);
@@ -543,11 +560,14 @@ export class Lighting {
    */
   loadLightmaps(stage: "low" | "full"): void {
     if (!this.bakeUsable) return;
+    if (stage === "full" && this.lowLightmapsOnly) stage = "low";
     const A = LIGHTMAP_META.atlases as Partial<LightmapMeta["atlases"]>;
     const order: ["floor" | "inst" | "shell", boolean][] = [["floor", true], ["inst", false], ["shell", false]];
     for (const [k, flip] of order) {
       if (k === "shell" && !this.shellBaked) continue;
       if (this.lmState[k] === "full" || (stage === "low" && this.lmState[k] !== "none")) continue;
+      if (this.lmRequested.has(`${k}:${stage}`)) continue;
+      this.lmRequested.add(`${k}:${stage}`);
       const file = stage === "low" ? this.bake!.lowRes[k] : A[k]?.file;
       if (!file) continue;
       const u = lightUrls(file);

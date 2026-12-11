@@ -65,8 +65,9 @@ async function main(): Promise<void> {
   // Long-frame log (diagnosis of check 5's frames over 100 ms): read-only, outside the __hp API.
   (window as unknown as { __hpLongLog: FrameStats["longLog"] }).__hpLongLog = frames.longLog;
   (window as unknown as { __hpNote: (s: string) => void }).__hpNote = (s) => frames.note(s);
-  // Diagnosis (check 6 cap test): frame intervals by the rAF timestamp, beside __hp.frameTimes().
-  (window as unknown as { __hpRafTimes: () => number[] }).__hpRafTimes = () => frames.rafTimes();
+  // Diagnosis (check 6 cap test): frame intervals timed at the start of the frame callback
+  // (performance.now()), beside __hp.frameTimes() (rAF timestamps since QA round 07).
+  (window as unknown as { __hpCallbackTimes: () => number[] }).__hpCallbackTimes = () => frames.rafTimes();
   (window as unknown as { __hpDiagWorld: { buildTimes: World["buildTimes"] } }).__hpDiagWorld = { buildTimes: world.buildTimes };
   const resize = () => world.resize(window.innerWidth, window.innerHeight);
   resize();
@@ -315,16 +316,32 @@ async function main(): Promise<void> {
       };
     }
   }
+  // D037 item 5 (QA round 07 N7): the default warm open runs at 1x as soon as the first view is
+  // up, without a key press (D021: "the viewer opens on a running line"). It opens paused for a
+  // render (?render=1 or a matched camera), on the explicit empty-line start (?t0=cold, the
+  // analysis entry every check-5 capability run uses), with ?paused=1, and when the visitor asks
+  // the system for reduced motion.
+  const reducedMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const openPaused = url.render || !!url.matched || url.start === "cold" || url.paused || reducedMotion || new URLSearchParams(location.search).get("perf") === "1";
+  let autoplayDue = !openPaused;
+  if (reducedMotion && !url.render && !url.matched) notify("Opened paused (reduced motion). Press Space or the play button to run the line.", "info", 10000);
   let lastProgs = 0;
   let lastHeap = 0;
   let lastTex = 0;
   let lastGeo = 0;
   renderer.setAnimationLoop((rafTs?: number) => {
     const now = performance.now();
-    if (typeof rafTs === "number") frames.markRaf(rafTs);
+    // Frame intervals from the requestAnimationFrame timestamp (the frame's vsync-aligned begin
+    // time), not from performance.now() at the start of the callback: the callback starts late
+    // whenever a worker message or a panel render runs first, and the next interval then reads
+    // short (QA round 07 N6: 1.6 to 2.3 % of frames "faster than the cap" were this jitter; the
+    // rAF series of the same frames has none). The callback-start series stays as a diagnosis
+    // (window.__hpCallbackTimes).
+    const frameTs = typeof rafTs === "number" ? rafTs : now;
+    frames.markRaf(now);
     const dt = (now - last) / 1000;
     last = now;
-    const fdt = frames.mark(now);
+    const fdt = frames.mark(frameTs);
     prof.commit(now, fdt);
     prof.time("sim.tick", () => driver.tick(dt));
     const view = live.view.value;
@@ -364,6 +381,10 @@ async function main(): Promise<void> {
       lastHeap = h;
     }
     if (timing.firstFrameMs === null && S.load.value.phase === "ready" && view) timing.firstFrameMs = now;
+    if (autoplayDue && timing.readyMs !== null && world.built && view) {
+      autoplayDue = false;
+      if (!S.time.value.running) actions.play();
+    }
     if (now - lastCamSync > 150) {
       lastCamSync = now;
       const p = world.rig.position;
@@ -392,6 +413,7 @@ async function main(): Promise<void> {
     if (url.render) {
       document.body.classList.add("render-mode");
       world.freezePhotoGrain(url.seed);
+      world.crowd.fadeMs = 0; // frozen frames: a loaded body's men show at once
       // The photographer's flash belongs to the photograph, so only matched renders carry it.
       if (url.matched) world.setFlash(url.matched);
       world.roots.dbg.visible = false; // dbg is never in QA renders (world_scene.md §5)

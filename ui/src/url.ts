@@ -1,7 +1,8 @@
 // URL state (ui_state.md §8): ?state=B&slice=magneto&seed=1&t=3600&cam=fly&tier=medium
 // (t in simulated seconds from the empty line). Extra dev keys: renderer=webgl2, scenario=<id>.
 // View key: ui=0 (interface hidden; kept in the address by layout.ts while hidden). Start key:
-// t0=cold (open on the empty line; default: after the warm-up shift, D021).
+// t0=cold (open on the empty line; default: after the warm-up shift, D021). paused=1: open paused
+// (default: the warm open runs at 1x once the first view is up, D037 item 5).
 
 import type { CameraMode, StateId, Tier } from "./store";
 
@@ -28,6 +29,8 @@ export interface UrlState {
    * also opens cold, because `t` is absolute simulated time from the empty line.
    */
   start: "warm" | "cold";
+  /** ?paused=1: open paused instead of running (D037 item 5; reduced motion also opens paused). */
+  paused: boolean;
 }
 
 export function readUrl(search = location.search): UrlState {
@@ -50,6 +53,7 @@ export function readUrl(search = location.search): UrlState {
     background: q.get("bg") !== "0",
     uiHidden: q.get("ui") === "0",
     start: q.get("t0") === "cold" ? "cold" : "warm",
+    paused: q.get("paused") === "1",
     forceWebGL: q.get("renderer") === "webgl2",
     scenario: q.get("scenario"),
   };

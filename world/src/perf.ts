@@ -42,8 +42,8 @@ export class FrameStats {
   }
 
   /**
-   * Diagnosis (QA round 07, check 6 cap test): the same frames timed by the requestAnimationFrame
-   * timestamp (the frame's begin time, vsync-aligned) beside the callback-start time of mark().
+   * Diagnosis (QA round 07, check 6 cap test): a second series of the same frames, fed by main.tsx
+   * with the callback-start time (performance.now()) while mark() takes the rAF timestamp.
    */
   private readonly rafBuf = new Float64Array(600);
   private nr = 0;
