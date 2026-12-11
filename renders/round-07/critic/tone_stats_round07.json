@@ -1,0 +1,246 @@
+{
+  "schema": "hp-tone-stats/1",
+  "measure": "median Rec.709 luma of the 8-bit display value: frame, top/middle/bottom thirds, near field",
+  "rows": {
+    "R001": {
+      "photograph": {
+        "frame": 0.2,
+        "top": 0.408,
+        "middle": 0.173,
+        "bottom": 0.082,
+        "nearField": 0.078,
+        "width": 3916,
+        "height": 2826
+      },
+      "blender": {
+        "frame": 0.09,
+        "top": 0.095,
+        "middle": 0.082,
+        "bottom": 0.098,
+        "nearField": 0.078,
+        "width": 1200,
+        "height": 866
+      },
+      "blenderBaked": {
+        "frame": 0.047,
+        "top": 0.016,
+        "middle": 0.056,
+        "bottom": 0.098,
+        "nearField": 0.078,
+        "width": 1200,
+        "height": 866
+      },
+      "runtime": {
+        "frame": 0.09,
+        "top": 0.188,
+        "middle": 0.086,
+        "bottom": 0.07,
+        "nearField": 0.07,
+        "width": 1600,
+        "height": 1154
+      }
+    },
+    "R002": {
+      "photograph": {
+        "frame": 0.118,
+        "top": 0.118,
+        "middle": 0.106,
+        "bottom": 0.122,
+        "nearField": 0.114,
+        "width": 321,
+        "height": 397
+      },
+      "blender": null,
+      "blenderBaked": null,
+      "runtime": {
+        "frame": 0.145,
+        "top": 0.117,
+        "middle": 0.157,
+        "bottom": 0.181,
+        "nearField": 0.134,
+        "width": 1600,
+        "height": 1978
+      }
+    },
+    "R003": {
+      "photograph": {
+        "frame": 0.078,
+        "top": 0.082,
+        "middle": 0.09,
+        "bottom": 0.075,
+        "nearField": 0.067,
+        "width": 684,
+        "height": 366
+      },
+      "blender": {
+        "frame": 0.168,
+        "top": 0.201,
+        "middle": 0.134,
+        "bottom": 0.173,
+        "nearField": 0.15,
+        "width": 1200,
+        "height": 642
+      },
+      "blenderBaked": {
+        "frame": 0.121,
+        "top": 0.082,
+        "middle": 0.125,
+        "bottom": 0.184,
+        "nearField": 0.15,
+        "width": 1200,
+        "height": 642
+      },
+      "runtime": {
+        "frame": 0.129,
+        "top": 0.11,
+        "middle": 0.141,
+        "bottom": 0.156,
+        "nearField": 0.142,
+        "width": 1600,
+        "height": 856
+      }
+    },
+    "R004": {
+      "photograph": {
+        "frame": 0.137,
+        "top": 0.133,
+        "middle": 0.137,
+        "bottom": 0.137,
+        "nearField": 0.133,
+        "width": 678,
+        "height": 358
+      },
+      "blender": {
+        "frame": 0.176,
+        "top": 0.259,
+        "middle": 0.188,
+        "bottom": 0.125,
+        "nearField": 0.152,
+        "width": 1200,
+        "height": 634
+      },
+      "blenderBaked": {
+        "frame": 0.095,
+        "top": 0.055,
+        "middle": 0.094,
+        "bottom": 0.137,
+        "nearField": 0.153,
+        "width": 1200,
+        "height": 634
+      },
+      "runtime": {
+        "frame": 0.142,
+        "top": 0.149,
+        "middle": 0.142,
+        "bottom": 0.138,
+        "nearField": 0.148,
+        "width": 1600,
+        "height": 845
+      }
+    },
+    "R108": {
+      "photograph": {
+        "frame": 0.18,
+        "top": 0.187,
+        "middle": 0.173,
+        "bottom": 0.18,
+        "nearField": 0.186,
+        "width": 774,
+        "height": 614
+      },
+      "blender": {
+        "frame": 0.2,
+        "top": 0.31,
+        "middle": 0.157,
+        "bottom": 0.157,
+        "nearField": 0.152,
+        "width": 1200,
+        "height": 952
+      },
+      "blenderBaked": {
+        "frame": 0.113,
+        "top": 0.074,
+        "middle": 0.082,
+        "bottom": 0.164,
+        "nearField": 0.152,
+        "width": 1200,
+        "height": 952
+      },
+      "runtime": {
+        "frame": 0.148,
+        "top": 0.138,
+        "middle": 0.164,
+        "bottom": 0.15,
+        "nearField": 0.145,
+        "width": 1600,
+        "height": 1270
+      }
+    },
+    "R110": {
+      "photograph": {
+        "frame": 0.125,
+        "top": 0.11,
+        "middle": 0.137,
+        "bottom": 0.134,
+        "nearField": 0.18,
+        "width": 754,
+        "height": 498
+      },
+      "blender": null,
+      "blenderBaked": null,
+      "runtime": {
+        "frame": 0.134,
+        "top": 0.133,
+        "middle": 0.137,
+        "bottom": 0.137,
+        "nearField": 0.146,
+        "width": 1600,
+        "height": 1057
+      }
+    },
+    "R111": {
+      "photograph": {
+        "frame": 0.045,
+        "top": 0.047,
+        "middle": 0.046,
+        "bottom": 0.043,
+        "nearField": 0.041,
+        "width": 755,
+        "height": 521
+      },
+      "blender": null,
+      "blenderBaked": null,
+      "runtime": {
+        "frame": 0.169,
+        "top": 0.247,
+        "middle": 0.13,
+        "bottom": 0.142,
+        "nearField": 0.145,
+        "width": 1600,
+        "height": 1104
+      }
+    },
+    "R112": {
+      "photograph": {
+        "frame": 0.074,
+        "top": 0.062,
+        "middle": 0.078,
+        "bottom": 0.077,
+        "nearField": 0.074,
+        "width": 754,
+        "height": 506
+      },
+      "blender": null,
+      "blenderBaked": null,
+      "runtime": {
+        "frame": 0.236,
+        "top": 0.326,
+        "middle": 0.196,
+        "bottom": 0.157,
+        "nearField": 0.142,
+        "width": 1600,
+        "height": 1074
+      }
+    }
+  }
+}

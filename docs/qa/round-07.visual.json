@@ -1,0 +1,280 @@
+{
+ "schema": "hp-check4-visual/1",
+ "round": 7,
+ "critic": "QA critic, Opus 5.5 (high effort), 2026-12-11; built none of the scored work",
+ "photos": [
+  {
+   "photo": "R001",
+   "render": "renders/round-07/R001_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1,
+    "props": 1.5,
+    "period": 2.5
+   },
+   "notes": "Rail, troughs and line direction read, shafting and pulleys overhead. Against the plate: camera-relative scale differs (render men tower over the rail, heads near the top of frame; plate men bend at the rail with heads at about a third); the pale State A shirts are untextured smooth surfaces with no folds or collars and in photo1914 read as bare skin (three near men look shirtless with braces over bare backs); no knit cap, striped shirt or dark jackets that the plate shows; the near cap is an oversized dome; troughs print black where the plate's heaped washers are the brightest foreground feature; upper third dark where the plate is milky (top/near 2.7 against 5.2 by tone_stats); the State A sheet at upper left does not read."
+  },
+  {
+   "photo": "R002",
+   "render": "renders/round-07/R002_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Plate is a tight, murky west-end crop: a pale-coated man at a pipe-leg stand, a dark-coated man, a large wheel at right. Render: an end-on view down the line with a large solid drive box in the centre, two men in pale shirts and a long empty plank floor; composition and dominant objects do not correspond; overall tone close (median 0.145 against 0.118) but the floor is even and clean where the plate is black clutter."
+  },
+  {
+   "photo": "R003",
+   "render": "renders/round-07/R003_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Plate: a tight crowd of men close to the lens, aprons, dark mass, hung sheets. Render: the line further off with wide gaps between men; far-side background men read as faceless mannequins, at least two with a hand or pale slab across the face (the brace-screw clip); near man in a waistcoat with bare-looking arms; whole image about 1.6 to 2 times brighter than the plate (frame median 0.129 against 0.078, near field 0.142 against 0.067)."
+  },
+  {
+   "photo": "R004",
+   "render": "renders/round-07/R004_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Best of the eight. Columns, shafting, racks with stacked finished magnetos and men on both sides are all present. Against the plate: render is a wider, emptier hall with a long clean plank aisle; the plate's crowd sits centre-left and its pale rack stacks centre; render overhead is bright and clean with domed lamps where the plate is a dark tangle; men are pale-shirted, separated and identical."
+  },
+  {
+   "photo": "R108",
+   "render": "renders/round-07/R108_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1,
+    "props": 1.5,
+    "period": 2.5
+   },
+   "notes": "Plate: men in dark jackets with moustaches and a bowler fill the left half, close; heaped troughs. Render: men smaller and further right, the pale shirts again read as bare torsos with braces, troughs sparse, square dark boxes still stand in the aisle, far end fades to white. Roof glazing at upper left now reads like the plate's."
+  },
+  {
+   "photo": "R110",
+   "render": "renders/round-07/R110_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 1,
+    "period": 3
+   },
+   "notes": "Plate: high view onto a piston-rod bench packed with rods and pistons, men crowded on both sides filling the frame. Render: the camera reads too far (D033: 25 to 30 % closer or wider lens), the bench holds a sparse row of pistons on bare wood, men spaced out, empty floor beyond; the top band holds a second bench and hall where the plate is a mass of heads."
+  },
+  {
+   "photo": "R111",
+   "render": "renders/round-07/R111_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Plate is very dark (frame median 0.045) with a few bright shirts and parts; render is a bright, open, clean hall (0.169, 3.8 times the plate) with roof glazing and a long visible depth. Men read as stylised figures; benches sparse."
+  },
+  {
+   "photo": "R112",
+   "render": "renders/round-07/R112_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1,
+    "people": 1.5,
+    "props": 1,
+    "period": 3
+   },
+   "notes": "Worst match. Plate: dark, packed bench, men crowded close. Render: bright open hall (frame median 0.236 against 0.074, 3.2 times), sparse bench with a few pistons, barrels, a seated man with a floating pale hand, far hall clear to the end wall."
+  }
+ ],
+ "blind": {
+  "pairs": "renders/round-07/blind/pairs.json",
+  "viewer": "QA critic (Opus 5.5), round 07; before picking had opened only renders/round-07/blind/P01..P08.png (no round-07 render, no reference photo file, no progress snapshot, not the key); had run scorer/ui/tone_stats.ts beforehand and seen numeric tone medians only (no image); picks recorded in docs/qa/round-07.picks.md before any other image was opened. Knowledge of the famous R001 NARA image from training cannot be excluded.",
+  "viewerSawImagesBefore": false,
+  "picks": [
+   {
+    "pair": "P01",
+    "pick": "left",
+    "confidence": 0.97
+   },
+   {
+    "pair": "P02",
+    "pick": "left",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P03",
+    "pick": "left",
+    "confidence": 0.99
+   },
+   {
+    "pair": "P04",
+    "pick": "left",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P05",
+    "pick": "right",
+    "confidence": 0.88
+   },
+   {
+    "pair": "P06",
+    "pick": "right",
+    "confidence": 0.85
+   },
+   {
+    "pair": "P07",
+    "pick": "left",
+    "confidence": 0.93
+   },
+   {
+    "pair": "P08",
+    "pick": "right",
+    "confidence": 0.95
+   }
+  ]
+ },
+ "tour": [
+  {
+   "waypoint": "W01",
+   "render": "renders/round-07/tour/W01_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   }
+  },
+  {
+   "waypoint": "W02",
+   "render": "renders/round-07/tour/W02_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1,
+    "props": 2,
+    "period": 2.5
+   }
+  },
+  {
+   "waypoint": "W03",
+   "render": "renders/round-07/tour/W03_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1,
+    "props": 2,
+    "period": 2.5
+   }
+  },
+  {
+   "waypoint": "W04",
+   "render": "renders/round-07/tour/W04_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1,
+    "props": 2,
+    "period": 2.5
+   }
+  },
+  {
+   "waypoint": "W05",
+   "render": "renders/round-07/tour/W05_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   }
+  },
+  {
+   "waypoint": "W06",
+   "render": "renders/round-07/tour/W06_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   }
+  },
+  {
+   "waypoint": "W07",
+   "render": "renders/round-07/tour/W07_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   }
+  },
+  {
+   "waypoint": "W08",
+   "render": "renders/round-07/tour/W08_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   }
+  },
+  {
+   "waypoint": "W09",
+   "render": "renders/round-07/tour/W09_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   }
+  },
+  {
+   "waypoint": "W10",
+   "render": "renders/round-07/tour/W10_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   }
+  }
+ ]
+}

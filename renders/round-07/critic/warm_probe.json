@@ -1,0 +1,386 @@
+{
+ "how": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+ "url": "http://127.0.0.1:58643/",
+ "warmB": {
+  "shots": [
+   {
+    "atMs": 500,
+    "wallMs": 869,
+    "phase": "running the line through the warm-up shift (100 %)",
+    "simMs": 28800000,
+    "health": {
+     "consoleErrors": [],
+     "longFrames": 0,
+     "longFramesAll": 0,
+     "maxFrameMsAll": 51,
+     "frames": 13
+    },
+    "timing": {
+     "navToReadyMs": null,
+     "navToFirstFrameMs": null,
+     "navToWorldBuiltMs": 355.80000001192093
+    },
+    "measuringCells": 21,
+    "naCells": 0,
+    "panelText": null,
+    "notices": []
+   },
+   {
+    "atMs": 1500,
+    "wallMs": 1773,
+    "phase": "ready",
+    "simMs": 28800000,
+    "health": {
+     "consoleErrors": [],
+     "longFrames": 0,
+     "longFramesAll": 0,
+     "maxFrameMsAll": 52.59999996423721,
+     "frames": 64
+    },
+    "timing": {
+     "navToReadyMs": 533.8999999761581,
+     "navToFirstFrameMs": 534.1999999880791,
+     "navToWorldBuiltMs": 355.80000001192093
+    },
+    "measuringCells": 10,
+    "naCells": 0,
+    "panelText": null,
+    "notices": []
+   },
+   {
+    "atMs": 3000,
+    "wallMs": 3291,
+    "phase": "ready",
+    "simMs": 28800000,
+    "health": {
+     "consoleErrors": [],
+     "longFrames": 0,
+     "longFramesAll": 0,
+     "maxFrameMsAll": 52.59999996423721,
+     "frames": 154
+    },
+    "timing": {
+     "navToReadyMs": 533.8999999761581,
+     "navToFirstFrameMs": 534.1999999880791,
+     "navToWorldBuiltMs": 355.80000001192093
+    },
+    "measuringCells": 10,
+    "naCells": 0,
+    "panelText": null,
+    "notices": []
+   },
+   {
+    "atMs": 6000,
+    "wallMs": 6289,
+    "phase": "ready",
+    "simMs": 28800000,
+    "health": {
+     "consoleErrors": [],
+     "longFrames": 0,
+     "longFramesAll": 0,
+     "maxFrameMsAll": 52.59999996423721,
+     "frames": 334
+    },
+    "timing": {
+     "navToReadyMs": 533.8999999761581,
+     "navToFirstFrameMs": 534.1999999880791,
+     "navToWorldBuiltMs": 355.80000001192093
+    },
+    "measuringCells": 10,
+    "naCells": 0,
+    "panelText": null,
+    "notices": []
+   },
+   {
+    "atMs": 12000,
+    "wallMs": 12286,
+    "phase": "ready",
+    "simMs": 28800000,
+    "health": {
+     "consoleErrors": [],
+     "longFrames": 0,
+     "longFramesAll": 0,
+     "maxFrameMsAll": 52.59999996423721,
+     "frames": 694
+    },
+    "timing": {
+     "navToReadyMs": 533.8999999761581,
+     "navToFirstFrameMs": 534.1999999880791,
+     "navToWorldBuiltMs": 355.80000001192093
+    },
+    "measuringCells": 10,
+    "naCells": 0,
+    "panelText": null,
+    "notices": []
+   },
+   {
+    "atMs": 25000,
+    "wallMs": 25287,
+    "phase": "ready",
+    "simMs": 28800000,
+    "health": {
+     "consoleErrors": [],
+     "longFrames": 0,
+     "longFramesAll": 0,
+     "maxFrameMsAll": 52.59999996423721,
+     "frames": 1474
+    },
+    "timing": {
+     "navToReadyMs": 533.8999999761581,
+     "navToFirstFrameMs": 534.1999999880791,
+     "navToWorldBuiltMs": 355.80000001192093
+    },
+    "measuringCells": 10,
+    "naCells": 0,
+    "panelText": null,
+    "notices": []
+   }
+  ],
+  "errors": [],
+  "frames": 1501,
+  "over50": 1,
+  "over100": 0,
+  "worst": [
+   [
+    571,
+    50.1
+   ],
+   [
+    720,
+    50
+   ],
+   [
+    1087,
+    50
+   ],
+   [
+    137,
+    33.4
+   ],
+   [
+    204,
+    33.4
+   ],
+   [
+    304,
+    33.4
+   ],
+   [
+    371,
+    33.4
+   ],
+   [
+    454,
+    33.4
+   ],
+   [
+    637,
+    33.4
+   ],
+   [
+    854,
+    33.4
+   ],
+   [
+    987,
+    33.4
+   ],
+   [
+    404,
+    33.3
+   ]
+  ],
+  "over100At": []
+ },
+ "warmA": {
+  "shots": [
+   {
+    "atMs": 500,
+    "wallMs": 785,
+    "phase": "running the line through the warm-up shift (78 %)",
+    "simMs": 25200000,
+    "health": {
+     "consoleErrors": [],
+     "longFrames": 0,
+     "longFramesAll": 0,
+     "maxFrameMsAll": 51.80000001192093,
+     "frames": 15
+    },
+    "timing": {
+     "navToReadyMs": null,
+     "navToFirstFrameMs": null,
+     "navToWorldBuiltMs": 300.4000000357628
+    },
+    "measuringCells": 21,
+    "naCells": 0,
+    "panelText": null,
+    "notices": []
+   },
+   {
+    "atMs": 1500,
+    "wallMs": 1758,
+    "phase": "ready",
+    "simMs": 32400000,
+    "health": {
+     "consoleErrors": [],
+     "longFrames": 0,
+     "longFramesAll": 0,
+     "maxFrameMsAll": 51.80000001192093,
+     "frames": 69
+    },
+    "timing": {
+     "navToReadyMs": 626.4000000357628,
+     "navToFirstFrameMs": 627.7000000476837,
+     "navToWorldBuiltMs": 300.4000000357628
+    },
+    "measuringCells": 10,
+    "naCells": 0,
+    "panelText": null,
+    "notices": []
+   },
+   {
+    "atMs": 3000,
+    "wallMs": 3307,
+    "phase": "ready",
+    "simMs": 32400000,
+    "health": {
+     "consoleErrors": [],
+     "longFrames": 0,
+     "longFramesAll": 0,
+     "maxFrameMsAll": 51.80000001192093,
+     "frames": 159
+    },
+    "timing": {
+     "navToReadyMs": 626.4000000357628,
+     "navToFirstFrameMs": 627.7000000476837,
+     "navToWorldBuiltMs": 300.4000000357628
+    },
+    "measuringCells": 10,
+    "naCells": 0,
+    "panelText": null,
+    "notices": []
+   },
+   {
+    "atMs": 6000,
+    "wallMs": 6284,
+    "phase": "ready",
+    "simMs": 32400000,
+    "health": {
+     "consoleErrors": [],
+     "longFrames": 0,
+     "longFramesAll": 0,
+     "maxFrameMsAll": 51.80000001192093,
+     "frames": 339
+    },
+    "timing": {
+     "navToReadyMs": 626.4000000357628,
+     "navToFirstFrameMs": 627.7000000476837,
+     "navToWorldBuiltMs": 300.4000000357628
+    },
+    "measuringCells": 10,
+    "naCells": 0,
+    "panelText": null,
+    "notices": []
+   },
+   {
+    "atMs": 12000,
+    "wallMs": 12286,
+    "phase": "ready",
+    "simMs": 32400000,
+    "health": {
+     "consoleErrors": [],
+     "longFrames": 0,
+     "longFramesAll": 0,
+     "maxFrameMsAll": 51.80000001192093,
+     "frames": 699
+    },
+    "timing": {
+     "navToReadyMs": 626.4000000357628,
+     "navToFirstFrameMs": 627.7000000476837,
+     "navToWorldBuiltMs": 300.4000000357628
+    },
+    "measuringCells": 10,
+    "naCells": 0,
+    "panelText": null,
+    "notices": []
+   },
+   {
+    "atMs": 25000,
+    "wallMs": 25287,
+    "phase": "ready",
+    "simMs": 32400000,
+    "health": {
+     "consoleErrors": [],
+     "longFrames": 0,
+     "longFramesAll": 0,
+     "maxFrameMsAll": 51.80000001192093,
+     "frames": 1479
+    },
+    "timing": {
+     "navToReadyMs": 626.4000000357628,
+     "navToFirstFrameMs": 627.7000000476837,
+     "navToWorldBuiltMs": 300.4000000357628
+    },
+    "measuringCells": 10,
+    "naCells": 0,
+    "panelText": null,
+    "notices": []
+   }
+  ],
+  "errors": [],
+  "frames": 1503,
+  "over50": 0,
+  "over100": 0,
+  "worst": [
+   [
+    791,
+    50
+   ],
+   [
+    325,
+    49.9
+   ],
+   [
+    125,
+    33.4
+   ],
+   [
+    358,
+    33.4
+   ],
+   [
+    408,
+    33.4
+   ],
+   [
+    1241,
+    33.4
+   ],
+   [
+    175,
+    33.3
+   ],
+   [
+    441,
+    33.3
+   ],
+   [
+    475,
+    33.3
+   ],
+   [
+    658,
+    33.3
+   ],
+   [
+    925,
+    33.3
+   ],
+   [
+    25,
+    19.9
+   ]
+  ],
+  "over100At": []
+ }
+}

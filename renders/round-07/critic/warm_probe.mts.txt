@@ -1,0 +1,52 @@
+// QA round 07 critic probe (not part of the scorer): the default warm open as a visitor sees it.
+// Screenshots at fixed wall times after navigation, rAF frame log from navigation, health(),
+// KPI panel text. Run from the repo root with: npx tsx <this file> <outdir>
+declare const window: any;
+import { writeFileSync, mkdirSync } from "node:fs";
+import { buildAndServe, launchChrome } from "/Users/dk/Projects/First Ford Factory 3D/scorer/ui/harness.ts";
+
+const out = process.argv[2];
+mkdirSync(out, { recursive: true });
+const served = await buildAndServe({ skipBuild: true });
+const { browser, how } = await launchChrome();
+const log: Record<string, unknown> = { how, url: served.url };
+try {
+  for (const [label, query] of [["warmB", ""], ["warmA", "?state=A"]] as const) {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e.message)));
+    page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") errors.push(m.type() + ": " + m.text()); });
+    await page.addInitScript(`(() => { const f = []; window.__critFrames = f; let last = performance.now();
+      const tick = (t) => { f.push([Math.round(t), +(t - last).toFixed(1)]); last = t; requestAnimationFrame(tick); }; requestAnimationFrame(tick); })()`);
+    const t0 = Date.now();
+    await page.goto(served.url + query);
+    const shots: Record<string, unknown>[] = [];
+    for (const ms of [500, 1500, 3000, 6000, 12000, 25000]) {
+      const wait = ms - (Date.now() - t0);
+      if (wait > 0) await page.waitForTimeout(wait);
+      const s = await page.evaluate(() => {
+        const hp = window.__hp;
+        const st = hp?.getState?.();
+        const panel = document.querySelector("#kpi-panel, .kpi-panel, [data-kpi-panel]") as HTMLElement | null;
+        const notices = [...document.querySelectorAll("[role=status], .notice, .toast")].map((e) => (e as HTMLElement).innerText).filter(Boolean);
+        return {
+          phase: st?.load?.phase, simMs: hp?.simNow?.(), start: st?.start, health: hp?.health?.(), timing: hp?.timing?.(),
+          measuringCells: [...document.querySelectorAll("*")].filter((e) => e.children.length === 0 && /measuring/i.test((e as HTMLElement).innerText || "")).length,
+          naCells: [...document.querySelectorAll("*")].filter((e) => e.children.length === 0 && /^\s*n\/a\s*$/i.test((e as HTMLElement).innerText || "")).length,
+          panelText: panel ? panel.innerText.slice(0, 600) : null, notices,
+        };
+      });
+      await page.screenshot({ path: `${out}/${label}_${String(ms).padStart(5, "0")}ms.png` });
+      shots.push({ atMs: ms, wallMs: Date.now() - t0, ...s });
+    }
+    const frames = (await page.evaluate(() => window.__critFrames)) as [number, number][];
+    const over = (x: number) => frames.filter((f) => f[1] > x);
+    log[label] = { shots, errors, frames: frames.length, over50: over(50).length, over100: over(100).length, worst: [...frames].sort((a, b) => b[1] - a[1]).slice(0, 12), over100At: over(100).map((f) => f[0]) };
+    await page.close();
+  }
+} finally {
+  await browser.close();
+  await served.close();
+}
+writeFileSync(`${out}/warm_probe.json`, JSON.stringify(log, null, 1));
+console.log("done");
