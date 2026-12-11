@@ -80,6 +80,13 @@ def encode_full(name, a, enc):
     if not os.path.exists(src):
         print("no lossless png for", name, "- keeping", a["file"])
         return
+    if enc.get("lossless"):
+        # light pass 7d: lossless (the lossy instance atlas moved the decoded light of small
+        # charts by up to a factor 2.7, p99; shop_se.json bakeSettings.fileEncoding.perAtlas)
+        Image.open(src).convert("RGBA").save(dst, "WEBP", lossless=True, quality=50, method=4, exact=True)
+        a["encodingError"] = decode_err(src, dst, a["range"])
+        a["encoding"] = "lossless webp, method 4, exact (light_finalize.py, light pass 7d)"
+        return
     Image.open(src).convert("RGBA").save(dst, "WEBP", quality=enc["rgbQuality"], alpha_quality=enc["alphaQuality"], method=6, exact=True)
     a["encodingError"] = decode_err(src, dst, a["range"])
     a["encoding"] = f"lossy webp, rgb quality {enc['rgbQuality']}, alpha quality {enc['alphaQuality']}, method 6, exact (light_finalize.py, pass 5)"

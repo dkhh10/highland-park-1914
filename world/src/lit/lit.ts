@@ -342,6 +342,8 @@ export class Lighting {
   private readonly debugUV = new WeakMap<THREE.Material, N>();
   /** Baked AO the grime model reads, per material (debug output 5). */
   private readonly debugAO = new WeakMap<THREE.Material, N>();
+  /** Slot-texture UV per material (debug output 6; light pass 7d colour diagnosis). */
+  private readonly debugTexUV = new WeakMap<THREE.Material, N>();
   /** Diagnosis only (World.diag): flash strength multiplier and height above the lens (m, null = shop_se.json). */
   readonly diagFlash: { scale: number; up: number | null } = { scale: 1, up: null };
   private readonly glassMats: { m: THREE.MeshBasicNodeMaterial; view: THREE.MeshBasicNodeMaterial["colorNode"]; flat: THREE.MeshBasicNodeMaterial["colorNode"] }[] = [];
@@ -768,7 +770,13 @@ export class Lighting {
     }
     const ao = this.debugAO.get(m);
     const acode: N = ao ? vec3(ao, ao, 1) : vec3(0);
-    nm.outputNode = select(this.uDebugRect.equal(1), vec4(code, 1), select(this.uDebugRect.equal(2), vec4(lcode, 1), select(this.uDebugRect.equal(3), vec4(ucode, 1), select(this.uDebugRect.equal(4), prev, select(this.uDebugRect.equal(5), vec4(acode, 1), output)))));
+    // 6: the slot-texture UV the fragment samples, fract(u), fract(v) (three's convention, rows
+    // top-down), b = 1; black for materials without a slot texture. 7: the final albedo
+    // (colorNode, after grime), encoded albedo^(1/2.2), unmapped. Light pass 7d diagnosis.
+    const tuv = this.debugTexUV.get(m);
+    const tcode: N = tuv ? vec3(fract(tuv.x), fract(tuv.y), 1) : vec3(0);
+    const acol: N = albedo ? pow(max(vec3(albedo), vec3(0)), vec3(1 / 2.2)) : vec3(0);
+    nm.outputNode = select(this.uDebugRect.equal(1), vec4(code, 1), select(this.uDebugRect.equal(2), vec4(lcode, 1), select(this.uDebugRect.equal(3), vec4(ucode, 1), select(this.uDebugRect.equal(4), prev, select(this.uDebugRect.equal(5), vec4(acode, 1), select(this.uDebugRect.equal(6), vec4(tcode, 1), select(this.uDebugRect.equal(7), vec4(acol, 1), output)))))));
   }
 
   private fromAuthored(s: THREE.MeshStandardMaterial): THREE.Material {
@@ -852,6 +860,7 @@ export class Lighting {
     const m = new BakedMaterial();
     m.side = s.doubleSided ? THREE.DoubleSide : src.side;
     const uvT = tiledUV(r.uvScale);
+    this.debugTexUV.set(m, uvT);
     let albedo: N = texture(t.albedo, uvT).rgb.mul(vec3(...r.tint));
     const orm = texture(t.orm, uvT);
     let rough: N = orm.g.add(r.roughnessAdd);

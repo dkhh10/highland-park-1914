@@ -56,6 +56,10 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 DO_RENDER = "--render" in ARGS
 DO_PREVIEW = "--preview" in ARGS
 ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else None
+# light pass 7d diagnosis: with --preview, HP_PREVIEW_DEBUG=texuv|albedo makes the baked preview
+# emit the slot-texture UV or the final albedo (lit.ts debug outputs 6 and 7) and writes only
+# build/light/debug_<cam>_<mode>.png (raw: UV linear, albedo^(1/2.2)); no reference is touched
+PREVIEW_DEBUG = os.environ.get("HP_PREVIEW_DEBUG", "")
 SAMPLES = int(ARGS[ARGS.index("--samples") + 1]) if "--samples" in ARGS else 192
 BAKE_SCALE = float(ARGS[ARGS.index("--bake-scale") + 1]) if "--bake-scale" in ARGS else 1.0
 # Pass 4: one bake part per Blender process (memory: pass 3 baked everything in one process and
@@ -587,6 +591,34 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
     if rough_add:
         rough = nb.math("ADD", rough, rough_add)
     rough = nb.math("MAXIMUM", nb.math("MINIMUM", rough, 1.0), 0.04)
+    if lt is not None and PREVIEW_DEBUG == "light":
+        # 7d diagnosis: the decoded baked light alone, (texel)^2.2 x range (lit.ts debug output 2)
+        g22 = nb.n("ShaderNodeGamma")
+        g22.inputs["Gamma"].default_value = 2.2
+        nb.link(lt.outputs["Color"], g22.inputs["Color"])
+        em = nb.n("ShaderNodeEmission")
+        nb.link(g22.outputs[0], em.inputs["Color"])
+        em.inputs["Strength"].default_value = decode
+        nb.link(em.outputs[0], out.inputs["Surface"])
+        return mat
+    if lt is not None and PREVIEW_DEBUG in ("texuv", "albedo"):
+        # light pass 7d diagnosis (env HP_PREVIEW_DEBUG): emit the slot-texture UV in the
+        # runtime's convention (lit.ts debug output 6: fract(u), 1 - fract(v), 1) or the final
+        # albedo after grime (debug output 7), instead of albedo x decoded light
+        em = nb.n("ShaderNodeEmission")
+        em.inputs["Strength"].default_value = 1.0
+        if PREVIEW_DEBUG == "texuv":
+            sx = nb.n("ShaderNodeSeparateXYZ")
+            nb.link(mp.outputs[0], sx.inputs[0])
+            cc = nb.n("ShaderNodeCombineColor")
+            nb.link(nb.math("FRACT", sx.outputs[0]), cc.inputs[0])
+            nb.link(nb.math("SUBTRACT", 1.0, nb.math("FRACT", sx.outputs[1])), cc.inputs[1])
+            cc.inputs[2].default_value = 1.0
+            nb.link(cc.outputs[0], em.inputs["Color"])
+        else:
+            nb.link(col, em.inputs["Color"])
+        nb.link(em.outputs[0], out.inputs["Surface"])
+        return mat
     if lt is not None:
         g22 = nb.n("ShaderNodeGamma")
         g22.inputs["Gamma"].default_value = 2.2
@@ -1662,7 +1694,7 @@ def camera_setup(G, cfg, cid, flash_obj):
 def render_cameras(G, lines, flash, tag="", cams=None, dress=None, tagged=None):
     sc = bpy.context.scene
     sc.render.film_transparent = False
-    sc.cycles.use_denoising = True
+    sc.cycles.use_denoising = not PREVIEW_DEBUG   # debug codes (7d) must not be denoised
     try:
         sc.cycles.denoiser = "OPENIMAGEDENOISE"
     except Exception:
@@ -1690,6 +1722,13 @@ def render_cameras(G, lines, flash, tag="", cams=None, dress=None, tagged=None):
         bpy.ops.render.render(write_still=True)
         dt = time.time() - t
         lin = load_np(exr)[..., :3]
+        if PREVIEW_DEBUG in ("texuv", "albedo", "light", "full") and tag == "_baked":
+            np.save(os.path.join(SRC_LIGHT, f"debug_{cid}_{PREVIEW_DEBUG}.npy"), lin.astype(np.float32))   # linear, row 0 = top
+            raw = np.clip(lin, 0, 1) if PREVIEW_DEBUG == "texuv" else np.clip(lin, 0, 1) ** (1 / 2.2)
+            save_np(raw, os.path.join(SRC_LIGHT, f"debug_{cid}_{PREVIEW_DEBUG}.png"), "PNG")
+            out[cid] = round(dt, 1)
+            log(f"debug render {cid} {PREVIEW_DEBUG}: {dt:.0f}s")
+            continue
         col = display_color(lin)
         ph = photo1914(lin, cid)
         save_np(col, os.path.join(RENDER_DIR, f"{cid}{tag}_color.png"), "PNG")
