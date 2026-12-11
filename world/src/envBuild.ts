@@ -30,6 +30,10 @@ export interface EnvResult {
   shell: THREE.Object3D[];
   bounds: { min: [number, number]; max: [number, number] } | null;
   instances: number;
+  /** Sets of state-tagged env instances (Instance.state); the rest are drawn in both states. */
+  stateSets: { tag: "A" | "B"; set: CulledInstances }[];
+  /** Shows the state-tagged sets of `state`, hides the other state's. */
+  setState(state: "A" | "B"): void;
 }
 
 export { instanceMatrix };
@@ -73,6 +77,7 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
     lit.loadLightmaps("low");
   }
   const sets: CulledInstances[] = [];
+  const stateSets: EnvResult["stateSets"] = [];
   let n = 0;
   const m = new THREE.Matrix4();
   const lamps: THREE.Vector3[] = [];
@@ -92,7 +97,24 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
     const opts: InstanceOpts = {};
     if (lit && st) Object.assign(opts, { attr4: "lightmapST", materialFor: (p: Piece) => lit.bind(p.material, "inst") });
     const inst = new CulledInstances(a, parent, `env.${id}`, opts);
-    if (id === LIGHTING.lamps.asset) {
+    if (list.some((i) => i.state)) {
+      // State-tagged instances (tarpaulins, plant.json tarpaulins.extents): untagged ones in the
+      // always-drawn set, each state's own in a set that follows the state switch. The lightmap
+      // rect stays the one of the instance's index in expandEnvInstances order.
+      const own: Partial<Record<"A" | "B", CulledInstances>> = {};
+      list.forEach((i, j) => {
+        const extra = st ? st.subarray(j * 4, j * 4 + 4) : undefined;
+        if (!i.state) return inst.add(instanceMatrix(i, m), undefined, extra);
+        const s = (own[i.state] ??= new CulledInstances(a, parent, `env.${id}.${i.state}`, opts));
+        s.add(instanceMatrix(i, m), undefined, extra);
+      });
+      for (const tag of ["A", "B"] as const) {
+        const s = own[tag];
+        if (!s) continue;
+        sets.push(s);
+        stateSets.push({ tag, set: s });
+      }
+    } else if (id === LIGHTING.lamps.asset) {
       // Per-instance lamp placement and state from the layout (lampPlacement); unlit lamps go to a
       // second set whose glass does not glow, and give no lamp light.
       const hangerY = lampHangerY(id);
@@ -111,7 +133,7 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
       });
       if (off) sets.push(off);
     } else list.forEach((i, j) => inst.add(instanceMatrix(i, m), undefined, st ? st.subarray(j * 4, j * 4 + 4) : undefined));
-    sets.push(inst);
+    if (inst.size > 0 || !list.some((i) => i.state)) sets.push(inst);
     n += list.length;
   });
   lit?.setLampPositions(lamps);
@@ -133,13 +155,19 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
   }
   const bb = MANIFEST_BY_ID[SHELL_ID]?.bbox_m;
   const bounds = bb && !Array.isArray(bb) ? { min: [bb.min[0], bb.min[2]] as [number, number], max: [bb.max[0], bb.max[2]] as [number, number] } : null;
-  return { sets, shell, bounds, instances: n };
+  const setState = (state: "A" | "B") => {
+    for (const s of stateSets) s.set.enabled = s.tag === state;
+  };
+  setState("B");
+  return { sets, shell, bounds, instances: n, stateSets, setState };
 }
 
 export interface DressingResult {
   /** Culled sets by state tag ("AB" always drawn, "A" and "B" with their state). */
   sets: { tag: "AB" | "A" | "B"; set: CulledInstances }[];
   instances: Record<"AB" | "A" | "B", number>;
+  /** Instances of far.* placements (drawn with the far bands, world.ts farDressingBands). */
+  farInstances: number;
   /** Shows the A or B set; AB stays. */
   setState(state: "A" | "B"): void;
   /**
@@ -152,6 +180,9 @@ export interface DressingResult {
 }
 
 export const CLUTTER_MAX = 8;
+
+/** Placement id prefix of the far-hall dressing (dressing_se.json, environment pass 7). */
+export const FAR_PREFIX = "far.";
 
 /**
  * The dressing of world/layout/dressing_se.json as culled instanced sets: env.* assets under
@@ -171,6 +202,16 @@ export async function buildDressing(envParent: THREE.Object3D, machParent: THREE
   const out: DressingResult["sets"] = [];
   const count: DressingResult["instances"] = { AB: 0, A: 0, B: 0 };
   const m = new THREE.Matrix4();
+  // far.* placements (environment pass 7: the far hall) take the far bands of the update
+  // (world.ts farDressingBands); matched by state, asset and transform, as a multiset.
+  const farLeft = new Map<string, number>();
+  const keyOf = (tag: string, id: string, i: { X: number; Y: number; Z: number; rotZ: number }) => `${tag}|${id}|${i.X.toFixed(4)}|${i.Y.toFixed(4)}|${i.Z.toFixed(4)}|${i.rotZ}`;
+  for (const p of (dressingRaw as unknown as DressingRules).placements)
+    if (p.id.startsWith(FAR_PREFIX)) {
+      const k = keyOf(p.state, p.asset, { ...p.at, rotZ: p.rotZ });
+      farLeft.set(k, (farLeft.get(k) ?? 0) + 1);
+    }
+  let farN = 0;
   for (const tag of ["AB", "A", "B"] as const) {
     for (const [id, list] of Object.entries(ds.byState[tag])) {
       const a = A[id];
@@ -181,7 +222,13 @@ export async function buildDressing(envParent: THREE.Object3D, machParent: THREE
       if (!list.length) continue;
       const parent = id.startsWith("env.") ? envParent : machParent;
       const set = new CulledInstances(a, parent, `dress.${tag}.${id}`);
-      for (const i of list) set.add(instanceMatrix(i, m));
+      for (const i of list) {
+        const k = keyOf(tag, id, i);
+        const left = farLeft.get(k) ?? 0;
+        if (left > 0) farLeft.set(k, left - 1);
+        if (left > 0) farN++;
+        set.add(instanceMatrix(i, m), undefined, undefined, left > 0);
+      }
       out.push({ tag, set });
       count[tag] += list.length;
     }
@@ -192,9 +239,12 @@ export async function buildDressing(envParent: THREE.Object3D, machParent: THREE
   const apply = () => {
     for (const s of out) s.set.enabled = vis && (s.tag === "AB" || s.tag === st) && !(low && s.set.size <= CLUTTER_MAX);
   };
+  const unmatched = [...farLeft.values()].reduce((a, b) => a + b, 0);
+  if (unmatched) gaps?.push(`dressing: ${unmatched} far.* placements not matched to an instance (drawn with the near bands)`);
   return {
     sets: out,
     instances: count,
+    farInstances: farN,
     setState(state) {
       st = state;
       apply();

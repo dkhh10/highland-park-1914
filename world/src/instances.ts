@@ -30,6 +30,11 @@ export interface Instance {
   /** Pendant lamps only: swing from vertical about the hanger (degrees) and its plan direction (degrees, local frame). */
   tiltDeg?: number;
   tiltAzDeg?: number;
+  /**
+   * Tarpaulins only (plant.json tarpaulins.extents): the one state this instance stands in;
+   * absent = both states. The runtime (envBuild.ts) draws it with that state only.
+   */
+  state?: 'A' | 'B';
 }
 
 export interface InstanceSet {
@@ -121,6 +126,29 @@ export function shopBlocks(plant: PlantLayout): ShopBlock[] {
   const b = plant.structure['bldg.shop'].blocks as ShopBlock[];
   if (!Array.isArray(b) || b.length === 0) throw new Error('structure.bldg.shop.blocks missing');
   return b;
+}
+
+/**
+ * Tarpaulin sheets from plant.json `structure.bldg.shop.tarpaulins.extents`: per state an X
+ * extent (ft) on the girder row north of the line, divided into girder-bay modules. A sheet with
+ * the same start and width in both states stands in both (no state tag); any other sheet carries
+ * the one state it belongs to. Sorted by X, then state; one-state sheets after shared ones at
+ * the same X.
+ */
+export function tarpaulinSheets(plant: PlantLayout): { X: number; sx: number; state?: 'A' | 'B' }[] {
+  const ext = plant.structure['bldg.shop'].tarpaulins?.extents as Record<'A' | 'B', { X: [number, number] }> | undefined;
+  if (!ext?.A?.X || !ext?.B?.X) throw new Error('structure.bldg.shop.tarpaulins.extents.A/B.X missing');
+  const per = (s: 'A' | 'B') => {
+    const d = divide(ext[s].X[0], ext[s].X[1]);
+    return d.starts.map((x) => ({ X: r6(x), sx: r6(d.scale) }));
+  };
+  const a = per('A');
+  const b = per('B');
+  const same = (p: { X: number; sx: number }, q: { X: number; sx: number }) => Math.abs(p.X - q.X) < 1e-6 && Math.abs(p.sx - q.sx) < 1e-6;
+  const out: { X: number; sx: number; state?: 'A' | 'B' }[] = [];
+  for (const p of a) out.push(b.some((q) => same(p, q)) ? { ...p } : { ...p, state: 'A' });
+  for (const q of b) if (!a.some((p) => same(p, q))) out.push({ ...q, state: 'B' });
+  return out.sort((p, q) => p.X - q.X || (p.state ? 1 : 0) - (q.state ? 1 : 0) || (p.state ?? '').localeCompare(q.state ?? ''));
 }
 
 const inside = (x: number, y: number, fp: { X: number[]; Y: number[] }) => x >= fp.X[0] && x <= fp.X[1] && y >= fp.Y[0] && y <= fp.Y[1];
@@ -216,9 +244,13 @@ export function expandEnvInstances(plant: PlantLayout): InstanceSet {
             }
           });
         });
-        // tarpaulins hung from the girder row north of the line, across the transmission bay
+        // tarpaulins hung from the girder row north of the line, over the X extent of each state
         const tRow = rows.find((y) => y > lineY)!;
-        for (const x of divide(lineBay.X[0], lineBay.X[1]).starts) push(ENV_ASSETS.tarp, inst(x, tRow, 0, divide(lineBay.X[0], lineBay.X[1]).scale));
+        for (const t of tarpaulinSheets(plant)) {
+          const i = inst(t.X, tRow, 0, t.sx);
+          if (t.state) i.state = t.state;
+          push(ENV_ASSETS.tarp, i);
+        }
       }
     }
   }

@@ -208,6 +208,23 @@ export interface LodBands {
   lod2M: number;
   maxM: number;
   cullAngle?: number;
+  /**
+   * Hash thinning (far dressing, D027 item 5): beyond thinFromM an instance is kept when its fixed
+   * hash (from its position) is below a share falling linearly from 1 at thinFromM to thinKeep at
+   * maxM. Absent = off. Deterministic: the same instances drop out for the same distance.
+   */
+  thinFromM?: number;
+  thinKeep?: number;
+}
+
+/** Deterministic hash in [0, 1) of a position (mm grid), for hash thinning. */
+function posHash01(x: number, y: number, z: number): number {
+  let h = 2166136261;
+  for (const v of [Math.round(x * 1000), Math.round(y * 1000), Math.round(z * 1000)]) {
+    h ^= v + 0x9e3779b9 + (h << 6) + (h >>> 2);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return (h >>> 0) / 4294967296;
 }
 
 const sph = new THREE.Sphere();
@@ -227,6 +244,9 @@ export class CulledInstances {
   private readonly mats: THREE.Matrix4[] = [];
   private readonly centres: THREE.Vector3[] = [];
   private readonly radii: number[] = [];
+  private readonly thinHash: number[] = [];
+  /** Per instance: true = drawn with the far bands of update() (far.* dressing), when given. */
+  private readonly farFlag: boolean[] = [];
   readonly ids: (string | number)[] = [];
   private readonly localSphere: THREE.Sphere;
   private lastKey = "";
@@ -267,12 +287,14 @@ export class CulledInstances {
     return this.mats.length;
   }
 
-  add(m: THREE.Matrix4, id?: string | number, extra?: ArrayLike<number>): void {
+  add(m: THREE.Matrix4, id?: string | number, extra?: ArrayLike<number>, far = false): void {
+    this.farFlag.push(far);
     this.mats.push(m.clone());
     this.extras.push(extra ? Float32Array.from(extra) : null);
     const s = sph.copy(this.localSphere).applyMatrix4(m);
     this.centres.push(s.center.clone());
     this.radii.push(s.radius);
+    this.thinHash.push(posHash01(s.center.x, s.center.y, s.center.z));
     if (id !== undefined) this.ids[this.mats.length - 1] = id;
     this.lastKey = "";
   }
@@ -319,10 +341,18 @@ export class CulledInstances {
   }
 
   /** Re-buckets the instances when the camera moved, turned or the bands changed. */
-  update(camera: THREE.Camera, frustum: THREE.Frustum, bands: LodBands): void {
+  /** Number of instances added with the far flag. */
+  get farCount(): number {
+    return this.farFlag.filter(Boolean).length;
+  }
+
+  /** `farBands`: the bands of instances added with the far flag (default: `bands`). */
+  update(camera: THREE.Camera, frustum: THREE.Frustum, bandsNear: LodBands, farBands?: LodBands): void {
+    const bands = bandsNear;
+    const fb = farBands ?? bandsNear;
     camPos.setFromMatrixPosition(camera.matrixWorld);
     const e = camera.matrixWorld.elements;
-    const key = `${shadowRegion.on ? `${shadowRegion.x.toFixed(0)},${shadowRegion.z.toFixed(0)}` : "-"},${this.on && !this.held},${camPos.x.toFixed(1)},${camPos.y.toFixed(1)},${camPos.z.toFixed(1)},${e[8].toFixed(3)},${e[9].toFixed(3)},${e[10].toFixed(3)},${(camera as THREE.PerspectiveCamera).fov ?? 0},${bands.minLevel},${bands.lod1M},${bands.lod2M},${bands.maxM},${bands.cullAngle ?? 0}`;
+    const key = `${shadowRegion.on ? `${shadowRegion.x.toFixed(0)},${shadowRegion.z.toFixed(0)}` : "-"},${this.on && !this.held},${camPos.x.toFixed(1)},${camPos.y.toFixed(1)},${camPos.z.toFixed(1)},${e[8].toFixed(3)},${e[9].toFixed(3)},${e[10].toFixed(3)},${(camera as THREE.PerspectiveCamera).fov ?? 0},${bands.minLevel},${bands.lod1M},${bands.lod2M},${bands.maxM},${bands.cullAngle ?? 0},${bands.thinFromM ?? "-"},${bands.thinKeep ?? "-"}|${fb === bands ? "=" : `${fb.minLevel},${fb.lod1M},${fb.lod2M},${fb.maxM},${fb.cullAngle ?? 0},${fb.thinFromM ?? "-"},${fb.thinKeep ?? "-"}`}`;
     if (key === this.lastKey) return;
     this.lastKey = key;
     const used = [false, false, false];
@@ -330,8 +360,11 @@ export class CulledInstances {
     const casts = this.castShadow;
     for (let l = 0; l < 3; l++) this.levels[l]?.begin();
     let n = 0;
-    const minAngle = bands.cullAngle ?? 0;
     for (let i = 0; i < this.mats.length && this.on && !this.held; i++) {
+      const b = this.farFlag[i] ? fb : bands;
+      const minAngle = b.cullAngle ?? 0;
+      const thinFrom = b.thinFromM;
+      const thinKeep = b.thinKeep ?? 1;
       const c = this.centres[i];
       const r = this.radii[i];
       sph.center.copy(c);
@@ -339,9 +372,10 @@ export class CulledInstances {
       if (!frustum.intersectsSphere(sph)) continue;
       const dc = c.distanceTo(camPos);
       const d = Math.max(0, dc - r);
-      if (d > bands.maxM) continue;
+      if (d > b.maxM) continue;
       if (minAngle > 0 && dc > r && r / dc < minAngle) continue;
-      const lvl = Math.max(bands.minLevel, d < bands.lod1M ? 0 : d < bands.lod2M ? 1 : 2);
+      if (thinFrom !== undefined && d > thinFrom && this.thinHash[i] >= 1 - (1 - thinKeep) * Math.min(1, (d - thinFrom) / Math.max(1e-6, b.maxM - thinFrom))) continue;
+      const lvl = Math.max(b.minLevel, d < b.lod1M ? 0 : d < b.lod2M ? 1 : 2);
       used[lvl] = true;
       if (casts && !shade[lvl] && inShadowRegion(c.x, c.z, r)) shade[lvl] = true;
       this.set(lvl).push(this.mats[i], this.ids[i], this.extras[i] ?? undefined);

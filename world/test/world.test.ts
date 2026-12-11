@@ -165,8 +165,30 @@ describe('instances', () => {
     expect(lamps.length).toBe(12);
     expect(set.assets[ENV_ASSETS.tarp].every((t) => t.Y === 161.5)).toBe(true);
   });
+  it("hangs the tarpaulins over each state's extent only (plant.json tarpaulins.extents, D029 item 4)", () => {
+    const tarps = set.assets[ENV_ASSETS.tarp];
+    const ext = (plant.structure['bldg.shop'] as { tarpaulins: { extents: Record<'A' | 'B', { X: [number, number] }> } }).tarpaulins.extents;
+    for (const st of ['A', 'B'] as const) {
+      const shown = tarps.filter((t) => !t.state || t.state === st);
+      expect(Math.min(...shown.map((t) => t.X)), st).toBeCloseTo(ext[st].X[0], 4);
+      expect(Math.max(...shown.map((t) => t.X + 20 * t.sx)), st).toBeCloseTo(ext[st].X[1], 4);
+      const s = [...shown].sort((p, q) => p.X - q.X);
+      for (let k = 1; k < s.length; k++) expect(s[k].X).toBeGreaterThanOrEqual(s[k - 1].X + 20 * s[k - 1].sx - 1e-6);
+    }
+    // the plates: State A west of about X 548 (R001), State B about X 524-564 (R003)
+    expect(Math.max(...tarps.filter((t) => t.state !== 'B').map((t) => t.X + 20 * t.sx))).toBeLessThanOrEqual(548);
+    for (const t of tarps) {
+      expect(t.X).toBeGreaterThanOrEqual(520);
+      expect(t.X + 20 * t.sx).toBeLessThanOrEqual(566);
+      expect(Math.abs(t.sx - 1)).toBeLessThanOrEqual(MAX_SCALE_DEV);
+    }
+    // State B has a joint on the column at X 542.54 (R003)
+    const cols = set.assets[ENV_ASSETS.column].filter((c) => c.Y === 161.5).map((c) => c.X);
+    expect(tarps.filter((t) => t.state === 'B').some((t) => cols.some((c) => Math.abs(c - t.X) < 0.01))).toBe(true);
+  });
   it('instances every repeated element (interface: >4 occurrences are instanced)', () => {
-    for (const id of [...Object.values(ENV_ASSETS), ...Object.values(SHAFT_ASSETS)]) expect(set.assets[id]?.length ?? 0).toBeGreaterThan(4);
+    // tarpaulins: one or two sheets per state since D029 item 4; still instanced, exempt from the count
+    for (const id of [...Object.values(ENV_ASSETS), ...Object.values(SHAFT_ASSETS)]) if (id !== ENV_ASSETS.tarp) expect(set.assets[id]?.length ?? 0).toBeGreaterThan(4);
   });
   it('is deterministic', () => {
     expect(JSON.stringify(expandEnvInstances(loadPlant(raw())))).toBe(JSON.stringify(set));
