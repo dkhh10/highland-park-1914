@@ -1029,3 +1029,48 @@ ten waypoints. Snapshot 27. Bake peak 7.19 GB.
 7. Lighting stands at: R002, R004 near the plates; R112 about 2 times too bright
    in all zones; R111 and R110 overhead too bright; R003 too dark; R001 upper
    zones too dark. Self-score stays 2 of 5 until QA round 07 judges.
+
+## D037 (2026-12-11): QA round 07 and the plan that follows
+
+Round 07 as measured by the critic on `main` (`docs/qa/round-07.md`): overall 74.1
+(round 06: 70.5). Check 1 = 82.4 PASS (60.4 at neutral pace, a fail); check 3 =
+99.7 PASS; check 4 = 12.4 FAIL, a regression from 13.3 (photo rubric 1.90 to 1.78,
+people 1.39, fool rate 0 of 8); check 5 = 100 PASS; check 6 = 50.0 FAIL (1 % low
+51.0 met; median fails a cap heuristic; phone record stale); check 7 = 100 PASS.
+Slice 1 does not pass its gate. A day of lighting and environment passes moved
+zone numbers and did not move the picture; the critic's reading is accepted.
+
+Rulings:
+1. **Character approach changes.** Five passes of garment and cap repairs left
+   people at 1.4 of 5. No further pass of that kind. Order of work: (a) data
+   fixes: outfit weights per state from the plates (built in the unshipped pass
+   12, to be salvaged), crowding and spacing by the plates, the far body not
+   before about 12 m, shirt tone in the 1914 photo mode; (b) one-piece outer
+   garment per outfit with modelled folds instead of layered shells, which also
+   removes the penetration class instead of repairing it; (c) heads and caps as
+   one sculpted piece per head type. (b) and (c) start with one body as a
+   trial, judged by the critic before the other four are built.
+2. **Absolute brightness joins the light measure.** The zone table is relative to
+   the near field and `check:photo` compares runtime with Blender; neither saw
+   whole-frame medians of 3.8, 3.2 and 1.65 times the plate (R111, R112, R003).
+   The lighting owner adds whole-frame and near-field absolute printed values
+   against the plate to the table and corrects per-plate exposure by evidence.
+3. **CAL-04 is re-fitted on the present model**, by the declared procedure on the
+   magneto line only, and reported with the neutral-pace figures beside it. A
+   fit on its bounds, or one that wants different pace per state, is reported as
+   a model fault, not hidden in the fit.
+4. **Check 3's State B arm** (bottleneck relief below noise for three rounds) and
+   the bottleneck shown to the visitor go to the simulation engineer as one
+   question: which resource really limits State B, and does the display name it.
+   Also the line-speed what-if that no longer moves throughput within 2 minutes.
+5. **Warm open**: the viewer must run at open, not sit paused 25 s; the long KPI
+   column must resolve without a key press; capsule placeholders and the discs
+   under men with labels off are faults. Frontend.
+6. **Low tier** must not download the high tier's lightmaps: lossy or
+   quarter-resolution atlases for low, lossless for high. Frontend with lighting.
+7. **Scorer findings recorded, not acted on by builders**: check 5 is blind to a
+   paused open; check 4's photo check is blind to absolute brightness; the
+   desktop median cap test (1 % fast frames) looks uncalibrated. Changes to the
+   scorer are proposed to Dennis, never made to pass a number.
+8. Emptiness (black troughs, sparse benches, even spacing) is a contents item for
+   machinery and environment after the men's data fixes.
