@@ -890,6 +890,75 @@ Added 2026-12-12 (historian run r12: flash practice and skin on period plates; r
   transmittance of 0.3 to 0.4. One modern fabric, no spectral detail in the blue given.
   Confidence: medium (for a thin single layer only).
 
+## Added by historian r13 (2026-12-12): shop finish and plate method
+
+Detail and tables: `docs/research/hist_r13.md`. Quotes under 15 words.
+
+- **S329 Bell, Louis, "The Art of Illumination," 2nd ed. (New York: McGraw-Hill, 1912).**
+  archive.org `artillumination00bellrich`. Rights: US public domain (1912). Read 2026-12-12 through
+  the djvu OCR text by web-fetch summary (page images not seen; the OCR drops decimal points,
+  restored from the text's own "0.82" convention). Good for: ch. III "Reflection and Diffusion",
+  p.49 table "Coefficient of Diffuse Reflection": white blotting paper 0.82, white cartridge 0.80,
+  light-cream paint 0.52, pale-green paint 0.45, plain deal clean 0.45, yellow-painted wall clean
+  0.40, plain deal dirty 0.20, yellow-painted wall dirty 0.20, black paper 0.05, black cloth 0.012,
+  black velvet 0.004 (30 rows; no whitewash row). p.50: white-painted surfaces "lose rapidly in
+  effectiveness as they become soiled". p.45 regular reflection of metals (polished steel 0.60).
+  The table's origin (commonly attributed to Sumpner) is not named in what was read. Confidence:
+  medium for the values (OCR), the only period reflectance figures found in this run.
+- **S330 Clewell, C. E., "Factory Lighting" (New York: McGraw-Hill, 1913).** archive.org
+  `factorylighting00clewrich`. Rights: US public domain. Read 2026-12-12 through the djvu OCR by
+  web-fetch summary (characters 0-300,000 of 342,138; the last part not read). Good for: period
+  advice only, no reflectance numbers: p.127 mills where walls and roof underside are "maintained
+  a light color"; p.130 foundry, "dark walls and ceilings" need more light; p.102 "very large
+  machines of a dark nature" dampen illumination; pp.45-53 dirt on reflectors costs 40 to 50 per
+  cent of light; Table VIII labels ceilings and walls of test installations only "Light" or
+  "Dark". Confidence: medium (OCR summaries).
+- **S331 Taylor, A. H., "Measurement of Diffuse Reflection Factors, and a New Absolute
+  Reflectometer," Scientific Papers of the Bureau of Standards 16, pp.421-436 (Sci. Paper 391,
+  1920).** https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper391vol16p421_A2b.pdf
+  Read 2026-12-12 on the page images, pp.421-433. Rights: US government work, public domain.
+  Good for (negative result): no table for paints, whitewash or building materials; only cement
+  standards 18-91 % and magnesium carbonate 99 %; first reflectometer proposed 1912 (Nutting).
+  Confidence: high for what it contains.
+- **S001 addition (shop finish, page images read 2026-12-12, historian r13).** p.23, leaf 44:
+  "Floors in machine shop are of wood over tar rock or cinders" on 6-in concrete; most other
+  factory floors concrete, Woodward building upper floors 1-in maple. p.24, leaf 45: sawtooth
+  roofs over machine shop and foundry; walls "about 75 per cent of glass". p.185, leaf 208:
+  front-axle assembling, 44 men a shift, "one man is a floor sweeper". p.406, leaf 431 (new
+  buildings W/X, not the machine shop): "the floors are swept continuously". p.419, leaf 444,
+  caption: "Note Light and Cleanliness of Shop." (main craneway); lower view of the machine shop
+  shows a mid-grey wood-block aisle, dark machines. p.422, leaf 447: "scrupulously clean and
+  sanitary. All parts of the shop are flooded with light". p.426, leaf 450: monorail aisles
+  "kept open, well lighted, and kept clean". OCR search for paint, whitewash, white, enamel,
+  japan, clean, sweep, dust, light, window: **no statement on the colour of the shop's columns,
+  girders, deck or walls**, and none on how the magneto plates were made (pp.107-112). Rights:
+  PD. Confidence: high (text); the cleanliness passages are promotional in tone.
+- **S120 addition (ch. VII "The Terror of the Machine", read 2026-12-12 through a web fetch of the
+  Gutenberg plain text #7213; page images not seen).** "Something like seven hundred men are
+  detailed exclusively to keeping the shops clean", windows washed, "all of the paint fresh";
+  "The dark corners which invite expectoration are painted white."; during daylight "nowhere
+  the necessity for artificial light" (which buildings: context not checked). Dated 1922, Ford shops in general: **not evidence for
+  1913/14**. Rights: PD. Confidence: medium (memoir).
+- **S147 addition (photographs read 2026-12-12 on the intern copy of the 1915 brochure,
+  `docs/reference/intern_2026-12-08/raw/zip1/FactoryFacts_oldcarbrochures_spreads/`, spread
+  pp.10-11; git-ignored; HathiTrust copy still not read).** p.11 "Automatic Screw and Bolt
+  Machines" (west half of the one-storey shop): columns print light with a dark lower band to
+  about a third of their height on the near column; ceiling and roof members light; wood-block
+  floor light grey and worn. p.10 "Crank Shaft Grinding Department": wide aisle prints near white,
+  machines dark. Date of exposure not stated (published 1915). Rights: US public domain (1915
+  publication); the brochure halftones may be retouched (not judged). Confidence: low-medium as
+  evidence of 1914-15 finish in those departments; not the magneto bay.
+- **S107 addition (R001 re-read for finish and exposure method, historian r13, 2026-12-12).** NARA
+  JPEG 3916 x 2826, print values (0 black, 1 white; ranks only, tone curve unknown): white
+  sleeve 0.89; near faces 0.68-0.72 (camera-side cheek of the nearest man to about 0.88); far
+  camera-facing face 0.31; dark jackets and caps 0.07-0.08 at 3-8 m; floor planks 0.08-0.14;
+  nearest flywheel top 0.82 and its camera-facing rim 0.85; canvas 0.75; one light vertical
+  member left of centre 0.71 against hazy background 0.48; far columns 0.32-0.37; overhead band
+  0.41-0.43 with a girder carrying a dark painted "X" at 0.34. Exposure: a working hand smeared
+  and translucent with no sharp copy, bright hazy far field, cap-brim shadows, no hard displaced
+  shadows: daylight time exposure, no flash shown (medium); camera-facing surfaces lit about as
+  strongly as upward-facing ones. Detail: `docs/research/hist_r13.md` §1.2, §2.2.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
