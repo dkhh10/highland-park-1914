@@ -2110,3 +2110,33 @@ fixed points and check 4 see. Camera files change only from plate features,
 each change listed with before and after; `fixed_points.json` is not edited by
 builders. If a fixed point no longer lies on its surface after a camera move,
 that is put to Dennis as a scorer question.
+
+## D068: machinery 12 merged; R111 and R112 cameras re-registered (2026-12-12)
+
+**Evidence.** `mach-pass12` (4a54d49), `renders/dev/mach/pass12/sbs/` (I looked
+at the R112 sheet: plate, before, after). My checks on `main` after the merge:
+typecheck 0; vitest 629 passed, 4 skipped; check 1 = 82.4, check 3 = 99.7,
+check 7 = 100, leakage 0; men's work 0 failing; `check:photo` PASS. Sim state
+hashes unchanged (agent figure). Not re-run: `check:ui`, `check:perf`.
+
+**Rulings.**
+1. `dress.hang01` and `dress.hang02` are gone; `dress.screen01` marked low.
+2. R112 moved to 4.85 ft from the SW bench corner (was 7.2 ft), heading 50,
+   pitch -10, hfov 61; R111 to the same bench, pitch -15. Each value is tied to
+   a plate feature in the camera file's `match.pass12` block. Accepted. Neither
+   camera has fixed points. Both rest on single-feature readings for lens
+   height and pitch: medium-low confidence.
+3. Check 4 compares these views with the plates, so moving the cameras changes
+   what the critic scores. This is declared here so that a change in R111 or
+   R112 scores in round 11 is read as a change of view as well as of content.
+4. Seen at R112: the after view has the bench, shelves and inspector the plate
+   has, but two large near men fill the lower frame where the plate has one,
+   and the plate's dark, closed background is an open lit hall in the render.
+   Open.
+5. Not done in this pass and carried forward: middle distance at R003 and
+   R004; R108 camera and its continuous trough with cloths; R002 line end;
+   R001 pulleys (machinery 13). R001 shallow tarpaulin band and R004's low
+   beam grid and double pipe columns (environment 11).
+6. Plate crops in `renders/dev/` comparison sheets: the eight plates are
+   recorded PD-ship in `docs/reference/photo_index.md`, so the sheets may sit
+   in the repository.
