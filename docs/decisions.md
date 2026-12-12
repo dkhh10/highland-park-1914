@@ -1788,3 +1788,24 @@ max frame 83.3 ms; tour approval valid; warm-hidden pass. `check:perf` not yet r
 4. The 22 values in `world/materials/library.json` without a source id or an
    `estimate` mark get one in the same pass. Scorer proposal for Dennis stays
    open: let check 7 cover `world/materials/` and `world/lighting/`.
+
+## D059: machinery pass 9 merged; overhead measure is mostly a lighting matter (2026-12-12)
+
+**Evidence.** Branch `mach-pass9` (2c893df); `renders/dev/mach/pass9/`. My checks on
+`main` after the merge: typecheck 0; vitest 550 passed, 4 skipped; check 1 = 82.4,
+check 3 = 99.7, check 7 = 100, leakage 0; `check:photo` PASS. **`check_men_work.ts`
+FAILS: near 15 of 66, far 8 of 63, all on height.**
+
+**Rulings.**
+1. Merged: hung shafting, pulleys, drive belts and two belt drops over the line
+   bay, X 582 to 622; nothing east of X 627 because the test blocks were driven
+   electrically (S001 pp.130 to 132). Dimensions are estimates with reasons.
+2. The top-third bright share barely moved (agent figures: R112 24.3 to 23.0 %,
+   plate 10.4 %; R001 28.7 %, plate 73.6 %). The two plates miss in opposite
+   directions, so more hung geometry cannot close both. The remaining gap is
+   treated as a lighting question (roof glazing brightness, flash reach), not as
+   missing machinery. No further overhead geometry is added to move this measure.
+3. The re-measured work points stand. The men's-work failure is real: the brace
+   clips were not adjusted when the brace was shortened to 0.36 m (D046). The fix
+   is given to the running crowd pass; the check's tolerance is not changed.
+4. The new pieces are probe-lit and unshadowed until the next bake.
