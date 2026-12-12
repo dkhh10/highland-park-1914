@@ -1,0 +1,6 @@
+Light pass 12, haze fit sensitivity (reported, NOT used in the choice; the pre-registered joint J of tools/haze_fit12.ts chose 1.5).
+Zone rms (roof + far window, seven views) WITHOUT R001, per shared haze scale (x the pass-11 shop haze 0.002 / 0.008 per m):
+ 0.5 0.385 | 1 0.418 | 1.5 0.583 | 2 0.722 | 2.5 0.836 | 3 0.928 | 4 1.061 | 5 1.156
+R001 roof / far window log2(render/plate) at the same scales: -3.65/-3.38, -3.35/-3.10, -3.01/-2.85, -2.81/-2.65, -2.56/-2.47, -2.35/-2.39, -2.10/-2.17, -1.86/-2.04.
+Reading: the seven halftone plates want less haze than 1.5 (their fit zones are where overhead content is missing, D049 item 3); R001, the one silver print with a long sight line, is 1.9 to 3.6 stops under its plate at every scale and alone moves the joint minimum to 1.5. The walk term (1914-mode depth-haze index) is nearly flat (rms 0.20 to 0.30) and below the plates' median at every scale, so it does not identify the haze. The haze is NOT identified by these data; 1.5 is the rule's result, provisional.
+Critic's colour far contrast (round-09 rectangles, 1600 px captures): W01 / W02 / W10 at scale 1.5: 0.566 / 0.600 / 0.491; round 08 (old haze and source, 3840 px): 0.547 / 0.481 / 0.403; round 09: 0.626 / 0.643 / 0.559.

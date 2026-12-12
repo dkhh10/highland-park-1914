@@ -1,0 +1,17 @@
+Light pass 12 (branch light-pass12 from main 23a5735). No Blender, no bake. Runtime haze source, haze extinction, R001 per-camera haze, flash pan and charges.
+
+Changes (world/lighting/shop_se.json, world/src/lit/lit.ts, world/src/lighting/hazeSource.ts):
+ 1. haze.perCamera R001 densityScale 15 -> removed (scale 1); record kept in haze.perCamera_withdrawn. No independent source on the air of R001's day found.
+ 2. flash.pan 1.0 / 0 / 45 / 45 -> 0.6 up / 0.6 left (side_m -0.6) / cutoff 34 / soft 45; frozen. One charge scan at the final haze (charge_scan.txt, charge_scan_rows.txt):
+    R001 28, R002 0, R003 16, R004 0, R108 3.25, R110 3, R111 35, R112 20 (kept: no minimum inside 0-42). Joint fit rms 0.743.
+ 3. Haze source: level right (sphere-mean radiance of the probe; the pass-11 "18 x the floor" is about 1/albedo of the floor), direction wrong (collimated beam from the 5-ft key at 48 deg at every height; the 15-ft probes see their light 15 deg up). Corrected to c0 x HG(g gs, d . view) per probe level (haze_source_compare.txt: 1.08-1.40 x on east-looking rays, 0.71-0.94 x on west/across rays; R002_source_model_AB.txt: roof +0.09 stop at equal extinction).
+    Extinction floor 0.002 -> 0.003, roof 0.008 -> 0.012 per m (x 1.5), by the pre-registered joint fit (haze_fit12.txt); NOT identified (haze_fit12_sensitivity.txt); provisional until the overhead content is built.
+
+Before (main 23a5735) -> after, matched views, 1914 mode against the plate (before_after_matched.txt):
+ R001  fit 0.660 -> 0.975, holdout 1.632 -> 1.566, frame 0.53 -> 0.43 x plate, top third 0.37 -> 0.25, roof -1.35 -> -2.79 stops   WORSE (R001 haze removed)
+ R002  fit 0.384 -> 0.590, holdout 1.217 -> 1.212, frame 1.64 -> 1.80, top 1.17 -> 1.44                                          WORSE
+ R108  fit 0.618 -> 0.531, holdout 1.188 -> 1.259, frame 0.79 -> 0.85, top 0.69 -> 0.75                                          better fit, holdout worse
+ R112  fit 0.477 -> 1.041, holdout 0.520 -> 0.583, frame 0.92 -> 1.29, top 1.01 -> 1.90, roof +0.20 -> +0.95                      WORSE
+Tour, critic's colour far contrast (far_field_contrast_before_after.txt): W01 0.621 -> 0.576, W02 0.640 -> 0.601, W10 0.545 -> 0.495 (round 08: 0.547 / 0.481 / 0.403).
+
+Renders: before/ and after/ (photo1914 and colour; R001, R002, R108, R112 at 1600 px; W01, W02, W10 at 1920 x 1080, not the 3840 of a QA round).

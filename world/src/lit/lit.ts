@@ -42,10 +42,10 @@
 //    transmission x E/pi of the overcast sky on the pane (sky.ts). No sun, no environment map.
 //  - Haze: height-dependent extinction of shop_se.json `haze` over the whole shop, integrated
 //    along the view ray in a few steps (analytic single scattering, all tiers). The source at
-//    each step is the probe light at that height: the isotropic remainder of the ambient cube
-//    plus the dominant lobe (probes dominantLobe) scattered with the Henyey-Greenstein phase
-//    towards the camera along the key (glazing) direction, so looking towards the glazing and
-//    far down the bay the haze lifts as in the photographs. The flash does not light the haze.
+//    each step is the probe light at that height (light pass 12, hazeSourceOfCube): the cube's
+//    sphere-mean radiance, scattered with the Henyey-Greenstein phase convolved with the probe
+//    field's own spread about its own mean direction, so looking towards the glazing the haze
+//    lifts and looking away it stays dark. The flash does not light the haze.
 //
 // Units: everything is in the bake's relative radiance (overcast zenith = 1.0). The exposure is
 // keyed on the rendered near field by the post pass (photo1914.ts), never a fixed constant.
@@ -64,6 +64,7 @@ import { swapTextureImage } from "./textureSwap";
 import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
 import { planarFloorUVTransform, validateLightmapMeta, type LightmapMeta } from "../lighting/lightmap";
 import { sampleAmbientCube, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
+import { hazeSourceOfCube } from "../lighting/hazeSource";
 import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
 import { glassViewSpec, type GlassViewData } from "./glassView";
 import { glassFarENode } from "./glassViewNode";
@@ -139,19 +140,6 @@ const MACRO = macroConstants();
 const EDGE = edgeWearConstants();
 const ORTHO = photoConstants().ortho;
 
-/**
- * Dominant lobe per probe (probes.json dominantLobe: direction towards the light, then Ld rgb),
- * packed as a grid of 6 values so sampleAmbientCube interpolates it like the cubes (haze source).
- */
-const LOBE_GRID: ProbeGrid | null = (() => {
-  const raw = (probesRaw as unknown as { dominantLobe?: { data?: number[] } }).dominantLobe?.data;
-  const g = probesRaw as unknown as ProbeGrid;
-  const n = g.dims.reduce((a, b) => a * b, 1);
-  if (!raw || raw.length !== n * 6) return null;
-  const data = new Array(n * 18).fill(0);
-  for (let i = 0; i < n; i++) for (let c = 0; c < 6; c++) data[i * 18 + c] = raw[i * 6 + c];
-  return { ...g, data } as ProbeGrid;
-})();
 /** Occluders and constants of the glass view (shop_se.json glassView, plant.json buildings). */
 export const GLASS_VIEW = glassViewSpec(plantRaw as never, LIGHTING.glassView);
 /** Glass slope of the sawtooth glazing (shop_se.json sunPatchJudgement.geometry: "the glass sloping 70°"). */
@@ -324,8 +312,10 @@ export class Lighting {
   private lineState: "A" | "B" = "B";
   /** Exposure of the post pass (set per frame by world.ts): caps the lamp globes' exposed radiance. */
   readonly uExposure = uniform(1);
-  /** Haze source per probe level (Z_ft): isotropic remainder and dominant lobe Ld (rgb), set per frame. */
-  readonly uHazeIso = [uniform(new THREE.Color()), uniform(new THREE.Color()), uniform(new THREE.Color())];
+  /** Haze source per probe level (Z_ft), set per frame (hazeSourceOfCube): sphere-mean radiance c0 (rgb), mean light direction (world) and g x gs. */
+  readonly uHazeC0 = [uniform(new THREE.Color()), uniform(new THREE.Color()), uniform(new THREE.Color())];
+  readonly uHazeDir = [uniform(new THREE.Vector3(0, 1, 0)), uniform(new THREE.Vector3(0, 1, 0)), uniform(new THREE.Vector3(0, 1, 0))];
+  readonly uHazeG = [uniform(0), uniform(0), uniform(0)];
   /** Haze density multiplier of a matched photograph (shop_se.json haze.perCamera, light pass 7d); 1 elsewhere. */
   readonly uHazeScale = uniform(1);
   /** Diagnosis only (World.diag hazeScale): overrides the per-camera multiplier (null = shop_se.json). */
@@ -333,7 +323,6 @@ export class Lighting {
   /** Diagnosis only (World.diag glassScale, lampGlobeScale; light pass 11 zone split): multipliers on the glazing's and the lamp globes' unlit radiance. 1 in every scored or visitor view. */
   readonly uDiagGlass = uniform(1);
   readonly uDiagLampGlobe = uniform(1);
-  readonly uHazeLobe = [uniform(new THREE.Color()), uniform(new THREE.Color()), uniform(new THREE.Color())];
   /** Test: the Blender baked-preview configuration (no lamp lights, key light or flash). */
   debugBakedOnly = false;
   /** Test: 1 = every library slot drawn with albedo 1 (the picture is then the decoded light itself). */
@@ -1023,12 +1012,14 @@ export class Lighting {
    * Fog node for scene.fogNode (lit.ts header): single scattering in the height haze of
    * shop_se.json `haze`, integrated along the view ray. Extinction sigma(y) rises from the floor
    * to the roof value (heightFalloff) and stops above top_ft; scattering = singleScatterAlbedo x
-   * sigma. Source radiance at height y: S(y) = iso(y) + Ld(y) x HG(cos) / 4, with iso the
-   * isotropic remainder of the probes' ambient cube and Ld the dominant lobe (E/pi of the
-   * glazing band), both interpolated over the probe levels (clamped above the top level: under
-   * a wide sawtooth roof the light from above changes little with height), and cos the angle
-   * between the light's travel (away from keyLight) and the ray towards the camera. Returned as
-   * fog(colour, 1 - T): three blends surface x T + colour x (1 - T), so colour = L_in / (1 - T).
+   * sigma. Source radiance at height y (light pass 12, haze.source): per probe level k,
+   * S_k = c0_k x HG(g gs_k, d_k . view) (hazeSourceOfCube: the probe field's own sphere-mean
+   * radiance, mean direction and spread), interpolated over the probe levels (clamped above the
+   * top level). Until pass 11 the source was iso + Ld HG(g, keyLight . view) / 4: the same mean
+   * level, but the light treated as a collimated beam from the 5-ft key direction (48 deg up) at
+   * every height, where the 15-ft probes inside the sawtooth see their light 15 deg above the
+   * horizontal. Returned as fog(colour, 1 - T): three blends surface x T + colour x (1 - T), so
+   * colour = L_in / (1 - T).
    */
   hazeFogNode(): N {
     const hz = LIGHTING.haze;
@@ -1046,7 +1037,6 @@ export class Lighting {
       for (let k = 0; k + 1 < Z.length; k++) v = mix(v, u[k + 1], clamp(yft.sub(Z[k]).div(Z[k + 1] - Z[k]), 0, 1));
       return v;
     };
-    const g = hz.anisotropy_g;
     const n = Lighting.HAZE_STEPS;
     const node = Fn(() => {
       const p = positionWorld;
@@ -1054,11 +1044,14 @@ export class Lighting {
       const ray = p.sub(c);
       const d = length(ray);
       const view = ray.div(max(d, 1e-4));
-      // Light travels along -keyDir; towards the camera is -view: cos = keyDir . view.
-      const cosT = dot(this.uKeyDirData, view);
-      const hg = float(1 - g * g).div(pow(max(float(1 + g * g).sub(cosT.mul(2 * g)), 1e-4), 1.5));
-      const iso = this.uHazeIso.map((u) => u as N);
-      const lobe = this.uHazeLobe.map((u) => u as N);
+      // Light arriving from d_k travels along -d_k; towards the camera is -view: cos = d_k . view.
+      // HG (normalised to 4 pi) with the level's G = g x gs; constant along the ray.
+      const S = this.uHazeC0.map((c0, k) => {
+        const G = this.uHazeG[k] as N;
+        const cosT = dot(this.uHazeDir[k] as N, view);
+        const hg = float(1).sub(G.mul(G)).div(pow(max(float(1).add(G.mul(G)).sub(cosT.mul(G).mul(2)), 1e-4), 1.5));
+        return (c0 as N).mul(hg);
+      });
       const dt = d.div(n);
       let tau: N = float(0);
       let Lin: N = vec3(0);
@@ -1066,7 +1059,7 @@ export class Lighting {
         const y = c.y.add(ray.y.mul((i + 0.5) / n));
         const sg = sigma(y);
         const yft = y.div(FT);
-        const src = level(iso, yft).add(level(lobe, yft).mul(hg).mul(0.25));
+        const src = level(S, yft);
         const half = sg.mul(dt).mul(0.5);
         Lin = Lin.add(src.mul(sg.mul(hz.singleScatterAlbedo).mul(dt)).mul(exp(tau.add(half).negate())));
         tau = tau.add(sg.mul(dt));
@@ -1167,30 +1160,18 @@ export class Lighting {
     return "shop_se.json keyLight";
   }
 
-  /** keyLight direction (world, towards the light) for the haze phase function. */
-  readonly uKeyDirData = uniform(new THREE.Vector3(...KEY.dirWorld).normalize());
-
   /**
-   * Haze source per probe level at the camera's plan position: the dominant lobe Ld and the
-   * isotropic remainder (mean of the six faces minus the lobe's share of them).
+   * Haze source per probe level at the camera's plan position (hazeSourceOfCube): sphere-mean
+   * radiance, mean light direction and g x the field's asymmetry.
    */
   private updateHaze(cp: THREE.Vector3): void {
     const Z = PROBES.Z_ft;
-    for (let k = 0; k < Z.length && k < this.uHazeIso.length; k++) {
-      const p: [number, number, number] = [cp.x, Z[k] * FT, cp.z];
-      const cube = sampleAmbientCube(PROBES, p);
-      let Ld = [0, 0, 0];
-      let share = 0;
-      if (LOBE_GRID) {
-        const l = sampleAmbientCube(LOBE_GRID, p);
-        const dir = [l[0][0], l[0][1], l[0][2]];
-        const dn = Math.hypot(dir[0], dir[1], dir[2]) || 1;
-        Ld = [l[1][0], l[1][1], l[1][2]];
-        share = (Math.abs(dir[0]) + Math.abs(dir[1]) + Math.abs(dir[2])) / dn / 6;
-      }
-      const iso = [0, 1, 2].map((ch) => Math.max(0, cube.reduce((a, f) => a + f[ch], 0) / 6 - Ld[ch] * share));
-      this.uHazeIso[k].value.setRGB(iso[0], iso[1], iso[2], THREE.LinearSRGBColorSpace);
-      this.uHazeLobe[k].value.setRGB(Ld[0], Ld[1], Ld[2], THREE.LinearSRGBColorSpace);
+    const g = LIGHTING.haze.anisotropy_g;
+    for (let k = 0; k < Z.length && k < this.uHazeC0.length; k++) {
+      const s = hazeSourceOfCube(sampleAmbientCube(PROBES, [cp.x, Z[k] * FT, cp.z]));
+      this.uHazeC0[k].value.setRGB(s.c0[0], s.c0[1], s.c0[2], THREE.LinearSRGBColorSpace);
+      this.uHazeDir[k].value.set(s.dir[0], s.dir[1], s.dir[2]);
+      this.uHazeG[k].value = g * s.gs;
     }
   }
 

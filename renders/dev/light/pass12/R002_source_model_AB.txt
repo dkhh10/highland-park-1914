@@ -1,0 +1,5 @@
+plate {"roof":0.1098,"farWindow":0.1059,"farFloor":0.0902,"menMid":0.1529,"bottom":0.1216,"nearField":0.1137,"zone.roof":0.1098,"zone.farWindow":0.1059,"zone.farFloor":0.0902,"zone.menMid":0.1529,"frame":0.1176,"top":0.1176,"clip":0.0033}
+build/light12/before/R002_B_t1800_photo1914.png fit 0.384 holdout 1.217 {"roof":0.47,"farWindow":0.41,"farFloor":1.65,"menMid":0.3,"bottom":0.5,"nearField":-0.16,"clip":-0.48}
+  render/plate: frame 1.64 top 1.17 bottom 1.41; top/near 1.36 (plate 1.03); clip 0.0021 (plate 0.0033)
+build/light12/haze/R002_photo1914_h1.png fit 0.431 holdout 1.217 {"roof":0.56,"farWindow":0.46,"farFloor":1.65,"menMid":0.39,"bottom":0.5,"nearField":-0.16,"clip":-0.48}
+  render/plate: frame 1.67 top 1.24 bottom 1.41; top/near 1.43 (plate 1.03); clip 0.0021 (plate 0.0033)

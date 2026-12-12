@@ -1,0 +1,16 @@
+renders/dev/light/pass12/before/R001_A_t1800_photo1914.png fit 0.660 holdout 1.632 {"faceNear":-0.63,"faceMid":-1.87,"jacket":-0.04,"sleeve":-0.05,"clothBack":-1.18,"hand":0.32,"floor":-0.03,"troughNear":-0.24,"troughLow":-0.77,"troughMid":0.35,"disc":-0.79,"sheet":-2.77,"roof":-1.35,"nearField":-0.24,"clip":-1.15}
+  render/plate: frame 0.53 top 0.37 bottom 0.63; top/near 2.25 (plate 5.20); clip 0.0036 (plate 0.0092)
+renders/dev/light/pass12/after/R001_A_t1800_photo1914.png fit 0.975 holdout 1.566 {"faceNear":-0.72,"faceMid":-1.64,"jacket":-0.01,"sleeve":-0.03,"clothBack":-1.14,"hand":0.23,"floor":0.16,"troughNear":0.26,"troughLow":-0.27,"troughMid":0.79,"disc":-0.78,"sheet":-2.65,"roof":-2.79,"nearField":-0.24,"clip":-0.97}
+  render/plate: frame 0.43 top 0.25 bottom 0.62; top/near 1.54 (plate 5.20); clip 0.0042 (plate 0.0092)
+renders/dev/light/pass12/before/R002_B_t1800_photo1914.png fit 0.384 holdout 1.217 {"roof":0.47,"farWindow":0.41,"farFloor":1.65,"menMid":0.3,"bottom":0.5,"nearField":-0.16,"clip":-0.48}
+  render/plate: frame 1.64 top 1.17 bottom 1.41; top/near 1.36 (plate 1.03); clip 0.0021 (plate 0.0033)
+renders/dev/light/pass12/after/R002_B_t1800_photo1914.png fit 0.590 holdout 1.212 {"roof":0.83,"farWindow":0.64,"farFloor":1.65,"menMid":0.59,"bottom":0.48,"nearField":-0.16,"clip":-0.5}
+  render/plate: frame 1.80 top 1.44 bottom 1.39; top/near 1.66 (plate 1.03); clip 0.0020 (plate 0.0033)
+renders/dev/light/pass12/before/R108_A_t1800_photo1914.png fit 0.618 holdout 1.188 {"faceNear":-0.44,"face2":-1.46,"coat":-1.63,"coat2":-1.17,"hand":0.05,"cloth":-0.16,"floor":0.21,"troughNear":0.54,"trough2":0.86,"hanging":-0.35,"roof":-0.44,"nearField":-0.17,"clip":0.5}
+  render/plate: frame 0.79 top 0.69 bottom 0.96; top/near 0.79 (plate 1.00); clip 0.0018 (plate 0.0010)
+renders/dev/light/pass12/after/R108_A_t1800_photo1914.png fit 0.531 holdout 1.259 {"faceNear":-0.56,"face2":-1.57,"coat":-1.31,"coat2":-1.23,"hand":-0.14,"cloth":-0.19,"floor":0.2,"troughNear":0.55,"trough2":0.88,"hanging":-0.39,"roof":-0.44,"nearField":-0.17,"clip":-0.14}
+  render/plate: frame 0.85 top 0.75 bottom 0.96; top/near 0.85 (plate 1.00); clip 0.0008 (plate 0.0010)
+renders/dev/light/pass12/before/R112_B_t1800_photo1914.png fit 0.477 holdout 0.520 {"roof":0.2,"farWindow":-0.1,"farFloor":0.62,"menMid":0.34,"bottom":-0.4,"nearField":-0.14,"clip":-0.98}
+  render/plate: frame 0.92 top 1.01 bottom 0.76; top/near 0.93 (plate 0.83); clip 0.0016 (plate 0.0041)
+renders/dev/light/pass12/after/R112_B_t1800_photo1914.png fit 1.041 holdout 0.583 {"roof":0.95,"farWindow":0.91,"farFloor":0.77,"menMid":0.92,"bottom":-0.3,"nearField":-0.08,"clip":-1.68}
+  render/plate: frame 1.29 top 1.90 bottom 0.81; top/near 1.67 (plate 0.83); clip 0.0006 (plate 0.0041)
