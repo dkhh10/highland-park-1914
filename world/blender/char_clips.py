@@ -830,45 +830,63 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         # boards of magnets on the bench behind the man: turn round, take one, turn back, seat it
         Bp = board
 
+        # side-hand offset beyond the shoulder line (m) and the time the pelvis starts to turn (s); HP_MAG_A: scans only
+        MAG_A = tuple(float(x) for x in os.environ.get("HP_MAG_A", "-0.06,0.55").split(","))
+
         def magnet(t):
-            yaw = keys(t, [(0, 0), (0.25, 0), (1.15, 165), (2.0, 165), (2.9, 0), (5.2, 0)])
+            # crowd r12 (QA round 10 / D069 item 4, R001: a back-row man's forearms hang limp over his neighbour's
+            # back; build/r12 who.ts: w4, b2, this clip at t 0.5 s, and w5 at 2.8 s). Cause: in the turn phases the
+            # empty right hand was carried before his chest at 0.60 H with the fingers pointing down (flat grip) and
+            # the left hand "rested on the front of the thigh" (line_clips passes rest_front as hang_hand), both
+            # turned with the pelvis while the trunk was still bent over the low rail, so the bent trunk swung the
+            # forearms over the neighbour and they read as dangling. Now: he straightens (0.25-0.55 s) before the
+            # pelvis turns (from 0.55 s), both free hands hang at his own sides and turn with him (side()), and on
+            # the way back the magnet is carried close before his belly, palm up, elbow at his side (carry_m).
+            yaw = keys(t, [(0, 0), (MAG_A[1], 0), (1.25, 165), (2.0, 165), (2.8, 0), (5.2, 0)])
             stp = keys(t, [(0, 0), (1.0, 0), (1.3, 1), (1.9, 1), (2.2, 0), (5.2, 0)])
-            yl_ = keys(t, [(0, 0), (0.25, 0), (0.6, 80), (1.15, 165), (2.0, 165), (2.5, 85), (2.9, 0), (5.2, 0)])
-            yr_ = keys(t, [(0, 0), (0.45, 0), (1.0, 90), (1.3, 165), (2.0, 165), (2.3, 165), (2.75, 70), (3.0, 0), (5.2, 0)])
-            liftL = 0.05 * math.sin(math.pi * min(1, max(0, (t - 0.25) / 0.9))) + 0.05 * math.sin(math.pi * min(1, max(0, (t - 2.0) / 0.9)))
-            liftR = 0.05 * math.sin(math.pi * min(1, max(0, (t - 0.45) / 0.85))) + 0.05 * math.sin(math.pi * min(1, max(0, (t - 2.3) / 0.7)))
+            yl_ = keys(t, [(0, 0), (0.55, 0), (0.85, 80), (1.25, 165), (2.0, 165), (2.5, 85), (2.8, 0), (5.2, 0)])
+            yr_ = keys(t, [(0, 0), (0.65, 0), (1.05, 90), (1.3, 165), (2.0, 165), (2.3, 165), (2.65, 70), (2.9, 0), (5.2, 0)])
+            liftL = 0.05 * math.sin(math.pi * min(1, max(0, (t - 0.55) / 0.7))) + 0.05 * math.sin(math.pi * min(1, max(0, (t - 2.0) / 0.8)))
+            liftR = 0.05 * math.sin(math.pi * min(1, max(0, (t - 0.65) / 0.65))) + 0.05 * math.sin(math.pi * min(1, max(0, (t - 2.3) / 0.6)))
             ft = feet(stagger=0.0, yawL=yl_, yawR=yr_, liftL=max(0.0, liftL), liftR=max(0.0, liftR),
                       offL=(0.0, 0.36 * stp), offR=(0.0, 0.28 * stp))
             Rw = Rz(yaw)
             home = tgt_m + V(0.03, 0.05, 0.07)
             pick = Bp
-            # hand carried in front of his body while he turns (follows the pelvis yaw), then onto the targets
-            # (close in front of the chest: a hand swung wide while turning sweeps into the neighbour's
-            # place at 22 in spacing)
-            front = (Rw @ V(-0.07, -0.21, 0.0).to_4d()).xyz + V(0, 0.32 * stp, 0.60 * H)
+            off = V(0, 0.32 * stp, 0)
+
+            def turned(hd):
+                hd = dict(hd)
+                hd["p"] = tup((Rw @ Vector(hd["p"]).to_4d()).xyz + off)
+                for k in ("y", "palm", "pole"):
+                    if hd.get(k) is not None:
+                        hd[k] = tup((Rw @ Vector(hd[k]).to_4d()).xyz)
+                return hd
+
+            def side(sd):
+                sg = cr.side_sign(sd)
+                return turned({"p": (sg * (0.125 * H * sk.bt["shoulder"] + MAG_A[0]), 0.01, 0.445 * H), "y": (sg * 0.1, -0.15, -1),
+                               "palm": (-sg, 0.15, 0), "grip": "relaxed", "pole": (sg * 0.2, 1.0, -0.2), "free": True})
+            carry_m = turned({"p": (-0.07, -0.19, 0.555 * H), "y": (0.25, -1.0, 0.1), "palm": (0.0, 0.1, 1.0),
+                              "g": G["pinch"], "pole": (-0.6, 1.0, -0.3), "free": True})
             p0 = Vector(keys(t, [(0, tup(home)), (1.3, tup(pick + V(0, 0, 0.05))), (1.5, tup(pick)), (1.65, tup(pick)),
                                  (1.85, tup(pick + V(0, 0, 0.06))), (3.4, tup(tgt_m + V(0, 0, 0.05))),
                                  (3.7, tup(tgt_m)), (4.6, tup(tgt_m)), (5.2, tup(home))]))
-            free = keys(t, [(0, 0), (0.3, 1), (1.05, 1), (1.4, 0), (1.9, 0), (2.2, 1), (2.9, 1), (3.3, 0), (5.2, 0)])
-            p = tup(p0.lerp(front, free))
-            fdir = (Rw @ V(0.1, -0.7, -1).to_4d()).xyz
-            hands = {"R": {"p": p, "y": tup(fdir), "palm": (0.2, 0.1, -1),
-                           "g": keys(t, [(0, G["flat"]), (1.3, G["flat"]), (1.6, G["pinch"]), (3.6, G["pinch"]), (3.9, G["flat"]),
-                                         (4.6, G["flat"]), (5.2, G["flat"])])}}
+            wr = {"p": tup(p0), "y": tup((Rw @ V(0.1, -0.7, -1).to_4d()).xyz), "palm": (0.2, 0.1, -1),
+                  "g": keys(t, [(0, G["flat"]), (1.3, G["flat"]), (1.6, G["pinch"]), (3.6, G["pinch"]), (3.9, G["flat"]),
+                                (4.6, G["flat"]), (5.2, G["flat"])])}
+            # out: hand at his side 0.3-1.05; back: magnet at the belly 2.2-2.9
+            u_out = keys(t, [(0, 0), (0.3, 1), (1.05, 1), (1.4, 0), (5.2, 0)])
+            u_back = keys(t, [(0, 0), (1.9, 0), (2.2, 1), (2.9, 1), (3.3, 0), (5.2, 0)])
+            rh = wr
+            if u_out > 0:
+                rh = blend_hand(wr, side("R"), u_out)
+            if u_back > 0:
+                rh = blend_hand(wr, carry_m, u_back)
+            hands = {"R": rh}
             lsteady = steady(305.0)
             hold = keys(t, [(0, 1), (0.3, 0), (3.2, 0), (3.7, 1), (5.2, 1)])
-            # the free hand hangs at his side as he turns: rotate it with the body and carry it with the step
-            hl = dict(hang_hand("L"))
-            hl["p"] = tup((Rw @ Vector(hl["p"]).to_4d()).xyz + V(0, 0.32 * stp, 0))
-            if hl.get("y") is not None:
-                hl["y"] = tup((Rw @ Vector(hl["y"]).to_4d()).xyz)
-            lp = blend_hand(hl, {**lsteady, "p": tup(tgt_m + V(0.08, 0.0, 0.0))}, hold)
-            hands["L"] = lp
-            # crowd r11 (QA round 10 R001, the man looking into the lens: this clip mid-turn, face up to 2 deg
-            # below the horizontal, 9 % of frames above -20 deg, build/r11/neighbours_mixed.py): the gaze waypoint at
-            # chest height behind him, (-0.5, 0.5, 1.0) at 0.6 s, is dropped; he keeps his eyes on the wheel until
-            # 0.5 s and then turns them to the board (build/r11/gaze_t.py: face max -30 to -41 deg on every body and
-            # variant, was -2 to -19 deg at 0.4-0.8 s). A low waypoint behind him (z 0.30 / 0.45 m) did not help.
+            hands["L"] = blend_hand(side("L"), {**lsteady, "p": tup(tgt_m + V(0.08, 0.0, 0.0))}, hold)
             look = keys(t, [(0, tup(tgt_m)), (0.5, tup(tgt_m)), (1.2, tup(pick)), (1.9, tup(pick)), (2.7, (0, yl, h)),
                             (3.4, tup(tgt_m)), (5.2, tup(tgt_m))])
             contacts = {}

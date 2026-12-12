@@ -65,6 +65,39 @@ for (const state of [undefined, "A", "B"]) {
     if (Math.max(ts / th, th / ts) < MIN_RATIO) { scalp++; if (fails.length < 10) fails.push(`${id} (${state ?? "pooled"}): bare head, hair ${g.colours.hair} on skin ${g.colours.skin_head}, plate ratio ${(Math.max(ts / th, th / ts)).toFixed(2)}`); }
   }
 }
-if (fails.length || scalp || shirtBad) { console.error(`bare-scalp / shirt-skin check FAILED: ${scalp} of ${bare} bareheaded looks, ${shirtBad} of ${shirtN} shirts\n  ` + fails.join("\n  ")); process.exit(1); }
+// crowd r12 (R112 B: "reads as naked from neck to ankle"): every visible body-covering piece (shirt or jacket,
+// waistcoat, apron, trousers or overalls) prints clear of the skin: lighter by COVER_LIGHTER or darker by
+// COVER_DARKER in plate tone. A piece under the rule passes only as the generator's fallback (no entry of its
+// palette passes for that skin) and then at least COVER_FLOOR apart.
+const COVER_LIGHTER = 1.8, COVER_DARKER = 2.5, COVER_FLOOR = 1.5;
+const cov = tables.coverSkin;
+if (!cov || !(cov.lighter >= COVER_LIGHTER) || !(cov.darker >= COVER_DARKER)) fails.push(`variants coverSkin rule missing or below ${COVER_LIGHTER}/${COVER_DARKER}: ${JSON.stringify(cov)}`);
+const P = tables.palettes;
+const clear = (ts, tc) => tc >= ts * COVER_LIGHTER || tc <= ts / COVER_DARKER;
+let coverBad = 0, coverN = 0, coverFallback = 0;
+const outfitOf = Object.fromEntries(tables.outfits.map((o) => [o.id, o]));
+for (const state of [undefined, "A", "B"]) {
+  for (const id of many) {
+    const g = decodeWorker(id, tables, state);
+    const o = outfitOf[g.outfit];
+    const ts = plateTone(g.colours.skin_head, plateW);
+    const shown = [["torso_upper", o.shirt === "jacket" ? P.jacket : o.shirt === "stripe" ? [...P.shirtStripe, ...P.shirtLightWhites] : P.shirtLight]];
+    if (g.pieces.includes("overalls")) shown.push(["overall_bib", P.denim]); else shown.push(["trousers", P.trousers]);
+    if (g.pieces.includes("waistcoat")) shown.push(["waistcoat", P.waistcoat]);
+    if (g.pieces.some((p) => p.startsWith("apron"))) shown.push(["apron", P.apron]);
+    for (const [region, pal] of shown) {
+      coverN++;
+      const c = g.colours[region], tc = plateTone(c, plateW);
+      if (clear(ts, tc)) continue;
+      const anyClear = pal.some(([e]) => clear(ts, plateTone(e, plateW)));
+      const r = Math.max(ts / tc, tc / ts);
+      if (!anyClear && r >= COVER_FLOOR) { coverFallback++; continue; }
+      coverBad++;
+      if (fails.length < 10) fails.push(`${id} (${state ?? "pooled"}): ${region} ${c} on skin ${g.colours.skin_head}, plate ratio ${r.toFixed(2)}${anyClear ? " (a clear entry existed)" : ""}`);
+    }
+  }
+}
+if (fails.length || scalp || shirtBad || coverBad) { console.error(`bare-scalp / shirt-skin / cover-skin check FAILED: ${scalp} of ${bare} bareheaded looks, ${shirtBad} of ${shirtN} shirts, ${coverBad} of ${coverN} body-covering pieces\n  ` + fails.join("\n  ")); process.exit(1); }
 console.log(`bare-scalp check OK: ${bare} bareheaded looks of ${many.length * 3}, every hair at least ${MIN_RATIO}x apart from the skin in plate tone`);
 console.log(`shirt-skin check OK: ${shirtN} visible shirts, every one at least ${SHIRT_MIN}x apart from the skin in plate tone`);
+console.log(`cover-skin check OK: ${coverN} visible body-covering pieces, each ${COVER_LIGHTER}x lighter or ${COVER_DARKER}x darker than the skin in plate tone, or the farthest entry of its palette (${coverFallback}, every one at least ${COVER_FLOOR}x apart)`);

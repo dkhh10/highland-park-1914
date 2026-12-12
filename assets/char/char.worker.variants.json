@@ -470,6 +470,10 @@
    [
     "#8a826f",
     1.5
+   ],
+   [
+    "#c9c6bc",
+    2
    ]
   ],
   "cap": [
@@ -522,5 +526,18 @@
   "hair palette: hair, except headwear none: only the hair entries h with max(t(skin)/t(h), t(h)/t(skin)) >= bareHeadHair.minRatio, t(c) = sum(bareHeadHair.plateWeights * linear(c)) (all of hair if none passes)",
   "shirt palette filter: when outfit.shirt != 'jacket', only the entries s of the shirt palette with max(t(skin)/t(s), t(s)/t(skin)) >= shirtSkin.minRatio (t as for hair; all of the palette if none passes)",
   "stripe fallback: when outfit.shirt == 'stripe' and no entry of shirtStripe passes the shirt filter, the palette is palettes[shirtSkin.stripeFallback] (then filtered the same way)"
- ]
+ ],
+ "coverSkin": {
+  "lighter": 1.8,
+  "darker": 2.5,
+  "pieces": [
+   "shirt",
+   "trousers",
+   "denim",
+   "jacket",
+   "waistcoat",
+   "apron"
+  ],
+  "fallback": "the single entry farthest from the skin in plate tone (first on ties)"
+ }
 }

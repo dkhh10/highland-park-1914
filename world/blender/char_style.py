@@ -88,6 +88,29 @@ SHIRT_SKIN = dict(minRatio=1.8)
 # 1.8. Now a striped shirt with no stripe ground at 1.8 takes its ground from SHIRT_STRIPE_FALLBACK (the washed
 # whites of SHIRT_LIGHT: a pinstripe on a white ground), filtered by the same rule. Estimate, a visual rule.
 SHIRT_STRIPE_FALLBACK = "shirtLightWhites"
+# Crowd r12 (coordinator, R112 B t 1800: "the man at the right of the bench reads as naked from neck to ankle
+# in 1914 mode"; QA round 10 R003 "a back that reads as a bare torso"). The man is
+# bg.man.far_piston_bench_north.05 (b3, overalls): skin #9a7a67 (plate 0.137), shirt #4a4a48 (0.065, ratio
+# 2.11), bib #38404c (0.072, 1.91). Both pass the 1.8 shirt rule and still print in his skin's tone: a
+# garment darker than the skin sits in the plate's toe, where the print compresses tone, so 2x in linear
+# reads as one grey. Rule for every body-covering piece (shirt, trousers or denim, jacket, waistcoat, apron):
+# a garment lighter than the skin prints at least COVER_SKIN["lighter"] lighter, a darker one at least
+# COVER_SKIN["darker"] darker (plate tone, the weights of BARE_HEAD_HAIR). If no entry of the palette
+# passes (the darkest skins under dark cloth, the lightest skins under canvas), the entry farthest from the
+# skin is taken. Estimates, a visual rule, no source: lighter 1.8 is the accepted shirt rule (keeps every
+# white shirt on every skin); darker 2.5 is the least that drops this man's shirt and bib.
+COVER_SKIN = dict(lighter=1.8, darker=2.5)
+
+
+def cover_palette(pal, skin):
+    """Entries of a palette that print clear of the skin (COVER_SKIN); else the single farthest entry."""
+    ts = plate_tone(skin)
+    out = [(c, w) for c, w in pal
+           if plate_tone(c) >= ts * COVER_SKIN["lighter"] or plate_tone(c) <= ts / COVER_SKIN["darker"]]
+    if out:
+        return out
+    far = max(pal, key=lambda e: max(ts / plate_tone(e[0]), plate_tone(e[0]) / ts))
+    return [far]
 
 
 def contrast_palette(pal, skin, k):
@@ -142,7 +165,10 @@ JACKET = [("#33302b", 3), ("#3e3a33", 2), ("#2a2a2c", 2), ("#4a4338", 1), ("#4f3
 WAISTCOAT = [("#26241f", 3), ("#34302a", 2), ("#2b2a2e", 1), ("#3f3226", 1)]
 # aprons are the near-white garment of the plates (R001, R002, R003), worn by about a quarter of
 # the men (PLATE_COUNT); canvas soiled at the front (the vertex and atlas soil darken them further)
-APRON = [("#bab4a6", 3), ("#b0a895", 3), ("#a0987f", 2.5), ("#8a826f", 1.5)]
+# crowd r12: + washed canvas #c9c6bc (plate 0.504, luminance 0.564, under the runtime clamp 0.57), so an apron
+# can print clear of the light and mid skins under COVER_SKIN (none of the four entries before reached 1.8
+# above the three lightest skins). Estimate.
+APRON = [("#bab4a6", 3), ("#b0a895", 3), ("#a0987f", 2.5), ("#8a826f", 1.5), ("#c9c6bc", 2)]
 CAP = [("#3a3631", 3), ("#2b2926", 3), ("#4b4338", 2), ("#5a564e", 1.5)]
 KNIT = [("#2e2b28", 2), ("#45403a", 1)]
 BOWLER = [("#1c1b1a", 1)]
@@ -307,12 +333,12 @@ def decode(worker_id, state=None):
         k = SHIRT_SKIN["minRatio"]
         if o["shirt"] == "stripe" and not any(max(plate_tone(skin) / plate_tone(c), plate_tone(c) / plate_tone(skin)) >= k for c, _ in shirt_pal):
             shirt_pal = SHIRT_LIGHT_WHITES     # crowd r11: no stripe ground passes (SHIRT_STRIPE_FALLBACK)
-        shirt_pal = contrast_palette(shirt_pal, skin, k)
+        shirt_pal = cover_palette(contrast_palette(shirt_pal, skin, k), skin)     # crowd r12: COVER_SKIN
     shirt = pick(unit(worker_id, "shirt"), shirt_pal)
-    trousers = pick(unit(worker_id, "trousers"), DENIM if outfit == "overalls" else TROUSERS)
-    apron = pick(unit(worker_id, "apron"), APRON)
-    jacket = pick(unit(worker_id, "jacket"), JACKET)
-    waistcoat = pick(unit(worker_id, "waistcoat"), WAISTCOAT)
+    trousers = pick(unit(worker_id, "trousers"), cover_palette(DENIM if outfit == "overalls" else TROUSERS, skin))
+    apron = pick(unit(worker_id, "apron"), cover_palette(APRON, skin))
+    jacket = pick(unit(worker_id, "jacket"), cover_palette(JACKET, skin))
+    waistcoat = pick(unit(worker_id, "waistcoat"), cover_palette(WAISTCOAT, skin))
     capc = pick(unit(worker_id, "capColour"), {"cap_flat": CAP, "cap_knit": KNIT, "hat_bowler": BOWLER,
                                                  "cap_flat_low": CAP, "cap_flat_back": CAP, "none": CAP}[head])
     must = unit(worker_id, "moustache") < MOUSTACHE_P
@@ -359,6 +385,8 @@ def tables():
         outfits=OUTFITS, outfitWeightsByState=OUTFIT_WEIGHTS_BY_STATE, headwear=HEADWEAR,
         headwearByState=HEADWEAR_BY_STATE, moustacheProbability=MOUSTACHE_P,
         bareHeadHair=dict(BARE_HEAD_HAIR, plateWeights=PLATE_W), shirtSkin=dict(SHIRT_SKIN, stripeFallback=SHIRT_STRIPE_FALLBACK),
+        coverSkin=dict(COVER_SKIN, pieces=["shirt", "trousers", "denim", "jacket", "waistcoat", "apron"],
+                       fallback="the single entry farthest from the skin in plate tone (first on ties)"),
         palettes=dict(skin=SKIN, hair=HAIR, shirtLight=SHIRT_LIGHT, shirtStripe=SHIRT_STRIPE,
                       shirtLightWhites=SHIRT_LIGHT_WHITES, trousers=TROUSERS,
                       denim=DENIM, jacket=JACKET, waistcoat=WAISTCOAT, apron=APRON, cap=CAP, knit=KNIT,

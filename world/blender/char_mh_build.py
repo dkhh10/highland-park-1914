@@ -26,6 +26,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
+import char_eyes as ce
 import char_garment_lod as gl
 import char_garments as cg
 import char_resolve as cres
@@ -418,7 +419,8 @@ def _face_region(f, reg):
 
 def _decimated(sk, lod, target_tris):
     b = _base(sk)
-    faces = b["bf"] + (b["ef"] if lod < 2 else [])
+    # crowd r12: the eyeballs are no longer decimated with the skin; char_eyes rebuilds them (lod0, lod1)
+    faces = b["bf"] + (b["ef"] if (lod < 2 and not EYES_REBUILT) else [])
     me = bpy.data.meshes.new("mh_lod")
     me.from_pydata(b["V"].tolist(), [], faces)
     me.update()
@@ -938,7 +940,10 @@ def _lashes(sk, b):
     F2 = F + [(a, c_, b_) for a, b_, c_ in F]   # both faces (the strips are open sheets)
     # 2026-12-10 (QA round 06: "black bandit-mask eye bands"): the lashes in skin colour, darkened by
     # the socket cavity of the wear field (_wear), a dark lid line rather than hair-black eyeliner
-    return _part(L["V"], F2, [_dense_w("head")] * len(L["V"]), cr.R["skin_head"])
+    # crowd r12 (item 2: "the lid line dark"): the upper lash strip in the hair colour (brown to black), a thin dark
+    # lid line over the rebuilt eyeball; was skin_head darkened by the cavity term (the QA round 06 "bandit bands"
+    # came from the iris colour spread over the whole opening, which char_eyes no longer does)
+    return _part(L["V"], F2, [_dense_w("head")] * len(L["V"]), cr.R["hair"] if EYES_REBUILT else cr.R["skin_head"])
 
 
 def _hull2d(pts):
@@ -1056,7 +1061,12 @@ def _wear(sk, J, arr):
     return np.clip(w, 0.45, 1.0)
 
 
-EXTRA_RESERVE = {0: 1100, 1: 640, 2: 90}   # hair shell, brows, lashes, soles (see the build log)
+EXTRA_RESERVE = {0: 1100, 1: 640, 2: 90}
+# crowd r12 (item 2, char_eyes.py): the eyeballs rebuilt as ringed spheres with sharp pupil, iris and limbal edges;
+# their triangles come off the skin's decimation target. EYE_RESERVE_FIX: lod0 had b1 13,511 and b5 13,514 against
+# the 13,500 budget (the decimation lands a few triangles over its target), 30 more triangles held back.
+EYES_REBUILT = True
+EYE_RESERVE_FIX = {0: 30, 1: 0, 2: 0}   # hair shell, brows, lashes, soles (see the build log)
 
 
 def _skin(sk, b, L, lod, target):
@@ -1203,7 +1213,8 @@ def body_arrays(sk, lod):
         print("garment %s lod%d %s: %d triangles" % (sk.bt["id"], lod, gid, len(g["F"])))
     gtris = sum(len(g["F"]) for g in garments)
     # every piece counts: hidden ones are still drawn (masked)
-    target = BUDGET[lod] - len(pcs["F"]) - gtris - EXTRA_RESERVE[lod]
+    target = BUDGET[lod] - len(pcs["F"]) - gtris - EXTRA_RESERVE[lod] - EYE_RESERVE_FIX[lod] \
+        - (ce.n_tris(lod) if EYES_REBUILT else 0)
     V, N, F, Wf, REG, PCE = _skin(sk, b, L, lod, target)
     print("skin %s lod%d: %d triangles (target %d; headwear %d, garments %d)"
           % (sk.bt["id"], lod, len(F), target, len(pcs["F"]), gtris))
@@ -1217,6 +1228,11 @@ def body_arrays(sk, lod):
         dense = BVHTree.FromPolygons([tuple(v) for v in b["V"]], [tuple(int(i) for i in f) for f in b["bf"]])
         parts.append(_brows(sk, b["J"], dense))
         parts.append(_lashes(sk, b))
+        if EYES_REBUILT:
+            eV, eF, eN, eR = ce.eyeballs(b["V"], b["ef"], lod)
+            ep = _part(eV, eF, [_dense_w("head")] * len(eV), cr.R["eyes"], layer=0)
+            ep["N"], ep["REG"] = eN, eR
+            parts.append(ep)
         parts += _soles(sk, b["J"], V, Wf, REG, lod)
     parts.append(dict(pcs, LAYER=np.full(len(pcs["V"]), 2, dtype=np.int64)))
     parts += garments

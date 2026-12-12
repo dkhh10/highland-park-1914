@@ -46,7 +46,12 @@ UNDER = {"waistcoat": ("shirt_long", "shirt_rolled"), "apron_long": ("shirt_long
 # any frame (to keep the canvas out of the hands): 40,811, the hands hang beside the waist apron at rest.
 # The long apron keeps the common cap: at 0.040 m it gained over the trousers (1,952 -> 1,213) but went
 # further into the hands and the shirt on 28 (pair, clip) cells (b1; wait.h27 apron/skin 189 -> 230).
-APRON_MAX_PUSH = {"apron_half": 0.040, "apron_long": MAX_PUSH}
+# Crowd r12: the long apron at 0.030 m (estimate; check_workers --measure on b1,b4, 534 posed frames):
+# total 37,801 -> 36,230 vertex-frames (apron_long/trousers 4,087 -> 3,106, apron_long 4,153 -> 3,880);
+# 85 (pair, clip) cells better, 29 worse, none by more than 27 (apron_long/shirt_* in heavy_part.load).
+# Tried and dropped in r12: the jacket share at every height with a 0.10 m reach (37,397; 45 cells worse,
+# 37 better).
+APRON_MAX_PUSH = {"apron_half": 0.040, "apron_long": 0.030}
 APRON_ALL_CLIPS = False
 _A = __import__("os").environ.get("HP_APRON_EXP")       # "<half m>,<all clips 0|1>[,<long m>]": diagnostic scans only
 if _A:
