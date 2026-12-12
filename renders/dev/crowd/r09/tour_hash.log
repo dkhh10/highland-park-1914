@@ -1,0 +1,14 @@
+npm notice run highland-park-1914@0.1.0 tour:hash
+npm notice run tsx scorer/tour_hash.ts
+5e1760b2f89e443d1e7541d5470196d8520aeab057fe7f815bd3943b5d557e04  (10 waypoints of /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-ab15b82ec5bc443ab/world/cameras/tour.json; canonical list 1111 bytes, without notes)
+  W01 A  at (521, 146, 5.2) -> (560, 153, 2.5)  hfov 60
+  W02 A  at (545, 160, 5.2) -> (556, 151.5, 3)  hfov 60
+  W03 A  at (562.4, 131.5, 8) -> (562, 151.5, 2.5)  hfov 70
+  W04 A  at (600, 156, 5.2) -> (560, 151.5, 3)  hfov 60
+  W05 A  at (560, 147.5, 4.5) -> (566, 152, 3)  hfov 55
+  W06 B  at (614, 155.5, 5.2) -> (545, 151, 3)  hfov 60
+  W07 B  at (570, 159, 5.2) -> (560, 151.5, 3)  hfov 60
+  W08 B  at (595, 147, 5) -> (585, 152, 3)  hfov 60
+  W09 B  at (524, 157.5, 8) -> (566, 151.5, 2.5)  hfov 70
+  W10 B  at (540, 190, 5.2) -> (600, 120, 8)  hfov 70
+Approval by chief architect (Claude Fable 5.2), 2026-12-12: nine waypoints as approved 2026-12-10 at commit beb55af; W09 moved (D047) and its new view seen in renders/dev/fe/r09/W09_old_left_new_right.jpg covers these waypoints.

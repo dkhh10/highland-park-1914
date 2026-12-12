@@ -254,6 +254,18 @@
   }
  },
  "moustacheProbability": 0.45,
+ "bareHeadHair": {
+  "minRatio": 2.0,
+  "weightsFrom": "world/src/photo1914.params.json orthochromaticResponse.weights_linearRGB",
+  "plateWeights": [
+   0.0,
+   0.024,
+   0.976
+  ]
+ },
+ "shirtSkin": {
+  "minRatio": 1.5
+ },
  "palettes": {
   "skin": [
    [
@@ -491,6 +503,8 @@
   "cap_band = #121110 for hat_bowler, else capColour; overall_bib = trousers; moustache = hair",
   "pieces = body, face_detail, outfit.pieces, headwear (unless none), moustache (if u < p)",
   "outfit weights: outfitWeightsByState[state] when the plant state (A or B) is known (missing id = 0), else outfit.weight",
-  "headwear weights: headwearByState[state] when the plant state is known (missing kind = 0), else headwear"
+  "headwear weights: headwearByState[state] when the plant state is known (missing kind = 0), else headwear",
+  "hair palette: hair, except headwear none: only the hair entries h with max(t(skin)/t(h), t(h)/t(skin)) >= bareHeadHair.minRatio, t(c) = sum(bareHeadHair.plateWeights * linear(c)) (all of hair if none passes)",
+  "shirt palette filter: when outfit.shirt != 'jacket', only the entries s of the shirt palette with max(t(skin)/t(s), t(s)/t(skin)) >= shirtSkin.minRatio (t as for hair; all of the palette if none passes)"
  ]
 }

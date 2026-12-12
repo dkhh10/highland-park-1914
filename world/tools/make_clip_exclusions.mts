@@ -3,7 +3,7 @@
 // 15 cm box before the face in any sampled frame (hand > 0 % or head > 0 %). The runtime
 // (world/src/clipPairing.ts) never assigns an excluded pair.
 //
-//   npx tsx world/tools/make_clip_exclusions.mts [face_cover.json carry.json brace_chin.json]
+//   npx tsx world/tools/make_clip_exclusions.mts [face_cover.json carry.json brace_chin.json neighbour_pairs.json]
 // crowd r08: the face-cover table is re-measured in full (renders/dev/crowd/r08/face_cover.json): the
 // brace clips were re-authored and the named posture variants of the 27-in line now take the line turn
 import fs from "node:fs";
@@ -11,7 +11,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const src = process.argv[2] ?? "renders/dev/crowd/r08/face_cover.json";
+// crowd r09: the brace rows re-measured with the D046 0.36 m brace (renders/dev/crowd/r09/face_cover.json; the
+// other rows are r08's, unchanged clips) and the chin table re-measured (renders/dev/crowd/r09/brace_chin.json)
+const src = process.argv[2] ?? "renders/dev/crowd/r09/face_cover.json";
 const table = JSON.parse(fs.readFileSync(path.resolve(REPO, src), "utf8")) as {
   box: number; fps: number; rows: Record<string, Record<string, { hand: number; head: number; tool: number }>>;
 };
@@ -43,7 +45,7 @@ for (const [body, clips] of Object.entries(carry.rows)) {
 // a brace pair is excluded when, in any frame at the diag's rate, the top of the left hand (on the brace
 // head) is above the chin (world/blender/diag_brace_r08.py, chin = head bone + 7.5 cm forward, 2.5 cm
 // down at 1.70 m, scaled with stature; estimate)
-const chinSrc = process.argv[4] ?? "renders/dev/crowd/r08/brace_chin.json";
+const chinSrc = process.argv[4] ?? "renders/dev/crowd/r09/brace_chin.json";
 const chinAll = JSON.parse(fs.readFileSync(path.resolve(REPO, chinSrc), "utf8")) as Record<string, { rows: { body: string; variant: string; clip: string; chin_clear_cm: number }[] }>;
 const chinRows = Object.values(chinAll)[0].rows;
 for (const r of chinRows) {
@@ -51,6 +53,18 @@ for (const r of chinRows) {
   const named = `${r.clip}.${r.variant}`;
   const name = braceRows[r.body]?.[named] ? named : r.clip;
   (excluded[r.body] ??= {})[name] = [excluded[r.body]?.[name], `brace head above the chin (hand ${-r.chin_clear_cm} cm over it)`].filter(Boolean).join("; ");
+}
+
+// No brace on the State B (35-in) line (crowd r09, D046 item 2: no source shows one; R003 shows geared
+// drivers). A source rule, not a measurement: every fasten.brace.*.h35 clip and named variant is excluded on
+// every body, whatever the face and chin tables say (with the 0.36 m brace some h35 pairs measure clean).
+const SOURCE_RULE = "no brace on the 35-in line (D046 item 2: no source shows one)";
+for (const body of Object.keys(table.rows)) {
+  for (const clip of Object.keys(table.rows[body])) {
+    if (/^fasten\.brace\.(bolt|screw)\.h35(\.v\d)?$/.test(clip)) {
+      (excluded[body] ??= {})[clip] = [excluded[body]?.[clip], SOURCE_RULE].filter(Boolean).join("; ");
+    }
+  }
 }
 
 // Substitutes, in order, when no posture variant of a clip is clean on a body: the run-down tools
@@ -67,17 +81,45 @@ const substitutes: Record<string, string[]> = {
   "fasten.geared_driver.screw.<line>": ["fasten.brace.screw.<line>", "fasten.geared_driver.bolt.<line>", "fasten.brace.bolt.<line>", "fasten.wrench.<line>"],
 };
 
+// Neighbour collisions (crowd r09, QA round 09 R001: a forearm through the neighbour's arm): two men side by
+// side at the 27-in line's station spacing, both on the same brace clip, every body and variant pair at four
+// phase offsets (world/blender/diag_arms_r09.py --pairs: arm and trunk capsules). Share of pair-phases with
+// an arm inside the neighbour, keyed "<variant of the man on the right>|<variant of the man on his left>" (he
+// faces the work; his left is the asset's +X). The runtime takes the neighbour variant with the least share
+// (world/src/crowd.ts spreadNeighbourVariants). Measurements, kept as text keys with two decimals.
+const pairSrc = process.argv[5] ?? "renders/dev/crowd/r09/neighbour_pairs.json";
+const pairRows = JSON.parse(fs.readFileSync(path.resolve(REPO, pairSrc), "utf8")) as { a: [string, string, string]; b: [string, string, string]; hit_pct: number }[];
+const acc: Record<string, Record<string, [number, number]>> = {};
+for (const r of pairRows) {
+  if (r.a[2] !== r.b[2]) continue;
+  const k = `${r.a[1]}|${r.b[1]}`;
+  const c = ((acc[r.a[2]] ??= {})[k] ??= [0, 0]);
+  c[0] += r.hit_pct > 0 ? 1 : 0;
+  c[1] += 1;
+}
+const neighbourCollision: Record<string, Record<string, number>> = {};
+for (const [clip, m] of Object.entries(acc)) {
+  neighbourCollision[clip] = {};
+  for (const [k, [h, n]] of Object.entries(m).sort(([a], [b]) => a.localeCompare(b))) neighbourCollision[clip][k] = Math.round((100 * h) / n) / 100;
+}
+
 const out = {
   schema: "clip-exclusions/0.1",
   generator: "world/blender/diag_face_cover.py (measure), world/tools/make_clip_exclusions.mts (this file)",
   reader: "world/src/clipPairing.ts resolvePairing()",
   rule: `A (body, clip) pair is excluded when a hand or the tool's head (grip_head socket) lies in a box of ${Math.round(table.box * 100)} cm half size before the face (face = head bone + 9 cm forward, 2 cm down) in any frame sampled at ${table.fps} fps. Clip names are catalogue names (posture variant suffix included; the unsuffixed clip is the body's own variant).`,
   chinRule: "A brace clip (fasten.brace.*) is also excluded on a body when the top of the hand on the brace head is above the chin in any frame (diag_brace_r08.py, 10 fps; chin = head bone + 7.5 cm forward, 2.5 cm down at 1.70 m stature, scaled; estimate).",
+  sourceRule: "Every fasten.brace.*.h35 clip and named variant is excluded on every body: no source shows a brace on the State B (35-in) line (D046 item 2).",
   carryRule:"A carry clip (prop unit: place.heavy_part.load/unload, carry.loop) is excluded on a body when the carried wheel holds more than 20 vertices of the carrier's body (hands and fingers not counted) more than 1 cm inside its volume in a held frame (diag_carry.py, 15 fps). A carry clip is never replaced; the man is drawn with another body (carryBodies order, first clean) from the first time he is seen with it.",
   carryBodies: ["b1", "b2", "b5", "b4", "b3"],
   assignment: "Wanted posture variant when clean on the body; else another clean variant of the same clip; else the first clean substitute (substitutes, then work.generic.<line>); background men take backgroundSubstitutes (looping, idle-safe) only.",
   excluded,
   substitutes,
+  neighbourRule: "Two men side by side on the same line and the same clip listed here: the later man in line order takes the posture variant with the least share of pair-phases with an arm in his neighbour (key: variant of the man on the right | variant of the man on his left, facing the work; diag_arms_r09.py --pairs at the 27-in line spacing); ties keep the variant that differs from the neighbour's.",
+  neighbourCollision: {
+    source: "derived: measured from the clips at the 27-in line station spacing (world/blender/diag_arms_r09.py --pairs, arm and trunk capsules, four phase offsets); a share of pair-phases, not a historical input",
+    clips: neighbourCollision,
+  },
   backgroundSubstitutes: ["fasten.wrench.<line>", "work.generic.<line>", "place.small_part.<line>"],
 };
 const dst = path.join(REPO, "world", "layout", "clip_exclusions.json");

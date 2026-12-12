@@ -15,6 +15,10 @@ export interface VariantTables {
   /** crowd r07: headwear weights per plant state (plate counts, estimates); absent kind = weight 0 */
   headwearByState?: Record<string, Record<string, number>>;
   moustacheProbability: number;
+  /** crowd r09 (QA round 09 R112): a bare head takes only hair that prints apart from his skin under the plate response */
+  bareHeadHair?: { minRatio: number; plateWeights: number[] };
+  /** crowd r09 (QA round 09 R003): a visible shirt prints apart from the skin (weights of bareHeadHair) */
+  shirtSkin?: { minRatio: number };
   palettes: Record<string, Weighted[] | string>;
   pieces: string[];
   regions: string[];
@@ -61,6 +65,34 @@ function pick<T>(u: number, list: Weighted<T>[]): T {
   return list[list.length - 1][0];
 }
 
+function srgbToLinear(hex: string): number[] {
+  return [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+}
+
+/** Linear tone of an sRGB colour under the plate response weights. */
+export function plateTone(hex: string, w: number[]): number {
+  return srgbToLinear(hex).reduce((a, c, i) => a + c * w[i], 0);
+}
+
+/** Entries of a palette that print at least k apart from the skin (char_style.contrast_palette). */
+function contrastPalette(pal: Weighted[], skin: string, k: number, w: number[]): Weighted[] {
+  const ts = plateTone(skin, w);
+  const out = pal.filter(([c]) => {
+    const tc = plateTone(c, w);
+    return Math.max(ts / tc, tc / ts) >= k;
+  });
+  return out.length ? out : pal;
+}
+
+/** Hair palette of a man: all of it, or for a bare head the entries that print apart from his skin (char_style.hair_palette). */
+function hairPalette(hair: Weighted[], skin: string, head: string, rule?: { minRatio: number; plateWeights: number[] }): Weighted[] {
+  if (head !== "none" || !rule) return hair;
+  return contrastPalette(hair, skin, rule.minRatio, rule.plateWeights);
+}
+
 /** Appearance of a worker; `state` (plant state A or B) selects the per-state outfit and headwear weights. */
 export function decodeWorker(workerId: string, t: VariantTables, state?: string): WorkerLook {
   const h0 = fnv1a32(workerId);
@@ -76,8 +108,10 @@ export function decodeWorker(workerId: string, t: VariantTables, state?: string)
   const hw = state ? t.headwearByState?.[state] : undefined;
   const head = pick(unit("headwear"), t.headwear.map(([h, w]) => [h, hw ? (hw[h] ?? 0) : w] as Weighted));
   const skin = pick(unit("skin"), P.skin);
-  const hair = pick(unit("hair"), P.hair);
-  const shirt = pick(unit("shirt"), o.shirt === "stripe" ? P.shirtStripe : P.shirtLight);
+  const hair = pick(unit("hair"), hairPalette(P.hair, skin, head, t.bareHeadHair));
+  const shirtPal = o.shirt === "stripe" ? P.shirtStripe : P.shirtLight;
+  const shirt = pick(unit("shirt"), o.shirt !== "jacket" && t.shirtSkin && t.bareHeadHair
+    ? contrastPalette(shirtPal, skin, t.shirtSkin.minRatio, t.bareHeadHair.plateWeights) : shirtPal);
   const trousers = pick(unit("trousers"), outfit === "overalls" ? P.denim : P.trousers);
   const apron = pick(unit("apron"), P.apron);
   const jacket = pick(unit("jacket"), P.jacket);
