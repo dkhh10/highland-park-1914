@@ -1642,31 +1642,41 @@ def wood_handle(mb, lod, mtx, L, r):
 
 @asset("prop.tool.brace", "AB", ["R001"], [
     DS("tool", "bit brace in hand (1913)", "-", "S107", "magneto.A.tool.rundown (NARA 1633486, x 2700-3100)", "medium"),
-    DE("sweep", 10.0, "in", "MTM element 'crank, 10 in' used in magneto_estimates.md sec.3.1; common period brace sweep"),
+    DE("sweep", 8.0, "in", "D046 item 1 (conflict B2): 8 in for both the clip and the prop, inside the period "
+       "catalogue range 6-14 in and nearer the R001 reading (crank offset 2.2-2.6 in as seen, S107 addition "
+       "2026-12-12) than 10 in. The MTM 'crank, 10 in' time element of magneto_estimates.md sec.3.1 is not changed"),
+    DE("overall length", 0.36, "m", "D046 item 1 (conflict B1): head top to bit tip about 0.36 m (range 0.30-0.42), "
+       "measured on R001 against the same man's fist and profile (S107 addition 2026-12-12: 13-15 in); one "
+       "photograph, low confidence. Split (estimate): bit and chuck 4.0 in below the chuck top (the asset "
+       "origin), crank frame 9.0 in, head pad 1.2 in: 14.2 in = 0.361 m"),
 ],
        "Bit brace with two bits as children: '/bit_socket' (hex socket for the magnet bolts) and "
        "'/bit_screwdriver' (for the brass clamp screws); show one. Sockets: grip_head (left hand on "
-       "the head), grip_crank (right hand), tip.")
+       "the head), grip_crank (right hand), tip. Machinery pass 8 (D046): 0.36 m overall, 8 in sweep "
+       "(was 0.56 m, 10 in); grip convention unchanged: origin at the chuck top on the brace axis, "
+       "tip = bit tip on the axis, grip_head = top centre of the head pad on the axis, grip_crank = "
+       "middle of the sweep handle, half the sweep off the axis towards local +X.")
 def _brace(lod):
     mb = MeshBuilder()
-    s = 5.0  # half sweep
-    pts = [(0, 0, 0.0), (0, 0, 2.5), (s, 0, 4.5), (s, 0, 9.5), (0, 0, 11.5), (0, 0, 14.0)]
+    s = 4.0  # half sweep (8 in sweep, D046)
+    zh = 9.0  # top of the crank frame, foot of the head pad
+    pts = [(0, 0, 0.0), (0, 0, 1.2), (s, 0, 2.6), (s, 0, 6.4), (0, 0, 7.8), (0, 0, zh)]
     for a, b in zip(pts, pts[1:]):
         mb.rod(a, b, 0.22, seg(lod, 8, 6, 4), "mat.steel_machined")
-    wood_handle(mb, lod, tr(s, 0, 5.0), 4.0, 0.6)
-    mb.lathe([(0.0001, 14.0), (1.2, 14.2), (1.3, 15.0), (0.9, 15.8), (0.0001, 16.0)],
+    wood_handle(mb, lod, tr(s, 0, 2.9), 3.2, 0.55)
+    mb.lathe([(0.0001, zh), (1.1, zh + 0.15), (1.2, zh + 0.7), (0.85, zh + 1.1), (0.0001, zh + 1.2)],
              seg(lod, 12, 8, 6), "mat.wood_oiled", None, False, False)
-    mb.lathe([(0.0001, -2.5), (0.35, -2.5), (0.55, -0.5), (0.5, 0.0), (0.0001, 0.0)],
+    mb.lathe([(0.0001, -1.6), (0.33, -1.6), (0.52, -0.35), (0.48, 0.0), (0.0001, 0.0)],
              seg(lod, 10, 6, 6), "mat.steel_machined", None, False, False)
     sock = MeshBuilder()
-    sock.rod((0, 0, -5.0), (0, 0, -2.5), 0.18, 6, "mat.steel_machined")
-    sock.tube(0.45, 0.33, 1.0, seg(lod, 6, 6, 6), "mat.steel_machined", tr(0, 0, -6.0))
+    sock.rod((0, 0, -3.0), (0, 0, -1.6), 0.18, 6, "mat.steel_machined")
+    sock.tube(0.45, 0.33, 1.0, seg(lod, 6, 6, 6), "mat.steel_machined", tr(0, 0, -4.0))
     sdr = MeshBuilder()
-    sdr.rod((0, 0, -5.5), (0, 0, -2.5), 0.18, 6, "mat.steel_machined")
-    sdr.box((0, 0, -5.8), (0.3, 0.05, 0.6), "mat.steel_machined")
+    sdr.rod((0, 0, -3.6), (0, 0, -1.6), 0.18, 6, "mat.steel_machined")
+    sdr.box((0, 0, -3.8), (0.3, 0.05, 0.4), "mat.steel_machined")
     return {"mesh": mb,
             "parts": {"bit_socket": (sock, (0, 0, 0), {}), "bit_screwdriver": (sdr, (0, 0, 0), {})},
-            "sockets": [("grip_head", (0, 0, 16.0)), ("grip_crank", (s, 0, 7.0)), ("tip", (0, 0, -6.0))]}
+            "sockets": [("grip_head", (0, 0, zh + 1.2)), ("grip_crank", (s, 0, 4.5)), ("tip", (0, 0, -4.0))]}
 
 
 @asset("prop.tool.geared_driver", "AB", ["R001", "R003"], [

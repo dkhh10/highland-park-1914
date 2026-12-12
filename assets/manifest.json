@@ -9646,14 +9646,14 @@
       "class": "prop",
       "bbox_m": {
         "min": [
-          -0.033,
-          -0.1549,
-          -0.033
+          -0.0305,
+          -0.1016,
+          -0.0305
         ],
         "max": [
-          0.1422,
-          0.4064,
-          0.033
+          0.1156,
+          0.2591,
+          0.0305
         ]
       },
       "triangles": [
@@ -9687,14 +9687,21 @@
         },
         {
           "name": "sweep",
-          "value": 10,
+          "value": 8,
           "unit": "in",
           "source": "estimate",
-          "reason": "MTM element 'crank, 10 in' used in magneto_estimates.md sec.3.1; common period brace sweep"
+          "reason": "D046 item 1 (conflict B2): 8 in for both the clip and the prop, inside the period catalogue range 6-14 in and nearer the R001 reading (crank offset 2.2-2.6 in as seen, S107 addition 2026-12-12) than 10 in. The MTM 'crank, 10 in' time element of magneto_estimates.md sec.3.1 is not changed"
+        },
+        {
+          "name": "overall length",
+          "value": 0.36,
+          "unit": "m",
+          "source": "estimate",
+          "reason": "D046 item 1 (conflict B1): head top to bit tip about 0.36 m (range 0.30-0.42), measured on R001 against the same man's fist and profile (S107 addition 2026-12-12: 13-15 in); one photograph, low confidence. Split (estimate): bit and chuck 4.0 in below the chuck top (the asset origin), crank frame 9.0 in, head pad 1.2 in: 14.2 in = 0.361 m"
         }
       ],
-      "dimensionsEstimated": "1 of 2",
-      "notes": "Bit brace with two bits as children: '/bit_socket' (hex socket for the magnet bolts) and '/bit_screwdriver' (for the brass clamp screws); show one. Sockets: grip_head (left hand on the head), grip_crank (right hand), tip.",
+      "dimensionsEstimated": "2 of 3",
+      "notes": "Bit brace with two bits as children: '/bit_socket' (hex socket for the magnet bolts) and '/bit_screwdriver' (for the brass clamp screws); show one. Sockets: grip_head (left hand on the head), grip_crank (right hand), tip. Machinery pass 8 (D046): 0.36 m overall, 8 in sweep (was 0.56 m, 10 in); grip convention unchanged: origin at the chuck top on the brace axis, tip = bit tip on the axis, grip_head = top centre of the head pad on the axis, grip_crank = middle of the sweep handle, half the sweep off the axis towards local +X.",
       "lodNote": "lod2 is 61 % of lod0 (324 of 532 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "childParts": {
         "bit_socket": [
@@ -9708,9 +9715,9 @@
           32
         ]
       },
-      "bytes": 35100,
+      "bytes": 35004,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 77892
+      "bytesRaw": 77556
     },
     {
       "id": "prop.tool.gauge_clamp",
