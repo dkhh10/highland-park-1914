@@ -84,7 +84,22 @@ def max_visible(arr):
     return best
 
 
+def require_makehuman():
+    """D054 item 6: without the MakeHuman data the build used to fall back silently to the procedural
+    bodies (char_rig.Body) and overwrite the shipped workers with them. Fail loudly instead; the
+    procedural bodies are built only on explicit request (CHAR_PROCEDURAL=1, char_rig.mh_available)."""
+    if os.environ.get("CHAR_PROCEDURAL"):
+        print("build_workers: CHAR_PROCEDURAL is set: building the procedural bodies on request")
+        return
+    import char_mh
+    if not char_mh.available():
+        raise SystemExit("build_workers: MakeHuman base mesh not found (looked for base.obj in %s). Set "
+                         "HP_MAKEHUMAN_DIR to the MakeHuman data folder (build_paths.makehuman_dir), or set "
+                         "CHAR_PROCEDURAL=1 to build the procedural bodies on purpose." % char_mh.SRC)
+
+
 def main():
+    require_makehuman()
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     only = argv[argv.index("--only") + 1] if "--only" in argv else None
     os.makedirs(os.path.join(OUT, "vat"), exist_ok=True)
