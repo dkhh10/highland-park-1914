@@ -29,7 +29,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const COMPRESSION =
   'EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; ' +
   'positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), ' +
-  'texcoord_2 (character atlas, no runtime binding) left out unless HP_CHAR_KEEP_UV2=1, ' +
+  'texcoord_2 (character atlas) kept on the near lod0 meshes only (crowd r13; HP_CHAR_KEEP_UV2=0 drops it), ' +
   'via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)';
 
 const QUANT = {
@@ -64,19 +64,20 @@ async function main() {
     const src = rawGlb(root, e.id);
     if (!existsSync(src)) throw new Error(`missing ${src}: run world/blender/build_workers.py first`);
     const doc = await io.read(src);
-    // crowd pass 11 (coordinator: "assets grew by 0.9 MB in pass 10; take back what you can without
-    // visible loss"): TEXCOORD_2, the shared character atlas (char_uv.py), has no binding in the
-    // runtime (world/src reads uv and uv1 only; the cloth detail is triplanar, garmentDetail.ts), so
-    // it is left out of the shipped glbs. Vertex order and count are unchanged (the VAT rows are
-    // addressed by TEXCOORD_1.x). HP_CHAR_KEEP_UV2=1 keeps it, for when a runtime binding exists.
-    if (process.env.HP_CHAR_KEEP_UV2 !== '1') {
-      for (const m of doc.getRoot().listMeshes()) {
-        for (const p of m.listPrimitives()) {
-          const a = p.getAttribute('TEXCOORD_2');
-          if (a) {
-            p.setAttribute('TEXCOORD_2', null);
-            if (a.listParents().length <= 1) a.dispose();
-          }
+    // TEXCOORD_2, the shared character atlas (char_uv.py). crowd pass 11 left it out (no runtime
+    // binding then). crowd r13: the near material binds the cloth atlas (fold and seam normals, tone;
+    // world/src/garmentDetail.ts garmentAtlasNodes) and near men draw lod0 only (crowd.ts nearMan),
+    // so it is kept on the near glbs' lod0 meshes and left out of lod1, lod2 and the far glbs.
+    // Vertex order and count are unchanged (the VAT rows are addressed by TEXCOORD_1.x).
+    // HP_CHAR_KEEP_UV2=0 drops it everywhere (as before r13).
+    const keepUV2 = process.env.HP_CHAR_KEEP_UV2 !== '0' && !e.id.endsWith('.far');
+    for (const m of doc.getRoot().listMeshes()) {
+      if (keepUV2 && m.getName().endsWith('_lod0')) continue;
+      for (const p of m.listPrimitives()) {
+        const a = p.getAttribute('TEXCOORD_2');
+        if (a) {
+          p.setAttribute('TEXCOORD_2', null);
+          if (a.listParents().length <= 1) a.dispose();
         }
       }
     }

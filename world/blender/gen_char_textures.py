@@ -75,8 +75,13 @@ RULE = {"garment": {"kOil": 0.42, "kSweat": 0.22, "kMottle": 0.16, "kCav": 0.30,
 
 # How the runtime binds the atlas (crowd pass 8; stated for the frontend, which binds it):
 BINDING = {
-    "attribute": "TEXCOORD_2 of the char.worker.* glbs, every LOD (three r187 GLTFLoader: geometry attribute "
-                 "'uv2'); textures read it with texture.channel = 2",
+    "attribute": "TEXCOORD_2 of the char.worker.* near glbs, lod0 only since crowd r13 (pack_char.ts strips it "
+                 "elsewhere; three r187 GLTFLoader: geometry attribute 'uv2'); textures read it with texture.channel = 2",
+    "runtime": "crowd r13: only the normal file is bound, by world/src/garmentDetail.ts garmentAtlasNodes on the "
+               "near men (crowd.ts NearCrowdMaterial; ?clothatlas=0 turns it off): R, G perturb the normal by the "
+               "derivative frame of uv2, B * TONE_MAX multiplies the cloth colour; bare skin, hair, eyes, braces "
+               "and the bowler/knit cap take neither (garmentKinds.ts atlasKinds). The soil file is not bound (the "
+               "per-vertex wear carries it, sampled in the r12 layout, char_uv.UV2_LEGACY)",
     "textures": "every file under files: colorSpace NoColorSpace (linear data, not sRGB), flipY false (glTF "
                 "convention: uv (0,0) is the top-left texel), wrapS = wrapT = ClampToEdge, minFilter "
                 "LinearMipmapLinear, magFilter Linear, channel 2",
@@ -87,9 +92,8 @@ BINDING = {
             "region as rule.garment / rule.head state, after the per-vertex region colour and before lighting",
     "normal": "sampled at uv2; tangent-space normal, x along +u and y along +v of the glTF uv (v grows downward "
               "in the image), z out; with flipY false this is the three.js normalMap convention with "
-              "normalScale (1, 1); the sign of y has not been checked in the runtime: if creases read raised "
-              "instead of sunk, use normalScale (1, -1). Tangents: derivative frame (no TANGENT attribute is "
-              "shipped)",
+              "normalScale (1, 1). Tangents: derivative frame (no TANGENT attribute is shipped). B: garment tone "
+              "(see channels.normal)",
     "seed": "s0..s4 per worker from the worker id: fmix32(fnv1a32(id) ^ (k * 0x9E3779B9)) / 2^32 for k = 101..105",
     "lod": "lod0 and lod1: soil, normal and head detail; lod2 (far, VAT instancing) may skip all three",
 }
@@ -178,9 +182,9 @@ def creases(rng, cu_, cv, n, length, width, along_u=True):
 
 # ------------------------------------------------------------------ chart pixel grids
 
-def chart_grid(name):
+def chart_grid(name, rects=None):
     """Pixel window of a chart and its normalised coordinates (cu wraps for cylinders)."""
-    x0, y0, w, h = cu.RECTS[name]
+    x0, y0, w, h = (rects or cu.RECTS)[name]
     c0, c1 = int(math.floor(x0 * N)), int(math.ceil((x0 + w) * N))
     r0, r1 = int(math.floor((1 - (y0 + h)) * N)), int(math.ceil((1 - y0) * N))
     cols = (np.arange(c0, c1) + 0.5) / N
@@ -350,22 +354,26 @@ def to_webp(png, webp, q, lossless_alpha=False):
     return os.path.getsize(webp)
 
 
-def build():
+def build(legacy=False):
+    """Soil field and legacy relief (unitless height) of every chart. legacy=True: the pre-r13 layout
+    (char_uv.ORDER_LEGACY / RECTS_LEGACY, seeds by that order), which the per-vertex wear of the
+    build samples (soil_small), so the wear is unchanged by crowd r13's jacket chart."""
+    order = cu.ORDER_LEGACY if legacy else cu.ORDER
+    rects = cu.RECTS_LEGACY if legacy else cu.RECTS
     soil = np.zeros((N, N, 4))
     soil[..., 2] = 0.5
     height = np.zeros((N, N))
-    px_m = N * cu.DENSITY
-    for k, name in enumerate(cu.ORDER):
+    px_m = N * (cu.DENSITY_LEGACY if legacy else cu.DENSITY)
+    for k, name in enumerate(order):
         rng = np.random.default_rng(SEED + 7919 * k)
-        (r0, r1, c0, c1), cU, cV, wraps = chart_grid(name)
+        (r0, r1, c0, c1), cU, cV, wraps = chart_grid(name, rects)
         if name == "head":
             Rr, Gg, Bb, Aa, Hh = head(cU, cV, rng, px_m * cu.HEAD_SCALE)
         else:
-            Rr, Gg, Bb, Aa, Hh = garment(name, cU, cV, rng, px_m)
+            Rr, Gg, Bb, Aa, Hh = garment("torso" if name == "jacket" else name, cU, cV, rng, px_m)
         soil[r0:r1, c0:c1] = np.stack([Rr, Gg, Bb, Aa], -1)
         height[r0:r1, c0:c1] = Hh
-    nrm = normal_from_height(height, 6.0)
-    return soil, nrm
+    return soil, height
 
 
 def sample(img, uv):
@@ -391,7 +399,7 @@ def soil_small():
     if os.path.exists(p):
         _CACHE["s"] = np.load(p)
     else:
-        soil, _ = build()
+        soil, _ = build(legacy=True)
         s = down(soil, 256)
         os.makedirs(SRC, exist_ok=True)
         np.save(p, s)
@@ -400,12 +408,18 @@ def soil_small():
 
 
 def main():
-    soil, nrm = build()
+    import gen_char_cloth as gc
+    legacy, _ = build(legacy=True)
+    soil, height = build()
     os.makedirs(SRC, exist_ok=True)
     os.makedirs(OUT, exist_ok=True)
-    np.save(os.path.join(SRC, "soil_256.npy"), down(soil, 256))
+    np.save(os.path.join(SRC, "soil_256.npy"), down(legacy, 256))
+    # crowd r13: the normal file carries the cloth detail of gen_char_cloth.py (construction lines,
+    # pose-derived folds) in R and G and the garment tone (AO tone break, mottle) in B
+    nrm, tone, cstats = gc.build(N, height, soil[..., 2])
+    ntex = np.concatenate([nrm[..., :2], (tone / gc.TONE_MAX)[..., None]], axis=-1)
     files, total = {}, 0
-    for nm, a, q in (("soil", soil, 90), ("normal", nrm, 92)):
+    for nm, a, q in (("soil", soil, 90), ("normal", ntex, 92)):
         png = os.path.join(SRC, "tex.char.atlas.%s.png" % nm)
         write_png(png, a)
         small = os.path.join(SRC, "tex.char.atlas.%s.%d.png" % (nm, SHIP))
@@ -422,8 +436,13 @@ def main():
             "uv": "TEXCOORD_2 of the char.worker.* glbs (three.js attribute 'uv2'); layout char_uv.py",
             "layout": cu.report(), "files": files, "bytes": total, "linear": True,
             "channels": {"soil": "R oil and grease, G sweat and body soil, B mottle/fade (0.5 neutral), A fold cavity; "
-                                 "head chart: R beard and stubble zone, G brows, B flush, A cavity",
-                         "normal": "tangent space in TEXCOORD_2 (x +u, y +v of the glTF uv), OpenGL-style z up"},
+                                 "head chart: R beard and stubble zone, G brows, B flush, A cavity (not bound at runtime; "
+                                 "the per-vertex wear carries it)",
+                         "normal": "R, G: tangent-space normal x, y in TEXCOORD_2 (x along +u, y along +v of the glTF uv; "
+                                   "z = sqrt(1 - x^2 - y^2)); B: garment tone = B * %.2f, an albedo multiplier with mean 1 "
+                                   "over each chart's cloth (crowd r13, gen_char_cloth.py)" % gc.TONE_MAX},
+            "clothDetail": {"generator": "world/blender/gen_char_cloth.py from world/blender/char_cloth_maps.py",
+                            "kAO": gc.K_AO, "foldDensity": gc.FOLD_DENSITY, "charts": cstats},
             "rule": RULE, "binding": BINDING, "rights": "Procedural; CC BY 4.0 (repository licence)."}
     # keep the head detail texture written by gen_char_heads.py (its own rights statement)
     old_p = os.path.join(OUT, "tex.char.atlas.json")

@@ -32,9 +32,11 @@ MAX_PUSH = 0.022         # m (a need beyond it is a pose or weight problem, not 
 GARMENTS = ("shirt_long", "shirt_rolled", "trousers", "overalls", "waistcoat", "jacket", "apron_long",
             "apron_half", "braces")
 # outer -> the garments it is worn over (check_workers.py LAYERS)
-UNDER = {"waistcoat": ("shirt_long", "shirt_rolled"), "apron_long": ("shirt_long", "shirt_rolled", "trousers"),
-         "apron_half": ("waistcoat", "jacket", "trousers"), "braces": ("shirt_rolled",), "overalls": ("shirt_rolled",),
-         "jacket": ("trousers",)}
+# crowd r13: braces are also worn over the long-sleeved shirt and under the long apron (char_style
+# shirt_apron, stripe_bib_apron, stripe_rolled), so they are held over both shirts and the apron over them
+UNDER = {"waistcoat": ("shirt_long", "shirt_rolled"), "apron_long": ("shirt_long", "shirt_rolled", "trousers", "braces"),
+         "apron_half": ("waistcoat", "jacket", "trousers"), "braces": ("shirt_rolled", "shirt_long"),
+         "overalls": ("shirt_rolled",), "jacket": ("trousers",)}
 # crowd r10 (item 1, the apron holes of wait.h27 and the magnet clip): the waist apron hangs below the
 # waistcoat's and the jacket's hem over the trouser thighs, so it is also held over the trousers (before,
 # nothing kept it out of them: the measure has no apron_half/trousers pair, build/r10/apron_pen.py counts it).
@@ -128,6 +130,16 @@ def _dense(J, W, n):
 # 6 cm off the thigh)
 SHARE_ALPHA = {"jacket": 1.0}
 SHARE_REACH = {"jacket": 0.065}
+# crowd r13 (item 3, jacket/trousers 12.8k vertex-frames at thigh and hip in the bent h27 clips): the
+# low share fades in from this far under the trouser top (m) down to the hip line (0.12 m), instead of
+# starting at the line. Estimate, checked with check_workers --measure.
+JACKET_HIP_BLEND = {"jacket": 0.05}
+_J = __import__("os").environ.get("HP_JACKET_HIP")
+if _J:
+    JACKET_HIP_BLEND = {"jacket": float(_J)} if _J != "off" else {}
+_JR = __import__("os").environ.get("HP_JACKET_REACH")    # diagnostic scans only
+if _JR:
+    SHARE_REACH = {"jacket": float(_JR)}
 # crowd pass 11: at every height (not only below the hip line), (blend at contact, reach m, fall-off
 # 0 = the full blend over the whole reach, 1 = linear to 0 at the reach). Estimates, set with the
 # penetration check (waistcoat over the shirts was the largest share left after pass 10, 31.9k).
@@ -227,10 +239,20 @@ def share_weights(arr, alpha=0.65, reach=0.035, log=print):
             continue
         t = _bvh(V, faces)
         n = 0
-        cr_hip_z = float(V[P_ == cr.PC["trousers"], 2].max()) - 0.12 if (P_ == cr.PC["trousers"]).any() else -1.0
+        cr_top = float(V[P_ == cr.PC["trousers"], 2].max()) if (P_ == cr.PC["trousers"]).any() else 1.0
+        cr_hip_z = cr_top - 0.12 if (P_ == cr.PC["trousers"]).any() else -1.0
         for i in idx:
             low = V[i, 2] < cr_hip_z
             rch = SHARE_REACH.get(g, reach) if low else reach
+            s_hip = 0.0
+            if g in JACKET_HIP_BLEND and not low and (P_ == cr.PC["trousers"]).any():
+                # crowd r13: the skirt between the hip line and JACKET_HIP_BLEND[0] under the trouser
+                # top takes the low share in part (smoothstep up to the line), so it follows the hips
+                # and thighs in the bent clips instead of meeting them at the line
+                z0, z1 = cr_top - JACKET_HIP_BLEND[g], cr_hip_z
+                u_ = min(1.0, max(0.0, (z0 - V[i, 2]) / max(z0 - z1, 1e-6)))
+                s_hip = u_ * u_ * (3 - 2 * u_)
+                rch = reach + s_hip * (SHARE_REACH.get(g, reach) - reach)
             if g in SHARE_ALL:
                 if g in SLEEVED and a_arm[i] > 0.5:
                     # a sleeve never takes the torso garment's weights (it would leave the arm)
@@ -251,7 +273,7 @@ def share_weights(arr, alpha=0.65, reach=0.035, log=print):
             wi /= wi.sum()
             # crowd pass 10: the jacket skirt over the trouser thigh takes more of the trousers'
             # weights (jacket/trousers was the third penetration share, 23.5k, thigh 17.6k)
-            a_g = SHARE_ALPHA.get(g, alpha) if low else alpha
+            a_g = SHARE_ALPHA.get(g, alpha) if low else alpha + s_hip * (SHARE_ALPHA.get(g, alpha) - alpha)
             al = a_g * (1.0 - d / rch)
             if g in SHARE_ALL:
                 a_g, _, fo = SHARE_ALL[g]
@@ -423,6 +445,8 @@ def resolve_cached(arr, sk, lod, log=print):
         h.update(np.ascontiguousarray(arr[k]).tobytes())
     h.update(repr(sorted(SHARE_ALL.items())).encode())
     h.update(repr(WAIST_SHARE).encode())
+    h.update(repr(sorted(JACKET_HIP_BLEND.items())).encode())
+    h.update(repr((sorted(SHARE_REACH.items()), sorted(SHARE_ALPHA.items()))).encode())
     h.update(repr((sorted(APRON_MAX_PUSH.items()), APRON_ALL_CLIPS)).encode())
     import build_paths
     d = os.path.join(os.path.dirname(os.path.dirname(here)), build_paths.CHAR_BUILD, "resolve")

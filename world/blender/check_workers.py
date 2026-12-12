@@ -37,6 +37,8 @@ PEN_BUDGET = 32.0
 # crowd r11: counted vertex-frames per (clip, piece, body), filled by check_penetration (the breakdown of
 # the measure by body; the measure itself is unchanged)
 PEN_CELLS = {}
+# crowd r13: layer pairs added to the measure (braces over the long shirt, the long apron over the braces)
+NEW_PAIRS = (("braces", "shirt_long"), ("apron_long", "braces"))
 
 
 def check_glb(bid, ctx):
@@ -293,6 +295,9 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                   ("apron_long", "shirt_rolled"), ("apron_long", "trousers"), ("apron_half", "waistcoat"),
                   ("apron_half", "jacket"), ("braces", "shirt_rolled"), ("overalls", "shirt_rolled"),
                   ("jacket", "trousers")]
+        # crowd r13: braces are also worn over shirt_long and under apron_long (char_style); both pairs are
+        # counted, and the total over the r12 pairs alone is printed too (NEW_PAIRS)
+        LAYERS += list(NEW_PAIRS)
         if layers is not None:
             LAYERS = list(layers)
             for o, inn in LAYERS:
@@ -368,6 +373,9 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
     print("penetration: %d piece vertex-frames more than %.0f mm inside visible skin or the garment beneath, "
           "over %d posed frames (%s)" % (total, inside * 1000, frames_checked,
                                          ", ".join("%s %d" % kv for kv in sorted(by_piece.items()))))
+    new = sum(n for p, n in by_piece.items() if tuple(p.split("/")) in NEW_PAIRS)
+    print("penetration over the r12 pairs only (without %s): %d, %.1f per frame; the new pairs %d"
+          % (", ".join("/".join(p) for p in NEW_PAIRS), total - new, (total - new) / max(1, frames_checked), new))
     for r in [r for r in out if not r["piece"].startswith("hidden")][:25]:
         print("  %-36s %-22s %6d over %3d frames, worst %d at %s" % (r["clip"], r["piece"], r["count"], r["frames"], r["worst"], r["at"]))
     for (name, part), n in sorted(parts.items(), key=lambda kv: -kv[1])[:30]:

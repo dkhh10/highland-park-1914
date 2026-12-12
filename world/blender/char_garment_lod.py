@@ -552,11 +552,11 @@ def _ray(bvh, o, d):
 
 
 def braces(G, base, L, lod):
-    """Braces over the rolled-sleeve shirt (the shirt_braces outfit): two straps from the front
-    waistband over the shoulders, crossed on the back (X-back, estimate)."""
+    """Braces over the shirt (shirt_braces, and since crowd r13 every shirt-sleeved outfit without
+    waistcoat, jacket or overalls): two straps from the front waistband over the shoulders, crossed
+    on the back (X-back, estimate). Laid on both shirts (the rays meet the outer one first)."""
     s, H, waist = L["s"], L["H"], L["waist"]
-    sh = G["shirt_rolled"]
-    bvh = _bvh_union([(sh["V"], sh["F"])])
+    bvh = _bvh_union([(G[k]["V"], G[k]["F"]) for k in ("shirt_rolled", "shirt_long") if k in G])
     shz = max(L["sh_l"][2], L["sh_r"][2])
     parts = []
     n = 22 if lod == 0 else 12
@@ -596,7 +596,8 @@ def apron_straps(gid, G, A, base, L, lod):
         path = [l, _ray(bvh, (0.075 * s, nk[1], 2.5), (0, 0, -1)),
                 _ray(bvh, (0.0, 1, nk[2] - 0.035 * s), (0, -1, 0)),
                 _ray(bvh, (-0.075 * s, nk[1], 2.5), (0, 0, -1)), r]
-        parts.append(strap(path, bvh, 0.022 * s, 0.003 * s, 0.002 * s, n, bw, R["apron"], gid, LAYER[gid], lod))
+        # crowd r13: 6.5 mm off the shirt (was 3), over the braces now worn under the long apron (5 mm)
+        parts.append(strap(path, bvh, 0.022 * s, 0.0065 * s, 0.002 * s, n, bw, R["apron"], gid, LAYER[gid], lod))
         iw = int(np.argmin(np.abs(grid[:, 0, 2] - (waist + 0.01 * s))))
     else:
         iw = 0
@@ -606,7 +607,7 @@ def apron_straps(gid, G, A, base, L, lod):
         sg = np.sign(p0[0])
         path = [p0, _ray(bvh, (sg * 1.0, 0.0, zt), (-sg, 0, 0)),
                 _ray(bvh, (sg * 0.10 * s, 1, zt), (0, -1, 0)), _ray(bvh, (sg * 0.01 * s, 1, zt), (0, -1, 0))]
-        parts.append(strap(path, bvh, 0.020 * s, 0.004 * s, 0.002 * s, n // 2 + 2, bw, R["apron"], gid,
+        parts.append(strap(path, bvh, 0.020 * s, 0.0065 * s, 0.002 * s, n // 2 + 2, bw, R["apron"], gid,
                            LAYER[gid], lod))
     if lod == 0:
         # the knot and two short hanging ends
