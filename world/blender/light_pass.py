@@ -67,10 +67,18 @@ BAKE_SCALE = float(ARGS[ARGS.index("--bake-scale") + 1]) if "--bake-scale" in AR
 # are real per-instance geometry; everything else is linked (shared mesh data, Cycles instancing).
 PART = ARGS[ARGS.index("--bake-part") + 1] if "--bake-part" in ARGS else None
 BAKE_PARTS = ("floor", "shell", "inst", "bg", "probes", "lineao")
+# bake 15 (D062 item 1): the inst part runs as separate processes so each peaks well under 8 GB:
+#   inst@<state>  the rects of the env instances of one state (one process per state tag), written
+#                 to build/light/inst_state_<state>.npz (bounding box of the non-zero texels)
+#   inst          the AB rects; the raw result is written to build/light/inst_AB_<kind>.npy
+#   instenc       no scene: adds the state crops into the AB result, encodes the atlas and completes
+#                 build/light/part_inst.json (the per-state processes must have run first)
+INST_STATE = PART.split("@", 1)[1] if PART and PART.startswith("inst@") else None
+PART_BASE = "inst" if INST_STATE else PART
 ARG_DB = ARGS[ARGS.index("--diffuse-bounces") + 1] if "--diffuse-bounces" in ARGS else None
 ARG_CLAMP = ARGS[ARGS.index("--clamp-indirect") + 1] if "--clamp-indirect" in ARGS else None
 ARG_PROBE_SPP = int(ARGS[ARGS.index("--probe-samples") + 1]) if "--probe-samples" in ARGS else None
-assert PART is None or PART in BAKE_PARTS, f"unknown bake part {PART}"
+assert PART is None or PART in BAKE_PARTS + ("instenc",) or INST_STATE, f"unknown bake part {PART}"
 FT = 0.3048
 
 LIB = json.load(open(os.path.join(ROOT, "world/materials/library.json")))
@@ -218,10 +226,14 @@ def state_coll(tagged, tag):
     return tagged[tag]
 
 
-def realize_baked(inst, coll, tagged):
+def realize_baked(inst, coll, tagged, only_state=None):
     """One joined mesh per baked asset; each instance's TEXCOORD_1 ('Lightmap') is transformed
     into its atlas rect and written to the 'LMAtlas' layer used by the bake. Instances with a
-    state tag are joined per state into their own object in state_coll (key '<asset>@<state>')."""
+    state tag are joined per state into their own object in state_coll (key '<asset>@<state>').
+    only_state (bake 15: "AB" for part inst, the state for part inst@<state>): the atlas is packed
+    for every instance as always, but only the instances of that tag become real geometry; every
+    other instance is linked to the shared lod0 mesh as an occluder (as link_instances does in the
+    other parts)."""
     W, H = BS["atlases"]["inst"]["px"]
     W, H = int(W * BAKE_SCALE), int(H * BAKE_SCALE)
     sizes = {a: [max(4, int(texels_for(a, t) * BAKE_SCALE)) for t in inst["assets"][a]] for a in BAKED_ASSETS}
@@ -234,13 +246,20 @@ def realize_baked(inst, coll, tagged):
         per_state = {}
         st_gltf[a] = []
         for i, t in enumerate(inst["assets"][a]):
+            x, y, s = rects[a][i]
+            su, sv, ou, ov = s / W, s / H, x / W, y / H
+            # glTF/three convention (v down, texture flipY = false): v' = 1 - v
+            st_gltf[a].append([round(su, 7), round(sv, 7), round(ou, 7), round(1 - sv - ov, 7)])
+            if only_state is not None and (t.get("state") or "AB") != only_state:
+                o = bpy.data.objects.new(f"{a}#{i}", src.data)
+                apply_xform(o, t)
+                (state_coll(tagged, t["state"]) if t.get("state") else coll).objects.link(o)
+                continue
             me = src.data.copy()
             lm = me.uv_layers["Lightmap"]
             n = len(me.loops)
             uv = np.empty(n * 2, np.float32)
             lm.data.foreach_get("uv", uv)
-            x, y, s = rects[a][i]
-            su, sv, ou, ov = s / W, s / H, x / W, y / H
             uv = uv.reshape(-1, 2) * (su, sv) + (ou, ov)
             la = me.uv_layers.new(name="LMAtlas")
             la.data.foreach_set("uv", uv.ravel())
@@ -252,8 +271,6 @@ def realize_baked(inst, coll, tagged):
             else:
                 coll.objects.link(o)
                 objs.append(o)
-            # glTF/three convention (v down, texture flipY = false): v' = 1 - v
-            st_gltf[a].append([round(su, 7), round(sv, 7), round(ou, 7), round(1 - sv - ov, 7)])
         for key, group in [(a, objs)] + [(f"{a}@{s}", g) for s, g in sorted(per_state.items())]:
             if not group:
                 continue
@@ -1842,52 +1859,30 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
             objs, (W, H), spp = [o for k, o in scene_objs["baked"].items() if "@" not in k], inst_px, BS["samples"]["instances"]
         res = bake_group(part, objs, W, H, spp)
         if part == "inst":
-            # light pass 7c: env instances of one state only (state_coll) are hidden while the AB
-            # rects bake (as the state-tagged dressing in every static atlas); their own rects are
-            # baked afterwards, per state, with that state's instances and dressing visible, and
-            # added in (the rects are disjoint and the bake does not clear: zero elsewhere)
-            # bake 14 (D057 item 2): the per-state bakes set the part's peak (8.39 GB footprint with
-            # 1M states and a 256 px tile: Cycles re-syncs the scene while the AB result is held). The
-            # AB result is spilled to build/light while they run, and each state result is kept only
-            # inside the bounding box of its own non-zero texels; then added back in. Same sums.
-            states = [s for s in sorted((tagged or {}).keys()) if any(k.endswith(f"@{s}") for k in scene_objs["baked"])]
-            spill = {}
-            if states:
-                import gc
-                for kind in list(res):
-                    spill[kind] = os.path.join(SRC_LIGHT, f"spill_{part}_{kind}.npy")
-                    os.makedirs(SRC_LIGHT, exist_ok=True)
-                    np.save(spill[kind], res[kind])
-                res = None
-                gc.collect()
-                log_mem(f"{part} AB result spilled to disk")
-            crops = []
-            for s in states:
-                tobj = [o for k, o in scene_objs["baked"].items() if k.endswith(f"@{s}")]
-                tagged[s].hide_render = False
-                if s in (dress or {}):
-                    dress[s].hide_render = False
-                r2 = bake_group(f"{part}@{s}", tobj, W, H, spp)
-                nz = np.zeros((H, W), bool)
-                for kind in r2:
-                    nz |= np.any(r2[kind] != 0, axis=-1)
-                if nz.any():
-                    ys, xs = np.nonzero(nz)
-                    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-                    crops.append((y0, y1, x0, x1, {kind: r2[kind][y0:y1, x0:x1].copy() for kind in r2}))
-                    log(f"state {s}: non-zero texels in rows {y0}-{y1}, columns {x0}-{x1}")
-                del r2, nz
-                tagged[s].hide_render = True
-                if s in (dress or {}):
-                    dress[s].hide_render = True
-            if spill:
-                res = {kind: np.load(f) for kind, f in spill.items()}
-                for f in spill.values():
-                    os.remove(f)
-                for y0, y1, x0, x1, c in crops:
-                    for kind in res:
-                        res[kind][y0:y1, x0:x1] += c[kind]
-                del crops
+            # bake 15 (D062 item 1): the per-state rects are baked by their own processes
+            # (inst@<state>, before this one); this process writes the raw AB result and stops;
+            # instenc adds the state crops in and encodes (bake 14 peaked at 7.93 GB doing all of it
+            # in one process: per-state bakes while the AB result was held, then the encoding)
+            states = sorted({t["state"] for a_ in BAKED_ASSETS for t in INST_LIST[a_] if t.get("state")})
+            os.makedirs(SRC_LIGHT, exist_ok=True)
+            for kind in res:
+                np.save(os.path.join(SRC_LIGHT, f"inst_AB_{kind}.npy"), res[kind])
+            del res
+            log_mem(f"{part} AB result written")
+            a = {"file": f"assets/light/shop_se.{part}.lm.webp", "px": [W, H], "encodedBy": "instenc"}
+            a["uv"] = "per instance: uvAtlas = TEXCOORD_1 * lightmapST.xy + lightmapST.zw (glTF UV convention, flipY = false)"
+            frag["atlases"][part] = a
+            frag["instances"] = {k: {"atlas": "inst", "count": len(v), "lightmapST": v} for k, v in st_gltf.items()}
+            frag["instanceOrder"] = "index i = i-th entry of expandEnvInstances(plant).assets[assetId] (world/src/instances.ts); counts are checked at load"
+            sts = {a_: [t.get("state", "AB") for t in INST_LIST[a_]] for a_ in st_gltf if any(t.get("state") for t in INST_LIST[a_])}
+            if sts:
+                frag["instanceStates"] = {"perAsset": sts, "bakedWith": "instances tagged A or B (Instance.state) are hidden in the static bake of every atlas and the probes, as the state-tagged dressing; each tagged instance's own rect was baked with its state's tagged instances and dressing visible (bake 15: in its own process, part inst@<state>); the per-state line AO includes them"}
+            frag["instStates"] = states
+            frag["timings_s"][part] = round(time.time() - t, 1)
+            log_mem(f"part {part} end")
+            json.dump(frag, open(os.path.join(SRC_LIGHT, f"part_{part}.json"), "w"), separators=(",", ":"))
+            log(f"bake part {part} done in {frag['timings_s'][part]} s (AB rects; encoding by instenc)")
+            return frag
         log_mem(f"{part} bakes done")
         rng_, stats = encode_lightmap(part, res)
         del res
@@ -1900,14 +1895,33 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         if part == "shell":
             a["asset"] = "env.bldg.shop_se.shell"
             a["uv"] = "TEXCOORD_1 of the shell, flipY = false; non-floor faces only"
-        if part == "inst":
-            a["uv"] = "per instance: uvAtlas = TEXCOORD_1 * lightmapST.xy + lightmapST.zw (glTF UV convention, flipY = false)"
-            frag["instances"] = {k: {"atlas": "inst", "count": len(v), "lightmapST": v} for k, v in st_gltf.items()}
-            frag["instanceOrder"] = "index i = i-th entry of expandEnvInstances(plant).assets[assetId] (world/src/instances.ts); counts are checked at load"
-            states = {a: [t.get("state", "AB") for t in INST_LIST[a]] for a in st_gltf if any(t.get("state") for t in INST_LIST[a])}
-            if states:
-                frag["instanceStates"] = {"perAsset": states, "bakedWith": "instances tagged A or B (Instance.state) are hidden in the static bake of every atlas and the probes, as the state-tagged dressing; each tagged instance's own rect was baked with its state's tagged instances and dressing visible; the per-state line AO includes them"}
         frag["atlases"][part] = a
+    elif INST_STATE and part == f"inst@{INST_STATE}":
+        # bake 15 (D062 item 1): one state's env-instance rects, in a process of their own, with that
+        # state's tagged instances and dressing visible (light pass 7c); every other instance is a
+        # linked occluder (realize_baked only_state). Only the bounding box of the non-zero texels
+        # is kept (the rects are disjoint and the bake does not clear: zero elsewhere).
+        s = INST_STATE
+        W, H = inst_px
+        tobj = [o for k, o in scene_objs["baked"].items() if k.endswith(f"@{s}")]
+        assert tobj, f"no env instances tagged {s}"
+        tagged[s].hide_render = False
+        if s in (dress or {}):
+            dress[s].hide_render = False
+        r2 = bake_group(part, tobj, W, H, BS["samples"]["instances"])
+        nz = np.zeros((H, W), bool)
+        for kind in r2:
+            nz |= np.any(r2[kind] != 0, axis=-1)
+        assert nz.any(), f"state {s}: the bake wrote no texel"
+        ys, xs = np.nonzero(nz)
+        y0, y1, x0, x1 = int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1
+        log(f"state {s}: non-zero texels in rows {y0}-{y1}, columns {x0}-{x1}")
+        os.makedirs(SRC_LIGHT, exist_ok=True)
+        np.savez(os.path.join(SRC_LIGHT, f"inst_state_{s}.npz"), box=np.array([y0, y1, x0, x1, W, H]),
+                 timing_s=np.array([time.time() - t]), **{kind: r2[kind][y0:y1, x0:x1] for kind in r2})
+        log_mem(f"part {part} end")
+        log(f"bake part {part} done in {time.time() - t:.1f} s (crop written; added in by instenc)")
+        return None
     elif part == "bg":
         # background atlas (D014 layer): its state-tagged placements are visible while their own
         # rects bake (the floor and instance atlases saw the AB placements only)
@@ -1948,6 +1962,44 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
     json.dump(frag, open(os.path.join(SRC_LIGHT, f"part_{part}.json"), "w"), separators=(",", ":"))
     log(f"bake part {part} done in {frag['timings_s'][part]} s")
     return frag
+
+
+def inst_encode():
+    """bake 15 (D062 item 1), part instenc: no scene. Reads the raw AB result of part inst and the
+    crop of every inst@<state> process, adds the crops in (same sums as bake 14's in-process
+    passes), encodes the atlas and completes build/light/part_inst.json; then deletes the inputs."""
+    t = time.time()
+    fp = os.path.join(SRC_LIGHT, "part_inst.json")
+    frag = json.load(open(fp))
+    assert frag["atlases"]["inst"].get("encodedBy") == "instenc", "part_inst.json is not from an unencoded inst run"
+    W, H = frag["atlases"]["inst"]["px"]
+    res = {kind: np.load(os.path.join(SRC_LIGHT, f"inst_AB_{kind}.npy")) for kind in ("DIFFUSE", "AO")}
+    log_mem("instenc AB result loaded")
+    states = frag.pop("instStates", [])
+    for s in states:
+        f = os.path.join(SRC_LIGHT, f"inst_state_{s}.npz")
+        assert os.path.exists(f), f"missing {f}: run bake part inst@{s} first"
+        z = np.load(f)
+        y0, y1, x0, x1, w, h = [int(v) for v in z["box"]]
+        assert (w, h) == (W, H), f"{f}: atlas {w}x{h}, expected {W}x{H}"
+        for kind in res:
+            res[kind][y0:y1, x0:x1] += z[kind]
+        frag["timings_s"][f"inst@{s}"] = round(float(z["timing_s"][0]), 1)
+        log(f"state {s}: crop rows {y0}-{y1}, columns {x0}-{x1} added")
+    log_mem("instenc crops added")
+    rng_, stats = encode_lightmap("inst", res)
+    del res
+    log_mem("instenc encoded")
+    a = frag["atlases"]["inst"]
+    a.pop("encodedBy")
+    a.update({"range": round(rng_, 6), "stats": stats})
+    frag["timings_s"]["instenc"] = round(time.time() - t, 1)
+    json.dump(frag, open(fp, "w"), separators=(",", ":"))
+    for kind in ("DIFFUSE", "AO"):
+        os.remove(os.path.join(SRC_LIGHT, f"inst_AB_{kind}.npy"))
+    for s in states:
+        os.remove(os.path.join(SRC_LIGHT, f"inst_state_{s}.npz"))
+    log(f"bake part instenc done in {frag['timings_s']['instenc']} s")
 
 
 # ---- 7. renders, 1914-photo post, side-by-sides -------------------------------------------------
@@ -2272,6 +2324,8 @@ def post_only():
 def main():
     if "--post-only" in ARGS:
         return post_only()
+    if PART == "instenc":
+        return inst_encode()
     G = run_build_env()
     log("build_env done")
     inst = json.load(open(os.path.join(ROOT, G["BP"].ENV_INSTANCES)))
@@ -2284,8 +2338,8 @@ def main():
     bpy.context.scene.collection.children.link(coll)
     # pass 4 (memory): only the part being baked is real per-instance geometry with its own atlas
     # UV; every other instance is linked to the shared lod0 mesh (Cycles instancing)
-    if PART == "inst" or DO_PREVIEW:
-        baked, st_gltf, inst_px = realize_baked(inst, coll, tagged)
+    if PART_BASE == "inst" or DO_PREVIEW:
+        baked, st_gltf, inst_px = realize_baked(inst, coll, tagged, only_state=(INST_STATE or "AB") if PART_BASE == "inst" else None)
     else:
         baked, st_gltf, inst_px = {}, {}, None
         link_instances(inst, coll, BAKED_ASSETS, tagged=tagged)
@@ -2330,7 +2384,7 @@ def main():
         sc_.cycles.texture_limit_render = BS.get("bakeTextureLimit", "512")
         for tag, c in dress.items():
             c.hide_render = tag != "AB"     # state-tagged dressing is not static
-        if PART in BS.get("hazeInBake", []) and "--no-haze" not in ARGS:
+        if PART_BASE in BS.get("hazeInBake", []) and "--no-haze" not in ARGS:
             # pass 4: the shop's haze is in the bake of these parts, so the light it scatters
             # (the milky air the photographs show) reaches the probes' shadow sides as fill
             add_haze(coll)

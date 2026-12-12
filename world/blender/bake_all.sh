@@ -14,7 +14,12 @@ set -e
 # path states on this 24 GB Mac, a process footprint of 8.6-10.3 GB per part even with the split.
 # Capped at 2M states the shell part's footprint is 2.7 GB at the same speed (measured 2026-12-10).
 export CYCLES_CONCURRENT_STATES_MAX=2097152
-PARTS="${*:-floor shell inst bg probes lineao}"
+# bake 15 (D062 item 1): the inst part is three kinds of process: inst@A and inst@B (the rects of the
+# env instances of one state each), inst (the AB rects, raw result to build/light) and instenc (no
+# scene, no Cycles: adds the state crops in and encodes the atlas). Bake 14 did all of it in one
+# process and peaked at 7.93 GB. The state tags are those of plant.json (Instance.state); instenc
+# refuses to encode if a state that has tagged instances was not baked.
+PARTS="${*:-floor shell inst@A inst@B inst instenc bg probes lineao}"
 mkdir -p build/light
 npx tsx world/tools/expand_instances.ts
 # pass 5: the bake reads the slot textures from build/tex (gen_textures.py); a fresh tree has none,
@@ -31,7 +36,7 @@ for p in $PARTS; do
   # now spills the AB result to disk during those). Now 512k states and the 256 px tile;
   # the other parts keep 2M states and the 512 px tile of shop_se.json.
   STATES=2097152; TILE=""
-  if [ "$p" = "inst" ]; then STATES=524288; TILE=256; fi
+  case "$p" in inst|inst@*) STATES=524288; TILE=256;; esac
   CYCLES_CONCURRENT_STATES_MAX=$STATES HP_BAKE_TILE_PX=$TILE \
   /usr/bin/time -l blender -b --factory-startup --python-exit-code 1 -P world/blender/light_pass.py -- --bake-part "$p" \
     > "build/light/log_$p.txt" 2> "build/light/time_$p.txt" || { tail -30 "build/light/log_$p.txt"; tail -30 "build/light/time_$p.txt"; exit 1; }

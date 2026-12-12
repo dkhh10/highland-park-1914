@@ -144,6 +144,17 @@ def merge():
                     m["peakMemory_GB"][part] = round(int(line.split()[0]) / 1e9, 2)
                 if "peak memory footprint" in line:
                     m["peakMemory_GB"][part + ".footprint"] = round(int(line.split()[0]) / 1e9, 2)
+    # bake 15: the inst part runs as several processes (inst@<state>, inst, instenc; bake_all.sh);
+    # their peaks are recorded under their own names
+    for f in sorted(os.listdir(BUILD)):
+        part = f[5:-4] if f.startswith("time_") and f.endswith(".txt") else None
+        if not part or part in PARTS or not part.startswith("inst"):
+            continue
+        for line in open(os.path.join(BUILD, f)):
+            if "maximum resident set size" in line:
+                m["peakMemory_GB"][part] = round(int(line.split()[0]) / 1e9, 2)
+            if "peak memory footprint" in line:
+                m["peakMemory_GB"][part + ".footprint"] = round(int(line.split()[0]) / 1e9, 2)
     if "--keep-old" in sys.argv:
         for k in ("floorMask", "probes", "keyLight", "lineAO", "background", "instanceOrder", "instanceStates"):
             if k not in m and k in old:
