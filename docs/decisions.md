@@ -1990,3 +1990,47 @@ assets failing. Not re-run: `check:ui`, `check:perf`, tour hash.
    7) and a lighting diagnosis (no fitting, no file changes outside
    `docs/research/`) run now beside crowd r11. Bake 15 follows machinery 11,
    then the quiet re-run of the round 10 scorer, then snapshot 40.
+
+## D065: lighting diagnosis accepted; the plate mismatch is scene content, not light values (2026-12-12)
+
+**Evidence.** `docs/research/light_diag_r10.md` (branch `light-diag1`, a17a260;
+analysis only, no project value changed). Agent measurements, not repeated by me.
+
+**Findings I accept as the working explanation.**
+1. In all eight cameras the near field prints at 0.85 to 0.95 of the plate. The
+   misses come from the top third relative to the near field: R001 1.5 stops
+   too dark, R112 and R002 0.8 stop too bright, the rest within 0.4 stop.
+2. Glazing transmission, lamps, plate colour response, roof type, far piers and
+   whitewash are ruled out as causes of opposite-sign misses. Haze is large on
+   long sightlines but cannot fix both signs. Flash and haze stay frozen (D052).
+3. R001 and R108 are the same room, 3 m apart, same direction, yet their plates
+   differ 4.2 times in the same elevation band. No single model state can fit
+   both. Either the two plates are of different dates (the dark canvas hanging
+   behind the men, built because of R108, may not belong in R001's state), or
+   one camera reading is wrong.
+4. R112's view direction is a low-confidence choice and is the likely error
+   there (the plate top is dark near clutter; the render looks down an open
+   bay).
+
+**Rulings.**
+1. No lighting or material value is changed to move these ratios. The work
+   goes to scene content and camera reading.
+2. Defect: `world/src/photo1914.ts` measures the exposure key before GTAO and
+   prints after it, so every near field prints 5 to 15 % low. To be fixed as a
+   correction of the measurement, knowing it is predicted to help R001, R003,
+   R108, R111 and worsen R002, R110, R112. Done with bake 15; the references
+   and `check:photo` follow; `fixed_points.json` is not edited.
+3. Historian task now: (a) are R001 and R108 the same date and state, and
+   which hangings stood behind the magneto line in each; (b) re-derive R112's
+   and R002's view direction from plate features only, blind to tone; (c)
+   record for each of the eight plates the exposure regime the image itself
+   shows (flash, time exposure, halftone, retouching), with evidence; (d) the
+   conflict between `magneto_location.md` ("opaque plane" over R001) and
+   `plant.json` (east-facing glazing above it).
+4. The fitted flash charges (R001 28 with weak flash evidence, R002 0 with a
+   clear flash) contradict the plates. They stay frozen until item 3c is on
+   record; then D052 is reopened for those two with evidence, not with ratios.
+5. The exposure key is one fit per plate on the near field. It is disclosed,
+   and it is the mechanism that turns a top-third error into a frame error.
+   Added to the scorer proposals for Dennis: check 4's tone statistic should
+   say which part of the frame the exposure was keyed on.
