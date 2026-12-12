@@ -60,6 +60,16 @@
    "confidence": "low"
   },
   {
+   "id": "mach.bg.duct_ns",
+   "file": "assets/mach/mach.bg.duct_ns.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R112"
+   ],
+   "confidence": "low"
+  },
+  {
    "id": "mach.bg.lathe",
    "file": "assets/mach/mach.bg.lathe.glb",
    "simulated": false,
@@ -83,6 +93,28 @@
    "confidence": "low"
   },
   {
+   "id": "mach.shafting.pulley.d24",
+   "file": "assets/mach/mach.shafting.pulley.d24.glb",
+   "simulated": false,
+   "own": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "note": "existing asset of another layer, reused; placed here only"
+  },
+  {
+   "id": "mach.shafting.pulley.d36",
+   "file": "assets/mach/mach.shafting.pulley.d36.glb",
+   "simulated": false,
+   "own": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "note": "existing asset of another layer, reused; placed here only"
+  },
+  {
    "id": "part.flywheel.lockwired16",
    "file": "assets/part/part.flywheel.lockwired16.glb",
    "simulated": false,
@@ -102,6 +134,17 @@
    "own": false,
    "photo": [
     "R109"
+   ],
+   "confidence": "low",
+   "note": "existing asset of another layer, reused; placed here only"
+  },
+  {
+   "id": "prop.bench.work",
+   "file": "assets/prop/prop.bench.work.glb",
+   "simulated": false,
+   "own": false,
+   "photo": [
+    "R001"
    ],
    "confidence": "low",
    "note": "existing asset of another layer, reused; placed here only"
@@ -291,7 +334,8 @@
    "own": true,
    "photo": [
     "R112",
-    "R111"
+    "R111",
+    "R110"
    ],
    "confidence": "low"
   },
@@ -661,6 +705,36 @@
    "state": "B",
    "what": "the work-slide on the South Bench of S001 p.105 (R110's subject; bench, men and loads: piston_bench, bench_load*)",
    "why": "S001 p.108 (new style: \"Bench provided with slide, 3 men on each side of bench and inspector at one end\"); R110 (S001 p.105, State B): a long pale bar runs along the bench right of its centre line from the near half towards the far end. Same asset and place on the bench as the north bench (section 12). Inspector and shelves left out (camera clearance of R110). Estimate, low."
+  },
+  {
+   "id": "r003_bench",
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "state": "B",
+   "what": "R003: men at narrow work benches between the State B magneto line and its hung sheets (the dark crowd behind the line)",
+   "why": "R003 (S001 p.21 upper, April 1914): behind the line, from the fixtures (plate y 0.50-0.60) up to the hung sheets (y 0.10-0.27), a dark mass of men and benches with no open floor (machinery pass 13 plate reading, section 13 of the generator). Bench: the line's 8 x 2.5 ft work bench, as the only one that fits the 4.5-ft strip between the line envelope and the sheets; places estimated; men and pieces illustrative."
+  },
+  {
+   "id": "r001_pulleys",
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "what": "R001: a large pulley and a denser row of pulleys on the girder-row line shaft Y 161.5",
+   "why": "R001 (NARA 1633486, upper centre; hist_r11 item 9): a large spoked pulley at top centre and dense receding rows of pulleys (machinery pass 13, make_background.ts section 16). Positions from the plate through the R001 camera and a 1.2-ft clearance rule; sizes are the shop's pulley sizes; estimate."
+  },
+  {
+   "id": "r112_duct",
+   "photo": [
+    "R112"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "what": "R112: a north-south duct at 9.4 ft over the line bay, top right of the plate",
+   "why": "R112 (S001 p.107 lower; hist_r11 section 2): a light girder or duct underside across the top right; read as a N-S member at about 9.4 ft (brief, machinery pass 13). Same section as the pass-8 duct; place from the plate through the R112 camera; estimate."
   }
  ],
  "placements": [
@@ -1131,28 +1205,6 @@
    "id": "bg.piston_bench.10",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 558.428,
-    "Y": 133.333,
-    "Z": 2.917
-   },
-   "rotZ": 0,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112",
-    "R003",
-    "R004"
-   ],
-   "confidence": "low",
-   "group": "piston_bench",
-   "note": "work of bg.man.piston_bench.09 (fasten.wrench.h35)"
-  },
-  {
-   "id": "bg.piston_bench.11",
-   "asset": "prop.bg.wip.rod_parts",
-   "at": {
     "X": 546.361,
     "Y": 129.815,
     "Z": 2.917
@@ -1172,7 +1224,7 @@
    "note": "work of bg.man.piston_bench.10 (place.small_part.h35)"
   },
   {
-   "id": "bg.piston_bench.12",
+   "id": "bg.piston_bench.11",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 551.361,
@@ -1194,7 +1246,7 @@
    "note": "work of bg.man.piston_bench.11 (place.small_part.h35)"
   },
   {
-   "id": "bg.piston_bench.13",
+   "id": "bg.piston_bench.12",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 556.495,
@@ -1216,7 +1268,7 @@
    "note": "work of bg.man.piston_bench.12 (fasten.wrench.h35)"
   },
   {
-   "id": "bg.piston_bench.14",
+   "id": "bg.piston_bench.13",
    "asset": "prop.bg.bench_flat",
    "at": {
     "X": 572.308,
@@ -1237,7 +1289,7 @@
    "group": "piston_bench"
   },
   {
-   "id": "bg.piston_bench.15",
+   "id": "bg.piston_bench.14",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 568.409,
@@ -1259,7 +1311,7 @@
    "note": "work of bg.man.piston_bench.13 (place.small_part.h35)"
   },
   {
-   "id": "bg.piston_bench.16",
+   "id": "bg.piston_bench.15",
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 573.143,
@@ -1281,7 +1333,7 @@
    "note": "work of bg.man.piston_bench.14 (fasten.brace.screw.h35)"
   },
   {
-   "id": "bg.piston_bench.17",
+   "id": "bg.piston_bench.16",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 578.409,
@@ -1303,7 +1355,7 @@
    "note": "work of bg.man.piston_bench.15 (place.small_part.h35)"
   },
   {
-   "id": "bg.piston_bench.18",
+   "id": "bg.piston_bench.17",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 566.279,
@@ -1325,7 +1377,7 @@
    "note": "work of bg.man.piston_bench.16 (work.generic.h35)"
   },
   {
-   "id": "bg.piston_bench.19",
+   "id": "bg.piston_bench.18",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 571.279,
@@ -1347,7 +1399,7 @@
    "note": "work of bg.man.piston_bench.17 (work.generic.h35)"
   },
   {
-   "id": "bg.piston_bench.20",
+   "id": "bg.piston_bench.19",
    "asset": "prop.bg.bench_flat",
    "at": {
     "X": 592.154,
@@ -1368,7 +1420,7 @@
    "group": "piston_bench"
   },
   {
-   "id": "bg.piston_bench.21",
+   "id": "bg.piston_bench.20",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 588.183,
@@ -1390,7 +1442,7 @@
    "note": "work of bg.man.piston_bench.18 (work.generic.h35)"
   },
   {
-   "id": "bg.piston_bench.22",
+   "id": "bg.piston_bench.21",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 593.183,
@@ -1412,7 +1464,7 @@
    "note": "work of bg.man.piston_bench.19 (work.generic.h35)"
   },
   {
-   "id": "bg.piston_bench.23",
+   "id": "bg.piston_bench.22",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 586.125,
@@ -1434,7 +1486,7 @@
    "note": "work of bg.man.piston_bench.20 (work.generic.h35)"
   },
   {
-   "id": "bg.piston_bench.24",
+   "id": "bg.piston_bench.23",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 591.053,
@@ -3095,35 +3147,37 @@
    "id": "bg.flywheel_racks.01",
    "asset": "prop.bg.rack_flywheel",
    "at": {
-    "X": 583.5,
-    "Y": 158.75,
+    "X": 580.3,
+    "Y": 157.9,
     "Z": 0
    },
-   "rotZ": 0,
+   "rotZ": 90,
    "state": "B",
    "simulated": false,
    "photo": [
     "R004"
    ],
    "confidence": "low",
-   "group": "flywheel_racks"
+   "group": "flywheel_racks",
+   "note": "R004 x 0.65-0.88 (machinery pass 13; before: 583.5, 158.75, rotZ 0)"
   },
   {
    "id": "bg.flywheel_racks.02",
    "asset": "prop.bg.rack_flywheel",
    "at": {
-    "X": 591.6,
-    "Y": 159.2,
+    "X": 583.8,
+    "Y": 165.3,
     "Z": 0
    },
-   "rotZ": 0,
+   "rotZ": 90,
    "state": "B",
    "simulated": false,
    "photo": [
     "R004"
    ],
    "confidence": "low",
-   "group": "flywheel_racks"
+   "group": "flywheel_racks",
+   "note": "R004 right edge beyond the column (machinery pass 13; before: 591.6, 159.2, rotZ 0)"
   },
   {
    "id": "bg.r006_elevator.01",
@@ -4164,7 +4218,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on bg.piston_bench.14, load 1 (seeded)"
+   "note": "on bg.piston_bench.13, load 1 (seeded)"
   },
   {
    "id": "bg.bench_load.07",
@@ -4184,7 +4238,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on bg.piston_bench.14, load 2 (seeded)"
+   "note": "on bg.piston_bench.13, load 2 (seeded)"
   },
   {
    "id": "bg.bench_load.08",
@@ -4204,7 +4258,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on bg.piston_bench.14, load 3 (seeded)"
+   "note": "on bg.piston_bench.13, load 3 (seeded)"
   },
   {
    "id": "bg.bench_load.09",
@@ -4224,7 +4278,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on bg.piston_bench.14, load 4 (seeded)"
+   "note": "on bg.piston_bench.13, load 4 (seeded)"
   },
   {
    "id": "bg.bench_load_ab.12",
@@ -4244,7 +4298,7 @@
    ],
    "confidence": "low",
    "group": "bench_load_ab",
-   "note": "on bg.piston_bench.14, load 5 (seeded)"
+   "note": "on bg.piston_bench.13, load 5 (seeded)"
   },
   {
    "id": "bg.bench_load_ab.13",
@@ -4264,7 +4318,7 @@
    ],
    "confidence": "low",
    "group": "bench_load_ab",
-   "note": "on bg.piston_bench.14, load 6 (seeded)"
+   "note": "on bg.piston_bench.13, load 6 (seeded)"
   },
   {
    "id": "bg.bench_load_ab.14",
@@ -4284,7 +4338,7 @@
    ],
    "confidence": "low",
    "group": "bench_load_ab",
-   "note": "on bg.piston_bench.14, load 7 (seeded)"
+   "note": "on bg.piston_bench.13, load 7 (seeded)"
   },
   {
    "id": "bg.bench_load.10",
@@ -4304,7 +4358,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on bg.piston_bench.14, load 8 (seeded)"
+   "note": "on bg.piston_bench.13, load 8 (seeded)"
   },
   {
    "id": "bg.bench_load.11",
@@ -4324,7 +4378,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on bg.piston_bench.14, load 9 (seeded)"
+   "note": "on bg.piston_bench.13, load 9 (seeded)"
   },
   {
    "id": "bg.bench_load_ab.15",
@@ -4344,7 +4398,7 @@
    ],
    "confidence": "low",
    "group": "bench_load_ab",
-   "note": "on bg.piston_bench.20, load 1 (seeded)"
+   "note": "on bg.piston_bench.19, load 1 (seeded)"
   },
   {
    "id": "bg.bench_load_ab.16",
@@ -4364,7 +4418,7 @@
    ],
    "confidence": "low",
    "group": "bench_load_ab",
-   "note": "on bg.piston_bench.20, load 2 (seeded)"
+   "note": "on bg.piston_bench.19, load 2 (seeded)"
   },
   {
    "id": "bg.bench_load.12",
@@ -4384,7 +4438,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on bg.piston_bench.20, load 3 (seeded)"
+   "note": "on bg.piston_bench.19, load 3 (seeded)"
   },
   {
    "id": "bg.bench_load.13",
@@ -4404,7 +4458,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on bg.piston_bench.20, load 4 (seeded)"
+   "note": "on bg.piston_bench.19, load 4 (seeded)"
   },
   {
    "id": "bg.bench_load.14",
@@ -4424,7 +4478,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on bg.piston_bench.20, load 5 (seeded)"
+   "note": "on bg.piston_bench.19, load 5 (seeded)"
   },
   {
    "id": "bg.bench_load.15",
@@ -4444,7 +4498,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on bg.piston_bench.20, load 6 (seeded)"
+   "note": "on bg.piston_bench.19, load 6 (seeded)"
   },
   {
    "id": "bg.bench_load_ab.17",
@@ -4464,7 +4518,7 @@
    ],
    "confidence": "low",
    "group": "bench_load_ab",
-   "note": "on bg.piston_bench.20, load 7 (seeded)"
+   "note": "on bg.piston_bench.19, load 7 (seeded)"
   },
   {
    "id": "bg.bench_load_ab.18",
@@ -4484,7 +4538,7 @@
    ],
    "confidence": "low",
    "group": "bench_load_ab",
-   "note": "on bg.piston_bench.20, load 8 (seeded)"
+   "note": "on bg.piston_bench.19, load 8 (seeded)"
   },
   {
    "id": "bg.bench_load_ab.19",
@@ -4504,7 +4558,7 @@
    ],
    "confidence": "low",
    "group": "bench_load_ab",
-   "note": "on bg.piston_bench.20, load 9 (seeded)"
+   "note": "on bg.piston_bench.19, load 9 (seeded)"
   },
   {
    "id": "bg.bench_load_ab.20",
@@ -4864,7 +4918,7 @@
    ],
    "confidence": "low",
    "group": "bench_load_nb",
-   "note": "on far.far_piston_bench_north.08, load 1 (seeded)"
+   "note": "on far.far_piston_bench_north.07, load 1 (seeded)"
   },
   {
    "id": "bg.bench_load_nb.07",
@@ -4884,7 +4938,7 @@
    ],
    "confidence": "low",
    "group": "bench_load_nb",
-   "note": "on far.far_piston_bench_north.08, load 2 (seeded)"
+   "note": "on far.far_piston_bench_north.07, load 2 (seeded)"
   },
   {
    "id": "bg.bench_load.22",
@@ -4904,7 +4958,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on far.far_piston_bench_north.08, load 3 (seeded)"
+   "note": "on far.far_piston_bench_north.07, load 3 (seeded)"
   },
   {
    "id": "bg.bench_load_nb.08",
@@ -4924,7 +4978,7 @@
    ],
    "confidence": "low",
    "group": "bench_load_nb",
-   "note": "on far.far_piston_bench_north.08, load 4 (seeded)"
+   "note": "on far.far_piston_bench_north.07, load 4 (seeded)"
   },
   {
    "id": "bg.bench_load.23",
@@ -4944,7 +4998,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on far.far_piston_bench_north.08, load 5 (seeded)"
+   "note": "on far.far_piston_bench_north.07, load 5 (seeded)"
   },
   {
    "id": "bg.bench_load_nb.09",
@@ -4964,7 +5018,7 @@
    ],
    "confidence": "low",
    "group": "bench_load_nb",
-   "note": "on far.far_piston_bench_north.08, load 6 (seeded)"
+   "note": "on far.far_piston_bench_north.07, load 6 (seeded)"
   },
   {
    "id": "bg.bench_load.24",
@@ -4984,7 +5038,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on far.far_piston_bench_north.08, load 7 (seeded)"
+   "note": "on far.far_piston_bench_north.07, load 7 (seeded)"
   },
   {
    "id": "bg.bench_load.25",
@@ -5004,7 +5058,7 @@
    ],
    "confidence": "low",
    "group": "bench_load",
-   "note": "on far.far_piston_bench_north.08, load 8 (seeded)"
+   "note": "on far.far_piston_bench_north.07, load 8 (seeded)"
   },
   {
    "id": "bg.bench_load_nb.10",
@@ -5024,7 +5078,7 @@
    ],
    "confidence": "low",
    "group": "bench_load_nb",
-   "note": "on far.far_piston_bench_north.08, load 9 (seeded)"
+   "note": "on far.far_piston_bench_north.07, load 9 (seeded)"
   },
   {
    "id": "bg.bench_stock.01",
@@ -5178,7 +5232,7 @@
    ],
    "confidence": "low",
    "group": "bench_stock",
-   "note": "on the low shelf of bg.piston_bench.14, pushed in from the south side"
+   "note": "on the low shelf of bg.piston_bench.13, pushed in from the south side"
   },
   {
    "id": "bg.bench_stock.08",
@@ -5200,7 +5254,7 @@
    ],
    "confidence": "low",
    "group": "bench_stock",
-   "note": "on the low shelf of bg.piston_bench.14, pushed in from the south side"
+   "note": "on the low shelf of bg.piston_bench.13, pushed in from the south side"
   },
   {
    "id": "bg.bench_stock.09",
@@ -5222,7 +5276,7 @@
    ],
    "confidence": "low",
    "group": "bench_stock",
-   "note": "on the low shelf of bg.piston_bench.20, pushed in from the north side"
+   "note": "on the low shelf of bg.piston_bench.19, pushed in from the north side"
   },
   {
    "id": "bg.bench_stock.10",
@@ -5244,7 +5298,7 @@
    ],
    "confidence": "low",
    "group": "bench_stock",
-   "note": "on the low shelf of bg.piston_bench.20, pushed in from the north side"
+   "note": "on the low shelf of bg.piston_bench.19, pushed in from the north side"
   },
   {
    "id": "bg.bench_stock.11",
@@ -5266,7 +5320,7 @@
    ],
    "confidence": "low",
    "group": "bench_stock",
-   "note": "rods on the floor against the north leg at local X -6.6 of bg.piston_bench.20"
+   "note": "rods on the floor against the north leg at local X -6.6 of bg.piston_bench.19"
   },
   {
    "id": "bg.bench_stock.12",
@@ -5288,7 +5342,7 @@
    ],
    "confidence": "low",
    "group": "bench_stock",
-   "note": "rods on the floor against the north leg at local X 6.6 of bg.piston_bench.20"
+   "note": "rods on the floor against the north leg at local X 6.6 of bg.piston_bench.19"
   },
   {
    "id": "bg.bench_stock.13",
@@ -5530,7 +5584,7 @@
    ],
    "confidence": "low",
    "group": "bench_stock_nb",
-   "note": "on the low shelf of far.far_piston_bench_north.08, pushed in from the north side"
+   "note": "on the low shelf of far.far_piston_bench_north.07, pushed in from the north side"
   },
   {
    "id": "bg.bench_stock_nb.05",
@@ -5552,7 +5606,7 @@
    ],
    "confidence": "low",
    "group": "bench_stock_nb",
-   "note": "on the low shelf of far.far_piston_bench_north.08, pushed in from the south side"
+   "note": "on the low shelf of far.far_piston_bench_north.07, pushed in from the south side"
   },
   {
    "id": "bg.bench_stock_nb.06",
@@ -5574,7 +5628,7 @@
    ],
    "confidence": "low",
    "group": "bench_stock_nb",
-   "note": "on the low shelf of far.far_piston_bench_north.08, pushed in from the north side"
+   "note": "on the low shelf of far.far_piston_bench_north.07, pushed in from the north side"
   },
   {
    "id": "bg.north_piston_bench.01",
@@ -5688,6 +5742,344 @@
    "confidence": "low",
    "group": "south_piston_bench",
    "note": "work-slide (S001 pp.105, 108); lower end at the west end, where R110's caption puts the inspector"
+  },
+  {
+   "id": "bg.r003_bench.01",
+   "asset": "prop.bench.work",
+   "at": {
+    "X": 531,
+    "Y": 159.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.r003_bench.02",
+   "asset": "part.flywheel.lockwired16",
+   "at": {
+    "X": 532.921,
+    "Y": 158.611,
+    "Z": 2.838
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "work of bg.man.r003_bench.02 (work.generic.h35); piece not identified (illustrative)"
+  },
+  {
+   "id": "bg.r003_bench.03",
+   "asset": "prop.bench.work",
+   "at": {
+    "X": 540,
+    "Y": 159.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.r003_bench.04",
+   "asset": "part.flywheel.lockwired16",
+   "at": {
+    "X": 537.921,
+    "Y": 158.611,
+    "Z": 2.838
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "work of bg.man.r003_bench.03 (work.generic.h35); piece not identified (illustrative)"
+  },
+  {
+   "id": "bg.r003_bench.05",
+   "asset": "part.flywheel.lockwired16",
+   "at": {
+    "X": 541.921,
+    "Y": 158.611,
+    "Z": 2.838
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "work of bg.man.r003_bench.04 (work.generic.h35); piece not identified (illustrative)"
+  },
+  {
+   "id": "bg.r003_bench.06",
+   "asset": "prop.bench.work",
+   "at": {
+    "X": 555,
+    "Y": 159.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.r003_bench.07",
+   "asset": "part.flywheel.lockwired16",
+   "at": {
+    "X": 552.921,
+    "Y": 158.611,
+    "Z": 2.838
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "work of bg.man.r003_bench.05 (work.generic.h35); piece not identified (illustrative)"
+  },
+  {
+   "id": "bg.r003_bench.08",
+   "asset": "part.flywheel.lockwired16",
+   "at": {
+    "X": 556.921,
+    "Y": 158.611,
+    "Z": 2.838
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "work of bg.man.r003_bench.06 (work.generic.h35); piece not identified (illustrative)"
+  },
+  {
+   "id": "bg.r003_bench.09",
+   "asset": "prop.bench.work",
+   "at": {
+    "X": 564,
+    "Y": 159.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.r003_bench.10",
+   "asset": "part.flywheel.lockwired16",
+   "at": {
+    "X": 561.921,
+    "Y": 158.611,
+    "Z": 2.838
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "work of bg.man.r003_bench.07 (work.generic.h35); piece not identified (illustrative)"
+  },
+  {
+   "id": "bg.r001_pulleys.01",
+   "asset": "mach.shafting.pulley.d36",
+   "at": {
+    "X": 555.3,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 top centre (x 41-48 %, y 0-8 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.02",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 560,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.03",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 567,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.04",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 574.5,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.05",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 579,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.06",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 584.5,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.07",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 594,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.08",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 598.5,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r112_duct.01",
+   "asset": "mach.bg.duct_ns",
+   "at": {
+    "X": 585.2,
+    "Y": 142,
+    "Z": 0
+   },
+   "rotZ": 90,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "r112_duct",
+   "note": "R112 top right (u 0.53-0.80, v 0.02-0.08)"
   }
  ],
  "men": [
@@ -6061,29 +6453,6 @@
    "id": "bg.man.piston_bench.08",
    "at": {
     "X": 553.412,
-    "Y": 134.75,
-    "Z": 0
-   },
-   "rotZ": 0,
-   "body": "b1",
-   "clip": "fasten.wrench.h35",
-   "state": "AB",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R110",
-    "R111",
-    "R112",
-    "R003",
-    "R004"
-   ],
-   "confidence": "low",
-   "group": "piston_bench"
-  },
-  {
-   "id": "bg.man.piston_bench.09",
-   "at": {
-    "X": 558.412,
     "Y": 134.75,
     "Z": 0
    },
@@ -7248,25 +7617,6 @@
    "group": "far_piston_bench_north"
   },
   {
-   "id": "bg.man.far_piston_bench_north.04",
-   "at": {
-    "X": 566.358,
-    "Y": 139.75,
-    "Z": 0
-   },
-   "rotZ": 180,
-   "body": "b3",
-   "clip": "place.small_part.h35",
-   "state": "B",
-   "simulated": false,
-   "illustrative": true,
-   "photo": [
-    "R110"
-   ],
-   "confidence": "low",
-   "group": "far_piston_bench_north"
-  },
-  {
    "id": "bg.man.far_piston_bench_north.05",
    "at": {
     "X": 571.358,
@@ -8371,6 +8721,120 @@
    ],
    "confidence": "low",
    "group": "north_piston_bench"
+  },
+  {
+   "id": "bg.man.r003_bench.02",
+   "at": {
+    "X": 533,
+    "Y": 157,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.man.r003_bench.03",
+   "at": {
+    "X": 538,
+    "Y": 157,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.man.r003_bench.04",
+   "at": {
+    "X": 542,
+    "Y": 157,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.man.r003_bench.05",
+   "at": {
+    "X": 553,
+    "Y": 157,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.man.r003_bench.06",
+   "at": {
+    "X": 557,
+    "Y": 157,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.man.r003_bench.07",
+   "at": {
+    "X": 562,
+    "Y": 157,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
   }
  ]
 }

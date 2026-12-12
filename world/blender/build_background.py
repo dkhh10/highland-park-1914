@@ -73,6 +73,8 @@ EXTRA_MATS = {
     STL_MACH: ((0.55, 0.55, 0.54), 0.3, 1.0, 1.0, False),
     BRASS: ((0.55, 0.42, 0.18), 0.4, 1.0, 1.0, False),
     BABBITT: ((0.44, 0.44, 0.43), 0.55, 0.8, 1.0, False),
+    # machinery pass 13: the draped cloth (closed boxes, single-sided; library alias of mat.mach.canvas_belt)
+    "mat.belt_canvas": ((0.55, 0.50, 0.42), 0.9, 0.0, 1.0, False),
 }
 
 
@@ -103,7 +105,9 @@ MAT_MERGE = {"prop.bg.wip.piston_rod": {BRASS: CI_MACH, STL_MACH: CI_MACH, BABBI
              "prop.bg.wip.mill_work": {STL_MACH: CI_RAW},
              # machinery pass 12: the posts go with the sheet steel (one draw call less per level)
              "prop.bg.work_slide": {PIPE: SHEET},
-             "prop.bg.sort_shelves": {PIPE: SHEET}}
+             "prop.bg.sort_shelves": {PIPE: SHEET},
+             # machinery pass 13: the chocks go with the iron (one draw call per level)
+             "prop.bg.wheel_spoked": {WOOD: IRON}}
 # smooth normals on turned parts (pass 5b): faces of one mesh shade smooth across edges under 40 deg
 # (the sides of a 16-sided piston meet at 22.5 deg) and stay hard at the crown, ring grooves and every
 # box edge (90 deg); hex bolt heads (60 deg) stay faceted
@@ -1188,41 +1192,53 @@ def tote_assemblies(lod):
 # Machinery pass 12 (D067 item 6, hist_r11 section 2): the north bench of R111/R112 gets the two pieces the
 # captions and S001 pp.105-109 name and the bench asset does not carry: the inspector's four shelves and the
 # work-slide along the bench.
-SLIDE = {"L": 8.0, "w": 0.75, "lip": 0.12, "z_lo": 0.82, "z_hi": 0.98, "t": 0.03}
+# Machinery pass 13 (R110 follow-up): the slide's section narrowed from a 9-in channel to an inclined sheet-iron
+# trough just wider than a piston (S001 p.110 OCR: "gravity work-slides, usually inclined sheet-iron troughs";
+# p.109: "The slide is used for the completed assembly only, and delivers the completed assemblies clear in front
+# of the inspector"; R110: a narrow pale bar along the bench). w = inside width 4.5 in (piston 3.75 in, S001 p.18,
+# + 3/4 in play, estimate); lips 2 in (estimate); the iron bright-worn by the sliding work (STL_MACH).
+SLIDE = {"L": 8.0, "w": (P["piston_d"] + 0.75) * IN, "lip": 2.0 * IN, "z_lo": 0.82, "z_hi": 0.98, "t": 0.03}
 SHELVES = {"W": 2.0, "D": 1.2, "z": (1.5, 2.5, 3.5, 4.5), "H": 4.75}
 
 
 def work_slide(lod):
     """prop.bg.work_slide: the work-slide of the new-style piston-and-rod bench (S001 p.105, OCR: "placing a
     short work-slide lengthwise of the assembling bench"; p.108: "Bench provided with slide, 3 men on each side
-    of bench and inspector at one end"). R112 (S001 p.107 lower): its near part reads level at about 0.7-0.9 ft
-    above the bench top, parallel to the bench (vanishing to the long axis' vanishing point; hist_r11 section 2,
-    measured on the plate by machinery pass 12). Form estimated: a sheet-steel channel 9 in wide with 1.5-in
-    lips, 8 ft long, falling 2 in towards the inspector's end (local -X) so the work slides to him, on three
-    pipe posts standing on the bench top; three assemblies lying in it. Origin: bench top under the slide's
-    middle. lod2 one slab."""
+    of bench and inspector at one end"; p.110: work-slides are "usually inclined sheet-iron troughs"; p.109: it
+    carries the completed assemblies only, to the inspector). R112 (S001 p.107 lower): its near part reads level
+    at about 0.7-0.9 ft above the bench top, parallel to the bench (hist_r11 section 2, machinery pass 12); R110
+    (S001 p.105): a narrow pale bar along the bench (machinery pass 13: the pass-12 9-in channel read as a broad
+    grey slab). Form: a sheet-iron trough 4.5 in wide inside (a piston and 3/4 in play) with 2-in sides, worn
+    bright, 8 ft long, falling 2 in towards the inspector's end (local -X), on three pipe posts standing on the
+    bench top; completed assemblies lying in it end to end, rods along the trough. Width, sides, length, fall and
+    posts are estimates. Origin: bench top under the slide's middle. lod2 one slab."""
     L, w, lip, t = SLIDE["L"] / 2, SLIDE["w"] / 2, SLIDE["lip"], SLIDE["t"]
     zl, zh = SLIDE["z_lo"], SLIDE["z_hi"]
     mb = MB()
     if lod == 2:
-        mb.beam(Vector((-L, 0, zl)), Vector((L, 0, zh)), w * 2, lip, SHEET, up=(0, 0, 1))
+        mb.beam(Vector((-L, 0, zl)), Vector((L, 0, zh)), w * 2 + 2 * t, lip, STL_MACH, up=(0, 0, 1))
         return mb
     a, b = Vector((-L, 0, zl)), Vector((L, 0, zh))
-    mb.beam(a, b, w * 2, t, SHEET, up=(0, 0, 1))                               # floor of the channel
-    for sg in (-1, 1):                                                         # the two lips
-        mb.beam(a + Vector((0, sg * w, lip / 2)), b + Vector((0, sg * w, lip / 2)), t, lip, SHEET, up=(0, 0, 1))
+    mb.beam(a, b, w * 2 + 2 * t, t, STL_MACH, up=(0, 0, 1))                    # bottom of the trough
+    for sg in (-1, 1):                                                         # the two sides
+        mb.beam(a + Vector((0, sg * (w + t / 2), lip / 2)), b + Vector((0, sg * (w + t / 2), lip / 2)), t, lip, STL_MACH, up=(0, 0, 1))
     n = 6 if lod == 0 else 4
     for x in (-L + 0.4, 0.0, L - 0.4):                                         # posts on the bench top
         z = zl + (zh - zl) * (x + L) / (2 * L)
         vcyl(mb, x, 0.0, 0.0, z - t / 2, 0.045, n, PIPE)
         if lod == 0:
             mb.box(x - 0.12, x + 0.12, -0.12, 0.12, 0.0, 0.02, PIPE)              # foot flange
+    xs = (-L + 0.5, -L + 1.6, -0.9, 0.3, 1.5, L - 1.2)                          # assemblies on their way to the inspector
     if lod == 0:
-        rng = random.Random(1201)
-        for k, x in enumerate((-L + 0.9, -0.6, L - 1.6)):                       # assemblies on their way to the inspector
+        rng = random.Random(1301)
+        for x in xs:
             z = zl + (zh - zl) * (x + L) / (2 * L) + t / 2
-            _pr_lying(mb, Vector((x, rng.uniform(-0.08, 0.08), z)), math.radians(rng.choice((0, 180)) + rng.uniform(-15, 15)),
-                      rng.uniform(-10, 10), rng)
+            _pr_lying(mb, Vector((x, 0.0, z)), math.radians(rng.choice((0, 180)) + rng.uniform(-4, 4)), rng.uniform(-6, 6), rng)
+    else:
+        R = P["piston_d"] / 2 * IN
+        for x in xs:                                                           # lod1: the pistons as six-sided drums
+            z = zl + (zh - zl) * (x + L) / (2 * L) + t / 2
+            cyl_axis(mb, (x - 0.17, 0, z + R), (x + 0.17, 0, z + R), R, 6, CI_MACH)
     return mb
 
 
@@ -1264,6 +1280,81 @@ def sort_shelves(lod):
                 x = -W + 0.1 + R + k * pitch + rng.uniform(-0.02, 0.02)
                 y = -D + 0.3 + j * (pitch + 0.08) + rng.uniform(-0.02, 0.02)
                 _pr_standing(mb, x, y, z + 0.04, rng, lean=(2.0, 12.0))
+    return mb
+
+
+# ---- machinery pass 13: R108 cloths, R002 line end ------------------------------------------------------------
+CLOTH = {"W": 1.5, "drop": (1.05, 0.8, 1.2), "inside": 0.35, "t": 0.02}
+WHEEL = {"D": 2.9, "face": 0.45, "arms": 6, "hub_r": 0.32, "hub_L": 0.6}
+STANCHION = {"r": 1.9 / 24, "H": 10.0}
+
+
+def cloth_draped(lod):
+    """prop.bg.cloth_draped: a white cloth or garment draped over an edge (R108, S001 p.19: "white cloths or
+    garments draped over its edge at mid-right and at the right edge", hist_r11 section 1 and item 7). Shape
+    estimated: about 1.5 ft wide (local X), lying 0.35 ft over the top towards local +Y and falling 0.8-1.2 ft
+    down the outside (local -Y) in three folds of unequal length. Origin: the top of the edge it hangs on.
+    Pale canvas material (mat.belt_canvas, alias of mat.mach.canvas_belt; the cloth itself is not identified). lod2 one
+    slab."""
+    W, t, ins = CLOTH["W"], CLOTH["t"], CLOTH["inside"]
+    mb = MB()
+    if lod == 2:
+        mb.box(-W / 2, W / 2, -0.06, -0.06 + t * 2, -0.95, 0.0, "mat.belt_canvas")
+        return mb
+    folds = CLOTH["drop"] if lod == 0 else (0.95,)
+    n = len(folds)
+    rng = random.Random(1308)
+    for k, drop in enumerate(folds):
+        # axis-aligned boxes (closed, outward): the part lying over the top, the fold over the edge, the hanging part
+        x0, x1 = -W / 2 + W * k / n, -W / 2 + W * (k + 1) / n
+        y = -0.05 - rng.uniform(0.0, 0.06)
+        mb.box(x0, x1, 0.0, ins * rng.uniform(0.7, 1.0), 0.0, t, "mat.belt_canvas")
+        mb.box(x0, x1, y, 0.0, 0.0, t, "mat.belt_canvas")
+        mb.box(x0, x1, y, y + t, -drop, 0.0, "mat.belt_canvas")
+    return mb
+
+
+def wheel_spoked(lod):
+    """prop.bg.wheel_spoked: a large spoked wheel standing on edge (R002, S001 p.109: "a large wheel standing on
+    edge at the right edge", hist_r11 section 2 and item 5; a rim, arms and a hub read on the plate). Identity not
+    known; drawn as a cast-iron belt pulley of the shop's kind, 2.9 ft across (its height on the plate with the
+    R002 camera file, estimate), 5.4-in face, six arms, held upright by two wooden chocks. Axis along local X;
+    origin: floor point under the wheel centre."""
+    R, f, na = WHEEL["D"] / 2, WHEEL["face"], WHEEL["arms"]
+    mb = MB()
+    c = Vector((0, 0, R))
+    ax = Vector((1, 0, 0))
+    if lod == 2:
+        tube(mb, c - ax * f / 2, c + ax * f / 2, R, R - 0.1, 10, IRON)
+        return mb
+    n = 20 if lod == 0 else 12
+    tube(mb, c - ax * f / 2, c + ax * f / 2, R, R - 0.07, n, IRON)                  # rim
+    cyl_axis(mb, c - ax * WHEEL["hub_L"] / 2, c + ax * WHEEL["hub_L"] / 2, WHEEL["hub_r"], 10 if lod == 0 else 6, IRON)
+    for k in range(na):
+        a = 2 * math.pi * (k + 0.25) / na
+        e = Vector((0, math.cos(a), math.sin(a)))
+        mb.beam(c + e * (WHEEL["hub_r"] - 0.03), c + e * (R - 0.06), 0.12, 0.07, IRON, up=(1, 0, 0))
+    for sg in (-1, 1):                                                                  # chocks
+        mb.box(-0.3, 0.3, sg * 0.55 - 0.18, sg * 0.55 + 0.18, 0.0, 0.18, WOOD)
+    return mb
+
+
+def pipe_stanchion(lod):
+    """prop.bg.pipe_stanchion: a thin round pipe standing on the floor (R002, S001 p.109: "a thin round pipe
+    (column) in the left foreground whose foot stands higher in the frame than the stand's legs", hist_r11
+    section 2). Function not known (a service pipe or a light support post); drawn as 1-1/2 in pipe (1.9 in OD)
+    from a floor flange to a clamp under the girder line at 10 ft (plant.json girders about 10 ft, estimate).
+    Origin: floor point at the pipe axis."""
+    r, H = STANCHION["r"], STANCHION["H"]
+    mb = MB()
+    n = 8 if lod == 0 else (6 if lod == 1 else 4)
+    vcyl(mb, 0.0, 0.0, 0.0 if lod == 2 else 0.04, H, r, n, PIPE)
+    if lod < 2:
+        vcyl(mb, 0.0, 0.0, 0.0, 0.04, 0.22, n, PIPE)                                  # floor flange
+        mb.box(-0.12, 0.12, -0.05, 0.05, H - 0.2, H, PIPE)                            # clamp at the top
+        if lod == 0:
+            for z in (3.4, 6.9):                                                       # couplings
+                vcyl(mb, 0.0, 0.0, z, z + 0.15, r + 0.025, n, PIPE)
     return mb
 
 
@@ -1603,6 +1694,31 @@ def duct_run(lod):
     return mb
 
 
+# Machinery pass 13 (R112): the plate's "light horizontal girder or duct underside across the top right" (hist_r11
+# section 2), which the brief reads as a north-south member at about 9.4 ft; the pass-8 duct (E-W on Y 136) left the
+# frame when pass 12 re-registered the camera. Same section as that duct (14 in, dressing_se.json dimensions.duct).
+DUCT_NS = {"L": 14.0, "z": 9.4, "hangers": (2.0, 12.0)}
+
+
+def duct_ns(lod):
+    """mach.bg.duct_ns: a 14-ft run of the 14-in sheet-metal duct (as mach.bg.duct_run) along local X at 9.4 ft,
+    closed ends (the run continues out of sight: estimate), girth seams at lod0, two flat strap hangers up to the
+    roof-frame bottom chords (CHORD_UNDER). Origin on the floor below the start of the run."""
+    mb = MB()
+    L, z = DUCT_NS["L"], DUCT_NS["z"]
+    n = {0: 16, 1: 10, 2: 6}[lod]
+    cyl_axis(mb, (0, 0, z), (L, 0, z), DU_R, n, SHEET, caps=True)
+    if lod == 0:
+        for k in range(1, int(L // 3.5) + 1):
+            x = k * 3.5
+            if x < L - 0.2:
+                tube(mb, Vector((x - 0.04, 0, z)), Vector((x + 0.04, 0, z)), DU_R + 0.02, DU_R - 0.02, n, SHEET)
+    if lod < 2:
+        for x in DUCT_NS["hangers"]:
+            mb.box(x - 0.06, x + 0.06, -0.02, 0.02, z + DU_R - 0.02, CHORD_UNDER, SHEET)
+    return mb
+
+
 ASSETS = {
     "mach.bg.lathe": lathe,
     "mach.bg.drill_press": drill_press,
@@ -1634,6 +1750,10 @@ ASSETS = {
     "mach.bg.belt_jack_2ft": belt_jack_span(LB_SPAN_SHORT),
     "prop.bg.work_slide": work_slide,
     "prop.bg.sort_shelves": sort_shelves,
+    "prop.bg.cloth_draped": cloth_draped,
+    "prop.bg.wheel_spoked": wheel_spoked,
+    "prop.bg.pipe_stanchion": pipe_stanchion,
+    "mach.bg.duct_ns": duct_ns,
 }
 # Sockets (plant feet, local frame): "belt" = where the dressing's belt drop ends (the driving
 # cone), "operator" = feet of a background man working the machine, facing local +Y.
@@ -1657,7 +1777,8 @@ SOCKETS = {
 # Plan footprint (plant feet, local frame, [x0, x1, y0, y1]) used by the layer generator for
 # clearance checks; measured from lod0 below and written to the build report.
 STATE = {"mach.bg.chain_elevator": "B", "prop.bg.rack_flywheel": "B", "prop.bg.wip.pr_pile": "B", "prop.bg.line_pipe_27": "A",
-         "prop.bg.trough_27": "A", "prop.bg.work_slide": "B", "prop.bg.sort_shelves": "B"}
+         "prop.bg.trough_27": "A", "prop.bg.work_slide": "B", "prop.bg.sort_shelves": "B", "prop.bg.cloth_draped": "A",
+         "prop.bg.wheel_spoked": "B", "prop.bg.pipe_stanchion": "B"}
 PHOTOS = {
     "mach.bg.lathe": ["R001", "R113", "R040"],
     "mach.bg.drill_press": ["R001", "R113", "R118"],
@@ -1689,6 +1810,10 @@ PHOTOS = {
     "mach.bg.belt_jack_2ft": ["R001", "R112"],
     "prop.bg.work_slide": ["R112", "R111"],
     "prop.bg.sort_shelves": ["R112"],
+    "prop.bg.cloth_draped": ["R108"],
+    "prop.bg.wheel_spoked": ["R002"],
+    "prop.bg.pipe_stanchion": ["R002"],
+    "mach.bg.duct_ns": ["R112"],
 }
 LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "mach.bg.lathe": 128,
          "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128,

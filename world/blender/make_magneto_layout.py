@@ -304,6 +304,15 @@ def layout_A(table):
                                 "placeholder path; %d bays cover %.1f ft; turned so the worker side (asset front) "
                                 "faces north (sides)"
                                 % (A_BAY_PID, bay, ft("magneto.A.line.pipe_leg_spacing"), n_bays, n_bays * bay))))
+        # machinery pass 13: separate bins in the first three bays (R001), one continuous run from the fourth
+        # bay on (R108, hist_r11 item 7): a splice closes the gap at the legs between this trough and the last
+        if k >= 4:
+            props.append(prop("magneto.A.prop.trough_joint%02d" % k, "prop.bin.trough.joint",
+                              x0 + bay * k, LINE_Y - trough_off, trough_top, ROT_WORKERS_NORTH,
+                              source="S001", locator="p.19 (leaf 40), plate R108: a long trough under the near rail, "
+                              "continuous over at least two bays (docs/research/hist_r11.md item 7)", confidence="medium",
+                              note="splice over the 3-in gap between troughs %02d and %02d at the pipe legs; separate "
+                                   "bins in the first three bays as R001" % (k, k + 1)))
         props.append(prop("magneto.A.prop.trough%02d" % (k + 1), "prop.bin.trough",
                           x0 + bay * (k + 0.5), LINE_Y - trough_off, trough_top, ROT_WORKERS_NORTH,
                           attach={"to": "magneto.A.prop.bay%02d" % (k + 1), "socket": "bin"},
@@ -313,6 +322,15 @@ def layout_A(table):
                                "centre 15.5 in (0.39 m) from the line axis on the side away from the men "
                                "(south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's "
                                "station stocks bound to the nearest trough (world/src/stocks.ts)"))
+    # machinery pass 13 (R108, hist_r11 item 7): a white cloth or garment draped over the trough's outer rim at
+    # mid-right of the plate (x 0.69-0.76, y 0.60-0.75): through the R108 camera (pass-13 pose) at X 560.5. The
+    # plate's second cloth at the right edge (x 0.93-1.0) cannot lie on this trough in that camera; not placed.
+    props.append(prop("magneto.A.prop.cloth01", "prop.bg.cloth_draped", 560.5,
+                      LINE_Y - trough_off - A_TROUGH_W_FT / 2, trough_top, 3.0, source="S001",
+                      locator="p.19 (leaf 40), plate R108: white cloths or garments draped over the trough edge "
+                      "(docs/research/hist_r11.md section 1a, item 7)", confidence="low",
+                      note="machinery pass 13: on the outer rim of the trough of bay 9; what it is and its size are "
+                           "estimates"))
     for pid, x in (("magneto.A.prop.end_w", x0), ("magneto.A.prop.end_e", x0 + n_bays * bay)):
         props.append(prop(pid, "mach.magneto.slide_a.end", x, LINE_Y, 0.0, ROT_WORKERS_NORTH,
                           **est("slide end with stop")))
@@ -412,7 +430,22 @@ def layout_B(table, early=False):
     props, buffers = [], []
     R = ROT_WORKERS_NORTH
     props.append(prop("magneto.B.prop.tail", "mach.magneto.line_b.tail", x0, LINE_Y, 0.0, R,
-                      **est("tail sprocket at the west end of the chain; not visible in the photos")))
+                      source="S001", locator="p.109 caption (leaf 132): 'at this end the old pipe construction yet "
+                      "remains in place'; plate R002 (docs/research/hist_r11.md item 5)", confidence="low",
+                      note="machinery pass 13: tail sprocket on an X-braced pipe stand carrying a vertical spindle "
+                           "fixture with a lever outboard (R002); stand and fixture sizes are estimates"))
+    # machinery pass 13 (R002, hist_r11 section 2 and item 5): static pieces the plate shows at the line end, placed
+    # through the R002 camera (world/cameras/R002.json): a large spoked wheel on edge at the right edge (x 83-100 %,
+    # y 40-75 %: u 0.86-1.0), a thin pipe column at the left (x 15-19 %: u 0.14-0.19, foot v 0.72) and a box on the
+    # floor at the bottom (x 37-50 %, y 91-99 %: u 0.41, v 0.84-0.9). The wheel stands south of the s01/s02 men's
+    # zones (their stand-off 2 ft, Y 149.5), the box under the rails east of the stand. Identities unknown; estimates.
+    for pid, asset, x, y, why in (
+            ("magneto.B.prop.r002_wheel", "prop.bg.wheel_spoked", 534.0, 147.3, "large wheel on edge, R002 right edge"),
+            ("magneto.B.prop.r002_pipe", "prop.bg.pipe_stanchion", 533.0, 153.7, "thin round pipe column, R002 left"),
+            ("magneto.B.prop.r002_box", "prop.box.tote", 530.9, 151.9, "box on the floor, R002 bottom")):
+        props.append(prop(pid, asset, x, y, 0.0, 0.0, source="S001", locator="p.109 (leaf 132), plate R002; "
+                          "docs/research/hist_r11.md item 5", confidence="low",
+                          note="machinery pass 13: %s; place from the plate through the R002 camera (estimate)" % why))
     xa = x0 + 1.5
     n_pipe = 2
     for k in range(n_pipe):

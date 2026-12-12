@@ -27,34 +27,22 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { buildGeometry, pointAlong } from '../src/lineLayout';
 import { worldToPlant } from '../src/frame';
-import { BG_ROW_JITTER_M } from '../src/bgJitter';
+import { CLEAR, axisDist, bgManSegment, type P3 } from './cameraClearanceMeasure';
 import { createSim } from '../../sim/src/index';
 import { loadScenarioFiles } from '../../sim/node/files';
 import { ParamIndex } from '../../ui/src/data/params';
 
 const REPO = resolve(import.meta.dirname, '..', '..');
-export const CLEAR = { CLEAR_FT: 2.0, BODY_R_FT: 1.5, BODY_TOP_FT: 6.25 };
 const json = (p: string) => JSON.parse(readFileSync(resolve(REPO, p), 'utf8'));
-const FT = 0.3048;
-const { CLEAR_FT, BODY_R_FT, BODY_TOP_FT } = CLEAR;
-const JITTER_FT = BG_ROW_JITTER_M / FT;
+const { CLEAR_FT, BODY_R_FT } = CLEAR;
 
 type State = 'A' | 'B';
-type P3 = [number, number, number];
 interface Cam { id: string; state: State; p: P3 }
 interface Man { id: string; state: State; a: [number, number]; b: [number, number] }
 
-/** Distance (ft) from a point to a vertical capsule axis swept along the plan segment a-b, z 0..BODY_TOP_FT. */
-function axisDist(p: P3, a: [number, number], b: [number, number]): number {
-  const ab = [b[0] - a[0], b[1] - a[1]], ap = [p[0] - a[0], p[1] - a[1]];
-  const L2 = ab[0] * ab[0] + ab[1] * ab[1];
-  const u = L2 > 1e-12 ? Math.max(0, Math.min(1, (ap[0] * ab[0] + ap[1] * ab[1]) / L2)) : 0;
-  const dxy = Math.hypot(ap[0] - u * ab[0], ap[1] - u * ab[1]);
-  const dz = p[2] > BODY_TOP_FT ? p[2] - BODY_TOP_FT : p[2] < 0 ? -p[2] : 0;
-  return Math.hypot(dxy, dz);
-}
-
 export interface Conflict { camera: string; state: State; man: string; clearanceFt: number; text: string }
+
+export { CLEAR };
 
 /** Every man-camera pair with a body closer than CLEAR_FT; times in sim seconds [start, end, step]. */
 export function cameraClearance(times: [number, number, number] = [0, 3600, 30]): { conflicts: Conflict[]; cameras: number; men: number; nearest: { c: string; m: string; d: number } } {
@@ -69,10 +57,9 @@ export function cameraClearance(times: [number, number, number] = [0, 3600, 30])
   const men: Man[] = [];
   // background men: the row jitter moves a man along his row, which faces rotZ; the row runs across his facing
   for (const m of json('world/layout/background_se.json').men as { id: string; at: { X: number; Y: number }; rotZ: number; state: string }[]) {
-    const r = (m.rotZ * Math.PI) / 180;
-    const ux = Math.cos(r), uy = Math.sin(r);    // his left/right axis (he faces -Y at rotZ 0)
+    const sg = bgManSegment(m.at.X, m.at.Y, m.rotZ);   // his left/right axis (he faces -Y at rotZ 0)
     for (const s of (m.state === 'AB' ? ['A', 'B'] : [m.state]) as State[]) {
-      men.push({ id: m.id, state: s, a: [m.at.X - ux * JITTER_FT, m.at.Y - uy * JITTER_FT], b: [m.at.X + ux * JITTER_FT, m.at.Y + uy * JITTER_FT] });
+      men.push({ id: m.id, state: s, a: sg.a, b: sg.b });
     }
   }
   // simulated men at the sampled times

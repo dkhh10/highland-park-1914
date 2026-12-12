@@ -516,8 +516,52 @@
         "Z": 0.0
       },
       "rotZ": 180.0,
-      "source": "estimate",
-      "reason": "tail sprocket at the west end of the chain; not visible in the photos"
+      "source": "S001",
+      "locator": "p.109 caption (leaf 132): 'at this end the old pipe construction yet remains in place'; plate R002 (docs/research/hist_r11.md item 5)",
+      "confidence": "low",
+      "note": "machinery pass 13: tail sprocket on an X-braced pipe stand carrying a vertical spindle fixture with a lever outboard (R002); stand and fixture sizes are estimates"
+    },
+    {
+      "id": "magneto.B.prop.r002_wheel",
+      "asset": "prop.bg.wheel_spoked",
+      "at": {
+        "X": 534.0,
+        "Y": 147.3,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.109 (leaf 132), plate R002; docs/research/hist_r11.md item 5",
+      "confidence": "low",
+      "note": "machinery pass 13: large wheel on edge, R002 right edge; place from the plate through the R002 camera (estimate)"
+    },
+    {
+      "id": "magneto.B.prop.r002_pipe",
+      "asset": "prop.bg.pipe_stanchion",
+      "at": {
+        "X": 533.0,
+        "Y": 153.7,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.109 (leaf 132), plate R002; docs/research/hist_r11.md item 5",
+      "confidence": "low",
+      "note": "machinery pass 13: thin round pipe column, R002 left; place from the plate through the R002 camera (estimate)"
+    },
+    {
+      "id": "magneto.B.prop.r002_box",
+      "asset": "prop.box.tote",
+      "at": {
+        "X": 530.9,
+        "Y": 151.9,
+        "Z": 0.0
+      },
+      "rotZ": 0.0,
+      "source": "S001",
+      "locator": "p.109 (leaf 132), plate R002; docs/research/hist_r11.md item 5",
+      "confidence": "low",
+      "note": "machinery pass 13: box on the floor, R002 bottom; place from the plate through the R002 camera (estimate)"
     },
     {
       "id": "magneto.B.prop.pipebay01",

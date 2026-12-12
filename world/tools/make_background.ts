@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { expandDressing } from './dressing';
 import { WORK_PT } from './work_points';
 import { expandEnvInstances, hash01, type Instance } from '../src/instances';
-import { bgJitter } from '../src/bgJitter';
+import { CLEAR, bgManSegment, bodyClearance } from './cameraClearanceMeasure';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -181,23 +181,27 @@ const place = (g: Group, asset: string, X: number, Y: number, rotZ: number, Z = 
 // background.ts applies it) with a body radius of BODY_R_FT (a 1.5 ft capsule). The generator refuses such a
 // man (and so his work piece); ids are numbered by attempt, so a refused man leaves a gap and no other man's
 // id (and look) changes. Measured clearances go to the report (cameraClearance).
-const CAM_CLEAR_FT = 3.0, BODY_R_FT = 0.75;
-const camPts: { id: string; X: number; Y: number }[] = [
-  ...J('world/cameras/tour.json').waypoints.map((w: any) => ({ id: w.id, X: w.position.X, Y: w.position.Y })),
+// Machinery pass 13 (coordinator, crowd r11): the measure is now the shared one of world/tools/cameraClearance.ts
+// (world/tools/cameraClearanceMeasure.ts): a vertical capsule of radius CLEAR.BODY_R_FT (1.5 ft) up to 6.25 ft over
+// the man's root, swept over the runtime's row jitter both ways, against every camera of his state (3D distance).
+// Threshold: CAM_CLEAR_FT 3.0 ft of body clearance (this pass's brief, "no background man within 3 ft of any camera"),
+// at least the check's CLEAR.CLEAR_FT (2.0), so a man the generator places always passes the check.
+const CAM_CLEAR_FT = Math.max(3.0, CLEAR.CLEAR_FT), BODY_R_FT = CLEAR.BODY_R_FT;
+const camPts: { id: string; states: string[]; p: [number, number, number] }[] = [
+  ...J('world/cameras/tour.json').waypoints.map((w: any) => ({ id: w.id, states: w.state === 'AB' ? ['A', 'B'] : [w.state], p: [w.position.X, w.position.Y, w.position.Z] as [number, number, number] })),
   ...readdirSync(join(root, 'world/cameras')).filter((f) => /^R\d+\.json$/.test(f)).sort().map((f) => {
     const c = J(`world/cameras/${f}`);
-    return { id: f.replace('.json', ''), X: c.position.X, Y: c.position.Y };
+    return { id: f.replace('.json', ''), states: c.state === 'AB' ? ['A', 'B'] : [c.state], p: [c.position.X, c.position.Y, c.position.Z] as [number, number, number] };
   }),
 ];
-const jitteredFeet = (id: string, group: string, X: number, Y: number, rotZ: number) => {
-  const j = bgJitter(id, group);
-  const rz = (rotZ * Math.PI) / 180;
-  return { X: X + (Math.cos(rz) * j.along) / FT, Y: Y + (Math.sin(rz) * j.along) / FT };
-};
-const camClear = (p: { X: number; Y: number }) => {
+/** Smallest body clearance (ft) of a background man at (X, Y, rotZ) in state(s) `state` from any camera of those states. */
+const camClear = (X: number, Y: number, rotZ: number, state: string) => {
+  const sg = bgManSegment(X, Y, rotZ);
+  const sts = state === 'AB' ? ['A', 'B'] : [state];
   let best = { cam: '', ft: Infinity };
   for (const c of camPts) {
-    const d = Math.hypot(p.X - c.X, p.Y - c.Y) - BODY_R_FT;
+    if (!c.states.some((s) => sts.includes(s))) continue;
+    const d = bodyClearance(c.p, sg.a, sg.b);
     if (d < best.ft) best = { cam: c.id, ft: d };
   }
   return best;
@@ -209,7 +213,7 @@ const person = (g: Group, X: number, Y: number, rotZ: number, clip: string): boo
   const n = (manTries.get(g.id) ?? 0) + 1;
   manTries.set(g.id, n);
   const id = `bg.man.${g.id}.${String(n).padStart(2, '0')}`;
-  const cc = camClear(jitteredFeet(id, g.id, X, Y, rotZ));
+  const cc = camClear(X, Y, rotZ, g.state);
   if (cc.ft < CAM_CLEAR_FT) {
     refusedMen.push(`${id} at (${r3(X)}, ${r3(Y)}): body ${r3(cc.ft)} ft from camera ${cc.cam} (< ${CAM_CLEAR_FT})`);
     return false;
@@ -353,8 +357,15 @@ if (missingL2.length) throw new Error(`dressing_se.json lacks the second line's 
 // 4. R004: static flywheel stock racks beyond the simulated finished racks (State B) --------
 const gFly: Group = { id: 'flywheel_racks', photo: ['R004'], confidence: 'low', state: 'B', what: 'tall racks stacked with flywheels at the east end, north of the line', why: 'R004 right: racks stacked high with flywheels behind the drive end and one more beyond the right-hand column. The simulated finished racks (magneto_B.json, prop.rack.magneto_finished at Y 156) stay as they are; these static racks stand behind them and show no simulated quantity.' };
 groups.push(gFly);
-place(gFly, 'prop.bg.rack_flywheel', 583.5, 158.75, 0);   // pass four: 0.45 ft south, clear of dress.hang03 (the committed layout predated it)
-place(gFly, 'prop.bg.rack_flywheel', 591.6, 159.2, 0);
+// Machinery pass 13 (R004 plate, hist_r11 / brief task 5): the plate's stacks of white flywheels stand on a rack seen
+// broadside at x 0.65-0.88, top y 0.38, left of the heavy column at x 0.86-0.92 (model column (582.23, 161.5), u 0.899),
+// and more stacks beyond that column at the right edge (x 0.96-1.0). Before, the racks stood end-on at X 583.5 and
+// 591.6 (u 0.75-1.0, 17-25 ft) and read too near and too large. Now rack 1 broadside (rotZ 90) at X 580.3, Y 154.4-161.4
+// (u 0.64-0.87, top v 0.355, 28 ft) and rack 2 broadside beyond the column at X 583.8, Y 161.8-168.8 (u 0.94-1.0).
+// Load unchanged (the asset is in the background bake). check: false: the coarse line envelope covers X 580 to Y 157.2;
+// the nearest line man (s14, north) stands at Y about 153.5 with his body to Y 154.25.
+place(gFly, 'prop.bg.rack_flywheel', 580.3, 157.9, 90, 0, { check: false, note: 'R004 x 0.65-0.88 (machinery pass 13; before: 583.5, 158.75, rotZ 0)' });
+place(gFly, 'prop.bg.rack_flywheel', 583.8, 165.3, 90, 0, { check: false, note: 'R004 right edge beyond the column (machinery pass 13; before: 591.6, 159.2, rotZ 0)' });
 place(gFly, 'prop.bg.rack_flywheel', 597.0, 165.6, 0);
 
 // 5. R006: chain elevator, the pipe line in front of it, the man at the pedal, heaps (B) ----
@@ -889,7 +900,8 @@ groups.push(gStockB, gStockNB);
   const SHELF_KINDS = ['prop.box.tote', 'prop.bg.tote_assemblies', 'prop.bg.wip.rod_heap'];
   const camOk = (X: number, Y: number, asset: string, rotZ: number) => {
     const e = halfExt(asset, rotZ);
-    return camClear({ X, Y }).ft - Math.hypot(e.hx, e.hy) + BODY_R_FT >= CAM_CLEAR_FT;
+    // plan distance from the nearest camera (any state) to the piece's extent, as before machinery pass 13 (3 ft)
+    return Math.min(...camPts.map((c) => Math.hypot(X - c.p[0], Y - c.p[1]))) - Math.hypot(e.hx, e.hy) >= 3.0;
   };
   const floorPlace = (gS: Group, benchId: string, asset: string, X: number, Y: number, rotZ: number, note: string) => {
     const b = { ...fp(asset, X, Y, rotZ, 0.15), tag: '' };
@@ -998,6 +1010,89 @@ groups.push(gSouthB);
   place(gSouthB, 'prop.bg.work_slide', sb.at.X - 7 + 1.7 + 4.0, sb.at.Y - 0.5, 0, BENCH_TOP, { check: false, note: 'work-slide (S001 pp.105, 108); lower end at the west end, where R110\'s caption puts the inspector' });
 }
 
+// 13. R003 (machinery pass 13): men at benches between the State B line and its hung sheets. What stands where in the
+// plate (S001 p.21 upper, April 1914; crop read in plate fractions x right, y down): a band of fixtures and parts across
+// y 0.50-0.60 from x 0.42 to the right edge (the line, with men behind it at the fixtures, x 0.47-0.68, faces to the
+// camera); blurred dark men close to the camera in the right half (x 0.62-1.0, heads y 0.15-0.25: the near-side line
+// men); four to five men in white aprons at the left (x 0.08-0.40), whole figures; behind all of them, from y 0.27 up to
+// the sheets, a dark mass of men and benches with no floor seen; mid-grey sheets hung at y 0.10-0.27 over x 0.15-0.60
+// with a gap; a vertical pipe at x 0.33; drop cords at x 0.65. The render had open floor and far machines under the
+// sheets there. The free strip between the line envelope (background items keep out of Y 147-156.5,
+// world/test/background.test.ts) and the State B sheets (plan edge about Y 161.05, world/test/sheetClearance.test.ts)
+// is 4.5 ft: too narrow for the 4-ft department bench with men (a first try with prop.bg.bench_flat on Y 160.9 put the
+// benches 1.85 ft under the sheets). Built: four 8 x 2.5 ft work benches (prop.bench.work, the line's own bench type,
+// top 34 in) on Y 159.5, edges 0.3 ft clear of the sheets, gaps left for the columns and the R002 flywheel rack; two men
+// on the south side of each, facing north (their dark backs to the camera, as the dark mass), each with a flywheel at
+// his work point (the work on these benches is not identified; the generic clip, the only one whose work height the
+// 34-in top meets; illustrative). The white-apron men at the left stand where the render has the line's west end
+// (sim layout): not placed. State B only (the plate); confidence low; check: false (State A obstacles there).
+const gR003: Group = { id: 'r003_bench', photo: ['R003'], confidence: 'low', state: 'B', what: 'R003: men at narrow work benches between the State B magneto line and its hung sheets (the dark crowd behind the line)', why: 'R003 (S001 p.21 upper, April 1914): behind the line, from the fixtures (plate y 0.50-0.60) up to the hung sheets (y 0.10-0.27), a dark mass of men and benches with no open floor (machinery pass 13 plate reading, section 13 of the generator). Bench: the line\'s 8 x 2.5 ft work bench, as the only one that fits the 4.5-ft strip between the line envelope and the sheets; places estimated; men and pieces illustrative.' };
+groups.push(gR003);
+{
+  const Yb = 159.5, HALF = 1.25, TOP = 0.8649 / FT;   // prop.bench.work: 2.5 ft deep, top 34 in (manifest bbox)
+  const clip = 'work.generic.h35';
+  [531, 540, 555, 564].forEach((X) => {
+    place(gR003, 'prop.bench.work', X, Yb, 0, 0, { check: false });
+    for (const dx of [-2, 2]) {
+      const mx = X + dx, my = Yb - HALF - STAND;
+      if (!person(gR003, mx, my, FACE_N, clip)) continue;
+      const w = workPoint(mx, my, FACE_N, clip);
+      place(gR003, 'part.flywheel.lockwired16', w.X, w.Y, FACE_N, TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip}); piece not identified (illustrative)` });
+    }
+  });
+}
+
+// 14. R108 cloth: in the line layout (make_magneto_layout.py, magneto.A.prop.cloth01): the background keeps out of
+// the line envelope (world/test/background.test.ts), and the cloth lies on the line's trough.
+
+// 15. R002 (machinery pass 13, hist_r11 item 5): the line end. The X-braced pipe stand with the spindle fixture is the
+// rebuilt mach.magneto.line_b.tail (magneto_B.json); the wheel, the pipe column and the floor box are line-layout
+// props (make_magneto_layout.py, magneto.B.prop.r002_*), because they stand inside the line envelope that background
+// items keep out of. Nothing is placed here: the flywheel stacks on shelves at the upper left of the plate (x 0-25 %,
+// y 10-45 %) are already drawn there by the existing stock (a trial rack at (549, 158.3) stood in the middle of R003's
+// frame, where that plate shows no stacks, and was dropped). The men at the fixture (plate: both sides) are not added:
+// a background man there would stand inside the line envelope (north side) or in the s01 man's zone (south).
+
+// 16. R001 (machinery pass 13, hist_r11 item 9): "a large spoked pulley at top centre (x 41-48 %, y 0-8 %) and dense
+// receding rows of pulleys and belts (x 45-100 %, y 8-25 %)". Sources as section 10 (R001 upper centre: "a large spoked
+// pulley close under the roof and a row of smaller spoked pulleys about one per 5-10 ft further down"; medium for
+// presence and direction, low for heights and spacing). On the girder-row line shaft Y 161.5 (axis 8.25 ft, the
+// shafting assets' origin rule): a 36-in pulley at X 555.3, which projects through the R001 camera at u 0.41-0.48,
+// v 0.0-0.10; then 24-in pulleys about one per 5 ft from X 557 to 600 wherever one clears every pulley and belt drop
+// already on that shaft by 1.2 ft (faces included), the columns (shaft ends and hangers) and the mid-span points
+// (column + 9.92 ft, assumed hanger places) by 1.2 ft. No belts: a pulley without a machine below keeps no belt (as
+// section 10); these are read as idler or spare pulleys on the shaft. Both states (shafting); estimate, low.
+const gR001: Group = { id: 'r001_pulleys', photo: ['R001'], confidence: 'low', state: 'AB', what: 'R001: a large pulley and a denser row of pulleys on the girder-row line shaft Y 161.5', why: 'R001 (NARA 1633486, upper centre; hist_r11 item 9): a large spoked pulley at top centre and dense receding rows of pulleys (machinery pass 13, make_background.ts section 16). Positions from the plate through the R001 camera and a 1.2-ft clearance rule; sizes are the shop\'s pulley sizes; estimate.' };
+groups.push(gR001);
+{
+  const SY = 161.5;
+  const onShaft: number[] = [];
+  for (const [a, v] of Object.entries(env.assets)) if (/^mach\.shafting\.(pulley|belt)|^env\.shop\.column$/.test(a)) for (const i of v as Instance[]) if (Math.abs(i.Y - SY) < 0.6) onShaft.push(i.X);
+  for (const m of Object.values(dress.byState) as any[]) for (const [a, v] of Object.entries(m)) if (/^mach\.shafting\.(pulley|belt)/.test(a)) for (const i of v as any[]) if (Math.abs(i.Y - SY) < 0.6) onShaft.push(i.X);
+  for (const c of COLX) onShaft.push(c + 9.923);
+  const FACE = 0.6, CLR = 1.2;
+  const free = (X: number) => onShaft.every((x) => Math.abs(x - X) >= CLR + FACE);
+  if (!free(555.3)) throw new Error('section 16: the R001 large pulley place is taken');
+  place(gR001, 'mach.shafting.pulley.d36', 555.3, SY, 0, 0, { check: false, note: 'R001 top centre (x 41-48 %, y 0-8 %)' });
+  onShaft.push(555.3);
+  let last = 555.3;
+  for (let X = 557; X <= 600; X += 0.5) {
+    if (X - last < 4.5 || !free(X)) continue;
+    place(gR001, 'mach.shafting.pulley.d24', X, SY, 0, 0, { check: false, note: 'R001 receding pulley row (x 45-100 %, y 8-25 %)' });
+    onShaft.push(X);
+    last = X;
+  }
+}
+
+// 17. R112 (machinery pass 13, brief task 4): the light horizontal girder or duct underside across the top right
+// (hist_r11 section 2), a north-south member at about 9.4 ft. mach.bg.duct_ns (14 ft, centre 9.4 ft) on X 585.2,
+// Y 142.0-156.0: through the R112 camera from u 0.80 (Y 142) to u 0.53 (Y 156) at v 0.02-0.08. X 585.2 clears the
+// 24-in pulleys at X 583.73 (Y 139.6, 149.6; bottom 9.25 ft) and the drop cord at X 584; Y 142.0 clears the hung
+// pipe runs on Y 139.2-141.5 (7.6-10 ft) and Y 156 the pulley at (585.73, 159.5). The pass-8 duct on Y 136 stays.
+const gR112: Group = { id: 'r112_duct', photo: ['R112'], confidence: 'low', state: 'AB', what: 'R112: a north-south duct at 9.4 ft over the line bay, top right of the plate', why: 'R112 (S001 p.107 lower; hist_r11 section 2): a light girder or duct underside across the top right; read as a N-S member at about 9.4 ft (brief, machinery pass 13). Same section as the pass-8 duct; place from the plate through the R112 camera; estimate.' };
+groups.push(gR112);
+place(gR112, 'mach.bg.duct_ns', 585.2, 142.0, 90, 0, { check: false, note: 'R112 top right (u 0.53-0.80, v 0.02-0.08)' });
+
 // ---- camera counts (frustum test of the object centre; no occlusion) -------------------
 function inFrame(cam: any, p: P, h: number) {
   const c = cam.position, t = cam.target;
@@ -1078,11 +1173,11 @@ const report = {
   farHall: { dressingPlacements: farPl.length, byAsset: Object.fromEntries([...new Set(farPl.map((p) => p.asset))].sort().map((a) => [a, farPl.filter((p) => p.asset === a).length])), men: men.filter((m) => groups.find((g) => g.id === m.group)?.farHall).length },
   cameras,
   triangles: Object.fromEntries(assets.map((a) => [a.id, man.get(a.id).triangles])),
-  cameraClearance: { ruleFt: CAM_CLEAR_FT, bodyRadiusFt: BODY_R_FT, refusedMen, nearest: men.map((m) => ({ id: m.id, ...camClear(jitteredFeet(m.id, m.group, m.at.X, m.at.Y, m.rotZ)) })).sort((x, y) => x.ft - y.ft).slice(0, 8) },
+  cameraClearance: { ruleFt: CAM_CLEAR_FT, bodyRadiusFt: BODY_R_FT, refusedMen, nearest: men.map((m) => ({ id: m.id, ...camClear(m.at.X, m.at.Y, m.rotZ, m.state) })).sort((x, y) => x.ft - y.ft).slice(0, 8) },
 };
 // the rule is enforced in person(); a man that slipped past it fails the run
 for (const m of men) {
-  const c = camClear(jitteredFeet(m.id, m.group, m.at.X, m.at.Y, m.rotZ));
+  const c = camClear(m.at.X, m.at.Y, m.rotZ, m.state);
   if (c.ft < CAM_CLEAR_FT) throw new Error(`${m.id}: body ${r3(c.ft)} ft from camera ${c.cam}`);
 }
 const log = [
