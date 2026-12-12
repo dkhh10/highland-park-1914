@@ -1,0 +1,290 @@
+{
+ "schema": "hp-check4-visual/1",
+ "round": 10,
+ "critic": "QA critic, Opus 5.5 (high effort), 2026-12-12; built none of the scored work",
+ "photos": [
+  {
+   "photo": "R001",
+   "render": "renders/round-10/R001_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Regression in tone: frame 0.41 of the plate (round 09 0.53), top third 0.24 (0.37), top/near field 1.50 against the plate's 5.23. The plate's milky bright upper half is a dark roof here; the cause is the removal of the per-camera haze (D052 item 1), which the round-09 critic asked for, so the fit was honest before and is honest now, but the view is further from its plate. Overhead shafting and pulleys read well. Men unchanged in kind: the back-row man still stares into the lens with wide painted eyes; two men in the middle stand with limp hands hanging beside the work, one hand hanging against the neighbour's hip (renders/round-10/critic/R001_near_men.jpg); the near man's sleeve prints as one flat white shape without folds, and his vest shows a noisy, see-through-looking patch under the arm. No knit cap, no striped shirt."
+  },
+  {
+   "photo": "R002",
+   "render": "renders/round-10/R002_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Unchanged: frame 1.63 of the plate, bottom third 1.42. The clean plank floor still prints light grey and fills the lower half; a few litter specks are now visible near the bottom right, too sparse to read as a used floor. Composition still does not correspond (plate: pipe-leg stand and a close group)."
+  },
+  {
+   "photo": "R003",
+   "render": "renders/round-10/R003_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "The near man's shirt is now dark (shirt tone rule), so it no longer prints as a pale bare back, but the dark sculpted shoulder blades and spine without a fold, a seam or a collar band other than a white ring still read as a bare torso (renders/round-10/critic/R003_near_men.jpg). Driver still on the work. Men widely spaced; flywheel rims print white where the plate's are dark. Tone in range (frame 0.82)."
+  },
+  {
+   "photo": "R004",
+   "render": "renders/round-10/R004_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "A large pulley and shafting now hang at the top centre and left (machinery pass 9), which moves the roof a little towards the plate's tangle; still a clean regular roof with domed lamps over an open floor. Stacks still at the right. Tone close (frame 0.92, top 0.98)."
+  },
+  {
+   "photo": "R108",
+   "render": "renders/round-10/R108_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 2.5
+   },
+   "notes": "Unchanged in substance. The pale clean aisle with the row of dark square boxes is still there (fifth round). Men too small and too far right, most in white shirts where the plate shows dark coats. Frame 0.81."
+  },
+  {
+   "photo": "R110",
+   "render": "renders/round-10/R110_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Unchanged in substance: the bench load is still a sparse grid of primitive cylinders and blocks on a bare top; the plate shows a dense tangle of rods and pistons. Frame 1.13."
+  },
+  {
+   "photo": "R111",
+   "render": "renders/round-10/R111_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Unchanged in substance; frame 0.87, top third 0.91. The overhead line shafting reads a little denser; the near bench is still sparse and the men spaced."
+  },
+  {
+   "photo": "R112",
+   "render": "renders/round-10/R112_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Gains: the roof now carries shafting, pulleys and belt drops (machinery pass 9) and the bald pale head of round 09 has hair. Regression in tone: top third 1.82 of the plate (round 09 1.00), frame 1.27 (0.92): the bright glazing band and lamps over the shafting are too bright. Bench loads still sparse primitives; men spaced."
+  }
+ ],
+ "blind": {
+  "pairs": "renders/round-10/blind/pairs.json",
+  "viewer": "QA critic (Opus 5.5), round 10; before picking had opened only renders/round-10/blind/P01..P08.png (no round-10 or earlier render, no reference photo file, no progress snapshot, not pairs.json, not the key); no tone statistics run before the picks; had read round-09.md (with its picks and per-view notes) and D050-D062 describing the renders in words and figures; picks recorded in docs/qa/round-10.picks.md before any other image was opened. Knowledge of the famous R001 NARA image from training cannot be excluded.",
+  "viewerSawImagesBefore": false,
+  "picks": [
+   {
+    "pair": "P01",
+    "pick": "left",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P02",
+    "pick": "left",
+    "confidence": 0.99
+   },
+   {
+    "pair": "P03",
+    "pick": "left",
+    "confidence": 0.93
+   },
+   {
+    "pair": "P04",
+    "pick": "right",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P05",
+    "pick": "right",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P06",
+    "pick": "left",
+    "confidence": 0.9
+   },
+   {
+    "pair": "P07",
+    "pick": "right",
+    "confidence": 0.88
+   },
+   {
+    "pair": "P08",
+    "pick": "right",
+    "confidence": 0.95
+   }
+  ]
+ },
+ "tour": [
+  {
+   "waypoint": "W01",
+   "render": "renders/round-10/tour/W01_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Far-field contrast 0.63 -> 0.59 (a little depth haze back with D052's x1.5). The far end is a flat dark wall with one pale panel and two small white dashes at floor level (renders/round-10/critic/W01_far_end.jpg); I cannot tell from the frame whether the dark piers are the John R piers named in D062. Floor clean. Dark boxes in the aisle (fifth round)."
+  },
+  {
+   "waypoint": "W02",
+   "render": "renders/round-10/tour/W02_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Gain: the near men's hands are forward at the work again; round 09's forearms across the backs are gone (people 1 -> 1.5). Still identical bent-knee stance down the whole row, feet read as socks or bare toes, near men's collars merge into the head. Floor pale and clean; contrast 0.64 -> 0.55."
+  },
+  {
+   "waypoint": "W03",
+   "render": "renders/round-10/tour/W03_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Brace men now hold the brace with the bit in the work on both halves of the frame (gain over the loose holds at the right in round 09). Still clones in one lean. The near central column now shows weathered-paint blotches (see W04). A white-shirted figure at the upper left reads as a headless torso behind the hanging."
+  },
+  {
+   "waypoint": "W04",
+   "render": "renders/round-10/tour/W04_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 1.5,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Regression in materials: the weathered paint (materials pass 2) prints as sharp-edged pale grey blotches scattered evenly from floor to top on the near guard posts and the right-hand column, like camouflage, not wear at hand height (renders/round-10/critic/W04_posts_paint.jpg, W04_column_paint.jpg). The near platform top has a repeating plywood-like grain. Near man's hand passes through the flywheel he holds."
+  },
+  {
+   "waypoint": "W05",
+   "render": "renders/round-10/tour/W05_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Back-row brace men now hold the brace into the work (gain). Faces unchanged and the worst in the tour: faceted heads, black-stroke brows, pupils painted off the eye on the near-left man, who looks into the lens; the central man's cap passes into his neighbour's head (renders/round-10/critic/W05_faces.jpg)."
+  },
+  {
+   "waypoint": "W06",
+   "render": "renders/round-10/tour/W06_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "New fault: a man stands inside the camera at the lower left; his brown torso is a flat blob covering about a sixth of the frame (renders/round-10/critic/W06_near_left.jpg). More shafting overhead (gain). Legs under the benches read as bare feet."
+  },
+  {
+   "waypoint": "W07",
+   "render": "renders/round-10/tour/W07_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Unchanged in substance; more overhead shafting; the near-left column has paint blotches."
+  },
+  {
+   "waypoint": "W08",
+   "render": "renders/round-10/tour/W08_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Unchanged in substance. Litter by the line now shows as pale blue-grey flakes on the planks; the rack posts and machine base have pale paint blotches."
+  },
+  {
+   "waypoint": "W09",
+   "render": "renders/round-10/tour/W09_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Gain: the north-bench man at the left edge now stands clear of the hanging sheet with his head free (bench row moved, D051 item 5; renders/round-10/critic/W09_left_sheet.jpg). The near column has paint blotches. Far men in lunging poses."
+  },
+  {
+   "waypoint": "W10",
+   "render": "renders/round-10/tour/W10_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Far-field contrast 0.56 -> 0.51 (a little depth grading back). Paint blotches on the near right column. Men spaced, clone lunges at the benches."
+  }
+ ]
+}
