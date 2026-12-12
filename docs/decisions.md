@@ -1710,3 +1710,35 @@ covers these five files only; any further download is asked again.
 SHA-256 of the archives: pants01 e4e0ec60..., shirts01 a5a723b0..., suits01
 2b1d8676..., shoes01 ded3f704..., hats01 97b70d7b... (full values in the
 provenance entry when one is written).
+
+## D056: CC0 clothing pilot: the crowd is not converted now (2026-12-12)
+
+**Evidence.** `renders/dev/crowd/pilot_cc0/` (present and pilot man, same pose and
+light); pilot report on branch `crowd-pilot-cc0` (commit 261a7eb). I looked at the
+colour sheets for both clips.
+
+**What the pilot shows.**
+1. Better: rolled sleeves with cuffs, apron bib and straps, trouser folds, boots.
+2. Worse: penetration 1,034 per frame against 51 for the present man (same rules,
+   20 frames); apron against trousers 20.7 % of tested vertices against 1.0 %; skin
+   strip at the placket; boot map reads as scales; hair below the cap.
+3. Unchanged: face, hands, flat shading. No runtime path for the fabric textures.
+4. Estimated cost of a full conversion: 3 to 5 builder sessions plus a QA round.
+
+**Ruling.**
+1. The pilot is not clearly better. The crowd is not converted. The shipped workers
+   stay as they are.
+2. The pilot scripts and renders are merged for the record. The `build_workers.py`
+   guard for missing MakeHuman data is merged.
+3. Parts are taken over one at a time, only where the part is visibly better and
+   its penetration is not worse than the present part: first the apron bib and
+   straps and the rest-pose cloth method (both men show holes in the apron skirt,
+   which is the most visible fault), then boots and trousers.
+4. The photo-mode sheets of the pilot are void: the neutral test scene maps to
+   black under the R001 grade. Later comparisons place the men in the plant scene.
+5. Priority: round 09 scored lighting (1.36), density and overhead (1.39 to 1.47)
+   and surfaces (1.67) below the men (1.94). Those passes come before any larger
+   crowd conversion.
+6. D055's per-file licence rule stands. The provenance table (file, licence line,
+   SHA-256) is in the pilot report; it enters `docs/sources.md` through the
+   historian before any derived part ships.
