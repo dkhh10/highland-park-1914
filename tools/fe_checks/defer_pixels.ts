@@ -5,7 +5,7 @@
 // and compares the canvas PNGs: byte-identical, else the count and largest size of differing
 // channel values (decoded in the page).
 //
-//   npx tsx tools/fe_checks/defer_pixels.ts [--skip-build] [--cameras R001,R108] [--renderers webgpu,webgl2] [--tier medium]
+//   npx tsx tools/fe_checks/defer_pixels.ts [--skip-build] [--cameras R001,R108] [--renderers webgpu,webgl2] [--tier medium] [--off warmdefer=0]
 
 declare const window: any;
 declare const document: any;
@@ -20,6 +20,9 @@ const cameras = (opt("--cameras") ?? "R001,R108").split(",");
 const saveDir = opt("--save");
 const renderers = (opt("--renderers") ?? "webgpu,webgl2").split(",");
 const tier = opt("--tier") ?? "medium";
+// The "off" variant's URL parameter (default: the warm-up build cap off). `--off matshare=0`: one
+// runtime material per glTF material, as before frontend r09 (shared materials, lit.ts bind).
+const [offK, offV] = (opt("--off") ?? "warmdefer=0").split("=");
 
 const served = await buildAndServe({ skipBuild: args.includes("--skip-build") });
 const { browser } = await launchChrome();
@@ -33,7 +36,7 @@ try {
         const page = await browser.newPage({ viewport: { width: 1200, height: 800 }, deviceScaleFactor: 1 });
         const q = new URLSearchParams({ state: "B", slice: "magneto", seed: "1", t: "1800", tier, render: "1", matched: cam });
         if (rend === "webgl2") q.set("renderer", "webgl2");
-        if (variant === "off") q.set("warmdefer", "0");
+        if (variant === "off") q.set(offK, offV);
         await page.goto(`${served.url}?${q}`);
         await page.waitForFunction(() => window.__hp?.getState().load.phase === "ready" && window.__hp.scene().built, null, { timeout: 180000 });
         await page.waitForFunction(() => window.__hp.simNow() >= 1800 * 1000, null, { timeout: 180000 });

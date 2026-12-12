@@ -978,6 +978,34 @@ export class World {
     this.asyncInstalled = true;
     const p = (this.renderer as unknown as { _pipelines?: { getForRender: (ro: { object?: THREE.Object3D }, promises?: Promise<unknown>[] | null) => unknown } })._pipelines;
     if (!p) return;
+    // A pipeline released while its asynchronous compile is still pending (its render object was
+    // updated or disposed meanwhile) is destroyed only once the compile has finished. three's
+    // WebGL2 backend deletes the program at once and its completion poll then never sees the link
+    // finish (getProgramParameter on a deleted program: "attempt to use a deleted object", one
+    // warning per frame, forever), so the compile's promise never settled and warmAsyncPending
+    // never returned to 0: the load stage stayed "streaming" (frontend r09, about one load in
+    // five on WebGL2 render pages).
+    const be = (this.renderer as unknown as { backend?: { createRenderPipeline?: (ro: { pipeline?: object }, promises: Promise<unknown>[] | null) => void; destroyPipeline?: (pl: object) => void } }).backend;
+    if (be?.createRenderPipeline && be.destroyPipeline) {
+      const pending = new WeakMap<object, Promise<unknown>>();
+      const create = be.createRenderPipeline.bind(be);
+      const destroy = be.destroyPipeline.bind(be);
+      be.createRenderPipeline = (ro, promises) => {
+        const n = promises?.length ?? 0;
+        create(ro, promises);
+        if (promises && promises.length > n && ro.pipeline) {
+          const pl = ro.pipeline;
+          const q = promises[promises.length - 1];
+          pending.set(pl, q);
+          void q.finally(() => pending.delete(pl));
+        }
+      };
+      be.destroyPipeline = (pl) => {
+        const q = pending.get(pl);
+        if (q) void q.finally(() => destroy(pl));
+        else destroy(pl);
+      };
+    }
     const orig = p.getForRender.bind(p);
     p.getForRender = (ro, promises = null) => {
       if (promises || !ro.object || !this.warmDrawing.has(ro.object)) return orig(ro, promises);
@@ -1267,7 +1295,7 @@ export class World {
     return { t, along: b.along - p.index * 0.05, up: p.index * this.geom!.unitThicknessM };
   }
 
-  /** Coarse stage for distant units (tier stageDetailM): initial, middle or last stage at or before this one. */
+  /** Shadow-only discs under the units inside the key light's region (stage sets cast no shadow). */
   private updateUnitShadow(at: THREE.Vector3[]): void {
     const g = this.geom;
     const a = g?.stages ? this.stageAssets[g.stages.initial] : undefined;
@@ -1293,7 +1321,7 @@ export class World {
     s.end();
   }
 
-  private readonly unitTodo: { id: number; p: THREE.Vector3; d2: number; stage: string | null; m: THREE.Matrix4 | null }[] = [];
+  private readonly unitTodo: { id: number; p: THREE.Vector3; stage: string | null; m: THREE.Matrix4 | null }[] = [];
   /** Carried units drawn in a hand this frame, by stage (sceneInfo: they are drawn, at their stage, by the crowd). */
   private carriedInHands: Record<string, number> = {};
 
@@ -1350,18 +1378,6 @@ export class World {
     return null;
   }
 
-  private coarseStage(id: string): string {
-    const st = this.geom?.stages;
-    if (!st) return id;
-    const order = [...new Set([st.initial, ...Object.values(st.afterOp)])];
-    const i = order.indexOf(id);
-    if (i < 0) return id;
-    const keys = [0, Math.floor((order.length - 1) / 2), order.length - 1];
-    let k = 0;
-    for (const j of keys) if (j <= i) k = j;
-    return order[k];
-  }
-
   /**
    * The set drawing units at stage `id`, or null while it cannot draw: asset not loaded yet, or
    * set new and not yet drawn by the warm-up (units then show the initial stage, as for a stage
@@ -1395,9 +1411,6 @@ export class World {
     this.fallbackUnits?.begin();
     this.unitPos.clear();
     const g = this.geom!;
-    const cam = this.rig.camera.position;
-    const detailM2 = this.settings.stageDetailM ** 2;
-    const maxExact = this.settings.stageDetailMax;
     const todo = this.unitTodo;
     todo.length = 0;
     this.carriedInHands = {};
@@ -1418,22 +1431,18 @@ export class World {
         }
         const m = c && (c.where === "stock" || c.where === "rack") ? this.carryPlace(u, c.where, v) : null;
         if (m) keep.setFromMatrixPosition(m);
-        todo.push({ id: u.id, p: keep, d2: keep.distanceToSquared(cam), stage, m });
+        todo.push({ id: u.id, p: keep, stage, m });
       }
     }
-    // Stage detail (tier): the nearest units keep their own stage, up to stageDetailMax distinct
-    // stages within stageDetailM; the rest draw a coarse stage (one draw call per piece per stage).
-    const limited = detailM2 < Infinity || maxExact < Infinity;
-    if (limited) todo.sort((x, y) => x.d2 - y.d2);
-    const exact = new Set<string>();
+    // Every unit is drawn at its own stage in the simulation (stageFor over its done operations),
+    // on every tier: each stage of the stage table has its own asset, with LOD levels for distance.
+    // Until frontend r09 units beyond a tier distance, or beyond a few distinct stages, drew a
+    // coarse stage (initial, middle or last at or before theirs): QA round 08 saw bare flywheels
+    // at W03 in front of men who had placed magnets. The cost is one draw call per piece per stage
+    // shown (no shadow pass: stage sets cast none), at most the stage table's 19 stages.
     const shaded: THREE.Vector3[] = [];
     for (const e of todo) {
-      let stage = e.stage;
-      if (stage && limited) {
-        const ok = e.d2 <= detailM2 && (exact.has(stage) || exact.size < maxExact);
-        if (ok) exact.add(stage);
-        else stage = this.coarseStage(stage);
-      }
+      const stage = e.stage;
       if (e.m) tmpM.copy(e.m);
       else tmpM.compose(e.p, tmpQ.identity(), ONE);
       const set = stage ? this.stageSet(stage) ?? this.stageSet(g.stages!.initial) : null;

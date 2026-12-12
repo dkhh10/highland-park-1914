@@ -52,6 +52,7 @@ async function main(): Promise<void> {
   if (new URLSearchParams(location.search).get("lightmaps") === "unverified") Lighting.forceUnverified = true;
   if (new URLSearchParams(location.search).get("warm") === "0") World.warmOff = true; // diagnosis A/B only
   if (new URLSearchParams(location.search).get("warmdefer") === "0") World.warmDeferOff = true; // diagnosis A/B only
+  if (new URLSearchParams(location.search).get("matshare") === "0") Lighting.shareOff = true; // diagnosis A/B only (frontend r09)
   if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("msaa") === "0") World.diagNoMsaa = true;
   if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("ao") === "full") PostPass.diagFullDepthAO = true;
   const world = new World(renderer, canvas, tier);
@@ -307,10 +308,14 @@ async function main(): Promise<void> {
       // (window.__nbStats; perf hunt after QA round 08: 490 built, 0 object-specific, 477 keys).
       {
         const nmx = nm as unknown as { _createNodeBuilderState: (b: { objectSpecific: boolean; object?: { name?: string }; material?: { name?: string } }) => unknown; nodeBuilderCache: Map<unknown, unknown> };
-        const st = ((window as unknown as { __nbStats: unknown }).__nbStats = { built: 0, objectSpecific: 0, names: [] as string[], cache: () => nmx.nodeBuilderCache.size }) as { built: number; objectSpecific: number; names: string[] };
+        const st = ((window as unknown as { __nbStats: unknown }).__nbStats = { built: 0, objectSpecific: 0, names: [] as string[], all: [] as unknown[], cache: () => nmx.nodeBuilderCache.size }) as { built: number; objectSpecific: number; names: string[]; all: unknown[] };
         const o2 = nmx._createNodeBuilderState.bind(nmx);
         nmx._createNodeBuilderState = (b) => {
           st.built++;
+          // Every build: material, its type, the object kind and when (node build sharing, FE r09).
+          const bo = b.object as { name?: string; isInstancedMesh?: boolean; isSkinnedMesh?: boolean } | undefined;
+          const bm = b.material as { name?: string; type?: string; userData?: { slot?: string } } | undefined;
+          if (st.all.length < 4000) st.all.push({ t: Math.round(performance.now()), mat: bm?.name ?? "", type: bm?.type ?? "", slot: bm?.userData?.slot ?? "", obj: bo?.name ?? "", inst: !!bo?.isInstancedMesh, skin: !!bo?.isSkinnedMesh });
           if (b.objectSpecific) {
             st.objectSpecific++;
             if (st.names.length < 400) st.names.push(`${b.object?.name}|${b.material?.name}`);
