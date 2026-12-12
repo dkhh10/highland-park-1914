@@ -559,7 +559,7 @@ def floor_flange(mb, lod, x, y):
             mb.hexagon(0.6, 0.2, "mat.pipe_painted", tr(x + 2.0 * math.cos(a), y + 2.0 * math.sin(a), 0.45))
 
 
-def pipe_fitting(mb, lod, p, r, axis="z"):
+def pipe_fitting(mb, lod, p, r, axis="z", mat="mat.pipe_painted"):
     """Tee/elbow body as a short fat cylinder around a pipe joint."""
     L = 2 * r + 0.8
     m = tr(*p)
@@ -567,7 +567,7 @@ def pipe_fitting(mb, lod, p, r, axis="z"):
         m = m @ roty(90)
     elif axis == "y":
         m = m @ rotx(90)
-    mb.cyl(r + 0.35, L, seg(lod, 10, 6, 6), "mat.pipe_painted", m, z0=-L / 2)
+    mb.cyl(r + 0.35, L, seg(lod, 10, 6, 6), mat, m, z0=-L / 2)
 
 
 def slide_a_section(mb, lod, x, H, braces=False):
@@ -1082,16 +1082,16 @@ def _tail(lod):
     H = H_B
     zc = H - CHAIN_Z_OFF - SPR_RP
     ps = seg(lod, 8, 6, 4)
-    pipe = "mat.pipe_painted"
+    pipe = "mat.cast_iron_painted"                           # painted pipe on the painted-iron slot: 2 draw calls, as before
     xs, ys = (-4.0, 24.0), (-9.0, 9.0)
     ztop = zc - 1.75 - PIPE_15
     chain_runs(mb, lod, -18.0, 0.0, H)
     for x in xs:                                             # legs, flanges, cross pipes
         for y in ys:
-            mb.cyl(2.6, 0.45, seg(lod, 8, 6, 4), "mat.pipe_painted", tr(x, y, 0))   # plain flange (download budget)
+            mb.cyl(2.6, 0.45, seg(lod, 8, 6, 4), pipe, tr(x, y, 0))   # plain flange (download budget)
             mb.rod((x, y, 0.45), (x, y, ztop + PIPE_15), PIPE_15, ps, pipe)
             if lod < 2:
-                pipe_fitting(mb, lod, (x, y, ztop), PIPE_15, "z")
+                pipe_fitting(mb, lod, (x, y, ztop), PIPE_15, "z", pipe)
         mb.rod((x, ys[0], ztop), (x, ys[1], ztop), PIPE_15, ps, pipe)
         mb.rod((x, ys[0], A_LOW_Z), (x, ys[1], A_LOW_Z), PIPE_15 * 0.8, ps, pipe)
     for y in ys:                                             # side rails and X-braces
@@ -1113,7 +1113,7 @@ def _tail(lod):
     mb.box_between((9.0, -10.0, pz), (25.0, 10.0, pz + 0.5), "mat.cast_iron_painted")
     mb.cyl(3.5, TAIL_FIX_SEAT_Z - 0.75 - pz - 0.5, seg(lod, 14, 10, 6), "mat.cast_iron_painted", tr(fx, 0, pz + 0.5))
     mb.cyl(6.5, 0.75, seg(lod, 20, 12, 8), "mat.cast_iron_painted", tr(fx, 0, TAIL_FIX_SEAT_Z - 0.75))
-    mb.rod((fx, 0, TAIL_FIX_SEAT_Z), (fx, 0, 45.0), 0.6, seg(lod, 8, 6, 4), "mat.steel_machined")
+    mb.rod((fx, 0, TAIL_FIX_SEAT_Z), (fx, 0, 45.0), 0.6, seg(lod, 8, 6, 4), "mat.steel_rolled")
     if lod < 2:
         mb.cyl(1.4, 2.0, seg(lod, 10, 6, 4), "mat.cast_iron_painted", tr(fx, 0, 43.0))   # lever boss
         mb.rod((fx, -1.0, 44.0), (fx, -10.5, 45.5), 0.4, 6, "mat.steel_rolled")              # lever

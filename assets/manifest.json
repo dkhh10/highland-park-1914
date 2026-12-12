@@ -3342,7 +3342,6 @@
       "materials": [
         "mat.cast_iron",
         "mat.cast_iron_painted",
-        "mat.pipe_painted",
         "mat.steel_machined",
         "mat.steel_rolled"
       ],
@@ -3417,9 +3416,9 @@
         "sharedTexelFaces": 372,
         "pass": true
       },
-      "bytes": 118984,
+      "bytes": 116592,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 267028
+      "bytesRaw": 263264
     },
     {
       "id": "mach.magneto.slide_a.bay",
