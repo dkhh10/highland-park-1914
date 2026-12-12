@@ -1832,3 +1832,34 @@ before and after sheet.
 5. Open for the next bake: baked occlusion of about 0.1 on the John R facade
    piers (concrete ratio 0.64 to 0.66); belt leather 0.83, cause unknown.
 6. Weathered structure paint is subtle. It stays; it does not close the finding.
+
+## D061: crowd r10 merged; brace mirroring rejected (2026-12-12)
+
+**Evidence.** Branch `crowd-r10` (35db7bc); `renders/dev/crowd/r10/compare/`. I
+looked at both W02 sheets. My checks on `main` after the merge: typecheck 0;
+vitest 552 passed, 4 skipped; check 1 = 82.4, check 3 = 99.7, check 7 = 100,
+leakage 0; worker variant checks OK; men's work near 1 of 66, far 0 of 63.
+
+**Rulings.**
+1. Brace hands: the mirrored hold (right palm on the head, per D046) made the men
+   stand upright with the elbow over the head at W02. Rejected; the r09 hold is
+   restored. The mirrored path stays in code behind `BRACE_HEAD_HAND`. The hands
+   therefore still do not match the D046 reading; that needs the stance re-tuned
+   and is an open fault, not a closed one.
+2. Bit tip: the clips held the bit 5.1 cm above the work since the brace was
+   shortened. Fixed; the measured brace work points stand in
+   `check_men_work.ts`. `make_background.ts` gets the same rows in the next
+   machinery pass, together with the line-2 drill jig that is 0.151 ft too high
+   for the generic clip (the one remaining men's-work failure).
+3. Apron: accepted as better (apron pairs 86,475 to 44,121 vertex-frames), not as
+   done: 19 clip and garment cells are worse, all on the half apron.
+4. Penetration 62.5 per frame against a budget of 32 (agent figure): still FAILS.
+   Budget and measure unchanged.
+5. R001 arm through the neighbour and the man looking into the lens: not fixed.
+   Variant choice cannot remove either (wait next to magnet collides on 86 to
+   99 % of phases). The next crowd pass changes the `wait.h27` clip: arms closer
+   in, gaze down to the work.
+6. Shirt tone rule raised to 1.8 in the generator; `check_worker_variant` still
+   enforces 1.5. The check is raised to 1.8 in the next crowd pass.
+7. CC0 boots and trousers (D056 item 3): not started; deferred behind items 1,
+   4 and 5.
