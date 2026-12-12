@@ -217,7 +217,7 @@
     "normal": "assets/tex/mat.mach.cast_iron_machined.normal.webp",
     "orm": "assets/tex/mat.mach.cast_iron_machined.orm.webp"
    },
-   "bytes": 95336
+   "bytes": 98454
   },
   {
    "id": "mat.mach.magnet_steel",
@@ -292,7 +292,7 @@
    "bytes": 29356
   }
  ],
- "totalBytes": 1544664,
+ "totalBytes": 1547782,
  "detail": [
   {
    "id": "tex.cloth.woven",

@@ -1,0 +1,29 @@
+Haze source along the view rays, x1000 (Rec.709 luminance, probe unit). A = new bake, 4 levels; B = new bake without 11 ft; C = main bake, 3 levels.
+view zone       elev | A at 7/9/11/13 ft          | A/B at 7/9/11/13   | A/C at 7/9/11/13   | ray 5-15 ft: A/B  A/C
+R001 roof         6.1 |  8.80  9.83 10.86 13.77 | 0.92 0.87 0.83 0.92 | 0.91 0.87 0.83 0.93 |  0.91  0.91
+R001 farWindow    1.9 |  8.88  9.97 11.06 14.10 | 0.92 0.86 0.83 0.92 | 0.91 0.86 0.83 0.93 |  0.88  0.87
+R002 roof         7.6 |  9.77 10.98 12.19 14.93 | 0.94 0.90 0.87 0.94 | 0.92 0.89 0.87 0.95 |  0.93  0.93
+R002 farWindow   -0.1 |  9.01 10.13 11.25 13.83 | 0.94 0.90 0.87 0.94 | 0.92 0.89 0.86 0.94 |   nan   nan  (ray stays outside 5-15 ft)
+R003 roof         5.0 |  3.85  4.01  4.16  4.72 | 0.96 0.92 0.89 0.95 | 0.95 0.91 0.87 0.92 |  0.94  0.92
+R003 farWindow   -3.2 |  3.38  3.52  3.65  4.14 | 0.96 0.92 0.90 0.95 | 0.95 0.91 0.87 0.92 |  1.00  1.00
+R004 roof        10.2 |  2.97  3.26  3.55  3.73 | 1.02 1.03 1.04 1.02 | 0.93 0.96 0.98 0.97 |  1.02  0.97
+R004 farWindow    1.2 |  2.80  3.09  3.38  3.58 | 1.01 1.02 1.03 1.01 | 0.92 0.95 0.97 0.97 |  1.02  0.93
+R108 roof        15.7 |  9.37 10.48 11.60 14.07 | 0.95 0.91 0.88 0.95 | 0.93 0.90 0.88 0.95 |  0.93  0.94
+R108 farWindow    1.2 |  8.96 10.13 11.30 14.21 | 0.93 0.88 0.84 0.93 | 0.90 0.87 0.84 0.93 |  0.93  0.91
+R110 roof         0.9 |  8.76  9.73 10.69 13.73 | 0.91 0.85 0.81 0.92 | 0.89 0.84 0.80 0.91 |  0.86  0.84
+R110 farWindow   -0.1 |  8.73  9.71 10.68 13.64 | 0.92 0.86 0.82 0.92 | 0.89 0.84 0.81 0.91 |  0.92  0.89
+R111 roof         9.2 |  8.64  9.57 10.50 13.04 | 0.93 0.88 0.84 0.93 | 0.88 0.84 0.81 0.90 |  0.92  0.88
+R111 farWindow    0.6 |  8.59  9.57 10.56 13.47 | 0.92 0.86 0.82 0.92 | 0.87 0.83 0.79 0.90 |  0.91  0.86
+R112 roof         9.2 |  8.11  9.04  9.98 12.10 | 0.94 0.91 0.88 0.94 | 0.94 0.89 0.86 0.92 |  0.93  0.91
+R112 farWindow    0.4 |  8.18  9.16 10.15 12.75 | 0.93 0.88 0.84 0.93 | 0.92 0.86 0.82 0.91 |  0.95  0.94
+W01 far          1.5 |  8.28  9.33 10.38 13.33 | 0.92 0.86 0.82 0.92 | 0.89 0.85 0.82 0.93 |  0.88  0.86
+W02 far          0.2 |  9.40 10.18 10.96 13.81 | 0.92 0.86 0.82 0.92 | 0.94 0.87 0.83 0.93 |  0.97  1.00
+W10 far          3.3 |  9.75 10.76 11.77 13.68 | 0.96 0.94 0.92 0.96 | 0.98 0.95 0.92 0.96 |  0.96  0.96
+range over rows and heights: A/B 0.81-1.04; A/C 0.79-0.98; ray 5-15 ft A/B 0.86-1.02, A/C 0.84-1.00
+new  level    1 ft: median c0 x1000 4.05, median elevation of the mean light direction 47 deg
+new  level    5 ft: median c0 x1000 4.29, median elevation of the mean light direction 45 deg
+new  level   11 ft: median c0 x1000 6.12, median elevation of the mean light direction 38 deg
+new  level   15 ft: median c0 x1000 7.44, median elevation of the mean light direction 15 deg
+main level    1 ft: median c0 x1000 4.13, median elevation of the mean light direction 47 deg
+main level    5 ft: median c0 x1000 4.38, median elevation of the mean light direction 44 deg
+main level   15 ft: median c0 x1000 7.48, median elevation of the mean light direction 15 deg

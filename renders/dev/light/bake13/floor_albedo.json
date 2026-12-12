@@ -1,0 +1,197 @@
+{
+ "R001": {
+  "floor <8 m": {
+   "n": 1007,
+   "median": 1.002,
+   "p25": 0.958,
+   "p75": 1.039
+  },
+  "floor 8-15 m": {
+   "n": 346,
+   "median": 1.003,
+   "p25": 0.977,
+   "p75": 1.032
+  },
+  "floor >15 m": {
+   "n": 271,
+   "median": 1.003,
+   "p25": 0.981,
+   "p75": 1.027
+  },
+  "floorAlbedo": {
+   "runtimeMedian": 0.0477,
+   "blenderMedian": 0.0478,
+   "ratioOfMedians": 0.999
+  },
+  "mat.env.wood_plank": {
+   "n": 1621,
+   "median": 1.003
+  },
+  "mat.env.steel_dark": {
+   "n": 419,
+   "median": 1.003
+  },
+  "mat.env.canvas": {
+   "n": 110,
+   "median": 1.004
+  },
+  "mat.mach.iron_cast": {
+   "n": 74,
+   "median": 0.988
+  },
+  "mat.env.interior_dark": {
+   "n": 65,
+   "median": 0.82
+  },
+  "mat.env.concrete": {
+   "n": 39,
+   "median": 0.661
+  },
+  "mat.env.brick": {
+   "n": 28,
+   "median": 1.036
+  },
+  "mat.mach.steel_shaft": {
+   "n": 16,
+   "median": 0.977
+  },
+  "mat.env.paint_white": {
+   "n": 15,
+   "median": 0.975
+  }
+ },
+ "R003": {
+  "floor <8 m": {
+   "n": 958,
+   "median": 1.004,
+   "p25": 0.969,
+   "p75": 1.037
+  },
+  "floor 8-15 m": {
+   "n": 434,
+   "median": 1.003,
+   "p25": 0.977,
+   "p75": 1.026
+  },
+  "floor >15 m": {
+   "n": 379,
+   "median": 1.002,
+   "p25": 0.978,
+   "p75": 1.019
+  },
+  "floorAlbedo": {
+   "runtimeMedian": 0.0478,
+   "blenderMedian": 0.0478,
+   "ratioOfMedians": 0.999
+  },
+  "mat.env.wood_plank": {
+   "n": 1717,
+   "median": 1.003
+  },
+  "mat.env.canvas": {
+   "n": 343,
+   "median": 1.001
+  },
+  "mat.env.steel_dark": {
+   "n": 176,
+   "median": 0.891
+  },
+  "mat.env.concrete": {
+   "n": 44,
+   "median": 1.017
+  },
+  "mat.mach.iron_cast": {
+   "n": 26,
+   "median": 0.99
+  },
+  "mat.env.wood_block": {
+   "n": 20,
+   "median": 0.979
+  },
+  "mat.mach.steel_shaft": {
+   "n": 19,
+   "median": 1.002
+  },
+  "mat.mach.belt_leather": {
+   "n": 16,
+   "median": 0.833
+  },
+  "mat.env.paint_white": {
+   "n": 15,
+   "median": 0.993
+  },
+  "mat.env.interior_dark": {
+   "n": 13,
+   "median": 0.803
+  }
+ },
+ "R108": {
+  "floor <8 m": {
+   "n": 772,
+   "median": 1.007,
+   "p25": 0.979,
+   "p75": 1.034
+  },
+  "floor 8-15 m": {
+   "n": 255,
+   "median": 1.003,
+   "p25": 0.982,
+   "p75": 1.022
+  },
+  "floor >15 m": {
+   "n": 198,
+   "median": 1.005,
+   "p25": 0.986,
+   "p75": 1.026
+  },
+  "floorAlbedo": {
+   "runtimeMedian": 0.0512,
+   "blenderMedian": 0.0509,
+   "ratioOfMedians": 1.006
+  },
+  "mat.env.wood_plank": {
+   "n": 1222,
+   "median": 1.006
+  },
+  "mat.env.steel_dark": {
+   "n": 657,
+   "median": 1.002
+  },
+  "mat.env.canvas": {
+   "n": 119,
+   "median": 0.997
+  },
+  "mat.env.glass_wired": {
+   "n": 69,
+   "median": 0.038
+  },
+  "mat.mach.iron_cast": {
+   "n": 53,
+   "median": 0.972
+  },
+  "mat.env.interior_dark": {
+   "n": 46,
+   "median": 0.767
+  },
+  "mat.env.brick": {
+   "n": 33,
+   "median": 1.028
+  },
+  "mat.env.enamel_dome": {
+   "n": 27,
+   "median": 1.003
+  },
+  "mat.mach.steel_shaft": {
+   "n": 16,
+   "median": 0.971
+  },
+  "mat.env.concrete": {
+   "n": 16,
+   "median": 0.635
+  },
+  "mat.env.paint_white": {
+   "n": 15,
+   "median": 0.999
+  }
+ }
+}
