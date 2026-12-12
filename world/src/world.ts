@@ -29,6 +29,7 @@ import { CLAMPED_ALBEDO, OWN_VARIANT } from "./crowd";
 import { Crowd, CLIPS, ANIM_MAP, setCrowdDetailLoader, type CrowdWorker } from "./crowd";
 import { chooseClip, lineKeyFor } from "./workerAnim";
 import { prof } from "./perf";
+import { WarmBuildBudget } from "./warmDefer";
 import { buildBackground, inState, type BackgroundResult } from "./background";
 import { bindStocks, fillsOf, RACK_ASSET, StockParts, stockPartsOf, troughDisplayFill, withoutParts, type StockBinding } from "./stocks";
 import staggerRaw from "../layout/crowd_stagger.json";
@@ -912,8 +913,11 @@ export class World {
       this.heldOwner.set(o, set);
     }
     set.held = true;
-    if (front) this.warmQueue.unshift(...objs);
-    else this.queueWarm(objs);
+    if (front) {
+      // Worker bodies: few, and the men wait for them; their node builds are not capped (warmDefer.ts).
+      for (const o of objs) this.warmSync.add(o);
+      this.warmQueue.unshift(...objs);
+    } else this.queueWarm(objs);
   }
 
   /** A warm-up object was drawn (or dropped): releases its set when it was the last one pending. */
@@ -987,6 +991,22 @@ export class World {
     };
   }
 
+  /** Node builds of warm-up draws capped per frame by the frame's age (warmDefer.ts); null until installed or when unavailable. */
+  private defer: WarmBuildBudget | null = null;
+  private deferTried = false;
+  /** Warm-up objects whose node builds are never capped (worker bodies, queued at the front: the men wait for them). */
+  private readonly warmSync = new WeakSet<THREE.Object3D>();
+  /** Diagnosis (`?warmdefer=0`, A/B runs): the warm-up builds without a cap, as before. */
+  static warmDeferOff = false;
+
+  private installDeferredBuilds(): void {
+    if (this.deferTried) return;
+    this.deferTried = true;
+    if (World.warmDeferOff) return;
+    const d = new WarmBuildBudget(this.renderer as unknown as THREE.WebGPURenderer);
+    if (d.install()) this.defer = d;
+  }
+
   /** Render pipelines the renderer holds (three's pipeline cache; 0 when not exposed). */
   private pipelineCount(): number {
     return (this.renderer as unknown as { _pipelines?: { caches?: Map<unknown, unknown> } })._pipelines?.caches?.size ?? 0;
@@ -1037,7 +1057,9 @@ export class World {
     this.warmBatchRO = ro;
     this.warmBatchFresh = fresh;
     this.installAsyncPipelines();
+    this.installDeferredBuilds();
     this.warmDrawing.clear();
+    const deferred: THREE.Object3D[] = [];
     for (const o of batch) {
       // Hidden on the way to the scene, judged before the release below (a held plain mesh is
       // shown again by warmDone): held by the warm-up, or hidden on purpose by a caller (a mode, a
@@ -1045,10 +1067,17 @@ export class World {
       // its ancestors, so nothing hidden reaches the presented frame.
       let hidden = false;
       for (let x: THREE.Object3D | null = o; x && x !== this.scene; x = x.parent) if (!x.visible) hidden = true;
-      this.warmDone(o); // released after this frame's draw: the set shows from the next frame
+      const m = o as THREE.InstancedMesh;
+      // Its draw shows nothing (drawn from the warm root, or only its one far-away warm-up
+      // instance): its node builds are capped by the frame's age (warmDefer.ts); a draw the cap
+      // skips keeps it held for a later warm-up frame. Otherwise released now, as before (it shows
+      // from the next frame).
+      const deferrable = !!this.defer && !!o.parent && !this.warmSync.has(o) && (hidden || (m.isInstancedMesh && m.count === 0));
+      if (deferrable) deferred.push(o);
+      else this.warmDone(o); // released after this frame's draw: the set shows from the next frame
       if (!o.parent) continue; // disposed meanwhile (scenario rebuild)
       o.traverse((x) => void this.warmDrawing.add(x));
-      const m = o as THREE.InstancedMesh;
+      if (deferrable) o.traverse((x) => void this.defer!.owner.set(x, o));
       if (m.isInstancedMesh) {
         const c = m.count;
         if (c === 0) {
@@ -1078,6 +1107,16 @@ export class World {
       // Reverse order: objects lent from one parent go back to their own child indices.
       for (let i = undo.length - 1; i >= 0; i--) undo[i]();
       this.warmDrawing.clear();
+      if (this.defer) {
+        this.defer.endWarmFrame();
+        this.defer.owner.clear();
+        // A draw skipped by the build cap: still held, drawn again in a later warm-up frame (front
+        // of the queue, in its order); else released after this frame's draw.
+        const again = deferred.filter((o) => this.defer!.skipped.has(o));
+        for (const o of deferred) if (!this.defer.skipped.has(o)) this.warmDone(o);
+        if (again.length) this.warmQueue.unshift(...again);
+        this.defer.skipped.clear();
+      }
     };
   }
 
@@ -1148,6 +1187,8 @@ export class World {
   // ---------------------------------------------------------------- per frame
 
   update(f: FrameInput): void {
+    // The frame's age is counted from here for the warm-up build cap (sim tick and camera rig come before, about 1 ms).
+    this.defer?.beginFrame();
     const g = this.geom;
     if (!g) return;
     if (f.running) this.animClock += f.dt; // decorative motion stops when paused (§1)
@@ -2279,7 +2320,7 @@ export class World {
     materials: { bound: Record<string, string>; unbound: string[]; clampedAlbedo: string[] };
     loadStage: "structure" | "streaming" | "complete";
     /** Load-time warm-up (pumpWarm, drawWarm): frames, objects drawn, ms, slowest warm-up render, objects still queued. */
-    warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number };
+    warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number; buildCap: { built: number; skipped: number; forced: number; maxBuildMs: number } | null };
     dressing: { state: "A" | "B"; instances: Record<string, number>; farInstances: number; farBands: LodBands; drawn: Record<string, number> } | null;
     /** Background layer (D014): on/off, state, placements per state tag, instances drawn per set, men drawn. */
     background: { visible: boolean; state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number>; men: number; menPending: number } | null;
@@ -2322,7 +2363,7 @@ export class World {
       crowd: this.crowd.stats, workerDiscs: { visible: this.discs.mesh.visible, instances: this.discs.count }, spacing: { ...this.spacing }, placements: this.placements.map((x) => ({ ...x })), bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
       materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], clampedAlbedo: [...CLAMPED_ALBEDO] },
       loadStage: this.loadStage,
-      warm: { ...this.warmStats, queued: this.warmQueue.length },
+      warm: { ...this.warmStats, queued: this.warmQueue.length, buildCap: this.defer ? { ...this.defer.stats } : null },
       dressing: this.dressing
         ? { state: this.dressState, instances: { ...this.dressing.instances }, farInstances: this.dressing.farInstances, farBands: { ...this.farDressingBands() }, drawn: Object.fromEntries(this.dressing.sets.map((d) => [`${d.tag}:${d.set.asset.id}`, d.set.enabled ? d.set.drawn : 0])) }
         : null,
