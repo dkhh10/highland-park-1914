@@ -77,6 +77,8 @@ describe("haze source from an ambient cube", () => {
       }
     const med = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
     // 15 ft (inside the sawtooth): the light comes from the glazing beside the probe, not from the 48-deg key.
-    expect(med(elev[2])).toBeLessThan(25);
+    const k15 = p.Z_ft.indexOf(15);
+    expect(k15).toBeGreaterThanOrEqual(0);
+    expect(med(elev[k15])).toBeLessThan(25);
   });
 });

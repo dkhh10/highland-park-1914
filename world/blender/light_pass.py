@@ -518,10 +518,64 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         col = nb.mixrgb("MULTIPLY", nb.math("MULTIPLY", occ, g["aoGrime"]["darken"]), col, (0, 0, 0))
         rough = nb.math("MULTIPLY_ADD", occ, g["aoGrime"]["roughnessAdd"], rough)
     hg = g["heightGrime"]
-    splash = nb.math("MULTIPLY", nb.math("SUBTRACT", 1.0, nb.smooth(0.0, hg["floorSplash_m"], z)), hg["floorSplashDarken"])
+    # Bake 13: splash jitter, top grime and hand wear mirrored from the runtime (lit.ts fromSlot),
+    # in its order (AO grime, splash, top grime, hand wear, then soot, macro, cavity, edge, floor).
+    # Runtime samples the macro texture at vec2(x + z, h) / s on vertical surfaces and at
+    # vec2(x, z) / s on horizontal ones (three's z = -plant Y, rows top-down); Blender's image v
+    # runs bottom-up, so those are (X - Y, -Z) / s and (X, Y) / s here.
+    macro_png = os.path.join(ROOT, "build/tex/tex.macro.noise.png")
+    tgeo = nb.n("ShaderNodeNewGeometry")
+    tnz = nb.n("ShaderNodeSeparateXYZ")
+    nb.link(tgeo.outputs["True Normal"], tnz.inputs[0])
+    tn_z = tnz.outputs["Z"]
+
+    def mac_xy(u, v):            # macro texture at (u, v), sockets; returns R, G, B, A
+        cx = nb.n("ShaderNodeCombineXYZ")
+        nb.link(u, cx.inputs[0])
+        nb.link(v, cx.inputs[1])
+        im = nb.n("ShaderNodeTexImage", image=image(macro_png))
+        nb.link(cx.outputs[0], im.inputs["Vector"])
+        sp = nb.n("ShaderNodeSeparateColor")
+        nb.link(im.outputs["Color"], sp.inputs[0])
+        return sp.outputs
+    vert_u = nb.math("SUBTRACT", pos.outputs["X"], pos.outputs["Y"])     # runtime x + z
+    vert_v = nb.math("MULTIPLY", z, -1.0)                                 # runtime h, flipped
+    # runtime isFloorFrag: only fragments of the floor-mode materials that face up at floor level
+    if slot_id in FLOOR_MATS:
+        is_floor = nb.math("MULTIPLY", nb.math("GREATER_THAN", tn_z, 0.7), nb.math("LESS_THAN", nb.math("ABSOLUTE", z), 0.15))
+        not_floor = nb.math("SUBTRACT", 1.0, is_floor)
+    else:
+        not_floor = None
+    h_splash = z
+    if hg.get("splashJitter_m"):
+        js = hg.get("splashJitterScale_m", 1.0)
+        jr = mac_xy(nb.math("DIVIDE", vert_u, js), nb.math("DIVIDE", vert_v, js))[0]
+        h_splash = nb.math("MULTIPLY_ADD", nb.math("SUBTRACT", jr, 0.5), hg["splashJitter_m"], z)
+    splash = nb.math("MULTIPLY", nb.math("SUBTRACT", 1.0, nb.smooth(0.0, hg["floorSplash_m"], h_splash)), hg["floorSplashDarken"])
+    if not_floor is not None:
+        splash = nb.math("MULTIPLY", splash, not_floor)
     soot = nb.math("MULTIPLY", nb.smooth(hg["sootFrom_m"], hg["sootTo_m"], z), hg["sootDarken"])
-    if slot_id not in FLOOR_MATS:
-        col = nb.mixrgb("MULTIPLY", splash, col, (0.35, 0.3, 0.25))
+    col = nb.mixrgb("MULTIPLY", splash, col, (0.35, 0.3, 0.25))
+    is_top = nb.smooth(0.65, 0.85, tn_z)
+    if not_floor is not None:
+        is_top = nb.math("MULTIPLY", is_top, not_floor)
+    tg = g.get("topGrime")
+    if tg:
+        band = nb.math("MULTIPLY", nb.smooth(tg["from_m"] - 0.1, tg["from_m"], z), nb.math("SUBTRACT", 1.0, nb.smooth(tg["to_m"], tg["to_m"] + 0.2, z)))
+        blot = mac_xy(nb.math("DIVIDE", pos.outputs["X"], tg["scale_m"]), nb.math("DIVIDE", pos.outputs["Y"], tg["scale_m"]))[1]
+        tfac = nb.math("MULTIPLY", nb.math("MULTIPLY", nb.math("MULTIPLY", is_top, band), blot), tg["darken"])
+        col = nb.mixrgb("MULTIPLY", tfac, col, (0.0, 0.0, 0.0))
+    hw = g.get("handWear")
+    if hw and s["recipe"] == "paint":
+        band = nb.math("MULTIPLY", nb.smooth(hw["from_m"][0], hw["from_m"][1], z), nb.math("SUBTRACT", 1.0, nb.smooth(hw["to_m"][0], hw["to_m"][1], z)))
+        band = nb.math("MULTIPLY", band, nb.math("SUBTRACT", 1.0, is_top))
+        hn = mac_xy(nb.math("DIVIDE", vert_u, hw["scale_m"]), nb.math("DIVIDE", vert_v, hw["scale_m"]))[2]
+        fit = LIB["macroTextures"][0]["bQuantileFit"]
+        thr = fit["a"] - fit["b"] * math.sqrt(max(0.0, hw["chipCover"]))
+        t_ = nb.math("DIVIDE", nb.math("SUBTRACT", hn, thr), 0.02, clamp=True)
+        chip = nb.math("MULTIPLY", nb.math("MULTIPLY", nb.math("MULTIPLY", t_, t_), nb.math("MULTIPLY_ADD", t_, -2.0, 3.0)), band)
+        col = nb.mixrgb("MIX", chip, col, tuple(hw["bare"]))
+        rough = nb.math("MULTIPLY_ADD", band, hw["roughnessAdd"], rough)
     col = nb.mixrgb("MULTIPLY", soot, col, (0.25, 0.25, 0.25))
     # macro variation in world space
     mtc = nb.n("ShaderNodeNewGeometry")
@@ -627,6 +681,9 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
             sd_ = fmk["strands"]
             sb_ = mac(sd_["along_m"], sd_["across_m"])[2]
             wear_s = nb.math("MULTIPLY", wear_s, nb.math("MULTIPLY_ADD", sb_, sd_["amp"], sd_["low"]), clamp=True)
+        # runtime: oil, wear and litter density only on floor fragments (isFloorFrag)
+        oil_s = nb.math("MULTIPLY", oil_s, is_floor)
+        wear_s = nb.math("MULTIPLY", wear_s, is_floor)
         col = nb.mixrgb("MULTIPLY", nb.math("MULTIPLY", oil_s, fmk["oilDarken"]), col, (0.25, 0.22, 0.2))
         col = nb.mixrgb("SCREEN", nb.math("MULTIPLY", wear_s, fmk["wearLighten"]), col, (0.55, 0.5, 0.45))
         rough = nb.math("MULTIPLY_ADD", oil_s, fmk["oilRoughness"], rough)
@@ -634,7 +691,7 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         if fmk.get("litter"):
             lt_ = fmk["litter"]
             fit = LIB["macroTextures"][0]["bQuantileFit"]
-            dens = ms.outputs[2]
+            dens = nb.math("MULTIPLY", ms.outputs[2], is_floor)
             ln = mac(lt_["scale_m"], lt_["scale_m"])[2]
             ln2 = mac(lt_["scale_m"] * 0.53, lt_["scale_m"] * 0.53, (0.43, -0.71))[0]
             thr = nb.math("MULTIPLY_ADD", nb.math("SQRT", nb.math("MULTIPLY", dens, lt_["cover"])), -fit["b"], fit["a"])

@@ -1,0 +1,16 @@
+build/bake13/before/R001_A_t1800_photo1914.png fit 1.019 holdout 1.504 {"faceNear":-0.71,"faceMid":-1.62,"jacket":0.01,"sleeve":-0.03,"clothBack":-1.12,"hand":0.25,"floor":-0.25,"troughNear":-0.47,"troughLow":-1.07,"troughMid":-0.06,"disc":-0.81,"sheet":-2.6,"roof":-2.73,"nearField":-0.24,"clip":-0.95}
+  render/plate: frame 0.43 top 0.26 bottom 0.63; top/near 1.59 (plate 5.20); clip 0.0043 (plate 0.0092)
+build/bake13/before/R002_B_t1800_photo1914.png fit 0.589 holdout 1.193 {"roof":0.69,"farWindow":0.53,"farFloor":1.63,"menMid":0.44,"bottom":0.44,"nearField":-0.22,"clip":-0.86}
+  render/plate: frame 1.64 top 1.33 bottom 1.36; top/near 1.60 (plate 1.03); clip 0.0014 (plate 0.0033)
+build/bake13/before/R003_B_t1800_photo1914.png fit 0.285 holdout 0.630 {"face":-0.48,"apron":0.14,"shirt":0.12,"roof":-0.18,"farWindow":-0.28,"menMid":-1.05,"nearField":-0.07,"clip":0.35}
+  render/plate: frame 0.81 top 0.76 bottom 0.79; top/near 0.98 (plate 1.24); clip 0.0004 (plate 0.0001)
+build/bake13/before/R004_B_t1800_photo1914.png fit 1.048 holdout 0.406 {"roof":0.08,"farWindow":0.51,"farFloor":0.48,"menMid":0.34,"bottom":-0.31,"nearField":-0.09,"clip":2.26}
+  render/plate: frame 0.94 top 1.00 bottom 0.80; top/near 1.06 (plate 1.00); clip 0.0050 (plate 0.0003)
+build/bake13/before/R108_A_t1800_photo1914.png fit 0.625 holdout 1.207 {"faceNear":-0.58,"face2":-1.61,"coat":-1.56,"coat2":-1.28,"hand":-0.18,"cloth":-0.2,"floor":0.1,"troughNear":0.11,"trough2":0.35,"hanging":-0.43,"roof":-0.47,"nearField":-0.18,"clip":-0.76}
+  render/plate: frame 0.81 top 0.73 bottom 0.96; top/near 0.83 (plate 1.00); clip 0.0002 (plate 0.0010)
+build/bake13/before/R110_B_t1800_photo1914.png fit 0.856 holdout 0.286 {"roof":0.95,"farWindow":0.74,"farFloor":-0.37,"menMid":-0.27,"bottom":0.16,"nearField":-0.09,"clip":-1.46}
+  render/plate: frame 1.15 top 1.10 bottom 1.12; top/near 0.72 (plate 0.61); clip 0.0046 (plate 0.0144)
+build/bake13/before/R111_B_t1800_photo1914.png fit 0.170 holdout 0.471 {"roof":0.01,"farWindow":0.12,"farFloor":-0.18,"menMid":0.27,"bottom":-0.64,"nearField":-0.19,"clip":-0.14}
+  render/plate: frame 0.89 top 0.99 bottom 0.64; top/near 1.29 (plate 1.15); clip 0.0004 (plate 0.0005)
+build/bake13/before/R112_B_t1800_photo1914.png fit 1.074 holdout 0.608 {"roof":1.12,"farWindow":0.95,"farFloor":0.81,"menMid":0.97,"bottom":-0.3,"nearField":-0.08,"clip":-1.63}
+  render/plate: frame 1.34 top 1.97 bottom 0.81; top/near 1.74 (plate 0.83); clip 0.0006 (plate 0.0041)

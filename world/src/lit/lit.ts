@@ -327,9 +327,10 @@ export class Lighting {
   /** Exposure of the post pass (set per frame by world.ts): caps the lamp globes' exposed radiance. */
   readonly uExposure = uniform(1);
   /** Haze source per probe level (Z_ft), set per frame (hazeSourceOfCube): sphere-mean radiance c0 (rgb), mean light direction (world) and g x gs. */
-  readonly uHazeC0 = [uniform(new THREE.Color()), uniform(new THREE.Color()), uniform(new THREE.Color())];
-  readonly uHazeDir = [uniform(new THREE.Vector3(0, 1, 0)), uniform(new THREE.Vector3(0, 1, 0)), uniform(new THREE.Vector3(0, 1, 0))];
-  readonly uHazeG = [uniform(0), uniform(0), uniform(0)];
+  // One entry per probe level of the shipped grid (bake 13: 1, 5, 11, 15 ft; was three levels).
+  readonly uHazeC0 = PROBES.Z_ft.map(() => uniform(new THREE.Color()));
+  readonly uHazeDir = PROBES.Z_ft.map(() => uniform(new THREE.Vector3(0, 1, 0)));
+  readonly uHazeG = PROBES.Z_ft.map(() => uniform(0));
   /** Haze density multiplier of a matched photograph (shop_se.json haze.perCamera, light pass 7d); 1 elsewhere. */
   readonly uHazeScale = uniform(1);
   /** Diagnosis only (World.diag hazeScale): overrides the per-camera multiplier (null = shop_se.json). */
