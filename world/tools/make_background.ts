@@ -84,11 +84,18 @@ const LINE27_CLIPS = ['work.generic.h27', 'fasten.wrench.h27', 'fasten.brace.scr
 // shipped char.worker.b1-b5 clips (identical for the five bodies; pass-four audit, hands.ts): the brace
 // tip 0.155 m below the prop joint, the wrench head at the prop joint, the mid point of the fingers for
 // the other clips. A man's workpiece is placed at this point (D021 item 3: no man without his work).
+// Machinery pass 9 (D051 item 4) re-measured at frame 0 of the shipped clips of char.worker.b1-b5 (three.js
+// AnimationMixer on the glbs, build/p9/measure_workpt.mts in the pass-9 worktree; the five bodies agree within
+// 3 mm): brace = bit tip of the D046 0.36 m prop.tool.brace (prop joint + its bbox bottom on the axis, 0.102 m;
+// before 0.155 m), wrench = prop joint, others = mid point of the two `fingers_` joints. Old values (pass four):
+// brace h35 [-0.035, 0.976, 0.436], wrench h35 [0.022, 0.971, 0.429], generic h35 [0, 0.953, 0.468], small part
+// h35 [0.048, 0.952, 0.45], brace h27 [-0.036, 0.772, 0.283], wrench h27 [0.022, 0.768, 0.276], generic h27
+// [0, 0.749, 0.315], small part h27 [0.05, 0.755, 0.41] (the clips changed in crowd r08/r09).
 const WORK_PT: Record<string, [number, number, number]> = {
-  'fasten.brace.screw.h35': [-0.035, 0.976, 0.436], 'fasten.wrench.h35': [0.022, 0.971, 0.429],
-  'work.generic.h35': [0.0, 0.953, 0.468], 'place.small_part.h35': [0.048, 0.952, 0.45],
-  'fasten.brace.screw.h27': [-0.036, 0.772, 0.283], 'fasten.wrench.h27': [0.022, 0.768, 0.276],
-  'work.generic.h27': [0.0, 0.749, 0.315], 'place.small_part.h27': [0.05, 0.755, 0.41],
+  'fasten.brace.screw.h35': [-0.035, 1.031, 0.436], 'fasten.wrench.h35': [0.005, 0.961, 0.432],
+  'work.generic.h35': [0.024, 0.936, 0.491], 'place.small_part.h35': [0.046, 0.961, 0.477],
+  'fasten.brace.screw.h27': [0.034, 0.828, 0.283], 'fasten.wrench.h27': [0.005, 0.758, 0.279],
+  'work.generic.h27': [0.024, 0.733, 0.338], 'place.small_part.h27': [0.046, 0.758, 0.325],
 };
 const FT = 0.3048;
 /** Plant point (feet) of a clip's work point for a man at (X, Y) with rotZ (rotZ 0 faces plant -Y). */
@@ -544,9 +551,9 @@ groups.push(gLoad);
 // 9.963 ft from the block's south edge, instances.ts tile transform), one segment per tooth fully inside the
 // department's X range; 2-4 pulleys (14/24 in) per segment on slots clear of the two hangers; one belt drive
 // from the line shaft per run (on the row next to the line one per segment); belts from the 14-in pulleys only where a machine stands on the belt end.
-// Nothing may enter the frame of R108 (its top third is already darker than the plate; brief of pass 8):
-// every placement is tested against world/cameras/R108.json (frustum, no occlusion) and dropped if inside.
-const gHung = farGroup({ id: 'far_hung_shafting', photo: ['R004', 'R110', 'R111', 'R112', 'R113'], confidence: 'low', state: 'AB', farHall: true, what: 'a lighter shaft hung from the roof-frame chords beside each girder-row line shaft over the motor-assembly bays (Y 79.8-139.6, X 483-622), with 14- and 24-in pulleys, a belt drive from the line shaft, belts down to drills and small machines between the benches (some with an operator); and the sheet-metal duct across the top of R112 (Y 136, X 594-634)', why: 'R004 (S001 p.110 lower; far_hall_evidence.md): at least 6 to 8 parallel E-W round members, line shafts and pipes, about Y 134-145 south of the line; R110-R112 (S001 pp.105, 107): dense shafting and small pulleys over the piston-and-rod department, and in R112 a large pale horizontal duct across the top of the frame; R113 (S001 p.118): overhead belts and a vertical drill beside a motor bench. Shafts on the frame lines next to the girder rows (the chords carry the hangers); counts, sizes, heights and machine positions are estimates (dressing_se.json dimensions.jackShaft, .duct). No part of this group stands in the frame of R108. Estimate, low.' });
+// Machinery pass 9 (D051 item 1): the pass-8 rule that nothing may enter the frame of R108 is withdrawn; R108 is
+// measured, not protected (the frustum filter and its drop count are removed).
+const gHung = farGroup({ id: 'far_hung_shafting', photo: ['R004', 'R110', 'R111', 'R112', 'R113'], confidence: 'low', state: 'AB', farHall: true, what: 'a lighter shaft hung from the roof-frame chords beside each girder-row line shaft over the motor-assembly bays (Y 79.8-139.6, X 483-622), with 14- and 24-in pulleys, a belt drive from the line shaft, belts down to drills and small machines between the benches (some with an operator); and the sheet-metal duct across the top of R112 (Y 136, X 594-634)', why: 'R004 (S001 p.110 lower; far_hall_evidence.md): at least 6 to 8 parallel E-W round members, line shafts and pipes, about Y 134-145 south of the line; R110-R112 (S001 pp.105, 107): dense shafting and small pulleys over the piston-and-rod department, and in R112 a large pale horizontal duct across the top of the frame; R113 (S001 p.118): overhead belts and a vertical drill beside a motor bench. Shafts on the frame lines next to the girder rows (the chords carry the hangers); counts, sizes, heights and machine positions are estimates (dressing_se.json dimensions.jackShaft, .duct). Machinery pass 9: the pass-8 exclusion of the frame of R108 is withdrawn (D051 item 1). Estimate, low.' });
 {
   const D = dressing.dimensions;
   const ftOf = (v: any) => (v.ft ?? 0) + (v.in ?? 0) / 12;
@@ -559,24 +566,8 @@ const gHung = farGroup({ id: 'far_hung_shafting', photo: ['R004', 'R110', 'R111'
   const se = plant.structure['bldg.shop'].blocks.find((b: any) => b.id === 'se');
   const tooth = (se.X[1] - se.X[0]) / Math.round((se.X[1] - se.X[0]) / 20);
   const frame = (se.Y[1] - se.Y[0]) / Math.round((se.Y[1] - se.Y[0]) / 20) / 2;
-  const r108 = J('world/cameras/R108.json');
-  const inR108 = (pts: [number, number, number][]) => pts.some(([X, Y, Z]) => {
-    const c = r108.position, t = r108.target;
-    const f = [t.X - c.X, t.Y - c.Y, t.Z - c.Z], fl = Math.hypot(...f), fw = f.map((v) => v / fl);
-    const r0 = [fw[1], -fw[0], 0], rl = Math.hypot(...r0), r = r0.map((v) => v / rl);
-    const u = [r[1] * fw[2] - r[2] * fw[1], r[2] * fw[0] - r[0] * fw[2], r[0] * fw[1] - r[1] * fw[0]];
-    const d = [X - c.X, Y - c.Y, Z - c.Z];
-    const z = d[0] * fw[0] + d[1] * fw[1] + d[2] * fw[2];
-    if (z < 0.5) return false;
-    const tx = Math.tan((r108.hfov_deg * Math.PI) / 360), ty = tx / (r108.sensorAspect ?? 1.5);
-    const x = (d[0] * r[0] + d[1] * r[1] + d[2] * r[2]) / z / tx, y = (d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / z / ty;
-    return Math.abs(x) <= 1.05 && Math.abs(y) <= 1.05;   // 5 % margin
-  });
-  let droppedR108 = 0;
-  const hungPlace = (asset: string, X: number, Y: number, rotZ: number, Z: number, pts: [number, number, number][], note: string) => {
-    if (inR108(pts)) { droppedR108++; return null; }
-    return farPlace(gHung, asset, X, Y, rotZ, Z, { check: false, thin: false, note });
-  };
+  const hungPlace = (asset: string, X: number, Y: number, rotZ: number, Z: number, _pts: [number, number, number][], note: string) =>
+    farPlace(gHung, asset, X, Y, rotZ, Z, { check: false, thin: false, note });
   // the duct (one placement; its run is dressing_se.json dimensions.duct.run)
   const du = D.duct.run, duZ = ftOf(D.duct.centreHeight);
   hungPlace('mach.bg.duct_run', du.X[0], du.Y, 0, 0, [[du.X[0], du.Y, duZ], [(du.X[0] + du.X[1]) / 2, du.Y, duZ], [du.X[1], du.Y, duZ], [du.X[1], du.Y, 18]], `duct of R112, X ${du.X[0]}-${du.X[1]} on Y ${du.Y} (dimensions.duct)`);
@@ -601,8 +592,7 @@ const gHung = farGroup({ id: 'far_hung_shafting', photo: ['R004', 'R110', 'R111'
     for (const x of segs) {
       if (!hungPlace('mach.bg.shaft_hung.20ft', x, Yf, 0, 0, [[x, Yf, JZ], [x + tooth / 2, Yf, JZ], [x + tooth, Yf, JZ]], `hung shaft segment beside the line shaft on girder row ${row}, frame line Y ${r3(Yf)}`)) continue;
       // the drive is placed whole or not at all (a belt always ends on both its pulleys)
-      if ((x === driveSeg || lineRow) && inR108([[x + DRIVE, Yf, JZ], [x + DRIVE, row, SHAFT_Z0], [x + DRIVE, row, SHAFT_Z0 - 1]])) droppedR108 += 3;
-      else if (x === driveSeg || lineRow) {
+      if (x === driveSeg || lineRow) {
         const px = x + DRIVE;
         hungPlace('mach.shafting.pulley.d24', px, Yf, 0, dZ, [[px, Yf, JZ]], 'drive pulley on the hung shaft');
         hungPlace('mach.shafting.pulley.d24', px, row, 0, 0, [[px, row, SHAFT_Z0]], `drive pulley on the line shaft of girder row ${row}`);
@@ -627,7 +617,7 @@ const gHung = farGroup({ id: 'far_hung_shafting', photo: ['R004', 'R110', 'R111'
           const MX = end.X - sk.x, MY = end.Y - sk.y;
           const box = { ...fp(asset, MX, MY, 0, 0.3), tag: `hm${j}.${r3(px)}` };
           if (obstacles.find((q) => box.x0 < q.x1 && box.x1 > q.x0 && box.y0 < q.y1 && box.y1 > q.y0)) continue;
-          if (inAisle(MX, MY) || inR108([[MX, MY, 0], [MX, MY, man.get(asset).height_ft ?? 6], [px, Yf, JZ], [end.X, end.Y, 4]])) continue;
+          if (inAisle(MX, MY)) continue;
           const op = rot(so.operator[0], so.operator[1], 0);
           const opBox = { x0: MX + op.x - 0.8, x1: MX + op.x + 0.8, y0: MY + op.y - 0.8, y1: MY + op.y + 0.8 };
           const withMan = hash01(Math.round(px * 10), j, 77) < 0.45 && !obstacles.some((q) => opBox.x0 < q.x1 && opBox.x1 > q.x0 && opBox.y0 < q.y1 && opBox.y1 > q.y0);
@@ -647,7 +637,150 @@ const gHung = farGroup({ id: 'far_hung_shafting', photo: ['R004', 'R110', 'R111'
       }
     }
   });
-  if (droppedR108) skipped.push(`far_hung_shafting: ${droppedR108} placements dropped because they would stand in the frame of R108`);
+}
+
+// 10. Hung shafting over the magneto line bay itself, east of about X 585 (machinery pass 9; D051 item 1, QA round 09
+// density/overhead 1.39-1.47). Last section, own group and ids: no earlier id or obstacle changes. Dimensions:
+// dressing_se.json dimensions.lineBayShaft (estimates with reasons) and .jackShaft (height, shaft, pulleys, belts).
+// On the two roof-frame lines between girder rows 141.5 and 161.5 (frames every 9.963 ft from the block's south
+// edge), one hung segment per tooth whose whole length lies in dimensions.lineBayShaft.X; every segment has its own
+// drive belt from the nearer girder-row line shaft (frame line 149.6 from row 141.5, 8.06 ft away: asset
+// mach.bg.belt_jack_8ft; frame line 159.5 from row 161.5, 1.98 ft away: mach.bg.belt_jack_2ft), on the first drive
+// slot whose two pulleys clear every pulley already on both shafts by 1.2 ft. 2-4 pulleys per segment as section 9.
+// Belts drop from the 14-in pulleys to the north or the south only where a machine stands on the belt end and the
+// belt's plan strip (and the machine) clear every obstacle (the magneto line envelope with its stations and men, the
+// background men, benches, racks, columns, drop cords, the lamps on Y 151.5) and every hung sheet; a segment whose
+// shaft would touch a hung sheet is left out. No belt ends in the air: a pulley without a machine below keeps no belt.
+const gBay = farGroup({ id: 'far_line_bay_shafting', photo: ['R001', 'R108', 'R111', 'R112'], confidence: 'low', state: 'AB', farHall: true, what: 'lighter shafts hung from the roof-frame chords on the two frame lines over the magneto line bay (Y 149.6 and 159.5) east of about X 582 to the end of the Transmission Assembly department, each segment with a belt drive from the girder-row line shaft, 14- and 24-in pulleys, and belts down to machines east and north of the line where one fits (some with an operator)', why: 'R001 (NARA 1633486, upper centre): shafting parallel to the line, receding with it, at two levels: a large spoked pulley close under the roof and a row of smaller spoked pulleys about one per 5-10 ft further down, with near-vertical belts dropping from them to the machines and benches beyond the line (medium for the presence and direction, low for heights and spacing); R108 (S001 p.19): lattice roof members over the line and a long horizontal round member with bright collars receding along the line under them (low); R112 (S001 p.107 lower): rows of small bright pulleys at several heights beyond the duct across the whole width of the frame, i.e. over the line bay east of the bench (low); R111 (S001 p.107 upper): bright points and vertical streaks (belts or drops) in the dark upper half beyond the bench (low). Shafts on the frame lines between the girder rows, because the girder-row lines already carry the line shafts; east limit the plan\'s Block Test at X 627 (S106 p.20), whose test blocks are driven electrically, not by belt (S001 pp.130-132). Counts, heights, spacing and machine positions are estimates (dressing_se.json dimensions.lineBayShaft, .jackShaft). Estimate, low.' });
+{
+  const D = dressing.dimensions;
+  const ftOf = (v: any) => (v.ft ?? 0) + (v.in ?? 0) / 12;
+  const LB = D.lineBayShaft;
+  const JZ = ftOf(D.jackShaft.height), SHAFT_Z0 = 8.25, dZ = JZ - SHAFT_Z0;
+  const OFF = ftOf(D.jackShaft.beltOffset);
+  const [nMin, nMax] = D.jackShaft.perSegment as [number, number];
+  const se = plant.structure['bldg.shop'].blocks.find((b: any) => b.id === 'se');
+  const grid = plant.structure['bldg.shop'].columnGrid.se;
+  const tooth = (se.X[1] - se.X[0]) / Math.round((se.X[1] - se.X[0]) / 20);
+  const frame = (se.Y[1] - se.Y[0]) / Math.round((se.Y[1] - se.Y[0]) / 20) / 2;
+  const ROW_S = 141.5, ROW_N = ROW_S + grid.rowPitch;                                  // the girder rows either side of the line axis Y 151.5
+  if ((ROW_S - grid.rowStart) % grid.rowPitch !== 0) throw new Error('girder rows moved: section 10 assumes rows at 141.5 and 161.5');
+  const k0 = Math.ceil((ROW_S - se.Y[0]) / frame), k1 = Math.floor((ROW_N - se.Y[0]) / frame);
+  const lines: { Yf: number; row: number; jack: string; rotZ: number }[] = [];
+  for (let k = k0; k <= k1; k++) {
+    const Yf = se.Y[0] + k * frame;
+    const toS = Yf - ROW_S, toN = ROW_N - Yf;
+    // the drive from the nearer row; the asset spans are fixed geometry, so the generator checks them
+    const near = toN <= toS ? { row: ROW_N, span: toN, jack: 'mach.bg.belt_jack_2ft', want: ftOf(LB.driveSpans.short), rotZ: 0 } : { row: ROW_S, span: toS, jack: 'mach.bg.belt_jack_8ft', want: ftOf(LB.driveSpans.long), rotZ: 180 };
+    if (Math.abs(near.span - near.want) > 0.005) throw new Error(`frame line ${r3(Yf)}: drive span ${r3(near.span)} ft, asset ${near.jack} built for ${near.want}: rebuild it`);
+    lines.push({ Yf, row: near.row, jack: near.jack, rotZ: near.rotZ });
+  }
+  // pulleys already on the two girder-row line shafts (plant line shafting, dressing dense pulleys, section 9 drives)
+  const onShaft = (Y: number) => [
+    ...['mach.shafting.pulley.d24', 'mach.shafting.pulley.d36'].flatMap((a) => (env.assets[a] ?? []) as Instance[]),
+    ...((dress.byState.AB['mach.shafting.pulley.d14'] ?? []) as Instance[]),
+    ...farPl.filter((p) => /pulley/.test(p.asset)).map((p) => ({ X: p.at.X, Y: p.at.Y } as Instance)),
+  ].filter((i) => Math.abs(i.Y - Y) < 0.05).map((i) => i.X);
+  const shaftPulleys = new Map<number, number[]>([[ROW_S, onShaft(ROW_S)], [ROW_N, onShaft(ROW_N)]]);
+  // hung sheets (sheetClearance.test.ts set): plan box and Z range in feet, both states
+  const SHEET = /^env\.shop\.(tarpaulin|hanging_dark|screen_canvas|panel_pale|sheet)/;
+  const sheetInst = [
+    ...Object.entries(env.assets).filter(([a]) => SHEET.test(a)).flatMap(([a, v]) => (v as Instance[]).map((i) => ({ a, i }))),
+    ...Object.values(dress.byState).flatMap((m: any) => Object.entries(m).filter(([a]) => SHEET.test(a)).flatMap(([a, v]) => (v as Instance[]).map((i) => ({ a, i })))),
+  ];
+  const sheets = sheetInst.map(({ a, i }) => {
+    const b = man.get(a).bbox_m;
+    const c = [rot(b.min[0] / FT, -b.max[2] / FT, i.rotZ), rot(b.max[0] / FT, -b.max[2] / FT, i.rotZ), rot(b.min[0] / FT, -b.min[2] / FT, i.rotZ), rot(b.max[0] / FT, -b.min[2] / FT, i.rotZ)];
+    return { x0: i.X + Math.min(...c.map((q) => q.x)), x1: i.X + Math.max(...c.map((q) => q.x)), y0: i.Y + Math.min(...c.map((q) => q.y)), y1: i.Y + Math.max(...c.map((q) => q.y)), z0: (i.Z ?? 0) + b.min[1] / FT, z1: (i.Z ?? 0) + b.max[1] / FT };
+  });
+  const sheetHit = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => sheets.find((s) => x0 < s.x1 && x1 > s.x0 && y0 < s.y1 && y1 > s.y0 && z0 < s.z1 + 0.25 && z1 > s.z0 - 0.25);
+  // pendant lamps (plant lighting): a belt may not pass within 1.3 ft of a lamp shade
+  const lamps = ((env.assets['env.shop.lamp_pendant'] ?? []) as Instance[]).map((l) => ({ x0: l.X - 1.3, x1: l.X + 1.3, y0: l.Y - 1.3, y1: l.Y + 1.3, tag: 'lamp' }));
+  const DRIVE_SLOTS = [6.4, 8.8, 11.2, 13.6, 2.6, 17.6];   // local ft from the west valley, clear of the hangers at 5 and 15
+  const SLOTS = [1.5, 3.5, 7.6, 10.0, 12.4, 17.2];          // as section 9
+  const bayPlace = (asset: string, X: number, Y: number, rotZ: number, Z: number, note: string) => farPlace(gBay, asset, X, Y, rotZ, Z, { check: false, thin: false, note });
+  lines.forEach((ln, j) => {
+    for (let x = se.X[0]; x + tooth <= LB.X[1] + 1e-9; x += tooth) {
+      if (x < LB.X[0] - 1e-9) continue;
+      const s = sheetHit(x - 0.3, x + tooth, ln.Yf - 0.35, ln.Yf + 0.35, JZ - 0.35, JZ + 0.35);
+      if (s) { skipped.push(`far_line_bay_shafting: segment X ${r3(x)} on frame line Y ${r3(ln.Yf)} left out: a hung sheet reaches it`); continue; }
+      bayPlace('mach.bg.shaft_hung.20ft', x, ln.Yf, 0, 0, `hung shaft segment over the line bay, frame line Y ${r3(ln.Yf)}, driven from girder row ${ln.row}`);
+      const own: number[] = [];   // pulleys on this hung segment
+      const ds = DRIVE_SLOTS.find((d) => (shaftPulleys.get(ln.row) ?? []).every((q) => Math.abs(q - (x + d)) >= 1.2));
+      if (ds === undefined) skipped.push(`far_line_bay_shafting: segment X ${r3(x)} on Y ${r3(ln.Yf)}: no clear drive slot on the line shaft`);
+      else {
+        const px = x + ds;
+        bayPlace('mach.shafting.pulley.d24', px, ln.Yf, 0, dZ, 'drive pulley on the hung shaft');
+        bayPlace('mach.shafting.pulley.d24', px, ln.row, 0, 0, `drive pulley on the line shaft of girder row ${ln.row}`);
+        bayPlace(ln.jack, px, ln.Yf, ln.rotZ, 0, `belt drive of the hung shaft (frame line Y ${r3(ln.Yf)}) from the line shaft on girder row ${ln.row}`);
+        shaftPulleys.get(ln.row)!.push(px);
+        own.push(px);
+        obstacles.push({ x0: px - 0.4, x1: px + 0.4, y0: Math.min(ln.Yf, ln.row) - 0.3, y1: Math.max(ln.Yf, ln.row) + 0.3, tag: `lbj${j}.${r3(px)}` });
+      }
+      const n = nMin + Math.floor(hash01(Math.round(x * 10), j, 83) * (nMax - nMin + 1));
+      const start = Math.floor(hash01(Math.round(x * 10), j, 84) * SLOTS.length);
+      // slots in seeded order; pass 1 puts a 14-in pulley with its belt and machine on every slot where one fits (up
+      // to n: a shaft carries its pulleys where machines are driven), pass 2 fills the segment up to n pulleys with
+      // undriven 24-in pulleys (no belt), as section 9's 24-in pulleys
+      const order = SLOTS.map((_, k) => SLOTS[(start + k * 5) % SLOTS.length]);
+      let count = 0;
+      for (const sl of order) {
+        if (count >= n) break;
+        const px = x + sl;
+        if (own.some((q) => Math.abs(q - px) < 1.2)) continue;
+        if (driveBelt(px)) { bayPlace('mach.shafting.pulley.d14', px, ln.Yf, 0, dZ, `pulley on the hung shaft (frame line Y ${r3(ln.Yf)}), belt below`); own.push(px); count++; }
+      }
+      for (const sl of order) {
+        if (count >= n) break;
+        const px = x + sl;
+        if (own.some((q) => Math.abs(q - px) < 1.2)) continue;
+        bayPlace('mach.shafting.pulley.d24', px, ln.Yf, 0, dZ, `pulley on the hung shaft (frame line Y ${r3(ln.Yf)}), no belt`);
+        own.push(px);
+        count++;
+      }
+      // a belt to the north or the south (order by seed) from a 14-in pulley at px, only with a machine on its end;
+      // places the belt, the machine and its man; false when nothing fits
+      function driveBelt(px: number): boolean {
+        const sides = hash01(Math.round(px * 10), j, 86) < 0.5 ? [1, -1] : [-1, 1];
+        for (const sd of sides) {
+          const end = { X: px, Y: ln.Yf + sd * OFF };
+          const strip = { x0: px - 0.4, x1: px + 0.4, y0: Math.min(ln.Yf, end.Y) - 0.3, y1: Math.max(ln.Yf, end.Y) + 0.3, tag: `lbb${j}.${r3(px)}` };
+          const ov = (b: { x0: number; x1: number; y0: number; y1: number }, q: { x0: number; x1: number; y0: number; y1: number }) => b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0;
+          if (obstacles.some((q) => ov(strip, q)) || lamps.some((q) => ov(strip, q)) || sheetHit(strip.x0, strip.x1, strip.y0, strip.y1, 4, JZ)) continue;
+          // a belt may not pass through the disc of a pulley on a girder-row line shaft (discs in the Y-Z plane, radius
+          // up to 1.5 ft at 8.25 ft): no belt within 1.0 ft in X of such a pulley when the row lies within 3.5 ft of it
+          if ([ROW_S, ROW_N].some((r) => Math.abs(r - (ln.Yf + end.Y) / 2) < 3.5 && (shaftPulleys.get(r) ?? []).some((q) => Math.abs(q - px) < 1.0))) continue;
+          const rotZ = sd > 0 ? 180 : 0;   // the machine body away from the shaft line
+          const first = Math.floor(hash01(Math.round(px * 10), j, 87) * 3);
+          let placed = false;
+          for (let t = 0; t < 3 && !placed; t++) {
+            const asset = TYPES[(first + t) % 3];
+            const so = man.get(asset).sockets_ft as Record<string, number[]>;
+            const sk = rot(so.belt[0], so.belt[1], rotZ);
+            const MX = end.X - sk.x, MY = end.Y - sk.y;
+            const box = { ...fp(asset, MX, MY, rotZ, 0.3), tag: `lbm${j}.${r3(px)}` };
+            if (obstacles.some((q) => ov(box, q)) || inAisle(MX, MY) || sheetHit(box.x0, box.x1, box.y0, box.y1, 0, man.get(asset).height_ft ?? 6.5)) continue;
+            const op = rot(so.operator[0], so.operator[1], rotZ);
+            const opBox = { x0: MX + op.x - 0.8, x1: MX + op.x + 0.8, y0: MY + op.y - 0.8, y1: MY + op.y + 0.8 };
+            const withMan = hash01(Math.round(px * 10), j, 88) < 0.45 && !obstacles.some((q) => ov(opBox, q)) && !sheetHit(opBox.x0, opBox.x1, opBox.y0, opBox.y1, 0, 6.25);
+            obstacles.push(box, strip);
+            bayPlace('mach.bg.belt_drop_hung', px, ln.Yf, sd > 0 ? 0 : 180, 0, `belt from the hung shaft (frame line Y ${r3(ln.Yf)}) to the ${asset.split('.').pop()} at (${r3(MX)}, ${r3(MY)})`);
+            bayPlace(asset, MX, MY, rotZ, 0, `driven by the belt from the hung shaft at (${r3(px)}, ${r3(ln.Yf)})`);
+            if (withMan) {
+              person(gBay, MX + op.x, MY + op.y, rotZ + 180, 'work.generic.h35');
+              if (so.work) {
+                const wk = rot(so.work[0], so.work[1], rotZ);
+                bayPlace(asset === 'mach.bg.drill_press' ? 'prop.bg.wip.drill_jig' : 'prop.bg.wip.mill_work', MX + wk.x, MY + wk.y, rotZ, so.work[2], `work in the machine of ${men[men.length - 1].id}`);
+              }
+            }
+            placed = true;
+          }
+          if (placed) return true;
+        }
+        return false;
+      }
+    }
+  });
 }
 
 // ---- camera counts (frustum test of the object centre; no occlusion) -------------------

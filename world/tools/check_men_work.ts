@@ -23,10 +23,10 @@ const man = json('assets/manifest.json');
 const FT = 0.3048;
 // metres in the man's frame (x left, y up, z forward); keep in step with make_background.ts WORK_PT
 const WORK_PT: Record<string, [number, number, number]> = {
-  'fasten.brace.screw.h35': [-0.035, 0.976, 0.436], 'fasten.wrench.h35': [0.022, 0.971, 0.429],
-  'work.generic.h35': [0.0, 0.953, 0.468], 'place.small_part.h35': [0.048, 0.952, 0.45],
-  'fasten.brace.screw.h27': [-0.036, 0.772, 0.283], 'fasten.wrench.h27': [0.022, 0.768, 0.276],
-  'work.generic.h27': [0.0, 0.749, 0.315], 'place.small_part.h27': [0.05, 0.755, 0.41],
+  'fasten.brace.screw.h35': [-0.035, 1.031, 0.436], 'fasten.wrench.h35': [0.005, 0.961, 0.432],
+  'work.generic.h35': [0.024, 0.936, 0.491], 'place.small_part.h35': [0.046, 0.961, 0.477],
+  'fasten.brace.screw.h27': [0.034, 0.828, 0.283], 'fasten.wrench.h27': [0.005, 0.758, 0.279],
+  'work.generic.h27': [0.024, 0.733, 0.338], 'place.small_part.h27': [0.046, 0.758, 0.325],
 };
 const NOT_WORK = /bench_flat|bench_motor|line_pipe|trough|rack_|drop_cord|pipe_hung|crate|tote|barrel|pile_castings/;
 const SIDE = 0.1, BELOW = 0.1, ABOVE = 0.15;

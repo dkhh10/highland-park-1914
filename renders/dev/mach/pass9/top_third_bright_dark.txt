@@ -1,0 +1,26 @@
+Machinery pass 9: top-third shares of the photo1914 matched renders (seed 1, t 1800 s, tier high, webgpu, 1600 px),
+measured with tools/mach_top_third.ts (luma Rec. 709, relative to the image's own near-field median; bright >= 3x,
+dark <= 0.7x). Plate values: the same tool on the plate crops of world/cameras/<id>.json photoCrop (R001 full frame);
+they reproduce the light pass 11 table. before = main 37ae213, after = branch mach-pass9 (tree dirty at render time,
+the committed files are the rendered ones). Lightmaps were not re-baked: the new pieces are probe-lit far.* dressing
+and cast no baked shadow until the next bake.
+
+view   plate bright / dark   before bright / dark   after bright / dark
+R111   10.6 /  4.2           21.7 /  5.9            21.5 /  6.1
+R112   10.4 / 27.1           24.3 /  4.8            23.0 /  5.1
+R001   73.6 /  2.8           28.7 / 14.9            28.7 / 15.0
+R108    1.2 / 23.4            1.8 / 37.3             1.8 / 37.3
+
+Renderer (render sidecars): draw calls / triangles, before -> after
+R111 photo1914   389 / 1,320,608  ->  396 / 1,331,314   (+7 / +10,706)
+R112 photo1914   368 / 1,237,058  ->  384 / 1,252,636   (+16 / +15,578)
+R001 photo1914   384 / 1,259,413  ->  389 / 1,264,366   (+5 / +4,953)
+R108 photo1914   394 / 1,241,805  ->  403 / 1,249,979   (+9 / +8,174)
+W01  colour      414 / 1,258,881  ->  417 / 1,267,574   (+3 / +8,693)
+W02  colour      431 / 1,274,261  ->  432 / 1,281,658   (+1 / +7,397)
+
+Bytes before the first view (check_perf accounting, 2560x1440, ?state=B&slice=magneto&seed=1, two runs each):
+totals before 12,636,307 and 8,159,262, after 10,246,288 and 12,655,810: the totals race the progressive loads and
+cannot resolve a 150 kB budget. Files present in every run, compared: index.js 788,670 -> 794,791 (+6,121, the layout
+JSON), mach.bg.belt_jack_8ft and _2ft inlined as data URIs (+4,012, +4,036); no other changed file. Deterministic
+growth about +14.2 kB.
