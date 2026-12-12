@@ -856,6 +856,7 @@ export class World {
   private readonly occCam = new THREE.Vector3();
   private readonly occTmp = new THREE.Vector3();
   private occStaticOff = false;
+  private shellNoShadow = false;
   private readonly occStaticCache: number[] = [];
   private readonly occStaticAt = new THREE.Vector3(1e9, 0, 1e9);
   private occStaticAge = 0;
@@ -2310,6 +2311,14 @@ export class World {
     // matched camera's flash, or shop_se.json flash.perCamera.photoMode / flash.default for a
     // free camera, if present); never in the colour view.
     this.lit.setFlash({ matched: this.flashFor, photo: this.photoOn, view: this.matchedId }, this.rig.camera);
+    // Light pass 14: the shell (floor) material sits at WebGPU's 16-texture limit; a second
+    // shadow map (the flash's) broke it (floor printed white). While the flash shadow is drawn the
+    // shell receives no shadow maps (it keeps its baked light and the unshadowed flash).
+    const fsOn = this.lit.flashShadow.visible;
+    if (fsOn !== this.shellNoShadow) {
+      this.shellNoShadow = fsOn;
+      for (const m of this.env?.shell ?? []) (m as THREE.Mesh).receiveShadow = !fsOn;
+    }
     this.lit.setPhotoHaze(this.flashFor);
     this.lit.uExposure.value = this.post.exposure.value;
     // Print stage of the 1914 mode: the medium of the matched camera's photograph, else the default.
