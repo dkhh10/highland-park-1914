@@ -46,7 +46,7 @@ export { instanceMatrix };
  * Env assets taken out of the layout since the current bake (environment pass 11: the deep State A
  * tarpaulin, replaced by env.shop.tarpaulin_band). Remove an id once a bake no longer records it.
  */
-export const RETIRED_BAKED: readonly string[] = [ENV_ASSETS.tarpDeep];
+export const RETIRED_BAKED: readonly string[] = [];
 
 export function placedEnvInstances(plant: PlantLayout): InstanceSet {
   return applyLampVariation(expandEnvInstances(plant), lampVariationOf(plant));

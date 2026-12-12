@@ -2230,6 +2230,7 @@ def render_cameras(G, lines, flash, tag="", cams=None, dress=None, tagged=None):
             side_by_side([photo_panel(cfg, col.shape[0]), col, ph], os.path.join(RENDER_DIR, f"{cid}_side_by_side.png"))
         out[cid] = round(dt, 1)
         log(f"render {cid}{tag}: {dt:.0f}s")
+        log_mem(f"after render {cid}{tag}")
     return out
 
 
@@ -2297,6 +2298,7 @@ def preview_baked(G, scene_objs, meta, lines, flash, tagged=None):
             nb.link(em.outputs[0], out.inputs["Surface"])
     sc = bpy.context.scene
     sc.cycles.samples = 16
+    log_mem("preview materials bound")
     return render_cameras(G, {}, flash, tag="_baked", tagged=tagged)
 
 
@@ -2328,6 +2330,7 @@ def main():
         return inst_encode()
     G = run_build_env()
     log("build_env done")
+    log_mem("build_env done")
     inst = json.load(open(os.path.join(ROOT, G["BP"].ENV_INSTANCES)))
     INST_LIST.update(inst["assets"])
     tagged = {}   # light pass 7c: one-state env instances, one collection per state (state_coll)
@@ -2344,12 +2347,14 @@ def main():
         baked, st_gltf, inst_px = {}, {}, None
         link_instances(inst, coll, BAKED_ASSETS, tagged=tagged)
         log("baked env assets linked as occluders")
+    log_mem("baked env instances placed")
     shell = split_shell(coll)
     link_instances(inst, coll, tagged=tagged)
     # dressing of the environment builder (pass 2): one collection per state tag (AB, A, B)
     lod_meshes = {(o.name[:-5], 0): o for o in bpy.data.objects if o.name.endswith("_lod0")}
     dress = G["place_dressing"](lod_meshes)
     bg = place_background(dress, own_mesh=(PART == "bg"))
+    log_mem("background placed")
     mask = floor_mask(inst) if PART == "floor" else FLOOR_MASK_META
     if PART is None or PART == "lineao":
         lines = {"A": G["place_line"]("A"), "B": G["place_line"]("B")}
@@ -2411,7 +2416,12 @@ def main():
     report["photo1914Exposure"] = EXPOSURE_LOG
     json.dump(report, open(os.path.join(SRC_LIGHT, "last_run.json"), "w"), indent=1)
     if EXPOSURE_LOG:
-        json.dump(EXPOSURE_LOG, open(os.path.join(RENDER_DIR, "photo1914_exposure.json"), "w"), indent=1)
+        # bake 16: the references run as several processes (world/blender/preview_all.sh, --only):
+        # each adds its cameras to the file instead of replacing the others'
+        ef = os.path.join(RENDER_DIR, "photo1914_exposure.json")
+        merged = json.load(open(ef)) if ONLY and os.path.exists(ef) else {}
+        merged.update(EXPOSURE_LOG)
+        json.dump(merged, open(ef, "w"), indent=1)
     log("done", report)
 
 
