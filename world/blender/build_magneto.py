@@ -1051,36 +1051,82 @@ def _rot_about_x(deg, x):
     return tr(x, 0, 0) @ rotx(deg) @ tr(-x, 0, 0)
 
 
+# Machinery pass 13 (brief task 3, hist_r11 item 5): R002 (S001 p.109, "at this end the old pipe construction yet
+# remains in place") shows the line end as an X-braced pipe stand carrying a vertical spindle fixture with a lever,
+# men on both sides; the gray-iron standard is replaced by that stand. Sprocket, take-up and sockets keep their
+# places (the sim's line layout is not touched). Fixture centre 16.5 in outboard of the sprocket axis, so its
+# 13-in seat clears a 14.63-in flywheel standing at the chain start.
+TAIL_FIX_X = 16.5
+TAIL_FIX_SEAT_Z = H_B - 0.35
+
+
 @asset("mach.magneto.line_b.tail", "B", ["R002"], [
     DP("rail top height", "magneto.B.line.height"),
     LINE_B_DIMS[6],
     DE("take-up", "screw take-up bearings, 6 in travel", "in",
        "ESTIMATE: needed for any chain conveyor; not visible in the photos"),
+    DS("end stand", "X-braced pipe stand with a vertical spindle fixture and lever at the line end", "-", "S001",
+       "p.109 (leaf 132) caption 'at this end the old pipe construction yet remains in place'; plate R002 "
+       "(docs/research/hist_r11.md section 2, item 5)", "medium"),
+    DE("stand and fixture", "1-1/2 in pipe legs at x -4 and +24 in, y +-9 in, top rails under the take-up, X-braces "
+       "in both sides and the outer end; fixture centre %.1f in outboard: cast body 7 in dia, seat 13 in dia at "
+       "%.2f in, spindle 1.2 in dia to 45 in with a 10-in lever" % (TAIL_FIX_X, TAIL_FIX_SEAT_Z), "in",
+       "ESTIMATE read on R002 against the 35 in rail; the fixture's operation is not stated"),
 ],
-       "West (tail) end of the chain: idler sprocket in screw take-up bearings on a panelled "
-       "gray-iron standard. The line runs towards local -X, so the layout turns it with the bays "
-       "(rotZ 180). Rotating child 'sprocket' turns with the chain.")
+       "West (tail) end of the chain on the old pipe construction (S001 p.109): idler sprocket in screw take-up "
+       "bearings on an X-braced pipe stand that carries a vertical spindle fixture with a lever outboard. The line "
+       "runs towards local -X, so the layout turns it with the bays (rotZ 180). Rotating child 'sprocket' turns "
+       "with the chain. Socket 'fixture' = centre of the fixture seat.")
 def _tail(lod):
     mb = MeshBuilder()
     H = H_B
     zc = H - CHAIN_Z_OFF - SPR_RP
-    panel_frame_yz(mb, lod, -6.0, H)
+    ps = seg(lod, 10, 6, 4)
+    pipe = "mat.pipe_painted"
+    xs, ys = (-4.0, 24.0), (-9.0, 9.0)
+    ztop = zc - 1.75 - PIPE_15
     chain_runs(mb, lod, -18.0, 0.0, H)
-    for y in (-9.0, 9.0):
-        mb.box((0, y, zc), (12.0, 2.5, 3.5), "mat.cast_iron_painted")   # take-up slide
-        mb.box((0, y, (zc - 1.75) / 2), (2.5, 2.0, zc - 1.75), "mat.cast_iron_painted")
-        mb.box((0, y, 0.5), (8.0, 6.0, 1.0), "mat.cast_iron_painted")
+    for x in xs:                                             # legs, flanges, cross pipes
+        for y in ys:
+            floor_flange(mb, lod, x, y)
+            mb.rod((x, y, 0.45), (x, y, ztop + PIPE_15), PIPE_15, ps, pipe)
+            if lod < 2:
+                pipe_fitting(mb, lod, (x, y, ztop), PIPE_15, "z")
+        mb.rod((x, ys[0], ztop), (x, ys[1], ztop), PIPE_15, ps, pipe)
+        mb.rod((x, ys[0], A_LOW_Z), (x, ys[1], A_LOW_Z), PIPE_15 * 0.8, ps, pipe)
+    for y in ys:                                             # side rails and X-braces
+        mb.rod((xs[0], y, ztop), (xs[1], y, ztop), PIPE_15, ps, pipe)
+        mb.rod((xs[0], y, A_LOW_Z), (xs[1], y, A_LOW_Z), PIPE_15 * 0.8, ps, pipe)
+        mb.rod((xs[0] + 1, y, A_LOW_Z + 0.8), (xs[1] - 1, y, ztop - 1.0), PIPE_15 * 0.6, ps, pipe)
+        mb.rod((xs[1] - 1, y, A_LOW_Z + 0.8), (xs[0] + 1, y, ztop - 1.0), PIPE_15 * 0.6, ps, pipe)
+    x = xs[1]                                                # X-brace in the outer end
+    mb.rod((x, ys[0] + 1, A_LOW_Z + 0.8), (x, ys[1] - 1, ztop - 1.0), PIPE_15 * 0.6, ps, pipe)
+    mb.rod((x, ys[1] - 1, A_LOW_Z + 0.8), (x, ys[0] + 1, ztop - 1.0), PIPE_15 * 0.6, ps, pipe)
+    for y in ys:                                             # take-up slides on the side rails
+        mb.box((0, y, zc), (12.0, 2.5, 3.5), "mat.cast_iron_painted")
         if lod < 2:
             mb.rod((8.0, y, zc), (-6.0, y, zc), 0.375, 6, "mat.steel_rolled")  # take-up screw
             mb.hexagon(0.9, 0.5, "mat.steel_rolled", tr(8.0, y, zc) @ roty(90))
+    # the fixture: plate on the side rails, cast body, seat, spindle, lever towards local -y (plant north)
+    fx = TAIL_FIX_X
+    pz = ztop + PIPE_15
+    mb.box_between((9.0, -10.0, pz), (25.0, 10.0, pz + 0.5), "mat.cast_iron_painted")
+    mb.cyl(3.5, TAIL_FIX_SEAT_Z - 0.75 - pz - 0.5, seg(lod, 14, 10, 6), "mat.cast_iron_painted", tr(fx, 0, pz + 0.5))
+    mb.cyl(6.5, 0.75, seg(lod, 20, 12, 8), "mat.cast_iron_painted", tr(fx, 0, TAIL_FIX_SEAT_Z - 0.75))
+    mb.rod((fx, 0, TAIL_FIX_SEAT_Z), (fx, 0, 45.0), 0.6, seg(lod, 8, 6, 4), "mat.steel_machined")
+    if lod < 2:
+        mb.cyl(1.4, 2.0, seg(lod, 10, 6, 4), "mat.cast_iron_painted", tr(fx, 0, 43.0))   # lever boss
+        mb.rod((fx, -1.0, 44.0), (fx, -10.5, 45.5), 0.4, 6, "mat.steel_rolled")              # lever
+        mb.cyl(0.8, 1.6, 6, "mat.steel_rolled", tr(fx, -10.5, 44.7))                          # knob
     spr = MeshBuilder()
     sprocket(spr, lod, tr(0, 0, 0))
     spr.rod((0, -10.5, 0), (0, 10.5, 0), 0.9375, seg(lod, 10, 8, 6), "mat.steel_machined")
     return {"mesh": mb,
             "parts": {"sprocket": (spr, (0, 0, zc), {"spin": {"axis_gltf": [0, 0, -1], "drivenBy": "chain",
                                                                "radiansPerChainMetre": round(1 / (SPR_RP * IN), 4)}})},
-            "sockets": [("chainline", (0, 0, H - CHAIN_Z_OFF)), ("railtop", (-18.0, 0, H))],
-            "pick": ((-18, -12, 0), (10, 12, H + 2))}
+            "sockets": [("chainline", (0, 0, H - CHAIN_Z_OFF)), ("railtop", (-18.0, 0, H)),
+                        ("fixture", (fx, 0, TAIL_FIX_SEAT_Z))],
+            "pick": ((-18, -12, 0), (26, 12, H + 12))}
 
 
 # ==================================================================== PROPS
@@ -1442,23 +1488,32 @@ asset("prop.bin.trough", "A", ["R001", "R108"], [
 # Machinery pass 13 (brief task 2, hist_r11 item 7): R108 shows "a long trough under the near rail, continuous over at
 # least two bays as far as the scan resolves" where R001 shows separate open bins in the first three leg bays (both
 # may be true at different bays, hist_r11). The run trough is prop.bin.trough at the full bay length, so that
-# neighbouring troughs meet end to end at the legs and read as one; the layout uses it from the fourth bay on.
-A_TROUGH_RUN_L = A_BAY
-_TROUGH_RUN_FN, _TROUGH_RUN_DES = _trough_asset("A", A_TROUGH_RUN_L, A_TROUGH["W"], A_TROUGH["D"], ["bolts", "washers", "clamps"], 1913, 64)
-asset("prop.bin.trough.run", "A", ["R108"], [
+# neighbouring troughs read as one. Not a longer trough (a second heaped trough asset is about 390 kB more to
+# download): a short splice of the same section closes the 3-in gap at the legs between two troughs; the layout
+# places it from the fourth bay on.
+A_TROUGH_GAP = A_BAY - A_TROUGH["L"]
+
+
+@asset("prop.bin.trough.joint", "A", ["R108"], [
     DS("layout", "one continuous trough under the near rail over several bays", "-", "S001",
        "p.19 (leaf 40), plate R108: 'a long trough under the near rail, continuous over at least two bays' "
        "(docs/research/hist_r11.md section 1a and item 7)", "medium"),
-    DE("trough", "%.1f x %.1f x %.1f in deep, three compartments (magnet bolts; washers; clamps and spools)"
-       % (A_TROUGH_RUN_L, A_TROUGH["W"], A_TROUGH["D"]),
-       "in", "section and compartments as prop.bin.trough; length one full pipe-leg bay (no 3 in gap), so "
-             "neighbouring troughs touch end to end and read as one run (estimate: R108 does not resolve joints)"),
-    DE("false bottom", "%.2f in under the rim" % _TROUGH_RUN_DES["fb_depth"], "in",
-       "as prop.bin.trough, from the stock volume (%s). Design compartment: %s. %s"
-       % (STOCK_BASIS % ("A", "A"), _TROUGH_RUN_DES["design"], _vol_text(_TROUGH_RUN_DES))),
+    DE("splice", "%.1f in long (the %.1f in gap between two troughs and 0.5 in over each), section of prop.bin.trough "
+       "(%.1f x %.1f in), bottom at its false bottom" % (A_TROUGH_GAP + 1.0, A_TROUGH_GAP, A_TROUGH["W"], A_TROUGH["D"]),
+       "in", "ESTIMATE: R108 does not resolve joints in the run"),
 ],
-      "Run trough of the 1913 line (R108): prop.bin.trough at the full bay length so the troughs of successive bays "
-      "meet; same socket, origin (trough top centre) and '/fill' child.", lod_note=TROUGH_LOD_NOTE)(_TROUGH_RUN_FN)
+       "Splice between two prop.bin.trough of the 1913 line so that successive bays read as one continuous trough "
+       "(R108). Origin = trough top centre, as prop.bin.trough; sides, rolled rims and a bottom at the false bottom.")
+def _trough_joint(lod):
+    mb = MeshBuilder()
+    L, W, D, t = A_TROUGH_GAP + 1.0, A_TROUGH["W"], A_TROUGH["D"], 0.08
+    fb = _TROUGH_A_DES["fb_depth"]
+    for s in (-1, 1):
+        mb.box_between((-L / 2, s * W / 2 - t / 2, -D), (L / 2, s * W / 2 + t / 2, 0), "mat.sheet_steel")
+        if lod < 2:
+            mb.rod((-L / 2, s * (W / 2 + 0.1), 0), (L / 2, s * (W / 2 + 0.1), 0), 0.18, seg(lod, 6, 4, 4), "mat.sheet_steel")
+    mb.box_between((-L / 2, -W / 2 + t / 2, -fb - SHEET_T), (L / 2, W / 2 - t / 2, -fb), "mat.sheet_steel")
+    return {"mesh": mb, "sockets": [("hang", (0, 0, 0))]}
 
 asset("prop.bin.trough.short", "B", ["R001"], [
     DE("trough", "%.1f x %.1f x %.1f in, two compartments (bolts and washers; brass screws)" % (B_TROUGH["L"], B_TROUGH["W"], B_TROUGH["D"]), "in",

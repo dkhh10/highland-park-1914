@@ -1322,7 +1322,7 @@
     },
     {
       "id": "magneto.A.prop.trough04",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 542.803,
         "Y": 150.208,
@@ -1351,8 +1351,22 @@
       "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
+      "id": "magneto.A.prop.trough_joint04",
+      "asset": "prop.bin.trough.joint",
+      "at": {
+        "X": 544.632,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: a long trough under the near rail, continuous over at least two bays (docs/research/hist_r11.md item 7)",
+      "confidence": "medium",
+      "note": "splice over the 3-in gap between troughs 04 and 05 at the pipe legs; separate bins in the first three bays as R001"
+    },
+    {
       "id": "magneto.A.prop.trough05",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 546.461,
         "Y": 150.208,
@@ -1381,8 +1395,22 @@
       "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
+      "id": "magneto.A.prop.trough_joint05",
+      "asset": "prop.bin.trough.joint",
+      "at": {
+        "X": 548.29,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: a long trough under the near rail, continuous over at least two bays (docs/research/hist_r11.md item 7)",
+      "confidence": "medium",
+      "note": "splice over the 3-in gap between troughs 05 and 06 at the pipe legs; separate bins in the first three bays as R001"
+    },
+    {
       "id": "magneto.A.prop.trough06",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 550.119,
         "Y": 150.208,
@@ -1411,8 +1439,22 @@
       "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
+      "id": "magneto.A.prop.trough_joint06",
+      "asset": "prop.bin.trough.joint",
+      "at": {
+        "X": 551.948,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: a long trough under the near rail, continuous over at least two bays (docs/research/hist_r11.md item 7)",
+      "confidence": "medium",
+      "note": "splice over the 3-in gap between troughs 06 and 07 at the pipe legs; separate bins in the first three bays as R001"
+    },
+    {
       "id": "magneto.A.prop.trough07",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 553.777,
         "Y": 150.208,
@@ -1441,8 +1483,22 @@
       "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
+      "id": "magneto.A.prop.trough_joint07",
+      "asset": "prop.bin.trough.joint",
+      "at": {
+        "X": 555.606,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: a long trough under the near rail, continuous over at least two bays (docs/research/hist_r11.md item 7)",
+      "confidence": "medium",
+      "note": "splice over the 3-in gap between troughs 07 and 08 at the pipe legs; separate bins in the first three bays as R001"
+    },
+    {
       "id": "magneto.A.prop.trough08",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 557.435,
         "Y": 150.208,
@@ -1471,8 +1527,22 @@
       "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
+      "id": "magneto.A.prop.trough_joint08",
+      "asset": "prop.bin.trough.joint",
+      "at": {
+        "X": 559.264,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: a long trough under the near rail, continuous over at least two bays (docs/research/hist_r11.md item 7)",
+      "confidence": "medium",
+      "note": "splice over the 3-in gap between troughs 08 and 09 at the pipe legs; separate bins in the first three bays as R001"
+    },
+    {
       "id": "magneto.A.prop.trough09",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 561.093,
         "Y": 150.208,
@@ -1501,8 +1571,22 @@
       "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
+      "id": "magneto.A.prop.trough_joint09",
+      "asset": "prop.bin.trough.joint",
+      "at": {
+        "X": 562.922,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: a long trough under the near rail, continuous over at least two bays (docs/research/hist_r11.md item 7)",
+      "confidence": "medium",
+      "note": "splice over the 3-in gap between troughs 09 and 10 at the pipe legs; separate bins in the first three bays as R001"
+    },
+    {
       "id": "magneto.A.prop.trough10",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 564.751,
         "Y": 150.208,
@@ -1531,8 +1615,22 @@
       "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
+      "id": "magneto.A.prop.trough_joint10",
+      "asset": "prop.bin.trough.joint",
+      "at": {
+        "X": 566.58,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: a long trough under the near rail, continuous over at least two bays (docs/research/hist_r11.md item 7)",
+      "confidence": "medium",
+      "note": "splice over the 3-in gap between troughs 10 and 11 at the pipe legs; separate bins in the first three bays as R001"
+    },
+    {
       "id": "magneto.A.prop.trough11",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 568.409,
         "Y": 150.208,
@@ -1561,8 +1659,22 @@
       "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
+      "id": "magneto.A.prop.trough_joint11",
+      "asset": "prop.bin.trough.joint",
+      "at": {
+        "X": 570.238,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: a long trough under the near rail, continuous over at least two bays (docs/research/hist_r11.md item 7)",
+      "confidence": "medium",
+      "note": "splice over the 3-in gap between troughs 11 and 12 at the pipe legs; separate bins in the first three bays as R001"
+    },
+    {
       "id": "magneto.A.prop.trough12",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 572.067,
         "Y": 150.208,
@@ -1591,8 +1703,22 @@
       "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
+      "id": "magneto.A.prop.trough_joint12",
+      "asset": "prop.bin.trough.joint",
+      "at": {
+        "X": 573.896,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: a long trough under the near rail, continuous over at least two bays (docs/research/hist_r11.md item 7)",
+      "confidence": "medium",
+      "note": "splice over the 3-in gap between troughs 12 and 13 at the pipe legs; separate bins in the first three bays as R001"
+    },
+    {
       "id": "magneto.A.prop.trough13",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 575.725,
         "Y": 150.208,
@@ -1621,8 +1747,22 @@
       "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
+      "id": "magneto.A.prop.trough_joint13",
+      "asset": "prop.bin.trough.joint",
+      "at": {
+        "X": 577.554,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: a long trough under the near rail, continuous over at least two bays (docs/research/hist_r11.md item 7)",
+      "confidence": "medium",
+      "note": "splice over the 3-in gap between troughs 13 and 14 at the pipe legs; separate bins in the first three bays as R001"
+    },
+    {
       "id": "magneto.A.prop.trough14",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 579.383,
         "Y": 150.208,
@@ -1651,8 +1791,22 @@
       "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
+      "id": "magneto.A.prop.trough_joint14",
+      "asset": "prop.bin.trough.joint",
+      "at": {
+        "X": 581.212,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: a long trough under the near rail, continuous over at least two bays (docs/research/hist_r11.md item 7)",
+      "confidence": "medium",
+      "note": "splice over the 3-in gap between troughs 14 and 15 at the pipe legs; separate bins in the first three bays as R001"
+    },
+    {
       "id": "magneto.A.prop.trough15",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 583.041,
         "Y": 150.208,
@@ -1681,8 +1835,22 @@
       "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
+      "id": "magneto.A.prop.trough_joint15",
+      "asset": "prop.bin.trough.joint",
+      "at": {
+        "X": 584.87,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: a long trough under the near rail, continuous over at least two bays (docs/research/hist_r11.md item 7)",
+      "confidence": "medium",
+      "note": "splice over the 3-in gap between troughs 15 and 16 at the pipe legs; separate bins in the first three bays as R001"
+    },
+    {
       "id": "magneto.A.prop.trough16",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 586.699,
         "Y": 150.208,
@@ -1711,8 +1879,22 @@
       "reason": "bays repeat at the pipe-leg spacing measured in R001 (layout parameter layout.magneto.A.pipe_leg_bay = 3.66 ft, 3 wheel diameters, estimate inside the rescaled D015 range; not the 5.04 ft sim parameter magneto.A.line.pipe_leg_spacing) from the west end of the placeholder path; 17 bays cover 62.2 ft; turned so the worker side (asset front) faces north (sides)"
     },
     {
+      "id": "magneto.A.prop.trough_joint16",
+      "asset": "prop.bin.trough.joint",
+      "at": {
+        "X": 588.528,
+        "Y": 150.208,
+        "Z": 1.945
+      },
+      "rotZ": 180.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: a long trough under the near rail, continuous over at least two bays (docs/research/hist_r11.md item 7)",
+      "confidence": "medium",
+      "note": "splice over the 3-in gap between troughs 16 and 17 at the pipe legs; separate bins in the first three bays as R001"
+    },
+    {
       "id": "magneto.A.prop.trough17",
-      "asset": "prop.bin.trough.run",
+      "asset": "prop.bin.trough",
       "at": {
         "X": 590.357,
         "Y": 150.208,

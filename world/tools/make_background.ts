@@ -1037,6 +1037,42 @@ groups.push(gR003);
   place(gR003, 'prop.box.tote', 544.2, 159.3, 12, 0, { check: false, note: 'stock on the floor at the east bench\'s west end' });
 }
 
+// 14. R108 (machinery pass 13, hist_r11 item 7): "white cloths or garments draped over its edge at mid-right" (plate
+// x 0.69-0.76, y 0.60-0.75). Placed on the outer rim of the State A trough (magneto_A.json troughs: centre 15.5 in
+// south of the axis, 12 x K in wide, top at the trough top 1.945 ft), where it projects through the R108 camera
+// (machinery pass 13 pose) at u 0.70-0.72, v 0.63-0.72. The second cloth the plate shows at the right edge
+// (x 0.93-1.0, y 0.60-0.70) cannot lie on that trough: its rim never reaches u 0.89 in this camera; not placed.
+const gR108: Group = { id: 'r108_cloth', photo: ['R108'], confidence: 'low', state: 'A', what: 'R108: a white cloth or garment draped over the near-side trough', why: 'R108 (S001 p.19): white cloths or garments draped over the trough edge at mid-right (hist_r11 section 1a and item 7). What it is and its size are estimates; place from its plate position through the R108 camera.' };
+groups.push(gR108);
+// 15. R002 (machinery pass 13, hist_r11 item 5): the line end. The X-braced pipe stand with the spindle fixture is the
+// rebuilt mach.magneto.line_b.tail (magneto_B.json, X 530, rotZ 180; fixture seat 16.5 in outboard at 34.65 in).
+// Here: the man working the fixture on the north side (turned 33 deg to it so his body keeps the camera clearance
+// from R002), a flywheel on the fixture seat, the large wheel on edge at the right edge (plate x 83-100 %, y 40-75 %;
+// through the R002 camera at u 0.86-1.0, v 0.37-0.67, south of the s01/s02 men's zones), the thin pipe column at the
+// left (x 15-19 %, its foot higher in the frame than the stand's legs: u 0.14-0.19, foot v 0.72), the flywheel
+// stacks on shelves at the upper left (x 0-25 %, y 10-45 %: a flywheel rack at u 0.10, v 0.28) and a box on the floor
+// at the bottom (x 37-50 %, y 91-99 %: u 0.41, v 0.84-0.9, east of the stand, the nearest free floor). The man on the
+// south side of the stand in the plate is not added: there the sim's s01 man works (zone from X 530.25).
+const gR002: Group = { id: 'r002_line_end', photo: ['R002'], confidence: 'low', state: 'B', what: 'R002: the man at the line-end fixture with his flywheel, a large spoked wheel on edge, a thin pipe column, flywheel stacks, a box on the floor', why: 'R002 (S001 p.109, "at this end the old pipe construction yet remains in place"): plate features read in hist_r11 section 2 and item 5, placed through the R002 camera (machinery pass 13, make_background.ts section 15). Identities of the wheel and the pipe column unknown; sizes and places estimates.' };
+groups.push(gR002);
+{
+  const fx = 530 - 16.5 / 12, fy = 151.5, seat = (35 - 0.35) / 12;   // build_magneto TAIL_FIX_X, TAIL_FIX_SEAT_Z (rotZ 180)
+  const clip = 'work.generic.h35', rz = -33;
+  const [lx, , lz] = WORK_PT[clip];
+  const a = (rz * Math.PI) / 180;
+  const mx = fx - (lx * Math.cos(a) + lz * Math.sin(a)) / FT, my = fy - (lx * Math.sin(a) - lz * Math.cos(a)) / FT;
+  if (person(gR002, mx, my, rz, clip)) {
+    const w = workPoint(mx, my, rz, clip);
+    place(gR002, 'part.flywheel.lockwired16', w.X, w.Y, 0, seat, { check: false, note: `work of ${men[men.length - 1].id} (${clip}): a flywheel on the line-end fixture seat` });
+  }
+  place(gR002, 'prop.bg.wheel_spoked', 534.0, 147.3, 0, 0, { check: false, note: 'R002 right edge (x 83-100 %, y 40-75 %)' });
+  place(gR002, 'prop.bg.pipe_stanchion', 533.0, 153.7, 0, 0, { check: false, note: 'R002 left (x 15-19 %)' });
+  place(gR002, 'prop.bg.rack_flywheel', 549.0, 158.3, 0, 0, { check: false, note: 'R002 flywheel stacks upper left (x 0-25 %, y 10-45 %), in front of the R003 bench row (section 13)' });
+  place(gR002, 'prop.box.tote', 530.9, 151.9, 0, 0, { check: false, note: 'R002 box on the floor (x 37-50 %, y 91-99 %), under the rails east of the stand' });
+}
+
+place(gR108, 'prop.bg.cloth_draped', 560.5, 151.5 - 15.5 / 12 - (12 * (14.63 / 16)) / 24, 3, 27 / 12 - (4 * 14.63) / (16 * 12), { check: false, note: 'over the outer rim of the trough of bay 9 (R108 x 0.69-0.76)' });
+
 // ---- camera counts (frustum test of the object centre; no occlusion) -------------------
 function inFrame(cam: any, p: P, h: number) {
   const c = cam.position, t = cam.target;

@@ -3266,23 +3266,24 @@
         "min": [
           -0.4572,
           0,
-          -0.3429
+          -0.293
         ],
         "max": [
-          0.2159,
-          0.889,
-          0.3429
+          0.6756,
+          1.176,
+          0.293
         ]
       },
       "triangles": [
-        832,
-        660,
-        524
+        2404,
+        1328,
+        804
       ],
       "textures": [],
       "materials": [
         "mat.cast_iron",
         "mat.cast_iron_painted",
+        "mat.pipe_painted",
         "mat.steel_machined",
         "mat.steel_rolled"
       ],
@@ -3319,11 +3320,26 @@
           "unit": "in",
           "source": "estimate",
           "reason": "ESTIMATE: needed for any chain conveyor; not visible in the photos"
+        },
+        {
+          "name": "end stand",
+          "value": "X-braced pipe stand with a vertical spindle fixture and lever at the line end",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.109 (leaf 132) caption 'at this end the old pipe construction yet remains in place'; plate R002 (docs/research/hist_r11.md section 2, item 5)",
+          "confidence": "medium"
+        },
+        {
+          "name": "stand and fixture",
+          "value": "1-1/2 in pipe legs at x -4 and +24 in, y +-9 in, top rails under the take-up, X-braces in both sides and the outer end; fixture centre 16.5 in outboard: cast body 7 in dia, seat 13 in dia at 34.65 in, spindle 1.2 in dia to 45 in with a 10-in lever",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE read on R002 against the 35 in rail; the fixture's operation is not stated"
         }
       ],
-      "dimensionsEstimated": "2 of 3",
-      "notes": "West (tail) end of the chain: idler sprocket in screw take-up bearings on a panelled gray-iron standard. The line runs towards local -X, so the layout turns it with the bays (rotZ 180). Rotating child 'sprocket' turns with the chain.",
-      "lodNote": "lod2 is 63 % of lod0 (524 of 832 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
+      "dimensionsEstimated": "3 of 5",
+      "notes": "West (tail) end of the chain on the old pipe construction (S001 p.109): idler sprocket in screw take-up bearings on an X-braced pipe stand that carries a vertical spindle fixture with a lever outboard. The line runs towards local -X, so the layout turns it with the bays (rotZ 180). Rotating child 'sprocket' turns with the chain. Socket 'fixture' = centre of the fixture seat.",
+      "lodNote": "lod2 is 33 % of lod0 (804 of 2404 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "childParts": {
         "sprocket": [
           464,
@@ -3333,18 +3349,18 @@
       },
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 7,
-        "texelsPerMetre": 23.27,
-        "uvCoverage": 0.1463,
+        "islands": 8,
+        "texelsPerMetre": 29.23,
+        "uvCoverage": 0.2043,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 134,
+        "sharedTexelFaces": 608,
         "pass": true
       },
-      "bytes": 53844,
+      "bytes": 142148,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 149956
+      "bytesRaw": 331548
     },
     {
       "id": "mach.magneto.slide_a.bay",
@@ -9992,6 +10008,65 @@
       "bytes": 369412,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 933916
+    },
+    {
+      "id": "prop.bin.trough.joint",
+      "file": "assets/prop/prop.bin.trough.joint.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.0508,
+          -0.2323,
+          -0.1459
+        ],
+        "max": [
+          0.0508,
+          0.0046,
+          0.1459
+        ]
+      },
+      "triangles": [
+        76,
+        60,
+        36
+      ],
+      "textures": [],
+      "materials": [
+        "mat.sheet_steel"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "A",
+      "sources": [
+        "S001"
+      ],
+      "photoRefs": [
+        "R108"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_magneto.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "layout",
+          "value": "one continuous trough under the near rail over several bays",
+          "unit": "-",
+          "source": "S001",
+          "locator": "p.19 (leaf 40), plate R108: 'a long trough under the near rail, continuous over at least two bays' (docs/research/hist_r11.md section 1a and item 7)",
+          "confidence": "medium"
+        },
+        {
+          "name": "splice",
+          "value": "4.0 in long (the 3.0 in gap between two troughs and 0.5 in over each), section of prop.bin.trough (11.0 x 9.1 in), bottom at its false bottom",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATE: R108 does not resolve joints in the run"
+        }
+      ],
+      "dimensionsEstimated": "1 of 2",
+      "notes": "Splice between two prop.bin.trough of the 1913 line so that successive bays read as one continuous trough (R108). Origin = trough top centre, as prop.bin.trough; sides, rolled rims and a bottom at the false bottom.",
+      "lodNote": "lod2 is 47 % of lod0 (36 of 76 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
+      "bytesRaw": 14884,
+      "bytes": 9244,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
       "id": "prop.bin.trough.short",

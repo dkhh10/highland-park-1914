@@ -130,6 +130,16 @@
    "confidence": "low"
   },
   {
+   "id": "prop.bg.cloth_draped",
+   "file": "assets/prop/prop.bg.cloth_draped.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R108"
+   ],
+   "confidence": "low"
+  },
+  {
    "id": "prop.bg.pile_castings",
    "file": "assets/prop/prop.bg.pile_castings.glb",
    "simulated": false,
@@ -137,6 +147,16 @@
    "photo": [
     "R041",
     "R006"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "prop.bg.pipe_stanchion",
+   "file": "assets/prop/prop.bg.pipe_stanchion.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R002"
    ],
    "confidence": "low"
   },
@@ -181,6 +201,16 @@
     "R109",
     "R114",
     "R110"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "prop.bg.wheel_spoked",
+   "file": "assets/prop/prop.bg.wheel_spoked.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R002"
    ],
    "confidence": "low"
   },
@@ -672,6 +702,26 @@
    "state": "B",
    "what": "R003: a bench row with men between the State B magneto line and its hung sheets (the dark crowd behind the line)",
    "why": "R003 (S001 p.21 upper, April 1914): behind the line, from the fixtures (plate y 0.50-0.60) up to the hung sheets (y 0.10-0.27), a dark mass of men and benches with no open floor (machinery pass 13 plate reading, section 13 of the generator). Bench type and size from S001 pp.106/109 (14 x 4 ft) as the department's benches; places estimated in the free strip Y 158.9-162.9 between the line's north workers and the hanging; men and pieces illustrative."
+  },
+  {
+   "id": "r108_cloth",
+   "photo": [
+    "R108"
+   ],
+   "confidence": "low",
+   "state": "A",
+   "what": "R108: a white cloth or garment draped over the near-side trough",
+   "why": "R108 (S001 p.19): white cloths or garments draped over the trough edge at mid-right (hist_r11 section 1a and item 7). What it is and its size are estimates; place from its plate position through the R108 camera."
+  },
+  {
+   "id": "r002_line_end",
+   "photo": [
+    "R002"
+   ],
+   "confidence": "low",
+   "state": "B",
+   "what": "R002: the man at the line-end fixture with his flywheel, a large spoked wheel on edge, a thin pipe column, flywheel stacks, a box on the floor",
+   "why": "R002 (S001 p.109, \"at this end the old pipe construction yet remains in place\"): plate features read in hist_r11 section 2 and item 5, placed through the R002 camera (machinery pass 13, make_background.ts section 15). Identities of the wheel and the pipe column unknown; sizes and places estimates."
   }
  ],
  "placements": [
@@ -5873,6 +5923,114 @@
    "confidence": "low",
    "group": "r003_bench",
    "note": "stock on the floor at the east bench's west end"
+  },
+  {
+   "id": "bg.r002_line_end.01",
+   "asset": "part.flywheel.lockwired16",
+   "at": {
+    "X": 528.625,
+    "Y": 151.5,
+    "Z": 2.887
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R002"
+   ],
+   "confidence": "low",
+   "group": "r002_line_end",
+   "note": "work of bg.man.r002_line_end.01 (work.generic.h35): a flywheel on the line-end fixture seat"
+  },
+  {
+   "id": "bg.r002_line_end.02",
+   "asset": "prop.bg.wheel_spoked",
+   "at": {
+    "X": 534,
+    "Y": 147.3,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R002"
+   ],
+   "confidence": "low",
+   "group": "r002_line_end",
+   "note": "R002 right edge (x 83-100 %, y 40-75 %)"
+  },
+  {
+   "id": "bg.r002_line_end.03",
+   "asset": "prop.bg.pipe_stanchion",
+   "at": {
+    "X": 533,
+    "Y": 153.7,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R002"
+   ],
+   "confidence": "low",
+   "group": "r002_line_end",
+   "note": "R002 left (x 15-19 %)"
+  },
+  {
+   "id": "bg.r002_line_end.04",
+   "asset": "prop.bg.rack_flywheel",
+   "at": {
+    "X": 549,
+    "Y": 158.3,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R002"
+   ],
+   "confidence": "low",
+   "group": "r002_line_end",
+   "note": "R002 flywheel stacks upper left (x 0-25 %, y 10-45 %), in front of the R003 bench row (section 13)"
+  },
+  {
+   "id": "bg.r002_line_end.05",
+   "asset": "prop.box.tote",
+   "at": {
+    "X": 530.9,
+    "Y": 151.9,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R002"
+   ],
+   "confidence": "low",
+   "group": "r002_line_end",
+   "note": "R002 box on the floor (x 37-50 %, y 91-99 %), under the rails east of the stand"
+  },
+  {
+   "id": "bg.r108_cloth.01",
+   "asset": "prop.bg.cloth_draped",
+   "at": {
+    "X": 560.5,
+    "Y": 149.751,
+    "Z": 1.945
+   },
+   "rotZ": 3,
+   "state": "A",
+   "simulated": false,
+   "photo": [
+    "R108"
+   ],
+   "confidence": "low",
+   "group": "r108_cloth",
+   "note": "over the outer rim of the trough of bay 9 (R108 x 0.69-0.76)"
   }
  ],
  "men": [
@@ -8609,6 +8767,25 @@
    ],
    "confidence": "low",
    "group": "r003_bench"
+  },
+  {
+   "id": "bg.man.r002_line_end.01",
+   "at": {
+    "X": 529.436,
+    "Y": 152.894,
+    "Z": 0
+   },
+   "rotZ": -33,
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R002"
+   ],
+   "confidence": "low",
+   "group": "r002_line_end"
   }
  ]
 }
