@@ -25,8 +25,9 @@ interface KeyLightData {
   tiers?: Record<string, { shadowMapPx?: number; pcfRadius_px?: number; normalBias?: number; on?: boolean }>;
 }
 /**
- * Light pass 9b: where the photographer held the flash pan, per photograph (shop_se.json
- * flash.perCamera): height above the lens and offset to the camera's right (m), and the pan's lower
+ * Light pass 9b, shared since light pass 10 (D043 item 1): where the photographer held the flash
+ * pan (shop_se.json flash.pan, one geometry for every flash plate; only the charge is per
+ * photograph): height above the lens and offset to the camera's right (m), and the pan's lower
  * cutoff: the tray and its lip shade what lies more than cutoff_deg below the horizontal, looking
  * along the camera's horizontal forward direction, softened over cutoffSoft_deg.
  */
@@ -38,7 +39,9 @@ export interface FlashPan {
 }
 interface FlashData {
   offset_m: [number, number, number];
-  perCamera: Record<string, FlashPan & { strength: number }>;
+  /** Light pass 10 (D043 item 1): one pan geometry for every flash; only the charge is per photograph. */
+  pan?: FlashPan;
+  perCamera: Record<string, { strength: number }>;
   default?: { strength: number };
   photoMode?: { default?: string; strength?: number };
   /** Change request (optional): radius of the flash-powder cloud, m. */
@@ -121,8 +124,11 @@ export function flashConstants() {
   return {
     offset_m: f.offset_m,
     perCamera: Object.fromEntries(Object.entries(f.perCamera).map(([k, v]) => [k, v.strength])) as Record<string, number>,
-    /** Pan geometry per photograph (light pass 9b); missing fields: offset_m height, no side offset, no cutoff. */
-    pan: Object.fromEntries(Object.entries(f.perCamera).map(([k, v]) => [k, { up_m: v.up_m, side_m: v.side_m, cutoff_deg: v.cutoff_deg ?? null, cutoffSoft_deg: v.cutoffSoft_deg ?? 0 }])) as Record<string, FlashPan>,
+    /**
+     * The one pan geometry (light pass 10, D043 item 1), shared by every flash: matched renders
+     * and the visitor's photo-mode toggle. Missing fields: offset_m height, no side offset, no cutoff.
+     */
+    pan: { up_m: f.pan?.up_m, side_m: f.pan?.side_m, cutoff_deg: f.pan?.cutoff_deg ?? null, cutoffSoft_deg: f.pan?.cutoffSoft_deg ?? 0 } as FlashPan,
     defaultStrength: f.default?.strength ?? 0,
     photoModeOn: (f.photoMode?.default ?? "off") === "on",
     photoModeStrength: f.photoMode?.strength ?? f.default?.strength ?? 0,

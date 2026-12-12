@@ -1227,14 +1227,16 @@ export class Lighting {
    * near men are several times brighter than those 6-8 m off. Strength: `matched` (a matched
    * render) takes that photograph's perCamera strength; otherwise, in the 1914 photo mode, the
    * visitor's toggle (photoFlash, default flash.photoMode.default) gives the matched camera's
-   * strength or flash.photoMode.strength; never in the colour view.
+   * strength or flash.photoMode.strength; never in the colour view. Position and lower cutoff
+   * come from the one shared pan geometry (shop_se.json flash.pan, light pass 10, D043 item 1);
+   * a null cutoff is the plain point source described above.
    */
   setFlash(o: { matched: string | null; photo: boolean; view: string | null }, camera: THREE.Camera): number {
     let s = 0;
     if (this.debugBakedOnly) s = 0;
     else if (o.matched) s = FLASH.perCamera[o.matched] ?? FLASH.defaultStrength;
     else if (o.photo && this.photoFlash) s = o.view ? FLASH.perCamera[o.view] ?? FLASH.photoModeStrength : FLASH.photoModeStrength;
-    const pan = (o.matched ? FLASH.pan[o.matched] : o.view ? FLASH.pan[o.view] : undefined) ?? {};
+    const pan = FLASH.pan;
     // diag cutoff: null = shop_se.json, negative = no cutoff (plain point source)
     const dc = this.diagFlash.cutoff ?? null;
     const cutoff = dc === null ? pan.cutoff_deg ?? null : dc < 0 ? null : dc;

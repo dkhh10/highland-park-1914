@@ -1,0 +1,97 @@
+{
+ "dir": "renders/round-08",
+ "rows": {
+  "R001": {
+   "plate": {
+    "frameMed": 0.2,
+    "frameP10": 0.035,
+    "frameP90": 0.741,
+    "nearMed": 0.078,
+    "roof": 5.6,
+    "farWindow": 4.7,
+    "farFloor": 1.15,
+    "menMid": 2.5
+   },
+   "render": {
+    "frameMed": 0.126,
+    "frameP10": 0.031,
+    "frameP90": 0.519,
+    "nearMed": 0.066,
+    "roof": 2.96,
+    "farWindow": 2.19,
+    "farFloor": 1.37,
+    "menMid": 2.37
+   },
+   "renderOverPlateFrame": 0.63
+  },
+  "R108": {
+   "plate": {
+    "frameMed": 0.18,
+    "frameP10": 0.088,
+    "frameP90": 0.306,
+    "nearMed": 0.186,
+    "roof": 1.14,
+    "farWindow": 1.04,
+    "farFloor": 0.99,
+    "menMid": 1
+   },
+   "render": {
+    "frameMed": 0.22,
+    "frameP10": 0.094,
+    "frameP90": 0.366,
+    "nearMed": 0.173,
+    "roof": 1.79,
+    "farWindow": 1.8,
+    "farFloor": 1.65,
+    "menMid": 1.43
+   },
+   "renderOverPlateFrame": 1.22
+  },
+  "R003": {
+   "plate": {
+    "frameMed": 0.078,
+    "frameP10": 0.047,
+    "frameP90": 0.216,
+    "nearMed": 0.067,
+    "roof": 1,
+    "farWindow": 1.71,
+    "farFloor": 1.24,
+    "menMid": 2.06
+   },
+   "render": {
+    "frameMed": 0.059,
+    "frameP10": 0.035,
+    "frameP90": 0.146,
+    "nearMed": 0.062,
+    "roof": 0.75,
+    "farWindow": 1,
+    "farFloor": 0.69,
+    "menMid": 0.81
+   },
+   "renderOverPlateFrame": 0.76
+  },
+  "R004": {
+   "plate": {
+    "frameMed": 0.137,
+    "frameP10": 0.09,
+    "frameP90": 0.31,
+    "nearMed": 0.133,
+    "roof": 0.94,
+    "farWindow": 1.26,
+    "farFloor": 0.88,
+    "menMid": 0.88
+   },
+   "render": {
+    "frameMed": 0.125,
+    "frameP10": 0.062,
+    "frameP90": 0.235,
+    "nearMed": 0.129,
+    "roof": 1.09,
+    "farWindow": 1.55,
+    "farFloor": 1.03,
+    "menMid": 0.92
+   },
+   "renderOverPlateFrame": 0.91
+  }
+ }
+}

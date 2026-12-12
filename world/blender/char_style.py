@@ -27,7 +27,19 @@ SKIN = [  # estimate: range for a largely European-born workforce; darkest tones
     # ESTIMATE: the shape (low blue, high red) is general knowledge of skin colour; no source in
     # docs/sources.md gives the numbers (S162 is a citation only, contents unverified).
     # Before: ("#d2a58c", 3), ("#c99a80", 4), ("#bb8c72", 4), ("#a57a60", 3), ("#86603f", 1.2), ("#5e4130", 0.6)
-    ("#c4947c", 3), ("#bb8b70", 4), ("#ad7f64", 4), ("#9a6f55", 3), ("#7e5838", 1.2), ("#5a3e2c", 0.6)]
+    # 2026-12-12 light pass 10 (D043 item 3): refitted with plate FACES as the target under the
+    # sourced response (S161, 40:1:0 blue:green:red), shirts held. Linear blue x 1.5 and green
+    # x 1.5^0.5 (red kept), on the shared flash geometry (tools/flash_fit.ts, surfaces in
+    # world/lighting/flash_fit_surfaces.json). Faces log2 render/plate at pan side 0 (x1 -> x1.5),
+    # then at the chosen side -0.6 (x1.5 -> x2): R001 near +0.06 -> +0.21 | +0.23 -> +0.29, R001
+    # mid -1.73 -> -1.27 | -1.24 -> -0.94, R108 near -0.86 -> -0.51 | -0.54 -> -0.31, R108 second
+    # -1.45 -> -1.16 | -1.19 -> -0.97; hands R001 -0.21 -> +0.28 | +0.40 -> +0.65, R108 -0.36 ->
+    # -0.03 | -0.05 -> +0.14. At side -0.6, x1.5 has the least rms over the fitted faces and hands
+    # together (0.36 against 0.41 at x2); x2 also gives blue/red 0.73 for the lightest tone, outside what is plausible
+    # for light skin. ESTIMATE: the bound (blue/red about 0.5 to 0.55 for light skin) is general
+    # knowledge, not a ledger number; no figure here is taken from S162 (contents not read).
+    # Before (pass 9): ("#c4947c", 3), ("#bb8b70", 4), ("#ad7f64", 4), ("#9a6f55", 3), ("#7e5838", 1.2), ("#5a3e2c", 0.6)
+    ("#c4a295", 3), ("#bb9887", 4), ("#ad8b79", 4), ("#9a7a67", 3), ("#7e6145", 1.2), ("#5a4537", 0.6)]
 HAIR = [("#1b1512", 4), ("#2d211a", 4), ("#46321f", 3), ("#6a4e34", 1.5), ("#8b857c", 1.2)]
 # Albedo: no cloth above about 0.5 linear luminance (the runtime clamps at the library whitewash,
 # about 0.57; QA round 05: "white shirts blow out to pure white"); worn and washed cotton of a

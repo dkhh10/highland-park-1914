@@ -1,0 +1,8 @@
+renders/dev/light/pass10/R001_A_t1800_photo1914.png fit 0.522 holdout 1.442 {"faceNear":0.23,"faceMid":-1.24,"jacket":0.33,"sleeve":-0.02,"clothBack":0.47,"hand":0.4,"floor":-0.11,"troughNear":-0.91,"troughLow":0.33,"troughMid":0.63,"disc":-2.15,"sheet":-1.91,"roof":-1.05,"nearField":-0.23,"clip":-0.54}
+  render/plate: frame 0.67 top 0.51 bottom 0.63; top/near 3.12 (plate 5.20); clip 0.0060 (plate 0.0092)
+renders/dev/light/pass10/R108_A_t1800_photo1914.png fit 0.480 holdout 1.056 {"faceNear":-0.54,"face2":-1.19,"coat":-1.17,"coat2":-0.92,"hand":-0.05,"cloth":-0.19,"floor":0.23,"troughNear":0.71,"trough2":1.04,"hanging":-0.07,"roof":-0.09,"nearField":-0.11,"clip":0.14}
+  render/plate: frame 1.00 top 0.97 bottom 1.00; top/near 1.05 (plate 1.00); clip 0.0012 (plate 0.0010)
+renders/dev/light/pass10/R003_B_t1800_photo1914.png fit 0.143 holdout 0.614 {"face":-0.11,"apron":0.22,"shirt":0.19,"roof":0.15,"farWindow":-0.22,"menMid":-1.02,"nearField":-0.09,"clip":-0.11}
+  render/plate: frame 0.90 top 0.90 bottom 0.74; top/near 1.18 (plate 1.24); clip 0.0000 (plate 0.0001)
+renders/dev/light/pass10/R004_B_t1800_photo1914.png fit 0.927 holdout 0.331 {"roof":0.53,"farWindow":0.67,"farFloor":0.35,"menMid":0.37,"bottom":-0.31,"nearField":-0.08,"clip":1.85}
+  render/plate: frame 1.06 top 1.36 bottom 0.80; top/near 1.44 (plate 1.00); clip 0.0036 (plate 0.0003)
