@@ -112,8 +112,9 @@ export class PostPass {
     keyMat.colorNode = Fn(() => {
       const s = screenUV;
       const inside = s.x.greaterThan(NEAR_FIELD.x[0]).and(s.x.lessThan(NEAR_FIELD.x[1])).and(s.y.greaterThan(NEAR_FIELD.y[0])).and(s.y.lessThan(NEAR_FIELD.y[1]));
-      const c0: N = texture(colour.value, uv()).rgb;
-      const c: N = aoF ? c0.mul(aoF) : c0;
+      const t0: N = texture(colour.value, uv());
+      const c0: N = t0.rgb;
+      const c: N = aoF ? c0.mul(mix(float(1), aoF, t0.a.clamp(0, 1))) : c0;
       const encC = clamp(log2(max(dot(c, vec3(...REC709)), 1e-6)).add(20).div(24), 1 / 255, 1);
       // Photo mode keys the exposed value AFTER the vignette, as light_pass.py photo1914() does
       // (the near field sits at r 0.3-0.8, where the vignette takes 3-22 %): keying before it
@@ -168,7 +169,9 @@ export class PostPass {
     if (hit) return hit;
     const C = this.C;
     const colour: N = this.colour;
-    const lin: N = gtao ? colour.rgb.mul(this.aoFactor()) : colour.rgb;
+    // Light pass 14: the GTAO factor weighted by the scene alpha: the men's skin writes alpha 0
+    // (crowd.ts skinAlphaOutput), so skin keeps its one occlusion (baked AO, indirect light only).
+    const lin: N = gtao ? colour.rgb.mul(mix(float(1), this.aoFactor(), colour.a.clamp(0, 1))) : colour.rgb;
     let out: N;
     if (photoMode) {
       const src: N = gtao ? vec4(lin, 1) : colour;

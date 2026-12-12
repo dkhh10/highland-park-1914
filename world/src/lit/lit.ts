@@ -52,9 +52,10 @@
 
 import * as THREE from "three/webgpu";
 import {
-  Fn, abs, attribute, cameraPosition, clamp, exp, float, floor, fog, fract, fwidth, log2, length, max, min, mix, mod, normalMap, normalWorld, normalWorldGeometry, output, positionWorld,
-  pow, reflectVector, round, roughness as roughnessProp, select, smoothstep, sqrt, texture, texture3D, uniform, uv, vec2, vec3, vec4, dot,
+  Fn, If, Loop, Break, vertexStage, abs, acos, atan, attribute, cameraPosition, clamp, exp, float, floor, fog, fract, fwidth, int, ivec2, log2, length, max, min, mix, mod, normalMap, normalWorld, normalWorldGeometry, output, positionWorld,
+  pow, reflectVector, round, roughness as roughnessProp, select, smoothstep, sqrt, texture, texture3D, textureLoad, uniform, uv, vec2, vec3, vec4, dot,
 } from "three/tsl";
+import type { Occluders } from "../lighting/occluders";
 import libraryRaw from "../../materials/library.json";
 import { MANIFEST } from "../assets";
 import lightmapRaw from "../../../assets/light/shop_se.lightmap.json";
@@ -259,6 +260,16 @@ function makeProbeTextures(g: ProbeGrid): THREE.Data3DTexture[] {
 
 // ------------------------------------------------------------------ probe light
 
+/** Ambient cube (six faces +x, -x, +y, -y, +z, -z) evaluated along a direction: sum of d_k^2 f_k. */
+function cubeAlong(f: N[], dir: N): N {
+  const d = dir.normalize();
+  const d2 = d.mul(d);
+  const xs = select(d.x.greaterThan(0), f[0], f[1]);
+  const ys = select(d.y.greaterThan(0), f[2], f[3]);
+  const zs = select(d.z.greaterThan(0), f[4], f[5]);
+  return xs.mul(d2.x).add(ys.mul(d2.y)).add(zs.mul(d2.z));
+}
+
 /** Ambient-cube probe grid as a light every lit material sees (lit.ts header). */
 export class ProbeGridLight extends THREE.Light {
   readonly isProbeGridLight = true;
@@ -274,17 +285,27 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
   }
   setup(builder: { material: THREE.Material; context: { irradiance: N; radiance: N; iblIrradiance: N } }): void {
     const lit = (this.light as unknown as ProbeGridLight).lit;
-    const ud = builder.material.userData as { hpLightmapped?: boolean };
+    const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N };
+    // The six cube faces once per fragment (light pass 14): diffuse, specular and the men's
+    // occlusion (lighting/occluders.ts) all evaluate them.
+    const faces = lit.probeFaces(positionWorld);
+    // Occlusion of the probe light by the men (light pass 14, D075 ruling 1); a man's own spheres
+    // are skipped (userData.hpOccSelf: his look row).
+    // Lightmapped surfaces take none: their diffuse light is the bake, and the floor material is at
+    // the 16-texture limit of WebGPU's default device (two more textures failed its pipeline).
+    // Evaluated per vertex (its own probe lookup) and interpolated: the occluders are 0.1 m and
+    // larger, and per fragment the sphere loop cost 2 to 4 x the frame interval (light pass 14).
+    const V = ud.hpLightmapped ? float(1) : (vertexStage as (n: N) => N)(lit.occlusion(positionWorld, normalWorld, lit.probeFaces(positionWorld), ud.hpOccSelf ?? float(-2)));
     // Rough specular: the cube along the reflection, widened towards the normal with roughness.
     const r: N = roughnessProp;
     const dir = mix(reflectVector, normalWorld, r.mul(r)).normalize();
-    builder.context.radiance.addAssign(lit.probeCube(positionWorld, dir).mul(lit.uProbeGain));
+    builder.context.radiance.addAssign(cubeAlong(faces, dir).mul(lit.uProbeGain).mul(V));
     // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
     // surfaces, whose diffuse light is the bake (setupLightMap -> irradiance). The key light
     // carries part of this light: its unshadowed share leaves the probe term.
     if (!ud.hpLightmapped) {
-      const irr = lit.probeCube(positionWorld, normalWorld).mul(Math.PI).mul(lit.uProbeGain);
-      builder.context.iblIrradiance.addAssign(max(irr.sub(lit.keyTerm(normalWorld)), vec3(0)));
+      const irr = cubeAlong(faces, normalWorld).mul(Math.PI).mul(lit.uProbeGain);
+      builder.context.iblIrradiance.addAssign(max(irr.sub(lit.keyTerm(normalWorld)), vec3(0)).mul(V));
     }
   }
 }
@@ -358,7 +379,9 @@ export class Lighting {
   /** Slot-texture UV per material (debug output 6; light pass 7d colour diagnosis). */
   private readonly debugTexUV = new WeakMap<THREE.Material, N>();
   /** Diagnosis only (World.diag): flash strength multiplier and height above the lens (m, null = shop_se.json). */
-  readonly diagFlash: { scale: number; up: number | null; side?: number | null; cutoff?: number | null; soft?: number | null; charge?: number | null } = { scale: 1, up: null, side: null, cutoff: null, soft: null, charge: null };
+  readonly diagFlash: { scale: number; up: number | null; side?: number | null; cutoff?: number | null; soft?: number | null; charge?: number | null; noShadow?: boolean } = { scale: 1, up: null, side: null, cutoff: null, soft: null, charge: null };
+  /** Occluder-to-receiver gap the flash shadow softness is set for (m, estimate: a cap brim over the face 0.1 m, a man over the floor 1 m; 0.5 m between). */
+  static readonly FLASH_GAP_M = 0.5;
   private readonly glassMats: { m: THREE.MeshBasicNodeMaterial; view: THREE.MeshBasicNodeMaterial["colorNode"]; flat: THREE.MeshBasicNodeMaterial["colorNode"] }[] = [];
   /** Diagnosis only (World.diag glassView): the geometry-driven glass view on, or the open-sky constant per slope (frame-cost comparison). */
   setGlassView(on: boolean): void {
@@ -386,6 +409,14 @@ export class Lighting {
    * below the horizontal (forward) are shaded. Used instead of `flash` when a cutoff is set.
    */
   readonly flashSpot: THREE.SpotLight;
+  /** The bare flash with a shadow map (high and medium tiers; setFlash). */
+  readonly flashShadow: THREE.SpotLight;
+  /** Tier allows the flash shadow (shadow maps on). */
+  flashShadowOn = true;
+  /** Flash source (tray flame) diameter, m (shop_se.json flash.source_m when present). */
+  flashSourceM = (FLASH as { source_m?: number }).source_m ?? 0.3;
+  /** Distance to the main subject, m (camera flash block subject_m when present), for the shadow softness. */
+  flashSubjectM: number | null = null;
   /** Near-field key light (lit.ts header); off on low. */
   readonly key: THREE.DirectionalLight;
   /** Key irradiance (E, relative units) and unit direction towards the light, set per frame. */
@@ -469,6 +500,19 @@ export class Lighting {
     this.flashSpot = new THREE.SpotLight(0xffffff, 0, 0, Math.PI / 2, 0, 2);
     this.flashSpot.name = "light.flash.pan";
     this.flashSpot.visible = false;
+    // Light pass 14 (D075 ruling 1 item 3): the bare flash with a shadow: a spot from the flash
+    // position along the lens axis, its cone wider than the view (within the cone a spot of decay 2
+    // is the point source), one shadow map, drawn only while the flash fires (setFlash).
+    this.flashShadow = new THREE.SpotLight(0xffffff, 0, 0, Math.PI / 3, 0, 2);
+    this.flashShadow.name = "light.flash.shadowed";
+    this.flashShadow.visible = false;
+    this.flashShadow.castShadow = true;
+    this.flashShadow.shadow.mapSize.set(2048, 2048);
+    this.flashShadow.shadow.bias = -0.0004;
+    this.flashShadow.shadow.normalBias = 0.02;
+    this.flashShadow.shadow.camera.near = 0.3;
+    this.flashShadow.shadow.camera.far = 40;
+    this.flashShadow.shadow.camera.layers.enable(SHADOW_ONLY_LAYER);
     this.key = new THREE.DirectionalLight(0xffffff, 0);
     this.key.name = "light.key";
     this.key.castShadow = true;
@@ -622,6 +666,16 @@ export class Lighting {
    */
   setTier(tier: LitTier, keyShadowHalfM = tier === "low" ? 0 : tier === "medium" ? 7 : 9, shadowMapSize?: number): void {
     this.tier = tier;
+    // Flash shadow: where shadow maps are on (high 2048, medium 1024); low keeps the unshadowed point.
+    this.flashShadowOn = tier !== "low";
+    const fs = tier === "high" ? 2048 : 1024;
+    if (this.flashShadow.shadow.mapSize.x !== fs) {
+      this.flashShadow.shadow.mapSize.set(fs, fs);
+      if (this.flashShadow.shadow.map) {
+        this.flashShadow.shadow.map.dispose();
+        (this.flashShadow.shadow as { map: unknown }).map = null;
+      }
+    }
     // Shadow map size, PCF radius and normal bias: shop_se.json keyLight.tiers; off where the data says so.
     const kt = KEY.tiers[tier];
     if (!kt.on) keyShadowHalfM = 0;
@@ -708,6 +762,103 @@ export class Lighting {
     const ys = select(d.y.greaterThan(0), pick(2), pick(3));
     const zs = select(d.z.greaterThan(0), pick(4), pick(5));
     return xs.mul(d2.x).add(ys.mul(d2.y)).add(zs.mul(d2.z));
+  }
+
+  /** The six ambient-cube faces (vec3, E/pi) at a world point: one 3D-texture fetch each. */
+  probeFaces(pos: N): N[] {
+    const g = PROBES;
+    const [nx, ny, nz] = g.dims;
+    const X = pos.x.div(FT);
+    const Y = pos.z.negate().div(FT);
+    const Z = pos.y.div(FT);
+    const u = X.sub(g.origin_ft.X).div(g.step_ft).add(0.5).div(nx);
+    const v = Y.sub(g.origin_ft.Y).div(g.step_ft).add(0.5).div(ny);
+    let idx: N = float(0);
+    for (let k = 0; k + 1 < nz; k++) idx = idx.add(clamp(Z.sub(g.Z_ft[k]).div(g.Z_ft[k + 1] - g.Z_ft[k]), 0, 1));
+    const uvw = vec3(u, v, idx.add(0.5).div(nz));
+    return [0, 1, 2, 3, 4, 5].map((f) => texture3D(this.probeTex[f], uvw).rgb);
+  }
+
+  /** Men as occluders of the probe light (lighting/occluders.ts); null on the low tier. */
+  occ: Occluders | null = null;
+  readonly uOccOrigin = uniform(new THREE.Vector2());
+  /** 1 = the occlusion term is applied (World.diag occluders: false for A/B captures). */
+  readonly uOccOn = uniform(1);
+  /** A man's own spheres: 0 skipped, 1 counted where the fragment is more than uOccSelfMargin off them. */
+  readonly uOccSelfMode = uniform(1);
+  // 0.22 m: the reach of the baked per-vertex AO rays (char_mh_build.py _ao dist), so the two do not count the same body twice.
+  readonly uOccSelfMargin = uniform(0.22);
+  /** Creates the occluder data for a tier (once; the textures are shared by every material). */
+  setOccluders(o: Occluders | null): void {
+    this.occ = o;
+  }
+
+  /**
+   * Visibility of the probe light at a fragment (header of lighting/occluders.ts): the product
+   * over the listed spheres of (1 - a_i), a_i = F_i (L(l_i) - rho_i L(-l_i)) / L(n), on
+   * Rec.709 luminance of the cube faces. 1 where no sphere is listed or without occluders.
+   */
+  occlusion(pos: N, n: N, faces: N[], self: N): N {
+    const occ = this.occ;
+    if (!occ) return float(1);
+    const { cells: NC, cellM: S, perCell: K } = occ.opt;
+    const lum = faces.map((f) => dot(f, vec3(0.2126, 0.7152, 0.0722)));
+    const cubeL = (d: N): N => {
+      const d2 = d.mul(d);
+      return select(d.x.greaterThan(0), lum[0], lum[1]).mul(d2.x).add(select(d.y.greaterThan(0), lum[2], lum[3]).mul(d2.y)).add(select(d.z.greaterThan(0), lum[4], lum[5]).mul(d2.z));
+    };
+    const sphTex = occ.sph, cellTex = occ.cellTex;
+    const fn = Fn(() => {
+      const V = float(1).toVar();
+      const g = pos.xz.sub(this.uOccOrigin).div(S).floor();
+      const inside = g.x.greaterThanEqual(0).and(g.y.greaterThanEqual(0)).and(g.x.lessThan(NC)).and(g.y.lessThan(NC)).and(this.uOccOn.greaterThan(0.5));
+      If(inside, () => {
+        const cid = int(g.y).mul(NC).add(int(g.x));
+        const nn = n.normalize();
+        const Ln = max(cubeL(nn), 1e-7);
+        Loop(K / 4, ({ i }: { i: N }) => {
+          const t = textureLoad(cellTex, ivec2(i, cid));
+          for (const c of ["x", "y", "z", "w"]) {
+            const id = (t as N)[c];
+            If(id.lessThan(0), () => {
+              Break();
+            });
+            const s = textureLoad(sphTex, ivec2(int(id), 0));
+            const m = textureLoad(sphTex, ivec2(int(id), 1));
+            const md = textureLoad(sphTex, ivec2(int(id), 2)).xyz;
+            const di = s.xyz.sub(pos);
+            const l = length(di);
+            const r = s.w;
+            const isDisc = m.z.greaterThan(0.5);
+            // A man's own spheres: skipped (selfMode 0) or kept where the fragment is not on them
+            // (selfMode 1: l > r + selfMargin). Discs have no owner; one counts for fragments
+            // below its plane only (not the headwear's own surface).
+            const other = abs(m.y.sub(self)).greaterThan(0.5);
+            const own = this.uOccSelfMode.greaterThan(0.5).and(l.greaterThan(r.add(this.uOccSelfMargin)));
+            const below = dot(di, md).greaterThan(0.02);
+            const live = select(isDisc, below, other.or(own).and(l.greaterThan(r.mul(1.02))));
+            If(live, () => {
+              const dir = di.div(l);
+              const nl = dot(nn, dir);
+              // Disc: the sphere of the same solid angle seen from here, with the apparent radius
+              // r sqrt|m.l| (exact on the axis: F = r^2 / (r^2 + h^2), the parallel-disc form factor).
+              const re2 = r.mul(r).mul(max(abs(dot(md, dir)), 0.05));
+              const h2 = select(isDisc, l.mul(l).div(re2).add(1), l.mul(l).div(r.mul(r)));
+              const k2 = float(1).sub(h2.mul(nl).mul(nl));
+              // Quilez (sphere fully above the horizon) and Lagarde / de Rousiers (crossing it).
+              const above = max(nl, 0).div(h2);
+              const sq = sqrt(max(h2.sub(1), 1e-6));
+              const cross = nl.mul(acos(clamp(nl.negate().mul(sq).div(sqrt(max(float(1).sub(nl.mul(nl)), 1e-6))), -1, 1))).sub(sqrt(max(k2, 0)).mul(sq)).div(h2).add(atan(sqrt(max(k2, 0)).div(sq))).div(Math.PI);
+              const F = select(k2.greaterThan(0), cross, above);
+              const a = F.mul(cubeL(dir).sub(m.x.mul(cubeL(dir.negate())))).div(Ln);
+              V.mulAssign(float(1).sub(clamp(a, 0, 1)));
+            });
+          }
+        });
+      });
+      return V;
+    });
+    return fn();
   }
 
   /** Decoded lightmap texel: rgb = L (E/pi relative), a = baked AO. */
@@ -1351,10 +1502,13 @@ export class Lighting {
     // diag cutoff: null = shop_se.json, negative = no cutoff (plain point source)
     const dc = this.diagFlash.cutoff ?? null;
     const cutoff = dc === null ? pan.cutoff_deg ?? null : dc < 0 ? null : dc;
-    const L = cutoff === null ? this.flash : this.flashSpot;
-    const other = L === this.flash ? this.flashSpot : this.flash;
-    other.visible = false;
-    other.intensity = 0;
+    const shadowed = cutoff === null && this.flashShadowOn && !this.diagFlash.noShadow;
+    const L = cutoff !== null ? this.flashSpot : shadowed ? this.flashShadow : this.flash;
+    for (const o2 of [this.flash, this.flashSpot, this.flashShadow]) {
+      if (o2 === L) continue;
+      o2.visible = false;
+      o2.intensity = 0;
+    }
     L.visible = s > 0;
     if (s <= 0) {
       L.intensity = 0;
@@ -1381,6 +1535,24 @@ export class Lighting {
       this.flashSpot.target.updateMatrixWorld();
       // three's penumbra: fraction of the cone angle over which the edge fades
       this.flashSpot.penumbra = Math.min(1, Math.max(0, soft / 90));
+    }
+    if (L === this.flashShadow) {
+      // Aimed along the lens axis; cone half-angle = the view's half diagonal + 20 deg (the source
+      // sits 0.5 m off the lens), at most 80 deg.
+      const pc = camera as THREE.PerspectiveCamera;
+      const vh = THREE.MathUtils.degToRad(pc.fov ?? 60) / 2;
+      const hd = Math.atan(Math.tan(vh) * Math.hypot(1, pc.aspect ?? 1.5));
+      this.flashShadow.angle = Math.min(THREE.MathUtils.degToRad(80), hd + THREE.MathUtils.degToRad(20));
+      const ax = new THREE.Vector3(-e[8], -e[9], -e[10]).normalize();
+      this.flashShadow.target.position.copy(L.position).add(ax);
+      this.flashShadow.target.updateMatrixWorld();
+      // Soft edge from the source size: the penumbra a source of diameter S throws at the main
+      // subject (distance D) from an occluder GAP_M in front of it is S GAP / (D - GAP); as PCF
+      // radius in shadow-map texels (texel at D: 2 D tan(angle) / mapSize).
+      const S = this.flashSourceM, D = Math.max(1, this.flashSubjectM ?? 4), GAP = Lighting.FLASH_GAP_M;
+      const pen = (S * GAP) / Math.max(D - GAP, 0.3);
+      const texel = (2 * D * Math.tan(this.flashShadow.angle)) / this.flashShadow.shadow.mapSize.x;
+      this.flashShadow.shadow.radius = Math.min(12, Math.max(1, pen / 2 / texel));
     }
     L.intensity = s * this.diagFlash.scale * eDay * FLASH.referenceDistance_m * FLASH.referenceDistance_m;
     return L.intensity;
