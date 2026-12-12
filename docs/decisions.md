@@ -2034,3 +2034,32 @@ analysis only, no project value changed). Agent measurements, not repeated by me
    and it is the mechanism that turns a top-third error into a frame error.
    Added to the scorer proposals for Dennis: check 4's tone statistic should
    say which part of the frame the exposure was keyed on.
+
+## D066: machinery 11 merged; bake 15 starts (2026-12-12)
+
+**Evidence.** `mach-pass11` (1062fa3), `renders/dev/mach/pass11/sbs/` (I looked
+at the R110 pair: the grid of cylinders is gone, the bench reads as work in
+progress). My checks on `main` after the merge: typecheck 0; vitest 627 passed,
+4 skipped; check 1 = 82.4, check 3 = 99.7, check 7 = 100, leakage 0; men's work
+0 failing (64 near, 61 far); `check_lod_uv2 --all` 0 of 73 failing;
+`check:photo` PASS. Not re-run: `check:ui`, `check:perf`, tour hash.
+
+**Rulings.**
+1. Bench and floor loads accepted: illustrative, low confidence, cited to R109
+   to R114 and S001 pp.105 to 109. Cost (agent figures): at most +17 draw calls
+   and +110.5k triangles in the worst view (R110), inside the budget I set.
+   The pieces are simple (eight-sided pistons); refinement waits for the next
+   QA round's verdict.
+2. `part.*` drift (D064 item 5): a renamed constant; rebuild is byte-identical.
+   Closed. Loose clamp 0.55 in against fitted 0.99 in stays an open
+   inconsistency.
+3. Fitted and loose fasteners now share one bright-steel finish (low to medium
+   confidence). Accepted.
+4. Four background men stood within 3 ft of a camera and are removed; the
+   generator now refuses such placements. Men 129 to 125.
+5. Consequence of D064 item 3 that I had not seen: with the two mill hashes
+   mismatched the runtime rejects the whole background bake, so the background
+   layer is probe-lit on `main` until bake 15. Correct behaviour, visible
+   regression, mine. Bake 15 starts now and also: moves the inst part's
+   per-state passes into their own process (D062 item 1), fixes the exposure
+   key order in `photo1914.ts` (D065 item 2), and re-renders the references.
