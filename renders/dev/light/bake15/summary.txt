@@ -1,0 +1,71 @@
+Light bake 15 (branch light-bake15 from main 0f9f596 "D066: machinery 11 rulings"; D062 item 1, D065 item 2, D066 item 5).
+Bake through world/blender/bake_all.sh; no flash, haze, extinction, lamp or material value changed; nothing fitted to a plate.
+Machine: a crowd agent's non-Cycles Blender process (check_workers.py) was running at the start.
+
+1. Memory (peak memory footprint from /usr/bin/time -l, GB = 1e9 bytes; RSS = maximum resident set size)
+   The inst part is now four processes (bake_all.sh, light_pass.py --bake-part):
+     inst@A, inst@B  one state's env-instance rects each; only that state's instances are real geometry, every other
+                     instance is a linked occluder; writes build/light/inst_state_<s>.npz (bounding box of non-zero texels)
+     inst            the AB rects (state instances linked, hidden); writes the raw result to build/light/inst_AB_*.npy
+     instenc         no scene, no Cycles: adds the state crops in (same sums as bake 14), encodes the atlas, completes
+                     part_inst.json, deletes its inputs
+   The state crops landed at the same atlas rows/columns as bake 14 (A: rows 653-694, columns 1625-1777).
+     part      footprint  RSS    time    note
+     textures  1.81       -      -
+     floor     4.15       3.19   475 s
+     shell     3.03       3.07   105 s
+     inst@A    5.45       5.78    14 s   (process peak; in-process log: 5.11 GB after DIFFUSE, peak 5.45)
+     inst@B    5.52       5.76    11 s
+     inst      6.43       6.09   462 s   in-process: 5.76 GB after DIFFUSE, peak 6.42 during the DIFFUSE bake (bake 14 AB stage: 6.63)
+     instenc   4.56       4.69    12 s
+     bg try1   0.51       -      -       FAILED before baking: "atlas overflow at bg.north_bench.04" (235 rects need
+                                          4.04 M px with padding, the 2048 x 2048 atlas has 4.19 M; shelf packing cannot fit)
+     bg        5.06       4.13  1941 s   after the bg atlas was set to 2048 x 4096 (see 2)
+     probes    2.60       2.25    90 s
+     lineao    2.80       2.56     9 s
+   No part over 8 GB; no process stopped by the watchdog. The inst part (all four) peaks at 6.43 GB.
+   Blender references (not bake parts): --preview (9 cameras) 7.95 GB footprint, 120 s (0.05 GB under the limit);
+   --render (9 cameras, CYCLES_CONCURRENT_STATES_MAX 1M) 5.22 GB, 2862 s; albedo debug preview (3 cameras) 3.72 GB.
+
+2. Bake setting changed (not a light or material value): world/lighting/shop_se.json bakeSettings.atlases.bg.px
+   2048 x 2048 -> 2048 x 4096, same texelScale 1.5 (same texel density). Needed because machinery 10/11 added
+   background placements. Cost: bg.lm.webp 2.40 -> 2.70 MB, bg.lm.low.webp 181 -> 200 kB.
+
+3. Lightmap record: assets/light/shop_se.lightmap.json written by light_finalize.py (hashes from disk, not edited):
+   10 env assets and 23 background assets, every recorded sha256 equal to the file on disk; 235 background
+   placements. All 36 runtime sidecars in this folder: bake "verified", bgBake "verified" (on main 0f9f596 as found:
+   bake verified, bgBake "rejected").
+
+4. Exposure key (D065 item 2): world/src/photo1914.ts now reads the near-field key on the colour multiplied by the
+   GTAO factor when GTAO is on (the signal both mappings print); a second key quad is built only for the AO case.
+   No other value changed. Blender reference path: no order problem: its AO is a shader node inside the path-traced
+   render, so photo1914()/display_color() key the same image they print; not changed.
+   Measured key ratio (with fix / without, same bake, ortho): R001 0.876, R002 0.620, R003 0.937, R004 0.945,
+   R108 0.930, R110 0.932, R111 0.925, R112 0.903.
+
+5. render/plate, 1914 mode (tools/flash_fit.ts), frame / top third / bottom third, and near field (2^nearField error)
+          main 0f9f596 as found       bake 15 alone               bake 15 + key fix
+   R001   0.42 / 0.25 / 0.62  0.85    0.42 / 0.25 / 0.62  0.85    0.49 / 0.30 / 0.76  0.99
+   R002   1.80 / 1.46 / 1.52  0.93    1.80 / 1.46 / 1.52  0.93    2.57 / 2.14 / 2.23  1.38
+   R003   0.80 / 0.72 / 0.79  0.94    0.80 / 0.72 / 0.79  0.94    0.85 / 0.77 / 0.80  0.99
+   R004   0.94 / 0.97 / 0.83  0.95    0.94 / 1.00 / 0.83  0.94    1.00 / 1.06 / 0.89  1.00
+   R108   0.85 / 0.76 / 0.98  0.89    0.85 / 0.76 / 0.98  0.89    0.90 / 0.80 / 1.04  0.95
+   R110   1.16 / 1.17 / 1.09  0.94    1.19 / 1.21 / 1.11  0.94    1.26 / 1.27 / 1.18  1.00
+   R111   0.95 / 1.00 / 0.73  0.95    0.96 / 1.07 / 0.73  0.95    1.04 / 1.16 / 0.73  1.04
+   R112   1.22 / 1.78 / 0.76  0.89    1.27 / 1.90 / 0.76  0.89    1.43 / 2.10 / 0.86  1.00
+   Reported only. Full lines: ratios_before_main_0f9f596.txt, ratios_after_bake_only.txt, ratios_after_bake_and_key_fix.txt.
+
+6. Albedo, runtime / Blender (float .npy), 5 x 5 px blocks at ray-picked grid points (albedo_ratio.txt)
+                     floor <8 m   8-15 m   >15 m    concrete (wholly on it)   steel_dark (wholly on it)
+     R001            1.001        1.003    1.006    1.002                     1.008
+     R003            1.007        1.003    1.004    1.009                     0.927
+     R108            1.003        1.000    1.006    1.001                     1.004
+
+7. First-view bytes (firstview_bytes.json; counted as check_perf loadTime does, unthrottled, not a timing measure):
+   before high 4.09 MB / medium 10.21 / low 10.21 (lightmap files 0.49 / 1.19 / 1.19 MB);
+   after (3 runs) high 12.87 / medium 12.87 / low 8.06-10.38 MB (lightmap files 3.85 / 3.85 / 1.15-1.35 MB).
+   The difference is mostly the full bg atlas (2.70 MB), loaded because the bg bake is verified again; the runtime
+   streams it after the first view (background.ts), but it finishes before the world-built poll returns, so it is
+   counted. The count is race-dependent.
+
+8. Checks: see the commit message.

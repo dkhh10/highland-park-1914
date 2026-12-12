@@ -1,0 +1,447 @@
+{
+ "before_run1": {
+  "high": {
+   "bytesAtFirstView": 4093606,
+   "lightBytes": 485823,
+   "light": [
+    {
+     "url": "/assets/shop_se.floor_mask-6ROL5ZLr.webp",
+     "bytes": 344488
+    },
+    {
+     "url": "/assets/shop_se.floor.lm.low-Bm3gHHM3.webp",
+     "bytes": 56142
+    },
+    {
+     "url": "/assets/shop_se.shell.lm.low-CCveJHns.webp",
+     "bytes": 40148
+    },
+    {
+     "url": "/assets/env.bldg.shop_se.shell-CiKRQ3Hp.glb",
+     "bytes": 33571
+    },
+    {
+     "url": "/assets/shop_se.lineAO_A-Aa1Fa7LG.webp",
+     "bytes": 6164
+    },
+    {
+     "url": "/assets/shop_se.lineAO_B-nZ3Vn1ue.webp",
+     "bytes": 5310
+    }
+   ]
+  },
+  "medium": {
+   "bytesAtFirstView": 10206791,
+   "lightBytes": 1188953,
+   "light": [
+    {
+     "url": "/assets/shop_se.inst.lm.low-Bs2InfCr.webp",
+     "bytes": 703130
+    },
+    {
+     "url": "/assets/shop_se.floor_mask-6ROL5ZLr.webp",
+     "bytes": 344488
+    },
+    {
+     "url": "/assets/shop_se.floor.lm.low-Bm3gHHM3.webp",
+     "bytes": 56142
+    },
+    {
+     "url": "/assets/shop_se.shell.lm.low-CCveJHns.webp",
+     "bytes": 40148
+    },
+    {
+     "url": "/assets/env.bldg.shop_se.shell-CiKRQ3Hp.glb",
+     "bytes": 33571
+    },
+    {
+     "url": "/assets/shop_se.lineAO_A-Aa1Fa7LG.webp",
+     "bytes": 6164
+    },
+    {
+     "url": "/assets/shop_se.lineAO_B-nZ3Vn1ue.webp",
+     "bytes": 5310
+    }
+   ]
+  },
+  "low": {
+   "bytesAtFirstView": 10212125,
+   "lightBytes": 1188953,
+   "light": [
+    {
+     "url": "/assets/shop_se.inst.lm.low-Bs2InfCr.webp",
+     "bytes": 703130
+    },
+    {
+     "url": "/assets/shop_se.floor_mask-6ROL5ZLr.webp",
+     "bytes": 344488
+    },
+    {
+     "url": "/assets/shop_se.floor.lm.low-Bm3gHHM3.webp",
+     "bytes": 56142
+    },
+    {
+     "url": "/assets/shop_se.shell.lm.low-CCveJHns.webp",
+     "bytes": 40148
+    },
+    {
+     "url": "/assets/env.bldg.shop_se.shell-CiKRQ3Hp.glb",
+     "bytes": 33571
+    },
+    {
+     "url": "/assets/shop_se.lineAO_A-Aa1Fa7LG.webp",
+     "bytes": 6164
+    },
+    {
+     "url": "/assets/shop_se.lineAO_B-nZ3Vn1ue.webp",
+     "bytes": 5310
+    }
+   ]
+  }
+ },
+ "after_run1": {
+  "high": {
+   "bytesAtFirstView": 12873620,
+   "lightBytes": 3849215,
+   "light": [
+    {
+     "url": "/assets/shop_se.bg.lm-C1y3grWU.webp",
+     "bytes": 2698044
+    },
+    {
+     "url": "/assets/shop_se.inst.lm.low-B5ktqSs1.webp",
+     "bytes": 699382
+    },
+    {
+     "url": "/assets/shop_se.floor_mask-16YmAILb.webp",
+     "bytes": 310602
+    },
+    {
+     "url": "/assets/shop_se.floor.lm.low-Ljot6Er6.webp",
+     "bytes": 56258
+    },
+    {
+     "url": "/assets/shop_se.shell.lm.low-XwiMNxJy.webp",
+     "bytes": 40064
+    },
+    {
+     "url": "/assets/env.bldg.shop_se.shell-CiKRQ3Hp.glb",
+     "bytes": 33571
+    },
+    {
+     "url": "/assets/shop_se.lineAO_A-IhQBn_mb.webp",
+     "bytes": 6004
+    },
+    {
+     "url": "/assets/shop_se.lineAO_B-DQjbzkbH.webp",
+     "bytes": 5290
+    }
+   ]
+  },
+  "medium": {
+   "bytesAtFirstView": 12873620,
+   "lightBytes": 3849215,
+   "light": [
+    {
+     "url": "/assets/shop_se.bg.lm-C1y3grWU.webp",
+     "bytes": 2698044
+    },
+    {
+     "url": "/assets/shop_se.inst.lm.low-B5ktqSs1.webp",
+     "bytes": 699382
+    },
+    {
+     "url": "/assets/shop_se.floor_mask-16YmAILb.webp",
+     "bytes": 310602
+    },
+    {
+     "url": "/assets/shop_se.floor.lm.low-Ljot6Er6.webp",
+     "bytes": 56258
+    },
+    {
+     "url": "/assets/shop_se.shell.lm.low-XwiMNxJy.webp",
+     "bytes": 40064
+    },
+    {
+     "url": "/assets/env.bldg.shop_se.shell-CiKRQ3Hp.glb",
+     "bytes": 33571
+    },
+    {
+     "url": "/assets/shop_se.lineAO_A-IhQBn_mb.webp",
+     "bytes": 6004
+    },
+    {
+     "url": "/assets/shop_se.lineAO_B-DQjbzkbH.webp",
+     "bytes": 5290
+    }
+   ]
+  },
+  "low": {
+   "bytesAtFirstView": 8062472,
+   "lightBytes": 1151171,
+   "light": [
+    {
+     "url": "/assets/shop_se.inst.lm.low-B5ktqSs1.webp",
+     "bytes": 699382
+    },
+    {
+     "url": "/assets/shop_se.floor_mask-16YmAILb.webp",
+     "bytes": 310602
+    },
+    {
+     "url": "/assets/shop_se.floor.lm.low-Ljot6Er6.webp",
+     "bytes": 56258
+    },
+    {
+     "url": "/assets/shop_se.shell.lm.low-XwiMNxJy.webp",
+     "bytes": 40064
+    },
+    {
+     "url": "/assets/env.bldg.shop_se.shell-CiKRQ3Hp.glb",
+     "bytes": 33571
+    },
+    {
+     "url": "/assets/shop_se.lineAO_A-IhQBn_mb.webp",
+     "bytes": 6004
+    },
+    {
+     "url": "/assets/shop_se.lineAO_B-DQjbzkbH.webp",
+     "bytes": 5290
+    }
+   ]
+  }
+ },
+ "after_run2": {
+  "high": {
+   "bytesAtFirstView": 12873620,
+   "lightBytes": 3849215,
+   "light": [
+    {
+     "url": "/assets/shop_se.bg.lm-C1y3grWU.webp",
+     "bytes": 2698044
+    },
+    {
+     "url": "/assets/shop_se.inst.lm.low-B5ktqSs1.webp",
+     "bytes": 699382
+    },
+    {
+     "url": "/assets/shop_se.floor_mask-16YmAILb.webp",
+     "bytes": 310602
+    },
+    {
+     "url": "/assets/shop_se.floor.lm.low-Ljot6Er6.webp",
+     "bytes": 56258
+    },
+    {
+     "url": "/assets/shop_se.shell.lm.low-XwiMNxJy.webp",
+     "bytes": 40064
+    },
+    {
+     "url": "/assets/env.bldg.shop_se.shell-CiKRQ3Hp.glb",
+     "bytes": 33571
+    },
+    {
+     "url": "/assets/shop_se.lineAO_A-IhQBn_mb.webp",
+     "bytes": 6004
+    },
+    {
+     "url": "/assets/shop_se.lineAO_B-DQjbzkbH.webp",
+     "bytes": 5290
+    }
+   ]
+  },
+  "medium": {
+   "bytesAtFirstView": 12873620,
+   "lightBytes": 3849215,
+   "light": [
+    {
+     "url": "/assets/shop_se.bg.lm-C1y3grWU.webp",
+     "bytes": 2698044
+    },
+    {
+     "url": "/assets/shop_se.inst.lm.low-B5ktqSs1.webp",
+     "bytes": 699382
+    },
+    {
+     "url": "/assets/shop_se.floor_mask-16YmAILb.webp",
+     "bytes": 310602
+    },
+    {
+     "url": "/assets/shop_se.floor.lm.low-Ljot6Er6.webp",
+     "bytes": 56258
+    },
+    {
+     "url": "/assets/shop_se.shell.lm.low-XwiMNxJy.webp",
+     "bytes": 40064
+    },
+    {
+     "url": "/assets/env.bldg.shop_se.shell-CiKRQ3Hp.glb",
+     "bytes": 33571
+    },
+    {
+     "url": "/assets/shop_se.lineAO_A-IhQBn_mb.webp",
+     "bytes": 6004
+    },
+    {
+     "url": "/assets/shop_se.lineAO_B-DQjbzkbH.webp",
+     "bytes": 5290
+    }
+   ]
+  },
+  "low": {
+   "bytesAtFirstView": 10375592,
+   "lightBytes": 1351187,
+   "light": [
+    {
+     "url": "/assets/shop_se.inst.lm.low-B5ktqSs1.webp",
+     "bytes": 699382
+    },
+    {
+     "url": "/assets/shop_se.floor_mask-16YmAILb.webp",
+     "bytes": 310602
+    },
+    {
+     "url": "/assets/shop_se.bg.lm.low-DoErvi1G.webp",
+     "bytes": 200016
+    },
+    {
+     "url": "/assets/shop_se.floor.lm.low-Ljot6Er6.webp",
+     "bytes": 56258
+    },
+    {
+     "url": "/assets/shop_se.shell.lm.low-XwiMNxJy.webp",
+     "bytes": 40064
+    },
+    {
+     "url": "/assets/env.bldg.shop_se.shell-CiKRQ3Hp.glb",
+     "bytes": 33571
+    },
+    {
+     "url": "/assets/shop_se.lineAO_A-IhQBn_mb.webp",
+     "bytes": 6004
+    },
+    {
+     "url": "/assets/shop_se.lineAO_B-DQjbzkbH.webp",
+     "bytes": 5290
+    }
+   ]
+  }
+ },
+ "after_run3": {
+  "high": {
+   "bytesAtFirstView": 12873620,
+   "lightBytes": 3849215,
+   "light": [
+    {
+     "url": "/assets/shop_se.bg.lm-C1y3grWU.webp",
+     "bytes": 2698044
+    },
+    {
+     "url": "/assets/shop_se.inst.lm.low-B5ktqSs1.webp",
+     "bytes": 699382
+    },
+    {
+     "url": "/assets/shop_se.floor_mask-16YmAILb.webp",
+     "bytes": 310602
+    },
+    {
+     "url": "/assets/shop_se.floor.lm.low-Ljot6Er6.webp",
+     "bytes": 56258
+    },
+    {
+     "url": "/assets/shop_se.shell.lm.low-XwiMNxJy.webp",
+     "bytes": 40064
+    },
+    {
+     "url": "/assets/env.bldg.shop_se.shell-CiKRQ3Hp.glb",
+     "bytes": 33571
+    },
+    {
+     "url": "/assets/shop_se.lineAO_A-IhQBn_mb.webp",
+     "bytes": 6004
+    },
+    {
+     "url": "/assets/shop_se.lineAO_B-DQjbzkbH.webp",
+     "bytes": 5290
+    }
+   ]
+  },
+  "medium": {
+   "bytesAtFirstView": 12873620,
+   "lightBytes": 3849215,
+   "light": [
+    {
+     "url": "/assets/shop_se.bg.lm-C1y3grWU.webp",
+     "bytes": 2698044
+    },
+    {
+     "url": "/assets/shop_se.inst.lm.low-B5ktqSs1.webp",
+     "bytes": 699382
+    },
+    {
+     "url": "/assets/shop_se.floor_mask-16YmAILb.webp",
+     "bytes": 310602
+    },
+    {
+     "url": "/assets/shop_se.floor.lm.low-Ljot6Er6.webp",
+     "bytes": 56258
+    },
+    {
+     "url": "/assets/shop_se.shell.lm.low-XwiMNxJy.webp",
+     "bytes": 40064
+    },
+    {
+     "url": "/assets/env.bldg.shop_se.shell-CiKRQ3Hp.glb",
+     "bytes": 33571
+    },
+    {
+     "url": "/assets/shop_se.lineAO_A-IhQBn_mb.webp",
+     "bytes": 6004
+    },
+    {
+     "url": "/assets/shop_se.lineAO_B-DQjbzkbH.webp",
+     "bytes": 5290
+    }
+   ]
+  },
+  "low": {
+   "bytesAtFirstView": 10375592,
+   "lightBytes": 1351187,
+   "light": [
+    {
+     "url": "/assets/shop_se.inst.lm.low-B5ktqSs1.webp",
+     "bytes": 699382
+    },
+    {
+     "url": "/assets/shop_se.floor_mask-16YmAILb.webp",
+     "bytes": 310602
+    },
+    {
+     "url": "/assets/shop_se.bg.lm.low-DoErvi1G.webp",
+     "bytes": 200016
+    },
+    {
+     "url": "/assets/shop_se.floor.lm.low-Ljot6Er6.webp",
+     "bytes": 56258
+    },
+    {
+     "url": "/assets/shop_se.shell.lm.low-XwiMNxJy.webp",
+     "bytes": 40064
+    },
+    {
+     "url": "/assets/env.bldg.shop_se.shell-CiKRQ3Hp.glb",
+     "bytes": 33571
+    },
+    {
+     "url": "/assets/shop_se.lineAO_A-IhQBn_mb.webp",
+     "bytes": 6004
+    },
+    {
+     "url": "/assets/shop_se.lineAO_B-DQjbzkbH.webp",
+     "bytes": 5290
+    }
+   ]
+  }
+ },
+ "note": "bytes transferred before window.__hp.timing().navToWorldBuiltMs is seen, counted as scorer/ui/check_perf.ts loadTime() does (cache disabled, unthrottled, 2560x1440, ?state=B&slice=magneto&seed=1&tier=...); the figure depends on what finishes before the poll sees the world built (race), so repeated runs differ. before = main 0f9f596 as found (bg bake rejected); after = bake 15 + key fix."
+}

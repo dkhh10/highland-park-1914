@@ -3,7 +3,8 @@
 //
 //  - Exposure keyed on the NEAR FIELD: the median luminance of the lower-centre part of the frame
 //    (screen x 0.15-0.85, y 0.5-0.95 from the top: the floor, the line and the men in front of
-//    the camera), read back from a 64 x 36 copy of the scene pass every few frames. Colour mode
+//    the camera), read back from a 64 x 36 copy of the scene pass (after the GTAO factor when GTAO
+//    is on, the signal that is printed; bake 15, D065 item 2) every few frames. Colour mode
 //    keys Rec. 709 luminance, photo mode the orthochromatic luminance. A frozen view (paused QA
 //    render) converges in two readbacks and is deterministic; the live view eases towards it.
 //  - Colour mode: the lighting agent's preview mapping (world/blender/light_pass.py
@@ -70,7 +71,8 @@ export class PostPass {
   /** Canvas aspect (width / height) for the vignette radius in the key pass. */
   private readonly aspect = uniform(1);
   private readonly keyRT: THREE.RenderTarget;
-  private readonly keyQuad: THREE.QuadMesh;
+  /** Key quads without and with GTAO (bake 15, D065 item 2): the key reads the signal that is printed. */
+  private readonly keyQuads = new Map<boolean, THREE.QuadMesh>();
   private pending = false;
   private frame = 0;
   private width = 0;
@@ -88,16 +90,30 @@ export class PostPass {
     this.pipeline = new THREE.RenderPipeline(renderer, this.outputFor(false, false));
     this.pipeline.outputColorTransform = false;
 
-    // Near-field key: log-encoded luminance of the region into a small RGBA8 target; 0 = outside.
+    // Near-field key target (keyQuad builds the pass that writes it).
+    this.keyRT = new THREE.RenderTarget(64, 36, { type: THREE.FloatType, depthBuffer: false }); // float: 8-bit log steps were 6.7 % each
+  }
+
+  /**
+   * Near-field key pass: log-encoded luminance of the region into the small float target; 0 =
+   * outside. Bake 15 (D065 item 2, docs/research/light_diag_r10.md section 7.1): the key is read on
+   * the same scene-linear signal both mappings print, i.e. after the GTAO factor when GTAO is on
+   * (outputFor multiplies it into the colour before either mapping). Until bake 15 the key was read
+   * before the AO and the printed near field came out one AO factor (5 to 15 %) below the key.
+   */
+  private keyQuad(gtao: boolean): THREE.QuadMesh {
+    const hit = this.keyQuads.get(gtao);
+    if (hit) return hit;
     const colour = this.colour;
     const ortho = vec3(...this.C.ortho);
     const C0 = this.C;
-    this.keyRT = new THREE.RenderTarget(64, 36, { type: THREE.FloatType, depthBuffer: false }); // float: 8-bit log steps were 6.7 % each
+    const aoF: N | null = gtao ? this.aoFactor() : null;
     const keyMat = new THREE.MeshBasicNodeMaterial();
     keyMat.colorNode = Fn(() => {
       const s = screenUV;
       const inside = s.x.greaterThan(NEAR_FIELD.x[0]).and(s.x.lessThan(NEAR_FIELD.x[1])).and(s.y.greaterThan(NEAR_FIELD.y[0])).and(s.y.lessThan(NEAR_FIELD.y[1]));
-      const c = texture(colour.value, uv()).rgb;
+      const c0: N = texture(colour.value, uv()).rgb;
+      const c: N = aoF ? c0.mul(aoF) : c0;
       const encC = clamp(log2(max(dot(c, vec3(...REC709)), 1e-6)).add(20).div(24), 1 / 255, 1);
       // Photo mode keys the exposed value AFTER the vignette, as light_pass.py photo1914() does
       // (the near field sits at r 0.3-0.8, where the vignette takes 3-22 %): keying before it
@@ -109,7 +125,9 @@ export class PostPass {
       const encO = clamp(log2(max(dot(c, ortho).mul(vig), 1e-6)).add(20).div(24), 1 / 255, 1);
       return vec4(select(inside, encC, float(0)), select(inside, encO, float(0)), 0, 1);
     })();
-    this.keyQuad = new THREE.QuadMesh(keyMat);
+    const q = new THREE.QuadMesh(keyMat);
+    this.keyQuads.set(gtao, q);
+    return q;
   }
 
   /**
@@ -309,7 +327,7 @@ export class PostPass {
     const r = this.renderer;
     const prev = r.getRenderTarget();
     r.setRenderTarget(this.keyRT);
-    this.keyQuad.render(r);
+    this.keyQuad(this.gtao).render(r);
     r.setRenderTarget(prev);
     this.pending = true;
     prof.add("readback", 1);
