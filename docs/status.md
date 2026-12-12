@@ -436,3 +436,31 @@ R108 men); then QA round 09.
    `mdp.39015011400986`, seq 581 to 583).
 6. A phone run (`?perf=1`) when convenient.
 7. `main` is far ahead of GitHub; I push only on your word.
+
+## State on 2026-12-12, after QA round 09 (D046 to D049)
+
+**Round 09:** overall 77.1 (unchanged). Check 1 = 82.4 fitted / 60.4 neutral;
+check 3 = 99.7; check 4 = 13.8 FAIL; check 5 = 100; check 6 = 66.7 FAIL (desktop
+met, phone not measured); check 7 = 100. **Slice 1 does not pass its gate.**
+
+**Merged since the last entry:** historian r09 (brace, troughs, workforce), frontend
+r09 (shared materials, stage detail, W09), lighting 11 (haze, flash, bare iron).
+Trusted performance run: all four configurations 59.5 fps 1 % low; complete 3.7 s.
+Snapshots 35 and 36.
+
+**Withdrawn after the critic (D049):** R001's 15 x haze; the flash refit. Haze x0.2
+provisional.
+
+**Agent runs (Opus 5.5; rough tokens):** historian 180 to 230k (low effort);
+frontend 250 to 265k; lighting 11 330 to 510k; critic round 09 260 to 320k.
+
+**Running next:** lighting (haze source, flash back and frozen); materials (dirt
+and wear); machinery (overhead shafts, belts, duct); environment (hanging sheet
+at W09); crowd (W02 hands, brace 0.36 m, placement); research list of CC0
+character assets.
+
+**Open questions for Dennis:** as in the previous entry, plus:
+8. The critic confirms the hand-built men cannot reach the bar. A list of CC0
+   character assets is being researched; the download and the switch need your
+   yes.
+9. Scorer: add an information line for plate-fitted lighting values to check 7?

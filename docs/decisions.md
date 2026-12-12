@@ -1494,3 +1494,40 @@ check 7 = 100; leakage 0; `check:ui` 13 of 13 (max frame 66.7 ms);
    (Spotlight indexing, peak 4.8 cores) and showed WebGL2 1 % low 15; not used.
 
 Lighting 11 run: Opus 5.5, about 330k to 510k tokens.
+
+## D049 (2026-12-12): QA round 09 and rulings
+
+Round 09 (`docs/qa/round-09.md`, critic commit `dce8714`): overall 77.1
+(unchanged). Check 1 = 82.4 fitted, 60.4 at neutral pace (would fail). Check 3 =
+99.7. Check 4 = 13.8 FAIL (photo 1.90, tour 2.27, blind test 0 of 8). Check 5 =
+100. Check 6 = 66.7 FAIL (desktop met; phone not measured). Check 7 = 100.
+**Slice 1 does not pass its gate.** Three passes since round 08 moved check 4 by
+0.2.
+
+1. **R001 at 15 times the shop haze: the critic is right, it is a tuned input.**
+   My acceptance in D048 item 2 is withdrawn. The per-camera haze scale goes to
+   1 unless a source independent of the plate's tones gives another value.
+2. **Flash refit (D048 item 3) withdrawn.** The gain (0.037 rms) is inside what
+   the data cannot separate, the held-out fit did not improve and the
+   best-constrained plate fits better at the old geometry. Back to 0.6 m up,
+   0.6 m left, cutoff 34, soft 45; one charge scan at the final haze; then the
+   flash is frozen. No further flash fitting without new evidence.
+3. **Haze x0.2 is provisional.** It fixed the matched roofs and made the walk
+   too clean. The fit zones are where overhead content is missing, and the
+   in-scatter source (18 times the floor) is a second cause. Order: correct the
+   source level, build the overhead content, then one re-fit.
+4. **The hand-built men are a dead end for check 4** (people 1.39, 1.56, 1.56
+   over three rounds; critic's ceiling about 2 to 2.5 against 3.5). No further
+   passes on faces or cloth of these characters. I will have CC0 candidates
+   researched and listed (no download); the download and the switch are
+   Dennis's decision. Until then only defects that survive a change of
+   character asset are fixed (placement, clips, props).
+5. **Next work by gap:** surfaces too clean (1.67); overhead density (1.4 to
+   1.5); men inside the hanging sheet at W09; W02 hands off the work; brace
+   length (D046).
+6. **Critic's proposal:** check 7 does not scan `world/lighting/` or
+   `world/materials/`. Adding an information line strengthens the scorer; added
+   to the scorer proposals for Dennis.
+7. Regression on record: bytes before first view 1.99 to 2.84 MB.
+
+Critic run: Opus 5.5, high effort, about 260 to 320k tokens.
