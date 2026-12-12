@@ -100,13 +100,17 @@ MAT_MERGE = {"prop.bg.wip.piston_rod": {BRASS: CI_MACH, STL_MACH: CI_MACH, BABBI
              "prop.bg.bench_flat": {STEEL: CI_MACH},
              # the casting in the miller's vise: one material (the milled face is a few pixels under
              # the cutter at any distance a visitor sees it from the floor)
-             "prop.bg.wip.mill_work": {STL_MACH: CI_RAW}}
+             "prop.bg.wip.mill_work": {STL_MACH: CI_RAW},
+             # machinery pass 12: the posts go with the sheet steel (one draw call less per level)
+             "prop.bg.work_slide": {PIPE: SHEET},
+             "prop.bg.sort_shelves": {PIPE: SHEET}}
 # smooth normals on turned parts (pass 5b): faces of one mesh shade smooth across edges under 40 deg
 # (the sides of a 16-sided piston meet at 22.5 deg) and stay hard at the crown, ring grooves and every
 # box edge (90 deg); hex bolt heads (60 deg) stay faceted
 SMOOTH = {"prop.bg.wip.piston_rod", "prop.bg.wip.rod_parts", "prop.bg.wip.main_caps",
           "prop.bg.wip.cylinder_block", "prop.bg.bench_flat", "prop.bg.wip.piston_rod_block",
-          "prop.bg.wip.pr_pile", "prop.bg.wip.rod_heap", "prop.bg.tote_assemblies"}
+          "prop.bg.wip.pr_pile", "prop.bg.wip.rod_heap", "prop.bg.tote_assemblies",
+          "prop.bg.work_slide", "prop.bg.sort_shelves"}
 SMOOTH_DEG = 40.0
 
 
@@ -1181,6 +1185,88 @@ def tote_assemblies(lod):
     return mb
 
 
+# Machinery pass 12 (D067 item 6, hist_r11 section 2): the north bench of R111/R112 gets the two pieces the
+# captions and S001 pp.105-109 name and the bench asset does not carry: the inspector's four shelves and the
+# work-slide along the bench.
+SLIDE = {"L": 8.0, "w": 0.75, "lip": 0.12, "z_lo": 0.82, "z_hi": 0.98, "t": 0.03}
+SHELVES = {"W": 2.0, "D": 1.2, "z": (1.5, 2.5, 3.5, 4.5), "H": 4.75}
+
+
+def work_slide(lod):
+    """prop.bg.work_slide: the work-slide of the new-style piston-and-rod bench (S001 p.105, OCR: "placing a
+    short work-slide lengthwise of the assembling bench"; p.108: "Bench provided with slide, 3 men on each side
+    of bench and inspector at one end"). R112 (S001 p.107 lower): its near part reads level at about 0.7-0.9 ft
+    above the bench top, parallel to the bench (vanishing to the long axis' vanishing point; hist_r11 section 2,
+    measured on the plate by machinery pass 12). Form estimated: a sheet-steel channel 9 in wide with 1.5-in
+    lips, 8 ft long, falling 2 in towards the inspector's end (local -X) so the work slides to him, on three
+    pipe posts standing on the bench top; three assemblies lying in it. Origin: bench top under the slide's
+    middle. lod2 one slab."""
+    L, w, lip, t = SLIDE["L"] / 2, SLIDE["w"] / 2, SLIDE["lip"], SLIDE["t"]
+    zl, zh = SLIDE["z_lo"], SLIDE["z_hi"]
+    mb = MB()
+    if lod == 2:
+        mb.beam(Vector((-L, 0, zl)), Vector((L, 0, zh)), w * 2, lip, SHEET, up=(0, 0, 1))
+        return mb
+    a, b = Vector((-L, 0, zl)), Vector((L, 0, zh))
+    mb.beam(a, b, w * 2, t, SHEET, up=(0, 0, 1))                               # floor of the channel
+    for sg in (-1, 1):                                                         # the two lips
+        mb.beam(a + Vector((0, sg * w, lip / 2)), b + Vector((0, sg * w, lip / 2)), t, lip, SHEET, up=(0, 0, 1))
+    n = 6 if lod == 0 else 4
+    for x in (-L + 0.4, 0.0, L - 0.4):                                         # posts on the bench top
+        z = zl + (zh - zl) * (x + L) / (2 * L)
+        vcyl(mb, x, 0.0, 0.0, z - t / 2, 0.045, n, PIPE)
+        if lod == 0:
+            mb.box(x - 0.12, x + 0.12, -0.12, 0.12, 0.0, 0.02, PIPE)              # foot flange
+    if lod == 0:
+        rng = random.Random(1201)
+        for k, x in enumerate((-L + 0.9, -0.6, L - 1.6)):                       # assemblies on their way to the inspector
+            z = zl + (zh - zl) * (x + L) / (2 * L) + t / 2
+            _pr_lying(mb, Vector((x, rng.uniform(-0.08, 0.08), z)), math.radians(rng.choice((0, 180)) + rng.uniform(-15, 15)),
+                      rng.uniform(-10, 10), rng)
+    return mb
+
+
+def sort_shelves(lod):
+    """prop.bg.sort_shelves: the inspector's four shelves at one end of the piston-and-rod bench (S001 p.105,
+    OCR: "After inspection, the inspector places the assemblies on one or another of four shelves, according to
+    center marks on the piston head"; S001 p.107 lower caption: "Showing four assembling shelves at the left";
+    R112 x 0-10 %, y 40-45 %: a shelf edge at about 4.5 ft). Form estimated: open pipe-frame stand 2.0 ft wide
+    (local X) and 1.2 ft deep, four sheet-steel shelves with lips at 1.5, 2.5, 3.5 and 4.5 ft, each with a row
+    or two of assemblies standing on their crowns (a few gaps, seeded). The inspector stands on local -Y.
+    Origin: floor point below the stand centre. lod2 boxes."""
+    W, D, H = SHELVES["W"] / 2, SHELVES["D"] / 2, SHELVES["H"]
+    mb = MB()
+    if lod == 2:
+        for z in SHELVES["z"]:
+            mb.box(-W, W, -D, D, z, z + 0.04, SHEET)
+            mb.box(-W + 0.1, W - 0.1, -D + 0.15, D - 0.15, z + 0.04, z + 0.42, CI_MACH)
+        mb.box(-W, -W + 0.08, -D, D, 0.0, H, PIPE)
+        mb.box(W - 0.08, W, -D, D, 0.0, H, PIPE)
+        return mb
+    n = 6 if lod == 0 else 4
+    for x in (-W + 0.05, W - 0.05):
+        for y in (-D + 0.05, D - 0.05):
+            vcyl(mb, x, y, 0.0, H, 0.05, n, PIPE)
+    rng = random.Random(1211)
+    R = P["piston_d"] / 2 * IN
+    pitch = 2 * R + 0.05
+    for i, z in enumerate(SHELVES["z"]):
+        mb.box(-W, W, -D, D, z, z + 0.04, SHEET)
+        mb.box(-W, W, -D, -D + 0.03, z + 0.04, z + 0.12, SHEET)               # front lip
+        if lod == 1:
+            mb.box(-W + 0.1, W - 0.1, -D + 0.2, D - 0.2, z + 0.04, z + 0.36, CI_MACH)
+            continue
+        rows = 2 if i < 3 else 1                                              # the top shelf half filled
+        for j in range(rows):
+            for k in range(int((2 * W - 0.2) / pitch)):
+                if rng.random() < 0.22:
+                    continue
+                x = -W + 0.1 + R + k * pitch + rng.uniform(-0.02, 0.02)
+                y = -D + 0.3 + j * (pitch + 0.08) + rng.uniform(-0.02, 0.02)
+                _pr_standing(mb, x, y, z + 0.04, rng, lean=(2.0, 12.0))
+    return mb
+
+
 def wip_piston_rod_block_p7(lod):
     """prop.bg.wip.piston_rod_block as built in pass 7 (not registered since pass 11): an irregular group of piston-and-rod assemblies as R110 and
     R112 show them: six standing on their crowns in a tight staggered cluster with the rods up, each
@@ -1546,6 +1632,8 @@ ASSETS = {
     "mach.bg.duct_run": duct_run,
     "mach.bg.belt_jack_8ft": belt_jack_span(LB_SPAN_LONG),
     "mach.bg.belt_jack_2ft": belt_jack_span(LB_SPAN_SHORT),
+    "prop.bg.work_slide": work_slide,
+    "prop.bg.sort_shelves": sort_shelves,
 }
 # Sockets (plant feet, local frame): "belt" = where the dressing's belt drop ends (the driving
 # cone), "operator" = feet of a background man working the machine, facing local +Y.
@@ -1569,7 +1657,7 @@ SOCKETS = {
 # Plan footprint (plant feet, local frame, [x0, x1, y0, y1]) used by the layer generator for
 # clearance checks; measured from lod0 below and written to the build report.
 STATE = {"mach.bg.chain_elevator": "B", "prop.bg.rack_flywheel": "B", "prop.bg.wip.pr_pile": "B", "prop.bg.line_pipe_27": "A",
-         "prop.bg.trough_27": "A"}
+         "prop.bg.trough_27": "A", "prop.bg.work_slide": "B", "prop.bg.sort_shelves": "B"}
 PHOTOS = {
     "mach.bg.lathe": ["R001", "R113", "R040"],
     "mach.bg.drill_press": ["R001", "R113", "R118"],
@@ -1599,6 +1687,8 @@ PHOTOS = {
     "mach.bg.duct_run": ["R112"],
     "mach.bg.belt_jack_8ft": ["R001", "R112"],
     "mach.bg.belt_jack_2ft": ["R001", "R112"],
+    "prop.bg.work_slide": ["R112", "R111"],
+    "prop.bg.sort_shelves": ["R112"],
 }
 LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "mach.bg.lathe": 128,
          "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128,

@@ -2,16 +2,16 @@
   "photo": "R111",
   "state": "B",
   "position": {
-    "X": 558.9,
-    "Y": 124.45,
-    "Z": 6.0
+    "X": 561.169,
+    "Y": 137.411,
+    "Z": 6
   },
   "target": {
-    "X": 594.66,
-    "Y": 141.12,
-    "Z": -0.6
+    "X": 596.186,
+    "Y": 153.74,
+    "Z": -4.353
   },
-  "hfov_deg": 60.0,
+  "hfov_deg": 60,
   "focalLength_mm_35eq": 31.2,
   "sensorAspect": 1.449,
   "timeOfDay": "10:00",
@@ -23,7 +23,7 @@
     755,
     521
   ],
-  "notes": "New 2026-12-10. S001 p.107 upper, leaf 130, 'North Bench for Piston and Rod Assembling. Looking from the southwest corner; inspector at the left front.' State B (spring 1914). Subject is a NON-SIMULATED background bench (background_se.json piston_bench, estimated position). Camera south-west of the bench at (558.9, 124.45), lens 6 ft, looking ENE (yaw 25, pitch -9.5), hfov 60. Plant-frame confidence low; matched to the bench centred X 572.3 of the modelled single row.",
+  "notes": "Machinery pass 12 (D067 item 6): the same North Bench as R112, from its south-west corner (caption: \"Looking from the southwest corner; inspector at the left front\"); matched to the State B bench centred X 572.3, Y 143. Pitch -15 (hist_r11: horizon near 0.14 of the height for hfov 60; before -9.5); heading 65 (yaw 25) and hfov 60 kept; lens 6.0 ft kept (not measured); the camera stands 4.13 ft west and 3.59 ft south of the bench-top SW corner, 5.47 ft away (before about 8.2 ft from the corner of the bench centred X 572.3 on row Y 131.5). Previous text: New 2026-12-10. S001 p.107 upper, leaf 130, 'North Bench for Piston and Rod Assembling. Looking from the southwest corner; inspector at the left front.' State B (spring 1914). Subject is a NON-SIMULATED background bench (background_se.json piston_bench, estimated position). Camera south-west of the bench at (558.9, 124.45), lens 6 ft, looking ENE (yaw 25, pitch -9.5), hfov 60. Plant-frame confidence low; matched to the bench centred X 572.3 of the modelled single row.",
   "match": {
     "method": "historian camera pass 2026-12-10 (Opus 5.5): plate-only crop; resection by Nelder-Mead over camera X, Y, Z, yaw, pitch (roll, hfov where stated) against image points of modelled features (scratchpad tool resect.mjs, not committed); verified with one runtime render (photo1914, t 1800 s) beside the crop; residuals in plate pixels of the crop. Plant-frame feet.",
     "featuresUsed": [
@@ -42,6 +42,29 @@
     },
     "renderCheck": "renders/dev/cam/R111_B_t1800_photo1914.png",
     "residualMisfit": "near inspector at left front (large, 4-5 ft from the lens) is not modelled; the plate's background is dark machinery where the render shows open, bright hall.",
-    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001)."
+    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001).",
+    "pass12": {
+      "method": "machinery pass 12 (2026-12-12, Opus 5.5): re-registered from plate features only (D067 item 6, docs/research/hist_r11.md section 2), never from tone; camera XY solved so that the bench top SW corner of the north bench (565.3, 141.0, 2.917 ft: prop.bg.bench_flat centred X 572.3 Y 143, far.far_piston_bench_north.01) falls on its plate pixel for the stated heading, pitch, hfov and lens height (tool build/p12/cam.mjs, not committed: pinhole, roll 0, centred principal point); checks below are projections of modelled features against plate positions read on the S001 leaf 130 scan.",
+      "previous": {
+        "position": {
+          "X": 558.9,
+          "Y": 124.45,
+          "Z": 6
+        },
+        "target": {
+          "X": 594.66,
+          "Y": 141.12,
+          "Z": -0.6
+        },
+        "hfov_deg": 60,
+        "focalLength_mm_35eq": 31.2
+      },
+      "featuresUsed": [
+        "bench-top near (SW) corner at plate (0.278, 0.845) of the crop (read by machinery pass 12 on the S001 leaf 130 scan, 2x enlarged: the near corner leg and the meeting of the near long edge and the end edge): fixes camera X, Y",
+        "pitch -15: hist_r11 section 5 (horizon near y 0.14 for hfov 60)",
+        "heading 65 (yaw 25) and hfov 60: kept from the earlier fit; checks, not fitted: the far end of the bench top (579.3, 141) projects at (0.71, 0.39), plate about (0.73, 0.33-0.45); the south-side men at u 0.51, 0.69 and 0.76 (plate: the man with braces at x 0.5 and the white-shirted man with braces at x 0.78); the inspector at u -0.04 (plate: at the left edge, cut by the frame)",
+        "lens 6.0 ft: kept from the earlier fit (not measured on the plate)"
+      ]
+    }
   }
 }

@@ -26,6 +26,18 @@
  },
  "assets": [
   {
+   "id": "env.shop.lamp_pendant",
+   "file": "assets/env/env.shop.lamp_pendant.glb",
+   "simulated": false,
+   "own": false,
+   "photo": [
+    "R001",
+    "R004"
+   ],
+   "confidence": "low",
+   "note": "existing asset of another layer, reused; placed here only"
+  },
+  {
    "id": "mach.bg.chain_elevator",
    "file": "assets/mach/mach.bg.chain_elevator.glb",
    "simulated": false,
@@ -151,6 +163,16 @@
    "confidence": "low"
   },
   {
+   "id": "prop.bg.sort_shelves",
+   "file": "assets/prop/prop.bg.sort_shelves.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R112"
+   ],
+   "confidence": "low"
+  },
+  {
    "id": "prop.bg.tote_assemblies",
    "file": "assets/prop/prop.bg.tote_assemblies.glb",
    "simulated": false,
@@ -259,6 +281,17 @@
    "photo": [
     "R110",
     "R112"
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "prop.bg.work_slide",
+   "file": "assets/prop/prop.bg.work_slide.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R112",
+    "R111"
    ],
    "confidence": "low"
   },
@@ -540,6 +573,18 @@
    "why": "R110 (S001 p.105, \"South bench, looking east\"), plate crop of world/cameras/R110.json, u 350-550, v 125-498: assemblies standing on their crowns with the rods up and leaning, packed in clusters along the bench centre, others lying, in runs of unequal length; R111 (S001 p.107 upper, u 100-350, v 225-440): parts and assemblies crowding the top beside a pale open box; R112 (S001 p.107 lower, u 150-440, v 240-440): at the near end a jumble of assemblies lying among loose parts, heaps of unequal height. Kinds, counts, turns, offsets and gaps are seeded estimates (make_background.ts section 8); the pieces are those of S001 pp.105-109 (pistons, rods, pins; brace and open wrench). Both states: in September 1913 the same assemblies were put together at the same benches by more men, one man doing the whole (S001 p.105: 28 men less than two months before, with no change in the tools used), so the bench tops carried the same pieces; no State A photograph shows a bench top. Estimate, low."
   },
   {
+   "id": "bench_load_nb",
+   "photo": [
+    "R110",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "state": "B",
+   "what": "the loads of section 8 on the State B benches of far_piston_bench_north (standing clusters, rod tangles, totes; the lying piles stay in bench_load)",
+   "why": "R110 (S001 p.105, \"South bench, looking east\"), plate crop of world/cameras/R110.json, u 350-550, v 125-498: assemblies standing on their crowns with the rods up and leaning, packed in clusters along the bench centre, others lying, in runs of unequal length; R111 (S001 p.107 upper, u 100-350, v 225-440): parts and assemblies crowding the top beside a pale open box; R112 (S001 p.107 lower, u 150-440, v 240-440): at the near end a jumble of assemblies lying among loose parts, heaps of unequal height. Kinds, counts, turns, offsets and gaps are seeded estimates (make_background.ts section 8); the pieces are those of S001 pp.105-109 (pistons, rods, pins; brace and open wrench). State B, as the benches they stand on (machinery pass 12; before, they were in bench_load_ab and stood in the air in State A). Estimate, low."
+  },
+  {
    "id": "far_hung_shafting",
    "photo": [
     "R004",
@@ -581,6 +626,41 @@
    "state": "AB",
    "what": "tote boxes and rod tangles on the low shelves of the piston-and-rod benches, tote stacks (some of finished assemblies) and rod tangles on the floor at the bench ends and against the outer legs",
    "why": "R110 and R112 (S001 pp.105, 107): the floor round the bench and under its top is dark and crowded, boxes and parts at the near end; R111: a pale open box on the bench; R109 (S001 p.284) and R114: barrels and boxes of parts on the floor of the motor-assembling department. Which piece, where and how many are seeded estimates (make_background.ts section 11). Both states, as the benches. Estimate, low."
+  },
+  {
+   "id": "bench_stock_nb",
+   "photo": [
+    "R110",
+    "R111",
+    "R112",
+    "R109",
+    "R114"
+   ],
+   "confidence": "low",
+   "state": "B",
+   "what": "the stock of section 11 at the State B benches of far_piston_bench_north",
+   "why": "R110 and R112 (S001 pp.105, 107): the floor round the bench and under its top is dark and crowded, boxes and parts at the near end; R111: a pale open box on the bench; R109 (S001 p.284) and R114: barrels and boxes of parts on the floor of the motor-assembling department. Which piece, where and how many are seeded estimates (make_background.ts section 11). State B, as the benches (machinery pass 12; before, in bench_stock, State AB, so in State A it stood where no bench is). Estimate, low."
+  },
+  {
+   "id": "north_piston_bench",
+   "photo": [
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "state": "B",
+   "what": "the North Bench of S001 p.107 completed: inspector at the west end, his four sorting shelves, the work-slide along the bench, finished assemblies piled at the west end, a disc reflector hung low over it (bench and its six men: far_piston_bench_north)",
+   "why": "S001 p.107 captions (R111: \"Looking from the southwest corner; inspector at the left front\"; R112: \"four assembling shelves at the left; the inspector, also at the left, is trying the stiffness of the rod movement\"), S001 pp.105-109 (new style: slide, 3 men on each side, inspector at one end, four shelves by piston weight class), R112 plate features read by machinery pass 12 (shelf edge about 4.5 ft at x 0-10 %; slide level 0.7-0.9 ft above the top; a disc reflector seen from below at x 29-42 %, y 1-5 %, which for the R112 camera puts it about 10 ft away at about 7.1 ft over the bench). State B, as the plates (spring 1914). Sizes and exact places are estimates; illustrative, confidence low."
+  },
+  {
+   "id": "south_piston_bench",
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "state": "B",
+   "what": "the work-slide on the South Bench of S001 p.105 (R110's subject; bench, men and loads: piston_bench, bench_load*)",
+   "why": "S001 p.108 (new style: \"Bench provided with slide, 3 men on each side of bench and inspector at one end\"); R110 (S001 p.105, State B): a long pale bar runs along the bench right of its centre line from the near half towards the far end. Same asset and place on the bench as the north bench (section 12). Inspector and shelves left out (camera clearance of R110). Estimate, low."
   }
  ],
  "placements": [
@@ -4607,15 +4687,15 @@
    "note": "on far.far_piston_bench.01, load 9 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.26",
+   "id": "bg.bench_load_nb.01",
    "asset": "prop.bg.wip.rod_heap",
    "at": {
-    "X": 567.537,
+    "X": 569.037,
     "Y": 142.384,
     "Z": 2.917
    },
    "rotZ": 190.989,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -4623,19 +4703,19 @@
     "R112"
    ],
    "confidence": "low",
-   "group": "bench_load_ab",
+   "group": "bench_load_nb",
    "note": "on far.far_piston_bench_north.01, load 1 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.27",
+   "id": "bg.bench_load_nb.02",
    "asset": "prop.bg.tote_assemblies",
    "at": {
-    "X": 570.005,
+    "X": 571.505,
     "Y": 142.619,
     "Z": 2.917
    },
    "rotZ": 196.146,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -4643,19 +4723,19 @@
     "R112"
    ],
    "confidence": "low",
-   "group": "bench_load_ab",
+   "group": "bench_load_nb",
    "note": "on far.far_piston_bench_north.01, load 2 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.28",
+   "id": "bg.bench_load_nb.03",
    "asset": "prop.bg.wip.piston_rod_block",
    "at": {
-    "X": 572.915,
+    "X": 574.415,
     "Y": 142.628,
     "Z": 2.917
    },
    "rotZ": -18.073,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -4663,19 +4743,19 @@
     "R112"
    ],
    "confidence": "low",
-   "group": "bench_load_ab",
+   "group": "bench_load_nb",
    "note": "on far.far_piston_bench_north.01, load 3 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.29",
+   "id": "bg.bench_load_nb.04",
    "asset": "prop.bg.wip.piston_rod_block",
    "at": {
-    "X": 575.618,
+    "X": 577.118,
     "Y": 142.531,
     "Z": 2.917
    },
    "rotZ": -12.916,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -4683,19 +4763,19 @@
     "R112"
    ],
    "confidence": "low",
-   "group": "bench_load_ab",
+   "group": "bench_load_nb",
    "note": "on far.far_piston_bench_north.01, load 4 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.30",
+   "id": "bg.bench_load_nb.05",
    "asset": "prop.bg.wip.piston_rod_block",
    "at": {
-    "X": 567.202,
+    "X": 568.702,
     "Y": 143.491,
     "Z": 2.917
    },
    "rotZ": -10.272,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -4703,14 +4783,14 @@
     "R112"
    ],
    "confidence": "low",
-   "group": "bench_load_ab",
+   "group": "bench_load_nb",
    "note": "on far.far_piston_bench_north.01, load 5 (seeded)"
   },
   {
    "id": "bg.bench_load.19",
    "asset": "prop.bg.wip.pr_pile",
    "at": {
-    "X": 569.843,
+    "X": 571.343,
     "Y": 143.449,
     "Z": 2.917
    },
@@ -4730,7 +4810,7 @@
    "id": "bg.bench_load.20",
    "asset": "prop.bg.wip.pr_pile",
    "at": {
-    "X": 572.254,
+    "X": 573.754,
     "Y": 143.45,
     "Z": 2.917
    },
@@ -4750,7 +4830,7 @@
    "id": "bg.bench_load.21",
    "asset": "prop.bg.wip.pr_pile",
    "at": {
-    "X": 574.789,
+    "X": 576.289,
     "Y": 143.351,
     "Z": 2.917
    },
@@ -4767,27 +4847,7 @@
    "note": "on far.far_piston_bench_north.01, load 8 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.31",
-   "asset": "prop.bg.wip.rod_heap",
-   "at": {
-    "X": 577.435,
-    "Y": 143.208,
-    "Z": 2.917
-   },
-   "rotZ": 190.353,
-   "state": "AB",
-   "simulated": false,
-   "photo": [
-    "R110",
-    "R111",
-    "R112"
-   ],
-   "confidence": "low",
-   "group": "bench_load_ab",
-   "note": "on far.far_piston_bench_north.01, load 9 (seeded)"
-  },
-  {
-   "id": "bg.bench_load_ab.32",
+   "id": "bg.bench_load_nb.06",
    "asset": "prop.bg.tote_assemblies",
    "at": {
     "X": 607.094,
@@ -4795,7 +4855,7 @@
     "Z": 2.917
    },
    "rotZ": 195.286,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -4803,11 +4863,11 @@
     "R112"
    ],
    "confidence": "low",
-   "group": "bench_load_ab",
+   "group": "bench_load_nb",
    "note": "on far.far_piston_bench_north.08, load 1 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.33",
+   "id": "bg.bench_load_nb.07",
    "asset": "prop.bg.wip.rod_heap",
    "at": {
     "X": 609.813,
@@ -4815,7 +4875,7 @@
     "Z": 2.917
    },
    "rotZ": 191.692,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -4823,7 +4883,7 @@
     "R112"
    ],
    "confidence": "low",
-   "group": "bench_load_ab",
+   "group": "bench_load_nb",
    "note": "on far.far_piston_bench_north.08, load 2 (seeded)"
   },
   {
@@ -4847,7 +4907,7 @@
    "note": "on far.far_piston_bench_north.08, load 3 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.34",
+   "id": "bg.bench_load_nb.08",
    "asset": "prop.bg.wip.piston_rod_block",
    "at": {
     "X": 616.068,
@@ -4855,7 +4915,7 @@
     "Z": 2.917
    },
    "rotZ": -8.931,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -4863,7 +4923,7 @@
     "R112"
    ],
    "confidence": "low",
-   "group": "bench_load_ab",
+   "group": "bench_load_nb",
    "note": "on far.far_piston_bench_north.08, load 4 (seeded)"
   },
   {
@@ -4887,7 +4947,7 @@
    "note": "on far.far_piston_bench_north.08, load 5 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.35",
+   "id": "bg.bench_load_nb.09",
    "asset": "prop.bg.wip.piston_rod_block",
    "at": {
     "X": 609.244,
@@ -4895,7 +4955,7 @@
     "Z": 2.917
    },
    "rotZ": -9.576,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -4903,7 +4963,7 @@
     "R112"
    ],
    "confidence": "low",
-   "group": "bench_load_ab",
+   "group": "bench_load_nb",
    "note": "on far.far_piston_bench_north.08, load 6 (seeded)"
   },
   {
@@ -4947,7 +5007,7 @@
    "note": "on far.far_piston_bench_north.08, load 8 (seeded)"
   },
   {
-   "id": "bg.bench_load_ab.36",
+   "id": "bg.bench_load_nb.10",
    "asset": "prop.bg.wip.rod_heap",
    "at": {
     "X": 617.174,
@@ -4955,7 +5015,7 @@
     "Z": 2.917
    },
    "rotZ": 195.892,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -4963,7 +5023,7 @@
     "R112"
    ],
    "confidence": "low",
-   "group": "bench_load_ab",
+   "group": "bench_load_nb",
    "note": "on far.far_piston_bench_north.08, load 9 (seeded)"
   },
   {
@@ -5385,7 +5445,7 @@
    "note": "rods on the floor against the south leg at local X 6.6 of far.far_piston_bench.01"
   },
   {
-   "id": "bg.bench_stock.20",
+   "id": "bg.bench_stock_nb.01",
    "asset": "prop.bg.tote_assemblies",
    "at": {
     "X": 567.529,
@@ -5393,7 +5453,7 @@
     "Z": 0.68
    },
    "rotZ": -0.728,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -5403,11 +5463,11 @@
     "R114"
    ],
    "confidence": "low",
-   "group": "bench_stock",
+   "group": "bench_stock_nb",
    "note": "on the low shelf of far.far_piston_bench_north.01, pushed in from the north side"
   },
   {
-   "id": "bg.bench_stock.21",
+   "id": "bg.bench_stock_nb.02",
    "asset": "prop.bg.tote_assemblies",
    "at": {
     "X": 570.109,
@@ -5415,7 +5475,7 @@
     "Z": 0.68
    },
    "rotZ": -1.392,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -5425,11 +5485,11 @@
     "R114"
    ],
    "confidence": "low",
-   "group": "bench_stock",
+   "group": "bench_stock_nb",
    "note": "on the low shelf of far.far_piston_bench_north.01, pushed in from the south side"
   },
   {
-   "id": "bg.bench_stock.22",
+   "id": "bg.bench_stock_nb.03",
    "asset": "prop.bg.tote_assemblies",
    "at": {
     "X": 577.049,
@@ -5437,7 +5497,7 @@
     "Z": 0.68
    },
    "rotZ": -0.376,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -5447,11 +5507,11 @@
     "R114"
    ],
    "confidence": "low",
-   "group": "bench_stock",
+   "group": "bench_stock_nb",
    "note": "on the low shelf of far.far_piston_bench_north.01, pushed in from the south side"
   },
   {
-   "id": "bg.bench_stock.23",
+   "id": "bg.bench_stock_nb.04",
    "asset": "prop.box.tote",
    "at": {
     "X": 607.188,
@@ -5459,7 +5519,7 @@
     "Z": 0.68
    },
    "rotZ": -2,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -5469,11 +5529,11 @@
     "R114"
    ],
    "confidence": "low",
-   "group": "bench_stock",
+   "group": "bench_stock_nb",
    "note": "on the low shelf of far.far_piston_bench_north.08, pushed in from the north side"
   },
   {
-   "id": "bg.bench_stock.24",
+   "id": "bg.bench_stock_nb.05",
    "asset": "prop.bg.tote_assemblies",
    "at": {
     "X": 609.796,
@@ -5481,7 +5541,7 @@
     "Z": 0.68
    },
    "rotZ": -1.414,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -5491,11 +5551,11 @@
     "R114"
    ],
    "confidence": "low",
-   "group": "bench_stock",
+   "group": "bench_stock_nb",
    "note": "on the low shelf of far.far_piston_bench_north.08, pushed in from the south side"
   },
   {
-   "id": "bg.bench_stock.25",
+   "id": "bg.bench_stock_nb.06",
    "asset": "prop.bg.wip.rod_heap",
    "at": {
     "X": 614.251,
@@ -5503,7 +5563,7 @@
     "Z": 0.68
    },
    "rotZ": 181.672,
-   "state": "AB",
+   "state": "B",
    "simulated": false,
    "photo": [
     "R110",
@@ -5513,8 +5573,121 @@
     "R114"
    ],
    "confidence": "low",
-   "group": "bench_stock",
+   "group": "bench_stock_nb",
    "note": "on the low shelf of far.far_piston_bench_north.08, pushed in from the north side"
+  },
+  {
+   "id": "bg.north_piston_bench.01",
+   "asset": "prop.bg.wip.rod_parts",
+   "at": {
+    "X": 565.669,
+    "Y": 142.579,
+    "Z": 2.917
+   },
+   "rotZ": -90,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "north_piston_bench",
+   "note": "work of bg.man.north_piston_bench.01 (work.generic.h35): the assembly he is trying (S001 p.108, operation 4)"
+  },
+  {
+   "id": "bg.north_piston_bench.02",
+   "asset": "prop.bg.sort_shelves",
+   "at": {
+    "X": 563.708,
+    "Y": 144.3,
+    "Z": 0
+   },
+   "rotZ": 90,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "north_piston_bench",
+   "note": "the inspector's four shelves (S001 p.105); clear of the column at (562.38, 141.5) by 0.1 ft and of the bench end by 1.0 ft"
+  },
+  {
+   "id": "bg.north_piston_bench.03",
+   "asset": "prop.bg.work_slide",
+   "at": {
+    "X": 571.008,
+    "Y": 142.5,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "north_piston_bench",
+   "note": "work-slide (S001 pp.105, 108); lower end at the inspector's (west) end"
+  },
+  {
+   "id": "bg.north_piston_bench.04",
+   "asset": "prop.bg.tote_assemblies",
+   "at": {
+    "X": 566.028,
+    "Y": 144.05,
+    "Z": 2.917
+   },
+   "rotZ": 96,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "north_piston_bench",
+   "note": "finished assemblies at the inspector's end (R112 near end)"
+  },
+  {
+   "id": "bg.north_piston_bench.05",
+   "asset": "env.shop.lamp_pendant",
+   "at": {
+    "X": 568.5,
+    "Y": 144.9,
+    "Z": -0.87
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "north_piston_bench",
+   "note": "disc reflector of R112 (x 29-42 %, y 1-5 %): about 10 ft from the R112 camera at about 7.1 ft; drawn unlit (background layer)"
+  },
+  {
+   "id": "bg.south_piston_bench.01",
+   "asset": "prop.bg.work_slide",
+   "at": {
+    "X": 551.162,
+    "Y": 131,
+    "Z": 2.917
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R110"
+   ],
+   "confidence": "low",
+   "group": "south_piston_bench",
+   "note": "work-slide (S001 pp.105, 108); lower end at the west end, where R110's caption puts the inspector"
   }
  ],
  "men": [
@@ -8178,6 +8351,26 @@
    ],
    "confidence": "low",
    "group": "far_hung_shafting"
+  },
+  {
+   "id": "bg.man.north_piston_bench.01",
+   "at": {
+    "X": 564.058,
+    "Y": 142.5,
+    "Z": 0
+   },
+   "rotZ": 90,
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "north_piston_bench"
   }
  ]
 }
