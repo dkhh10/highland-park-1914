@@ -2269,3 +2269,33 @@ clearance OK; tour approval valid; `check:photo` FAIL on R108 only (D070 item
    skin range.
 7. No QA round until 4a and 4b are done: a round now would score a known,
    declared intermediate state.
+
+## D072: crowd r12 merged; cloth detail is the next crowd task (2026-12-12)
+
+**Evidence.** `crowd-r12` (c1b3afd), `renders/dev/crowd/r12/`. My checks on `main`
+after the merge: typecheck 0; vitest 637 passed, 4 skipped; check 1 = 82.4,
+check 3 = 99.7, check 7 = 100, leakage 0; men's work 0 failing; worker variant
+checks OK including the new cover-skin rule; camera clearance OK; `check:ui`
+13 of 13, max frame 83.3 ms. Not re-run: `check:photo` (R108 red, D070),
+`check:perf`. Snapshot 40 was taken before this merge.
+
+**Rulings.**
+1. Magnet clip: the man straightens before he turns and keeps empty hands at
+   his own sides. Accepted. Seven other clips carry floating or outward hands
+   for 14 to 76 % of their time (agent list); they go to the next pass.
+2. Garment colour rule: every body-covering piece prints at least 1.8 times
+   lighter or 2.5 times darker than the skin, enforced by
+   `check_worker_variant.mjs`. Accepted. 1,888 of 38,934 pieces pass only
+   through the fallback (at least 1.5 apart): noted, not a failure.
+3. Eyes rebuilt on the eyeball; gain barely visible on bowed heads. Accepted
+   as correct, not as an improvement of the views.
+4. Penetration 59.3 per frame (budget 32): FAILS. Largest remaining: jacket
+   against trousers at thigh and hip in bent poses (12.8k vertex-frames).
+5. Body lod1 is 4,785 to 4,798 triangles against a 4,600 budget, since r09.
+   Open fault, carried.
+6. Still wrong and now first in line: garments do not read as cloth. A light
+   shirt with no collar, cuffs, placket or fold reads as a bare back at R112
+   and R003. Next crowd pass: cloth detail on shirts, jackets, trousers and
+   aprons, then the jacket skirt.
+7. The background crowd bake reads the garment colour table and is stale until
+   re-rendered; the next crowd pass re-renders it.
