@@ -1,0 +1,63 @@
+Light bake 14 (branch light-bake14 from main e215084, D057 / D059 / D060). Bake through world/blender/bake_all.sh; no flash, haze or
+extinction value changed; nothing fitted to a plate. Machine: one character Blender build of another agent running alongside.
+
+1. Memory (peak memory footprint from /usr/bin/time -l, GB = 1e9 bytes; time = bake part wall time)
+   change for the inst part: CYCLES_CONCURRENT_STATES_MAX 2M -> 512k, bake tile 512 -> 256 px (bake_all.sh, HP_BAKE_TILE_PX read by
+   light_pass.py), and during the two per-state passes the AB result is spilled to build/light/*.npy and each state result kept only
+   in the bounding box of its own non-zero texels (same sums). light_pass.py now logs footprint and lifetime peak per stage (task_info).
+     part      footprint   RSS    time
+     textures  1.81        -      -
+     floor     4.16        3.30   444 s
+     shell     3.06        2.92   107 s
+     inst try1 8.39        6.89   473 s   OVER: 1M states + 256 px tile; peak in the 7-s per-state pass inst@A (in-process log); re-run
+     inst      7.93        6.45   426 s   512k states + 256 px tile + spill; peak again in inst@A DIFFUSE (5.75 GB before it)
+     bg        4.28        3.53   792 s
+     probes    2.57        2.22    62 s
+     lineao    2.75        2.52     9 s
+   Reference render (light_pass.py --render --preview, 9 cameras): 7.77 GB, 2483 s (bake 13: 6.35 GB). Albedo debug preview: 3.43 GB, 42 s.
+   The inst margin is 0.07 GB; the 1-s watchdog saw at most 6.97 GB (the spike is shorter than its sampling).
+
+2. John R facade piers (mat.env.concrete, X 741 ft): NOT a bake fault. env.wall.bay_4storey lod1 (also used as lod2) has a collapsed
+   lightmap UV on the two pier fronts: 21.93 of 23.05 m2 of facade-facing concrete triangles have zero UV area (uv2_faces.mts), so every
+   point of a pier samples one texel (pier_probe: Z 0.5 to 12 ft all at texel row 2587). Over all 78 instances (pier_uv_ao.txt):
+     through lod0 UV (bake, Blender preview): baked AO median 0.839, encoded light 0.522
+     through lod1 UV (runtime at distance):   baked AO median 0.129, encoded light 0.244
+   Same before and after this bake (atlas values at those texels unchanged). Probable mechanism: build_env.lightmap_transfer maps each
+   lod1 face through the lod0 face nearest its centre; the pier centre (29.5 ft) lies on the lod0 floor band at 29 ft, whose back face
+   is coplanar with the pier and borrows one texel. Fix belongs to the environment builder (transfer by nearest face with matching
+   normal and non-zero UV area, rebuild the env glbs, then re-bake).
+
+3. Belt leather 0.83 at R003: cause not found. Ruled out: mip averaging in gamma space (texture: 0.965 of linear mean, tex_stats.mjs);
+   8-bit quantisation of the Blender debug png (same ratio from the float .npy). 15 of 16 R003 belt blocks straddle a belt edge; by
+   height 0.82 (Z < 6 ft, n 8) and 0.95 (6-12 ft, n 8); the single block wholly on a belt reads 0.71. Too few interior samples to
+   separate silhouette/LOD differences from a material difference.
+
+4. Albedo, runtime / Blender (float .npy), 5 x 5 px blocks at ray-picked grid points (albedo_ratio.txt; png reading in albedo_ratio_png.txt)
+                     floor <8 m   8-15 m   >15 m   concrete  interior_dark  steel_dark (all / wholly on it)  belt leather
+     R001            1.001        1.003    1.007   0.661     0.468          1.004 / 1.010                    0.356 (n 5, all edge)
+     R003            1.004        1.002    1.004   1.002     0.573          0.884 / 0.968                    0.836 (n 16)
+     R108            1.002        0.999    1.007   0.634     0.412          1.003 / 1.007                    0.529 (n 1)
+   concrete at R001/R108 = the John R piers (item 2). interior_dark: all hits are sash panes at X 741; Blender's float albedo is exactly
+   the factor colour 0.00155 on pane-interior pixels (dark_pixels.mjs, median 0.00155), the same as the runtime; the blocks are
+   brighter in Blender because they hold more sash bar (probably the runtime's sash lod1, every 4th bar, against Blender's lod0; not
+   verified). So materials pass 2's "1.0 by construction" holds for the material values but not for the measured blocks.
+   steel_dark at R003: 0.968 on interior blocks, 0.84 on edge blocks.
+
+5. check:photo PASS: curve 20/20, fixed points 22/22 (check_photo.txt), range 0.909 (R004 column_near) to 1.137 (R001 floor_line).
+   scorer/ui/fixed_points.json and tolerances not edited.
+
+6. render/plate, 1914 mode (tools/flash_fit.ts), frame / top third / bottom third
+          main e215084 before   bake 14
+   R001   0.43 / 0.26 / 0.63    0.43 / 0.26 / 0.63
+   R002   1.63 / 1.24 / 1.42    1.63 / 1.24 / 1.42
+   R003   0.81 / 0.72 / 0.79    0.81 / 0.76 / 0.79
+   R004   0.92 / 0.97 / 0.83    0.92 / 0.97 / 0.80
+   R108   0.81 / 0.71 / 0.95    0.81 / 0.71 / 0.96
+   R110   1.13 / 1.04 / 1.12    1.13 / 1.04 / 1.12
+   R111   0.87 / 0.91 / 0.66    0.87 / 0.91 / 0.66
+   R112   1.27 / 1.83 / 0.83    1.29 / 1.85 / 0.81
+   Reported only; nothing changed to move them. Full lines in ratios_before_main_e215084.txt and ratios_after_bake14.txt.
+
+7. Checks: typecheck exit 0; vitest 55 files, 554 passed; score --skip-ui --no-write: check 1 82.4, check 3 99.7 (1 failure line),
+   check 7 100, leakage 0; check:ui 13/13, max frame 66.8 ms, 0 frames > 100 ms; check:photo PASS; tour:hash 5e1760b2...7e04, approval valid.
+   Renders: eight matched views and W01, W02, W03, W09, photo1914 and colour, bake status "verified" in all 24 sidecars.
