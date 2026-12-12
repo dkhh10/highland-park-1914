@@ -53,7 +53,7 @@
 import * as THREE from "three/webgpu";
 import {
   Fn, abs, attribute, cameraPosition, clamp, exp, float, floor, fog, fract, fwidth, log2, length, max, min, mix, mod, normalMap, normalWorld, normalWorldGeometry, output, positionWorld,
-  pow, reflectVector, round, roughness as roughnessProp, select, smoothstep, texture, texture3D, uniform, uv, vec2, vec3, vec4, dot,
+  pow, reflectVector, round, roughness as roughnessProp, select, smoothstep, sqrt, texture, texture3D, uniform, uv, vec2, vec3, vec4, dot,
 } from "three/tsl";
 import libraryRaw from "../../materials/library.json";
 import { MANIFEST } from "../assets";
@@ -78,6 +78,20 @@ import { lightUrls as lightUrlsOf } from "./lightUrls";
 type N = any; // TSL node (the typings of three/tsl are too narrow for chained swizzles here)
 
 const FT = 0.3048;
+
+/**
+ * Threshold on the macro texture's B channel (tex.macro.noise, fBm) above which a share `cover`
+ * of texels lies: t = a - b sqrt(cover), a and b fitted to the shipped texture's quantiles
+ * (library.json macroTextures[].bQuantileFit, materials pass 1). A property of the noise texture,
+ * not of any photograph.
+ */
+const B_FIT = (libraryRaw as unknown as { macroTextures?: { bQuantileFit?: { a: number; b: number } }[] }).macroTextures?.[0]?.bQuantileFit ?? { a: 1, b: 0 };
+export function macroBThreshold(cover: number): number {
+  return B_FIT.a - B_FIT.b * Math.sqrt(Math.max(0, cover));
+}
+function macroBThresholdNode(cover: N): N {
+  return float(B_FIT.a).sub(sqrt(max(cover, 0)).mul(B_FIT.b));
+}
 
 /** UV of a tiled slot texture, aligned with the Blender material (library.ts tiledUVTransform). */
 function tiledUV(uvScale: number): N {
@@ -960,8 +974,36 @@ export class Lighting {
     const occ = pow(float(1).sub(bakedAO).clamp(0, 1), G.aoGrime.power);
     albedo = albedo.mul(float(1).sub(occ.mul(G.aoGrime.darken)));
     rough = rough.add(occ.mul(G.aoGrime.roughnessAdd));
-    const splash = float(1).sub(smoothstep(0, G.heightGrime.floorSplash_m, h)).mul(G.heightGrime.floorSplashDarken).mul(float(1).sub(isFloorFrag));
+    // Materials pass 1: the splash top is ragged (splashJitter_m), from the macro texture's R
+    // channel across the vertical surface (horizontal position along x + z, height along y).
+    const mVert = texture(this.lm.macro, vec2(positionWorld.x.add(positionWorld.z), h).div(G.heightGrime.splashJitterScale_m ?? 1));
+    const hSplash = h.add(mVert.r.sub(0.5).mul(G.heightGrime.splashJitter_m ?? 0));
+    const splash = float(1).sub(smoothstep(0, G.heightGrime.floorSplash_m, hSplash)).mul(G.heightGrime.floorSplashDarken).mul(float(1).sub(isFloorFrag));
     albedo = mix(albedo, albedo.mul(vec3(0.35, 0.3, 0.25)), splash);
+    const isTop = smoothstep(0.65, 0.85, normalWorldGeometry.y).mul(float(1).sub(isFloorFrag));
+    const TG = G.topGrime;
+    if (TG) {
+      // Oil rings and grease on horizontal faces within reach (library.json grimeModel.topGrime).
+      const band = smoothstep(TG.from_m - 0.1, TG.from_m, h).mul(float(1).sub(smoothstep(TG.to_m, TG.to_m + 0.2, h)));
+      const blot = texture(this.lm.macro, vec2(positionWorld.x, positionWorld.z).div(TG.scale_m)).g;
+      albedo = albedo.mul(float(1).sub(isTop.mul(band).mul(blot).mul(TG.darken)));
+    }
+    const HW = G.handWear;
+    if (HW && s.recipe === "paint") {
+      // Paint rubbed at hand height (library.json grimeModel.handWear): a sheen, and small patches
+      // worn through to dark bare iron.
+      const band = smoothstep(HW.from_m[0], HW.from_m[1], h).mul(float(1).sub(smoothstep(HW.to_m[0], HW.to_m[1], h))).mul(float(1).sub(isTop));
+      const n = texture(this.lm.macro, vec2(positionWorld.x.add(positionWorld.z), h).div(HW.scale_m)).b;
+      const t = macroBThreshold(HW.chipCover);
+      const chip = smoothstep(t, t + 0.02, n).mul(band);
+      albedo = mix(albedo, vec3(...HW.bare), chip);
+      rough = rough.add(band.mul(HW.roughnessAdd));
+    }
+    if (r.variation) {
+      // Piece-to-piece tone (alias variation): world-space macro B, so neighbouring pieces differ.
+      const v = texture(this.lm.macro, vec2(positionWorld.x.add(positionWorld.y.mul(0.7)), positionWorld.z.sub(positionWorld.y.mul(0.4))).div(r.variation.scale_m)).b;
+      albedo = albedo.mul(v.sub(0.5).mul(2 * r.variation.amplitude * 2.5).clamp(-r.variation.amplitude, r.variation.amplitude).add(1));
+    }
     albedo = mix(albedo, albedo.mul(0.25), smoothstep(G.heightGrime.sootFrom_m, G.heightGrime.sootTo_m, h).mul(G.heightGrime.sootDarken));
     const macro = texture(this.lm.macro, vec2(positionWorld.x, positionWorld.z).div(MACRO.scale_m));
     albedo = albedo.mul(macro.r.mul(2).sub(1).mul(MACRO.amplitude).add(1));
@@ -989,11 +1031,52 @@ export class Lighting {
     }
     if (mode === "floor") {
       const mask = texture(this.lm.floorMask, this.floorUV());
-      const oil = mask.r.mul(isFloorFrag);
-      const wear = mask.g.mul(isFloorFrag);
-      albedo = mix(albedo, albedo.mul(vec3(0.25, 0.22, 0.2)), oil.mul(G.floorMask.oilDarken));
-      albedo = float(1).sub(float(1).sub(albedo).mul(float(1).sub(wear.mul(G.floorMask.wearLighten).mul(vec3(0.55, 0.5, 0.45)))));
-      rough = rough.add(oil.mul(G.floorMask.oilRoughness)).add(wear.mul(G.floorMask.wearRoughness));
+      const FM = G.floorMask;
+      const p2 = vec2(positionWorld.x, positionWorld.z);
+      let oilT: N = mask.r;
+      if (FM.film) {
+        // General film (materials pass 1), mottled at board-to-yard scale.
+        const mf = texture(this.lm.macro, p2.div(FM.film.scale_m)).r;
+        const film = mf.sub(0.5).mul(2 * FM.film.mottle).add(1).mul(FM.film.base).clamp(0, 1);
+        oilT = float(1).sub(float(1).sub(oilT).mul(float(1).sub(film)));
+      }
+      if (FM.stain) {
+        // Irregular stains: two octaves of the macro texture's 'stain patches' channel, denser
+        // where the plan mask shows work (oil or litter).
+        const sA = texture(this.lm.macro, p2.div(FM.stain.scale_m)).g;
+        const sB = texture(this.lm.macro, p2.div(FM.stain.scale_m * 0.37).add(vec2(0.31, 0.17))).g;
+        const work = mask.r.add(mask.b).mul(2).clamp(0, 1);
+        const st = smoothstep(FM.stain.threshold, FM.stain.threshold + FM.stain.edge, sA.mul(0.6).add(sB.mul(0.4)))
+          .mul(mix(float(FM.stain.away), float(FM.stain.near), work)).mul(FM.stain.strength);
+        oilT = float(1).sub(float(1).sub(oilT).mul(float(1).sub(st)));
+      }
+      let wearT: N = mask.g;
+      if (FM.strands) {
+        // Strands along the direction of travel (plant X): macro B stretched along x.
+        const sn = texture(this.lm.macro, vec2(positionWorld.x.div(FM.strands.along_m), positionWorld.z.div(FM.strands.across_m))).b;
+        wearT = wearT.mul(sn.mul(FM.strands.amp).add(FM.strands.low)).clamp(0, 1);
+      }
+      const oil = oilT.mul(isFloorFrag);
+      const wear = wearT.mul(isFloorFrag);
+      albedo = mix(albedo, albedo.mul(vec3(0.25, 0.22, 0.2)), oil.mul(FM.oilDarken));
+      albedo = float(1).sub(float(1).sub(albedo).mul(float(1).sub(wear.mul(FM.wearLighten).mul(vec3(0.55, 0.5, 0.45)))));
+      rough = rough.add(oil.mul(FM.oilRoughness)).add(wear.mul(FM.wearRoughness));
+      if (FM.litter) {
+        // Chips, turnings, screws, sand where the plan mask's B (litter density) is high: speckle
+        // from the macro texture's B channel above a threshold set by the wanted cover.
+        const LT = FM.litter;
+        const dens = mask.b.mul(isFloorFrag);
+        const n = texture(this.lm.macro, p2.div(LT.scale_m)).b;
+        const n2 = texture(this.lm.macro, p2.div(LT.scale_m * 0.53).add(vec2(0.43, 0.71))).r;
+        const t = macroBThresholdNode(dens.mul(LT.cover));
+        const speck = smoothstep(t, t.add(0.015), n).mul(smoothstep(0.02, 0.08, dens));
+        const halo = smoothstep(t.sub(0.07), t, n).mul(dens).mul(LT.gritHalo);
+        albedo = albedo.mul(float(1).sub(halo));
+        const isSteel = smoothstep(0.47, 0.49, n2);
+        const chipCol = mix(vec3(...LT.grit), vec3(...LT.steel), isSteel);
+        albedo = mix(albedo, chipCol, speck);
+        rough = mix(rough, mix(float(0.9), float(LT.steelRoughness), isSteel), speck);
+      }
     }
     m.colorNode = mix(albedo, vec3(1), this.uDebugWhite); // uDebugWhite: test hook (World.lightTest white), 0 in use
     m.roughnessNode = clamp(rough, 0.04, 1);

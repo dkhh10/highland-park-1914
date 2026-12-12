@@ -45,6 +45,8 @@ export interface AliasDef {
   roughnessAdd?: number;
   /** Texture repeat in metres for this alias (default: the slot's tile_m), e.g. a finer grain on small parts. */
   tile_m?: number;
+  /** World-space tone variation (materials pass 1): albedo x (1 + amplitude (2 n - 1)), n = macro B at scale_m. */
+  variation?: { scale_m: number; amplitude: number };
 }
 
 export interface MaterialLibrary {
@@ -57,8 +59,17 @@ export interface MaterialLibrary {
 
 export interface GrimeModel {
   aoGrime: { darken: number; roughnessAdd: number; power: number };
-  heightGrime: { floorSplash_m: number; floorSplashDarken: number; sootFrom_m: number; sootTo_m: number; sootDarken: number };
-  floorMask: { oilDarken: number; oilRoughness: number; wearLighten: number; wearRoughness: number };
+  heightGrime: { floorSplash_m: number; floorSplashDarken: number; splashJitter_m?: number; splashJitterScale_m?: number; sootFrom_m: number; sootTo_m: number; sootDarken: number };
+  floorMask: {
+    oilDarken: number; oilRoughness: number; wearLighten: number; wearRoughness: number;
+    /** Materials pass 1: layout-independent floor grime drawn from the macro texture (library.json). */
+    film?: { base: number; mottle: number; scale_m: number };
+    stain?: { scale_m: number; threshold: number; edge: number; away: number; near: number; strength: number };
+    strands?: { along_m: number; across_m: number; low: number; amp: number };
+    litter?: { scale_m: number; cover: number; steel: RGB; steelRoughness: number; grit: RGB; gritHalo: number };
+  };
+  topGrime?: { darken: number; scale_m: number; from_m: number; to_m: number };
+  handWear?: { from_m: [number, number]; to_m: [number, number]; roughnessAdd: number; chipCover: number; bare: RGB; scale_m: number };
   macro: { texture: string; scale_m: number; amplitude: number };
 }
 
@@ -69,7 +80,7 @@ export interface IndexedLibrary {
 }
 
 export type ResolvedMaterial =
-  | { kind: 'slot'; name: string; slot: SlotDef; tint: RGB; roughnessAdd: number; uvScale: number; isFloor: boolean }
+  | { kind: 'slot'; name: string; slot: SlotDef; tint: RGB; roughnessAdd: number; uvScale: number; isFloor: boolean; variation?: { scale_m: number; amplitude: number } }
   | { kind: 'factor'; name: string; factor: FactorDef };
 
 export const FLOOR_SLOTS = new Set(['mat.env.wood_block', 'mat.env.wood_plank', 'mat.env.concrete']);
@@ -102,6 +113,7 @@ export function validateLibrary(lib: MaterialLibrary): string[] {
     if (!lib.slots.some((s) => s.id === a.slot)) e.push(`alias ${name} -> unknown slot ${a.slot}`);
     if (ids.has(name)) e.push(`alias ${name} shadows a slot`);
     if (a.tile_m !== undefined && !(a.tile_m > 0)) e.push(`alias ${name}: tile_m must be > 0`);
+    if (a.variation && !(a.variation.scale_m > 0 && a.variation.amplitude >= 0 && a.variation.amplitude < 1)) e.push(`alias ${name}: variation needs scale_m > 0 and 0 <= amplitude < 1`);
   }
   return e;
 }
@@ -124,6 +136,7 @@ export function resolveMaterial(lib: IndexedLibrary, gltfName: string): Resolved
     roughnessAdd: alias?.roughnessAdd ?? 0,
     uvScale: 1 / (alias?.tile_m ?? slot.tile_m),
     isFloor: FLOOR_SLOTS.has(slot.id),
+    ...(alias?.variation ? { variation: alias.variation } : {}),
   };
 }
 
@@ -197,4 +210,7 @@ if (uIsFloor > 0.5) {
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.25, 0.22, 0.2), uOilDarken * floorMask.r);
   diffuseColor.rgb = 1.0 - (1.0 - diffuseColor.rgb) * (1.0 - uWearLighten * floorMask.g * vec3(0.55, 0.5, 0.45));
 }
+// Materials pass 1 (floor film, stains, strands and litter; splash jitter; top grime; hand wear):
+// world/src/lit/lit.ts fromSlot; the four floor terms are mirrored in the Blender material
+// (world/blender/light_pass.py build_slot_material), the other three are not; none is in this snippet.
 `;

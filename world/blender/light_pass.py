@@ -584,10 +584,68 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         ms = nb.n("ShaderNodeSeparateColor")
         nb.link(mk.outputs["Color"], ms.inputs[0])
         fmk = g["floorMask"]
-        col = nb.mixrgb("MULTIPLY", nb.math("MULTIPLY", ms.outputs[0], fmk["oilDarken"]), col, (0.25, 0.22, 0.2))
-        col = nb.mixrgb("SCREEN", nb.math("MULTIPLY", ms.outputs[1], fmk["wearLighten"]), col, (0.55, 0.5, 0.45))
-        rough = nb.math("MULTIPLY_ADD", ms.outputs[0], fmk["oilRoughness"], rough)
-        rough = nb.math("MULTIPLY_ADD", ms.outputs[1], fmk["wearRoughness"], rough)
+        oil_s = ms.outputs[0]
+        wear_s = ms.outputs[1]
+        # materials pass 1: film, stains, strands and litter as the runtime (lit.ts fromSlot), same
+        # macro texture and same world-space sampling. Runtime samples vec2(x, z) / s with three's
+        # z = -plant Y and rows top-down (flipY false); Blender's image v runs bottom-up, so the
+        # runtime's (u, v) is Blender's (X / s, Y / s), and a runtime offset (ou, ov) is (ou, -ov).
+        macro_png = os.path.join(ROOT, "build/tex/tex.macro.noise.png")
+
+        def mac(su, sv, loc=(0.0, 0.0)):
+            mp_ = nb.n("ShaderNodeMapping")
+            mp_.inputs["Scale"].default_value = (1.0 / su, 1.0 / sv, 1.0)
+            mp_.inputs["Location"].default_value = (loc[0], loc[1], 0.0)
+            nb.link(mtc.outputs["Position"], mp_.inputs["Vector"])
+            im = nb.n("ShaderNodeTexImage", image=image(macro_png))
+            nb.link(mp_.outputs[0], im.inputs["Vector"])
+            sp = nb.n("ShaderNodeSeparateColor")
+            nb.link(im.outputs["Color"], sp.inputs[0])
+            return sp.outputs
+
+        def sstep(e0, w, x):     # smoothstep(e0, e0 + w, x); e0 a socket or a number
+            t_ = nb.math("DIVIDE", nb.math("SUBTRACT", x, e0), w, clamp=True)
+            return nb.math("MULTIPLY", nb.math("MULTIPLY", t_, t_), nb.math("MULTIPLY_ADD", t_, -2.0, 3.0))
+
+        def screen1(a, b):       # 1 - (1 - a)(1 - b)
+            return nb.math("SUBTRACT", 1.0, nb.math("MULTIPLY", nb.math("SUBTRACT", 1.0, a), nb.math("SUBTRACT", 1.0, b)))
+        if fmk.get("film"):
+            fl_ = fmk["film"]
+            fr = mac(fl_["scale_m"], fl_["scale_m"])[0]
+            film = nb.math("MULTIPLY", nb.math("MULTIPLY_ADD", nb.math("SUBTRACT", fr, 0.5), 2 * fl_["mottle"], 1.0), fl_["base"], clamp=True)
+            oil_s = screen1(oil_s, film)
+        if fmk.get("stain"):
+            sg = fmk["stain"]
+            sA = mac(sg["scale_m"], sg["scale_m"])[1]
+            sB = mac(sg["scale_m"] * 0.37, sg["scale_m"] * 0.37, (0.31, -0.17))[1]
+            sn_ = nb.math("MULTIPLY_ADD", sA, 0.6, nb.math("MULTIPLY", sB, 0.4))
+            work = nb.math("MULTIPLY", nb.math("ADD", ms.outputs[0], ms.outputs[2]), 2.0, clamp=True)
+            near = nb.math("MULTIPLY_ADD", work, sg["near"] - sg["away"], sg["away"])
+            st = nb.math("MULTIPLY", nb.math("MULTIPLY", sstep(sg["threshold"], sg["edge"], sn_), near), sg["strength"])
+            oil_s = screen1(oil_s, st)
+        if fmk.get("strands"):
+            sd_ = fmk["strands"]
+            sb_ = mac(sd_["along_m"], sd_["across_m"])[2]
+            wear_s = nb.math("MULTIPLY", wear_s, nb.math("MULTIPLY_ADD", sb_, sd_["amp"], sd_["low"]), clamp=True)
+        col = nb.mixrgb("MULTIPLY", nb.math("MULTIPLY", oil_s, fmk["oilDarken"]), col, (0.25, 0.22, 0.2))
+        col = nb.mixrgb("SCREEN", nb.math("MULTIPLY", wear_s, fmk["wearLighten"]), col, (0.55, 0.5, 0.45))
+        rough = nb.math("MULTIPLY_ADD", oil_s, fmk["oilRoughness"], rough)
+        rough = nb.math("MULTIPLY_ADD", wear_s, fmk["wearRoughness"], rough)
+        if fmk.get("litter"):
+            lt_ = fmk["litter"]
+            fit = LIB["macroTextures"][0]["bQuantileFit"]
+            dens = ms.outputs[2]
+            ln = mac(lt_["scale_m"], lt_["scale_m"])[2]
+            ln2 = mac(lt_["scale_m"] * 0.53, lt_["scale_m"] * 0.53, (0.43, -0.71))[0]
+            thr = nb.math("MULTIPLY_ADD", nb.math("SQRT", nb.math("MULTIPLY", dens, lt_["cover"])), -fit["b"], fit["a"])
+            speck = nb.math("MULTIPLY", sstep(thr, 0.015, ln), sstep(0.02, 0.06, dens))
+            halo = nb.math("MULTIPLY", nb.math("MULTIPLY", sstep(nb.math("SUBTRACT", thr, 0.07), 0.07, ln), dens), lt_["gritHalo"])
+            col = nb.mixrgb("MULTIPLY", halo, col, (0.0, 0.0, 0.0))
+            steel = sstep(0.47, 0.02, ln2)
+            chip = nb.mixrgb("MIX", steel, tuple(lt_["grit"]), tuple(lt_["steel"]))
+            col = nb.mixrgb("MIX", speck, col, chip)
+            r_chip = nb.math("MULTIPLY_ADD", steel, lt_["steelRoughness"] - 0.9, 0.9)
+            rough = nb.math("MULTIPLY_ADD", nb.math("SUBTRACT", r_chip, rough), speck, rough)
     if rough_add:
         rough = nb.math("ADD", rough, rough_add)
     rough = nb.math("MAXIMUM", nb.math("MINIMUM", rough, 1.0), 0.04)
@@ -892,6 +950,12 @@ def floor_mask(inst):
     XX, YY = np.meshgrid(X, Y)                       # row 0 = Y0 (south) = Blender bottom row
     oil = np.zeros((H, W), np.float32)
     wear = np.zeros((H, W), np.float32)
+    # materials pass 1 (QA round 09 N11 item 2, 'clean, even floors'): B = litter density (chips,
+    # swarf, dropped screws and washers, foundry sand); the runtime turns it into speckle at
+    # centimetre scale (lit.ts fromSlot, grimeModel.floorMask.litter), so the mask itself stays
+    # smooth and small. act = how much work goes on nearby; it scales the irregular stains.
+    litter = np.zeros((H, W), np.float32)
+    act = np.zeros((H, W), np.float32)
     rng = np.random.default_rng(1913)
 
     def win(px, py, r):
@@ -958,8 +1022,29 @@ def floor_mask(inst):
                 inside = (tt > -0.05) & (tt < 1.05)
                 lane = np.clip(1 - np.abs(d - 3.0) / 1.4, 0, 1) ** 0.5 * inside
                 wear = np.maximum(wear, np.where(side == ws, 0.9, 0.35) * lane)
+                # materials pass 1: dropped screws, washers and studs under and beside the line
+                # (the men pick from open troughs over the rail; R001 shows no floor under the
+                # bins, estimate) and the work zone for the stains
+                litter = np.maximum(litter, 0.5 * np.exp(-(d / 2.2) ** 2) * inside)
+                act = np.maximum(act, np.exp(-(d / 9.0) ** 2) * inside)
+                # hand-truck tracks on the parts side (A: troughs on partsSide; B: each man's
+                # side, both): two wheel lines 2 ft apart (hand truck gauge about 20-24 in,
+                # estimate), centred 6.5 ft off the axis, polished by the iron wheels and edged
+                # with the oil they carry (estimate: S001 describes parts trucked to the lines,
+                # no track is visible on any plate at this resolution)
+                tsides = (-ws,) if st == "A" else (1.0, -1.0)
+                for sg in tsides:
+                    on = (side == sg) & inside
+                    tr =np.exp(-(((d - 5.5) / 0.22) ** 2)) + np.exp(-(((d - 7.5) / 0.22) ** 2))
+                    wear = np.maximum(wear, 0.55 * np.clip(tr, 0, 1) * on)
+                    oil = np.maximum(oil, 0.3 * np.clip(np.exp(-(((d - 5.15) / 0.18) ** 2)) + np.exp(-(((d - 7.85) / 0.18) ** 2)), 0, 1) * on)
         for pr in lay["props"]:
             spray(oil, pr["at"]["X"], pr["at"]["Y"], 1.2, 3, 0.1, 0.35, 0.6)
+            px_, py_ = pr["at"]["X"], pr["at"]["Y"]
+            if "trough" in pr["asset"]:
+                splat(litter, [(px_, py_)], 2.2, 0.9)     # spilled from the open troughs
+            elif pr["asset"].startswith("prop."):
+                splat(litter, [(px_, py_)], 1.4, 0.35)
     # background layer (D014): tight pools and spray under the machine tools; swarf and grit
     # in front of the benches and a worn standing strip along their working edge
     bgl = json.load(open(os.path.join(ROOT, "world/layout/background_se.json")))
@@ -970,7 +1055,15 @@ def floor_mask(inst):
         if pl["asset"].startswith("mach."):
             spot(oil, cx, cy, 1.6 + 0.8 * rng.random(), 0.85)
             spray(oil, cx, cy, 4.0, 18, 0.1, 0.5, 0.9)
+            # materials pass 1: chips and turnings thrown round a machine tool (lathe, miller,
+            # drill press; swept daily at best, estimate), and its work zone for the stains
+            splat(litter, [(cx, cy)], 4.0, 0.95)
+            splat(act, [(cx, cy)], 10.0, 1.0)
+        elif "pile_castings" in pl["asset"] or "barrel" in pl["asset"] or "crate" in pl["asset"]:
+            splat(litter, [(cx, cy)], 3.0, 0.6)     # foundry sand, scale and spilled small parts (estimate)
+            splat(act, [(cx, cy)], 6.0, 0.6)
         elif "bench" in pl["asset"]:
+            splat(act, [(cx, cy)], 9.0, 0.9)
             a = math.radians(pl.get("rotZ", 0))
             ux, uy = math.cos(a), math.sin(a)
             half = 7.0
@@ -983,8 +1076,11 @@ def floor_mask(inst):
                     continue
                 bd = band[w_]
                 wear[w_] = np.maximum(wear[w_], 0.6 * bd)
-                g = (rng.random(bd.shape).astype(np.float32) ** 6) * 0.7 + 0.25    # swarf and grit: sparse dark speckle
-                oil[w_] = np.maximum(oil[w_], bd * g * 0.8)
+                # swarf and grit: materials pass 1 moves the per-texel random speckle (pass 5,
+                # 8.9 cm dots, which read as noise and cost most of the mask's bytes) to the
+                # litter channel; the runtime draws it at centimetre scale
+                oil[w_] = np.maximum(oil[w_], bd * 0.35)
+                litter[w_] = np.maximum(litter[w_], bd * 0.8)
     # traffic aisles: flat-topped worn lanes with dirt packed along their edges (brooms push it
     # there); cross paths every other bay between the aisle and the line (estimate)
     for dpt in PLANT["departments"]:
@@ -996,6 +1092,13 @@ def floor_mask(inst):
             dy_ = np.abs(YY - cy)
             wear = np.maximum(wear, 0.8 * np.clip((hw - dy_) / 2.0, 0, 1) * inx)
             oil = np.maximum(oil, 0.45 * np.exp(-((dy_ - hw - 0.8) / 0.9) ** 2) * inx)
+            # materials pass 1: truck wheel tracks along the aisle, three pairs 2 ft gauge at
+            # fixed offsets (estimate), polished and oil-edged as on the line's parts side
+            for off in (-0.45 * hw, 0.05 * hw, 0.5 * hw):
+                for g_ in (-1.0, 1.0):
+                    yy0 = cy + off + g_
+                    wear = np.maximum(wear, 0.5 * np.exp(-((YY - yy0) / 0.22) ** 2) * inx)
+                    oil = np.maximum(oil, 0.3 * np.exp(-((YY - yy0 - 0.35 * g_) / 0.18) ** 2) * inx)
             # cross paths from the aisle into the bays, mid-bay between column lines, every other
             # bay (estimate: trucking and walking routes to the benches and the line)
             colx = sorted({round(t["X"], 1) for t in inst["assets"]["env.shop.column"] if fx[0] <= t["X"] <= fx[1]})
@@ -1025,8 +1128,23 @@ def floor_mask(inst):
     n2 = 0.6 * vn(40) + 0.4 * vn(240)
     oil = np.clip(oil * (0.8 + 0.4 * n1) + 0.06 * np.clip(n1 * 2 - 1.0, 0, 1), 0, 1)
     wear = np.clip(wear * (0.75 + 0.5 * n2), 0, 1)
+    # materials pass 1 (QA round 09: 'clean, even plank floors and aisles' gave every blind pair
+    # away). The mask carries only what the layout decides: litter (B) round troughs, machines,
+    # benches and piles, the work zone (act) folded into the oil channel as a faint film, and
+    # the truck tracks above. Everything that does not depend on the layout (the general film,
+    # irregular stain shapes, strands along the boards, chip speckle) is drawn in the shader
+    # from the shipped macro texture (lit.ts fromSlot, grimeModel.floorMask): fine noise in this
+    # lossless plan mask cost 1.1 MB more in a first trial, and the mask loads before the first
+    # view (QA round 09 N1: bytes before the first view already up 1.99 -> 2.84 MB).
+    oil = 1 - (1 - oil) * (1 - 0.18 * act)
+    n4 = vn(150)
+    litter = np.clip(litter * (0.6 + 0.8 * n4), 0, 1)
+    # 32 levels per channel: the mask only scales grime terms; the lossless file compresses
+    # better than at 256 levels
+    q = lambda a: np.round(a * 31) / 31
+    oil, wear, litter = q(oil), q(wear), q(litter)
     img = np.zeros((H, W, 4), np.float32)
-    img[..., 0], img[..., 1], img[..., 3] = oil, wear, 1.0
+    img[..., 0], img[..., 1], img[..., 2], img[..., 3] = oil, wear, litter, 1.0
     os.makedirs(SRC_LIGHT, exist_ok=True)
     save_np(img, os.path.join(SRC_LIGHT, "shop_se.floor_mask.png"), "PNG", bottom_up=True)
     # pass 4: LOSSLESS webp (light_finalize.py re-encodes the PNG with Pillow, lossless, exact): the
@@ -1036,7 +1154,7 @@ def floor_mask(inst):
     return FLOOR_MASK_META
 
 
-FLOOR_MASK_META = {"file": "assets/light/shop_se.floor_mask.webp", "px": None, "channels": "R oil/dirt, G worn paths, B 0 (lossless webp, pass 4)"}
+FLOOR_MASK_META = {"file": "assets/light/shop_se.floor_mask.webp", "px": None, "channels": "R oil/dirt, G worn paths, B litter density (materials pass 1; lossless webp)"}
 
 
 # ---- 5. image io --------------------------------------------------------------------------------

@@ -151,17 +151,16 @@ def merge():
         for k in ("atlases", "instances"):
             for kk, v in old.get(k, {}).items():
                 m[k].setdefault(kk, v)
-    # floor mask: lossless, exact (R oil, G wear, B 0)
+    # floor mask: lossless, exact (R oil, G wear, B litter since materials pass 1; until then B 0)
     src = os.path.join(BUILD, "shop_se.floor_mask.png")
     if os.path.exists(src):
         im = Image.open(src).convert("RGB")
         a = np.asarray(im).copy()
-        a[..., 2] = 0
         dst = os.path.join(ROOT, "assets/light/shop_se.floor_mask.webp")
         Image.fromarray(a).save(dst, "WEBP", lossless=True, exact=True, quality=100, method=6)
         back = np.asarray(Image.open(dst).convert("RGB"))
         assert (back == a).all(), "floor mask webp is not lossless"
-        m.setdefault("floorMask", {})["encoding"] = "lossless webp (pass 4): R oil/dirt, G worn paths, B 0 exactly"
+        m.setdefault("floorMask", {})["encoding"] = "lossless webp (pass 4): R oil/dirt, G worn paths, B litter (materials pass 1)"
         m["floorMask"]["bytes"] = os.path.getsize(dst)
     json.dump(m, open(META, "w"), separators=(",", ":"))
 
