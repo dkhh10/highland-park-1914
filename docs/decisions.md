@@ -1556,3 +1556,30 @@ passed, 4 skipped; typecheck 0.
    frame.
 
 Environment run: Opus 5.5, about 200 to 225k tokens.
+
+## D051 (2026-12-12): machinery pass 8 merged; overhead goal not met
+
+Merged `mach-pass8`. My checks: typecheck 0; tests 543 passed, 4 skipped; check
+1 = 82.4; check 3 = 99.7; check 7 = 100; leakage 0. UI and photo checks follow
+with the next merges (the machine is loaded).
+
+1. **Overhead density: not met.** Top-third bright share R112 20.7 to 18.7 %
+   (plate 10.4), R111 21.2 to 21.6 % (plate 10.6). Cause: my brief said to add
+   nothing in R108's frame, which kept all new overhead south of girder row
+   141.5, out of the roof of the line bay that R111 and R112 look at.
+   Ruling: that constraint was a per-view rule and is withdrawn. The line bay
+   gets the overhead the plates of that bay show (R111, R112, R001), east of
+   about X 585 first, and R108 is then measured, not protected. Next machinery
+   pass, after the haze is settled (it changes the same measure).
+2. The pass 11 render column for the top third cannot be reproduced (its script
+   is not in the repo); `tools/mach_top_third.ts` is now the measure.
+3. Cost: up to +12 draw calls and about +11k triangles per view. Accepted.
+   Whether the new dressing loads before the first view is unverified: to check.
+4. Brace prop 0.36 m, sweep 8 in, grip convention unchanged; `WORK_PT` in
+   `make_background.ts` needs re-measuring with the new clips.
+5. North bench row moved 1.5 ft north (Y 169): men now 1.28 ft clear of the
+   sheet; the known-conflict list of the sheet test is empty.
+6. Agent's `check:ui` gave 11 of 13 once under load average 124, then 13 of 13.
+   I re-run it on a quiet machine before the next round.
+
+Machinery run: Opus 5.5, about 230 to 360k tokens.
