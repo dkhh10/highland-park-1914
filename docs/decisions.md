@@ -1649,3 +1649,33 @@ previews; `scorer/ui/fixed_points.json` is not edited to make it pass.
    performance run.
 
 Materials run: Opus 5.5, about 280 to 355k tokens.
+
+## D054 (2026-12-12): crowd r09 merged
+
+Merged `crowd-r09`. My checks: typecheck 0; tests 550 passed, 4 skipped; check
+1 = 82.4; check 3 = 99.7; check 7 = 100; leakage 0; worker variant checks OK;
+men's work near 0 of 66, far 0 of 61 failing. UI and photo checks follow after
+the bake.
+
+1. **W02 fixed** (agent's measure on 30 body, variant and clip cases: forearm
+   behind the back 11 to 0; hands 14.6 to 22.0 cm in front of the trunk). Cause
+   was the brace stance, not a penetration.
+2. **Brace:** sockets 0.36 m, sweep 0.20 m; b3 plays the brace on the 27 in line
+   (one variant still excluded by the chin rule); the brace is never played on
+   the 35 in line (rule in the exclusion generator, D046 item 2).
+   Open conflict with the plate: the S107 reading of R001 has the right hand on
+   the head and the left on the sweep; the clip has the opposite. To be mirrored
+   in the next crowd pass unless the reading is doubtful.
+3. **R112 bald head fixed:** it was grey hair on light skin printing as skin in
+   plate tone. Rule: bareheaded hair at least 2 x apart from the skin in plate
+   tone; the variant check now fails on it.
+4. **Not fixed:** R001 arm through a neighbour and the man looking into the lens
+   (they are wait and magnet clips, not brace; the pair tool only pairs equal
+   clips); R003 back reading as bare skin (cause not identified).
+5. **Penetration 75.1 per frame** (72.6 before; budget 32): worse by 2.5, not
+   isolated. Stays a known fault of the characters to be replaced (D049 item 4).
+6. **Guard needed:** `build_workers.py` silently builds procedural bodies when
+   `HP_MAKEHUMAN_DIR` is unset; the agent caught it mid-run and rebuilt. The
+   build must fail loudly instead. Next crowd pass.
+
+Crowd run: Opus 5.5, about 175 to 420k tokens.
