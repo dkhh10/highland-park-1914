@@ -3914,7 +3914,7 @@
       ],
       "textures": [],
       "materials": [
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -3946,9 +3946,9 @@
       "dimensionsEstimated": "1 of 2",
       "notes": "",
       "lodNote": "lod2 is 67 % of lod0 (32 of 48 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 8372,
+      "bytes": 8296,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 10740
+      "bytesRaw": 10664
     },
     {
       "id": "part.clamp.magnet",
@@ -3973,7 +3973,7 @@
       ],
       "textures": [],
       "materials": [
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -3995,9 +3995,9 @@
       "dimensionsEstimated": "1 of 1",
       "notes": "",
       "lodNote": "lod2 is 33 % of lod0 (12 of 36 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 5252,
+      "bytes": 5176,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 7008
+      "bytesRaw": 6932
     },
     {
       "id": "part.flywheel.bare",
@@ -4210,7 +4210,7 @@
         ]
       },
       "triangles": [
-        4748,
+        4736,
         1808,
         368
       ],
@@ -4218,7 +4218,7 @@
       "materials": [
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -4384,9 +4384,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 120004,
+      "bytes": 119560,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 320796
+      "bytesRaw": 320068
     },
     {
       "id": "part.flywheel.boltsdown08",
@@ -4405,7 +4405,7 @@
         ]
       },
       "triangles": [
-        4636,
+        4624,
         1808,
         368
       ],
@@ -4413,7 +4413,7 @@
       "materials": [
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -4579,9 +4579,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 117684,
+      "bytes": 117252,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 313980
+      "bytesRaw": 313252
     },
     {
       "id": "part.flywheel.boltsdown12",
@@ -4600,7 +4600,7 @@
         ]
       },
       "triangles": [
-        4524,
+        4512,
         1808,
         368
       ],
@@ -4608,7 +4608,7 @@
       "materials": [
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -4774,9 +4774,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 115364,
+      "bytes": 114936,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 307164
+      "bytesRaw": 306436
     },
     {
       "id": "part.flywheel.boltsdown16",
@@ -4795,7 +4795,7 @@
         ]
       },
       "triangles": [
-        4412,
+        4400,
         1808,
         368
       ],
@@ -4803,7 +4803,7 @@
       "materials": [
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -4969,9 +4969,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 109356,
+      "bytes": 108932,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 300348
+      "bytesRaw": 299624
     },
     {
       "id": "part.flywheel.clamps04",
@@ -4985,12 +4985,12 @@
         ],
         "max": [
           0.1858,
-          0.0614,
+          0.0611,
           0.1858
         ]
       },
       "triangles": [
-        7324,
+        7264,
         2256,
         376
       ],
@@ -4999,7 +4999,7 @@
         "mat.brass",
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -5165,9 +5165,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 176304,
+      "bytes": 170708,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 476536
+      "bytesRaw": 472452
     },
     {
       "id": "part.flywheel.clamps08",
@@ -5181,12 +5181,12 @@
         ],
         "max": [
           0.1858,
-          0.0614,
+          0.0611,
           0.1858
         ]
       },
       "triangles": [
-        7740,
+        7632,
         2384,
         384
       ],
@@ -5195,7 +5195,7 @@
         "mat.brass",
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -5361,9 +5361,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 189200,
+      "bytes": 182392,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 512620
+      "bytesRaw": 505172
     },
     {
       "id": "part.flywheel.clamps12",
@@ -5377,12 +5377,12 @@
         ],
         "max": [
           0.1858,
-          0.0614,
+          0.0611,
           0.1858
         ]
       },
       "triangles": [
-        8156,
+        8000,
         2512,
         392
       ],
@@ -5391,7 +5391,7 @@
         "mat.brass",
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -5557,9 +5557,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 201996,
+      "bytes": 194020,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 548704
+      "bytesRaw": 537896
     },
     {
       "id": "part.flywheel.clamps16",
@@ -5573,12 +5573,12 @@
         ],
         "max": [
           0.1858,
-          0.0614,
+          0.0611,
           0.1858
         ]
       },
       "triangles": [
-        8572,
+        8368,
         2640,
         400
       ],
@@ -5587,7 +5587,7 @@
         "mat.brass",
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -5753,9 +5753,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 214836,
+      "bytes": 205660,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 584784
+      "bytesRaw": 570616
     },
     {
       "id": "part.flywheel.lockwired08",
@@ -5774,7 +5774,7 @@
         ]
       },
       "triangles": [
-        8348,
+        8144,
         2640,
         400
       ],
@@ -5783,7 +5783,7 @@
         "mat.brass",
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -5949,9 +5949,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "UNUSED (D009 a): lock-wire stage kept on disk only. Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 206516,
+      "bytes": 201208,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 571180
+      "bytesRaw": 557016
     },
     {
       "id": "part.flywheel.lockwired16",
@@ -5970,7 +5970,7 @@
         ]
       },
       "triangles": [
-        8444,
+        8240,
         2640,
         400
       ],
@@ -5979,7 +5979,7 @@
         "mat.brass",
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -6145,9 +6145,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "UNUSED (D009 a): lock-wire stage kept on disk only. Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 209192,
+      "bytes": 203880,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 577900
+      "bytesRaw": 563736
     },
     {
       "id": "part.flywheel.magnets04",
@@ -6174,6 +6174,7 @@
       "materials": [
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
+        "mat.parts_heap_steel",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -6340,9 +6341,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 80076,
+      "bytes": 81500,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 201160
+      "bytesRaw": 202052
     },
     {
       "id": "part.flywheel.magnets08",
@@ -6369,6 +6370,7 @@
       "materials": [
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
+        "mat.parts_heap_steel",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -6535,9 +6537,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 94784,
+      "bytes": 96160,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 245612
+      "bytesRaw": 246504
     },
     {
       "id": "part.flywheel.magnets12",
@@ -6564,6 +6566,7 @@
       "materials": [
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
+        "mat.parts_heap_steel",
         "mat.steel_rolled"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
@@ -6730,9 +6733,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 109512,
+      "bytes": 110896,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 290052
+      "bytesRaw": 290948
     },
     {
       "id": "part.flywheel.magnets16",
@@ -6751,7 +6754,7 @@
         ]
       },
       "triangles": [
-        4860,
+        4848,
         1808,
         368
       ],
@@ -6759,7 +6762,7 @@
       "materials": [
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -6925,9 +6928,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 122300,
+      "bytes": 121852,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 327588
+      "bytesRaw": 326864
     },
     {
       "id": "part.flywheel.screwsdown04",
@@ -6941,12 +6944,12 @@
         ],
         "max": [
           0.1858,
-          0.0614,
+          0.0611,
           0.1858
         ]
       },
       "triangles": [
-        8492,
+        8288,
         2640,
         400
       ],
@@ -6955,7 +6958,7 @@
         "mat.brass",
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -7121,9 +7124,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 213084,
+      "bytes": 203840,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 579740
+      "bytesRaw": 565572
     },
     {
       "id": "part.flywheel.screwsdown08",
@@ -7137,12 +7140,12 @@
         ],
         "max": [
           0.1858,
-          0.0614,
+          0.0611,
           0.1858
         ]
       },
       "triangles": [
-        8412,
+        8208,
         2640,
         400
       ],
@@ -7151,7 +7154,7 @@
         "mat.brass",
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -7317,9 +7320,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 211280,
+      "bytes": 201972,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 574652
+      "bytesRaw": 560484
     },
     {
       "id": "part.flywheel.screwsdown12",
@@ -7333,12 +7336,12 @@
         ],
         "max": [
           0.1858,
-          0.0614,
+          0.0611,
           0.1858
         ]
       },
       "triangles": [
-        8332,
+        8128,
         2640,
         400
       ],
@@ -7347,7 +7350,7 @@
         "mat.brass",
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -7513,9 +7516,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 209468,
+      "bytes": 200096,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 569564
+      "bytesRaw": 555396
     },
     {
       "id": "part.flywheel.screwsdown16",
@@ -7534,7 +7537,7 @@
         ]
       },
       "triangles": [
-        8252,
+        8048,
         2640,
         400
       ],
@@ -7543,7 +7546,7 @@
         "mat.brass",
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -7709,9 +7712,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 203844,
+      "bytes": 198536,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 564472
+      "bytesRaw": 550304
     },
     {
       "id": "part.flywheel.supports08",
@@ -7730,7 +7733,7 @@
         ]
       },
       "triangles": [
-        5660,
+        5648,
         1968,
         368
       ],
@@ -7739,7 +7742,7 @@
         "mat.brass",
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -7905,9 +7908,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 135312,
+      "bytes": 134888,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 370876
+      "bytesRaw": 370148
     },
     {
       "id": "part.flywheel.supports16",
@@ -7926,7 +7929,7 @@
         ]
       },
       "triangles": [
-        6908,
+        6896,
         2128,
         368
       ],
@@ -7935,7 +7938,7 @@
         "mat.brass",
         "mat.cast_iron_machined",
         "mat.magnet_steel_bright",
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -8101,9 +8104,9 @@
       "dimensionsEstimated": "10 of 19",
       "notes": "Visual stage of the flywheel-magneto build-up; stage after each operation is mapped in world/layout/magneto_<state>.json (stages.afterOp). Socket base = bottom-face centre (the seat on the rails or the chain).",
       "lodNote": "lod0 carries every fastener (80 at the finished stage) and stays under the 15 k unit-assembly budget (world_scene.md sec.12); lod1 drops washers, chamfers and started shanks and halves the segments; lod2 is the turned body at 16 segments with the magnets as single top faces and the clamps as quads (no bolts or screws).",
-      "bytes": 158528,
+      "bytes": 158104,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 439736
+      "bytesRaw": 439008
     },
     {
       "id": "part.magnet.v",
@@ -8304,7 +8307,7 @@
       ],
       "textures": [],
       "materials": [
-        "mat.steel_rolled"
+        "mat.parts_heap_steel"
       ],
       "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
       "state": "AB",
@@ -8326,9 +8329,9 @@
       "dimensionsEstimated": "1 of 1",
       "notes": "",
       "lodNote": "lod2 is 50 % of lod0 (48 of 96 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
-      "bytes": 6544,
+      "bytes": 6468,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 11552
+      "bytesRaw": 11476
     },
     {
       "id": "prop.barrel.parts",
@@ -8500,13 +8503,13 @@
         ],
         "max": [
           2.134,
-          1.15,
+          1.017,
           0.747
         ]
       },
       "triangles": [
-        5652,
-        3276,
+        756,
+        756,
         84
       ],
       "textures": [],
@@ -8536,21 +8539,22 @@
         -2.45,
         2.45
       ],
-      "height_ft": 3.772,
-      "bytes": 226932,
-      "notes": "Flat-top sheet-metal covered bench 14 x 4 ft (S001 p.106, leaf 129, OCR) with vises 60 in apart (S001 p.109, page image) along both long edges; top at 35 in (estimate: S001 p.120 caption, the bench is of the line height); iron leg frames, low shelf with parts boxes; piston-and-rod assemblies in rows on the top (R110). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "height_ft": 3.337,
+      "bytes": 35956,
+      "notes": "Flat-top sheet-metal covered bench 14 x 4 ft (S001 p.106, leaf 129, OCR) with vises 60 in apart (S001 p.109, page image) along both long edges; top at 35 in (estimate: S001 p.120 caption, the bench is of the line height); iron leg frames, low shelf with parts boxes; nothing on the top. Machinery pass 11: the two regular rows of standing assemblies and the two fixed parts boxes are no longer part of the bench (QA round 10: \"a grid of identical cylinders\"); the load is placed by world/tools/make_background.ts (groups bench_load, bench_stock). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
-        "islands": 29,
+        "islands": 12,
         "texelsPerMetre": 13.89,
-        "uvCoverage": 0.2731,
+        "uvCoverage": 0.2714,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 3210,
-        "signedVolume_ft3": 17.174,
+        "sharedTexelFaces": 282,
+        "signedVolume_ft3": 15.565,
         "pass": true
-      }
+      },
+      "lodNote": "lod2 is 11 % of lod0 (84 of 756): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bg.bench_motor",
@@ -8870,6 +8874,70 @@
         "overlapTexels": 0,
         "sharedTexelFaces": 814,
         "signedVolume_ft3": 27.563,
+        "pass": true
+      }
+    },
+    {
+      "id": "prop.bg.tote_assemblies",
+      "file": "assets/prop/prop.bg.tote_assemblies.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.306,
+          0,
+          -0.203
+        ],
+        "max": [
+          0.306,
+          0.281,
+          0.203
+        ]
+      },
+      "triangles": [
+        1248,
+        1248,
+        20
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R109",
+        "R114",
+        "R110"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor contact centre of the box",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.cast_iron_machined_small",
+        "mat.mach.iron_cast",
+        "mat.mach.oiled_wood"
+      ],
+      "footprint_ft": [
+        -1.005,
+        1.005,
+        -0.666,
+        0.666
+      ],
+      "height_ft": 0.922,
+      "bytes": 43612,
+      "notes": "Machinery pass 11: a wooden tote box (outer 2.01 x 1.33 x 0.67 ft, as prop.box.tote so the two stack) holding about eleven finished piston-and-rod assemblies standing on their crowns, rods up and leaning (finished work at the bench end waiting for motor assembly; R109 and R114 show boxes of parts on the floor of the motor-assembling department). Count and leans estimates. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 4,
+        "texelsPerMetre": 44.38,
+        "uvCoverage": 0.3815,
+        "minPadPx": 3,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 696,
+        "signedVolume_ft3": 0.681,
         "pass": true
       }
     },
@@ -9280,23 +9348,23 @@
       "class": "prop",
       "bbox_m": {
         "min": [
-          -0.311,
+          -0.379,
           0,
-          -0.115
+          -0.182
         ],
         "max": [
-          0.327,
-          0.26,
-          0.113
+          0.388,
+          0.264,
+          0.171
         ]
       },
       "triangles": [
-        904,
-        904,
-        24
+        1464,
+        1464,
+        22
       ],
       "textures": [],
-      "state": "B",
+      "state": "AB",
       "sources": [
         "S001",
         "estimate"
@@ -9308,7 +9376,7 @@
       ],
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
-      "origin": "bench top under the group centre; group along local X",
+      "origin": "bench top under the cluster centre; cluster along local X",
       "simulated": false,
       "layer": "background",
       "materials": [
@@ -9316,24 +9384,148 @@
         "mat.mach.iron_cast"
       ],
       "footprint_ft": [
-        -1.019,
-        1.074,
-        -0.372,
-        0.379
+        -1.244,
+        1.274,
+        -0.56,
+        0.597
       ],
-      "height_ft": 0.853,
-      "bytes": 42140,
-      "notes": "Machinery pass 7 (QA round 08 N4: the pass-6 block of twelve identical upright assemblies on a grid read as chess pieces): an irregular group as R110 (S001 p.105) and R112 (S001 p.107) show the bench tops: six assemblies standing on their crowns in a tight staggered cluster, each rod leaning its own way about its pin (3-24 deg, seeded) with the big end an open eye at the top; two lying on their sides across the bench with the pin upright and the rod swung out flat along it; two loose piston pins. Piston 3.75 in (S001 p.18), 4.1 in long, rod 7.5 in centres (estimates); positions and leans estimates. 12-sided pistons, 6-sided eyes: 904 triangles against the pass-6 block's 1296. State B (the plates are spring 1914). Placed by world/tools/make_background.ts (group bench_load) beside the bench rows; positions estimates. Far level: two boxes, one material. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "height_ft": 0.866,
+      "bytes": 62160,
+      "notes": "Machinery pass 11 (QA round 10 N9 machinery item 1): a packed, irregular cluster of about thirteen piston-and-rod assemblies standing on their crowns in three staggered rows of unequal length (5, 6, 4, with seeded gaps), rods up and leaning 3-26 deg every way, one lying across each end with its rod swung out, three loose pins (R110 bench centre). Piston 3.75 in (S001 p.18), rod as the P table of build_background.py (estimates). Placed seeded (turn, shift) by make_background.ts; lod0 = lod1 (the layer draws lod1 nearest); lod2 two boxes. Pass 7 group of eight kept in the script as wip_piston_rod_block_p7 (not built). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 8,
-        "texelsPerMetre": 41.79,
-        "uvCoverage": 0.1515,
+        "islands": 16,
+        "texelsPerMetre": 26.04,
+        "uvCoverage": 0.0976,
         "minPadPx": 3,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 256,
-        "signedVolume_ft3": 0.219,
+        "sharedTexelFaces": 500,
+        "signedVolume_ft3": 0.339,
+        "pass": true
+      }
+    },
+    {
+      "id": "prop.bg.wip.pr_pile",
+      "file": "assets/prop/prop.bg.wip.pr_pile.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.349,
+          -0.003,
+          -0.229
+        ],
+        "max": [
+          0.335,
+          0.18,
+          0.255
+        ]
+      },
+      "triangles": [
+        1528,
+        1528,
+        22
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R110",
+        "R112"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "surface (bench top or shelf) under the pile centre",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.cast_iron_machined_small",
+        "mat.mach.iron_cast"
+      ],
+      "footprint_ft": [
+        -1.145,
+        1.1,
+        -0.837,
+        0.752
+      ],
+      "height_ft": 0.591,
+      "bytes": 61896,
+      "notes": "Machinery pass 11: ten piston-and-rod assemblies lying every way in two layers of unequal height (seven, three across them), two loose rods, three pins and a bit brace left on top (R112 near end: assemblies lying in a jumble among loose parts; R110). Brace 0.36 m with an 8 in sweep as prop.tool.brace (D046). Counts and poses estimates; one forging material for rods and the brace. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 8,
+        "texelsPerMetre": 44.42,
+        "uvCoverage": 0.1664,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 646,
+        "signedVolume_ft3": 0.273,
+        "pass": true
+      }
+    },
+    {
+      "id": "prop.bg.wip.rod_heap",
+      "file": "assets/prop/prop.bg.wip.rod_heap.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.276,
+          0,
+          -0.152
+        ],
+        "max": [
+          0.311,
+          0.095,
+          0.288
+        ]
+      },
+      "triangles": [
+        1660,
+        1660,
+        10
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R110",
+        "R112"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "surface (bench top, shelf or floor) under the heap centre",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.cast_iron_machined_small",
+        "mat.mach.iron_cast"
+      ],
+      "footprint_ft": [
+        -0.907,
+        1.019,
+        -0.944,
+        0.499
+      ],
+      "height_ft": 0.312,
+      "bytes": 53516,
+      "notes": "Machinery pass 11: nine loose connecting rods (S001 p.106: \"the rods come to the bench by themselves\"; drop forgings capped and babbitted, S001 p.197) lying every way, three resting across the others, two pistons lying among them, an open wrench and two pins. Used on bench tops, on the low shelves and on the floor against the bench legs. Counts and poses estimates. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 3,
+        "texelsPerMetre": 83.37,
+        "uvCoverage": 0.1626,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 788,
+        "signedVolume_ft3": 0.087,
         "pass": true
       }
     },
@@ -9425,7 +9617,7 @@
       },
       "triangles": [
         12642,
-        1682,
+        4058,
         138
       ],
       "textures": [],
@@ -9476,7 +9668,7 @@
       "childParts": {
         "fill": [
           12518,
-          1574,
+          3950,
           54
         ]
       },
@@ -9491,9 +9683,9 @@
         "sharedTexelFaces": 22,
         "pass": true
       },
-      "bytes": 315600,
+      "bytes": 369412,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 795240
+      "bytesRaw": 933916
     },
     {
       "id": "prop.bin.trough.short",
@@ -9513,7 +9705,7 @@
       },
       "triangles": [
         4622,
-        568,
+        1240,
         88
       ],
       "textures": [],
@@ -9553,7 +9745,7 @@
       "childParts": {
         "fill": [
           4510,
-          472,
+          1144,
           16
         ]
       },
@@ -9568,9 +9760,9 @@
         "sharedTexelFaces": 40,
         "pass": true
       },
-      "bytes": 136232,
+      "bytes": 151900,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 319204
+      "bytesRaw": 358956
     },
     {
       "id": "prop.board.magnets16",
