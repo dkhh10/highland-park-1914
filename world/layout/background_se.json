@@ -291,7 +291,8 @@
    "own": true,
    "photo": [
     "R112",
-    "R111"
+    "R111",
+    "R110"
    ],
    "confidence": "low"
   },
@@ -661,6 +662,16 @@
    "state": "B",
    "what": "the work-slide on the South Bench of S001 p.105 (R110's subject; bench, men and loads: piston_bench, bench_load*)",
    "why": "S001 p.108 (new style: \"Bench provided with slide, 3 men on each side of bench and inspector at one end\"); R110 (S001 p.105, State B): a long pale bar runs along the bench right of its centre line from the near half towards the far end. Same asset and place on the bench as the north bench (section 12). Inspector and shelves left out (camera clearance of R110). Estimate, low."
+  },
+  {
+   "id": "r003_bench",
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "state": "B",
+   "what": "R003: a bench row with men between the State B magneto line and its hung sheets (the dark crowd behind the line)",
+   "why": "R003 (S001 p.21 upper, April 1914): behind the line, from the fixtures (plate y 0.50-0.60) up to the hung sheets (y 0.10-0.27), a dark mass of men and benches with no open floor (machinery pass 13 plate reading, section 13 of the generator). Bench type and size from S001 pp.106/109 (14 x 4 ft) as the department's benches; places estimated in the free strip Y 158.9-162.9 between the line's north workers and the hanging; men and pieces illustrative."
   }
  ],
  "placements": [
@@ -5688,6 +5699,184 @@
    "confidence": "low",
    "group": "south_piston_bench",
    "note": "work-slide (S001 pp.105, 108); lower end at the west end, where R110's caption puts the inspector"
+  },
+  {
+   "id": "bg.r003_bench.01",
+   "asset": "prop.bg.bench_flat",
+   "at": {
+    "X": 532.615,
+    "Y": 160.9,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.r003_bench.02",
+   "asset": "part.flywheel.lockwired16",
+   "at": {
+    "X": 531.649,
+    "Y": 159.067,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "work of bg.man.r003_bench.02 (fasten.wrench.h35); piece not identified (illustrative)"
+  },
+  {
+   "id": "bg.r003_bench.03",
+   "asset": "part.flywheel.lockwired16",
+   "at": {
+    "X": 536.586,
+    "Y": 159.261,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "work of bg.man.r003_bench.03 (work.generic.h35); piece not identified (illustrative)"
+  },
+  {
+   "id": "bg.r003_bench.04",
+   "asset": "prop.box.tote",
+   "at": {
+    "X": 538.615,
+    "Y": 162,
+    "Z": 2.917
+   },
+   "rotZ": 4,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "stock on the bench (R003 dark mass behind the line)"
+  },
+  {
+   "id": "bg.r003_bench.05",
+   "asset": "prop.bg.bench_flat",
+   "at": {
+    "X": 552.462,
+    "Y": 160.9,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.r003_bench.06",
+   "asset": "part.flywheel.lockwired16",
+   "at": {
+    "X": 551.433,
+    "Y": 159.261,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "work of bg.man.r003_bench.05 (work.generic.h35); piece not identified (illustrative)"
+  },
+  {
+   "id": "bg.r003_bench.07",
+   "asset": "part.flywheel.lockwired16",
+   "at": {
+    "X": 556.361,
+    "Y": 159.215,
+    "Z": 2.917
+   },
+   "rotZ": 180,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "work of bg.man.r003_bench.06 (place.small_part.h35); piece not identified (illustrative)"
+  },
+  {
+   "id": "bg.r003_bench.08",
+   "asset": "prop.box.tote",
+   "at": {
+    "X": 558.462,
+    "Y": 162,
+    "Z": 2.917
+   },
+   "rotZ": 4,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "stock on the bench (R003 dark mass behind the line)"
+  },
+  {
+   "id": "bg.r003_bench.09",
+   "asset": "prop.barrel.parts",
+   "at": {
+    "X": 541,
+    "Y": 159.4,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "stock between the benches, clear of the column at (542.54, 161.5)"
+  },
+  {
+   "id": "bg.r003_bench.10",
+   "asset": "prop.box.tote",
+   "at": {
+    "X": 544.2,
+    "Y": 159.3,
+    "Z": 0
+   },
+   "rotZ": 12,
+   "state": "B",
+   "simulated": false,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench",
+   "note": "stock on the floor at the east bench's west end"
   }
  ],
  "men": [
@@ -8371,6 +8560,82 @@
    ],
    "confidence": "low",
    "group": "north_piston_bench"
+  },
+  {
+   "id": "bg.man.r003_bench.02",
+   "at": {
+    "X": 531.665,
+    "Y": 157.65,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b4",
+   "clip": "fasten.wrench.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.man.r003_bench.03",
+   "at": {
+    "X": 536.665,
+    "Y": 157.65,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.man.r003_bench.05",
+   "at": {
+    "X": 551.512,
+    "Y": 157.65,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
+  },
+  {
+   "id": "bg.man.r003_bench.06",
+   "at": {
+    "X": 556.512,
+    "Y": 157.65,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b4",
+   "clip": "place.small_part.h35",
+   "state": "B",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R003"
+   ],
+   "confidence": "low",
+   "group": "r003_bench"
   }
  ]
 }

@@ -8620,6 +8620,65 @@
       "lodNote": "lod2 is 28 % of lod0 (84 of 300): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
+      "id": "prop.bg.cloth_draped",
+      "file": "assets/prop/prop.bg.cloth_draped.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.23,
+          -0.366,
+          -0.108
+        ],
+        "max": [
+          0.23,
+          0.009,
+          0.032
+        ]
+      },
+      "triangles": [
+        180,
+        36,
+        12
+      ],
+      "textures": [],
+      "state": "A",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R108"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "top of the edge the cloth hangs on; it falls down local -Y and lies over the top towards local +Y",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.env.canvas"
+      ],
+      "footprint_ft": [
+        -0.755,
+        0.755,
+        -0.105,
+        0.353
+      ],
+      "height_ft": 0.03,
+      "bytes": 14496,
+      "notes": "State A. Machinery pass 13: a white cloth or garment draped over the edge of the near-side trough (R108, S001 p.19; hist_r11 section 1 and item 7: white cloths at x 69-76 %, y 60-75 % and at the right edge). About 1.5 ft wide, 0.35 ft over the top, falling 0.8-1.2 ft in three folds; canvas slot mat.env.canvas. What the cloths were is not known (rags, aprons or coats); every size an estimate. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 15,
+        "texelsPerMetre": 26.49,
+        "uvCoverage": 0.0764,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0,
+        "pass": true
+      }
+    },
+    {
       "id": "prop.bg.line_pipe_27",
       "file": "assets/prop/prop.bg.line_pipe_27.glb",
       "class": "prop",
@@ -8752,6 +8811,66 @@
         "signedVolume_ft3": 6.843,
         "pass": true
       }
+    },
+    {
+      "id": "prop.bg.pipe_stanchion",
+      "file": "assets/prop/prop.bg.pipe_stanchion.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.067,
+          0,
+          -0.067
+        ],
+        "max": [
+          0.067,
+          3.048,
+          0.067
+        ]
+      },
+      "triangles": [
+        124,
+        52,
+        12
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R002"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point at the pipe axis",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.painted_pipe"
+      ],
+      "footprint_ft": [
+        -0.22,
+        0.22,
+        -0.22,
+        0.22
+      ],
+      "height_ft": 10,
+      "bytes": 12060,
+      "notes": "State B. Machinery pass 13: the thin round pipe standing in the left foreground of R002 (S001 p.109; hist_r11 section 2 and item 5: x 15-19 %, its foot higher in the frame than the stand legs, so further away). Function not known; 1-1/2 in pipe (1.9 in OD) from a floor flange to a clamp at 10 ft (girders about 10 ft, plant.json), two couplings. Estimate. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 5,
+        "texelsPerMetre": 17.92,
+        "uvCoverage": 0.0414,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.196,
+        "pass": true
+      },
+      "lodNote": "lod2 is 10 % of lod0 (12 of 124): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bg.rack_flywheel",
@@ -9064,6 +9183,66 @@
         "pass": true
       },
       "lodNote": "lod2 is 75 % of lod0 (96 of 128): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "prop.bg.wheel_spoked",
+      "file": "assets/prop/prop.bg.wheel_spoked.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.091,
+          0,
+          -0.442
+        ],
+        "max": [
+          0.091,
+          0.884,
+          0.442
+        ]
+      },
+      "triangles": [
+        580,
+        244,
+        80
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R002"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point under the wheel centre; axis along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.iron_cast"
+      ],
+      "footprint_ft": [
+        -0.3,
+        0.3,
+        -1.45,
+        1.45
+      ],
+      "height_ft": 2.9,
+      "bytes": 29896,
+      "notes": "State B. Machinery pass 13: the large wheel standing on edge at the right edge of R002 (S001 p.109; hist_r11 section 2 and item 5: x 83-100 %, y 40-75 %). Identity not known; drawn as a cast-iron belt pulley 2.9 ft across (its height on the plate through the R002 camera file, estimate), 5.4-in face, six arms, upright between two wooden chocks. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 8,
+        "texelsPerMetre": 32.42,
+        "uvCoverage": 0.2053,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 224,
+        "signedVolume_ft3": 0.642,
+        "pass": true
+      },
+      "lodNote": "lod2 is 14 % of lod0 (80 of 580): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bg.wip.cylinder_block",
@@ -9669,17 +9848,17 @@
         "min": [
           -1.22,
           0,
-          -0.119
+          -0.066
         ],
         "max": [
           1.22,
-          0.389,
-          0.119
+          0.391,
+          0.066
         ]
       },
       "triangles": [
-        456,
-        72,
+        780,
+        144,
         12
       ],
       "textures": [],
@@ -9690,7 +9869,8 @@
       ],
       "photoRefs": [
         "R112",
-        "R111"
+        "R111",
+        "R110"
       ],
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
@@ -9700,27 +9880,28 @@
       "materials": [
         "mat.cast_iron_machined_small",
         "mat.mach.iron_cast",
-        "mat.mach.sheet_steel"
+        "mat.mach.sheet_steel",
+        "mat.steel_machined"
       ],
       "footprint_ft": [
-        -4.001,
-        4.001,
-        -0.39,
-        0.39
+        -4.002,
+        4.002,
+        -0.218,
+        0.218
       ],
-      "height_ft": 1.276,
-      "bytes": 24956,
-      "notes": "State B. Machinery pass 12 (D067 item 6): the work-slide of the new-style piston-and-rod bench (S001 p.105 OCR: \"a short work-slide lengthwise of the assembling bench\"; p.108: \"Bench provided with slide, 3 men on each side of bench and inspector at one end\"). R112: its near part level at about 0.7-0.9 ft above the bench top, parallel to the bench. Sheet-steel channel 9 in wide with 1.5-in lips, 8 ft long, falling 2 in towards the inspector, on three pipe posts; three assemblies lying in it. Width, length, fall and posts are estimates. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "height_ft": 1.283,
+      "bytes": 37252,
+      "notes": "State B. Machinery pass 12 (D067 item 6), section narrowed in machinery pass 13 (R110: a narrow pale bar where pass 12 drew a broad grey slab): the work-slide of the new-style piston-and-rod bench (S001 p.105 OCR: \"a short work-slide lengthwise of the assembling bench\"; p.108: \"Bench provided with slide, 3 men on each side of bench and inspector at one end\"; p.110: work-slides are \"usually inclined sheet-iron troughs\"; p.109: it carries the completed assemblies only, to the inspector). R112: its near part level at about 0.7-0.9 ft above the bench top, parallel to the bench. Sheet-iron trough 4.5 in wide inside (a 3.75-in piston and 3/4 in play) with 2-in sides, worn bright, 8 ft long, falling 2 in towards the inspector, on three pipe posts; six assemblies lying in it end to end. Width, sides, length, fall and posts are estimates. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 3,
-        "texelsPerMetre": 9.54,
-        "uvCoverage": 0.0269,
+        "texelsPerMetre": 9.83,
+        "uvCoverage": 0.0175,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 224,
-        "signedVolume_ft3": 0.333,
+        "sharedTexelFaces": 410,
+        "signedVolume_ft3": 0.358,
         "pass": true
       }
     },

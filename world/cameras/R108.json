@@ -2,12 +2,12 @@
   "photo": "R108",
   "state": "A",
   "position": {
-    "X": 525.138,
+    "X": 544.984,
     "Y": 146.758,
     "Z": 4.309
   },
   "target": {
-    "X": 562.015,
+    "X": 581.861,
     "Y": 162.157,
     "Z": 2.583
   },
@@ -23,7 +23,7 @@
     774,
     614
   ],
-  "notes": "Re-solved 2026-12-10, camera pass 2 (replaces the pass-1 pose at X 541.0, which sat 16 ft too far east: there the first man rendered about 1.5x too large). S001 p.19, scan leaf 40, 'Assembling the Flywheel Magneto', State A pipe line. Camera SOUTH of the line, 4.74 ft south of the axis (Y 151.5, magneto_A.json, estimate), about 9.8 ft west of the first station (st01 X 534.917, magneto_A.json, estimate), lens 4.31 ft, looking ENE downstream. Least-squares resection with explicit correspondences (world/cameras/registration/R108.corr.json, solver world/cameras/tools/solve_camera.mjs). The upper 'rising' dashed member and the glazing edges converge on one vanishing point left of the frame at the horizon, i.e. they are NORTH-SOUTH members (the south-east block has N-S sawtooth ridges, plant.json / S001 leaf 47): the horizon is level and no roll is needed (roll free: 0.14 +- 1.27 deg). Pose numbers are the 'operative' variant (roll 0, principal point centred, which is what the runtime renders).",
+  "notes": "Re-solved 2026-12-10, camera pass 2 (replaces the pass-1 pose at X 541.0, which sat 16 ft too far east: there the first man rendered about 1.5x too large). S001 p.19, scan leaf 40, 'Assembling the Flywheel Magneto', State A pipe line. Camera SOUTH of the line, 4.74 ft south of the axis (Y 151.5, magneto_A.json, estimate), about 9.8 ft west of the first station (st01 X 534.917, magneto_A.json, estimate), lens 4.31 ft, looking ENE downstream. Least-squares resection with explicit correspondences (world/cameras/registration/R108.corr.json, solver world/cameras/tools/solve_camera.mjs). The upper 'rising' dashed member and the glazing edges converge on one vanishing point left of the frame at the horizon, i.e. they are NORTH-SOUTH members (the south-east block has N-S sawtooth ridges, plant.json / S001 leaf 47): the horizon is level and no roll is needed (roll free: 0.14 +- 1.27 deg). Pose numbers are the 'operative' variant (roll 0, principal point centred, which is what the runtime renders). Machinery pass 13: moved +19.846 ft along the line (one column bay) to stand close to the first working man as hist_r11 item 6 reads the plate; see match.pass13.",
   "match": {
     "method": "historian camera pass 2, 2026-12-10 (Opus 5.5): Levenberg-Marquardt resection over X, Y, Z, yaw, pitch, f (roll and principal point in separate variants) against explicit correspondences; tool world/cameras/tools/solve_camera.mjs; correspondences world/cameras/registration/R108.corr.json (every observation carries its source); solution world/cameras/registration/R108.solution.json. Pixels are plate-crop pixels of photoCrop (774 x 614). Plant-frame feet.",
     "correspondences": "world/cameras/registration/R108.corr.json",
@@ -87,6 +87,73 @@
     ],
     "renderCheck": "renders/dev/cameras/pass2/R108_A_t1800_photo1914.png; overlay renders/dev/cameras/pass2/R108_v1_edges.png and _pair.png: rail, trough rim, column and first man align; first man's head about 50 px in plate and render",
     "residualMisfit": "model, not camera: (1) men spacing: the plate heads back-project (Y 152.8) to X 534.9, 538.3, 541.2, 544.8, 550.9, i.e. 2.8-3.6 ft apart (mean about 3.3 ft) against the modelled 22 in (station.spacing, S107, low); (2) the model columns (562.4, 161.5), (582.25, 161.5), (562.4, 181.5), (582.25, 181.5) project at (402,158), (502,194), (90,177), (265,204) where the plate shows a dark hanging and no columns; (3) the plate rail starts at least 1-2 ft west of the modelled X 530, or the first man stands more than 4 ft from the start; (4) the render shows bright benches and glazing at u 0-250 v 200-450 and lamps at the right where the plate is dark.",
-    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001)."
+    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001).",
+    "pass13": {
+      "method": "machinery pass 13 (2026-12-12, Opus 5.5; brief task 2, docs/research/hist_r11.md section 1 and items 6-7): re-registered from plate features only, never from tone. The camera is translated along the line (+X) by one column bay, 19.846 ft (column pitch, COLX = 483 + 19.846 n); Y, Z, yaw, pitch and hfov unchanged. Projections with a pinhole, roll 0, centred principal point (tool build/p13/cam.mjs, not committed).",
+      "previous": {
+        "position": {
+          "X": 525.138,
+          "Y": 146.758,
+          "Z": 4.309
+        },
+        "target": {
+          "X": 562.015,
+          "Y": 162.157,
+          "Z": 2.583
+        }
+      },
+      "valueTable": [
+        {
+          "value": "X",
+          "before": 525.138,
+          "after": 544.984,
+          "fixedBy": "hist_r11 item 6: the plate camera stands downstream of R001's (its nearest wheels already carry magnets and upright supports) and close to the first working man, who fills x 23-40 %. The pass-2 solve fixed X only through the first man at st01 (sigma 30 px, 'weak'; X sigma 0.99-1.7 ft) and the column check; the other features (rail top, trough rim, both vanishing directions, verticals) do not change along X. The X values that keep the column check (a model column on the plate column at u 134 of 774 = 0.173) are the pass-2 X plus whole column bays: +1 bay puts column (562.38, 161.5) at u 0.173 and the first man in frame at st11 (u 0.25) with st12 at u 0.35; that stage carries magnets but not yet the upright supports (st14-15, u 0.42-0.48). +2 bays (X 564.83): first man st23, supports done, but the line's east end (X about 592) comes to u 0.69-0.75 at mid height, where the plate shows the line receding out of frame; rejected. +1 is kept."
+        },
+        {
+          "value": "Y",
+          "before": 146.758,
+          "after": 146.758,
+          "fixedBy": "rail outer top edge (3D line Y 150.833 Z 2.25) and trough outer rim (Y 149.708 Z 1.917): lines along X, unchanged by the move"
+        },
+        {
+          "value": "Z",
+          "before": 4.309,
+          "after": 4.309,
+          "fixedBy": "the same two lines and the lens at the stooping first man's eye level (pass-2 alternatives note)"
+        },
+        {
+          "value": "yaw",
+          "before": 22.664,
+          "after": 22.664,
+          "fixedBy": "E-W vanishing point (4 rail and trough edges) and N-S vanishing point (10 segments): directions, unchanged by a translation"
+        },
+        {
+          "value": "pitch",
+          "before": -2.473,
+          "after": -2.473,
+          "fixedBy": "horizon from the two vanishing points; unchanged"
+        },
+        {
+          "value": "hfov",
+          "before": 51.81,
+          "after": 51.81,
+          "fixedBy": "the angle between the E-W and N-S vanishing points; unchanged"
+        },
+        {
+          "value": "target X",
+          "before": 562.015,
+          "after": 581.861,
+          "fixedBy": "moved with the position (same view direction)"
+        }
+      ],
+      "checks": {
+        "column (562.38, 161.5)": "u 0.173 (plate column u 0.173): the pass-2 column check holds on the next column",
+        "first man in frame": "st10 (X 551.4) at u 0.11, st11 at u 0.25, st12 at u 0.35 (head at Z 5 ft, Y 152.8)",
+        "contradiction, stated": "the sim's st10 man (u 0.11) stands where the plate shows the near column and a dark field left of the first man (x 0.23-0.40). With the sim's 22-in station pitch (S107, low) the model has more men per foot than the plate (pass-2 residualMisfit: plate heads 2.8-3.6 ft apart). Not worked round: the sim layout is not this pass's to change.",
+        "stage of the nearest wheels": "plate: magnets and upright supports; model at st11-st13: magnets in and bolted, supports from st14 (u 0.42). Partial match.",
+        "registration files": "world/cameras/registration/R108.corr.json and R108.solution.json still carry the pass-2 first-man observation at st01; not edited."
+      },
+      "fixedPoints": "scorer/ui/fixed_points.json R108 was picked on the pass-2 camera (cameraSha256); this edit makes it a stale reference by design (fixed_points_guard.ts). Not worked round; the machinery pass 13 report lists where each screen point now lands."
+    }
   }
 }

@@ -1439,6 +1439,27 @@ asset("prop.bin.trough", "A", ["R001", "R108"], [
       "(socket 'bin' of mach.magneto.slide_a.bay; origin = trough top centre), heaps on a raised false "
       "bottom. Child '/fill' holds the heaped parts (see extras.fill).", lod_note=TROUGH_LOD_NOTE)(_TROUGH_A_FN)
 
+# Machinery pass 13 (brief task 2, hist_r11 item 7): R108 shows "a long trough under the near rail, continuous over at
+# least two bays as far as the scan resolves" where R001 shows separate open bins in the first three leg bays (both
+# may be true at different bays, hist_r11). The run trough is prop.bin.trough at the full bay length, so that
+# neighbouring troughs meet end to end at the legs and read as one; the layout uses it from the fourth bay on.
+A_TROUGH_RUN_L = A_BAY
+_TROUGH_RUN_FN, _TROUGH_RUN_DES = _trough_asset("A", A_TROUGH_RUN_L, A_TROUGH["W"], A_TROUGH["D"], ["bolts", "washers", "clamps"], 1913, 64)
+asset("prop.bin.trough.run", "A", ["R108"], [
+    DS("layout", "one continuous trough under the near rail over several bays", "-", "S001",
+       "p.19 (leaf 40), plate R108: 'a long trough under the near rail, continuous over at least two bays' "
+       "(docs/research/hist_r11.md section 1a and item 7)", "medium"),
+    DE("trough", "%.1f x %.1f x %.1f in deep, three compartments (magnet bolts; washers; clamps and spools)"
+       % (A_TROUGH_RUN_L, A_TROUGH["W"], A_TROUGH["D"]),
+       "in", "section and compartments as prop.bin.trough; length one full pipe-leg bay (no 3 in gap), so "
+             "neighbouring troughs touch end to end and read as one run (estimate: R108 does not resolve joints)"),
+    DE("false bottom", "%.2f in under the rim" % _TROUGH_RUN_DES["fb_depth"], "in",
+       "as prop.bin.trough, from the stock volume (%s). Design compartment: %s. %s"
+       % (STOCK_BASIS % ("A", "A"), _TROUGH_RUN_DES["design"], _vol_text(_TROUGH_RUN_DES))),
+],
+      "Run trough of the 1913 line (R108): prop.bin.trough at the full bay length so the troughs of successive bays "
+      "meet; same socket, origin (trough top centre) and '/fill' child.", lod_note=TROUGH_LOD_NOTE)(_TROUGH_RUN_FN)
+
 asset("prop.bin.trough.short", "B", ["R001"], [
     DE("trough", "%.1f x %.1f x %.1f in, two compartments (bolts and washers; brass screws)" % (B_TROUGH["L"], B_TROUGH["W"], B_TROUGH["D"]), "in",
        "1914 parts presentation not visible in R003/R004; one short trough per man on the worker-side "

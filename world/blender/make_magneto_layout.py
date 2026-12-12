@@ -304,7 +304,9 @@ def layout_A(table):
                                 "placeholder path; %d bays cover %.1f ft; turned so the worker side (asset front) "
                                 "faces north (sides)"
                                 % (A_BAY_PID, bay, ft("magneto.A.line.pipe_leg_spacing"), n_bays, n_bays * bay))))
-        props.append(prop("magneto.A.prop.trough%02d" % (k + 1), "prop.bin.trough",
+        # machinery pass 13: separate bins in the first three bays (R001), one continuous run from the fourth
+        # bay on (R108, hist_r11 item 7; prop.bin.trough.run is the full bay long, so neighbours meet)
+        props.append(prop("magneto.A.prop.trough%02d" % (k + 1), "prop.bin.trough" if k < 3 else "prop.bin.trough.run",
                           x0 + bay * (k + 0.5), LINE_Y - trough_off, trough_top, ROT_WORKERS_NORTH,
                           attach={"to": "magneto.A.prop.bay%02d" % (k + 1), "socket": "bin"},
                           source="S107", locator="NARA 1633486 lower half; S001 p.19 (R108) lower left; "

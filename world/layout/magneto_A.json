@@ -1322,7 +1322,7 @@
     },
     {
       "id": "magneto.A.prop.trough04",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 542.803,
         "Y": 150.208,
@@ -1352,7 +1352,7 @@
     },
     {
       "id": "magneto.A.prop.trough05",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 546.461,
         "Y": 150.208,
@@ -1382,7 +1382,7 @@
     },
     {
       "id": "magneto.A.prop.trough06",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 550.119,
         "Y": 150.208,
@@ -1412,7 +1412,7 @@
     },
     {
       "id": "magneto.A.prop.trough07",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 553.777,
         "Y": 150.208,
@@ -1442,7 +1442,7 @@
     },
     {
       "id": "magneto.A.prop.trough08",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 557.435,
         "Y": 150.208,
@@ -1472,7 +1472,7 @@
     },
     {
       "id": "magneto.A.prop.trough09",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 561.093,
         "Y": 150.208,
@@ -1502,7 +1502,7 @@
     },
     {
       "id": "magneto.A.prop.trough10",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 564.751,
         "Y": 150.208,
@@ -1532,7 +1532,7 @@
     },
     {
       "id": "magneto.A.prop.trough11",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 568.409,
         "Y": 150.208,
@@ -1562,7 +1562,7 @@
     },
     {
       "id": "magneto.A.prop.trough12",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 572.067,
         "Y": 150.208,
@@ -1592,7 +1592,7 @@
     },
     {
       "id": "magneto.A.prop.trough13",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 575.725,
         "Y": 150.208,
@@ -1622,7 +1622,7 @@
     },
     {
       "id": "magneto.A.prop.trough14",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 579.383,
         "Y": 150.208,
@@ -1652,7 +1652,7 @@
     },
     {
       "id": "magneto.A.prop.trough15",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 583.041,
         "Y": 150.208,
@@ -1682,7 +1682,7 @@
     },
     {
       "id": "magneto.A.prop.trough16",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 586.699,
         "Y": 150.208,
@@ -1712,7 +1712,7 @@
     },
     {
       "id": "magneto.A.prop.trough17",
-      "asset": "prop.bin.trough",
+      "asset": "prop.bin.trough.run",
       "at": {
         "X": 590.357,
         "Y": 150.208,
