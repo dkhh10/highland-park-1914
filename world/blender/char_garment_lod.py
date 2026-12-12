@@ -641,10 +641,15 @@ def braces(G, base, L, lod):
         if sg < 0:
             # over the other strap where they cross (back centre)
             lift = 0.0025 * s * np.exp(-((C[:, 0] / (0.06 * s)) ** 2)) * (C[:, 1] > L["yc"])
-        Pn, Nn = _lay(C, bvh, UV, UF, UN, BRACE_OFF * s + lift)
+        # crowd r14 (apron_long/braces, 5,399 vertex-frames in r13): under the bib of the long apron
+        # the front straps are pressed flat on the shirt (BRACE_OFF_BIB), so a bib lying on the shirt
+        # is never more than the measure's 2 mm under a strap; full offset again above the bib top
+        front = smoothstep_np(L["yc"] - 0.02, L["yc"] - 0.06, C[:, 1]) * smoothstep_np(0.80 * H, 0.76 * H, C[:, 2])
+        off = (BRACE_OFF + (BRACE_OFF_BIB - BRACE_OFF) * front) * s + lift
+        Pn, Nn = _lay(C, bvh, UV, UF, UN, off)
         for _ in range(3):
             Pn[1:-1] = 0.5 * Pn[1:-1] + 0.25 * (Pn[:-2] + Pn[2:])
-            Pn, Nn = _lay(Pn, bvh, UV, UF, UN, BRACE_OFF * s + lift)
+            Pn, Nn = _lay(Pn, bvh, UV, UF, UN, off)
         for _ in range(4):
             Nn[1:-1] = 0.5 * Nn[1:-1] + 0.25 * (Nn[:-2] + Nn[2:])
             Nn /= np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-9)
@@ -655,6 +660,12 @@ def braces(G, base, L, lod):
 BRACE_N = {0: 44, 1: 18, 2: 10}    # centre-line points per strap per LOD
 BRACE_W = 0.034                     # m at H 1.7: strap width (3.4 cm; period braces 1 1/4 to 1 1/2 in, estimate)
 BRACE_OFF = 0.003                   # m at H 1.7: centre line over the shirt
+BRACE_OFF_BIB = 0.0012              # m at H 1.7: front straps under the long apron's bib
+
+
+def smoothstep_np(e0, e1, x):
+    t = np.clip((np.asarray(x) - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
 
 
 def _lay(C, bvh, UV, UF, UN, off):
