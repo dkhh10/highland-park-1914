@@ -2406,3 +2406,38 @@ under Blender load), warm-hidden, `check:perf`.
 3. D073 (flash position, dose by distance, tray size) is applied in the same
    lighting pass, after the occlusion fix.
 4. No QA round before that pass is merged.
+
+## D076: dark surfaces move into the ranges the sources support (2026-12-12)
+
+**Evidence.** `docs/research/hist_r13.md` (table 1.3, plate readings 1.2,
+section 2), S329 to S331. Agent readings, not verified by me. Check 7 = 100,
+leakage 0 on `main` after the merge (b700f13).
+
+**Rulings.**
+1. R001 and R004 stay daylight time exposures without flash (D067 stands;
+   confidence medium and low-medium). Conflict Q2-C1 (rims facing the lens are
+   as bright as their tops) is accepted as the better measurement.
+2. The model's dark materials sit below every supported range. Each moves to
+   the geometric middle of the range for the reading the evidence favours.
+   The middle is taken because nothing in the sources places a value inside
+   the range; no value is taken from a plate ratio or a render. All are
+   `estimate`, low confidence, with the range recorded.
+
+   | Surface | Model now | Reading | Range | New mean |
+   |---|---|---|---|---|
+   | Girders, purlins, valley beams | 0.014 | light paint, soiled (R004, S147, R001 member) | 0.3 to 0.7 | 0.46 |
+   | Roof deck underside | 0.37 | light paint, soiled | 0.4 to 0.8 | 0.57 before height soot |
+   | Columns | 0.014 | dark paint (R108, R112; R004 against) | 0.03 to 0.08 | 0.05 |
+   | Machine frames, pipe stands, rails | 0.006 | dark paint or japan | 0.02 to 0.06 | 0.035 |
+   | Bench tops, troughs | 0.035 | oiled wood | 0.05 to 0.20 | 0.10 |
+   | Wood block floor, other blocks | 0.030 | 1914-15 views | 0.10 to 0.45 | 0.21 |
+   | Magneto bay planks | 0.054 | dark oiled wood | 0.05 to 0.20 | unchanged (inside) |
+
+3. Conflict K1 (column paint) stays open: dark in two plates of this shop,
+   light in R004 and in a 1915 view. `plant.json` keeps "dark" with the
+   conflict noted. A dado band is not modelled (one retouched 1915 view).
+4. Conflict K2 (floor lighter by 1914-15): the wood-block value applies to
+   both states; no 1913 view of those blocks exists.
+5. Order of work: materials pass now, without a bake; one re-bake after
+   lighting pass 14 is merged; then the comparison with the plates is
+   reported for all eight cameras, whatever it shows.
