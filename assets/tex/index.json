@@ -37,7 +37,7 @@
     "normal": "assets/tex/mat.env.steel_dark.normal.webp",
     "orm": "assets/tex/mat.env.steel_dark.orm.webp"
    },
-   "bytes": 94050
+   "bytes": 94076
   },
   {
    "id": "mat.env.deck_paint",
@@ -61,7 +61,7 @@
     "normal": "assets/tex/mat.env.paint_white.normal.webp",
     "orm": "assets/tex/mat.env.paint_white.orm.webp"
    },
-   "bytes": 25780
+   "bytes": 27864
   },
   {
    "id": "mat.env.glass_wired",
@@ -217,7 +217,7 @@
     "normal": "assets/tex/mat.mach.cast_iron_machined.normal.webp",
     "orm": "assets/tex/mat.mach.cast_iron_machined.orm.webp"
    },
-   "bytes": 98454
+   "bytes": 97380
   },
   {
    "id": "mat.mach.magnet_steel",
@@ -253,7 +253,7 @@
     "normal": "assets/tex/mat.mach.painted_pipe.normal.webp",
     "orm": "assets/tex/mat.mach.painted_pipe.orm.webp"
    },
-   "bytes": 24190
+   "bytes": 24430
   },
   {
    "id": "mat.mach.oiled_wood",
@@ -292,7 +292,7 @@
    "bytes": 29356
   }
  ],
- "totalBytes": 1547782,
+ "totalBytes": 1549058,
  "detail": [
   {
    "id": "tex.cloth.woven",

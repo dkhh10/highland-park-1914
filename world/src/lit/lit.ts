@@ -1069,9 +1069,24 @@ export class Lighting {
         const dens = mask.b.mul(isFloorFrag);
         const n = texture(this.lm.macro, p2.div(LT.scale_m)).b;
         const n2 = texture(this.lm.macro, p2.div(LT.scale_m * 0.53).add(vec2(0.43, 0.71))).r;
-        const t = macroBThresholdNode(dens.mul(LT.cover));
-        const speck = smoothstep(t, t.add(0.015), n).mul(smoothstep(0.02, 0.08, dens));
-        const halo = smoothstep(t.sub(0.07), t, n).mul(dens).mul(LT.gritHalo);
+        const cover = dens.mul(LT.cover);
+        const t = macroBThresholdNode(cover);
+        // Materials pass 2 (D057 item 5: hard black pixel specks at R001): the threshold edge is at
+        // least LT.edge wide in noise units and never narrower than the noise's own change across
+        // the pixel (fwidth), so a speck has a soft rim instead of a texel staircase; once a pixel
+        // spans more than fadeFrom_m of floor the specks are below the pixel and the mip-averaged
+        // noise no longer resolves them, so speck and halo fade to their expected cover (the tone
+        // a sharp image would average to), not to nothing. No extra texture sample.
+        const w = max(float(LT.edge ?? 0.015), fwidth(n).mul(1.5));
+        const live = smoothstep(0.02, 0.08, dens);
+        const fp = length(fwidth(p2));
+        const fade = smoothstep(LT.fadeFrom_m ?? 1e3, LT.fadeTo_m ?? 2e3, fp);
+        const speck = mix(smoothstep(t.sub(w.mul(0.5)), t.add(w.mul(0.5)), n), cover, fade).mul(live);
+        const tH = t.sub(0.07);
+        // Expected halo share: texels above the ramp's midpoint t - 0.035 (bQuantileFit inverted).
+        const hq = max(float(B_FIT.a).sub(t).add(0.035), 0).div(B_FIT.b);
+        const haloMean = min(hq.mul(hq), 1);
+        const halo = mix(smoothstep(tH.sub(w.mul(0.5)), t, n), haloMean, fade).mul(dens).mul(LT.gritHalo);
         albedo = albedo.mul(float(1).sub(halo));
         const isSteel = smoothstep(0.47, 0.49, n2);
         const chipCol = mix(vec3(...LT.grit), vec3(...LT.steel), isSteel);
