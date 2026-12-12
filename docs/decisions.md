@@ -1863,3 +1863,48 @@ leakage 0; worker variant checks OK; men's work near 1 of 66, far 0 of 63.
    enforces 1.5. The check is raised to 1.8 in the next crowd pass.
 7. CC0 boots and trousers (D056 item 3): not started; deferred behind items 1,
    4 and 5.
+
+## D062: bake 14 merged; pier darkening is a lightmap-UV fault in the wall LODs (2026-12-12)
+
+**Evidence.** Branch `light-bake14` (1eec185); `renders/dev/light/bake14/summary.txt`.
+My checks on `main` after the merge (which also holds crowd r10): typecheck 0;
+vitest 552 passed, 4 skipped; check 1 = 82.4 (60.4 at neutral pace), check 3 =
+99.7, check 7 = 100, leakage 0; `check:photo` PASS (curve 20/20, fixed points
+PASS, `fixed_points.json` not edited); tour approval valid; warm-hidden pass, 0
+failing samples; `check:ui` 13 of 13, 0 console errors, max frame 83.4 ms;
+men's work near 1 of 66, far 0 of 63; worker variant checks OK. `check:perf`:
+first run not trustworthy (peak competing load 4.017 cores against 4, almost all
+`MTLCompilerService`); second run trustworthy (peak 2.46): every tier 59.9 fps
+median, 59.5 fps 1 % low, high tier 456 draw calls and 1.51 M triangles,
+throttled first view 0.4 s with 2.33 MB. Snapshot 39.
+
+**Rulings.**
+1. Bake 14 accepted. The inst part peaks at 7.93 GB (agent figure), 0.07 GB under
+   the limit. That is no margin: before the next bake that adds baked geometry,
+   the per-state passes move into their own process. The 8 GB limit stands.
+2. The 11 ft probe level and the 8 extra floor samples (D057 item 2) stay: the
+   trusted performance run shows no cost that matters.
+3. John R piers (D060): not a bake or material fault. The lower LODs of
+   `env.wall.bay_4storey` have zero lightmap-UV area on 21.9 of 23.1 m2 of
+   hall-facing concrete (agent measurement: AO 0.129 through the LOD UV against
+   0.839 through the full-detail UV). Goes to the environment builder:
+   `lightmap_transfer` must match on normal and non-zero UV area; a test must
+   fail when a LOD face of real area maps to a degenerate UV. The same function
+   serves `build_background.py` and `build_magneto.py`, so all three are
+   checked. A re-bake follows.
+4. Belt leather 0.83 at R003: cause not found. 15 of 16 samples straddle a belt
+   edge, so the measurement is weak. Parked; not chased further until a
+   measurement with samples wholly on belts exists.
+5. `interior_dark` 0.41 to 0.57: the agent's guess is a lower-detail sash with
+   fewer bars at runtime. Unverified. Goes to the environment builder with
+   item 3.
+6. Plate ratios did not move with the bake (R001 0.43 frame, R002 1.63, R112
+   1.29). Confirms D059: the brightness mismatch is not geometry or bake
+   coverage. A lighting diagnosis without fitting stays the open task; flash and
+   haze stay frozen (D052).
+7. `MTLCompilerService` is the shader compiler working for the measured browser
+   but counts as competing load because it sits outside the process tree. I do
+   not change the rule (never weaken the scorer); noted as a scorer proposal for
+   Dennis: count it as own load.
+8. QA round 10 runs now on this commit, alone on the machine so check 6 is
+   trusted. Builder passes start when its performance measurement is on disk.
