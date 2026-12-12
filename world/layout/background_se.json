@@ -717,16 +717,6 @@
    "why": "R003 (S001 p.21 upper, April 1914): behind the line, from the fixtures (plate y 0.50-0.60) up to the hung sheets (y 0.10-0.27), a dark mass of men and benches with no open floor (machinery pass 13 plate reading, section 13 of the generator). Bench: the line's 8 x 2.5 ft work bench, as the only one that fits the 4.5-ft strip between the line envelope and the sheets; places estimated; men and pieces illustrative."
   },
   {
-   "id": "r002_line_end",
-   "photo": [
-    "R002"
-   ],
-   "confidence": "low",
-   "state": "B",
-   "what": "R002: flywheel stacks on a rack beyond the line end",
-   "why": "R002 (S001 p.109): flywheel stacks on shelves at the upper left (hist_r11 section 2 and item 5), placed through the R002 camera (machinery pass 13, make_background.ts section 15); estimate."
-  },
-  {
    "id": "r001_pulleys",
    "photo": [
     "R001"
@@ -5928,24 +5918,6 @@
    "confidence": "low",
    "group": "r003_bench",
    "note": "work of bg.man.r003_bench.07 (work.generic.h35); piece not identified (illustrative)"
-  },
-  {
-   "id": "bg.r002_line_end.01",
-   "asset": "prop.bg.rack_flywheel",
-   "at": {
-    "X": 549,
-    "Y": 158.3,
-    "Z": 0
-   },
-   "rotZ": 0,
-   "state": "B",
-   "simulated": false,
-   "photo": [
-    "R002"
-   ],
-   "confidence": "low",
-   "group": "r002_line_end",
-   "note": "R002 flywheel stacks upper left (x 0-25 %, y 10-45 %), between the R003 benches (section 13)"
   },
   {
    "id": "bg.r001_pulleys.01",

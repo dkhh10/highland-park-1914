@@ -1048,12 +1048,10 @@ groups.push(gR003);
 // 15. R002 (machinery pass 13, hist_r11 item 5): the line end. The X-braced pipe stand with the spindle fixture is the
 // rebuilt mach.magneto.line_b.tail (magneto_B.json); the wheel, the pipe column and the floor box are line-layout
 // props (make_magneto_layout.py, magneto.B.prop.r002_*), because they stand inside the line envelope that background
-// items keep out of. Here only the flywheel stacks on shelves at the upper left (x 0-25 %, y 10-45 %: a flywheel rack
-// at u 0.10, v 0.28 through the R002 camera), outside the envelope. The men at the fixture (plate: both sides) are not
-// added: a background man there would stand inside the line envelope (north side) or in the s01 man's zone (south).
-const gR002: Group = { id: 'r002_line_end', photo: ['R002'], confidence: 'low', state: 'B', what: 'R002: flywheel stacks on a rack beyond the line end', why: 'R002 (S001 p.109): flywheel stacks on shelves at the upper left (hist_r11 section 2 and item 5), placed through the R002 camera (machinery pass 13, make_background.ts section 15); estimate.' };
-groups.push(gR002);
-place(gR002, 'prop.bg.rack_flywheel', 549.0, 158.3, 0, 0, { check: false, note: 'R002 flywheel stacks upper left (x 0-25 %, y 10-45 %), between the R003 benches (section 13)' });
+// items keep out of. Nothing is placed here: the flywheel stacks on shelves at the upper left of the plate (x 0-25 %,
+// y 10-45 %) are already drawn there by the existing stock (a trial rack at (549, 158.3) stood in the middle of R003's
+// frame, where that plate shows no stacks, and was dropped). The men at the fixture (plate: both sides) are not added:
+// a background man there would stand inside the line envelope (north side) or in the s01 man's zone (south).
 
 // 16. R001 (machinery pass 13, hist_r11 item 9): "a large spoked pulley at top centre (x 41-48 %, y 0-8 %) and dense
 // receding rows of pulleys and belts (x 45-100 %, y 8-25 %)". Sources as section 10 (R001 upper centre: "a large spoked
