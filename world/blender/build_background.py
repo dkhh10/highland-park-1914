@@ -6,8 +6,8 @@ around the magneto line. None of these is simulated; every asset root carries th
 places them.
 
 Run from the repository root:
-    blender -b --factory-startup -P world/blender/build_background.py
-    npx tsx world/tools/pack_background.ts
+    blender -b --factory-startup -P world/blender/build_background.py [-- --only <id-prefix>[,<id-prefix>...]]
+    npx tsx world/tools/pack_background.ts [--only <id-prefix>[,<id-prefix>...]]
 
 Outputs:
     build/assets/<class>/<assetId>.glb          raw exports (git-ignored; packed by pack_background.ts)
@@ -1166,6 +1166,108 @@ def trough_27(lod):
         vcyl(mb, x, 0.5 * (y0 + y1), 0.0, zb, L2["rail_r"] * 0.9, seg(lod, 8), PIPE)
     return mb
 
+# ---- machinery pass 8: overhead of the motor-assembly bays (dressing_se.json dimensions.jackShaft, .duct) ----
+JS = BE.DIM["jackShaft"]
+JS_Z, JS_R = BE.ft(JS["height"]), BE.ft(JS["shaftDiameter"]) / 2
+JS_SPAN = BE.ft(JS["driveSpan"])
+JS_END_Z, JS_OFF = BE.ft(JS["beltEnd"]), BE.ft(JS["beltOffset"])
+CHORD_UNDER = BE.VALLEY - 0.15 - BE.FR_CHORD / 2          # underside of the roof-frame bottom chord (12.725 ft)
+_SE = next(b for b in BE.SHOP["blocks"] if b["id"] == "se")
+SE_TOOTH = (_SE["X"][1] - _SE["X"][0]) / round((_SE["X"][1] - _SE["X"][0]) / 20.0)   # 19.846 ft (instances.ts divide)
+SE_FRAME = (_SE["Y"][1] - _SE["Y"][0]) / round((_SE["Y"][1] - _SE["Y"][0]) / 20.0) / 2  # frame lines every 9.963 ft from Y0
+DU = BE.DIM["duct"]
+DU_R, DU_Z = BE.ft(DU["diameter"]) / 2, BE.ft(DU["centreHeight"])
+DU_X0, DU_X1, DU_Y = DU["run"]["X"][0], DU["run"]["X"][1], DU["run"]["Y"]
+DU_HX = DU["hangerX"]["ft"]
+HUNG_HANGERS = (5.0, 15.0)   # drop hangers along the segment from its west valley (the chord spans valley + 0.6 to + 19.6)
+
+
+def shaft_hung(lod):
+    """mach.bg.shaft_hung.20ft: one tooth-width segment (SE_TOOTH) of the lighter shaft hung from the
+    roof-frame bottom chords at JS_Z, along local X from the west valley, centred on local Y = 0, with two
+    drop hangers (yoke rods, bearing box, clamp plate on the chord) and a flange coupling at its west end.
+    Origin on the floor below the west end."""
+    mb = MB()
+    L = SE_TOOTH
+    n = {0: 8, 1: 6, 2: 4}[lod]
+    cyl_axis(mb, (0, 0, JS_Z), (L, 0, JS_Z), max(JS_R, 0.07), n, STEEL, caps=lod < 2)
+    for x in HUNG_HANGERS:
+        if lod < 2:
+            for sg in (-1, 1):
+                mb.beam((x, sg * 0.15, CHORD_UNDER - 0.06), (x, sg * 0.1, JS_Z + 0.2), 0.1, 0.07, IRON, up=(1, 0, 0))
+            mb.box(x - 0.22, x + 0.22, -0.15, 0.15, JS_Z - 0.18, JS_Z + 0.2, IRON)        # bearing box
+            mb.box(x - 0.3, x + 0.3, -0.2, 0.2, CHORD_UNDER - 0.06, CHORD_UNDER, IRON)    # clamp plate on the chord
+        else:
+            mb.box(x - 0.06, x + 0.06, -0.06, 0.06, JS_Z, CHORD_UNDER, IRON)
+    if lod == 0:
+        cyl_axis(mb, (0.02, 0, JS_Z), (0.26, 0, JS_Z), 0.3, 10, IRON)                     # coupling
+    return mb
+
+
+def belt_drop_hung(lod):
+    """mach.bg.belt_drop_hung: open flat belt from a 14-in pulley on the hung shaft (origin axis, JS_Z)
+    down to the 8-in drive pulley of a machine at JS_END_Z, JS_OFF towards local +Y (the machine's
+    "belt" socket is placed on that point by the layer generator). The 14-in pulley itself is a separate
+    instance (mach.shafting.pulley.d14, raised to JS_Z)."""
+    mb = MB()
+    top_c = Vector((0, 0, JS_Z))
+    bot_c = Vector((0, JS_OFF, JS_END_Z))
+    BE.belt_strands(mb, top_c, BE.P14_R, bot_c, BE.B14_MR, BE.B14_W, lod)
+    if lod < 2:
+        cyl_axis(mb, bot_c - Vector((0.12, 0, 0)), bot_c + Vector((0.12, 0, 0)), BE.B14_MR, 10 if lod == 0 else 6, IRON)
+    return mb
+
+
+def belt_jack(lod):
+    """mach.bg.belt_jack: the drive of a hung shaft: open belt from a 24-in pulley on the girder-row line
+    shaft (JS_SPAN towards local +Y, at the line-shaft height SHAFT_Z) up to a 24-in pulley on the hung
+    shaft (origin axis, JS_Z). Both pulleys are separate instances (mach.shafting.pulley.d24)."""
+    mb = MB()
+    BE.belt_strands(mb, Vector((0, 0, JS_Z)), 1.0, Vector((0, JS_SPAN, BE.SHAFT_Z)), 1.0, BE.BELT_W, lod, wrap=False)
+    return mb
+
+
+def duct_run(lod):
+    """mach.bg.duct_run: sheet-metal air duct (R112), DU_R radius at DU_Z, along local X from 0 to
+    DU_X1 - DU_X0 (plant X DU_X0-DU_X1 on Y DU_Y): girth seams, a closed west end, a bend and a riser to
+    the roof deck at the east end; strap hangers at DU_HX up to a stringer under the roof-frame chords on
+    either side. Origin on the floor below the west end."""
+    mb = MB()
+    L = DU_X1 - DU_X0
+    n = {0: 16, 1: 10, 2: 6}[lod]
+    rb = 1.0                                      # bend radius (centre line)
+    cyl_axis(mb, (0, 0, DU_Z), (L - rb, 0, DU_Z), DU_R, n, SHEET, caps=True)
+    # riser: the roof deck height over the east end (tooth-local position from the valley line)
+    xe = DU_X1 - (_SE["X"][0] + SE_TOOTH * math.floor((DU_X1 - _SE["X"][0]) / SE_TOOTH))
+    z_deck = BE.VALLEY + BE.RISE * (xe - 0.7) / (BE.RIDGE_Y - 0.7)
+    if lod < 2:
+        k = 4 if lod == 0 else 2                  # bend in k mitred pieces
+        for i in range(k):
+            a0, a1 = (math.pi / 2) * i / k, (math.pi / 2) * (i + 1) / k
+            p0 = Vector((L - rb + rb * math.sin(a0), 0, DU_Z + rb - rb * math.cos(a0)))
+            p1 = Vector((L - rb + rb * math.sin(a1), 0, DU_Z + rb - rb * math.cos(a1)))
+            cyl_axis(mb, tuple(p0), tuple(p1), DU_R, n, SHEET, caps=True)
+        cyl_axis(mb, (L, 0, DU_Z + rb), (L, 0, z_deck), DU_R, n, SHEET, caps=True)
+    else:
+        cyl_axis(mb, (L - rb, 0, DU_Z), (L + DU_R * 0.6, 0, DU_Z), DU_R, n, SHEET, caps=True)
+        cyl_axis(mb, (L, 0, DU_Z), (L, 0, z_deck), DU_R, n, SHEET, caps=True)
+    if lod == 0:
+        for x in [2.5 + 5 * i for i in range(int((L - rb - 2.5) / 5) + 1)]:   # girth seams every 5 ft
+            cyl_axis(mb, (x - 0.04, 0, DU_Z), (x + 0.04, 0, DU_Z), DU_R + 0.02, n, SHEET)
+    # hangers: strap over the duct, rod to the stringer, stringer to the frame chords north and south
+    fs = math.floor((DU_Y - _SE["Y"][0]) / SE_FRAME)
+    y_s, y_n = _SE["Y"][0] + fs * SE_FRAME - DU_Y, _SE["Y"][0] + (fs + 1) * SE_FRAME - DU_Y
+    for hx in DU_HX:
+        x = hx - DU_X0
+        if lod < 2:
+            mb.box(x - 0.05, x + 0.05, -DU_R - 0.03, DU_R + 0.03, DU_Z + DU_R - 0.02, DU_Z + DU_R + 0.04, SHEET)
+            mb.box(x - 0.03, x + 0.03, -0.03, 0.03, DU_Z + DU_R + 0.04, CHORD_UNDER - 0.08, SHEET)
+            mb.box(x - 0.08, x + 0.08, y_s, y_n, CHORD_UNDER - 0.08, CHORD_UNDER, IRON)
+        else:
+            mb.box(x - 0.05, x + 0.05, -0.05, 0.05, DU_Z + DU_R, CHORD_UNDER, SHEET)
+    return mb
+
+
 ASSETS = {
     "mach.bg.lathe": lathe,
     "mach.bg.drill_press": drill_press,
@@ -1186,6 +1288,10 @@ ASSETS = {
     "mach.bg.motor_test_block": motor_test_block,
     "prop.bg.line_pipe_27": line_pipe_27,
     "prop.bg.trough_27": trough_27,
+    "mach.bg.shaft_hung.20ft": shaft_hung,
+    "mach.bg.belt_drop_hung": belt_drop_hung,
+    "mach.bg.belt_jack": belt_jack,
+    "mach.bg.duct_run": duct_run,
 }
 # Sockets (plant feet, local frame): "belt" = where the dressing's belt drop ends (the driving
 # cone), "operator" = feet of a background man working the machine, facing local +Y.
@@ -1230,6 +1336,10 @@ PHOTOS = {
     "mach.bg.motor_test_block": ["R033", "R080"],
     "prop.bg.line_pipe_27": ["R001"],
     "prop.bg.trough_27": ["R001"],
+    "mach.bg.shaft_hung.20ft": ["R004", "R110", "R111", "R112"],
+    "mach.bg.belt_drop_hung": ["R113", "R001"],
+    "mach.bg.belt_jack": ["R004", "R112"],
+    "mach.bg.duct_run": ["R112"],
 }
 LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "mach.bg.lathe": 128,
          "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128,
@@ -1241,8 +1351,15 @@ def main():
     BE.winding_selftest()
     revolve_selftest()
     mats = BE.make_materials()
-    report = {}
+    # machinery pass 8: "-- --only <id-prefix>" builds the matching assets only and merges their entries
+    # into the existing build report (the other assets' raw exports are left as they are)
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    only = tuple(argv[argv.index("--only") + 1].split(",")) if "--only" in argv else None
+    out = os.path.join(ROOT, BE.BP.BACKGROUND_BUILD)
+    report = json.load(open(out)) if only and os.path.exists(out) else {}
     for aid, fn in ASSETS.items():
+        if only and not aid.startswith(only):
+            continue
         root = bpy.data.objects.new(aid, None)
         bpy.context.scene.collection.objects.link(root)
         root["state"] = STATE.get(aid, "AB")
@@ -1289,7 +1406,6 @@ def main():
                        "sockets_ft": {k: list(v) for k, v in SOCKETS.get(aid, {}).items()},
                        "state": STATE.get(aid, "AB"), "photoRefs": PHOTOS[aid]}
         print(f"[bg] {aid}: tris {tris}; UV2 pass={uv2['pass']} islands={uv2.get('islands')} pad={uv2.get('minPadPx')}; vol {uv2['signedVolume_ft3']}")
-    out = os.path.join(ROOT, BE.BP.BACKGROUND_BUILD)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump(report, open(out, "w"), indent=1)
     bad = [a for a, r in report.items() if not r["uv2"]["pass"]]

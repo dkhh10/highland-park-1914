@@ -203,17 +203,12 @@ function conflicts(s: State): Hit[] {
 // behind their heads at head height. Owner of the bench row: background layer generator, not the
 // environment builder. Moving the row north by 0.22 ft clears this test; about 1.5 ft (row Y 169)
 // gives the men a step back from the canvas.
+// Machinery pass 8: the row moved to Y 169 (make_background.ts NORTH_BENCH_Y); all five entries cleared,
+// the list is empty in both states.
 const BENCH_ROW_NOTE = 'background north-bench row (make_background.ts), not an environment fault';
 const KNOWN: Record<State, Hit[]> = {
-  A: [
-    { sheet: 'env.shop.tarpaulin_deep#0@X531', other: 'bg.man.north_bench.05', clearanceFt: -0.22 },
-    { sheet: 'env.shop.tarpaulin_deep#0@X531', other: 'bg.man.north_bench.09', clearanceFt: -0.22 },
-  ],
-  B: [
-    { sheet: 'env.shop.tarpaulin#0@X522.692', other: 'bg.man.north_bench.04', clearanceFt: -0.22 },
-    { sheet: 'env.shop.tarpaulin#0@X522.692', other: 'bg.man.north_bench.05', clearanceFt: -0.22 },
-    { sheet: 'env.shop.tarpaulin#1@X542.538', other: 'bg.man.north_bench.09', clearanceFt: -0.22 },
-  ],
+  A: [],
+  B: [],
 };
 
 describe('hung sheets clear of benches and standing positions (QA round 09 N7)', () => {

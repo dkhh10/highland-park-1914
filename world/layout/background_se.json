@@ -295,7 +295,7 @@
    "confidence": "low",
    "state": "AB",
    "what": "bench row north of the magneto line, behind the tarpaulins, men at vises on both sides",
-   "why": "R001 centre and left background: men at benches beyond the line facing the camera (a man with a moustache holding two rods), work on bench tops; bench type and size from S001 pp.106/109 (14 x 4 ft, vises 60 in) as in the same department (R110); row position estimated (between the tarpaulin line and the machine rows)."
+   "why": "R001 centre and left background: men at benches beyond the line facing the camera (a man with a moustache holding two rods), work on bench tops; bench type and size from S001 pp.106/109 (14 x 4 ft, vises 60 in) as in the same department (R110); row position estimated (between the tarpaulin line and the machine rows; machinery pass 8: Y 169, 1.5 ft further north than before, so the south-side men stand 2.28 ft from the hung sheets' plan box, clear of a 1.0-ft man disc)."
   },
   {
    "id": "piston_bench",
@@ -492,6 +492,21 @@
    "state": "B",
    "what": "groups of piston-and-rod assemblies on the piston-and-rod benches (pass 7: irregular, standing with the rods leaning every way and lying, with loose pins), four groups per bench along its centre, each turned and shifted by seed",
    "why": "R110 (S001 p.105, \"South bench, looking east\"), plate crop of world/cameras/R110.json, u 350-550, v 125-498: assemblies standing on their crowns with the rods up and leaning, packed in clusters along the bench centre, others lying; R111 (u 100-350, v 225-440) and R112 (u 150-440, v 240-440): bench tops crowded with assemblies. The model's bench carries two sparse rows only. Block centres at local X -4.6, -2.5, 1.0 and 4.6 ft (estimate: the free lengths of the bench centre between its parts boxes and inside the rows' ends at +-5.8 ft). State B: the three plates are spring 1914; no State A photograph shows a bench top. Estimate, low."
+  },
+  {
+   "id": "far_hung_shafting",
+   "photo": [
+    "R004",
+    "R110",
+    "R111",
+    "R112",
+    "R113"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "farHall": true,
+   "what": "a lighter shaft hung from the roof-frame chords beside each girder-row line shaft over the motor-assembly bays (Y 79.8-139.6, X 483-622), with 14- and 24-in pulleys, a belt drive from the line shaft, belts down to drills and small machines between the benches (some with an operator); and the sheet-metal duct across the top of R112 (Y 136, X 594-634)",
+   "why": "R004 (S001 p.110 lower; far_hall_evidence.md): at least 6 to 8 parallel E-W round members, line shafts and pipes, about Y 134-145 south of the line; R110-R112 (S001 pp.105, 107): dense shafting and small pulleys over the piston-and-rod department, and in R112 a large pale horizontal duct across the top of the frame; R113 (S001 p.118): overhead belts and a vertical drill beside a motor bench. Shafts on the frame lines next to the girder rows (the chords carry the hangers); counts, sizes, heights and machine positions are estimates (dressing_se.json dimensions.jackShaft, .duct). No part of this group stands in the frame of R108. Estimate, low."
   }
  ],
  "placements": [
@@ -500,7 +515,7 @@
    "asset": "prop.bg.bench_flat",
    "at": {
     "X": 532.615,
-    "Y": 167.5,
+    "Y": 169,
     "Z": 0
    },
    "rotZ": 0,
@@ -517,7 +532,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 528.45,
-    "Y": 169.32,
+    "Y": 170.82,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -535,7 +550,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 533.45,
-    "Y": 169.32,
+    "Y": 170.82,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -553,7 +568,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 538.45,
-    "Y": 169.32,
+    "Y": 170.82,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -571,7 +586,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 526.78,
-    "Y": 165.68,
+    "Y": 167.18,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -589,7 +604,7 @@
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 531.508,
-    "Y": 165.726,
+    "Y": 167.226,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -607,7 +622,7 @@
    "asset": "prop.bg.bench_flat",
    "at": {
     "X": 552.462,
-    "Y": 167.5,
+    "Y": 169,
     "Z": 0
    },
    "rotZ": 0,
@@ -624,7 +639,7 @@
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 548.412,
-    "Y": 169.215,
+    "Y": 170.715,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -642,7 +657,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 553.484,
-    "Y": 169.343,
+    "Y": 170.843,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -660,7 +675,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 558.484,
-    "Y": 169.343,
+    "Y": 170.843,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -678,7 +693,7 @@
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 546.354,
-    "Y": 165.726,
+    "Y": 167.226,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -696,7 +711,7 @@
    "asset": "prop.bg.bench_flat",
    "at": {
     "X": 572.308,
-    "Y": 167.5,
+    "Y": 169,
     "Z": 0
    },
    "rotZ": 0,
@@ -713,7 +728,7 @@
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 568.415,
-    "Y": 169.274,
+    "Y": 170.774,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -731,7 +746,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 573.143,
-    "Y": 169.32,
+    "Y": 170.82,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -749,7 +764,7 @@
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 566.358,
-    "Y": 165.785,
+    "Y": 167.285,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -4266,7 +4281,7 @@
    "id": "bg.man.north_bench.01",
    "at": {
     "X": 528.565,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4285,7 +4300,7 @@
    "id": "bg.man.north_bench.02",
    "at": {
     "X": 533.565,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4304,7 +4319,7 @@
    "id": "bg.man.north_bench.03",
    "at": {
     "X": 538.565,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4323,7 +4338,7 @@
    "id": "bg.man.north_bench.04",
    "at": {
     "X": 526.665,
-    "Y": 164.25,
+    "Y": 165.75,
     "Z": 0
    },
    "rotZ": 180,
@@ -4342,7 +4357,7 @@
    "id": "bg.man.north_bench.05",
    "at": {
     "X": 531.665,
-    "Y": 164.25,
+    "Y": 165.75,
     "Z": 0
    },
    "rotZ": 180,
@@ -4361,7 +4376,7 @@
    "id": "bg.man.north_bench.06",
    "at": {
     "X": 548.412,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4380,7 +4395,7 @@
    "id": "bg.man.north_bench.07",
    "at": {
     "X": 553.412,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4399,7 +4414,7 @@
    "id": "bg.man.north_bench.08",
    "at": {
     "X": 558.412,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4418,7 +4433,7 @@
    "id": "bg.man.north_bench.09",
    "at": {
     "X": 546.512,
-    "Y": 164.25,
+    "Y": 165.75,
     "Z": 0
    },
    "rotZ": 180,
@@ -4437,7 +4452,7 @@
    "id": "bg.man.north_bench.10",
    "at": {
     "X": 568.258,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4456,7 +4471,7 @@
    "id": "bg.man.north_bench.11",
    "at": {
     "X": 573.258,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4475,7 +4490,7 @@
    "id": "bg.man.north_bench.12",
    "at": {
     "X": 566.358,
-    "Y": 164.25,
+    "Y": 165.75,
     "Z": 0
    },
    "rotZ": 180,
@@ -6848,6 +6863,121 @@
    ],
    "confidence": "low",
    "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_hung_shafting.01",
+   "at": {
+    "X": 509.246,
+    "Y": 75.765,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R004",
+    "R110",
+    "R111",
+    "R112",
+    "R113"
+   ],
+   "confidence": "low",
+   "group": "far_hung_shafting"
+  },
+  {
+   "id": "bg.man.far_hung_shafting.02",
+   "at": {
+    "X": 531.042,
+    "Y": 74.895,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R004",
+    "R110",
+    "R111",
+    "R112",
+    "R113"
+   ],
+   "confidence": "low",
+   "group": "far_hung_shafting"
+  },
+  {
+   "id": "bg.man.far_hung_shafting.03",
+   "at": {
+    "X": 566.635,
+    "Y": 74.895,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R004",
+    "R110",
+    "R111",
+    "R112",
+    "R113"
+   ],
+   "confidence": "low",
+   "group": "far_hung_shafting"
+  },
+  {
+   "id": "bg.man.far_hung_shafting.04",
+   "at": {
+    "X": 614.977,
+    "Y": 75.765,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R004",
+    "R110",
+    "R111",
+    "R112",
+    "R113"
+   ],
+   "confidence": "low",
+   "group": "far_hung_shafting"
+  },
+  {
+   "id": "bg.man.far_hung_shafting.05",
+   "at": {
+    "X": 590.581,
+    "Y": 94.821,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R004",
+    "R110",
+    "R111",
+    "R112",
+    "R113"
+   ],
+   "confidence": "low",
+   "group": "far_hung_shafting"
   }
  ]
 }

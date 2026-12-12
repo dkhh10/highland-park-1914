@@ -1966,6 +1966,129 @@
       "lodNote": "lod2 is 19 % of lod0 (50 of 266 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
+      "id": "mach.bg.belt_drop_hung",
+      "file": "assets/mach/mach.bg.belt_drop_hung.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.037,
+          1.123,
+          -0.714
+        ],
+        "max": [
+          0.037,
+          3.302,
+          0.187
+        ]
+      },
+      "triangles": [
+        120,
+        80,
+        24
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R113",
+        "R001"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the 14-in pulley on the hung shaft; the belt drops towards local +Y",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.belt_leather",
+        "mat.mach.iron_cast"
+      ],
+      "footprint_ft": [
+        -0.12,
+        0.12,
+        -0.613,
+        2.343
+      ],
+      "height_ft": 10.834,
+      "bytes": 17132,
+      "notes": "Machinery pass 8: open flat leather belt (2 1/2 in, as beltSmall) from a 14-in pulley on the hung shaft at 10.25 ft down to an 8-in machine pulley at 4 ft, 2 ft towards local +Y (dimensions.jackShaft beltEnd, beltOffset). Placed only where a machine (mach.bg.drill_press, .lathe, .miller) stands with its \"belt\" socket on the lower pulley; every belt ends on a modelled machine. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 3,
+        "texelsPerMetre": 10.38,
+        "uvCoverage": 0.0175,
+        "minPadPx": 3,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 30,
+        "signedVolume_ft3": 0.141,
+        "pass": true
+      },
+      "lodNote": "lod2 is 20 % of lod0 (24 of 120): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "mach.bg.belt_jack",
+      "file": "assets/mach/mach.bg.belt_jack.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.038,
+          2.513,
+          -0.856
+        ],
+        "max": [
+          0.038,
+          3.126,
+          0.307
+        ]
+      },
+      "triangles": [
+        24,
+        24,
+        24
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R004",
+        "R112"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the 24-in pulley on the hung shaft; the line shaft lies 1.8 ft towards local +Y",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.belt_leather"
+      ],
+      "footprint_ft": [
+        -0.125,
+        0.125,
+        -1.007,
+        2.807
+      ],
+      "height_ft": 10.257,
+      "bytes": 4028,
+      "notes": "Machinery pass 8: the drive of a hung shaft run, an open 3-in belt from a 24-in pulley on the girder-row line shaft (8.25 ft, 1.8 ft towards local +Y) up to a 24-in pulley on the hung shaft (10.25 ft); both pulleys are instances of mach.shafting.pulley.d24. driveSpan 1.8 ft is the mean of 1.68-1.91 ft (frame lines vs girder rows): the strands meet the pulleys within 0.12 ft. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 2,
+        "texelsPerMetre": 21.2,
+        "uvCoverage": 0.0298,
+        "minPadPx": 4,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.027,
+        "pass": true
+      },
+      "lodNote": "lod2 is 100 % of lod0 (24 of 24): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
       "id": "mach.bg.chain_elevator",
       "file": "assets/mach/mach.bg.chain_elevator.glb",
       "class": "mach",
@@ -2106,6 +2229,67 @@
         "pass": true
       },
       "lodNote": "lod2 is 12 % of lod0 (68 of 568): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "mach.bg.duct_run",
+      "file": "assets/mach/mach.bg.duct_run.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          0,
+          3.047,
+          -1.095
+        ],
+        "max": [
+          12.37,
+          5.411,
+          1.942
+        ]
+      },
+      "triangles": [
+        984,
+        288,
+        104
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R112"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the west end of the duct; duct along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.iron_cast",
+        "mat.mach.sheet_steel"
+      ],
+      "footprint_ft": [
+        0,
+        40.583,
+        -6.37,
+        3.593
+      ],
+      "height_ft": 17.754,
+      "bytes": 43128,
+      "notes": "Machinery pass 8: the large horizontal duct across the top of R112 (photo index R112; dressing_se.json dimensions.duct): 14-in sheet-metal duct at 10.6 ft from X 594 to 634 on Y 136 with girth seams every 5 ft, a capped west end, a bend and a riser to the roof deck at the east end (to a roof ventilator, not modelled), strap hangers to stringers under the neighbouring roof-frame chords. Function unknown (heating or ventilating assumed); every size an estimate, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 12,
+        "texelsPerMetre": 4.32,
+        "uvCoverage": 0.0876,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 156,
+        "signedVolume_ft3": 49.938,
+        "pass": true
+      },
+      "lodNote": "lod2 is 11 % of lod0 (104 of 984): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "mach.bg.lathe",
@@ -2342,6 +2526,70 @@
         "signedVolume_ft3": 17.886,
         "pass": true
       }
+    },
+    {
+      "id": "mach.bg.shaft_hung.20ft",
+      "file": "assets/mach/mach.bg.shaft_hung.20ft.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          0,
+          3.037,
+          -0.091
+        ],
+        "max": [
+          6.049,
+          3.879,
+          0.091
+        ]
+      },
+      "triangles": [
+        160,
+        116,
+        32
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "estimate"
+      ],
+      "photoRefs": [
+        "R004",
+        "R110",
+        "R111",
+        "R112"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the west end of the segment (a valley line of the south-east block); shaft along local X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.mach.iron_cast",
+        "mat.mach.steel_shaft"
+      ],
+      "footprint_ft": [
+        0,
+        19.846,
+        -0.3,
+        0.3
+      ],
+      "height_ft": 12.725,
+      "bytes": 20860,
+      "notes": "Machinery pass 8 (overhead density, QA round 09; D048 item 7): one tooth-width segment (19.846 ft) of the lighter shaft hung from the roof-frame bottom chords next to each girder-row line shaft over the motor-assembly bays (dressing_se.json dimensions.jackShaft: 10.25 ft, 1 15/16 in, two drop hangers at 5 and 15 ft from the valley, clamp plates on the chord at 12.73 ft). Pulleys are separate instances (mach.shafting.pulley.d14 / .d24 raised to 10.25 ft); the drive from the line shaft is mach.bg.belt_jack. Static, as the existing shafting. Placed by world/tools/make_background.ts (group far_hung_shafting) as dressing_se.json far.* placements: probe-lit, far LOD bands. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 10,
+        "texelsPerMetre": 9.12,
+        "uvCoverage": 0.0316,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "signedVolume_ft3": 0.62,
+        "pass": true
+      },
+      "lodNote": "lod2 is 20 % of lod0 (32 of 160): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "mach.magneto.chain.segment",
@@ -9646,14 +9894,14 @@
       "class": "prop",
       "bbox_m": {
         "min": [
-          -0.033,
-          -0.1549,
-          -0.033
+          -0.0305,
+          -0.1016,
+          -0.0305
         ],
         "max": [
-          0.1422,
-          0.4064,
-          0.033
+          0.1156,
+          0.2591,
+          0.0305
         ]
       },
       "triangles": [
@@ -9687,14 +9935,21 @@
         },
         {
           "name": "sweep",
-          "value": 10,
+          "value": 8,
           "unit": "in",
           "source": "estimate",
-          "reason": "MTM element 'crank, 10 in' used in magneto_estimates.md sec.3.1; common period brace sweep"
+          "reason": "D046 item 1 (conflict B2): 8 in for both the clip and the prop, inside the period catalogue range 6-14 in and nearer the R001 reading (crank offset 2.2-2.6 in as seen, S107 addition 2026-12-12) than 10 in. The MTM 'crank, 10 in' time element of magneto_estimates.md sec.3.1 is not changed"
+        },
+        {
+          "name": "overall length",
+          "value": 0.36,
+          "unit": "m",
+          "source": "estimate",
+          "reason": "D046 item 1 (conflict B1): head top to bit tip about 0.36 m (range 0.30-0.42), measured on R001 against the same man's fist and profile (S107 addition 2026-12-12: 13-15 in); one photograph, low confidence. Split (estimate): bit and chuck 4.0 in below the chuck top (the asset origin), crank frame 9.0 in, head pad 1.2 in: 14.2 in = 0.361 m"
         }
       ],
-      "dimensionsEstimated": "1 of 2",
-      "notes": "Bit brace with two bits as children: '/bit_socket' (hex socket for the magnet bolts) and '/bit_screwdriver' (for the brass clamp screws); show one. Sockets: grip_head (left hand on the head), grip_crank (right hand), tip.",
+      "dimensionsEstimated": "2 of 3",
+      "notes": "Bit brace with two bits as children: '/bit_socket' (hex socket for the magnet bolts) and '/bit_screwdriver' (for the brass clamp screws); show one. Sockets: grip_head (left hand on the head), grip_crank (right hand), tip. Machinery pass 8 (D046): 0.36 m overall, 8 in sweep (was 0.56 m, 10 in); grip convention unchanged: origin at the chuck top on the brace axis, tip = bit tip on the axis, grip_head = top centre of the head pad on the axis, grip_crank = middle of the sweep handle, half the sweep off the axis towards local +X.",
       "lodNote": "lod2 is 61 % of lod0 (324 of 532 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "childParts": {
         "bit_socket": [
@@ -9708,9 +9963,9 @@
           32
         ]
       },
-      "bytes": 35100,
+      "bytes": 35004,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 77892
+      "bytesRaw": 77556
     },
     {
       "id": "prop.tool.gauge_clamp",

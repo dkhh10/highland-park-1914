@@ -3,7 +3,7 @@
  * (build/assets/<class>/<id>.glb, git-ignored; world/tools/build_paths.ts) into shipped files assets/<class>/<id>.glb
  * (Meshopt + quantised, LOD nodes inside) and registers them in assets/manifest.json. Only the
  * ids listed in META are touched; every other manifest entry is kept as it is.
- * Run after the Blender build: npx tsx world/tools/pack_background.ts
+ * Run after the Blender build: npx tsx world/tools/pack_background.ts [--only <id-prefix>[,<id-prefix>...]]
  */
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -42,6 +42,10 @@ export const BACKGROUND_META: Record<string, { sources: string[]; photoRefs: str
   'prop.bg.wip.main_caps': { sources: ['S001', 'estimate'], photoRefs: ['R113'], origin: 'bench top under the middle cap; the man stands on local +Y; socket "work" on the middle cap', notes: 'Pass five: the three main-bearing caps of a Model T motor laid out for fitting, babbitted half bores, brass liners and two bolts each (S001 p.118-119, ops 22-26: front, centre and rear bearings fitted with liners and bolts on the motor line). Cap lengths 1.4, 1.8 and 2.0 in are estimates. Top 0.048 m above the bench.' },
   'mach.bg.motor_test_block': { sources: ['S001', 'estimate'], photoRefs: ['R033', 'R080'], origin: 'floor point below the stand centre; motor axis along local X, the direct-current motor at local -X, the attendant on local -Y (socket "operator")', notes: 'Pass five: motor-testing block after S001 p.132 (leaf 155) and its plate p.130 (leaf 153, R033): a direct-current shunt-wound electric motor on its own pedestal, coupled direct to the transmission shaft of a Model T motor held in line on a stand, with Weston instruments on an upright board. No belt drive (the text names an electric motor driving the motor under test). Frame diameter, stand height and board position are estimates read against the men in R033. State A use is not confirmed by a 1913 source.' },
   'prop.bg.line_pipe_27': { sources: ['S107', 'S001', 'estimate'], photoRefs: ['R001'], origin: 'floor point at the west end of the line axis; line along local X, near side local -Y', notes: 'State A. 20 ft of the second pipe line seen in R001 at the photographed height (D022 item 4): the lengths of the dressing pipe line (read against a 35 in rail) rescaled by 27/35: rails at 26.2 in, deck flush at 27 in, 15.4 in wide; legs every 6.67 ft. Unidentified line (possibly transmission work).' },
+  'mach.bg.shaft_hung.20ft': { sources: ['estimate'], photoRefs: ['R004', 'R110', 'R111', 'R112'], origin: 'floor point below the west end of the segment (a valley line of the south-east block); shaft along local X', notes: 'Machinery pass 8 (overhead density, QA round 09; D048 item 7): one tooth-width segment (19.846 ft) of the lighter shaft hung from the roof-frame bottom chords next to each girder-row line shaft over the motor-assembly bays (dressing_se.json dimensions.jackShaft: 10.25 ft, 1 15/16 in, two drop hangers at 5 and 15 ft from the valley, clamp plates on the chord at 12.73 ft). Pulleys are separate instances (mach.shafting.pulley.d14 / .d24 raised to 10.25 ft); the drive from the line shaft is mach.bg.belt_jack. Static, as the existing shafting. Placed by world/tools/make_background.ts (group far_hung_shafting) as dressing_se.json far.* placements: probe-lit, far LOD bands.' },
+  'mach.bg.belt_drop_hung': { sources: ['estimate'], photoRefs: ['R113', 'R001'], origin: 'floor point below the 14-in pulley on the hung shaft; the belt drops towards local +Y', notes: 'Machinery pass 8: open flat leather belt (2 1/2 in, as beltSmall) from a 14-in pulley on the hung shaft at 10.25 ft down to an 8-in machine pulley at 4 ft, 2 ft towards local +Y (dimensions.jackShaft beltEnd, beltOffset). Placed only where a machine (mach.bg.drill_press, .lathe, .miller) stands with its "belt" socket on the lower pulley; every belt ends on a modelled machine.' },
+  'mach.bg.belt_jack': { sources: ['estimate'], photoRefs: ['R004', 'R112'], origin: 'floor point below the 24-in pulley on the hung shaft; the line shaft lies 1.8 ft towards local +Y', notes: 'Machinery pass 8: the drive of a hung shaft run, an open 3-in belt from a 24-in pulley on the girder-row line shaft (8.25 ft, 1.8 ft towards local +Y) up to a 24-in pulley on the hung shaft (10.25 ft); both pulleys are instances of mach.shafting.pulley.d24. driveSpan 1.8 ft is the mean of 1.68-1.91 ft (frame lines vs girder rows): the strands meet the pulleys within 0.12 ft.' },
+  'mach.bg.duct_run': { sources: ['estimate'], photoRefs: ['R112'], origin: 'floor point below the west end of the duct; duct along local X', notes: 'Machinery pass 8: the large horizontal duct across the top of R112 (photo index R112; dressing_se.json dimensions.duct): 14-in sheet-metal duct at 10.6 ft from X 594 to 634 on Y 136 with girth seams every 5 ft, a capped west end, a bend and a riser to the roof deck at the east end (to a roof ventilator, not modelled), strap hangers to stringers under the neighbouring roof-frame chords. Function unknown (heating or ventilating assumed); every size an estimate, confidence low.' },
   'prop.bg.trough_27': { sources: ['estimate'], photoRefs: ['R001'], origin: 'floor point on the line axis at the trough centre; trough on local -Y', notes: 'State A. 3-ft sheet-steel trough of small parts on the near side of the second line (R001), top 21.6 in (rescaled by 27/35), placed between the men.' },
 };
 
@@ -55,7 +59,11 @@ async function main() {
   const triCount = (mesh: Mesh | null) =>
     mesh ? mesh.listPrimitives().reduce((s, p) => s + (p.getIndices() ? p.getIndices()!.getCount() : p.getAttribute('POSITION')!.getCount()) / 3, 0) : 0;
   const entries: ({ id: string } & Record<string, unknown>)[] = [];
+  // machinery pass 8: --only <id-prefix>[,<id-prefix>...] packs the matching assets only (the others keep their shipped files and manifest entries)
+  const oi = process.argv.indexOf('--only');
+  const only = oi >= 0 ? process.argv[oi + 1].split(',') : null;
   for (const id of Object.keys(BACKGROUND_META)) {
+    if (only && !only.some((p) => id.startsWith(p))) continue;
     const file = srcOf(id);
     if (!existsSync(file)) throw new Error(`missing ${file}: run world/blender/build_background.py first`);
     const b = build[id];

@@ -1,0 +1,20 @@
+Machinery pass 8: top-third shares of the photo1914 matched renders (seed 1, t 1800 s, tier high, webgpu),
+measured with tools/mach_top_third.ts (luma Rec. 709, relative to the image's own near-field median;
+bright >= 3x, dark <= 0.7x). before = main 23a5735 (+ brace only), after = branch mach-pass8.
+The same tool on the light pass 11 strip reproduces the plate values of
+renders/dev/light/pass11/top_third_bright_dark.txt (R112 plate 10.3 / 26.9 vs 10.4 / 27.1) but gives
+20.7 / 31.1 for that table's R112 render, not 23.9 / 11.7: the render column of that table was not
+reproduced (its script is not in the repository). Compare before and after below with each other.
+
+view   plate (pass 11 table)   before          after
+R112   bright 10.4 dark 27.1   20.7 / 31.0     18.7 / 30.3
+R111   bright 10.6 dark  4.2   21.2 / 21.2     21.6 / 21.3
+R001   bright 73.6 dark  2.8   28.5 /  2.5     28.5 /  2.6
+R108   bright  1.2 dark 23.4   1.9 / 40.0 *    1.9 / 40.5      (* pass 11 render; north-bench row moved 1.5 ft is in view)
+
+Renderer (render sidecars): draw calls / triangles
+R112 photo1914   362 / 1,227,625  ->  368 / 1,237,058
+R112 colour      353 / 1,227,616  ->  359 / 1,237,049
+R111 photo1914   380 / 1,308,936  ->  389 / 1,320,608
+R001 photo1914   381 / 1,252,655  ->  383 / 1,259,412
+W01  colour      401 / 1,248,303  ->  413 / 1,258,880
