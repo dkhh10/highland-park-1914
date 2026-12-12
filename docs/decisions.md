@@ -1531,3 +1531,28 @@ Round 09 (`docs/qa/round-09.md`, critic commit `dce8714`): overall 77.1
 7. Regression on record: bytes before first view 1.99 to 2.84 MB.
 
 Critic run: Opus 5.5, high effort, about 260 to 320k tokens.
+
+## D050 (2026-12-12): environment pass 9b: sheets stay, bench row moves; glazing faces east
+
+Merged `env-pass9-w09` (a test and renders; no geometry change). Tests 543
+passed, 4 skipped; typecheck 0.
+
+1. **My brief was wrong about the cause at W09.** The sheets are the sourced
+   State B tarpaulins (R108, R001, R003), not `dress.hang01/02`, and nothing
+   intersects a bench. The background north-bench row stands 0.78 ft from the
+   sheet, so from 8 ft up the canvas covers the men's heads. Clearance -0.22 ft
+   against a 1.0 ft man disc (estimate) for five man and state pairs.
+   Ruling: the sheets stay; the bench row (machinery's generator) moves north by
+   up to 1.5 ft where machines allow. Sent to machinery pass 8.
+2. New test `world/test/sheetClearance.test.ts`; its known-conflict list may only
+   shrink. Not covered: dev scenario `magneto_B_early` (`dress.panel01` 0.75 ft
+   into station s10's disc); open, low priority.
+3. **Glazing faces plant east; confidence low to medium; no change.** Ridges run
+   north to south (S001 leaf 47); three views agree with east and none with
+   west. So the R001 pale sheet and the dark second rank in R108 are not an
+   orientation error (corrects D048 item 6): the cause is to be sought in the
+   lighting. Conflict noted between the project's own notes on R001's overhead
+   ("opaque" against "bright, hazy"); it decides nothing, the glass is out of
+   frame.
+
+Environment run: Opus 5.5, about 200 to 225k tokens.
