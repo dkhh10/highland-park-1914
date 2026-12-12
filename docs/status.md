@@ -563,3 +563,84 @@ check 3 State B arm; phone record stale.
 5. Phone run with `?perf=1`: the only thing that keeps check 6 from passing.
 6. S164 and S165 need a library copy or a purchase.
 7. `main` is far ahead of GitHub; I push only on your word.
+
+## State on 2026-12-12, after QA round 10 and its work passes (D063 to D072)
+
+**QA round 10, as scored (`docs/qa/round-10.md`):** overall **66.0** (round 09:
+77.1). Slice 1 gate not passed.
+
+| Check | Score | Result |
+|-------|-------|--------|
+| 1 Historical fit | 82.4 (60.4 at neutral pace) | PASS |
+| 3 Causal plausibility | 99.7 | PASS |
+| 4 Lifelike visuals | 13.8 (photo 1.90, tour 2.28, fool rate 0 of 8) | FAIL |
+| 5 Interaction | 100 | PASS |
+| 6 Performance | 0.0 | FAIL |
+| 7 Sourcing | 100 | PASS |
+
+Check 6 = 0 is my sequencing error (D063): I started builders before the scorer's
+own performance run, which was then untrustworthy under load. The critic's quiet
+run measured 59.9 fps median / 59.5 fps 1 % low (would give check 6 = 66.7,
+overall 77.1). A quiet re-run of `npm run score -- --round` is still owed. Rule
+since then: nothing else runs from the start of a QA round until
+`round-NN.scores.json` exists.
+
+Critic's giveaways, in order: faces and heads; clean floors; sparse, orderly
+benches; roof band and tone; cloth and stance.
+
+**Merged since (all on local `main`, HEAD 90d3708; nothing pushed):** machinery
+10 to 13 (work-in-progress piles, sorting shelves, line-end tail, R108/R111/R112
+re-registered); environment 10 and 11 (LOD lightmap UV fix, State A tarpaulin
+band); materials 3; lighting diagnosis; historian r11; crowd r11 and r12; bakes
+15 and 16; flash rule by evidence with one shared charge (D067, D071). Snapshot
+40 taken after bake 16, before crowd r12.
+
+**My checks on `main` after the crowd r12 merge:** typecheck 0; vitest 637
+passed, 4 skipped; check 1 = 82.4, check 3 = 99.7, check 7 = 100, leakage 0;
+men's work 0 failing; worker variant OK; camera clearance OK; `check:ui` 13 of
+13, max frame 83.3 ms. After bake 16: `check:photo` curve 20/20, fixed points
+FAIL on R108 only (stale reference; camera moved, D070); tour approval valid.
+Not re-run by me since bake 14: `check:perf`, warm-hidden.
+
+**Declared intermediate state (D071):** the flash rule makes R001, R111 and R112
+look worse (R001 faces about 4.4 stops under the plate's; R111 clips 8 %, R112
+20 % of the frame; agent figures). The rule stands; the causes are being found.
+No QA round until D071 items 4a and 4b are done.
+
+**Agent runs (Opus 5.5; rough tokens):** QA r10 250 to 300k; machinery 10 120 to
+190k; environment 10 360k; materials 3 350 to 420k; machinery 11 450k; lighting
+diagnosis 450k; historian r11 180 to 220k; machinery 12 320k; crowd r11 420k;
+bake 15 230 to 270k; machinery 13 470k; environment 11 330k; bake 16 about 1.3M
+input; crowd r12 750k.
+
+**Running:** historian r12 (flash practice, skin on period plates); lighting
+pass 13 (runtime against path trace on faces, GTAO double counting); crowd r13
+(cloth detail, jacket skirt, lod1 budget, background crowd re-render).
+**Next:** merge those; full check set; quiet `check:perf` and round 10 scorer
+re-run with nothing else running; snapshot; QA round 11 alone on the machine.
+
+**Known open faults:** check 4 at 13.8; faces dark in daylight at R001; flash
+clipping at R111/R112; garments not reading as cloth; penetration 59.3 per frame
+against 32; body lod1 over 4,600 triangles; floating hands in seven clips; floor
+too clean; R111 right half lit where the plate is dark, glazed panel missing;
+R112 duct dark; duct across R004 top; R002 men at fixture not placed; R004 beam
+grid; brace hands not per D046; h35 brace hold; `bQuantileFit` source `derived`;
+check 3 State B arm; phone record stale; first-view bytes not measured by a
+trusted performance run.
+
+**Open questions for Dennis (none blocks the work):**
+1. R108: its five fixed points need re-picking (camera moved 19.8 ft, State A
+   tarpaulin removed), or tell me to put camera and sheet back. Until then
+   `check:photo` fails on R108.
+2. Calibration procedure: (a) State A alone [recommended], (b) joint, (c) wider
+   tolerance.
+3. Confirm or revert check 5 v0.6 (D040).
+4. Scorer proposals: check 3 binding set; check 4 absolute brightness and a
+   stated exposure key region; median cap; a check 7 line for lighting and
+   materials values; count `MTLCompilerService` as own load (D062); exclude hex
+   digests from the leakage scan (D064).
+5. Engineering Magazine July 1914 pages: manual download (HathiTrust
+   `mdp.39015011400986`, seq 581 to 583).
+6. Phone run with `?perf=1`.
+7. S164 and S165 need a library copy or a purchase.
+8. `main` is far ahead of GitHub; I push only on your word.
