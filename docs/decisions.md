@@ -1742,3 +1742,49 @@ colour sheets for both clips.
 6. D055's per-file licence rule stands. The provenance table (file, licence line,
    SHA-256) is in the pilot report; it enters `docs/sources.md` through the
    historian before any derived part ships.
+
+## D057: bake 13 merged (2026-12-12)
+
+**Evidence.** Branch `light-bake13` (ebcfc6d); `renders/dev/light/bake13/summary.txt`.
+My checks on `main` after the merge: typecheck 0; vitest 550 passed, 4 skipped;
+check 1 = 82.4 (60.4 neutral), check 3 = 99.7, check 7 = 100, leakage 0;
+`check:photo` PASS (fixed points 22 of 22, file not edited); `check:ui` 13 of 13,
+max frame 83.3 ms; tour approval valid; warm-hidden pass. `check:perf` not yet run
+(machine loaded by two building agents).
+
+**Rulings.**
+1. The bake is accepted. The probe level at 11 ft stays (+102 kB probes file, one
+   more scattering term per haze fragment); its performance cost is judged in the
+   next trusted performance run and it is removed if a budget fails.
+2. The instance bake peaked at 8.66 GB against the 8 GB limit (earlier 6.97 to
+   7.12 GB). The limit stands. The next bake lowers the state cap of that part
+   first and reports the peak; no second Blender process runs beside it.
+3. Plate ratios as reported by the agent (not verified by me), frame / top third:
+   R001 0.43 / 0.25 (far too dark), R002 1.64 / 1.27 and R112 1.33 / 1.85 (too
+   bright), R108 0.80 / 0.71. Nothing was fitted. These stay open lighting faults.
+4. Blender and runtime floor albedo agree within 1 % at R001, R003, R108. Open
+   differences (concrete 0.64 to 0.66, interior_dark, belt leather, heap
+   variation) go to the next materials pass.
+5. Seen by me in snapshot 38 at R001: floor litter reads as hard black pixel
+   specks near the camera. Fault for the next materials pass.
+
+## D058: historian r10: licences and iron reflectance (2026-12-12)
+
+**Evidence.** `docs/research/hist_r10.md`; `docs/sources.md` S312 to S319.
+
+**Rulings.**
+1. MakeHuman exports are CC0 (S312 to S314). The four garments by one author
+   (wool trousers, ankle boots, tucked t-shirt, suit 3) may ship as derived
+   geometry; confidence medium-high. Their texture files carry no licence line
+   and are not shipped; fabrics stay procedural.
+2. Items with an AGPL3 line stay excluded (D055 rule), although the line is
+   probably a tool default. Correction to D055 item 1: across the five packs 99
+   files state a licence, 71 CC0 and 28 AGPL3 (not 41 and 7).
+3. Bare iron: the verified source (S319, n and k after Johnson and Christy 1974,
+   read from a secondary table) gives normal reflectance of about 0.50 / 0.51 /
+   0.53. `mat.mach.cast_iron_machined` uses 0.56 to 0.58 from a table nobody
+   here has verified. The verified source wins: the next materials pass sets the
+   value from S319 and reports the effect. This is a sourced input, not a fit.
+4. The 22 values in `world/materials/library.json` without a source id or an
+   `estimate` mark get one in the same pass. Scorer proposal for Dennis stays
+   open: let check 7 cover `world/materials/` and `world/lighting/`.
