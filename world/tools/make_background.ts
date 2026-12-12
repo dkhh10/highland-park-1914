@@ -24,6 +24,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expandDressing } from './dressing';
+import { WORK_PT } from './work_points';
 import { expandEnvInstances, hash01, type Instance } from '../src/instances';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -80,24 +81,28 @@ for (const c of IDLE_SAFE) {
 }
 const BENCH_CLIPS = ['work.generic.h35', 'fasten.wrench.h35', 'place.small_part.h35', 'fasten.brace.screw.h35'];
 const LINE27_CLIPS = ['work.generic.h27', 'fasten.wrench.h27', 'fasten.brace.screw.h27'];   // place.small_part.h27 leans the torso into the work on the 15 in deck
-// Work point of each clip in the man's frame (metres; x to his left, y up, z forward), measured from the
-// shipped char.worker.b1-b5 clips (identical for the five bodies; pass-four audit, hands.ts): the brace
-// tip 0.155 m below the prop joint, the wrench head at the prop joint, the mid point of the fingers for
-// the other clips. A man's workpiece is placed at this point (D021 item 3: no man without his work).
-// Machinery pass 9 (D051 item 4) re-measured at frame 0 of the shipped clips of char.worker.b1-b5 (three.js
-// AnimationMixer on the glbs, build/p9/measure_workpt.mts in the pass-9 worktree; the five bodies agree within
-// 3 mm): brace = bit tip of the D046 0.36 m prop.tool.brace (prop joint + its bbox bottom on the axis, 0.102 m;
-// before 0.155 m), wrench = prop joint, others = mid point of the two `fingers_` joints. Old values (pass four):
-// brace h35 [-0.035, 0.976, 0.436], wrench h35 [0.022, 0.971, 0.429], generic h35 [0, 0.953, 0.468], small part
-// h35 [0.048, 0.952, 0.45], brace h27 [-0.036, 0.772, 0.283], wrench h27 [0.022, 0.768, 0.276], generic h27
-// [0, 0.749, 0.315], small part h27 [0.05, 0.755, 0.41] (the clips changed in crowd r08/r09).
-const WORK_PT: Record<string, [number, number, number]> = {
-  'fasten.brace.screw.h35': [-0.035, 1.031, 0.436], 'fasten.wrench.h35': [0.005, 0.961, 0.432],
-  'work.generic.h35': [0.024, 0.936, 0.491], 'place.small_part.h35': [0.046, 0.961, 0.477],
-  'fasten.brace.screw.h27': [0.034, 0.828, 0.283], 'fasten.wrench.h27': [0.005, 0.758, 0.279],
-  'work.generic.h27': [0.024, 0.733, 0.338], 'place.small_part.h27': [0.046, 0.758, 0.325],
-};
+// Work point of each clip in the man's frame (metres; x to his left, y up, z forward): WORK_PT of
+// work_points.ts, the one table shared with world/tools/check_men_work.ts (machinery pass 10; measured
+// values and their history are there). A man's workpiece is placed at this point (D021 item 3).
 const FT = 0.3048;
+// Machinery pass 10 (D061 item 2, task 3): where a man may work on more than one kind of piece, the
+// piece is the candidate whose top lies nearest his clip's work point height (base Z + the asset's
+// manifest bbox top). Before, the piece was fixed per place, and the brace, wrench and small-part
+// clips at the motor benches and the wrench at the piston benches stood 0.078 to 0.141 ft above
+// it, the generic clip on line 2 0.151 ft below the drill jig (build/height_table.ts in this pass).
+const topFt = (asset: string) => (man.get(asset).bbox_m as { max: number[] }).max[1] / FT;
+const fitWork = (clip: string, baseZ: number, cands: string[]) => {
+  const wz = WORK_PT[clip][1] / FT;
+  return cands.reduce((b, a) => (Math.abs(baseZ + topFt(a) - wz) < Math.abs(baseZ + topFt(b) - wz) ? a : b));
+};
+// Bench pieces. Piston benches: the piston-and-rod assembly or the rod parts (R110-R112, S001 p.106).
+// Motor benches: the main-bearing caps (S001 p.118-119 ops 22-34) and, at the clips held higher than the
+// caps, the pistons and connecting rods that go into the motor at motor assembly (S001 p.121 ops 49-57:
+// "fit pistons", rods pulled to the crank pin and their nuts put on). Illustrative, confidence low.
+const PISTON_WIP = ['prop.bg.wip.piston_rod', 'prop.bg.wip.rod_parts'];
+const MOTOR_WIP = ['prop.bg.wip.main_caps', 'prop.bg.wip.rod_parts', 'prop.bg.wip.piston_rod'];
+// Line 2 (State A, R001): the line's work is unidentified; a rod in a drill jig, or rod parts.
+const LINE2_WIP = ['prop.bg.wip.drill_jig', 'prop.bg.wip.rod_parts'];
 /** Plant point (feet) of a clip's work point for a man at (X, Y) with rotZ (rotZ 0 faces plant -Y). */
 const workPoint = (X: number, Y: number, rotZ: number, clip: string) => {
   const [lx, , lz] = WORK_PT[clip];
@@ -196,7 +201,7 @@ const benchRow = (g: Group, asset: string, xs: number[], Y: number, perSideN: nu
     const atBench = (mx: number, my: number, rz: number, clip: string) => {
       person(g, mx, my, rz, clip);
       const w = workPoint(mx, my, rz, clip);
-      const wip = wipBlocks ? 'prop.bg.wip.main_caps' : /brace|wrench/.test(clip) ? 'prop.bg.wip.piston_rod' : 'prop.bg.wip.rod_parts';
+      const wip = fitWork(clip, BENCH_TOP, wipBlocks ? MOTOR_WIP : PISTON_WIP);   // pass 10: by height
       place(g, wip, w.X, w.Y, rz, BENCH_TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip})` });
     };
     VISE_X.slice(0, perSideN[i] ?? 0).forEach((dx, k) => atBench(X + dx + 0.95, Y + BENCH_HALF_W + STAND, FACE_S, clipFor(i * 10 + k, 1)));
@@ -296,8 +301,14 @@ for (const X of [511.5, 519.5, 531]) {
   const my = L2_NEAR + 0.15 - WORK_PT[clip][2] / FT;
   person(gLine2, X, my, FACE_N, clip);
   const w = workPoint(X, my, FACE_N, clip);
-  if (!dressAt('prop.bg.wip.drill_jig', r3(w.X), r3(w.Y), r3(L2_DECK)))
-    missingL2.push(`work of ${men[men.length - 1].id}: {"asset": "prop.bg.wip.drill_jig", "at": {"X": ${r3(w.X)}, "Y": ${r3(w.Y)}, "Z": ${r3(L2_DECK)}}, "rotZ": ${FACE_N}}`);
+  // pass 10: the piece by height (LINE2_WIP); rod parts lie with the pin away from the man (rotZ 0) so that
+  // it rests on the 15.4 in deck (the pin is 0.17 ft on the man's side of the work point, the point 0.15 ft
+  // inside the near rail)
+  const wip = fitWork(clip, L2_DECK, LINE2_WIP);
+  const wrz = wip === 'prop.bg.wip.rod_parts' ? FACE_N - 180 : FACE_N;
+  const q = dressAt(wip, r3(w.X), r3(w.Y), r3(L2_DECK));
+  if (!q || (q.rotZ ?? 0) !== wrz)
+    missingL2.push(`work of ${men[men.length - 1].id}: {"asset": "${wip}", "at": {"X": ${r3(w.X)}, "Y": ${r3(w.Y)}, "Z": ${r3(L2_DECK)}}, "rotZ": ${wrz}}`);
 }
 if (missingL2.length) throw new Error(`dressing_se.json lacks the second line's pieces:\n${missingL2.join('\n')}`);
 
@@ -395,7 +406,7 @@ const gFarPiston = farGroup({ id: 'far_piston_bench', photo: ['R110', 'R111', 'R
     const atBench = (mx: number, my: number, rz: number, clip: string) => {
       person(gFarPiston, mx, my, rz, clip);
       const w = workPoint(mx, my, rz, clip);
-      farPlace(gFarPiston, /brace|wrench/.test(clip) ? 'prop.bg.wip.piston_rod' : 'prop.bg.wip.rod_parts', w.X, w.Y, rz, BENCH_TOP, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
+      farPlace(gFarPiston, fitWork(clip, BENCH_TOP, PISTON_WIP), w.X, w.Y, rz, BENCH_TOP, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
     };
     VISE_X.forEach((dx, k) => atBench(X + dx + 0.95, Y + BENCH_HALF_W + STAND, FACE_S, clipFor(70 + k, 1)));
     VISE_X.forEach((dx, k) => atBench(X + dx - 0.95, Y - BENCH_HALF_W - STAND, FACE_N, clipFor(70 + k, 2)));
@@ -410,7 +421,7 @@ const gFarPistonN = farGroup({ id: 'far_piston_bench_north', photo: ['R110'], co
   const atBench = (mx: number, my: number, rz: number, clip: string) => {
     person(gFarPistonN, mx, my, rz, clip);
     const w = workPoint(mx, my, rz, clip);
-    farPlace(gFarPistonN, /brace|wrench/.test(clip) ? 'prop.bg.wip.piston_rod' : 'prop.bg.wip.rod_parts', w.X, w.Y, rz, BENCH_TOP, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
+    farPlace(gFarPistonN, fitWork(clip, BENCH_TOP, PISTON_WIP), w.X, w.Y, rz, BENCH_TOP, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
   };
   VISE_X.forEach((dx, k) => atBench(X + dx + 0.95, Y + BENCH_HALF_W + STAND, FACE_S, clipFor(90 + i * 10 + k, 1)));
   VISE_X.forEach((dx, k) => atBench(X + dx - 0.95, Y - BENCH_HALF_W - STAND, FACE_N, clipFor(90 + i * 10 + k, 2)));
@@ -426,7 +437,7 @@ const gFarMotor = farGroup({ id: 'far_motor_bench', photo: ['R110', 'R113', 'R11
   const my = Y - 2.03 - STAND;   // bench_motor half depth 2.03 ft (manifest footprint)
   person(gFarMotor, X + 2.2, my, FACE_N, clip);
   const w = workPoint(X + 2.2, my, FACE_N, clip);
-  farPlace(gFarMotor, 'prop.bg.wip.main_caps', w.X, w.Y, FACE_N, 35 / 12, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
+  farPlace(gFarMotor, fitWork(clip, BENCH_TOP, MOTOR_WIP), w.X, w.Y, FACE_N, 35 / 12, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
 });
 for (const X of [585.5, 596, 606.5, 617]) farPlace(gFarMotor, 'prop.bg.rack_stock', X, 105.7, 0);
 

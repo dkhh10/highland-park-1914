@@ -4,7 +4,7 @@
  *   npx tsx world/tools/check_men_work.ts [root]
  *
  * For every man in world/layout/background_se.json it computes his clip's work point in plant feet
- * (WORK_PT, the same table as make_background.ts) and looks for a placed object that holds it: a
+ * (WORK_PT of work_points.ts, the table make_background.ts uses) and looks for a placed object that holds it: a
  * placement of world/layout/background_se.json or world/layout/dressing_se.json whose box (assets/
  * manifest.json bbox_m, turned by rotZ) contains the point within 0.1 ft sideways, with the point from
  * 0.10 ft below to 0.15 ft above its top (the tool tip or fingers rest on or just above the work); a
@@ -14,6 +14,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { WORK_PT } from './work_points';
 
 const root = resolve(process.argv[2] ?? '.');
 const json = (p: string) => JSON.parse(readFileSync(resolve(root, p), 'utf8'));
@@ -21,18 +22,8 @@ const bg = json('world/layout/background_se.json');
 const dr = json('world/layout/dressing_se.json');
 const man = json('assets/manifest.json');
 const FT = 0.3048;
-// metres in the man's frame (x left, y up, z forward); keep in step with make_background.ts WORK_PT
-// crowd r10: the brace rows re-measured after the worker rebuild (build/r10/brace_tip.py, frame 0, b1-b5 identical):
-// the clips now take the 0.36 m prop's own tip socket (0.1016 m below the prop joint; the shipped r09 clips still
-// held the joint 0.1524 m above the tip, so the bit stood 5.1 cm above the work). Hold unchanged (r09, left palm on
-// the head; char_clips.BRACE_HEAD_HAND "L").
-// Was: brace h35 [-0.035, 1.031, 0.436], brace h27 [0.034, 0.828, 0.283].
-const WORK_PT: Record<string, [number, number, number]> = {
-  'fasten.brace.screw.h35': [-0.035, 0.980, 0.435], 'fasten.wrench.h35': [0.005, 0.961, 0.432],
-  'work.generic.h35': [0.024, 0.936, 0.491], 'place.small_part.h35': [0.046, 0.961, 0.477],
-  'fasten.brace.screw.h27': [0.034, 0.777, 0.283], 'fasten.wrench.h27': [0.005, 0.758, 0.279],
-  'work.generic.h27': [0.024, 0.733, 0.338], 'place.small_part.h27': [0.046, 0.758, 0.325],
-};
+// metres in the man's frame (x left, y up, z forward): the one table shared with make_background.ts
+// (machinery pass 10; the crowd r10 brace rows and their history are in work_points.ts)
 const NOT_WORK = /bench_flat|bench_motor|line_pipe|trough|rack_|drop_cord|pipe_hung|crate|tote|barrel|pile_castings/;
 const SIDE = 0.1, BELOW = 0.1, ABOVE = 0.15;
 
