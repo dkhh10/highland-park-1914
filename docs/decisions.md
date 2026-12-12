@@ -2299,3 +2299,39 @@ checks OK including the new cover-skin rule; camera clearance OK; `check:ui`
    aprons, then the jacket skirt.
 7. The background crowd bake reads the garment colour table and is stale until
    re-rendered; the next crowd pass re-renders it.
+
+## D073: flash geometry and dose follow period practice (2026-12-12)
+
+**Evidence.** `docs/research/hist_r12.md`, S320 to S328 (agent readings, not
+verified by me). Check 7 = 100, leakage 0 on `main` after the merge (2407b06).
+
+**Rulings.** These replace my estimates in D071 item 2. They are applied after
+lighting pass 13 hands back, in one pass, results reported whatever they are.
+1. Position: the lamp is beside the camera, raised. Height 0.5 m above the
+   lens stays (S321, range 0.3 to 1.5). Lateral offset 0.3 m (estimate inside
+   the sourced 0.1 to 0.5 m; no source has it on the axis). The side per plate
+   is read from the direction of cast shadows in that plate before any render;
+   where it cannot be read, the left. Shadow direction is evidence; brightness
+   is not used.
+2. Dose: D067's "one shared charge" was my simplification and is withdrawn.
+   Period practice dosed by the distance of the main object, close to the
+   square of the distance (S320, Crabtree's table). Rule: charge = k x d^2,
+   one k for all plates, d = distance from the camera to the main subject,
+   set per camera from the scene geometry (the nearest man or machine at work
+   on the lens axis) and written down before any render. k is an estimate
+   taken from the table for f/11 and a fairly rapid plate, not from a plate
+   ratio. Conflict C1 (S321's dose is about 13 times S320's) stays open; S320
+   is used because it is a table over distance and was read on the page.
+3. Source size: a tray flame, 0.3 m wide (estimate, range 0.1 to 0.5; no
+   source gives a number). No muslin screen: usual for professionals, but not
+   evidenced for these plates. Marked `estimate` in the lighting file.
+4. In a daylit shop the shutter was opened only for the flash (S322), so
+   daylight adds little in the flash plates. The runtime's flash exposures
+   keep the daylight term as computed; no extra factor.
+5. Skin: face / white cotton on a blue-sensitive plate about 0.3 (range 0.15
+   to 0.55). Ours is 0.37: inside the range, so skin response is not the main
+   cause of the dark faces at R001. The earlier fitted blue factor on the skin
+   palette is re-labelled `estimate` with this range as its source; no value
+   changes.
+6. S001 p.227 "The pictures are flash" covers the commutator chapter only;
+   R001/R004 stay time exposures by D067's evidence.
