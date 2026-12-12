@@ -974,9 +974,9 @@
         ]
       },
       "triangles": [
-        1776038,
-        850942,
-        250508
+        1777478,
+        851854,
+        250650
       ],
       "textures": [],
       "state": "AB",
@@ -1000,7 +1000,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
       "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = \"A\"; prop.box.tote of the dressing is the machinery builder's asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 1298304
+      "bytes": 1316064
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -1317,7 +1317,7 @@
         2
       ],
       "textures": [],
-      "state": "B",
+      "state": "AB",
       "sources": [
         "S001"
       ],
@@ -1328,7 +1328,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local -Y",
-      "instances": 2,
+      "instances": 0,
       "bytes": 18304,
       "notes": "Pass 6 (finding F1): dark canvas sheet 15 ft wide on a batten and bent straps from the girder flange, straight top edge 8.5 ft, lower edge about 4 ft, vertical folds, uneven hem (dressing_se.json hangingDark). Pass 7: material mat.env.canvas_dark (double-sided slot of light pass 6; the stand-in mat.env.steel_dark and its back face are gone).",
       "lightmapUV2": {
@@ -1683,6 +1683,53 @@
       }
     },
     {
+      "id": "env.shop.tarpaulin_band",
+      "file": "assets/env/env.shop.tarpaulin_band.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0.091,
+          1.471,
+          -0.578
+        ],
+        "max": [
+          2.366,
+          3.048,
+          0
+        ]
+      },
+      "triangles": [
+        374,
+        200,
+        4
+      ],
+      "textures": [],
+      "state": "AB",
+      "sources": [
+        "S107"
+      ],
+      "photoRefs": [
+        "R001"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
+      "origin": "floor point below the west end of the band (column line X 542.538), on the girder line; the sheets hang 1.75 ft towards local +Y",
+      "instances": 1,
+      "bytes": 28532,
+      "notes": "State A hanging of R001 since environment pass 11 (D067 item 2): two shallow pale sheets side by side, each on its own batten with straps to the girder flange; sheet 1 local X 0.3-5.56 ft, lower edge 4.85 ft, top 6.3 ft; sheet 2 local X 5.66-7.76 ft, lower edge 5.8 ft, top 6.7 ft (plant.json tarpaulins.extents.A.band, read from the plate in the sheet plane Y 163.25); canvas, folds and hem as env.shop.tarpaulin; double-sided cloth material. Replaces env.shop.tarpaulin_deep in State A. Confidence low.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 12,
+        "texelsPerMetre": 8.28,
+        "uvCoverage": 0.028,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 78,
+        "pass": true
+      }
+    },
+    {
       "id": "env.shop.tarpaulin_deep",
       "file": "assets/env/env.shop.tarpaulin_deep.glb",
       "class": "env",
@@ -1714,9 +1761,9 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local +Y",
-      "instances": 1,
+      "instances": 0,
       "bytes": 20048,
-      "notes": "env.shop.tarpaulin with the lower edge at 4.8 ft (plant.json tarpaulins.extents.A.bottomHeight; environment pass 10: R001 projected into the sheet plane Y 163.25 gives 4.74-4.91 ft); same width, top edge 8.5 ft, batten, straps, canvas and folds. The State A sheet; a separate asset because instance scale is limited to +-10 % (world_scene.md §12).",
+      "notes": "env.shop.tarpaulin with the lower edge at 4.8 ft (plant.json tarpaulins.extents.A.bottomHeight; environment pass 10: R001 projected into the sheet plane Y 163.25 gives 4.74-4.91 ft); same width, top edge 8.5 ft, batten, straps, canvas and folds. The State A sheet until environment pass 11; not placed since (replaced by env.shop.tarpaulin_band) and kept byte-identical for the bake record until the next bake.",
       "lightmapUV2": {
         "atlasPx": 160,
         "islands": 4,
@@ -3901,7 +3948,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
-      "instances": 557,
+      "instances": 562,
       "bytes": 19188,
       "notes": "Cast-iron spoked pulley Ø24 in, 6 spokes; pulley sizes 1-3 ft from R001. Placed 1-3 per shaft segment by a deterministic hash.",
       "lightmapUV2": {

@@ -289,3 +289,19 @@ To the magneto layout (wherever the line's position is stored):
 - R001's compass direction is still unknown; with N-S ridges and the "opaque" overhead in
   R001, the camera looks away from the glazed faces, which would fix the direction once the
   glazing side is known.
+
+### Note added 2026-12-12 (environment pass 11, D067 item 7)
+
+The "opaque plane with girders" for R001 (§1.3 table, overhead row) and the last open point of §6
+("with N-S ridges and the 'opaque' overhead in R001, the camera looks away from the glazed faces")
+read the **far top band** of R001, not the roof overhead. R001's frame top is at about +7.9 deg
+(camera pitch -7, `world/cameras/R001.json`); with girders at about 10 ft and valleys at about 13 ft
+no roof surface can enter the frame nearer than about 60 ft, so the light, even field at the top
+right is 30-60 ft away at about 7-12 ft height: girders and lamps in front of a far field that may
+be distant glazing in haze or a light underside, which the plate cannot tell apart
+(`docs/research/hist_r11.md` §4). It says nothing about which side of the teeth is glazed.
+`world/layout/plant.json` (south-east block: N-S ridges, glazing facing **east**) stands; it rests
+on the Feb 1914 plan for the ridge direction (medium) and on R108 looking downstream at the glazing
+with R004 looking west at opaque back slopes (low-medium). On that reading R001 (looking ENE) looks
+roughly toward the glazing, not away from it. The R004 entry of §1.3 ("an opaque plane with girders
+when it looks the other way") stays consistent with east-facing glazing. Text above left as written.

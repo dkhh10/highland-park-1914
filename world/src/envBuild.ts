@@ -17,7 +17,7 @@ import { loadAsset, MANIFEST_BY_ID, piecesAt, type LoadedAsset, type Piece } fro
 import { CulledInstances, type InstanceOpts } from "./instancing";
 import { lightmapSTArray } from "./lighting/lightmap";
 import { LIGHTING, LIGHTMAP_META, type Lighting } from "./lit/lit";
-import { expandEnvInstances, type Instance, type InstanceSet } from "./instances";
+import { ENV_ASSETS, expandEnvInstances, type Instance, type InstanceSet } from "./instances";
 import { loadPlant, type PlantLayout } from "./layout";
 import { applyLampVariation, lampVariationOf } from "./lampVariation";
 import { instanceMatrix, lampPlacement } from "./envPlace";
@@ -42,6 +42,12 @@ export { instanceMatrix };
  * The env instances as drawn and baked: expandEnvInstances() with the lamp variation rule
  * (lampVariation.ts, the same call expand_instances.ts makes for the bake input).
  */
+/**
+ * Env assets taken out of the layout since the current bake (environment pass 11: the deep State A
+ * tarpaulin, replaced by env.shop.tarpaulin_band). Remove an id once a bake no longer records it.
+ */
+export const RETIRED_BAKED: readonly string[] = [ENV_ASSETS.tarpDeep];
+
 export function placedEnvInstances(plant: PlantLayout): InstanceSet {
   return applyLampVariation(expandEnvInstances(plant), lampVariationOf(plant));
 }
@@ -69,6 +75,15 @@ export async function buildEnv(parent: THREE.Object3D, errors: string[], lit?: L
   if (lit) {
     const loaded: Record<string, string | null> = { [SHELL_ID]: shellAsset?.sha256 ?? null };
     ids.forEach((id, k) => (loaded[id] = assets[k]?.sha256 ?? null));
+    // Retired assets (RETIRED_BAKED): still in the current bake's record but no longer placed.
+    // Their files are unchanged, so their records stay true; they are loaded for the hash only,
+    // never drawn, and the gap is reported. The next bake drops them from the record.
+    for (const id of RETIRED_BAKED) {
+      if (ids.includes(id) || !(LIGHTMAP_META.instances as Record<string, unknown>)[id]) continue;
+      loaded[id] = (await loadAsset(id, errors))?.sha256 ?? null;
+      gaps?.push(`lighting: ${id} is in the bake record but no longer placed; loaded for the bake check only, not drawn`);
+    }
+    for (const id of ids) if (!(LIGHTMAP_META.instances as Record<string, unknown>)[id] && id.startsWith("env.shop.tarpaulin")) gaps?.push(`lighting: ${id} is not in the bake, lit by the probes`);
     const shellHasUV2 = !!shellAsset && piecesAt(shellAsset, 0).length > 0 && piecesAt(shellAsset, 0).every((p) => !!p.geometry.getAttribute("uv1"));
     const r = lit.verifyBake(loaded, shellHasUV2);
     if (r.status === "rejected") gaps?.push(`lighting: lightmaps not used, everything lit by the probes: ${r.reasons.join("; ")}`);
