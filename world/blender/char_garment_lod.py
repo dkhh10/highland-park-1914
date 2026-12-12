@@ -324,6 +324,49 @@ def front_points(P, L, s):
 LOD0_MIN = {"apron_long": 320, "apron_half": 180}
 
 
+def split_long(V, tris, treg, Wf, lmax):
+    """Split every edge longer than lmax at its midpoint, longest first, until none is left."""
+    V, Wf = [np.asarray(V, dtype=np.float64)], [np.asarray(Wf, dtype=np.float64)]
+    V, Wf = V[0].copy(), Wf[0].copy()
+    tris, treg = [tuple(int(i) for i in t) for t in tris], list(treg)
+    n = 0
+    while n < 400:
+        best, be = lmax, None
+        for t in tris:
+            for k in range(3):
+                a, b = t[k], t[(k + 1) % 3]
+                d = np.linalg.norm(V[a] - V[b])
+                if d > best:
+                    best, be = d, (a, b)
+        if be is None:
+            break
+        a, b = be
+        m = len(V)
+        V = np.vstack([V, 0.5 * (V[a] + V[b])])
+        Wf = np.vstack([Wf, 0.5 * (Wf[a] + Wf[b])])
+        out, oreg = [], []
+        for t, r in zip(tris, treg):
+            hit = False
+            for k in range(3):
+                u, v, w = t[k], t[(k + 1) % 3], t[(k + 2) % 3]
+                if {u, v} == {a, b}:
+                    out += [(u, m, w), (m, v, w)]
+                    oreg += [r, r]
+                    hit = True
+                    break
+            if not hit:
+                out.append(t)
+                oreg.append(r)
+        tris, treg = out, oreg
+        n += 1
+    return V, np.array(tris, dtype=np.int64), np.array(treg), Wf, n
+
+
+# m at H 1.7: longest garment edge per LOD after decimation (char_meshcheck EDGE_MAX 0.30 / 0.50 / 0.70;
+# the margin covers the stretch of the later clearance push: b2 jacket 0.278 -> 0.315 m)
+EDGE_GUARD = {0: 0.24, 1: 0.44, 2: 0.62}
+
+
 def garment_lod(gid, g, lod, L, target):
     s = L["s"]
     if lod == 0:
@@ -334,6 +377,14 @@ def garment_lod(gid, g, lod, L, target):
     # edges (mesh check limits 0.50 / 0.70; b1 apron_long, overalls, trousers), and at their
     # distances the zigzag does not show
     V, tris, treg, Wf = decimate(g["V"], g["F"], g["W"], freg, target, keep_border=(lod == 0))
+    # crowd r14: a loose trouser leg is a nearly straight tube, and the collapse decimation runs its
+    # triangles the whole length of it (b2 lod0 trousers 0.317 m, overalls 0.311 m against the mesh
+    # check's 0.30 m; raising the target by up to 77 % did not shorten them). Edges longer than
+    # EDGE_GUARD are split at their midpoint (both faces), a few triangles per garment
+    if lod in EDGE_GUARD:
+        V, tris, treg, Wf, nsplit = split_long(V, tris, treg, Wf, EDGE_GUARD[lod] * s)
+        if nsplit:
+            print("garment %s lod%d: %d long edges split" % (gid, lod, nsplit), flush=True)
     V = cg.smooth_loops(V, tris, 3)
     surf_tris = len(tris)
     N = cr.vertex_normals(V, tris)

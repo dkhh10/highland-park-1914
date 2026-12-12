@@ -230,7 +230,7 @@
    "file": "assets/char/tex/tex.char.atlas.normal.webp",
    "px": 1024,
    "srcPx": 2048,
-   "bytes": 43640
+   "bytes": 43844
   },
   "head": {
    "file": "assets/char/tex/tex.char.head.webp",
@@ -241,7 +241,7 @@
    "bytes": 205684
   }
  },
- "bytes": 403900,
+ "bytes": 404104,
  "linear": true,
  "channels": {
   "soil": "R oil and grease, G sweat and body soil, B mottle/fade (0.5 neutral), A fold cavity; head chart: R beard and stubble zone, G brows, B flush, A cavity (not bound at runtime; the per-vertex wear carries it)",
@@ -253,7 +253,7 @@
   "foldDensity": 5200,
   "charts": {
    "leg_L": {
-    "tone_p5": 0.945,
+    "tone_p5": 0.947,
     "tone_mean": 1.0,
     "height_mm_p99": 2.08
    },
@@ -263,17 +263,17 @@
     "height_mm_p99": 2.12
    },
    "apron": {
-    "tone_p5": 0.915,
+    "tone_p5": 0.91,
     "tone_mean": 1.0,
-    "height_mm_p99": 2.13
+    "height_mm_p99": 2.12
    },
    "torso": {
-    "tone_p5": 0.824,
+    "tone_p5": 0.823,
     "tone_mean": 1.0,
     "height_mm_p99": 1.81
    },
    "jacket": {
-    "tone_p5": 0.783,
+    "tone_p5": 0.786,
     "tone_mean": 1.0,
     "height_mm_p99": 2.34
    },
@@ -293,9 +293,9 @@
     "height_mm_p99": 1.65
    },
    "bib": {
-    "tone_p5": 0.688,
+    "tone_p5": 0.672,
     "tone_mean": 1.0,
-    "height_mm_p99": 2.0
+    "height_mm_p99": 2.01
    },
    "cap": {
     "tone_p5": 0.962,

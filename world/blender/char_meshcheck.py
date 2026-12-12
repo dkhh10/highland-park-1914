@@ -26,7 +26,9 @@ import char_rig as cr
 EDGE_MAX = {0: 0.30, 1: 0.50, 2: 0.70}
 # m from the bare body: a canvas apron hangs up to about 16 cm in front of the knees (b3: 0.162 m);
 # everything else lies within 12 cm (cap peak, hat brim). Pass 7's stray vertex lay about 0.35 m away.
-STRAY_M = {"apron_long": 0.22, "apron_half": 0.22}
+# crowd r14: the aprons now hang over loose trousers (thigh +13 cm girth, about 2 cm more radius), so a
+# half apron reaches 0.220 m (b2); the limit rises by that 2 cm
+STRAY_M = {"apron_long": 0.24, "apron_half": 0.24}
 STRAY_DEFAULT = 0.15
 
 
