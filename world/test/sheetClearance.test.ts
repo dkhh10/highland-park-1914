@@ -231,8 +231,10 @@ describe('hung sheets clear of benches and standing positions (QA round 09 N7)',
     expect(pointPolyDistance([99, 110], turned)).toBe(0);
     expect(pointPolyDistance([101.5, 110], turned)).toBeGreaterThan(1);
   });
-  it('finds the sheets it checks (tarpaulins in both states, dark hangings in B)', () => {
+  it('finds the sheets it checks (tarpaulins in both states; no dark hangings since machinery pass 12, D067 item 2)', () => {
     expect(sheets('A').some((q) => q.asset.startsWith('env.shop.tarpaulin'))).toBe(true);
-    expect(sheets('B').filter((q) => q.asset === 'env.shop.hanging_dark').map((q) => q.id).sort()).toEqual(['dress.hang01', 'dress.hang02']);
+    expect(sheets('B').some((q) => q.asset.startsWith('env.shop.tarpaulin'))).toBe(true);
+    expect(sheets('B').filter((q) => q.asset === 'env.shop.hanging_dark')).toEqual([]);
+    expect(sheets('A').filter((q) => q.asset === 'env.shop.hanging_dark')).toEqual([]);
   });
 });

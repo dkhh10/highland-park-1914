@@ -2,17 +2,17 @@
   "photo": "R112",
   "state": "B",
   "position": {
-    "X": 580.15,
-    "Y": 124.35,
-    "Z": 5.6
+    "X": 562.118,
+    "Y": 137.335,
+    "Z": 5.3
   },
   "target": {
-    "X": 612.51,
-    "Y": 147.01,
-    "Z": -0.66
+    "X": 592.294,
+    "Y": 162.656,
+    "Z": -1.646
   },
-  "hfov_deg": 60.0,
-  "focalLength_mm_35eq": 31.2,
+  "hfov_deg": 61,
+  "focalLength_mm_35eq": 30.6,
   "sensorAspect": 1.49,
   "timeOfDay": "10:00",
   "confidence": "low",
@@ -23,7 +23,7 @@
     754,
     506
   ],
-  "notes": "New 2026-12-10. S001 p.107 lower, leaf 130, 'Another View of the North Bench for Piston and Rod Assembling. Showing four assembling shelves at the left; the inspector, also at the left, is trying the stiffness of the rod movement.' State B (spring 1914). Subject is a NON-SIMULATED background bench (estimated position). Camera south of the bench near its corner at (580.15, 124.35), lens 5.6 ft, looking NE (yaw 35, pitch -9), hfov 60. Direction is not given by the caption (photo_index: direction unknown); the NE choice only fits the modelled bench. Plant-frame confidence low.",
+  "notes": "Machinery pass 12 (D067 item 6): R111 and R112 are the one North Bench of S001 p.107 seen from its south-west corner; matched to the State B bench centred X 572.3, Y 143 (far_piston_bench_north, north of R110's south bench row Y 131.5). Heading 50 (yaw 40 from east), pitch -10, hfov 61 and lens 5.3 ft are inside the historian's plate ranges (hist_r11 section 2: heading 50 +-8, pitch -10 +-2, hfov 61 +-6, lens 5.0-5.6 ft); the camera stands 3.18 ft west and 3.67 ft south of the bench-top SW corner, 4.85 ft away (range 4-6.5 ft; before 7.2 ft from the corner of the bench centred X 592.15 on row Y 131.5). Previous text: New 2026-12-10. S001 p.107 lower, leaf 130, 'Another View of the North Bench for Piston and Rod Assembling. Showing four assembling shelves at the left; the inspector, also at the left, is trying the stiffness of the rod movement.' State B (spring 1914). Subject is a NON-SIMULATED background bench (estimated position). Camera south of the bench near its corner at (580.15, 124.35), lens 5.6 ft, looking NE (yaw 35, pitch -9), hfov 60. Direction is not given by the caption (photo_index: direction unknown); the NE choice only fits the modelled bench. Plant-frame confidence low.",
   "match": {
     "method": "historian camera pass 2026-12-10 (Opus 5.5): plate-only crop; resection by Nelder-Mead over camera X, Y, Z, yaw, pitch (roll, hfov where stated) against image points of modelled features (scratchpad tool resect.mjs, not committed); verified with one runtime render (photo1914, t 1800 s) beside the crop; residuals in plate pixels of the crop. Plant-frame feet.",
     "featuresUsed": [
@@ -41,6 +41,31 @@
     },
     "renderCheck": "renders/dev/cam/R112_B_t1800_photo1914.png",
     "residualMisfit": "the inspector in the left foreground and the four shelves at the left are not modelled; render roof and glazing are bright where the plate is dark.",
-    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001)."
+    "rights": "PD-ship: S001 Arnold and Faurote, Ford Methods and the Ford Shops (Engineering Magazine Co., 1915), US publication before 1930, public domain; scan from the local S001 copy (docs/reference/S001).",
+    "pass12": {
+      "method": "machinery pass 12 (2026-12-12, Opus 5.5): re-registered from plate features only (D067 item 6, docs/research/hist_r11.md section 2), never from tone; camera XY solved so that the bench top SW corner of the north bench (565.3, 141.0, 2.917 ft: prop.bg.bench_flat centred X 572.3 Y 143, far.far_piston_bench_north.01) falls on its plate pixel for the stated heading, pitch, hfov and lens height (tool build/p12/cam.mjs, not committed: pinhole, roll 0, centred principal point); checks below are projections of modelled features against plate positions read on the S001 leaf 130 scan.",
+      "previous": {
+        "position": {
+          "X": 580.15,
+          "Y": 124.35,
+          "Z": 5.6
+        },
+        "target": {
+          "X": 612.51,
+          "Y": 147.01,
+          "Z": -0.66
+        },
+        "hfov_deg": 60,
+        "focalLength_mm_35eq": 31.2
+      },
+      "featuresUsed": [
+        "bench-top near (SW) corner at plate (0.374, 0.873) of the crop (hist_r11: (570, 890) on the 1525 x 1020 scan): fixes camera X, Y for the heading, pitch, hfov and lens height below",
+        "heading 50 (yaw 40): the bench long axis 40.5 deg right and its end 49.5 deg left of the view axis (hist_r11, from the two edge vanishing points); check: the modelled long edge projects with slope -0.47 px/px (plate -0.47)",
+        "pitch -10: horizon on the heads of standing men in the middle distance at 0.27 of the height (hist_r11)",
+        "hfov 61: perpendicular bench edges (hist_r11, f about 1286 px)",
+        "lens 5.3 ft: middle of the historian's 5.0-5.6 ft (corner 26.5 +-2.5 deg below horizontal)",
+        "check, not fitted: the inspector (modelled at the bench's west end, 564.2, 142.0) projects at u 0.08 (plate: the pale inspector at x 0.05-0.25); the near south-side man at u 0.66 (plate: the man with braces at x 0.55-0.68); the work-slide at Y 142.5 reads level 0.7-0.9 ft above the bench top on the plate (u 0.39-0.58, v 0.57-0.50); a column (602.08, 161.5, 47 ft) projects at u 0.635 where the plate shows a round column with a painted mark at x 0.61"
+      ]
+    }
   }
 }

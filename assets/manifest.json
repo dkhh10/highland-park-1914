@@ -8878,6 +8878,68 @@
       }
     },
     {
+      "id": "prop.bg.sort_shelves",
+      "file": "assets/prop/prop.bg.sort_shelves.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -0.305,
+          0,
+          -0.183
+        ],
+        "max": [
+          0.305,
+          1.646,
+          0.183
+        ]
+      },
+      "triangles": [
+        2012,
+        192,
+        120
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R112"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "floor point below the stand centre; the inspector stands on local -Y",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.cast_iron_machined_small",
+        "mat.mach.iron_cast",
+        "mat.mach.sheet_steel"
+      ],
+      "footprint_ft": [
+        -1,
+        1,
+        -0.6,
+        0.6
+      ],
+      "height_ft": 5.399,
+      "bytes": 76268,
+      "notes": "State B. Machinery pass 12 (D067 item 6): the inspector's four shelves at the end of the piston-and-rod bench (S001 p.105 OCR: the inspector \"places the assemblies on one or another of four shelves, according to center marks on the piston head\"; S001 p.107 lower caption: \"four assembling shelves at the left\"; R112 shows a shelf edge at about 4.5 ft at the left). Open pipe-frame stand 2.0 x 1.2 ft, shelves at 1.5, 2.5, 3.5, 4.5 ft with assemblies standing on their crowns. Sizes and heights other than the 4.5-ft shelf are estimates. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 9,
+        "texelsPerMetre": 15.99,
+        "uvCoverage": 0.1507,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 1076,
+        "signedVolume_ft3": 0.968,
+        "pass": true
+      }
+    },
+    {
       "id": "prop.bg.tote_assemblies",
       "file": "assets/prop/prop.bg.tote_assemblies.glb",
       "class": "prop",
@@ -9598,6 +9660,69 @@
         "pass": true
       },
       "lodNote": "lod2 is 17 % of lod0 (100 of 576): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+    },
+    {
+      "id": "prop.bg.work_slide",
+      "file": "assets/prop/prop.bg.work_slide.glb",
+      "class": "prop",
+      "bbox_m": {
+        "min": [
+          -1.22,
+          0,
+          -0.119
+        ],
+        "max": [
+          1.22,
+          0.389,
+          0.119
+        ]
+      },
+      "triangles": [
+        456,
+        72,
+        12
+      ],
+      "textures": [],
+      "state": "B",
+      "sources": [
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R112",
+        "R111"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
+      "origin": "bench top under the middle of the slide; slide along local X, the inspector's (lower) end at local -X",
+      "simulated": false,
+      "layer": "background",
+      "materials": [
+        "mat.cast_iron_machined_small",
+        "mat.mach.iron_cast",
+        "mat.mach.sheet_steel"
+      ],
+      "footprint_ft": [
+        -4.001,
+        4.001,
+        -0.39,
+        0.39
+      ],
+      "height_ft": 1.276,
+      "bytes": 24956,
+      "notes": "State B. Machinery pass 12 (D067 item 6): the work-slide of the new-style piston-and-rod bench (S001 p.105 OCR: \"a short work-slide lengthwise of the assembling bench\"; p.108: \"Bench provided with slide, 3 men on each side of bench and inspector at one end\"). R112: its near part level at about 0.7-0.9 ft above the bench top, parallel to the bench. Sheet-steel channel 9 in wide with 1.5-in lips, 8 ft long, falling 2 in towards the inspector, on three pipe posts; three assemblies lying in it. Width, length, fall and posts are estimates. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 3,
+        "texelsPerMetre": 9.54,
+        "uvCoverage": 0.0269,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 224,
+        "signedVolume_ft3": 0.333,
+        "pass": true
+      }
     },
     {
       "id": "prop.bin.trough",
