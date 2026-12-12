@@ -266,10 +266,24 @@ def paint(p, R, rng, tile):
         runs = smooth(0.5, 0.85, fbm(rng, R, 5, 4, aspect=0.08)) * p["oilRuns"]
         alb *= (1 - 0.45 * runs)[..., None]
         oilf = runs
+    dustf = 0.0
+    # materials pass 2 (QA round 09: weathered structure paint): drawn after every earlier term so
+    # the noise draws of slots without these parameters are unchanged
+    if p.get("streaks"):
+        # grime runs: soot and dirt carried down the faces by condensate from the roof and by oil
+        # mist, long and narrow along V (the vertical on the box-projected column and girder faces)
+        st = smooth(0.55, 0.9, fbm(rng, R, 7, 4, aspect=0.05)) * p["streaks"]
+        alb *= (1 - 0.5 * st)[..., None]
+    if p.get("dust"):
+        # settled dust and fines: a grey film in broad, uneven drifts that lightens dark paint and
+        # dulls it (rougher); thin, so the paint tone still dominates
+        dustf = smooth(0.4, 0.85, fbm(rng, R, 3, 5)) * p["dust"]
+        alb = lerp(alb, col(p.get("dustColor", [0.3, 0.28, 0.26])), dustf[..., None])
     h = chips * -0.0003 + (fine - 0.5) * 0.00015 - seam * 0.002
     r0, r1 = p["roughness"]
     rough = lerp(r0, r1, np.clip(n * 0.6 + soot, 0, 1))
     rough = lerp(rough, r0 * 0.7, oilf)
+    rough = lerp(rough, np.minimum(r1 + 0.1, 1.0), dustf)
     return alb, None, h, rough, met
 
 

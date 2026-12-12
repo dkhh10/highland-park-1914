@@ -434,7 +434,7 @@ def world_pos(nb):
 USE_AO_NODE = [True]   # False while baking: the AO node costs 8 extra rays per shading point
 
 
-def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, lightmap=None, tile_m=None):
+def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, lightmap=None, tile_m=None, variation=None):
     """Full PBR + geometry-driven grime. box: object-space box projection (machinery assets,
     whose UV0 is not guaranteed to be in metres). lightmap: (image, kind) -> emission preview
     (albedo x decoded lightmap) instead of a BSDF."""
@@ -576,6 +576,18 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         chip = nb.math("MULTIPLY", nb.math("MULTIPLY", nb.math("MULTIPLY", t_, t_), nb.math("MULTIPLY_ADD", t_, -2.0, 3.0)), band)
         col = nb.mixrgb("MIX", chip, col, tuple(hw["bare"]))
         rough = nb.math("MULTIPLY_ADD", band, hw["roughnessAdd"], rough)
+    if variation:
+        # materials pass 2 (D057 item 4): alias `variation` (mat.parts_heap_steel), mirrored from
+        # lit.ts fromSlot, same place in the chain (after hand wear, before soot). Runtime samples
+        # macro B at vec2(x + 0.7 h, z - 0.4 h) / s with three's z = -plant Y (rows top-down);
+        # Blender's image v runs bottom-up, so that is (X + 0.7 Z, Y + 0.4 Z) / s here. Factor
+        # 1 + clamp((v - 0.5) x 5 amp, -amp, amp).
+        vs, va = variation["scale_m"], variation["amplitude"]
+        vu = nb.math("DIVIDE", nb.math("MULTIPLY_ADD", z, 0.7, pos.outputs["X"]), vs)
+        vv = nb.math("DIVIDE", nb.math("MULTIPLY_ADD", z, 0.4, pos.outputs["Y"]), vs)
+        vb = mac_xy(vu, vv)[2]
+        vf = nb.math("ADD", nb.math("MINIMUM", nb.math("MAXIMUM", nb.math("MULTIPLY", nb.math("SUBTRACT", vb, 0.5), 5.0 * va), -va), va), 1.0)
+        col = nb.mixrgb("MULTIPLY", 1.0, col, vf)
     col = nb.mixrgb("MULTIPLY", soot, col, (0.25, 0.25, 0.25))
     # macro variation in world space
     mtc = nb.n("ShaderNodeNewGeometry")
@@ -695,8 +707,16 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
             ln = mac(lt_["scale_m"], lt_["scale_m"])[2]
             ln2 = mac(lt_["scale_m"] * 0.53, lt_["scale_m"] * 0.53, (0.43, -0.71))[0]
             thr = nb.math("MULTIPLY_ADD", nb.math("SQRT", nb.math("MULTIPLY", dens, lt_["cover"])), -fit["b"], fit["a"])
-            speck = nb.math("MULTIPLY", sstep(thr, 0.015, ln), sstep(0.02, 0.06, dens))
-            halo = nb.math("MULTIPLY", nb.math("MULTIPLY", sstep(nb.math("SUBTRACT", thr, 0.07), 0.07, ln), dens), lt_["gritHalo"])
+            # materials pass 2: soft rim of width edge centred on the threshold (runtime: at least
+            # edge, wider where the noise changes faster than that across a pixel; its distance fade
+            # to the mean cover has no counterpart here because Cycles averages the pixel itself)
+            ew_ = lt_.get("edge", 0.015)
+            if "edge" in lt_:
+                speck = nb.math("MULTIPLY", sstep(nb.math("SUBTRACT", thr, 0.5 * ew_), ew_, ln), sstep(0.02, 0.06, dens))
+                halo = nb.math("MULTIPLY", nb.math("MULTIPLY", sstep(nb.math("SUBTRACT", thr, 0.07 + 0.5 * ew_), 0.07 + 0.5 * ew_, ln), dens), lt_["gritHalo"])
+            else:
+                speck = nb.math("MULTIPLY", sstep(thr, 0.015, ln), sstep(0.02, 0.06, dens))
+                halo = nb.math("MULTIPLY", nb.math("MULTIPLY", sstep(nb.math("SUBTRACT", thr, 0.07), 0.07, ln), dens), lt_["gritHalo"])
             col = nb.mixrgb("MULTIPLY", halo, col, (0.0, 0.0, 0.0))
             steel = sstep(0.47, 0.02, ln2)
             chip = nb.mixrgb("MIX", steel, tuple(lt_["grit"]), tuple(lt_["steel"]))
@@ -845,7 +865,7 @@ def bind_materials():
                 build_slot_material(m, nm, box=box)
         elif nm in ALIAS:
             a = ALIAS[nm]
-            build_slot_material(m, a["slot"], tint=a.get("tint"), rough_add=a.get("roughnessAdd", 0.0), box=True, tile_m=a.get("tile_m"))
+            build_slot_material(m, a["slot"], tint=a.get("tint"), rough_add=a.get("roughnessAdd", 0.0), box=True, tile_m=a.get("tile_m"), variation=a.get("variation"))
         elif nm in FACTOR:
             build_factor(m, FACTOR[nm])
         else:
@@ -1981,15 +2001,39 @@ def preview_baked(G, scene_objs, meta, lines, flash, tagged=None):
     # non-baked env pieces (lamps, sash, shafting) get a flat probe-average ambient
     pr = json.load(open(os.path.join(OUT_LIGHT, "shop_se.probes.json")))
     amb = float(np.mean(pr["data"]))
-    for m in bpy.data.materials:
+    nb_img = bpy.data.images.new("amb", 1, 1)
+    nb_img.pixels = [amb ** (1 / 2.2)] * 3 + [1.0]
+    nb_img.colorspace_settings.name = "Non-Color"
+    # Materials pass 2 (D057 item 4): until now only the eight names of the old list were turned
+    # into albedo x ambient; every other non-baked library material kept its Principled BSDF and was
+    # path-traced from the emitting surfaces around it, so the preview (and its albedo debug, which
+    # emits `col` only on the lightmap path) showed a shaded value where the runtime shows albedo x
+    # probe: mat.env.steel_dark on the sash frames (R003) and the factor-only mat.env.interior_dark
+    # (sash infill, facade interior cards). Now every visible non-glass slot or alias material that
+    # is not on a baked surface takes the same flat ambient, and factor-only colours emit
+    # colour x ambient (albedo debug: the colour), as lit.ts fromFactor (no grime on factor colours).
+    seen = set()
+    for m in list(bpy.data.materials):
         nm = base_name(m.name)
-        if nm in ("mat.env.enamel_dome", "mat.env.shaft_steel", "mat.mach.cast_iron", "mat.env.belt_leather", "mat.mach.iron_cast", "mat.mach.steel_shaft", "mat.mach.belt_leather", "mat.env.cord") and "#lm" not in m.name:
-            slot = ALIAS.get(nm, {}).get("slot", nm)
-            if slot in SLOTS:
-                nb_img = bpy.data.images.new("amb", 1, 1)
-                nb_img.pixels = [amb ** (1 / 2.2)] * 3 + [1.0]
-                nb_img.colorspace_settings.name = "Non-Color"
-                build_slot_material(m, slot, box=nm.startswith("mat.mach"), lightmap=(nb_img, 1.0))
+        if "#lm" in m.name or m.name in seen:
+            continue
+        seen.add(m.name)
+        slot = ALIAS.get(nm, {}).get("slot", nm)
+        if slot in SLOTS and SLOTS[slot].get("recipe") != "glassWired":
+            a = ALIAS.get(nm, {})
+            build_slot_material(m, slot, tint=a.get("tint"), rough_add=a.get("roughnessAdd", 0.0), box=nm.startswith("mat.mach") or nm in ALIAS,
+                                lightmap=(nb_img, 1.0), tile_m=a.get("tile_m"), variation=a.get("variation"))
+        elif nm in FACTOR and not FACTOR[nm].get("hidden") and "emissive" not in FACTOR[nm]:
+            nb = NB(m)
+            out = nb.n("ShaderNodeOutputMaterial")
+            em = nb.n("ShaderNodeEmission")
+            c = srgb_to_lin(FACTOR[nm]["color"])
+            if PREVIEW_DEBUG == "albedo":
+                em.inputs["Color"].default_value = (*c, 1)
+            else:
+                em.inputs["Color"].default_value = (*(v * amb for v in c), 1)
+            em.inputs["Strength"].default_value = 1.0
+            nb.link(em.outputs[0], out.inputs["Surface"])
     sc = bpy.context.scene
     sc.cycles.samples = 16
     return render_cameras(G, {}, flash, tag="_baked", tagged=tagged)
