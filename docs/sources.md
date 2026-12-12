@@ -525,6 +525,39 @@ report `docs/research/hist_r09.md`):
   standing on a wheel, and an L-shaped rod lying across a wheel. Rights: PD-ship (as S107).
   Confidence: low (one frame, body-part scale references, perspective not modelled); the
   flywheel could not serve as a scale because the wheels near the brace are partly hidden.
+- **S107 addition (exposure reading, historian r11, 2026-12-12).** R001 as an image: continuous-tone
+  photographic print (no halftone screen in the 3916 x 2826 copy). **Daylight time exposure; no
+  positive evidence of flash** (confidence medium). Evidence: light falls from above (cap tops and
+  the top faces of the flywheels bright, the rims facing the lens mid-grey); soft shadows, none
+  thrown behind figures away from the lens; the far field is brighter than the near field and holds
+  detail tens of metres deep (shafting, pulleys, haze); the brace man's hands and the far heads at
+  the right end of the row are blurred (exposure of the order of a second or more). No window in
+  frame, nothing blown. Proportion 1.39:1 (a 5x7 plate or a crop; cropping not known). No retouching
+  identified (cannot be excluded). Also read: both R001 and R108 show the 1913 low line (S001 p.111,
+  page image: "this first Ford assembling rail-line was built 8 inches lower than it should have
+  been. The correct height for the magneto assembling ... is 35 inches above the floor"), men only on
+  the far side, cold-season clothing; dates not separable to the month. Detail and conflicts:
+  `docs/research/hist_r11.md` §1, §3.
+- **S001 addition (plate exposure readings, historian r11, 2026-12-12).** Read on the intern 300-ppi
+  page scans (leaves 40, 130, 132, 133; git-ignored copies under
+  `docs/reference/intern_2026-12-08/raw/zip1/`) and the Google scan (leaf 128). All are halftones (a
+  screen pattern or moire is visible at 300 ppi; leaf 128 too coarse to resolve it). Rights: PD-ship
+  (S001). No retouching or masking identified at this resolution (not excluded). Proportions are of
+  the printed frames; for strongly cropped frames the optical centre need not be the frame centre.
+
+  | Plate | Page, leaf | Regime | Evidence in the image | Printed frame | Confidence |
+  |---|---|---|---|---|---|
+  | R108 | p.19, leaf 40 | flash, short | near man's face lit frontally against a near-black field; steep fall-off along the row; white cloths on the trough bright; of the daylit room only the roof glazing registered; near hand slightly blurred | 1.26:1 | medium |
+  | R002 | p.109, leaf 132 | flash | white apron and shirt lit frontally, faces lit, black background, floor box lit; no daylight structure in frame | 0.82:1 portrait, strongly cropped inset | medium-high |
+  | R003 | p.110 upper, leaf 133 | flash with open shutter | near and far-row men lit frontally, aprons graded with distance; dark near-side men at right blurred and partly ghosted | 1.87:1, strongly cropped | medium |
+  | R004 | p.110 lower, leaf 133 | daylight time exposure, flash not evident | even illumination through depth, light-painted beam grid legible overhead, one man at centre ghosted across the line frame; a dome at top centre possibly lit | 1.90:1, strongly cropped | low-medium |
+  | R110 | p.105, leaf 128 | flash | near sleeve and bench parts lit frontally, steep fall-off into a dark background | 1.51:1 | medium |
+  | R111 | p.107 upper, leaf 130 | flash | white shirts near the lens lit frontally, steep fall-off; distant multi-pane window band at top right light grey with mullions visible (not blown) | 1.45:1 | medium |
+  | R112 | p.107 lower, leaf 130 | flash, short | frontal light on shirts and inspector; undersides of the disc reflector and the overhead girder or duct lit from below; background reduced to small highlights | 1.50:1 | medium-high |
+
+  Also verified on page images in this run: p.112 (leaf 135) "The first fly-wheel magneto moving
+  assembling line was installed, ready for work, about May 1, 1913"; captions of R108 (p.19), R002
+  (p.109), R003/R004 (p.110), R111/R112 (p.107), R110 (p.105). Detail: `docs/research/hist_r11.md` §3.
 - **S163 Meyer, Stephen, "The Degradation of Work Revisited: Workers and Technology in the
   American Auto Industry, 1900-2000", section "Labor under Mass Production: Ford and the Five Dollar
   Day", in "Automobile in American Life and Society" (University of Michigan-Dearborn and Benson Ford
