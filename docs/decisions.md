@@ -1809,3 +1809,26 @@ FAILS: near 15 of 66, far 8 of 63, all on height.**
    clips were not adjusted when the brace was shortened to 0.36 m (D046). The fix
    is given to the running crowd pass; the check's tolerance is not changed.
 4. The new pieces are probe-lit and unshadowed until the next bake.
+
+## D060: materials pass 2 merged (2026-12-12)
+
+**Evidence.** Branch `mat-pass2` (c29746b); `renders/dev/mat/pass2/`. My checks on
+`main` after the merge: typecheck 0; vitest 550 passed, 4 skipped; check 1 = 82.4,
+check 3 = 99.7, check 7 = 100, leakage 0; `check:photo` PASS. I looked at the R001
+before and after sheet.
+
+**Rulings.**
+1. Bare iron now follows S319 (linear 0.532 / 0.512 / 0.496). Accepted.
+2. The 22 library values carry `estimate` marks with reasoning. Accepted.
+3. Litter: the black pixel specks are gone, which was the fault. But at R001 the
+   floor beside the line now reads almost clean; the litter is barely visible.
+   That is a regression against the round 09 finding "surfaces too clean" and I
+   say so here rather than call it fixed. The soft rim and the distance fade
+   stay. The next materials pass brings the dirt back by oil staining and dust
+   film near the line and troughs, from what the plates show, not by raising
+   speck cover.
+4. Preview rule: non-baked materials render as albedo x ambient in the Blender
+   preview. Accepted; the expected ratio of 1.0 is not yet measured.
+5. Open for the next bake: baked occlusion of about 0.1 on the John R facade
+   piers (concrete ratio 0.64 to 0.66); belt leather 0.83, cause unknown.
+6. Weathered structure paint is subtle. It stays; it does not close the finding.
