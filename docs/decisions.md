@@ -1447,3 +1447,50 @@ Snapshot 35.
    the hanging sheet (environment or crowd defect, open).
 
 Frontend run: Opus 5.5, about 250 to 265k tokens.
+
+## D048 (2026-12-12): light pass 11 merged; haze and flash rulings; trusted performance run
+
+Merged `light-pass11` (no conflicts, no bake). My checks on `main`: typecheck 0;
+tests 539 passed, 4 skipped; check 1 = 82.4 (60.4 neutral); check 3 = 99.7;
+check 7 = 100; leakage 0; `check:ui` 13 of 13 (max frame 66.7 ms);
+`check:photo` PASS; warm-hidden pass; tour approval holds. Snapshot 36.
+
+1. **Roof and far-window excess was haze, not glazing** (agent's split: glazing
+   black moves the zones by at most 0.5, haze off brings them to the plates).
+   Shop haze extinction x0.2 (floor 0.002, roof 0.008 per m): accepted. It is one
+   value for all views, fitted jointly on seven views with the held-out zones
+   flat, marked `estimate`. It does not break D042 item 6 (albedo untouched).
+   Reservation: the haze source is about 18 times the floor radiance; the error
+   may sit in the in-scatter source and not in the extinction. Open.
+2. **R001 at 15 times the shop haze** (per-camera scale 3 to 15, absolute haze
+   unchanged): accepted for now as no change to that view. It is a
+   per-photograph value and the critic is to judge it in round 09.
+3. **Shared flash geometry re-fitted on eight plates:** 1.0 m up, side 0, cutoff
+   45, soft 45; joint fit 1.047 to 0.597, held-out 0.903 to 0.913 (flat).
+   Height and cutoff are not separately identified (five pairs within 0.04).
+   Charges: R001 28, R003 16, R004 3, R110 3, R111 8; R002 0, R108 3.25 and R112
+   20 kept (R112 by the bound rule of D045).
+4. **Worse, accepted and reported:** R003 fit 0.18 to 0.36, R108 0.30 to 0.62
+   (both from the haze), R004 0.92 to 1.04 (clip), R001 0.60 to 0.66 and frame
+   0.57 to 0.53 of the plate (the main view is too dark overall), R110 held-out
+   0.11 to 0.33.
+5. **Machined iron:** flywheel face reflectance 0.21 to bare iron (about 0.56);
+   R001 disc -2.44 to -0.79 stops. The iron value has no `docs/sources.md` entry
+   yet: to add before round 09 scoring of check 7 matters for materials.
+6. **Not fixed:** R001 pale sheet (-2.77) and R108 second rank of men (1.0 to
+   1.5 stops dark). Both point at one-sided daylight; the glazing orientation is
+   still low confidence. For the historian and environment builder.
+7. **Missing overhead geometry** listed by the agent for R111 and R112 (line
+   shafts, belts, hangers, the large duct): next environment and machinery pass.
+8. **The agent's refused commands:** two compound commands were refused as too
+   complex to verify; it put them into script files and ran those. The refusal
+   asked for simpler commands and was not a denial of the action, so I accept
+   it; briefs will say to report such cases, as it did.
+9. **Performance, trusted run** (peak 2.6, mean 1.3 competing cores): WebGPU
+   high, medium, low and WebGL2 medium all median 59.9, 1 % low 59.5, p99 16.8
+   ms, max 16.8 ms. The WebGL2 regression of D045 item 6 is gone. Load: first
+   frame 0.38 to 0.53 s, crowd ready 1.7 s, complete 3.7 s unthrottled (D045:
+   6.2 to 6.3), 6.8 s at 50 Mbit. A first run the same hour was untrusted
+   (Spotlight indexing, peak 4.8 cores) and showed WebGL2 1 % low 15; not used.
+
+Lighting 11 run: Opus 5.5, about 330k to 510k tokens.
