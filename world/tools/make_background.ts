@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 import { expandDressing } from './dressing';
 import { WORK_PT } from './work_points';
 import { expandEnvInstances, hash01, type Instance } from '../src/instances';
-import { bgJitter } from '../src/bgJitter';
+import { CLEAR, bgManSegment, bodyClearance } from './cameraClearanceMeasure';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -181,23 +181,27 @@ const place = (g: Group, asset: string, X: number, Y: number, rotZ: number, Z = 
 // background.ts applies it) with a body radius of BODY_R_FT (a 1.5 ft capsule). The generator refuses such a
 // man (and so his work piece); ids are numbered by attempt, so a refused man leaves a gap and no other man's
 // id (and look) changes. Measured clearances go to the report (cameraClearance).
-const CAM_CLEAR_FT = 3.0, BODY_R_FT = 0.75;
-const camPts: { id: string; X: number; Y: number }[] = [
-  ...J('world/cameras/tour.json').waypoints.map((w: any) => ({ id: w.id, X: w.position.X, Y: w.position.Y })),
+// Machinery pass 13 (coordinator, crowd r11): the measure is now the shared one of world/tools/cameraClearance.ts
+// (world/tools/cameraClearanceMeasure.ts): a vertical capsule of radius CLEAR.BODY_R_FT (1.5 ft) up to 6.25 ft over
+// the man's root, swept over the runtime's row jitter both ways, against every camera of his state (3D distance).
+// Threshold: CAM_CLEAR_FT 3.0 ft of body clearance (this pass's brief, "no background man within 3 ft of any camera"),
+// at least the check's CLEAR.CLEAR_FT (2.0), so a man the generator places always passes the check.
+const CAM_CLEAR_FT = Math.max(3.0, CLEAR.CLEAR_FT), BODY_R_FT = CLEAR.BODY_R_FT;
+const camPts: { id: string; states: string[]; p: [number, number, number] }[] = [
+  ...J('world/cameras/tour.json').waypoints.map((w: any) => ({ id: w.id, states: w.state === 'AB' ? ['A', 'B'] : [w.state], p: [w.position.X, w.position.Y, w.position.Z] as [number, number, number] })),
   ...readdirSync(join(root, 'world/cameras')).filter((f) => /^R\d+\.json$/.test(f)).sort().map((f) => {
     const c = J(`world/cameras/${f}`);
-    return { id: f.replace('.json', ''), X: c.position.X, Y: c.position.Y };
+    return { id: f.replace('.json', ''), states: c.state === 'AB' ? ['A', 'B'] : [c.state], p: [c.position.X, c.position.Y, c.position.Z] as [number, number, number] };
   }),
 ];
-const jitteredFeet = (id: string, group: string, X: number, Y: number, rotZ: number) => {
-  const j = bgJitter(id, group);
-  const rz = (rotZ * Math.PI) / 180;
-  return { X: X + (Math.cos(rz) * j.along) / FT, Y: Y + (Math.sin(rz) * j.along) / FT };
-};
-const camClear = (p: { X: number; Y: number }) => {
+/** Smallest body clearance (ft) of a background man at (X, Y, rotZ) in state(s) `state` from any camera of those states. */
+const camClear = (X: number, Y: number, rotZ: number, state: string) => {
+  const sg = bgManSegment(X, Y, rotZ);
+  const sts = state === 'AB' ? ['A', 'B'] : [state];
   let best = { cam: '', ft: Infinity };
   for (const c of camPts) {
-    const d = Math.hypot(p.X - c.X, p.Y - c.Y) - BODY_R_FT;
+    if (!c.states.some((s) => sts.includes(s))) continue;
+    const d = bodyClearance(c.p, sg.a, sg.b);
     if (d < best.ft) best = { cam: c.id, ft: d };
   }
   return best;
@@ -209,7 +213,7 @@ const person = (g: Group, X: number, Y: number, rotZ: number, clip: string): boo
   const n = (manTries.get(g.id) ?? 0) + 1;
   manTries.set(g.id, n);
   const id = `bg.man.${g.id}.${String(n).padStart(2, '0')}`;
-  const cc = camClear(jitteredFeet(id, g.id, X, Y, rotZ));
+  const cc = camClear(X, Y, rotZ, g.state);
   if (cc.ft < CAM_CLEAR_FT) {
     refusedMen.push(`${id} at (${r3(X)}, ${r3(Y)}): body ${r3(cc.ft)} ft from camera ${cc.cam} (< ${CAM_CLEAR_FT})`);
     return false;
@@ -889,7 +893,8 @@ groups.push(gStockB, gStockNB);
   const SHELF_KINDS = ['prop.box.tote', 'prop.bg.tote_assemblies', 'prop.bg.wip.rod_heap'];
   const camOk = (X: number, Y: number, asset: string, rotZ: number) => {
     const e = halfExt(asset, rotZ);
-    return camClear({ X, Y }).ft - Math.hypot(e.hx, e.hy) + BODY_R_FT >= CAM_CLEAR_FT;
+    // plan distance from the nearest camera (any state) to the piece's extent, as before machinery pass 13 (3 ft)
+    return Math.min(...camPts.map((c) => Math.hypot(X - c.p[0], Y - c.p[1]))) - Math.hypot(e.hx, e.hy) >= 3.0;
   };
   const floorPlace = (gS: Group, benchId: string, asset: string, X: number, Y: number, rotZ: number, note: string) => {
     const b = { ...fp(asset, X, Y, rotZ, 0.15), tag: '' };
@@ -1112,11 +1117,11 @@ const report = {
   farHall: { dressingPlacements: farPl.length, byAsset: Object.fromEntries([...new Set(farPl.map((p) => p.asset))].sort().map((a) => [a, farPl.filter((p) => p.asset === a).length])), men: men.filter((m) => groups.find((g) => g.id === m.group)?.farHall).length },
   cameras,
   triangles: Object.fromEntries(assets.map((a) => [a.id, man.get(a.id).triangles])),
-  cameraClearance: { ruleFt: CAM_CLEAR_FT, bodyRadiusFt: BODY_R_FT, refusedMen, nearest: men.map((m) => ({ id: m.id, ...camClear(jitteredFeet(m.id, m.group, m.at.X, m.at.Y, m.rotZ)) })).sort((x, y) => x.ft - y.ft).slice(0, 8) },
+  cameraClearance: { ruleFt: CAM_CLEAR_FT, bodyRadiusFt: BODY_R_FT, refusedMen, nearest: men.map((m) => ({ id: m.id, ...camClear(m.at.X, m.at.Y, m.rotZ, m.state) })).sort((x, y) => x.ft - y.ft).slice(0, 8) },
 };
 // the rule is enforced in person(); a man that slipped past it fails the run
 for (const m of men) {
-  const c = camClear(jitteredFeet(m.id, m.group, m.at.X, m.at.Y, m.rotZ));
+  const c = camClear(m.at.X, m.at.Y, m.rotZ, m.state);
   if (c.ft < CAM_CLEAR_FT) throw new Error(`${m.id}: body ${r3(c.ft)} ft from camera ${c.cam}`);
 }
 const log = [

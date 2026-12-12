@@ -10,11 +10,8 @@ import { describe, expect, it } from 'vitest';
 import { cameraClearance } from '../tools/cameraClearance';
 
 const KNOWN = new Set<string>([
-  // crowd r11, after merging main at 7de3ac7 (machinery 10-12): the W06 and R110 conflicts measured on
-  // be2a57b (bg.man.machines.02, bg.man.far_line_bay_shafting.01, bg.man.piston_bench.03) no longer occur.
-  // R111 (raised camera at 6 ft over the piston benches): a bench man beside the lens, body clearance
-  // 1.70 ft (owner: machinery builder, make_background.ts)
-  'R111|bg.man.piston_bench.09',
+  // machinery pass 13: empty. R111|bg.man.piston_bench.09 (1.70 ft) is refused by make_background.ts, which now
+  // uses this measure (world/tools/cameraClearanceMeasure.ts) with a 3-ft threshold.
 ]);
 
 describe('camera clearance (crowd r11)', () => {
