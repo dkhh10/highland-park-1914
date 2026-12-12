@@ -1,0 +1,286 @@
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' world/tools/check_lod_uv2.ts --json build/env10/audit_after.json
+ok   env.craneway.bay lod1: real 152 tris 423.52 m2; degenerate 6 tris 1.67 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 608, unmatched 0; worst 0.00 texels
+ok   env.shop.drop_cord lod2: real 8 tris 0.10 m2; degenerate 8 tris 0.10 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 32, unmatched 32; worst 0.00 texels
+ok   env.shop.girder.20ft lod2: real 8 tris 7.74 m2; degenerate 4 tris 5.57 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 32, unmatched 16; worst 0.00 texels
+ok   env.shop.hanging_dark lod1: real 44 tris 6.75 m2; degenerate 4 tris 0.22 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 176, unmatched 64; worst 0.19 texels
+ok   env.shop.lamp_pendant lod1: real 124 tris 0.56 m2; degenerate 3 tris 0.02 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 6 tris 0.02 m2; samples 496, unmatched 32; worst 13.62 texels
+      mat.env.enamel_dome n 0.76,0.57,0.31 area 0.01 m2 at 0.19,2.46,0.05: lod1 UV 34.6,46.6 (0.361 of packing density) vs lod0 26.8,45.2 texels
+      mat.env.enamel_dome n 0.76,0.57,0.31 area 0.01 m2 at 0.18,2.45,0.10: lod1 UV 40.9,46.3 (0.361 of packing density) vs lod0 48.9,44.0 texels
+      mat.env.enamel_dome n 0.76,0.57,0.31 area 0.01 m2 at 0.20,2.45,0.03: lod1 UV 30.9,46.8 (0.361 of packing density) vs lod0 26.2,45.9 texels
+      mat.env.enamel_dome n 0.76,0.57,0.31 area 0.01 m2 at 0.18,2.48,0.03: lod1 UV 32.1,46.8 (0.361 of packing density) vs lod0 27.4,45.9 texels
+ok   env.shop.panel_pale.7ft lod1: real 48 tris 2.35 m2; degenerate 3 tris 0.08 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 192, unmatched 26; worst 0.16 texels
+ok   env.shop.sawtooth_tile lod1: real 70 tris 107.10 m2; degenerate 8 tris 1.26 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 280, unmatched 48; worst 0.00 texels
+ok   env.shop.screen_canvas.20ft lod1: real 64 tris 6.51 m2; degenerate 4 tris 0.28 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 256, unmatched 77; worst 0.18 texels
+ok   env.shop.tarpaulin lod1: real 88 tris 5.79 m2; degenerate 10 tris 0.32 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 352, unmatched 69; worst 0.48 texels
+ok   env.shop.tarpaulin lod2: real 2 tris 4.96 m2; degenerate 0 tris 0.00 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 1 tris 2.48 m2; samples 8, unmatched 4; worst 1.58 texels
+      mat.env.canvas n 0.00,0.00,1.00 area 2.48 m2 at 3.64,2.42,-0.53: lod2 UV 52.5,120.7 (0.999 of packing density) vs lod0 52.3,119.1 texels
+ok   env.shop.tarpaulin_deep lod1: real 88 tris 7.50 m2; degenerate 10 tris 0.32 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 352, unmatched 69; worst 0.63 texels
+ok   env.wall.bay_4storey lod1: real 84 tris 413.11 m2; degenerate 14 tris 3.11 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 336, unmatched 0; worst 0.11 texels
+ok   env.wall.bay_4storey lod2: real 84 tris 413.11 m2; degenerate 14 tris 3.11 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 336, unmatched 0; worst 0.11 texels
+ok   env.wall.sash.14x10 lod1: real 100 tris 31.87 m2; degenerate 8 tris 0.57 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 400, unmatched 0; worst 0.00 texels
+ok   env.wall.sash.14x10 lod2: real 100 tris 31.87 m2; degenerate 8 tris 0.57 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 400, unmatched 0; worst 0.00 texels
+ok   env.wall.sash.16x11_5 lod1: real 116 tris 41.51 m2; degenerate 8 tris 0.66 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 464, unmatched 0; worst 0.00 texels
+ok   env.wall.sash.16x11_5 lod2: real 116 tris 41.51 m2; degenerate 8 tris 0.66 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 464, unmatched 0; worst 0.00 texels
+ok   mach.bg.drill_press lod1: real 262 tris 3.85 m2; degenerate 57 tris 0.14 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 7 tris 0.15 m2; samples 1048, unmatched 80; worst 17.35 texels
+      mat.mach.iron_cast n -0.78,0.00,0.62 area 0.07 m2 at -0.07,1.34,-0.05: lod1 UV 32.7,20.9 (6.150 of packing density) vs lod0 32.6,14.6 texels
+      mat.mach.iron_cast n -0.78,0.00,0.62 area 0.07 m2 at -0.05,1.58,-0.04: lod1 UV 23.6,25.4 (6.150 of packing density) vs lod0 23.8,33.0 texels
+      mat.mach.iron_cast n -0.78,0.00,0.62 area 0.07 m2 at -0.07,1.58,-0.06: lod1 UV 23.6,18.9 (6.150 of packing density) vs lod0 23.5,15.1 texels
+      mat.mach.iron_cast n -0.78,0.00,0.62 area 0.07 m2 at -0.07,0.84,-0.06: lod1 UV 50.9,18.5 (6.150 of packing density) vs lod0 50.8,14.7 texels
+ok   mach.bg.drill_press lod2: real 68 tris 4.05 m2; degenerate 1 tris 0.02 m2, of which where lod0 has texels 1 tris 0.02 m2, worst group 2.3 % mat.mach.iron_cast z- (0.02 of 0.67 m2); mismatch 18 tris 0.93 m2; samples 272, unmatched 99; worst degenerate texels
+      mat.mach.iron_cast n 0.00,0.00,-1.00 area 0.15 m2 at 0.05,1.58,-0.17: lod2 UV 23.6,21.9 (0.446 of packing density) vs lod0 14.0,98.9 texels
+      mat.mach.iron_cast n 0.00,-1.00,0.00 area 0.13 m2 at 0.05,0.75,0.01: lod2 UV 77.1,92.1 (0.491 of packing density) vs lod0 103.7,25.8 texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.13 m2 at -0.05,0.85,0.32: lod2 UV 67.0,110.6 (0.492 of packing density) vs lod0 67.8,109.1 texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.13 m2 at 0.16,0.85,0.32: lod2 UV 61.8,109.8 (0.492 of packing density) vs lod0 60.2,108.0 texels
+ok   mach.bg.duct_run lod1: real 56 tris 16.32 m2; degenerate 0 tris 0.00 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 4 tris 1.52 m2; samples 224, unmatched 0; worst 3.20 texels
+      mat.mach.sheet_steel n 0.00,-0.81,0.59 area 0.65 m2 at 7.92,3.11,0.11: lod1 UV 39.7,45.0 (9.067 of packing density) vs lod0 39.7,41.8 texels
+      mat.mach.sheet_steel n 0.00,-0.81,0.59 area 0.65 m2 at 9.51,3.09,0.09: lod1 UV 46.6,43.9 (9.067 of packing density) vs lod0 46.6,42.0 texels
+      mat.mach.sheet_steel n 0.00,-0.81,0.59 area 0.65 m2 at 3.96,3.08,0.08: lod1 UV 22.6,43.6 (9.100 of packing density) vs lod0 22.6,42.0 texels
+      mat.mach.sheet_steel n 0.00,-0.81,0.59 area 0.65 m2 at 2.38,3.10,0.11: lod1 UV 15.8,44.8 (9.100 of packing density) vs lod0 15.8,41.9 texels
+ok   mach.bg.lathe lod1: real 310 tris 8.70 m2; degenerate 0 tris 0.00 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 4 tris 0.06 m2; samples 1240, unmatched 8; worst 7.04 texels
+      mat.mach.iron_cast n 0.00,-0.92,0.38 area 0.00 m2 at -0.68,1.10,0.07: lod1 UV 8.9,80.6 (7.126 of packing density) vs lod0 4.6,76.7 texels
+      mat.mach.iron_cast n 0.00,-0.92,0.38 area 0.00 m2 at -0.67,1.08,0.04: lod1 UV 11.9,83.5 (7.126 of packing density) vs lod0 17.0,88.3 texels
+      mat.mach.iron_cast n 0.00,-0.92,0.38 area 0.00 m2 at -0.67,1.10,0.09: lod1 UV 7.3,79.4 (7.126 of packing density) vs lod0 4.7,77.0 texels
+      mat.mach.iron_cast n 0.00,-0.92,0.38 area 0.00 m2 at -0.70,1.10,0.09: lod1 UV 7.7,79.0 (7.126 of packing density) vs lod0 5.1,76.6 texels
+ok   mach.bg.lathe lod2: real 86 tris 6.57 m2; degenerate 0 tris 0.00 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 13 tris 1.27 m2; samples 344, unmatched 187; worst 96.56 texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.36 m2 at 0.24,0.93,-0.09: lod2 UV 65.1,32.5 (0.247 of packing density) vs lod0 23.8,17.1 texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.36 m2 at -0.73,0.93,-0.09: lod2 UV 47.0,32.5 (0.247 of packing density) vs lod0 41.9,17.1 texels
+      mat.mach.iron_cast n 0.00,0.00,1.00 area 0.17 m2 at 0.41,0.84,0.15: lod2 UV 68.2,34.7 (0.662 of packing density) vs lod0 80.4,43.3 texels
+      mat.mach.iron_cast n 0.00,0.00,1.00 area 0.17 m2 at -0.24,0.82,0.15: lod2 UV 56.1,34.9 (0.662 of packing density) vs lod0 68.3,43.6 texels
+ok   mach.bg.miller lod1: real 200 tris 8.59 m2; degenerate 32 tris 0.10 m2, of which where lod0 has texels 5 tris 0.02 m2, worst group 0.3 % mat.mach.iron_cast y+ (0.01 of 1.63 m2); mismatch 12 tris 0.04 m2; samples 800, unmatched 8; worst degenerate texels
+      mat.mach.iron_cast n 0.00,0.97,0.22 area 0.00 m2 at 0.02,1.31,-0.67: lod1 UV 38.6,59.1 (0.000 of packing density) vs lod0 25.4,64.2 texels
+      mat.mach.iron_cast n 0.00,-0.97,0.22 area 0.00 m2 at 0.01,1.13,-0.67: lod1 UV 54.2,51.5 (28.681 of packing density) vs lod0 34.9,61.9 texels
+      mat.mach.iron_cast n 0.00,-0.97,0.22 area 0.00 m2 at 0.02,1.13,-0.69: lod1 UV 61.9,47.6 (28.681 of packing density) vs lod0 41.0,59.0 texels
+      mat.mach.iron_cast n 0.00,-0.97,0.22 area 0.00 m2 at 0.02,1.14,-0.66: lod1 UV 38.5,59.9 (28.681 of packing density) vs lod0 26.9,66.2 texels
+ok   mach.bg.miller lod2: real 90 tris 7.43 m2; degenerate 0 tris 0.00 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 8 tris 0.41 m2; samples 360, unmatched 94; worst 69.85 texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.09 m2 at -0.21,0.61,0.29: lod2 UV 16.4,30.3 (0.695 of packing density) vs lod0 15.5,29.0 texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.09 m2 at -0.21,0.69,0.20: lod2 UV 14.9,32.0 (0.695 of packing density) vs lod0 13.7,31.0 texels
+      mat.mach.iron_cast n 1.00,0.00,0.00 area 0.09 m2 at 0.21,0.63,0.23: lod2 UV 35.2,31.4 (0.697 of packing density) vs lod0 36.2,30.3 texels
+      mat.mach.iron_cast n 1.00,0.00,0.00 area 0.09 m2 at 0.21,0.69,0.29: lod2 UV 36.2,30.3 (0.697 of packing density) vs lod0 37.4,29.0 texels
+ok   mach.bg.motor_test_block lod1: real 470 tris 12.91 m2; degenerate 45 tris 0.42 m2, of which where lod0 has texels 1 tris 0.01 m2, worst group 0.4 % mat.mach.iron_cast z- (0.01 of 1.62 m2); mismatch 21 tris 0.24 m2; samples 1880, unmatched 96; worst degenerate texels
+      mat.mach.iron_cast n 0.00,0.92,-0.38 area 0.05 m2 at -0.47,1.07,-0.17: lod1 UV 62.3,118.6 (7.154 of packing density) vs lod0 55.5,121.8 texels
+      mat.mach.iron_cast n 0.00,0.92,-0.38 area 0.05 m2 at -0.66,1.07,-0.17: lod1 UV 60.7,115.3 (7.154 of packing density) vs lod0 54.0,118.5 texels
+      mat.mach.iron_cast n 0.00,0.92,-0.38 area 0.05 m2 at -0.56,1.13,-0.04: lod1 UV 79.4,108.7 (7.128 of packing density) vs lod0 86.2,105.6 texels
+      mat.mach.iron_cast n 0.00,0.92,-0.38 area 0.05 m2 at -0.75,1.13,-0.04: lod1 UV 77.9,105.4 (7.128 of packing density) vs lod0 84.7,102.3 texels
+ok   mach.bg.motor_test_block lod2: real 40 tris 8.25 m2; degenerate 5 tris 1.77 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 13 tris 1.56 m2; samples 160, unmatched 112; worst 79.74 texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.25 m2 at 0.04,1.05,0.05: lod2 UV 62.5,54.0 (0.259 of packing density) vs lod0 119.3,110.0 texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.24 m2 at -0.18,0.70,-0.08: lod2 UV 111.6,104.2 (0.224 of packing density) vs lod0 108.2,103.8 texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.24 m2 at -0.18,0.84,-0.14: lod2 UV 112.2,102.8 (0.224 of packing density) vs lod0 110.5,101.9 texels
+      mat.mach.iron_cast n 1.00,0.00,0.00 area 0.24 m2 at 0.91,0.35,-0.08: lod2 UV 77.2,70.8 (4.303 of packing density) vs lod0 90.1,64.4 texels
+ok   mach.bg.shaft_hung.20ft lod2: real 24 tris 1.07 m2; degenerate 7 tris 0.10 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 96, unmatched 64; worst 0.02 texels
+ok   mach.magneto.line_b.bay lod1: real 180 tris 2.71 m2; degenerate 21 tris 0.17 m2, of which where lod0 has texels 2 tris 0.03 m2, worst group 0.0 % ; mismatch 2 tris 0.03 m2; samples 720, unmatched 0; worst degenerate texels
+      mat.steel_rolled n 0.00,0.00,1.00 area 0.02 m2 at 0.25,0.85,0.03: lod1 UV 19.0,42.2 (0.000 of packing density) vs lod0 19.1,42.0 texels
+      mat.steel_rolled n 0.00,0.00,1.00 area 0.02 m2 at -0.15,0.85,0.03: lod1 UV 30.9,42.2 (0.000 of packing density) vs lod0 31.0,42.1 texels
+      mat.steel_rolled n 0.00,0.00,1.00 area 0.02 m2 at 0.46,0.85,0.03: lod1 UV 13.1,42.2 (0.000 of packing density) vs lod0 13.1,42.1 texels
+      mat.steel_rolled n 0.00,0.00,-1.00 area 0.02 m2 at 0.25,0.85,-0.03: lod1 UV 19.0,44.0 (0.000 of packing density) vs lod0 19.1,44.2 texels
+ok   mach.magneto.line_b.bay lod2: real 164 tris 2.55 m2; degenerate 13 tris 0.04 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 656, unmatched 0; worst 0.00 texels
+ok   mach.magneto.line_b.drive lod1: real 404 tris 7.51 m2; degenerate 167 tris 1.21 m2, of which where lod0 has texels 5 tris 0.02 m2, worst group 1.1 % mat.cast_iron_painted y- (0.02 of 1.40 m2); mismatch 5 tris 0.02 m2; samples 1616, unmatched 0; worst degenerate texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.14,-0.00,-0.46: lod1 UV 84.4,84.1 (0.000 of packing density) vs lod0 67.2,66.3 texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.16,-0.00,-0.45: lod1 UV 64.9,64.4 (0.000 of packing density) vs lod0 63.0,62.2 texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.13,-0.00,-0.48: lod1 UV 94.2,94.0 (0.000 of packing density) vs lod0 75.1,74.4 texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.13,-0.00,-0.45: lod1 UV 94.2,94.0 (0.000 of packing density) vs lod0 63.5,62.2 texels
+ok   mach.magneto.line_b.drive lod2: real 320 tris 7.23 m2; degenerate 135 tris 1.04 m2, of which where lod0 has texels 5 tris 0.02 m2, worst group 1.1 % mat.cast_iron_painted y- (0.02 of 1.40 m2); mismatch 5 tris 0.02 m2; samples 1280, unmatched 0; worst degenerate texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.14,-0.00,-0.46: lod2 UV 84.4,84.1 (0.000 of packing density) vs lod0 67.2,66.3 texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.16,-0.00,-0.45: lod2 UV 64.9,64.4 (0.000 of packing density) vs lod0 63.0,62.2 texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.13,-0.00,-0.48: lod2 UV 94.2,94.0 (0.000 of packing density) vs lod0 75.1,74.4 texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.13,-0.00,-0.45: lod2 UV 94.2,94.0 (0.000 of packing density) vs lod0 63.5,62.2 texels
+ok   mach.magneto.line_b.pipe_bay lod1: real 344 tris 2.07 m2; degenerate 41 tris 0.12 m2, of which where lod0 has texels 7 tris 0.03 m2, worst group 1.8 % mat.pipe_painted y+ (0.00 of 0.25 m2); mismatch 69 tris 0.23 m2; samples 1376, unmatched 0; worst degenerate texels
+      mat.pipe_painted n 0.00,1.00,0.00 area 0.00 m2 at -0.50,0.01,0.18: lod1 UV 55.8,121.3 (0.077 of packing density) vs lod0 55.7,121.4 texels
+      mat.pipe_painted n 0.00,1.00,0.00 area 0.00 m2 at -0.50,0.01,0.18: lod1 UV 55.8,121.2 (0.077 of packing density) vs lod0 55.8,121.4 texels
+      mat.pipe_painted n 0.00,1.00,0.00 area 0.00 m2 at -0.51,0.01,0.16: lod1 UV 56.1,121.3 (0.077 of packing density) vs lod0 56.1,121.5 texels
+      mat.pipe_painted n 0.00,1.00,0.00 area 0.00 m2 at -0.61,0.01,0.18: lod1 UV 55.8,123.3 (0.073 of packing density) vs lod0 55.8,123.2 texels
+ok   mach.magneto.line_b.pipe_bay lod2: real 204 tris 1.82 m2; degenerate 18 tris 0.02 m2, of which where lod0 has texels 8 tris 0.02 m2, worst group 0.0 % ; mismatch 42 tris 0.19 m2; samples 816, unmatched 126; worst degenerate texels
+      mat.pipe_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.54,-0.00,0.22: lod2 UV 55.1,121.9 (0.098 of packing density) vs lod0 55.2,121.9 texels
+      mat.pipe_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.52,-0.00,0.20: lod2 UV 55.4,121.6 (0.098 of packing density) vs lod0 55.4,121.6 texels
+      mat.pipe_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.53,-0.00,0.22: lod2 UV 55.0,121.9 (0.098 of packing density) vs lod0 55.1,121.8 texels
+      mat.pipe_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.56,-0.00,0.22: lod2 UV 55.0,122.2 (0.098 of packing density) vs lod0 55.0,122.3 texels
+ok   mach.magneto.line_b.tail lod1: real 176 tris 2.46 m2; degenerate 47 tris 0.46 m2, of which where lod0 has texels 3 tris 0.01 m2, worst group 1.5 % mat.cast_iron_painted y- (0.00 of 0.30 m2); mismatch 3 tris 0.01 m2; samples 704, unmatched 0; worst degenerate texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.16,0.00,-0.28: lod1 UV 35.6,18.2 (0.000 of packing density) vs lod0 35.4,17.8 texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.17,0.00,-0.26: lod1 UV 35.6,17.8 (0.000 of packing density) vs lod0 35.4,17.5 texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.17,0.00,-0.29: lod1 UV 35.6,18.5 (0.000 of packing density) vs lod0 35.4,17.9 texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.15,0.00,-0.29: lod1 UV 35.6,18.5 (0.000 of packing density) vs lod0 35.3,17.9 texels
+ok   mach.magneto.line_b.tail lod2: real 168 tris 2.43 m2; degenerate 40 tris 0.43 m2, of which where lod0 has texels 2 tris 0.00 m2, worst group 1.5 % mat.cast_iron_painted y- (0.00 of 0.30 m2); mismatch 2 tris 0.00 m2; samples 672, unmatched 0; worst degenerate texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.16,0.00,-0.28: lod2 UV 35.6,18.2 (0.000 of packing density) vs lod0 35.4,17.8 texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.17,0.00,-0.26: lod2 UV 35.6,17.8 (0.000 of packing density) vs lod0 35.4,17.5 texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.17,0.00,-0.29: lod2 UV 35.6,18.5 (0.000 of packing density) vs lod0 35.4,17.9 texels
+      mat.cast_iron_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.15,0.00,-0.29: lod2 UV 35.6,18.5 (0.000 of packing density) vs lod0 35.3,17.9 texels
+ok   mach.magneto.slide_a.bay lod1: real 370 tris 1.49 m2; degenerate 45 tris 0.05 m2, of which where lod0 has texels 4 tris 0.00 m2, worst group 0.0 % ; mismatch 33 tris 0.05 m2; samples 1480, unmatched 32; worst degenerate texels
+      mat.pipe_painted n 0.00,1.00,0.00 area 0.00 m2 at -0.50,0.01,0.16: lod1 UV 80.5,119.1 (0.074 of packing density) vs lod0 80.5,119.0 texels
+      mat.pipe_painted n 0.00,1.00,0.00 area 0.00 m2 at -0.50,0.01,0.16: lod1 UV 80.5,119.2 (0.074 of packing density) vs lod0 80.5,119.0 texels
+      mat.pipe_painted n 0.00,1.00,0.00 area 0.00 m2 at -0.51,0.01,0.14: lod1 UV 80.8,119.1 (0.074 of packing density) vs lod0 80.9,118.9 texels
+      mat.pipe_painted n 0.00,1.00,0.00 area 0.00 m2 at -0.61,0.01,0.16: lod1 UV 80.5,116.9 (0.074 of packing density) vs lod0 80.5,117.0 texels
+ok   mach.magneto.slide_a.bay lod2: real 208 tris 1.20 m2; degenerate 42 tris 0.03 m2, of which where lod0 has texels 9 tris 0.02 m2, worst group 0.0 % ; mismatch 17 tris 0.08 m2; samples 832, unmatched 58; worst degenerate texels
+      mat.pipe_painted n 0.00,0.00,-1.00 area 0.00 m2 at -0.58,0.00,0.11: lod2 UV 81.7,117.8 (0.000 of packing density) vs lod0 81.7,117.5 texels
+      mat.pipe_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.54,0.00,0.20: lod2 UV 79.7,118.4 (0.093 of packing density) vs lod0 79.8,118.4 texels
+      mat.pipe_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.52,0.00,0.19: lod2 UV 80.0,118.8 (0.093 of packing density) vs lod0 80.1,118.8 texels
+      mat.pipe_painted n 0.00,-1.00,0.00 area 0.00 m2 at -0.53,0.00,0.21: lod2 UV 79.6,118.4 (0.093 of packing density) vs lod0 79.7,118.5 texels
+ok   mach.magneto.slide_a.end lod1: real 202 tris 0.57 m2; degenerate 8 tris 0.01 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 17 tris 0.03 m2; samples 808, unmatched 0; worst 18.22 texels
+      mat.pipe_painted n 0.87,0.00,-0.50 area 0.00 m2 at 0.02,0.19,0.14: lod1 UV 35.1,28.1 (1.666 of packing density) vs lod0 36.4,33.4 texels
+      mat.pipe_painted n 0.87,0.00,-0.50 area 0.00 m2 at 0.03,0.18,0.15: lod1 UV 35.8,32.3 (1.666 of packing density) vs lod0 37.5,39.0 texels
+      mat.pipe_painted n 0.87,0.00,-0.50 area 0.00 m2 at 0.02,0.21,0.14: lod1 UV 33.7,19.2 (1.666 of packing density) vs lod0 35.6,26.9 texels
+      mat.pipe_painted n 0.87,0.00,-0.50 area 0.00 m2 at 0.03,0.21,0.15: lod1 UV 36.1,27.8 (23.228 of packing density) vs lod0 38.9,39.0 texels
+ok   mach.magneto.slide_a.end lod2: real 132 tris 0.50 m2; degenerate 8 tris 0.01 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 2 tris 0.00 m2; samples 528, unmatched 70; worst 2.30 texels
+      mat.pipe_painted n 0.00,0.00,-1.00 area 0.00 m2 at 0.01,0.04,0.13: lod2 UV 25.2,36.3 (38.827 of packing density) vs lod0 25.2,38.4 texels
+      mat.pipe_painted n 0.00,0.00,-1.00 area 0.00 m2 at -0.00,0.05,0.13: lod2 UV 28.0,35.5 (38.827 of packing density) vs lod0 28.1,37.7 texels
+      mat.pipe_painted n 0.00,0.00,1.00 area 0.00 m2 at -0.01,0.04,-0.13: lod2 UV 26.8,30.5 (37.600 of packing density) vs lod0 26.8,32.6 texels
+      mat.pipe_painted n 0.00,0.00,1.00 area 0.00 m2 at 0.00,0.05,-0.13: lod2 UV 29.5,25.2 (37.600 of packing density) vs lod0 29.5,27.5 texels
+ok   mach.shafting.belt_drop.d14 lod1: real 22 tris 0.46 m2; degenerate 8 tris 0.05 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 88, unmatched 32; worst 0.04 texels
+ok   mach.shafting.pulley.d14 lod1: real 84 tris 0.27 m2; degenerate 18 tris 0.01 m2, of which where lod0 has texels 2 tris 0.00 m2, worst group 0.0 % ; mismatch 28 tris 0.09 m2; samples 336, unmatched 92; worst degenerate texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.00 m2 at -0.05,2.61,0.13: lod1 UV 28.8,25.9 (9.834 of packing density) vs lod0 19.8,28.8 texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.00 m2 at -0.05,2.65,0.10: lod1 UV 31.5,20.5 (43.230 of packing density) vs lod0 11.5,30.2 texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.00 m2 at -0.05,2.61,-0.13: lod1 UV 39.1,6.5 (0.086 of packing density) vs lod0 46.7,4.9 texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.00 m2 at -0.05,2.61,-0.13: lod1 UV 39.0,6.5 (0.086 of packing density) vs lod0 27.5,8.7 texels
+ok   mach.shafting.pulley.d14 lod2: real 20 tris 0.27 m2; degenerate 1 tris 0.04 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 80, unmatched 80; worst 0.00 texels
+ok   mach.shafting.pulley.d24 lod1: real 148 tris 0.63 m2; degenerate 18 tris 0.04 m2, of which where lod0 has texels 2 tris 0.00 m2, worst group 0.0 % ; mismatch 43 tris 0.08 m2; samples 592, unmatched 120; worst degenerate texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.00 m2 at -0.05,2.63,0.27: lod1 UV 23.6,16.8 (35.914 of packing density) vs lod0 18.9,22.0 texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.00 m2 at -0.05,2.63,0.26: lod1 UV 12.2,29.7 (35.914 of packing density) vs lod0 13.7,26.7 texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.00 m2 at -0.05,2.70,0.22: lod1 UV 19.7,19.2 (7.792 of packing density) vs lod0 24.5,10.7 texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.00 m2 at -0.05,2.68,0.23: lod1 UV 13.9,25.9 (7.792 of packing density) vs lod0 24.7,9.2 texels
+ok   mach.shafting.pulley.d36 lod1: real 148 tris 1.11 m2; degenerate 27 tris 0.07 m2, of which where lod0 has texels 7 tris 0.01 m2, worst group 0.0 % ; mismatch 47 tris 0.22 m2; samples 592, unmatched 184; worst degenerate texels
+      mat.mach.iron_cast n 0.00,-0.26,-0.97 area 0.02 m2 at -0.04,2.69,0.39: lod1 UV 4.9,12.1 (0.542 of packing density) vs lod0 11.0,21.5 texels
+      mat.mach.iron_cast n 0.00,-0.26,-0.97 area 0.02 m2 at 0.01,2.69,0.39: lod1 UV 4.9,10.0 (0.542 of packing density) vs lod0 11.0,20.9 texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.00 m2 at -0.07,2.70,0.40: lod1 UV 22.5,30.2 (0.061 of packing density) vs lod0 11.2,20.6 texels
+      mat.mach.iron_cast n -1.00,0.00,0.00 area 0.00 m2 at -0.07,2.77,0.36: lod1 UV 24.3,34.5 (0.000 of packing density) vs lod0 24.4,34.4 texels
+ok   mach.shafting.pulley.d36 lod2: real 28 tris 1.57 m2; degenerate 4 tris 0.17 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 112, unmatched 112; worst 0.00 texels
+ok   prop.barrel.parts lod1: real 62 tris 1.90 m2; degenerate 0 tris 0.00 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 2 tris 0.01 m2; samples 248, unmatched 160; worst 7.39 texels
+      mat.mach.oiled_wood n -0.91,0.19,-0.38 area 0.00 m2 at 0.24,0.86,0.04: lod1 UV 31.9,8.2 (5.720 of packing density) vs lod0 39.3,8.1 texels
+      mat.mach.oiled_wood n -0.91,0.19,-0.38 area 0.00 m2 at 0.23,0.84,0.04: lod1 UV 31.7,8.5 (5.720 of packing density) vs lod0 39.1,8.5 texels
+      mat.mach.oiled_wood n -0.91,0.19,-0.38 area 0.00 m2 at 0.19,0.85,0.14: lod1 UV 12.3,9.9 (5.609 of packing density) vs lod0 5.2,11.0 texels
+      mat.mach.oiled_wood n -0.91,0.19,-0.38 area 0.00 m2 at 0.19,0.83,0.14: lod1 UV 12.5,10.2 (5.609 of packing density) vs lod0 5.4,11.3 texels
+ok   prop.bench.work lod1: real 62 tris 11.41 m2; degenerate 2 tris 0.07 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 248, unmatched 0; worst 0.00 texels
+ok   prop.bench.work lod2: real 54 tris 10.50 m2; degenerate 2 tris 0.07 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 216, unmatched 0; worst 0.00 texels
+ok   prop.bg.bench_flat lod1: real 304 tris 26.13 m2; degenerate 92 tris 0.91 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 1216, unmatched 0; worst 0.00 texels
+ok   prop.bg.bench_flat lod2: real 72 tris 21.52 m2; degenerate 0 tris 0.00 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 16 tris 0.44 m2; samples 288, unmatched 30; worst 85.60 texels
+      mat.mach.sheet_steel n 0.00,0.00,1.00 area 0.02 m2 at 0.01,0.65,0.55: lod2 UV 81.7,100.0 (3.191 of packing density) vs lod0 80.3,99.1 texels
+      mat.mach.sheet_steel n 0.00,0.00,1.00 area 0.02 m2 at -0.02,0.65,0.55: lod2 UV 81.4,100.0 (3.191 of packing density) vs lod0 80.0,99.1 texels
+      mat.mach.sheet_steel n 0.00,0.00,-1.00 area 0.02 m2 at -0.01,0.65,0.49: lod2 UV 81.2,100.6 (3.285 of packing density) vs lod0 79.8,99.7 texels
+      mat.mach.sheet_steel n 0.00,0.00,-1.00 area 0.02 m2 at 0.02,0.65,0.49: lod2 UV 81.5,100.6 (3.285 of packing density) vs lod0 80.1,99.7 texels
+ok   prop.bg.bench_motor lod1: real 176 tris 24.63 m2; degenerate 4 tris 0.09 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 704, unmatched 0; worst 0.00 texels
+ok   prop.bg.bench_motor lod2: real 72 tris 21.52 m2; degenerate 0 tris 0.00 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 13 tris 0.36 m2; samples 288, unmatched 30; worst 33.82 texels
+      mat.mach.sheet_steel n 0.00,0.00,1.00 area 0.02 m2 at 0.02,0.49,0.55: lod2 UV 56.1,96.3 (5.771 of packing density) vs lod0 57.1,95.1 texels
+      mat.mach.sheet_steel n 0.00,0.00,1.00 area 0.02 m2 at -0.01,0.54,0.55: lod2 UV 52.6,100.7 (5.771 of packing density) vs lod0 53.6,99.4 texels
+      mat.mach.sheet_steel n 0.00,0.00,1.00 area 0.02 m2 at 0.01,0.65,0.55: lod2 UV 45.1,109.4 (5.771 of packing density) vs lod0 46.4,107.8 texels
+      mat.mach.sheet_steel n 0.00,0.00,1.00 area 0.02 m2 at -0.02,0.65,0.55: lod2 UV 45.5,109.4 (5.771 of packing density) vs lod0 46.7,107.8 texels
+ok   prop.bg.line_pipe_27 lod1: real 32 tris 5.95 m2; degenerate 0 tris 0.00 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 4 tris 4.22 m2; samples 128, unmatched 16; worst 9.37 texels
+      mat.mach.oiled_wood n 0.00,-1.00,0.00 area 1.06 m2 at 2.04,0.65,-0.06: lod1 UV 41.3,50.3 (0.489 of packing density) vs lod0 41.3,59.3 texels
+      mat.mach.oiled_wood n 0.00,-1.00,0.00 area 1.06 m2 at 1.23,0.65,-0.10: lod1 UV 37.6,50.2 (0.489 of packing density) vs lod0 37.6,59.5 texels
+      mat.mach.oiled_wood n 0.00,-1.00,0.00 area 1.06 m2 at 3.65,0.65,-0.10: lod1 UV 48.7,50.2 (0.489 of packing density) vs lod0 48.7,59.5 texels
+      mat.mach.oiled_wood n 0.00,-1.00,0.00 area 1.06 m2 at 4.87,0.65,-0.03: lod1 UV 54.3,50.3 (0.489 of packing density) vs lod0 54.3,59.2 texels
+ok   prop.bg.line_pipe_27 lod2: real 8 tris 6.02 m2; degenerate 0 tris 0.00 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 2 tris 2.62 m2; samples 32, unmatched 16; worst 9.48 texels
+      mat.mach.painted_pipe n 0.00,1.00,0.00 area 1.31 m2 at 4.88,0.68,-0.04: lod2 UV 9.6,50.3 (0.395 of packing density) vs lod0 9.5,59.3 texels
+      mat.mach.painted_pipe n 0.00,1.00,0.00 area 1.31 m2 at 2.03,0.68,-0.07: lod2 UV 22.6,50.3 (0.395 of packing density) vs lod0 22.6,59.4 texels
+      mat.mach.painted_pipe n 0.00,1.00,0.00 area 1.31 m2 at 3.66,0.68,-0.13: lod2 UV 15.1,50.2 (0.395 of packing density) vs lod0 15.1,59.7 texels
+      mat.mach.painted_pipe n 0.00,1.00,0.00 area 1.31 m2 at 1.22,0.68,-0.13: lod2 UV 26.3,50.2 (0.395 of packing density) vs lod0 26.3,59.7 texels
+ok   prop.bg.pile_castings lod1: real 188 tris 3.08 m2; degenerate 6 tris 0.07 m2, of which where lod0 has texels 1 tris 0.01 m2, worst group 1.8 % mat.mach.iron_cast y- (0.01 of 0.70 m2); mismatch 1 tris 0.01 m2; samples 752, unmatched 0; worst degenerate texels
+      mat.mach.iron_cast n 0.00,-1.00,0.00 area 0.01 m2 at 0.00,0.15,0.09: lod1 UV 9.1,22.8 (0.000 of packing density) vs lod0 9.1,22.8 texels
+ok   prop.bg.pile_castings lod2: real 12 tris 4.08 m2; degenerate 2 tris 0.37 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 48, unmatched 48; worst 0.00 texels
+ok   prop.bg.rack_flywheel lod1: real 1116 tris 23.28 m2; degenerate 59 tris 0.77 m2, of which where lod0 has texels 10 tris 0.11 m2, worst group 1.5 % mat.mach.steel_shaft y- (0.11 of 7.19 m2); mismatch 88 tris 1.16 m2; samples 4464, unmatched 48; worst degenerate texels
+      mat.mach.steel_shaft n 0.00,-1.00,0.00 area 0.01 m2 at -0.81,0.43,-0.16: lod1 UV 38.3,56.2 (41.710 of packing density) vs lod0 41.8,76.5 texels
+      mat.mach.steel_shaft n 0.00,-1.00,0.00 area 0.01 m2 at -0.86,0.43,-0.15: lod1 UV 34.9,40.1 (41.710 of packing density) vs lod0 41.0,76.6 texels
+      mat.mach.steel_shaft n 0.00,-1.00,0.00 area 0.01 m2 at -0.81,0.43,-0.17: lod1 UV 39.7,64.2 (41.710 of packing density) vs lod0 41.8,76.3 texels
+      mat.mach.steel_shaft n 0.00,-1.00,0.00 area 0.01 m2 at -0.77,0.43,-0.15: lod1 UV 40.4,64.4 (41.710 of packing density) vs lod0 42.5,76.6 texels
+ok   prop.bg.rack_flywheel lod2: real 324 tris 16.10 m2; degenerate 10 tris 0.30 m2, of which where lod0 has texels 7 tris 0.22 m2, worst group 16.7 % mat.mach.steel_shaft y+ (0.18 of 1.08 m2); mismatch 42 tris 1.27 m2; samples 1296, unmatched 480; worst degenerate texels
+      mat.mach.steel_shaft n 0.50,0.00,-0.87 area 0.04 m2 at -0.68,0.61,-0.11: lod2 UV 82.9,64.0 (0.016 of packing density) vs lod0 92.4,60.8 texels
+      mat.mach.steel_shaft n 0.50,0.00,-0.87 area 0.04 m2 at -0.68,0.46,-0.11: lod2 UV 63.9,70.7 (0.016 of packing density) vs lod0 65.9,70.5 texels
+      mat.mach.steel_shaft n 1.00,0.00,0.00 area 0.04 m2 at -0.65,0.61,0.06: lod2 UV 79.9,64.5 (6.140 of packing density) vs lod0 89.7,61.8 texels
+      mat.mach.steel_shaft n 1.00,0.00,0.00 area 0.04 m2 at -0.65,0.46,0.06: lod2 UV 62.5,72.5 (6.140 of packing density) vs lod0 64.7,72.3 texels
+ok   prop.bg.rack_stock lod1: real 984 tris 34.45 m2; degenerate 483 tris 9.74 m2, of which where lod0 has texels 24 tris 0.35 m2, worst group 7.7 % mat.mach.iron_cast z+ (0.07 of 0.92 m2); mismatch 41 tris 0.94 m2; samples 3936, unmatched 1983; worst degenerate texels
+      mat.mach.painted_pipe n 1.00,0.00,0.00 area 0.02 m2 at -1.17,1.32,0.28: lod1 UV 81.3,111.5 (0.000 of packing density) vs lod0 81.3,111.5 texels
+      mat.mach.painted_pipe n 1.00,0.00,0.00 area 0.02 m2 at -1.17,0.79,0.28: lod1 UV 70.9,105.1 (0.000 of packing density) vs lod0 70.9,105.1 texels
+      mat.mach.painted_pipe n 0.50,0.00,0.87 area 0.02 m2 at -1.17,0.66,0.29: lod1 UV 68.5,103.5 (0.019 of packing density) vs lod0 68.4,103.5 texels
+      mat.mach.painted_pipe n 0.50,0.00,0.87 area 0.02 m2 at -1.18,0.40,0.29: lod1 UV 63.4,100.4 (0.019 of packing density) vs lod0 63.4,100.4 texels
+ok   prop.bg.rack_stock lod2: real 80 tris 19.76 m2; degenerate 10 tris 1.02 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 3 tris 0.90 m2; samples 320, unmatched 152; worst 97.77 texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.74 m2 at -0.73,1.37,0.06: lod2 UV 59.6,22.0 (0.248 of packing density) vs lod0 67.4,23.9 texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.74 m2 at -0.73,1.37,-0.18: lod2 UV 59.6,16.8 (0.248 of packing density) vs lod0 67.4,18.7 texels
+      mat.mach.iron_cast n 1.00,0.00,0.00 area 0.08 m2 at 1.22,1.70,-0.10: lod2 UV 4.4,47.0 (0.120 of packing density) vs lod0 91.2,30.4 texels
+      mat.mach.iron_cast n 1.00,0.00,0.00 area 0.08 m2 at 1.22,1.67,0.06: lod2 UV 4.5,43.5 (0.120 of packing density) vs lod0 102.1,37.2 texels
+ok   prop.bg.wip.cylinder_block lod1: real 98 tris 1.75 m2; degenerate 5 tris 0.02 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 2 tris 0.01 m2; samples 392, unmatched 0; worst 24.56 texels
+      mat.steel_machined n -1.00,0.00,0.00 area 0.00 m2 at 0.31,0.30,0.01: lod1 UV 16.5,15.2 (16.030 of packing density) vs lod0 4.1,9.4 texels
+      mat.steel_machined n -1.00,0.00,0.00 area 0.00 m2 at 0.31,0.28,0.02: lod1 UV 26.5,20.1 (16.030 of packing density) vs lod0 4.3,9.8 texels
+      mat.steel_machined n -1.00,0.00,0.00 area 0.00 m2 at 0.31,0.31,0.02: lod1 UV 11.5,13.2 (16.030 of packing density) vs lod0 4.1,9.7 texels
+      mat.steel_machined n -1.00,0.00,0.00 area 0.00 m2 at 0.31,0.31,-0.01: lod1 UV 11.5,12.2 (16.030 of packing density) vs lod0 4.1,8.8 texels
+ok   prop.bg.wip.cylinder_block lod2: real 20 tris 0.77 m2; degenerate 0 tris 0.00 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 8 tris 0.41 m2; samples 80, unmatched 8; worst 1.68 texels
+      mat.mach.iron_cast n 0.00,0.00,1.00 area 0.07 m2 at 0.16,0.16,0.12: lod2 UV 12.1,58.0 (0.667 of packing density) vs lod0 12.1,59.5 texels
+      mat.mach.iron_cast n 0.00,0.00,1.00 area 0.07 m2 at -0.09,0.18,0.12: lod2 UV 19.1,58.3 (0.667 of packing density) vs lod0 19.1,60.0 texels
+      mat.mach.iron_cast n 0.00,0.00,-1.00 area 0.07 m2 at -0.16,0.16,-0.12: lod2 UV 21.2,45.1 (0.667 of packing density) vs lod0 21.2,43.6 texels
+      mat.mach.iron_cast n 0.00,0.00,-1.00 area 0.07 m2 at 0.09,0.18,-0.12: lod2 UV 14.1,44.7 (0.667 of packing density) vs lod0 14.1,43.1 texels
+ok   prop.bg.wip.drill_jig lod1: real 168 tris 0.24 m2; degenerate 92 tris 0.03 m2, of which where lod0 has texels 16 tris 0.01 m2, worst group 0.0 % ; mismatch 24 tris 0.01 m2; samples 672, unmatched 0; worst degenerate texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.00 m2 at -0.10,0.08,0.03: lod1 UV 32.7,47.7 (0.010 of packing density) vs lod0 47.2,42.5 texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.00 m2 at -0.10,0.08,-0.02: lod1 UV 22.0,52.3 (0.010 of packing density) vs lod0 51.4,40.9 texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.00 m2 at -0.11,0.08,0.02: lod1 UV 39.6,44.6 (0.013 of packing density) vs lod0 47.9,41.3 texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.00 m2 at 0.10,0.08,0.03: lod1 UV 27.0,50.1 (0.003 of packing density) vs lod0 54.6,59.5 texels
+ok   prop.bg.wip.drill_jig lod2: real 104 tris 0.22 m2; degenerate 44 tris 0.02 m2, of which where lod0 has texels 14 tris 0.01 m2, worst group 0.0 % ; mismatch 19 tris 0.01 m2; samples 416, unmatched 32; worst degenerate texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.00 m2 at -0.10,0.08,0.03: lod2 UV 32.7,47.7 (0.010 of packing density) vs lod0 47.2,42.5 texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.00 m2 at -0.10,0.08,-0.02: lod2 UV 22.0,52.3 (0.010 of packing density) vs lod0 51.4,40.9 texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.00 m2 at -0.10,0.08,-0.03: lod2 UV 34.9,46.7 (0.013 of packing density) vs lod0 52.1,39.7 texels
+      mat.mach.iron_cast n 0.00,1.00,0.00 area 0.00 m2 at -0.11,0.08,0.02: lod2 UV 39.6,44.6 (0.013 of packing density) vs lod0 47.9,41.4 texels
+ok   prop.bg.wip.main_caps lod1: real 355 tris 0.06 m2; degenerate 129 tris 0.02 m2, of which where lod0 has texels 6 tris 0.00 m2, worst group 0.0 % ; mismatch 8 tris 0.00 m2; samples 1420, unmatched 0; worst degenerate texels
+      mat.mach.iron_cast n 0.00,-1.00,0.00 area 0.00 m2 at -0.07,0.03,-0.00: lod1 UV 21.8,28.6 (0.000 of packing density) vs lod0 12.9,24.3 texels
+      mat.mach.iron_cast n 0.00,-1.00,0.00 area 0.00 m2 at -0.07,0.03,-0.00: lod1 UV 21.8,28.2 (0.000 of packing density) vs lod0 27.7,24.6 texels
+      mat.mach.iron_cast n 0.00,-1.00,0.00 area 0.00 m2 at -0.06,0.03,-0.00: lod1 UV 21.8,28.2 (0.000 of packing density) vs lod0 15.2,22.3 texels
+      mat.mach.iron_cast n 0.00,-1.00,0.00 area 0.00 m2 at -0.07,0.03,0.00: lod1 UV 21.8,29.2 (0.000 of packing density) vs lod0 16.2,24.3 texels
+ok   prop.bg.wip.main_caps lod2: real 150 tris 0.04 m2; degenerate 45 tris 0.01 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 4 tris 0.00 m2; samples 600, unmatched 0; worst 48.75 texels
+      mat.mach.iron_cast n -0.75,-0.66,0.00 area 0.00 m2 at -0.03,0.01,0.01: lod2 UV 30.7,54.8 (0.682 of packing density) vs lod0 39.5,10.1 texels
+      mat.mach.iron_cast n -0.75,-0.66,0.00 area 0.00 m2 at -0.03,0.02,-0.00: lod2 UV 30.3,50.6 (0.682 of packing density) vs lod0 27.3,10.4 texels
+      mat.mach.iron_cast n -0.75,-0.66,0.00 area 0.00 m2 at -0.03,0.02,0.01: lod2 UV 30.3,56.9 (0.682 of packing density) vs lod0 45.6,10.6 texels
+      mat.mach.iron_cast n 0.75,-0.66,0.00 area 0.00 m2 at 0.03,0.01,-0.01: lod2 UV 46.6,49.6 (0.682 of packing density) vs lod0 45.8,33.2 texels
+ok   prop.bg.wip.mill_work lod1: real 122 tris 0.37 m2; degenerate 54 tris 0.04 m2, of which where lod0 has texels 4 tris 0.01 m2, worst group 0.0 % ; mismatch 4 tris 0.01 m2; samples 488, unmatched 0; worst degenerate texels
+      mat.mach.iron_cast n 0.00,0.00,1.00 area 0.00 m2 at 0.04,0.10,0.05: lod1 UV 11.4,35.7 (0.000 of packing density) vs lod0 23.3,47.4 texels
+      mat.mach.iron_cast n 0.00,0.00,1.00 area 0.00 m2 at -0.02,0.10,0.05: lod1 UV 11.4,40.2 (0.000 of packing density) vs lod0 18.8,47.5 texels
+      mat.mach.iron_cast n 0.00,0.00,-1.00 area 0.00 m2 at -0.04,0.10,-0.05: lod1 UV 4.2,41.3 (0.000 of packing density) vs lod0 48.6,47.4 texels
+      mat.mach.iron_cast n 0.00,0.00,-1.00 area 0.00 m2 at 0.02,0.10,-0.05: lod1 UV 4.2,36.8 (0.000 of packing density) vs lod0 44.1,47.5 texels
+ok   prop.bg.wip.mill_work lod2: real 84 tris 0.34 m2; degenerate 24 tris 0.02 m2, of which where lod0 has texels 2 tris 0.00 m2, worst group 0.0 % ; mismatch 2 tris 0.00 m2; samples 336, unmatched 0; worst degenerate texels
+      mat.mach.iron_cast n 0.00,0.00,1.00 area 0.00 m2 at 0.04,0.10,0.05: lod2 UV 11.4,35.7 (0.000 of packing density) vs lod0 23.3,47.4 texels
+      mat.mach.iron_cast n 0.00,0.00,1.00 area 0.00 m2 at -0.02,0.10,0.05: lod2 UV 11.4,40.2 (0.000 of packing density) vs lod0 18.8,47.5 texels
+      mat.mach.iron_cast n 0.00,0.00,-1.00 area 0.00 m2 at -0.04,0.10,-0.05: lod2 UV 4.2,41.3 (0.000 of packing density) vs lod0 48.6,47.4 texels
+      mat.mach.iron_cast n 0.00,0.00,-1.00 area 0.00 m2 at 0.02,0.10,-0.05: lod2 UV 4.2,36.8 (0.000 of packing density) vs lod0 44.1,47.5 texels
+ok   prop.bg.wip.piston_rod lod1: real 326 tris 0.11 m2; degenerate 65 tris 0.01 m2, of which where lod0 has texels 8 tris 0.00 m2, worst group 0.0 % ; mismatch 51 tris 0.02 m2; samples 1304, unmatched 0; worst degenerate texels
+      mat.cast_iron_machined_small n 0.00,0.00,1.00 area 0.00 m2 at 0.02,0.02,-0.04: lod1 UV 38.7,50.4 (3.099 of packing density) vs lod0 37.0,50.1 texels
+      mat.cast_iron_machined_small n 0.00,0.00,1.00 area 0.00 m2 at 0.01,0.02,-0.04: lod1 UV 23.1,50.0 (15.277 of packing density) vs lod0 15.0,49.8 texels
+      mat.cast_iron_machined_small n 0.00,0.00,1.00 area 0.00 m2 at 0.01,0.02,-0.04: lod1 UV 32.1,49.8 (15.277 of packing density) vs lod0 23.0,49.4 texels
+      mat.cast_iron_machined_small n 0.00,0.00,1.00 area 0.00 m2 at 0.01,0.03,-0.04: lod1 UV 18.1,51.3 (15.277 of packing density) vs lod0 13.3,51.2 texels
+ok   prop.bg.wip.piston_rod lod2: real 108 tris 0.07 m2; degenerate 25 tris 0.00 m2, of which where lod0 has texels 5 tris 0.00 m2, worst group 0.0 % ; mismatch 33 tris 0.04 m2; samples 432, unmatched 72; worst degenerate texels
+      mat.cast_iron_machined_small n 0.87,-0.50,0.00 area 0.00 m2 at 0.03,0.02,0.02: lod2 UV 8.0,29.8 (0.483 of packing density) vs lod0 30.7,38.0 texels
+      mat.cast_iron_machined_small n 0.87,-0.50,0.00 area 0.00 m2 at 0.03,0.01,0.04: lod2 UV 6.4,29.2 (0.483 of packing density) vs lod0 32.9,37.4 texels
+      mat.cast_iron_machined_small n 0.87,-0.50,0.00 area 0.00 m2 at 0.03,0.01,-0.01: lod2 UV 11.2,29.2 (0.483 of packing density) vs lod0 26.6,37.4 texels
+      mat.cast_iron_machined_small n 0.87,-0.50,0.00 area 0.00 m2 at 0.04,0.03,-0.01: lod2 UV 12.0,31.1 (0.483 of packing density) vs lod0 14.5,30.3 texels
+ok   prop.bg.wip.piston_rod_block lod1: real 256 tris 0.32 m2; degenerate 12 tris 0.01 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 1024, unmatched 0; worst 0.00 texels
+ok   prop.bg.wip.piston_rod_block lod2: real 24 tris 0.62 m2; degenerate 6 tris 0.09 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 4 tris 0.18 m2; samples 96, unmatched 88; worst 37.49 texels
+      mat.cast_iron_machined_small n 0.00,-1.00,0.00 area 0.06 m2 at -0.11,0.00,-0.03: lod2 UV 40.1,47.9 (7.161 of packing density) vs lod0 28.6,50.2 texels
+      mat.cast_iron_machined_small n 0.00,-1.00,0.00 area 0.06 m2 at -0.19,0.00,-0.05: lod2 UV 48.1,52.0 (7.161 of packing density) vs lod0 57.2,58.0 texels
+      mat.cast_iron_machined_small n 0.00,-1.00,0.00 area 0.06 m2 at 0.11,0.00,0.03: lod2 UV 28.6,33.9 (6.977 of packing density) vs lod0 35.0,15.5 texels
+      mat.cast_iron_machined_small n 0.00,-1.00,0.00 area 0.06 m2 at -0.06,0.00,0.05: lod2 UV 39.2,32.8 (6.977 of packing density) vs lod0 14.6,38.1 texels
+ok   prop.bg.wip.rod_parts lod1: real 370 tris 0.05 m2; degenerate 327 tris 0.04 m2, of which where lod0 has texels 19 tris 0.00 m2, worst group 0.0 % ; mismatch 22 tris 0.00 m2; samples 1480, unmatched 56; worst degenerate texels
+      mat.mach.iron_cast n 0.00,0.00,-1.00 area 0.00 m2 at 0.20,0.02,-0.01: lod1 UV 11.2,42.7 (0.900 of packing density) vs lod0 9.6,42.2 texels
+      mat.mach.iron_cast n 0.00,0.00,-1.00 area 0.00 m2 at 0.19,0.02,-0.01: lod1 UV 13.1,43.2 (0.000 of packing density) vs lod0 12.2,42.8 texels
+      mat.mach.iron_cast n 0.00,0.00,-1.00 area 0.00 m2 at 0.20,0.02,-0.01: lod1 UV 13.1,43.4 (0.000 of packing density) vs lod0 12.6,43.2 texels
+      mat.mach.iron_cast n 0.00,0.00,-1.00 area 0.00 m2 at 0.19,0.02,-0.01: lod1 UV 10.3,41.9 (0.363 of packing density) vs lod0 12.0,42.6 texels
+ok   prop.bg.wip.rod_parts lod2: real 100 tris 0.03 m2; degenerate 96 tris 0.02 m2, of which where lod0 has texels 8 tris 0.00 m2, worst group 0.0 % ; mismatch 8 tris 0.00 m2; samples 400, unmatched 89; worst degenerate texels
+      mat.mach.iron_cast n -0.71,-0.71,0.00 area 0.00 m2 at 0.19,0.02,-0.01: lod2 UV 10.8,42.3 (0.000 of packing density) vs lod0 11.0,42.6 texels
+      mat.mach.iron_cast n 0.71,-0.71,0.00 area 0.00 m2 at 0.19,0.02,-0.00: lod2 UV 9.3,41.9 (0.000 of packing density) vs lod0 10.7,42.6 texels
+      mat.mach.iron_cast n 0.71,-0.71,0.00 area 0.00 m2 at 0.19,0.02,0.00: lod2 UV 8.5,41.7 (0.000 of packing density) vs lod0 8.7,41.7 texels
+      mat.mach.iron_cast n 0.71,-0.71,0.00 area 0.00 m2 at 0.19,0.02,-0.01: lod2 UV 10.8,42.3 (0.000 of packing density) vs lod0 9.7,41.7 texels
+ok   prop.bin.trough lod1: real 44 tris 2.08 m2; degenerate 9 tris 0.13 m2, of which where lod0 has texels 1 tris 0.00 m2, worst group 1.1 % mat.sheet_steel y- (0.00 of 0.31 m2); mismatch 10 tris 0.03 m2; samples 176, unmatched 16; worst degenerate texels
+      mat.sheet_steel n 0.00,-0.71,-0.71 area 0.00 m2 at -0.17,-0.00,0.14: lod1 UV 23.5,42.7 (132.163 of packing density) vs lod0 22.4,21.5 texels
+      mat.sheet_steel n 0.00,-0.71,-0.71 area 0.00 m2 at -0.31,-0.00,0.14: lod1 UV 26.7,34.2 (132.163 of packing density) vs lod0 26.0,21.4 texels
+      mat.sheet_steel n 0.00,-0.71,-0.71 area 0.00 m2 at 0.17,-0.00,0.14: lod1 UV 21.7,29.7 (308.092 of packing density) vs lod0 14.1,20.5 texels
+      mat.sheet_steel n 0.00,-0.71,-0.71 area 0.00 m2 at -0.10,-0.00,0.14: lod1 UV 25.6,26.4 (308.092 of packing density) vs lod0 21.1,20.9 texels
+ok   prop.bin.trough lod2: real 28 tris 2.03 m2; degenerate 4 tris 0.12 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 112, unmatched 0; worst 0.00 texels
+ok   prop.bin.trough.short lod1: real 24 tris 0.62 m2; degenerate 10 tris 0.22 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 96, unmatched 0; worst 0.00 texels
+ok   prop.bin.trough.short lod2: real 24 tris 0.62 m2; degenerate 10 tris 0.22 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 96, unmatched 0; worst 0.00 texels
+ok   prop.board.magnets16 lod1: real 44 tris 0.33 m2; degenerate 13 tris 0.05 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 176, unmatched 0; worst 0.00 texels
+ok   prop.board.magnets16 lod2: real 36 tris 0.31 m2; degenerate 9 tris 0.04 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 144, unmatched 0; worst 0.00 texels
+ok   prop.box.tote lod1: real 60 tris 1.50 m2; degenerate 4 tris 0.25 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 240, unmatched 0; worst 0.01 texels
+ok   prop.box.tote lod2: real 44 tris 1.42 m2; degenerate 4 tris 0.25 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 176, unmatched 0; worst 0.01 texels
+ok   prop.crate.parts lod2: real 12 tris 2.66 m2; degenerate 2 tris 0.56 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 4 tris 0.62 m2; samples 48, unmatched 8; worst 35.95 texels
+      mat.wood_raw n -1.00,0.00,0.00 area 0.15 m2 at -0.46,0.17,0.10: lod2 UV 36.3,22.7 (3.667 of packing density) vs lod0 35.5,29.9 texels
+      mat.wood_raw n -1.00,0.00,0.00 area 0.15 m2 at -0.46,0.10,-0.06: lod2 UV 39.9,21.0 (3.667 of packing density) vs lod0 37.9,34.4 texels
+      mat.wood_raw n -1.00,0.00,0.00 area 0.15 m2 at -0.46,0.10,0.18: lod2 UV 39.9,24.5 (3.667 of packing density) vs lod0 39.8,28.6 texels
+      mat.wood_raw n -1.00,0.00,0.00 area 0.15 m2 at -0.46,0.30,0.18: lod2 UV 29.1,22.7 (3.667 of packing density) vs lod0 28.8,26.7 texels
+ok   prop.line.pipe_bench_20ft lod1: real 128 tris 18.88 m2; degenerate 19 tris 0.92 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 31 tris 3.41 m2; samples 512, unmatched 117; worst 21.20 texels
+      mat.parts_bulk n 0.00,-1.00,0.00 area 0.16 m2 at 0.34,0.49,0.38: lod1 UV 53.9,38.7 (0.778 of packing density) vs lod0 54.5,42.7 texels
+      mat.parts_bulk n 0.00,-1.00,0.00 area 0.16 m2 at 0.21,0.49,0.46: lod1 UV 54.7,36.3 (0.778 of packing density) vs lod0 55.1,38.7 texels
+      mat.parts_bulk n 0.00,-1.00,0.00 area 0.16 m2 at 0.21,0.49,0.33: lod1 UV 54.7,37.4 (0.778 of packing density) vs lod0 55.4,41.8 texels
+      mat.parts_bulk n 0.00,-1.00,0.00 area 0.16 m2 at 0.61,0.49,0.33: lod1 UV 52.1,42.3 (0.778 of packing density) vs lod0 52.5,44.7 texels
+ok   prop.line.pipe_bench_20ft lod2: real 24 tris 14.68 m2; degenerate 8 tris 0.73 m2, of which where lod0 has texels 0 tris 0.00 m2, worst group 0.0 % ; mismatch 0 tris 0.00 m2; samples 96, unmatched 56; worst 0.01 texels
+70 assets checked; 0 asset LODs fail

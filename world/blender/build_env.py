@@ -671,35 +671,149 @@ def lightmap_pack(ob, px, exclude_floor=False):
     for e in me.edges:
         e.use_seam = False
     ob.select_set(False)
+    _LM_BORROWING[ob.name] = set(minor)
     return {"parts": len(comps), "unfoldIslands": len(islands), "packedIslands": len(keep), "borrowingFaces": len(minor),
             "smartFallbackFaces": len(bad), "packDensity_px_per_m": round(t, 2)}, minor
 
 
+# lod0 faces that borrow texels (lightmap_pack 'minor'), by object name, for lightmap_transfer;
+# kept here rather than as a custom property so the exported .glb (export_extras) is unchanged
+_LM_BORROWING = {}
+LM_TRANSFER_NORMAL_DOT = 0.9     # a lower-LOD face follows lod0 faces facing within ~25 deg of it
+LM_TRANSFER_MIN_DENSITY = 0.1    # without the borrowing list: under 10 % of the median UV density = borrowing
+
+
 def lightmap_transfer(src, dst):
-    """TEXCOORD_1 of a lower LOD from lod0: each face takes the nearest lod0 face (by its
-    centre) and maps its corners through that face's plane, so one lightmapST rect serves every
-    LOD of an instance. Clamped to [0, 1]."""
+    """TEXCOORD_1 of a lower LOD from lod0, so one lightmapST rect serves every LOD of an
+    instance (the atlas is baked through lod0's UV).
+
+    Environment pass 10 (D062 item 3): up to pass 9 each face took the lod0 face nearest its
+    centre whatever its facing, and mapped its corners through that face's plane. On
+    env.wall.bay_4storey the centre of the lod1 pier front (Z 29.5 ft) lies on the back face of
+    the lod0 floor band at 29 ft: coplanar with the pier, facing the other way, a borrowing face
+    whose UV is a line; the 11 m pier front read one texel. Now:
+      - the counterpart is the lod0 face nearest the lower-LOD face's centre among the faces
+        whose normal is within LM_TRANSFER_NORMAL_DOT of its normal (any facing only if no face
+        faces that way); at equal distance a face with texels of its own wins over a borrowing
+        one, then the denser UV;
+      - counterpart with texels of its own: each corner takes the UV at the nearest point on the
+        faces of the counterpart's UV island that face the same way (a corner beyond the island
+        is held at its edge, not extrapolated across the atlas);
+      - borrowing counterpart (lightmap_pack 'minor'; by UV density when the list is not known):
+        each corner borrows as lightmap_pack does on lod0, the UV at the nearest point on the
+        faces with texels of their own.
+    Clamped to [0, 1]. World-checked by world/tools/check_lod_uv2.ts (and world/test/lodUV2.test.ts)."""
+    import numpy as np
     from mathutils.bvhtree import BVHTree
     from mathutils.interpolate import poly_3d_calc
     s = src.data
     suv = s.uv_layers["Lightmap"].data
-    bvh = BVHTree.FromPolygons([v.co for v in s.vertices], [list(p.vertices) for p in s.polygons], epsilon=0.0)
+    verts = [v.co.copy() for v in s.vertices]
+    npoly = len(s.polygons)
+    area3 = np.array([p.area for p in s.polygons])
+    uva = np.zeros(npoly)
+    for p in s.polygons:
+        l = list(p.loop_indices)
+        a = 0.0
+        for j in range(1, len(l) - 1):
+            p0, p1, p2 = suv[l[0]].uv, suv[l[j]].uv, suv[l[j + 1]].uv
+            a += abs((p1.x - p0.x) * (p2.y - p0.y) - (p2.x - p0.x) * (p1.y - p0.y)) / 2
+        uva[p.index] = a
+    dens = np.where(area3 > 1e-12, uva / np.maximum(area3, 1e-12), 0.0)
+    if src.name in _LM_BORROWING:
+        borrowing = set(_LM_BORROWING[src.name])
+    else:
+        o = sorted(range(npoly), key=lambda i: dens[i])
+        cum = np.cumsum([area3[i] for i in o])
+        med = dens[o[int(np.searchsorted(cum, cum[-1] / 2))]] if npoly and cum[-1] > 0 else 0.0
+        borrowing = {i for i in range(npoly) if dens[i] < LM_TRANSFER_MIN_DENSITY * med}
+    own = [i for i in range(npoly) if i not in borrowing]
+    if not own:
+        own, borrowing = list(range(npoly)), set()
+    # UV islands of the faces with texels of their own: sharing an edge with equal UVs on both corners
+    parent = {i: i for i in own}
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+    edge_owner = {}
+    for i in own:
+        lis = list(s.polygons[i].loop_indices)
+        for k, li in enumerate(lis):
+            lj = lis[(k + 1) % len(lis)]
+            a, b = s.loops[li].vertex_index, s.loops[lj].vertex_index
+            ua, ub = tuple(round(c, 6) for c in suv[li].uv), tuple(round(c, 6) for c in suv[lj].uv)
+            key = (min(a, b), max(a, b))
+            uvk = (ua, ub) if a < b else (ub, ua)
+            if key in edge_owner:
+                q, quv = edge_owner[key]
+                if quv == uvk:
+                    parent[find(i)] = find(q)
+            else:
+                edge_owner[key] = (i, uvk)
+    members = {}
+    for i in own:
+        members.setdefault(find(i), []).append(i)
+    tree_of = lambda fs: BVHTree.FromPolygons(verts, [list(s.polygons[i].vertices) for i in fs], epsilon=0.0)
+    all_faces = list(range(npoly))
+    bvh_all = tree_of(all_faces)
+    bvh_own = (tree_of(own), own)
+    cache = {}
+
+    def island_tree(root, n):
+        key = (root, tuple(round(c, 3) for c in n))
+        if key not in cache:
+            fs = [i for i in members[root] if s.polygons[i].normal.dot(n) >= LM_TRANSFER_NORMAL_DOT] or members[root]
+            cache[key] = (tree_of(fs), fs)
+        return cache[key]
+
+    def counterpart(q, n):
+        """The lod0 face for point q of a face with normal n (see the docstring), or None."""
+        for r in (0.02, 0.1, 0.5, 2.0, 10.0, 1e4):
+            hits = [h for h in bvh_all.find_nearest_range(q, r) if h[2] is not None]
+            facing = [h for h in hits if s.polygons[h[2]].normal.dot(n) >= LM_TRANSFER_NORMAL_DOT]
+            if facing:
+                return min(facing, key=lambda h: (round(h[3], 5), h[2] in borrowing, -dens[h[2]]))[2]
+        return bvh_all.find_nearest(q)[2]
+
     d = dst.data
     duv = d.uv_layers["Lightmap"].data
     for p in d.polygons:
-        loc, nrm, fi, dist = bvh.find_nearest(p.center)
-        if fi is None:
+        n = p.normal
+        # the counterpart's UV island by a vote of the centre and points three quarters of the way
+        # to each corner, so a large lower-LOD face over several lod0 parts follows the part
+        # under most of it (ties: the centre's)
+        c = p.center
+        pts = [c] + [c.lerp(d.vertices[v].co, 0.75) for v in p.vertices]
+        votes = {}
+        first = None
+        for q in pts:
+            fi = counterpart(q, n)
+            if fi is None:
+                continue
+            key = "borrow" if fi in borrowing else find(fi)
+            votes[key] = votes.get(key, 0) + 1
+            if first is None:
+                first = key
+        if first is None:
             continue
-        sp = s.polygons[fi]
-        pts = [s.vertices[v].co for v in sp.vertices]
-        uvs = [suv[li].uv for li in sp.loop_indices]
-        n = sp.normal
+        best = max(votes.values())
+        if votes[first] == best:
+            key = first
+        else:
+            key = min((k for k, v in votes.items() if v == best and k != "borrow"), default="borrow")
+        tree, fs = bvh_own if key == "borrow" else island_tree(key, n)
         for li in p.loop_indices:
             co = d.vertices[d.loops[li].vertex_index].co
-            q = co - n * (co - pts[0]).dot(n)           # onto the lod0 face's plane
-            w = poly_3d_calc(pts, q)
-            u = sum(wi * uv.x for wi, uv in zip(w, uvs))
-            v = sum(wi * uv.y for wi, uv in zip(w, uvs))
+            loc, nrm, k, dist = tree.find_nearest(co)
+            if k is None:
+                continue
+            sp = s.polygons[fs[k]]
+            w = poly_3d_calc([verts[v] for v in sp.vertices], loc)
+            u = sum(wi * suv[lj].uv.x for wi, lj in zip(w, sp.loop_indices))
+            v = sum(wi * suv[lj].uv.y for wi, lj in zip(w, sp.loop_indices))
             duv[li].uv = (min(max(u, 0.0), 1.0), min(max(v, 0.0), 1.0))
 
 
@@ -1657,15 +1771,30 @@ def sash(lod, w, h, cols, rows, glass="mat.env.glass_window"):
     mb.box(0, w, y - 0.08, y + 0.08, h - fr, h, S)
     mb.box(0, fr, y - 0.08, y + 0.08, fr, h - fr, S)
     mb.box(w - fr, w, y - 0.08, y + 0.08, fr, h - fr, S)
-    if lod < 2:
-        stepc = 1 if lod == 0 else 3
-        for k in range(stepc, cols, stepc):
+    if lod == 0:
+        for k in range(1, cols):
             x = k * w / cols
             mb.box(x - 0.04, x + 0.04, y - 0.06, y + 0.06, fr, h - fr, S)
-        stepr = 1 if lod == 0 else 2
-        for k in range(stepr, rows, stepr):
+        for k in range(1, rows):
             z = k * h / rows
             mb.box(fr, w - fr, y - 0.06, y + 0.06, z - 0.04, z + 0.04, S)
+    else:
+        # Environment pass 10 (D062 item 5): lod1 kept every 3rd mullion and every 2nd bar and
+        # lod2 none, so seen from R001, R003 and R108 (every sash 63 m or more away: lod2) the
+        # panes read without their bars, darker than the lod0 the Blender reference draws
+        # (interior_dark blocks 0.41 to 0.57 of Blender's, bake 14 summary item 4). Every bar is
+        # kept here as two flat strips, one in front of each pane face (4 triangles a bar instead
+        # of 12; no added material, so no added draw call).
+        def strip(x0, x1, z0, z1):
+            yf, yb = y - 0.06, y + 0.06
+            mb.face([(x0, yf, z0), (x1, yf, z0), (x1, yf, z1), (x0, yf, z1)], S)
+            mb.face([(x0, yb, z1), (x1, yb, z1), (x1, yb, z0), (x0, yb, z0)], S)
+        for k in range(1, cols):
+            x = k * w / cols
+            strip(x - 0.04, x + 0.04, fr, h - fr)
+        for k in range(1, rows):
+            z = k * h / rows
+            strip(fr, w - fr, z - 0.04, z + 0.04)
     return mb
 
 

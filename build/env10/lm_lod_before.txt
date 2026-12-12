@@ -1,0 +1,63 @@
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' ../lm_lod_compare.mts 1
+env.shop.sawtooth_tile         mat.env.steel_dark y-           9.89 m2  lod0 AO 0.551 enc 0.128  lod1 AO 0.488 enc 0.111  lod2 AO 0.481 enc 0.105  max|dAO| 0.071
+env.shop.sawtooth_tile         mat.env.steel_dark y+           5.87 m2  lod0 AO 0.570 enc 0.154  lod1 AO 0.576 enc 0.114  lod2 AO 0.492 enc 0.062  max|dAO| 0.078
+env.shop.sawtooth_tile         mat.env.steel_dark z+          10.44 m2  lod0 AO 0.596 enc 0.138  lod1 AO 0.522 enc 0.139  lod2 AO 0.533 enc 0.129  max|dAO| 0.073
+env.shop.sawtooth_tile         mat.env.steel_dark z-          10.44 m2  lod0 AO 0.570 enc 0.140  lod1 AO 0.463 enc 0.141  lod2 AO 0.470 enc 0.136  max|dAO| 0.107
+env.shop.sawtooth_tile         mat.env.steel_dark x-           5.27 m2  lod0 AO 0.560 enc 0.169  lod1 AO 0.494 enc 0.140  lod2 AO 0.435 enc 0.101  max|dAO| 0.124
+env.shop.sawtooth_tile         mat.env.steel_dark x+           5.27 m2  lod0 AO 0.510 enc 0.168  lod1 AO 0.457 enc 0.126  lod2 AO 0.338 enc 0.105  max|dAO| 0.171
+env.shop.sawtooth_tile         mat.env.roofing y+             37.75 m2  lod0 AO 0.898 enc 0.685  lod1 AO 0.898 enc 0.685  lod2 AO 0.898 enc 0.685  max|dAO| 0.000
+env.shop.sawtooth_tile         mat.env.deck_paint y-          33.74 m2  lod0 AO 0.787 enc 0.101  lod1 AO 0.787 enc 0.101  lod2 AO 0.787 enc 0.101  max|dAO| 0.000
+env.shop.sawtooth_tile         mat.env.glass_wired z+         11.86 m2  lod0 AO 0.586 enc 0.241  lod1 AO 0.586 enc 0.241  lod2 AO 0.586 enc 0.241  max|dAO| 0.000
+env.shop.girder.20ft           mat.env.steel_dark y-           2.29 m2  lod0 AO 0.517 enc 0.064  lod1 AO 0.313 enc 0.030  lod2 AO 0.390 enc 0.046  max|dAO| 0.204
+env.shop.girder.20ft           mat.env.steel_dark y+           2.29 m2  lod0 AO 0.589 enc 0.095  lod1 AO 0.540 enc 0.073  lod2 AO 0.919 enc 0.123  max|dAO| 0.330
+env.shop.girder.20ft           mat.env.steel_dark z+           2.83 m2  lod0 AO 0.266 enc 0.033  lod1 AO 0.265 enc 0.032  lod2 AO 0.383 enc 0.085  max|dAO| 0.117
+env.shop.girder.20ft           mat.env.steel_dark z-           2.83 m2  lod0 AO 0.235 enc 0.033  lod1 AO 0.233 enc 0.033  lod2 AO 0.383 enc 0.085  max|dAO| 0.147
+env.shop.tarpaulin             mat.env.canvas z+               4.89 m2  lod0 AO 0.927 enc 0.068  lod1 AO 0.949 enc 0.071  lod2 AO 0.965 enc 0.058  max|dAO| 0.039
+env.shop.tarpaulin_deep        mat.env.canvas z+               6.62 m2  lod0 AO 0.938 enc 0.066  lod1 AO 0.951 enc 0.065  lod2 AO 0.975 enc 0.052  max|dAO| 0.037
+env.craneway.bay               mat.env.steel_dark y+          19.18 m2  lod0 AO 0.395 enc 0.167  lod1 AO 0.302 enc 0.126  lod2 AO 0.302 enc 0.126  max|dAO| 0.093
+env.craneway.bay               mat.env.steel_dark z+          19.91 m2  lod0 AO 0.641 enc 0.224  lod1 AO 0.686 enc 0.235  lod2 AO 0.686 enc 0.237  max|dAO| 0.045
+env.craneway.bay               mat.env.steel_dark z-          19.91 m2  lod0 AO 0.631 enc 0.221  lod1 AO 0.674 enc 0.232  lod2 AO 0.673 enc 0.233  max|dAO| 0.043
+env.craneway.bay               mat.env.steel_dark x-          30.62 m2  lod0 AO 0.587 enc 0.226  lod1 AO 0.597 enc 0.233  lod2 AO 0.595 enc 0.234  max|dAO| 0.010
+env.craneway.bay               mat.env.steel_dark x+          30.62 m2  lod0 AO 0.594 enc 0.207  lod1 AO 0.605 enc 0.210  lod2 AO 0.603 enc 0.211  max|dAO| 0.011
+env.craneway.bay               mat.env.steel_dark y-          18.82 m2  lod0 AO 0.500 enc 0.164  lod1 AO 0.484 enc 0.162  lod2 AO 0.484 enc 0.162  max|dAO| 0.017
+env.craneway.bay               mat.env.steel_rail x-           1.12 m2  lod0 AO 0.147 enc 0.053  lod1 AO 0.147 enc 0.053  max|dAO| 0.000
+env.craneway.bay               mat.env.steel_rail x+           1.12 m2  lod0 AO 0.175 enc 0.083  lod1 AO 0.175 enc 0.083  max|dAO| 0.000
+env.craneway.bay               mat.env.deck_paint y-          38.68 m2  lod0 AO 0.024 enc 0.022  lod1 AO 0.024 enc 0.022  lod2 AO 0.024 enc 0.022  max|dAO| 0.000
+env.craneway.bay               mat.env.deck_paint y+          38.68 m2  lod0 AO 0.011 enc 0.008  lod1 AO 0.011 enc 0.008  lod2 AO 0.011 enc 0.008  max|dAO| 0.000
+env.craneway.bay               mat.env.deck_paint z+           2.23 m2  lod0 AO 0.156 enc 0.057  lod1 AO 0.156 enc 0.057  lod2 AO 0.156 enc 0.057  max|dAO| 0.000
+env.craneway.bay               mat.env.deck_paint z-           2.23 m2  lod0 AO 0.023 enc 0.050  lod1 AO 0.023 enc 0.050  lod2 AO 0.023 enc 0.050  max|dAO| 0.000
+env.craneway.bay               mat.env.deck_paint x-          42.17 m2  lod0 AO 0.268 enc 0.226  lod1 AO 0.268 enc 0.226  lod2 AO 0.268 enc 0.226  max|dAO| 0.000
+env.craneway.bay               mat.env.deck_paint x+          42.17 m2  lod0 AO 0.452 enc 0.268  lod1 AO 0.452 enc 0.268  lod2 AO 0.452 enc 0.268  max|dAO| 0.000
+env.craneway.bay               mat.env.glass_window x+        34.19 m2  lod0 AO 0.307 enc 0.168  lod1 AO 0.307 enc 0.168  lod2 AO 0.307 enc 0.168  max|dAO| 0.000
+env.craneway.bay               mat.env.roofing y+             36.83 m2  lod0 AO 0.529 enc 0.564  lod1 AO 0.529 enc 0.564  lod2 AO 0.529 enc 0.564  max|dAO| 0.000
+env.craneway.bay               mat.env.roofing y-             36.83 m2  lod0 AO 0.348 enc 0.101  lod1 AO 0.348 enc 0.101  lod2 AO 0.348 enc 0.101  max|dAO| 0.000
+env.craneway.bay               mat.env.glass_wired y+         36.83 m2  lod0 AO 0.739 enc 0.247  lod1 AO 0.739 enc 0.247  lod2 AO 0.739 enc 0.247  max|dAO| 0.000
+env.wall.bay_2storey           mat.env.brick y+                4.46 m2  lod0 AO 0.441 enc 0.198  lod1 AO 0.441 enc 0.198  lod2 AO 0.441 enc 0.198  max|dAO| 0.000
+env.wall.bay_2storey           mat.env.brick z+               35.30 m2  lod0 AO 0.732 enc 0.165  lod1 AO 0.732 enc 0.165  lod2 AO 0.732 enc 0.165  max|dAO| 0.000
+env.wall.bay_2storey           mat.env.brick z-               35.30 m2  lod0 AO 0.603 enc 0.247  lod1 AO 0.211 enc 0.126  lod2 AO 0.211 enc 0.126  max|dAO| 0.392
+env.wall.bay_2storey           mat.env.brick x-                7.34 m2  lod0 AO 0.243 enc 0.115  lod1 AO 0.098 enc 0.076  lod2 AO 0.098 enc 0.076  max|dAO| 0.146
+env.wall.bay_2storey           mat.env.brick x+                7.34 m2  lod0 AO 0.453 enc 0.130  lod1 AO 0.221 enc 0.105  lod2 AO 0.221 enc 0.105  max|dAO| 0.232
+env.wall.bay_2storey           mat.env.brick y-                2.60 m2  lod0 AO 0.738 enc 0.277  lod1 AO 0.738 enc 0.277  lod2 AO 0.738 enc 0.277  max|dAO| 0.000
+env.wall.bay_2storey           mat.env.concrete y-            47.40 m2  lod0 AO 0.947 enc 0.256  lod1 AO 0.955 enc 0.258  lod2 AO 0.955 enc 0.258  max|dAO| 0.008
+env.wall.bay_2storey           mat.env.concrete z+             4.28 m2  lod0 AO 0.489 enc 0.264  lod1 AO 0.997 enc 0.665  lod2 AO 0.997 enc 0.665  max|dAO| 0.508
+env.wall.bay_2storey           mat.env.concrete z-             4.28 m2  lod0 AO 0.573 enc 0.371  lod1 AO 0.994 enc 0.853  lod2 AO 0.994 enc 0.853  max|dAO| 0.421
+env.wall.bay_2storey           mat.env.concrete x-             1.43 m2  lod0 AO 0.564 enc 0.677  lod1 AO 0.567 enc 0.688  lod2 AO 0.567 enc 0.688  max|dAO| 0.003
+env.wall.bay_2storey           mat.env.concrete x+             1.43 m2  lod0 AO 0.559 enc 0.672  lod1 AO 0.561 enc 0.684  lod2 AO 0.561 enc 0.684  max|dAO| 0.002
+env.wall.bay_2storey           mat.env.interior_dark z+       61.32 m2  lod0 AO 0.999 enc 0.547  lod1 AO 0.999 enc 0.547  lod2 AO 0.999 enc 0.547  max|dAO| 0.000
+env.wall.bay_2storey           mat.env.roofing y+             46.46 m2  lod0 AO 0.993 enc 0.930  lod1 AO 0.993 enc 0.930  lod2 AO 0.993 enc 0.930  max|dAO| 0.000
+env.wall.bay_4storey           mat.env.concrete y+             2.73 m2  lod0 AO 0.467 enc 0.296  lod1 AO 0.719 enc 0.396  lod2 AO 0.719 enc 0.396  max|dAO| 0.252
+env.wall.bay_4storey           mat.env.concrete z+            31.88 m2  lod0 AO 0.767 enc 0.241  lod1 AO 0.896 enc 0.228  lod2 AO 0.896 enc 0.228  max|dAO| 0.129
+env.wall.bay_4storey           mat.env.concrete z-            31.88 m2  lod0 AO 0.629 enc 0.387  lod1 AO 0.154 enc 0.287  lod2 AO 0.154 enc 0.287  max|dAO| 0.476
+env.wall.bay_4storey           mat.env.concrete x-            13.28 m2  lod0 AO 0.509 enc 0.262  lod1 AO 0.508 enc 0.261  lod2 AO 0.508 enc 0.261  max|dAO| 0.000
+env.wall.bay_4storey           mat.env.concrete x+            13.28 m2  lod0 AO 0.447 enc 0.213  lod1 AO 0.447 enc 0.212  lod2 AO 0.447 enc 0.212  max|dAO| 0.000
+env.wall.bay_4storey           mat.env.concrete y-            76.70 m2  lod0 AO 0.953 enc 0.268  lod1 AO 0.969 enc 0.268  lod2 AO 0.969 enc 0.268  max|dAO| 0.015
+env.wall.bay_4storey           mat.env.brick y+                7.44 m2  lod0 AO 0.746 enc 0.389  lod1 AO 0.746 enc 0.389  lod2 AO 0.746 enc 0.389  max|dAO| 0.000
+env.wall.bay_4storey           mat.env.brick z+               32.70 m2  lod0 AO 0.889 enc 0.200  lod1 AO 0.889 enc 0.200  lod2 AO 0.889 enc 0.200  max|dAO| 0.000
+env.wall.bay_4storey           mat.env.brick z-               32.70 m2  lod0 AO 0.600 enc 0.439  lod1 AO 0.600 enc 0.439  lod2 AO 0.600 enc 0.439  max|dAO| 0.000
+env.wall.bay_4storey           mat.env.brick x-                2.04 m2  lod0 AO 0.751 enc 0.313  lod1 AO 0.751 enc 0.313  lod2 AO 0.751 enc 0.313  max|dAO| 0.000
+env.wall.bay_4storey           mat.env.brick x+                2.04 m2  lod0 AO 0.796 enc 0.362  lod1 AO 0.796 enc 0.362  lod2 AO 0.796 enc 0.362  max|dAO| 0.000
+env.wall.bay_4storey           mat.env.brick y-                5.95 m2  lod0 AO 0.768 enc 0.400  lod1 AO 0.768 enc 0.400  lod2 AO 0.768 enc 0.400  max|dAO| 0.000
+env.wall.bay_4storey           mat.env.interior_dark z+      109.64 m2  lod0 AO 1.000 enc 0.566  lod1 AO 1.000 enc 0.566  lod2 AO 1.000 enc 0.566  max|dAO| 0.000
+env.wall.bay_4storey           mat.env.roofing y+             74.33 m2  lod0 AO 0.996 enc 0.943  lod1 AO 0.996 enc 0.943  lod2 AO 0.996 enc 0.943  max|dAO| 0.000
+worst |mean AO through a lower LOD - through lod0| over groups >= 1 m2: 0.508

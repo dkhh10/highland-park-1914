@@ -974,9 +974,9 @@
         ]
       },
       "triangles": [
-        1751458,
-        838194,
-        219360
+        1776038,
+        850942,
+        250508
       ],
       "textures": [],
       "state": "AB",
@@ -1000,7 +1000,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
       "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = \"A\"; prop.box.tote of the dressing is the machinery builder's asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 1316788
+      "bytes": 1298304
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -1084,7 +1084,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "craneway axis at the bay south end, floor level; local X across (56 ft), local Y along (20 ft)",
       "instances": 55,
-      "bytes": 45252,
+      "bytes": 44784,
       "notes": "Craneway No. 1 width scaled from S106 p.20; heights (rail 30, eaves 42, ridge 52 ft) estimated from R039; glazed ridge zone per S001 p.24 and R039. Craneway No. 2 uses the same asset scaled (53 ft wide, at its plan position Y 568-621).",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -1134,7 +1134,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "base centre on the floor; knee braces along local X (instances turn X onto the girder direction)",
       "instances": 688,
-      "bytes": 11824,
+      "bytes": 11800,
       "notes": "Slender round steel pipe column Ø8 in (6-10 in read off R004/R001) to the girder top (11.5 ft), knee braces with 3-ft legs to the girder underside at 10 ft; heights are perspective estimates (plant.json structure.bldg.shop).",
       "lightmapUV2": {
         "atlasPx": 40,
@@ -1182,7 +1182,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "column base centre on the floor (same transform as the column)",
       "instances": 688,
-      "bytes": 12240,
+      "bytes": 11252,
       "notes": "White painted band at 6-7.5 ft for the sectional marks of S001 p.36; the instance list carries the label (e.g. \"S7-3\"); glyphs are left to the materials agent (texture atlas on UV0).",
       "lightmapUV2": {
         "atlasPx": 12,
@@ -1231,7 +1231,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the cord",
       "instances": 37,
-      "bytes": 18584,
+      "bytes": 18108,
       "notes": "Electric drop cord from the roof framing (12.5 ft) to about 5.5 ft with a brass key socket and wire lamp guard; R001 shows long single cords straight down to the men at the line. Placed explicitly over the magneto line (dressing_se.json placements).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -1329,7 +1329,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local -Y",
       "instances": 2,
-      "bytes": 19196,
+      "bytes": 18304,
       "notes": "Pass 6 (finding F1): dark canvas sheet 15 ft wide on a batten and bent straps from the girder flange, straight top edge 8.5 ft, lower edge about 4 ft, vertical folds, uneven hem (dressing_se.json hangingDark). Pass 7: material mat.env.canvas_dark (double-sided slot of light pass 6; the stand-in mat.env.steel_dark and its back face are gone).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -1377,7 +1377,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the lamp",
       "instances": 802,
-      "bytes": 28884,
+      "bytes": 28952,
       "notes": "Enamelled dome reflector Ø18 in, rim at 8 ft, single lamp, drop cord to a hanger bar at 12.5 ft; from R001 (two-socket variants not modelled). lod2 is a 12-triangle frustum without the cord (seen from beyond 45 m the cord is sub-pixel).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -1424,7 +1424,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the end of the panel, in its plane; the panel runs along local X",
       "instances": 1,
-      "bytes": 16492,
+      "bytes": 15584,
       "notes": "Environment pass 8: pale canvas panel 6.8 ft wide, 5.75-8.5 ft, on straps from the N-S valley beam (13 ft). R004: a pale flat panel with horizontal streaks 2-10 deg south of the view axis, top about 8.5 ft; width is that extent at the valley line X 562.38. Estimate, confidence low (may be a board); State B only (dressing_se.json dress.panel01).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -1472,7 +1472,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "same transform as env.shop.girder.20ft (floor point below the girder start, along local X); the runs hang 1.75 ft towards local -Y",
       "instances": 12,
-      "bytes": 21056,
+      "bytes": 21024,
       "notes": "Pass 6: three light-painted runs (2, 1, 1 in) at 7.75 ft on rod hangers with cross bars every 10 ft from the girder bottom flange, coupling collars (dressing_se.json pipeHung; R004 left side; heights and sizes estimated).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -1520,7 +1520,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "same transform as env.shop.girder.20ft (floor point below the girder start, along local X)",
       "instances": 351,
-      "bytes": 15820,
+      "bytes": 15792,
       "notes": "Two pipe runs on the girder bottom flange, one each side of the web: 3-in (steam heating, assumed) and 1 1/4-in (shop air, assumed), couplings, clips every 10 ft. R004 shows light-painted runs with collars at girder level; sizes and purpose are estimates (dressing_se.json dimensions.pipeRun). On every girder of the south-east block.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -1618,7 +1618,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the end of the screen, in its plane; the screen runs along local X",
       "instances": 1,
-      "bytes": 20896,
+      "bytes": 20000,
       "notes": "Environment pass 8 (as env.shop.screen_dark.20ft): canvas screen 20 ft wide, top 9.75 ft, lower edge about 6.5 ft, on straps from the N-S valley beam (13 ft), hung across the line bay. R108: the dark field above the men and the bright dashed line on it converge to the N-S vanishing point, so they lie in a N-S plane; at the valley line X 542.4 the top edge reads 9.7 ft. Pass 9 (D031 item 3): mat.env.canvas instead of mat.env.canvas_dark, the better of the two tested variants in R108 (roof zone 0.65 -> 1.05, plate 1.14) and neutral in R001, which sees the screen in 0.04 % of its pixels. Estimate, confidence low; State A only (dressing_se.json dress.screen01).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -1668,7 +1668,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local +Y",
       "instances": 2,
-      "bytes": 20748,
+      "bytes": 19908,
       "notes": "Canvas sheet one girder bay wide (0.3 ft gap at each end: joint at the column, R003) on a batten hung from bracket straps 1.75 ft off the girder line (clear of the 3-in pipe run and the girder flange); straight top edge 8.5 ft, lower edge about 5.75 ft with vertical folds and an uneven hem (pass 6, R001 and R003, plant.json tarpaulins); double-sided cloth material (open sheet).",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -1715,7 +1715,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local +Y",
       "instances": 1,
-      "bytes": 20884,
+      "bytes": 20048,
       "notes": "env.shop.tarpaulin with the lower edge at 4.8 ft (plant.json tarpaulins.extents.A.bottomHeight; environment pass 10: R001 projected into the sheet plane Y 163.25 gives 4.74-4.91 ft); same width, top edge 8.5 ft, batten, straps, canvas and folds. The State A sheet; a separate asset because instance scale is limited to +-10 % (world_scene.md §12).",
       "lightmapUV2": {
         "atlasPx": 160,
@@ -1761,7 +1761,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "left end of the bay on the facade plane at floor level; facade faces local +Y",
       "instances": 42,
-      "bytes": 18544,
+      "bytes": 16072,
       "notes": "Manchester wing north face and the shop north walls (Y 850 west half, Y 775 east half); storeys, openings and materials estimated (plant.json structure.bldg.shop.southWall).",
       "lightmapUV2": {
         "atlasPx": 96,
@@ -1808,7 +1808,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "left end of the bay on the facade plane at floor level; facade faces local +Y",
       "instances": 78,
-      "bytes": 19020,
+      "bytes": 19496,
       "notes": "John R building west face and Building A east strip face; 20-ft bays (S106 p.672), concrete piers with brick spandrels (S004), storey heights estimated.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -1841,8 +1841,8 @@
       },
       "triangles": [
         244,
-        124,
-        52
+        116,
+        116
       ],
       "textures": [],
       "state": "AB",
@@ -1857,7 +1857,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "bottom-left corner of the opening on the facade plane",
       "instances": 84,
-      "bytes": 20720,
+      "bytes": 17000,
       "notes": "Steel sash 14 x 10 ft, 10 x 8 panes (estimate); S001 p.24 \"75 per cent of glass, double strength, in steel sash\". Pass 7 (D025 item 3): placed only in faces of other buildings seen from the shop (Manchester wing north face, north walls towards Power House No. 2), so the panes are mat.env.interior_dark (the dim room behind), not sky-lit glass: estimate, low.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -1870,7 +1870,7 @@
         "sharedTexelFaces": 120,
         "pass": true
       },
-      "lodNote": "lod2 is 21 % of lod0 (52 of 244 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+      "lodNote": "lod2 is 48 % of lod0 (116 of 244 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "env.wall.sash.16x11_5",
@@ -1890,8 +1890,8 @@
       },
       "triangles": [
         292,
-        136,
-        52
+        132,
+        132
       ],
       "textures": [],
       "state": "AB",
@@ -1904,7 +1904,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "bottom-left corner of the opening on the facade plane",
       "instances": 78,
-      "bytes": 22336,
+      "bytes": 18664,
       "notes": "Ground-storey sash of the 4-storey bay, 15 x 7 panes (estimate). Pass 7 (D025 item 3): seen from the shop these openings look into the John R building (X 741, S106 p.20) and Building A (X 268), not outdoors, so the panes are mat.env.interior_dark: estimate, low.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -1917,7 +1917,7 @@
         "sharedTexelFaces": 144,
         "pass": true
       },
-      "lodNote": "lod2 is 18 % of lod0 (52 of 292 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+      "lodNote": "lod2 is 45 % of lod0 (132 of 292 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "env.wall.sash.16x8_5",
@@ -1938,7 +1938,7 @@
       "triangles": [
         266,
         122,
-        50
+        122
       ],
       "textures": [],
       "state": "AB",
@@ -1950,7 +1950,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "bottom-left corner of the opening on the facade plane",
       "instances": 234,
-      "bytes": 21912,
+      "bytes": 18300,
       "notes": "Upper-storey sash, 15 x 5 = 75 panes per S004 (\"75 panes of glass\", typescript OCR, to verify on a photo).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -1963,7 +1963,7 @@
         "sharedTexelFaces": 120,
         "pass": true
       },
-      "lodNote": "lod2 is 19 % of lod0 (50 of 266 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+      "lodNote": "lod2 is 46 % of lod0 (122 of 266 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
     },
     {
       "id": "mach.bg.belt_drop_hung",
@@ -2011,7 +2011,7 @@
         2.343
       ],
       "height_ft": 10.834,
-      "bytes": 17132,
+      "bytes": 17116,
       "notes": "Machinery pass 8: open flat leather belt (2 1/2 in, as beltSmall) from a 14-in pulley on the hung shaft at 10.25 ft down to an 8-in machine pulley at 4 ft, 2 ft towards local +Y (dimensions.jackShaft beltEnd, beltOffset). Placed only where a machine (mach.bg.drill_press, .lathe, .miller) stands with its \"belt\" socket on the lower pulley; every belt ends on a modelled machine. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -2336,7 +2336,7 @@
           2.78
         ]
       },
-      "bytes": 38220,
+      "bytes": 37964,
       "notes": "Generic upright drill press about 6.4 ft high (estimate): box base, round column, round table, head with spindle and quill, feed handwheel; drive by a horizontal shaft at the back at 4 ft with a three-step cone (socket \"belt\") and a vertical shaft to the head. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -2397,7 +2397,7 @@
         3.593
       ],
       "height_ft": 17.754,
-      "bytes": 43128,
+      "bytes": 43144,
       "notes": "Machinery pass 8: the large horizontal duct across the top of R112 (photo index R112; dressing_se.json dimensions.duct): 14-in sheet-metal duct at 10.6 ft from X 594 to 634 on Y 136 with girth seams every 5 ft, a capped west end, a bend and a riser to the roof deck at the east end (to a roof ventilator, not modelled), strap hangers to stringers under the neighbouring roof-frame chords. Function unknown (heating or ventilating assumed); every size an estimate, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -2472,7 +2472,7 @@
           0
         ]
       },
-      "bytes": 50348,
+      "bytes": 49852,
       "notes": "Generic engine lathe, about 18-in swing and 8-ft bed (estimate; not an identified make): cabinet legs, box-way bed, headstock with a three-step cone on the spindle at 4 ft, faceplate, work between centres, tailstock, carriage with apron and tool post, lead screw. Socket \"belt\" = the cone, placed on the end of a dressing belt drop (mach.shafting.belt_drop.d14, 8-in pulley at 4 ft); socket \"operator\" = feet of a background man. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -2551,7 +2551,7 @@
           2.78
         ]
       },
-      "bytes": 45592,
+      "bytes": 44600,
       "notes": "Generic plain column-and-knee milling machine (estimate): plinth, box column 5.3 ft, round overarm and arbor support, knee, saddle and 4.8-ft table (top 2.78 ft, lowered in pass four so the work is at the operator's hands) with handwheels, arbor and cutter; drive cone at the back of the column at 4 ft (socket \"belt\"); socket \"work\" = base of the work on the table under the cutter. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -2634,7 +2634,7 @@
           2.75
         ]
       },
-      "bytes": 82352,
+      "bytes": 81692,
       "notes": "Pass five: motor-testing block after S001 p.132 (leaf 155) and its plate p.130 (leaf 153, R033): a direct-current shunt-wound electric motor on its own pedestal, coupled direct to the transmission shaft of a Model T motor held in line on a stand, with Weston instruments on an upright board. No belt drive (the text names an electric motor driving the motor under test). Frame diameter, stand height and board position are estimates read against the men in R033. State A use is not confirmed by a 1913 source. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -2922,7 +2922,7 @@
         "sharedTexelFaces": 36,
         "pass": true
       },
-      "bytes": 19584,
+      "bytes": 17480,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 59584
     },
@@ -3053,9 +3053,9 @@
         "sharedTexelFaces": 216,
         "pass": true
       },
-      "bytes": 129356,
+      "bytes": 120268,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 317492
+      "bytesRaw": 310344
     },
     {
       "id": "mach.magneto.line_b.ledge",
@@ -3145,9 +3145,9 @@
         "sharedTexelFaces": 12,
         "pass": true
       },
-      "bytes": 20572,
+      "bytes": 20412,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 40292
+      "bytesRaw": 39812
     },
     {
       "id": "mach.magneto.line_b.pipe_bay",
@@ -3254,7 +3254,7 @@
         "sharedTexelFaces": 232,
         "pass": true
       },
-      "bytes": 57936,
+      "bytes": 57080,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 136048
     },
@@ -3342,7 +3342,7 @@
         "sharedTexelFaces": 134,
         "pass": true
       },
-      "bytes": 56872,
+      "bytes": 53844,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 149956
     },
@@ -3453,7 +3453,7 @@
         "sharedTexelFaces": 232,
         "pass": true
       },
-      "bytes": 58152,
+      "bytes": 56856,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 136672
     },
@@ -3547,7 +3547,7 @@
         "sharedTexelFaces": 152,
         "pass": true
       },
-      "bytes": 42268,
+      "bytes": 42256,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 93848
     },
@@ -3585,7 +3585,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the line-shaft pulley; drop towards local +Y",
       "instances": 291,
-      "bytes": 17756,
+      "bytes": 17752,
       "notes": "Open 3-in leather belt from a 24-in shaft pulley to a 12-in machine pulley 3.5 ft above the floor, 1.5 ft offset; only over machining departments. The machine end is a placeholder until the machinery builder places the machines.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -3634,7 +3634,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the shaft pulley; drop towards local +Y",
       "instances": 633,
-      "bytes": 17288,
+      "bytes": 17272,
       "notes": "Open 2 1/2-in belt from a 14-in shaft pulley to a placeholder 8-in machine pulley at 4 ft, 2 ft offset; one under every d14 pulley (R001: belts drop nearly vertically to the benches and machines). Machine end is a placeholder.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -3683,7 +3683,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the countershaft centre; shaft along local X; the drive belt rises towards local -Y to the line shaft 10 ft away",
       "instances": 198,
-      "bytes": 60188,
+      "bytes": 59100,
       "notes": "Machine-tool countershaft: 1 7/16-in shaft at 7.5 ft on two drop hangers with stringers to the roof-frame bottom chords, 12-in tight-and-loose pulley pair, three-step cone (6/8/10 in), belt up to the line shaft, belt down to a placeholder machine pulley, belt-shifter rod to 6 ft. Sizes typical of the period, not measured (dressing_se.json dimensions.countershaft). One per line-shaft segment over the machining departments only (R038, R040); none over the assembly lines (R001-R004).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -3733,7 +3733,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the west end; shaft along local X at 8.25 ft",
       "instances": 351,
-      "bytes": 18636,
+      "bytes": 18632,
       "notes": "Shaft height lowered from 9 to 8.25 ft so the 36-in pulleys clear the girder underside (10 ft) by 3 in (plant.json lineShafting.layout.shaftHeight). Line-shaft segment Ø2 7/16 in with two drop hangers (5 and 15 ft) from the girder underside and a flange coupling; under every girder row of the south-east block. Height and size estimated (plant.json structure.bldg.shop.lineShafting).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -3779,8 +3779,8 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
-      "instances": 633,
-      "bytes": 14944,
+      "instances": 693,
+      "bytes": 14300,
       "notes": "Small cast-iron spoked pulley Ø14 in, 4-in face (estimate: about half the large pulleys in R001). 2-4 per 20-ft segment on the shafts north of Y 155 ft, where R001 shows rows of small pulleys beyond the line (dressing_se.json rules.densePulleys).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -3827,8 +3827,8 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
-      "instances": 504,
-      "bytes": 19976,
+      "instances": 557,
+      "bytes": 19188,
       "notes": "Cast-iron spoked pulley Ø24 in, 6 spokes; pulley sizes 1-3 ft from R001. Placed 1-3 per shaft segment by a deterministic hash.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -3876,7 +3876,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
       "instances": 193,
-      "bytes": 19964,
+      "bytes": 19056,
       "notes": "Cast-iron spoked pulley Ø36 in (about 30 % of the pulleys).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -8363,7 +8363,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "centre of the barrel base on the floor",
       "instances": 10,
-      "bytes": 32176,
+      "bytes": 32196,
       "notes": "Dry-goods barrel 34 in high, 20-in heads, 24-in bilge, hoops, open with parts heaped inside (R109 shows barrels and boxes of parts on the floor of the motor-assembling department; size estimated).",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -8484,7 +8484,7 @@
         "sharedTexelFaces": 18,
         "pass": true
       },
-      "bytes": 13644,
+      "bytes": 13904,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 30300
     },
@@ -8537,7 +8537,7 @@
         2.45
       ],
       "height_ft": 3.772,
-      "bytes": 227648,
+      "bytes": 226932,
       "notes": "Flat-top sheet-metal covered bench 14 x 4 ft (S001 p.106, leaf 129, OCR) with vises 60 in apart (S001 p.109, page image) along both long edges; top at 35 in (estimate: S001 p.120 caption, the bench is of the line height); iron leg frames, low shelf with parts boxes; piston-and-rod assemblies in rows on the top (R110). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -8599,7 +8599,7 @@
         2.03
       ],
       "height_ft": 2.917,
-      "bytes": 26516,
+      "bytes": 21208,
       "notes": "The same 14 x 4 ft flat-top bench without vises as a motor bench (R113, R114); cylinder blocks are separate instances (prop.bg.wip.cylinder_block). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -8674,7 +8674,7 @@
           2.2467857142857146
         ]
       },
-      "bytes": 28584,
+      "bytes": 28552,
       "notes": "State A. 20 ft of the second pipe line seen in R001 at the photographed height (D022 item 4): the lengths of the dressing pipe line (read against a 35 in rail) rescaled by 27/35: rails at 26.2 in, deck flush at 27 in, 15.4 in wide; legs every 6.67 ft. Unidentified line (possibly transmission work). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -8795,7 +8795,7 @@
         0.875
       ],
       "height_ft": 6.75,
-      "bytes": 237420,
+      "bytes": 237588,
       "notes": "State B. Tall rack with finished flywheel magnetos stacked flat (R004 right), 7 x 1.75 x 6.75 ft, three shelves, four stacks of six per shelf; flywheel Ø14.63 in (S311, D023). Static stock placed beyond the simulated finished racks (prop.rack.magneto_finished); it does not show any simulated quantity. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -8858,7 +8858,7 @@
         1
       ],
       "height_ft": 6.5,
-      "bytes": 101008,
+      "bytes": 97260,
       "notes": "Open pipe-frame shelf rack 8 x 2 x 6.5 ft (estimate), four plank shelves with rough castings and boxes of parts (R114, R118, R002). Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -8983,7 +8983,7 @@
         0.542
       ],
       "height_ft": 1.167,
-      "bytes": 35864,
+      "bytes": 35852,
       "notes": "Pass five: Model T cylinder casting upside down with the crankshaft laid in its three babbitted main bearings (S001 p.118-119, leaves 141-142: cylinders babbitted, bearings and liners fitted on the motor line; crank radius 2 in, S001 p.197). Raw gray iron, machined pan rail, babbitt seats, forged crankshaft with machined journals. Casting about 23 x 11 x 10.5 in: estimate from the men in R113, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -9051,7 +9051,7 @@
           0.27
         ]
       },
-      "bytes": 48024,
+      "bytes": 46288,
       "notes": "Pass five: a cast-iron box jig with a machined bushing plate holding a connecting rod for drilling, bushing and clamp screws in steel; 0.27 ft high. Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -9120,7 +9120,7 @@
           0.15833333333333333
         ]
       },
-      "bytes": 38144,
+      "bytes": 37092,
       "notes": "Pass five: the three main-bearing caps of a Model T motor laid out for fitting, babbitted half bores, brass liners and two bolts each (S001 p.118-119, ops 22-26: front, centre and rear bearings fitted with liners and bolts on the motor line). Cap lengths 1.4, 1.8 and 2.0 in are estimates. Top 0.048 m above the bench. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -9187,7 +9187,7 @@
           0.29
         ]
       },
-      "bytes": 12860,
+      "bytes": 11676,
       "notes": "Pass five: a rough gray-iron casting with a milled top face held in a machine vise with steel jaws, 0.29 ft high (machinery pass 10, before 0.35 ft: the milled face at the operator's fingers, work.generic.h35 3.071 ft on the 2.78 ft table; estimate). Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -9258,7 +9258,7 @@
           0.3125
         ]
       },
-      "bytes": 79220,
+      "bytes": 69476,
       "notes": "Pass five: piston and connecting rod assembled, lying on the bench. Piston 3 3/4 in diameter, gray-iron casting finished outside with three ring grooves (S001 p.18 and p.197); rod a steel drop forging with the pin clamped in its top eye, big end babbitted and capped with two bolts and brass liners (S001 p.197); 7.5 in centres and the piston length 4.1 in are estimates (crank radius 2 in, S001 p.197; proportions of the 1913 motor). Top 0.095 m above the bench. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -9322,7 +9322,7 @@
         0.379
       ],
       "height_ft": 0.853,
-      "bytes": 45664,
+      "bytes": 42140,
       "notes": "Machinery pass 7 (QA round 08 N4: the pass-6 block of twelve identical upright assemblies on a grid read as chess pieces): an irregular group as R110 (S001 p.105) and R112 (S001 p.107) show the bench tops: six assemblies standing on their crowns in a tight staggered cluster, each rod leaning its own way about its pin (3-24 deg, seeded) with the big end an open eye at the top; two lying on their sides across the bench with the pin upright and the rod swung out flat along it; two loose piston pins. Piston 3.75 in (S001 p.18), 4.1 in long, rod 7.5 in centres (estimates); positions and leans estimates. 12-sided pistons, 6-sided eyes: 904 triangles against the pass-6 block's 1296. State B (the plates are spring 1914). Placed by world/tools/make_background.ts (group bench_load) beside the bench rows; positions estimates. Far level: two boxes, one material. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -9391,7 +9391,7 @@
           0.16666666666666666
         ]
       },
-      "bytes": 37616,
+      "bytes": 36408,
       "notes": "Pass five: a forged connecting rod lying flat with its babbitted big end, cap, brass liners and bolts, and a loose machined piston pin beside it (S001 p.197). Eye and shank sizes are estimates. Top 0.05 m above the bench. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -9491,7 +9491,7 @@
         "sharedTexelFaces": 22,
         "pass": true
       },
-      "bytes": 315608,
+      "bytes": 315600,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 795240
     },
@@ -9568,7 +9568,7 @@
         "sharedTexelFaces": 40,
         "pass": true
       },
-      "bytes": 136248,
+      "bytes": 136232,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 319204
     },
@@ -9646,7 +9646,7 @@
         "sharedTexelFaces": 24,
         "pass": true
       },
-      "bytes": 23216,
+      "bytes": 22452,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 52948
     },
@@ -9708,9 +9708,9 @@
         "sharedTexelFaces": 54,
         "pass": true
       },
-      "bytes": 13912,
+      "bytes": 12844,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 30520
+      "bytesRaw": 29792
     },
     {
       "id": "prop.clothing.coats_on_hook",
@@ -9745,7 +9745,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point at the column face below the hook; garments hang towards local +Y",
       "instances": 4,
-      "bytes": 17316,
+      "bytes": 16592,
       "notes": "Two or three jackets on a hook at 5.25 ft (R108: light-coloured garments hang on the line frame and on a post). Placed on four columns next to the magneto line.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -9793,7 +9793,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "centre of the crate base on the floor",
       "instances": 19,
-      "bytes": 13952,
+      "bytes": 13512,
       "notes": "Nailed board box 36 x 24 x 20 in with parts (R109; size estimated). Stacked in twos at the line ends.",
       "lightmapUV2": {
         "atlasPx": 64,
@@ -9925,9 +9925,9 @@
         "sharedTexelFaces": 78,
         "pass": true
       },
-      "bytes": 45524,
+      "bytes": 41352,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 90192
+      "bytesRaw": 89260
     },
     {
       "id": "prop.skid.flywheel",
@@ -10006,7 +10006,7 @@
         "sharedTexelFaces": 42,
         "pass": true
       },
-      "bytes": 9036,
+      "bytes": 7900,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
       "bytesRaw": 33740
     },
