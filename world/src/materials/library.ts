@@ -66,11 +66,13 @@ export interface GrimeModel {
     film?: { base: number; mottle: number; scale_m: number };
     stain?: { scale_m: number; threshold: number; edge: number; away: number; near: number; strength: number };
     strands?: { along_m: number; across_m: number; low: number; amp: number };
+    /** Materials pass 3: dust and swarf film from the plan mask's B channel (library.json). */
+    dust?: { color: RGB; strength: number; mottle: number; oilBind: number };
     /** edge: minimum width of the speck threshold in noise units; fadeFrom_m / fadeTo_m: pixel footprint on the floor over which the specks fade to their mean cover (materials pass 2). */
     litter?: { scale_m: number; cover: number; steel: RGB; steelRoughness: number; grit: RGB; gritHalo: number; edge?: number; fadeFrom_m?: number; fadeTo_m?: number };
   };
   topGrime?: { darken: number; scale_m: number; from_m: number; to_m: number };
-  handWear?: { from_m: [number, number]; to_m: [number, number]; roughnessAdd: number; chipCover: number; bare: RGB; scale_m: number };
+  handWear?: { from_m: [number, number]; to_m: [number, number]; roughnessAdd: number; chipCover: number; bare: RGB; scale_m: number; edge?: number; boot?: { to_m: [number, number]; chipCover: number } };
   macro: { texture: string; scale_m: number; amplitude: number };
 }
 

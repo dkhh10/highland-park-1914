@@ -1832,37 +1832,37 @@
       "id": "magneto.A.prop.tote01",
       "asset": "prop.box.tote",
       "at": {
-        "X": 550.0,
-        "Y": 148.0,
+        "X": 550.119,
+        "Y": 150.134,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 2.5,
       "source": "estimate",
-      "reason": "stock boxes for refilling the troughs, on the parts side; R001 background shows wooden boxes"
+      "reason": "stock box for refilling the trough above it, pushed under the trough on the parts side (bay 6; 1.05 ft of its 1.33 ft depth under the trough, clear of the pipe legs); R001 background shows wooden boxes; R108 shows the aisle beside the line clear, so no boxes stand in it"
     },
     {
       "id": "magneto.A.prop.tote02",
       "asset": "prop.box.tote",
       "at": {
-        "X": 564.0,
-        "Y": 148.0,
+        "X": 568.409,
+        "Y": 149.984,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": -3.5,
       "source": "estimate",
-      "reason": "stock boxes for refilling the troughs, on the parts side; R001 background shows wooden boxes"
+      "reason": "stock box for refilling the trough above it, pushed under the trough on the parts side (bay 11; 0.90 ft of its 1.33 ft depth under the trough, clear of the pipe legs); R001 background shows wooden boxes; R108 shows the aisle beside the line clear, so no boxes stand in it"
     },
     {
       "id": "magneto.A.prop.tote03",
       "asset": "prop.box.tote",
       "at": {
-        "X": 578.0,
-        "Y": 148.0,
+        "X": 579.383,
+        "Y": 150.184,
         "Z": 0.0
       },
-      "rotZ": 0.0,
+      "rotZ": 1.0,
       "source": "estimate",
-      "reason": "stock boxes for refilling the troughs, on the parts side; R001 background shows wooden boxes"
+      "reason": "stock box for refilling the trough above it, pushed under the trough on the parts side (bay 14; 1.10 ft of its 1.33 ft depth under the trough, clear of the pipe legs); R001 background shows wooden boxes; R108 shows the aisle beside the line clear, so no boxes stand in it"
     },
     {
       "id": "magneto.A.prop.skid01",

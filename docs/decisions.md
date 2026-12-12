@@ -1908,3 +1908,235 @@ throttled first view 0.4 s with 2.33 MB. Snapshot 39.
    Dennis: count it as own load.
 8. QA round 10 runs now on this commit, alone on the machine so check 6 is
    trusted. Builder passes start when its performance measurement is on disk.
+
+## D063: machinery 10 merged; QA round 10 recorded at 66.0 as scored (2026-12-12)
+
+**Evidence.** `mach-pass10` (f4d9e66); `qa-round-10` (cf3331e), `docs/qa/round-10.md`.
+My checks on `main` after the machinery merge: typecheck 0; vitest 552 passed, 4
+skipped; check 1 = 82.4, check 3 = 99.7, check 7 = 100, leakage 0; men's work 0
+of 66 near and 0 of 63 far failing; `check:photo` PASS.
+
+**Rulings.**
+1. Round 10 stands as scored: overall 66.0 (round 09: 77.1); check 4 = 13.8
+   FAIL (photo 1.90, tour 2.28, fool rate 0 of 8); check 6 = 0.0 FAIL. Slice 1
+   does not pass its gate.
+2. Check 6 = 0 is my sequencing error. I started four builder agents when the
+   critic's own performance file was on disk; the scorer's `--round` run measures
+   again and did so under their load (peak competing 6.52 cores), so it was
+   untrustworthy and scored 0. The critic's quiet run (trusted, peak 1.77) gave
+   59.9 fps median and 59.5 fps 1 % low on every tier, which would score 66.7.
+   The scorer is not changed. I re-run `npm run score -- --round` on a quiet
+   machine when the builders are done and record that result beside this one.
+   Rule from now on: nothing else runs from the start of a QA round until
+   `round-NN.scores.json` exists.
+3. Check 4 did not move in a round that held two bakes and a pass by every
+   builder role. Per-view changes are inside one critic's drift. The work since
+   round 09 fixed declared faults but not what a viewer sees first. Priority
+   for the next passes follows the critic's ranking: (1) faces and heads, (2)
+   floors, (3) bench density at R110, R111, R112 and the even spacing of men at
+   R003, (4) roof band and plate tone, (5) cloth and stance variety.
+4. Tone against the plates got worse (R001 frame 0.53 to 0.41; R112 0.92 to
+   1.27). A lighting diagnosis without fitting is the next lighting task and
+   comes before any further bake for looks.
+5. New faults: paint wear prints as sharp pale blotches up the posts (sent to
+   materials pass 3); a worker stands inside the camera at W06 (sent to crowd
+   r11 with a camera-clearance check).
+6. Machinery 10 accepted. The line-2 and bench work pieces are now chosen so
+   their top meets the clip's work point; that is dressing chosen to fit the
+   animation, illustrative, confidence low, and marked so. Motor-bench brace
+   men get pistons (S001 p.121 op 49), wrench and small-part men rod parts (ops
+   53 to 57). The changed pieces are probe-lit until the next bake.
+7. The critic could not find the John R piers in any scored frame. The fix
+   (environment pass 10) continues because the fault is measured, but it is not
+   expected to move check 4.
+
+## D064: environment 10 and materials 3 merged; bake 15 waits for bench density (2026-12-12)
+
+**Evidence.** `env-pass10-lmuv` (b7d97f6), `renders/dev/env/pass10/`; `mat-pass3`
+(4a7a928), `renders/dev/mat/pass3/` (I looked at the W04 and R108 pairs). My
+checks on `main` at 3dbe117: typecheck 0; vitest 624 passed, 4 skipped; check 1
+= 82.4, check 3 = 99.7, check 7 = 100, leakage 0; `check:photo` PASS; after the
+environment merge also men's work 0 failing and `check_lod_uv2 --all` 0 of 70
+assets failing. Not re-run: `check:ui`, `check:perf`, tour hash.
+
+**Rulings.**
+1. Lower-LOD lightmap transfer (D062 item 3): cause confirmed and fixed. 37
+   asset LODs failed the new gate before, 0 after (agent audit). lod0 is
+   byte-identical, so no re-bake was needed for this. The far piers now read
+   their own bake and are darker than before (0.51 to 0.72 of the old value,
+   agent figures): correct, and it pushes R001 further from its plate.
+2. Sash bars: lod2 had none. All bars are now drawn as strips at lod1 and lod2
+   (about 3k to 9k triangles per reference view). Accepted. `interior_dark`
+   not re-measured.
+3. I had told the environment agent to re-record the lightmap hashes of
+   `mach.bg.miller` and `prop.bg.wip.mill_work` after machinery 10 changed their
+   lod0. That would have reported a stale bake as verified. Withdrawn: the
+   record keeps the bake 14 hashes for those two, the bake check shows them as
+   mismatched, and they are wrong until bake 15.
+4. Leakage scan and file hashes: a rebuilt `prop.bg.pile_castings` got a sha256
+   that contained a pattern the scan looks for; the agent kept the old file. The
+   scanner is not changed. Proposal for Dennis: exclude hex digests from the
+   scan. Until then a tripping asset is kept at its previous version and named.
+5. `part.*` assets on `main` do not match what `build_magneto.py` builds now.
+   Unexplained. Goes to the machinery builder as a first task of its next pass.
+6. Materials 3: paint blotches reduced at W04 (seen). Floor: oil is placed by
+   cause and the gloss fault is fixed, but at R108 the aisle is still pale and
+   clean (seen). "Floor too clean" stays OPEN. One floor mask serves both
+   states, so State A shows State B trough stains: accepted for now, noted.
+7. Conflict: bolts and clamps fitted on the flywheels use `mat.steel_rolled`
+   (about 0.05 linear), the same parts loose in the troughs about 0.26. One is
+   wrong. Goes to machinery with item 5.
+8. Order of work: machinery 11 (bench density at R110, R111, R112; items 5 and
+   7) and a lighting diagnosis (no fitting, no file changes outside
+   `docs/research/`) run now beside crowd r11. Bake 15 follows machinery 11,
+   then the quiet re-run of the round 10 scorer, then snapshot 40.
+
+## D065: lighting diagnosis accepted; the plate mismatch is scene content, not light values (2026-12-12)
+
+**Evidence.** `docs/research/light_diag_r10.md` (branch `light-diag1`, a17a260;
+analysis only, no project value changed). Agent measurements, not repeated by me.
+
+**Findings I accept as the working explanation.**
+1. In all eight cameras the near field prints at 0.85 to 0.95 of the plate. The
+   misses come from the top third relative to the near field: R001 1.5 stops
+   too dark, R112 and R002 0.8 stop too bright, the rest within 0.4 stop.
+2. Glazing transmission, lamps, plate colour response, roof type, far piers and
+   whitewash are ruled out as causes of opposite-sign misses. Haze is large on
+   long sightlines but cannot fix both signs. Flash and haze stay frozen (D052).
+3. R001 and R108 are the same room, 3 m apart, same direction, yet their plates
+   differ 4.2 times in the same elevation band. No single model state can fit
+   both. Either the two plates are of different dates (the dark canvas hanging
+   behind the men, built because of R108, may not belong in R001's state), or
+   one camera reading is wrong.
+4. R112's view direction is a low-confidence choice and is the likely error
+   there (the plate top is dark near clutter; the render looks down an open
+   bay).
+
+**Rulings.**
+1. No lighting or material value is changed to move these ratios. The work
+   goes to scene content and camera reading.
+2. Defect: `world/src/photo1914.ts` measures the exposure key before GTAO and
+   prints after it, so every near field prints 5 to 15 % low. To be fixed as a
+   correction of the measurement, knowing it is predicted to help R001, R003,
+   R108, R111 and worsen R002, R110, R112. Done with bake 15; the references
+   and `check:photo` follow; `fixed_points.json` is not edited.
+3. Historian task now: (a) are R001 and R108 the same date and state, and
+   which hangings stood behind the magneto line in each; (b) re-derive R112's
+   and R002's view direction from plate features only, blind to tone; (c)
+   record for each of the eight plates the exposure regime the image itself
+   shows (flash, time exposure, halftone, retouching), with evidence; (d) the
+   conflict between `magneto_location.md` ("opaque plane" over R001) and
+   `plant.json` (east-facing glazing above it).
+4. The fitted flash charges (R001 28 with weak flash evidence, R002 0 with a
+   clear flash) contradict the plates. They stay frozen until item 3c is on
+   record; then D052 is reopened for those two with evidence, not with ratios.
+5. The exposure key is one fit per plate on the near field. It is disclosed,
+   and it is the mechanism that turns a top-third error into a frame error.
+   Added to the scorer proposals for Dennis: check 4's tone statistic should
+   say which part of the frame the exposure was keyed on.
+
+## D066: machinery 11 merged; bake 15 starts (2026-12-12)
+
+**Evidence.** `mach-pass11` (1062fa3), `renders/dev/mach/pass11/sbs/` (I looked
+at the R110 pair: the grid of cylinders is gone, the bench reads as work in
+progress). My checks on `main` after the merge: typecheck 0; vitest 627 passed,
+4 skipped; check 1 = 82.4, check 3 = 99.7, check 7 = 100, leakage 0; men's work
+0 failing (64 near, 61 far); `check_lod_uv2 --all` 0 of 73 failing;
+`check:photo` PASS. Not re-run: `check:ui`, `check:perf`, tour hash.
+
+**Rulings.**
+1. Bench and floor loads accepted: illustrative, low confidence, cited to R109
+   to R114 and S001 pp.105 to 109. Cost (agent figures): at most +17 draw calls
+   and +110.5k triangles in the worst view (R110), inside the budget I set.
+   The pieces are simple (eight-sided pistons); refinement waits for the next
+   QA round's verdict.
+2. `part.*` drift (D064 item 5): a renamed constant; rebuild is byte-identical.
+   Closed. Loose clamp 0.55 in against fitted 0.99 in stays an open
+   inconsistency.
+3. Fitted and loose fasteners now share one bright-steel finish (low to medium
+   confidence). Accepted.
+4. Four background men stood within 3 ft of a camera and are removed; the
+   generator now refuses such placements. Men 129 to 125.
+5. Consequence of D064 item 3 that I had not seen: with the two mill hashes
+   mismatched the runtime rejects the whole background bake, so the background
+   layer is probe-lit on `main` until bake 15. Correct behaviour, visible
+   regression, mine. Bake 15 starts now and also: moves the inst part's
+   per-state passes into their own process (D062 item 1), fixes the exposure
+   key order in `photo1914.ts` (D065 item 2), and re-renders the references.
+
+## D067: plate re-reading accepted; unsupported hangings go, flash follows the evidence (2026-12-12)
+
+**Evidence.** `docs/research/hist_r11.md` (c416070), read blind to tone ratios;
+`docs/research/light_diag_r10.md`. After the merge: check 7 = 100, leakage 0.
+
+**Rulings on the historian's conflicts.**
+1. R108's dark field: I adopt the exposure reading (short flash; the daylit shop
+   beyond the flash prints dark), medium-low. The alternative, a dark hanging
+   present only at R108's date, rests on the darkness alone.
+2. `dress.hang01` and `dress.hang02` have no plate support in either state and
+   are removed. `dress.screen01` stays, marked low confidence, position
+   unfixed; it does not enter either camera's sight lines. Tarpaulins stay in
+   both states (presence medium, extent low); R001's upper-left sheet becomes a
+   shallow pale band, as the plate shows.
+3. Flash (reopens D052 for the regime only). The per-plate fitted charges
+   contradict the plates. New rule: whether a plate has flash follows the
+   recorded evidence (R001 and R004 none; R002, R003, R108, R110, R111, R112
+   flash). All flash plates share ONE charge and one geometry rule (at the
+   camera, as a hand-held pan), each with a source or an `estimate` mark. No
+   per-plate value. The lighting agent proposes the shared value from sources
+   on flash-powder practice, not from ratios; applied after bake 15, results
+   reported for all eight cameras whatever they are. Haze stays frozen.
+4. R001 date: THF "April 1913" against S001 p.112 "about May 1, 1913". Not
+   material for State A (September 1913); recorded, not resolved.
+5. R108 registration (3 ft upstream of R001) against content (downstream, at
+   the first working man): the camera moves downstream; machinery/frontend
+   re-register it from the features the historian lists.
+6. R111 and R112 are one "north bench" seen from two corners; the model matches
+   them to two benches on R110's row. To be corrected: a north/south bench
+   pair, R112 from the SW corner 4 to 6.5 ft off (now 7.2 ft), R111 pitch about
+   -15 degrees (now -9.6).
+7. `plant.json` (east-facing glazing) stands; `magneto_location.md` gets a
+   note that its "opaque plane" is the far top band, not the roof.
+8. `photo_index.md` R001 rail top 35 in is wrong; 27 in (S001 p.111) stands.
+
+**The main content finding.** The plates are closed in at 3 to 10 m by men,
+benches and machines; the model opens long aisles. This matches the critic's
+third giveaway and the diagnosis's cause 1. It becomes the first task of the
+next machinery and crowd passes: fill the middle distance at R003, R004,
+R110, R111, R112 with what each plate shows there.
+
+**Note on tolerance.** Moving matched cameras changes what `check:photo`'s
+fixed points and check 4 see. Camera files change only from plate features,
+each change listed with before and after; `fixed_points.json` is not edited by
+builders. If a fixed point no longer lies on its surface after a camera move,
+that is put to Dennis as a scorer question.
+
+## D068: machinery 12 merged; R111 and R112 cameras re-registered (2026-12-12)
+
+**Evidence.** `mach-pass12` (4a54d49), `renders/dev/mach/pass12/sbs/` (I looked
+at the R112 sheet: plate, before, after). My checks on `main` after the merge:
+typecheck 0; vitest 629 passed, 4 skipped; check 1 = 82.4, check 3 = 99.7,
+check 7 = 100, leakage 0; men's work 0 failing; `check:photo` PASS. Sim state
+hashes unchanged (agent figure). Not re-run: `check:ui`, `check:perf`.
+
+**Rulings.**
+1. `dress.hang01` and `dress.hang02` are gone; `dress.screen01` marked low.
+2. R112 moved to 4.85 ft from the SW bench corner (was 7.2 ft), heading 50,
+   pitch -10, hfov 61; R111 to the same bench, pitch -15. Each value is tied to
+   a plate feature in the camera file's `match.pass12` block. Accepted. Neither
+   camera has fixed points. Both rest on single-feature readings for lens
+   height and pitch: medium-low confidence.
+3. Check 4 compares these views with the plates, so moving the cameras changes
+   what the critic scores. This is declared here so that a change in R111 or
+   R112 scores in round 11 is read as a change of view as well as of content.
+4. Seen at R112: the after view has the bench, shelves and inspector the plate
+   has, but two large near men fill the lower frame where the plate has one,
+   and the plate's dark, closed background is an open lit hall in the render.
+   Open.
+5. Not done in this pass and carried forward: middle distance at R003 and
+   R004; R108 camera and its continuous trough with cloths; R002 line end;
+   R001 pulleys (machinery 13). R001 shallow tarpaulin band and R004's low
+   beam grid and double pipe columns (environment 11).
+6. Plate crops in `renders/dev/` comparison sheets: the eight plates are
+   recorded PD-ship in `docs/reference/photo_index.md`, so the sheets may sit
+   in the repository.

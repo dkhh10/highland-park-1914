@@ -20,11 +20,13 @@
  * an attribution (scorer v0.5, check 7). They go to build/background_se.report.json (git-ignored,
  * rewritten on every run); triangle counts stay in assets/manifest.json, owned by the packer.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expandDressing } from './dressing';
+import { WORK_PT } from './work_points';
 import { expandEnvInstances, hash01, type Instance } from '../src/instances';
+import { bgJitter } from '../src/bgJitter';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -80,24 +82,28 @@ for (const c of IDLE_SAFE) {
 }
 const BENCH_CLIPS = ['work.generic.h35', 'fasten.wrench.h35', 'place.small_part.h35', 'fasten.brace.screw.h35'];
 const LINE27_CLIPS = ['work.generic.h27', 'fasten.wrench.h27', 'fasten.brace.screw.h27'];   // place.small_part.h27 leans the torso into the work on the 15 in deck
-// Work point of each clip in the man's frame (metres; x to his left, y up, z forward), measured from the
-// shipped char.worker.b1-b5 clips (identical for the five bodies; pass-four audit, hands.ts): the brace
-// tip 0.155 m below the prop joint, the wrench head at the prop joint, the mid point of the fingers for
-// the other clips. A man's workpiece is placed at this point (D021 item 3: no man without his work).
-// Machinery pass 9 (D051 item 4) re-measured at frame 0 of the shipped clips of char.worker.b1-b5 (three.js
-// AnimationMixer on the glbs, build/p9/measure_workpt.mts in the pass-9 worktree; the five bodies agree within
-// 3 mm): brace = bit tip of the D046 0.36 m prop.tool.brace (prop joint + its bbox bottom on the axis, 0.102 m;
-// before 0.155 m), wrench = prop joint, others = mid point of the two `fingers_` joints. Old values (pass four):
-// brace h35 [-0.035, 0.976, 0.436], wrench h35 [0.022, 0.971, 0.429], generic h35 [0, 0.953, 0.468], small part
-// h35 [0.048, 0.952, 0.45], brace h27 [-0.036, 0.772, 0.283], wrench h27 [0.022, 0.768, 0.276], generic h27
-// [0, 0.749, 0.315], small part h27 [0.05, 0.755, 0.41] (the clips changed in crowd r08/r09).
-const WORK_PT: Record<string, [number, number, number]> = {
-  'fasten.brace.screw.h35': [-0.035, 1.031, 0.436], 'fasten.wrench.h35': [0.005, 0.961, 0.432],
-  'work.generic.h35': [0.024, 0.936, 0.491], 'place.small_part.h35': [0.046, 0.961, 0.477],
-  'fasten.brace.screw.h27': [0.034, 0.828, 0.283], 'fasten.wrench.h27': [0.005, 0.758, 0.279],
-  'work.generic.h27': [0.024, 0.733, 0.338], 'place.small_part.h27': [0.046, 0.758, 0.325],
-};
+// Work point of each clip in the man's frame (metres; x to his left, y up, z forward): WORK_PT of
+// work_points.ts, the one table shared with world/tools/check_men_work.ts (machinery pass 10; measured
+// values and their history are there). A man's workpiece is placed at this point (D021 item 3).
 const FT = 0.3048;
+// Machinery pass 10 (D061 item 2, task 3): where a man may work on more than one kind of piece, the
+// piece is the candidate whose top lies nearest his clip's work point height (base Z + the asset's
+// manifest bbox top). Before, the piece was fixed per place, and the brace, wrench and small-part
+// clips at the motor benches and the wrench at the piston benches stood 0.078 to 0.141 ft above
+// it, the generic clip on line 2 0.151 ft below the drill jig (build/height_table.ts in this pass).
+const topFt = (asset: string) => (man.get(asset).bbox_m as { max: number[] }).max[1] / FT;
+const fitWork = (clip: string, baseZ: number, cands: string[]) => {
+  const wz = WORK_PT[clip][1] / FT;
+  return cands.reduce((b, a) => (Math.abs(baseZ + topFt(a) - wz) < Math.abs(baseZ + topFt(b) - wz) ? a : b));
+};
+// Bench pieces. Piston benches: the piston-and-rod assembly or the rod parts (R110-R112, S001 p.106).
+// Motor benches: the main-bearing caps (S001 p.118-119 ops 22-34) and, at the clips held higher than the
+// caps, the pistons and connecting rods that go into the motor at motor assembly (S001 p.121 ops 49-57:
+// "fit pistons", rods pulled to the crank pin and their nuts put on). Illustrative, confidence low.
+const PISTON_WIP = ['prop.bg.wip.piston_rod', 'prop.bg.wip.rod_parts'];
+const MOTOR_WIP = ['prop.bg.wip.main_caps', 'prop.bg.wip.rod_parts', 'prop.bg.wip.piston_rod'];
+// Line 2 (State A, R001): the line's work is unidentified; a rod in a drill jig, or rod parts.
+const LINE2_WIP = ['prop.bg.wip.drill_jig', 'prop.bg.wip.rod_parts'];
 /** Plant point (feet) of a clip's work point for a man at (X, Y) with rotZ (rotZ 0 faces plant -Y). */
 const workPoint = (X: number, Y: number, rotZ: number, clip: string) => {
   const [lx, , lz] = WORK_PT[clip];
@@ -169,11 +175,49 @@ const place = (g: Group, asset: string, X: number, Y: number, rotZ: number, Z = 
   placements.push(p);
   return p;
 };
-const person = (g: Group, X: number, Y: number, rotZ: number, clip: string) => {
-  const id = `bg.man.${g.id}.${String(men.filter((m) => m.group === g.id).length + 1).padStart(2, '0')}`;
+// Camera clearance (machinery pass 11, chief architect's added task): no background man's body may stand within
+// CAM_CLEAR_FT of a tour waypoint (world/cameras/tour.json W01-W10) or a matched camera (world/cameras/R*.json),
+// in plan, measured from the camera to his body surface after the runtime's seeded row jitter (bgJitter, as
+// background.ts applies it) with a body radius of BODY_R_FT (a 1.5 ft capsule). The generator refuses such a
+// man (and so his work piece); ids are numbered by attempt, so a refused man leaves a gap and no other man's
+// id (and look) changes. Measured clearances go to the report (cameraClearance).
+const CAM_CLEAR_FT = 3.0, BODY_R_FT = 0.75;
+const camPts: { id: string; X: number; Y: number }[] = [
+  ...J('world/cameras/tour.json').waypoints.map((w: any) => ({ id: w.id, X: w.position.X, Y: w.position.Y })),
+  ...readdirSync(join(root, 'world/cameras')).filter((f) => /^R\d+\.json$/.test(f)).sort().map((f) => {
+    const c = J(`world/cameras/${f}`);
+    return { id: f.replace('.json', ''), X: c.position.X, Y: c.position.Y };
+  }),
+];
+const jitteredFeet = (id: string, group: string, X: number, Y: number, rotZ: number) => {
+  const j = bgJitter(id, group);
+  const rz = (rotZ * Math.PI) / 180;
+  return { X: X + (Math.cos(rz) * j.along) / FT, Y: Y + (Math.sin(rz) * j.along) / FT };
+};
+const camClear = (p: { X: number; Y: number }) => {
+  let best = { cam: '', ft: Infinity };
+  for (const c of camPts) {
+    const d = Math.hypot(p.X - c.X, p.Y - c.Y) - BODY_R_FT;
+    if (d < best.ft) best = { cam: c.id, ft: d };
+  }
+  return best;
+};
+const refusedMen: string[] = [];
+const manTries = new Map<string, number>();
+/** Places a background man; false (nothing placed) when his body would stand within CAM_CLEAR_FT of a camera. */
+const person = (g: Group, X: number, Y: number, rotZ: number, clip: string): boolean => {
+  const n = (manTries.get(g.id) ?? 0) + 1;
+  manTries.set(g.id, n);
+  const id = `bg.man.${g.id}.${String(n).padStart(2, '0')}`;
+  const cc = camClear(jitteredFeet(id, g.id, X, Y, rotZ));
+  if (cc.ft < CAM_CLEAR_FT) {
+    refusedMen.push(`${id} at (${r3(X)}, ${r3(Y)}): body ${r3(cc.ft)} ft from camera ${cc.cam} (< ${CAM_CLEAR_FT})`);
+    return false;
+  }
   const u = hash01(...[...id].map((c) => c.charCodeAt(0)));
   men.push({ id, at: { X: r3(X), Y: r3(Y), Z: 0 }, rotZ: r3(rotZ), body: pickBody(u), clip, state: g.state, simulated: false, illustrative: true, photo: g.photo, confidence: g.confidence, group: g.id });
   obstacles.push({ x0: X - 0.9, x1: X + 0.9, y0: Y - 0.9, y1: Y + 0.9, tag: id });
+  return true;
 };
 const clipFor = (k: number, salt: number) => BENCH_CLIPS[Math.floor(hash01(k, salt, 3) * BENCH_CLIPS.length)];
 
@@ -194,9 +238,9 @@ const benchRow = (g: Group, asset: string, xs: number[], Y: number, perSideN: nu
     // and wrench clips, rod parts for the others (R110-R112; illustrative, confidence low). Pass five:
     // at the motor benches the work is the main-bearing caps with their liners and bolts (S001 p.118-119)
     const atBench = (mx: number, my: number, rz: number, clip: string) => {
-      person(g, mx, my, rz, clip);
+      if (!person(g, mx, my, rz, clip)) return;
       const w = workPoint(mx, my, rz, clip);
-      const wip = wipBlocks ? 'prop.bg.wip.main_caps' : /brace|wrench/.test(clip) ? 'prop.bg.wip.piston_rod' : 'prop.bg.wip.rod_parts';
+      const wip = fitWork(clip, BENCH_TOP, wipBlocks ? MOTOR_WIP : PISTON_WIP);   // pass 10: by height
       place(g, wip, w.X, w.Y, rz, BENCH_TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip})` });
     };
     VISE_X.slice(0, perSideN[i] ?? 0).forEach((dx, k) => atBench(X + dx + 0.95, Y + BENCH_HALF_W + STAND, FACE_S, clipFor(i * 10 + k, 1)));
@@ -258,8 +302,7 @@ belts
       // pass four (D021 item 3): every operator works (no idle man at a machine) and a drill or miller
       // with an operator has its work in it (socket "work" of the machine: on the table under the tool)
       if (withMan) {
-        person(gMach, X + op.x, Y + op.y, rotZ + 180, 'work.generic.h35');
-        if (so.work) {
+        if (person(gMach, X + op.x, Y + op.y, rotZ + 180, 'work.generic.h35') && so.work) {
           const wk = rot(so.work[0], so.work[1], rotZ);
           const wip = asset === 'mach.bg.drill_press' ? 'prop.bg.wip.drill_jig' : 'prop.bg.wip.mill_work';
           placements.push({ id: `bg.machines.${String(placements.filter((p) => p.group === 'machines').length + 1).padStart(2, '0')}`, asset: wip, at: { X: r3(X + wk.x), Y: r3(Y + wk.y), Z: r3(so.work[2]) }, rotZ, state: 'AB', simulated: false, photo: gMach.photo, confidence: 'low', group: 'machines', note: `work in the ${asset.split('.').pop()} of ${men[men.length - 1].id} (illustrative)` });
@@ -294,10 +337,16 @@ for (const X of [511.5, 519.5, 531]) {
   const clip = LINE27_CLIPS[Math.floor(hash01(Math.round(X), 7, 3) * LINE27_CLIPS.length)];
   // feet so that the work point lands 0.15 ft inside the near rail, on the deck
   const my = L2_NEAR + 0.15 - WORK_PT[clip][2] / FT;
-  person(gLine2, X, my, FACE_N, clip);
+  if (!person(gLine2, X, my, FACE_N, clip)) continue;
   const w = workPoint(X, my, FACE_N, clip);
-  if (!dressAt('prop.bg.wip.drill_jig', r3(w.X), r3(w.Y), r3(L2_DECK)))
-    missingL2.push(`work of ${men[men.length - 1].id}: {"asset": "prop.bg.wip.drill_jig", "at": {"X": ${r3(w.X)}, "Y": ${r3(w.Y)}, "Z": ${r3(L2_DECK)}}, "rotZ": ${FACE_N}}`);
+  // pass 10: the piece by height (LINE2_WIP); rod parts lie with the pin away from the man (rotZ 0) so that
+  // it rests on the 15.4 in deck (the pin is 0.17 ft on the man's side of the work point, the point 0.15 ft
+  // inside the near rail)
+  const wip = fitWork(clip, L2_DECK, LINE2_WIP);
+  const wrz = wip === 'prop.bg.wip.rod_parts' ? FACE_N - 180 : FACE_N;
+  const q = dressAt(wip, r3(w.X), r3(w.Y), r3(L2_DECK));
+  if (!q || (q.rotZ ?? 0) !== wrz)
+    missingL2.push(`work of ${men[men.length - 1].id}: {"asset": "${wip}", "at": {"X": ${r3(w.X)}, "Y": ${r3(w.Y)}, "Z": ${r3(L2_DECK)}}, "rotZ": ${wrz}}`);
 }
 if (missingL2.length) throw new Error(`dressing_se.json lacks the second line's pieces:\n${missingL2.join('\n')}`);
 
@@ -322,8 +371,7 @@ obstacles.push({ x0: 575.2, x1: 578.8, y0: 108.0, y1: 140, tag: 'elevator' });
   const railW = 571.0 - 10 / 12;   // west rail of the 20 in wide pipe line (dressing pipeBench width)
   const fwR = 14.63 / 24;                                                          // flywheel radius (S311)
   const mx = 571.0 - fwR + 0.05 - WORK_PT[clip][2] / FT;
-  person(gR006, mx, 110.5, rz, clip);
-  place(gR006, 'part.flywheel.lockwired16', 571.0, 110.5, 0, 34 / 12 + 1.9 / 24, { check: false, note: `work of ${men[men.length - 1].id}: a finished magneto flywheel on the line (rail top 34 in, dressing pipeBench); west rail at X ${r3(railW)}` });
+  if (person(gR006, mx, 110.5, rz, clip)) place(gR006, 'part.flywheel.lockwired16', 571.0, 110.5, 0, 34 / 12 + 1.9 / 24, { check: false, note: `work of ${men[men.length - 1].id}: a finished magneto flywheel on the line (rail top 34 in, dressing pipeBench); west rail at X ${r3(railW)}` });
 }
 place(gR006, 'prop.bg.pile_castings', 576.0, 103.0, 90);
 
@@ -393,9 +441,9 @@ const gFarPiston = farGroup({ id: 'far_piston_bench', photo: ['R110', 'R111', 'R
   const X = mid(610), Y = 131.5;
   if (farPlace(gFarPiston, 'prop.bg.bench_flat', X, Y, 0, 0, { thin: false })) {
     const atBench = (mx: number, my: number, rz: number, clip: string) => {
-      person(gFarPiston, mx, my, rz, clip);
+      if (!person(gFarPiston, mx, my, rz, clip)) return;
       const w = workPoint(mx, my, rz, clip);
-      farPlace(gFarPiston, /brace|wrench/.test(clip) ? 'prop.bg.wip.piston_rod' : 'prop.bg.wip.rod_parts', w.X, w.Y, rz, BENCH_TOP, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
+      farPlace(gFarPiston, fitWork(clip, BENCH_TOP, PISTON_WIP), w.X, w.Y, rz, BENCH_TOP, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
     };
     VISE_X.forEach((dx, k) => atBench(X + dx + 0.95, Y + BENCH_HALF_W + STAND, FACE_S, clipFor(70 + k, 1)));
     VISE_X.forEach((dx, k) => atBench(X + dx - 0.95, Y - BENCH_HALF_W - STAND, FACE_N, clipFor(70 + k, 2)));
@@ -408,9 +456,9 @@ const gFarPistonN = farGroup({ id: 'far_piston_bench_north', photo: ['R110'], co
   const Y = 143;
   if (!farPlace(gFarPistonN, 'prop.bg.bench_flat', X, Y, 0, 0, { thin: false })) return;
   const atBench = (mx: number, my: number, rz: number, clip: string) => {
-    person(gFarPistonN, mx, my, rz, clip);
+    if (!person(gFarPistonN, mx, my, rz, clip)) return;
     const w = workPoint(mx, my, rz, clip);
-    farPlace(gFarPistonN, /brace|wrench/.test(clip) ? 'prop.bg.wip.piston_rod' : 'prop.bg.wip.rod_parts', w.X, w.Y, rz, BENCH_TOP, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
+    farPlace(gFarPistonN, fitWork(clip, BENCH_TOP, PISTON_WIP), w.X, w.Y, rz, BENCH_TOP, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
   };
   VISE_X.forEach((dx, k) => atBench(X + dx + 0.95, Y + BENCH_HALF_W + STAND, FACE_S, clipFor(90 + i * 10 + k, 1)));
   VISE_X.forEach((dx, k) => atBench(X + dx - 0.95, Y - BENCH_HALF_W - STAND, FACE_N, clipFor(90 + i * 10 + k, 2)));
@@ -424,9 +472,9 @@ const gFarMotor = farGroup({ id: 'far_motor_bench', photo: ['R110', 'R113', 'R11
   for (const dx of [-4.5, 0, 4.5]) farPlace(gFarMotor, 'prop.bg.wip.cylinder_block', X + dx, Y, hash01(i, dx, 15) < 0.5 ? 0 : 180, 35 / 12, { check: false, thin: false });
   const clip = clipFor(80 + i, 3);
   const my = Y - 2.03 - STAND;   // bench_motor half depth 2.03 ft (manifest footprint)
-  person(gFarMotor, X + 2.2, my, FACE_N, clip);
+  if (!person(gFarMotor, X + 2.2, my, FACE_N, clip)) return;
   const w = workPoint(X + 2.2, my, FACE_N, clip);
-  farPlace(gFarMotor, 'prop.bg.wip.main_caps', w.X, w.Y, FACE_N, 35 / 12, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
+  farPlace(gFarMotor, fitWork(clip, BENCH_TOP, MOTOR_WIP), w.X, w.Y, FACE_N, 35 / 12, { check: false, thin: false, note: `work of ${men[men.length - 1].id} (${clip})` });
 });
 for (const X of [585.5, 596, 606.5, 617]) farPlace(gFarMotor, 'prop.bg.rack_stock', X, 105.7, 0);
 
@@ -474,8 +522,7 @@ farEnds
       obstacles.push(box);
       farPlace(gFarMach, asset, X, Y, rotZ, 0, { check: false, thin: false, note: `driven by the belt end at (${r3(e.X)}, ${r3(e.Y)})` });
       if (withMan) {
-        person(gFarMach, X + op.x, Y + op.y, rotZ + 180, 'work.generic.h35');
-        if (so.work) {
+        if (person(gFarMach, X + op.x, Y + op.y, rotZ + 180, 'work.generic.h35') && so.work) {
           const wk = rot(so.work[0], so.work[1], rotZ);
           farPlace(gFarMach, asset === 'mach.bg.drill_press' ? 'prop.bg.wip.drill_jig' : 'prop.bg.wip.mill_work', X + wk.x, Y + wk.y, rotZ, so.work[2], { check: false, thin: false, note: `work in the machine of ${men[men.length - 1].id}` });
         }
@@ -522,25 +569,62 @@ for (const p of farPl.filter((q) => q.asset === 'prop.bg.bench_flat' || q.asset 
   if (c) c.state = p.state;   // a cord over a one-state bench stands in that state only (pass 10)
 }
 
-// 8. Bench loads (machinery pass 6; QA round 07 N9 item 7: "benches are sparse in R110 to R112, the plates
-// are packed"). Blocks of twelve standing piston-and-rod assemblies (prop.bg.wip.piston_rod_block) in the
-// free band along the centre of every piston-and-rod bench (sections 1, 7a, 7a2), beside the two rows and
-// clear of the two parts boxes that prop.bg.bench_flat carries (rows at local Y +-0.55 ft, boxes at local
-// X -1.4..-0.3 and 2.3..3.3 ft, |Y| <= 0.25 ft: build_background.py bench_flat). Last section, own group
-// and ids: no earlier id or obstacle changes. Not on the north bench (R001 shows its men, not its top).
-const gLoad: Group = { id: 'bench_load', photo: ['R110', 'R111', 'R112'], confidence: 'low', state: 'B', what: 'groups of piston-and-rod assemblies on the piston-and-rod benches (pass 7: irregular, standing with the rods leaning every way and lying, with loose pins), four groups per bench along its centre, each turned and shifted by seed', why: 'R110 (S001 p.105, "South bench, looking east"), plate crop of world/cameras/R110.json, u 350-550, v 125-498: assemblies standing on their crowns with the rods up and leaning, packed in clusters along the bench centre, others lying; R111 (u 100-350, v 225-440) and R112 (u 150-440, v 240-440): bench tops crowded with assemblies. The model\'s bench carries two sparse rows only. Block centres at local X -4.6, -2.5, 1.0 and 4.6 ft (estimate: the free lengths of the bench centre between its parts boxes and inside the rows\' ends at +-5.8 ft). State B: the three plates are spring 1914; no State A photograph shows a bench top. Estimate, low.' };
-groups.push(gLoad);
+// 8. Bench loads (machinery pass 6, 7; rebuilt in machinery pass 11: QA round 10 N9 machinery item 1, "the bench
+// in the centre is a grid of identical cylinders"). prop.bg.bench_flat no longer carries its two rows; every
+// piston-and-rod bench (sections 1, 7a, 7a2) gets two seeded, irregular runs of loads along its centre: standing
+// clusters (prop.bg.wip.piston_rod_block), lying piles with a brace on top (prop.bg.wip.pr_pile) and tangles of
+// loose rods (prop.bg.wip.rod_heap), each with its own turn (end for end and +-20 deg), its own offset across the
+// bench and its own gap (from slightly overlapping to 0.45 ft), now and then an empty stretch, and now and then
+// a tote box of finished assemblies (prop.bg.tote_assemblies; R111: a pale open box on the bench; the bench's two fixed boxes are
+// gone with the rows). The band they use is |local Y| <= 1.3 ft: the men's work pieces lie at |Y| 1.65-1.85 ft
+// and the vises at the edges. No obstacles (on the bench top): no earlier id or obstacle changes. Not on the north bench (R001 shows its men, not its top).
+const LOAD_WHY = 'R110 (S001 p.105, "South bench, looking east"), plate crop of world/cameras/R110.json, u 350-550, v 125-498: assemblies standing on their crowns with the rods up and leaning, packed in clusters along the bench centre, others lying, in runs of unequal length; R111 (S001 p.107 upper, u 100-350, v 225-440): parts and assemblies crowding the top beside a pale open box; R112 (S001 p.107 lower, u 150-440, v 240-440): at the near end a jumble of assemblies lying among loose parts, heaps of unequal height. Kinds, counts, turns, offsets and gaps are seeded estimates (make_background.ts section 8); the pieces are those of S001 pp.105-109 (pistons, rods, pins; brace and open wrench).';
+const gLoad: Group = { id: 'bench_load', photo: ['R110', 'R111', 'R112'], confidence: 'low', state: 'B', what: 'lying piles of piston-and-rod assemblies with a brace left on top (prop.bg.wip.pr_pile) among the bench-top loads of section 8 (machinery pass 11)', why: `${LOAD_WHY} State B: the lying piles are the jumble of R112, a spring-1914 plate; no State A photograph shows a bench top. Estimate, low.` };
+const gLoadAB: Group = { id: 'bench_load_ab', photo: ['R110', 'R111', 'R112'], confidence: 'low', state: 'AB', what: 'standing clusters of piston-and-rod assemblies (prop.bg.wip.piston_rod_block) and tangles of loose rods (prop.bg.wip.rod_heap) along the centre of every piston-and-rod bench (machinery pass 11; they replace the two regular rows the bench asset carried in both states)', why: `${LOAD_WHY} Both states: in September 1913 the same assemblies were put together at the same benches by more men, one man doing the whole (S001 p.105: 28 men less than two months before, with no change in the tools used), so the bench tops carried the same pieces; no State A photograph shows a bench top. Estimate, low.` };
+// Machinery pass 12: the State B benches of section 7a2 (far_piston_bench_north) took their standing clusters, rod
+// tangles and totes from the AB group, so in State A those loads stood in the air where no bench is. They now go
+// to a State B group of their own; those benches come last in pistonBenches, so no earlier id changes.
+const gLoadNB: Group = { ...gLoadAB, id: 'bench_load_nb', state: 'B', what: 'the loads of section 8 on the State B benches of far_piston_bench_north (standing clusters, rod tangles, totes; the lying piles stay in bench_load)', why: `${LOAD_WHY} State B, as the benches they stand on (machinery pass 12; before, they were in bench_load_ab and stood in the air in State A). Estimate, low.` };
+groups.push(gLoad, gLoadAB, gLoadNB);
+// the North Bench of R111/R112 (section 12): the inspector's end stays clear of the seeded loads for 1.5 ft
+const isNorthBench = (b: { id: string; at: P }) => b.id.startsWith(`${FAR_PREFIX}far_piston_bench_north.`) && Math.abs(b.at.X - mid(570)) < 0.01;
+const pistonBenches = [
+  ...placements.filter((p) => p.group === 'piston_bench' && p.asset === 'prop.bg.bench_flat'),
+  ...farPl.filter((p) => (p.id.includes('far_piston_bench')) && p.asset === 'prop.bg.bench_flat'),
+];
+/** Half extents (ft) along plant X and Y of an asset turned by rotZ, and the offset of its box centre (manifest footprint). */
+const halfExt = (asset: string, rotZ: number) => {
+  const b = fp(asset, 0, 0, rotZ, 0);
+  return { hx: (b.x1 - b.x0) / 2, hy: (b.y1 - b.y0) / 2, cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2 };
+};
 {
-  const benches = [
-    ...placements.filter((p) => p.group === 'piston_bench' && p.asset === 'prop.bg.bench_flat'),
-    ...farPl.filter((p) => (p.id.includes('far_piston_bench')) && p.asset === 'prop.bg.bench_flat'),
-  ];
-  const BLOCK_X = [-4.6, -2.5, 1.0, 4.6];
-  for (const b of benches) {
+  const KINDS: [string, number, Group][] = [['prop.bg.wip.piston_rod_block', 0.38, gLoadAB], ['prop.bg.wip.pr_pile', 0.27, gLoad], ['prop.bg.wip.rod_heap', 0.23, gLoadAB], ['prop.bg.tote_assemblies', 0.12, gLoadAB]];
+  const BAND = 1.3, END = 6.55;
+  for (const b of pistonBenches) {
     if (Math.abs(b.rotZ) > 1e-6) throw new Error(`bench ${b.id} is turned; bench loads assume rotZ 0`);
-    // machinery pass 7: each placement turned end for end by seed (as pass 6) and shifted along the bench
-    // by up to +-0.1 ft by seed, so neighbouring groups do not repeat in step (the group itself is irregular)
-    BLOCK_X.forEach((dx, k) => place(gLoad, 'prop.bg.wip.piston_rod_block', b.at.X + dx + (hash01(b.at.X, dx, 12) - 0.5) * 0.2, b.at.Y, hash01(b.at.X, dx, 11) < 0.5 ? 0 : 180, BENCH_TOP, { check: false, note: `on ${b.id}, group ${k + 1} of ${BLOCK_X.length}` }));
+    let n = 0;
+    for (const lane of [-1, 1]) {
+    const h = (k: number, salt: number) => hash01(Math.round(b.at.X * 10), Math.round(b.at.Y * 10), k * 31 + salt + (lane > 0 ? 5000 : 0));
+    let x = -END + (isNorthBench(b) ? 1.5 : 0) + h(0, 1) * 0.9, k = 0;
+    while (k < 40) {
+      k++;
+      if (h(k, 2) < 0.2) { x += 0.5 + h(k, 3) * 0.8; continue; }   // an empty stretch
+      const u = h(k, 4);
+      let acc = 0, pick = KINDS[KINDS.length - 1];
+      for (const kd of KINDS) if (u < (acc += kd[1])) { pick = kd; break; }
+      const [asset, , g0] = pick;
+      const g = b.state === 'B' && g0.state === 'AB' ? gLoadNB : g0;
+      const rotZ = (h(k, 5) < 0.5 ? 0 : 180) + (h(k, 6) - 0.5) * 40;
+      const e = halfExt(asset, rotZ);
+      const lx = x + e.hx;
+      if (lx + e.hx > END) break;
+      // two lanes along the bench, each item a little off its lane; neighbours across the lanes may touch
+      const ly = Math.max(-BAND + e.hy, Math.min(BAND - e.hy, lane * 0.62 + (h(k, 8) - 0.5) * 0.3));
+      n++;
+      place(g, asset, b.at.X + lx - e.cx, b.at.Y + ly - e.cy, rotZ, BENCH_TOP, { check: false, note: `on ${b.id}, load ${n} (seeded)` });
+      x = lx + e.hx + (h(k, 9) * 0.5 - 0.05);
+    }
+    }
   }
 }
 
@@ -626,8 +710,7 @@ const gHung = farGroup({ id: 'far_hung_shafting', photo: ['R004', 'R110', 'R111'
           hungPlace('mach.bg.belt_drop_hung', px, Yf, 180, 0, [], `belt from the hung shaft (frame line Y ${r3(Yf)}) to the ${asset.split('.').pop()} at (${r3(MX)}, ${r3(MY)})`);
           farPlace(gHung, asset, MX, MY, 0, 0, { check: false, thin: false, note: `driven by the belt from the hung shaft at (${r3(px)}, ${r3(Yf)})` });
           if (withMan) {
-            person(gHung, MX + op.x, MY + op.y, 180, 'work.generic.h35');
-            if (so.work) {
+            if (person(gHung, MX + op.x, MY + op.y, 180, 'work.generic.h35') && so.work) {
               const wk = rot(so.work[0], so.work[1], 0);
               farPlace(gHung, asset === 'mach.bg.drill_press' ? 'prop.bg.wip.drill_jig' : 'prop.bg.wip.mill_work', MX + wk.x, MY + wk.y, 0, so.work[2], { check: false, thin: false, note: `work in the machine of ${men[men.length - 1].id}` });
             }
@@ -767,8 +850,7 @@ const gBay = farGroup({ id: 'far_line_bay_shafting', photo: ['R001', 'R108', 'R1
             bayPlace('mach.bg.belt_drop_hung', px, ln.Yf, sd > 0 ? 0 : 180, 0, `belt from the hung shaft (frame line Y ${r3(ln.Yf)}) to the ${asset.split('.').pop()} at (${r3(MX)}, ${r3(MY)})`);
             bayPlace(asset, MX, MY, rotZ, 0, `driven by the belt from the hung shaft at (${r3(px)}, ${r3(ln.Yf)})`);
             if (withMan) {
-              person(gBay, MX + op.x, MY + op.y, rotZ + 180, 'work.generic.h35');
-              if (so.work) {
+              if (person(gBay, MX + op.x, MY + op.y, rotZ + 180, 'work.generic.h35') && so.work) {
                 const wk = rot(so.work[0], so.work[1], rotZ);
                 bayPlace(asset === 'mach.bg.drill_press' ? 'prop.bg.wip.drill_jig' : 'prop.bg.wip.mill_work', MX + wk.x, MY + wk.y, rotZ, so.work[2], `work in the machine of ${men[men.length - 1].id}`);
               }
@@ -781,6 +863,139 @@ const gBay = farGroup({ id: 'far_line_bay_shafting', photo: ['R001', 'R108', 'R1
       }
     }
   });
+}
+
+// 11. Stock round the piston-and-rod benches (machinery pass 11; QA round 10 N9 machinery item 1 and the critic's
+// third-ranked giveaway, "sparse, ordered layout where the photos are packed"). Last section, own group and ids:
+// nothing earlier moves. Per bench (sections 1, 7a, 7a2), seeded:
+//  - on the low shelf (top 0.68 ft, build_background.py bench_flat) two or three tote boxes, plain, full of
+//    finished assemblies or a tangle of rods, pushed in from either long side so they stick out 0.1-0.5 ft past
+//    the shelf, in the four slots between the leg frames that clear the shelf's own two parts boxes;
+//  - at each end of the bench, on the floor, with odds 0.8, a stack of one to three totes (the top one full of
+//    finished assemblies), turned across the end and set a little off square, or a rod tangle against
+//    the end legs;
+//  - against the long sides, at the two outer leg frames where no man stands, a rod tangle on the floor.
+// Floor pieces are checked against every obstacle (columns, men, machines, other pieces) except the bench they
+// belong to, with a 0.15 ft margin, and must keep CAM_CLEAR_FT from every camera (as the men); shelf pieces sit
+// inside the bench outline and are not checked.
+const gStockB: Group = { id: 'bench_stock', photo: ['R110', 'R111', 'R112', 'R109', 'R114'], confidence: 'low', state: 'AB', what: 'tote boxes and rod tangles on the low shelves of the piston-and-rod benches, tote stacks (some of finished assemblies) and rod tangles on the floor at the bench ends and against the outer legs', why: 'R110 and R112 (S001 pp.105, 107): the floor round the bench and under its top is dark and crowded, boxes and parts at the near end; R111: a pale open box on the bench; R109 (S001 p.284) and R114: barrels and boxes of parts on the floor of the motor-assembling department. Which piece, where and how many are seeded estimates (make_background.ts section 11). Both states, as the benches. Estimate, low.' };
+const gStockNB: Group = { ...gStockB, id: 'bench_stock_nb', state: 'B', what: 'the stock of section 11 at the State B benches of far_piston_bench_north', why: `${gStockB.why.replace(' Both states, as the benches. Estimate, low.', '')} State B, as the benches (machinery pass 12; before, in bench_stock, State AB, so in State A it stood where no bench is). Estimate, low.` };
+groups.push(gStockB, gStockNB);
+{
+  const SHELF_Z = 0.68, SHELF_HALF_W = 1.65, TOTE_H = 0.667;
+  // shelf slots: [local X centre, allowed sides] (the shelf's parts boxes stand at X -6.2..-4.8 on the -Y half
+  // and X 4.4..5.8 on the +Y half; the leg frames at X 0 and +-6.6)
+  const SLOTS: [number, number[]][] = [[-4.75, [1]], [-2.15, [-1, 1]], [2.15, [-1, 1]], [4.75, [-1]]];
+  const SHELF_KINDS = ['prop.box.tote', 'prop.bg.tote_assemblies', 'prop.bg.wip.rod_heap'];
+  const camOk = (X: number, Y: number, asset: string, rotZ: number) => {
+    const e = halfExt(asset, rotZ);
+    return camClear({ X, Y }).ft - Math.hypot(e.hx, e.hy) + BODY_R_FT >= CAM_CLEAR_FT;
+  };
+  const floorPlace = (gS: Group, benchId: string, asset: string, X: number, Y: number, rotZ: number, note: string) => {
+    const b = { ...fp(asset, X, Y, rotZ, 0.15), tag: '' };
+    const o = obstacles.find((q) => q.tag !== benchId && b.x0 < q.x1 && b.x1 > q.x0 && b.y0 < q.y1 && b.y1 > q.y0);
+    if (o) { skipped.push(`bench_stock ${asset} at (${r3(X)}, ${r3(Y)}) hits ${o.tag}`); return null; }
+    if (!camOk(X, Y, asset, rotZ)) { skipped.push(`bench_stock ${asset} at (${r3(X)}, ${r3(Y)}) within ${CAM_CLEAR_FT} ft of a camera`); return null; }
+    const p = place(gS, asset, X, Y, rotZ, 0, { check: false, note });
+    if (p) obstacles.push({ ...b, tag: p.id });
+    return p;
+  };
+  for (const bn of pistonBenches) {
+    const h = (k: number, salt: number) => hash01(Math.round(bn.at.X * 10), Math.round(bn.at.Y * 10), 700 + k * 17 + salt);
+    const gS = bn.state === 'B' ? gStockNB : gStockB;
+    // shelf
+    const nShelf = 2 + (h(0, 1) < 0.45 ? 1 : 0);
+    const order = [0, 1, 2, 3].sort((a, c) => h(a, 2) - h(c, 2)).slice(0, nShelf);
+    for (const s of order) {
+      const [sx, sides] = SLOTS[s];
+      const side = sides[Math.floor(h(s, 3) * sides.length)];
+      const asset = SHELF_KINDS[Math.floor(h(s, 4) * SHELF_KINDS.length)];
+      const rotZ = (h(s, 5) < 0.5 ? 0 : 180) + (h(s, 6) - 0.5) * 10;
+      const e = halfExt(asset, rotZ);
+      const out = 0.1 + h(s, 7) * 0.4;
+      const ly = side * (SHELF_HALF_W - e.hy + out);
+      place(gS, asset, bn.at.X + sx + (h(s, 8) - 0.5) * 0.3 - e.cx, bn.at.Y + ly - e.cy, rotZ, SHELF_Z, { check: false, note: `on the low shelf of ${bn.id}, pushed in from the ${side > 0 ? 'north' : 'south'} side` });
+    }
+    // bench ends
+    for (const end of [-1, 1]) {
+      if (h(end + 5, 10) > 0.8) continue;
+      const ex = bn.at.X + end * 7.0;
+      if (h(end + 5, 11) < 0.7) {
+        const rotZ = 90 + (h(end + 5, 12) - 0.5) * 16;
+        const e = halfExt('prop.box.tote', rotZ);
+        const X = ex + end * (e.hx + 0.2 + h(end + 5, 13) * 0.3), Y = bn.at.Y + (h(end + 5, 14) - 0.5) * 1.6;
+        const n = 1 + Math.floor(h(end + 5, 15) * 3);
+        const base = floorPlace(gS, bn.id, n === 1 ? 'prop.bg.tote_assemblies' : 'prop.box.tote', X, Y, rotZ, `tote stack at the ${end > 0 ? 'east' : 'west'} end of ${bn.id}, 1 of ${n}`);
+        if (base) for (let k = 1; k < n; k++) {
+          const top = k === n - 1;   // the top box of a stack is a full one (an empty box on top read as a hole)
+          place(gS, top ? 'prop.bg.tote_assemblies' : 'prop.box.tote', X + (h(k, 20 + end) - 0.5) * 0.12, Y + (h(k, 22 + end) - 0.5) * 0.12, rotZ + (h(k, 24 + end) - 0.5) * 12, k * TOTE_H, { check: false, note: `tote stack at the ${end > 0 ? 'east' : 'west'} end of ${bn.id}, ${k + 1} of ${n}` });
+        }
+      } else {
+        const rotZ = 90 + (h(end + 5, 12) - 0.5) * 40;
+        const e = halfExt('prop.bg.wip.rod_heap', rotZ);
+        floorPlace(gS, bn.id, 'prop.bg.wip.rod_heap', ex + end * (e.hx + 0.1), bn.at.Y + (h(end + 5, 14) - 0.5) * 1.4, rotZ, `rods on the floor against the ${end > 0 ? 'east' : 'west'} legs of ${bn.id}`);
+      }
+    }
+    // long sides, at the outer leg frames (X +-6.6), where no man stands
+    for (const [lx, side] of [[-6.6, 1], [6.6, -1], [-6.6, -1], [6.6, 1]] as [number, number][]) {
+      if (h(lx * side + 20, 30) > 0.55) continue;
+      const rotZ = (h(lx * side + 20, 31) - 0.5) * 50;
+      const e = halfExt('prop.bg.wip.rod_heap', rotZ);
+      floorPlace(gS, bn.id, 'prop.bg.wip.rod_heap', bn.at.X + lx - e.cx, bn.at.Y + side * (2.05 + e.hy) - e.cy, rotZ, `rods on the floor against the ${side > 0 ? 'north' : 'south'} leg at local X ${lx} of ${bn.id}`);
+    }
+  }
+}
+
+// 12. The North Bench of R111/R112 (machinery pass 12; D067 item 6, docs/research/hist_r11.md section 2). The captions
+// of S001 p.105 ("South bench, looking east": R110) and p.107 ("North Bench for Piston and Rod Assembling. Looking from
+// the southwest corner; inspector at the left front"; "Another View of the North Bench ... Showing four assembling
+// shelves at the left; the inspector, also at the left, is trying the stiffness of the rod movement": R111, R112) name
+// a south and a north bench, and R111 and R112 show the same men at one bench. The pair in the model: R110's subject on
+// the row Y 131.5 (bench centred X 552.5) is the south bench; the State B bench of section 7a2 centred X 572.3, Y 143
+// (far.far_piston_bench_north.01, the first bench of that row north of the south row) is the north bench, and the R111
+// and R112 cameras now stand at its south-west corner (camera files, pass12 block). What the bench gets here, from
+// S001 pp.105-109 (new style: "Bench provided with slide, 3 men on each side of bench and inspector at one end"; the
+// inspector "places the assemblies on one or another of four shelves, according to center marks on the piston head"):
+// the inspector at its west end facing the bench with an assembly at his hands, the four shelves behind him at the
+// end (R112: shelf edge at about 4.5 ft, far left), the work-slide lengthwise over the bench (R112: level about
+// 0.7-0.9 ft above the top, 0.5 ft south of the centre line), a tote of finished assemblies and a lying pile at the
+// near (west) end where R112 shows the top piled high, and the disc reflector R112 shows at its top centre, hung low
+// over the bench. The three men on each side come from section 7a2. Last section, own group and ids: nothing earlier
+// moves. Positions from the plate readings in the camera files; sizes estimates; illustrative, confidence low.
+const gNorthB: Group = { id: 'north_piston_bench', photo: ['R111', 'R112'], confidence: 'low', state: 'B', what: 'the North Bench of S001 p.107 completed: inspector at the west end, his four sorting shelves, the work-slide along the bench, finished assemblies piled at the west end, a disc reflector hung low over it (bench and its six men: far_piston_bench_north)', why: 'S001 p.107 captions (R111: "Looking from the southwest corner; inspector at the left front"; R112: "four assembling shelves at the left; the inspector, also at the left, is trying the stiffness of the rod movement"), S001 pp.105-109 (new style: slide, 3 men on each side, inspector at one end, four shelves by piston weight class), R112 plate features read by machinery pass 12 (shelf edge about 4.5 ft at x 0-10 %; slide level 0.7-0.9 ft above the top; a disc reflector seen from below at x 29-42 %, y 1-5 %, which for the R112 camera puts it about 10 ft away at about 7.1 ft over the bench). State B, as the plates (spring 1914). Sizes and exact places are estimates; illustrative, confidence low.' };
+groups.push(gNorthB);
+{
+  const nb = farPl.find((p) => p.id.startsWith(`${FAR_PREFIX}far_piston_bench_north.`) && p.asset === 'prop.bg.bench_flat' && Math.abs(p.at.X - mid(570)) < 0.01);
+  if (!nb) throw new Error('section 12: the north bench (far_piston_bench_north, X mid(570)) is missing');
+  const W = nb.at.X - 7;   // the bench top's west end
+  // the inspector: west of the end, 0.5 ft south of the centre line (R112: his head at x about 0.17), facing the bench
+  // (+X); his piece turned to lie south of his work point, clear of the tote
+  const clip = 'work.generic.h35';
+  if (person(gNorthB, W - STAND, nb.at.Y - 0.5, 90, clip)) {
+    const w = workPoint(W - STAND, nb.at.Y - 0.5, 90, clip);
+    place(gNorthB, fitWork(clip, BENCH_TOP, PISTON_WIP), w.X, w.Y, -90, BENCH_TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip}): the assembly he is trying (S001 p.108, operation 4)` });
+  }
+  // the four shelves behind him at the end, front (local -Y) turned to the bench (rotZ 90: front faces +X)
+  place(gNorthB, 'prop.bg.sort_shelves', W - 1.6, nb.at.Y + 1.3, 90, 0, { check: false, note: 'the inspector\'s four shelves (S001 p.105); clear of the column at (562.38, 141.5) by 0.1 ft and of the bench end by 1.0 ft' });
+  // the work-slide along the bench, 0.5 ft south of the centre line, from 1.7 ft inside the west end
+  place(gNorthB, 'prop.bg.work_slide', W + 1.7 + 4.0, nb.at.Y - 0.5, 0, BENCH_TOP, { check: false, note: 'work-slide (S001 pp.105, 108); lower end at the inspector\'s (west) end' });
+  // the west end piled high (R112 x 20-60 %, y 50-87 %): a tote of finished assemblies across the end, north of the slide
+  // (section 8 starts this bench's seeded loads 1.5 ft further east, so the end is left to the inspector and the tote)
+  place(gNorthB, 'prop.bg.tote_assemblies', W + 0.72, nb.at.Y + 1.05, 90 + 6, BENCH_TOP, { check: false, note: 'finished assemblies at the inspector\'s end (R112 near end)' });
+  // the disc reflector over the bench (R112 top centre): the pendant dome lowered by 0.87 ft (its rim from 7.97 to 7.1 ft)
+  place(gNorthB, 'env.shop.lamp_pendant', 568.5, 144.9, 0, -0.87, { check: false, note: 'disc reflector of R112 (x 29-42 %, y 1-5 %): about 10 ft from the R112 camera at about 7.1 ft; drawn unlit (background layer)' });
+}
+// 12b. The South Bench of R110 (S001 p.105, "South bench, looking east; inspector at left front"): R110's subject,
+// the section-1 bench centred X mid(550) on row Y 131.5. In State B it gets the same work-slide (S001 p.108; R110 shows a
+// long pale bar along the bench from the near half to the far end, right of the bench centre line as seen from the
+// west end). Its inspector and shelves are not placed: at the west end they would stand within the 3-ft camera
+// clearance of R110 (camera X 540.7, Y 132.1; the inspector's place 544.25, 131.5 is 3.6 ft away, body 2.8 ft).
+const gSouthB: Group = { id: 'south_piston_bench', photo: ['R110'], confidence: 'low', state: 'B', what: 'the work-slide on the South Bench of S001 p.105 (R110\'s subject; bench, men and loads: piston_bench, bench_load*)', why: 'S001 p.108 (new style: "Bench provided with slide, 3 men on each side of bench and inspector at one end"); R110 (S001 p.105, State B): a long pale bar runs along the bench right of its centre line from the near half towards the far end. Same asset and place on the bench as the north bench (section 12). Inspector and shelves left out (camera clearance of R110). Estimate, low.' };
+groups.push(gSouthB);
+{
+  const sb = placements.find((p) => p.group === 'piston_bench' && p.asset === 'prop.bg.bench_flat' && Math.abs(p.at.X - mid(550)) < 0.01 && p.at.Y === 131.5);
+  if (!sb) throw new Error('section 12b: the south bench (piston_bench, X mid(550), Y 131.5) is missing');
+  place(gSouthB, 'prop.bg.work_slide', sb.at.X - 7 + 1.7 + 4.0, sb.at.Y - 0.5, 0, BENCH_TOP, { check: false, note: 'work-slide (S001 pp.105, 108); lower end at the west end, where R110\'s caption puts the inspector' });
 }
 
 // ---- camera counts (frustum test of the object centre; no occlusion) -------------------
@@ -863,12 +1078,20 @@ const report = {
   farHall: { dressingPlacements: farPl.length, byAsset: Object.fromEntries([...new Set(farPl.map((p) => p.asset))].sort().map((a) => [a, farPl.filter((p) => p.asset === a).length])), men: men.filter((m) => groups.find((g) => g.id === m.group)?.farHall).length },
   cameras,
   triangles: Object.fromEntries(assets.map((a) => [a.id, man.get(a.id).triangles])),
+  cameraClearance: { ruleFt: CAM_CLEAR_FT, bodyRadiusFt: BODY_R_FT, refusedMen, nearest: men.map((m) => ({ id: m.id, ...camClear(jitteredFeet(m.id, m.group, m.at.X, m.at.Y, m.rotZ)) })).sort((x, y) => x.ft - y.ft).slice(0, 8) },
 };
+// the rule is enforced in person(); a man that slipped past it fails the run
+for (const m of men) {
+  const c = camClear(jitteredFeet(m.id, m.group, m.at.X, m.at.Y, m.rotZ));
+  if (c.ft < CAM_CLEAR_FT) throw new Error(`${m.id}: body ${r3(c.ft)} ft from camera ${c.cam}`);
+}
 const log = [
   `background_se.json: ${placements.length} placements, ${men.length} men; belt ends ${beltsUsed}/${beltsTotal} with a machine; skipped ${skipped.length}`,
   ...skipped.map((s) => `  skipped ${s}`),
   JSON.stringify(cameras),
   `far hall: ${JSON.stringify(report.farHall)}`,
+  `camera clearance: refused ${refusedMen.length}`, ...refusedMen.map((x) => `  refused ${x}`),
+  `  nearest: ${report.cameraClearance.nearest.slice(0, 4).map((x) => `${x.id} ${r3(x.ft)} ft (${x.cam})`).join('; ')}`,
 ];
 return { backgroundText, dressingText, report, log };
 }
