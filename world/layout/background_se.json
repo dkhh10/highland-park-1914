@@ -492,6 +492,21 @@
    "state": "B",
    "what": "groups of piston-and-rod assemblies on the piston-and-rod benches (pass 7: irregular, standing with the rods leaning every way and lying, with loose pins), four groups per bench along its centre, each turned and shifted by seed",
    "why": "R110 (S001 p.105, \"South bench, looking east\"), plate crop of world/cameras/R110.json, u 350-550, v 125-498: assemblies standing on their crowns with the rods up and leaning, packed in clusters along the bench centre, others lying; R111 (u 100-350, v 225-440) and R112 (u 150-440, v 240-440): bench tops crowded with assemblies. The model's bench carries two sparse rows only. Block centres at local X -4.6, -2.5, 1.0 and 4.6 ft (estimate: the free lengths of the bench centre between its parts boxes and inside the rows' ends at +-5.8 ft). State B: the three plates are spring 1914; no State A photograph shows a bench top. Estimate, low."
+  },
+  {
+   "id": "far_hung_shafting",
+   "photo": [
+    "R004",
+    "R110",
+    "R111",
+    "R112",
+    "R113"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "farHall": true,
+   "what": "a lighter shaft hung from the roof-frame chords beside each girder-row line shaft over the motor-assembly bays (Y 79.8-139.6, X 483-622), with 14- and 24-in pulleys, a belt drive from the line shaft, belts down to drills and small machines between the benches (some with an operator); and the sheet-metal duct across the top of R112 (Y 136, X 594-634)",
+   "why": "R004 (S001 p.110 lower; far_hall_evidence.md): at least 6 to 8 parallel E-W round members, line shafts and pipes, about Y 134-145 south of the line; R110-R112 (S001 pp.105, 107): dense shafting and small pulleys over the piston-and-rod department, and in R112 a large pale horizontal duct across the top of the frame; R113 (S001 p.118): overhead belts and a vertical drill beside a motor bench. Shafts on the frame lines next to the girder rows (the chords carry the hangers); counts, sizes, heights and machine positions are estimates (dressing_se.json dimensions.jackShaft, .duct). No part of this group stands in the frame of R108. Estimate, low."
   }
  ],
  "placements": [
@@ -6848,6 +6863,121 @@
    ],
    "confidence": "low",
    "group": "far_machines"
+  },
+  {
+   "id": "bg.man.far_hung_shafting.01",
+   "at": {
+    "X": 509.246,
+    "Y": 75.765,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R004",
+    "R110",
+    "R111",
+    "R112",
+    "R113"
+   ],
+   "confidence": "low",
+   "group": "far_hung_shafting"
+  },
+  {
+   "id": "bg.man.far_hung_shafting.02",
+   "at": {
+    "X": 531.042,
+    "Y": 74.895,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R004",
+    "R110",
+    "R111",
+    "R112",
+    "R113"
+   ],
+   "confidence": "low",
+   "group": "far_hung_shafting"
+  },
+  {
+   "id": "bg.man.far_hung_shafting.03",
+   "at": {
+    "X": 566.635,
+    "Y": 74.895,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R004",
+    "R110",
+    "R111",
+    "R112",
+    "R113"
+   ],
+   "confidence": "low",
+   "group": "far_hung_shafting"
+  },
+  {
+   "id": "bg.man.far_hung_shafting.04",
+   "at": {
+    "X": 614.977,
+    "Y": 75.765,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R004",
+    "R110",
+    "R111",
+    "R112",
+    "R113"
+   ],
+   "confidence": "low",
+   "group": "far_hung_shafting"
+  },
+  {
+   "id": "bg.man.far_hung_shafting.05",
+   "at": {
+    "X": 590.581,
+    "Y": 94.821,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R004",
+    "R110",
+    "R111",
+    "R112",
+    "R113"
+   ],
+   "confidence": "low",
+   "group": "far_hung_shafting"
   }
  ]
 }
