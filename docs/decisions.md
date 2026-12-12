@@ -2441,3 +2441,46 @@ leakage 0 on `main` after the merge (b700f13).
 5. Order of work: materials pass now, without a bake; one re-bake after
    lighting pass 14 is merged; then the comparison with the plates is
    reported for all eight cameras, whatever it shows.
+
+## D077: lighting pass 14 merged although Part A misses its acceptance (2026-12-12)
+
+**Evidence.** `light-pass14` (f7296e8, 41aeb51, 4d607d5, 74446a5),
+`renders/dev/light/pass14/`; `mat-pass4` (2ce2d43). Agent figures. My checks
+on `main` (4bb1eef, both merged): typecheck 0; vitest 644 passed, 4 skipped;
+check 1 = 82.4, check 3 = 99.7, check 7 = 100, leakage 0; men's work 0
+failing; camera clearance OK. Not run: `check:photo` (no verdict while the
+bake is rejected for three environment files), `check:ui`, `check:perf`.
+`main` is in a declared stale state until bake 17: the runtime lights with
+probes only.
+
+**Result as measured.** Acceptance was runtime / path trace within 15 %. At
+R001: faces 3.03 to 3.31, shirts 1.98 to 1.91, caps 1.73 to 1.65, flywheels
+1.90 to 1.68, floor 0.98. NOT MET. At R112 with flash: faces, hands, shirts,
+caps, flywheels within 15 %; floor 1.32. Cost about +1.7 ms CPU per frame on
+the high tier; medium and low not measured.
+
+**Rulings.**
+1. Merged, because each part is correct by itself: one occlusion term on
+   skin (which raises faces by about 1.1x and so worsens the R001 figure),
+   live sphere occluders, flash shadow, flash geometry and dose by D073.
+2. The sphere occluders did not find the cause. The agent's evidence: the
+   probes at the men carry sideways light as strong as the light from above,
+   and the path trace blocks it; runtime lamps cast no shadow and give 22 %
+   of face light against 10 %. So the next step is the bake: probes baked
+   per state with the line, furniture and proxy men present, denser along
+   the line at chest and head height, and the lamp light on men taken from
+   the probes or shadowed, not added unshadowed. Same acceptance. If baked
+   probes do the work, the line-furniture spheres are removed again to give
+   the frame time back; the men's spheres stay only if they earn their cost.
+3. Flash dose: the chain from grains to the runtime unit does not close (no
+   source for light output per grain or for the open-shutter time). k is
+   anchored on the old charge 10 at the median subject distance: `estimate`.
+   Open item for the historian.
+4. The flash shadow cannot fall on the floor (shell material at 16 textures).
+   Open fault; a texture slot must be freed in the shell material.
+5. Plate ratios after Part B, reported, not acted on: R001 0.35 / top 0.16;
+   R002 1.04; R003 0.80; R004 1.08; R108 1.09; R110 1.09; R111 0.71;
+   R112 0.64. Clipping 0 % on all eight.
+6. Bake 17 carries D076's materials. Environment rebuild is not reproducible
+   on `main` (tarpaulin lightmap packing, two pulley counts): fixed in the
+   same pass before baking, since a bake on a drifting build is worthless.
