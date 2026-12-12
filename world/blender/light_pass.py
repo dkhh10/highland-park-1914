@@ -1714,7 +1714,12 @@ def camera_setup(G, cfg, cid, flash_obj):
         n = Vector((0.0, 0.0, math.cos(a))) + fwd * math.sin(a)
         flash_obj.data.type = "SPOT"
         flash_obj.data.spot_size = math.pi
-        flash_obj.data.spot_blend = min(1.0, max(0.0, pc.get("cutoffSoft_deg", 0.0) / 90.0))
+        # light pass 10b: three's penumbra p fades over cos(theta) in [cos(90), cos(90 (1 - p))]
+        # = [0, sin(soft)] (p = soft / 90); Cycles 5.3 fades over cos(theta) / blend in [0, 1]
+        # (kernel/light/spot.h, spot_smooth = 1 / ((1 - cos half angle) x blend)). Same curve
+        # when blend = sin(soft); the pass-10 value soft / 90 lit 0.77 against the runtime's 0.48
+        # at 70 deg off the axis (measured, light pass 10b report).
+        flash_obj.data.spot_blend = min(1.0, max(0.0, math.sin(math.radians(pc.get("cutoffSoft_deg", 0.0)))))
         flash_obj.rotation_mode = "QUATERNION"
         flash_obj.rotation_quaternion = n.to_track_quat("-Z", "Y")
     else:

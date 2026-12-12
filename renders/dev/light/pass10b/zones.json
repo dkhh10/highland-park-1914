@@ -1,0 +1,120 @@
+{
+  "variants": [
+    "base",
+    "noflash"
+  ],
+  "rows": {
+    "R001": {
+      "base": {
+        "nearAbs": 0.062,
+        "roof": 2.96,
+        "farWindow": 2.08,
+        "farFloor": 1.39,
+        "menMid": 2.21
+      },
+      "noflash": {
+        "nearAbs": 0.067,
+        "roof": 4.6,
+        "farWindow": 2.07,
+        "farFloor": 1.77,
+        "menMid": 0.78
+      }
+    },
+    "R003": {
+      "base": {
+        "nearAbs": 0.064,
+        "roof": 1.17,
+        "farWindow": 1.54,
+        "farFloor": 0.63,
+        "menMid": 1.06
+      },
+      "noflash": {
+        "nearAbs": 0.062,
+        "roof": 0.75,
+        "farWindow": 0.96,
+        "farFloor": 0.7,
+        "menMid": 0.77
+      }
+    },
+    "R004": {
+      "base": {
+        "nearAbs": 0.122,
+        "roof": 1.48,
+        "farWindow": 2.22,
+        "farFloor": 1.19,
+        "menMid": 1.22
+      },
+      "noflash": {
+        "nearAbs": 0.122,
+        "roof": 1.48,
+        "farWindow": 2.22,
+        "farFloor": 1.19,
+        "menMid": 1.22
+      }
+    },
+    "R108": {
+      "base": {
+        "nearAbs": 0.168,
+        "roof": 1.12,
+        "farWindow": 1.87,
+        "farFloor": 1.7,
+        "menMid": 1.17
+      },
+      "noflash": {
+        "nearAbs": 0.168,
+        "roof": 0.7,
+        "farWindow": 1.92,
+        "farFloor": 1.77,
+        "menMid": 0.98
+      }
+    },
+    "R002": {
+      "base": {
+        "nearAbs": 0.102,
+        "roof": 2.97,
+        "farWindow": 2.2,
+        "farFloor": 2.74,
+        "menMid": 2.47
+      },
+      "noflash": {
+        "nearAbs": 0.102,
+        "roof": 2.97,
+        "farWindow": 2.2,
+        "farFloor": 2.74,
+        "menMid": 2.47
+      }
+    },
+    "R111": {
+      "base": {
+        "nearAbs": 0.039,
+        "roof": 2.21,
+        "farWindow": 2.61,
+        "farFloor": 1.23,
+        "menMid": 1.5
+      },
+      "noflash": {
+        "nearAbs": 0.039,
+        "roof": 3.04,
+        "farWindow": 4.12,
+        "farFloor": 1.2,
+        "menMid": 1
+      }
+    },
+    "R112": {
+      "base": {
+        "nearAbs": 0.068,
+        "roof": 2.49,
+        "farWindow": 1.41,
+        "farFloor": 3.08,
+        "menMid": 1.93
+      },
+      "noflash": {
+        "nearAbs": 0.066,
+        "roof": 3.67,
+        "farWindow": 3.78,
+        "farFloor": 1.3,
+        "menMid": 1.65
+      }
+    }
+  }
+}

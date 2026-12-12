@@ -1,0 +1,21 @@
+plate {"faceNear":0.698,"faceMid":0.4431,"jacket":0.1529,"sleeve":0.902,"clothBack":0.6392,"hand":0.349,"floor":0.1725,"troughNear":0.2,"troughLow":0.1333,"troughMid":0.1725,"disc":0.8353,"sheet":0.6941,"roof":0.4392,"nearField":0.0784,"zone.roof":0.4392,"zone.farWindow":0.3686,"zone.farFloor":0.0902,"zone.menMid":0.1961,"frame":0.2,"top":0.4078,"bottom":0.0824,"clip":0.0092}
+renders/dev/light/pass10b/R001_A_t1800_photo1914.png fit 0.600 holdout 1.720 {"faceNear":-0.68,"faceMid":-1.37,"jacket":0.27,"sleeve":-0.03,"clothBack":-0.99,"hand":0.26,"floor":-0.28,"troughNear":-0.24,"troughLow":-0.75,"troughMid":0.35,"disc":-2.44,"sheet":-2.42,"roof":-1.25,"nearField":-0.33,"clip":-0.79}
+  render/plate: frame 0.57 top 0.42 bottom 0.57; top/near 2.75 (plate 5.20); clip 0.0049 (plate 0.0092)
+plate {"face":0.3176,"apron":0.3882,"shirt":0.4039,"roof":0.0667,"farWindow":0.1137,"menMid":0.1373,"nearField":0.0667,"zone.roof":0.0667,"zone.farWindow":0.1137,"zone.farFloor":0.0824,"zone.menMid":0.1373,"frame":0.0784,"top":0.0824,"bottom":0.0745,"clip":0.0001}
+renders/dev/light/pass10b/R003_B_t1800_photo1914.png fit 0.177 holdout 0.614 {"face":-0.27,"apron":0.21,"shirt":0.19,"roof":0.15,"farWindow":-0.22,"menMid":-1.02,"nearField":-0.07,"clip":-0.11}
+  render/plate: frame 0.90 top 0.90 bottom 0.75; top/near 1.17 (plate 1.24); clip 0.0000 (plate 0.0001)
+plate {"roof":0.1255,"farWindow":0.1686,"farFloor":0.1176,"menMid":0.1176,"bottom":0.1373,"nearField":0.1333,"zone.roof":0.1255,"zone.farWindow":0.1686,"zone.farFloor":0.1176,"zone.menMid":0.1176,"frame":0.1373,"top":0.1333,"clip":0.0003}
+renders/dev/light/pass10b/R004_B_t1800_photo1914.png fit 0.922 holdout 0.317 {"roof":0.53,"farWindow":0.68,"farFloor":0.31,"menMid":0.35,"bottom":-0.33,"nearField":-0.13,"clip":1.84}
+  render/plate: frame 1.06 top 1.35 bottom 0.80; top/near 1.48 (plate 1.00); clip 0.0035 (plate 0.0003)
+plate {"faceNear":0.3414,"face2":0.4299,"coat":0.2909,"coat2":0.2019,"hand":0.2812,"cloth":0.505,"floor":0.2638,"troughNear":0.2394,"trough2":0.147,"hanging":0.1905,"roof":0.2128,"nearField":0.1862,"zone.roof":0.2128,"zone.farWindow":0.1927,"zone.farFloor":0.1852,"zone.menMid":0.1865,"frame":0.18,"top":0.187,"bottom":0.1803,"clip":0.001}
+renders/dev/light/pass10b/R108_A_t1800_photo1914.png fit 0.301 holdout 1.145 {"faceNear":-0.49,"face2":-1.45,"coat":-0.46,"coat2":-1.05,"hand":-0.16,"cloth":-0.2,"floor":0.18,"troughNear":0.53,"trough2":0.86,"hanging":-0.15,"roof":-0.18,"nearField":-0.15,"clip":0.06}
+  render/plate: frame 0.96 top 0.90 bottom 0.96; top/near 1.01 (plate 1.00); clip 0.0011 (plate 0.0010)
+plate {"roof":0.1098,"farWindow":0.1059,"farFloor":0.0902,"menMid":0.1529,"bottom":0.1216,"nearField":0.1137,"zone.roof":0.1098,"zone.farWindow":0.1059,"zone.farFloor":0.0902,"zone.menMid":0.1529,"frame":0.1176,"top":0.1176,"clip":0.0033}
+build/light10b/extra/R002_B_t1800_photo1914.png fit 0.928 holdout 1.193 {"roof":1.46,"farWindow":1.08,"farFloor":1.63,"menMid":0.71,"bottom":0.44,"nearField":-0.16,"clip":-0.69}
+  render/plate: frame 2.07 top 2.13 bottom 1.36; top/near 2.47 (plate 1.03); clip 0.0017 (plate 0.0033)
+plate {"roof":0.0504,"farWindow":0.0468,"farFloor":0.0487,"menMid":0.0423,"bottom":0.0428,"nearField":0.0412,"zone.roof":0.0504,"zone.farWindow":0.0468,"zone.farFloor":0.0487,"zone.menMid":0.0423,"frame":0.0451,"top":0.0473,"clip":0.0005}
+build/light10b/extra/R111_B_t1800_photo1914.png fit 0.645 holdout 0.327 {"roof":0.77,"farWindow":1.12,"farFloor":-0.03,"menMid":0.47,"bottom":-0.46,"nearField":-0.08,"clip":-0.04}
+  render/plate: frame 1.12 top 1.76 bottom 0.73; top/near 2.14 (plate 1.15); clip 0.0005 (plate 0.0005)
+plate {"roof":0.0647,"farWindow":0.063,"farFloor":0.0787,"menMid":0.0619,"bottom":0.077,"nearField":0.0745,"zone.roof":0.0647,"zone.farWindow":0.063,"zone.farFloor":0.0787,"zone.menMid":0.0619,"frame":0.0736,"top":0.0619,"clip":0.0041}
+build/light10b/extra/R112_B_t1800_photo1914.png fit 0.873 holdout 1.272 {"roof":1.38,"farWindow":0.59,"farFloor":1.4,"menMid":1.07,"bottom":-1.13,"nearField":-0.14,"clip":0.63}
+  render/plate: frame 1.18 top 1.90 bottom 0.46; top/near 1.74 (plate 0.83); clip 0.0069 (plate 0.0041)
