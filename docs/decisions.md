@@ -1679,3 +1679,34 @@ the bake.
    build must fail loudly instead. Next crowd pass.
 
 Crowd run: Opus 5.5, about 175 to 420k tokens.
+
+## D055 (2026-12-12): CC0 clothing packs downloaded; only files that state CC0 may be used
+
+Dennis answered the download question with "you decide". I downloaded the five
+MakeHuman community packs named in `docs/research/character_asset_candidates.md`
+(pants01, shirts01, suits01, shoes01, hats01, the `_cc0.zip` files, 179 MB) into
+`build/vendor/mh_packs/<pack>/` (ignored by git, not in the repository). This
+covers these five files only; any further download is asked again.
+
+1. **The packs are not uniformly CC0 inside.** Of the licence lines in the
+   `.mhclo`, `.mhmat` and `.obj` files, 41 say CC0 and 7 files say AGPL3,
+   among them `jujube_newsboy_cap.mhclo` and `culturalibre_male_boots/male_boots.obj`
+   (its `.mhclo` says CC-0). The pack page calls the whole pack CC0; the files
+   disagree. Rule: an item is used only if every one of its files that carries
+   a licence line says CC0. The newsboy cap and the male boots are out.
+2. **Usable and relevant** (author MRT, all files CC0): `toigo_wool_pants` (1337
+   faces), `toigo_ankle_boots_male` (2060), `toigo_basic_tucked_t-shirt` (1350,
+   shape base for a collarless work shirt), `toigo_male_suit_3` (8125, source for
+   a waistcoat). No usable cap, apron or work shirt: those are derived in
+   Blender from CC0 parts or by cloth simulation.
+3. **Pilot before conversion:** one dressed man built from these parts on the
+   MakeHuman body, shown next to the present man at R001 distance. The crowd is
+   converted only if the pilot is clearly better. Shipped derivatives get a
+   provenance entry (item, author, licence line, file hash) in `docs/sources.md`.
+4. Still unverified: an explicit MakeHuman statement on the licence of exported
+   characters. The base mesh and targets are CC0 by their own files (D020); the
+   historian confirms the export statement before anything ships publicly.
+
+SHA-256 of the archives: pants01 e4e0ec60..., shirts01 a5a723b0..., suits01
+2b1d8676..., shoes01 ded3f704..., hats01 97b70d7b... (full values in the
+provenance entry when one is written).
