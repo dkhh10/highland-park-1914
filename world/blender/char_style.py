@@ -41,6 +41,55 @@ SKIN = [  # estimate: range for a largely European-born workforce; darkest tones
     # Before (pass 9): ("#c4947c", 3), ("#bb8b70", 4), ("#ad7f64", 4), ("#9a6f55", 3), ("#7e5838", 1.2), ("#5a3e2c", 0.6)
     ("#c4a295", 3), ("#bb9887", 4), ("#ad8b79", 4), ("#9a7a67", 3), ("#7e6145", 1.2), ("#5a4537", 0.6)]
 HAIR = [("#1b1512", 4), ("#2d211a", 4), ("#46321f", 3), ("#6a4e34", 1.5), ("#8b857c", 1.2)]
+# Crowd r09 (QA round 09, R112: "a bald, featureless pale head that reads as a mannequin"). The hair is a
+# painted region of the scalp (no cards, no texture), so it reads as hair only by its tone against the skin.
+# Under the plate response (world/src/photo1914.params.json orthochromaticResponse, S161: 0 / 0.024 / 0.976
+# of linear R, G, B) the grey hair #8b857c prints 0.202 and the three lightest skins 0.193 to 0.302: a ratio
+# of 0.95 to 1.49, so a bare head with that pairing prints as one smooth skin-toned dome (R112); #6a4e34 on
+# the darkest skin is 1.10. Rule: a bareheaded man (headwear none) takes his hair from the palette entries
+# whose plate tone differs from his skin's by at least BARE_HEAD_HAIR["minRatio"] (either way); capped men are
+# unchanged (the cap covers the scalp). Same hash field, so only bareheaded men with a failing pairing change.
+# minRatio 2 (one photographic stop): estimate, a visual rule, no source.
+BARE_HEAD_HAIR = dict(minRatio=2.0, weightsFrom="world/src/photo1914.params.json orthochromaticResponse.weights_linearRGB")
+
+
+def _plate_weights():
+    import json
+    import os
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "photo1914.params.json")
+    return json.load(open(path))["orthochromaticResponse"]["weights_linearRGB"]
+
+
+PLATE_W = _plate_weights()
+
+
+def plate_tone(hexc):
+    """Linear tone of an sRGB colour under the plate response (PLATE_W)."""
+    return sum(w * c for w, c in zip(PLATE_W, hex_to_linear(hexc)))
+
+
+# Crowd r09 (QA round 09, R003 fourth round: "the near shirt reads as a bare back"). The same cause for the
+# shirt: under the plate response several shirt colours print within a factor 1.1-1.5 of the man's skin
+# (#7d8a9c on the lightest skin 1.09, #7a7a76 on mid skins 0.94-1.32, #8f7f62 0.91, #c4bfb2 1.48), and with
+# rolled sleeves and no folds the shirt then prints as one tone with his forearms and neck. Rule: a visible
+# shirt (outfit shirt light or stripe; not under a jacket) is picked from the entries whose plate tone differs
+# from his skin's by at least SHIRT_SKIN["minRatio"] (either way). minRatio 1.5: estimate, a visual rule, no
+# source (2 would take every white shirt off the two lightest skins, which R003 contradicts).
+SHIRT_SKIN = dict(minRatio=1.5)
+
+
+def contrast_palette(pal, skin, k):
+    """Entries of a palette whose plate tone differs from the skin's by at least k (all of it if none does)."""
+    ts = plate_tone(skin)
+    out = [(c, w) for c, w in pal if max(ts / plate_tone(c), plate_tone(c) / ts) >= k]
+    return out or pal
+
+
+def hair_palette(skin, head):
+    """Hair palette of a man: the full HAIR, or for a bare head the entries that print apart from his skin."""
+    if head != "none":
+        return HAIR
+    return contrast_palette(HAIR, skin, BARE_HEAD_HAIR["minRatio"])
 # Albedo: no cloth above about 0.5 linear luminance (the runtime clamps at the library whitewash,
 # about 0.57; QA round 05: "white shirts blow out to pure white"); worn and washed cotton of a
 # machine shop, not new linen. Grime on top comes per vertex (COLOR_0.a, char_mh_build._wear).
@@ -239,8 +288,11 @@ def decode(worker_id, state=None):
     o = next(x for x in OUTFITS if x["id"] == outfit)
     head = pick(unit(worker_id, "headwear"), headwear_weights(state))
     skin = pick(unit(worker_id, "skin"), SKIN)
-    hair = pick(unit(worker_id, "hair"), HAIR)
-    shirt = pick(unit(worker_id, "shirt"), SHIRT_STRIPE if o["shirt"] == "stripe" else SHIRT_LIGHT)
+    hair = pick(unit(worker_id, "hair"), hair_palette(skin, head))
+    shirt_pal = SHIRT_STRIPE if o["shirt"] == "stripe" else SHIRT_LIGHT
+    if o["shirt"] != "jacket":
+        shirt_pal = contrast_palette(shirt_pal, skin, SHIRT_SKIN["minRatio"])
+    shirt = pick(unit(worker_id, "shirt"), shirt_pal)
     trousers = pick(unit(worker_id, "trousers"), DENIM if outfit == "overalls" else TROUSERS)
     apron = pick(unit(worker_id, "apron"), APRON)
     jacket = pick(unit(worker_id, "jacket"), JACKET)
@@ -290,6 +342,7 @@ def tables():
         fields=FIELDS, bodies=[list(x) for x in zip(BODY_IDS, BODY_WEIGHTS)],
         outfits=OUTFITS, outfitWeightsByState=OUTFIT_WEIGHTS_BY_STATE, headwear=HEADWEAR,
         headwearByState=HEADWEAR_BY_STATE, moustacheProbability=MOUSTACHE_P,
+        bareHeadHair=dict(BARE_HEAD_HAIR, plateWeights=PLATE_W), shirtSkin=dict(SHIRT_SKIN),
         palettes=dict(skin=SKIN, hair=HAIR, shirtLight=SHIRT_LIGHT, shirtStripe=SHIRT_STRIPE, trousers=TROUSERS,
                       denim=DENIM, jacket=JACKET, waistcoat=WAISTCOAT, apron=APRON, cap=CAP, knit=KNIT,
                       bowler=BOWLER, boots=BOOTS, eyes=EYES),
@@ -301,7 +354,9 @@ def tables():
                "cap_band = #121110 for hat_bowler, else capColour; overall_bib = trousers; moustache = hair",
                "pieces = body, face_detail, outfit.pieces, headwear (unless none), moustache (if u < p)",
                "outfit weights: outfitWeightsByState[state] when the plant state (A or B) is known (missing id = 0), else outfit.weight",
-               "headwear weights: headwearByState[state] when the plant state is known (missing kind = 0), else headwear"],
+               "headwear weights: headwearByState[state] when the plant state is known (missing kind = 0), else headwear",
+               "hair palette: hair, except headwear none: only the hair entries h with max(t(skin)/t(h), t(h)/t(skin)) >= bareHeadHair.minRatio, t(c) = sum(bareHeadHair.plateWeights * linear(c)) (all of hair if none passes)",
+               "shirt palette filter: when outfit.shirt != 'jacket', only the entries s of the shirt palette with max(t(skin)/t(s), t(s)/t(skin)) >= shirtSkin.minRatio (t as for hair; all of the palette if none passes)"],
     )
 
 

@@ -113,14 +113,44 @@ export function hashVariant(workerId: string): string {
  * returns worker id -> variant for every row. Pure; the caller resolves exclusions afterwards.
  */
 export const NEIGHBOUR_ALT: Record<string, string[]> = { v0: ["v2", "v1"], v1: ["v0", "v2"], v2: ["v0", "v1"] };
-export function spreadNeighbourVariants(rows: { id: string; transport: string | null; clip: string | null; own: string }[]): Map<string, string> {
+/**
+ * Crowd r09 (QA round 09 R001: a forearm through the neighbour's arm). Measured share of pair-phases with an arm
+ * in the neighbour, per clip, keyed "<variant of the man on the right>|<variant of the man on his left>"
+ * (clip_exclusions.json neighbourCollision.clips, diag_arms_r09.py --pairs).
+ */
+export type NeighbourCollision = Record<string, Record<string, number>>;
+/** The man's left (asset +X) in world XZ for a yaw about +Y: (cos yaw, -sin yaw). */
+export function leftOf(pos: [number, number, number], yaw: number): number {
+  return pos[0] * Math.cos(yaw) - pos[2] * Math.sin(yaw);
+}
+export function spreadNeighbourVariants(
+  rows: { id: string; transport: string | null; clip: string | null; own: string; left?: number }[],
+  collide: NeighbourCollision = {},
+): Map<string, string> {
   const out = new Map<string, string>();
-  let prev: { transport: string | null; clip: string | null; v: string } | null = null;
+  let prev: { transport: string | null; clip: string | null; v: string; left?: number } | null = null;
   for (const r of rows) {
     let v = r.own;
-    if (prev && r.clip && prev.clip === r.clip && prev.transport === r.transport && prev.v === v) v = (NEIGHBOUR_ALT[v] ?? ["v0"]).find((a) => a !== prev!.v) ?? v;
+    const same = prev && r.clip && prev.clip === r.clip && prev.transport === r.transport;
+    if (same && prev!.v === v) v = (NEIGHBOUR_ALT[v] ?? ["v0"]).find((a) => a !== prev!.v) ?? v;
+    // crowd r09: on a clip with a measured neighbour table, the variant with the least share of arm-in-neighbour
+    // pair-phases against the man before him (ties: the spread choice above, then one that differs from his)
+    const tab = same && r.clip ? collide[r.clip] : undefined;
+    if (tab && prev!.left !== undefined && r.left !== undefined) {
+      const share = (a: string) => {
+        const k = r.left! > prev!.left! ? `${prev!.v}|${a}` : `${a}|${prev!.v}`;
+        return tab[k] ?? 1;
+      };
+      const cands = [v, ...(NEIGHBOUR_ALT[v] ?? [])].filter((a, i, l) => l.indexOf(a) === i);
+      let best = v;
+      for (const a of cands) {
+        const d = share(a) - share(best);
+        if (d < -1e-9 || (Math.abs(d) <= 1e-9 && best === prev!.v && a !== prev!.v)) best = a;
+      }
+      v = best;
+    }
     out.set(r.id, v);
-    prev = { transport: r.transport, clip: r.clip, v };
+    prev = { transport: r.transport, clip: r.clip, v, left: r.left };
   }
   return out;
 }
@@ -876,14 +906,14 @@ export class Crowd {
     this.frustum.setFromProjectionMatrix(this.mtmp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), (camera as THREE.Camera & { coordinateSystem?: number }).coordinateSystem as never);
     // crowd r08: men on their body's own variant take another one where the man before them on the
     // line plays the same clip in the same variant (list order is line order)
-    const ownRows: { id: string; transport: string | null; clip: string | null; own: string }[] = [];
+    const ownRows: { id: string; transport: string | null; clip: string | null; own: string; left?: number }[] = [];
     for (const x of list) {
       if (x.fixed || x.variant !== OWN_VARIANT) continue;
       const bid = this.bodyOverride.get(x.w.id) ?? this.lookOf(x.w.id).body;
       const own = (CLIPS.bodies[bid] as unknown as { postureVariant?: string } | undefined)?.postureVariant ?? "v0";
-      ownRows.push({ id: x.w.id, transport: x.w.transport, clip: chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS)?.clip ?? null, own });
+      ownRows.push({ id: x.w.id, transport: x.w.transport, clip: chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS)?.clip ?? null, own, left: leftOf(x.pos, x.yaw) });
     }
-    const ownVariant = spreadNeighbourVariants(ownRows);
+    const ownVariant = spreadNeighbourVariants(ownRows, (CLIP_EXCLUSIONS as unknown as { neighbourCollision?: { clips?: NeighbourCollision } }).neighbourCollision?.clips ?? {});
     const ranked = list
       .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z), inView: this.inView(x.pos) }))
       .sort((a, b) => a.d - b.d);

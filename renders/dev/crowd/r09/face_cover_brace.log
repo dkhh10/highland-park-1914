@@ -1,0 +1,25 @@
+COVER b1 fasten.brace.screw.h35.v1                hand  10.7 head   0.0 tool   0.0
+body b1 done: 12 clips, 1 with cover
+body b2 done: 12 clips, 0 with cover
+COVER b3 fasten.brace.bolt.h35                    hand  51.2 head  18.2 tool  18.2
+COVER b3 fasten.brace.screw.h35                   hand  47.1 head   3.3 tool   3.3
+COVER b3 fasten.brace.bolt.h35.v0                 hand   5.0 head   0.8 tool   0.8
+COVER b3 fasten.brace.screw.h35.v0                hand  24.8 head   0.0 tool   0.0
+COVER b3 fasten.brace.bolt.h35.v1                 hand   0.0 head   0.0 tool  14.0
+COVER b3 fasten.brace.screw.h35.v1                hand  16.5 head   0.0 tool   0.0
+body b3 done: 12 clips, 6 with cover
+COVER b4 fasten.brace.bolt.h35                    hand  21.5 head   1.7 tool   1.7
+COVER b4 fasten.brace.bolt.h35.v1                 hand   0.0 head   3.3 tool  12.4
+COVER b4 fasten.brace.screw.h35.v1                hand   9.1 head  20.7 tool  23.1
+body b4 done: 12 clips, 3 with cover
+COVER b5 fasten.brace.bolt.h35                    hand   0.0 head   2.5 tool  15.7
+COVER b5 fasten.brace.screw.h35                   hand  20.7 head  24.0 tool  27.3
+COVER b5 fasten.brace.bolt.h35.v0                 hand  38.0 head   0.0 tool   0.0
+COVER b5 fasten.brace.screw.h35.v0                hand  33.1 head   0.0 tool   0.0
+COVER b5 fasten.brace.bolt.h35.v2                 hand  71.9 head   6.6 tool   6.6
+COVER b5 fasten.brace.screw.h35.v2                hand  44.6 head   0.0 tool   0.0
+body b5 done: 12 clips, 6 with cover
+wrote renders/dev/crowd/r09/face_cover_brace.json
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+
+Blender quit

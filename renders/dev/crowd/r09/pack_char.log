@@ -1,0 +1,24 @@
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' world/tools/pack_char.ts
+prune: Removed types... Accessor (9)
+char.worker.b1                 8879164 ->  2077912 B
+prune: Removed types... Accessor (2)
+char.worker.b1.far               74624 ->    26680 B
+prune: Removed types... Accessor (9)
+char.worker.b2                 8869860 ->  2048980 B
+prune: Removed types... Accessor (2)
+char.worker.b2.far               73020 ->    26032 B
+prune: Removed types... Accessor (9)
+char.worker.b3                 8877856 ->  2101140 B
+prune: Removed types... Accessor (2)
+char.worker.b3.far               74248 ->    26684 B
+prune: Removed types... Accessor (9)
+char.worker.b4                 8873840 ->  2088724 B
+prune: Removed types... Accessor (2)
+char.worker.b4.far               74444 ->    26704 B
+prune: Removed types... Accessor (9)
+char.worker.b5                 8879572 ->  2102976 B
+prune: Removed types... Accessor (2)
+char.worker.b5.far               74580 ->    26652 B
+10 assets: 44751208 -> 10552484 bytes (23.6 %)
+pack exit 0

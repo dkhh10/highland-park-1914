@@ -119,15 +119,39 @@ BRACE_SIDE["prop.tool.geared_driver"] = -22.0
 # variant (brace_params). Values chosen with world/blender/diag_brace_r08.py (renders/dev/crowd/r08/
 # scan*.txt: face box, chin clearance, hand-to-target); estimates. They replace BRACE_STEP / BRACE_SIDE
 # / BRACE_TWIST / BRACE_LOOK for the brace (those stay for the geared driver). With the 0.558 m brace
-# (prop.tool.brace sockets, tip to head) the head stands at about 1.31 m on the 27-in line and 1.51 m
-# on the 35-in line: on the shorter bodies and on the 35-in line it is above the chin, and those
-# pairs are excluded (make_clip_exclusions.mts, chin rule).
-_BRACE_BASE = dict(dx=0.0, dy=-0.12, pitch=-12.0, flex=0.0, side=20.0, twist=25.0, look=(-0.15, 0.0), crouch=0.0,
-                   cancel_back=1.0, bolts=(295.9, 318.4), screws=(281.0, 303.5),
+# (prop.tool.brace sockets, tip to head) the head stood at about 1.31 m on the 27-in line and 1.51 m
+# on the 35-in line; with the D046 0.36 m brace (BRACE_D046, crowd r09) at about 1.11 m and 1.32 m.
+# Pairs with the hand on the head above the chin are excluded (make_clip_exclusions.mts, chin rule).
+# Crowd r09 (QA round 09 W02: from behind the brace men showed forearms across their backs and no hand at the
+# work; D046: the brace is 0.36 m, not 0.558 m). With the short brace the old close-in stance (dy -0.12) put
+# the brace and both hands against his chest: seen from behind no hand reached past his flank and the
+# forearms lay 1-5 cm behind the back surface on 8 of 10 body/clip pairs (world/blender/diag_arms_r09.py,
+# renders/dev/crowd/r09/arms_*.txt). He now stands back from the rail (dy +0.04), so the hands work 14-22 cm
+# in front of the trunk, leans a little more to his right (side 24) and looks down along the line to his right
+# of the fastener (look -0.60 m, +0.25 m), so the face stays out of the 15 cm box and is turned 21-39 deg
+# below the horizontal (was 32-62 deg, "heads bowed onto the chest"; a gaze raised to the horizontal would
+# look straight across the line into the R001 camera, the round-09 "man staring into the lens").
+# diag_brace_r08.py: 0 face-covered pairs of 30, grips 0.00 cm; chin clearance >= 0 on 28 of 30 (b3 v1 bolt
+# -2.2 cm, screw -1.0 cm: excluded by the chin rule, b3 plays the brace in v0 or v2).
+# Scanned (dy / pitch / side / look): -0.12/-12/20/(-0.15,0) behind-back 8 of 10; pitch 6-18 with dy
+# -0.06..0: worse (up to 12.6 cm behind); dy 0.04-0.08 with side 10: hands forward but face box 17-19 of 30;
+# dy 0.04 look (-0.25,0.45): 7 of 30; (-0.30,0.65): 0 but face at -14..+31 deg (looks at the camera, rejected);
+# side 24 look (-0.45,0.35): 0, chin 2; (-0.60,0.25): 0, chin 2, face -21..-39 deg (kept). Estimates.
+# Neighbours (QA round 09 R001: "one man's forearm passes through his neighbour's arm"): two brace men side by
+# side at the 21.2 in station spacing, arm and trunk capsules (diag_arms_r09.py --pairs, all bodies and
+# variants, four phase offsets; scan on the fallback body, final figures on the MakeHuman bodies): round-09
+# stance 97.8 % of pair-phases with an arm in the neighbour; dy +0.04 about 50 %; then per fastener (the clamp
+# screws at r 7 in stand nearer him than the bolts, so the brace and the elbows crowd in): screw_dy +0.08,
+# bolt_dy +0.04 -> 37.8 % (side lean 12-20 instead of 24: worse by 15-20 points on the fallback body; elbow
+# pole down or back: worse). The rest is left to the runtime's neighbour choice
+# (clip_exclusions.json neighbourCollision, crowd.ts spreadNeighbourVariants). Estimates.
+_BRACE_BASE = dict(dx=0.0, dy=0.04, pitch=-12.0, flex=0.0, side=24.0, twist=25.0, look=(-0.60, 0.25), crouch=0.0,
+                   cancel_back=1.0, bolts=(295.9, 318.4), screws=(281.0, 303.5), screw_dy=0.08, bolt_dy=0.04,
                    var={"v1": dict(dy=-0.06, pitch=-10.0), "v2": dict(dy=-0.06, pitch=6.0, side=6.0)},
                    cell={"b1v0": dict(dy=0.06, pitch=6.0), "b1v1": dict(side=6.0), "b4v1": dict(side=6.0)})
-# The 35-in line keeps the pre-r08 brace clips: there the brace head stands at about 1.51 m, above
-# the chin of every body, so the clip is excluded on all five (as before r08) and never plays; the
+# The 35-in line keeps the pre-r08 brace clips. They never play: no source shows a brace on the State B line
+# (D046 item 2), so make_clip_exclusions.mts excludes fasten.brace.*.h35 on every body whatever the
+# measurements say (crowd r09; before, the 1.51 m head above every chin excluded them). The
 # re-authored clip measured more garment penetration there (check_workers, +746 vertex-frames).
 BRACE_R08 = {"h27": dict(_BRACE_BASE)}
 # The cloth is draped over a working pose taken from the brace clip (char_garments WORK_POSES). That
@@ -235,10 +259,45 @@ def station_frames(scn):
     return st, yc, lay
 
 
+# Crowd r09 (D046 item 1, conflict B1/B2): the bit brace is about 0.36 m overall (range 0.30 to 0.42; read on
+# R001 against the same man's fist and face, one photograph, low confidence) with an 8 in (0.20 m) sweep, so
+# the crank grip stands 0.10 m off the axis. Both `estimate` (D046; docs/research/hist_r09.md; sources S107
+# addition (R001 reading), S166 (catalogue sweeps 6-14 in), S167 (a 10 in sweep brace 14 in long)).
+# The prop glb still carried the 0.558 m brace and a 10 in sweep when this was written; the machinery builder
+# changes it in parallel. Grip convention kept (the prop's socket empties, Blender frame after glb_sockets):
+# `tip` = bit end on the fastener (origin-relative position unchanged, so the prop joint stays where it was
+# relative to the bit); `grip_head` = centre of the head pad, on the brace axis (+z) at tip + length;
+# `grip_crank` = centre of the crank handle, +x off the axis by sweep / 2, at CRANK_FRAC of the length from
+# the tip (0.591, the old prop's proportion: (0.1778 + 0.1524) / 0.5588; estimate). If the glb's own sockets
+# already give a length inside the D046 range, they are used as they stand.
+BRACE_D046 = dict(length=0.36, length_range=(0.30, 0.42), sweep=0.20, crank_frac=0.591)
+# the prop's sockets before crowd r09 (0.558 m, 10 in sweep; Blender frame), for the cloth drape pose only
+BRACE_PRE_R09 = dict(tip=(0.0, 0.0, -0.1524), grip_head=(0.0, 0.0, 0.4064), grip_crank=(0.127, 0.0, 0.1778))
+
+
+def brace_sockets(S):
+    """prop.tool.brace sockets with the D046 length and sweep (see BRACE_D046); glb sockets kept when in range."""
+    S = dict(S)
+    L = (S["grip_head"] - S["tip"]).length
+    lo, hi = BRACE_D046["length_range"]
+    if lo <= L <= hi:
+        return S
+    tip, Ln = S["tip"], BRACE_D046["length"]
+    S["grip_head"] = tip + Vector((0.0, 0.0, Ln))
+    S["grip_crank"] = tip + Vector((BRACE_D046["sweep"] / 2.0, 0.0, BRACE_D046["crank_frac"] * Ln))
+    return S
+
+
 def build_context():
     P = params()
     tools = {t: glb_sockets(t) for t in ("prop.tool.brace", "prop.tool.geared_driver", "prop.tool.wrench",
                                           "prop.tool.pliers", "prop.tool.gauge_clamp", "prop.tool.hammer_copper")}
+    if BRACE_LEGACY["on"]:
+        # the cloth drape pose (char_garments WORK_POSES) keeps the pre-r09 0.558 m brace, so the drape and
+        # the garment meshes do not change with D046 (crowd r09: no cloth work while D049 item 4 stands)
+        tools["prop.tool.brace"] = dict(tools["prop.tool.brace"], **{k: Vector(v) for k, v in BRACE_PRE_R09.items()})
+    else:
+        tools["prop.tool.brace"] = brace_sockets(tools["prop.tool.brace"])
     fw = glb_bbox("part.flywheel.magnets16")
     heights = {}
     for hk, scn in (("h27", "A"), ("h35", "B")):
@@ -827,6 +886,10 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         # the geared driver at the 35 in line (BRACE_STEP)
         dx = BP["dx"] if is_brace else (BRACE_STEP.get(tool, 0.0) if hk == "h35" else 0.0)
         dy = BP["dy"] if is_brace else 0.0
+        if is_brace:
+            # crowd r09: per-fastener increments (the clamp screws at r 7 in stand 9 cm nearer him than the bolts)
+            dx += BP.get(kind + "_dx", 0.0)
+            dy += BP.get(kind + "_dy", 0.0)
         if is_brace and BP.get("cancel_back", 0.0):
             # the D015 set-back of the posture variant (char_rig VARIANTS back) is stepped back in at the
             # brace: set back, the crank was out of reach (diag_brace_r08, crank 4-8 cm off on v1)

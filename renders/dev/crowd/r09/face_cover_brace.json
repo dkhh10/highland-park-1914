@@ -1,0 +1,317 @@
+{
+ "box": 0.15,
+ "fps": 10,
+ "face": "head + (0, -0.09, 0.02) head frame",
+ "rows": {
+  "b1": {
+   "fasten.brace.bolt.h27": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h27.v1": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v1": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v1": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h35.v1": {
+    "hand": 10.7,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h27.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  },
+  "b2": {
+   "fasten.brace.bolt.h27": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h27.v0": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v0": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v0": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h35.v0": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h27.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  },
+  "b3": {
+   "fasten.brace.bolt.h27": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35": {
+    "hand": 51.2,
+    "head": 18.2,
+    "tool": 18.2
+   },
+   "fasten.brace.screw.h35": {
+    "hand": 47.1,
+    "head": 3.3,
+    "tool": 3.3
+   },
+   "fasten.brace.bolt.h27.v0": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v0": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v0": {
+    "hand": 5.0,
+    "head": 0.8,
+    "tool": 0.8
+   },
+   "fasten.brace.screw.h35.v0": {
+    "hand": 24.8,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h27.v1": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v1": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v1": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 14.0
+   },
+   "fasten.brace.screw.h35.v1": {
+    "hand": 16.5,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  },
+  "b4": {
+   "fasten.brace.bolt.h27": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35": {
+    "hand": 21.5,
+    "head": 1.7,
+    "tool": 1.7
+   },
+   "fasten.brace.screw.h35": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h27.v1": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v1": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v1": {
+    "hand": 0.0,
+    "head": 3.3,
+    "tool": 12.4
+   },
+   "fasten.brace.screw.h35.v1": {
+    "hand": 9.1,
+    "head": 20.7,
+    "tool": 23.1
+   },
+   "fasten.brace.bolt.h27.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h35.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  },
+  "b5": {
+   "fasten.brace.bolt.h27": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35": {
+    "hand": 0.0,
+    "head": 2.5,
+    "tool": 15.7
+   },
+   "fasten.brace.screw.h35": {
+    "hand": 20.7,
+    "head": 24.0,
+    "tool": 27.3
+   },
+   "fasten.brace.bolt.h27.v0": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v0": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v0": {
+    "hand": 38.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h35.v0": {
+    "hand": 33.1,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h27.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.screw.h27.v2": {
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0
+   },
+   "fasten.brace.bolt.h35.v2": {
+    "hand": 71.9,
+    "head": 6.6,
+    "tool": 6.6
+   },
+   "fasten.brace.screw.h35.v2": {
+    "hand": 44.6,
+    "head": 0.0,
+    "tool": 0.0
+   }
+  }
+ }
+}
