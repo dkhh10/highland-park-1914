@@ -2220,3 +2220,52 @@ unchanged; men's work 0 failing; camera clearance OK (strict); `check_lod_uv2`
 9. Disk: 13 GB free although 59 GB of worktrees were removed; the space has
    not come back (likely local snapshots, not mine to delete). Bakes run with a
    6 GB floor.
+
+## D071: bake 16 merged; the flash rule stands although three views look worse (2026-12-12)
+
+**Evidence.** `light-bake16` (13deea8 bake, c7bbcb3 flash rule),
+`renders/dev/light/bake16/` (I looked at R001 and R112 in 1914 mode). My checks
+on `main` (90414ca): typecheck 0; vitest 635 passed, 4 skipped, 0 failed; check
+1 = 82.4, check 3 = 99.7, check 7 = 100, leakage 0; men's work 0 failing; camera
+clearance OK; tour approval valid; `check:photo` FAIL on R108 only (D070 item
+8). Not re-run by me: `check:ui`, `check:perf`, warm-hidden.
+
+**Rulings.**
+1. Bake 16 accepted. Largest process 6.45 GB; the preview render is split into
+   four processes, peak 5.6 GB (agent figures).
+2. Flash rule (D067 item 3) accepted as written before any render: off for
+   R001 and R004; on for R002, R003, R108, R110, R111, R112 with one charge of
+   10 (estimate, range 3 to 35, from open-flash dosing) and a point source 0.5
+   m above the lens with no cutoff. The 34 degree cutoff was a fit and is
+   withdrawn. Old values kept in the file as withdrawn.
+3. Result, stated as it is: R001 frame 0.47 to 0.31 of the plate and faces
+   about 4.4 stops under the plate's; R111 clips 8 % and R112 20 % of the frame
+   (plates 0.05 % and 0.4 %); R002, R003, R110 bottoms come to about 1.0 and
+   tops go dark. Fit scores worse on six of seven changed cameras. The rule is
+   not revised from these numbers. The previous agreement came from per-plate
+   fits and was not knowledge.
+4. What the rule exposes is to be found by cause, in this order:
+   a. R001 faces in daylight. Skin albedo in the plate response is about 0.37
+      of a light shirt, but faces print 0.11 of the shirts, so faces receive
+      about a third of the shirts' light. Test first whether the runtime
+      (probe-lit characters, plus the r11 cavity term) matches a path-traced
+      render of the same men; a mismatch is a defect to fix. If they agree,
+      the missing light is in the scene (side light from wall sash, bounce,
+      haze) and goes to sources.
+   b. Flash practice: where the pan was held and how large the burn was. A
+      bare point 0.5 m above the lens is my estimate; the historian looks for
+      period instructions. Geometry changes only from such a source.
+   c. The plate response maps spectral bands onto sRGB channels, which may
+      under-read skin. The historian looks for skin reflectance in the blue;
+      the skin palette's earlier fit (blue x1.5 under the old flash) is
+      replaced by a sourced value or marked as an estimate without the fit.
+   d. R001's bright, misty far field in a time exposure against our black one.
+      Haze stays frozen until a to c are done.
+5. GTAO multiplies baked lightmaps that already hold occlusion (agent
+   observation): double counting on lightmapped surfaces. To be checked in the
+   same pass as 4a; a defect if confirmed.
+6. Seen at R112: one man reads as naked from neck to ankle in 1914 mode. Sent
+   to crowd r12 with a check that body-covering garments stay clear of the
+   skin range.
+7. No QA round until 4a and 4b are done: a round now would score a known,
+   declared intermediate state.
