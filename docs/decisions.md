@@ -1387,3 +1387,35 @@ tour hash unchanged; warm-hidden pass. Snapshot 34.
    figure sits on the budget line. Phone still not measured for this build.
 7. **Tests:** the agent's worktree showed 543 passed, 0 skipped; `main` shows 539
    passed, 4 skipped. The four run only where the build outputs are present.
+
+## D046 (2026-12-12): historian r09: brace, troughs, workforce origin
+
+Merged `hist-r09` (docs only; S163 to S168, `docs/research/hist_r09.md`). Check 1,
+3, 7 and leakage unchanged after the merge.
+
+1. **Brace (conflict B1, resolved):** the 0.558 m brace is replaced by about
+   0.36 m overall (range 0.30 to 0.42), measured on R001 against the same man's
+   fist and face; low confidence, one photograph, no catalogue prints overall
+   length. Sweep (B2): 8 in (0.20 m) for both the clip and the prop: inside the
+   catalogue range (6 to 14 in) and nearer the R001 reading than 10 in. Both
+   marked `estimate`. The MTM "crank 10 in" step in `magneto_estimates.md` is not
+   changed: it is a time estimate that feeds the sim, and changing an input
+   after seeing scores needs its own reason; none here.
+2. **State B line:** no evidence of a brace (R003 shows geared drivers). The
+   brace clip is not extended to the 35 in line.
+3. **Troughs:** no source gives refill rule, interval or capacity. Delivery in
+   whole counted lots matches sourced plant practice (S001 p.68), so the sim
+   rule stays. "Set" is Colvin's word (S144 p.313: 16 magnets for one motor), not
+   Arnold and Faurote's; my brief was wrong on that. Unequal heap volumes for
+   equal set counts are expected.
+4. **Workforce:** foreign-born majority sourced (S163; shares by origin). No
+   1913/14 count of Black workers; the one later figure (50 in 1916, S165, read
+   only as a search excerpt, low) puts the expected number on this line well
+   below one. The crowd keeps its present distribution, now cited to S163;
+   complexion values remain an estimate. Conflict W1 (71 % against about 75 %
+   foreign-born) is left open: nothing built depends on the difference.
+5. For Dennis, not blocking: S164 (Meyer 1981) and S165 (Esch 2018) need a
+   library copy or purchase to be read in full.
+
+Historian run: Opus 5.5, low effort, about 180 to 230k tokens; Firecrawl about 8
+credits.
