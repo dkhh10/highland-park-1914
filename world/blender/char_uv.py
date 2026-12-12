@@ -9,7 +9,9 @@ frontend request in the crowd report), not from more textures.
 
 Charts (one rectangle each, packed below; sizes follow the reference body b1 so texel density is
 about even, the head at 1.6x):
-  torso      shirt and jacket body, cylinder round the trunk, seam at the centre back
+  torso      shirt body, cylinder round the trunk, seam at the centre back
+  jacket     jacket body (crowd r13: its own chart, so lapels, pocket flaps and the centre back
+             seam are not drawn on the shirts); same cylinder as the torso
   sleeve_L/R shirt and jacket sleeves (cuffs too), cylinder round shoulder->wrist, seam underarm
   vest       waistcoat; the braces (never worn with a waistcoat) share it
   leg_L/R    trousers and overall legs, cylinder round hip->ankle, seam on the inside of the leg
@@ -39,19 +41,22 @@ HEAD_SCALE = 1.6     # texel density of the head chart relative to the rest
 
 # reference sizes (m, at H 1.7): u extent = circumference, v extent = length
 SIZES = {
-    "torso": (1.02, 0.66), "sleeve_L": (0.34, 0.62), "sleeve_R": (0.34, 0.62), "vest": (0.98, 0.42),
+    "torso": (1.02, 0.66), "jacket": (1.02, 0.66), "sleeve_L": (0.34, 0.62), "sleeve_R": (0.34, 0.62), "vest": (0.98, 0.42),
     "leg_L": (0.56, 1.02), "leg_R": (0.56, 1.02), "bib": (0.36, 0.30), "apron": (0.62, 0.92),
     "head": (0.60, 0.34), "hand_L": (0.26, 0.46), "hand_R": (0.26, 0.46), "boot_L": (0.34, 0.24),
     "boot_R": (0.34, 0.24), "cap": (0.62, 0.24),
 }
-ORDER = ["leg_L", "leg_R", "apron", "torso", "head", "vest", "sleeve_L", "sleeve_R", "hand_L", "hand_R",
-         "bib", "cap", "boot_L", "boot_R"]
+ORDER = ["leg_L", "leg_R", "apron", "torso", "jacket", "head", "vest", "sleeve_L", "sleeve_R", "hand_L",
+         "hand_R", "bib", "cap", "boot_L", "boot_R"]
+# the layout before crowd r13 (no jacket chart; the jacket body on the torso chart): the per-vertex
+# wear (char_mh_build._wear) samples the soil field in this layout, so it is unchanged by the new chart
+ORDER_LEGACY = [k for k in ORDER if k != "jacket"]
 
 
-def _pack(d):
+def _pack(d, order=None):
     """Shelf packing of the charts at density d (atlas units per metre); None if they overflow."""
     rects, x, y, shelf = {}, PAD, PAD, 0.0
-    for k in ORDER:
+    for k in (order or ORDER):
         w, h = SIZES[k]
         if k == "head":
             w, h = w * HEAD_SCALE, h * HEAD_SCALE
@@ -66,19 +71,20 @@ def _pack(d):
     return rects
 
 
-def layout():
+def layout(order=None):
     """The densest packing (bisection on d); returns (rects {chart: (u0, v0, w, h)}, d)."""
     lo, hi = 0.1, 1.5
     for _ in range(40):
         mid = 0.5 * (lo + hi)
-        if _pack(mid) is None:
+        if _pack(mid, order) is None:
             hi = mid
         else:
             lo = mid
-    return _pack(lo), lo
+    return _pack(lo, order), lo
 
 
 RECTS, DENSITY = layout()
+RECTS_LEGACY, DENSITY_LEGACY = layout(ORDER_LEGACY)
 
 
 def report(px=2048):
@@ -120,7 +126,7 @@ def vertex_charts(arr, L):
             elif a_arm[i] > 0.5:
                 out[i] = "sleeve_" + sd
             else:
-                out[i] = "torso"
+                out[i] = "jacket" if p == PC["jacket"] else "torso"
         elif p in (PC["waistcoat"], PC["braces"]):
             out[i] = "vest"
         elif p in (PC["trousers"], PC["overalls"]):
@@ -179,6 +185,7 @@ def params(arr, L, J):
     a, sd, td = _frame(up, back)
     z0, z1 = 0.40 * H, L["neck"][2] + 0.07 * s
     fns["torso"] = (lambda P, o=oc, a=a, sd=sd, td=td: _cyl(P, o, a, sd, td, z0, z1), True)
+    fns["jacket"] = fns["torso"]
     zv0, zv1 = waist - 0.08 * s, L["neck"][2] + 0.03 * s
     fns["vest"] = (lambda P, o=oc, a=a, sd=sd, td=td: _cyl(P, o, a, sd, td, zv0, zv1), True)
     for S, sdn in (("L", "l"), ("R", "r")):
@@ -241,7 +248,9 @@ def params(arr, L, J):
 
 def apply(arr, L, J):
     """Split vertices along chart borders and cylinder seams and add arr['UV2'] (atlas coords,
-    glTF convention: v down from the top). Every per-vertex array of arr is carried along."""
+    glTF convention: v down from the top). Every per-vertex array of arr is carried along.
+    arr['UV2_LEGACY']: the same chart coordinates in the pre-r13 layout (RECTS_LEGACY, the jacket on
+    the torso chart), for the per-vertex wear only (not exported)."""
     V, F = arr["V"], arr["F"]
     nv = len(V)
     vch = vertex_charts(arr, L)
@@ -255,7 +264,7 @@ def apply(arr, L, J):
             u, v = f(V)
             cache[ch] = (np.asarray(u, dtype=np.float64), np.asarray(v, dtype=np.float64), wraps)
         return cache[ch]
-    key, src, U = {}, [], []
+    key, src, U, UL = {}, [], [], []
     newF = np.zeros_like(F)
     for k, f in enumerate(F):
         names, cnt = np.unique(vch[f], return_counts=True)
@@ -276,6 +285,8 @@ def apply(arr, L, J):
                 uu = x0 + w * (m + (1 - 2 * m) * uf[j])
                 vv = y0 + h * v[f[j]]
                 U.append((uu, 1.0 - vv))
+                lx0, ly0, lw, lh = RECTS_LEGACY["torso" if ch == "jacket" else ch]
+                UL.append((lx0 + lw * (m + (1 - 2 * m) * uf[j]), 1.0 - (ly0 + lh * v[f[j]])))
             newF[k, j] = key[kk]
     src = np.array(src, dtype=np.int64)
     out = {}
@@ -286,5 +297,6 @@ def apply(arr, L, J):
             out[k] = a
     out["F"] = newF
     out["UV2"] = np.array(U, dtype=np.float64)
+    out["UV2_LEGACY"] = np.array(UL, dtype=np.float64)
     out["UV2_CHART"] = np.array([ch for (_, ch, _) in sorted(key, key=key.get)], dtype=object)
     return out

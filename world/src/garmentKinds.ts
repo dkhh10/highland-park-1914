@@ -26,6 +26,20 @@ export const BARE_REGIONS = new Set(["skin_head", "skin_hands", "forearm_lower",
 export const HEAD_TEXTURE_ID = "tex.head.skin";
 export const HEAD_REGION = "skin_head";
 
+/**
+ * crowd r13: the cloth atlas (assets/char/tex/tex.char.atlas.normal.webp at TEXCOORD_2; construction
+ * lines, folds and tone of world/blender/gen_char_cloth.py) is bound on every region but bare skin,
+ * hair and eyes (boots take it: toe cap, laces, welt), and on every piece but these: the braces (thin
+ * straps laid over the waistcoat's chart, whose welts and buckle they would show), the felt bowler
+ * and the knitted cap (the cap chart's creases are a cloth cap's).
+ */
+export const ATLAS_BARE_REGIONS = new Set(["skin_head", "skin_hands", "forearm_lower", "hair", "moustache", "neck", "eyes"]);
+export const ATLAS_NO_PIECES = new Set(["braces", "hat_bowler", "cap_knit"]);
+/** Cloth atlas weight per piece and per region (1 = bound, 0 = not), in the variants' list order. */
+export function atlasKinds(pieces: string[], regions: string[]): { piece: number[]; region: number[] } {
+  return { piece: pieces.map((p) => (ATLAS_NO_PIECES.has(p) ? 0 : 1)), region: regions.map((r) => (ATLAS_BARE_REGIONS.has(r) ? 0 : 1)) };
+}
+
 /** Detail kind per piece and per region: 0 none, 1 woven, 2 canvas (region: 1 = may take cloth). */
 export function detailKinds(pieces: string[], regions: string[]): { piece: number[]; region: number[] } {
   const kindOf = (id: string | undefined) => (id === "tex.cloth.woven" ? 1 : id === "tex.cloth.canvas" ? 2 : 0);

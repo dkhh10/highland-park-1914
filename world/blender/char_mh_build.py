@@ -1041,7 +1041,8 @@ def _wear(sk, J, arr):
     R = cr.R
     soil = gt.soil_small()
     s0, s1, s2 = SOIL.get(sk.bt["id"], SOIL["b1"])
-    smp = gt.sample(soil, arr["UV2"])
+    # crowd r13: the pre-r13 atlas layout (char_uv.RECTS_LEGACY), so the wear is unchanged by the jacket chart
+    smp = gt.sample(soil, arr["UV2_LEGACY"] if "UV2_LEGACY" in arr else arr["UV2"])
     oil, sweat, mott, cav = smp[:, 0], smp[:, 1], smp[:, 2], smp[:, 3]
     REG = arr["REG"]
     k = gt.RULE["garment"]
@@ -1061,7 +1062,9 @@ def _wear(sk, J, arr):
     return np.clip(w, 0.45, 1.0)
 
 
-EXTRA_RESERVE = {0: 1100, 1: 640, 2: 90}
+# crowd r13: lod1 640 -> 860 (lod1 was 4,785-4,798 against 4,600 since r09; the near men draw lod0 only,
+# crowd.ts nearMan, so the skin of lod1 is decimated harder where it shows least: nowhere at runtime)
+EXTRA_RESERVE = {0: 1100, 1: 860, 2: 90}
 # crowd r12 (item 2, char_eyes.py): the eyeballs rebuilt as ringed spheres with sharp pupil, iris and limbal edges;
 # their triangles come off the skin's decimation target. EYE_RESERVE_FIX: lod0 had b1 13,511 and b5 13,514 against
 # the 13,500 budget (the decimation lands a few triangles over its target), 30 more triangles held back.

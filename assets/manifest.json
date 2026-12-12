@@ -16,7 +16,7 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see LICENSE.ASSETS.md in the MakeHuman data folder, build_paths.makehuman_dir()); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only. Atlas textures (assets/char/tex) procedural, world/blender/gen_char_textures.py.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas, no runtime binding) left out unless HP_CHAR_KEEP_UV2=1, via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas) kept on the near lod0 meshes only (crowd r13; HP_CHAR_KEEP_UV2=0 drops it), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b1",
       "file": "assets/char/char.worker.b1.glb",
@@ -35,16 +35,16 @@
       },
       "triangles": [
         13461,
-        4798,
+        4486,
         1447
       ],
       "trianglesVisibleMax": [
         7539,
-        2606,
-        683
+        2296,
+        718
       ],
-      "bytes": 2074264,
-      "bytesRaw": 8883568,
+      "bytes": 2122656,
+      "bytesRaw": 8867156,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -144,7 +144,7 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see LICENSE.ASSETS.md in the MakeHuman data folder, build_paths.makehuman_dir()); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only. Atlas textures (assets/char/tex) procedural, world/blender/gen_char_textures.py.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas, no runtime binding) left out unless HP_CHAR_KEEP_UV2=1, via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas) kept on the near lod0 meshes only (crowd r13; HP_CHAR_KEEP_UV2=0 drops it), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b1.far",
       "file": "assets/char/char.worker.b1.far.glb",
@@ -167,11 +167,11 @@
         1447
       ],
       "trianglesVisibleMax": [
-        683,
-        683,
-        683
+        718,
+        718,
+        718
       ],
-      "bytes": 26680,
+      "bytes": 26672,
       "bytesRaw": 74624,
       "vatFiles": [
         "assets/char/vat/char.worker.b1.idle.vat.bin",
@@ -207,7 +207,7 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see LICENSE.ASSETS.md in the MakeHuman data folder, build_paths.makehuman_dir()); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only. Atlas textures (assets/char/tex) procedural, world/blender/gen_char_textures.py.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas, no runtime binding) left out unless HP_CHAR_KEEP_UV2=1, via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas) kept on the near lod0 meshes only (crowd r13; HP_CHAR_KEEP_UV2=0 drops it), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b2",
       "file": "assets/char/char.worker.b2.glb",
@@ -216,7 +216,7 @@
         "min": [
           -0.5745,
           -0.0013,
-          -0.1304
+          -0.1307
         ],
         "max": [
           0.5745,
@@ -226,16 +226,16 @@
       },
       "triangles": [
         13442,
-        4785,
+        4477,
         1440
       ],
       "trianglesVisibleMax": [
         7434,
-        2572,
-        675
+        2270,
+        710
       ],
-      "bytes": 2040560,
-      "bytesRaw": 8873328,
+      "bytes": 2088520,
+      "bytesRaw": 8857368,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -335,7 +335,7 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see LICENSE.ASSETS.md in the MakeHuman data folder, build_paths.makehuman_dir()); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only. Atlas textures (assets/char/tex) procedural, world/blender/gen_char_textures.py.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas, no runtime binding) left out unless HP_CHAR_KEEP_UV2=1, via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas) kept on the near lod0 meshes only (crowd r13; HP_CHAR_KEEP_UV2=0 drops it), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b2.far",
       "file": "assets/char/char.worker.b2.far.glb",
@@ -358,9 +358,9 @@
         1440
       ],
       "trianglesVisibleMax": [
-        675,
-        675,
-        675
+        710,
+        710,
+        710
       ],
       "bytes": 26032,
       "bytesRaw": 73020,
@@ -398,7 +398,7 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see LICENSE.ASSETS.md in the MakeHuman data folder, build_paths.makehuman_dir()); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only. Atlas textures (assets/char/tex) procedural, world/blender/gen_char_textures.py.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas, no runtime binding) left out unless HP_CHAR_KEEP_UV2=1, via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas) kept on the near lod0 meshes only (crowd r13; HP_CHAR_KEEP_UV2=0 drops it), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b3",
       "file": "assets/char/char.worker.b3.glb",
@@ -417,16 +417,16 @@
       },
       "triangles": [
         13434,
-        4797,
+        4480,
         1445
       ],
       "trianglesVisibleMax": [
         7517,
-        2597,
-        682
+        2283,
+        717
       ],
-      "bytes": 2093712,
-      "bytesRaw": 8881168,
+      "bytes": 2141372,
+      "bytesRaw": 8863640,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -526,7 +526,7 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see LICENSE.ASSETS.md in the MakeHuman data folder, build_paths.makehuman_dir()); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only. Atlas textures (assets/char/tex) procedural, world/blender/gen_char_textures.py.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas, no runtime binding) left out unless HP_CHAR_KEEP_UV2=1, via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas) kept on the near lod0 meshes only (crowd r13; HP_CHAR_KEEP_UV2=0 drops it), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b3.far",
       "file": "assets/char/char.worker.b3.far.glb",
@@ -549,11 +549,11 @@
         1445
       ],
       "trianglesVisibleMax": [
-        682,
-        682,
-        682
+        717,
+        717,
+        717
       ],
-      "bytes": 26684,
+      "bytes": 26688,
       "bytesRaw": 74248,
       "vatFiles": [
         "assets/char/vat/char.worker.b3.idle.vat.bin",
@@ -589,7 +589,7 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see LICENSE.ASSETS.md in the MakeHuman data folder, build_paths.makehuman_dir()); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only. Atlas textures (assets/char/tex) procedural, world/blender/gen_char_textures.py.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas, no runtime binding) left out unless HP_CHAR_KEEP_UV2=1, via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas) kept on the near lod0 meshes only (crowd r13; HP_CHAR_KEEP_UV2=0 drops it), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b4",
       "file": "assets/char/char.worker.b4.glb",
@@ -608,16 +608,16 @@
       },
       "triangles": [
         13448,
-        4793,
+        4479,
         1443
       ],
       "trianglesVisibleMax": [
         7516,
-        2616,
-        676
+        2311,
+        712
       ],
-      "bytes": 2078112,
-      "bytesRaw": 8878484,
+      "bytes": 2125156,
+      "bytesRaw": 8860832,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -717,7 +717,7 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see LICENSE.ASSETS.md in the MakeHuman data folder, build_paths.makehuman_dir()); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only. Atlas textures (assets/char/tex) procedural, world/blender/gen_char_textures.py.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas, no runtime binding) left out unless HP_CHAR_KEEP_UV2=1, via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas) kept on the near lod0 meshes only (crowd r13; HP_CHAR_KEEP_UV2=0 drops it), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b4.far",
       "file": "assets/char/char.worker.b4.far.glb",
@@ -740,11 +740,11 @@
         1443
       ],
       "trianglesVisibleMax": [
-        676,
-        676,
-        676
+        712,
+        712,
+        712
       ],
-      "bytes": 26704,
+      "bytes": 26700,
       "bytesRaw": 74444,
       "vatFiles": [
         "assets/char/vat/char.worker.b4.idle.vat.bin",
@@ -780,7 +780,7 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see LICENSE.ASSETS.md in the MakeHuman data folder, build_paths.makehuman_dir()); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only. Atlas textures (assets/char/tex) procedural, world/blender/gen_char_textures.py.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas, no runtime binding) left out unless HP_CHAR_KEEP_UV2=1, via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas) kept on the near lod0 meshes only (crowd r13; HP_CHAR_KEEP_UV2=0 drops it), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b5",
       "file": "assets/char/char.worker.b5.glb",
@@ -789,7 +789,7 @@
         "min": [
           -0.536,
           0,
-          -0.1514
+          -0.1507
         ],
         "max": [
           0.536,
@@ -799,16 +799,16 @@
       },
       "triangles": [
         13458,
-        4791,
+        4482,
         1440
       ],
       "trianglesVisibleMax": [
         7540,
-        2617,
-        675
+        2310,
+        710
       ],
-      "bytes": 2100268,
-      "bytesRaw": 8883376,
+      "bytes": 2148440,
+      "bytesRaw": 8867484,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -908,7 +908,7 @@
       ],
       "rights": "Body: MakeHuman base mesh hm08 and macro targets, CC0 1.0 (github.com/makehumancommunity/makehuman, makehuman/data; LICENSE.md sec. C; fetched 2026-12-09, see LICENSE.ASSETS.md in the MakeHuman data folder, build_paths.makehuman_dir()); MakeHuman code and rig not used. Skin weights, clothing, pieces and motion authored by script (no scans, no motion capture); no photograph or restricted source is embedded or used as texture input. Reference photos were looked at for clothing and posture only. Atlas textures (assets/char/tex) procedural, world/blender/gen_char_textures.py.",
       "generator": "world/blender/build_workers.py (+ char_rig.py, char_clips.py, char_bake.py, char_style.py, char_mh.py, char_mh_build.py) + world/tools/pack_char.ts",
-      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas, no runtime binding) left out unless HP_CHAR_KEEP_UV2=1, via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
+      "compression": "EXT_meshopt_compression (filter method: octahedral normals, quaternion 16 bit rotations, exponential translations) + KHR_mesh_quantization (normal 10 bit, texcoord_0 12 bit, weights 8 bit; positions and texcoord_1 kept float for the VAT and bone textures), animations resampled (1e-4), texcoord_2 (character atlas) kept on the near lod0 meshes only (crowd r13; HP_CHAR_KEEP_UV2=0 drops it), via @gltf-transform/functions and meshoptimizer (world/tools/pack_char.ts)",
       "materials": "one material mat.char.worker; colours per region from the outfit palette (assets/char/char.worker.variants.json), COLOR_0 holds a default outfit",
       "id": "char.worker.b5.far",
       "file": "assets/char/char.worker.b5.far.glb",
@@ -931,11 +931,11 @@
         1440
       ],
       "trianglesVisibleMax": [
-        675,
-        675,
-        675
+        710,
+        710,
+        710
       ],
-      "bytes": 26652,
+      "bytes": 26648,
       "bytesRaw": 74580,
       "vatFiles": [
         "assets/char/vat/char.worker.b5.idle.vat.bin",

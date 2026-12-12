@@ -180,13 +180,16 @@ OUTFITS = [
     # sources, rolled sleeves (rolled == the outfit wears shirt_rolled, whose forearms are skin)
     # weights (crowd pass 8) from PLATE_COUNT: outer layer jacket 30 %, waistcoat 22 %, shirt 40 %,
     # overalls 6 %; an apron on about a quarter of the men (was 59 % of the weight)
-    dict(id="shirt_apron", weight=0.10, pieces=["shirt_rolled", "trousers", "apron_long"], shirt="light", rolled=True,
-         note="R003: light collarless shirt, sleeves rolled, long canvas apron, dark trousers"),
+    # crowd r13 (D072 item 6: a light shirt with no waistcoat or jacket read as a bare back at R112 and
+    # R003): every shirt-sleeved man without waistcoat, jacket or overalls wears braces (the period norm
+    # for trousers of 1913/14, as shirt_braces); under a bib apron they show on the back and shoulders
+    dict(id="shirt_apron", weight=0.10, pieces=["shirt_rolled", "trousers", "apron_long", "braces"], shirt="light",
+         rolled=True, note="R003: light collarless shirt, sleeves rolled, long canvas apron, dark trousers, braces"),
     dict(id="waistcoat_apron", weight=0.06, pieces=["shirt_long", "trousers", "waistcoat", "apron_half"],
          shirt="light", rolled=False,
          note="R001 centre: dark waistcoat over a light long-sleeved shirt, waist apron"),
-    dict(id="stripe_bib_apron", weight=0.03, pieces=["shirt_long", "trousers", "apron_long"], shirt="stripe",
-         rolled=False, note="R001 foreground: striped shirt, white bib apron"),
+    dict(id="stripe_bib_apron", weight=0.03, pieces=["shirt_long", "trousers", "apron_long", "braces"], shirt="stripe",
+         rolled=False, note="R001 foreground: striped shirt, white bib apron, braces"),
     dict(id="overalls", weight=0.06, pieces=["shirt_rolled", "overalls"], shirt="light", rolled=True,
          note="R053: bib overalls over a light shirt"),
     dict(id="jacket", weight=0.26, pieces=["jacket", "trousers"], shirt="jacket", rolled=False,
@@ -195,8 +198,8 @@ OUTFITS = [
          note="R108, R001 background: dark jacket with a waist apron over it"),
     # bib apron since 2026-12-10 (was a waist apron): the waist apron is now one mesh worn over
     # a waistcoat or a jacket, and it would stand 4 cm off a bare shirt
-    dict(id="stripe_rolled", weight=0.03, pieces=["shirt_rolled", "trousers", "apron_long"], shirt="stripe",
-         rolled=True, note="R001 foreground: striped shirt, sleeves turned back, bib apron"),
+    dict(id="stripe_rolled", weight=0.03, pieces=["shirt_rolled", "trousers", "apron_long", "braces"], shirt="stripe",
+         rolled=True, note="R001 foreground: striped shirt, sleeves turned back, bib apron, braces"),
     dict(id="waistcoat_rolled", weight=0.16, pieces=["shirt_rolled", "trousers", "waistcoat"], shirt="light",
          rolled=True, note="R001/R053: shirt and waistcoat, sleeves rolled, no apron"),
     dict(id="shirt_braces", weight=0.26, pieces=["shirt_rolled", "trousers", "braces"], shirt="light", rolled=True,

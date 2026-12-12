@@ -17,7 +17,7 @@
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import libraryRaw from "../materials/library.json";
-import { detailKinds, HEAD_REGION, HEAD_TEXTURE_ID } from "./garmentKinds";
+import { atlasKinds, detailKinds, HEAD_REGION, HEAD_TEXTURE_ID } from "./garmentKinds";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -31,7 +31,7 @@ interface DetailEntry {
 }
 const ENTRIES = ((libraryRaw as unknown as { detailTextures?: DetailEntry[] }).detailTextures ?? []) as DetailEntry[];
 
-export { BARE_REGIONS, detailKinds, HEAD_TEXTURE_ID, PIECE_DETAIL } from "./garmentKinds";
+export { ATLAS_BARE_REGIONS, ATLAS_NO_PIECES, atlasKinds, BARE_REGIONS, detailKinds, HEAD_TEXTURE_ID, PIECE_DETAIL } from "./garmentKinds";
 
 function kindTexture(k: { piece: number[]; region: number[] }): THREE.DataTexture {
   const d = new Float32Array(32 * 4);
@@ -71,7 +71,7 @@ export interface GarmentDetailNodes {
 /** Loader of a tiling texture `<id>.<kind>` (lit.ts loadTilingTexture, injected by the world: this module stays free of DOM imports). */
 export type TilingLoader = (id: string, kind: string, onError: (m: string) => void) => THREE.Texture | null;
 
-export function garmentDetailNodes(loadTilingTexture: TilingLoader, regionNode: N, pieceNode: N, baseRoughness: number, pieces: string[], regions: string[], onError: (m: string) => void): GarmentDetailNodes | null {
+export function garmentDetailNodes(loadTilingTexture: TilingLoader, regionNode: N, pieceNode: N, baseRoughness: number, pieces: string[], regions: string[], onError: (m: string) => void, baseNormal?: N): GarmentDetailNodes | null {
   const sets = ["tex.cloth.woven", "tex.cloth.canvas"].map((id) => {
     const e = ENTRIES.find((x) => x.id === id);
     if (!e) return null;
@@ -88,7 +88,8 @@ export function garmentDetailNodes(loadTilingTexture: TilingLoader, regionNode: 
   let bf: N = (TSL.normalGeometry as N).abs().normalize();
   bf = bf.pow(4);
   bf = bf.div(bf.x.add(bf.y).add(bf.z));
-  const nV: N = TSL.normalView;
+  // crowd r13: the weave perturbs the cloth atlas's normal (folds, seams) when one is given
+  const nV: N = baseNormal ?? TSL.normalView;
   const out = sets.map((s) => {
     const sc = 1 / s!.e.tile_m;
     const uvs = [pos.yz.mul(sc), pos.zx.mul(sc), pos.xy.mul(sc)];
@@ -126,5 +127,38 @@ export function garmentDetailNodes(loadTilingTexture: TilingLoader, regionNode: 
     colourMul: wv.cavity.mul(wWoven).add(cv.cavity.mul(wCanvas)).add(T.float(1).sub(wSum)).mul(head),
     roughness: T.float(baseRoughness).mul(T.float(1).sub(wSum)).add(wv.rough.mul(wWoven)).add(cv.rough.mul(wCanvas)),
     normal: nV.mul(T.float(1).sub(wSum)).add(wv.n.mul(wWoven)).add(cv.n.mul(wCanvas)).normalize(),
+  };
+}
+
+/** Tone of the cloth atlas is stored as tone / ATLAS_TONE_MAX in its B channel (gen_char_cloth.py TONE_MAX). */
+export const ATLAS_TONE_MAX = 1.25;
+
+export interface GarmentAtlasNodes {
+  /** View-space normal with the atlas's folds and construction lines (the geometric normal where unbound). */
+  normal: N;
+  /** Albedo multiplier (seam, fold and collar shadow; mottle), 1 where unbound. */
+  tone: N;
+}
+
+/**
+ * crowd r13: the cloth atlas (assets/char/tex/tex.char.atlas.normal.webp; world/blender/gen_char_cloth.py)
+ * sampled at TEXCOORD_2 ('uv2'): R, G the tangent-space normal (x along +u, y along +v of the glTF uv,
+ * z rebuilt), B the tone. One texture sample per fragment; the tangent frame is the cotangent frame of
+ * uv2's screen derivatives (perturb), so no TANGENT attribute is needed. Bound on cloth only
+ * (atlasKinds): skin, hair, eyes, the braces and the felt and knitted hats keep the plain normal and tone.
+ * `strength` scales the normal's x and y (1 = as generated).
+ */
+export function garmentAtlasNodes(tex: THREE.Texture, regionNode: N, pieceNode: N, pieces: string[], regions: string[], strength = 1): GarmentAtlasNodes {
+  const kt = kindTexture(atlasKinds(pieces, regions));
+  const w = T.vertexStage(T.textureLoad(kt, T.ivec2(pieceNode, 0)).r.mul(T.textureLoad(kt, T.ivec2(regionNode.add(16), 0)).r));
+  const uv2: N = T.uv(2);
+  const s = T.texture(tex, uv2);
+  const xy = s.rg.mul(2).sub(1).mul(strength);
+  const z = T.sqrt(T.max(T.float(1).sub(xy.dot(xy)), 0.0));
+  const nV: N = TSL.normalView;
+  const nA = perturb(T.vec3(xy.x, xy.y, z), uv2, nV);
+  return {
+    normal: T.mix(nV, nA, w).normalize(),
+    tone: T.mix(T.float(1), s.b.mul(ATLAS_TONE_MAX), w),
   };
 }

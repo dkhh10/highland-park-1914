@@ -35,7 +35,8 @@ import { gltfName, loadAsset, MANIFEST, piecesAt, type LoadedAsset } from "./ass
 import { clothingAlbedoMax } from "./lit/litConstants";
 import { prof } from "./perf";
 import { unpackBones } from "./bonesPack";
-import { garmentDetailNodes, type TilingLoader } from "./garmentDetail";
+import { garmentAtlasNodes, garmentDetailNodes, type TilingLoader } from "./garmentDetail";
+import { swapTextureImage, type SwapImage } from "./lit/textureSwap";
 
 /** Linear albedo ceiling for clothing and every look colour (litConstants.ts clothingAlbedoMax). */
 const ALBEDO_MAX = clothingAlbedoMax();
@@ -51,6 +52,38 @@ export const CLIP_EXCLUSIONS = clipExclRaw as unknown as ClipExclusions;
 const nearUrls = import.meta.glob(["../../assets/char/char.worker.b*.glb", "!../../assets/char/*.far.glb"], { query: "?url", import: "default", eager: true }) as Record<string, string>;
 const boneUrls = import.meta.glob("../../assets/char/vat/*.bones.bin", { query: "?url", import: "default", eager: true }) as Record<string, string>;
 const urlEnding = (urls: Record<string, string>, tail: string) => Object.entries(urls).find(([k]) => k.endsWith(tail))?.[1] ?? null;
+const clothAtlasUrls = import.meta.glob("../../assets/char/tex/tex.char.atlas.normal.webp", { query: "?url", import: "default", eager: true }) as Record<string, string>;
+
+/**
+ * crowd r13: the cloth atlas of the near men (gen_char_cloth.py; tex.char.atlas.json binding): linear data,
+ * glTF orientation (no flip), clamped, mipmapped. Fetched once, from Crowd.load (whose promise the world's
+ * "done" waits for, so the render harness sees it decoded); the material binds the texture at once and
+ * the image arrives into it (lit/textureSwap.ts).
+ */
+let clothAtlasTex: THREE.Texture | null | undefined;
+let clothAtlasLoad: Promise<void> = Promise.resolve();
+function clothAtlas(): THREE.Texture | null {
+  if (clothAtlasTex !== undefined) return clothAtlasTex;
+  const url = urlEnding(clothAtlasUrls, "/tex.char.atlas.normal.webp");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const decode = (globalThis as any).createImageBitmap as ((b: unknown, o: object) => Promise<SwapImage>) | undefined;
+  if (!url || !decode) return (clothAtlasTex = null);
+  const t = new THREE.Texture();
+  t.name = "tex.char.atlas.normal";
+  t.flipY = false;
+  t.colorSpace = THREE.NoColorSpace;
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.anisotropy = 4;
+  clothAtlasLoad = fetch(url)
+    .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`HTTP ${r.status}`))))
+    .then((b) => decode(b, { imageOrientation: "none", premultiplyAlpha: "none", colorSpaceConversion: "none" }))
+    .then((bmp) => swapTextureImage(t, bmp))
+    .catch((e: Error) => console.warn(`crowd: cloth atlas ${e.message}`));
+  return (clothAtlasTex = t);
+}
 
 const MANIFEST_IDS = new Set(MANIFEST.map((e) => e.id));
 const N_REGIONS = 16;
@@ -446,20 +479,29 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     this.opacityNode = L.uniform(1).onObjectUpdate(({ object }: { object?: THREE.Object3D }) => (object?.userData.appear as number | undefined) ?? 1);
     this.alphaHash = true;
     const { colour, shown } = lookNodes(look, this.row, false);
-    // Weave detail on the garments (world/src/garmentDetail.ts); plain colour when not shipped.
+    // crowd r13: cloth atlas (folds, construction lines, tone break; world/src/garmentDetail.ts) at uv2.
+    const regionN = L.int(L.uv().x.mul(N_REGIONS).floor());
+    const pieceN = L.int(L.uv(1).y.add(0.5));
+    const atlasTex = NearCrowdMaterial.atlasOn ? clothAtlas() : null;
+    const atlas = atlasTex ? garmentAtlasNodes(atlasTex, regionN, pieceN, VARIANTS.pieces, CLIPS.regions) : null;
+    // Weave detail on the garments (world/src/garmentDetail.ts), laid on the atlas normal; plain colour when not shipped.
     const det = NearCrowdMaterial.detailOn && NearCrowdMaterial.detailLoader
-      ? garmentDetailNodes(NearCrowdMaterial.detailLoader, L.int(L.uv().x.mul(N_REGIONS).floor()), L.int(L.uv(1).y.add(0.5)), this.roughness, VARIANTS.pieces, CLIPS.regions, (m) => console.warn(m))
+      ? garmentDetailNodes(NearCrowdMaterial.detailLoader, regionN, pieceN, this.roughness, VARIANTS.pieces, CLIPS.regions, (m) => console.warn(m), atlas?.normal)
       : null;
-    this.colorNode = (det ? colour.mul(det.colourMul) : colour).mul(faceCavity());
+    const cloth = det ? colour.mul(det.colourMul) : colour;
+    this.colorNode = (atlas ? cloth.mul(atlas.tone) : cloth).mul(faceCavity());
     if (det) {
       this.roughnessNode = det.roughness;
       this.normalNode = det.normal;
-    }
+    } else if (atlas) this.normalNode = atlas.normal;
     this.aoNode = bakedAO();
     this.shown = shown;
   }
   /** Garment weave detail on (diagnosis switch). */
   static detailOn = true;
+  /** crowd r13: cloth atlas (fold and seam normals, tone) on (diagnosis switch; off with ?clothatlas=0). */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  static atlasOn = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("clothatlas") !== "0";
   /** Texture loader for the garment detail, set by the world (Crowd.setDetailLoader); none: plain garments. */
   static detailLoader: TilingLoader | null = null;
   override setupPosition(builder: Builder) {
@@ -645,6 +687,7 @@ export class Crowd {
     for (const b of Object.keys(CLIPS.bodies)) need[b] ??= 0;
     const order = Object.keys(need).sort((a, b) => need[b] - need[a]);
     this.loading ??= (async () => {
+      if (NearCrowdMaterial.atlasOn) clothAtlas(); // crowd r13: fetch the cloth atlas beside the bodies
       // Tools first (small): their instanced and near-camera meshes join the load-time warm-up.
       for (const id of this.clipTools()) this.toolSet(id);
       for (const b of order) {
@@ -652,7 +695,7 @@ export class Crowd {
         this.firstBodyDone();
       }
       this.firstBodyDone();
-      await Promise.all(Object.values(this.toolLoads));
+      await Promise.all([...Object.values(this.toolLoads), clothAtlasLoad]);
     })();
     return this.loading;
   }
