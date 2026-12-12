@@ -45,9 +45,14 @@ interface FlashData {
    * Bake 16 (D067 item 3): whether each plate has flash (its recorded exposure reading); the
    * strength is rule.charge for a flash plate and 0 otherwise. No per-plate charge.
    */
-  perCamera: Record<string, { flash: boolean }>;
-  /** Bake 16 (D067 item 3): the ONE charge every flash plate (and the visitor's toggle) takes. */
-  rule: { charge: number };
+  perCamera: Record<string, { flash: boolean; side_m?: number; subject_m?: number; charge?: number }>;
+  /**
+   * Bake 16 (D067 item 3): the charge of the visitor's toggle. Light pass 14 (D073 item 6): a flash
+   * plate takes its own dose k d^2 (perCamera.charge, d = perCamera.subject_m, k = dose_k_perM2).
+   */
+  rule: { charge: number; dose_k_perM2?: number };
+  /** Light pass 14 (D073 item 7): flash tray flame diameter, m. */
+  source_m?: number;
   default?: { strength: number };
   photoMode?: { default?: string; strength?: number };
   /** Change request (optional): radius of the flash-powder cloud, m. */
@@ -126,7 +131,11 @@ export function keyLightConstants() {
 
 /** Strength of a matched plate under the flash rule (bake 16, D067 item 3): rule.charge if the plate has flash, else 0. */
 export function flashStrengthOf(f: Pick<FlashData, "perCamera" | "rule">, id: string): number {
-  return f.perCamera[id]?.flash ? f.rule.charge : 0;
+  const pc = f.perCamera[id];
+  if (!pc?.flash) return 0;
+  if (pc.charge !== undefined) return pc.charge;
+  if (pc.subject_m !== undefined && f.rule.dose_k_perM2 !== undefined) return f.rule.dose_k_perM2 * pc.subject_m * pc.subject_m;
+  return f.rule.charge;
 }
 
 /** Flash: per-camera strength (matched renders, from the rule), photo-mode toggle default and strength. */
@@ -135,6 +144,10 @@ export function flashConstants() {
   return {
     offset_m: f.offset_m,
     perCamera: Object.fromEntries(Object.keys(f.perCamera).map((k) => [k, flashStrengthOf(f, k)])) as Record<string, number>,
+    /** Light pass 14 (D073 items 5, 6): per plate side offset (m, + = camera's right) and main-subject distance (m). */
+    perCameraSide: Object.fromEntries(Object.entries(f.perCamera).filter(([, v]) => v.side_m !== undefined).map(([k, v]) => [k, v.side_m as number])) as Record<string, number>,
+    perCameraSubject: Object.fromEntries(Object.entries(f.perCamera).filter(([, v]) => v.subject_m !== undefined).map(([k, v]) => [k, v.subject_m as number])) as Record<string, number>,
+    source_m: f.source_m ?? 0.3,
     /**
      * The one pan geometry (light pass 10, D043 item 1), shared by every flash: matched renders
      * and the visitor's photo-mode toggle. Missing fields: offset_m height, no side offset, no cutoff.

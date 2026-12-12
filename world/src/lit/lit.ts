@@ -414,7 +414,7 @@ export class Lighting {
   /** Tier allows the flash shadow (shadow maps on). */
   flashShadowOn = true;
   /** Flash source (tray flame) diameter, m (shop_se.json flash.source_m when present). */
-  flashSourceM = (FLASH as { source_m?: number }).source_m ?? 0.3;
+  flashSourceM = FLASH.source_m;
   /** Distance to the main subject, m (camera flash block subject_m when present), for the shadow softness. */
   flashSubjectM: number | null = null;
   /** Near-field key light (lit.ts header); off on low. */
@@ -1521,7 +1521,9 @@ export class Lighting {
     const eDay = (Math.PI * (lum(cube[0]) + lum(cube[1]) + lum(cube[4]) + lum(cube[5]))) / 4;
     const off = FLASH.offset_m;
     const up = this.diagFlash.up ?? pan.up_m ?? off[2];
-    const side = this.diagFlash.side ?? pan.side_m ?? 0;
+    const view = o.matched ?? o.view;
+    const side = this.diagFlash.side ?? (view ? FLASH.perCameraSide[view] : undefined) ?? pan.side_m ?? 0;
+    this.flashSubjectM = (view ? FLASH.perCameraSubject[view] : undefined) ?? null;
     // camera axes: right (local +x) and horizontal forward (local -z projected on the floor plane)
     const e = camera.matrixWorld.elements;
     const right = new THREE.Vector3(e[0], 0, e[2]).normalize();

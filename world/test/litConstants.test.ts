@@ -46,11 +46,15 @@ describe("litConstants equal the data", () => {
   });
   it("flash: per-camera strengths and the photo-mode default", () => {
     const f = flashConstants();
-    // bake 16 (D067 item 3): one shared charge; a plate has it or 0, by its recorded regime
-    for (const [id, v] of Object.entries(L.flash.perCamera as Record<string, { flash: boolean }>)) expect(f.perCamera[id]).toBe(v.flash ? L.flash.rule.charge : 0);
-    expect(new Set(Object.values(f.perCamera).filter((s) => s > 0)).size).toBeLessThanOrEqual(1);
+    // bake 16 (D067 item 3): a plate has flash or 0, by its recorded regime; light pass 14 (D073
+    // item 6): a flash plate's charge is the one dose rule k d^2 at its main-subject distance
+    const k = L.flash.rule.dose_k_perM2 as number;
+    for (const [id, v] of Object.entries(L.flash.perCamera as Record<string, { flash: boolean; subject_m?: number }>)) {
+      if (!v.flash) expect(f.perCamera[id]).toBe(0);
+      else expect(f.perCamera[id]).toBeCloseTo(k * (v.subject_m as number) ** 2, 1);
+    }
     for (const id of ["R001", "R004"]) expect(f.perCamera[id]).toBe(0);
-    for (const id of ["R002", "R003", "R108", "R110", "R111", "R112"]) expect(f.perCamera[id]).toBe(L.flash.rule.charge);
+    for (const id of ["R002", "R003", "R108", "R110", "R111", "R112"]) expect(f.perCamera[id]).toBeGreaterThan(0);
     expect(f.pan.cutoff_deg).toBeNull();
     expect(f.photoModeOn).toBe((L.flash.photoMode?.default ?? "off") === "on");
     expect(f.offset_m).toEqual(L.flash.offset_m);

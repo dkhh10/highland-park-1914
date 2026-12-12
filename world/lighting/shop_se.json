@@ -71,8 +71,12 @@
       0.35
     ],
     "offset_note": "Bake 16: only the fall-back height when pan.up_m is absent (lit.ts, light_pass.py); pan.up_m is set.",
+    "source_m": 0.3,
+    "source_src": {"source": "estimate", "range_m": [0.1, 0.5], "reason": "Light pass 14 (D073 item 7): open flash-powder tray flame about 0.3 m across, no screen; sets the shadow softness (runtime PCF radius) and the source size of the Blender flash."},
     "rule": {
       "charge": 10,
+      "dose_k_perM2": 0.5602,
+      "dose_src": {"source": "estimate", "reason": "Light pass 14 (D073 item 6): dose = k x d^2, d = camera to main subject (perCamera.subject_m). Crabtree (hist_r12 section 1; f/11, fairly rapid plate) doses 30 gr at 15 ft, 120 at 25, 460 at 50, 1850 at 100: 0.133, 0.192, 0.184, 0.185 gr per ft^2, dose proportional to d^2 beyond 15 ft, which fixes the form. The conversion of grains to the runtime flash unit (flash illuminance at 3 m over eDay, the daylight exposure of the open shutter) does NOT close: it needs the luminous output per grain of the powder (lumen-seconds per grain) and the daylight open-shutter time of each plate, neither in docs/sources.md. Fallback as ruled: the existing charge 10 is the dose at the median subject distance of the six flash plates (4.225 m): k = 10 / 4.225^2 = 0.5602 per m^2. Estimate; k was not chosen from any plate ratio."},
       "charge_src": {
         "source": "estimate",
         "reason": "ESTIMATE (bake 16, D067 item 3; reasoning written before any render with it, build/b16/flash_rule_draft.txt, not revised after the plate ratios). Meaning of the number (flash.description): flash illuminance on a surface facing the camera 3 m away over eDay, the daylight on a vertical surface at the camera. A plate integrates exposure (illuminance x time): it sees the daylight for as long as the shutter is open (t_open) and the flash once, so s = flash exposure at 3 m / (eDay x t_open). Period flash-powder practice (general knowledge of the flash-powder manuals and exposure tables of the 1900s-1910s; no entry in docs/sources.md, hence estimate): the operator doses the powder for the distance and stop of the principal subject so that the flash alone exposes it correctly, working 'open flash' (shutter opened on bulb or time, powder fired, shutter closed: about 1 s open; the powder burns in about 1/20 to 1/10 s). Then the flash exposure at the subject equals the correct exposure eDay x T_day, T_day being the time daylight alone would need, and s = T_day / t_open for a principal subject at about 3 m (at 4 m it would be 1.8 x larger). T_day: the two daylight plates of the same rooms are time exposures with blurred hands and heads and a ghosted man, 'of the order of a second or more' (S107 addition) and 'seconds' (S001 addition, R004): at least about 1 s. With a slow orthochromatic plate (of the order of ISO 3 to 12 in modern terms), the working stops of interior flash work (f/11 to f/16) and shop daylight of the order of 300 to 1000 lux, the exposure rule t = 250 N^2 / (E S) gives about 5 to 35 s. T_day about 10 s (the middle of 3 to 35 s on a log scale), t_open about 1 s: s = 10, uncertain by about a factor 3 either way (3 to 35). A round order of magnitude, the same for every flash plate; not a fit."
@@ -81,7 +85,8 @@
     },
     "pan": {
       "up_m": 0.5,
-      "side_m": 0,
+      "side_m": -0.3,
+      "src14": "Light pass 14 (D073 item 5): 0.5 m above the lens, 0.3 m to one side; the side per plate is perCamera.side_m from the shadow reading; -0.3 = the camera's left, also the default where there is no reading.",
       "cutoff_deg": null,
       "cutoffSoft_deg": 0,
       "src": {
@@ -111,27 +116,57 @@
       },
       "R002": {
         "flash": true,
-        "regime": "flash (S001 addition, plate exposure readings, historian r11: p.109, leaf 132; confidence medium-high)"
+        "regime": "flash (S001 addition, plate exposure readings, historian r11: p.109, leaf 132; confidence medium-high)",
+        "side_m": -0.3,
+        "sideReading": {"side": "left", "confidence": "none", "evidence": "no reading: the plate is soft and its cast shadows are not legible; default left"},
+        "subject_m": 2.93,
+        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)",
+        "charge": 4.81
       },
       "R003": {
         "flash": true,
-        "regime": "flash with open shutter (S001 addition, historian r11: p.110 upper, leaf 133; confidence medium)"
+        "regime": "flash with open shutter (S001 addition, historian r11: p.110 upper, leaf 133; confidence medium)",
+        "side_m": -0.3,
+        "sideReading": {"side": "left", "confidence": "low", "evidence": "the men's image-right sides are darker and body shadows fall image-right on the bench front: source left of the lens"},
+        "subject_m": 4.77,
+        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)",
+        "charge": 12.75
       },
       "R108": {
         "flash": true,
-        "regime": "flash, short (S001 addition, historian r11: p.19, leaf 40; confidence medium)"
+        "regime": "flash, short (S001 addition, historian r11: p.19, leaf 40; confidence medium)",
+        "side_m": -0.3,
+        "sideReading": {"side": "left", "confidence": "low", "evidence": "nose and cap-brim shadows fall image-right on the near man's face; the bench-edge shadow falls image-right: source left"},
+        "subject_m": 4.23,
+        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)",
+        "charge": 10.02
       },
       "R110": {
         "flash": true,
-        "regime": "flash (S001 addition, historian r11: p.105, leaf 128; confidence medium)"
+        "regime": "flash (S001 addition, historian r11: p.105, leaf 128; confidence medium)",
+        "side_m": -0.3,
+        "sideReading": {"side": "left", "confidence": "medium", "evidence": "the upright piston rods on the bench throw their shadows image-right and down: source left of and above the lens"},
+        "subject_m": 4.22,
+        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)",
+        "charge": 9.98
       },
       "R111": {
         "flash": true,
-        "regime": "flash (S001 addition, historian r11: p.107 upper, leaf 130; confidence medium)"
+        "regime": "flash (S001 addition, historian r11: p.107 upper, leaf 130; confidence medium)",
+        "side_m": -0.3,
+        "sideReading": {"side": "left", "confidence": "none", "evidence": "no reading: the near field is too dark to read a cast shadow; default left"},
+        "subject_m": 5.88,
+        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)",
+        "charge": 19.37
       },
       "R112": {
         "flash": true,
-        "regime": "flash, short (S001 addition, historian r11: p.107 lower, leaf 130; confidence medium-high)"
+        "regime": "flash, short (S001 addition, historian r11: p.107 lower, leaf 130; confidence medium-high)",
+        "side_m": -0.3,
+        "sideReading": {"side": "left", "confidence": "low", "evidence": "the left man's sleeve and the parts on the bench throw shadows image-right: source left"},
+        "subject_m": 4.13,
+        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)",
+        "charge": 9.56
       },
       "R006": {
         "flash": false,
