@@ -1908,3 +1908,44 @@ throttled first view 0.4 s with 2.33 MB. Snapshot 39.
    Dennis: count it as own load.
 8. QA round 10 runs now on this commit, alone on the machine so check 6 is
    trusted. Builder passes start when its performance measurement is on disk.
+
+## D063: machinery 10 merged; QA round 10 recorded at 66.0 as scored (2026-12-12)
+
+**Evidence.** `mach-pass10` (f4d9e66); `qa-round-10` (cf3331e), `docs/qa/round-10.md`.
+My checks on `main` after the machinery merge: typecheck 0; vitest 552 passed, 4
+skipped; check 1 = 82.4, check 3 = 99.7, check 7 = 100, leakage 0; men's work 0
+of 66 near and 0 of 63 far failing; `check:photo` PASS.
+
+**Rulings.**
+1. Round 10 stands as scored: overall 66.0 (round 09: 77.1); check 4 = 13.8
+   FAIL (photo 1.90, tour 2.28, fool rate 0 of 8); check 6 = 0.0 FAIL. Slice 1
+   does not pass its gate.
+2. Check 6 = 0 is my sequencing error. I started four builder agents when the
+   critic's own performance file was on disk; the scorer's `--round` run measures
+   again and did so under their load (peak competing 6.52 cores), so it was
+   untrustworthy and scored 0. The critic's quiet run (trusted, peak 1.77) gave
+   59.9 fps median and 59.5 fps 1 % low on every tier, which would score 66.7.
+   The scorer is not changed. I re-run `npm run score -- --round` on a quiet
+   machine when the builders are done and record that result beside this one.
+   Rule from now on: nothing else runs from the start of a QA round until
+   `round-NN.scores.json` exists.
+3. Check 4 did not move in a round that held two bakes and a pass by every
+   builder role. Per-view changes are inside one critic's drift. The work since
+   round 09 fixed declared faults but not what a viewer sees first. Priority
+   for the next passes follows the critic's ranking: (1) faces and heads, (2)
+   floors, (3) bench density at R110, R111, R112 and the even spacing of men at
+   R003, (4) roof band and plate tone, (5) cloth and stance variety.
+4. Tone against the plates got worse (R001 frame 0.53 to 0.41; R112 0.92 to
+   1.27). A lighting diagnosis without fitting is the next lighting task and
+   comes before any further bake for looks.
+5. New faults: paint wear prints as sharp pale blotches up the posts (sent to
+   materials pass 3); a worker stands inside the camera at W06 (sent to crowd
+   r11 with a camera-clearance check).
+6. Machinery 10 accepted. The line-2 and bench work pieces are now chosen so
+   their top meets the clip's work point; that is dressing chosen to fit the
+   animation, illustrative, confidence low, and marked so. Motor-bench brace
+   men get pistons (S001 p.121 op 49), wrench and small-part men rod parts (ops
+   53 to 57). The changed pieces are probe-lit until the next bake.
+7. The critic could not find the John R piers in any scored frame. The fix
+   (environment pass 10) continues because the fault is measured, but it is not
+   expected to move check 4.
