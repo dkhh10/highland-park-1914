@@ -1069,35 +1069,108 @@ def _tail(lod):
 # ==================================================================== PROPS
 # Heaped small parts. Each heap is a low mound plus individual low-poly parts dropped on
 # it (seeded, so reproducible); the trough's '/fill' child holds all heaps and is scaled
-# by the runtime along glTF Y from the parts level.
+# by the runtime along glTF Y from the parts level, about its pivot on the heap's floor.
+#
+# Machinery pass 7 (D042 item 6, D043 item 5: the display mapping 0.8 + 0.2 x fill ends): the heap
+# drawn is the simulation's heap. Its full volume is computed from the sim's stock (capacity in sets
+# x pieces per set at a station, read from sim/params and sim/scenarios, nothing changed there) and
+# the bulk volume of each part (solid volume of the modelled part / packing fraction, estimates
+# below). The trough keeps the outer body the plates show; a raised false bottom (a sheet across the
+# compartments) carries the heap, set so that the full stock of the design compartment stands just
+# under the rim with a low crown, and the runtime's scale (fill 0..1 about the false bottom) lowers
+# the heap in proportion to the stock until the bare false bottom shows at 0.
+
+def _load_stock_tables():
+    import json
+    with open(os.path.join(REPO, "sim", "params", "magneto_stocks.json")) as fh:
+        per_unit = {p["id"]: p for p in json.load(fh)["params"]}
+    consumers = {}
+    for st in ("A", "B"):
+        with open(os.path.join(REPO, "sim", "scenarios", "magneto_%s.json" % st)) as fh:
+            sc = json.load(fh)
+        n = {}
+        for s in sc["stations"]:
+            for c in s.get("consumes", []):
+                part = c["buffer"].split(".")[-1]
+                n[part] = n.get(part, 0) + 1
+        consumers[st] = n
+    return per_unit, consumers
+
+
+_STOCK_PARAMS, _STOCK_CONSUMERS = _load_stock_tables()
+
+
+def pieces_per_set(state, part):
+    """Pieces of `part` one station draws per flywheel ('one set' in the scenario): the per-flywheel
+    count (magneto.both.stock.<part>.per_unit, 16) shared by the stations that consume it in that
+    state's scenario (A: bolts and washers at st02-st05 -> 4, clamps and screws at st16-st19 -> 4,
+    supports at st14-st15 -> 8; B: bolts and washers at s01-s04 -> 4, supports s07-s08 -> 8, clamps and
+    screws s09-s10 -> 8). The sim's compartment level counts these sets (sim/src/load/scenario.ts)."""
+    per = float(_STOCK_PARAMS["magneto.both.stock.%s.per_unit" % part]["value"])
+    return per / _STOCK_CONSUMERS[state][part]
+
+
+# Solid volume of one modelled piece (cu in), from the dimensions the piece functions below draw,
+# and the packing fraction of a loose pile of it (estimates: poured small hardware has a bulk density
+# of about 2.5 to 3.5 against 7.85 for steel, i.e. 0.3 to 0.45 solid; short headed bolts and screws
+# interlock poorly, 0.35; flat washers lie partly stacked, 0.45; flat clamp bars 0.35; short spools 0.4).
+def _hexarea(af):
+    return 2 * math.sqrt(3) * (af / 2) ** 2
+
+
+BOLT_AF, BOLT_HEAD_T, BOLT_D, BOLT_L = 0.5625, 0.25, 0.375, 0.75     # 3/8-24 magnet bolt (S001 p.278 thread), length estimate
+WASHER_OD, WASHER_ID, WASHER_T = 0.88, 0.40, 0.065                  # estimate (pass three)
+CLAMP_W, CLAMP_L, CLAMP_T = 0.55, 1.6, 0.14                         # estimate (pass three)
+SCREW_HEAD_R, SCREW_HEAD_T, SCREW_R, SCREW_L = 0.21, 0.17, 0.12, 0.73  # No.14-24 brass clamp screw (S001 p.278), sizes estimate
+PIECE_SOLID_IN3 = {
+    "magnet_bolt": _hexarea(BOLT_AF) * BOLT_HEAD_T + math.pi * (BOLT_D / 2) ** 2 * BOLT_L,
+    "magnet_bolt_washer": math.pi * ((WASHER_OD / 2) ** 2 - (WASHER_ID / 2) ** 2) * WASHER_T,
+    "magnet_clamp": CLAMP_W * CLAMP_L * CLAMP_T,
+    "clamp_screw": math.pi * SCREW_HEAD_R ** 2 * SCREW_HEAD_T + math.pi * SCREW_R ** 2 * SCREW_L,
+    "magnet_support": math.pi * (0.24 ** 2 - 0.12 ** 2) * max(SPOOL_H, 0.25),
+}
+PACKING = {"magnet_bolt": 0.35, "magnet_bolt_washer": 0.45, "magnet_clamp": 0.35, "clamp_screw": 0.35,
+           "magnet_support": 0.40}
+
+
+def bulk_in3(part):
+    return PIECE_SOLID_IN3[part] / PACKING[part]
+
+
+def stock_volume(state, parts):
+    """Bulk volume (cu in) of the sim's full stock of the given station-stock parts in one compartment:
+    capacity (sets, magneto.<state>.parts.bin_capacity_sets) x pieces per set x bulk volume per piece."""
+    cap = float(PARAMS["magneto.%s.parts.bin_capacity_sets" % state]["value"])
+    return sum(cap * pieces_per_set(state, p) * bulk_in3(p) for p in parts)
+
 
 def _bolt_lp(mb, lod, m, mat):
-    """3/8 x 3/4 magnet bolt lying in a heap: hex head and a 4-sided shank (no caps inside)."""
-    mb.hexagon(0.5625, 0.25, mat, m)
+    """3/8 x 3/4 magnet bolt: hex head and a 4-sided shank (no caps inside)."""
+    mb.hexagon(BOLT_AF, BOLT_HEAD_T, mat, m)
     if lod == 0:
-        mb.lathe([(0.19, 0.25), (0.19, 1.0)], 4, mat, m, True, False)
+        mb.lathe([(0.19, BOLT_HEAD_T), (0.19, BOLT_HEAD_T + BOLT_L)], 4, mat, m, True, False)
 
 
 def _washer_lp(mb, lod, m, mat):
-    """7/8 in washer: one flat ring (both faces share it). Pass 6: 10 sides at lod 0 (20 triangles; the
-    hexagonal ring of pass three read as chips, R001 shows round rings), 6 at lod 1."""
+    """7/8 in washer: one flat ring (both faces share it). 10 sides at lod 0, 6 at lod 1."""
     n = 10 if lod == 0 else 6
+    ro, ri, z = WASHER_OD / 2, WASHER_ID / 2, WASHER_T
     verts = []
     for i in range(n):
         a = 2 * math.pi * i / n
-        verts += [(0.44 * math.cos(a), 0.44 * math.sin(a), 0.065), (0.2 * math.cos(a), 0.2 * math.sin(a), 0.065)]
+        verts += [(ro * math.cos(a), ro * math.sin(a), z), (ri * math.cos(a), ri * math.sin(a), z)]
     faces = [(2 * i, 2 * ((i + 1) % n), 2 * ((i + 1) % n) + 1, 2 * i + 1) for i in range(n)]
     mb.add(verts, faces, mat, m)
 
 
 def _screw_lp(mb, lod, m, mat):
-    mb.cyl(0.21, 0.17, 6 if lod == 0 else 4, mat, m)
+    mb.cyl(SCREW_HEAD_R, SCREW_HEAD_T, 6 if lod == 0 else 4, mat, m)
     if lod == 0:
-        mb.lathe([(0.12, 0.17), (0.12, 0.9)], 3, mat, m, True, False)
+        mb.lathe([(SCREW_R, SCREW_HEAD_T), (SCREW_R, SCREW_HEAD_T + SCREW_L)], 3, mat, m, True, False)
 
 
 def _clamp_lp(mb, lod, m, mat):
-    mb.box((0, 0, 0.07), (0.55, 1.6, 0.14), mat, m)
+    mb.box((0, 0, CLAMP_T / 2), (CLAMP_W, CLAMP_L, CLAMP_T), mat, m)
 
 
 def _spool_lp(mb, lod, m, mat):
@@ -1106,48 +1179,88 @@ def _spool_lp(mb, lod, m, mat):
 
 BULK = "mat.parts_bulk"
 BRASS = "mat.brass"
-# Machinery pass 6 (QA round 07: "troughs print black or empty"; the plates R001 and R108 show the
-# heaps as the brightest foreground feature, a close jumble of bright oily steel with dark gaps):
-# the loose steel pieces take a bright machined-steel alias (mat.parts_heap_steel, library.json:
-# bolts, washers and clamps are machined or bright-drawn steel, magneto_stocks.json names them magnet_bolt,
-# magnet_bolt_washer, magnet_clamp), the mound under them keeps the dark bulk slot and reads as the
-# shadowed gaps. Three slots per heap (bulk mound, steel, brass): one more draw call per level.
 PIECE = "mat.parts_heap_steel"
-# Compartment kinds: mound material and the loose pieces strewn on top (piece, share, material,
-# lying). Pieces at their real size and mostly lying flat as poured parts do (R001 crop: washers lie
-# flat and overlapped, bolts lie on their sides, nothing stands upright). Compartments follow the
-# sim's stock list (sim/params/magneto_stocks.json, names only): magnet_bolt ("bolts") and
-# magnet_bolt_washer ("washers") each in its own compartment, as the stock list keeps them and the R001
-# near trough shows them (washers in one compartment, bolts in the next; pass three mixed them),
-# magnet_support (spools) + magnet_clamp ("clamps"), clamp_screw (brass, "screws"); the short 1914
-# trough keeps its mixed bolts-and-washers compartment ("bolts_washers") beside the screws.
+
+
+# How each part type comes to rest in a poured heap (pass 7, QA round 08 N4: "a flat scatter of
+# identical chips"). Estimates read in R001 (full-resolution crops of the near troughs) and R108:
+# washers mostly flat but many tipped against their neighbours and some on edge; bolts on their
+# sides at every heading, some nose-down with the head up; clamps flat or tipped on one another;
+# screws like small bolts; spools on end or rolled over. Each entry: (share, tilt range in degrees
+# from the piece's rest pose, lift in inches to keep a tipped piece out of the mound).
+def _pose_bolt(rng):
+    r = rng.random()
+    if r < 0.7:    # lying on its side, axis roughly horizontal
+        return roty(90 + rng.uniform(-25, 25)), 0.22
+    if r < 0.9:    # nose down in the heap, head up and leaning
+        return roty(180 + rng.uniform(-50, 50)), 0.15
+    return roty(rng.uniform(-40, 40)), -0.3   # head down, shank sticking out
+
+
+def _pose_washer(rng):
+    r = rng.random()
+    if r < 0.5:
+        return rotx(rng.uniform(-12, 12)), 0.0
+    if r < 0.88:
+        return rotx(rng.uniform(15, 45) * rng.choice((-1, 1))), 0.12
+    return rotx(rng.uniform(60, 85) * rng.choice((-1, 1))), 0.3   # on edge, leaning
+
+
+def _pose_clamp(rng):
+    if rng.random() < 0.7:
+        return rotx(rng.uniform(-15, 15)), 0.0
+    return rotx(rng.uniform(25, 55) * rng.choice((-1, 1))), 0.25
+
+
+def _pose_screw(rng):
+    if rng.random() < 0.75:
+        return roty(90 + rng.uniform(-30, 30)), 0.18
+    return roty(180 + rng.uniform(-45, 45)), 0.1
+
+
+def _pose_spool(rng):
+    if rng.random() < 0.5:
+        return rotx(rng.uniform(-15, 15)), 0.0
+    return roty(90 + rng.uniform(-20, 20)), 0.24
+
+
 CONTENTS = {
-    "bolts": (BULK, [(_bolt_lp, 1.0, PIECE, True)]),
-    "washers": (BULK, [(_washer_lp, 1.0, PIECE, False)]),
-    "bolts_washers": (BULK, [(_bolt_lp, 0.45, PIECE, True), (_washer_lp, 0.55, PIECE, False)]),
-    "clamps": (BULK, [(_clamp_lp, 0.6, PIECE, False), (_spool_lp, 0.4, BRASS, True)]),
-    "screws": (BULK, [(_screw_lp, 1.0, BRASS, True)]),
+    "bolts": (BULK, [(_bolt_lp, 1.0, PIECE, _pose_bolt)]),
+    "washers": (BULK, [(_washer_lp, 1.0, PIECE, _pose_washer)]),
+    "bolts_washers": (BULK, [(_bolt_lp, 0.45, PIECE, _pose_bolt), (_washer_lp, 0.55, PIECE, _pose_washer)]),
+    "clamps": (BULK, [(_clamp_lp, 0.6, PIECE, _pose_clamp), (_spool_lp, 0.4, BRASS, _pose_spool)]),
+    "screws": (BULK, [(_screw_lp, 1.0, BRASS, _pose_screw)]),
 }
-# Pieces per square inch of heap at lod 0 and lod 1, and the depth of the layer they are dropped
-# through (below the mound surface), estimates: R001 (NARA 1633486, lower half, the near troughs)
-# shows the pieces touching and overlapping with no mound seen between them; a 7/8 in washer covers
-# about 0.6 sq in, so about 1.2 pieces per sq in, sunk 0 to 0.2 in into the mound, covers it
-# about two-thirds over (pass three had 0.45: the mound showed as a pale sheet with scattered dark
-# pieces, renders/dev/mach-pass6/). lod 1 (18-45 m on the high tier) keeps one piece in five.
-HEAP_DENSITY = (1.2, 0.24)
+# The sim's station stocks each compartment kind stands for (sim/params/magneto_stocks.json names).
+COMPARTMENT_STOCKS = {
+    "bolts": ["magnet_bolt"],
+    "washers": ["magnet_bolt_washer"],
+    "bolts_washers": ["magnet_bolt", "magnet_bolt_washer"],
+    "clamps": ["magnet_clamp"],
+    "screws": ["clamp_screw"],
+}
+HEAP_DENSITY = (1.19, 0.22)   # pass 6 had (1.2, 0.24); trimmed so the trough's triangles do not rise (pass 7 cost rule)
 HEAP_LAYER_IN = 0.2
+HEAP_CROWN_IN = 0.8        # crown of a full heap above its level at the walls (estimate: R001, R108 heaps a little domed)
+HEAP_RIM_GAP_IN = 0.3      # full heap at the walls this far under the rim (estimate: R001 near troughs full to the rim)
+SHEET_T = 0.08
 
 
-def heap(mb, lod, x0, x1, w, peak, kind, seed, base=0.0):
-    """Lumpy mound from `base` at the walls to base + `peak` in the middle (jitter of about a
-    washer's thickness, smooth-shaded; a faceted version read as diamond plate in the runtime),
-    then a dense layer of loose parts at real size lying on it, which carry the scale."""
+def _profile_mean(p=0.6, n=400):
+    s = sum(math.sin(math.pi * (i + 0.5) / n) ** p for i in range(n)) / n
+    return s * s
+
+
+def heap(mb, lod, x0, x1, w, h_wall, crown, kind, seed, base=0.0):
+    """Lumpy mound from base + h_wall at the walls to base + h_wall + crown in the middle (jitter of
+    about a washer's thickness, smooth-shaded), then a dense
+    layer of loose parts at real size on it, each type at rest in its own way."""
     rng = random.Random(seed)
     L = x1 - x0
     mound_mat, kinds = CONTENTS[kind]
     cell = (0.75, 2.0, 4.0)[lod]
     nx, ny = max(2, int(round(L / cell))), max(2, int(round(w / cell)))
-    hz = lambda u, v: peak * (math.sin(math.pi * u) ** 0.6) * (math.sin(math.pi * v) ** 0.6)  # noqa: E731
+    hz = lambda u, v: h_wall + crown * (math.sin(math.pi * u) ** 0.6) * (math.sin(math.pi * v) ** 0.6)  # noqa: E731
     grid = {}
     amp = (0.18, 0.1, 0.0)[lod]
     for j in range(ny + 1):
@@ -1163,95 +1276,151 @@ def heap(mb, lod, x0, x1, w, peak, kind, seed, base=0.0):
         return
     count = int(L * w * HEAP_DENSITY[lod])
     for _ in range(count):
-        u, v = rng.uniform(0.08, 0.92), rng.uniform(0.1, 0.9)
+        u, v = rng.uniform(0.06, 0.94), rng.uniform(0.08, 0.92)
         r = rng.random()
-        fn, mat, lying = kinds[-1][0], kinds[-1][2], kinds[-1][3]
+        fn, mat, pose = kinds[-1][0], kinds[-1][2], kinds[-1][3]
         acc = 0.0
-        for f, share, mt, ly in kinds:
+        for f, share, mt, ps in kinds:
             acc += share
             if r <= acc:
-                fn, mat, lying = f, mt, ly
+                fn, mat, pose = f, mt, ps
                 break
-        z = base + hz(u, v) - rng.uniform(0.0, HEAP_LAYER_IN)
-        tilt = rng.uniform(-20, 20)
-        m = tr(x0 + L * u, -w / 2 + w * v, z) @ rotz(rng.uniform(0, 360))
-        if lying:  # on its side, the axis roughly horizontal
-            m = m @ tr(0, 0, 0.25) @ roty(90 + tilt)
-        else:
-            m = m @ rotx(tilt)
+        rot, lift = pose(rng)
+        z = base + hz(u, v) - rng.uniform(0.0, HEAP_LAYER_IN) + lift
+        m = tr(x0 + L * u, -w / 2 + w * v, z) @ rotz(rng.uniform(0, 360)) @ rot
         fn(mb, lod, m, mat)
 
 
-def trough(lod, L, W, D, kinds, seed):
+def trough_design(state, L, W, D, kinds):
+    """False-bottom depth below the rim and the heap's wall level for a trough whose compartments hold
+    `kinds`. The design compartment is the one with the largest sim stock volume (bolts, or bolts
+    and washers): its full stock stands HEAP_RIM_GAP_IN under the rim at the walls with a crown of
+    HEAP_CROWN_IN. One false bottom per trough (the runtime scales the whole '/fill' child about one
+    pivot), so the other compartments' full heaps are drawn at the same height: their ratio of drawn
+    to sim volume is reported (extras.fill.volumes) for the historian."""
+    t = 0.08
+    ncomp = len(kinds)
+    Lc, Wc = L / ncomp - 0.3, W - 0.3
+    area = Lc * Wc
+    vols = {k: stock_volume(state, COMPARTMENT_STOCKS[k]) for k in kinds}
+    design = max(vols, key=vols.get)
+    m = _profile_mean()
+    crown = HEAP_CROWN_IN
+    h_wall = vols[design] / area - crown * m
+    if h_wall < 0.2:   # too little stock for the crown: lower it
+        h_wall = 0.2
+        crown = max(0.0, (vols[design] / area - h_wall) / m)
+    fb_depth = HEAP_RIM_GAP_IN + h_wall
+    if fb_depth > D - t - SHEET_T:
+        raise RuntimeError("trough %s: the sim stock does not fit (false bottom %.2f in, depth %.2f in)" % (kinds, fb_depth, D))
+    drawn = area * (h_wall + crown * m)
+    return {"fb_depth": fb_depth, "h_wall": h_wall, "crown": crown, "design": design,
+            "volumes": {k: {"sim_full_in3": round(v, 1), "drawn_full_in3": round(drawn, 1),
+                            "drawn_over_sim": round(drawn / v, 2)} for k, v in vols.items()}}
+
+
+def trough(lod, L, W, D, kinds, seed, des):
     mb = MeshBuilder()
     t = 0.08
     ncomp = len(kinds)
-    # bottom, sides, ends, dividers (open top); origin at the trough top centre
-    mb.box_between((-L / 2, -W / 2, -D), (L / 2, W / 2, -D + t), "mat.sheet_steel")
+    fb = des["fb_depth"]
+    # sides, ends, dividers (open top); origin at the trough top centre. The true bottom is not drawn
+    # (pass 7): the false bottom below closes the trough to every view and its 12 triangles pay for it.
     for s in (-1, 1):
         mb.box_between((-L / 2, s * W / 2 - t / 2, -D), (L / 2, s * W / 2 + t / 2, 0), "mat.sheet_steel")
     for k in range(ncomp + 1):
         x = -L / 2 + L * k / ncomp
         h = 0 if k in (0, ncomp) else -1.0   # dividers stop 1 in below the rim
         mb.box_between((x - t / 2, -W / 2, -D), (x + t / 2, W / 2, h), "mat.sheet_steel")
+    # raised false bottom carrying the heaps (pass 7): one sheet across the compartments
+    mb.box_between((-L / 2 + t / 2, -W / 2 + t / 2, -fb - SHEET_T), (L / 2 - t / 2, W / 2 - t / 2, -fb), "mat.sheet_steel")
     if lod < 2:
         # rolled top edges on the long sides
         for s in (-1, 1):
             mb.rod((-L / 2, s * (W / 2 + 0.1), 0), (L / 2, s * (W / 2 + 0.1), 0), 0.18, seg(lod, 6, 4, 4),
                    "mat.sheet_steel")
-    # heaps authored FULL: surface from 2.1 in below the rim (walls) to 0.6 in below it (middle)
+    # heaps authored FULL, standing on the false bottom (z = -fb, the '/fill' pivot)
     fill = MeshBuilder()
-    peak = 1.5
-    base = D - 0.1 - 1.5 - 0.6
     for k, kind in enumerate(kinds):
         x0 = -L / 2 + L * k / ncomp + 0.15
-        heap(fill, lod, x0, x0 + L / ncomp - 0.3, W - 0.3, peak, kind, seed + k, base)
+        heap(fill, lod, x0, x0 + L / ncomp - 0.3, W - 0.3, des["h_wall"], des["crown"], kind, seed + k, -fb)
     return mb, fill
 
 
-def _trough_asset(L, W, D, kinds, seed, uv2):
+def _trough_asset(state, L, W, D, kinds, seed, uv2):
+    des = trough_design(state, L, W, D, kinds)
+
     def fn(lod):
-        mb, fill = trough(lod, L, W, D, kinds, seed)
+        mb, fill = trough(lod, L, W, D, kinds, seed, des)
         return {"mesh": mb, "sockets": [("hang", (0, 0, 0))], "uv2": uv2,
-                "parts": {"fill": (fill, (0, 0, -D + 0.1),
-                                   {"fill": {"scaleAxis_gltf": "y", "origin": "trough floor",
+                "parts": {"fill": (fill, (0, 0, -des["fb_depth"]),
+                                   {"fill": {"scaleAxis_gltf": "y", "origin": "false bottom (heap floor)",
                                              "full": 1.0, "empty": 0.0,
-                                             "note": "heaps are authored full (surface just below the rim); "
-                                                     "the runtime scales glTF Y by the parts level (0..1) from "
-                                                     "part.arrive / part.consume. Strewn parts flatten with the "
-                                                     "scale; below about 0.3 hiding the child reads better"}})}}
-    return fn
+                                             "falseBottomBelowRim_in": round(des["fb_depth"], 2),
+                                             "designCompartment": des["design"],
+                                             "volumes": des["volumes"],
+                                             "note": "machinery pass 7: the heap is the sim's heap. Authored full = the sim's "
+                                                     "full station stock (capacity in sets x pieces per set x bulk volume per "
+                                                     "piece) of the design compartment, standing just under the rim on a raised "
+                                                     "false bottom; the runtime scales glTF Y by the sim's fill (0..1) about "
+                                                     "the false bottom, so the drawn volume is proportional to the stock. "
+                                                     "Strewn parts flatten with the scale; below about 0.3 the mound-only "
+                                                     "level is drawn. volumes: sim and drawn full volume per compartment"}})}}
+    return fn, des
 
 
 TROUGH_LOD_NOTE = ("The '/fill' child dominates: lod0 is a lumpy mound (0.75 in cells) under a dense layer of "
-                   "loose bolts, washers, clamps, spools and screws at real size, mostly lying flat (seeded); "
-                   "about 1.2 pieces per sq in (machinery pass 6); lod1 a 2 in mound with one piece in five; lod2 the "
+                   "loose bolts, washers, clamps, spools and screws at real size, each type at rest in its own way "
+                   "(bolts on their sides or nose-down, washers flat, tipped and on edge, seeded); "
+                   "about 1.2 pieces per sq in; lod1 a 2 in mound with one piece in five; lod2 the "
                    "mound only. Three material slots in the fill (mat.parts_bulk mound, mat.parts_heap_steel pieces, "
                    "mat.brass) and one in the trough body.")
+
+
+def _vol_text(des):
+    return "; ".join("%s sim %.0f cu in, drawn %.0f (x%.2f)" % (k, v["sim_full_in3"], v["drawn_full_in3"], v["drawn_over_sim"])
+                     for k, v in des["volumes"].items())
+
+
+_TROUGH_A_FN, _TROUGH_A_DES = _trough_asset("A", A_TROUGH["L"], A_TROUGH["W"], A_TROUGH["D"], ["bolts", "washers", "clamps"], 1913, 64)
+_TROUGH_B_FN, _TROUGH_B_DES = _trough_asset("B", B_TROUGH["L"], B_TROUGH["W"], B_TROUGH["D"], ["bolts_washers", "screws"], 1914, 32)
+STOCK_BASIS = ("sim full stock per compartment = capacity (magneto.%s.parts.bin_capacity_sets, sets) x pieces per set "
+               "(magneto.both.stock.<part>.per_unit / stations consuming it in sim/scenarios/magneto_%s.json) x bulk "
+               "volume (solid volume of the modelled piece / packing fraction: bolts, screws and clamps 0.35, washers "
+               "0.45, spools 0.40; estimates from the bulk density of poured small hardware, 2.5-3.5 against 7.85 for steel)")
 
 asset("prop.bin.trough", "A", ["R001", "R108"], [
     DS("layout", "sheet-metal troughs on the side away from the men, 2-3 compartments per bay", "-", "S107",
        "magneto.A.parts.bin_layout (NARA 1633486, lower half); D015 position", "medium"),
-    DE("trough", "%.1f x %.1f x %.1f in deep, three compartments (magnet bolts; washers; clamps and spools; pass 6, was bolts and washers; clamps and spools; brass screws)"
+    DE("trough", "%.1f x %.1f x %.1f in deep, three compartments (magnet bolts; washers; clamps and spools)"
        % (A_TROUGH["L"], A_TROUGH["W"], A_TROUGH["D"]),
        "in", "R001 near troughs read against the flywheel and rescaled to the S311 OD (D023); one per pipe-leg bay "
-             "(D015) with a 3 in "
-             "gap at the legs; contents read in R001 (washers lying flat, bolts on their sides)"),
+             "(D015) with a 3 in gap at the legs. Re-measured in pass 7 on R001 (full scan) against the bin-side pipe "
+             "leg beside the second trough (27 in rail top, S001 p.111): rim about 5 to 8 in under the rail top, the "
+             "outer wall's lower edge not resolved in the dark under the rim (9 to 13 in if the faint edge at scan "
+             "v 2280 is the bottom); R108 does not resolve it either. No change: 3.7 in under the rail and 9.1 in deep "
+             "are inside what the plates allow"),
+    DE("false bottom", "%.2f in under the rim (sheet across the three compartments)" % _TROUGH_A_DES["fb_depth"], "in",
+       "pass 7: the plates show every compartment heaped to or just under the rim (R001 near troughs, R108) and "
+       "nothing below the heaps; the sim's full stock fills only the top of a %.1f in deep compartment, so the heap "
+       "stands on a raised false bottom set from the stock volume (%s). Design compartment: %s. %s"
+       % (A_TROUGH["D"], STOCK_BASIS % ("A", "A"), _TROUGH_A_DES["design"], _vol_text(_TROUGH_A_DES))),
 ],
       "Three-compartment sheet-steel parts trough of the 1913 line, carried on the bay's U-straps "
-      "(socket 'bin' of mach.magneto.slide_a.bay; origin = trough top centre). Child '/fill' holds the "
-      "heaped parts (see extras.fill).", lod_note=TROUGH_LOD_NOTE)(
-    _trough_asset(A_TROUGH["L"], A_TROUGH["W"], A_TROUGH["D"], ["bolts", "washers", "clamps"], 1913, 64))
+      "(socket 'bin' of mach.magneto.slide_a.bay; origin = trough top centre), heaps on a raised false "
+      "bottom. Child '/fill' holds the heaped parts (see extras.fill).", lod_note=TROUGH_LOD_NOTE)(_TROUGH_A_FN)
 
 asset("prop.bin.trough.short", "B", ["R001"], [
-    DE("trough", "18 x 8.5 x 6 in, two compartments (bolts and washers; brass screws)", "in",
+    DE("trough", "%.1f x %.1f x %.1f in, two compartments (bolts and washers; brass screws)" % (B_TROUGH["L"], B_TROUGH["W"], B_TROUGH["D"]), "in",
        "1914 parts presentation not visible in R003/R004; one short trough per man on the worker-side "
        "ledge of the B line (within 0.25 m of the working edge), same construction as the 1913 troughs"),
+    DE("false bottom", "%.2f in under the rim" % _TROUGH_B_DES["fb_depth"], "in",
+       "pass 7: as prop.bin.trough, from the stock volume (%s). Design compartment: %s. %s"
+       % (STOCK_BASIS % ("B", "B"), _TROUGH_B_DES["design"], _vol_text(_TROUGH_B_DES))),
 ],
       "Two-compartment trough for the 1914 line's worker-side ledge (socket 'ledge' height of the "
-      "line_b bays; origin = trough top centre). Child '/fill' as prop.bin.trough.",
-      lod_note=TROUGH_LOD_NOTE)(
-    _trough_asset(B_TROUGH["L"], B_TROUGH["W"], B_TROUGH["D"], ["bolts_washers", "screws"], 1914, 32))
+      "line_b bays; origin = trough top centre), heaps on a raised false bottom. Child '/fill' as prop.bin.trough.",
+      lod_note=TROUGH_LOD_NOTE)(_TROUGH_B_FN)
 
 
 @asset("prop.board.magnets16", "AB", ["R001"], [

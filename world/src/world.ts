@@ -31,7 +31,7 @@ import { chooseClip, lineKeyFor } from "./workerAnim";
 import { prof } from "./perf";
 import { WarmBuildBudget } from "./warmDefer";
 import { buildBackground, inState, type BackgroundResult } from "./background";
-import { bindStocks, fillsOf, RACK_ASSET, StockParts, stockPartsOf, troughDisplayFill, withoutParts, type StockBinding } from "./stocks";
+import { bindStocks, fillsOf, RACK_ASSET, StockParts, stockPartsOf, withoutParts, type StockBinding } from "./stocks";
 import staggerRaw from "../layout/crowd_stagger.json";
 import { followAlong } from "./followPos";
 import { carryPhase, type CarryPhase } from "./carry";
@@ -1729,7 +1729,7 @@ export class World {
         for (const id of t.buffers) f += fills.get(id)?.fill ?? 0;
         f /= t.buffers.length;
       }
-      sp.push(m, f, cam, bands, troughDisplayFill(f));
+      sp.push(m, f, cam, bands);
     }
     // Magnet boards: the first ceil(fill x boards) show their magnets.
     const sb = bind.boards.asset ? this.stockParts[bind.boards.asset] : undefined;

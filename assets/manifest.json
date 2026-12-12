@@ -8910,19 +8910,19 @@
       "class": "prop",
       "bbox_m": {
         "min": [
-          -0.333,
+          -0.311,
           0,
-          -0.099
+          -0.115
         ],
         "max": [
-          0.333,
-          0.261,
-          0.099
+          0.327,
+          0.26,
+          0.113
         ]
       },
       "triangles": [
-        1296,
-        1296,
+        904,
+        904,
         24
       ],
       "textures": [],
@@ -8938,7 +8938,7 @@
       ],
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_background.py + world/tools/pack_background.ts",
-      "origin": "bench top under the block centre; block along local X",
+      "origin": "bench top under the group centre; group along local X",
       "simulated": false,
       "layer": "background",
       "materials": [
@@ -8946,24 +8946,24 @@
         "mat.mach.iron_cast"
       ],
       "footprint_ft": [
-        -1.091,
-        1.091,
-        -0.326,
-        0.326
+        -1.019,
+        1.074,
+        -0.372,
+        0.379
       ],
-      "height_ft": 0.856,
-      "bytes": 38388,
-      "notes": "Machinery pass 6 (QA round 07: the piston benches print sparse where R110 to R112 are packed): twelve piston-and-rod assemblies standing on their crowns with the rods up, two across and six along at 0.34 ft (piston 3.75 in, S001 p.18, plus about 1/3 in, estimate), the second row half a pitch along. R110 plate crop (world/cameras/R110.json), u 350-550, v 125-498: assemblies standing close in clusters along the bench centre; R111, R112: bench tops crowded with assemblies. The same plain assembly as the rows of prop.bg.bench_flat (piston 4.1 in, rod 7.5 in centres, estimates). State B (the plates are spring 1914). Placed by world/tools/make_background.ts (group bench_load) beside the bench rows; positions estimates. Far level: two boxes, one material. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "height_ft": 0.853,
+      "bytes": 45664,
+      "notes": "Machinery pass 7 (QA round 08 N4: the pass-6 block of twelve identical upright assemblies on a grid read as chess pieces): an irregular group as R110 (S001 p.105) and R112 (S001 p.107) show the bench tops: six assemblies standing on their crowns in a tight staggered cluster, each rod leaning its own way about its pin (3-24 deg, seeded) with the big end an open eye at the top; two lying on their sides across the bench with the pin upright and the rod swung out flat along it; two loose piston pins. Piston 3.75 in (S001 p.18), 4.1 in long, rod 7.5 in centres (estimates); positions and leans estimates. 12-sided pistons, 6-sided eyes: 904 triangles against the pass-6 block's 1296. State B (the plates are spring 1914). Placed by world/tools/make_background.ts (group bench_load) beside the bench rows; positions estimates. Far level: two boxes, one material. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 8,
-        "texelsPerMetre": 44.11,
-        "uvCoverage": 0.1705,
-        "minPadPx": 2,
+        "texelsPerMetre": 41.79,
+        "uvCoverage": 0.1515,
+        "minPadPx": 3,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 432,
-        "signedVolume_ft3": 0.357,
+        "sharedTexelFaces": 256,
+        "signedVolume_ft3": 0.219,
         "pass": true
       }
     },
@@ -9054,8 +9054,8 @@
         ]
       },
       "triangles": [
-        12704,
-        1814,
+        12642,
+        1682,
         138
       ],
       "textures": [],
@@ -9087,36 +9087,43 @@
         },
         {
           "name": "trough",
-          "value": "40.9 x 11.0 x 9.1 in deep, three compartments (magnet bolts; washers; clamps and spools; pass 6, was bolts and washers; clamps and spools; brass screws)",
+          "value": "40.9 x 11.0 x 9.1 in deep, three compartments (magnet bolts; washers; clamps and spools)",
           "unit": "in",
           "source": "estimate",
-          "reason": "R001 near troughs read against the flywheel and rescaled to the S311 OD (D023); one per pipe-leg bay (D015) with a 3 in gap at the legs; contents read in R001 (washers lying flat, bolts on their sides)"
+          "reason": "R001 near troughs read against the flywheel and rescaled to the S311 OD (D023); one per pipe-leg bay (D015) with a 3 in gap at the legs. Re-measured in pass 7 on R001 (full scan) against the bin-side pipe leg beside the second trough (27 in rail top, S001 p.111): rim about 5 to 8 in under the rail top, the outer wall's lower edge not resolved in the dark under the rim (9 to 13 in if the faint edge at scan v 2280 is the bottom); R108 does not resolve it either. No change: 3.7 in under the rail and 9.1 in deep are inside what the plates allow"
+        },
+        {
+          "name": "false bottom",
+          "value": "1.70 in under the rim (sheet across the three compartments)",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pass 7: the plates show every compartment heaped to or just under the rim (R001 near troughs, R108) and nothing below the heaps; the sim's full stock fills only the top of a 9.1 in deep compartment, so the heap stands on a raised false bottom set from the stock volume (sim full stock per compartment = capacity (magneto.A.parts.bin_capacity_sets, sets) x pieces per set (magneto.both.stock.<part>.per_unit / stations consuming it in sim/scenarios/magneto_A.json) x bulk volume (solid volume of the modelled piece / packing fraction: bolts, screws and clamps 0.35, washers 0.45, spools 0.40; estimates from the bulk density of poured small hardware, 2.5-3.5 against 7.85 for steel)). Design compartment: bolts. bolts sim 259 cu in, drawn 259 (x1.00); washers sim 42 cu in, drawn 259 (x6.20); clamps sim 211 cu in, drawn 259 (x1.23)"
         }
       ],
-      "dimensionsEstimated": "1 of 2",
-      "notes": "Three-compartment sheet-steel parts trough of the 1913 line, carried on the bay's U-straps (socket 'bin' of mach.magneto.slide_a.bay; origin = trough top centre). Child '/fill' holds the heaped parts (see extras.fill).",
-      "lodNote": "The '/fill' child dominates: lod0 is a lumpy mound (0.75 in cells) under a dense layer of loose bolts, washers, clamps, spools and screws at real size, mostly lying flat (seeded); about 1.2 pieces per sq in (machinery pass 6); lod1 a 2 in mound with one piece in five; lod2 the mound only. Three material slots in the fill (mat.parts_bulk mound, mat.parts_heap_steel pieces, mat.brass) and one in the trough body.",
+      "dimensionsEstimated": "2 of 3",
+      "notes": "Three-compartment sheet-steel parts trough of the 1913 line, carried on the bay's U-straps (socket 'bin' of mach.magneto.slide_a.bay; origin = trough top centre), heaps on a raised false bottom. Child '/fill' holds the heaped parts (see extras.fill).",
+      "lodNote": "The '/fill' child dominates: lod0 is a lumpy mound (0.75 in cells) under a dense layer of loose bolts, washers, clamps, spools and screws at real size, each type at rest in its own way (bolts on their sides or nose-down, washers flat, tipped and on edge, seeded); about 1.2 pieces per sq in; lod1 a 2 in mound with one piece in five; lod2 the mound only. Three material slots in the fill (mat.parts_bulk mound, mat.parts_heap_steel pieces, mat.brass) and one in the trough body.",
       "childParts": {
         "fill": [
-          12580,
-          1706,
+          12518,
+          1574,
           54
         ]
       },
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 6,
-        "texelsPerMetre": 18.35,
-        "uvCoverage": 0.1594,
+        "texelsPerMetre": 18.37,
+        "uvCoverage": 0.1593,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 22,
         "pass": true
       },
-      "bytes": 318932,
+      "bytes": 315608,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 804784
+      "bytesRaw": 795240
     },
     {
       "id": "prop.bin.trough.short",
@@ -9135,8 +9142,8 @@
         ]
       },
       "triangles": [
-        4662,
-        584,
+        4622,
+        568,
         88
       ],
       "textures": [],
@@ -9157,19 +9164,26 @@
       "dimensions": [
         {
           "name": "trough",
-          "value": "18 x 8.5 x 6 in, two compartments (bolts and washers; brass screws)",
+          "value": "16.6 x 8.5 x 6.0 in, two compartments (bolts and washers; brass screws)",
           "unit": "in",
           "source": "estimate",
           "reason": "1914 parts presentation not visible in R003/R004; one short trough per man on the worker-side ledge of the B line (within 0.25 m of the working edge), same construction as the 1913 troughs"
+        },
+        {
+          "name": "false bottom",
+          "value": "4.46 in under the rim",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "pass 7: as prop.bin.trough, from the stock volume (sim full stock per compartment = capacity (magneto.B.parts.bin_capacity_sets, sets) x pieces per set (magneto.both.stock.<part>.per_unit / stations consuming it in sim/scenarios/magneto_B.json) x bulk volume (solid volume of the modelled piece / packing fraction: bolts, screws and clamps 0.35, washers 0.45, spools 0.40; estimates from the bulk density of poured small hardware, 2.5-3.5 against 7.85 for steel)). Design compartment: bolts_washers. bolts_washers sim 301 cu in, drawn 301 (x1.00); screws sim 194 cu in, drawn 301 (x1.55)"
         }
       ],
-      "dimensionsEstimated": "1 of 1",
-      "notes": "Two-compartment trough for the 1914 line's worker-side ledge (socket 'ledge' height of the line_b bays; origin = trough top centre). Child '/fill' as prop.bin.trough.",
-      "lodNote": "The '/fill' child dominates: lod0 is a lumpy mound (0.75 in cells) under a dense layer of loose bolts, washers, clamps, spools and screws at real size, mostly lying flat (seeded); about 1.2 pieces per sq in (machinery pass 6); lod1 a 2 in mound with one piece in five; lod2 the mound only. Three material slots in the fill (mat.parts_bulk mound, mat.parts_heap_steel pieces, mat.brass) and one in the trough body.",
+      "dimensionsEstimated": "2 of 2",
+      "notes": "Two-compartment trough for the 1914 line's worker-side ledge (socket 'ledge' height of the line_b bays; origin = trough top centre), heaps on a raised false bottom. Child '/fill' as prop.bin.trough.",
+      "lodNote": "The '/fill' child dominates: lod0 is a lumpy mound (0.75 in cells) under a dense layer of loose bolts, washers, clamps, spools and screws at real size, each type at rest in its own way (bolts on their sides or nose-down, washers flat, tipped and on edge, seeded); about 1.2 pieces per sq in; lod1 a 2 in mound with one piece in five; lod2 the mound only. Three material slots in the fill (mat.parts_bulk mound, mat.parts_heap_steel pieces, mat.brass) and one in the trough body.",
       "childParts": {
         "fill": [
-          4550,
-          488,
+          4510,
+          472,
           16
         ]
       },
@@ -9177,16 +9191,16 @@
         "atlasPx": 32,
         "islands": 2,
         "texelsPerMetre": 20.88,
-        "uvCoverage": 0.1345,
+        "uvCoverage": 0.1334,
         "minPadPx": 3,
         "borderPx": 2,
         "overlapTexels": 0,
         "sharedTexelFaces": 40,
         "pass": true
       },
-      "bytes": 137584,
+      "bytes": 136248,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 323592
+      "bytesRaw": 319204
     },
     {
       "id": "prop.board.magnets16",
