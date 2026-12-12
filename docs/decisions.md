@@ -1419,3 +1419,31 @@ Merged `hist-r09` (docs only; S163 to S168, `docs/research/hist_r09.md`). Check 
 
 Historian run: Opus 5.5, low effort, about 180 to 230k tokens; Firecrawl about 8
 credits.
+
+## D047 (2026-12-12): frontend r09 merged: shared runtime materials, stage detail, W09
+
+Merged `fe-r09`. My checks on `main`: typecheck 0; tests 539 passed, 4 skipped;
+check 1 = 82.4 (60.4 neutral); check 3 = 99.7; check 7 = 100; leakage 0;
+`check:ui` 13 of 13 (max frame 66.7 ms); warm-hidden pass; `check:photo` PASS.
+Snapshot 35.
+
+1. **Cause of the WebGL2 hitch found:** runtime materials were cached per glTF
+   source material, so each asset's copy of a library material got its own node
+   build (482 distinct keys per load). Now one runtime material per name, mode
+   and side. Agent-reported, load-independent counts: node builds per load 495
+   to 161; WebGL2 warm-up 23.8 s to 8.3 to 10.1 s. Pixels byte-identical on
+   WebGL2, within repeat noise on WebGPU.
+   **Not shown:** a better WebGL2 frame rate. The agent's frame figures were
+   taken under GPU load and are untrusted. A quiet `check:perf` after lighting 11
+   decides; until then D045 item 6 stands as the last trusted figure.
+2. **Second defect fixed:** on WebGL2 a pipeline released during its pending
+   compile hung the load stage (2 of 6 loads in the agent's runs).
+3. **Stage detail:** coarse stages removed; every unit draws the stage the
+   simulation gives it on every tier. W03 draw calls about 369 to 402
+   (indicative, different commits).
+4. **W09 moved** to (524, 157.5, 8) looking at (566, 151.5, 2.5). I viewed the
+   old and new frames and approve the new view; tour hash 5e1760b2...57e04
+   recorded. Still visible at its left edge: north-bench men standing inside
+   the hanging sheet (environment or crowd defect, open).
+
+Frontend run: Opus 5.5, about 250 to 265k tokens.
