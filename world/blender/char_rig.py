@@ -1443,7 +1443,11 @@ def apply_variant(spec, sk, clip, t=None):
     v = dict(variant_of(sk))
     s = dict(spec)
     if clip is not None and clip.name.startswith(STAGGER_CLIPS) and not clip.name.startswith(LINE_TURN_SQUARE):
-        v["turn"] = v["turn"] + LINE_TURN.get(clip.name.rsplit(".", 1)[-1], 0.0)
+        # the line token, wherever it stands: a named posture variant ends in .v0-.v2 after it
+        # (crowd r08: 'fasten.brace.bolt.h27.v0' took no turn until then, so the named variants
+        # played square on the 27-in line beside turned neighbours)
+        line = next((p for p in reversed(clip.name.split(".")) if p in LINE_TURN), None)
+        v["turn"] = v["turn"] + LINE_TURN.get(line, 0.0)
     if (v["back"] or v["turn"]) and clip is not None and clip.name.startswith(STAGGER_CLIPS):
         Rt = Matrix.Rotation(math.radians(v["turn"]), 3, "Z")
         ft = {}

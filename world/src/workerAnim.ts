@@ -140,6 +140,11 @@ export function playbackSpeed(id: string): number {
   return 1 + PLAYBACK_VARIATION * (2 * hashUnit(`${id}#tempo`) - 1);
 }
 
+/** Phase (0..1 of the clip) at which a worker's looping work clip starts, fixed per worker id (crowd r08). */
+export function workPhase(id: string): number {
+  return hashUnit(`${id}#work`);
+}
+
 const inRanges = (t: number, r: [number, number][]) => r.some(([a, b]) => t >= a && t <= b);
 
 /**
@@ -221,6 +226,11 @@ export function chooseClip(w: WorkerLike, T: number, mode: "clip" | "pooled" | "
     t = r.t;
     rate = r.rate;
     clamped = r.clamped;
+    // Crowd r08 (QA round 08, W02/W03: neighbours at the same operation moved in lockstep, because a
+    // paced line starts their operations together): a looping work clip starts at the worker's own
+    // phase. Only the decorative cycle moves; the operation's start, end and duration are the sim's,
+    // and one-shot clips (load, unload, push) keep their timing.
+    if (clip.loop) t = (t + workPhase(w.id) * clip.duration_s) % clip.duration_s;
   }
   if (prop === null && clip.prop && clip.prop !== "unit" && clip.prop !== "part") prop = clip.prop;
   return { clip: clipName, t, prop, toolPart, propShown: !!prop && inRanges(t, clip.propVisible), flowDependent: clip.flowDependent, rate, clamped, op, gap };

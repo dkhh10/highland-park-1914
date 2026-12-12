@@ -289,6 +289,9 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                   ("apron_half", "jacket"), ("braces", "shirt_rolled"), ("overalls", "shirt_rolled"),
                   ("jacket", "trousers")]
         for c in cc.make_clips(sk, ctx):
+            # PEN_MATCH=<text>: only the clips whose name contains it (diagnostic, crowd r08)
+            if os.environ.get("PEN_MATCH") and os.environ["PEN_MATCH"] not in c.name:
+                continue
             for t, P in _pose_frames(sk, sol, c):
                 S = cr.skin_matrices(sk, P)
                 X, _ = cr.lbs(arr, S)
@@ -556,7 +559,7 @@ if __name__ == "__main__":
         res = {"bodies": bodies, "posture": check_posture(ctx, bodies)}
         if "--no-pen" not in sys.argv:
             tot, nfr, byp, rows = check_penetration(ctx, bodies)
-            res["penetration"] = {"total": tot, "frames": nfr, "byPiece": byp, "rows": rows[:60]}
+            res["penetration"] = {"total": tot, "frames": nfr, "byPiece": byp, "rows": rows if os.environ.get("PEN_ALL_ROWS") else rows[:60]}
         if "--no-foot" not in sys.argv:
             fp, sh = check_footprint(ctx, bodies)
             res["footprint"] = {"clips": fp, "shoulders_m": sh}

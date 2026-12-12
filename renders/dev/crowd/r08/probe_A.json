@@ -1,0 +1,1288 @@
+{
+ "units": 37,
+ "workers": 29,
+ "chainDogs": 0,
+ "stock": 40,
+ "unitIds": [
+  61,
+  62,
+  63,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  82,
+  83,
+  84,
+  85,
+  86,
+  87,
+  88,
+  89,
+  90,
+  91,
+  92,
+  93,
+  94,
+  95,
+  96,
+  97
+ ],
+ "unitPositions": [
+  [
+   178.1099,
+   0.6858,
+   -46.1772
+  ],
+  [
+   177.5714,
+   0.6858,
+   -46.1772
+  ],
+  [
+   176.4944,
+   0.6858,
+   -46.1772
+  ],
+  [
+   175.956,
+   0.6858,
+   -46.1772
+  ],
+  [
+   175.4175,
+   0.6858,
+   -46.1772
+  ],
+  [
+   174.879,
+   0.6858,
+   -46.1772
+  ],
+  [
+   174.3405,
+   0.6858,
+   -46.1772
+  ],
+  [
+   173.802,
+   0.6858,
+   -46.1772
+  ],
+  [
+   173.5328,
+   0.6858,
+   -46.1772
+  ],
+  [
+   173.2636,
+   0.6858,
+   -46.1772
+  ],
+  [
+   172.9943,
+   0.6858,
+   -46.1772
+  ],
+  [
+   172.7251,
+   0.6858,
+   -46.1772
+  ],
+  [
+   172.4558,
+   0.6858,
+   -46.1772
+  ],
+  [
+   172.1866,
+   0.6858,
+   -46.1772
+  ],
+  [
+   171.1341,
+   0.6858,
+   -46.1772
+  ],
+  [
+   170.5712,
+   0.6858,
+   -46.1772
+  ],
+  [
+   170.0327,
+   0.6858,
+   -46.1772
+  ],
+  [
+   169.4942,
+   0.6858,
+   -46.1772
+  ],
+  [
+   169.225,
+   0.6858,
+   -46.1772
+  ],
+  [
+   168.9557,
+   0.6858,
+   -46.1772
+  ],
+  [
+   168.6865,
+   0.6858,
+   -46.1772
+  ],
+  [
+   168.4172,
+   0.6858,
+   -46.1772
+  ],
+  [
+   168.148,
+   0.6858,
+   -46.1772
+  ],
+  [
+   167.8788,
+   0.6858,
+   -46.1772
+  ],
+  [
+   167.6095,
+   0.6858,
+   -46.1772
+  ],
+  [
+   167.3403,
+   0.6858,
+   -46.1772
+  ],
+  [
+   167.071,
+   0.6858,
+   -46.1772
+  ],
+  [
+   167.0702,
+   0.6858,
+   -46.1772
+  ],
+  [
+   166.5326,
+   0.6858,
+   -46.1772
+  ],
+  [
+   165.7248,
+   0.6858,
+   -46.1772
+  ],
+  [
+   165.1864,
+   0.6858,
+   -46.1772
+  ],
+  [
+   164.6479,
+   0.6858,
+   -46.1772
+  ],
+  [
+   164.1094,
+   0.6858,
+   -46.1772
+  ],
+  [
+   163.8402,
+   0.6858,
+   -46.1772
+  ],
+  [
+   163.5709,
+   0.6858,
+   -46.1772
+  ],
+  [
+   163.3017,
+   0.6858,
+   -46.1772
+  ],
+  [
+   163.0324,
+   0.6858,
+   -46.1772
+  ]
+ ],
+ "unitStages": {
+  "part.flywheel.bare": 32,
+  "part.flywheel.screwsdown16": 5
+ },
+ "workerIds": [
+  "w1",
+  "w2",
+  "w3",
+  "w4",
+  "w5",
+  "w6",
+  "w7",
+  "w8",
+  "w9",
+  "w10",
+  "w11",
+  "w12",
+  "w13",
+  "w14",
+  "w15",
+  "w16",
+  "w17",
+  "w18",
+  "w19",
+  "w20",
+  "w21",
+  "w22",
+  "w23",
+  "w24",
+  "w25",
+  "w26",
+  "w27",
+  "w28",
+  "w29"
+ ],
+ "transports": [
+  {
+   "id": "magneto.A.line",
+   "start": [
+    161.544,
+    0,
+    -46.1772
+   ],
+   "dir": [
+    1,
+    0,
+    0
+   ],
+   "side": [
+    0,
+    0,
+    1
+   ],
+   "lengthM": 18.288,
+   "gaugeM": 0.2972816
+  }
+ ],
+ "fromLayoutFile": true,
+ "estimates": [],
+ "gaps": [
+  "stock prop.bin.trough drawn full: 10 trough(s) with no station-stock buffer in the sim (magneto.A.prop.trough01, magneto.A.prop.trough05, magneto.A.prop.trough06, magneto.A.prop.trough07, magneto.A.prop.trough12, magneto.A.prop.trough13, magneto.A.prop.trough14, magneto.A.prop.trough15, magneto.A.prop.trough16, magneto.A.prop.trough17)",
+  "stock prop.board.magnets16 drawn from the tray stock: all 4 boards show the one tray buffer magneto.A.st02.tray.magnets (each board = 1/4 of its capacity); the boards at other stations have no buffer of their own"
+ ],
+ "assetErrors": [],
+ "stationAlong": {
+  "magneto.A.st01": 1.4884,
+  "magneto.A.st02": 2.0269,
+  "magneto.A.st03": 2.5654,
+  "magneto.A.st04": 3.1039,
+  "magneto.A.st05": 3.6424,
+  "magneto.A.st06": 4.1808,
+  "magneto.A.st07": 4.7193,
+  "magneto.A.st08": 5.2578,
+  "magneto.A.st09": 5.7963,
+  "magneto.A.st10": 6.3348,
+  "magneto.A.st11": 6.8732,
+  "magneto.A.st12": 7.4117,
+  "magneto.A.st13": 7.9502,
+  "magneto.A.st14": 8.4887,
+  "magneto.A.st15": 9.0272,
+  "magneto.A.st16": 9.5656,
+  "magneto.A.st17": 10.1041,
+  "magneto.A.st18": 10.6426,
+  "magneto.A.st19": 11.1811,
+  "magneto.A.st20": 11.7196,
+  "magneto.A.st21": 12.258,
+  "magneto.A.st22": 12.7965,
+  "magneto.A.st23": 13.335,
+  "magneto.A.st24": 13.8735,
+  "magneto.A.st25": 14.412,
+  "magneto.A.st26": 14.9504,
+  "magneto.A.st27": 15.4889,
+  "magneto.A.st28": 16.0274,
+  "magneto.A.st29": 16.5659
+ },
+ "trianglesBySet": {
+  "flow.stock.prop.bin.trough": 213860,
+  "flow.stock": 92000,
+  "flow.unit.part.flywheel.bare": 73600,
+  "flow.unit.part.flywheel.screwsdown16": 33008,
+  "flow.stock.prop.board.magnets16": 384
+ },
+ "built": true,
+ "envInstances": 5608,
+ "envStateSets": [
+  {
+   "name": "env.env.shop.tarpaulin.B",
+   "tag": "B",
+   "size": 2,
+   "enabled": false,
+   "drawn": 0
+  },
+  {
+   "name": "env.env.shop.tarpaulin_deep.A",
+   "tag": "A",
+   "size": 1,
+   "enabled": true,
+   "drawn": 0
+  }
+ ],
+ "props": 51,
+ "sprocketAngles": [],
+ "geometryVersion": 0,
+ "added": [],
+ "stations": 29,
+ "crowd": {
+  "held": 20,
+  "fading": 0,
+  "nearestFarM": 2.21,
+  "nearestFarInViewM": 5.09,
+  "farInViewWithinNearM": 6,
+  "nearTriangles": {
+   "min": 6358,
+   "mean": 6657,
+   "max": 7251
+  },
+  "near": 3,
+  "far": 51,
+  "mirrored": 2,
+  "proxies": 0,
+  "bodiesReady": [
+   "b1"
+  ],
+  "bodiesFailed": [],
+  "clips": {
+   "fasten.wrench.h35": 3,
+   "fasten.wrench.h35.v2": 4,
+   "work.generic.h35.v2": 11,
+   "place.small_part.h35": 3,
+   "place.small_part.h35.v2": 2,
+   "place.small_part.h35.v1": 2,
+   "place.small_part.magnet.h27": 3,
+   "wait.h27": 1,
+   "fasten.geared_driver.bolt.h27.v2": 3,
+   "fasten.wrench.h27.v1": 1,
+   "fasten.wrench.h35.v1": 3,
+   "work.generic.h35": 10,
+   "work.generic.h27.v1": 1,
+   "fasten.wrench.h27.v2": 1,
+   "fasten.wrench.h27": 1,
+   "place.heavy_part.unload.h27": 1,
+   "work.generic.h35.v1": 4
+  },
+  "clamped": 0,
+  "background": 45,
+  "backgroundNear": 2,
+  "backgroundPending": 64,
+  "variants": {
+   "v2": 3
+  },
+  "substituted": {
+   "fasten.brace.screw.h35>fasten.wrench.h35": 3,
+   "fasten.brace.screw.h35>fasten.wrench.h35.v2": 2,
+   "fasten.brace.bolt.h27>fasten.geared_driver.bolt.h27.v2": 3,
+   "fasten.brace.screw.h35>fasten.wrench.h35.v1": 2,
+   "fasten.brace.screw.h27>fasten.wrench.h27.v2": 1
+  },
+  "variantChanged": 0,
+  "gaps": [],
+  "loadLog": [
+   {
+    "body": "b1",
+    "ms": 425,
+    "bytes": 3641705
+   }
+  ],
+  "carryDrawn": {
+   "w29": "far"
+  }
+ },
+ "workerDiscs": {
+  "visible": false,
+  "instances": 0
+ },
+ "spacing": {
+  "moved": 0,
+  "maxShiftM": 0,
+  "unresolved": 0
+ },
+ "placements": [
+  {
+   "id": "w1",
+   "station": "magneto.A.st01",
+   "stationAlong": 1.488,
+   "unit": 97,
+   "follow": false,
+   "alongBeforeSpacing": 1.488,
+   "along": 1.488,
+   "state": "blocked",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    163.032,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w2",
+   "station": "magneto.A.st02",
+   "stationAlong": 2.027,
+   "unit": 95,
+   "follow": false,
+   "alongBeforeSpacing": 2.027,
+   "along": 2.027,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    163.571,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w3",
+   "station": "magneto.A.st03",
+   "stationAlong": 2.565,
+   "unit": 93,
+   "follow": false,
+   "alongBeforeSpacing": 2.565,
+   "along": 2.565,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    164.109,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w4",
+   "station": "magneto.A.st04",
+   "stationAlong": 3.104,
+   "unit": 92,
+   "follow": false,
+   "alongBeforeSpacing": 3.104,
+   "along": 3.104,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    164.648,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w5",
+   "station": "magneto.A.st05",
+   "stationAlong": 3.642,
+   "unit": 91,
+   "follow": false,
+   "alongBeforeSpacing": 3.642,
+   "along": 3.642,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    165.186,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w6",
+   "station": "magneto.A.st06",
+   "stationAlong": 4.181,
+   "unit": 90,
+   "follow": false,
+   "alongBeforeSpacing": 4.181,
+   "along": 4.181,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    165.725,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w7",
+   "station": "magneto.A.st07",
+   "stationAlong": 4.719,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 4.719,
+   "along": 4.719,
+   "state": "starved",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    166.263,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w8",
+   "station": "magneto.A.st08",
+   "stationAlong": 5.258,
+   "unit": 88,
+   "follow": false,
+   "alongBeforeSpacing": 5.258,
+   "along": 5.258,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    166.802,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w9",
+   "station": "magneto.A.st09",
+   "stationAlong": 5.796,
+   "unit": 86,
+   "follow": false,
+   "alongBeforeSpacing": 5.796,
+   "along": 5.796,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    167.34,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w10",
+   "station": "magneto.A.st10",
+   "stationAlong": 6.335,
+   "unit": 84,
+   "follow": false,
+   "alongBeforeSpacing": 6.335,
+   "along": 6.335,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    167.879,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w11",
+   "station": "magneto.A.st11",
+   "stationAlong": 6.873,
+   "unit": 82,
+   "follow": false,
+   "alongBeforeSpacing": 6.873,
+   "along": 6.873,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    168.417,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w12",
+   "station": "magneto.A.st12",
+   "stationAlong": 7.412,
+   "unit": 80,
+   "follow": false,
+   "alongBeforeSpacing": 7.412,
+   "along": 7.412,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    168.956,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w13",
+   "station": "magneto.A.st13",
+   "stationAlong": 7.95,
+   "unit": 78,
+   "follow": false,
+   "alongBeforeSpacing": 7.95,
+   "along": 7.95,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    169.494,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w14",
+   "station": "magneto.A.st14",
+   "stationAlong": 8.489,
+   "unit": 77,
+   "follow": false,
+   "alongBeforeSpacing": 8.489,
+   "along": 8.489,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    170.033,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w15",
+   "station": "magneto.A.st15",
+   "stationAlong": 9.027,
+   "unit": 76,
+   "follow": false,
+   "alongBeforeSpacing": 9.027,
+   "along": 9.027,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    170.571,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w16",
+   "station": "magneto.A.st16",
+   "stationAlong": 9.566,
+   "unit": 75,
+   "follow": false,
+   "alongBeforeSpacing": 9.566,
+   "along": 9.566,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    171.11,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w17",
+   "station": "magneto.A.st17",
+   "stationAlong": 10.104,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 10.104,
+   "along": 10.104,
+   "state": "starved",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    171.648,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w18",
+   "station": "magneto.A.st18",
+   "stationAlong": 10.643,
+   "unit": 74,
+   "follow": false,
+   "alongBeforeSpacing": 10.643,
+   "along": 10.643,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    172.187,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w19",
+   "station": "magneto.A.st19",
+   "stationAlong": 11.181,
+   "unit": 72,
+   "follow": false,
+   "alongBeforeSpacing": 11.181,
+   "along": 11.181,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    172.725,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w20",
+   "station": "magneto.A.st20",
+   "stationAlong": 11.72,
+   "unit": 70,
+   "follow": false,
+   "alongBeforeSpacing": 11.72,
+   "along": 11.72,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    173.264,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w21",
+   "station": "magneto.A.st21",
+   "stationAlong": 12.258,
+   "unit": 68,
+   "follow": false,
+   "alongBeforeSpacing": 12.258,
+   "along": 12.258,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    173.802,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w22",
+   "station": "magneto.A.st22",
+   "stationAlong": 12.797,
+   "unit": 67,
+   "follow": false,
+   "alongBeforeSpacing": 12.797,
+   "along": 12.797,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    174.341,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w23",
+   "station": "magneto.A.st23",
+   "stationAlong": 13.335,
+   "unit": 66,
+   "follow": false,
+   "alongBeforeSpacing": 13.335,
+   "along": 13.335,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    174.879,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w24",
+   "station": "magneto.A.st24",
+   "stationAlong": 13.873,
+   "unit": 65,
+   "follow": false,
+   "alongBeforeSpacing": 13.873,
+   "along": 13.873,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    175.417,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w25",
+   "station": "magneto.A.st25",
+   "stationAlong": 14.412,
+   "unit": 64,
+   "follow": false,
+   "alongBeforeSpacing": 14.412,
+   "along": 14.412,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    175.956,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w26",
+   "station": "magneto.A.st26",
+   "stationAlong": 14.95,
+   "unit": 63,
+   "follow": false,
+   "alongBeforeSpacing": 14.95,
+   "along": 14.95,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    176.494,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w27",
+   "station": "magneto.A.st27",
+   "stationAlong": 15.489,
+   "unit": null,
+   "follow": false,
+   "alongBeforeSpacing": 15.489,
+   "along": 15.489,
+   "state": "starved",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    177.033,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w28",
+   "station": "magneto.A.st28",
+   "stationAlong": 16.027,
+   "unit": 62,
+   "follow": false,
+   "alongBeforeSpacing": 16.027,
+   "along": 16.027,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    177.571,
+    -46.634
+   ],
+   "yaw": 3.1416
+  },
+  {
+   "id": "w29",
+   "station": "magneto.A.st29",
+   "stationAlong": 16.566,
+   "unit": 61,
+   "follow": false,
+   "alongBeforeSpacing": 16.566,
+   "along": 16.566,
+   "state": "working",
+   "side": -1,
+   "lateral": -0.457,
+   "xz": [
+    178.11,
+    -46.634
+   ],
+   "yaw": 3.1416
+  }
+ ],
+ "bindingMismatches": [],
+ "cameraPass": {
+  "triangles": 423438,
+  "drawCalls": 27,
+  "castersTriangles": 23511
+ },
+ "materials": {
+  "bound": {
+   "mat.env.steel_dark": "mat.env.steel_dark",
+   "mat.env.wood_block": "mat.env.wood_block",
+   "mat.env.wood_plank": "mat.env.wood_plank",
+   "mat.env.concrete": "mat.env.concrete",
+   "mat.env.steel_rail": "mat.env.shaft_steel",
+   "mat.env.brick": "mat.env.brick",
+   "mat.env.glass_window": "mat.env.glass_window",
+   "mat.env.roofing": "mat.env.roofing",
+   "mat.env.deck_paint": "mat.env.deck_paint",
+   "mat.env.glass_wired": "mat.env.glass_wired",
+   "mat.env.paint_white": "mat.env.paint_white",
+   "mat.env.enamel_dome": "mat.env.enamel_dome",
+   "mat.env.lamp_glass": "mat.env.lamp_glass",
+   "mat.env.cord": "mat.env.cord",
+   "mat.mach.steel_shaft": "mat.env.shaft_steel",
+   "mat.mach.iron_cast": "mat.mach.cast_iron",
+   "mat.mach.belt_leather": "mat.env.belt_leather",
+   "mat.env.canvas": "mat.env.canvas",
+   "mat.env.interior_dark": "mat.env.interior_dark",
+   "mat.magnet_steel_bright": "mat.mach.magnet_steel",
+   "mat.cast_iron_machined": "mat.mach.cast_iron_machined",
+   "mat.steel_rolled": "mat.mach.sheet_steel",
+   "mat.parts_bulk": "mat.mach.machined_steel",
+   "mat.parts_heap_steel": "mat.mach.machined_steel",
+   "mat.brass": "mat.mach.brass",
+   "mat.sheet_steel": "mat.mach.sheet_steel",
+   "mat.pipe_painted": "mat.mach.painted_pipe",
+   "mat.wood_oiled": "mat.mach.oiled_wood",
+   "mat.wood_raw": "mat.mach.oiled_wood",
+   "mat.cast_iron_painted": "mat.mach.painted_pipe",
+   "mat.cast_iron": "mat.mach.cast_iron",
+   "mat.steel_machined": "mat.mach.machined_steel",
+   "mat.mach.painted_pipe": "mat.mach.painted_pipe",
+   "mat.mach.brass": "mat.mach.brass",
+   "mat.mach.oiled_wood": "mat.mach.oiled_wood",
+   "mat.cast_iron_machined_small": "mat.mach.cast_iron_machined",
+   "mat.mach.sheet_steel": "mat.mach.sheet_steel",
+   "mat.babbitt": "mat.mach.machined_steel",
+   "mat.env.canvas_dark": "mat.env.canvas_dark"
+  },
+  "unbound": [],
+  "clampedAlbedo": [
+   "forearm_lower #c2c5c8 (linear lum 0.556)",
+   "torso_upper #c2c5c8 (linear lum 0.556)",
+   "sleeve_upper #c2c5c8 (linear lum 0.556)"
+  ]
+ },
+ "loadStage": "streaming",
+ "warm": {
+  "frames": 15,
+  "objects": 15,
+  "ms": 488,
+  "maxRenderMs": 77,
+  "queued": 622
+ },
+ "dressing": {
+  "state": "A",
+  "instances": {
+   "AB": 2102,
+   "A": 23,
+   "B": 22
+  },
+  "farInstances": 274,
+  "farBands": {
+   "minLevel": 0,
+   "lod1M": 18,
+   "lod2M": 45,
+   "maxM": 240,
+   "cullAngle": 0.003
+  },
+  "drawn": {
+   "AB:env.shop.pipe_run.20ft": 0,
+   "AB:mach.shafting.pulley.d14": 0,
+   "AB:mach.shafting.belt_drop.d14": 0,
+   "AB:mach.shafting.countershaft": 0,
+   "AB:env.shop.drop_cord": 0,
+   "AB:prop.clothing.coats_on_hook": 0,
+   "AB:prop.barrel.parts": 0,
+   "AB:prop.crate.parts": 0,
+   "AB:prop.box.tote": 0,
+   "AB:env.shop.pipe_hung.20ft": 0,
+   "AB:prop.bg.bench_flat": 0,
+   "AB:prop.bg.wip.piston_rod": 0,
+   "AB:prop.bg.wip.rod_parts": 0,
+   "AB:prop.bg.bench_motor": 0,
+   "AB:prop.bg.wip.cylinder_block": 0,
+   "AB:prop.bg.wip.main_caps": 0,
+   "AB:prop.bg.rack_stock": 0,
+   "AB:mach.bg.motor_test_block": 0,
+   "AB:mach.bg.lathe": 0,
+   "AB:mach.bg.drill_press": 0,
+   "AB:mach.bg.miller": 0,
+   "AB:prop.bg.wip.mill_work": 0,
+   "AB:prop.bg.wip.drill_jig": 0,
+   "AB:prop.bg.pile_castings": 0,
+   "A:prop.bg.line_pipe_27": 0,
+   "A:prop.bg.trough_27": 0,
+   "A:prop.bg.wip.drill_jig": 0,
+   "A:env.shop.screen_canvas.20ft": 0,
+   "A:env.shop.pipe_hung.20ft": 0,
+   "B:env.shop.hanging_dark": 0,
+   "B:env.shop.drop_cord": 0,
+   "B:env.shop.panel_pale.7ft": 0,
+   "B:prop.bg.bench_flat": 0,
+   "B:prop.bg.wip.piston_rod": 0,
+   "B:prop.bg.wip.rod_parts": 0
+  }
+ },
+ "background": {
+  "visible": true,
+  "state": "A",
+  "instances": {
+   "AB": 150,
+   "A": 0,
+   "B": 34
+  },
+  "drawn": {
+   "AB:prop.bg.bench_flat": 0,
+   "AB:prop.bg.wip.piston_rod": 0,
+   "AB:prop.bg.wip.rod_parts": 0,
+   "AB:prop.bg.bench_motor": 0,
+   "AB:prop.bg.wip.cylinder_block": 0,
+   "AB:prop.bg.wip.main_caps": 0,
+   "AB:mach.bg.drill_press": 0,
+   "AB:mach.bg.miller": 0,
+   "AB:mach.bg.lathe": 0,
+   "AB:prop.bg.wip.drill_jig": 0,
+   "AB:prop.bg.wip.mill_work": 0,
+   "AB:prop.bg.rack_stock": 0,
+   "AB:prop.bg.pile_castings": 0,
+   "AB:prop.box.tote": 0,
+   "AB:prop.barrel.parts": 0,
+   "AB:prop.truck.hand": 0,
+   "AB:prop.truck.platform": 0,
+   "AB:prop.crate.parts": 0,
+   "B:prop.bg.rack_flywheel": 0,
+   "B:prop.line.pipe_bench_20ft": 0,
+   "B:mach.bg.chain_elevator": 0,
+   "B:part.flywheel.lockwired16": 0,
+   "B:prop.bg.pile_castings": 0,
+   "B:prop.bg.wip.piston_rod_block": 0
+  },
+  "men": 45,
+  "menPending": 64
+ },
+ "unboundStocks": [
+  {
+   "asset": "prop.bin.trough",
+   "drawn": "full",
+   "why": "10 trough(s) with no station-stock buffer in the sim (magneto.A.prop.trough01, magneto.A.prop.trough05, magneto.A.prop.trough06, magneto.A.prop.trough07, magneto.A.prop.trough12, magneto.A.prop.trough13, magneto.A.prop.trough14, magneto.A.prop.trough15, magneto.A.prop.trough16, magneto.A.prop.trough17)"
+  },
+  {
+   "asset": "prop.board.magnets16",
+   "drawn": "from the tray stock",
+   "why": "all 4 boards show the one tray buffer magneto.A.st02.tray.magnets (each board = 1/4 of its capacity); the boards at other stations have no buffer of their own"
+  }
+ ],
+ "stocks": {
+  "troughs": [
+   {
+    "prop": "magneto.A.prop.trough01",
+    "buffers": [],
+    "xz": [
+     162.101,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough02",
+    "buffers": [
+     "magneto.A.st02.trough.magnet_bolt",
+     "magneto.A.st02.trough.magnet_bolt_washer"
+    ],
+    "xz": [
+     163.216,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough03",
+    "buffers": [
+     "magneto.A.st03.trough.magnet_bolt",
+     "magneto.A.st03.trough.magnet_bolt_washer",
+     "magneto.A.st04.trough.magnet_bolt",
+     "magneto.A.st04.trough.magnet_bolt_washer"
+    ],
+    "xz": [
+     164.331,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough04",
+    "buffers": [
+     "magneto.A.st05.trough.magnet_bolt",
+     "magneto.A.st05.trough.magnet_bolt_washer"
+    ],
+    "xz": [
+     165.446,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough05",
+    "buffers": [],
+    "xz": [
+     166.561,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough06",
+    "buffers": [],
+    "xz": [
+     167.676,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough07",
+    "buffers": [],
+    "xz": [
+     168.791,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough08",
+    "buffers": [
+     "magneto.A.st14.trough.magnet_support"
+    ],
+    "xz": [
+     169.906,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough09",
+    "buffers": [
+     "magneto.A.st15.trough.magnet_support",
+     "magneto.A.st16.trough.magnet_clamp",
+     "magneto.A.st16.trough.clamp_screw"
+    ],
+    "xz": [
+     171.021,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough10",
+    "buffers": [
+     "magneto.A.st17.trough.magnet_clamp",
+     "magneto.A.st17.trough.clamp_screw",
+     "magneto.A.st18.trough.magnet_clamp",
+     "magneto.A.st18.trough.clamp_screw"
+    ],
+    "xz": [
+     172.136,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough11",
+    "buffers": [
+     "magneto.A.st19.trough.magnet_clamp",
+     "magneto.A.st19.trough.clamp_screw"
+    ],
+    "xz": [
+     173.251,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough12",
+    "buffers": [],
+    "xz": [
+     174.366,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough13",
+    "buffers": [],
+    "xz": [
+     175.481,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough14",
+    "buffers": [],
+    "xz": [
+     176.596,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough15",
+    "buffers": [],
+    "xz": [
+     177.711,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough16",
+    "buffers": [],
+    "xz": [
+     178.826,
+     -45.783
+    ]
+   },
+   {
+    "prop": "magneto.A.prop.trough17",
+    "buffers": [],
+    "xz": [
+     179.941,
+     -45.783
+    ]
+   }
+  ],
+  "boards": {
+   "props": [
+    "magneto.A.prop.board01",
+    "magneto.A.prop.board02",
+    "magneto.A.prop.board03",
+    "magneto.A.prop.board04"
+   ],
+   "buffer": "magneto.A.st02.tray.magnets"
+  },
+  "racks": {
+   "props": [
+    "magneto.A.prop.rack01"
+   ],
+   "buffer": "magneto.A.rack.finished"
+  },
+  "drawn": {
+   "prop.bin.trough": 17,
+   "prop.board.magnets16": 1
+  },
+  "rackUnits": 0
+ },
+ "carried": [
+  {
+   "unit": 61,
+   "worker": "w29",
+   "kind": "unload",
+   "where": "hands",
+   "clip": "place.heavy_part.unload.h27",
+   "t": 3.536,
+   "hand": "far",
+   "drawn": 1
+  }
+ ]
+}

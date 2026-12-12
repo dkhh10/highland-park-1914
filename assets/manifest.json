@@ -25,7 +25,7 @@
         "min": [
           -0.5533,
           -0.0004,
-          -0.1378
+          -0.1381
         ],
         "max": [
           0.5533,
@@ -43,7 +43,7 @@
         2609,
         683
       ],
-      "bytes": 2056880,
+      "bytes": 2072804,
       "bytesRaw": 8879092,
       "skinned": true,
       "joints": 30,
@@ -171,7 +171,7 @@
         683,
         683
       ],
-      "bytes": 26668,
+      "bytes": 26664,
       "bytesRaw": 74624,
       "vatFiles": [
         "assets/char/vat/char.worker.b1.idle.vat.bin",
@@ -234,8 +234,8 @@
         2575,
         675
       ],
-      "bytes": 2041220,
-      "bytesRaw": 8869860,
+      "bytes": 2052416,
+      "bytesRaw": 8869788,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -362,7 +362,7 @@
         675,
         675
       ],
-      "bytes": 26024,
+      "bytes": 26016,
       "bytesRaw": 73020,
       "vatFiles": [
         "assets/char/vat/char.worker.b2.idle.vat.bin",
@@ -425,8 +425,8 @@
         2600,
         682
       ],
-      "bytes": 2087480,
-      "bytesRaw": 8877928,
+      "bytes": 2100748,
+      "bytesRaw": 8877784,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -553,7 +553,7 @@
         682,
         682
       ],
-      "bytes": 26680,
+      "bytes": 26660,
       "bytesRaw": 74248,
       "vatFiles": [
         "assets/char/vat/char.worker.b3.idle.vat.bin",
@@ -616,8 +616,8 @@
         2627,
         676
       ],
-      "bytes": 2047480,
-      "bytesRaw": 8873912,
+      "bytes": 2069464,
+      "bytesRaw": 8873916,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -744,7 +744,7 @@
         676,
         676
       ],
-      "bytes": 26708,
+      "bytes": 26688,
       "bytesRaw": 74444,
       "vatFiles": [
         "assets/char/vat/char.worker.b4.idle.vat.bin",
@@ -789,7 +789,7 @@
         "min": [
           -0.536,
           -0.0001,
-          -0.1491
+          -0.1499
         ],
         "max": [
           0.536,
@@ -807,7 +807,7 @@
         2619,
         675
       ],
-      "bytes": 2079464,
+      "bytes": 2103872,
       "bytesRaw": 8879500,
       "skinned": true,
       "joints": 30,
@@ -935,7 +935,7 @@
         675,
         675
       ],
-      "bytes": 26652,
+      "bytes": 26632,
       "bytesRaw": 74580,
       "vatFiles": [
         "assets/char/vat/char.worker.b5.idle.vat.bin",

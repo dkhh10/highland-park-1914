@@ -1,0 +1,17 @@
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --waypoint W03 --t 1800 --mode colour --out renders/dev/crowd/r08/after
+note: tracked files are modified (assets/char/char.worker.anim.json, assets/char/char.worker.b1.far.glb, assets/char/char.worker.b1.glb, assets/char/char.worker.b2.far.glb, assets/char/char.worker.b2.glb, ...); the sidecars record treeClean: false
+/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-aae2482b6350f80eb/renders/dev/crowd/r08/after/W03_A_t1800_colour.png  (3840x2160, sim t = 1800000 ms, hash 64cb68d15d545507)
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --waypoint W02 --t 1800 --mode colour --out renders/dev/crowd/r08/after --skip-build
+note: tracked files are modified (assets/char/char.worker.anim.json, assets/char/char.worker.b1.far.glb, assets/char/char.worker.b1.glb, assets/char/char.worker.b2.far.glb, assets/char/char.worker.b2.glb, ...); the sidecars record treeClean: false
+/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-aae2482b6350f80eb/renders/dev/crowd/r08/after/W02_A_t1800_colour.png  (3840x2160, sim t = 1800000 ms, hash 64cb68d15d545507)
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --waypoint W09 --t 1800 --mode colour --out renders/dev/crowd/r08/after --skip-build
+note: tracked files are modified (assets/char/char.worker.anim.json, assets/char/char.worker.b1.far.glb, assets/char/char.worker.b1.glb, assets/char/char.worker.b2.far.glb, assets/char/char.worker.b2.glb, ...); the sidecars record treeClean: false
+/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-aae2482b6350f80eb/renders/dev/crowd/r08/after/W09_B_t1800_colour.png  (3840x2160, sim t = 1800000 ms, hash f28918d7f25d02ad)
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' scorer/ui/render.ts --camera R003 --state B --t 1800 --mode photo1914 --out renders/dev/crowd/r08/after --skip-build
+note: tracked files are modified (assets/char/char.worker.anim.json, assets/char/char.worker.b1.far.glb, assets/char/char.worker.b1.glb, assets/char/char.worker.b2.far.glb, assets/char/char.worker.b2.glb, ...); the sidecars record treeClean: false
+/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-aae2482b6350f80eb/renders/dev/crowd/r08/after/R003_B_t1800_photo1914.png  (1600x856, sim t = 1800000 ms, hash f28918d7f25d02ad)
+RENDER_DONE

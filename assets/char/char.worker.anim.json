@@ -526,7 +526,7 @@
    ],
    "maxTrunkFlex_deg_b1": 32.0,
    "flowDependent": false,
-   "notes": "brace on two magnet bolts per cycle (r 4.05 in at 273.4 and 250.9 deg): tip on the head, the head sinks as it is run down"
+   "notes": "brace on two magnet bolts per cycle (r 4.05 in at 295.9 and 318.4 deg): tip on the head, the head sinks as it is run down"
   },
   "fasten.brace.screw.h27": {
    "set": "fasten.brace",
@@ -562,7 +562,7 @@
    ],
    "maxTrunkFlex_deg_b1": 32.0,
    "flowDependent": false,
-   "notes": "brace on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down"
+   "notes": "brace on two clamp screws per cycle (r 7.0 in at 281.0 and 303.5 deg): tip on the head, the head sinks as it is run down"
   },
   "fasten.geared_driver.bolt.h27": {
    "set": "fasten.geared_driver",
@@ -1088,7 +1088,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 26.6,
+   "maxTrunkFlex_deg_b1": 28.0,
    "flowDependent": true,
    "notes": "blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream",
    "variantOf": "wait.h27",
@@ -1178,9 +1178,9 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 28.0,
+   "maxTrunkFlex_deg_b1": 46.0,
    "flowDependent": false,
-   "notes": "brace on two magnet bolts per cycle (r 4.05 in at 273.4 and 250.9 deg): tip on the head, the head sinks as it is run down",
+   "notes": "brace on two magnet bolts per cycle (r 4.05 in at 295.9 and 318.4 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.brace.bolt.h27",
    "variant": "v1"
   },
@@ -1216,9 +1216,9 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 28.0,
+   "maxTrunkFlex_deg_b1": 46.0,
    "flowDependent": false,
-   "notes": "brace on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down",
+   "notes": "brace on two clamp screws per cycle (r 7.0 in at 281.0 and 303.5 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.brace.screw.h27",
    "variant": "v1"
   },
@@ -1254,7 +1254,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 28.0,
+   "maxTrunkFlex_deg_b1": 41.4,
    "flowDependent": false,
    "notes": "geared driver on two magnet bolts per cycle (r 4.05 in at 273.4 and 250.9 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.geared_driver.bolt.h27",
@@ -1292,7 +1292,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 23.3,
+   "maxTrunkFlex_deg_b1": 28.0,
    "flowDependent": false,
    "notes": "geared driver on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.geared_driver.screw.h27",
@@ -1322,7 +1322,7 @@
      "wrench.pull"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 28.0,
+   "maxTrunkFlex_deg_b1": 31.2,
    "flowDependent": false,
    "notes": "S-wrench on the magnet bolt at 270 deg: two pulls, left hand steadies the flywheel",
    "variantOf": "fasten.wrench.h27",
@@ -1348,7 +1348,7 @@
      "wire.cut"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 17.9,
+   "maxTrunkFlex_deg_b1": 24.2,
    "flowDependent": false,
    "notes": "lock-wiring a bolt head (operation dropped from the scored model, D009 a; kept for sensitivity scenarios)",
    "variantOf": "fasten.lockwire.h27",
@@ -1369,7 +1369,7 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 26.2,
+   "maxTrunkFlex_deg_b1": 31.7,
    "flowDependent": false,
    "notes": "clamp-height gauge on the hub swept a quarter turn (operation dropped from the scored model, D009 b)",
    "variantOf": "inspect.gauge.h27",
@@ -1385,7 +1385,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 28.0,
+   "maxTrunkFlex_deg_b1": 29.0,
    "flowDependent": true,
    "notes": "State A: start the flywheel sliding along the rails to the next man (downstream) with the near hand on the rim, the far hand trailing; the arms stay in his own 22 in bay; the unit moves with the sim's push",
    "variantOf": "push.slide.h27",
@@ -1401,7 +1401,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 27.9,
+   "maxTrunkFlex_deg_b1": 28.0,
    "flowDependent": false,
    "notes": "fallback and hand-only work (aligning magnets, visual inspection): both hands on the flywheel",
    "variantOf": "work.generic.h27",
@@ -1746,7 +1746,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 35.4,
+   "maxTrunkFlex_deg_b1": 37.0,
    "flowDependent": true,
    "notes": "blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream",
    "variantOf": "wait.h27",
@@ -1836,9 +1836,9 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 19.9,
+   "maxTrunkFlex_deg_b1": 23.6,
    "flowDependent": false,
-   "notes": "brace on two magnet bolts per cycle (r 4.05 in at 273.4 and 250.9 deg): tip on the head, the head sinks as it is run down",
+   "notes": "brace on two magnet bolts per cycle (r 4.05 in at 295.9 and 318.4 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.brace.bolt.h27",
    "variant": "v2"
   },
@@ -1874,9 +1874,9 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 19.8,
+   "maxTrunkFlex_deg_b1": 23.5,
    "flowDependent": false,
-   "notes": "brace on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down",
+   "notes": "brace on two clamp screws per cycle (r 7.0 in at 281.0 and 303.5 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.brace.screw.h27",
    "variant": "v2"
   },
@@ -1912,7 +1912,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 21.0,
+   "maxTrunkFlex_deg_b1": 24.8,
    "flowDependent": false,
    "notes": "geared driver on two magnet bolts per cycle (r 4.05 in at 273.4 and 250.9 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.geared_driver.bolt.h27",
@@ -1950,7 +1950,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 18.7,
+   "maxTrunkFlex_deg_b1": 22.5,
    "flowDependent": false,
    "notes": "geared driver on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.geared_driver.screw.h27",
@@ -2006,7 +2006,7 @@
      "wire.cut"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 25.2,
+   "maxTrunkFlex_deg_b1": 23.9,
    "flowDependent": false,
    "notes": "lock-wiring a bolt head (operation dropped from the scored model, D009 a; kept for sensitivity scenarios)",
    "variantOf": "fasten.lockwire.h27",
@@ -2027,7 +2027,7 @@
    ],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 36.1,
+   "maxTrunkFlex_deg_b1": 37.0,
    "flowDependent": false,
    "notes": "clamp-height gauge on the hub swept a quarter turn (operation dropped from the scored model, D009 b)",
    "variantOf": "inspect.gauge.h27",
@@ -2404,7 +2404,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 29.5,
+   "maxTrunkFlex_deg_b1": 31.6,
    "flowDependent": true,
    "notes": "blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream",
    "variantOf": "wait.h27",
@@ -2494,9 +2494,9 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 21.4,
+   "maxTrunkFlex_deg_b1": 29.5,
    "flowDependent": false,
-   "notes": "brace on two magnet bolts per cycle (r 4.05 in at 273.4 and 250.9 deg): tip on the head, the head sinks as it is run down",
+   "notes": "brace on two magnet bolts per cycle (r 4.05 in at 295.9 and 318.4 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.brace.bolt.h27",
    "variant": "v0"
   },
@@ -2532,9 +2532,9 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 25.9,
+   "maxTrunkFlex_deg_b1": 29.5,
    "flowDependent": false,
-   "notes": "brace on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down",
+   "notes": "brace on two clamp screws per cycle (r 7.0 in at 281.0 and 303.5 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.brace.screw.h27",
    "variant": "v0"
   },
@@ -2570,7 +2570,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 15.3,
+   "maxTrunkFlex_deg_b1": 18.8,
    "flowDependent": false,
    "notes": "geared driver on two magnet bolts per cycle (r 4.05 in at 273.4 and 250.9 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.geared_driver.bolt.h27",
@@ -2608,7 +2608,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 14.6,
+   "maxTrunkFlex_deg_b1": 15.8,
    "flowDependent": false,
    "notes": "geared driver on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.geared_driver.screw.h27",
@@ -2638,7 +2638,7 @@
      "wrench.pull"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 29.5,
+   "maxTrunkFlex_deg_b1": 35.1,
    "flowDependent": false,
    "notes": "S-wrench on the magnet bolt at 270 deg: two pulls, left hand steadies the flywheel",
    "variantOf": "fasten.wrench.h27",
@@ -2701,7 +2701,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 30.8,
+   "maxTrunkFlex_deg_b1": 38.8,
    "flowDependent": true,
    "notes": "State A: start the flywheel sliding along the rails to the next man (downstream) with the near hand on the rim, the far hand trailing; the arms stay in his own 22 in bay; the unit moves with the sim's push",
    "variantOf": "push.slide.h27",
@@ -2717,7 +2717,7 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 29.5,
+   "maxTrunkFlex_deg_b1": 35.7,
    "flowDependent": false,
    "notes": "fallback and hand-only work (aligning magnets, visual inspection): both hands on the flywheel",
    "variantOf": "work.generic.h27",
@@ -5455,7 +5455,7 @@
     ],
     "bboxMax": [
      0.60637,
-     1.6996,
+     1.6986,
      0.88465
     ],
     "fps": 15,

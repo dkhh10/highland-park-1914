@@ -105,6 +105,26 @@ export function hashVariant(workerId: string): string {
   return VARIANT_NAMES[Math.min(2, Math.floor(u * 3))];
 }
 
+/**
+ * Crowd r08 (QA round 08, W02 and W03: neighbours at the same operation stood as clones). For men
+ * who play their body's own posture variant (OWN_VARIANT, State A), in line order: when the man
+ * before him on the same line plays the same base clip in the same variant, he takes another
+ * variant, the one with the least depth change first (v0 <-> v2, v1 -> v0). Rows are in line order;
+ * returns worker id -> variant for every row. Pure; the caller resolves exclusions afterwards.
+ */
+export const NEIGHBOUR_ALT: Record<string, string[]> = { v0: ["v2", "v1"], v1: ["v0", "v2"], v2: ["v0", "v1"] };
+export function spreadNeighbourVariants(rows: { id: string; transport: string | null; clip: string | null; own: string }[]): Map<string, string> {
+  const out = new Map<string, string>();
+  let prev: { transport: string | null; clip: string | null; v: string } | null = null;
+  for (const r of rows) {
+    let v = r.own;
+    if (prev && r.clip && prev.clip === r.clip && prev.transport === r.transport && prev.v === v) v = (NEIGHBOUR_ALT[v] ?? ["v0"]).find((a) => a !== prev!.v) ?? v;
+    out.set(r.id, v);
+    prev = { transport: r.transport, clip: r.clip, v };
+  }
+  return out;
+}
+
 type BodyVariants = Record<string, Record<string, string>>;
 /** The clip a body plays for `clip` in posture variant `v` (bodies.<b>.clipVariants), else the clip itself. */
 export function variantClip(bodyId: string, clip: string, v: string): string {
@@ -854,6 +874,16 @@ export class Crowd {
     camera.updateMatrixWorld();
     const cam = this.v.setFromMatrixPosition(camera.matrixWorld).clone();
     this.frustum.setFromProjectionMatrix(this.mtmp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), (camera as THREE.Camera & { coordinateSystem?: number }).coordinateSystem as never);
+    // crowd r08: men on their body's own variant take another one where the man before them on the
+    // line plays the same clip in the same variant (list order is line order)
+    const ownRows: { id: string; transport: string | null; clip: string | null; own: string }[] = [];
+    for (const x of list) {
+      if (x.fixed || x.variant !== OWN_VARIANT) continue;
+      const bid = this.bodyOverride.get(x.w.id) ?? this.lookOf(x.w.id).body;
+      const own = (CLIPS.bodies[bid] as unknown as { postureVariant?: string } | undefined)?.postureVariant ?? "v0";
+      ownRows.push({ id: x.w.id, transport: x.w.transport, clip: chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS)?.clip ?? null, own });
+    }
+    const ownVariant = spreadNeighbourVariants(ownRows);
     const ranked = list
       .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z), inView: this.inView(x.pos) }))
       .sort((a, b) => a.d - b.d);
@@ -890,7 +920,7 @@ export class Crowd {
       } else {
         // Posture variant: the offset and turn are in the clip; the root is not moved or turned.
         // crowd r07: the (body, clip) pairing is resolved against the face-cover exclusions.
-        const v = x.variant === OWN_VARIANT ? ((CLIPS.bodies[body.id] as unknown as { postureVariant?: string }).postureVariant ?? "v0") : (x.variant ?? hashVariant(x.w.id));
+        const v = x.variant === OWN_VARIANT ? (ownVariant.get(x.w.id) ?? (CLIPS.bodies[body.id] as unknown as { postureVariant?: string }).postureVariant ?? "v0") : (x.variant ?? hashVariant(x.w.id));
         const pr = resolvePairing(CLIP_EXCLUSIONS, CLIPS as unknown as PairingCatalogue, body.id, choice.clip, v);
         const vc = pr.clip;
         if (vc !== choice.clip) {

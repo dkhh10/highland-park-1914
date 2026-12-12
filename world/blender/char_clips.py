@@ -105,6 +105,36 @@ BRACE_TWIST = 24.0
 # on every body and clip, grip 0.0 cm (kept, BRACE_SIDE below). Estimates.
 BRACE_LOOK = {"prop.tool.brace": (-0.60, 0.25), "prop.tool.geared_driver": (0.30, 0.15)}
 BRACE_SIDE["prop.tool.geared_driver"] = -22.0
+# Crowd r08 (D043 item 4: the brace stations played a geared driver or a wrench in the air, because every
+# brace clip put a hand or the brace head in the 15 cm box before the face on some body and variant).
+# The bit brace: he stands close in to the rail (dy, m, - = towards the line) with the brace upright in
+# front of his left shoulder, the fasteners run down on his left of the wheel (bolts / screws: the pair
+# per cycle, deg, part frame: bolt heads at 273.4 + 22.5 k and 266.6 + 22.5 k, clamp screws at
+# 11 + 22.5 k; crowd pass 9 measure), the trunk bent over the work but held fairly upright (pitch, deg
+# pelvis, - = back; the solver adds its own lean), leaning and turned to his right (side, twist, deg) so
+# the head is beside the brace axis, not over it, looking down past the bit (look: gaze offset, m,
+# character x and z). Left palm presses the brace head from above, elbow out to his left; the right
+# hand turns the crank. The posture variant's set-back (D015 'back') is stepped back in (cancel_back),
+# else the crank is out of reach. var: increments per posture variant; cell: increments per body and
+# variant (brace_params). Values chosen with world/blender/diag_brace_r08.py (renders/dev/crowd/r08/
+# scan*.txt: face box, chin clearance, hand-to-target); estimates. They replace BRACE_STEP / BRACE_SIDE
+# / BRACE_TWIST / BRACE_LOOK for the brace (those stay for the geared driver). With the 0.558 m brace
+# (prop.tool.brace sockets, tip to head) the head stands at about 1.31 m on the 27-in line and 1.51 m
+# on the 35-in line: on the shorter bodies and on the 35-in line it is above the chin, and those
+# pairs are excluded (make_clip_exclusions.mts, chin rule).
+_BRACE_BASE = dict(dx=0.0, dy=-0.12, pitch=-12.0, flex=0.0, side=20.0, twist=25.0, look=(-0.15, 0.0), crouch=0.0,
+                   cancel_back=1.0, bolts=(295.9, 318.4), screws=(281.0, 303.5),
+                   var={"v1": dict(dy=-0.06, pitch=-10.0), "v2": dict(dy=-0.06, pitch=6.0, side=6.0)},
+                   cell={"b1v0": dict(dy=0.06, pitch=6.0), "b1v1": dict(side=6.0), "b4v1": dict(side=6.0)})
+# The 35-in line keeps the pre-r08 brace clips: there the brace head stands at about 1.51 m, above
+# the chin of every body, so the clip is excluded on all five (as before r08) and never plays; the
+# re-authored clip measured more garment penetration there (check_workers, +746 vertex-frames).
+BRACE_R08 = {"h27": dict(_BRACE_BASE)}
+# The cloth is draped over a working pose taken from the brace clip (char_garments WORK_POSES). That
+# pose stays the pre-r08 brace pose (bent over, brace at the rail): with BRACE_LEGACY on, the brace
+# clips are authored as before crowd r08, for the drape only. Draped over the new upright brace pose
+# (or the geared driver's), garment penetration rose from 72.0 to 75.1 (74.4) per frame (check_workers).
+BRACE_LEGACY = {"on": os.environ.get("HP_BRACE_LEGACY") == "1"}   # env: diagnostic comparison only
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
 # top of the parts in the troughs and on the boards above the prop origin (lod0 'fill' child and
@@ -466,6 +496,22 @@ def make_clips(sk, ctx):
     return clips
 
 
+def brace_params(hk, sk):
+    """BRACE_R08 values of a line for this body: the line's values, plus the posture variant's
+    increments (BRACE_R08[line]["var"][variant], added), the body-and-variant increments
+    (["cell"]["b1v0"], added), then the body's own overrides
+    (BRACE_R08[line]["body"][body id], replacing): the five statures and the three variants need
+    different stances (crowd r08, diag_brace_r08.py)."""
+    B = BRACE_R08[hk]
+    P = {k: v for k, v in B.items() if k not in ("body", "var", "cell")}
+    vn = cr.variant_name(sk)
+    for inc in (B.get("var", {}).get(vn, {}), B.get("cell", {}).get(sk.bt.get("id", "") + vn, {})):
+        for k, v in inc.items():
+            P[k] = P.get(k, 0.0) + v if isinstance(v, float) else v
+    P.update(B.get("body", {}).get(sk.bt.get("id"), {}))
+    return P
+
+
 def source_point(hc, asset, prefer_dx=None):
     """Character-frame grip point in a parts source of this line, and the spread of the offsets
     over the stations that have one (for the report)."""
@@ -775,10 +821,18 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         fpos = bolt if kind == "bolt" else screw
         Tf = Tseat + Tturn + Tmove
         sockets = tools[tool]
-        # the work stance stepped sideways at the 35 in line (BRACE_STEP, + = his left)
-        dx = BRACE_STEP.get(tool, 0.0) if hk == "h35" else 0.0
-        stance = {s: dict(work_feet[s], p=(work_feet[s]["p"][0] + dx,) + tuple(work_feet[s]["p"][1:]))
-                  for s in "LR"} if dx else work_feet
+        is_brace = tool == "prop.tool.brace" and hk in BRACE_R08 and not BRACE_LEGACY["on"]
+        BP = brace_params(hk, sk) if is_brace else None
+        # the work stance stepped sideways (+ = his left): the brace on both lines (BRACE_R08, crowd r08),
+        # the geared driver at the 35 in line (BRACE_STEP)
+        dx = BP["dx"] if is_brace else (BRACE_STEP.get(tool, 0.0) if hk == "h35" else 0.0)
+        dy = BP["dy"] if is_brace else 0.0
+        if is_brace and BP.get("cancel_back", 0.0):
+            # the D015 set-back of the posture variant (char_rig VARIANTS back) is stepped back in at the
+            # brace: set back, the crank was out of reach (diag_brace_r08, crank 4-8 cm off on v1)
+            dy -= BP["cancel_back"] * cr.variant_of(sk)["back"]
+        stance = {s: dict(work_feet[s], p=(work_feet[s]["p"][0] + dx, work_feet[s]["p"][1] + dy) + tuple(work_feet[s]["p"][2:]))
+                  for s in "LR"} if (dx or dy) else work_feet
 
         def fn(t):
             k = 0 if t < Tf else 1
@@ -797,14 +851,16 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                 M = place_on(sockets, "tip", at, Rz(phi + 90))
                 head = pt(M, sockets["grip_head"])
                 crank = pt(M, sockets["grip_crank"])
-                lh = {"p": head, "y": (0.1, -1, -0.4), "palm": (0, 0, -1), "grip": "power"}
-                if hk == "h35" and head.z > sk.bones["upperarm_L"][0].z - 0.10:
-                    # 2026-12-10 (QA round 06, R003: "hand at the face, elbow up"): at the 35 in line
-                    # the brace head stands at about shoulder height; he grasps the knob from his left
-                    # with the palm turned in and the forearm rising from below, elbow down, instead of
-                    # pressing on it from above with the elbow lifted
-                    lh = {"p": head, "y": (-0.25, -0.35, 0.9), "palm": (-1, 0.1, 0.1), "grip": "power",
-                          "pole": (0.6, 0.2, -1.0)}
+                # crowd r08: the palm on the brace head from above, fingers forward and a little to his
+                # right, elbow out to his left and back (the brace stands in front of his left shoulder)
+                if is_brace:
+                    lh = {"p": head, "y": tuple(BP.get("ly", (-0.25, -1.0, -0.35))), "palm": (0, 0, -1), "grip": "power",
+                          "pole": tuple(BP.get("lpole", (1.0, 0.4, 0.1)))}
+                else:   # pre-r08 hold (BRACE_LEGACY, cloth drape pose only)
+                    lh = {"p": head, "y": (0.1, -1, -0.4), "palm": (0, 0, -1), "grip": "power"}
+                    if hk == "h35" and head.z > sk.bones["upperarm_L"][0].z - 0.10:
+                        lh = {"p": head, "y": (-0.25, -0.35, 0.9), "palm": (-1, 0.1, 0.1), "grip": "power",
+                              "pole": (0.6, 0.2, -1.0)}
                 hands = {"L": lh,
                          "R": {"p": crank, "y": tup(V(0.25, -1, 0) - (crank - at).normalized() * 0.3), "z": (0, 0, 1),
                                "grip": "power", "pole": (-0.9, 0.5, -0.3)}}
@@ -834,6 +890,15 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             # at the bit bowed his face (1.41-1.50 m) down behind his hands; a hand was in front of the
             # face in 96-100 % of the geared-driver frames and up to 100 % of the brace frames (b1, b3,
             # b5; diag_brace). He now looks at the work from above, past the bit, head up.
+            if is_brace:
+                # crowd r08: bent over the work, head to the right of the brace, eyes on the fastener
+                lx, lz = BP["look"]
+                return dict(hands=hands, feet=stance, look=tup(F + V(lx, 0.0, lz)), prop=M, contacts=contacts,
+                            side=BP["side"], flex=BP["flex"], crouch=BP["crouch"],
+                            pelvis_rot=(0.0, BP["pitch"], 0.0),
+                            pelvis=(dx + 0.006 * math.sin(math.radians(phi)), dy, 0),
+                            twist=2.0 * math.cos(math.radians(phi)) + BP["twist"],
+                            shift=0.01 * math.sin(2 * math.pi * t / (2 * Tf)))
             lx, lz = BRACE_LOOK.get(tool, (0.0, 0.0)) if hk == "h35" else (0.0, 0.0)
             look = F + V(lx, -0.35, 0.05 + lz) if hk == "h35" else F
             side = BRACE_SIDE[tool] if hk == "h35" else 0.0
@@ -848,6 +913,10 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         # bolts: the bolt pairs of the 14.63 in wheel at 273.4 and 250.9 deg (was 270 / 247.5, between
         # heads); screws measured at 258.8 and 281.2 deg (part.flywheel.*16 lod0, crowd pass 9)
         for kind, (a1, a2) in (("bolt", (BOLT_270, BOLT_270 - 22.5)), ("screw", (258.5, 281.0))):
+            if tool == "prop.tool.brace" and hk in BRACE_R08 and not BRACE_LEGACY["on"]:
+                # crowd r08: the brace runs down the pair on his left of the wheel (BRACE_R08 angles), so
+                # its axis stands in front of his left shoulder with a small step instead of a large one
+                a1, a2 = brace_params(hk, sk)[kind + "s"]
             fn, dur = rundown(tool, kind, a1, a2, Tseat, Tturn, Tmove)
             nm = "fasten.%s.%s.%s" % (short[tool], kind, hk)
             clips.append(Clip(nm, "fasten." + short[tool], dur, True, fn, line=hk, prop=tool,
