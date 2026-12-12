@@ -330,6 +330,9 @@ export class Lighting {
   readonly uHazeScale = uniform(1);
   /** Diagnosis only (World.diag hazeScale): overrides the per-camera multiplier (null = shop_se.json). */
   diagHazeScale: number | null = null;
+  /** Diagnosis only (World.diag glassScale, lampGlobeScale; light pass 11 zone split): multipliers on the glazing's and the lamp globes' unlit radiance. 1 in every scored or visitor view. */
+  readonly uDiagGlass = uniform(1);
+  readonly uDiagLampGlobe = uniform(1);
   readonly uHazeLobe = [uniform(new THREE.Color()), uniform(new THREE.Color()), uniform(new THREE.Color())];
   /** Test: the Blender baked-preview configuration (no lamp lights, key light or flash). */
   debugBakedOnly = false;
@@ -351,7 +354,7 @@ export class Lighting {
   /** Slot-texture UV per material (debug output 6; light pass 7d colour diagnosis). */
   private readonly debugTexUV = new WeakMap<THREE.Material, N>();
   /** Diagnosis only (World.diag): flash strength multiplier and height above the lens (m, null = shop_se.json). */
-  readonly diagFlash: { scale: number; up: number | null; side?: number | null; cutoff?: number | null; soft?: number | null } = { scale: 1, up: null, side: null, cutoff: null, soft: null };
+  readonly diagFlash: { scale: number; up: number | null; side?: number | null; cutoff?: number | null; soft?: number | null; charge?: number | null } = { scale: 1, up: null, side: null, cutoff: null, soft: null, charge: null };
   private readonly glassMats: { m: THREE.MeshBasicNodeMaterial; view: THREE.MeshBasicNodeMaterial["colorNode"]; flat: THREE.MeshBasicNodeMaterial["colorNode"] }[] = [];
   /** Diagnosis only (World.diag glassView): the geometry-driven glass view on, or the open-sky constant per slope (frame-cost comparison). */
   setGlassView(on: boolean): void {
@@ -848,7 +851,7 @@ export class Lighting {
       const on = LAMP.radiance * f.emissive.strength_rel;
       const yCol = col[0] * ORTHO[0] + col[1] * ORTHO[1] + col[2] * ORTHO[2];
       const capL = float(LAMP.capExposed / Math.max(yCol, 1e-6)).div(max(this.uExposure, 1e-6));
-      m.colorNode = vec3(...col).mul(min(float(on), capL));
+      m.colorNode = vec3(...col).mul(min(float(on), capL)).mul(this.uDiagLampGlobe);
       return m;
     }
     const m = new BakedMaterial();
@@ -885,12 +888,12 @@ export class Lighting {
     const Lr = select(Rd.y.greaterThan(0), Rd.y.mul((1 - sky.horizonRatio) * sky.zenithRadiance).add(sky.horizonRatio * sky.zenithRadiance), float(sky.groundRadiance));
     const fres = pow(float(1).sub(cosV), 5).mul(0.96).add(0.04);
     const refl = vec3(...sky.color_linear).mul(Lr.mul(fres));
-    m.colorNode = map.mul(vec3(...sky.color_linear)).mul(eOverPi.mul(T)).add(refl);
+    m.colorNode = map.mul(vec3(...sky.color_linear)).mul(eOverPi.mul(T)).add(refl).mul(this.uDiagGlass);
     m.side = THREE.DoubleSide;
     m.userData.glass = true;
     // Diagnosis (World.diag glassView: false): the pass-6 constant, open sky on the pane's slope.
     const slope = r.slot.id === "mat.env.glass_wired" ? SAWTOOTH_GLASS_SLOPE_DEG : 90;
-    const flat = map.mul(vec3(...sky.color_linear)).mul(T * planeIrradianceOverPi(sky, slopedNormal(slope))).add(refl);
+    const flat = map.mul(vec3(...sky.color_linear)).mul(T * planeIrradianceOverPi(sky, slopedNormal(slope))).add(refl).mul(this.uDiagGlass);
     this.glassMats.push({ m, view: m.colorNode, flat });
     return m;
   }
@@ -1245,6 +1248,8 @@ export class Lighting {
     if (this.debugBakedOnly) s = 0;
     else if (o.matched) s = FLASH.perCamera[o.matched] ?? FLASH.defaultStrength;
     else if (o.photo && this.photoFlash) s = o.view ? FLASH.perCamera[o.view] ?? FLASH.photoModeStrength : FLASH.photoModeStrength;
+    // Diagnosis (World.diag flashCharge, tools/flash_fit.ts): an absolute charge, so a camera whose strength is 0 can be scanned.
+    if (o.matched && !this.debugBakedOnly && this.diagFlash.charge != null) s = this.diagFlash.charge;
     const pan = FLASH.pan;
     // diag cutoff: null = shop_se.json, negative = no cutoff (plain point source)
     const dc = this.diagFlash.cutoff ?? null;
