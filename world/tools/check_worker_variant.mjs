@@ -26,7 +26,7 @@ for (const state of [undefined, "A", "B"]) {
   const want = JSON.parse(py);
   want.forEach((w, k) => {
     const g = decodeWorker(ids[k], tables, state);
-    for (const f of ["body", "outfit", "headwear", "moustache"]) if (g[f] !== w[f]) bad++;
+    for (const f of ["body", "outfit", "headwear", "moustache", "face"]) if (g[f] !== w[f]) bad++;
     if (JSON.stringify(g.pieces) !== JSON.stringify(w.pieces) || JSON.stringify(g.colours) !== JSON.stringify(w.colours)) bad++;
   });
 }

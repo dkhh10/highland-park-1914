@@ -292,7 +292,13 @@ BODY_WEIGHTS = [0.34, 0.18, 0.18, 0.12, 0.18]
 
 # field order is part of the rule: never reorder, only append
 FIELDS = ["body", "outfit", "shirt", "trousers", "apron", "headwear", "capColour", "skin", "hair",
-          "moustache", "jacket", "waistcoat"]
+          "moustache", "jacket", "waistcoat", "face"]
+
+# crowd r15 (Part A): face variant of the near men's face texture (world/blender/gen_char_faces.py VARIANTS:
+# 0 young clean-shaven, 1 mid-age with a day's stubble, 2 older and weathered, 3 young and grimy). ESTIMATE:
+# equal shares, no source counts faces by these classes; the bodies add the bone structure (char_mh.FACE) and
+# the moustache field (MOUSTACHE_P, plate count) the moustache. Appended field: no earlier pick changes.
+FACES = [(0, 1.0), (1, 1.0), (2, 1.0), (3, 1.0)]
 
 
 def fnv1a32(s):
@@ -352,6 +358,7 @@ def decode(worker_id, state=None):
     capc = pick(unit(worker_id, "capColour"), {"cap_flat": CAP, "cap_knit": KNIT, "hat_bowler": BOWLER,
                                                  "cap_flat_low": CAP, "cap_flat_back": CAP, "none": CAP}[head])
     must = unit(worker_id, "moustache") < MOUSTACHE_P
+    face = pick(unit(worker_id, "face"), FACES)
     torso = jacket if o["shirt"] == "jacket" else shirt
     colours = {
         "skin_head": skin, "skin_hands": skin, "neck": skin,
@@ -366,7 +373,7 @@ def decode(worker_id, state=None):
         pieces.append(head)
     if must:
         pieces.append("moustache")
-    return dict(id=worker_id, body=body, outfit=outfit, headwear=head, moustache=must,
+    return dict(id=worker_id, body=body, outfit=outfit, headwear=head, moustache=must, face=face,
                 pieces=pieces, colours=colours)
 
 
@@ -393,7 +400,7 @@ def tables():
               "pick(u, list) walks the cumulative normalised weights and returns the first entry with u < cumulative."),
         fields=FIELDS, bodies=[list(x) for x in zip(BODY_IDS, BODY_WEIGHTS)],
         outfits=OUTFITS, outfitWeightsByState=OUTFIT_WEIGHTS_BY_STATE, headwear=HEADWEAR,
-        headwearByState=HEADWEAR_BY_STATE, moustacheProbability=MOUSTACHE_P,
+        headwearByState=HEADWEAR_BY_STATE, moustacheProbability=MOUSTACHE_P, faces=[list(x) for x in FACES],
         bareHeadHair=dict(BARE_HEAD_HAIR, plateWeights=PLATE_W), shirtSkin=dict(SHIRT_SKIN, stripeFallback=SHIRT_STRIPE_FALLBACK),
         coverSkin=dict(COVER_SKIN, pieces=["shirt", "trousers", "denim", "jacket", "waistcoat", "apron"],
                        fallback="the single entry farthest from the skin in plate tone (first on ties)"),

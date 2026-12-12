@@ -19,6 +19,7 @@ Pipeline per body type (cached per process):
   7. Ambient occlusion per vertex (rest pose, hemisphere rays) into the arrays (uv0.y).
 """
 import math
+import os
 
 import bpy
 import numpy as np
@@ -1259,6 +1260,14 @@ def body_arrays(sk, lod):
     # texture coordinates of the shared atlas (TEXCOORD_2; char_uv.py): splits seam vertices
     out = cu.apply(out, L, b["J"])
     out["WEAR"] = _wear(sk, b["J"], out)
+    if lod == 0 and os.environ.get("HP_CHAR_NO_COVER") != "1":
+        # crowd r15 (Part B): per-vertex mask of the pieces that hide each vertex (char_cover.py); the near men
+        # draw lod0 only (world/src/crowd.ts nearMan), so lod1 and the far lod2 carry none
+        import char_cover as ccv
+        rep = []
+        out["COVER"] = ccv.cover_masks(out, sk, cg.working_poses(sk), rep)
+        for r in rep:
+            print("cover %s: %s under %s: %d of %d vertices" % (sk.bt["id"], r["inner"], r["outer"], r["covered"], r["vertices"]))
     print("body %s lod%d: %d triangles (budget %d)" % (sk.bt["id"], lod, len(out["F"]), BUDGET[lod]))
     _LOD[key] = out
     return out

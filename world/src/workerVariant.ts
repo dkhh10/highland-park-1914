@@ -15,6 +15,8 @@ export interface VariantTables {
   /** crowd r07: headwear weights per plant state (plate counts, estimates); absent kind = weight 0 */
   headwearByState?: Record<string, Record<string, number>>;
   moustacheProbability: number;
+  /** crowd r15: face variant weights (index into the face texture's tiles; char_style.FACES); absent = variant 0 */
+  faces?: Weighted<number>[];
   /** crowd r09 (QA round 09 R112): a bare head takes only hair that prints apart from his skin under the plate response */
   bareHeadHair?: { minRatio: number; plateWeights: number[] };
   /** crowd r09 (QA round 09 R003): a visible shirt prints apart from the skin (weights of bareHeadHair) */
@@ -32,6 +34,8 @@ export interface WorkerLook {
   outfit: string;
   headwear: string;
   moustache: boolean;
+  /** crowd r15: face texture variant (world/blender/gen_char_faces.py) */
+  face: number;
   pieces: string[];
   /** bit i set = piece tables.pieces[i] is shown */
   pieceMask: number;
@@ -142,6 +146,7 @@ export function decodeWorker(workerId: string, t: VariantTables, state?: string)
   const capPal = ({ cap_flat: P.cap, cap_knit: P.knit, hat_bowler: P.bowler } as Record<string, Weighted[]>)[head] ?? P.cap;
   const capc = pick(unit("capColour"), capPal);
   const must = unit("moustache") < t.moustacheProbability;
+  const face = t.faces && t.fields.includes("face") ? pick(unit("face"), t.faces) : 0;
   const torso = o.shirt === "jacket" ? jacket : shirt;
   const boots = t.palettes.boots as string;
   const colours: Record<string, string> = {
@@ -157,5 +162,5 @@ export function decodeWorker(workerId: string, t: VariantTables, state?: string)
   if (must) pieces.push("moustache");
   let pieceMask = 0;
   for (const p of pieces) pieceMask |= 1 << t.pieces.indexOf(p);
-  return { id: workerId, body, outfit, headwear: head, moustache: must, pieces, pieceMask: pieceMask >>> 0, colours };
+  return { id: workerId, body, outfit, headwear: head, moustache: must, face, pieces, pieceMask: pieceMask >>> 0, colours };
 }

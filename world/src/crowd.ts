@@ -20,7 +20,7 @@
 // no capsule stand-in), then fade in over FADE_MS (hashed dissolve, opaque pipeline).
 
 import * as THREE from "three/webgpu";
-import { attribute, float, int, ivec2, mix, normalLocal, output, positionLocal, select, textureLoad, uniform, uv, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
+import { attribute, float, int, ivec2, mix, normalLocal, output, positionLocal, select, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -37,6 +37,8 @@ import { prof } from "./perf";
 import { unpackBones } from "./bonesPack";
 import { garmentAtlasNodes, garmentDetailNodes, type TilingLoader } from "./garmentDetail";
 import { swapTextureImage, type SwapImage } from "./lit/textureSwap";
+import { splitByPiece, wornIndex, type PieceSplit } from "./coverMask";
+import atlasMetaRaw from "../../assets/char/tex/tex.char.atlas.json";
 import { bodySphereTemplates, type Occluders, type SphereTemplate } from "./lighting/occluders";
 
 /** Linear albedo ceiling for clothing and every look colour (litConstants.ts clothingAlbedoMax). */
@@ -54,6 +56,7 @@ const nearUrls = import.meta.glob(["../../assets/char/char.worker.b*.glb", "!../
 const boneUrls = import.meta.glob("../../assets/char/vat/*.bones.bin", { query: "?url", import: "default", eager: true }) as Record<string, string>;
 const urlEnding = (urls: Record<string, string>, tail: string) => Object.entries(urls).find(([k]) => k.endsWith(tail))?.[1] ?? null;
 const clothAtlasUrls = import.meta.glob("../../assets/char/tex/tex.char.atlas.normal.webp", { query: "?url", import: "default", eager: true }) as Record<string, string>;
+const faceUrls = import.meta.glob("../../assets/char/tex/tex.char.face.webp", { query: "?url", import: "default", eager: true }) as Record<string, string>;
 
 /**
  * crowd r13: the cloth atlas of the near men (gen_char_cloth.py; tex.char.atlas.json binding): linear data,
@@ -84,6 +87,39 @@ function clothAtlas(): THREE.Texture | null {
     .then((bmp) => swapTextureImage(t, bmp))
     .catch((e: Error) => console.warn(`crowd: cloth atlas ${e.message}`));
   return (clothAtlasTex = t);
+}
+
+/**
+ * crowd r15 (Part A): the face texture of the near men (world/blender/gen_char_faces.py; tex.char.atlas.json
+ * files.face and rule.face): RGB an albedo multiplier / 2, A a mix toward the man's hair colour (brows, stubble,
+ * hairline), over the head chart rect of TEXCOORD_2, one stacked tile per face variant. Fetched like the cloth
+ * atlas (Crowd.load waits for it); linear data, glTF orientation, clamped, mipmapped.
+ */
+interface FaceMeta { file: string; rect: [number, number, number, number]; variants: number; regions: string[]; px: [number, number] }
+const FACE_META = ((atlasMetaRaw as unknown as { files?: { face?: FaceMeta } }).files?.face) ?? null;
+let faceTex: THREE.Texture | null | undefined;
+let faceLoad: Promise<void> = Promise.resolve();
+function faceTexture(): THREE.Texture | null {
+  if (faceTex !== undefined) return faceTex;
+  const url = urlEnding(faceUrls, "/tex.char.face.webp");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const decode = (globalThis as any).createImageBitmap as ((b: unknown, o: object) => Promise<SwapImage>) | undefined;
+  if (!url || !decode || !FACE_META) return (faceTex = null);
+  const t = new THREE.Texture();
+  t.name = "tex.char.face";
+  t.flipY = false;
+  t.colorSpace = THREE.NoColorSpace;
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.LinearFilter;
+  t.anisotropy = 4;
+  faceLoad = fetch(url)
+    .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`HTTP ${r.status}`))))
+    .then((b) => decode(b, { imageOrientation: "none", premultiplyAlpha: "none", colorSpaceConversion: "none" }))
+    .then((bmp) => swapTextureImage(t, bmp))
+    .catch((e: Error) => console.warn(`crowd: face texture ${e.message}`));
+  return (faceTex = t);
 }
 
 const MANIFEST_IDS = new Set(MANIFEST.map((e) => e.id));
@@ -315,7 +351,7 @@ function fixedClip(f: { clip: string; phaseS: number }, mode: "clip" | "pooled" 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const L: Record<string, (...a: any[]) => N> = { attribute, float, int, ivec2, mix, select, textureLoad, uniform, uv, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } as any;
+const L: Record<string, (...a: any[]) => N> = { attribute, float, int, ivec2, mix, select, texture, textureLoad, uniform, uv, vec2, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } as any;
 const posL = positionLocal as N;
 const norL = normalLocal as N;
 
@@ -366,6 +402,30 @@ function skinAlphaOutput(): N {
   return L.vec4((output as unknown as N).rgb, L.float(1).sub(skinMask()));
 }
 
+/**
+ * crowd r15: the face texture on the head regions (FACE_META.regions): c = mix(c * 2 * T.rgb, hair, T.a), T sampled
+ * at the man's variant tile (look row: G of the body piece's flag texel) of the head chart rect of uv2. Albedo
+ * only: no lighting term changes.
+ */
+function faceNodes(tex: THREE.Texture, base: N, look: THREE.DataTexture, row: N, regionN: N): N {
+  const m = FACE_META!;
+  const [x0, y0, w, h] = m.rect;
+  const r = L.int(row);
+  const variant = L.textureLoad(look, L.ivec2(L.int(N_REGIONS + VARIANTS.pieces.indexOf("body")), r)).g;
+  const uv2: N = L.uv(2);
+  const tx = uv2.x.sub(x0).div(w);
+  const halfTexel = 0.5 / (m.px[1] / m.variants);
+  const ty = uv2.y.sub(1 - y0 - h).div(h).clamp(halfTexel, 1 - halfTexel);
+  const s = L.texture(tex, L.vec2(tx, variant.add(ty).div(m.variants)));
+  const hairIdx = CLIPS.regions.indexOf("hair");
+  const hair = L.textureLoad(look, L.ivec2(L.int(hairIdx), r)).rgb;
+  const ids = m.regions.map((n) => CLIPS.regions.indexOf(n)).filter((i) => i >= 0);
+  let on: N = L.float(0);
+  for (const i of ids) on = L.select(regionN.equal(L.int(i)), L.float(1), on);
+  const faced = L.mix(base.mul(s.rgb.mul(2)), hair, s.a);
+  return L.mix(base, faced, L.vertexStage(on));
+}
+
 /** Moves the vertices of a piece the worker does not wear out of the clip volume (variants.json `shader`). */
 function hidePieces(shown: N): void {
   posL.assign(L.select(shown.lessThan(0.5), L.vec3(0, -1.0e4, 0), posL));
@@ -382,38 +442,29 @@ type Builder = Parameters<THREE.MeshStandardNodeMaterial["setupPosition"]>[0];
  * index of the worn pieces' triangles. Same attribute layout, so the same pipeline; one draw call
  * as before. Built once per combination and cached.
  */
-const pieceIndex = new WeakMap<THREE.BufferGeometry, { byPiece: number[][]; subsets: Map<number, THREE.BufferGeometry> }>();
+// crowd r15 (Part B): the index also leaves out the triangles covered by a worn piece (coverMask.ts; per-vertex
+// `_cover` mask of the build, read once here and then dropped from the geometry, so no extra vertex buffer).
+const pieceIndex = new WeakMap<THREE.BufferGeometry, { split: PieceSplit; subsets: Map<number, THREE.BufferGeometry> }>();
 function wornGeometry(full: THREE.BufferGeometry, mask: number): THREE.BufferGeometry {
   let e = pieceIndex.get(full);
   if (!e) {
     const idx = full.index;
     const u1 = full.getAttribute("uv1");
-    const byPiece: number[][] = [];
-    if (idx && u1) {
-      for (let t = 0; t < idx.count; t += 3) {
-        const a = idx.getX(t);
-        const p = Math.round(u1.getY(a));
-        (byPiece[p] ??= []).push(a, idx.getX(t + 1), idx.getX(t + 2));
-      }
-    }
-    e = { byPiece, subsets: new Map() };
+    const cov = full.getAttribute("_cover");
+    const split: PieceSplit = idx && u1
+      ? splitByPiece(idx.array, (v) => Math.round(u1.getY(v)), cov ? (v) => Math.round(cov.getX(v)) : null)
+      : { byPiece: [], coverBy: [] };
+    if (cov) full.deleteAttribute("_cover");
+    e = { split, subsets: new Map() };
     pieceIndex.set(full, e);
   }
-  if (!full.index || e.byPiece.length === 0) return full;
+  if (!full.index || e.split.byPiece.length === 0) return full;
   let g = e.subsets.get(mask);
   if (g) return g;
-  let n = 0;
-  e.byPiece.forEach((tris, p) => {
-    if (tris && (mask >>> p) & 1) n += tris.length;
-  });
+  const tris = wornIndex(e.split, mask);
   const Arr = full.index.array.constructor as new (n: number) => Uint16Array | Uint32Array;
-  const out = new Arr(n);
-  let o = 0;
-  e.byPiece.forEach((tris, p) => {
-    if (!tris || !((mask >>> p) & 1)) return;
-    out.set(tris, o);
-    o += tris.length;
-  });
+  const out = new Arr(tris.length);
+  out.set(tris);
   g = new THREE.BufferGeometry();
   g.name = `${full.name}.worn.${mask.toString(16)}`;
   for (const [k, a] of Object.entries(full.attributes)) g.setAttribute(k, a);
@@ -500,7 +551,10 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
       ? garmentDetailNodes(NearCrowdMaterial.detailLoader, regionN, pieceN, this.roughness, VARIANTS.pieces, CLIPS.regions, (m) => console.warn(m), atlas?.normal)
       : null;
     const cloth = det ? colour.mul(det.colourMul) : colour;
-    this.colorNode = atlas ? cloth.mul(atlas.tone) : cloth;
+    const toned = atlas ? cloth.mul(atlas.tone) : cloth;
+    // crowd r15: the face texture on the head regions (albedo only)
+    const faceT = NearCrowdMaterial.faceOn ? faceTexture() : null;
+    this.colorNode = faceT ? faceNodes(faceT, toned, look, this.row, regionN) : toned;
     this.outputNode = skinAlphaOutput();
     if (det) {
       this.roughnessNode = det.roughness;
@@ -516,6 +570,9 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
   /** crowd r13: cloth atlas (fold and seam normals, tone) on (diagnosis switch; off with ?clothatlas=0). */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   static atlasOn = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("clothatlas") !== "0";
+  /** crowd r15: the face texture on (diagnosis switch; off with ?face=0). */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  static faceOn = new URLSearchParams(((globalThis as any).location?.search as string | undefined) ?? "").get("face") !== "0";
   /** Texture loader for the garment detail, set by the world (Crowd.setDetailLoader); none: plain garments. */
   static detailLoader: TilingLoader | null = null;
   override setupPosition(builder: Builder) {
@@ -689,7 +746,8 @@ export class Crowd {
       }
       this.lookData.set([c.r, c.g, c.b, 1], base + i * 4);
     });
-    VARIANTS.pieces.forEach((p, i) => this.lookData.set([l.pieces.includes(p) ? 1 : 0, 0, 0, 1], base + (N_REGIONS + i) * 4));
+    // crowd r15: G of the body piece's texel = the face variant (faceNodes)
+    VARIANTS.pieces.forEach((p, i) => this.lookData.set([l.pieces.includes(p) ? 1 : 0, p === "body" ? l.face : 0, 0, 1], base + (N_REGIONS + i) * 4));
     this.look.needsUpdate = true;
     return r;
   }
@@ -702,6 +760,7 @@ export class Crowd {
     const order = Object.keys(need).sort((a, b) => need[b] - need[a]);
     this.loading ??= (async () => {
       if (NearCrowdMaterial.atlasOn) clothAtlas(); // crowd r13: fetch the cloth atlas beside the bodies
+      if (NearCrowdMaterial.faceOn) faceTexture(); // crowd r15: and the face texture
       // Tools first (small): their instanced and near-camera meshes join the load-time warm-up.
       for (const id of this.clipTools()) this.toolSet(id);
       for (const b of order) {
@@ -709,7 +768,7 @@ export class Crowd {
         this.firstBodyDone();
       }
       this.firstBodyDone();
-      await Promise.all([...Object.values(this.toolLoads), clothAtlasLoad]);
+      await Promise.all([...Object.values(this.toolLoads), clothAtlasLoad, faceLoad]);
     })();
     return this.loading;
   }

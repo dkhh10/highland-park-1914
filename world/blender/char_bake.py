@@ -193,6 +193,10 @@ def primitive(g, arr, style, skinned, material=0):
         # real texture coordinates of the shared character atlas (char_uv.py): TEXCOORD_0 keeps
         # region and AO and TEXCOORD_1 vertex index and piece, which the runtime reads today
         attrs["TEXCOORD_2"] = g.accessor(arr["UV2"].astype(np.float32), FLOAT, "VEC2", 34962)
+    if "COVER" in arr:
+        # crowd r15 (Part B): per-vertex cover mask (char_cover.py), read by world/src/coverMask.ts when a man's
+        # index is built; float so the stride stays a multiple of 4 for EXT_meshopt_compression (exact to 2^24)
+        attrs["_COVER"] = g.accessor(arr["COVER"].astype(np.float32), FLOAT, "SCALAR", 34962)
     if skinned:
         attrs["JOINTS_0"] = g.accessor(arr["J"].astype(np.uint8), UBYTE, "VEC4", 34962)
         attrs["WEIGHTS_0"] = g.accessor(arr["W"].astype(np.float32), FLOAT, "VEC4", 34962)
