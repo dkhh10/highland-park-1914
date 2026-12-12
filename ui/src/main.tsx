@@ -51,6 +51,7 @@ async function main(): Promise<void> {
   // ?lightmaps=unverified (debugging the lighting data only): draw a bake that fails its check.
   if (new URLSearchParams(location.search).get("lightmaps") === "unverified") Lighting.forceUnverified = true;
   if (new URLSearchParams(location.search).get("warm") === "0") World.warmOff = true; // diagnosis A/B only
+  if (new URLSearchParams(location.search).get("warmdefer") === "0") World.warmDeferOff = true; // diagnosis A/B only
   if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("msaa") === "0") World.diagNoMsaa = true;
   if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("ao") === "full") PostPass.diagFullDepthAO = true;
   const world = new World(renderer, canvas, tier);
@@ -302,6 +303,21 @@ async function main(): Promise<void> {
     // Node builds (JS shader generation, no new pipeline needed): calls over 2 ms (window.__nodeLog).
     const nm = (renderer as unknown as { _nodes?: { getForRender: (ro: { object?: { name?: string; id?: number }; material?: { type?: string; name?: string } }, ...a: unknown[]) => unknown } })._nodes;
     if (nm) {
+      // Node builder states created, how many object-specific (never cached), cache size
+      // (window.__nbStats; perf hunt after QA round 08: 490 built, 0 object-specific, 477 keys).
+      {
+        const nmx = nm as unknown as { _createNodeBuilderState: (b: { objectSpecific: boolean; object?: { name?: string }; material?: { name?: string } }) => unknown; nodeBuilderCache: Map<unknown, unknown> };
+        const st = ((window as unknown as { __nbStats: unknown }).__nbStats = { built: 0, objectSpecific: 0, names: [] as string[], cache: () => nmx.nodeBuilderCache.size }) as { built: number; objectSpecific: number; names: string[] };
+        const o2 = nmx._createNodeBuilderState.bind(nmx);
+        nmx._createNodeBuilderState = (b) => {
+          st.built++;
+          if (b.objectSpecific) {
+            st.objectSpecific++;
+            if (st.names.length < 400) st.names.push(`${b.object?.name}|${b.material?.name}`);
+          }
+          return o2(b);
+        };
+      }
       const nlog: { t: number; ms: number; object: string; material: string }[] = ((window as unknown as { __nodeLog: unknown[] }).__nodeLog = []) as never;
       const origN = nm.getForRender.bind(nm);
       nm.getForRender = (ro, ...a) => {
