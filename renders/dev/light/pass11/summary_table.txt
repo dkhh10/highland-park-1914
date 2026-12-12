@@ -1,0 +1,32 @@
+Light pass 11: per-plate residuals, before (main e3799b9: haze 0.010/0.04, pan 0.6 m left 0.6 m cutoff 34 soft 45, pass-10b charges; live captures build/light11/split0/<cam>_base.png) and after (this branch: haze x0.2, pan 1.0 m / side 0 / cutoff 45 / soft 45, re-fitted charges, machined-iron material; renders in this folder). Source lines: surfaces_before_after.txt (tools/flash_fit.ts single-image mode). log2 render/plate; ratios render/plate.
+
+plate  charge       fit rms       holdout rms   frame        top third    bottom third
+       bef -> aft   bef -> aft    bef -> aft    bef -> aft   bef -> aft   bef -> aft
+R001   42 -> 28     0.600 0.660   1.720 1.632   0.57 0.53    0.42 0.37    0.57 0.63
+R002    0 -> 0      0.928 0.384   1.193 1.217   2.07 1.64    2.13 1.17    1.36 1.41
+R003   28 -> 16     0.177 0.358   0.614 0.717   0.90 0.80    0.90 0.66    0.75 0.79
+R004    0 -> 3      0.922 1.037   0.317 0.372   1.06 0.91    1.35 0.94    0.80 0.83
+R108 3.25 -> 3.25   0.301 0.618   1.145 1.188   0.96 0.79    0.90 0.69    0.96 0.96
+R110 0.35 -> 3      1.972 0.578   0.114 0.329   1.19 1.07    1.39 0.93    1.09 1.09
+R111   35 -> 8      0.645 0.348   0.327 0.297   1.12 0.78    1.76 0.82    0.73 0.82
+R112   20 -> 20k    1.511 0.476   0.496 0.522   1.55 0.92    3.18 1.01    0.81 0.76
+rms over 8 plates   1.047 0.597   0.903 0.913
+(k = no minimum inside 0-42, present value kept, D045 item 2)
+
+Worse after: R001 fit (+0.06), R003 fit and holdout, R004 fit (clip term: near-field clipped share 0.0051 vs plate 0.0003), R108 fit (coat -0.46 -> -1.63, roof -0.18 -> -0.44, hanging -0.15 -> -0.35), R110 holdout. Grid at the OLD geometry with the NEW haze gives R003 0.29 and R108 0.61 (flash_geometry_fit.txt, row up0.6_side-0.6_cut34_soft45): their loss comes from the haze change, not from the geometry.
+
+Task 1 split at zero flash (zone_split.txt; zone level / near-field median, present -> glazing black -> haze off; plate):
+R002 roof 2.97 -> 2.82 -> 0.96 (0.97)    far window 2.20 -> 2.20 -> 0.81 (0.93)
+R111 roof 3.04 -> 2.54 -> 1.01 (1.22)    far window 4.12 -> 4.12 -> 0.53 (1.14)
+R112 roof 3.67 -> 3.31 -> 1.18 (0.87)    far window 3.78 -> 3.78 -> 0.59 (0.85)
+R004 roof 1.48 -> 1.48 -> 0.90 (0.94)    far window 2.22 -> 2.19 -> 1.68 (1.26)
+R108 roof 0.70 -> 0.68 -> 0.40 (1.14)    far window 1.92 -> 1.92 -> 0.33 (1.03)
+R110 roof 1.61 -> 1.61 -> 0.43 (0.52)
+R003 roof 0.75 -> 0.75 -> 0.57 (1.00)
+R001 roof 4.60 -> 4.53 -> 0.46 (5.60)  (R001 carries its own haze, densityScale)
+Glazing share of the roof zone: R002 18 %, R111 36 %, R112 30 %, R108 28 %, R001 7 %, others 0 %. Lamp globes off: < 0.1 change everywhere.
+
+Task 3 (R001, R108; tools/light_surface_materials.ts and the renders):
+R001 disc   -2.44 -> -0.79  material (mat.mach.cast_iron_machined F0 0.21 -> 0.56, oil patches 0.03 -> 0.17 linear, roughness +0.1)
+R001 sheet  -2.42 -> -2.77  light/geometry, not material: the rect hits mat.env.canvas at 7.6 m (albedo already 0.52 sRGB); the plate's sheet is 8.6 x its near field. Faces the camera (about WSW), i.e. away from the east glazing, where the probes are 15-40 x darker than east faces.
+R108 men    faceNear -0.44, face2 -1.46, coat2 -1.17, coat -1.63 (after). The near white cloth (-0.16) and hand (+0.05) at 3.1-3.2 m are right, so the light at the near man is right. Second rank (4.8-6.4 m) is 1.0-1.5 stops darker than the plate, whose second rank is NOT darker than its first: render falloff is flash inverse-square on fronts that get almost no daylight (they face west, away from the east glazing). Light, not albedo. The coat rect no longer sits on a coat in the current crowd frame (content/registration; re-pick needed).

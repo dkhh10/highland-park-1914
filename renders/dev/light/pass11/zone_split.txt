@@ -1,0 +1,251 @@
+== R002 near-field {"base":0.1017,"noflash":0.1017,"noglass":0.1017,"nohaze":0.1017,"nolamp":0.0986}
+  roof       noflash 2.97 base 2.97 | glass 18% at 4.82, rest 2.78 (rest no haze 0.77) | glass black 2.82, no haze 0.96, no lamps 3.1
+        50%   3.05    18.1 m  mat.env.steel_dark
+        10%   1.59    11.9 m  mat.env.canvas
+         6%   1.93    11.4 m  mat.mach.iron_cast
+         5%   1.89    11.5 m  mat.env.canvas_dark
+         3%   3.32      12 m  mat.mach.painted_pipe
+  farWindow  noflash 2.2 base 2.2 | glass 0% at NaN, rest 2.2 (rest no haze 0.81) | glass black 2.2, no haze 0.81, no lamps 2.27
+        57%   1.90     2.9 m  
+        13%   3.25    31.9 m  mat.env.steel_dark
+         7%   3.16    38.9 m  mat.mach.iron_cast
+         6%   1.20    11.9 m  mat.env.canvas
+         3%   3.43      68 m  mat.env.interior_dark
+         3%   1.23    12.9 m  mat.mach.oiled_wood
+         3%   3.05    24.3 m  mat.env.wood_plank
+  farFloor   noflash 2.74 base 2.74 | glass 0% at NaN, rest 2.74 (rest no haze 2.78) | glass black 2.74, no haze 2.78, no lamps 2.86
+        44%   1.39     2.8 m  
+        42%   3.05     9.3 m  mat.env.wood_plank
+         4%   0.61     2.8 m  mat.sheet_steel
+         3%   1.32    12.1 m  mat.env.steel_dark
+         3%   0.73     3.3 m  mat.wood_raw
+  menMid     noflash 2.47 base 2.47 | glass 0% at NaN, rest 2.47 (rest no haze 1.24) | glass black 2.47, no haze 1.24, no lamps 2.55
+        29%   1.16     5.4 m  
+        21%   3.10    10.8 m  mat.env.wood_plank
+        11%   3.40    29.9 m  mat.env.steel_dark
+        10%   3.12     3.5 m  mat.steel_rolled
+         8%   1.88    14.5 m  mat.env.canvas_dark
+         5%   1.66     6.1 m  mat.cast_iron_painted
+         3%   3.66    66.8 m  mat.env.interior_dark
+  top        noflash 2.47 base 2.47 | glass 7% at 4.82, rest 2.28 (rest no haze 0.81) | glass black 2.43, no haze 0.86, no lamps 2.55
+        35%   3.24    18.5 m  mat.env.steel_dark
+        24%   1.47     5.4 m  
+        11%   2.32    18.8 m  mat.env.wood_plank
+         8%   1.61    11.6 m  mat.env.canvas_dark
+         4%   3.02    52.6 m  mat.mach.iron_cast
+         4%   1.34    11.9 m  mat.env.canvas
+== R111 near-field {"base":0.0389,"noflash":0.0389,"noglass":0.0389,"nohaze":0.0389,"nolamp":0.0389}
+  roof       noflash 3.04 base 2.21 | glass 36% at 12.3, rest 2.31 (rest no haze 0.6) | glass black 2.54, no haze 1.01, no lamps 3.12
+        57%   2.23    13.1 m  mat.env.steel_dark
+  farWindow  noflash 4.12 base 2.61 | glass 0% at NaN, rest 4.12 (rest no haze 0.53) | glass black 4.12, no haze 0.53, no lamps 4.14
+        32%   4.75    32.8 m  mat.env.steel_dark
+        18%   4.42      56 m  mat.env.interior_dark
+        15%   2.33    16.7 m  
+        14%   3.34    32.4 m  mat.mach.iron_cast
+         4%   7.25    55.5 m  mat.env.concrete
+         4%   4.55      54 m  mat.env.wood_plank
+  farFloor   noflash 1.2 base 1.23 | glass 0% at NaN, rest 1.2 (rest no haze 0.81) | glass black 1.2, no haze 0.81, no lamps 1.2
+        57%   2.81    15.4 m  mat.env.wood_plank
+        38%   0.81      10 m  
+  menMid     noflash 1 base 1.5 | glass 0% at NaN, rest 1 (rest no haze 0.6) | glass black 1, no haze 0.6, no lamps 1.01
+        54%   0.81     5.1 m  
+        28%   1.43    12.6 m  mat.env.wood_plank
+         7%   2.73    36.1 m  mat.mach.iron_cast
+         4%   1.01    14.1 m  mat.env.steel_dark
+  top        noflash 3.14 base 2.14 | glass 17% at 12.27, rest 2.81 (rest no haze 0.6) | glass black 2.81, no haze 0.71, no lamps 3.22
+        48%   2.91    18.6 m  mat.env.steel_dark
+         9%   2.61    27.3 m  mat.mach.iron_cast
+         7%   3.14      19 m  
+         5%   5.02    21.8 m  mat.mach.steel_shaft
+         3%   2.63     7.7 m  mat.mach.painted_pipe
+         3%   5.35    55.7 m  mat.env.interior_dark
+== R112 near-field {"base":0.0675,"noflash":0.0664,"noglass":0.0664,"nohaze":0.0664,"nolamp":0.0664}
+  roof       noflash 3.67 base 2.97 | glass 30% at 7.33, rest 3.06 (rest no haze 0.7) | glass black 3.31, no haze 1.18, no lamps 3.67
+        57%   3.31    13.1 m  mat.env.steel_dark
+         7%   1.90     5.9 m  mat.mach.painted_pipe
+         3%   3.78     6.4 m  mat.mach.steel_shaft
+  farWindow  noflash 3.78 base 3.08 | glass 0% at NaN, rest 3.78 (rest no haze 0.59) | glass black 3.78, no haze 0.59, no lamps 3.84
+        24%   3.43      37 m  mat.mach.iron_cast
+        23%   4.27      34 m  mat.env.steel_dark
+        16%   2.12      11 m  
+        13%   3.90    50.3 m  mat.env.interior_dark
+         7%   4.02    27.3 m  mat.mach.belt_leather
+         3%   4.67    31.6 m  mat.mach.painted_pipe
+         3%   5.55    27.6 m  mat.mach.steel_shaft
+         3%   5.67    49.7 m  mat.env.concrete
+  farFloor   noflash 1.3 base 1.81 | glass 0% at NaN, rest 1.3 (rest no haze 0.82) | glass black 1.3, no haze 0.82, no lamps 1.3
+        53%   0.96     5.2 m  
+        15%   1.43    11.5 m  mat.mach.iron_cast
+        13%   3.06      22 m  mat.env.wood_plank
+         8%   1.60     9.8 m  mat.cast_iron_machined_small
+         8%   2.47     9.5 m  mat.mach.sheet_steel
+         4%   0.82     7.9 m  mat.mach.oiled_wood
+  menMid     noflash 1.65 base 2.15 | glass 0% at NaN, rest 1.65 (rest no haze 0.65) | glass black 1.65, no haze 0.65, no lamps 1.66
+        45%   0.95     4.9 m  
+        13%   2.90      36 m  mat.mach.iron_cast
+        13%   1.83    22.9 m  mat.env.wood_plank
+         6%   2.43    34.1 m  mat.env.steel_dark
+         4%   0.70    10.7 m  mat.mach.oiled_wood
+         3%   4.45    44.5 m  mat.mach.steel_shaft
+         3%   5.39    69.1 m  mat.env.interior_dark
+  top        noflash 3.67 base 2.91 | glass 14% at 7.33, rest 3.37 (rest no haze 0.66) | glass black 3.43, no haze 0.83, no lamps 3.72
+        50%   3.61    18.9 m  mat.env.steel_dark
+        12%   2.61    28.9 m  mat.mach.iron_cast
+         5%   4.73    24.1 m  mat.mach.steel_shaft
+         5%   3.19    21.6 m  
+         3%   2.55     7.2 m  mat.mach.painted_pipe
+== R004 near-field {"base":0.1221,"noflash":0.1221,"noglass":0.1221,"nohaze":0.126,"nolamp":0.1221}
+  roof       noflash 1.48 base 1.48 | glass 0% at NaN, rest 1.48 (rest no haze 0.9) | glass black 1.48, no haze 0.9, no lamps 1.48
+        68%   1.41    13.4 m  mat.env.steel_dark
+        24%   1.58      14 m  mat.env.deck_paint
+         3%   1.25     9.9 m  mat.mach.iron_cast
+  farWindow  noflash 2.22 base 2.22 | glass 3% at 3.98, rest 2.19 (rest no haze 1.62) | glass black 2.19, no haze 1.68, no lamps 2.19
+        22%   2.25    55.5 m  mat.env.steel_dark
+        20%   2.73    14.2 m  mat.env.canvas
+        20%   1.80    12.5 m  
+        10%   2.41   104.4 m  mat.env.interior_dark
+         5%   2.06    36.4 m  mat.mach.iron_cast
+         4%   1.83      13 m  mat.env.cord
+         3%   3.54    23.6 m  mat.env.enamel_dome
+         3%   2.38    92.4 m  mat.env.wood_block
+  farFloor   noflash 1.19 base 1.19 | glass 0% at NaN, rest 1.19 (rest no haze 1.21) | glass black 1.19, no haze 1.21, no lamps 1.19
+        39%   0.94     9.3 m  
+        22%   2.09    18.1 m  mat.env.wood_plank
+         8%   1.22     9.1 m  mat.steel_rolled
+         6%   0.81    11.7 m  mat.mach.iron_cast
+         6%   1.22    12.8 m  mat.mach.oiled_wood
+         6%   1.19    11.5 m  mat.cast_iron_machined_small
+         5%   1.35    12.2 m  mat.cast_iron_painted
+         4%   1.15     9.2 m  mat.mach.sheet_steel
+  menMid     noflash 1.22 base 1.22 | glass 0% at NaN, rest 1.22 (rest no haze 1.06) | glass black 1.22, no haze 1.06, no lamps 1.22
+        44%   1.06    11.8 m  
+        17%   1.61      17 m  mat.env.wood_plank
+        11%   0.83    14.2 m  mat.env.steel_dark
+        10%   1.06    12.7 m  mat.mach.iron_cast
+         5%   1.16    27.9 m  mat.mach.oiled_wood
+         3%   1.80     8.2 m  mat.env.canvas
+  top        noflash 1.48 base 1.48 | glass 0% at NaN, rest 1.48 (rest no haze 0.9) | glass black 1.48, no haze 0.9, no lamps 1.48
+        54%   1.42    14.8 m  mat.env.steel_dark
+        33%   1.61    13.6 m  mat.env.deck_paint
+         4%   1.18     9.9 m  mat.mach.iron_cast
+         3%   0.87    13.9 m  mat.mach.painted_pipe
+         3%   0.90    10.2 m  mat.env.canvas_dark
+== R108 near-field {"base":0.1681,"noflash":0.1681,"noglass":0.1681,"nohaze":0.1653,"nolamp":0.1653}
+  roof       noflash 0.7 base 1.12 | glass 28% at 2.91, rest 0.63 (rest no haze 0.35) | glass black 0.68, no haze 0.4, no lamps 0.64
+        51%   0.61     5.5 m  mat.env.canvas
+        16%   0.75     6.9 m  mat.env.steel_dark
+         3%   2.80     4.5 m  mat.env.enamel_dome
+  farWindow  noflash 1.92 base 1.87 | glass 0% at NaN, rest 1.92 (rest no haze 0.33) | glass black 1.92, no haze 0.33, no lamps 1.97
+        38%   2.03    35.6 m  mat.env.steel_dark
+        19%   2.14      66 m  mat.env.interior_dark
+        10%   1.91    44.4 m  mat.env.wood_plank
+         9%   1.19    32.7 m  mat.mach.iron_cast
+         6%   2.03    65.8 m  mat.env.brick
+         5%   2.42    65.8 m  mat.env.concrete
+         4%   1.52    33.7 m  
+  farFloor   noflash 1.77 base 1.7 | glass 0% at NaN, rest 1.77 (rest no haze 1.76) | glass black 1.77, no haze 1.76, no lamps 1.8
+        70%   1.89    14.6 m  mat.env.wood_plank
+        14%   1.31    11.5 m  mat.sheet_steel
+        10%   0.68      21 m  mat.wood_raw
+         3%   1.45    12.9 m  mat.steel_rolled
+  menMid     noflash 0.98 base 1.17 | glass 0% at 2.83, rest 0.98 (rest no haze 0.45) | glass black 0.98, no haze 0.45, no lamps 0.95
+        60%   0.61     5.6 m  
+        24%   1.84    25.6 m  mat.env.steel_dark
+         8%   1.84      33 m  mat.mach.iron_cast
+  top        noflash 0.63 base 1.01 | glass 15% at 2.9, rest 0.61 (rest no haze 0.35) | glass black 0.63, no haze 0.38, no lamps 0.59
+        57%   0.56     5.6 m  mat.env.canvas
+        19%   1.03     8.1 m  mat.env.steel_dark
+         4%   0.52     5.6 m  mat.mach.painted_pipe
+== R003 near-field {"base":0.0636,"noflash":0.0625,"noglass":0.0625,"nohaze":0.0625,"nolamp":0.0625}
+  roof       noflash 0.75 base 1.17 | glass 0% at NaN, rest 0.75 (rest no haze 0.57) | glass black 0.75, no haze 0.57, no lamps 0.75
+        43%   0.81     9.1 m  mat.env.canvas
+        35%   0.57     6.6 m  mat.env.canvas_dark
+        10%   1.06    20.3 m  mat.env.steel_dark
+         6%   1.14     9.4 m  mat.mach.steel_shaft
+         4%   0.58     7.4 m  mat.mach.iron_cast
+  farWindow  noflash 0.96 base 1.54 | glass 0% at NaN, rest 0.96 (rest no haze 0.83) | glass black 0.96, no haze 0.83, no lamps 0.96
+        56%   0.94     6.8 m  
+        20%   1.63      25 m  mat.env.wood_plank
+        14%   1.00     8.5 m  mat.env.canvas
+         6%   1.64    47.9 m  mat.env.concrete
+  farFloor   noflash 0.7 base 0.63 | glass 0% at NaN, rest 0.7 (rest no haze 0.69) | glass black 0.7, no haze 0.69, no lamps 0.7
+        57%   0.69     6.2 m  mat.cast_iron_painted
+        43%   0.96     7.3 m  mat.env.wood_plank
+  menMid     noflash 0.77 base 1.06 | glass 0% at NaN, rest 0.77 (rest no haze 0.75) | glass black 0.77, no haze 0.75, no lamps 0.77
+        43%   0.69     4.8 m  
+        23%   1.38       7 m  mat.env.wood_plank
+         9%   0.75     4.9 m  mat.steel_rolled
+         8%   0.62     4.6 m  mat.sheet_steel
+         8%   0.81     5.3 m  mat.cast_iron_painted
+         4%   1.00     8.5 m  mat.env.canvas
+  top        noflash 0.75 base 1.17 | glass 0% at 5.52, rest 0.75 (rest no haze 0.57) | glass black 0.75, no haze 0.57, no lamps 0.75
+        32%   0.57     6.5 m  mat.env.canvas_dark
+        26%   0.75     8.8 m  mat.env.canvas
+        18%   1.27    10.1 m  
+        11%   1.25    20.2 m  mat.env.steel_dark
+         3%   1.70    25.7 m  mat.env.paint_white
+== R001 near-field {"base":0.0625,"noflash":0.0667,"noglass":0.0667,"nohaze":0.0675,"nolamp":0.0675}
+  roof       noflash 4.6 base 2.96 | glass 7% at 11.01, rest 4.53 (rest no haze 0.41) | glass black 4.53, no haze 0.46, no lamps 4.65
+        73%   4.84    22.8 m  mat.env.steel_dark
+         8%   1.07       4 m  
+         5%   3.01      12 m  mat.mach.iron_cast
+         5%   6.36    12.6 m  mat.mach.steel_shaft
+  farWindow  noflash 2.07 base 2.08 | glass 0% at NaN, rest 2.07 (rest no haze 0.35) | glass black 2.07, no haze 0.35, no lamps 2.08
+        57%   1.23     9.7 m  
+        35%   4.82    34.8 m  mat.env.steel_dark
+         6%   4.25    28.1 m  mat.mach.iron_cast
+  farFloor   noflash 1.77 base 1.39 | glass 0% at NaN, rest 1.77 (rest no haze 1.46) | glass black 1.77, no haze 1.46, no lamps 1.8
+        38%   1.89     6.6 m  mat.sheet_steel
+        19%   1.47     9.5 m  
+        13%   2.71     6.9 m  mat.parts_heap_steel
+        11%   1.83     7.2 m  mat.steel_rolled
+        11%   1.53     9.5 m  mat.pipe_painted
+         7%   1.77     9.5 m  mat.env.wood_plank
+  menMid     noflash 0.78 base 2.21 | glass 0% at NaN, rest 0.78 (rest no haze 0.35) | glass black 0.78, no haze 0.35, no lamps 0.81
+        95%   0.76       5 m  
+  top        noflash 1.29 base 2.75 | glass 2% at 11.01, rest 1.25 (rest no haze 0.36) | glass black 1.29, no haze 0.4, no lamps 1.27
+        41%   0.82       4 m  
+        25%   4.65    22.8 m  mat.env.steel_dark
+        18%   1.01     7.5 m  mat.env.canvas
+         6%   3.59    18.3 m  mat.mach.iron_cast
+== R110 near-field {"base":0.1653,"noflash":0.1653,"noglass":0.1653,"nohaze":0.1653,"nolamp":0.1653}
+  roof       noflash 1.61 base 1.61 | glass 0% at NaN, rest 1.61 (rest no haze 0.43) | glass black 1.61, no haze 0.43, no lamps 1.64
+        29%   1.45    39.2 m  mat.env.steel_dark
+        23%   1.50    29.5 m  mat.mach.iron_cast
+        14%   0.52     7.5 m  mat.env.canvas
+        12%   1.95    63.3 m  mat.env.interior_dark
+         6%   1.57    10.9 m  mat.mach.painted_pipe
+         5%   1.97    28.4 m  mat.env.enamel_dome
+         4%   1.83    29.3 m  mat.mach.steel_shaft
+         3%   1.05    18.8 m  mat.env.paint_white
+         3%   2.28    61.3 m  mat.env.concrete
+  farWindow  noflash 1.61 base 1.61 | glass 0% at NaN, rest 1.61 (rest no haze 0.43) | glass black 1.61, no haze 0.43, no lamps 1.64
+        25%   1.47    39.3 m  mat.mach.iron_cast
+        21%   1.69    62.3 m  mat.env.interior_dark
+        20%   1.71    51.3 m  mat.env.steel_dark
+         7%   1.97    63.8 m  mat.env.concrete
+         5%   1.59    28.8 m  
+         5%   1.91    62.7 m  mat.env.brick
+         4%   1.50    12.9 m  mat.mach.painted_pipe
+         4%   1.99    24.2 m  mat.env.enamel_dome
+         3%   1.85    50.5 m  mat.mach.belt_leather
+  farFloor   noflash 0.69 base 0.69 | glass 0% at NaN, rest 0.69 (rest no haze 0.45) | glass black 0.69, no haze 0.45, no lamps 0.69
+        50%   0.57     9.6 m  
+        18%   1.52    17.2 m  mat.env.wood_plank
+         8%   0.52     7.2 m  mat.env.steel_dark
+         8%   0.57    11.8 m  mat.mach.iron_cast
+         4%   0.83    17.5 m  mat.mach.oiled_wood
+         3%   1.38     9.1 m  mat.mach.sheet_steel
+         3%   0.67     9.8 m  mat.cast_iron_machined_small
+  menMid     noflash 0.86 base 0.86 | glass 0% at NaN, rest 0.86 (rest no haze 0.59) | glass black 0.86, no haze 0.59, no lamps 0.86
+        47%   0.62     8.5 m  
+        40%   1.45    11.8 m  mat.env.wood_plank
+         4%   0.95    19.8 m  mat.mach.oiled_wood
+         3%   0.93    21.9 m  mat.mach.iron_cast
+  top        noflash 0.93 base 0.93 | glass 0% at NaN, rest 0.93 (rest no haze 0.45) | glass black 0.93, no haze 0.45, no lamps 0.93
+        28%   1.24    16.6 m  mat.env.wood_plank
+        25%   0.71     9.6 m  
+         9%   0.79    21.3 m  mat.mach.iron_cast
+         9%   0.81    18.9 m  mat.env.steel_dark
+         4%   0.50     7.6 m  mat.env.canvas
+         4%   1.59    63.2 m  mat.env.brick

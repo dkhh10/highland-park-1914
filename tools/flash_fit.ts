@@ -6,8 +6,8 @@
 //   measure: npx tsx tools/flash_fit.ts measure --dir build/light10/grid [--json out.json] [--only 'up=0.6;cutoff=45']
 //
 // capture renders each camera in the live 1914 mode (seed 1, t 1800 s, tier high), as
-// tools/light_zone_variants.ts does, once per geometry x charge, through World.diag (flashScale =
-// charge / the camera's shop_se.json strength, flashUp, flashSide, flashCutoff, flashSoft; cutoff
+// tools/light_zone_variants.ts does, once per geometry x charge, through World.diag (flashCharge =
+// the absolute charge, light pass 11: a camera whose shop_se.json strength is 0 can be scanned; flashUp, flashSide, flashCutoff, flashSoft; cutoff
 // -1 = plain point source). File name: <cam>__up<u>_side<s>_cut<c>_soft<f>_q<charge>.png.
 // measure reads every capture in the folder, takes the median printed luma per surface and per
 // zone, and for each geometry picks, per plate, the charge with the least rms log2(render/plate)
@@ -112,8 +112,7 @@ async function capture() {
   const { browser } = await launchChrome();
   try {
     for (const cam of Object.keys(Q)) {
-      const base = LIGHT.flash.perCamera[cam]?.strength;
-      if (!base) throw new Error(`${cam}: no flash strength in shop_se.json to scale from`);
+      if (!LIGHT.flash.perCamera[cam]) throw new Error(`${cam}: no flash entry in shop_se.json`);
       const todo = uniq.flatMap((g) => Q[cam].map((q) => ({ g, q }))).filter(({ g, q }) => !existsSync(resolve(out, fname(cam, g, q))));
       if (!todo.length) continue;
       const cf = JSON.parse(readFileSync(resolve(REPO, "world/cameras", `${cam}.json`), "utf8"));
@@ -127,7 +126,7 @@ async function capture() {
       await page.waitForFunction(() => window.__hp.lighting().loadStage === "complete", null, { timeout: 300000, polling: 250 });
       await page.waitForFunction(() => window.__hp.lighting().pendingTextures === 0, null, { timeout: 180000 });
       for (const { g, q } of todo) {
-        const d = { haze: true, hazeScale: null, flashScale: q / base, flashUp: g.up, flashSide: g.side, flashCutoff: g.cut, flashSoft: g.soft };
+        const d = { haze: true, hazeScale: null, flashScale: 1, flashCharge: q, flashUp: g.up, flashSide: g.side, flashCutoff: g.cut, flashSoft: g.soft };
         await page.evaluate((o: object) => window.__hpDiag(o), d);
         await page.evaluate("new Promise((ok) => { let n = 0; const f = () => (++n >= 40 ? ok(null) : requestAnimationFrame(f)); requestAnimationFrame(f); })");
         await page.waitForFunction(() => window.__hp.lighting().settled, null, { timeout: 60000 });
@@ -144,7 +143,7 @@ async function capture() {
         writeFileSync(resolve(out, fname(cam, g, q)), png);
         console.log(`${cam} ${gkey(g)} q${q}`);
       }
-      await page.evaluate((o: object) => window.__hpDiag(o), { flashScale: 1, flashUp: null, flashSide: null, flashCutoff: null, flashSoft: null });
+      await page.evaluate((o: object) => window.__hpDiag(o), { flashScale: 1, flashCharge: null, flashUp: null, flashSide: null, flashCutoff: null, flashSoft: null });
       await page.close();
     }
   } finally {
@@ -165,13 +164,29 @@ async function measure() {
     const r = await measureImage(resolve(dir, f), n.cam, "render");
     rows.push({ ...n, file: f, r, E: errors(n.cam, r, await plateValues(n.cam)) });
   }
-  // best charge per (geometry, camera)
-  const byG = new Map<string, { g: Geom; best: Record<string, (typeof rows)[number]> }>();
+  // best charge per (geometry, camera), charges bounded to [0, --bound] (D045 item 2: 42, the
+  // best-constrained plate). A scan whose least fit sits at the upper bound has no minimum inside
+  // the bound and does not identify the charge: the plate's present shop_se.json strength is used
+  // (it must be among the captures) and the row is flagged "kept".
+  const bound = +(opt("--bound", "42") as string);
+  const byG = new Map<string, { g: Geom; best: Record<string, (typeof rows)[number]>; kept: Record<string, boolean> }>();
   for (const row of rows) {
+    if (row.q > bound) continue;
     const k = gkey(row.g);
-    if (!byG.has(k)) byG.set(k, { g: row.g, best: {} });
+    if (!byG.has(k)) byG.set(k, { g: row.g, best: {}, kept: {} });
     const b = byG.get(k)!.best;
     if (!b[row.cam] || row.E.fit < b[row.cam].E.fit) b[row.cam] = row;
+  }
+  for (const x of byG.values()) {
+    for (const [cam, r] of Object.entries(x.best)) {
+      const qs = rows.filter((o) => o.cam === cam && gkey(o.g) === gkey(x.g) && o.q <= bound).map((o) => o.q);
+      const top = Math.max(...qs);
+      if (r.q === top && top >= bound && qs.length > 1) {
+        const present = LIGHT.flash.perCamera[cam]?.strength ?? 0;
+        const pr = rows.find((o) => o.cam === cam && gkey(o.g) === gkey(x.g) && o.q === present);
+        if (pr && present !== top) { x.best[cam] = pr; x.kept[cam] = true; }
+      }
+    }
   }
   const table = [...byG.values()]
     .filter((x) => fitCams.every((c) => x.best[c]))
@@ -179,12 +194,12 @@ async function measure() {
     .sort((a, b) => a.joint - b.joint);
   const lines: string[] = [];
   lines.push(`geometry                          joint  ${fitCams.map((c) => `${c}: q  fit  hold`.padEnd(24)).join("")}`);
-  for (const t of table) lines.push(`${gkey(t.g).padEnd(32)} ${t.joint.toFixed(3)}  ${fitCams.map((c) => `${String(t.best[c].q).padStart(7)} ${t.best[c].E.fit.toFixed(2)} ${t.best[c].E.holdout.toFixed(2)}`.padEnd(24)).join("")}`);
+  for (const t of table) lines.push(`${gkey(t.g).padEnd(32)} ${t.joint.toFixed(3)}  ${fitCams.map((c) => `${(String(t.best[c].q) + (t.kept[c] ? "k" : "")).padStart(7)} ${t.best[c].E.fit.toFixed(2)} ${t.best[c].E.holdout.toFixed(2)}`.padEnd(24)).join("")}`);
   console.log(lines.join("\n"));
   const plates: Record<string, Record<string, number>> = {};
   for (const c of new Set(rows.map((r) => r.cam))) plates[c] = await plateValues(c);
   const j = opt("--json");
-  if (j) writeFileSync(resolve(REPO, j), JSON.stringify({ dir: opt("--dir", "build/light10/grid"), fitCams, plates, ranking: table.map((t) => ({ geom: t.g, joint: +t.joint.toFixed(4), perCam: Object.fromEntries(Object.entries(t.best).map(([c, r]) => [c, { charge: r.q, fit: +r.E.fit.toFixed(3), holdout: +r.E.holdout.toFixed(3), e: Object.fromEntries(Object.entries(r.E.e).map(([k, v]) => [k, +v.toFixed(3)])), render: Object.fromEntries(Object.entries(r.r).map(([k, v]) => [k, +v.toFixed(4)])) }])) })), all: rows.map((r) => ({ cam: r.cam, geom: r.g, charge: r.q, fit: +r.E.fit.toFixed(3), holdout: +r.E.holdout.toFixed(3) })) }, null, 1) + "\n");
+  if (j) writeFileSync(resolve(REPO, j), JSON.stringify({ dir: opt("--dir", "build/light10/grid"), fitCams, plates, ranking: table.map((t) => ({ geom: t.g, joint: +t.joint.toFixed(4), perCam: Object.fromEntries(Object.entries(t.best).map(([c, r]) => [c, { charge: r.q, kept: !!t.kept[c], fit: +r.E.fit.toFixed(3), holdout: +r.E.holdout.toFixed(3), e: Object.fromEntries(Object.entries(r.E.e).map(([k, v]) => [k, +v.toFixed(3)])), render: Object.fromEntries(Object.entries(r.r).map(([k, v]) => [k, +v.toFixed(4)])) }])) })), all: rows.map((r) => ({ cam: r.cam, geom: r.g, charge: r.q, fit: +r.E.fit.toFixed(3), holdout: +r.E.holdout.toFixed(3) })) }, null, 1) + "\n");
 }
 
 if (mode === "capture") await capture();

@@ -2141,7 +2141,7 @@ export class World {
    * Diagnosis only (`?diag=perf`, scorer/ui/perf_passes.ts): switches one GPU cost off or back on
    * to measure it by difference. Never used by the visitor app or a scored run.
    */
-  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; hazeScale?: number | null; glassView?: boolean; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number }): void {
+  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number }): void {
     // Far-dressing bands (D027 item 5): a value <= 0 removes the override.
     const far = (k: "lod2M" | "maxM" | "thinFromM" | "thinKeep", v: number | undefined) => {
       if (v === undefined) return;
@@ -2158,10 +2158,14 @@ export class World {
     if (o.flashSide !== undefined) this.lit.diagFlash.side = o.flashSide;
     if (o.flashCutoff !== undefined) this.lit.diagFlash.cutoff = o.flashCutoff;
     if (o.flashSoft !== undefined) this.lit.diagFlash.soft = o.flashSoft;
+    if (o.flashCharge !== undefined) this.lit.diagFlash.charge = o.flashCharge;
     // Haze density multiplier of matched renders (light pass 7d fit); null = shop_se.json haze.perCamera.
     if (o.hazeScale !== undefined) this.lit.diagHazeScale = o.hazeScale;
     // Frame cost of the glass view (light pass 7b): geometry-driven far-side light, or the open-sky constant.
     if (o.glassView !== undefined) this.lit.setGlassView(o.glassView);
+    // Zone split (light pass 11, tools/light_zone_split.ts): glazing and lamp-globe radiance multipliers.
+    if (o.glassScale !== undefined) this.lit.uDiagGlass.value = o.glassScale;
+    if (o.lampGlobeScale !== undefined) this.lit.uDiagLampGlobe.value = o.lampGlobeScale;
     if (o.gtao !== undefined) this.post.setAO(o.gtao && this.settings.gtao);
     if (o.gtaoScale !== undefined || o.gtaoSamples !== undefined || o.gtaoRadius !== undefined) this.post.diagAO(o.gtaoScale, o.gtaoSamples, o.gtaoRadius);
     if (o.shadow !== undefined) {

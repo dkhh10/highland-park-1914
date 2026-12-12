@@ -1,0 +1,3013 @@
+{
+ "variants": {
+  "base": {},
+  "noflash": {
+   "flashScale": 0
+  },
+  "noglass": {
+   "flashScale": 0,
+   "glassScale": 0
+  },
+  "nohaze": {
+   "flashScale": 0,
+   "haze": false
+  },
+  "nolamp": {
+   "flashScale": 0,
+   "lampGlobeScale": 0,
+   "lamps": false
+  }
+ },
+ "grid": [
+  20,
+  6
+ ],
+ "cameras": {
+  "R002": {
+   "nearAbs": {
+    "base": 0.1017,
+    "noflash": 0.1017,
+    "noglass": 0.1017,
+    "nohaze": 0.1017,
+    "nolamp": 0.0986
+   },
+   "roof": {
+    "level": {
+     "noflash": 2.97,
+     "base": 2.97
+    },
+    "glassShare": 0.181,
+    "glassGrid": 0.233,
+    "glassLvl": 4.82,
+    "otherLvl": 2.78,
+    "noGlass": 2.82,
+    "noHaze": 0.96,
+    "noLamp": 3.1,
+    "otherNoHaze": 0.77,
+    "materials": [
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.5,
+      "level": 3.05,
+      "dist_m": 18.1
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.1,
+      "level": 1.59,
+      "dist_m": 11.9
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.058,
+      "level": 1.93,
+      "dist_m": 11.4
+     },
+     {
+      "m": "mat.env.canvas_dark",
+      "share": 0.05,
+      "level": 1.89,
+      "dist_m": 11.5
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.033,
+      "level": 3.32,
+      "dist_m": 12
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.025,
+      "level": 2.28,
+      "dist_m": 7.6
+     }
+    ]
+   },
+   "farWindow": {
+    "level": {
+     "noflash": 2.2,
+     "base": 2.2
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 2.2,
+    "noGlass": 2.2,
+    "noHaze": 0.81,
+    "noLamp": 2.27,
+    "otherNoHaze": 0.81,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.575,
+      "level": 1.9,
+      "dist_m": 2.9
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.133,
+      "level": 3.25,
+      "dist_m": 31.9
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.067,
+      "level": 3.16,
+      "dist_m": 38.9
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.058,
+      "level": 1.2,
+      "dist_m": 11.9
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.033,
+      "level": 3.43,
+      "dist_m": 68
+     },
+     {
+      "m": "mat.mach.oiled_wood",
+      "share": 0.033,
+      "level": 1.23,
+      "dist_m": 12.9
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.033,
+      "level": 3.05,
+      "dist_m": 24.3
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.017,
+      "level": 3.74,
+      "dist_m": 68.9
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.008,
+      "level": 1.5,
+      "dist_m": 12
+     },
+     {
+      "m": "mat.env.cord",
+      "share": 0.008,
+      "level": 3.75,
+      "dist_m": 37.4
+     },
+     {
+      "m": "mat.env.lamp_glass",
+      "share": 0.008,
+      "level": 4.12,
+      "dist_m": 14
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.008,
+      "level": 3.55,
+      "dist_m": 40.7
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.008,
+      "level": 3.78,
+      "dist_m": 65.2
+     },
+     {
+      "m": "mat.cast_iron_machined_small",
+      "share": 0.008,
+      "level": 1.97,
+      "dist_m": 26.1
+     }
+    ]
+   },
+   "farFloor": {
+    "level": {
+     "noflash": 2.74,
+     "base": 2.74
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 2.74,
+    "noGlass": 2.74,
+    "noHaze": 2.78,
+    "noLamp": 2.86,
+    "otherNoHaze": 2.78,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.442,
+      "level": 1.39,
+      "dist_m": 2.8
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.417,
+      "level": 3.05,
+      "dist_m": 9.3
+     },
+     {
+      "m": "mat.sheet_steel",
+      "share": 0.042,
+      "level": 0.61,
+      "dist_m": 2.8
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.033,
+      "level": 1.32,
+      "dist_m": 12.1
+     },
+     {
+      "m": "mat.wood_raw",
+      "share": 0.033,
+      "level": 0.73,
+      "dist_m": 3.3
+     },
+     {
+      "m": "mat.magnet_steel_bright",
+      "share": 0.017,
+      "level": 4.16,
+      "dist_m": 3.6
+     },
+     {
+      "m": "mat.mach.oiled_wood",
+      "share": 0.008,
+      "level": 3.58,
+      "dist_m": 14.2
+     },
+     {
+      "m": "mat.pipe_painted",
+      "share": 0.008,
+      "level": 2.09,
+      "dist_m": 2.3
+     }
+    ]
+   },
+   "menMid": {
+    "level": {
+     "noflash": 2.47,
+     "base": 2.47
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 2.47,
+    "noGlass": 2.47,
+    "noHaze": 1.24,
+    "noLamp": 2.55,
+    "otherNoHaze": 1.24,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.292,
+      "level": 1.16,
+      "dist_m": 5.4
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.208,
+      "level": 3.1,
+      "dist_m": 10.8
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.108,
+      "level": 3.4,
+      "dist_m": 29.9
+     },
+     {
+      "m": "mat.steel_rolled",
+      "share": 0.1,
+      "level": 3.12,
+      "dist_m": 3.5
+     },
+     {
+      "m": "mat.env.canvas_dark",
+      "share": 0.075,
+      "level": 1.88,
+      "dist_m": 14.5
+     },
+     {
+      "m": "mat.cast_iron_painted",
+      "share": 0.05,
+      "level": 1.66,
+      "dist_m": 6.1
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.033,
+      "level": 3.66,
+      "dist_m": 66.8
+     },
+     {
+      "m": "mat.pipe_painted",
+      "share": 0.025,
+      "level": 3.28,
+      "dist_m": 4.6
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.017,
+      "level": 4.12,
+      "dist_m": 13.3
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.017,
+      "level": 4.39,
+      "dist_m": 66.4
+     },
+     {
+      "m": "mat.cast_iron",
+      "share": 0.017,
+      "level": 1.82,
+      "dist_m": 2.3
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.008,
+      "level": 2.93,
+      "dist_m": 20.4
+     },
+     {
+      "m": "mat.env.cord",
+      "share": 0.008,
+      "level": 3.09,
+      "dist_m": 17.6
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.008,
+      "level": 1.5,
+      "dist_m": 11.7
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.008,
+      "level": 3.12,
+      "dist_m": 30
+     },
+     {
+      "m": "mat.wood_raw",
+      "share": 0.008,
+      "level": 1.39,
+      "dist_m": 51.9
+     },
+     {
+      "m": "mat.sheet_steel",
+      "share": 0.008,
+      "level": 1.61,
+      "dist_m": 7.8
+     },
+     {
+      "m": "mat.magnet_steel_bright",
+      "share": 0.008,
+      "level": 4.2,
+      "dist_m": 3.6
+     }
+    ]
+   },
+   "top": {
+    "level": {
+     "noflash": 2.47,
+     "base": 2.47
+    },
+    "glassShare": 0.065,
+    "glassGrid": 0,
+    "glassLvl": 4.82,
+    "otherLvl": 2.28,
+    "noGlass": 2.43,
+    "noHaze": 0.86,
+    "noLamp": 2.55,
+    "otherNoHaze": 0.81,
+    "materials": [
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.35,
+      "level": 3.24,
+      "dist_m": 18.5
+     },
+     {
+      "m": "",
+      "share": 0.242,
+      "level": 1.47,
+      "dist_m": 5.4
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.108,
+      "level": 2.32,
+      "dist_m": 18.8
+     },
+     {
+      "m": "mat.env.canvas_dark",
+      "share": 0.083,
+      "level": 1.61,
+      "dist_m": 11.6
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.042,
+      "level": 3.02,
+      "dist_m": 52.6
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.042,
+      "level": 1.34,
+      "dist_m": 11.9
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.025,
+      "level": 3.36,
+      "dist_m": 7.3
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.025,
+      "level": 3.52,
+      "dist_m": 16
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.025,
+      "level": 3.79,
+      "dist_m": 66.8
+     },
+     {
+      "m": "mat.wood_raw",
+      "share": 0.017,
+      "level": 1.24,
+      "dist_m": 41.9
+     },
+     {
+      "m": "mat.cast_iron_painted",
+      "share": 0.017,
+      "level": 3.74,
+      "dist_m": 6
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.008,
+      "level": 1.5,
+      "dist_m": 12
+     },
+     {
+      "m": "mat.env.cord",
+      "share": 0.008,
+      "level": 3.05,
+      "dist_m": 21.7
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.008,
+      "level": 4.02,
+      "dist_m": 67.4
+     }
+    ]
+   }
+  },
+  "R111": {
+   "nearAbs": {
+    "base": 0.0389,
+    "noflash": 0.0389,
+    "noglass": 0.0389,
+    "nohaze": 0.0389,
+    "nolamp": 0.0389
+   },
+   "roof": {
+    "level": {
+     "noflash": 3.04,
+     "base": 2.21
+    },
+    "glassShare": 0.358,
+    "glassGrid": 0.358,
+    "glassLvl": 12.3,
+    "otherLvl": 2.31,
+    "noGlass": 2.54,
+    "noHaze": 1.01,
+    "noLamp": 3.12,
+    "otherNoHaze": 0.6,
+    "materials": [
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.567,
+      "level": 2.23,
+      "dist_m": 13.1
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.025,
+      "level": 1.91,
+      "dist_m": 7.7
+     },
+     {
+      "m": "mat.env.glass_wired",
+      "share": 0.017,
+      "level": 2.14,
+      "dist_m": 15.6
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.017,
+      "level": 5.35,
+      "dist_m": 6.8
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.017,
+      "level": 6.85,
+      "dist_m": 4.5
+     }
+    ]
+   },
+   "farWindow": {
+    "level": {
+     "noflash": 4.12,
+     "base": 2.61
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 4.12,
+    "noGlass": 4.12,
+    "noHaze": 0.53,
+    "noLamp": 4.14,
+    "otherNoHaze": 0.53,
+    "materials": [
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.317,
+      "level": 4.75,
+      "dist_m": 32.8
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.183,
+      "level": 4.42,
+      "dist_m": 56
+     },
+     {
+      "m": "",
+      "share": 0.15,
+      "level": 2.33,
+      "dist_m": 16.7
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.142,
+      "level": 3.34,
+      "dist_m": 32.4
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.042,
+      "level": 7.25,
+      "dist_m": 55.5
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.042,
+      "level": 4.55,
+      "dist_m": 54
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.025,
+      "level": 3.54,
+      "dist_m": 13.3
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.017,
+      "level": 8.26,
+      "dist_m": 10.2
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.017,
+      "level": 8.08,
+      "dist_m": 17.4
+     },
+     {
+      "m": "mat.env.cord",
+      "share": 0.017,
+      "level": 6.05,
+      "dist_m": 35.3
+     },
+     {
+      "m": "mat.mach.belt_leather",
+      "share": 0.017,
+      "level": 2.94,
+      "dist_m": 30.2
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.017,
+      "level": 3.01,
+      "dist_m": 33.2
+     },
+     {
+      "m": "mat.env.brick",
+      "share": 0.017,
+      "level": 3.12,
+      "dist_m": 58.5
+     }
+    ]
+   },
+   "farFloor": {
+    "level": {
+     "noflash": 1.2,
+     "base": 1.23
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 1.2,
+    "noGlass": 1.2,
+    "noHaze": 0.81,
+    "noLamp": 1.2,
+    "otherNoHaze": 0.81,
+    "materials": [
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.575,
+      "level": 2.81,
+      "dist_m": 15.4
+     },
+     {
+      "m": "",
+      "share": 0.383,
+      "level": 0.81,
+      "dist_m": 10
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.025,
+      "level": 0.83,
+      "dist_m": 16.3
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.008,
+      "level": 0.71,
+      "dist_m": 25.2
+     },
+     {
+      "m": "mat.mach.oiled_wood",
+      "share": 0.008,
+      "level": 0.71,
+      "dist_m": 18
+     }
+    ]
+   },
+   "menMid": {
+    "level": {
+     "noflash": 1,
+     "base": 1.5
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 1,
+    "noGlass": 1,
+    "noHaze": 0.6,
+    "noLamp": 1.01,
+    "otherNoHaze": 0.6,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.542,
+      "level": 0.81,
+      "dist_m": 5.1
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.283,
+      "level": 1.43,
+      "dist_m": 12.6
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.067,
+      "level": 2.73,
+      "dist_m": 36.1
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.042,
+      "level": 1.01,
+      "dist_m": 14.1
+     },
+     {
+      "m": "mat.mach.oiled_wood",
+      "share": 0.025,
+      "level": 0.91,
+      "dist_m": 12.8
+     },
+     {
+      "m": "mat.env.brick",
+      "share": 0.017,
+      "level": 2.21,
+      "dist_m": 66.5
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.017,
+      "level": 1.6,
+      "dist_m": 8.9
+     },
+     {
+      "m": "mat.wood_raw",
+      "share": 0.008,
+      "level": 1.4,
+      "dist_m": 12.5
+     }
+    ]
+   },
+   "top": {
+    "level": {
+     "noflash": 3.14,
+     "base": 2.14
+    },
+    "glassShare": 0.167,
+    "glassGrid": 0.158,
+    "glassLvl": 12.27,
+    "otherLvl": 2.81,
+    "noGlass": 2.81,
+    "noHaze": 0.71,
+    "noLamp": 3.22,
+    "otherNoHaze": 0.6,
+    "materials": [
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.475,
+      "level": 2.91,
+      "dist_m": 18.6
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.092,
+      "level": 2.61,
+      "dist_m": 27.3
+     },
+     {
+      "m": "",
+      "share": 0.067,
+      "level": 3.14,
+      "dist_m": 19
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.05,
+      "level": 5.02,
+      "dist_m": 21.8
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.033,
+      "level": 2.63,
+      "dist_m": 7.7
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.033,
+      "level": 5.35,
+      "dist_m": 55.7
+     },
+     {
+      "m": "mat.env.glass_wired",
+      "share": 0.025,
+      "level": 1.6,
+      "dist_m": 15.1
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.025,
+      "level": 6.35,
+      "dist_m": 4.5
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.025,
+      "level": 5.95,
+      "dist_m": 55.6
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.008,
+      "level": 2.01,
+      "dist_m": 8.7
+     },
+     {
+      "m": "mat.mach.belt_leather",
+      "share": 0.008,
+      "level": 1.6,
+      "dist_m": 36.4
+     }
+    ]
+   }
+  },
+  "R112": {
+   "nearAbs": {
+    "base": 0.0675,
+    "noflash": 0.0664,
+    "noglass": 0.0664,
+    "nohaze": 0.0664,
+    "nolamp": 0.0664
+   },
+   "roof": {
+    "level": {
+     "noflash": 3.67,
+     "base": 2.97
+    },
+    "glassShare": 0.302,
+    "glassGrid": 0.292,
+    "glassLvl": 7.33,
+    "otherLvl": 3.06,
+    "noGlass": 3.31,
+    "noHaze": 1.18,
+    "noLamp": 3.67,
+    "otherNoHaze": 0.7,
+    "materials": [
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.567,
+      "level": 3.31,
+      "dist_m": 13.1
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.067,
+      "level": 1.9,
+      "dist_m": 5.9
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.033,
+      "level": 3.78,
+      "dist_m": 6.4
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.025,
+      "level": 7.02,
+      "dist_m": 4.3
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.017,
+      "level": 0.83,
+      "dist_m": 6.3
+     }
+    ]
+   },
+   "farWindow": {
+    "level": {
+     "noflash": 3.78,
+     "base": 3.08
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 3.78,
+    "noGlass": 3.78,
+    "noHaze": 0.59,
+    "noLamp": 3.84,
+    "otherNoHaze": 0.59,
+    "materials": [
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.242,
+      "level": 3.43,
+      "dist_m": 37
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.225,
+      "level": 4.27,
+      "dist_m": 34
+     },
+     {
+      "m": "",
+      "share": 0.158,
+      "level": 2.12,
+      "dist_m": 11
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.125,
+      "level": 3.9,
+      "dist_m": 50.3
+     },
+     {
+      "m": "mat.mach.belt_leather",
+      "share": 0.067,
+      "level": 4.02,
+      "dist_m": 27.3
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.033,
+      "level": 4.67,
+      "dist_m": 31.6
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.033,
+      "level": 5.55,
+      "dist_m": 27.6
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.033,
+      "level": 5.67,
+      "dist_m": 49.7
+     },
+     {
+      "m": "mat.env.brick",
+      "share": 0.025,
+      "level": 3.08,
+      "dist_m": 51.4
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.017,
+      "level": 5.92,
+      "dist_m": 36.7
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.017,
+      "level": 1.65,
+      "dist_m": 8.4
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.017,
+      "level": 3.78,
+      "dist_m": 51.6
+     },
+     {
+      "m": "mat.env.lamp_glass",
+      "share": 0.008,
+      "level": 5.62,
+      "dist_m": 25.5
+     }
+    ]
+   },
+   "farFloor": {
+    "level": {
+     "noflash": 1.3,
+     "base": 1.81
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 1.3,
+    "noGlass": 1.3,
+    "noHaze": 0.82,
+    "noLamp": 1.3,
+    "otherNoHaze": 0.82,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.525,
+      "level": 0.96,
+      "dist_m": 5.2
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.15,
+      "level": 1.43,
+      "dist_m": 11.5
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.125,
+      "level": 3.06,
+      "dist_m": 22
+     },
+     {
+      "m": "mat.cast_iron_machined_small",
+      "share": 0.083,
+      "level": 1.6,
+      "dist_m": 9.8
+     },
+     {
+      "m": "mat.mach.sheet_steel",
+      "share": 0.075,
+      "level": 2.47,
+      "dist_m": 9.5
+     },
+     {
+      "m": "mat.mach.oiled_wood",
+      "share": 0.042,
+      "level": 0.82,
+      "dist_m": 7.9
+     }
+    ]
+   },
+   "menMid": {
+    "level": {
+     "noflash": 1.65,
+     "base": 2.15
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 1.65,
+    "noGlass": 1.65,
+    "noHaze": 0.65,
+    "noLamp": 1.66,
+    "otherNoHaze": 0.65,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.45,
+      "level": 0.95,
+      "dist_m": 4.9
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.125,
+      "level": 2.9,
+      "dist_m": 36
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.125,
+      "level": 1.83,
+      "dist_m": 22.9
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.058,
+      "level": 2.43,
+      "dist_m": 34.1
+     },
+     {
+      "m": "mat.mach.oiled_wood",
+      "share": 0.042,
+      "level": 0.7,
+      "dist_m": 10.7
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.033,
+      "level": 4.45,
+      "dist_m": 44.5
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.033,
+      "level": 5.39,
+      "dist_m": 69.1
+     },
+     {
+      "m": "mat.mach.belt_leather",
+      "share": 0.025,
+      "level": 3.19,
+      "dist_m": 25.4
+     },
+     {
+      "m": "mat.env.brick",
+      "share": 0.025,
+      "level": 4.31,
+      "dist_m": 69
+     },
+     {
+      "m": "mat.cast_iron_machined_small",
+      "share": 0.025,
+      "level": 1.06,
+      "dist_m": 9.8
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.017,
+      "level": 4.84,
+      "dist_m": 79.9
+     },
+     {
+      "m": "mat.wood_raw",
+      "share": 0.017,
+      "level": 2.19,
+      "dist_m": 33.2
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.008,
+      "level": 2.13,
+      "dist_m": 8.4
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.008,
+      "level": 5.84,
+      "dist_m": 26
+     },
+     {
+      "m": "mat.mach.sheet_steel",
+      "share": 0.008,
+      "level": 3.9,
+      "dist_m": 10.7
+     }
+    ]
+   },
+   "top": {
+    "level": {
+     "noflash": 3.67,
+     "base": 2.91
+    },
+    "glassShare": 0.143,
+    "glassGrid": 0.158,
+    "glassLvl": 7.33,
+    "otherLvl": 3.37,
+    "noGlass": 3.43,
+    "noHaze": 0.83,
+    "noLamp": 3.72,
+    "otherNoHaze": 0.66,
+    "materials": [
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.5,
+      "level": 3.61,
+      "dist_m": 18.9
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.117,
+      "level": 2.61,
+      "dist_m": 28.9
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.05,
+      "level": 4.73,
+      "dist_m": 24.1
+     },
+     {
+      "m": "",
+      "share": 0.05,
+      "level": 3.19,
+      "dist_m": 21.6
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.033,
+      "level": 2.55,
+      "dist_m": 7.2
+     },
+     {
+      "m": "mat.mach.belt_leather",
+      "share": 0.025,
+      "level": 2.13,
+      "dist_m": 24.3
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.025,
+      "level": 2.96,
+      "dist_m": 52.5
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.017,
+      "level": 5.57,
+      "dist_m": 75.4
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.008,
+      "level": 7.32,
+      "dist_m": 4.5
+     },
+     {
+      "m": "mat.env.cord",
+      "share": 0.008,
+      "level": 2.89,
+      "dist_m": 9.1
+     },
+     {
+      "m": "mat.env.lamp_glass",
+      "share": 0.008,
+      "level": 4.96,
+      "dist_m": 9.1
+     }
+    ]
+   }
+  },
+  "R004": {
+   "nearAbs": {
+    "base": 0.1221,
+    "noflash": 0.1221,
+    "noglass": 0.1221,
+    "nohaze": 0.126,
+    "nolamp": 0.1221
+   },
+   "roof": {
+    "level": {
+     "noflash": 1.48,
+     "base": 1.48
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 1.48,
+    "noGlass": 1.48,
+    "noHaze": 0.9,
+    "noLamp": 1.48,
+    "otherNoHaze": 0.9,
+    "materials": [
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.675,
+      "level": 1.41,
+      "dist_m": 13.4
+     },
+     {
+      "m": "mat.env.deck_paint",
+      "share": 0.242,
+      "level": 1.58,
+      "dist_m": 14
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.033,
+      "level": 1.25,
+      "dist_m": 9.9
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.017,
+      "level": 0.87,
+      "dist_m": 9.6
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.017,
+      "level": 0.93,
+      "dist_m": 8.4
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.017,
+      "level": 3.44,
+      "dist_m": 6.5
+     }
+    ]
+   },
+   "farWindow": {
+    "level": {
+     "noflash": 2.22,
+     "base": 2.22
+    },
+    "glassShare": 0.026,
+    "glassGrid": 0.017,
+    "glassLvl": 3.98,
+    "otherLvl": 2.19,
+    "noGlass": 2.19,
+    "noHaze": 1.68,
+    "noLamp": 2.19,
+    "otherNoHaze": 1.62,
+    "materials": [
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.217,
+      "level": 2.25,
+      "dist_m": 55.5
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.2,
+      "level": 2.73,
+      "dist_m": 14.2
+     },
+     {
+      "m": "",
+      "share": 0.2,
+      "level": 1.8,
+      "dist_m": 12.5
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.1,
+      "level": 2.41,
+      "dist_m": 104.4
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.05,
+      "level": 2.06,
+      "dist_m": 36.4
+     },
+     {
+      "m": "mat.env.cord",
+      "share": 0.042,
+      "level": 1.83,
+      "dist_m": 13
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.033,
+      "level": 3.54,
+      "dist_m": 23.6
+     },
+     {
+      "m": "mat.env.wood_block",
+      "share": 0.033,
+      "level": 2.38,
+      "dist_m": 92.4
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.025,
+      "level": 1.1,
+      "dist_m": 13.4
+     },
+     {
+      "m": "mat.env.deck_paint",
+      "share": 0.025,
+      "level": 2.8,
+      "dist_m": 57
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.017,
+      "level": 1.61,
+      "dist_m": 14.3
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.017,
+      "level": 3.02,
+      "dist_m": 106.7
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.008,
+      "level": 1.9,
+      "dist_m": 32.3
+     },
+     {
+      "m": "mat.mach.brass",
+      "share": 0.008,
+      "level": 2.61,
+      "dist_m": 13
+     },
+     {
+      "m": "mat.wood_raw",
+      "share": 0.008,
+      "level": 1.61,
+      "dist_m": 34.6
+     }
+    ]
+   },
+   "farFloor": {
+    "level": {
+     "noflash": 1.19,
+     "base": 1.19
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 1.19,
+    "noGlass": 1.19,
+    "noHaze": 1.21,
+    "noLamp": 1.19,
+    "otherNoHaze": 1.21,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.392,
+      "level": 0.94,
+      "dist_m": 9.3
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.217,
+      "level": 2.09,
+      "dist_m": 18.1
+     },
+     {
+      "m": "mat.steel_rolled",
+      "share": 0.075,
+      "level": 1.22,
+      "dist_m": 9.1
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.058,
+      "level": 0.81,
+      "dist_m": 11.7
+     },
+     {
+      "m": "mat.mach.oiled_wood",
+      "share": 0.058,
+      "level": 1.22,
+      "dist_m": 12.8
+     },
+     {
+      "m": "mat.cast_iron_machined_small",
+      "share": 0.058,
+      "level": 1.19,
+      "dist_m": 11.5
+     },
+     {
+      "m": "mat.cast_iron_painted",
+      "share": 0.05,
+      "level": 1.35,
+      "dist_m": 12.2
+     },
+     {
+      "m": "mat.mach.sheet_steel",
+      "share": 0.042,
+      "level": 1.15,
+      "dist_m": 9.2
+     },
+     {
+      "m": "mat.sheet_steel",
+      "share": 0.025,
+      "level": 1.15,
+      "dist_m": 10.5
+     },
+     {
+      "m": "mat.cast_iron_machined",
+      "share": 0.017,
+      "level": 0.99,
+      "dist_m": 25.1
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.008,
+      "level": 0.97,
+      "dist_m": 14.3
+     }
+    ]
+   },
+   "menMid": {
+    "level": {
+     "noflash": 1.22,
+     "base": 1.22
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 1.22,
+    "noGlass": 1.22,
+    "noHaze": 1.06,
+    "noLamp": 1.22,
+    "otherNoHaze": 1.06,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.442,
+      "level": 1.06,
+      "dist_m": 11.8
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.167,
+      "level": 1.61,
+      "dist_m": 17
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.108,
+      "level": 0.83,
+      "dist_m": 14.2
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.1,
+      "level": 1.06,
+      "dist_m": 12.7
+     },
+     {
+      "m": "mat.mach.oiled_wood",
+      "share": 0.05,
+      "level": 1.16,
+      "dist_m": 27.9
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.033,
+      "level": 1.8,
+      "dist_m": 8.2
+     },
+     {
+      "m": "mat.mach.sheet_steel",
+      "share": 0.025,
+      "level": 0.71,
+      "dist_m": 10.1
+     },
+     {
+      "m": "mat.env.wood_block",
+      "share": 0.017,
+      "level": 2.35,
+      "dist_m": 81.6
+     },
+     {
+      "m": "mat.cast_iron_machined_small",
+      "share": 0.017,
+      "level": 1.67,
+      "dist_m": 9.6
+     },
+     {
+      "m": "mat.steel_rolled",
+      "share": 0.017,
+      "level": 1.35,
+      "dist_m": 8
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.008,
+      "level": 1.5,
+      "dist_m": 36.2
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.008,
+      "level": 2.15,
+      "dist_m": 104
+     },
+     {
+      "m": "mat.env.lamp_glass",
+      "share": 0.008,
+      "level": 3.31,
+      "dist_m": 8.2
+     }
+    ]
+   },
+   "top": {
+    "level": {
+     "noflash": 1.48,
+     "base": 1.48
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 1.48,
+    "noGlass": 1.48,
+    "noHaze": 0.9,
+    "noLamp": 1.48,
+    "otherNoHaze": 0.9,
+    "materials": [
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.542,
+      "level": 1.42,
+      "dist_m": 14.8
+     },
+     {
+      "m": "mat.env.deck_paint",
+      "share": 0.325,
+      "level": 1.61,
+      "dist_m": 13.6
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.042,
+      "level": 1.18,
+      "dist_m": 9.9
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.033,
+      "level": 0.87,
+      "dist_m": 13.9
+     },
+     {
+      "m": "mat.env.canvas_dark",
+      "share": 0.033,
+      "level": 0.9,
+      "dist_m": 10.2
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.008,
+      "level": 0.74,
+      "dist_m": 6
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.008,
+      "level": 2.03,
+      "dist_m": 8.3
+     },
+     {
+      "m": "mat.mach.belt_leather",
+      "share": 0.008,
+      "level": 0.7,
+      "dist_m": 9.1
+     }
+    ]
+   }
+  },
+  "R108": {
+   "nearAbs": {
+    "base": 0.1681,
+    "noflash": 0.1681,
+    "noglass": 0.1681,
+    "nohaze": 0.1653,
+    "nolamp": 0.1653
+   },
+   "roof": {
+    "level": {
+     "noflash": 0.7,
+     "base": 1.12
+    },
+    "glassShare": 0.282,
+    "glassGrid": 0.275,
+    "glassLvl": 2.91,
+    "otherLvl": 0.63,
+    "noGlass": 0.68,
+    "noHaze": 0.4,
+    "noLamp": 0.64,
+    "otherNoHaze": 0.35,
+    "materials": [
+     {
+      "m": "mat.env.canvas",
+      "share": 0.508,
+      "level": 0.61,
+      "dist_m": 5.5
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.158,
+      "level": 0.75,
+      "dist_m": 6.9
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.033,
+      "level": 2.8,
+      "dist_m": 4.5
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.025,
+      "level": 1.28,
+      "dist_m": 6.7
+     }
+    ]
+   },
+   "farWindow": {
+    "level": {
+     "noflash": 1.92,
+     "base": 1.87
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 1.92,
+    "noGlass": 1.92,
+    "noHaze": 0.33,
+    "noLamp": 1.97,
+    "otherNoHaze": 0.33,
+    "materials": [
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.383,
+      "level": 2.03,
+      "dist_m": 35.6
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.192,
+      "level": 2.14,
+      "dist_m": 66
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.1,
+      "level": 1.91,
+      "dist_m": 44.4
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.092,
+      "level": 1.19,
+      "dist_m": 32.7
+     },
+     {
+      "m": "mat.env.brick",
+      "share": 0.058,
+      "level": 2.03,
+      "dist_m": 65.8
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.05,
+      "level": 2.42,
+      "dist_m": 65.8
+     },
+     {
+      "m": "",
+      "share": 0.042,
+      "level": 1.52,
+      "dist_m": 33.7
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.017,
+      "level": 2.22,
+      "dist_m": 22.2
+     },
+     {
+      "m": "mat.mach.oiled_wood",
+      "share": 0.017,
+      "level": 0.82,
+      "dist_m": 22
+     },
+     {
+      "m": "mat.env.cord",
+      "share": 0.008,
+      "level": 2.12,
+      "dist_m": 32.6
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.008,
+      "level": 2.08,
+      "dist_m": 35.9
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.008,
+      "level": 1.14,
+      "dist_m": 29.5
+     },
+     {
+      "m": "mat.mach.brass",
+      "share": 0.008,
+      "level": 1.89,
+      "dist_m": 40.8
+     },
+     {
+      "m": "mat.pipe_painted",
+      "share": 0.008,
+      "level": 1.66,
+      "dist_m": 20.5
+     },
+     {
+      "m": "mat.mach.sheet_steel",
+      "share": 0.008,
+      "level": 1.49,
+      "dist_m": 33.1
+     }
+    ]
+   },
+   "farFloor": {
+    "level": {
+     "noflash": 1.77,
+     "base": 1.7
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 1.77,
+    "noGlass": 1.77,
+    "noHaze": 1.76,
+    "noLamp": 1.8,
+    "otherNoHaze": 1.76,
+    "materials": [
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.7,
+      "level": 1.89,
+      "dist_m": 14.6
+     },
+     {
+      "m": "mat.sheet_steel",
+      "share": 0.142,
+      "level": 1.31,
+      "dist_m": 11.5
+     },
+     {
+      "m": "mat.wood_raw",
+      "share": 0.1,
+      "level": 0.68,
+      "dist_m": 21
+     },
+     {
+      "m": "mat.steel_rolled",
+      "share": 0.033,
+      "level": 1.45,
+      "dist_m": 12.9
+     },
+     {
+      "m": "mat.pipe_painted",
+      "share": 0.025,
+      "level": 1.31,
+      "dist_m": 14.9
+     }
+    ]
+   },
+   "menMid": {
+    "level": {
+     "noflash": 0.98,
+     "base": 1.17
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": 2.83,
+    "otherLvl": 0.98,
+    "noGlass": 0.98,
+    "noHaze": 0.45,
+    "noLamp": 0.95,
+    "otherNoHaze": 0.45,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.6,
+      "level": 0.61,
+      "dist_m": 5.6
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.242,
+      "level": 1.84,
+      "dist_m": 25.6
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.075,
+      "level": 1.84,
+      "dist_m": 33
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.017,
+      "level": 2.5,
+      "dist_m": 19.2
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.017,
+      "level": 1.4,
+      "dist_m": 25.6
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.017,
+      "level": 2.08,
+      "dist_m": 69.5
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.008,
+      "level": 2.1,
+      "dist_m": 18.9
+     },
+     {
+      "m": "mat.env.cord",
+      "share": 0.008,
+      "level": 2.05,
+      "dist_m": 27.6
+     },
+     {
+      "m": "mat.mach.belt_leather",
+      "share": 0.008,
+      "level": 1.63,
+      "dist_m": 14.9
+     },
+     {
+      "m": "mat.wood_oiled",
+      "share": 0.008,
+      "level": 0.77,
+      "dist_m": 8
+     }
+    ]
+   },
+   "top": {
+    "level": {
+     "noflash": 0.63,
+     "base": 1.01
+    },
+    "glassShare": 0.153,
+    "glassGrid": 0.142,
+    "glassLvl": 2.9,
+    "otherLvl": 0.61,
+    "noGlass": 0.63,
+    "noHaze": 0.38,
+    "noLamp": 0.59,
+    "otherNoHaze": 0.35,
+    "materials": [
+     {
+      "m": "mat.env.canvas",
+      "share": 0.567,
+      "level": 0.56,
+      "dist_m": 5.6
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.192,
+      "level": 1.03,
+      "dist_m": 8.1
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.042,
+      "level": 0.52,
+      "dist_m": 5.6
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.017,
+      "level": 2.89,
+      "dist_m": 4.5
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.017,
+      "level": 1.1,
+      "dist_m": 6.9
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.017,
+      "level": 1.7,
+      "dist_m": 16.5
+     },
+     {
+      "m": "mat.env.lamp_glass",
+      "share": 0.008,
+      "level": 1.73,
+      "dist_m": 3.9
+     }
+    ]
+   }
+  },
+  "R003": {
+   "nearAbs": {
+    "base": 0.0636,
+    "noflash": 0.0625,
+    "noglass": 0.0625,
+    "nohaze": 0.0625,
+    "nolamp": 0.0625
+   },
+   "roof": {
+    "level": {
+     "noflash": 0.75,
+     "base": 1.17
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 0.75,
+    "noGlass": 0.75,
+    "noHaze": 0.57,
+    "noLamp": 0.75,
+    "otherNoHaze": 0.57,
+    "materials": [
+     {
+      "m": "mat.env.canvas",
+      "share": 0.425,
+      "level": 0.81,
+      "dist_m": 9.1
+     },
+     {
+      "m": "mat.env.canvas_dark",
+      "share": 0.35,
+      "level": 0.57,
+      "dist_m": 6.6
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.1,
+      "level": 1.06,
+      "dist_m": 20.3
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.058,
+      "level": 1.14,
+      "dist_m": 9.4
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.042,
+      "level": 0.58,
+      "dist_m": 7.4
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.025,
+      "level": 2.08,
+      "dist_m": 8.6
+     }
+    ]
+   },
+   "farWindow": {
+    "level": {
+     "noflash": 0.96,
+     "base": 1.54
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 0.96,
+    "noGlass": 0.96,
+    "noHaze": 0.83,
+    "noLamp": 0.96,
+    "otherNoHaze": 0.83,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.558,
+      "level": 0.94,
+      "dist_m": 6.8
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.2,
+      "level": 1.63,
+      "dist_m": 25
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.142,
+      "level": 1,
+      "dist_m": 8.5
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.058,
+      "level": 1.64,
+      "dist_m": 47.9
+     },
+     {
+      "m": "mat.env.wood_block",
+      "share": 0.017,
+      "level": 0.88,
+      "dist_m": 77.4
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.008,
+      "level": 0.75,
+      "dist_m": 35.7
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.008,
+      "level": 0.69,
+      "dist_m": 35.8
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.008,
+      "level": 0.87,
+      "dist_m": 31.8
+     }
+    ]
+   },
+   "farFloor": {
+    "level": {
+     "noflash": 0.7,
+     "base": 0.63
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 0.7,
+    "noGlass": 0.7,
+    "noHaze": 0.69,
+    "noLamp": 0.7,
+    "otherNoHaze": 0.69,
+    "materials": [
+     {
+      "m": "mat.cast_iron_painted",
+      "share": 0.567,
+      "level": 0.69,
+      "dist_m": 6.2
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.433,
+      "level": 0.96,
+      "dist_m": 7.3
+     }
+    ]
+   },
+   "menMid": {
+    "level": {
+     "noflash": 0.77,
+     "base": 1.06
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 0.77,
+    "noGlass": 0.77,
+    "noHaze": 0.75,
+    "noLamp": 0.77,
+    "otherNoHaze": 0.75,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.433,
+      "level": 0.69,
+      "dist_m": 4.8
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.233,
+      "level": 1.38,
+      "dist_m": 7
+     },
+     {
+      "m": "mat.steel_rolled",
+      "share": 0.092,
+      "level": 0.75,
+      "dist_m": 4.9
+     },
+     {
+      "m": "mat.sheet_steel",
+      "share": 0.083,
+      "level": 0.62,
+      "dist_m": 4.6
+     },
+     {
+      "m": "mat.cast_iron_painted",
+      "share": 0.083,
+      "level": 0.81,
+      "dist_m": 5.3
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.042,
+      "level": 1,
+      "dist_m": 8.5
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.017,
+      "level": 0.75,
+      "dist_m": 8.7
+     },
+     {
+      "m": "mat.cast_iron",
+      "share": 0.017,
+      "level": 1.5,
+      "dist_m": 4.9
+     }
+    ]
+   },
+   "top": {
+    "level": {
+     "noflash": 0.75,
+     "base": 1.17
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": 5.52,
+    "otherLvl": 0.75,
+    "noGlass": 0.75,
+    "noHaze": 0.57,
+    "noLamp": 0.75,
+    "otherNoHaze": 0.57,
+    "materials": [
+     {
+      "m": "mat.env.canvas_dark",
+      "share": 0.317,
+      "level": 0.57,
+      "dist_m": 6.5
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.258,
+      "level": 0.75,
+      "dist_m": 8.8
+     },
+     {
+      "m": "",
+      "share": 0.175,
+      "level": 1.27,
+      "dist_m": 10.1
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.108,
+      "level": 1.25,
+      "dist_m": 20.2
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.033,
+      "level": 1.7,
+      "dist_m": 25.7
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.025,
+      "level": 0.81,
+      "dist_m": 10.2
+     },
+     {
+      "m": "mat.mach.belt_leather",
+      "share": 0.025,
+      "level": 1.82,
+      "dist_m": 41.9
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.017,
+      "level": 1.27,
+      "dist_m": 9.4
+     },
+     {
+      "m": "mat.env.wood_block",
+      "share": 0.017,
+      "level": 2.58,
+      "dist_m": 105.2
+     },
+     {
+      "m": "mat.mach.brass",
+      "share": 0.008,
+      "level": 0.62,
+      "dist_m": 3.4
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.008,
+      "level": 1.25,
+      "dist_m": 37
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.008,
+      "level": 0.64,
+      "dist_m": 34.6
+     }
+    ]
+   }
+  },
+  "R001": {
+   "nearAbs": {
+    "base": 0.0625,
+    "noflash": 0.0667,
+    "noglass": 0.0667,
+    "nohaze": 0.0675,
+    "nolamp": 0.0675
+   },
+   "roof": {
+    "level": {
+     "noflash": 4.6,
+     "base": 2.96
+    },
+    "glassShare": 0.067,
+    "glassGrid": 0.05,
+    "glassLvl": 11.01,
+    "otherLvl": 4.53,
+    "noGlass": 4.53,
+    "noHaze": 0.46,
+    "noLamp": 4.65,
+    "otherNoHaze": 0.41,
+    "materials": [
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.733,
+      "level": 4.84,
+      "dist_m": 22.8
+     },
+     {
+      "m": "",
+      "share": 0.083,
+      "level": 1.07,
+      "dist_m": 4
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.05,
+      "level": 3.01,
+      "dist_m": 12
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.05,
+      "level": 6.36,
+      "dist_m": 12.6
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.017,
+      "level": 3.12,
+      "dist_m": 12
+     },
+     {
+      "m": "mat.env.cord",
+      "share": 0.008,
+      "level": 4.94,
+      "dist_m": 17.2
+     },
+     {
+      "m": "mat.mach.belt_leather",
+      "share": 0.008,
+      "level": 3.94,
+      "dist_m": 13.9
+     }
+    ]
+   },
+   "farWindow": {
+    "level": {
+     "noflash": 2.07,
+     "base": 2.08
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 2.07,
+    "noGlass": 2.07,
+    "noHaze": 0.35,
+    "noLamp": 2.08,
+    "otherNoHaze": 0.35,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.575,
+      "level": 1.23,
+      "dist_m": 9.7
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.35,
+      "level": 4.82,
+      "dist_m": 34.8
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.058,
+      "level": 4.25,
+      "dist_m": 28.1
+     },
+     {
+      "m": "mat.env.cord",
+      "share": 0.008,
+      "level": 2.36,
+      "dist_m": 9.9
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.008,
+      "level": 2.52,
+      "dist_m": 65.7
+     }
+    ]
+   },
+   "farFloor": {
+    "level": {
+     "noflash": 1.77,
+     "base": 1.39
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 1.77,
+    "noGlass": 1.77,
+    "noHaze": 1.46,
+    "noLamp": 1.8,
+    "otherNoHaze": 1.46,
+    "materials": [
+     {
+      "m": "mat.sheet_steel",
+      "share": 0.383,
+      "level": 1.89,
+      "dist_m": 6.6
+     },
+     {
+      "m": "",
+      "share": 0.192,
+      "level": 1.47,
+      "dist_m": 9.5
+     },
+     {
+      "m": "mat.parts_heap_steel",
+      "share": 0.133,
+      "level": 2.71,
+      "dist_m": 6.9
+     },
+     {
+      "m": "mat.steel_rolled",
+      "share": 0.108,
+      "level": 1.83,
+      "dist_m": 7.2
+     },
+     {
+      "m": "mat.pipe_painted",
+      "share": 0.108,
+      "level": 1.53,
+      "dist_m": 9.5
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.067,
+      "level": 1.77,
+      "dist_m": 9.5
+     },
+     {
+      "m": "mat.steel_machined",
+      "share": 0.008,
+      "level": 1.83,
+      "dist_m": 8.1
+     }
+    ]
+   },
+   "menMid": {
+    "level": {
+     "noflash": 0.78,
+     "base": 2.21
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 0.78,
+    "noGlass": 0.78,
+    "noHaze": 0.35,
+    "noLamp": 0.81,
+    "otherNoHaze": 0.35,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.95,
+      "level": 0.76,
+      "dist_m": 5
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.025,
+      "level": 3.71,
+      "dist_m": 30.3
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.008,
+      "level": 3.06,
+      "dist_m": 67.6
+     },
+     {
+      "m": "mat.mach.belt_leather",
+      "share": 0.008,
+      "level": 2.54,
+      "dist_m": 13.8
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.008,
+      "level": 2.34,
+      "dist_m": 29.8
+     }
+    ]
+   },
+   "top": {
+    "level": {
+     "noflash": 1.29,
+     "base": 2.75
+    },
+    "glassShare": 0.017,
+    "glassGrid": 0.008,
+    "glassLvl": 11.01,
+    "otherLvl": 1.25,
+    "noGlass": 1.29,
+    "noHaze": 0.4,
+    "noLamp": 1.27,
+    "otherNoHaze": 0.36,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.408,
+      "level": 0.82,
+      "dist_m": 4
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.25,
+      "level": 4.65,
+      "dist_m": 22.8
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.175,
+      "level": 1.01,
+      "dist_m": 7.5
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.058,
+      "level": 3.59,
+      "dist_m": 18.3
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.017,
+      "level": 2.48,
+      "dist_m": 11.2
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.017,
+      "level": 7.13,
+      "dist_m": 33.3
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.017,
+      "level": 6.54,
+      "dist_m": 15.5
+     },
+     {
+      "m": "mat.mach.belt_leather",
+      "share": 0.017,
+      "level": 3.77,
+      "dist_m": 50.7
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.008,
+      "level": 4.59,
+      "dist_m": 15.2
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.008,
+      "level": 3.47,
+      "dist_m": 85.7
+     },
+     {
+      "m": "mat.wood_raw",
+      "share": 0.008,
+      "level": 2.42,
+      "dist_m": 50.7
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.008,
+      "level": 3.69,
+      "dist_m": 65.3
+     }
+    ]
+   }
+  },
+  "R110": {
+   "nearAbs": {
+    "base": 0.1653,
+    "noflash": 0.1653,
+    "noglass": 0.1653,
+    "nohaze": 0.1653,
+    "nolamp": 0.1653
+   },
+   "roof": {
+    "level": {
+     "noflash": 1.61,
+     "base": 1.61
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 1.61,
+    "noGlass": 1.61,
+    "noHaze": 0.43,
+    "noLamp": 1.64,
+    "otherNoHaze": 0.43,
+    "materials": [
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.292,
+      "level": 1.45,
+      "dist_m": 39.2
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.225,
+      "level": 1.5,
+      "dist_m": 29.5
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.142,
+      "level": 0.52,
+      "dist_m": 7.5
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.117,
+      "level": 1.95,
+      "dist_m": 63.3
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.058,
+      "level": 1.57,
+      "dist_m": 10.9
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.05,
+      "level": 1.97,
+      "dist_m": 28.4
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.042,
+      "level": 1.83,
+      "dist_m": 29.3
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.033,
+      "level": 1.05,
+      "dist_m": 18.8
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.033,
+      "level": 2.28,
+      "dist_m": 61.3
+     },
+     {
+      "m": "mat.env.cord",
+      "share": 0.008,
+      "level": 1.66,
+      "dist_m": 28.2
+     }
+    ]
+   },
+   "farWindow": {
+    "level": {
+     "noflash": 1.61,
+     "base": 1.61
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 1.61,
+    "noGlass": 1.61,
+    "noHaze": 0.43,
+    "noLamp": 1.64,
+    "otherNoHaze": 0.43,
+    "materials": [
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.25,
+      "level": 1.47,
+      "dist_m": 39.3
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.208,
+      "level": 1.69,
+      "dist_m": 62.3
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.2,
+      "level": 1.71,
+      "dist_m": 51.3
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.067,
+      "level": 1.97,
+      "dist_m": 63.8
+     },
+     {
+      "m": "",
+      "share": 0.05,
+      "level": 1.59,
+      "dist_m": 28.8
+     },
+     {
+      "m": "mat.env.brick",
+      "share": 0.05,
+      "level": 1.91,
+      "dist_m": 62.7
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.042,
+      "level": 1.5,
+      "dist_m": 12.9
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.042,
+      "level": 1.99,
+      "dist_m": 24.2
+     },
+     {
+      "m": "mat.mach.belt_leather",
+      "share": 0.033,
+      "level": 1.85,
+      "dist_m": 50.5
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.025,
+      "level": 1.57,
+      "dist_m": 30.9
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.017,
+      "level": 2.38,
+      "dist_m": 14.3
+     },
+     {
+      "m": "mat.env.cord",
+      "share": 0.008,
+      "level": 0.83,
+      "dist_m": 18.1
+     },
+     {
+      "m": "mat.mach.oiled_wood",
+      "share": 0.008,
+      "level": 0.88,
+      "dist_m": 21.6
+     }
+    ]
+   },
+   "farFloor": {
+    "level": {
+     "noflash": 0.69,
+     "base": 0.69
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 0.69,
+    "noGlass": 0.69,
+    "noHaze": 0.45,
+    "noLamp": 0.69,
+    "otherNoHaze": 0.45,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.5,
+      "level": 0.57,
+      "dist_m": 9.6
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.175,
+      "level": 1.52,
+      "dist_m": 17.2
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.083,
+      "level": 0.52,
+      "dist_m": 7.2
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.083,
+      "level": 0.57,
+      "dist_m": 11.8
+     },
+     {
+      "m": "mat.mach.oiled_wood",
+      "share": 0.042,
+      "level": 0.83,
+      "dist_m": 17.5
+     },
+     {
+      "m": "mat.mach.sheet_steel",
+      "share": 0.033,
+      "level": 1.38,
+      "dist_m": 9.1
+     },
+     {
+      "m": "mat.cast_iron_machined_small",
+      "share": 0.033,
+      "level": 0.67,
+      "dist_m": 9.8
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.017,
+      "level": 0.91,
+      "dist_m": 13.1
+     },
+     {
+      "m": "mat.wood_raw",
+      "share": 0.017,
+      "level": 0.81,
+      "dist_m": 17.1
+     },
+     {
+      "m": "mat.steel_rolled",
+      "share": 0.008,
+      "level": 0.55,
+      "dist_m": 13.7
+     },
+     {
+      "m": "mat.cast_iron_painted",
+      "share": 0.008,
+      "level": 0.57,
+      "dist_m": 14.5
+     }
+    ]
+   },
+   "menMid": {
+    "level": {
+     "noflash": 0.86,
+     "base": 0.86
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 0.86,
+    "noGlass": 0.86,
+    "noHaze": 0.59,
+    "noLamp": 0.86,
+    "otherNoHaze": 0.59,
+    "materials": [
+     {
+      "m": "",
+      "share": 0.467,
+      "level": 0.62,
+      "dist_m": 8.5
+     },
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.4,
+      "level": 1.45,
+      "dist_m": 11.8
+     },
+     {
+      "m": "mat.mach.oiled_wood",
+      "share": 0.042,
+      "level": 0.95,
+      "dist_m": 19.8
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.033,
+      "level": 0.93,
+      "dist_m": 21.9
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.017,
+      "level": 0.83,
+      "dist_m": 18.9
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.008,
+      "level": 0.66,
+      "dist_m": 13.1
+     },
+     {
+      "m": "mat.cast_iron_machined_small",
+      "share": 0.008,
+      "level": 0.99,
+      "dist_m": 20.6
+     },
+     {
+      "m": "mat.mach.sheet_steel",
+      "share": 0.008,
+      "level": 1.38,
+      "dist_m": 22.3
+     },
+     {
+      "m": "mat.steel_rolled",
+      "share": 0.008,
+      "level": 1.66,
+      "dist_m": 21.6
+     },
+     {
+      "m": "mat.wood_raw",
+      "share": 0.008,
+      "level": 0.81,
+      "dist_m": 17
+     }
+    ]
+   },
+   "top": {
+    "level": {
+     "noflash": 0.93,
+     "base": 0.93
+    },
+    "glassShare": 0,
+    "glassGrid": 0,
+    "glassLvl": null,
+    "otherLvl": 0.93,
+    "noGlass": 0.93,
+    "noHaze": 0.45,
+    "noLamp": 0.93,
+    "otherNoHaze": 0.45,
+    "materials": [
+     {
+      "m": "mat.env.wood_plank",
+      "share": 0.283,
+      "level": 1.24,
+      "dist_m": 16.6
+     },
+     {
+      "m": "",
+      "share": 0.25,
+      "level": 0.71,
+      "dist_m": 9.6
+     },
+     {
+      "m": "mat.mach.iron_cast",
+      "share": 0.092,
+      "level": 0.79,
+      "dist_m": 21.3
+     },
+     {
+      "m": "mat.env.steel_dark",
+      "share": 0.092,
+      "level": 0.81,
+      "dist_m": 18.9
+     },
+     {
+      "m": "mat.env.canvas",
+      "share": 0.042,
+      "level": 0.5,
+      "dist_m": 7.6
+     },
+     {
+      "m": "mat.env.brick",
+      "share": 0.042,
+      "level": 1.59,
+      "dist_m": 63.2
+     },
+     {
+      "m": "mat.mach.steel_shaft",
+      "share": 0.025,
+      "level": 1.8,
+      "dist_m": 29.4
+     },
+     {
+      "m": "mat.env.interior_dark",
+      "share": 0.025,
+      "level": 1.95,
+      "dist_m": 63.3
+     },
+     {
+      "m": "mat.mach.oiled_wood",
+      "share": 0.025,
+      "level": 0.79,
+      "dist_m": 19.5
+     },
+     {
+      "m": "mat.cast_iron_painted",
+      "share": 0.025,
+      "level": 0.45,
+      "dist_m": 11.8
+     },
+     {
+      "m": "mat.env.paint_white",
+      "share": 0.017,
+      "level": 0.6,
+      "dist_m": 7.1
+     },
+     {
+      "m": "mat.mach.painted_pipe",
+      "share": 0.017,
+      "level": 1.62,
+      "dist_m": 22.8
+     },
+     {
+      "m": "mat.env.enamel_dome",
+      "share": 0.017,
+      "level": 2.24,
+      "dist_m": 28.4
+     },
+     {
+      "m": "mat.env.concrete",
+      "share": 0.017,
+      "level": 2.47,
+      "dist_m": 61.4
+     },
+     {
+      "m": "mat.mach.sheet_steel",
+      "share": 0.017,
+      "level": 1.35,
+      "dist_m": 19.9
+     },
+     {
+      "m": "mat.env.lamp_glass",
+      "share": 0.008,
+      "level": 2.28,
+      "dist_m": 20
+     },
+     {
+      "m": "mat.cast_iron_machined_small",
+      "share": 0.008,
+      "level": 0.43,
+      "dist_m": 8.7
+     }
+    ]
+   }
+  }
+ }
+}

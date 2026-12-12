@@ -1,0 +1,48 @@
+hazeScale 1: fit rms 1.082 (n 14), holdout rms 0.650
+   R002 roof 1.46 win 1.08 | ff 1.63 men 0.71 bot 0.44 | top/plate 2.13
+   R003 roof 0.15 win -0.22 | ff -1.04 men -1.02 bot -0.42 | top/plate 0.90
+   R004 roof 0.53 win 0.68 | ff 0.31 men 0.35 bot -0.33 | top/plate 1.35
+   R108 roof -0.18 win 0.70 | ff 0.63 men 0.07 bot -0.06 | top/plate 0.90
+   R110 roof 1.52 win 1.41 | ff -0.10 men -0.18 bot 0.13 | top/plate 1.39
+   R111 roof 0.77 win 1.12 | ff -0.03 men 0.47 bot -0.46 | top/plate 1.76
+   R112 roof 1.63 win 1.72 | ff 0.63 men 1.23 bot -0.30 | top/plate 3.18
+hazeScale 0.6: fit rms 0.848 (n 14), holdout rms 0.641
+   R002 roof 1.17 win 0.89 | ff 1.63 men 0.60 bot 0.47 | top/plate 1.80
+   R003 roof 0.08 win -0.21 | ff -1.07 men -1.02 bot -0.42 | top/plate 0.85
+   R004 roof 0.33 win 0.66 | ff 0.34 men 0.34 bot -0.31 | top/plate 1.20
+   R108 roof -0.30 win 0.47 | ff 0.63 men -0.08 bot -0.04 | top/plate 0.84
+   R110 roof 1.24 win 1.10 | ff -0.32 men -0.36 bot 0.13 | top/plate 1.18
+   R111 roof 0.40 win 0.74 | ff -0.06 men 0.38 bot -0.46 | top/plate 1.35
+   R112 roof 1.28 win 1.38 | ff 0.62 men 1.10 bot -0.30 | top/plate 2.53
+hazeScale 0.35: fit rms 0.580 (n 14), holdout rms 0.631
+   R002 roof 0.81 win 0.67 | ff 1.65 men 0.42 bot 0.48 | top/plate 1.44
+   R003 roof 0.08 win -0.22 | ff -1.07 men -1.04 bot -0.44 | top/plate 0.82
+   R004 roof 0.18 win 0.60 | ff 0.35 men 0.31 bot -0.27 | top/plate 1.08
+   R108 roof -0.37 win 0.06 | ff 0.61 men -0.29 bot -0.04 | top/plate 0.77
+   R110 roof 0.88 win 0.72 | ff -0.49 men -0.50 bot 0.13 | top/plate 1.03
+   R111 roof 0.12 win 0.23 | ff -0.06 men 0.37 bot -0.45 | top/plate 1.07
+   R112 roof 0.92 win 0.90 | ff 0.59 men 0.89 bot -0.30 | top/plate 1.85
+hazeScale 0.2: fit rms 0.389 (n 14), holdout rms 0.633
+   R002 roof 0.47 win 0.38 | ff 1.65 men 0.18 bot 0.50 | top/plate 1.17
+   R003 roof 0.08 win -0.21 | ff -1.07 men -1.04 bot -0.44 | top/plate 0.81
+   R004 roof 0.05 win 0.50 | ff 0.35 men 0.27 bot -0.26 | top/plate 0.97
+   R108 roof -0.44 win -0.45 | ff 0.61 men -0.57 bot -0.04 | top/plate 0.69
+   R110 roof 0.48 win 0.32 | ff -0.58 men -0.60 bot 0.13 | top/plate 0.89
+   R111 roof -0.07 win -0.25 | ff -0.18 men 0.37 bot -0.45 | top/plate 0.85
+   R112 roof 0.66 win 0.45 | ff 0.58 men 0.72 bot -0.30 | top/plate 1.41
+hazeScale 0.1: fit rms 0.411 (n 14), holdout rms 0.645
+   R002 roof 0.15 win 0.05 | ff 1.65 men -0.07 bot 0.51 | top/plate 0.96
+   R003 roof 0.02 win -0.21 | ff -1.07 men -1.04 bot -0.44 | top/plate 0.81
+   R004 roof -0.04 win 0.43 | ff 0.37 men 0.23 bot -0.23 | top/plate 0.92
+   R108 roof -0.48 win -1.04 | ff 0.61 men -0.86 bot -0.03 | top/plate 0.67
+   R110 roof 0.08 win -0.04 | ff -0.65 men -0.66 bot 0.13 | top/plate 0.78
+   R111 roof -0.20 win -0.73 | ff -0.18 men 0.29 bot -0.45 | top/plate 0.75
+   R112 roof 0.47 win -0.08 | ff 0.58 men 0.60 bot -0.30 | top/plate 1.14
+hazeScale 0: fit rms 0.650 (n 14), holdout rms 0.660
+   R002 roof -0.17 win -0.37 | ff 1.65 men -0.28 bot 0.51 | top/plate 0.74
+   R003 roof 0.02 win -0.21 | ff -1.07 men -1.04 bot -0.44 | top/plate 0.81
+   R004 roof -0.15 win 0.33 | ff 0.37 men 0.19 bot -0.23 | top/plate 0.85
+   R108 roof -0.52 win -1.82 | ff 0.61 men -1.05 bot -0.03 | top/plate 0.63
+   R110 roof -0.41 win -0.49 | ff -0.72 men -0.70 bot 0.13 | top/plate 0.68
+   R111 roof -0.23 win -1.01 | ff -0.19 men 0.29 bot -0.45 | top/plate 0.66
+   R112 roof 0.22 win -0.68 | ff 0.54 men 0.47 bot -0.30 | top/plate 0.89
