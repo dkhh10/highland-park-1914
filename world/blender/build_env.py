@@ -98,7 +98,15 @@ LAMP_BOTTOM = ft(SHOP["lighting"]["bottomHeight"])   # 8 ft
 TARP_BOTTOM = ft(SHOP["tarpaulins"]["bottomHeight"])  # 5.75 ft (pass 6, R001/R003)
 TARP_TOP = ft(SHOP["tarpaulins"]["topHeight"])        # 8.5 ft (pass 6, R001/R003)
 TARP_W = ft(SHOP["tarpaulins"]["width"])             # 20 ft
-TARP_BOTTOM_DEEP = ft(SHOP["tarpaulins"]["extents"]["A"]["bottomHeight"])  # 4.8 ft (pass 10, R001)
+# 4.8 ft (pass 10, R001; plant.json tarpaulins.extents.src_pass10). Retired in pass 11 (no longer
+# placed; the State A sheet is the band below) but still built, byte-identical, so the shipped file
+# keeps matching its bake record until the next bake drops it.
+TARP_BOTTOM_DEEP = 4.8
+# Pass 11 (D067 item 2, R001): the State A band, shallow sheets of their own size (plant.json
+# tarpaulins.extents.A.band), in local X from the band's placement point extents.A.X[0].
+TARP_BAND_X0 = float(SHOP["tarpaulins"]["extents"]["A"]["X"][0])
+TARP_BAND = [(float(s["X"][0]) - TARP_BAND_X0, float(s["X"][1]) - TARP_BAND_X0, ft(s["bottomHeight"]), ft(s["topHeight"]))
+             for s in SHOP["tarpaulins"]["extents"]["A"]["band"]["sheets"]]
 MARK = SHOP["markings"]["band"]
 MARK_Z0 = ft(MARK["bottom"])                         # 6 ft
 MARK_H = ft(MARK["height"])                          # 1.5 ft
@@ -1231,6 +1239,20 @@ def tarpaulin_deep(lod):
     return hung_sheet(MB(), lod, TARP_W, TARP_BOTTOM_DEEP, TARP_TOP, TARP_OFF, "mat.env.canvas", 1.0, inset=0.3)
 
 
+def tarpaulin_band(lod):
+    """env.shop.tarpaulin_band (environment pass 11, D067 item 2): R001's upper-left hanging as the
+    plate shows it, a shallow pale band rather than a tall sheet. Two sheets side by side in the
+    sheet plane local Y TARP_OFF (1.75 ft north of the girder line), each with its own straight top
+    edge on a batten (straps up to the girder flange) and its own lower edge: plant.json
+    tarpaulins.extents.A.band.sheets (sheet 1 lower 4.85 / top 6.3 ft, sheet 2 lower 5.8 / top
+    6.7 ft), local X from the band's placement point extents.A.X[0] (the column line X 542.538).
+    Same canvas, fold and hem model as the other sheets (hung_sheet); a separate fold seed each."""
+    mb = MB()
+    for k, (x0, x1, z0, z1) in enumerate(TARP_BAND):
+        hung_sheet(mb, lod, x1 + x0, z0, z1, TARP_OFF, "mat.env.canvas", 4.0 + k, inset=x0)  # spans x0..x1
+    return mb
+
+
 def hanging_dark(lod):
     """env.shop.hanging_dark (pass 6, finding F1; dressing_se.json hangingDark): dark canvas
     sheet HD_W ft along local X hung 1.75 ft towards local -Y (south of the girder line) from
@@ -1806,6 +1828,7 @@ ASSETS = {
     "env.shop.lamp_pendant": lamp_pendant,
     "env.shop.tarpaulin": tarpaulin,
     "env.shop.tarpaulin_deep": tarpaulin_deep,
+    "env.shop.tarpaulin_band": tarpaulin_band,
     "env.craneway.bay": craneway_bay,
     "env.wall.bay_2storey": lambda lod: wall_bay(lod, **WALL2),
     "env.wall.bay_4storey": lambda lod: wall_bay(lod, **WALL4),

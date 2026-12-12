@@ -51,8 +51,11 @@ export const ENV_ASSETS = {
   girder: 'env.shop.girder.20ft',
   lamp: 'env.shop.lamp_pendant',
   tarp: 'env.shop.tarpaulin',
-  /** the same sheet with the lower edge of plant.json tarpaulins.extents.A.bottomHeight (R001, pass 10) */
+  /** the same sheet with a state's own lower edge (plant.json tarpaulins.extents.<state>.bottomHeight; R001, pass 10).
+   *  Not placed since pass 11 (State A hangs the band); the asset stays built for the bake record. */
   tarpDeep: 'env.shop.tarpaulin_deep',
+  /** a state's band of shallow sheets (plant.json tarpaulins.extents.<state>.band; R001, environment pass 11) */
+  tarpBand: 'env.shop.tarpaulin_band',
   craneBay: 'env.craneway.bay',
   wall2: 'env.wall.bay_2storey',
   wall4: 'env.wall.bay_4storey',
@@ -138,14 +141,19 @@ export function shopBlocks(plant: PlantLayout): ShopBlock[] {
  * the same X. A state with its own lower edge (extents.<state>.bottomHeight, environment pass 10:
  * R001) hangs the deeper sheet asset ENV_ASSETS.tarpDeep, built for extents.A.bottomHeight
  * (world/blender/build_env.py); instance scale stays within MAX_SCALE_DEV (world_scene.md §12).
+ * A state with a band (extents.<state>.band, environment pass 11: R001's shallow pale band) hangs
+ * one ENV_ASSETS.tarpBand at X[0], unscaled: the band asset carries its sheets' own extents and
+ * heights (build_env.py tarpaulin_band). Only one state may have a band (one band asset).
  */
 export function tarpaulinSheets(plant: PlantLayout): { X: number; sx: number; asset: string; state?: 'A' | 'B' }[] {
   const tp = plant.structure['bldg.shop'].tarpaulins as { extents?: unknown } | undefined;
-  const ext = tp?.extents as Record<'A' | 'B', { X: [number, number]; bottomHeight?: Length }> | undefined;
+  const ext = tp?.extents as Record<'A' | 'B', { X: [number, number]; bottomHeight?: Length; band?: unknown }> | undefined;
   if (!ext?.A?.X || !ext?.B?.X) throw new Error('structure.bldg.shop.tarpaulins.extents.A/B.X missing');
   const deep = ext.A.bottomHeight ? lengthToFeet(ext.A.bottomHeight) : null;
   if (ext.B.bottomHeight && lengthToFeet(ext.B.bottomHeight) !== deep) throw new Error('tarpaulins.extents.B.bottomHeight must equal extents.A.bottomHeight (one deep sheet asset)');
+  if (ext.A.band && ext.B.band) throw new Error('tarpaulins.extents: only one state may hang a band (one band asset)');
   const per = (s: 'A' | 'B') => {
+    if (ext[s].band) return [{ X: r6(ext[s].X[0]), sx: 1, asset: ENV_ASSETS.tarpBand as string }];
     const d = divide(ext[s].X[0], ext[s].X[1]);
     const asset: string = ext[s].bottomHeight ? ENV_ASSETS.tarpDeep : ENV_ASSETS.tarp;
     return d.starts.map((x) => ({ X: r6(x), sx: r6(d.scale), asset }));

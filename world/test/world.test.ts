@@ -163,42 +163,50 @@ describe('instances', () => {
     for (const s of shafts) expect(rows.has(s.Y)).toBe(true);
     const lamps = set.assets[ENV_ASSETS.lamp].filter((l) => l.Y === 151.5 && l.X > 503 && l.X < 627);
     expect(lamps.length).toBe(12);
-    expect([...set.assets[ENV_ASSETS.tarp], ...set.assets[ENV_ASSETS.tarpDeep]].every((t) => t.Y === 161.5)).toBe(true);
+    expect([...set.assets[ENV_ASSETS.tarp], ...(set.assets[ENV_ASSETS.tarpBand] ?? [])].every((t) => t.Y === 161.5)).toBe(true);
   });
-  it("hangs the tarpaulins over each state's extent only (plant.json tarpaulins.extents, D029 item 4)", () => {
-    const tarps = [...set.assets[ENV_ASSETS.tarp], ...(set.assets[ENV_ASSETS.tarpDeep] ?? [])];
-    const ext = (plant.structure['bldg.shop'] as { tarpaulins: { extents: Record<'A' | 'B', { X: [number, number] }> } }).tarpaulins.extents;
-    for (const st of ['A', 'B'] as const) {
-      const shown = tarps.filter((t) => !t.state || t.state === st);
-      expect(Math.min(...shown.map((t) => t.X)), st).toBeCloseTo(ext[st].X[0], 4);
-      expect(Math.max(...shown.map((t) => t.X + 20 * t.sx)), st).toBeCloseTo(ext[st].X[1], 4);
-      const s = [...shown].sort((p, q) => p.X - q.X);
-      for (let k = 1; k < s.length; k++) expect(s[k].X).toBeGreaterThanOrEqual(s[k - 1].X + 20 * s[k - 1].sx - 1e-6);
-    }
-    // the plates: State A ends at X 550.6-551.4 in the sheet plane (R001, environment pass 10),
-    // State B about X 524-564 (R003)
-    const endA = Math.max(...tarps.filter((t) => t.state !== 'B').map((t) => t.X + 20 * t.sx));
-    expect(endA).toBeGreaterThanOrEqual(550.6);
-    expect(endA).toBeLessThanOrEqual(551.4);
-    // lower edge per state (environment pass 10): State A hangs the deep sheet (4.8 ft, R001: 4.74-4.91
-    // ft in the sheet plane), State B the 5.75 ft sheet (R003); scale stays within the interface limit
-    for (const t of set.assets[ENV_ASSETS.tarpDeep]) expect(t.state).toBe('A');
-    for (const t of set.assets[ENV_ASSETS.tarp]) expect(t.state).toBe('B');
-    const lowA = (ext.A as { bottomHeight?: { ft: number } }).bottomHeight?.ft ?? NaN;
-    expect(lowA).toBeGreaterThanOrEqual(4.74);
-    expect(lowA).toBeLessThanOrEqual(4.91);
+  it("hangs the tarpaulins over each state's extent only (plant.json tarpaulins.extents, D029 item 4; State A band since environment pass 11)", () => {
+    const tarps = set.assets[ENV_ASSETS.tarp];
+    const band = set.assets[ENV_ASSETS.tarpBand] ?? [];
+    const ext = (plant.structure['bldg.shop'] as { tarpaulins: { extents: Record<'A' | 'B', { X: [number, number]; band?: { sheets: { X: [number, number]; bottomHeight: { ft: number }; topHeight: { ft: number } }[] } }> } }).tarpaulins.extents;
+    // State B: girder-bay sheets over its extent, joint on the column at X 542.54 (R003)
+    const shownB = tarps.filter((t) => !t.state || t.state === 'B');
+    expect(Math.min(...shownB.map((t) => t.X))).toBeCloseTo(ext.B.X[0], 4);
+    expect(Math.max(...shownB.map((t) => t.X + 20 * t.sx))).toBeCloseTo(ext.B.X[1], 4);
+    const s = [...shownB].sort((p, q) => p.X - q.X);
+    for (let k = 1; k < s.length; k++) expect(s[k].X).toBeGreaterThanOrEqual(s[k - 1].X + 20 * s[k - 1].sx - 1e-6);
     for (const t of tarps) {
+      expect(t.state).toBe('B');
       expect(t.X).toBeGreaterThanOrEqual(520);
       expect(t.X + 20 * t.sx).toBeLessThanOrEqual(566);
       expect(Math.abs(t.sx - 1)).toBeLessThanOrEqual(MAX_SCALE_DEV);
     }
-    // State B has a joint on the column at X 542.54 (R003)
     const cols = set.assets[ENV_ASSETS.column].filter((c) => c.Y === 161.5).map((c) => c.X);
-    expect(tarps.filter((t) => t.state === 'B').some((t) => cols.some((c) => Math.abs(c - t.X) < 0.01))).toBe(true);
+    expect(tarps.some((t) => cols.some((c) => Math.abs(c - t.X) < 0.01))).toBe(true);
+    // State A: one band, unscaled, at the column line X 542.54, no deep sheet placed (pass 11)
+    expect(set.assets[ENV_ASSETS.tarpDeep] ?? []).toEqual([]);
+    expect(band.length).toBe(1);
+    expect(band[0].state).toBe('A');
+    expect(band[0].sx ?? 1).toBe(1);
+    expect(cols.some((c) => Math.abs(c - band[0].X) < 0.01)).toBe(true);
+    expect(band[0].X).toBeCloseTo(ext.A.X[0], 6);
+    // the plate (R001, environment pass 11, in the sheet plane Y 163.25): a shallow band, sheet 1 lower
+    // edge 4.76-5.00 ft and top 6.07-6.53 ft, right end at the joint X 548.1; sheet 2 to about X 550.3;
+    // nothing hung east of about X 551 (open shop right of centre)
+    const sh = ext.A.band!.sheets;
+    expect(sh.length).toBe(2);
+    expect(sh[0].bottomHeight.ft).toBeGreaterThanOrEqual(4.76);
+    expect(sh[0].bottomHeight.ft).toBeLessThanOrEqual(5.0);
+    expect(sh[0].topHeight.ft).toBeGreaterThanOrEqual(6.07);
+    expect(sh[0].topHeight.ft).toBeLessThanOrEqual(6.53);
+    expect(sh[0].X[1]).toBeCloseTo(548.1, 1);
+    expect(Math.max(...sh.map((q) => q.X[1]))).toBeLessThanOrEqual(551);
+    expect(Math.max(...sh.map((q) => q.X[1]))).toBeCloseTo(ext.A.X[1], 6);
+    for (const q of sh) expect(q.topHeight.ft - q.bottomHeight.ft).toBeLessThan(1.6);
   });
   it('instances every repeated element (interface: >4 occurrences are instanced)', () => {
-    // tarpaulins: one or two sheets per state since D029 item 4 (A on the deep sheet since pass 10); still instanced, exempt from the count
-    for (const id of [...Object.values(ENV_ASSETS), ...Object.values(SHAFT_ASSETS)]) if (id !== ENV_ASSETS.tarp && id !== ENV_ASSETS.tarpDeep) expect(set.assets[id]?.length ?? 0).toBeGreaterThan(4);
+    // tarpaulins: one or two sheets per state since D029 item 4 (A on the deep sheet in pass 10, on the band since pass 11; the deep sheet is not placed); still instanced, exempt from the count
+    for (const id of [...Object.values(ENV_ASSETS), ...Object.values(SHAFT_ASSETS)]) if (id !== ENV_ASSETS.tarp && id !== ENV_ASSETS.tarpDeep && id !== ENV_ASSETS.tarpBand) expect(set.assets[id]?.length ?? 0).toBeGreaterThan(4);
   });
   it('is deterministic', () => {
     expect(JSON.stringify(expandEnvInstances(loadPlant(raw())))).toBe(JSON.stringify(set));
