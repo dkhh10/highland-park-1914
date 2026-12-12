@@ -2146,7 +2146,8 @@ def camera_setup(G, cfg, cid, flash_obj):
     Cycles point power = 4 pi I (measured: E = P / (4 pi r^2) in Cycles)."""
     co = G["camera_from"](cfg, f"cam.{cid}")
     fl = LIGHT["flash"]
-    s = fl["perCamera"].get(cid, {}).get("strength", 0.0)
+    # bake 16 (D067 item 3): one charge for every flash plate (rule.charge), 0 for the others
+    s = float(fl["rule"]["charge"]) if fl["perCamera"].get(cid, {}).get("flash") else 0.0
     cube = probe_cube_at(co.location)
     lum = cube @ np.array([0.2126, 0.7152, 0.0722])
     e_day = math.pi * float(lum[0] + lum[1] + lum[4] + lum[5]) / 4

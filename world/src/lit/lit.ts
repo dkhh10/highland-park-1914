@@ -136,7 +136,7 @@ export const LIGHTING = lightingRaw as unknown as {
   bakes?: { id: string }[];
   lamps: { asset: string; power_rel: number; bulbRadiance_rel: number; color_linear: RGB; on: boolean };
   haze: LightmapMeta["haze"] & { perCamera?: Record<string, { densityScale: number }> };
-  flash: { unitPower_rel: number; offset_m: [number, number, number]; perCamera: Record<string, { strength: number }>; default?: { strength: number } };
+  flash: { unitPower_rel: number; offset_m: [number, number, number]; perCamera: Record<string, { flash: boolean }>; rule: { charge: number }; default?: { strength: number } };
   /** Optional (read defensively): the near-field key light. */
   glassView: GlassViewData;
   keyLight?: { direction_plant?: { X: number; Y: number; Z: number }; elevation_deg?: number; azimuthPlant_deg?: number; share?: number };
@@ -1334,7 +1334,7 @@ export class Lighting {
    * the camera. Point source at the camera plus offset_m, inverse-square falloff (decay 2, no
    * cutoff): at 1.5 m a subject gets four times the 3 m value, as in the photographs where the
    * near men are several times brighter than those 6-8 m off. Strength: `matched` (a matched
-   * render) takes that photograph's perCamera strength; otherwise, in the 1914 photo mode, the
+   * render) takes that photograph's strength (bake 16: rule.charge if perCamera.flash, else 0); otherwise, in the 1914 photo mode, the
    * visitor's toggle (photoFlash, default flash.photoMode.default) gives the matched camera's
    * strength or flash.photoMode.strength; never in the colour view. Position and lower cutoff
    * come from the one shared pan geometry (shop_se.json flash.pan, light pass 10, D043 item 1);

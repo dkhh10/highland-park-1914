@@ -182,7 +182,7 @@ async function measure() {
       const qs = rows.filter((o) => o.cam === cam && gkey(o.g) === gkey(x.g) && o.q <= bound).map((o) => o.q);
       const top = Math.max(...qs);
       if (r.q === top && top >= bound && qs.length > 1) {
-        const present = LIGHT.flash.perCamera[cam]?.strength ?? 0;
+        const present = LIGHT.flash.perCamera[cam]?.flash ? LIGHT.flash.rule.charge : 0; // bake 16: the rule's strength
         const pr = rows.find((o) => o.cam === cam && gkey(o.g) === gkey(x.g) && o.q === present);
         if (pr && present !== top) { x.best[cam] = pr; x.kept[cam] = true; }
       }
