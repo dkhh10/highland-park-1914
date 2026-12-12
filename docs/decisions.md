@@ -2140,3 +2140,33 @@ hashes unchanged (agent figure). Not re-run: `check:ui`, `check:perf`.
 6. Plate crops in `renders/dev/` comparison sheets: the eight plates are
    recorded PD-ship in `docs/reference/photo_index.md`, so the sheets may sit
    in the repository.
+
+## D069: crowd r11 merged; faces are the next lighting question, not a crowd one (2026-12-12)
+
+**Evidence.** `crowd-r11` (c9b869f), `renders/dev/crowd/r11/` (I looked at the
+R001 1914-mode after render). My checks on `main` after the merge: typecheck 0;
+vitest 630 passed, 4 skipped; check 1 = 82.4, check 3 = 99.7, check 7 = 100,
+leakage 0; men's work 0 failing; worker variant check OK at 1.8; `check:photo`
+PASS. Not re-run: `check:ui`, `check:perf`. The disk filled during this pass
+(D-less note: 37 merged, clean agent worktrees removed, 26 GB freed).
+
+**Rulings.**
+1. Wait clip (`wait.h27`): hands on the rail edge, gaze down. Wait beside
+   magnet collisions 92.7 % to 0 %; all pairs 52.2 % to 44.2 % (agent figures).
+   Accepted. Seen at R001: the back-row man now looks down at the work.
+2. The lens-looker was the magnet man mid-turn, not the wait man (D061 item 5
+   was wrong on the cause). Fixed in the magnet clip.
+3. Penetration 62.1 per frame (r10: 62.5; budget 32): still FAILS. The wider
+   work (jacket and apron against the thigh in bent clips) is not started.
+4. Seen at R001 and still wrong: one man's forearms hang limp over his
+   neighbour's back; bowed heads show grey slits for eyes; faces print near
+   white and mask-like. Near-white faces in an orthochromatic plate are
+   physically wrong (such plates print skin dark), and R001 carries a fitted
+   flash of 28 that D067 removes. So face tone goes to the lighting pass that
+   applies D067 item 3, before any more crowd work on faces.
+5. Camera clearance check added. One conflict on `main`: `bg.man.piston_bench.09`
+   1.70 ft from the moved R111 camera; passed to machinery 13, which also
+   makes its generator use the same measure.
+6. Not done, carried forward: brace "R" stance (D061 item 1), h35 brace hold,
+   head capsule for neighbour collisions (cap through a head at W05), half
+   apron cells, CC0 boots and trousers.
