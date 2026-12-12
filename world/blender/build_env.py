@@ -169,6 +169,10 @@ MATS = {
     "mat.env.wood_plank": ((0.20, 0.135, 0.08), 0.75, 0.0, 1.0, False),
     "mat.env.wood_block": ((0.16, 0.11, 0.07), 0.85, 0.0, 1.0, False),
     "mat.env.steel_dark": ((0.075, 0.075, 0.07), 0.55, 0.0, 1.0, False),
+    # Materials pass 4 (D076 item 2): roof steel (girders, valley beams, ridge, curb, tooth frames,
+    # purlins, craneway trusses and eave beams) split from steel_dark onto its own light-paint slot;
+    # columns, sash bars, hangers and brackets stay on steel_dark (world/materials/library.json)
+    "mat.env.steel_roof_light": ((0.46, 0.44, 0.37), 0.8, 0.0, 1.0, False),
     "mat.env.deck_paint": ((0.58, 0.57, 0.53), 0.85, 0.0, 1.0, False),
     "mat.env.roofing": ((0.04, 0.04, 0.04), 0.95, 0.0, 1.0, False),
     "mat.env.glass_wired": ((0.80, 0.83, 0.80), 0.35, 0.0, 0.45, True),
@@ -1020,7 +1024,7 @@ def girder(lod):
     hangers at 5 and 15 ft."""
     mb = MB()
     L = PITCH
-    S = "mat.env.steel_dark"
+    S = "mat.env.steel_roof_light"   # materials pass 4: girders are roof steel (light paint, D076)
     tf = 0.06
     hf = G_FLANGE / 2
     if lod == 2:
@@ -1054,7 +1058,10 @@ def sawtooth_tile(lod):
     W = PITCH
     deck_t = 0.3
     D = "mat.env.deck_paint"
-    S = "mat.env.steel_dark"
+    # materials pass 4 (D076 item 2): valley beam, gutter, ridge, curb, tooth frames and purlins are
+    # roof steel (light paint, S); the glazing sash bars and transoms stay dark paint (K)
+    S = "mat.env.steel_roof_light"
+    K = "mat.env.steel_dark"
     # valley beam (bears on the girders at the columns) and gutter
     vb0 = G_TOP
     vb1 = VALLEY - 0.45
@@ -1081,12 +1088,12 @@ def sawtooth_tile(lod):
         nm = int(round(W / step))
         for k in range(nm):
             x = k * W / nm
-            mb.beam(bot + Vector((x, 0, 0)), top + Vector((x, 0, 0)), 0.1 if lod == 0 else 0.18, 0.15, S, up=tuple(nrm))
+            mb.beam(bot + Vector((x, 0, 0)), top + Vector((x, 0, 0)), 0.1 if lod == 0 else 0.18, 0.15, K, up=tuple(nrm))
         slope = (top - bot).length
         nt = max(1, int(round(slope / PANE_H))) if lod == 0 else 2
         for k in range(1, nt):
             p = bot + (top - bot) * (k / nt)
-            mb.beam(p, p + Vector((W, 0, 0)), 0.08, 0.12, S, up=tuple(nrm))
+            mb.beam(p, p + Vector((W, 0, 0)), 0.08, 0.12, K, up=tuple(nrm))
         # tooth frames (dressing_se.json dimensions.sawtoothFrame): 6-in I rafter under the deck,
         # 5-in I glazing post, double-angle bottom chord at the valley line and a Warren web of
         # light angles between chord and rafter (the lattice of R108); every FRAME_STEP along the
@@ -1693,7 +1700,7 @@ def craneway_bay(lod):
         # side wall: solid band above the shop roofs, clerestory sash, eave beam
         band_top = CW_RAIL + 1.0
         mb.box(xc - 0.25, xc + 0.25, 0, L, RIDGE_Z, band_top, "mat.env.deck_paint")
-        mb.box(xc - 0.4, xc + 0.4, 0, L, CW_EAVES - 1.0, CW_EAVES, S)
+        mb.box(xc - 0.4, xc + 0.4, 0, L, CW_EAVES - 1.0, CW_EAVES, "mat.env.steel_roof_light")  # eave beam (pass 4: roof steel)
         gx = xc + sgn * 0.1
         mb.face([(gx, 0.8, band_top), (gx, L - 0.8, band_top), (gx, L - 0.8, CW_EAVES - 1.0), (gx, 0.8, CW_EAVES - 1.0)], "mat.env.glass_window")
         if lod == 0:
@@ -1703,7 +1710,9 @@ def craneway_bay(lod):
             for k in range(1, 4):
                 z = band_top + k * (CW_EAVES - 1.0 - band_top) / 4
                 mb.box(gx - 0.08, gx + 0.08, 0.8, L - 0.8, z - 0.06, z + 0.06, S)
-    # roof
+    # roof: purlins, ridge member and truss are roof steel (materials pass 4, D076 item 2: light
+    # paint); the built-up columns, runway girders and clerestory sash bars above stay steel_dark
+    S = "mat.env.steel_roof_light"
     rz = lambda x: CW_EAVES + (CW_RIDGE - CW_EAVES) * (1 - abs(x) / hw)
     xg = hw / 3.0  # glazed zone half-width (R039: about the middle third)
     for sgn in (-1, 1):

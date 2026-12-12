@@ -1084,7 +1084,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "craneway axis at the bay south end, floor level; local X across (56 ft), local Y along (20 ft)",
       "instances": 55,
-      "bytes": 44784,
+      "bytes": 46764,
       "notes": "Craneway No. 1 width scaled from S106 p.20; heights (rail 30, eaves 42, ridge 52 ft) estimated from R039; glazed ridge zone per S001 p.24 and R039. Craneway No. 2 uses the same asset scaled (53 ft wide, at its plan position Y 568-621).",
       "lightmapUV2": {
         "atlasPx": 128,
@@ -1280,7 +1280,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the girder start; girder along local X, centred on local Y = 0",
       "instances": 734,
-      "bytes": 11496,
+      "bytes": 11500,
       "notes": "Shallow I-girder 18 in deep (15-24 in estimate), underside 10 ft, between columns across the valleys. Sockets *_socket_hanger_a/b at 5 and 15 ft on the bottom flange for line-shaft drop hangers. Replaces the pass-one 4-ft lattice truss (env.shop.valley_truss.20ft, retired).",
       "lightmapUV2": {
         "atlasPx": 40,
@@ -1570,7 +1570,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "corner of the tooth at floor level; local X along the ridge, glazing faces local +Y (plant north with rotZ 0, plant east with rotZ -90)",
       "instances": 783,
-      "bytes": 37516,
+      "bytes": 41072,
       "notes": "One 20-ft tooth: valley beam and gutter at 13 ft, plank deck, ridge 20 ft, steel-sash wired glazing at 70°. Pitch from S001 leaf 47 (measured 19.5-20.5 ft); heights are perspective estimates ±2 ft (magneto_location.md §2.2); glazing side estimated (N in the E-W blocks, E in the south-east block). Roof frames every 10 ft (lod0: 2 frames, lod1: 1): 6-in I rafter, 5-in I glazing post, 3-in double-angle bottom chord just under the valley, 4-panel Warren web of 2 1/2-in angles (lod0), four 5-in channel purlins (lod0); member sizes estimated (world/layout/dressing_se.json dimensions.sawtoothFrame, after R108, R006, R109). lod2 is the deck, glazing and one rafter.",
       "lightmapUV2": {
         "atlasPx": 80,

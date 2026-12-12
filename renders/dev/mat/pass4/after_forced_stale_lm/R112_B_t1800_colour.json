@@ -1,0 +1,172 @@
+{
+ "job": {
+  "camera": "R112",
+  "state": "B",
+  "w": 1600,
+  "h": 1074,
+  "mode": "colour"
+ },
+ "forcedLightmaps": true,
+ "simNowMs": 1800000,
+ "stateHash": {},
+ "cameraPose": {
+  "mode": "matched",
+  "position": [
+   171.33356640000002,
+   1.61544,
+   -41.859708000000005
+  ],
+  "yaw": -0.8726582177633301,
+  "pitch": -0.17453527526426074,
+  "hfovDeg": 61,
+  "matched": {
+   "id": "R112",
+   "position": [
+    171.33356640000002,
+    1.61544,
+    -41.859708000000005
+   ],
+   "yaw": -0.8726582177633301,
+   "pitch": -0.17453527526426074,
+   "hfovDeg": 61
+  }
+ },
+ "bake": {
+  "status": "forced",
+  "bakeId": "overcast_forenoon",
+  "reasons": [
+   "baked for other files than the loaded ones: env.shop.sawtooth_tile, env.shop.girder.20ft, env.craneway.bay"
+  ],
+  "assets": {
+   "env.shop.sawtooth_tile": "mismatch",
+   "env.shop.girder.20ft": "mismatch",
+   "env.shop.column": "match",
+   "env.shop.column_mark": "match",
+   "env.shop.tarpaulin": "match",
+   "env.shop.tarpaulin_band": "match",
+   "env.craneway.bay": "mismatch",
+   "env.wall.bay_2storey": "match",
+   "env.wall.bay_4storey": "match",
+   "env.bldg.shop_se.shell": "match"
+  },
+  "lowRes": {
+   "floor": "assets/light/shop_se.floor.lm.low.webp",
+   "shell": "assets/light/shop_se.shell.lm.low.webp",
+   "inst": "assets/light/shop_se.inst.lm.low.webp",
+   "bg": "assets/light/shop_se.bg.lm.low.webp"
+  }
+ },
+ "lighting": {
+  "exposure": 31.131198872223493,
+  "key": {
+   "colour": 0.0019273269958624821,
+   "ortho": 0.001497129058897,
+   "readbacks": 58,
+   "samples": 704
+  },
+  "settled": true,
+  "pendingTextures": 0,
+  "flashIntensity": 1.3990122493148678,
+  "lightmapScale": 1,
+  "lampLights": 3,
+  "mode": "colour",
+  "bake": {
+   "status": "forced",
+   "bakeId": "overcast_forenoon",
+   "reasons": [
+    "baked for other files than the loaded ones: env.shop.sawtooth_tile, env.shop.girder.20ft, env.craneway.bay"
+   ],
+   "assets": {
+    "env.shop.sawtooth_tile": "mismatch",
+    "env.shop.girder.20ft": "mismatch",
+    "env.shop.column": "match",
+    "env.shop.column_mark": "match",
+    "env.shop.tarpaulin": "match",
+    "env.shop.tarpaulin_band": "match",
+    "env.craneway.bay": "mismatch",
+    "env.wall.bay_2storey": "match",
+    "env.wall.bay_4storey": "match",
+    "env.bldg.shop_se.shell": "match"
+   },
+   "lowRes": {
+    "floor": "assets/light/shop_se.floor.lm.low.webp",
+    "shell": "assets/light/shop_se.shell.lm.low.webp",
+    "inst": "assets/light/shop_se.inst.lm.low.webp",
+    "bg": "assets/light/shop_se.bg.lm.low.webp"
+   }
+  },
+  "lightmaps": {
+   "floor": "full",
+   "inst": "full",
+   "shell": "full",
+   "bg": "full",
+   "shellBaked": true,
+   "bgBaked": true
+  },
+  "bgBake": {
+   "status": "verified",
+   "bakeId": "overcast_forenoon",
+   "reasons": [],
+   "assets": {
+    "env.shop.lamp_pendant": "match",
+    "mach.bg.chain_elevator": "match",
+    "mach.bg.drill_press": "match",
+    "mach.bg.duct_ns": "match",
+    "mach.bg.lathe": "match",
+    "mach.bg.miller": "match",
+    "mach.shafting.pulley.d24": "match",
+    "mach.shafting.pulley.d36": "match",
+    "prop.barrel.parts": "match",
+    "prop.bench.work": "match",
+    "prop.bg.bench_flat": "match",
+    "prop.bg.bench_motor": "match",
+    "prop.bg.pile_castings": "match",
+    "prop.bg.rack_flywheel": "match",
+    "prop.bg.rack_stock": "match",
+    "prop.bg.sort_shelves": "match",
+    "prop.bg.tote_assemblies": "match",
+    "prop.bg.wip.cylinder_block": "match",
+    "prop.bg.wip.drill_jig": "match",
+    "prop.bg.wip.main_caps": "match",
+    "prop.bg.wip.mill_work": "match",
+    "prop.bg.wip.piston_rod": "match",
+    "prop.bg.wip.piston_rod_block": "match",
+    "prop.bg.wip.pr_pile": "match",
+    "prop.bg.wip.rod_heap": "match",
+    "prop.bg.wip.rod_parts": "match",
+    "prop.bg.work_slide": "match",
+    "prop.box.tote": "match",
+    "prop.crate.parts": "match",
+    "prop.line.pipe_bench_20ft": "match"
+   },
+   "lowRes": {
+    "bg": "assets/light/shop_se.bg.lm.low.webp"
+   },
+   "placements": {
+    "placements": 252,
+    "probe": 11
+   }
+  },
+  "keyLight": {
+   "on": true,
+   "source": "shop_se.json keyLight",
+   "dirToLight": [
+    0.6679,
+    0.7409,
+    0.07
+   ],
+   "irradiance": [
+    0.01506,
+    0.01388,
+    0.01114
+   ],
+   "shadowMap": 2048,
+   "boxHalfM": 6
+  },
+  "gtao": true,
+  "loadStage": "complete"
+ },
+ "messages": [
+  "[lighting] lightmaps used although the bake check failed (?lightmaps=unverified): baked for other files than the loaded ones: env.shop.sawtooth_tile, env.shop.girder.20ft, env.craneway.bay"
+ ]
+}
