@@ -607,6 +607,98 @@ report `docs/research/hist_r09.md`):
   21(3), 2003,** https://www.journals.uchicago.edu/doi/10.1086/374957 . Copyrighted; not read. Its
   data start in 1918, so it cannot settle 1913/14. Confidence: not stated.
 
+Added 2026-12-12 (historian run r12: flash practice and skin on period plates; report
+`docs/research/hist_r12.md`). Quotes under 15 words.
+
+- **S001 addition (photographic method, page images read 2026-12-12).** p.227 (leaf 250),
+  commutator chapter, after Operation 1 of case T-4439: "The pictures are flash, actual work, no
+  posing." p.104 (leaf 127): the chapter writer speaks of "three weeks of study and
+  photograph-taking in preparation of this chapter". Good for: at least the commutator plates of
+  S001 were flash exposures of men at real work (1914); the writer took photographs himself. Does
+  not say who made each plate, with what lamp, plate or dose, or whether the same holds for the
+  magneto plates (R001-R004, R108-R112). Rights: PD-ship. Confidence: high for the wording.
+- **S161 addition (ch. VII "Portraiture", pp.60-66, read 2026-12-12 through the archive.org OCR
+  text, web-fetch summary, characters 100,000-200,000; page images not seen).** Flesh tints are
+  "chiefly of a reddish or yellowish nature" (p.60); "portrait negatives taken upon ordinary
+  plates always show more contrast" (p.60); reddish marks on the skin print "too dark when
+  photographed by any but red sensitive plates" (p.62); "Sunburned freckles are of course yellow"
+  and "appear as black spots" (p.63); remedies are panchromatic plates with K2/K3 filters, more
+  exposure, retouching (pp.64-66). Good for: how faces rendered on blue-sensitive plates. 1919
+  edition (third); the 1909 text not compared. Confidence: medium.
+- **S320 Jones, Bernard E. (ed.), "Cassell's Cyclopaedia of Photography" (London, New York:
+  Cassell and Co., 1911).** archive.org `cu31924030707867` (Cornell copy; "no known copyright
+  restrictions in the United States"). Read 2026-12-12: entries "Flash Lamp" p.256 (scan n289),
+  "Flashlight Photography" pp.257-258 (n292, n293) on the **page images**; "Auxiliary Exposure"
+  (between pp.49 and 65) and "Blitz-Pulver" through the OCR text only. Rights: US public domain (1911);
+  Jones died 1965, so in copyright in the UK and EU until the end of 2035: cite and quote briefly.
+  Good for: professional flash lamps use "longer trays ... the powder being laid in a thin,
+  heaped-up line", raised "by a jointed metal rod attached to a stand", with "a screen or cover of
+  muslin" on a frame over the tray (p.256-257); several lamps rather than a bigger charge (p.256);
+  open flash, "the lens is left open until after the flashlight" (p.257); only the burning time
+  counts and other lights may stay on (p.258); light "at least 1 ft. above the level of the
+  sitter's head", the higher the better (p.258); for portraits the lamp "on one side of the camera,
+  but slightly nearer than the camera to the figure" (p.258); groups: two or more lamps, one much
+  nearer, fired together, professionals "synchronise the ignition" electrically (p.258);
+  workshops in daytime, naked light kept out of view, e.g. fired "behind a pillar" (p.258).
+  Dose table "compiled by J. H. Crabtree" (p.257), conditions "a lens at f/11 and a fairly rapid
+  plate" (p.258): distance of main object, room L x B x H, grains of magnesium: 9 ft, 15 x 6 x 10,
+  15 gr; 15 ft, 20 x 6 x 10, 30 gr; 25 ft, 30 x 12 x 10, 120 gr; 50 ft, 60 x 20 x 12, 460 gr; 100
+  ft, 130 x 60 x 20, 1850 gr (about 4 1/4 oz). British practice; not a Ford or Detroit source.
+  Confidence: high (page images).
+- **S321 Schriever, J. B. (ed.), "Complete Self-Instructing Library of Practical Photography"
+  (Scranton: American School of Art and Photography, 1908-1909), vols. I-X.** Read 2026-12-12
+  through the chestofbooks.com transcription (web-fetch summaries; page images not seen; the
+  archive.org scans `completeselfinst03schr`, `completeselfinst07schriala` exist and were not
+  opened). Rights: US public domain (1909). Good for (paragraph numbers are the book's):
+  vol. VI ch. XXVIII ¶482, interiors: flash "one foot higher than the top of the camera" and
+  "only a trifle to the side of it"; ¶484: subject about 4 ft, flash to one side, "about twenty
+  grains of flash powder", f/8, ordinary plates or film; vol. VI ch. XXX ¶523-524, groups and
+  interiors: lamp "on one side of the camera", quite near it, as high as possible, "not closer
+  than two feet to the ceiling", diffusing umbrella or screen; ¶530-533 magnesium ribbon (12-15 in
+  on one side of the camera, about 5 in on the other; rear "shadow flash" 1/4 to 1/8 of the main;
+  not for figures); ¶536-538: figures in view need flash compound; "the larger the interior the
+  higher you should place the lamp"; "Commercial Interiors" ¶177 (volume not established):
+  factories and machine shops, "As a general rule daylight may be used as the illuminant", arc
+  lights may make flash unnecessary; vol. II ¶718-720: ordinary plates see blue, indigo, violet;
+  orthochromatic plates also yellow and green but are "still much more sensitive to blue,
+  violet"; ¶702: a "Commercial Ortho" plate, "Speed same as 26x." American correspondence course,
+  1909. Confidence: medium (transcription, read through summaries).
+- **S322 Eastman Kodak Co., "How to Make Good Pictures," Twelfth Edition (Rochester, N.Y., 1922).**
+  HathiTrust `uc2.ark:/13960/t20c4tc9v`, read 2026-12-12 through the plain-text copy at
+  distantreader.org (web-fetch summary; page numbers inferred from running heads, about pp.79-88).
+  Rights: US public domain (published 1922). Good for: flash sheet "requiring about one second to
+  consume" (p.79); the light "may be placed anywhere except inside the limits of the picture" and
+  need not be behind the camera (p.84); portraits: about 3 ft above the head at 6 ft (p.84);
+  large rooms and groups of ten or more: "the No. 2 Cartridge will provide sufficient light with
+  stop 16" (p.86-87); in a bright room "the shutter should not be opened until the instant before
+  the flash" (p.88); flash sheets by distance and walls (10 ft light walls, one No. 1 sheet; 15 ft
+  dark, one No. 3) and by complexion (p.83, 86). Amateur practice, 1922, eight years after the
+  plates. Confidence: medium.
+- **S323 Crabtree, J. I., US Patent 1,240,027 "Flash-powder", filed 11 Dec 1916, issued 11 Sep
+  1917, assignor to Eastman Kodak Company.** Read 2026-12-12 on Google Patents (text). Rights:
+  US patent text, no copyright restriction. Good for: "the effective duration of the flash
+  averages about 1/20 of a second"; more or finer magnesium shortens it; powder used "in open
+  apparatus or in flash bags or flash cabinets", in piles or trains. Measuring method not stated.
+  Confidence: medium.
+- **S324 "The Ilford Manual of Photography", 310,000th copy, about 1925 (Ilford Ltd.), flash
+  powder section, as transcribed on photomemorabilia.co.uk
+  (`https://photomemorabilia.co.uk/Ilford/FlashPowder_Manual_of_Photography.html`, read
+  2026-12-12).** Rights: probably in copyright (UK; author not given on the page); transcription by
+  a collector. Good for: plain magnesium flash "about one-seventh of a second"; perchlorate and
+  chlorate mixtures "from one-eightieth to one-twentieth of a second"; powder laid in "a long
+  narrow strip", not a heap. About 1925, later than the plates; secondary transcription.
+  Confidence: low-medium.
+- **S325 Walters, Francis M., jr. and Davis, Raymond, "Studies in color sensitive photographic
+  plates and methods of sensitizing by bathing," Scientific Papers of the Bureau of Standards
+  17 (Sci. Paper 422), pp.353-375 (1922).** NIST copy
+  `https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper422vol17p353_A2b.pdf`, page
+  images pp.353-354 and Fig. 1 read 2026-12-12. Rights: US government work, public domain. Good
+  for: ordinary plates are affected only by blue, violet and UV, "Green, yellow, orange, and red
+  have little or no effect" (p.354); Fig. 1, spectrograms of commercial ordinary (Seed 26x),
+  orthochromatic and panchromatic plates: the ordinary band ends at about 500 nm; the ortho plate
+  adds a band at about 520-590 nm (limits read by me off a low-resolution figure: low confidence
+  for the numbers). Confidence: high for the text, low-medium for the read-off limits.
+
 ## Modern assets (not historical evidence)
 
 - **S159 MakeHuman base mesh hm08 and macro targets** (male young/old, universal
@@ -765,6 +857,38 @@ report `docs/research/hist_r09.md`):
   `mat.mach.cast_iron_machined` (light pass 11) uses linear F0 about 0.56 / 0.57 / 0.58 for clean
   iron, a value attributed to a Real-Time Rendering table (not verified here); S319 gives about
   0.05 less.
+
+- **S326 Cooksey, C. C., Allen, D. W. and Tsai, B. K., "Reference Data Set of Human Skin
+  Reflectance," Journal of Research of NIST 122:26 (2017), doi 10.6028/jres.122.026; data doi
+  10.18434/M38597, file `https://opendata.nist.gov/1832_Data_JResNIST_skinrefl%20v3.txt`.**
+  Paper read on its pages 2026-12-12: 100 subjects, inner right forearm, 8 deg/hemispherical
+  spectral reflectance factor, 250-2500 nm at 3 nm, expanded uncertainty 0.0048 (k = 2); subjects
+  not selected by skin tone and not classified. Rights: US government work (NIST licence page
+  cited in the paper); public. Data values read 2026-12-12 through a web-fetch extraction of the
+  per-subject "Average" columns (not a local file): full rows at 400, 451, 499 and 649 nm, 550 nm
+  for 20 subjects. Checks: 100 values per row; every subject rises 400 < 451 < 499 < 649; the same
+  eight subjects are darkest in every row. Rows 601 and 700 nm as returned were misaligned and
+  are not used. Results: 451 nm min 0.073, median 0.268, max 0.359; 400 nm median 0.195; 649 nm
+  median 0.574; 451/649 per subject 0.28-0.57 (median 0.46). Groups (by 649 nm, my rule): light
+  (n 52) band 400-451 nm 0.256, medium (n 40) 0.201, dark (n 8) 0.091. Detail:
+  `docs/research/hist_r12.md` §2.2. Confidence: high for the data set; medium for the transcribed
+  values until checked against a local copy of the file.
+- **S327 Xiao, K., Yates, J. M., Zardawi, F. and others, "Characterising the variations in ethnic
+  skin colours: a new calibrated data base for human skin," Skin Research and Technology 23:21-29
+  (2017), doi 10.1111/srt.12295.** Author copy (White Rose eprints 100718), read 2026-12-12 as
+  text extracted from the PDF. Rights: CC BY 4.0. Good for: Caucasian, Chinese, Kurdish, Thai
+  groups (187, 202, 145, 426 subjects), Minolta CM-2600d / X-Rite SP62, d/8, specular included,
+  D65, 2 deg; Table 2, e.g. Caucasians forehead L* 59.2, a* 11.6, b* 15.1, inner arm L* 63.0,
+  a* 5.6, b* 14.0; "the forehead showing the highest redness value and the inner arm the lowest".
+  Converted here (my arithmetic): CIE Z forehead / inner arm 0.78-0.82, cheek / inner arm
+  0.85-0.95 across the groups. Good for scaling forearm data (S326) to faces. Confidence: medium-high.
+- **S328 Chen, G., Tong, J. K., Boriskina, S., Huang, X., Loomis, J., Xu, Y., US Patent 9,951,446
+  B2 "Infrared transparent visible opaque fabrics" (Massachusetts Institute of Technology;
+  priority 17 Sep 2014, granted 24 Apr 2018).** Read 2026-12-12 on Google Patents (text). Rights:
+  US patent text. Good for: undyed cotton and polyester sheets (cotton sample 400 um thick, modern)
+  measured in an integrating sphere 400-800 nm: "a reflectance ranging from 0.4 to 0.5" and a
+  transmittance of 0.3 to 0.4. One modern fabric, no spectral detail in the blue given.
+  Confidence: medium (for a thin single layer only).
 
 ## Not yet consulted (would settle open questions)
 
