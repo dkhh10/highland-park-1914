@@ -153,6 +153,15 @@ describe('material library', () => {
     expect(small && small.kind === 'slot' && small.uvScale).toBeCloseTo(1 / 0.05, 9);
     expect(resolveMaterial(lib, 'mat.babbitt')).not.toBeNull();
   });
+  it('materials pass 1: heap pieces carry a piece-to-piece variation and are darker than the slot', () => {
+    const h = resolveMaterial(lib, 'mat.parts_heap_steel');
+    expect(h && h.kind === 'slot' && h.variation).toEqual({ scale_m: 0.15, amplitude: 0.35 });
+    expect(h && h.kind === 'slot' && h.tint[0]).toBeLessThan(1);
+    const plain = resolveMaterial(lib, 'mat.steel_machined');
+    expect(plain && plain.kind === 'slot' && plain.variation).toBeUndefined();
+    const g = lib.raw.grimeModel;
+    for (const k of ['film', 'stain', 'strands', 'litter'] as const) expect(g.floorMask[k], k).toBeTruthy();
+  });
   it('has the eight machinery slots the machinery builder binds to', () => {
     for (const id of ['mat.mach.cast_iron', 'mat.mach.machined_steel', 'mat.mach.magnet_steel', 'mat.mach.brass', 'mat.mach.painted_pipe', 'mat.mach.oiled_wood', 'mat.mach.sheet_steel', 'mat.mach.canvas_belt'])
       expect(lib.slots.has(id)).toBe(true);
