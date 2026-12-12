@@ -10,13 +10,11 @@ import { describe, expect, it } from 'vitest';
 import { cameraClearance } from '../tools/cameraClearance';
 
 const KNOWN = new Set<string>([
-  // crowd r11: W06 (X 614, Y 155.5) was moved onto the east end of the State B line on 2026-12-09; two
-  // background men of make_background.ts stand 2-3 ft from it (owner: machinery builder)
-  'W06|bg.man.machines.02',
-  'W06|bg.man.far_line_bay_shafting.01',
-  // R110 (raised camera at 7 ft over the piston benches): a bench man 1.5 ft below and beside the lens
-  // (body clearance 1.48 ft; owner: machinery builder, make_background.ts)
-  'R110|bg.man.piston_bench.03',
+  // crowd r11, after merging main at 7de3ac7 (machinery 10-12): the W06 and R110 conflicts measured on
+  // be2a57b (bg.man.machines.02, bg.man.far_line_bay_shafting.01, bg.man.piston_bench.03) no longer occur.
+  // R111 (raised camera at 6 ft over the piston benches): a bench man beside the lens, body clearance
+  // 1.70 ft (owner: machinery builder, make_background.ts)
+  'R111|bg.man.piston_bench.09',
 ]);
 
 describe('camera clearance (crowd r11)', () => {
