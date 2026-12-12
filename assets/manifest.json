@@ -2551,18 +2551,18 @@
           2.78
         ]
       },
-      "bytes": 45544,
+      "bytes": 45592,
       "notes": "Generic plain column-and-knee milling machine (estimate): plinth, box column 5.3 ft, round overarm and arbor support, knee, saddle and 4.8-ft table (top 2.78 ft, lowered in pass four so the work is at the operator's hands) with handwheels, arbor and cutter; drive cone at the back of the column at 4 ft (socket \"belt\"); socket \"work\" = base of the work on the table under the cutter. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 128,
         "islands": 8,
         "texelsPerMetre": 22.12,
-        "uvCoverage": 0.2475,
+        "uvCoverage": 0.2477,
         "minPadPx": 3,
         "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 268,
-        "signedVolume_ft3": 21.728,
+        "signedVolume_ft3": 21.733,
         "pass": true
       },
       "lodNote": "lod2 is 11 % of lod0 (90 of 784): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
@@ -9148,7 +9148,7 @@
         ],
         "max": [
           0.251,
-          0.107,
+          0.088,
           0.076
         ]
       },
@@ -9179,26 +9179,26 @@
         -0.25,
         0.25
       ],
-      "height_ft": 0.35,
+      "height_ft": 0.29,
       "sockets_ft": {
         "work": [
           0,
           0,
-          0.35
+          0.29
         ]
       },
-      "bytes": 12744,
-      "notes": "Pass five: a rough gray-iron casting with a milled top face held in a machine vise with steel jaws, 0.35 ft high. Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "bytes": 12860,
+      "notes": "Pass five: a rough gray-iron casting with a milled top face held in a machine vise with steel jaws, 0.29 ft high (machinery pass 10, before 0.35 ft: the milled face at the operator's fingers, work.generic.h35 3.071 ft on the 2.78 ft table; estimate). Generic, illustrative, confidence low. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 2,
-        "texelsPerMetre": 78.35,
-        "uvCoverage": 0.3173,
-        "minPadPx": 4,
+        "islands": 4,
+        "texelsPerMetre": 70.56,
+        "uvCoverage": 0.3238,
+        "minPadPx": 3,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 52,
-        "signedVolume_ft3": 0.143,
+        "sharedTexelFaces": 40,
+        "signedVolume_ft3": 0.122,
         "pass": true
       },
       "lodNote": "lod2 is 62 % of lod0 (84 of 136): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."

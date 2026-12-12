@@ -546,7 +546,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 528.45,
-    "Y": 170.82,
+    "Y": 170.823,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -564,7 +564,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 533.45,
-    "Y": 170.82,
+    "Y": 170.823,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -582,7 +582,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 538.45,
-    "Y": 170.82,
+    "Y": 170.823,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -600,7 +600,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 526.78,
-    "Y": 167.18,
+    "Y": 167.177,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -668,7 +668,7 @@
   },
   {
    "id": "bg.north_bench.09",
-   "asset": "prop.bg.wip.piston_rod",
+   "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 553.428,
     "Y": 170.833,
@@ -686,7 +686,7 @@
   },
   {
    "id": "bg.north_bench.10",
-   "asset": "prop.bg.wip.piston_rod",
+   "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 558.428,
     "Y": 170.833,
@@ -760,7 +760,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 573.143,
-    "Y": 170.82,
+    "Y": 170.823,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -817,7 +817,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 528.45,
-    "Y": 133.32,
+    "Y": 133.323,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -839,7 +839,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 533.45,
-    "Y": 133.32,
+    "Y": 133.323,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -861,7 +861,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 538.45,
-    "Y": 133.32,
+    "Y": 133.323,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -883,7 +883,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 526.78,
-    "Y": 129.68,
+    "Y": 129.677,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -989,7 +989,7 @@
   },
   {
    "id": "bg.piston_bench.10",
-   "asset": "prop.bg.wip.piston_rod",
+   "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 553.428,
     "Y": 133.333,
@@ -1011,7 +1011,7 @@
   },
   {
    "id": "bg.piston_bench.11",
-   "asset": "prop.bg.wip.piston_rod",
+   "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 558.428,
     "Y": 133.333,
@@ -1077,7 +1077,7 @@
   },
   {
    "id": "bg.piston_bench.14",
-   "asset": "prop.bg.wip.piston_rod",
+   "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 556.495,
     "Y": 129.667,
@@ -1145,7 +1145,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 573.143,
-    "Y": 133.32,
+    "Y": 133.323,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -1415,10 +1415,10 @@
   },
   {
    "id": "bg.motor_bench.05",
-   "asset": "prop.bg.wip.main_caps",
+   "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 528.45,
-    "Y": 113.32,
+    "Y": 113.323,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -1435,10 +1435,10 @@
   },
   {
    "id": "bg.motor_bench.06",
-   "asset": "prop.bg.wip.main_caps",
+   "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 533.45,
-    "Y": 113.32,
+    "Y": 113.323,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -1455,10 +1455,10 @@
   },
   {
    "id": "bg.motor_bench.07",
-   "asset": "prop.bg.wip.main_caps",
+   "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 526.78,
-    "Y": 109.68,
+    "Y": 109.677,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -1475,7 +1475,7 @@
   },
   {
    "id": "bg.motor_bench.08",
-   "asset": "prop.bg.wip.main_caps",
+   "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 531.514,
     "Y": 109.815,
@@ -1591,7 +1591,7 @@
   },
   {
    "id": "bg.motor_bench.14",
-   "asset": "prop.bg.wip.main_caps",
+   "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 553.428,
     "Y": 113.333,
@@ -1611,7 +1611,7 @@
   },
   {
    "id": "bg.motor_bench.15",
-   "asset": "prop.bg.wip.main_caps",
+   "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 546.361,
     "Y": 109.815,

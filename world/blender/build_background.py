@@ -355,10 +355,13 @@ def drill_press(lod):
 
 # Pass four (men audit 2026-12-10): the table was at 3.48 ft, above the operator's hands (work.generic
 # fingers at 3.13 ft, 1.54 ft in front of his feet), and his head ran into the overarm. The knee,
-# saddle and table come down 0.7 ft, the work (prop.bg.wip.mill_work, 0.35 ft high) stands on the
+# saddle and table come down 0.7 ft, the work (prop.bg.wip.mill_work, 0.35 ft high; 0.29 ft since pass 10) stands on the
 # table at the hands, the arbor is lowered so the cutter touches its top, and the overarm and
 # arbor support end 1.15 ft in front of the column face.
-MILL = {"cone": (0.0, 2.3, BELT_Z), "table": 2.78, "work_y": -0.75, "work_h": 0.35, "cutter_r": 0.32}
+# Machinery pass 10: work_h 0.35 -> 0.29 ft (estimate): with 0.35 the milled face stood 0.06 ft above the
+# operator's fingers (work.generic.h35 work point 3.071 ft, world/tools/work_points.ts); the cutter
+# follows the face down (arbor axis tt + work_h + cutter_r).
+MILL = {"cone": (0.0, 2.3, BELT_Z), "table": 2.78, "work_y": -0.75, "work_h": 0.29, "cutter_r": 0.32}
 
 
 def miller(lod):
@@ -1090,20 +1093,24 @@ def wip_drill_jig(lod):
 
 def wip_mill_work(lod):
     """prop.bg.wip.mill_work: a rough gray-iron casting with its top face milled, held in a machine vise
-    on the miller table under the cutter, 0.35 ft high (generic: the casting is not identified;
-    illustrative). Cast-iron vise body, machined steel jaws and screw, raw casting with a machined top."""
+    on the miller table under the cutter, MILL["work_h"] high (0.29 ft since machinery pass 10, before
+    0.35 ft; generic: the casting is not identified; illustrative). Cast-iron vise body, machined steel
+    jaws and screw, raw casting with a machined top. Pass 10: the casting is 0.06 ft lower and the jaws
+    end 0.04 ft under its milled face, so the operator's fingers (work.generic.h35, 3.071 ft) are at the
+    face (2.78 + 0.29 = 3.07 ft) instead of 0.06 ft under it; vise base unchanged (estimates)."""
+    H = MILL["work_h"]
     mb = MB()
     mb.box(-0.5, 0.5, -0.25, 0.25, 0.0, 0.12, CI_RAW)              # vise base
-    mb.box(-0.5, -0.4, -0.22, 0.22, 0.12, 0.3, CI_RAW)             # fixed jaw body
-    mb.box(0.4, 0.5, -0.22, 0.22, 0.12, 0.3, CI_RAW)               # moving jaw body
-    mb.box(-0.4, -0.37, -0.2, 0.2, 0.14, 0.3, STL_MACH)             # jaw plates
-    mb.box(0.37, 0.4, -0.2, 0.2, 0.14, 0.3, STL_MACH)
-    mb.box(-0.37, 0.37, -0.16, 0.16, 0.12, 0.33, CI_RAW)           # casting (rough sides)
-    mb.box(-0.35, 0.35, -0.15, 0.15, 0.33, 0.35, STL_MACH)         # its milled top face
+    mb.box(-0.5, -0.4, -0.22, 0.22, 0.12, H - 0.04, CI_RAW)        # fixed jaw body
+    mb.box(0.4, 0.5, -0.22, 0.22, 0.12, H - 0.04, CI_RAW)          # moving jaw body
+    mb.box(-0.4, -0.37, -0.2, 0.2, 0.14, H - 0.04, STL_MACH)        # jaw plates
+    mb.box(0.37, 0.4, -0.2, 0.2, 0.14, H - 0.04, STL_MACH)
+    mb.box(-0.37, 0.37, -0.16, 0.16, 0.12, H - 0.02, CI_RAW)       # casting (rough sides)
+    mb.box(-0.35, 0.35, -0.15, 0.15, H - 0.02, H, STL_MACH)        # its milled top face
     if lod < 2:
-        mb.box(-0.12, 0.12, -0.17, 0.17, 0.25, 0.34, CI_RAW)       # a cored boss on the casting
-        cyl_axis(mb, (0.5, 0.0, 0.2), (0.8, 0.0, 0.2), 0.04, 6, STL_MACH)
-        cyl_axis(mb, (0.8, -0.15, 0.2), (0.8, 0.15, 0.2), 0.025, 6, STL_MACH)   # vise handle
+        mb.box(-0.12, 0.12, -0.17, 0.17, H - 0.09, H - 0.01, CI_RAW)   # a cored boss on the casting
+        cyl_axis(mb, (0.5, 0.0, 0.18), (0.8, 0.0, 0.18), 0.04, 6, STL_MACH)
+        cyl_axis(mb, (0.8, -0.15, 0.18), (0.8, 0.15, 0.18), 0.025, 6, STL_MACH)   # vise handle
     return mb
 
 
@@ -1325,7 +1332,7 @@ SOCKETS = {
     "prop.bg.wip.rod_parts": {"work": (0.0, 0.0, 2 * P["big_ro"] * IN)},
     "prop.bg.wip.main_caps": {"work": (0.0, 0.0, (1.3 + 0.6) * IN)},
     "prop.bg.wip.drill_jig": {"work": (0.0, 0.0, 0.27)},
-    "prop.bg.wip.mill_work": {"work": (0.0, 0.0, 0.35)},
+    "prop.bg.wip.mill_work": {"work": (0.0, 0.0, MILL["work_h"])},
     # test block: the attendant's feet (facing local +Y) and the side of the motor at his hands
     "mach.bg.motor_test_block": {"operator": (1.8, -2.35, 0.0), "work": (1.8, -0.55, TB["axis"] + 0.45),
                                  "coupling": (-0.76, 0.0, TB["axis"])},
