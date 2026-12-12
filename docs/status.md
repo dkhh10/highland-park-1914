@@ -464,3 +464,43 @@ character assets.
    character assets is being researched; the download and the switch need your
    yes.
 9. Scorer: add an information line for plate-fitted lighting values to check 7?
+
+## State on 2026-12-12, after the round 09 work passes (D050 to D055)
+
+**No new QA round yet; scores are those of round 09** (overall 77.1; check 4 = 13.8
+FAIL; check 6 = 66.7 FAIL, phone not measured). Slice 1 does not pass its gate.
+
+**Merged since the last entry:**
+- Environment 9b (D050): hanging sheet at W09; glazing faces plant east (low to
+  medium confidence), so glazing is not the cause of the dark second rank.
+- Machinery 8 (D051): far hung shafting, belt drops, belt jack, duct run; north
+  bench row moved to Y 169. The line-bay overhead east of X 585 is still missing.
+- Lighting 12 (D052): R001 haze removed; flash restored and frozen; haze frozen as
+  an estimate; haze source direction corrected.
+- Materials 1 (D053): floor film, stains, litter, base grime, worn paint, heaps.
+- Crowd r09 (D054): brace stance and 0.36 m sockets, neighbour collision table,
+  hair and shirt tone rules.
+- D055: five CC0 MakeHuman clothing packs downloaded (git-ignored). Seven files in
+  them state AGPL3; rule: an item is used only if every file that states a licence
+  says CC0. Four garments are usable.
+
+**Checks run by me on `main` after the last merge:** typecheck 0; vitest 550 passed,
+4 skipped; check 1 = 82.4 (60.4 neutral); check 3 = 99.7; check 7 = 100; leakage 0.
+**Not yet re-run after D051 to D054:** `check:ui`, `check:photo`, `check:perf`.
+`check:photo` is expected to FAIL on `main` until the bake re-renders the references
+(D053).
+
+**Agent runs (Opus 5.5 unless stated; rough tokens):** environment 9b 200 to 225k;
+machinery 8 230 to 360k; lighting 12 250 to 290k; materials 1 280 to 355k; crowd r09
+175 to 420k; asset research (Sonnet) 100k.
+
+**Running:** bake pass (`light-bake13`); crowd pilot of one man dressed from the CC0
+garments (`crowd-pilot-cc0`). The crowd is converted only if the pilot is clearly
+better.
+
+**Known open faults:** R001 too dark, R002 too bright, R112 roof excess; R001 arm
+through neighbour; R003 back reads bare; brace hands mirrored; penetration 75 per
+frame against a budget of 32; MakeHuman export-licence statement not verified.
+
+**Open questions for Dennis:** as in the previous entry; question 8 is answered
+("you decide", five files only).
