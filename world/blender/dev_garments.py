@@ -1,6 +1,6 @@
 """Dev sheet of the garments on one body (Workbench, one Blender process).
 
-    blender -b --factory-startup -t 6 -P world/blender/dev_garments.py -- [--body b1] [--lod 0] [--clip name]
+    blender -b --factory-startup -t 6 -P world/blender/dev_garments.py -- [--body b1] [--lod 0] [--clip name] [--out dir]
 
 Writes renders/dev/char/garments_<body>_lod<n>.png: each outfit front and back in the stand pose
 and front in a working pose, with the per-LOD meshes as shipped (masked by the outfit's pieces).
@@ -30,6 +30,8 @@ def main():
     bid = argv[argv.index("--body") + 1] if "--body" in argv else "b1"
     lod = int(argv[argv.index("--lod") + 1]) if "--lod" in argv else 0
     work = argv[argv.index("--clip") + 1] if "--clip" in argv else "fasten.brace.bolt.h27"
+    out = os.path.join(REPO, argv[argv.index("--out") + 1]) if "--out" in argv else OUT     # crowd r14
+    os.makedirs(out, exist_ok=True)
     sk = cr.Skeleton(cr.BODY_TYPES[bid])
     sol = cr.Solver(sk)
     arr = mb.body_arrays(sk, lod)
@@ -55,7 +57,7 @@ def main():
             rr.camera(sc, cam, (0, -0.1, 0.95), lens=50)
             rr.render(sc, TMP)
             tiles.append(rr.label(rr.load_rgb(TMP), "%s %s" % (o["id"], lab), scale=1))
-    rr.save_rgb(rr.sheet(tiles, 6), os.path.join(OUT, "garments_%s_lod%d.png" % (bid, lod)))
+    rr.save_rgb(rr.sheet(tiles, 6), os.path.join(out, "garments_%s_lod%d.png" % (bid, lod)))
     print("wrote garments_%s_lod%d.png" % (bid, lod))
 
 

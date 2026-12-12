@@ -142,7 +142,14 @@ def hair_palette(skin, head):
 # chosen so both readings stay plausible: dark navy, dark grey flannel and brown check; mid
 # chambray, grey and khaki-tan; washed white and grey-white only in the light quarter.
 # (palette key stays "shirtLight": world/src/workerVariant.ts reads it by that name)
-SHIRT_LIGHT = [("#3a4250", 1.2), ("#4a4a48", 1.2), ("#5b4636", 1.1),              # dark  35 %
+# crowd r14 (coordinator after r13: "the brown shirt #5b4636 reads close to skin in colour mode"): in
+# CIELAB its hue and chroma are the skins' (h 64 deg, C 14.6; the six skins h 47-69, C 14-22): it differs
+# from every skin by 3.7 to 7.5 in chroma (a*, b*), so in colour it is a darker skin; delta E 1.3 against
+# the darkest skin #5a4537. In linear luminance it passes the cover rule (2.5x darker) only on the four
+# lighter skins (5.8, 5.1, 4.2, 3.2; 1.95 and 1.02 on the two darkest). Replaced by a dark red-brown
+# (#4a3c3f: h 4 deg, C 6.7; chroma 11.6 to 20.0 from every skin, delta E 26 to 44 from the four
+# lighter skins, luminance 4.3 to 7.9x darker than them). Still a dark brown work shirt; estimate.
+SHIRT_LIGHT = [("#3a4250", 1.2), ("#4a4a48", 1.2), ("#4a3c3f", 1.1),              # dark  35 %
                ("#7d8a9c", 1.6), ("#7a7a76", 1.3), ("#8f7f62", 1.1),              # mid   40 %
                ("#c2c5c8", 1.0), ("#bcc1c7", 1.0), ("#c4bfb2", 0.5)]              # light 25 %
 # light pass 9 (D038 item 3): the light quarter raised from about 0.44 to 0.52-0.56 linear

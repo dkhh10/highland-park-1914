@@ -439,7 +439,7 @@ def resolve_cached(arr, sk, lod, log=print):
     here = os.path.dirname(os.path.abspath(__file__))
     h = hashlib.sha1()
     for f in ("char_resolve.py", "char_clips.py", "char_rig.py", "char_garment_lod.py", "char_garments.py",
-              "char_mh_build.py", "char_mh.py"):
+              "char_mh_build.py", "char_mh.py", "char_loose.py"):
         h.update(open(os.path.join(here, f), "rb").read())
     for k in ("V", "F", "J", "W", "PIECE", "REG"):
         h.update(np.ascontiguousarray(arr[k]).tobytes())
