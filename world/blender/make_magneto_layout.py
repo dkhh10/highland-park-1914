@@ -124,6 +124,8 @@ TO_FT = {"in": 1 / 12, "ft": 1.0}
 _OD_IN = float(PARAMS["magneto.A.flywheel.diameter"]["value"])     # 14.63 in (S311, D023)
 _K_PHOTO = _OD_IN / 16.0          # photo lengths read against the old 16 in OD, rescaled (pass four)
 _A_BAY_WHEELS = 3                 # build_magneto.A_BAY_WHEELS: flywheels per pipe-leg bay (D015 rule)
+A_TROUGH_W_FT = 12.0 * _K_PHOTO / 12   # build_magneto.A_TROUGH["W"] (trough width, in -> ft)
+TOTE_HALF_D_FT = 0.2032 / 0.3048       # prop.box.tote half depth across its length (manifest bbox_m, 0.2032 m)
 LAYOUT_PARAMS = [
     {"id": "layout.magneto.A.pipe_leg_bay", "value": round(_A_BAY_WHEELS * _OD_IN / 12, 3), "unit": "ft",
      "kind": "estimate",
@@ -326,11 +328,22 @@ def layout_A(table):
                           attach={"to": "magneto.A.prop.bench01", "socket": "worktop"},
                           **est("one magnet tray (S144; asset id keeps the name 'board') per magnet-placing "
                                 "man (ops 02-05)")))
-    for k in range(3):
+    # Machinery pass 11 (QA round 10: "a row of dark boxes standing evenly in the open aisle", named in five
+    # rounds at R108): the three stock boxes stood 3.5 ft south of the axis at a 14 ft pitch, in the open
+    # aisle that R108 shows empty. Nothing sources boxes there. They now stand where stock for the troughs
+    # would wait: on the floor against the line under the troughs (trough bottom about 1.2 ft up, a box 0.67
+    # ft high), centred under a trough at irregular bays, pushed in by unequal amounts and set a little off
+    # square, so each serves the station above it. The bays avoid the near field of tour waypoint W05
+    # (X 560, Y 147.5).
+    trough_out = trough_off + A_TROUGH_W_FT / 2           # outer wall of the troughs, ft south of the axis
+    for k, (bay_k, push, rz) in enumerate(((5, 1.05, 2.5), (10, 0.9, -3.5), (13, 1.1, 1.0))):
         props.append(prop("magneto.A.prop.tote%02d" % (k + 1), "prop.box.tote",
-                          x0 + 20.0 + k * 14.0, LINE_Y - 3.5, 0.0, 0.0,
-                          **est("stock boxes for refilling the troughs, on the parts side; R001 background "
-                                "shows wooden boxes")))
+                          round(x0 + bay * (bay_k + 0.5), 3), round(LINE_Y - trough_out - TOTE_HALF_D_FT + push, 3),
+                          0.0, rz,
+                          **est("stock box for refilling the trough above it, pushed under the trough on the parts "
+                                "side (bay %d; %.2f ft of its 1.33 ft depth under the trough, clear of the pipe legs); R001 background shows "
+                                "wooden boxes; R108 shows the aisle beside the line clear, so no boxes stand in it"
+                                % (bay_k + 1, push))))
     common_stock("A", props, buffers, "magneto.A.buf.flywheel", x0)
     finished_racks("A", props, x0 + n_bays * bay + RACK_DX,
                    "1913 (State A) has no evidence and uses the same stand, centre 1.5 ft past the "

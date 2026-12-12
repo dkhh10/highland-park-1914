@@ -105,9 +105,21 @@ HOLE_PITCH_DEG = 22.5
 # black mill-scale slot: period commercial bolts and washers were black (unfinished), and the
 # bright machined slot on small flat faces (washer tops, hex-head tops) mirrored the roof
 # glazing as white points and rings in the runtime (snapshot 13, QA round 05 "LED" note).
+# Machinery pass 11 (D064 item 7): the fitted bolts, washers and clamps took the black mill-scale slot
+# (mat.steel_rolled, linear albedo about 0.05) while the same parts loose in the troughs took
+# mat.parts_heap_steel (about 0.26). One part, one finish: the fitted ones now take the heap value.
+# Reasons: the magnet bolt is a cap screw (S152, Ford manual 1914, Answer 84: "remove the cap screw and
+# bronze screw which holds each in place"); period cap screws were finished (turned and milled from bright
+# drawn bar), not black like hot-forged machine bolts, and Ford made such small parts on automatic screw
+# machines (S001 pp.226 ff., Brown & Sharpe and Acme machines); clamps and washers are cut and stamped from
+# strip (estimate: bright, unpainted). R001 shows the trough heaps as mid-grey pieces with bright edges, not
+# black. Under an oil film, hence the heap alias (machined-steel slot tinted 0.66, roughness +0.2), which
+# also keeps the small flat faces from mirroring the roof as white points (the pass-three "LED" fault that
+# had led to the black slot). Confidence low-medium (no plate resolves a fitted bolt head's tone).
+# DARK stays for the tapped-hole markers of the stages before all magnets are bolted (bare to magnets12).
 BODY = "mat.cast_iron_machined"
 DARK = "mat.steel_rolled"
-FASTENER = "mat.steel_rolled"
+FASTENER = "mat.parts_heap_steel"
 PIN_D = 0.6755  # S001 p.277 ops 6-8: three .6755 holes bored for the triple-gear pins
 
 # Flywheel face, read off R001 at full resolution (NARA 1633486, bare flywheel at
@@ -207,8 +219,10 @@ def flywheel_body(mb, lod, holes=True):
             m = tr(PIN_R * math.cos(a), PIN_R * math.sin(a), SEAT_Z) @ rotz(math.degrees(a))
             mb.cyl(0.55, PIN_BOSS_H, seg(lod, 12, 8, 6), BODY, m)
             mb.cyl(PIN_D / 2, PIN_H, seg(lod, 10, 6, 6), BODY, m, z0=0.0)
-            if lod == 0:
-                mb.disc(0.17, 6, DARK, m @ tr(0.555, 0, 0.55 * PIN_BOSS_H) @ roty(90))  # cross hole
+            if lod == 0 and holes:
+                # cross hole; pass 11: only on the stages that carry the DARK hole markers anyway, so
+                # the later stages keep four material slots (the 0.34 in disc is sub-pixel beyond 1 m)
+                mb.disc(0.17, 6, DARK, m @ tr(0.555, 0, 0.55 * PIN_BOSS_H) @ roty(90))
     if lod == 0 and holes:
         # tapped holes as small discs flush with the faces in the fastener slot (pass three:
         # the separate mat.hole_dark slot cost one draw call per stage and level; the black
@@ -296,13 +310,16 @@ def clamp(mb, lod, mtx):
             mb.box((CLAMP_DR - CLAMP_W / 4, s * 0.74, 0.02), (CLAMP_W / 2, 0.12, 0.1), FASTENER, mtx)
 
 
-def brass_screw(mb, lod, mtx, seated=True):
-    """No.14-24 brass clamp screw, fillister head; mtx at the clamp top."""
+def brass_screw(mb, lod, mtx, seated=True, slot=True):
+    """No.14-24 brass clamp screw, fillister head; mtx at the clamp top. Pass 11: the flywheel stages
+    draw no screwdriver slot (a 0.05 in dark line, sub-pixel beyond 1 m) so that they keep four
+    material slots after the fasteners left the DARK slot; the loose screw (part.screw.clamp_brass)
+    keeps it."""
     rise = 0.0 if seated else STARTED_RISE
     if lod == 0 and rise > 0:
         mb.cyl(0.12, rise, 6, "mat.brass", mtx)
     mb.cyl(0.21, 0.17, seg(lod, 10, 6, 6), "mat.brass", mtx, z0=rise)
-    if lod == 0:
+    if lod == 0 and slot:
         mb.box((0, 0, rise + 0.17), (0.42, 0.05, 0.02), DARK, mtx)  # screwdriver slot
 
 
@@ -352,7 +369,7 @@ def build_flywheel_stage(lod, st):
             if i < c:
                 clamp(mb, lod, tr(p[0], p[1], top) @ rotz(math.degrees(a)))
                 brass_screw(mb, lod, tr(p[0], p[1], top + 0.14) @ rotz(math.degrees(a) + 90),
-                            seated=i < r)
+                            seated=i < r, slot=False)
         elif i < c:
             # lod2: clamp as a single top quad (the brass dots are lost at that distance)
             m2 = tr(p[0], p[1], top + 0.14) @ rotz(math.degrees(a)) @ tr(CLAMP_DR, 0, 0)
@@ -1120,12 +1137,20 @@ def _hexarea(af):
 
 BOLT_AF, BOLT_HEAD_T, BOLT_D, BOLT_L = 0.5625, 0.25, 0.375, 0.75     # 3/8-24 magnet bolt (S001 p.278 thread), length estimate
 WASHER_OD, WASHER_ID, WASHER_T = 0.88, 0.40, 0.065                  # estimate (pass three)
-CLAMP_W, CLAMP_L, CLAMP_T = 0.55, 1.6, 0.14                         # estimate (pass three)
+# Loose clamp in the heaps. Machinery pass 11: this line read "CLAMP_W, CLAMP_L, CLAMP_T = ..." from pass 7
+# (d604d71) and so rebound the module name CLAMP_W (the fitted clamp's radial width, CLAMP_R1 - CLAMP_R0 =
+# about 0.99 in, line ~147) to 0.55 after the decorators had run: every later build of part.clamp.magnet and
+# of the clamps on the flywheel stages drew 0.55 in clamps, while the committed assets (last built 5034a6d)
+# and the manifest text carry 0.99 in. The heap piece keeps its own name and the 0.55 in it was built with
+# (the committed troughs); the loose piece is thus narrower than the fitted clamp of the same part (open,
+# changing it moves the trough design compartment and false bottom; left for a pass that rebuilds the troughs'
+# bodies with a bake).
+HEAP_CLAMP_W, CLAMP_L, CLAMP_T = 0.55, 1.6, 0.14                    # estimate (pass three)
 SCREW_HEAD_R, SCREW_HEAD_T, SCREW_R, SCREW_L = 0.21, 0.17, 0.12, 0.73  # No.14-24 brass clamp screw (S001 p.278), sizes estimate
 PIECE_SOLID_IN3 = {
     "magnet_bolt": _hexarea(BOLT_AF) * BOLT_HEAD_T + math.pi * (BOLT_D / 2) ** 2 * BOLT_L,
     "magnet_bolt_washer": math.pi * ((WASHER_OD / 2) ** 2 - (WASHER_ID / 2) ** 2) * WASHER_T,
-    "magnet_clamp": CLAMP_W * CLAMP_L * CLAMP_T,
+    "magnet_clamp": HEAP_CLAMP_W * CLAMP_L * CLAMP_T,
     "clamp_screw": math.pi * SCREW_HEAD_R ** 2 * SCREW_HEAD_T + math.pi * SCREW_R ** 2 * SCREW_L,
     "magnet_support": math.pi * (0.24 ** 2 - 0.12 ** 2) * max(SPOOL_H, 0.25),
 }
@@ -1170,7 +1195,7 @@ def _screw_lp(mb, lod, m, mat):
 
 
 def _clamp_lp(mb, lod, m, mat):
-    mb.box((0, 0, CLAMP_T / 2), (CLAMP_W, CLAMP_L, CLAMP_T), mat, m)
+    mb.box((0, 0, CLAMP_T / 2), (HEAP_CLAMP_W, CLAMP_L, CLAMP_T), mat, m)
 
 
 def _spool_lp(mb, lod, m, mat):
@@ -1239,7 +1264,11 @@ COMPARTMENT_STOCKS = {
     "clamps": ["magnet_clamp"],
     "screws": ["clamp_screw"],
 }
-HEAP_DENSITY = (1.19, 0.22)   # pass 6 had (1.2, 0.24); trimmed so the trough's triangles do not rise (pass 7 cost rule)
+# pieces per sq in at lod0 and lod1. Pass 6 had (1.2, 0.24), pass 7 (1.19, 0.22). Pass 11 (D064, QA round 10:
+# "litter only as sparse pale flakes" on the troughs at the lower detail level): lod1 raised to 0.6, about half
+# of lod0, so the heap reads as a continuous layer of pieces rather than a mound with flakes (cost: the
+# manifest's lod1 triangles, reported in the pass record).
+HEAP_DENSITY = (1.19, 0.6)
 HEAP_LAYER_IN = 0.2
 HEAP_CROWN_IN = 0.8        # crown of a full heap above its level at the walls (estimate: R001, R108 heaps a little domed)
 HEAP_RIM_GAP_IN = 0.3      # full heap at the walls this far under the rim (estimate: R001 near troughs full to the rim)
