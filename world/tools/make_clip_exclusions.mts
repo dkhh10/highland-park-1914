@@ -3,7 +3,7 @@
 // 15 cm box before the face in any sampled frame (hand > 0 % or head > 0 %). The runtime
 // (world/src/clipPairing.ts) never assigns an excluded pair.
 //
-//   npx tsx world/tools/make_clip_exclusions.mts [face_cover.json carry.json brace_chin.json neighbour_pairs.json]
+//   npx tsx world/tools/make_clip_exclusions.mts [face_cover.json carry.json brace_chin.json neighbour_pairs.json neighbours_mixed.json]
 // crowd r08: the face-cover table is re-measured in full (renders/dev/crowd/r08/face_cover.json): the
 // brace clips were re-authored and the named posture variants of the 27-in line now take the line turn
 import fs from "node:fs";
@@ -103,6 +103,26 @@ for (const [clip, m] of Object.entries(acc)) {
   for (const [k, [h, n]] of Object.entries(m).sort(([a], [b]) => a.localeCompare(b))) neighbourCollision[clip][k] = Math.round((100 * h) / n) / 100;
 }
 
+// Crowd r10 (QA round 09 R001: the arm through the neighbour came from a wait man beside a magnet man): two
+// men side by side on DIFFERENT at-line clips of the 27-in line, every body and variant pair at four phase
+// offsets (build/r10/neighbours_mixed.py, the same capsules as diag_arms_r09.py --pairs). Share of pair-phases
+// with an arm in the neighbour, keyed "<clip right>|<clip left>" then "<variant right>|<variant left>". The
+// runtime takes, for a man whose neighbour plays another clip, the variant with the least share.
+const mixedSrc = process.argv[6] ?? "renders/dev/crowd/r10/neighbours_mixed.json";
+const mixedAll = JSON.parse(fs.readFileSync(path.resolve(REPO, mixedSrc), "utf8")) as { pairs: { a: [string, string, string]; b: [string, string, string]; hit: number }[]; gaze: { body: string; variant: string; clip: string; elev_max: number }[] };
+const macc: Record<string, Record<string, [number, number]>> = {};
+for (const r of mixedAll.pairs) {
+  if (r.a[2] === r.b[2]) continue;
+  const c = (((macc[`${r.a[2]}|${r.b[2]}`] ??= {})[`${r.a[1]}|${r.b[1]}`]) ??= [0, 0]);
+  c[0] += r.hit;
+  c[1] += 1;
+}
+const neighbourMixed: Record<string, Record<string, number>> = {};
+for (const [cp, m] of Object.entries(macc).sort(([a], [b]) => a.localeCompare(b))) {
+  neighbourMixed[cp] = {};
+  for (const [k, [h, n]] of Object.entries(m).sort(([a], [b]) => a.localeCompare(b))) neighbourMixed[cp][k] = Math.round((100 * h) / n) / 100;
+}
+
 const out = {
   schema: "clip-exclusions/0.1",
   generator: "world/blender/diag_face_cover.py (measure), world/tools/make_clip_exclusions.mts (this file)",
@@ -119,6 +139,8 @@ const out = {
   neighbourCollision: {
     source: "derived: measured from the clips at the 27-in line station spacing (world/blender/diag_arms_r09.py --pairs, arm and trunk capsules, four phase offsets); a share of pair-phases, not a historical input",
     clips: neighbourCollision,
+    mixedSource: "derived: measured from the clips at the 27-in line station spacing, two men on different at-line clips (build/r10/neighbours_mixed.py, renders/dev/crowd/r10/neighbours_mixed.json; the capsules of diag_arms_r09.py --pairs, four phase offsets); a share of pair-phases, not a historical input",
+    mixed: neighbourMixed,
   },
   backgroundSubstitutes: ["fasten.wrench.<line>", "work.generic.<line>", "place.small_part.<line>"],
 };

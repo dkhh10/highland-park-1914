@@ -1,7 +1,7 @@
 // Crowd r08 (QA round 08, W02/W03 clones): neighbours at the same clip take another posture variant,
 // and looping work clips start at a per-worker phase.
 import { describe, expect, it } from "vitest";
-import { CLIP_EXCLUSIONS, leftOf, spreadNeighbourVariants, type NeighbourCollision } from "../src/crowd";
+import { CLIP_EXCLUSIONS, leftOf, spreadNeighbourVariants, type NeighbourCollision, type NeighbourCollisionMixed } from "../src/crowd";
 import { chooseClip, workPhase, type AnimMap, type ClipCatalogue } from "../src/workerAnim";
 import { ANIM_MAP, CLIPS } from "../src/crowd";
 
@@ -38,6 +38,55 @@ describe("neighbour collisions (crowd r09, QA round 09 R001)", () => {
         }
       }
     }
+  });
+  it("crowd r10: with the measured mixed table, adjacent men on different clips never take a pair worse than the best one available", () => {
+    const nc = (CLIP_EXCLUSIONS as unknown as { neighbourCollision?: { mixed?: NeighbourCollisionMixed } }).neighbourCollision;
+    const mixed = nc?.mixed ?? {};
+    const pairs = Object.keys(mixed);
+    // the table covers every ordered pair of different at-line clips of the 27-in line that R001 shows
+    for (const k of ["wait.h27|place.small_part.magnet.h27", "place.small_part.magnet.h27|wait.h27", "wait.h27|fasten.brace.bolt.h27"]) expect(mixed[k], k).toBeTruthy();
+    for (const cp of pairs) {
+      const [cr, cl] = cp.split("|");
+      for (const own of ["v0", "v1", "v2"]) {
+        // alternating clips along a row facing south (yaw pi: his left is world -X, so x falls along the row
+        // from right to left as i grows)
+        const rows = Array.from({ length: 6 }, (_, i) => ({ id: `w${i}`, transport: "magneto.A.line", clip: i % 2 ? cl : cr, own, left: leftOf([-i * 0.54, 0, 0], Math.PI) }));
+        const v = spreadNeighbourVariants(rows, {}, mixed);
+        for (let i = 1; i < rows.length; i++) {
+          const p = v.get(rows[i - 1].id)!, c = v.get(rows[i].id)!;
+          const left = rows[i].left > rows[i - 1].left;
+          const tab = mixed[left ? `${rows[i - 1].clip}|${rows[i].clip}` : `${rows[i].clip}|${rows[i - 1].clip}`];
+          expect(tab, `${cp} w${i}`).toBeTruthy();
+          const key = (a: string) => (left ? `${p}|${a}` : `${a}|${p}`);
+          const best = Math.min(...["v0", "v1", "v2"].map((a) => tab[key(a)]));
+          expect(tab[key(c)], `${cp} ${own} w${i}`).toBeLessThanOrEqual(best + 1e-9);
+        }
+      }
+    }
+  });
+  it("crowd r10: the mixed table is not used for two men on the same clip or on different lines", () => {
+    const mixed = { "a|b": { "v0|v0": 1, "v0|v1": 0, "v0|v2": 1 } };
+    const sameClip = spreadNeighbourVariants([
+      { id: "p", transport: "L", clip: "a", own: "v0", left: 1 },
+      { id: "q", transport: "L", clip: "a", own: "v1", left: 0 },
+    ], {}, mixed);
+    expect(sameClip.get("q")).toBe("v1");
+    const otherLine = spreadNeighbourVariants([
+      { id: "p", transport: "L", clip: "a", own: "v0", left: 1 },
+      { id: "q", transport: "M", clip: "b", own: "v0", left: 0 },
+    ], {}, mixed);
+    expect(otherLine.get("q")).toBe("v0");
+    const used = spreadNeighbourVariants([
+      { id: "p", transport: "L", clip: "a", own: "v0", left: 1 },
+      { id: "q", transport: "L", clip: "b", own: "v0", left: 0 },
+    ], {}, mixed);
+    // q is to p's right (left 0 < 1): key "<q clip>|<p clip>" = "b|a" is absent, so q keeps v0
+    expect(used.get("q")).toBe("v0");
+    const usedL = spreadNeighbourVariants([
+      { id: "p", transport: "L", clip: "a", own: "v0", left: 0 },
+      { id: "q", transport: "L", clip: "b", own: "v0", left: 1 },
+    ], {}, mixed);
+    expect(usedL.get("q")).toBe("v1");
   });
   it("the man's left is the asset's +X turned by his yaw", () => {
     expect(leftOf([1, 0, 0], 0)).toBeCloseTo(1);

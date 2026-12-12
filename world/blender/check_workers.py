@@ -236,10 +236,12 @@ def _pose_frames(sk, sol, c, fps=15, n_even=6):
     return [(ts[i], poses[i]) for i in sorted(idx)]
 
 
-def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=0.002):
+def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=0.002, layers=None, skin_pieces=None):
     """Cloth penetration at the extreme frames of every clip: a vertex of a clothing piece that lies
     more than `inside` metres under the posed body surface (nearest body triangle, its normal),
-    and apron vertices under a waistcoat worn with it. Returns (total count, rows)."""
+    and apron vertices under a waistcoat worn with it. Returns (total count, rows).
+    crowd r10: `layers` (list of (outer, inner)) and `skin_pieces` (garments tested against the skin)
+    restrict or extend the tests for a diagnostic (build/r10/apron_pen.py); the defaults are the measure."""
     from mathutils.bvhtree import BVHTree
     rows = {}
     total = 0
@@ -267,8 +269,8 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
         # visible skin is the body piece only
         body_only_f = F[(P_[F] == cr.PC["body"]).all(axis=1)]
         test = {}
-        for name in ("shirt_long", "shirt_rolled", "trousers", "overalls", "waistcoat", "jacket",
-                     "apron_long", "apron_half", "braces"):
+        for name in (skin_pieces or ("shirt_long", "shirt_rolled", "trousers", "overalls", "waistcoat", "jacket",
+                                     "apron_long", "apron_half", "braces")):
             test[name] = np.where((P_ == cr.PC[name]) & ~skin_v)[0]
         garm_f = {n: F[(P_[F] == cr.PC[n]).all(axis=1) & ~skin_v[F].any(axis=1)] for n in test}
         # 2026-12-10 (crowd pass 7): an outer garment without sleeves (waistcoat, apron, braces,
@@ -288,6 +290,14 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                   ("apron_long", "shirt_rolled"), ("apron_long", "trousers"), ("apron_half", "waistcoat"),
                   ("apron_half", "jacket"), ("braces", "shirt_rolled"), ("overalls", "shirt_rolled"),
                   ("jacket", "trousers")]
+        if layers is not None:
+            LAYERS = list(layers)
+            for o, inn in LAYERS:
+                for n in (o, inn):
+                    if n not in test:
+                        test[n] = np.where((P_ == cr.PC[n]) & ~skin_v)[0]
+                        garm_f[n] = F[(P_[F] == cr.PC[n]).all(axis=1) & ~skin_v[F].any(axis=1)]
+                        garm_f_body[n] = garm_f[n][(a_arm[garm_f[n]] < 0.5).all(axis=1)]
         for c in cc.make_clips(sk, ctx):
             # PEN_MATCH=<text>: only the clips whose name contains it (diagnostic, crowd r08)
             if os.environ.get("PEN_MATCH") and os.environ["PEN_MATCH"] not in c.name:
@@ -300,8 +310,9 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                 bvh = BVHTree.FromPolygons([tuple(v) for v in Xr], [tuple(int(i) for i in f) for f in body_f])
                 bvh_s = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in skin_f])
                 bvh_b = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in body_only_f])
-                checks = [(n, idx, "skin_body" if n in ("shirt_long", "jacket") else "skin") for n, idx in test.items()]
-                checks += [("hidden " + n, idx, "hidden") for n, idx in test.items()]
+                skin_test = {n: idx for n, idx in test.items() if skin_pieces is None or n in skin_pieces}
+                checks = [(n, idx, "skin_body" if n in ("shirt_long", "jacket") else "skin") for n, idx in skin_test.items()]
+                checks += [("hidden " + n, idx, "hidden") for n, idx in skin_test.items()]
                 for o, inn in LAYERS:
                     gfi = garm_f_body[inn] if o in SLEEVELESS else garm_f[inn]
                     if len(gfi):
