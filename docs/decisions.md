@@ -2484,3 +2484,33 @@ the high tier; medium and low not measured.
 6. Bake 17 carries D076's materials. Environment rebuild is not reproducible
    on `main` (tarpaulin lightmap packing, two pulley counts): fixed in the
    same pass before baking, since a bake on a drifting build is worthless.
+
+## D078: crowd r14 merged; penetration worse; faces next (2026-12-13)
+
+**Evidence.** `crowd-r14` (2cbb91c), `renders/dev/crowd/r14/crops/` (I looked
+at the R003 and R001 colour crops). My checks on `main` after the merge:
+typecheck 0; vitest 650 passed, 4 skipped; check 1 = 82.4, check 3 = 99.7,
+check 7 = 100, leakage 0; men's work 0 failing; worker variant OK; camera
+clearance OK. Not re-run by me: `check:ui` (agent: 13 of 13), warm-hidden.
+
+**Rulings.**
+1. Loose fit accepted as a step: trousers are tubes with a break at the boot,
+   shirts stand off the back, braces are smooth. Still visible: a seat cleft
+   from behind, chest ease well under the design figure (12 against 20 cm).
+2. Penetration all pairs 63.5 to 75.8 per frame, r12 pairs 59.3 to 70.6:
+   WORSE, budget 32 not met. The budget stays. Loose layers over layers
+   cannot be solved by clearance alone; the next pass removes what is
+   covered (body and inner-garment faces under an outer garment are cut or
+   masked per outfit), which removes the cause rather than the count.
+3. The agent raised two limits in its own mesh check (`char_meshcheck.py`:
+   apron stray 0.22 to 0.24 m; long edges split). Accepted: the first follows
+   from aprons hanging over looser trousers and is a builder's sanity limit,
+   not a scored budget. Recorded here so it is not silent.
+4. Hands measure committed. `heavy_part.load/unload` reach outward 53 to 57 %
+   because the stock skid and rack sit 0.44 to 0.52 m to the side in the
+   layout: a layout question for machinery, not a clip fault. Open. The
+   measure's three known flaws (carry, walk swing, hand on hip) are to be
+   fixed before its numbers are used as a gate.
+5. What I see as the first giveaway now, in line with the critic's ranking:
+   heads. Eye sockets print as dark holes, faces are mask-like planes, hair
+   and ears are crude, necks meet collars with a gap. Next crowd pass.
