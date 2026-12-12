@@ -1,0 +1,74 @@
+{
+  "dir": "/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-ad3a7e78c69a55566/build/light10b/extra",
+  "rows": {
+    "R002": {
+      "plate": {
+        "frameMed": 0.118,
+        "frameP10": 0.078,
+        "frameP90": 0.318,
+        "nearMed": 0.114,
+        "roof": 0.97,
+        "farWindow": 0.93,
+        "farFloor": 0.79,
+        "menMid": 1.34
+      },
+      "render": {
+        "frameMed": 0.243,
+        "frameP10": 0.06,
+        "frameP90": 0.377,
+        "nearMed": 0.102,
+        "roof": 2.97,
+        "farWindow": 2.2,
+        "farFloor": 2.74,
+        "menMid": 2.47
+      },
+      "renderOverPlateFrame": 2.06
+    },
+    "R111": {
+      "plate": {
+        "frameMed": 0.045,
+        "frameP10": 0.035,
+        "frameP90": 0.168,
+        "nearMed": 0.041,
+        "roof": 1.22,
+        "farWindow": 1.14,
+        "farFloor": 1.18,
+        "menMid": 1.03
+      },
+      "render": {
+        "frameMed": 0.051,
+        "frameP10": 0.02,
+        "frameP90": 0.134,
+        "nearMed": 0.039,
+        "roof": 2.21,
+        "farWindow": 2.61,
+        "farFloor": 1.23,
+        "menMid": 1.5
+      },
+      "renderOverPlateFrame": 1.13
+    },
+    "R112": {
+      "plate": {
+        "frameMed": 0.074,
+        "frameP10": 0.051,
+        "frameP90": 0.349,
+        "nearMed": 0.074,
+        "roof": 0.87,
+        "farWindow": 0.85,
+        "farFloor": 1.06,
+        "menMid": 0.83
+      },
+      "render": {
+        "frameMed": 0.087,
+        "frameP10": 0.024,
+        "frameP90": 0.369,
+        "nearMed": 0.068,
+        "roof": 2.49,
+        "farWindow": 1.41,
+        "farFloor": 3.08,
+        "menMid": 1.93
+      },
+      "renderOverPlateFrame": 1.18
+    }
+  }
+}

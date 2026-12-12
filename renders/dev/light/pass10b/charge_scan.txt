@@ -1,0 +1,79 @@
+plate {"roof":0.1098,"farWindow":0.1059,"farFloor":0.0902,"menMid":0.1529,"bottom":0.1216,"nearField":0.1137,"zone.roof":0.1098,"zone.farWindow":0.1059,"zone.farFloor":0.0902,"zone.menMid":0.1529,"frame":0.1176,"top":0.1176,"clip":0.0033}
+build/light10b/grid/R002__up0.6_side-0.6_cut34_soft45_q0.1.png fit 0.934 holdout 1.205 {"roof":1.46,"farWindow":1.1,"farFloor":1.65,"menMid":0.72,"bottom":0.44,"nearField":-0.16,"clip":-0.69}
+  render/plate: frame 2.07 top 2.14 bottom 1.36; top/near 2.47 (plate 1.03); clip 0.0017 (plate 0.0033)
+build/light10b/grid/R002__up0.6_side-0.6_cut34_soft45_q0.25.png fit 0.945 holdout 1.206 {"roof":1.46,"farWindow":1.15,"farFloor":1.65,"menMid":0.72,"bottom":0.44,"nearField":-0.16,"clip":-0.69}
+  render/plate: frame 2.10 top 2.17 bottom 1.36; top/near 2.51 (plate 1.03); clip 0.0017 (plate 0.0033)
+build/light10b/grid/R002__up0.6_side-0.6_cut34_soft45_q0.5.png fit 0.972 holdout 1.220 {"roof":1.46,"farWindow":1.25,"farFloor":1.67,"menMid":0.74,"bottom":0.44,"nearField":-0.16,"clip":-0.68}
+  render/plate: frame 2.10 top 2.20 bottom 1.36; top/near 2.55 (plate 1.03); clip 0.0017 (plate 0.0033)
+build/light10b/grid/R002__up0.6_side-0.6_cut34_soft45_q0.png fit 0.928 holdout 1.193 {"roof":1.46,"farWindow":1.08,"farFloor":1.63,"menMid":0.71,"bottom":0.44,"nearField":-0.16,"clip":-0.69}
+  render/plate: frame 2.07 top 2.13 bottom 1.36; top/near 2.47 (plate 1.03); clip 0.0017 (plate 0.0033)
+build/light10b/grid/R002__up0.6_side-0.6_cut34_soft45_q1.png fit 0.990 holdout 1.259 {"roof":1.46,"farWindow":1.29,"farFloor":1.72,"menMid":0.78,"bottom":0.44,"nearField":-0.16,"clip":-0.68}
+  render/plate: frame 2.14 top 2.24 bottom 1.36; top/near 2.59 (plate 1.03); clip 0.0017 (plate 0.0033)
+build/light10b/grid/R002__up0.6_side-0.6_cut34_soft45_q2.5.png fit 1.040 holdout 1.297 {"roof":1.46,"farWindow":1.42,"farFloor":1.78,"menMid":0.89,"bottom":0.44,"nearField":-0.16,"clip":-0.68}
+  render/plate: frame 2.17 top 2.33 bottom 1.36; top/near 2.70 (plate 1.03); clip 0.0017 (plate 0.0033)
+build/light10b/grid/R002__up0.6_side-0.6_cut34_soft45_q9.45.png fit 1.117 holdout 1.320 {"roof":1.48,"farWindow":1.57,"farFloor":1.82,"menMid":1.04,"bottom":0.43,"nearField":-0.16,"clip":-0.71}
+  render/plate: frame 2.24 top 2.47 bottom 1.35; top/near 2.85 (plate 1.03); clip 0.0016 (plate 0.0033)
+plate {"roof":0.1255,"farWindow":0.1686,"farFloor":0.1176,"menMid":0.1176,"bottom":0.1373,"nearField":0.1333,"zone.roof":0.1255,"zone.farWindow":0.1686,"zone.farFloor":0.1176,"zone.menMid":0.1176,"frame":0.1373,"top":0.1333,"clip":0.0003}
+build/light10b/grid/R004__up0.6_side-0.6_cut34_soft45_q0.25.png fit 0.929 holdout 0.317 {"roof":0.53,"farWindow":0.68,"farFloor":0.31,"menMid":0.35,"bottom":-0.33,"nearField":-0.13,"clip":1.85}
+  render/plate: frame 1.06 top 1.35 bottom 0.80; top/near 1.48 (plate 1.00); clip 0.0036 (plate 0.0003)
+build/light10b/grid/R004__up0.6_side-0.6_cut34_soft45_q0.5.png fit 0.933 holdout 0.331 {"roof":0.53,"farWindow":0.68,"farFloor":0.34,"menMid":0.35,"bottom":-0.33,"nearField":-0.13,"clip":1.86}
+  render/plate: frame 1.06 top 1.35 bottom 0.80; top/near 1.48 (plate 1.00); clip 0.0036 (plate 0.0003)
+build/light10b/grid/R004__up0.6_side-0.6_cut34_soft45_q0.png fit 0.922 holdout 0.317 {"roof":0.53,"farWindow":0.68,"farFloor":0.31,"menMid":0.35,"bottom":-0.33,"nearField":-0.13,"clip":1.84}
+  render/plate: frame 1.06 top 1.35 bottom 0.80; top/near 1.48 (plate 1.00); clip 0.0035 (plate 0.0003)
+build/light10b/grid/R004__up0.6_side-0.6_cut34_soft45_q1.5.png fit 0.940 holdout 0.331 {"roof":0.53,"farWindow":0.66,"farFloor":0.34,"menMid":0.35,"bottom":-0.33,"nearField":-0.09,"clip":1.89}
+  render/plate: frame 1.06 top 1.35 bottom 0.80; top/near 1.45 (plate 1.00); clip 0.0037 (plate 0.0003)
+build/light10b/grid/R004__up0.6_side-0.6_cut34_soft45_q3.png fit 0.958 holdout 0.325 {"roof":0.52,"farWindow":0.64,"farFloor":0.34,"menMid":0.34,"bottom":-0.31,"nearField":-0.09,"clip":1.95}
+  render/plate: frame 1.03 top 1.35 bottom 0.80; top/near 1.44 (plate 1.00); clip 0.0039 (plate 0.0003)
+build/light10b/grid/R004__up0.6_side-0.6_cut34_soft45_q6.png fit 0.949 holdout 0.317 {"roof":0.46,"farWindow":0.58,"farFloor":0.31,"menMid":0.27,"bottom":-0.33,"nearField":-0.13,"clip":1.97}
+  render/plate: frame 1.00 top 1.30 bottom 0.80; top/near 1.42 (plate 1.00); clip 0.0039 (plate 0.0003)
+plate {"roof":0.0504,"farWindow":0.0468,"farFloor":0.0487,"menMid":0.0423,"bottom":0.0428,"nearField":0.0412,"zone.roof":0.0504,"zone.farWindow":0.0468,"zone.farFloor":0.0487,"zone.menMid":0.0423,"frame":0.0451,"top":0.0473,"clip":0.0005}
+build/light10b/grid/R111__up0.6_side-0.6_cut34_soft45_q0.png fit 1.004 holdout 0.042 {"roof":1.23,"farWindow":1.78,"farFloor":-0.06,"menMid":-0.12,"bottom":0.01,"nearField":-0.08,"clip":-0.59}
+  render/plate: frame 1.32 top 2.58 bottom 1.01; top/near 3.14 (plate 1.15); clip 0.0000 (plate 0.0005)
+build/light10b/grid/R111__up0.6_side-0.6_cut34_soft45_q1.96.png fit 0.988 holdout 0.042 {"roof":1.22,"farWindow":1.74,"farFloor":-0.06,"menMid":-0.08,"bottom":0,"nearField":-0.08,"clip":-0.59}
+  render/plate: frame 1.30 top 2.57 bottom 1.00; top/near 3.12 (plate 1.15); clip 0.0000 (plate 0.0005)
+build/light10b/grid/R111__up0.6_side-0.6_cut34_soft45_q100.png fit 1.229 holdout 0.491 {"roof":0.77,"farWindow":0.76,"farFloor":0.26,"menMid":0.73,"bottom":-0.64,"nearField":-0.08,"clip":2.41}
+  render/plate: frame 1.12 top 1.57 bottom 0.64; top/near 1.91 (plate 1.15); clip 0.0070 (plate 0.0005)
+build/light10b/grid/R111__up0.6_side-0.6_cut34_soft45_q12.png fit 0.865 holdout 0.177 {"roof":1.02,"farWindow":1.52,"farFloor":-0.05,"menMid":0.18,"bottom":-0.25,"nearField":-0.07,"clip":-0.59}
+  render/plate: frame 1.22 top 2.25 bottom 0.84; top/near 2.71 (plate 1.15); clip 0.0000 (plate 0.0005)
+build/light10b/grid/R111__up0.6_side-0.6_cut34_soft45_q20.png fit 0.747 holdout 0.320 {"roof":0.84,"farWindow":1.29,"farFloor":-0.06,"menMid":0.26,"bottom":-0.45,"nearField":-0.08,"clip":-0.59}
+  render/plate: frame 1.13 top 1.93 bottom 0.73; top/near 2.34 (plate 1.15); clip 0.0000 (plate 0.0005)
+build/light10b/grid/R111__up0.6_side-0.6_cut34_soft45_q35.png fit 0.645 holdout 0.327 {"roof":0.77,"farWindow":1.12,"farFloor":-0.03,"menMid":0.47,"bottom":-0.46,"nearField":-0.08,"clip":-0.04}
+  render/plate: frame 1.12 top 1.76 bottom 0.73; top/near 2.14 (plate 1.15); clip 0.0005 (plate 0.0005)
+build/light10b/grid/R111__up0.6_side-0.6_cut34_soft45_q50.png fit 0.824 holdout 0.428 {"roof":0.77,"farWindow":1.02,"farFloor":0.09,"menMid":0.59,"bottom":-0.6,"nearField":-0.08,"clip":1.19}
+  render/plate: frame 1.12 top 1.74 bottom 0.66; top/near 2.11 (plate 1.15); clip 0.0024 (plate 0.0005)
+build/light10b/grid/R111__up0.6_side-0.6_cut34_soft45_q70.png fit 1.011 holdout 0.474 {"roof":0.77,"farWindow":0.89,"farFloor":0.19,"menMid":0.65,"bottom":-0.64,"nearField":-0.08,"clip":1.81}
+  render/plate: frame 1.12 top 1.65 bottom 0.64; top/near 2.01 (plate 1.15); clip 0.0043 (plate 0.0005)
+plate {"roof":0.0647,"farWindow":0.063,"farFloor":0.0787,"menMid":0.0619,"bottom":0.077,"nearField":0.0745,"zone.roof":0.0647,"zone.farWindow":0.063,"zone.farFloor":0.0787,"zone.menMid":0.0619,"frame":0.0736,"top":0.0619,"clip":0.0041}
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q0.49.png fit 1.664 holdout 0.095 {"roof":1.91,"farWindow":2,"farFloor":0.13,"menMid":0.83,"bottom":0.04,"nearField":-0.17,"clip":-2.34}
+  render/plate: frame 1.75 top 3.87 bottom 1.03; top/near 3.61 (plate 0.83); clip 0.0000 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q0.png fit 1.664 holdout 0.095 {"roof":1.91,"farWindow":2,"farFloor":0.13,"menMid":0.82,"bottom":0.04,"nearField":-0.17,"clip":-2.34}
+  render/plate: frame 1.75 top 3.93 bottom 1.03; top/near 3.67 (plate 0.83); clip 0.0000 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q10.png fit 1.647 holdout 0.350 {"roof":1.79,"farWindow":1.88,"farFloor":0.48,"menMid":1.15,"bottom":-0.13,"nearField":-0.14,"clip":-2.34}
+  render/plate: frame 1.66 top 3.55 bottom 0.91; top/near 3.26 (plate 0.83); clip 0.0000 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q20.png fit 1.511 holdout 0.496 {"roof":1.63,"farWindow":1.72,"farFloor":0.63,"menMid":1.23,"bottom":-0.3,"nearField":-0.14,"clip":-2.06}
+  render/plate: frame 1.55 top 3.18 bottom 0.81; top/near 2.91 (plate 0.83); clip 0.0002 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q35.png fit 1.174 holdout 0.663 {"roof":1.51,"farWindow":1.55,"farFloor":0.8,"menMid":1.26,"bottom":-0.5,"nearField":-0.16,"clip":-0.78}
+  render/plate: frame 1.45 top 2.86 bottom 0.71; top/near 2.65 (plate 0.83); clip 0.0020 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q4.png fit 1.653 holdout 0.192 {"roof":1.84,"farWindow":1.95,"farFloor":0.27,"menMid":0.98,"bottom":-0.05,"nearField":-0.17,"clip":-2.34}
+  render/plate: frame 1.70 top 3.74 bottom 0.96; top/near 3.49 (plate 0.83); clip 0.0000 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q50.png fit 1.070 holdout 0.749 {"roof":1.42,"farWindow":1.42,"farFloor":0.88,"menMid":1.22,"bottom":-0.59,"nearField":-0.14,"clip":-0.4}
+  render/plate: frame 1.43 top 2.67 bottom 0.66; top/near 2.44 (plate 0.83); clip 0.0029 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q70.png fit 0.992 holdout 0.804 {"roof":1.35,"farWindow":1.28,"farFloor":0.89,"menMid":1.18,"bottom":-0.71,"nearField":-0.14,"clip":-0.15}
+  render/plate: frame 1.38 top 2.48 bottom 0.61; top/near 2.27 (plate 0.83); clip 0.0036 (plate 0.0041)
+plate {"roof":0.0647,"farWindow":0.063,"farFloor":0.0787,"menMid":0.0619,"bottom":0.077,"nearField":0.0745,"zone.roof":0.0647,"zone.farWindow":0.063,"zone.farFloor":0.0787,"zone.menMid":0.0619,"frame":0.0736,"top":0.0619,"clip":0.0041}
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q100.png fit 0.955 holdout 0.909 {"roof":1.35,"farWindow":1.17,"farFloor":1,"menMid":1.16,"bottom":-0.81,"nearField":-0.08,"clip":0.14}
+  render/plate: frame 1.34 top 2.35 bottom 0.57; top/near 2.07 (plate 0.83); clip 0.0046 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q140.png fit 0.933 holdout 1.002 {"roof":1.35,"farWindow":1.04,"farFloor":1.14,"menMid":1.15,"bottom":-0.85,"nearField":-0.08,"clip":0.35}
+  render/plate: frame 1.33 top 2.23 bottom 0.56; top/near 1.96 (plate 0.83); clip 0.0055 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q200.png fit 0.909 holdout 1.147 {"roof":1.38,"farWindow":0.85,"farFloor":1.29,"menMid":1.11,"bottom":-0.98,"nearField":-0.08,"clip":0.52}
+  render/plate: frame 1.27 top 2.09 bottom 0.51; top/near 1.84 (plate 0.83); clip 0.0063 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q280.png fit 0.873 holdout 1.272 {"roof":1.38,"farWindow":0.59,"farFloor":1.4,"menMid":1.07,"bottom":-1.13,"nearField":-0.14,"clip":0.63}
+  render/plate: frame 1.18 top 1.90 bottom 0.46; top/near 1.74 (plate 0.83); clip 0.0069 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q400.png fit 0.900 holdout 1.432 {"roof":1.42,"farWindow":0.38,"farFloor":1.56,"menMid":1.1,"bottom":-1.3,"nearField":-0.08,"clip":0.81}
+  render/plate: frame 1.11 top 1.72 bottom 0.41; top/near 1.51 (plate 0.83); clip 0.0079 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q560.png fit 0.946 holdout 1.584 {"roof":1.45,"farWindow":0.08,"farFloor":1.67,"menMid":1.16,"bottom":-1.49,"nearField":-0.08,"clip":1.01}
+  render/plate: frame 1.06 top 1.59 bottom 0.36; top/near 1.40 (plate 0.83); clip 0.0092 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q800.png fit 1.001 holdout 1.637 {"roof":1.45,"farWindow":-0.21,"farFloor":1.76,"menMid":1.18,"bottom":-1.5,"nearField":-0.08,"clip":1.2}
+  render/plate: frame 1.01 top 1.45 bottom 0.35; top/near 1.28 (plate 0.83); clip 0.0107 (plate 0.0041)
+build/light10b/grid/R112__up0.6_side-0.6_cut34_soft45_q1200.png fit 1.095 holdout 1.778 {"roof":1.45,"farWindow":-0.55,"farFloor":1.84,"menMid":1.24,"bottom":-1.71,"nearField":-0.08,"clip":1.43}
+  render/plate: frame 0.96 top 1.39 bottom 0.31; top/near 1.22 (plate 0.83); clip 0.0127 (plate 0.0041)

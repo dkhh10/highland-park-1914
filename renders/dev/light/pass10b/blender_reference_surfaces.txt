@@ -1,0 +1,21 @@
+== R001 Blender
+renders/dev/light/R001_photo1914.png fit 1.848 holdout 3.491 {"faceNear":-1.23,"faceMid":-4.52,"jacket":-2.48,"sleeve":-2.84,"clothBack":-4.54,"hand":-2.14,"floor":1.23,"troughNear":0.92,"troughLow":0.41,"troughMid":1.48,"disc":-0.7,"sheet":-4.15,"roof":-0.42,"nearField":-0.01,"clip":-3.34}
+  render/plate: frame 0.38 top 0.23 bottom 0.81; top/near 1.20 (plate 5.20); clip 0.0000 (plate 0.0092)
+== R003 Blender
+renders/dev/light/R003_photo1914.png fit 1.910 holdout 1.486 {"face":-2.54,"apron":-3.43,"shirt":-2.3,"roof":-0.18,"farWindow":-0.22,"menMid":-1.14,"nearField":-0.01,"clip":-0.12}
+  render/plate: frame 0.85 top 0.76 bottom 1.00; top/near 0.95 (plate 1.24); clip 0.0000 (plate 0.0001)
+== R108 Blender
+renders/dev/light/R108_photo1914.png fit 1.200 holdout 2.101 {"faceNear":-2.36,"face2":-2.98,"coat":-1.97,"coat2":-1.79,"hand":0.18,"cloth":-1.16,"floor":0.48,"troughNear":0.5,"trough2":1.09,"hanging":-1.08,"roof":-0.37,"nearField":0.02,"clip":1.33}
+  render/plate: frame 0.81 top 0.61 bottom 1.03; top/near 0.60 (plate 1.00); clip 0.0041 (plate 0.0010)
+== R111 Blender
+renders/dev/light/R111_photo1914.png fit 0.899 holdout 0.321 {"roof":1.81,"farWindow":-0.09,"farFloor":0.36,"menMid":-0.62,"bottom":-0.28,"nearField":-0.04,"clip":-0.59}
+  render/plate: frame 1.04 top 3.33 bottom 0.82; top/near 3.93 (plate 1.15); clip 0.0000 (plate 0.0005)
+== R112 Blender
+renders/dev/light/R112_photo1914.png fit 1.392 holdout 0.304 {"roof":1.79,"farWindow":-1.2,"farFloor":-0.43,"menMid":-0.67,"bottom":-0.05,"nearField":0,"clip":-2.15}
+  render/plate: frame 1.11 top 3.03 bottom 0.96; top/near 2.53 (plate 0.83); clip 0.0001 (plate 0.0041)
+== R004 Blender
+renders/dev/light/R004_photo1914.png fit 1.543 holdout 0.623 {"roof":0.96,"farWindow":1.13,"farFloor":0.73,"menMid":0.68,"bottom":-0.49,"nearField":-0.01,"clip":3.04}
+  render/plate: frame 1.17 top 1.91 bottom 0.71; top/near 1.92 (plate 1.00); clip 0.0094 (plate 0.0003)
+== R002 Blender
+renders/dev/light/R002_photo1914.png fit 0.952 holdout 1.171 {"roof":1.81,"farWindow":-0.22,"farFloor":1.61,"menMid":0.82,"bottom":0.41,"nearField":0,"clip":0.74}
+  render/plate: frame 2.00 top 1.90 bottom 1.33; top/near 1.97 (plate 1.03); clip 0.0062 (plate 0.0033)

@@ -1,0 +1,153 @@
+{
+  "dir": "/Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-ad3a7e78c69a55566/renders/dev/light/pass10b",
+  "rows": {
+    "R001": {
+      "plate": {
+        "frameMed": 0.2,
+        "frameP10": 0.035,
+        "frameP90": 0.741,
+        "nearMed": 0.078,
+        "roof": 5.6,
+        "farWindow": 4.7,
+        "farFloor": 1.15,
+        "menMid": 2.5
+      },
+      "render": {
+        "frameMed": 0.113,
+        "frameP10": 0.031,
+        "frameP90": 0.404,
+        "nearMed": 0.062,
+        "roof": 2.96,
+        "farWindow": 2.08,
+        "farFloor": 1.39,
+        "menMid": 2.21
+      },
+      "renderOverPlateFrame": 0.56
+    },
+    "R002": {
+      "plate": {
+        "frameMed": 0.118,
+        "frameP10": 0.078,
+        "frameP90": 0.318,
+        "nearMed": 0.114,
+        "roof": 0.97,
+        "farWindow": 0.93,
+        "farFloor": 0.79,
+        "menMid": 1.34
+      },
+      "render": null,
+      "renderOverPlateFrame": null
+    },
+    "R003": {
+      "plate": {
+        "frameMed": 0.078,
+        "frameP10": 0.047,
+        "frameP90": 0.216,
+        "nearMed": 0.067,
+        "roof": 1,
+        "farWindow": 1.71,
+        "farFloor": 1.24,
+        "menMid": 2.06
+      },
+      "render": {
+        "frameMed": 0.07,
+        "frameP10": 0.04,
+        "frameP90": 0.177,
+        "nearMed": 0.064,
+        "roof": 1.17,
+        "farWindow": 1.54,
+        "farFloor": 0.63,
+        "menMid": 1.06
+      },
+      "renderOverPlateFrame": 0.9
+    },
+    "R004": {
+      "plate": {
+        "frameMed": 0.137,
+        "frameP10": 0.09,
+        "frameP90": 0.31,
+        "nearMed": 0.133,
+        "roof": 0.94,
+        "farWindow": 1.26,
+        "farFloor": 0.88,
+        "menMid": 0.88
+      },
+      "render": {
+        "frameMed": 0.146,
+        "frameP10": 0.07,
+        "frameP90": 0.267,
+        "nearMed": 0.122,
+        "roof": 1.48,
+        "farWindow": 2.22,
+        "farFloor": 1.19,
+        "menMid": 1.22
+      },
+      "renderOverPlateFrame": 1.07
+    },
+    "R108": {
+      "plate": {
+        "frameMed": 0.18,
+        "frameP10": 0.088,
+        "frameP90": 0.306,
+        "nearMed": 0.186,
+        "roof": 1.14,
+        "farWindow": 1.04,
+        "farFloor": 0.99,
+        "menMid": 1
+      },
+      "render": {
+        "frameMed": 0.173,
+        "frameP10": 0.082,
+        "frameP90": 0.354,
+        "nearMed": 0.168,
+        "roof": 1.12,
+        "farWindow": 1.87,
+        "farFloor": 1.7,
+        "menMid": 1.17
+      },
+      "renderOverPlateFrame": 0.96
+    },
+    "R110": {
+      "plate": {
+        "frameMed": 0.125,
+        "frameP10": 0.086,
+        "frameP90": 0.402,
+        "nearMed": 0.18,
+        "roof": 0.52,
+        "farWindow": 0.56,
+        "farFloor": 0.68,
+        "menMid": 0.89
+      },
+      "render": null,
+      "renderOverPlateFrame": null
+    },
+    "R111": {
+      "plate": {
+        "frameMed": 0.045,
+        "frameP10": 0.035,
+        "frameP90": 0.168,
+        "nearMed": 0.041,
+        "roof": 1.22,
+        "farWindow": 1.14,
+        "farFloor": 1.18,
+        "menMid": 1.03
+      },
+      "render": null,
+      "renderOverPlateFrame": null
+    },
+    "R112": {
+      "plate": {
+        "frameMed": 0.074,
+        "frameP10": 0.051,
+        "frameP90": 0.349,
+        "nearMed": 0.074,
+        "roof": 0.87,
+        "farWindow": 0.85,
+        "farFloor": 1.06,
+        "menMid": 0.83
+      },
+      "render": null,
+      "renderOverPlateFrame": null
+    }
+  }
+}
