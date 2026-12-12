@@ -8,7 +8,7 @@ Per (body, variant, clip), over frames sampled at --fps (default 10, as diag_fac
 - chin clearance: min over frames of (chin z - upper-hand top z), chin = the lowest front point of the
   bare head mesh (REF, rest pose, carried by the head bone); the upper hand's top is the highest of its
   hand-bone head and tail, so > 0 means the hand on the brace head is below the chin;
-- grips: worst distance (m) of the left hand to the brace head, right hand to the crank, tool tip to the
+- grips: worst distance (m) of the hand on the brace head (char_clips.BRACE_HEAD_HAND) to it, the other to the crank, tool tip to the
   fastener (seated frames), as check_workers.check_grips;
 - lean: max torso lean (deg, pelvis joint -> neck joint from vertical);
 - face height above the brace head (m, min) and lateral offset face - upper hand (m, min |dx|).
@@ -121,9 +121,11 @@ def measure(label):
                   ph = P["prop"] @ S_["grip_head"]
                   hit["head"] += bool(shown and inbox([ph]))
                   hit["tool"] += bool(shown and inbox([P["prop"] @ p for p in TP]))
-                  chin_min = min(chin_min, chin.z - top["hand_L"])
+                  # crowd r10: the hand on the brace head (char_clips.BRACE_HEAD_HAND; was always the left)
+                  hh = "hand_" + getattr(cc, "BRACE_HEAD_HAND", "L")
+                  chin_min = min(chin_min, chin.z - top[hh])
                   face_above = min(face_above, face.z - ph.z)
-                  lat_min = min(lat_min, abs(face.x - hands[0].x))
+                  lat_min = min(lat_min, abs(face.x - hands[0 if hh == "hand_L" else 1].x))
                   spec = c.fn(t)
                   for who, (_lab, pnt) in (spec.get("contacts") or {}).items():
                       got = (P["prop"] @ S_["tip"].to_4d()).xyz if who == "tip" else sol.grip_point(P, who)

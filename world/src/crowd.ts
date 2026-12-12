@@ -123,9 +123,17 @@ export type NeighbourCollision = Record<string, Record<string, number>>;
 export function leftOf(pos: [number, number, number], yaw: number): number {
   return pos[0] * Math.cos(yaw) - pos[2] * Math.sin(yaw);
 }
+/**
+ * Crowd r10 (QA round 09 R001: the arm through the neighbour came from two men on DIFFERENT clips, wait and
+ * magnet). Measured share of pair-phases with an arm in the neighbour for two men on different clips,
+ * keyed "<clip of the man on the right>|<clip of the man on his left>", then "<variant right>|<variant left>"
+ * (clip_exclusions.json neighbourCollision.mixed, build/r10/neighbours_mixed.py).
+ */
+export type NeighbourCollisionMixed = Record<string, Record<string, number>>;
 export function spreadNeighbourVariants(
   rows: { id: string; transport: string | null; clip: string | null; own: string; left?: number }[],
   collide: NeighbourCollision = {},
+  mixed: NeighbourCollisionMixed = {},
 ): Map<string, string> {
   const out = new Map<string, string>();
   let prev: { transport: string | null; clip: string | null; v: string; left?: number } | null = null;
@@ -135,11 +143,15 @@ export function spreadNeighbourVariants(
     if (same && prev!.v === v) v = (NEIGHBOUR_ALT[v] ?? ["v0"]).find((a) => a !== prev!.v) ?? v;
     // crowd r09: on a clip with a measured neighbour table, the variant with the least share of arm-in-neighbour
     // pair-phases against the man before him (ties: the spread choice above, then one that differs from his)
-    const tab = same && r.clip ? collide[r.clip] : undefined;
+    let tab = same && r.clip ? collide[r.clip] : undefined;
+    // crowd r10: two men on different clips on the same line take the mixed table of their clip pair
+    if (!tab && prev && r.clip && prev.clip && prev.clip !== r.clip && prev.transport === r.transport && prev.left !== undefined && r.left !== undefined) {
+      tab = mixed[r.left > prev.left ? `${prev.clip}|${r.clip}` : `${r.clip}|${prev.clip}`];
+    }
     if (tab && prev!.left !== undefined && r.left !== undefined) {
       const share = (a: string) => {
         const k = r.left! > prev!.left! ? `${prev!.v}|${a}` : `${a}|${prev!.v}`;
-        return tab[k] ?? 1;
+        return tab![k] ?? 1;
       };
       const cands = [v, ...(NEIGHBOUR_ALT[v] ?? [])].filter((a, i, l) => l.indexOf(a) === i);
       let best = v;
@@ -913,7 +925,8 @@ export class Crowd {
       const own = (CLIPS.bodies[bid] as unknown as { postureVariant?: string } | undefined)?.postureVariant ?? "v0";
       ownRows.push({ id: x.w.id, transport: x.w.transport, clip: chooseClip(x.w, T, mode, wallS, ANIM_MAP, CLIPS)?.clip ?? null, own, left: leftOf(x.pos, x.yaw) });
     }
-    const ownVariant = spreadNeighbourVariants(ownRows, (CLIP_EXCLUSIONS as unknown as { neighbourCollision?: { clips?: NeighbourCollision } }).neighbourCollision?.clips ?? {});
+    const nc = (CLIP_EXCLUSIONS as unknown as { neighbourCollision?: { clips?: NeighbourCollision; mixed?: NeighbourCollisionMixed } }).neighbourCollision;
+    const ownVariant = spreadNeighbourVariants(ownRows, nc?.clips ?? {}, nc?.mixed ?? {});
     const ranked = list
       .map((x) => ({ x, d: Math.hypot(x.pos[0] - cam.x, x.pos[1] + 1.0 - cam.y, x.pos[2] - cam.z), inView: this.inView(x.pos) }))
       .sort((a, b) => a.d - b.d);

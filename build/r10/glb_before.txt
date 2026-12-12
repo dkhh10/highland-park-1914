@@ -1,0 +1,10 @@
+26680 assets/char/char.worker.b1.far.glb
+2077912 assets/char/char.worker.b1.glb
+26032 assets/char/char.worker.b2.far.glb
+2048980 assets/char/char.worker.b2.glb
+26684 assets/char/char.worker.b3.far.glb
+2101140 assets/char/char.worker.b3.glb
+26704 assets/char/char.worker.b4.far.glb
+2088724 assets/char/char.worker.b4.glb
+26652 assets/char/char.worker.b5.far.glb
+2102976 assets/char/char.worker.b5.glb

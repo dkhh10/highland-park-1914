@@ -75,7 +75,14 @@ def plate_tone(hexc):
 # shirt (outfit shirt light or stripe; not under a jacket) is picked from the entries whose plate tone differs
 # from his skin's by at least SHIRT_SKIN["minRatio"] (either way). minRatio 1.5: estimate, a visual rule, no
 # source (2 would take every white shirt off the two lightest skins, which R003 contradicts).
-SHIRT_SKIN = dict(minRatio=1.5)
+# Crowd r10 (QA round 09 R003, again: "the back reads bare"): the near man w7 (skin #ad8b79, chambray #7d8a9c,
+# ratio 1.71) still printed as one tone with his neck and arms from behind, the light anatomy relief of the
+# shirt reading as a bare back. minRatio 1.5 -> 1.8: drops the shirt entries within 1.5-1.8 of the skin
+# (#7d8a9c on #ad8b79, #7a7a76 on #c4a295, #8f7f62 on #ad8b79, #3a4250 on #9a7a67, #5b4636 on #7e6145,
+# #4a4a48 on #5a4537) and keeps every white on every skin (lowest 1.83, #c4bfb2 on #bb9887). The stripes on
+# the lightest skin (1.74, 1.54) stay by the all-if-none fallback (the stripe pattern itself parts them from
+# the skin). Estimate, a visual rule, no source.
+SHIRT_SKIN = dict(minRatio=1.8)
 
 
 def contrast_palette(pal, skin, k):

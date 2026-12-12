@@ -3,7 +3,7 @@
 // 15 cm box before the face in any sampled frame (hand > 0 % or head > 0 %). The runtime
 // (world/src/clipPairing.ts) never assigns an excluded pair.
 //
-//   npx tsx world/tools/make_clip_exclusions.mts [face_cover.json carry.json brace_chin.json neighbour_pairs.json]
+//   npx tsx world/tools/make_clip_exclusions.mts [face_cover.json carry.json brace_chin.json neighbour_pairs.json neighbours_mixed.json]
 // crowd r08: the face-cover table is re-measured in full (renders/dev/crowd/r08/face_cover.json): the
 // brace clips were re-authored and the named posture variants of the 27-in line now take the line turn
 import fs from "node:fs";
@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 // crowd r09: the brace rows re-measured with the D046 0.36 m brace (renders/dev/crowd/r09/face_cover.json; the
 // other rows are r08's, unchanged clips) and the chin table re-measured (renders/dev/crowd/r09/brace_chin.json)
-const src = process.argv[2] ?? "renders/dev/crowd/r09/face_cover.json";
+const src = process.argv[2] ?? "renders/dev/crowd/r10/face_cover.json";   // crowd r10: brace rows re-measured (mirrored hands), others as r09
 const table = JSON.parse(fs.readFileSync(path.resolve(REPO, src), "utf8")) as {
   box: number; fps: number; rows: Record<string, Record<string, { hand: number; head: number; tool: number }>>;
 };
@@ -45,7 +45,7 @@ for (const [body, clips] of Object.entries(carry.rows)) {
 // a brace pair is excluded when, in any frame at the diag's rate, the top of the left hand (on the brace
 // head) is above the chin (world/blender/diag_brace_r08.py, chin = head bone + 7.5 cm forward, 2.5 cm
 // down at 1.70 m, scaled with stature; estimate)
-const chinSrc = process.argv[4] ?? "renders/dev/crowd/r09/brace_chin.json";
+const chinSrc = process.argv[4] ?? "renders/dev/crowd/r10/brace_chin.json";   // crowd r10: mirrored hands, chin on the right hand
 const chinAll = JSON.parse(fs.readFileSync(path.resolve(REPO, chinSrc), "utf8")) as Record<string, { rows: { body: string; variant: string; clip: string; chin_clear_cm: number }[] }>;
 const chinRows = Object.values(chinAll)[0].rows;
 for (const r of chinRows) {
@@ -87,7 +87,7 @@ const substitutes: Record<string, string[]> = {
 // an arm inside the neighbour, keyed "<variant of the man on the right>|<variant of the man on his left>" (he
 // faces the work; his left is the asset's +X). The runtime takes the neighbour variant with the least share
 // (world/src/crowd.ts spreadNeighbourVariants). Measurements, kept as text keys with two decimals.
-const pairSrc = process.argv[5] ?? "renders/dev/crowd/r09/neighbour_pairs.json";
+const pairSrc = process.argv[5] ?? "renders/dev/crowd/r10/neighbour_pairs.json";   // crowd r10: re-measured with the mirrored brace
 const pairRows = JSON.parse(fs.readFileSync(path.resolve(REPO, pairSrc), "utf8")) as { a: [string, string, string]; b: [string, string, string]; hit_pct: number }[];
 const acc: Record<string, Record<string, [number, number]>> = {};
 for (const r of pairRows) {
@@ -103,6 +103,27 @@ for (const [clip, m] of Object.entries(acc)) {
   for (const [k, [h, n]] of Object.entries(m).sort(([a], [b]) => a.localeCompare(b))) neighbourCollision[clip][k] = Math.round((100 * h) / n) / 100;
 }
 
+// Crowd r10 (QA round 09 R001: the arm through the neighbour came from a wait man beside a magnet man): two
+// men side by side on DIFFERENT at-line clips of the 27-in line, every body and variant pair at four phase
+// offsets (build/r10/neighbours_mixed.py, the same capsules as diag_arms_r09.py --pairs). Share of pair-phases
+// with an arm in the neighbour, keyed "<clip right>|<clip left>" then "<variant right>|<variant left>". The
+// runtime takes, for a man whose neighbour plays another clip, the variant with the least share.
+// the full pair rows (about 10 MB) stay in build/r10/ (git-ignored); only the derived table is committed
+const mixedSrc = process.argv[6] ?? "build/r10/neighbours_mixed.json";
+const mixedAll = JSON.parse(fs.readFileSync(path.resolve(REPO, mixedSrc), "utf8")) as { pairs: { a: [string, string, string]; b: [string, string, string]; hit: number }[]; gaze: { body: string; variant: string; clip: string; elev_max: number }[] };
+const macc: Record<string, Record<string, [number, number]>> = {};
+for (const r of mixedAll.pairs) {
+  if (r.a[2] === r.b[2]) continue;
+  const c = (((macc[`${r.a[2]}|${r.b[2]}`] ??= {})[`${r.a[1]}|${r.b[1]}`]) ??= [0, 0]);
+  c[0] += r.hit;
+  c[1] += 1;
+}
+const neighbourMixed: Record<string, Record<string, number>> = {};
+for (const [cp, m] of Object.entries(macc).sort(([a], [b]) => a.localeCompare(b))) {
+  neighbourMixed[cp] = {};
+  for (const [k, [h, n]] of Object.entries(m).sort(([a], [b]) => a.localeCompare(b))) neighbourMixed[cp][k] = Math.round((100 * h) / n) / 100;
+}
+
 const out = {
   schema: "clip-exclusions/0.1",
   generator: "world/blender/diag_face_cover.py (measure), world/tools/make_clip_exclusions.mts (this file)",
@@ -115,10 +136,12 @@ const out = {
   assignment: "Wanted posture variant when clean on the body; else another clean variant of the same clip; else the first clean substitute (substitutes, then work.generic.<line>); background men take backgroundSubstitutes (looping, idle-safe) only.",
   excluded,
   substitutes,
-  neighbourRule: "Two men side by side on the same line and the same clip listed here: the later man in line order takes the posture variant with the least share of pair-phases with an arm in his neighbour (key: variant of the man on the right | variant of the man on his left, facing the work; diag_arms_r09.py --pairs at the 27-in line spacing); ties keep the variant that differs from the neighbour's.",
+  neighbourRule: "Two men side by side on the same line and the same clip listed here: the later man in line order takes the posture variant with the least share of pair-phases with an arm in his neighbour (key: variant of the man on the right | variant of the man on his left, facing the work; diag_arms_r09.py --pairs at the 27-in line spacing); ties keep the variant that differs from the neighbour's. Crowd r10: two men side by side on the same line and DIFFERENT clips use neighbourCollision.mixed the same way (key: clip of the man on the right | clip of the man on his left, then variant right | variant left; build/r10/neighbours_mixed.py).",
   neighbourCollision: {
     source: "derived: measured from the clips at the 27-in line station spacing (world/blender/diag_arms_r09.py --pairs, arm and trunk capsules, four phase offsets); a share of pair-phases, not a historical input",
     clips: neighbourCollision,
+    mixedSource: "derived: measured from the clips at the 27-in line station spacing, two men on different at-line clips (build/r10/neighbours_mixed.py, rows in build/r10/neighbours_mixed.json, not committed; the capsules of diag_arms_r09.py --pairs, four phase offsets); a share of pair-phases, not a historical input",
+    mixed: neighbourMixed,
   },
   backgroundSubstitutes: ["fasten.wrench.<line>", "work.generic.<line>", "place.small_part.<line>"],
 };

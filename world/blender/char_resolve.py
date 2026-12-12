@@ -33,8 +33,30 @@ GARMENTS = ("shirt_long", "shirt_rolled", "trousers", "overalls", "waistcoat", "
             "apron_half", "braces")
 # outer -> the garments it is worn over (check_workers.py LAYERS)
 UNDER = {"waistcoat": ("shirt_long", "shirt_rolled"), "apron_long": ("shirt_long", "shirt_rolled", "trousers"),
-         "apron_half": ("waistcoat", "jacket"), "braces": ("shirt_rolled",), "overalls": ("shirt_rolled",),
+         "apron_half": ("waistcoat", "jacket", "trousers"), "braces": ("shirt_rolled",), "overalls": ("shirt_rolled",),
          "jacket": ("trousers",)}
+# crowd r10 (item 1, the apron holes of wait.h27 and the magnet clip): the waist apron hangs below the
+# waistcoat's and the jacket's hem over the trouser thighs, so it is also held over the trousers (before,
+# nothing kept it out of them: the measure has no apron_half/trousers pair, build/r10/apron_pen.py counts it).
+# The aprons' push may go to APRON_MAX_PUSH (canvas stands off the body; the 22 mm cap of the other garments
+# left the leaning and stepping frames inside). Estimates, set with build/r10/apron_pen.py on b1 (all 9 apron
+# pairs, every clip): apron total 18,656 -> 8,065 vertex-frames at 0.040 m (0.030 m: 10,880). APRON_ALL_CLIPS
+# resolves the apron phase over the extreme frames of every clip instead of one clip per family: 7,983, not
+# worth the time (off). Tried and dropped: holding the apron push short of a hand or forearm next to it in
+# any frame (to keep the canvas out of the hands): 40,811, the hands hang beside the waist apron at rest.
+# The long apron keeps the common cap: at 0.040 m it gained over the trousers (1,952 -> 1,213) but went
+# further into the hands and the shirt on 28 (pair, clip) cells (b1; wait.h27 apron/skin 189 -> 230).
+APRON_MAX_PUSH = {"apron_half": 0.040, "apron_long": MAX_PUSH}
+APRON_ALL_CLIPS = False
+_A = __import__("os").environ.get("HP_APRON_EXP")       # "<half m>,<all clips 0|1>[,<long m>]": diagnostic scans only
+if _A:
+    _a = _A.split(",")
+    APRON_MAX_PUSH = {"apron_half": float(_a[0]), "apron_long": float(_a[2]) if len(_a) > 2 else MAX_PUSH}
+    APRON_ALL_CLIPS = _a[1] == "1"
+_P = __import__("os").environ.get("HP_PUSH_EXP")       # "<garment>:<m>;...": per-garment caps, diagnostic scans only
+if _P:
+    for _it in _P.split(";"):
+        APRON_MAX_PUSH[_it.split(":")[0]] = float(_it.split(":")[1])
 ORDER = ("shirt_long", "shirt_rolled", "trousers", "jacket", "overalls", "waistcoat", "braces", "apron_half",
          "apron_long")
 FAMILIES = ("idle.stand", "wait.h27", "wait.h35", "fasten.brace.bolt.h27", "fasten.brace.screw.h35",
@@ -48,15 +70,16 @@ def _bvh(X, F):
     return BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in F])
 
 
-def poses(sk):
-    """Rest plus the extreme frames of one clip per family (as check_workers._pose_frames)."""
+def poses(sk, families=FAMILIES):
+    """Rest plus the extreme frames of one clip per family (as check_workers._pose_frames); families=None:
+    every clip of the body (crowd r10, the apron phase)."""
     import char_bake as cb
     import char_clips as cc
     sol = cr.Solver(sk)
     ctx = cc.build_context()
     out = [None]
     for c in cc.make_clips(sk, ctx):
-        if c.name not in FAMILIES:
+        if families is not None and c.name not in families:
             continue
         ts, P, _, lean = cb.sample(sk, sol, c, 15)
         idx = {int(round(i * (len(ts) - 1) / 2)) for i in range(3)}
@@ -272,6 +295,9 @@ def resolve(arr, sk, rounds=3, pose_list=None, log=print):
         near[g] = part
     pl = pose_list if pose_list is not None else poses(sk)
     mats = [None if p is None else cr.skin_matrices(sk, p) for p in pl]
+    mats_apron = mats
+    if APRON_ALL_CLIPS and pose_list is None:
+        mats_apron = [None if p is None else cr.skin_matrices(sk, p) for p in poses(sk, None)]
     rest_ref = _bvh(ref["V"], ref["F"])
     # copies of one point (label borders, opening rings meeting the surface) move together
     groups = {}
@@ -280,6 +306,8 @@ def resolve(arr, sk, rounds=3, pose_list=None, log=print):
             groups.setdefault((g,) + tuple(np.round(V[i] * 2e4).astype(np.int64)), []).append(i)
     tot = np.zeros(len(V))
     lim = np.full(len(V), MAX_PUSH)
+    for g, cap in APRON_MAX_PUSH.items():
+        lim[gv[g]] = cap
     layer = {"shirt_long": 0, "shirt_rolled": 0, "trousers": 0, "jacket": 1, "overalls": 1, "waistcoat": 1,
              "braces": 1, "apron_half": 2, "apron_long": 2}
     for g in GARMENTS:
@@ -296,7 +324,7 @@ def resolve(arr, sk, rounds=3, pose_list=None, log=print):
         inners = sorted({u for g in phase for u in UNDER.get(g, ())})
         need = {g: np.zeros(len(gv[g])) for g in GARMENTS}
         work = dict(arr, V=V)
-        for S in mats:
+        for S in (mats_apron if "apron_long" in phase else mats):
             if S is None:
                 X, Xr = V, ref["V"]
             else:
@@ -352,7 +380,7 @@ def resolve(arr, sk, rounds=3, pose_list=None, log=print):
             loc[idx] = np.arange(len(idx))
             Fl = loc[gf[g]]
             Fl = Fl[(Fl >= 0).all(axis=1)]
-            push = np.minimum(_smooth_field(nd, Fl, len(idx)), MAX_PUSH)
+            push = np.minimum(_smooth_field(nd, Fl, len(idx)), APRON_MAX_PUSH.get(g, MAX_PUSH))
             pv = np.zeros(len(V))
             pv[idx] = push
             for key, members in groups.items():
@@ -369,7 +397,8 @@ def resolve(arr, sk, rounds=3, pose_list=None, log=print):
                     tot[i] += pv[i]
             moved += len(sel)
             log("resolve %s round %d: %d of %d vertices pushed, max %.1f mm, mean %.2f mm (%d poses)"
-                % (g, rnd, len(sel), len(idx), 1000 * pv[idx].max(), 1000 * pv[sel].mean() if len(sel) else 0, len(mats)))
+                % (g, rnd, len(sel), len(idx), 1000 * pv[idx].max(), 1000 * pv[sel].mean() if len(sel) else 0,
+                   len(mats_apron if g.startswith("apron") else mats)))
     out = dict(arr)
     out["V"] = V
     return out
@@ -389,6 +418,7 @@ def resolve_cached(arr, sk, lod, log=print):
         h.update(np.ascontiguousarray(arr[k]).tobytes())
     h.update(repr(sorted(SHARE_ALL.items())).encode())
     h.update(repr(WAIST_SHARE).encode())
+    h.update(repr((sorted(APRON_MAX_PUSH.items()), APRON_ALL_CLIPS)).encode())
     import build_paths
     d = os.path.join(os.path.dirname(os.path.dirname(here)), build_paths.CHAR_BUILD, "resolve")
     os.makedirs(d, exist_ok=True)

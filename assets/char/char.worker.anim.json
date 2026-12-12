@@ -867,7 +867,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 19.5,
+   "maxTrunkFlex_deg_b1": 19.8,
    "flowDependent": false,
    "notes": "brace on two magnet bolts per cycle (r 4.05 in at 273.4 and 250.9 deg): tip on the head, the head sinks as it is run down"
   },
@@ -903,7 +903,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 16.6,
+   "maxTrunkFlex_deg_b1": 17.0,
    "flowDependent": false,
    "notes": "brace on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down"
   },
@@ -1216,7 +1216,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 29.5,
+   "maxTrunkFlex_deg_b1": 30.2,
    "flowDependent": false,
    "notes": "brace on two clamp screws per cycle (r 7.0 in at 281.0 and 303.5 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.brace.screw.h27",
@@ -1507,7 +1507,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 32.9,
+   "maxTrunkFlex_deg_b1": 33.3,
    "flowDependent": false,
    "notes": "brace on two magnet bolts per cycle (r 4.05 in at 273.4 and 250.9 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.brace.bolt.h35",
@@ -1545,7 +1545,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 26.5,
+   "maxTrunkFlex_deg_b1": 26.9,
    "flowDependent": false,
    "notes": "brace on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.brace.screw.h35",
@@ -1836,7 +1836,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 24.3,
+   "maxTrunkFlex_deg_b1": 24.4,
    "flowDependent": false,
    "notes": "brace on two magnet bolts per cycle (r 4.05 in at 295.9 and 318.4 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.brace.bolt.h27",
@@ -2203,7 +2203,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 14.1,
+   "maxTrunkFlex_deg_b1": 14.2,
    "flowDependent": false,
    "notes": "brace on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.brace.screw.h35",
@@ -2861,7 +2861,7 @@
      "fastener.seated"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 17.2,
+   "maxTrunkFlex_deg_b1": 17.1,
    "flowDependent": false,
    "notes": "brace on two clamp screws per cycle (r 7.0 in at 258.5 and 281.0 deg): tip on the head, the head sinks as it is run down",
    "variantOf": "fasten.brace.screw.h35",
