@@ -2170,3 +2170,53 @@ PASS. Not re-run: `check:ui`, `check:perf`. The disk filled during this pass
 6. Not done, carried forward: brace "R" stance (D061 item 1), h35 brace hold,
    head capsule for neighbour collisions (cap through a head at W05), half
    apron cells, CC0 boots and trousers.
+
+## D070: bake 15, machinery 13 and environment 11 merged; R108's fixed points need the scorer owner (2026-12-12)
+
+**Evidence.** `light-bake15` (b7b9bc6), `mach-pass13` (67921f9), `env-pass11`
+(764bfd3). My checks on `main` after bake 15 alone: typecheck 0; vitest 630
+passed, 4 skipped; check 1 = 82.4, check 3 = 99.7, check 7 = 100, leakage 0;
+men's work 0 failing; `check:photo` PASS. After all three (08127a3): typecheck
+0; vitest 633 passed, 2 FAILED, 4 skipped; checks 1, 3, 7 and leakage
+unchanged; men's work 0 failing; camera clearance OK (strict); `check_lod_uv2`
+0 of 80 failing; `check:photo` FAIL on R108 only.
+
+**Rulings.**
+1. Bake 15 accepted. Largest bake process 6.43 GB (agent figure); the Blender
+   preview render peaks at 7.95 GB and gets the same treatment before the next
+   bake. The background atlas grows from 2048 x 2048 to 2048 x 4096 in
+   `world/lighting/shop_se.json`: a container size, texel density unchanged, no
+   light value touched. Accepted; the freeze (D052) concerns flash and haze.
+2. Exposure key fix accepted as a correction. Near field now 0.95 to 1.04 of
+   the plate on seven cameras. R002 goes to 1.38 near field and 2.57 frame
+   (was 1.80): worse, reported as such. Its near-field AO factor is 0.62, far
+   below the others (0.88 to 0.95); whether GTAO over-darkens R002's near
+   field or the key region is wrong there is to be found out, not tuned.
+3. First-view download as `check_perf` counts it rose from about 4 to about
+   12.9 MB on the high tier because the background atlas (2.7 MB) is valid
+   again and finishes loading before the "world built" poll. To be measured by
+   a trusted `check:perf`; if the budget is at risk the atlas load is deferred,
+   the measure is not changed.
+4. Machinery 13 accepted: R003 benches, R002 line end (men at the fixture not
+   placed), R112 one near man and the duct, R004 racks, R001 pulleys, R110
+   slide; one shared camera clearance measure. The duct crosses R004's top
+   where the plate has a light beam grid and reads dark at R112: open.
+5. R108 camera moved one column bay downstream (X +19.846 ft), fixed by the
+   column at u 0.173; the plate disagrees about the first man. Medium-low.
+6. Environment 11 accepted: State A tarpaulin is the shallow band (low
+   confidence; the plate's edges may mean a north-south sheet). R004: nothing
+   built; favoured reading is our sawtooth seen with light-painted members, a
+   paint question. R111's top right shows a glazed panel the model lacks.
+7. The two failing tests (`lighting.test.ts`, `lightmapBinding.test.ts`) say
+   the bake records a tarpaulin that is no longer placed. They are correct and
+   stay red until bake 16, which starts now.
+8. `check:photo` fails on R108: the scorer records the camera file's hash from
+   when the fixed points were picked and refuses a moved camera; separately the
+   R108 `tarp` point sat on the sheet that item 6 removed. Both changes follow
+   the plates. The fixed points are the scorer's: I do not re-pick them. Put to
+   Dennis: re-pick R108's five points, or tell me to put the camera and sheet
+   back. Until then `check:photo` reports FAIL on R108 and is verified on the
+   other three cameras.
+9. Disk: 13 GB free although 59 GB of worktrees were removed; the space has
+   not come back (likely local snapshots, not mine to delete). Bakes run with a
+   6 GB floor.
