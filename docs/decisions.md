@@ -2363,3 +2363,46 @@ under Blender load), warm-hidden, `check:perf`.
 6. D072 item 7 withdrawn: no background crowd bake reads the colour table
    (agent finding). My error.
 7. Floating hands in seven clips: still open; needs a measure first.
+
+## D075: faces are dark in the path trace too; the viewer over-lights men (2026-12-12)
+
+**Evidence.** `light-pass13` (85817dc; scripts and data only),
+`renders/dev/light/pass13/`. All figures are the agent's; I did not re-measure.
+
+**Findings.**
+1. D071 item 4a's premise was wrong. At R001 the runtime is brighter than the
+   path trace of the same scene: faces 3.0x, shirts 2.0x, caps 1.7x, flywheels
+   1.9x, floor 0.97x. Face / shirt is 0.54 runtime, 0.36 path trace.
+2. Cause: the probes are baked without the men and without the line, so the
+   probe term ignores the shade of neighbours and of the line. In the open the
+   probes agree within 20 to 30 %.
+3. D071 item 5 (GTAO double counting) is not confirmed: GTAO brings occluded
+   lightmapped pixels toward the path trace, because the line is not in the
+   bake. Withdrawn.
+4. `FACE_CAVITY` stacks a third occlusion factor on faces and wrongly darkens
+   direct flash light (faces 0.87 to 0.91 under flash).
+5. Flash falloff and tone agree with the path trace within 5 to 10 %; the
+   runtime flash casts no shadows, so surfaces behind men are up to 1.9x too
+   bright.
+6. In the path trace three quarters of a face's light comes from the east roof
+   glazing after bouncing from floor, walls, columns and benches.
+
+**Rulings.**
+1. The viewer must match its own path trace before anything is compared with
+   a plate. Fix: occlusion of the probe term by men and line (design left to
+   the lighting agent: baked with the line present, a runtime term, or both),
+   `FACE_CAVITY` removed from direct light and no longer a third factor, and a
+   shadow for the flash. Acceptance: runtime / path trace within 15 % on
+   faces, shirts, caps, flywheels and floor at R001 and R112. This will make
+   the men darker at R001. That is the correct result for this scene.
+2. The remaining gap to the R001 plate (faces several stops under) is then a
+   statement about the scene or about how the plate was made. Two questions
+   go to the historian: (a) interior finish: paint on columns, roof steel,
+   deck, walls, and the floor's tone, against what `plant.json` and the
+   materials carry; (b) whether R001 and R004 are time exposures with a
+   flash fired during the exposure, judged from cast shadows, highlights
+   facing the camera and falloff along the row. D067 classed them as no
+   flash; that reading is reopened, not replaced.
+3. D073 (flash position, dose by distance, tray size) is applied in the same
+   lighting pass, after the occlusion fix.
+4. No QA round before that pass is merged.
