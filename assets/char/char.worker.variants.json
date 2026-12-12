@@ -264,7 +264,8 @@
   ]
  },
  "shirtSkin": {
-  "minRatio": 1.8
+  "minRatio": 1.8,
+  "stripeFallback": "shirtLightWhites"
  },
  "palettes": {
   "skin": [
@@ -361,6 +362,20 @@
    [
     "#9ca7b6",
     1
+   ]
+  ],
+  "shirtLightWhites": [
+   [
+    "#c2c5c8",
+    1.0
+   ],
+   [
+    "#bcc1c7",
+    1.0
+   ],
+   [
+    "#c4bfb2",
+    0.5
    ]
   ],
   "trousers": [
@@ -492,7 +507,7 @@
    ]
   ],
   "boots": "#1f1813",
-  "eyes": "#a3988a"
+  "eyes": "#968b7e"
  },
  "rules": [
   "shirt palette: shirtStripe if outfit.shirt == 'stripe' else shirtLight",
@@ -505,6 +520,7 @@
   "outfit weights: outfitWeightsByState[state] when the plant state (A or B) is known (missing id = 0), else outfit.weight",
   "headwear weights: headwearByState[state] when the plant state is known (missing kind = 0), else headwear",
   "hair palette: hair, except headwear none: only the hair entries h with max(t(skin)/t(h), t(h)/t(skin)) >= bareHeadHair.minRatio, t(c) = sum(bareHeadHair.plateWeights * linear(c)) (all of hair if none passes)",
-  "shirt palette filter: when outfit.shirt != 'jacket', only the entries s of the shirt palette with max(t(skin)/t(s), t(s)/t(skin)) >= shirtSkin.minRatio (t as for hair; all of the palette if none passes)"
+  "shirt palette filter: when outfit.shirt != 'jacket', only the entries s of the shirt palette with max(t(skin)/t(s), t(s)/t(skin)) >= shirtSkin.minRatio (t as for hair; all of the palette if none passes)",
+  "stripe fallback: when outfit.shirt == 'stripe' and no entry of shirtStripe passes the shirt filter, the palette is palettes[shirtSkin.stripeFallback] (then filtered the same way)"
  ]
 }

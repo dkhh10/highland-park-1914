@@ -18,7 +18,7 @@ export interface VariantTables {
   /** crowd r09 (QA round 09 R112): a bare head takes only hair that prints apart from his skin under the plate response */
   bareHeadHair?: { minRatio: number; plateWeights: number[] };
   /** crowd r09 (QA round 09 R003): a visible shirt prints apart from the skin (weights of bareHeadHair) */
-  shirtSkin?: { minRatio: number };
+  shirtSkin?: { minRatio: number; stripeFallback?: string };
   palettes: Record<string, Weighted[] | string>;
   pieces: string[];
   regions: string[];
@@ -109,7 +109,14 @@ export function decodeWorker(workerId: string, t: VariantTables, state?: string)
   const head = pick(unit("headwear"), t.headwear.map(([h, w]) => [h, hw ? (hw[h] ?? 0) : w] as Weighted));
   const skin = pick(unit("skin"), P.skin);
   const hair = pick(unit("hair"), hairPalette(P.hair, skin, head, t.bareHeadHair));
-  const shirtPal = o.shirt === "stripe" ? P.shirtStripe : P.shirtLight;
+  let shirtPal = o.shirt === "stripe" ? P.shirtStripe : P.shirtLight;
+  // crowd r11: a striped shirt whose stripe grounds all print within shirtSkin.minRatio of the skin takes its
+  // ground from palettes[shirtSkin.stripeFallback] (char_style.SHIRT_STRIPE_FALLBACK)
+  const fb = t.shirtSkin?.stripeFallback;
+  if (o.shirt === "stripe" && fb && P[fb] && t.shirtSkin && t.bareHeadHair
+    && !shirtPal.some(([c]) => { const a = plateTone(skin, t.bareHeadHair!.plateWeights), b = plateTone(c, t.bareHeadHair!.plateWeights); return Math.max(a / b, b / a) >= t.shirtSkin!.minRatio; })) {
+    shirtPal = P[fb];
+  }
   const shirt = pick(unit("shirt"), o.shirt !== "jacket" && t.shirtSkin && t.bareHeadHair
     ? contrastPalette(shirtPal, skin, t.shirtSkin.minRatio, t.bareHeadHair.plateWeights) : shirtPal);
   const trousers = pick(unit("trousers"), outfit === "overalls" ? P.denim : P.trousers);

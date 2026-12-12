@@ -45,7 +45,7 @@ if (!rule || !(rule.minRatio >= MIN_RATIO) || JSON.stringify(rule.plateWeights) 
 const heads = new Set(tables.headwear.map(([h]) => h).filter((h) => h !== "none"));
 const many = Array.from({ length: 5000 }, (_, i) => `magneto.${i % 2 ? "A" : "B"}.w${i}`);
 // shirt that prints as skin (R003): a visible shirt at least SHIRT_MIN apart from the skin in plate tone
-const SHIRT_MIN = 1.5;
+const SHIRT_MIN = 1.8;   // crowd r11: raised from 1.5 to the generator's rule (char_style.SHIRT_SKIN, crowd r10; D061 item 6)
 if (!tables.shirtSkin || !(tables.shirtSkin.minRatio >= SHIRT_MIN)) fails.push(`variants shirtSkin rule missing or below ${SHIRT_MIN}: ${JSON.stringify(tables.shirtSkin)}`);
 let shirtBad = 0, shirtN = 0;
 const outfitShirt = Object.fromEntries(tables.outfits.map((o) => [o.id, o.shirt]));

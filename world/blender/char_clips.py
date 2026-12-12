@@ -710,8 +710,67 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         lean = keys(t, [(0, 0), (3.6, 0), (4.4, 1), (7.4, 1), (8.2, 0), (16, 0)])
         return dict(hands=hands, feet=wf, look=look, breath=0.8 * math.sin(4 * w), shift=0.018 * math.sin(w) - 0.01 * lean,
                     twist=-4.0 * lean, contacts=contacts)
-    clips.append(Clip("wait." + hk, "wait", 16.0, True, wait, line=hk, flow=True, key_times=[1.5, 6.0, 9.5, 12.8, 15.0],
-                      notes="blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream"))
+    # crowd r11 (QA round 09/10 R001, D061 item 5): at the 27-in line the men stand 21.2 in apart, and the
+    # wait clip above put an arm into the neighbour (the right hand a step downstream at x -0.22, the left
+    # hand on the hip with the elbow out) and turned the face up the line into the matched camera. No
+    # posture variant removed it (wait beside the magnet clip collided on 86 to 99 % of phases). Here the
+    # wait clip of this line keeps both hands in front of his own body on the near rail (within
+    # WAIT_A_HX of his centre line), the elbows down and back along his sides (WAIT_A_POLE), and the
+    # head bowed to the work: every look target lies on the line within 0.5 m of his station, at rail
+    # height (estimates; measured with build/r11/neighbours_mixed.py and the R001 renders). HP_WAIT_A_* env:
+    # diagnostic scans only. Tried: hands at 0.11 m with the elbows back along his sides (pole 0.12, 1.0,
+    # -0.55): the forearms then ran across his hips, cloth penetration of this clip 3,405 -> 6,056 vertex-frames.
+    # Hands at 0.13 m on the rail line with the knees given 0.04: 5,089. Chosen (wait.h27 cells, PEN_MATCH
+    # scan, build/r11/scan.sh): hands at 0.17 m, on the rail edge 7 cm out and 3 cm up, knees straight:
+    # 2,920 (0.16 m: 3,297; 0.18 m: 2,562 but the arm-in-neighbour share 42.0 % of wait pair-phases vs
+    # 40.3 % at 0.17 m; 0.14 m: 4,146).
+    WAIT_A_HX = float(os.environ.get("HP_WAIT_A_HX", "0.17"))
+    WAIT_A_POLE = tuple(float(x) for x in os.environ.get("HP_WAIT_A_POLE", "0.35,0.8,-0.6").split(","))
+    # hips a little in towards the rail (pelvis dy m) and crouch (knees given): less bend at the hip joint
+    # over the low rail, where the jacket skirt and the aprons met the thighs (estimate)
+    WAIT_A_IN = tuple(float(x) for x in os.environ.get("HP_WAIT_A_IN", "-0.05,0.0").split(","))
+    # hands on the rail edge: forward of the rail line (towards the line, -y here) and lift above it (m),
+    # so the forearms clear his hips and the apron/trousers front
+    WAIT_A_EDGE = tuple(float(x) for x in os.environ.get("HP_WAIT_A_EDGE", "0.07,0.03").split(","))
+
+    def wait_a(t):
+        w = 2 * math.pi * t / 16.0
+        ry = yl + fr * 0.55
+
+        def rail(s, x, lift=0.0):
+            sg = cr.side_sign(s)
+            return {"p": (x, ry - WAIT_A_EDGE[0], h + 0.03 + WAIT_A_EDGE[1] + lift), "y": (0, -1, -0.45), "palm": (0, 0.2, -1), "grip": "rail",
+                    "pole": (sg * WAIT_A_POLE[0], WAIT_A_POLE[1], WAIT_A_POLE[2])}
+        # right hand: 0-5 on the rail before him; 5.6-6.2 lifted and set down 4 cm nearer his middle
+        # (straightens the next wheel's place); 6.2-11 there; 11.6-12.2 back. Left hand: on the rail,
+        # 8.4-9.0 shifted 3 cm in towards the right hand (he leans his weight onto it), back by 14.6.
+        rx = keys(t, [(0, -WAIT_A_HX), (5.6, -WAIT_A_HX), (6.2, -WAIT_A_HX + 0.04), (11.0, -WAIT_A_HX + 0.04),
+                      (11.6, -WAIT_A_HX), (16, -WAIT_A_HX)])
+        rl = 0.03 * max(0.0, math.sin(math.pi * min(1.0, max(0.0, (t - 5.6) / 0.6)))) \
+            + 0.03 * max(0.0, math.sin(math.pi * min(1.0, max(0.0, (t - 11.0) / 0.6))))
+        lx = keys(t, [(0, WAIT_A_HX), (8.4, WAIT_A_HX), (9.0, WAIT_A_HX - 0.03), (14.0, WAIT_A_HX - 0.03),
+                      (14.6, WAIT_A_HX), (16, WAIT_A_HX)])
+        hands = {"R": rail("R", rx, rl), "L": rail("L", lx)}
+        work = (0.0, yl, h)
+        up_low = (0.45, yl, h)        # the next wheel's place, a little up the line (his left), on the line
+        down_low = (-0.40, yl, h)     # the wheel just passed on (his right)
+        look = keys(t, [(0, work), (2.0, work), (3.0, up_low), (4.8, up_low), (5.6, work), (6.4, (-0.04, yl, h)),
+                        (8.6, work), (9.6, down_low), (11.2, down_low), (12.0, work), (16, work)])
+        contacts = {}
+        if rl < 0.001:
+            contacts["R"] = C("near rail", hands["R"]["p"])
+        contacts["L"] = C("near rail", hands["L"]["p"])
+        lean = keys(t, [(0, 0), (8.4, 0), (9.0, 1), (14.0, 1), (14.6, 0), (16, 0)])
+        return dict(hands=hands, feet=wf, look=look, breath=0.8 * math.sin(4 * w),
+                    shift=0.014 * math.sin(w) + 0.01 * lean, twist=2.0 * lean, contacts=contacts,
+                    pelvis=(0.0, WAIT_A_IN[0], 0.0), crouch=WAIT_A_IN[1])
+    clips.append(Clip("wait." + hk, "wait", 16.0, True, wait_a if hk == "h27" else wait, line=hk, flow=True,
+                      key_times=[1.5, 6.0, 9.5, 12.8, 15.0],
+                      notes=("blocked, starved or waiting for parts at the 27-in line: leans on the near rail with both hands "
+                             "in front of him, elbows at his sides, head bowed to the line; glances a little up and down the "
+                             "line at rail height; shifts a hand along the rail; never an arm out to the side (21.2 in spacing)")
+                      if hk == "h27" else
+                      "blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream"))
 
     # ------------------------------------------------- place.small_part (spools, clamps)
     def small(t):
@@ -805,7 +864,12 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                 hl["y"] = tup((Rw @ Vector(hl["y"]).to_4d()).xyz)
             lp = blend_hand(hl, {**lsteady, "p": tup(tgt_m + V(0.08, 0.0, 0.0))}, hold)
             hands["L"] = lp
-            look = keys(t, [(0, tup(tgt_m)), (0.6, (-0.5, 0.5, 1.0)), (1.2, tup(pick)), (1.9, tup(pick)), (2.7, (0, yl, h)),
+            # crowd r11 (QA round 10 R001, the man looking into the lens: this clip mid-turn, face up to 2 deg
+            # below the horizontal, 9 % of frames above -20 deg, build/r11/neighbours_mixed.py): the gaze waypoint at
+            # chest height behind him, (-0.5, 0.5, 1.0) at 0.6 s, is dropped; he keeps his eyes on the wheel until
+            # 0.5 s and then turns them to the board (build/r11/gaze_t.py: face max -30 to -41 deg on every body and
+            # variant, was -2 to -19 deg at 0.4-0.8 s). A low waypoint behind him (z 0.30 / 0.45 m) did not help.
+            look = keys(t, [(0, tup(tgt_m)), (0.5, tup(tgt_m)), (1.2, tup(pick)), (1.9, tup(pick)), (2.7, (0, yl, h)),
                             (3.4, tup(tgt_m)), (5.2, tup(tgt_m))])
             contacts = {}
             if 1.5 <= t <= 1.65:

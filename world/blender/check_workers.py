@@ -34,6 +34,9 @@ FAIL = []
 # cloth penetration budget, vertices more than 2 mm inside per posed frame (all clips, five bodies):
 # 2026-12-09 measured 27.3 (35,806 over 1,312 frames; before the cloth pass 125); a regression guard
 PEN_BUDGET = 32.0
+# crowd r11: counted vertex-frames per (clip, piece, body), filled by check_penetration (the breakdown of
+# the measure by body; the measure itself is unchanged)
+PEN_CELLS = {}
 
 
 def check_glb(bid, ctx):
@@ -356,6 +359,8 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                             r["worst"], r["at"] = bad, "%s t=%.2f" % (bid, t)
                         if not name.startswith("hidden"):
                             total += bad
+                            ck = (c.name, name, bid)
+                            PEN_CELLS[ck] = PEN_CELLS.get(ck, 0) + bad
     out = sorted(rows.values(), key=lambda r: -r["count"])
     by_piece = {}
     for r in out:
@@ -570,7 +575,9 @@ if __name__ == "__main__":
         res = {"bodies": bodies, "posture": check_posture(ctx, bodies)}
         if "--no-pen" not in sys.argv:
             tot, nfr, byp, rows = check_penetration(ctx, bodies)
-            res["penetration"] = {"total": tot, "frames": nfr, "byPiece": byp, "rows": rows if os.environ.get("PEN_ALL_ROWS") else rows[:60]}
+            res["penetration"] = {"total": tot, "frames": nfr, "byPiece": byp, "rows": rows if os.environ.get("PEN_ALL_ROWS") else rows[:60],
+                                  "cells": [dict(clip=k[0], piece=k[1], body=k[2], count=n)
+                                            for k, n in sorted(PEN_CELLS.items(), key=lambda kv: -kv[1])]}
         if "--no-foot" not in sys.argv:
             fp, sh = check_footprint(ctx, bodies)
             res["footprint"] = {"clips": fp, "shoulders_m": sh}

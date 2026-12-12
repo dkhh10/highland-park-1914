@@ -178,6 +178,10 @@ def primitive(g, arr, style, skinned, material=0):
     n = len(V)
     # uv0.y: baked ambient occlusion (1 = open) where the body provides it, else 0.5 (unused)
     ao = arr["AO"] if "AO" in arr else np.full(n, 0.5)
+    if "AO" in arr and skinned:
+        # crowd r11: short-range occlusion of the face hollows on the near LODs (char_cavity.py)
+        import char_cavity
+        ao = ao * char_cavity.head_cavity(arr)
     uv0 = np.stack([(arr["REG"] + 0.5) / 16.0, ao], axis=1).astype(np.float32)
     uv1 = np.stack([np.arange(n, dtype=np.float64), arr["PIECE"].astype(np.float64)], axis=1).astype(np.float32)
     attrs = {"POSITION": g.accessor(V, FLOAT, "VEC3", 34962, minmax=True),

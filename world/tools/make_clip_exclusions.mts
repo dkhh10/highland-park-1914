@@ -109,7 +109,7 @@ for (const [clip, m] of Object.entries(acc)) {
 // with an arm in the neighbour, keyed "<clip right>|<clip left>" then "<variant right>|<variant left>". The
 // runtime takes, for a man whose neighbour plays another clip, the variant with the least share.
 // the full pair rows (about 10 MB) stay in build/r10/ (git-ignored); only the derived table is committed
-const mixedSrc = process.argv[6] ?? "build/r10/neighbours_mixed.json";
+const mixedSrc = process.argv[6] ?? "build/r11/mixed_final.json";   // crowd r11: re-measured with the final wait.h27 (build/r11/neighbours_mixed.py)
 const mixedAll = JSON.parse(fs.readFileSync(path.resolve(REPO, mixedSrc), "utf8")) as { pairs: { a: [string, string, string]; b: [string, string, string]; hit: number }[]; gaze: { body: string; variant: string; clip: string; elev_max: number }[] };
 const macc: Record<string, Record<string, [number, number]>> = {};
 for (const r of mixedAll.pairs) {
@@ -140,7 +140,7 @@ const out = {
   neighbourCollision: {
     source: "derived: measured from the clips at the 27-in line station spacing (world/blender/diag_arms_r09.py --pairs, arm and trunk capsules, four phase offsets); a share of pair-phases, not a historical input",
     clips: neighbourCollision,
-    mixedSource: "derived: measured from the clips at the 27-in line station spacing, two men on different at-line clips (build/r10/neighbours_mixed.py, rows in build/r10/neighbours_mixed.json, not committed; the capsules of diag_arms_r09.py --pairs, four phase offsets); a share of pair-phases, not a historical input",
+    mixedSource: "derived: measured from the clips at the 27-in line station spacing, two men on different at-line clips (build/r11/neighbours_mixed.py, rows in build/r11/mixed_final.json, not committed; the capsules of diag_arms_r09.py --pairs, four phase offsets); a share of pair-phases, not a historical input",
     mixed: neighbourMixed,
   },
   backgroundSubstitutes: ["fasten.wrench.<line>", "work.generic.<line>", "place.small_part.<line>"],
