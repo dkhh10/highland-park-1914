@@ -11,36 +11,36 @@
    "mode": "stagger",
    "left": "fasten.brace.bolt.h27",
    "right": "fasten.brace.bolt.h27",
-   "depth_m": 0.056,
+   "depth_m": 0.057,
    "framesInside": 0.33,
-   "at": "v1/v0 u=0.62 phase=0.67"
+   "at": "v1/v2 u=0.62 phase=0.67"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "fasten.brace.bolt.h27",
    "right": "fasten.brace.screw.h27",
-   "depth_m": 0.06,
-   "framesInside": 0.49,
-   "at": "v1/v0 u=0.75 phase=0.00"
+   "depth_m": 0.063,
+   "framesInside": 0.52,
+   "at": "v1/v0 u=0.62 phase=0.00"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "fasten.brace.bolt.h27",
    "right": "fasten.geared_driver.bolt.h27",
-   "depth_m": 0.039,
+   "depth_m": 0.049,
    "framesInside": 0.22,
-   "at": "v1/v2 u=0.62 phase=0.33"
+   "at": "v1/v2 u=0.12 phase=0.33"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "fasten.brace.bolt.h27",
    "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.051,
-   "framesInside": 0.25,
-   "at": "v1/v2 u=0.75 phase=0.00"
+   "depth_m": 0.049,
+   "framesInside": 0.24,
+   "at": "v1/v2 u=0.12 phase=0.33"
   },
   {
    "case": "A h27 22 in",
@@ -84,7 +84,7 @@
    "left": "fasten.brace.bolt.h27",
    "right": "place.small_part.magnet.h27",
    "depth_m": 0.07,
-   "framesInside": 0.25,
+   "framesInside": 0.27,
    "at": "v1/v0 u=0.62 phase=0.33"
   },
   {
@@ -93,7 +93,7 @@
    "left": "fasten.brace.bolt.h27",
    "right": "push.slide.h27",
    "depth_m": 0.044,
-   "framesInside": 0.05,
+   "framesInside": 0.1,
    "at": "v1/v0 u=0.62 phase=0.33"
   },
   {
@@ -137,8 +137,8 @@
    "mode": "stagger",
    "left": "fasten.brace.screw.h27",
    "right": "fasten.geared_driver.bolt.h27",
-   "depth_m": 0.023,
-   "framesInside": 0.07,
+   "depth_m": 0.026,
+   "framesInside": 0.08,
    "at": "v1/v0 u=0.12 phase=0.33"
   },
   {
@@ -146,8 +146,8 @@
    "mode": "stagger",
    "left": "fasten.brace.screw.h27",
    "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.023,
-   "framesInside": 0.11,
+   "depth_m": 0.026,
+   "framesInside": 0.12,
    "at": "v1/v0 u=0.12 phase=0.33"
   },
   {
@@ -192,7 +192,7 @@
    "left": "fasten.brace.screw.h27",
    "right": "place.small_part.magnet.h27",
    "depth_m": 0.044,
-   "framesInside": 0.17,
+   "framesInside": 0.19,
    "at": "v1/v2 u=0.12 phase=0.00"
   },
   {
@@ -227,17 +227,17 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.bolt.h27",
    "right": "fasten.brace.bolt.h27",
-   "depth_m": 0.061,
-   "framesInside": 0.34,
-   "at": "v1/v2 u=0.25 phase=0.67"
+   "depth_m": 0.057,
+   "framesInside": 0.38,
+   "at": "v1/v2 u=0.75 phase=0.00"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "fasten.geared_driver.bolt.h27",
    "right": "fasten.brace.screw.h27",
-   "depth_m": 0.054,
-   "framesInside": 0.54,
+   "depth_m": 0.052,
+   "framesInside": 0.55,
    "at": "v1/v0 u=0.88 phase=0.67"
   },
   {
@@ -245,18 +245,18 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.bolt.h27",
    "right": "fasten.geared_driver.bolt.h27",
-   "depth_m": 0.036,
-   "framesInside": 0.11,
-   "at": "v1/v2 u=0.75 phase=0.33"
+   "depth_m": 0.043,
+   "framesInside": 0.15,
+   "at": "v1/v0 u=0.75 phase=0.00"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "fasten.geared_driver.bolt.h27",
    "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.036,
-   "framesInside": 0.14,
-   "at": "v0/v1 u=0.88 phase=0.67"
+   "depth_m": 0.035,
+   "framesInside": 0.18,
+   "at": "v1/v2 u=0.75 phase=0.00"
   },
   {
    "case": "A h27 22 in",
@@ -309,7 +309,7 @@
    "left": "fasten.geared_driver.bolt.h27",
    "right": "push.slide.h27",
    "depth_m": 0.035,
-   "framesInside": 0.05,
+   "framesInside": 0.08,
    "at": "v1/v2 u=0.75 phase=0.33"
   },
   {
@@ -344,9 +344,9 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h27",
    "right": "fasten.brace.screw.h27",
-   "depth_m": 0.035,
-   "framesInside": 0.28,
-   "at": "v1/v0 u=0.88 phase=0.67"
+   "depth_m": 0.033,
+   "framesInside": 0.32,
+   "at": "v0/v1 u=0.25 phase=0.67"
   },
   {
    "case": "A h27 22 in",
@@ -362,9 +362,9 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h27",
    "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.022,
+   "depth_m": 0.029,
    "framesInside": 0.05,
-   "at": "v1/v0 u=0.38 phase=0.67"
+   "at": "v0/v1 u=0.12 phase=0.67"
   },
   {
    "case": "A h27 22 in",
@@ -408,7 +408,7 @@
    "left": "fasten.geared_driver.screw.h27",
    "right": "place.small_part.magnet.h27",
    "depth_m": 0.024,
-   "framesInside": 0.21,
+   "framesInside": 0.23,
    "at": "v1/v0 u=0.75 phase=0.67"
   },
   {
@@ -416,9 +416,9 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h27",
    "right": "push.slide.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
+   "depth_m": 0.002,
+   "framesInside": 0.01,
+   "at": "v0/v1 u=0.38 phase=0.67"
   },
   {
    "case": "A h27 22 in",
@@ -443,7 +443,7 @@
    "mode": "stagger",
    "left": "fasten.lockwire.h27",
    "right": "fasten.brace.bolt.h27",
-   "depth_m": 0.018,
+   "depth_m": 0.017,
    "framesInside": 0.08,
    "at": "v1/v2 u=0.00 phase=0.00"
   },
@@ -452,16 +452,16 @@
    "mode": "stagger",
    "left": "fasten.lockwire.h27",
    "right": "fasten.brace.screw.h27",
-   "depth_m": 0.035,
-   "framesInside": 0.32,
-   "at": "v1/v2 u=0.00 phase=0.00"
+   "depth_m": 0.041,
+   "framesInside": 0.34,
+   "at": "v1/v2 u=0.00 phase=0.33"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "fasten.lockwire.h27",
    "right": "fasten.geared_driver.bolt.h27",
-   "depth_m": 0.026,
+   "depth_m": 0.032,
    "framesInside": 0.06,
    "at": "v1/v0 u=0.12 phase=0.33"
   },
@@ -470,7 +470,7 @@
    "mode": "stagger",
    "left": "fasten.lockwire.h27",
    "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.026,
+   "depth_m": 0.032,
    "framesInside": 0.09,
    "at": "v1/v0 u=0.12 phase=0.33"
   },
@@ -516,7 +516,7 @@
    "left": "fasten.lockwire.h27",
    "right": "place.small_part.magnet.h27",
    "depth_m": 0.052,
-   "framesInside": 0.16,
+   "framesInside": 0.18,
    "at": "v1/v2 u=0.12 phase=0.00"
   },
   {
@@ -551,9 +551,9 @@
    "mode": "stagger",
    "left": "fasten.wrench.h27",
    "right": "fasten.brace.bolt.h27",
-   "depth_m": 0.036,
-   "framesInside": 0.49,
-   "at": "v1/v0 u=0.25 phase=0.00"
+   "depth_m": 0.04,
+   "framesInside": 0.5,
+   "at": "v1/v2 u=0.12 phase=0.67"
   },
   {
    "case": "A h27 22 in",
@@ -561,15 +561,15 @@
    "left": "fasten.wrench.h27",
    "right": "fasten.brace.screw.h27",
    "depth_m": 0.06,
-   "framesInside": 0.45,
-   "at": "v1/v0 u=0.00 phase=0.67"
+   "framesInside": 0.42,
+   "at": "v1/v0 u=0.12 phase=0.67"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "fasten.wrench.h27",
    "right": "fasten.geared_driver.bolt.h27",
-   "depth_m": 0.025,
+   "depth_m": 0.03,
    "framesInside": 0.08,
    "at": "v1/v0 u=0.12 phase=0.33"
   },
@@ -578,9 +578,9 @@
    "mode": "stagger",
    "left": "fasten.wrench.h27",
    "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.044,
+   "depth_m": 0.041,
    "framesInside": 0.18,
-   "at": "v1/v2 u=0.00 phase=0.67"
+   "at": "v1/v2 u=0.12 phase=0.67"
   },
   {
    "case": "A h27 22 in",
@@ -615,7 +615,7 @@
    "left": "fasten.wrench.h27",
    "right": "place.small_part.h27",
    "depth_m": 0.007,
-   "framesInside": 0.03,
+   "framesInside": 0.06,
    "at": "v1/v2 u=0.00 phase=0.33"
   },
   {
@@ -624,7 +624,7 @@
    "left": "fasten.wrench.h27",
    "right": "place.small_part.magnet.h27",
    "depth_m": 0.053,
-   "framesInside": 0.26,
+   "framesInside": 0.36,
    "at": "v1/v2 u=0.12 phase=0.00"
   },
   {
@@ -632,9 +632,9 @@
    "mode": "stagger",
    "left": "fasten.wrench.h27",
    "right": "push.slide.h27",
-   "depth_m": 0.004,
-   "framesInside": 0.03,
-   "at": "v0/v1 u=0.00 phase=0.00"
+   "depth_m": 0.001,
+   "framesInside": 0.02,
+   "at": "v2/v1 u=0.00 phase=0.00"
   },
   {
    "case": "A h27 22 in",
@@ -659,25 +659,25 @@
    "mode": "stagger",
    "left": "inspect.gauge.h27",
    "right": "fasten.brace.bolt.h27",
-   "depth_m": 0.039,
+   "depth_m": 0.038,
    "framesInside": 0.5,
-   "at": "v1/v0 u=0.88 phase=0.67"
+   "at": "v1/v2 u=0.25 phase=0.33"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "inspect.gauge.h27",
    "right": "fasten.brace.screw.h27",
-   "depth_m": 0.059,
+   "depth_m": 0.058,
    "framesInside": 0.45,
-   "at": "v1/v0 u=0.00 phase=0.67"
+   "at": "v1/v0 u=0.12 phase=0.67"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "inspect.gauge.h27",
    "right": "fasten.geared_driver.bolt.h27",
-   "depth_m": 0.022,
+   "depth_m": 0.028,
    "framesInside": 0.1,
    "at": "v1/v0 u=0.12 phase=0.33"
   },
@@ -686,9 +686,9 @@
    "mode": "stagger",
    "left": "inspect.gauge.h27",
    "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.041,
+   "depth_m": 0.038,
    "framesInside": 0.17,
-   "at": "v1/v2 u=0.00 phase=0.67"
+   "at": "v1/v2 u=0.12 phase=0.67"
   },
   {
    "case": "A h27 22 in",
@@ -723,7 +723,7 @@
    "left": "inspect.gauge.h27",
    "right": "place.small_part.h27",
    "depth_m": 0.007,
-   "framesInside": 0.02,
+   "framesInside": 0.1,
    "at": "v1/v2 u=0.88 phase=0.33"
   },
   {
@@ -732,7 +732,7 @@
    "left": "inspect.gauge.h27",
    "right": "place.small_part.magnet.h27",
    "depth_m": 0.051,
-   "framesInside": 0.31,
+   "framesInside": 0.39,
    "at": "v1/v2 u=0.12 phase=0.00"
   },
   {
@@ -794,27 +794,27 @@
    "mode": "stagger",
    "left": "place.small_part.h27",
    "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
+   "depth_m": 0.008,
+   "framesInside": 0.01,
+   "at": "v0/v1 u=0.88 phase=0.00"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "place.small_part.h27",
    "right": "fasten.lockwire.h27",
-   "depth_m": 0.003,
-   "framesInside": 0.01,
-   "at": "v1/v2 u=0.12 phase=0.00"
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "place.small_part.h27",
    "right": "fasten.wrench.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
+   "depth_m": 0.002,
+   "framesInside": 0.01,
+   "at": "v0/v1 u=0.25 phase=0.67"
   },
   {
    "case": "A h27 22 in",
@@ -830,26 +830,26 @@
    "mode": "stagger",
    "left": "place.small_part.h27",
    "right": "place.small_part.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
+   "depth_m": 0.003,
+   "framesInside": 0.01,
+   "at": "v0/v1 u=0.25 phase=0.67"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "place.small_part.h27",
    "right": "place.small_part.magnet.h27",
-   "depth_m": 0.018,
-   "framesInside": 0.14,
-   "at": "v1/v0 u=0.38 phase=0.67"
+   "depth_m": 0.015,
+   "framesInside": 0.11,
+   "at": "v1/v0 u=0.00 phase=0.67"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "place.small_part.h27",
    "right": "push.slide.h27",
-   "depth_m": 0.029,
-   "framesInside": 0.11,
+   "depth_m": 0.038,
+   "framesInside": 0.16,
    "at": "v1/v2 u=0.12 phase=0.00"
   },
   {
@@ -857,9 +857,9 @@
    "mode": "stagger",
    "left": "place.small_part.h27",
    "right": "wait.h27",
-   "depth_m": 0.007,
-   "framesInside": 0.02,
-   "at": "v1/v2 u=0.12 phase=0.33"
+   "depth_m": 0.008,
+   "framesInside": 0.04,
+   "at": "v1/v0 u=0.12 phase=0.00"
   },
   {
    "case": "A h27 22 in",
@@ -948,7 +948,7 @@
    "left": "place.small_part.magnet.h27",
    "right": "place.small_part.magnet.h27",
    "depth_m": 0.003,
-   "framesInside": 0.02,
+   "framesInside": 0.03,
    "at": "v1/v0 u=0.12 phase=0.33"
   },
   {
@@ -957,7 +957,7 @@
    "left": "place.small_part.magnet.h27",
    "right": "push.slide.h27",
    "depth_m": 0.005,
-   "framesInside": 0.01,
+   "framesInside": 0.02,
    "at": "v0/v1 u=0.12 phase=0.00"
   },
   {
@@ -983,26 +983,26 @@
    "mode": "stagger",
    "left": "push.slide.h27",
    "right": "fasten.brace.bolt.h27",
-   "depth_m": 0.057,
-   "framesInside": 0.42,
-   "at": "v1/v0 u=0.62 phase=0.67"
+   "depth_m": 0.054,
+   "framesInside": 0.44,
+   "at": "v1/v2 u=0.75 phase=0.33"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "push.slide.h27",
    "right": "fasten.brace.screw.h27",
-   "depth_m": 0.077,
+   "depth_m": 0.062,
    "framesInside": 0.49,
-   "at": "v1/v2 u=0.62 phase=0.67"
+   "at": "v1/v0 u=0.75 phase=0.00"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "push.slide.h27",
    "right": "fasten.geared_driver.bolt.h27",
-   "depth_m": 0.062,
-   "framesInside": 0.24,
+   "depth_m": 0.048,
+   "framesInside": 0.25,
    "at": "v1/v0 u=0.62 phase=0.33"
   },
   {
@@ -1010,8 +1010,8 @@
    "mode": "stagger",
    "left": "push.slide.h27",
    "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.06,
-   "framesInside": 0.28,
+   "depth_m": 0.064,
+   "framesInside": 0.33,
    "at": "v1/v2 u=0.75 phase=0.00"
   },
   {
@@ -1019,8 +1019,8 @@
    "mode": "stagger",
    "left": "push.slide.h27",
    "right": "fasten.lockwire.h27",
-   "depth_m": 0.059,
-   "framesInside": 0.31,
+   "depth_m": 0.043,
+   "framesInside": 0.27,
    "at": "v1/v2 u=0.62 phase=0.33"
   },
   {
@@ -1028,8 +1028,8 @@
    "mode": "stagger",
    "left": "push.slide.h27",
    "right": "fasten.wrench.h27",
-   "depth_m": 0.062,
-   "framesInside": 0.27,
+   "depth_m": 0.046,
+   "framesInside": 0.26,
    "at": "v1/v2 u=0.62 phase=0.67"
   },
   {
@@ -1037,8 +1037,8 @@
    "mode": "stagger",
    "left": "push.slide.h27",
    "right": "inspect.gauge.h27",
-   "depth_m": 0.056,
-   "framesInside": 0.27,
+   "depth_m": 0.04,
+   "framesInside": 0.24,
    "at": "v1/v2 u=0.62 phase=0.33"
   },
   {
@@ -1046,7 +1046,7 @@
    "mode": "stagger",
    "left": "push.slide.h27",
    "right": "place.small_part.h27",
-   "depth_m": 0.092,
+   "depth_m": 0.075,
    "framesInside": 0.5,
    "at": "v1/v2 u=0.62 phase=0.33"
   },
@@ -1055,8 +1055,8 @@
    "mode": "stagger",
    "left": "push.slide.h27",
    "right": "place.small_part.magnet.h27",
-   "depth_m": 0.099,
-   "framesInside": 0.46,
+   "depth_m": 0.094,
+   "framesInside": 0.51,
    "at": "v1/v2 u=0.62 phase=0.33"
   },
   {
@@ -1064,8 +1064,8 @@
    "mode": "stagger",
    "left": "push.slide.h27",
    "right": "push.slide.h27",
-   "depth_m": 0.091,
-   "framesInside": 0.2,
+   "depth_m": 0.08,
+   "framesInside": 0.19,
    "at": "v1/v2 u=0.62 phase=0.33"
   },
   {
@@ -1073,17 +1073,17 @@
    "mode": "stagger",
    "left": "push.slide.h27",
    "right": "wait.h27",
-   "depth_m": 0.029,
-   "framesInside": 0.18,
-   "at": "v1/v0 u=0.75 phase=0.33"
+   "depth_m": 0.018,
+   "framesInside": 0.07,
+   "at": "v1/v0 u=0.62 phase=0.67"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "push.slide.h27",
    "right": "work.generic.h27",
-   "depth_m": 0.056,
-   "framesInside": 0.19,
+   "depth_m": 0.04,
+   "framesInside": 0.14,
    "at": "v1/v2 u=0.62 phase=0.33"
   },
   {
@@ -1091,27 +1091,27 @@
    "mode": "stagger",
    "left": "wait.h27",
    "right": "fasten.brace.bolt.h27",
-   "depth_m": 0.051,
-   "framesInside": 0.45,
-   "at": "v1/v2 u=0.75 phase=0.00"
+   "depth_m": 0.055,
+   "framesInside": 0.46,
+   "at": "v1/v0 u=0.75 phase=0.00"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "wait.h27",
    "right": "fasten.brace.screw.h27",
-   "depth_m": 0.054,
-   "framesInside": 0.31,
-   "at": "v1/v0 u=0.00 phase=0.67"
+   "depth_m": 0.061,
+   "framesInside": 0.35,
+   "at": "v1/v0 u=0.75 phase=0.00"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "wait.h27",
    "right": "fasten.geared_driver.bolt.h27",
-   "depth_m": 0.028,
-   "framesInside": 0.15,
-   "at": "v1/v0 u=0.38 phase=0.67"
+   "depth_m": 0.037,
+   "framesInside": 0.14,
+   "at": "v1/v0 u=0.62 phase=0.33"
   },
   {
    "case": "A h27 22 in",
@@ -1119,7 +1119,7 @@
    "left": "wait.h27",
    "right": "fasten.geared_driver.screw.h27",
    "depth_m": 0.064,
-   "framesInside": 0.19,
+   "framesInside": 0.21,
    "at": "v1/v2 u=0.75 phase=0.00"
   },
   {
@@ -1155,7 +1155,7 @@
    "left": "wait.h27",
    "right": "place.small_part.h27",
    "depth_m": 0.04,
-   "framesInside": 0.15,
+   "framesInside": 0.26,
    "at": "v1/v2 u=0.62 phase=0.33"
   },
   {
@@ -1164,7 +1164,7 @@
    "left": "wait.h27",
    "right": "place.small_part.magnet.h27",
    "depth_m": 0.056,
-   "framesInside": 0.39,
+   "framesInside": 0.44,
    "at": "v1/v2 u=0.62 phase=0.33"
   },
   {
@@ -1173,8 +1173,8 @@
    "left": "wait.h27",
    "right": "push.slide.h27",
    "depth_m": 0.015,
-   "framesInside": 0.04,
-   "at": "v0/v1 u=0.75 phase=0.33"
+   "framesInside": 0.07,
+   "at": "v0/v1 u=0.00 phase=0.00"
   },
   {
    "case": "A h27 22 in",
@@ -1199,36 +1199,36 @@
    "mode": "stagger",
    "left": "work.generic.h27",
    "right": "fasten.brace.bolt.h27",
-   "depth_m": 0.036,
+   "depth_m": 0.04,
    "framesInside": 0.5,
-   "at": "v1/v0 u=0.88 phase=0.67"
+   "at": "v1/v2 u=0.25 phase=0.33"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "work.generic.h27",
    "right": "fasten.brace.screw.h27",
-   "depth_m": 0.061,
-   "framesInside": 0.46,
-   "at": "v1/v0 u=0.38 phase=0.33"
+   "depth_m": 0.058,
+   "framesInside": 0.47,
+   "at": "v1/v0 u=0.12 phase=0.67"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "work.generic.h27",
    "right": "fasten.geared_driver.bolt.h27",
-   "depth_m": 0.022,
+   "depth_m": 0.028,
    "framesInside": 0.1,
-   "at": "v1/v0 u=0.62 phase=0.33"
+   "at": "v1/v0 u=0.12 phase=0.33"
   },
   {
    "case": "A h27 22 in",
    "mode": "stagger",
    "left": "work.generic.h27",
    "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.043,
+   "depth_m": 0.041,
    "framesInside": 0.16,
-   "at": "v1/v2 u=0.00 phase=0.67"
+   "at": "v1/v2 u=0.38 phase=0.33"
   },
   {
    "case": "A h27 22 in",
@@ -1263,7 +1263,7 @@
    "left": "work.generic.h27",
    "right": "place.small_part.h27",
    "depth_m": 0.015,
-   "framesInside": 0.03,
+   "framesInside": 0.14,
    "at": "v1/v2 u=0.88 phase=0.33"
   },
   {
@@ -1272,7 +1272,7 @@
    "left": "work.generic.h27",
    "right": "place.small_part.magnet.h27",
    "depth_m": 0.051,
-   "framesInside": 0.39,
+   "framesInside": 0.49,
    "at": "v1/v2 u=0.12 phase=0.00"
   },
   {
@@ -1280,9 +1280,9 @@
    "mode": "stagger",
    "left": "work.generic.h27",
    "right": "push.slide.h27",
-   "depth_m": 0.008,
-   "framesInside": 0.1,
-   "at": "v0/v1 u=0.38 phase=0.67"
+   "depth_m": 0.006,
+   "framesInside": 0.11,
+   "at": "v2/v1 u=0.75 phase=0.33"
   },
   {
    "case": "A h27 22 in",
@@ -1523,8 +1523,8 @@
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h27",
    "right": "fasten.brace.bolt.h27",
-   "depth_m": 0.02,
-   "framesInside": 0.04,
+   "depth_m": 0.024,
+   "framesInside": 0.08,
    "at": "v2/v0 u=0.62 phase=0.67"
   },
   {
@@ -1532,16 +1532,16 @@
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h27",
    "right": "fasten.brace.screw.h27",
-   "depth_m": 0.029,
+   "depth_m": 0.031,
    "framesInside": 0.58,
-   "at": "v2/v0 u=0.62 phase=0.67"
+   "at": "v2/v0 u=0.12 phase=0.33"
   },
   {
    "case": "A h27 22 in",
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h27",
    "right": "fasten.geared_driver.bolt.h27",
-   "depth_m": 0.022,
+   "depth_m": 0.014,
    "framesInside": 0.04,
    "at": "v2/v0 u=0.62 phase=0.33"
   },
@@ -1550,8 +1550,8 @@
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h27",
    "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.021,
-   "framesInside": 0.12,
+   "depth_m": 0.017,
+   "framesInside": 0.21,
    "at": "v2/v0 u=0.62 phase=0.33"
   },
   {
@@ -1586,26 +1586,26 @@
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h27",
    "right": "place.small_part.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
+   "depth_m": 0.012,
+   "framesInside": 0.04,
+   "at": "v2/v0 u=0.62 phase=0.33"
   },
   {
    "case": "A h27 22 in",
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h27",
    "right": "place.small_part.magnet.h27",
-   "depth_m": 0.002,
+   "depth_m": 0.034,
    "framesInside": 0.08,
-   "at": "v2/v0 u=0.12 phase=0.33"
+   "at": "v2/v0 u=0.62 phase=0.33"
   },
   {
    "case": "A h27 22 in",
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h27",
    "right": "push.slide.h27",
-   "depth_m": 0.012,
-   "framesInside": 0.04,
+   "depth_m": 0.032,
+   "framesInside": 0.08,
    "at": "v2/v0 u=0.75 phase=0.33"
   },
   {
@@ -1640,8 +1640,8 @@
    "mode": "none",
    "left": "fasten.geared_driver.screw.h27",
    "right": "fasten.brace.screw.h27",
-   "depth_m": 0.01,
-   "framesInside": 0.04,
+   "depth_m": 0.023,
+   "framesInside": 0.12,
    "at": "v2/v0 u=0.12 phase=0.00"
   },
   {
@@ -1658,7 +1658,7 @@
    "mode": "none",
    "left": "fasten.geared_driver.screw.h27",
    "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.008,
+   "depth_m": 0.01,
    "framesInside": 0.04,
    "at": "v2/v0 u=0.12 phase=0.33"
   },
@@ -1748,9 +1748,9 @@
    "mode": "none",
    "left": "fasten.lockwire.h27",
    "right": "fasten.brace.screw.h27",
-   "depth_m": 0.002,
-   "framesInside": 0.04,
-   "at": "v2/v0 u=0.25 phase=0.67"
+   "depth_m": 0.013,
+   "framesInside": 0.21,
+   "at": "v2/v0 u=0.12 phase=0.67"
   },
   {
    "case": "A h27 22 in",
@@ -2135,9 +2135,9 @@
    "mode": "none",
    "left": "place.small_part.h27",
    "right": "place.small_part.magnet.h27",
-   "depth_m": 0.005,
+   "depth_m": 0.007,
    "framesInside": 0.08,
-   "at": "v2/v0 u=0.00 phase=0.67"
+   "at": "v2/v0 u=0.25 phase=0.67"
   },
   {
    "case": "A h27 22 in",
@@ -2181,7 +2181,7 @@
    "left": "place.small_part.magnet.h27",
    "right": "fasten.brace.screw.h27",
    "depth_m": 0.006,
-   "framesInside": 0.04,
+   "framesInside": 0.08,
    "at": "v2/v0 u=0.75 phase=0.00"
   },
   {
@@ -2243,7 +2243,7 @@
    "mode": "none",
    "left": "place.small_part.magnet.h27",
    "right": "place.small_part.magnet.h27",
-   "depth_m": 0.006,
+   "depth_m": 0.005,
    "framesInside": 0.04,
    "at": "v2/v0 u=0.62 phase=0.33"
   },
@@ -2279,189 +2279,189 @@
    "mode": "none",
    "left": "push.slide.h27",
    "right": "fasten.brace.bolt.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "push.slide.h27",
-   "right": "fasten.brace.screw.h27",
-   "depth_m": 0.021,
+   "depth_m": 0.011,
    "framesInside": 0.08,
-   "at": "v2/v0 u=0.62 phase=0.67"
+   "at": "v2/v0 u=0.62 phase=0.00"
   },
   {
    "case": "A h27 22 in",
    "mode": "none",
    "left": "push.slide.h27",
-   "right": "fasten.geared_driver.bolt.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "push.slide.h27",
-   "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "push.slide.h27",
-   "right": "fasten.lockwire.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "push.slide.h27",
-   "right": "fasten.wrench.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "push.slide.h27",
-   "right": "inspect.gauge.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "push.slide.h27",
-   "right": "place.small_part.h27",
-   "depth_m": 0.032,
-   "framesInside": 0.21,
-   "at": "v2/v0 u=0.62 phase=0.67"
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "push.slide.h27",
-   "right": "place.small_part.magnet.h27",
-   "depth_m": 0.028,
-   "framesInside": 0.17,
-   "at": "v2/v0 u=0.62 phase=0.33"
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "push.slide.h27",
-   "right": "push.slide.h27",
-   "depth_m": 0.032,
-   "framesInside": 0.21,
-   "at": "v2/v0 u=0.62 phase=0.33"
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "push.slide.h27",
-   "right": "wait.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "push.slide.h27",
-   "right": "work.generic.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "wait.h27",
-   "right": "fasten.brace.bolt.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "wait.h27",
    "right": "fasten.brace.screw.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "wait.h27",
-   "right": "fasten.geared_driver.bolt.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "wait.h27",
-   "right": "fasten.geared_driver.screw.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "wait.h27",
-   "right": "fasten.lockwire.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "wait.h27",
-   "right": "fasten.wrench.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "wait.h27",
-   "right": "inspect.gauge.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "wait.h27",
-   "right": "place.small_part.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
-  },
-  {
-   "case": "A h27 22 in",
-   "mode": "none",
-   "left": "wait.h27",
-   "right": "place.small_part.magnet.h27",
-   "depth_m": 0.001,
+   "depth_m": 0.01,
    "framesInside": 0.04,
-   "at": "v2/v0 u=0.00 phase=0.67"
+   "at": "v2/v0 u=0.50 phase=0.00"
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "push.slide.h27",
+   "right": "fasten.geared_driver.bolt.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "push.slide.h27",
+   "right": "fasten.geared_driver.screw.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "push.slide.h27",
+   "right": "fasten.lockwire.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "push.slide.h27",
+   "right": "fasten.wrench.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "push.slide.h27",
+   "right": "inspect.gauge.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "push.slide.h27",
+   "right": "place.small_part.h27",
+   "depth_m": 0.007,
+   "framesInside": 0.08,
+   "at": "v2/v0 u=0.50 phase=0.67"
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "push.slide.h27",
+   "right": "place.small_part.magnet.h27",
+   "depth_m": 0.014,
+   "framesInside": 0.12,
+   "at": "v2/v0 u=0.62 phase=0.00"
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "push.slide.h27",
+   "right": "push.slide.h27",
+   "depth_m": 0.021,
+   "framesInside": 0.12,
+   "at": "v2/v0 u=0.62 phase=0.33"
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "push.slide.h27",
+   "right": "wait.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "push.slide.h27",
+   "right": "work.generic.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "wait.h27",
+   "right": "fasten.brace.bolt.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "wait.h27",
+   "right": "fasten.brace.screw.h27",
+   "depth_m": 0.016,
+   "framesInside": 0.21,
+   "at": "v2/v0 u=0.75 phase=0.33"
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "wait.h27",
+   "right": "fasten.geared_driver.bolt.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "wait.h27",
+   "right": "fasten.geared_driver.screw.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "wait.h27",
+   "right": "fasten.lockwire.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "wait.h27",
+   "right": "fasten.wrench.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "wait.h27",
+   "right": "inspect.gauge.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "wait.h27",
+   "right": "place.small_part.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
+  },
+  {
+   "case": "A h27 22 in",
+   "mode": "none",
+   "left": "wait.h27",
+   "right": "place.small_part.magnet.h27",
+   "depth_m": 0.0,
+   "framesInside": 0.0,
+   "at": null
   },
   {
    "case": "A h27 22 in",
@@ -2504,9 +2504,9 @@
    "mode": "none",
    "left": "work.generic.h27",
    "right": "fasten.brace.screw.h27",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
+   "depth_m": 0.002,
+   "framesInside": 0.04,
+   "at": "v2/v0 u=0.50 phase=0.00"
   },
   {
    "case": "A h27 22 in",
@@ -5222,27 +5222,27 @@
    "mode": "stagger",
    "left": "fasten.brace.bolt.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.095,
+   "depth_m": 0.105,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.50 phase=0.67"
+   "at": "v1/v2 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.brace.bolt.h35",
    "right": "fasten.lockwire.h35",
-   "depth_m": 0.103,
+   "depth_m": 0.109,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.12 phase=0.00"
+   "at": "v1/v2 u=0.62 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.brace.bolt.h35",
    "right": "fasten.wrench.h35",
-   "depth_m": 0.109,
+   "depth_m": 0.11,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.88 phase=0.33"
+   "at": "v1/v2 u=0.62 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5258,7 +5258,7 @@
    "mode": "stagger",
    "left": "fasten.brace.bolt.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.104,
+   "depth_m": 0.093,
    "framesInside": 1.0,
    "at": "v1/v2 u=0.62 phase=0.33"
   },
@@ -5267,9 +5267,9 @@
    "mode": "stagger",
    "left": "fasten.brace.bolt.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.111,
+   "depth_m": 0.11,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.75 phase=0.67"
+   "at": "v1/v2 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5277,7 +5277,7 @@
    "left": "fasten.brace.bolt.h35",
    "right": "push.slide.h35",
    "depth_m": 0.11,
-   "framesInside": 0.97,
+   "framesInside": 0.99,
    "at": "v1/v2 u=0.75 phase=0.33"
   },
   {
@@ -5294,7 +5294,7 @@
    "mode": "stagger",
    "left": "fasten.brace.bolt.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.098,
+   "depth_m": 0.108,
    "framesInside": 1.0,
    "at": "v1/v2 u=0.62 phase=0.33"
   },
@@ -5314,23 +5314,23 @@
    "right": "fasten.brace.screw.h35",
    "depth_m": 0.047,
    "framesInside": 1.0,
-   "at": "v0/v1 u=0.88 phase=0.33"
+   "at": "v1/v2 u=0.38 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.brace.screw.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.106,
-   "framesInside": 0.99,
-   "at": "v1/v2 u=0.62 phase=0.67"
+   "depth_m": 0.108,
+   "framesInside": 1.0,
+   "at": "v1/v2 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.brace.screw.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.104,
+   "depth_m": 0.109,
    "framesInside": 1.0,
    "at": "v1/v2 u=0.38 phase=0.67"
   },
@@ -5339,44 +5339,44 @@
    "mode": "stagger",
    "left": "fasten.brace.screw.h35",
    "right": "fasten.lockwire.h35",
-   "depth_m": 0.105,
+   "depth_m": 0.113,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.62 phase=0.33"
+   "at": "v1/v2 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.brace.screw.h35",
    "right": "fasten.wrench.h35",
-   "depth_m": 0.102,
+   "depth_m": 0.107,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.38 phase=0.00"
+   "at": "v1/v0 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.brace.screw.h35",
    "right": "inspect.gauge.h35",
-   "depth_m": 0.099,
+   "depth_m": 0.11,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.38 phase=0.33"
+   "at": "v1/v0 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.brace.screw.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.091,
+   "depth_m": 0.105,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.62 phase=0.33"
+   "at": "v1/v2 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.brace.screw.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.107,
-   "framesInside": 0.99,
+   "depth_m": 0.11,
+   "framesInside": 1.0,
    "at": "v1/v2 u=0.62 phase=0.67"
   },
   {
@@ -5385,7 +5385,7 @@
    "left": "fasten.brace.screw.h35",
    "right": "push.slide.h35",
    "depth_m": 0.109,
-   "framesInside": 0.94,
+   "framesInside": 0.98,
    "at": "v1/v2 u=0.38 phase=0.67"
   },
   {
@@ -5402,7 +5402,7 @@
    "mode": "stagger",
    "left": "fasten.brace.screw.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.104,
+   "depth_m": 0.106,
    "framesInside": 0.98,
    "at": "v1/v2 u=0.62 phase=0.33"
   },
@@ -5411,9 +5411,9 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.bolt.h35",
    "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.04,
-   "framesInside": 0.52,
-   "at": "v1/v2 u=0.50 phase=0.00"
+   "depth_m": 0.052,
+   "framesInside": 0.56,
+   "at": "v1/v2 u=0.50 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5421,7 +5421,7 @@
    "left": "fasten.geared_driver.bolt.h35",
    "right": "fasten.brace.screw.h35",
    "depth_m": 0.029,
-   "framesInside": 0.6,
+   "framesInside": 0.61,
    "at": "v1/v2 u=0.88 phase=0.67"
   },
   {
@@ -5429,7 +5429,7 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.bolt.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.076,
+   "depth_m": 0.081,
    "framesInside": 1.0,
    "at": "v1/v2 u=0.50 phase=0.67"
   },
@@ -5483,9 +5483,9 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.bolt.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.102,
+   "depth_m": 0.105,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.62 phase=0.67"
+   "at": "v1/v0 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5510,17 +5510,17 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.bolt.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.057,
+   "depth_m": 0.059,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.88 phase=0.33"
+   "at": "v1/v2 u=0.88 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h35",
    "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.071,
-   "framesInside": 0.44,
+   "depth_m": 0.07,
+   "framesInside": 0.51,
    "at": "v1/v2 u=0.00 phase=0.00"
   },
   {
@@ -5528,8 +5528,8 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h35",
    "right": "fasten.brace.screw.h35",
-   "depth_m": 0.045,
-   "framesInside": 0.6,
+   "depth_m": 0.062,
+   "framesInside": 0.62,
    "at": "v1/v2 u=0.00 phase=0.67"
   },
   {
@@ -5537,16 +5537,16 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.078,
+   "depth_m": 0.086,
    "framesInside": 1.0,
-   "at": "v0/v1 u=0.00 phase=0.00"
+   "at": "v1/v2 u=0.50 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.09,
+   "depth_m": 0.1,
    "framesInside": 1.0,
    "at": "v1/v2 u=0.00 phase=0.33"
   },
@@ -5555,7 +5555,7 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h35",
    "right": "fasten.lockwire.h35",
-   "depth_m": 0.083,
+   "depth_m": 0.084,
    "framesInside": 1.0,
    "at": "v1/v2 u=0.38 phase=0.67"
   },
@@ -5564,16 +5564,16 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h35",
    "right": "fasten.wrench.h35",
-   "depth_m": 0.08,
+   "depth_m": 0.083,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.38 phase=0.67"
+   "at": "v1/v2 u=0.38 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h35",
    "right": "inspect.gauge.h35",
-   "depth_m": 0.088,
+   "depth_m": 0.089,
    "framesInside": 1.0,
    "at": "v1/v2 u=0.38 phase=0.67"
   },
@@ -5582,7 +5582,7 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.064,
+   "depth_m": 0.065,
    "framesInside": 1.0,
    "at": "v1/v2 u=0.38 phase=0.67"
   },
@@ -5591,16 +5591,16 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.099,
+   "depth_m": 0.1,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.38 phase=0.00"
+   "at": "v1/v2 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.109,
+   "depth_m": 0.105,
    "framesInside": 1.0,
    "at": "v1/v2 u=0.38 phase=0.67"
   },
@@ -5609,7 +5609,7 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h35",
    "right": "wait.h35",
-   "depth_m": 0.091,
+   "depth_m": 0.095,
    "framesInside": 0.99,
    "at": "v1/v2 u=0.38 phase=0.67"
   },
@@ -5618,7 +5618,7 @@
    "mode": "stagger",
    "left": "fasten.geared_driver.screw.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.081,
+   "depth_m": 0.08,
    "framesInside": 1.0,
    "at": "v1/v2 u=0.38 phase=0.67"
   },
@@ -5627,9 +5627,9 @@
    "mode": "stagger",
    "left": "fasten.lockwire.h35",
    "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.02,
+   "depth_m": 0.028,
    "framesInside": 0.19,
-   "at": "v1/v0 u=0.25 phase=0.00"
+   "at": "v0/v1 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5638,7 +5638,7 @@
    "right": "fasten.brace.screw.h35",
    "depth_m": 0.027,
    "framesInside": 0.29,
-   "at": "v1/v0 u=0.12 phase=0.67"
+   "at": "v0/v1 u=0.25 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5647,16 +5647,16 @@
    "right": "fasten.geared_driver.bolt.h35",
    "depth_m": 0.052,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.50 phase=0.67"
+   "at": "v1/v0 u=0.38 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.lockwire.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.05,
+   "depth_m": 0.053,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.00 phase=0.33"
+   "at": "v1/v0 u=0.25 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5690,16 +5690,16 @@
    "mode": "stagger",
    "left": "fasten.lockwire.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.052,
+   "depth_m": 0.053,
    "framesInside": 1.0,
-   "at": "v2/v1 u=0.12 phase=0.00"
+   "at": "v1/v2 u=0.62 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.lockwire.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.103,
+   "depth_m": 0.109,
    "framesInside": 1.0,
    "at": "v1/v2 u=0.25 phase=0.00"
   },
@@ -5708,9 +5708,9 @@
    "mode": "stagger",
    "left": "fasten.lockwire.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.053,
+   "depth_m": 0.052,
    "framesInside": 1.0,
-   "at": "v0/v1 u=0.38 phase=0.67"
+   "at": "v0/v1 u=0.00 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5726,36 +5726,36 @@
    "mode": "stagger",
    "left": "fasten.lockwire.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.052,
+   "depth_m": 0.055,
    "framesInside": 1.0,
-   "at": "v2/v1 u=0.25 phase=0.00"
+   "at": "v1/v2 u=0.50 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.wrench.h35",
    "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.02,
+   "depth_m": 0.023,
    "framesInside": 0.17,
-   "at": "v0/v1 u=0.25 phase=0.00"
+   "at": "v0/v1 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.wrench.h35",
    "right": "fasten.brace.screw.h35",
-   "depth_m": 0.028,
-   "framesInside": 0.27,
-   "at": "v1/v0 u=0.12 phase=0.67"
+   "depth_m": 0.027,
+   "framesInside": 0.28,
+   "at": "v0/v1 u=0.62 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.wrench.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.046,
+   "depth_m": 0.052,
    "framesInside": 1.0,
-   "at": "v1/v0 u=0.25 phase=0.67"
+   "at": "v1/v2 u=0.12 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5764,7 +5764,7 @@
    "right": "fasten.geared_driver.screw.h35",
    "depth_m": 0.051,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.75 phase=0.00"
+   "at": "v1/v0 u=0.25 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5800,16 +5800,16 @@
    "right": "place.small_part.h35",
    "depth_m": 0.054,
    "framesInside": 1.0,
-   "at": "v2/v1 u=0.88 phase=0.67"
+   "at": "v1/v2 u=0.75 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "fasten.wrench.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.1,
+   "depth_m": 0.105,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.00 phase=0.33"
+   "at": "v1/v2 u=0.25 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5834,9 +5834,9 @@
    "mode": "stagger",
    "left": "fasten.wrench.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.055,
+   "depth_m": 0.054,
    "framesInside": 1.0,
-   "at": "v2/v1 u=0.88 phase=0.67"
+   "at": "v1/v2 u=0.88 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5852,18 +5852,18 @@
    "mode": "stagger",
    "left": "inspect.gauge.h35",
    "right": "fasten.brace.screw.h35",
-   "depth_m": 0.031,
-   "framesInside": 0.38,
-   "at": "v0/v1 u=0.88 phase=0.67"
+   "depth_m": 0.036,
+   "framesInside": 0.39,
+   "at": "v0/v1 u=0.75 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "inspect.gauge.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.05,
+   "depth_m": 0.051,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.50 phase=0.67"
+   "at": "v1/v0 u=0.88 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5879,36 +5879,36 @@
    "mode": "stagger",
    "left": "inspect.gauge.h35",
    "right": "fasten.lockwire.h35",
-   "depth_m": 0.048,
+   "depth_m": 0.053,
    "framesInside": 1.0,
-   "at": "v1/v0 u=0.88 phase=0.33"
+   "at": "v1/v2 u=0.50 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "inspect.gauge.h35",
    "right": "fasten.wrench.h35",
-   "depth_m": 0.051,
+   "depth_m": 0.049,
    "framesInside": 1.0,
-   "at": "v1/v0 u=0.75 phase=0.00"
+   "at": "v2/v1 u=0.25 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "inspect.gauge.h35",
    "right": "inspect.gauge.h35",
-   "depth_m": 0.049,
+   "depth_m": 0.048,
    "framesInside": 1.0,
-   "at": "v1/v0 u=0.88 phase=0.33"
+   "at": "v2/v1 u=0.38 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "inspect.gauge.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.051,
+   "depth_m": 0.052,
    "framesInside": 1.0,
-   "at": "v1/v0 u=0.12 phase=0.00"
+   "at": "v1/v2 u=0.50 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -5917,23 +5917,23 @@
    "right": "place.small_part.magnet.h35",
    "depth_m": 0.106,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.88 phase=0.33"
+   "at": "v1/v2 u=0.25 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "inspect.gauge.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.057,
+   "depth_m": 0.061,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.12 phase=0.00"
+   "at": "v1/v2 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "inspect.gauge.h35",
    "right": "wait.h35",
-   "depth_m": 0.069,
+   "depth_m": 0.094,
    "framesInside": 1.0,
    "at": "v0/v1 u=0.88 phase=0.00"
   },
@@ -5942,17 +5942,17 @@
    "mode": "stagger",
    "left": "inspect.gauge.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.047,
+   "depth_m": 0.054,
    "framesInside": 1.0,
-   "at": "v2/v1 u=0.25 phase=0.33"
+   "at": "v1/v2 u=0.12 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "place.small_part.h35",
    "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.039,
-   "framesInside": 0.2,
+   "depth_m": 0.035,
+   "framesInside": 0.19,
    "at": "v0/v1 u=0.25 phase=0.00"
   },
   {
@@ -5960,8 +5960,8 @@
    "mode": "stagger",
    "left": "place.small_part.h35",
    "right": "fasten.brace.screw.h35",
-   "depth_m": 0.034,
-   "framesInside": 0.32,
+   "depth_m": 0.03,
+   "framesInside": 0.3,
    "at": "v0/v1 u=0.25 phase=0.00"
   },
   {
@@ -5969,18 +5969,18 @@
    "mode": "stagger",
    "left": "place.small_part.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.049,
+   "depth_m": 0.055,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.50 phase=0.67"
+   "at": "v1/v2 u=0.12 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "place.small_part.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.05,
+   "depth_m": 0.051,
    "framesInside": 1.0,
-   "at": "v1/v0 u=0.12 phase=0.67"
+   "at": "v1/v2 u=0.25 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6023,9 +6023,9 @@
    "mode": "stagger",
    "left": "place.small_part.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.111,
+   "depth_m": 0.11,
    "framesInside": 1.0,
-   "at": "v1/v0 u=0.00 phase=0.33"
+   "at": "v1/v0 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6034,16 +6034,16 @@
    "right": "push.slide.h35",
    "depth_m": 0.056,
    "framesInside": 1.0,
-   "at": "v0/v1 u=0.00 phase=0.00"
+   "at": "v0/v1 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "place.small_part.h35",
    "right": "wait.h35",
-   "depth_m": 0.064,
+   "depth_m": 0.055,
    "framesInside": 1.0,
-   "at": "v0/v1 u=0.88 phase=0.00"
+   "at": "v1/v2 u=0.50 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6059,9 +6059,9 @@
    "mode": "stagger",
    "left": "place.small_part.magnet.h35",
    "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.019,
+   "depth_m": 0.021,
    "framesInside": 0.04,
-   "at": "v2/v1 u=0.88 phase=0.33"
+   "at": "v0/v1 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6077,18 +6077,18 @@
    "mode": "stagger",
    "left": "place.small_part.magnet.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.052,
-   "framesInside": 0.89,
-   "at": "v1/v2 u=0.62 phase=0.33"
+   "depth_m": 0.055,
+   "framesInside": 0.88,
+   "at": "v1/v2 u=0.00 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "place.small_part.magnet.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.054,
-   "framesInside": 0.96,
-   "at": "v1/v2 u=0.75 phase=0.67"
+   "depth_m": 0.055,
+   "framesInside": 0.98,
+   "at": "v1/v2 u=0.00 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6096,8 +6096,8 @@
    "left": "place.small_part.magnet.h35",
    "right": "fasten.lockwire.h35",
    "depth_m": 0.047,
-   "framesInside": 0.64,
-   "at": "v2/v1 u=0.00 phase=0.67"
+   "framesInside": 0.77,
+   "at": "v0/v1 u=0.38 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6105,7 +6105,7 @@
    "left": "place.small_part.magnet.h35",
    "right": "fasten.wrench.h35",
    "depth_m": 0.047,
-   "framesInside": 0.79,
+   "framesInside": 0.81,
    "at": "v2/v1 u=0.50 phase=0.67"
   },
   {
@@ -6114,8 +6114,8 @@
    "left": "place.small_part.magnet.h35",
    "right": "inspect.gauge.h35",
    "depth_m": 0.047,
-   "framesInside": 0.79,
-   "at": "v2/v1 u=0.50 phase=0.67"
+   "framesInside": 0.8,
+   "at": "v0/v1 u=0.38 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6123,7 +6123,7 @@
    "left": "place.small_part.magnet.h35",
    "right": "place.small_part.h35",
    "depth_m": 0.049,
-   "framesInside": 0.77,
+   "framesInside": 0.8,
    "at": "v0/v1 u=0.38 phase=0.00"
   },
   {
@@ -6131,26 +6131,26 @@
    "mode": "stagger",
    "left": "place.small_part.magnet.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.108,
-   "framesInside": 0.74,
-   "at": "v1/v2 u=0.88 phase=0.33"
+   "depth_m": 0.11,
+   "framesInside": 0.73,
+   "at": "v1/v0 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "place.small_part.magnet.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.053,
-   "framesInside": 0.71,
-   "at": "v0/v1 u=0.00 phase=0.00"
+   "depth_m": 0.05,
+   "framesInside": 0.77,
+   "at": "v2/v1 u=0.50 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "place.small_part.magnet.h35",
    "right": "wait.h35",
-   "depth_m": 0.063,
-   "framesInside": 0.7,
+   "depth_m": 0.076,
+   "framesInside": 0.82,
    "at": "v0/v1 u=0.88 phase=0.00"
   },
   {
@@ -6158,17 +6158,17 @@
    "mode": "stagger",
    "left": "place.small_part.magnet.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.048,
-   "framesInside": 0.64,
-   "at": "v2/v1 u=0.00 phase=0.33"
+   "depth_m": 0.047,
+   "framesInside": 0.71,
+   "at": "v2/v1 u=0.50 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "push.slide.h35",
    "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.033,
-   "framesInside": 0.36,
+   "depth_m": 0.039,
+   "framesInside": 0.28,
    "at": "v1/v0 u=0.62 phase=0.67"
   },
   {
@@ -6176,17 +6176,17 @@
    "mode": "stagger",
    "left": "push.slide.h35",
    "right": "fasten.brace.screw.h35",
-   "depth_m": 0.047,
-   "framesInside": 0.38,
-   "at": "v1/v0 u=0.75 phase=0.00"
+   "depth_m": 0.042,
+   "framesInside": 0.35,
+   "at": "v0/v1 u=0.75 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "push.slide.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.075,
-   "framesInside": 1.0,
+   "depth_m": 0.073,
+   "framesInside": 0.99,
    "at": "v1/v2 u=0.50 phase=0.67"
   },
   {
@@ -6194,7 +6194,7 @@
    "mode": "stagger",
    "left": "push.slide.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.086,
+   "depth_m": 0.079,
    "framesInside": 1.0,
    "at": "v1/v2 u=0.62 phase=0.67"
   },
@@ -6203,7 +6203,7 @@
    "mode": "stagger",
    "left": "push.slide.h35",
    "right": "fasten.lockwire.h35",
-   "depth_m": 0.085,
+   "depth_m": 0.077,
    "framesInside": 1.0,
    "at": "v1/v0 u=0.62 phase=0.33"
   },
@@ -6212,16 +6212,16 @@
    "mode": "stagger",
    "left": "push.slide.h35",
    "right": "fasten.wrench.h35",
-   "depth_m": 0.087,
+   "depth_m": 0.075,
    "framesInside": 1.0,
-   "at": "v1/v0 u=0.62 phase=0.33"
+   "at": "v1/v2 u=0.62 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "push.slide.h35",
    "right": "inspect.gauge.h35",
-   "depth_m": 0.087,
+   "depth_m": 0.074,
    "framesInside": 1.0,
    "at": "v1/v0 u=0.62 phase=0.33"
   },
@@ -6230,7 +6230,7 @@
    "mode": "stagger",
    "left": "push.slide.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.091,
+   "depth_m": 0.081,
    "framesInside": 1.0,
    "at": "v1/v2 u=0.62 phase=0.67"
   },
@@ -6239,26 +6239,26 @@
    "mode": "stagger",
    "left": "push.slide.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.111,
+   "depth_m": 0.105,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.75 phase=0.67"
+   "at": "v1/v2 u=0.62 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "push.slide.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.104,
+   "depth_m": 0.093,
    "framesInside": 1.0,
-   "at": "v1/v0 u=0.62 phase=0.33"
+   "at": "v1/v2 u=0.75 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "push.slide.h35",
    "right": "wait.h35",
-   "depth_m": 0.083,
-   "framesInside": 0.97,
+   "depth_m": 0.07,
+   "framesInside": 1.0,
    "at": "v1/v0 u=0.62 phase=0.00"
   },
   {
@@ -6266,8 +6266,8 @@
    "mode": "stagger",
    "left": "push.slide.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.081,
-   "framesInside": 0.97,
+   "depth_m": 0.074,
+   "framesInside": 1.0,
    "at": "v1/v0 u=0.62 phase=0.33"
   },
   {
@@ -6275,9 +6275,9 @@
    "mode": "stagger",
    "left": "wait.h35",
    "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.04,
+   "depth_m": 0.035,
    "framesInside": 0.27,
-   "at": "v1/v2 u=0.75 phase=0.33"
+   "at": "v1/v2 u=0.75 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6295,76 +6295,31 @@
    "right": "fasten.geared_driver.bolt.h35",
    "depth_m": 0.066,
    "framesInside": 1.0,
-   "at": "v1/v0 u=0.75 phase=0.33"
+   "at": "v1/v2 u=0.75 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "wait.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.067,
+   "depth_m": 0.064,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.75 phase=0.67"
+   "at": "v1/v2 u=0.75 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "wait.h35",
    "right": "fasten.lockwire.h35",
-   "depth_m": 0.079,
+   "depth_m": 0.082,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.75 phase=0.33"
+   "at": "v1/v0 u=0.75 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "wait.h35",
    "right": "fasten.wrench.h35",
-   "depth_m": 0.074,
-   "framesInside": 1.0,
-   "at": "v1/v0 u=0.75 phase=0.33"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "stagger",
-   "left": "wait.h35",
-   "right": "inspect.gauge.h35",
-   "depth_m": 0.077,
-   "framesInside": 1.0,
-   "at": "v1/v0 u=0.75 phase=0.33"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "stagger",
-   "left": "wait.h35",
-   "right": "place.small_part.h35",
-   "depth_m": 0.07,
-   "framesInside": 1.0,
-   "at": "v1/v2 u=0.75 phase=0.33"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "stagger",
-   "left": "wait.h35",
-   "right": "place.small_part.magnet.h35",
-   "depth_m": 0.111,
-   "framesInside": 1.0,
-   "at": "v1/v2 u=0.88 phase=0.33"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "stagger",
-   "left": "wait.h35",
-   "right": "push.slide.h35",
-   "depth_m": 0.094,
-   "framesInside": 1.0,
-   "at": "v1/v0 u=0.75 phase=0.33"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "stagger",
-   "left": "wait.h35",
-   "right": "wait.h35",
    "depth_m": 0.081,
    "framesInside": 1.0,
    "at": "v1/v0 u=0.75 phase=0.33"
@@ -6373,10 +6328,55 @@
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "wait.h35",
-   "right": "work.generic.h35",
-   "depth_m": 0.075,
+   "right": "inspect.gauge.h35",
+   "depth_m": 0.084,
    "framesInside": 1.0,
    "at": "v1/v0 u=0.75 phase=0.33"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "stagger",
+   "left": "wait.h35",
+   "right": "place.small_part.h35",
+   "depth_m": 0.064,
+   "framesInside": 1.0,
+   "at": "v1/v2 u=0.75 phase=0.33"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "stagger",
+   "left": "wait.h35",
+   "right": "place.small_part.magnet.h35",
+   "depth_m": 0.108,
+   "framesInside": 1.0,
+   "at": "v1/v2 u=0.00 phase=0.33"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "stagger",
+   "left": "wait.h35",
+   "right": "push.slide.h35",
+   "depth_m": 0.094,
+   "framesInside": 1.0,
+   "at": "v1/v2 u=0.75 phase=0.33"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "stagger",
+   "left": "wait.h35",
+   "right": "wait.h35",
+   "depth_m": 0.082,
+   "framesInside": 1.0,
+   "at": "v1/v0 u=0.75 phase=0.33"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "stagger",
+   "left": "wait.h35",
+   "right": "work.generic.h35",
+   "depth_m": 0.084,
+   "framesInside": 1.0,
+   "at": "v1/v2 u=0.75 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6385,25 +6385,25 @@
    "right": "fasten.brace.bolt.h35",
    "depth_m": 0.026,
    "framesInside": 0.24,
-   "at": "v1/v0 u=0.62 phase=0.67"
+   "at": "v0/v1 u=0.25 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "work.generic.h35",
    "right": "fasten.brace.screw.h35",
-   "depth_m": 0.026,
+   "depth_m": 0.03,
    "framesInside": 0.36,
-   "at": "v1/v0 u=0.12 phase=0.67"
+   "at": "v0/v1 u=0.25 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "work.generic.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.052,
+   "depth_m": 0.053,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.38 phase=0.00"
+   "at": "v1/v0 u=0.50 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6421,7 +6421,7 @@
    "right": "fasten.lockwire.h35",
    "depth_m": 0.052,
    "framesInside": 1.0,
-   "at": "v2/v1 u=0.12 phase=0.67"
+   "at": "v2/v1 u=0.62 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6437,7 +6437,7 @@
    "mode": "stagger",
    "left": "work.generic.h35",
    "right": "inspect.gauge.h35",
-   "depth_m": 0.052,
+   "depth_m": 0.051,
    "framesInside": 1.0,
    "at": "v2/v1 u=0.62 phase=0.00"
   },
@@ -6446,27 +6446,27 @@
    "mode": "stagger",
    "left": "work.generic.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.053,
+   "depth_m": 0.054,
    "framesInside": 1.0,
-   "at": "v2/v1 u=0.25 phase=0.33"
+   "at": "v2/v1 u=0.62 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "work.generic.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.105,
+   "depth_m": 0.106,
    "framesInside": 1.0,
-   "at": "v1/v2 u=0.25 phase=0.00"
+   "at": "v1/v2 u=0.00 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "stagger",
    "left": "work.generic.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.054,
+   "depth_m": 0.055,
    "framesInside": 1.0,
-   "at": "v0/v1 u=0.38 phase=0.67"
+   "at": "v1/v0 u=0.50 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6484,16 +6484,16 @@
    "right": "work.generic.h35",
    "depth_m": 0.054,
    "framesInside": 1.0,
-   "at": "v2/v1 u=0.25 phase=0.33"
+   "at": "v2/v1 u=0.62 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.brace.bolt.h35",
    "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.036,
-   "framesInside": 0.88,
-   "at": "v2/v0 u=0.62 phase=0.33"
+   "depth_m": 0.039,
+   "framesInside": 0.96,
+   "at": "v2/v0 u=0.75 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6509,34 +6509,7 @@
    "mode": "none",
    "left": "fasten.brace.bolt.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.075,
-   "framesInside": 1.0,
-   "at": "v2/v0 u=0.12 phase=0.00"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "fasten.brace.bolt.h35",
-   "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.073,
-   "framesInside": 1.0,
-   "at": "v2/v0 u=0.12 phase=0.00"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "fasten.brace.bolt.h35",
-   "right": "fasten.lockwire.h35",
    "depth_m": 0.082,
-   "framesInside": 1.0,
-   "at": "v2/v0 u=0.62 phase=0.33"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "fasten.brace.bolt.h35",
-   "right": "fasten.wrench.h35",
-   "depth_m": 0.075,
    "framesInside": 1.0,
    "at": "v2/v0 u=0.62 phase=0.67"
   },
@@ -6544,19 +6517,46 @@
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.brace.bolt.h35",
-   "right": "inspect.gauge.h35",
-   "depth_m": 0.079,
+   "right": "fasten.geared_driver.screw.h35",
+   "depth_m": 0.074,
    "framesInside": 1.0,
-   "at": "v2/v0 u=0.75 phase=0.33"
+   "at": "v2/v0 u=0.75 phase=0.00"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "fasten.brace.bolt.h35",
+   "right": "fasten.lockwire.h35",
+   "depth_m": 0.076,
+   "framesInside": 1.0,
+   "at": "v2/v0 u=0.50 phase=0.67"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "fasten.brace.bolt.h35",
+   "right": "fasten.wrench.h35",
+   "depth_m": 0.085,
+   "framesInside": 1.0,
+   "at": "v2/v0 u=0.62 phase=0.33"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "fasten.brace.bolt.h35",
+   "right": "inspect.gauge.h35",
+   "depth_m": 0.085,
+   "framesInside": 1.0,
+   "at": "v2/v0 u=0.62 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.brace.bolt.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.076,
+   "depth_m": 0.079,
    "framesInside": 1.0,
-   "at": "v2/v0 u=0.62 phase=0.33"
+   "at": "v2/v0 u=0.50 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6572,9 +6572,9 @@
    "mode": "none",
    "left": "fasten.brace.bolt.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.086,
-   "framesInside": 0.88,
-   "at": "v2/v0 u=0.62 phase=0.33"
+   "depth_m": 0.087,
+   "framesInside": 0.96,
+   "at": "v2/v0 u=0.75 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6590,34 +6590,7 @@
    "mode": "none",
    "left": "fasten.brace.bolt.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.079,
-   "framesInside": 1.0,
-   "at": "v2/v0 u=0.62 phase=0.33"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "fasten.brace.screw.h35",
-   "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.031,
-   "framesInside": 0.83,
-   "at": "v2/v0 u=0.62 phase=0.33"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "fasten.brace.screw.h35",
-   "right": "fasten.brace.screw.h35",
-   "depth_m": 0.042,
-   "framesInside": 1.0,
-   "at": "v2/v0 u=0.62 phase=0.00"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "fasten.brace.screw.h35",
-   "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.075,
+   "depth_m": 0.077,
    "framesInside": 1.0,
    "at": "v2/v0 u=0.50 phase=0.67"
   },
@@ -6625,46 +6598,73 @@
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.brace.screw.h35",
-   "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.071,
+   "right": "fasten.brace.bolt.h35",
+   "depth_m": 0.035,
+   "framesInside": 0.92,
+   "at": "v2/v0 u=0.62 phase=0.00"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "fasten.brace.screw.h35",
+   "right": "fasten.brace.screw.h35",
+   "depth_m": 0.036,
    "framesInside": 1.0,
-   "at": "v2/v0 u=0.12 phase=0.00"
+   "at": "v2/v0 u=0.88 phase=0.67"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "fasten.brace.screw.h35",
+   "right": "fasten.geared_driver.bolt.h35",
+   "depth_m": 0.081,
+   "framesInside": 1.0,
+   "at": "v2/v0 u=0.38 phase=0.00"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "fasten.brace.screw.h35",
+   "right": "fasten.geared_driver.screw.h35",
+   "depth_m": 0.075,
+   "framesInside": 1.0,
+   "at": "v2/v0 u=0.75 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.brace.screw.h35",
    "right": "fasten.lockwire.h35",
-   "depth_m": 0.076,
+   "depth_m": 0.087,
    "framesInside": 1.0,
-   "at": "v2/v0 u=0.62 phase=0.33"
+   "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.brace.screw.h35",
    "right": "fasten.wrench.h35",
-   "depth_m": 0.074,
+   "depth_m": 0.1,
    "framesInside": 1.0,
-   "at": "v2/v0 u=0.62 phase=0.33"
+   "at": "v2/v0 u=0.38 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.brace.screw.h35",
    "right": "inspect.gauge.h35",
-   "depth_m": 0.076,
+   "depth_m": 0.093,
    "framesInside": 1.0,
-   "at": "v2/v0 u=0.75 phase=0.33"
+   "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.brace.screw.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.075,
+   "depth_m": 0.079,
    "framesInside": 1.0,
-   "at": "v2/v0 u=0.62 phase=0.67"
+   "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6680,8 +6680,8 @@
    "mode": "none",
    "left": "fasten.brace.screw.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.09,
-   "framesInside": 0.88,
+   "depth_m": 0.097,
+   "framesInside": 1.0,
    "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
@@ -6689,63 +6689,63 @@
    "mode": "none",
    "left": "fasten.brace.screw.h35",
    "right": "wait.h35",
-   "depth_m": 0.096,
+   "depth_m": 0.1,
    "framesInside": 1.0,
-   "at": "v2/v0 u=0.12 phase=0.67"
+   "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.brace.screw.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.077,
+   "depth_m": 0.088,
    "framesInside": 1.0,
-   "at": "v2/v0 u=0.62 phase=0.33"
+   "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h35",
    "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.031,
-   "framesInside": 0.29,
-   "at": "v2/v0 u=0.88 phase=0.33"
+   "depth_m": 0.032,
+   "framesInside": 0.38,
+   "at": "v2/v0 u=0.00 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h35",
    "right": "fasten.brace.screw.h35",
-   "depth_m": 0.016,
-   "framesInside": 0.25,
-   "at": "v2/v0 u=0.38 phase=0.33"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "fasten.geared_driver.bolt.h35",
-   "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.05,
-   "framesInside": 0.88,
+   "depth_m": 0.021,
+   "framesInside": 0.29,
    "at": "v2/v0 u=0.50 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h35",
-   "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.067,
-   "framesInside": 0.96,
+   "right": "fasten.geared_driver.bolt.h35",
+   "depth_m": 0.058,
+   "framesInside": 0.88,
    "at": "v2/v0 u=0.00 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h35",
+   "right": "fasten.geared_driver.screw.h35",
+   "depth_m": 0.066,
+   "framesInside": 0.96,
+   "at": "v2/v0 u=0.50 phase=0.67"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "fasten.geared_driver.bolt.h35",
    "right": "fasten.lockwire.h35",
-   "depth_m": 0.045,
-   "framesInside": 0.5,
-   "at": "v2/v0 u=0.00 phase=0.33"
+   "depth_m": 0.056,
+   "framesInside": 0.46,
+   "at": "v2/v0 u=0.00 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6753,7 +6753,7 @@
    "left": "fasten.geared_driver.bolt.h35",
    "right": "fasten.wrench.h35",
    "depth_m": 0.046,
-   "framesInside": 0.46,
+   "framesInside": 0.42,
    "at": "v2/v0 u=0.88 phase=0.33"
   },
   {
@@ -6770,7 +6770,7 @@
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.046,
+   "depth_m": 0.055,
    "framesInside": 0.54,
    "at": "v2/v0 u=0.00 phase=0.00"
   },
@@ -6779,9 +6779,9 @@
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.058,
-   "framesInside": 0.67,
-   "at": "v2/v0 u=0.62 phase=0.67"
+   "depth_m": 0.07,
+   "framesInside": 0.62,
+   "at": "v2/v0 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6789,7 +6789,7 @@
    "left": "fasten.geared_driver.bolt.h35",
    "right": "push.slide.h35",
    "depth_m": 0.049,
-   "framesInside": 0.5,
+   "framesInside": 0.58,
    "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
@@ -6798,7 +6798,7 @@
    "left": "fasten.geared_driver.bolt.h35",
    "right": "wait.h35",
    "depth_m": 0.048,
-   "framesInside": 0.62,
+   "framesInside": 0.67,
    "at": "v2/v0 u=0.88 phase=0.33"
   },
   {
@@ -6806,8 +6806,8 @@
    "mode": "none",
    "left": "fasten.geared_driver.bolt.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.045,
-   "framesInside": 0.33,
+   "depth_m": 0.057,
+   "framesInside": 0.42,
    "at": "v2/v0 u=0.00 phase=0.00"
   },
   {
@@ -6815,8 +6815,8 @@
    "mode": "none",
    "left": "fasten.geared_driver.screw.h35",
    "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.009,
-   "framesInside": 0.12,
+   "depth_m": 0.031,
+   "framesInside": 0.25,
    "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
@@ -6824,17 +6824,17 @@
    "mode": "none",
    "left": "fasten.geared_driver.screw.h35",
    "right": "fasten.brace.screw.h35",
-   "depth_m": 0.027,
+   "depth_m": 0.04,
    "framesInside": 0.29,
-   "at": "v2/v0 u=0.50 phase=0.00"
+   "at": "v2/v0 u=0.00 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.geared_driver.screw.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.066,
-   "framesInside": 0.79,
+   "depth_m": 0.068,
+   "framesInside": 0.88,
    "at": "v2/v0 u=0.00 phase=0.00"
   },
   {
@@ -6842,9 +6842,9 @@
    "mode": "none",
    "left": "fasten.geared_driver.screw.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.069,
+   "depth_m": 0.074,
    "framesInside": 0.96,
-   "at": "v2/v0 u=0.00 phase=0.00"
+   "at": "v2/v0 u=0.50 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -6852,7 +6852,7 @@
    "left": "fasten.geared_driver.screw.h35",
    "right": "fasten.lockwire.h35",
    "depth_m": 0.052,
-   "framesInside": 0.46,
+   "framesInside": 0.5,
    "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
@@ -6860,44 +6860,44 @@
    "mode": "none",
    "left": "fasten.geared_driver.screw.h35",
    "right": "fasten.wrench.h35",
-   "depth_m": 0.044,
-   "framesInside": 0.38,
-   "at": "v2/v0 u=0.38 phase=0.67"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "fasten.geared_driver.screw.h35",
-   "right": "inspect.gauge.h35",
-   "depth_m": 0.05,
-   "framesInside": 0.38,
-   "at": "v2/v0 u=0.38 phase=0.67"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "fasten.geared_driver.screw.h35",
-   "right": "place.small_part.h35",
-   "depth_m": 0.042,
-   "framesInside": 0.54,
+   "depth_m": 0.059,
+   "framesInside": 0.25,
    "at": "v2/v0 u=0.38 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.geared_driver.screw.h35",
+   "right": "inspect.gauge.h35",
+   "depth_m": 0.057,
+   "framesInside": 0.33,
+   "at": "v2/v0 u=0.38 phase=0.00"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "fasten.geared_driver.screw.h35",
+   "right": "place.small_part.h35",
+   "depth_m": 0.05,
+   "framesInside": 0.58,
+   "at": "v2/v0 u=0.88 phase=0.33"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "fasten.geared_driver.screw.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.055,
-   "framesInside": 0.62,
-   "at": "v2/v0 u=0.00 phase=0.33"
+   "depth_m": 0.069,
+   "framesInside": 0.54,
+   "at": "v2/v0 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.geared_driver.screw.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.064,
-   "framesInside": 0.38,
+   "depth_m": 0.074,
+   "framesInside": 0.42,
    "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
@@ -6905,8 +6905,8 @@
    "mode": "none",
    "left": "fasten.geared_driver.screw.h35",
    "right": "wait.h35",
-   "depth_m": 0.051,
-   "framesInside": 0.54,
+   "depth_m": 0.059,
+   "framesInside": 0.42,
    "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
@@ -6915,7 +6915,7 @@
    "left": "fasten.geared_driver.screw.h35",
    "right": "work.generic.h35",
    "depth_m": 0.051,
-   "framesInside": 0.46,
+   "framesInside": 0.38,
    "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
@@ -6941,26 +6941,26 @@
    "mode": "none",
    "left": "fasten.lockwire.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.03,
+   "depth_m": 0.02,
    "framesInside": 0.46,
-   "at": "v2/v0 u=0.00 phase=0.00"
+   "at": "v2/v0 u=0.62 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.lockwire.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.042,
+   "depth_m": 0.031,
    "framesInside": 0.96,
-   "at": "v2/v0 u=0.12 phase=0.00"
+   "at": "v2/v0 u=0.00 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.lockwire.h35",
    "right": "fasten.lockwire.h35",
-   "depth_m": 0.027,
-   "framesInside": 0.58,
+   "depth_m": 0.019,
+   "framesInside": 0.54,
    "at": "v2/v0 u=0.12 phase=0.00"
   },
   {
@@ -6968,8 +6968,8 @@
    "mode": "none",
    "left": "fasten.lockwire.h35",
    "right": "fasten.wrench.h35",
-   "depth_m": 0.022,
-   "framesInside": 0.46,
+   "depth_m": 0.017,
+   "framesInside": 0.42,
    "at": "v2/v0 u=0.12 phase=0.00"
   },
   {
@@ -6977,8 +6977,8 @@
    "mode": "none",
    "left": "fasten.lockwire.h35",
    "right": "inspect.gauge.h35",
-   "depth_m": 0.028,
-   "framesInside": 0.42,
+   "depth_m": 0.018,
+   "framesInside": 0.33,
    "at": "v2/v0 u=0.12 phase=0.00"
   },
   {
@@ -6986,8 +6986,8 @@
    "mode": "none",
    "left": "fasten.lockwire.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.013,
-   "framesInside": 0.46,
+   "depth_m": 0.016,
+   "framesInside": 0.5,
    "at": "v2/v0 u=0.12 phase=0.00"
   },
   {
@@ -6995,17 +6995,17 @@
    "mode": "none",
    "left": "fasten.lockwire.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.055,
-   "framesInside": 0.58,
-   "at": "v2/v0 u=0.25 phase=0.00"
+   "depth_m": 0.064,
+   "framesInside": 0.46,
+   "at": "v2/v0 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.lockwire.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.025,
-   "framesInside": 0.42,
+   "depth_m": 0.036,
+   "framesInside": 0.5,
    "at": "v2/v0 u=0.12 phase=0.00"
   },
   {
@@ -7023,7 +7023,7 @@
    "left": "fasten.lockwire.h35",
    "right": "work.generic.h35",
    "depth_m": 0.027,
-   "framesInside": 0.38,
+   "framesInside": 0.42,
    "at": "v2/v0 u=0.00 phase=0.00"
   },
   {
@@ -7049,34 +7049,34 @@
    "mode": "none",
    "left": "fasten.wrench.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.032,
-   "framesInside": 0.46,
-   "at": "v2/v0 u=0.00 phase=0.00"
+   "depth_m": 0.02,
+   "framesInside": 0.5,
+   "at": "v2/v0 u=0.62 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.wrench.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.042,
+   "depth_m": 0.034,
    "framesInside": 0.96,
-   "at": "v2/v0 u=0.12 phase=0.00"
+   "at": "v2/v0 u=0.00 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.wrench.h35",
    "right": "fasten.lockwire.h35",
-   "depth_m": 0.027,
+   "depth_m": 0.021,
    "framesInside": 0.62,
-   "at": "v2/v0 u=0.12 phase=0.00"
+   "at": "v2/v0 u=0.00 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.wrench.h35",
    "right": "fasten.wrench.h35",
-   "depth_m": 0.023,
+   "depth_m": 0.017,
    "framesInside": 0.46,
    "at": "v2/v0 u=0.12 phase=0.00"
   },
@@ -7085,17 +7085,17 @@
    "mode": "none",
    "left": "fasten.wrench.h35",
    "right": "inspect.gauge.h35",
-   "depth_m": 0.028,
+   "depth_m": 0.021,
    "framesInside": 0.38,
-   "at": "v2/v0 u=0.12 phase=0.00"
+   "at": "v2/v0 u=0.25 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.wrench.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.014,
-   "framesInside": 0.42,
+   "depth_m": 0.016,
+   "framesInside": 0.5,
    "at": "v2/v0 u=0.12 phase=0.00"
   },
   {
@@ -7103,26 +7103,26 @@
    "mode": "none",
    "left": "fasten.wrench.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.054,
-   "framesInside": 0.58,
-   "at": "v2/v0 u=0.25 phase=0.00"
+   "depth_m": 0.065,
+   "framesInside": 0.42,
+   "at": "v2/v0 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.wrench.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.029,
-   "framesInside": 0.38,
-   "at": "v2/v0 u=0.38 phase=0.67"
+   "depth_m": 0.036,
+   "framesInside": 0.42,
+   "at": "v2/v0 u=0.12 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "fasten.wrench.h35",
    "right": "wait.h35",
-   "depth_m": 0.034,
-   "framesInside": 0.75,
+   "depth_m": 0.038,
+   "framesInside": 0.71,
    "at": "v2/v0 u=0.88 phase=0.00"
   },
   {
@@ -7130,7 +7130,7 @@
    "mode": "none",
    "left": "fasten.wrench.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.029,
+   "depth_m": 0.03,
    "framesInside": 0.42,
    "at": "v2/v0 u=0.00 phase=0.00"
   },
@@ -7157,34 +7157,7 @@
    "mode": "none",
    "left": "inspect.gauge.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.041,
-   "framesInside": 0.58,
-   "at": "v2/v0 u=0.75 phase=0.33"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "inspect.gauge.h35",
-   "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.048,
-   "framesInside": 1.0,
-   "at": "v2/v0 u=0.38 phase=0.67"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "inspect.gauge.h35",
-   "right": "fasten.lockwire.h35",
-   "depth_m": 0.031,
-   "framesInside": 0.54,
-   "at": "v2/v0 u=0.12 phase=0.00"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "inspect.gauge.h35",
-   "right": "fasten.wrench.h35",
-   "depth_m": 0.032,
+   "depth_m": 0.027,
    "framesInside": 0.67,
    "at": "v2/v0 u=0.12 phase=0.00"
   },
@@ -7192,44 +7165,71 @@
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "inspect.gauge.h35",
-   "right": "inspect.gauge.h35",
-   "depth_m": 0.036,
-   "framesInside": 0.54,
-   "at": "v2/v0 u=0.12 phase=0.00"
+   "right": "fasten.geared_driver.screw.h35",
+   "depth_m": 0.047,
+   "framesInside": 1.0,
+   "at": "v2/v0 u=0.75 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "inspect.gauge.h35",
-   "right": "place.small_part.h35",
-   "depth_m": 0.015,
-   "framesInside": 0.75,
-   "at": "v2/v0 u=0.62 phase=0.67"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "inspect.gauge.h35",
-   "right": "place.small_part.magnet.h35",
-   "depth_m": 0.064,
-   "framesInside": 0.58,
-   "at": "v2/v0 u=0.88 phase=0.33"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "inspect.gauge.h35",
-   "right": "push.slide.h35",
-   "depth_m": 0.05,
-   "framesInside": 0.46,
+   "right": "fasten.lockwire.h35",
+   "depth_m": 0.035,
+   "framesInside": 0.79,
    "at": "v2/v0 u=0.00 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "inspect.gauge.h35",
+   "right": "fasten.wrench.h35",
+   "depth_m": 0.036,
+   "framesInside": 0.96,
+   "at": "v2/v0 u=0.00 phase=0.00"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "inspect.gauge.h35",
+   "right": "inspect.gauge.h35",
+   "depth_m": 0.036,
+   "framesInside": 0.92,
+   "at": "v2/v0 u=0.00 phase=0.00"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "inspect.gauge.h35",
+   "right": "place.small_part.h35",
+   "depth_m": 0.018,
+   "framesInside": 0.83,
+   "at": "v2/v0 u=0.12 phase=0.00"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "inspect.gauge.h35",
+   "right": "place.small_part.magnet.h35",
+   "depth_m": 0.068,
+   "framesInside": 0.67,
+   "at": "v2/v0 u=0.25 phase=0.00"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "inspect.gauge.h35",
+   "right": "push.slide.h35",
+   "depth_m": 0.042,
+   "framesInside": 0.75,
+   "at": "v2/v0 u=0.50 phase=0.67"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "inspect.gauge.h35",
    "right": "wait.h35",
-   "depth_m": 0.071,
+   "depth_m": 0.07,
    "framesInside": 1.0,
    "at": "v2/v0 u=0.88 phase=0.00"
   },
@@ -7238,8 +7238,8 @@
    "mode": "none",
    "left": "inspect.gauge.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.029,
-   "framesInside": 0.54,
+   "depth_m": 0.036,
+   "framesInside": 0.58,
    "at": "v2/v0 u=0.12 phase=0.00"
   },
   {
@@ -7247,9 +7247,9 @@
    "mode": "none",
    "left": "place.small_part.h35",
    "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.0,
-   "framesInside": 0.0,
-   "at": null
+   "depth_m": 0.006,
+   "framesInside": 0.04,
+   "at": "v2/v0 u=0.25 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -7265,7 +7265,7 @@
    "mode": "none",
    "left": "place.small_part.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.047,
+   "depth_m": 0.037,
    "framesInside": 0.58,
    "at": "v2/v0 u=0.25 phase=0.33"
   },
@@ -7274,9 +7274,9 @@
    "mode": "none",
    "left": "place.small_part.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.043,
+   "depth_m": 0.041,
    "framesInside": 0.96,
-   "at": "v2/v0 u=0.75 phase=0.33"
+   "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -7284,8 +7284,8 @@
    "left": "place.small_part.h35",
    "right": "fasten.lockwire.h35",
    "depth_m": 0.031,
-   "framesInside": 0.62,
-   "at": "v2/v0 u=0.25 phase=0.00"
+   "framesInside": 0.71,
+   "at": "v2/v0 u=0.25 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -7293,7 +7293,7 @@
    "left": "place.small_part.h35",
    "right": "fasten.wrench.h35",
    "depth_m": 0.033,
-   "framesInside": 0.33,
+   "framesInside": 0.62,
    "at": "v2/v0 u=0.25 phase=0.67"
   },
   {
@@ -7301,8 +7301,8 @@
    "mode": "none",
    "left": "place.small_part.h35",
    "right": "inspect.gauge.h35",
-   "depth_m": 0.037,
-   "framesInside": 0.67,
+   "depth_m": 0.035,
+   "framesInside": 0.75,
    "at": "v2/v0 u=0.25 phase=0.33"
   },
   {
@@ -7310,8 +7310,8 @@
    "mode": "none",
    "left": "place.small_part.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.036,
-   "framesInside": 0.5,
+   "depth_m": 0.037,
+   "framesInside": 0.58,
    "at": "v2/v0 u=0.25 phase=0.33"
   },
   {
@@ -7319,8 +7319,8 @@
    "mode": "none",
    "left": "place.small_part.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.08,
-   "framesInside": 0.67,
+   "depth_m": 0.09,
+   "framesInside": 0.58,
    "at": "v2/v0 u=0.25 phase=0.00"
   },
   {
@@ -7328,8 +7328,8 @@
    "mode": "none",
    "left": "place.small_part.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.044,
-   "framesInside": 0.46,
+   "depth_m": 0.042,
+   "framesInside": 0.58,
    "at": "v2/v0 u=0.25 phase=0.00"
   },
   {
@@ -7337,8 +7337,8 @@
    "mode": "none",
    "left": "place.small_part.h35",
    "right": "wait.h35",
-   "depth_m": 0.053,
-   "framesInside": 0.83,
+   "depth_m": 0.052,
+   "framesInside": 0.88,
    "at": "v2/v0 u=0.12 phase=0.67"
   },
   {
@@ -7346,9 +7346,9 @@
    "mode": "none",
    "left": "place.small_part.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.033,
-   "framesInside": 0.5,
-   "at": "v2/v0 u=0.25 phase=0.00"
+   "depth_m": 0.034,
+   "framesInside": 0.54,
+   "at": "v2/v0 u=0.25 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -7365,7 +7365,7 @@
    "left": "place.small_part.magnet.h35",
    "right": "fasten.brace.screw.h35",
    "depth_m": 0.016,
-   "framesInside": 0.04,
+   "framesInside": 0.08,
    "at": "v2/v0 u=0.75 phase=0.00"
   },
   {
@@ -7375,41 +7375,41 @@
    "right": "fasten.geared_driver.bolt.h35",
    "depth_m": 0.041,
    "framesInside": 0.75,
-   "at": "v2/v0 u=0.75 phase=0.33"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "place.small_part.magnet.h35",
-   "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.05,
-   "framesInside": 0.96,
-   "at": "v2/v0 u=0.12 phase=0.00"
-  },
-  {
-   "case": "B h35 18 in (unit pitch)",
-   "mode": "none",
-   "left": "place.small_part.magnet.h35",
-   "right": "fasten.lockwire.h35",
-   "depth_m": 0.022,
-   "framesInside": 1.0,
    "at": "v2/v0 u=0.00 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "place.small_part.magnet.h35",
-   "right": "fasten.wrench.h35",
-   "depth_m": 0.023,
+   "right": "fasten.geared_driver.screw.h35",
+   "depth_m": 0.042,
+   "framesInside": 0.96,
+   "at": "v2/v0 u=0.38 phase=0.67"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "place.small_part.magnet.h35",
+   "right": "fasten.lockwire.h35",
+   "depth_m": 0.032,
    "framesInside": 1.0,
-   "at": "v2/v0 u=0.88 phase=0.33"
+   "at": "v2/v0 u=0.12 phase=0.33"
+  },
+  {
+   "case": "B h35 18 in (unit pitch)",
+   "mode": "none",
+   "left": "place.small_part.magnet.h35",
+   "right": "fasten.wrench.h35",
+   "depth_m": 0.03,
+   "framesInside": 1.0,
+   "at": "v2/v0 u=0.12 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "place.small_part.magnet.h35",
    "right": "inspect.gauge.h35",
-   "depth_m": 0.024,
+   "depth_m": 0.034,
    "framesInside": 1.0,
    "at": "v2/v0 u=0.88 phase=0.33"
   },
@@ -7418,16 +7418,16 @@
    "mode": "none",
    "left": "place.small_part.magnet.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.022,
+   "depth_m": 0.044,
    "framesInside": 1.0,
-   "at": "v2/v0 u=0.62 phase=0.67"
+   "at": "v2/v0 u=0.12 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "place.small_part.magnet.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.073,
+   "depth_m": 0.074,
    "framesInside": 0.62,
    "at": "v2/v0 u=0.25 phase=0.00"
   },
@@ -7436,16 +7436,16 @@
    "mode": "none",
    "left": "place.small_part.magnet.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.041,
+   "depth_m": 0.039,
    "framesInside": 1.0,
-   "at": "v2/v0 u=0.88 phase=0.33"
+   "at": "v2/v0 u=0.00 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "place.small_part.magnet.h35",
    "right": "wait.h35",
-   "depth_m": 0.051,
+   "depth_m": 0.058,
    "framesInside": 1.0,
    "at": "v2/v0 u=0.88 phase=0.00"
   },
@@ -7454,7 +7454,7 @@
    "mode": "none",
    "left": "place.small_part.magnet.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.025,
+   "depth_m": 0.028,
    "framesInside": 1.0,
    "at": "v2/v0 u=0.00 phase=0.00"
   },
@@ -7463,8 +7463,8 @@
    "mode": "none",
    "left": "push.slide.h35",
    "right": "fasten.brace.bolt.h35",
-   "depth_m": 0.005,
-   "framesInside": 0.12,
+   "depth_m": 0.009,
+   "framesInside": 0.08,
    "at": "v2/v0 u=0.62 phase=0.67"
   },
   {
@@ -7472,9 +7472,9 @@
    "mode": "none",
    "left": "push.slide.h35",
    "right": "fasten.brace.screw.h35",
-   "depth_m": 0.035,
-   "framesInside": 0.33,
-   "at": "v2/v0 u=0.62 phase=0.33"
+   "depth_m": 0.031,
+   "framesInside": 0.38,
+   "at": "v2/v0 u=0.62 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -7490,17 +7490,17 @@
    "mode": "none",
    "left": "push.slide.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.046,
+   "depth_m": 0.049,
    "framesInside": 0.96,
-   "at": "v2/v0 u=0.88 phase=0.33"
+   "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "push.slide.h35",
    "right": "fasten.lockwire.h35",
-   "depth_m": 0.054,
-   "framesInside": 0.83,
+   "depth_m": 0.05,
+   "framesInside": 0.88,
    "at": "v2/v0 u=0.62 phase=0.33"
   },
   {
@@ -7508,7 +7508,7 @@
    "mode": "none",
    "left": "push.slide.h35",
    "right": "fasten.wrench.h35",
-   "depth_m": 0.054,
+   "depth_m": 0.049,
    "framesInside": 0.92,
    "at": "v2/v0 u=0.62 phase=0.33"
   },
@@ -7517,8 +7517,8 @@
    "mode": "none",
    "left": "push.slide.h35",
    "right": "inspect.gauge.h35",
-   "depth_m": 0.053,
-   "framesInside": 0.79,
+   "depth_m": 0.048,
+   "framesInside": 0.83,
    "at": "v2/v0 u=0.62 phase=0.33"
   },
   {
@@ -7526,7 +7526,7 @@
    "mode": "none",
    "left": "push.slide.h35",
    "right": "place.small_part.h35",
-   "depth_m": 0.06,
+   "depth_m": 0.054,
    "framesInside": 0.83,
    "at": "v2/v0 u=0.62 phase=0.67"
   },
@@ -7535,8 +7535,8 @@
    "mode": "none",
    "left": "push.slide.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.086,
-   "framesInside": 0.79,
+   "depth_m": 0.085,
+   "framesInside": 0.71,
    "at": "v2/v0 u=0.62 phase=0.67"
   },
   {
@@ -7544,8 +7544,8 @@
    "mode": "none",
    "left": "push.slide.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.072,
-   "framesInside": 0.62,
+   "depth_m": 0.067,
+   "framesInside": 0.67,
    "at": "v2/v0 u=0.62 phase=0.33"
   },
   {
@@ -7553,16 +7553,16 @@
    "mode": "none",
    "left": "push.slide.h35",
    "right": "wait.h35",
-   "depth_m": 0.067,
-   "framesInside": 0.92,
-   "at": "v2/v0 u=0.88 phase=0.00"
+   "depth_m": 0.051,
+   "framesInside": 0.96,
+   "at": "v2/v0 u=0.62 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "push.slide.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.052,
+   "depth_m": 0.047,
    "framesInside": 0.71,
    "at": "v2/v0 u=0.62 phase=0.33"
   },
@@ -7580,8 +7580,8 @@
    "mode": "none",
    "left": "wait.h35",
    "right": "fasten.brace.screw.h35",
-   "depth_m": 0.02,
-   "framesInside": 0.12,
+   "depth_m": 0.019,
+   "framesInside": 0.04,
    "at": "v2/v0 u=0.75 phase=0.00"
   },
   {
@@ -7590,7 +7590,7 @@
    "left": "wait.h35",
    "right": "fasten.geared_driver.bolt.h35",
    "depth_m": 0.051,
-   "framesInside": 0.62,
+   "framesInside": 0.58,
    "at": "v2/v0 u=0.75 phase=0.33"
   },
   {
@@ -7598,7 +7598,7 @@
    "mode": "none",
    "left": "wait.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.05,
+   "depth_m": 0.046,
    "framesInside": 0.96,
    "at": "v2/v0 u=0.38 phase=0.67"
   },
@@ -7607,17 +7607,17 @@
    "mode": "none",
    "left": "wait.h35",
    "right": "fasten.lockwire.h35",
-   "depth_m": 0.037,
+   "depth_m": 0.049,
    "framesInside": 0.92,
-   "at": "v2/v0 u=0.38 phase=0.67"
+   "at": "v2/v0 u=0.75 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "wait.h35",
    "right": "fasten.wrench.h35",
-   "depth_m": 0.034,
-   "framesInside": 0.88,
+   "depth_m": 0.037,
+   "framesInside": 0.92,
    "at": "v2/v0 u=0.75 phase=0.33"
   },
   {
@@ -7625,9 +7625,9 @@
    "mode": "none",
    "left": "wait.h35",
    "right": "inspect.gauge.h35",
-   "depth_m": 0.038,
+   "depth_m": 0.043,
    "framesInside": 0.88,
-   "at": "v2/v0 u=0.38 phase=0.67"
+   "at": "v2/v0 u=0.75 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -7643,25 +7643,25 @@
    "mode": "none",
    "left": "wait.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.062,
+   "depth_m": 0.072,
    "framesInside": 0.79,
-   "at": "v2/v0 u=0.75 phase=0.67"
+   "at": "v2/v0 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "wait.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.055,
+   "depth_m": 0.049,
    "framesInside": 0.88,
-   "at": "v2/v0 u=0.75 phase=0.33"
+   "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "wait.h35",
    "right": "wait.h35",
-   "depth_m": 0.054,
+   "depth_m": 0.049,
    "framesInside": 0.96,
    "at": "v2/v0 u=0.88 phase=0.00"
   },
@@ -7670,9 +7670,9 @@
    "mode": "none",
    "left": "wait.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.041,
-   "framesInside": 0.62,
-   "at": "v2/v0 u=0.75 phase=0.00"
+   "depth_m": 0.047,
+   "framesInside": 0.75,
+   "at": "v2/v0 u=0.75 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -7697,8 +7697,8 @@
    "mode": "none",
    "left": "work.generic.h35",
    "right": "fasten.geared_driver.bolt.h35",
-   "depth_m": 0.041,
-   "framesInside": 0.46,
+   "depth_m": 0.022,
+   "framesInside": 0.5,
    "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
@@ -7706,8 +7706,8 @@
    "mode": "none",
    "left": "work.generic.h35",
    "right": "fasten.geared_driver.screw.h35",
-   "depth_m": 0.048,
-   "framesInside": 0.92,
+   "depth_m": 0.042,
+   "framesInside": 0.96,
    "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
@@ -7715,27 +7715,27 @@
    "mode": "none",
    "left": "work.generic.h35",
    "right": "fasten.lockwire.h35",
-   "depth_m": 0.024,
-   "framesInside": 0.58,
-   "at": "v2/v0 u=0.12 phase=0.00"
+   "depth_m": 0.023,
+   "framesInside": 0.71,
+   "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "work.generic.h35",
    "right": "fasten.wrench.h35",
-   "depth_m": 0.021,
+   "depth_m": 0.023,
    "framesInside": 0.79,
-   "at": "v2/v0 u=0.12 phase=0.00"
+   "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "work.generic.h35",
    "right": "inspect.gauge.h35",
-   "depth_m": 0.026,
+   "depth_m": 0.029,
    "framesInside": 0.67,
-   "at": "v2/v0 u=0.12 phase=0.00"
+   "at": "v2/v0 u=0.38 phase=0.67"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -7743,26 +7743,26 @@
    "left": "work.generic.h35",
    "right": "place.small_part.h35",
    "depth_m": 0.013,
-   "framesInside": 0.5,
-   "at": "v2/v0 u=0.62 phase=0.67"
+   "framesInside": 0.58,
+   "at": "v2/v0 u=0.12 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "work.generic.h35",
    "right": "place.small_part.magnet.h35",
-   "depth_m": 0.061,
-   "framesInside": 0.58,
-   "at": "v2/v0 u=0.25 phase=0.00"
+   "depth_m": 0.072,
+   "framesInside": 0.5,
+   "at": "v2/v0 u=0.88 phase=0.33"
   },
   {
    "case": "B h35 18 in (unit pitch)",
    "mode": "none",
    "left": "work.generic.h35",
    "right": "push.slide.h35",
-   "depth_m": 0.037,
-   "framesInside": 0.42,
-   "at": "v2/v0 u=0.38 phase=0.67"
+   "depth_m": 0.033,
+   "framesInside": 0.54,
+   "at": "v2/v0 u=0.12 phase=0.00"
   },
   {
    "case": "B h35 18 in (unit pitch)",
@@ -7778,9 +7778,9 @@
    "mode": "none",
    "left": "work.generic.h35",
    "right": "work.generic.h35",
-   "depth_m": 0.025,
+   "depth_m": 0.027,
    "framesInside": 0.46,
-   "at": "v2/v0 u=0.12 phase=0.00"
+   "at": "v2/v0 u=0.38 phase=0.67"
   }
  ]
 }

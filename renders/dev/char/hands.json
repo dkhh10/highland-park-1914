@@ -1,0 +1,542 @@
+{
+ "note": "world/tools/hands_measure.ts: share of clip time (frames of all bodies) with a hand floating still or reaching over the neighbour's space; thresholds in the tool",
+ "thresholds": {
+  "ON_BODY_M": 0.08,
+  "RAIL_DZ_M": 0.08,
+  "RAIL_Y_M": 0.3,
+  "MOVING_MPS": 0.3,
+  "SPACING_M": {
+   "h27": 0.5588,
+   "h35": 0.9144
+  }
+ },
+ "rows": [
+  {
+   "clip": "carry.loop",
+   "frames": 65,
+   "badPct": 100,
+   "floatStaticPct": 100,
+   "floatAllPct": 100,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 100,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 100,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 100 %"
+  },
+  {
+   "clip": "place.heavy_part.unload.h27",
+   "frames": 255,
+   "badPct": 56.9,
+   "floatStaticPct": 2,
+   "floatAllPct": 11.8,
+   "outwardPct": 56.9,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 25.5
+   },
+   "R": {
+    "floatStaticPct": 2,
+    "outwardPct": 56.9
+   },
+   "worstBody": "b1 57 %"
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "frames": 265,
+   "badPct": 52.8,
+   "floatStaticPct": 1.9,
+   "floatAllPct": 11.3,
+   "outwardPct": 52.8,
+   "L": {
+    "floatStaticPct": 1.9,
+    "outwardPct": 52.8
+   },
+   "R": {
+    "floatStaticPct": 1.9,
+    "outwardPct": 24.5
+   },
+   "worstBody": "b1 53 %"
+  },
+  {
+   "clip": "place.heavy_part.unload.h35",
+   "frames": 255,
+   "badPct": 45.1,
+   "floatStaticPct": 2,
+   "floatAllPct": 9.8,
+   "outwardPct": 45.1,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 2,
+    "outwardPct": 45.1
+   },
+   "worstBody": "b1 45 %"
+  },
+  {
+   "clip": "idle.stand",
+   "frames": 605,
+   "badPct": 42.8,
+   "floatStaticPct": 42.8,
+   "floatAllPct": 43.1,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 26.6,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 28.1,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 49 %"
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "frames": 265,
+   "badPct": 28.3,
+   "floatStaticPct": 1.9,
+   "floatAllPct": 13.2,
+   "outwardPct": 28.3,
+   "L": {
+    "floatStaticPct": 1.9,
+    "outwardPct": 28.3
+   },
+   "R": {
+    "floatStaticPct": 1.9,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 28 %"
+  },
+  {
+   "clip": "walk.loop",
+   "frames": 55,
+   "badPct": 27.3,
+   "floatStaticPct": 27.3,
+   "floatAllPct": 100,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 10.9,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 21.8,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 27 %"
+  },
+  {
+   "clip": "wait.h35",
+   "frames": 805,
+   "badPct": 17.3,
+   "floatStaticPct": 17.3,
+   "floatAllPct": 21.4,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 10.6,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 6.7,
+    "outwardPct": 0
+   },
+   "worstBody": "b2 27 %"
+  },
+  {
+   "clip": "place.small_part.magnet.h35",
+   "frames": 230,
+   "badPct": 11.3,
+   "floatStaticPct": 11.3,
+   "floatAllPct": 16.1,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 4.3,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 7,
+    "outwardPct": 0
+   },
+   "worstBody": "b5 24 %"
+  },
+  {
+   "clip": "place.small_part.h27",
+   "frames": 305,
+   "badPct": 6.6,
+   "floatStaticPct": 6.6,
+   "floatAllPct": 20,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 6.6,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 7 %"
+  },
+  {
+   "clip": "place.small_part.h35",
+   "frames": 305,
+   "badPct": 6.6,
+   "floatStaticPct": 6.6,
+   "floatAllPct": 6.6,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 6.6,
+    "outwardPct": 0
+   },
+   "worstBody": "b2 10 %"
+  },
+  {
+   "clip": "wait.h27",
+   "frames": 805,
+   "badPct": 3.7,
+   "floatStaticPct": 3.7,
+   "floatAllPct": 3.7,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 3.7,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 4 %"
+  },
+  {
+   "clip": "place.small_part.magnet.h27",
+   "frames": 265,
+   "badPct": 3.4,
+   "floatStaticPct": 3.4,
+   "floatAllPct": 7.2,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 3,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0.4,
+    "outwardPct": 0
+   },
+   "worstBody": "b2 9 %"
+  },
+  {
+   "clip": "fasten.brace.bolt.h27",
+   "frames": 605,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "fasten.brace.screw.h27",
+   "frames": 605,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27",
+   "frames": 265,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27",
+   "frames": 265,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "fasten.wrench.h27",
+   "frames": 105,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "fasten.lockwire.h27",
+   "frames": 125,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "inspect.gauge.h27",
+   "frames": 205,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "push.slide.h27",
+   "frames": 65,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 6.2,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "work.generic.h27",
+   "frames": 205,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "fasten.brace.bolt.h35",
+   "frames": 605,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "fasten.brace.screw.h35",
+   "frames": 605,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35",
+   "frames": 265,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h35",
+   "frames": 265,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "fasten.wrench.h35",
+   "frames": 105,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "fasten.lockwire.h35",
+   "frames": 125,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "inspect.gauge.h35",
+   "frames": 205,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "push.slide.h35",
+   "frames": 65,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 7.7,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  },
+  {
+   "clip": "work.generic.h35",
+   "frames": 205,
+   "badPct": 0,
+   "floatStaticPct": 0,
+   "floatAllPct": 0,
+   "outwardPct": 0,
+   "L": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "R": {
+    "floatStaticPct": 0,
+    "outwardPct": 0
+   },
+   "worstBody": "b1 0 %"
+  }
+ ]
+}
