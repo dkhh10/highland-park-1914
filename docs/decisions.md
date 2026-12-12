@@ -2063,3 +2063,50 @@ progress). My checks on `main` after the merge: typecheck 0; vitest 627 passed,
    regression, mine. Bake 15 starts now and also: moves the inst part's
    per-state passes into their own process (D062 item 1), fixes the exposure
    key order in `photo1914.ts` (D065 item 2), and re-renders the references.
+
+## D067: plate re-reading accepted; unsupported hangings go, flash follows the evidence (2026-12-12)
+
+**Evidence.** `docs/research/hist_r11.md` (c416070), read blind to tone ratios;
+`docs/research/light_diag_r10.md`. After the merge: check 7 = 100, leakage 0.
+
+**Rulings on the historian's conflicts.**
+1. R108's dark field: I adopt the exposure reading (short flash; the daylit shop
+   beyond the flash prints dark), medium-low. The alternative, a dark hanging
+   present only at R108's date, rests on the darkness alone.
+2. `dress.hang01` and `dress.hang02` have no plate support in either state and
+   are removed. `dress.screen01` stays, marked low confidence, position
+   unfixed; it does not enter either camera's sight lines. Tarpaulins stay in
+   both states (presence medium, extent low); R001's upper-left sheet becomes a
+   shallow pale band, as the plate shows.
+3. Flash (reopens D052 for the regime only). The per-plate fitted charges
+   contradict the plates. New rule: whether a plate has flash follows the
+   recorded evidence (R001 and R004 none; R002, R003, R108, R110, R111, R112
+   flash). All flash plates share ONE charge and one geometry rule (at the
+   camera, as a hand-held pan), each with a source or an `estimate` mark. No
+   per-plate value. The lighting agent proposes the shared value from sources
+   on flash-powder practice, not from ratios; applied after bake 15, results
+   reported for all eight cameras whatever they are. Haze stays frozen.
+4. R001 date: THF "April 1913" against S001 p.112 "about May 1, 1913". Not
+   material for State A (September 1913); recorded, not resolved.
+5. R108 registration (3 ft upstream of R001) against content (downstream, at
+   the first working man): the camera moves downstream; machinery/frontend
+   re-register it from the features the historian lists.
+6. R111 and R112 are one "north bench" seen from two corners; the model matches
+   them to two benches on R110's row. To be corrected: a north/south bench
+   pair, R112 from the SW corner 4 to 6.5 ft off (now 7.2 ft), R111 pitch about
+   -15 degrees (now -9.6).
+7. `plant.json` (east-facing glazing) stands; `magneto_location.md` gets a
+   note that its "opaque plane" is the far top band, not the roof.
+8. `photo_index.md` R001 rail top 35 in is wrong; 27 in (S001 p.111) stands.
+
+**The main content finding.** The plates are closed in at 3 to 10 m by men,
+benches and machines; the model opens long aisles. This matches the critic's
+third giveaway and the diagnosis's cause 1. It becomes the first task of the
+next machinery and crowd passes: fill the middle distance at R003, R004,
+R110, R111, R112 with what each plate shows there.
+
+**Note on tolerance.** Moving matched cameras changes what `check:photo`'s
+fixed points and check 4 see. Camera files change only from plate features,
+each change listed with before and after; `fixed_points.json` is not edited by
+builders. If a fixed point no longer lies on its surface after a camera move,
+that is put to Dennis as a scorer question.
