@@ -1,0 +1,98 @@
+plates' depth haze DH = C(far)/C(near): R001 0.887, R002 1.218, R004 1.088, R108 0.521, R111 1.256, R112 1.092; target (median) 1.092
+hazeScale 0.5: J 0.927 | zone rms 1.295 (n 16) | walk rms 0.204 (n 3) | holdout rms 0.649
+   R001 roof -3.65 win -3.38 | ff -0.19 men -0.52 bot -0.91 | top/plate 0.26 frame/plate 0.41
+   R002 roof 0.20 win 0.11 | ff 1.65 men 0.08 bot 0.51 | top/plate 1.00 frame/plate 1.50
+   R003 roof 0.02 win -0.20 | ff -1.07 men -1.04 bot -0.44 | top/plate 0.81 frame/plate 0.85
+   R004 roof -0.05 win 0.38 | ff 0.49 men 0.26 bot -0.23 | top/plate 0.89 frame/plate 0.91
+   R108 roof -0.51 win -0.96 | ff 0.59 men -0.82 bot -0.06 | top/plate 0.65 frame/plate 0.74
+   R110 roof 0.18 win 0.02 | ff -0.63 men -0.55 bot 0.13 | top/plate 0.82 frame/plate 1.03
+   R111 roof -0.20 win -0.58 | ff -0.15 men 0.38 bot -0.46 | top/plate 0.75 frame/plate 0.80
+   R112 roof 0.49 win 0.08 | ff 0.76 men 0.66 bot -0.30 | top/plate 1.20 frame/plate 1.06
+   W01 DH 0.980 (log2 vs plates -0.16) | colour far: mean 0.170 p5 0.065 p95 0.340 contrast 0.679
+   W02 DH 0.968 (log2 vs plates -0.17) | colour far: mean 0.395 p5 0.169 p95 0.871 contrast 0.675
+   W10 DH 0.910 (log2 vs plates -0.26) | colour far: mean 0.380 p5 0.162 p95 0.668 contrast 0.609
+hazeScale 1: J 0.868 | zone rms 1.205 (n 16) | walk rms 0.229 (n 3) | holdout rms 0.636
+   R001 roof -3.35 win -3.10 | ff -0.14 men -0.52 bot -0.82 | top/plate 0.26 frame/plate 0.41
+   R002 roof 0.56 win 0.46 | ff 1.65 men 0.39 bot 0.50 | top/plate 1.24 frame/plate 1.67
+   R003 roof 0.02 win -0.21 | ff -1.07 men -1.04 bot -0.44 | top/plate 0.81 frame/plate 0.85
+   R004 roof -0.00 win 0.43 | ff 0.49 men 0.30 bot -0.26 | top/plate 0.94 frame/plate 0.92
+   R108 roof -0.47 win -0.30 | ff 0.59 men -0.49 bot -0.06 | top/plate 0.71 frame/plate 0.80
+   R110 roof 0.60 win 0.41 | ff -0.56 men -0.50 bot 0.13 | top/plate 0.92 frame/plate 1.06
+   R111 roof 0.01 win -0.12 | ff -0.06 men 0.38 bot -0.46 | top/plate 0.91 frame/plate 0.87
+   R112 roof 0.72 win 0.57 | ff 0.76 men 0.78 bot -0.30 | top/plate 1.53 frame/plate 1.18
+   W01 DH 0.996 (log2 vs plates -0.13) | colour far: mean 0.195 p5 0.087 p95 0.349 contrast 0.603
+   W02 DH 0.968 (log2 vs plates -0.18) | colour far: mean 0.441 p5 0.197 p95 0.870 contrast 0.631
+   W10 DH 0.870 (log2 vs plates -0.33) | colour far: mean 0.426 p5 0.205 p95 0.666 contrast 0.529
+hazeScale 1.5: J 0.847 | zone rms 1.171 (n 16) | walk rms 0.253 (n 3) | holdout rms 0.640
+   R001 roof -3.01 win -2.85 | ff -0.14 men -0.52 bot -0.82 | top/plate 0.27 frame/plate 0.42
+   R002 roof 0.83 win 0.64 | ff 1.65 men 0.59 bot 0.48 | top/plate 1.44 frame/plate 1.80
+   R003 roof 0.08 win -0.21 | ff -1.07 men -1.02 bot -0.44 | top/plate 0.81 frame/plate 0.85
+   R004 roof 0.05 win 0.48 | ff 0.48 men 0.34 bot -0.27 | top/plate 1.00 frame/plate 0.95
+   R108 roof -0.44 win 0.06 | ff 0.59 men -0.32 bot -0.06 | top/plate 0.75 frame/plate 0.85
+   R110 roof 0.92 win 0.72 | ff -0.45 men -0.45 bot 0.13 | top/plate 1.03 frame/plate 1.09
+   R111 roof 0.12 win 0.25 | ff -0.06 men 0.40 bot -0.46 | top/plate 1.07 frame/plate 0.96
+   R112 roof 0.95 win 0.91 | ff 0.77 men 0.92 bot -0.30 | top/plate 1.90 frame/plate 1.29
+   W01 DH 1.006 (log2 vs plates -0.12) | colour far: mean 0.213 p5 0.099 p95 0.357 contrast 0.566
+   W02 DH 0.948 (log2 vs plates -0.20) | colour far: mean 0.473 p5 0.217 p95 0.867 contrast 0.600
+   W10 DH 0.846 (log2 vs plates -0.37) | colour far: mean 0.451 p5 0.225 p95 0.658 contrast 0.491
+hazeScale 2: J 0.856 | zone rms 1.179 (n 16) | walk rms 0.273 (n 3) | holdout rms 0.647
+   R001 roof -2.81 win -2.65 | ff -0.14 men -0.52 bot -0.82 | top/plate 0.28 frame/plate 0.43
+   R002 roof 1.02 win 0.77 | ff 1.65 men 0.71 bot 0.48 | top/plate 1.64 frame/plate 1.90
+   R003 roof 0.08 win -0.20 | ff -1.07 men -1.02 bot -0.44 | top/plate 0.82 frame/plate 0.86
+   R004 roof 0.12 win 0.53 | ff 0.46 men 0.35 bot -0.27 | top/plate 1.03 frame/plate 0.97
+   R108 roof -0.40 win 0.29 | ff 0.59 men -0.21 bot -0.06 | top/plate 0.78 frame/plate 0.87
+   R110 roof 1.10 win 0.94 | ff -0.39 men -0.39 bot 0.13 | top/plate 1.11 frame/plate 1.12
+   R111 roof 0.24 win 0.53 | ff -0.05 men 0.47 bot -0.46 | top/plate 1.24 frame/plate 1.04
+   R112 roof 1.13 win 1.17 | ff 0.77 men 1.02 bot -0.30 | top/plate 2.23 frame/plate 1.39
+   W01 DH 0.976 (log2 vs plates -0.16) | colour far: mean 0.228 p5 0.108 p95 0.368 contrast 0.548
+   W02 DH 0.938 (log2 vs plates -0.22) | colour far: mean 0.499 p5 0.236 p95 0.866 contrast 0.571
+   W10 DH 0.837 (log2 vs plates -0.39) | colour far: mean 0.466 p5 0.237 p95 0.648 contrast 0.464
+hazeScale 2.5: J 0.861 | zone rms 1.185 (n 16) | walk rms 0.281 (n 3) | holdout rms 0.652
+   R001 roof -2.56 win -2.47 | ff -0.14 men -0.52 bot -0.82 | top/plate 0.29 frame/plate 0.45
+   R002 roof 1.15 win 0.86 | ff 1.65 men 0.80 bot 0.48 | top/plate 1.77 frame/plate 1.97
+   R003 roof 0.08 win -0.21 | ff -1.07 men -1.02 bot -0.44 | top/plate 0.85 frame/plate 0.86
+   R004 roof 0.17 win 0.55 | ff 0.46 men 0.35 bot -0.31 | top/plate 1.06 frame/plate 0.98
+   R108 roof -0.37 win 0.45 | ff 0.59 men -0.12 bot -0.06 | top/plate 0.80 frame/plate 0.89
+   R110 roof 1.26 win 1.10 | ff -0.32 men -0.35 bot 0.13 | top/plate 1.18 frame/plate 1.13
+   R111 roof 0.40 win 0.74 | ff -0.05 men 0.47 bot -0.46 | top/plate 1.40 frame/plate 1.04
+   R112 roof 1.28 win 1.36 | ff 0.77 men 1.07 bot -0.30 | top/plate 2.53 frame/plate 1.45
+   W01 DH 0.987 (log2 vs plates -0.15) | colour far: mean 0.240 p5 0.116 p95 0.385 contrast 0.536
+   W02 DH 0.918 (log2 vs plates -0.25) | colour far: mean 0.520 p5 0.252 p95 0.863 contrast 0.548
+   W10 DH 0.834 (log2 vs plates -0.39) | colour far: mean 0.482 p5 0.249 p95 0.652 contrast 0.448
+hazeScale 3: J 0.876 | zone rms 1.207 (n 16) | walk rms 0.279 (n 3) | holdout rms 0.659
+   R001 roof -2.35 win -2.39 | ff -0.14 men -0.52 bot -0.82 | top/plate 0.30 frame/plate 0.47
+   R002 roof 1.26 win 0.92 | ff 1.65 men 0.86 bot 0.47 | top/plate 1.90 frame/plate 2.04
+   R003 roof 0.08 win -0.21 | ff -1.07 men -1.02 bot -0.44 | top/plate 0.85 frame/plate 0.86
+   R004 roof 0.21 win 0.57 | ff 0.45 men 0.37 bot -0.31 | top/plate 1.09 frame/plate 0.98
+   R108 roof -0.33 win 0.55 | ff 0.59 men -0.08 bot -0.07 | top/plate 0.82 frame/plate 0.90
+   R110 roof 1.36 win 1.23 | ff -0.22 men -0.27 bot 0.13 | top/plate 1.25 frame/plate 1.13
+   R111 roof 0.56 win 0.90 | ff -0.03 men 0.47 bot -0.46 | top/plate 1.51 frame/plate 1.06
+   R112 roof 1.42 win 1.51 | ff 0.80 men 1.15 bot -0.30 | top/plate 2.78 frame/plate 1.50
+   W01 DH 1.000 (log2 vs plates -0.13) | colour far: mean 0.251 p5 0.125 p95 0.400 contrast 0.522
+   W02 DH 0.920 (log2 vs plates -0.25) | colour far: mean 0.536 p5 0.265 p95 0.863 contrast 0.530
+   W10 DH 0.831 (log2 vs plates -0.39) | colour far: mean 0.497 p5 0.258 p95 0.663 contrast 0.440
+hazeScale 4: J 0.904 | zone rms 1.245 (n 16) | walk rms 0.291 (n 3) | holdout rms 0.664
+   R001 roof -2.10 win -2.17 | ff -0.14 men -0.52 bot -0.82 | top/plate 0.33 frame/plate 0.49
+   R002 roof 1.43 win 1.03 | ff 1.65 men 0.90 bot 0.44 | top/plate 2.10 frame/plate 2.10
+   R003 roof 0.08 win -0.21 | ff -1.07 men -1.02 bot -0.44 | top/plate 0.85 frame/plate 0.90
+   R004 roof 0.28 win 0.58 | ff 0.42 men 0.37 bot -0.33 | top/plate 1.15 frame/plate 1.00
+   R108 roof -0.27 win 0.67 | ff 0.59 men 0.01 bot -0.09 | top/plate 0.86 frame/plate 0.92
+   R110 roof 1.52 win 1.39 | ff -0.10 men -0.18 bot 0.13 | top/plate 1.36 frame/plate 1.16
+   R111 roof 0.77 win 1.13 | ff 0.06 men 0.48 bot -0.46 | top/plate 1.76 frame/plate 1.12
+   R112 roof 1.63 win 1.70 | ff 0.80 men 1.22 bot -0.30 | top/plate 3.17 frame/plate 1.55
+   W01 DH 0.985 (log2 vs plates -0.15) | colour far: mean 0.269 p5 0.137 p95 0.421 contrast 0.509
+   W02 DH 0.891 (log2 vs plates -0.29) | colour far: mean 0.559 p5 0.288 p95 0.855 contrast 0.497
+   W10 DH 0.839 (log2 vs plates -0.38) | colour far: mean 0.504 p5 0.271 p95 0.663 contrast 0.419
+hazeScale 5: J 0.931 | zone rms 1.282 (n 16) | walk rms 0.303 (n 3) | holdout rms 0.665
+   R001 roof -1.86 win -2.04 | ff -0.12 men -0.52 bot -0.82 | top/plate 0.35 frame/plate 0.53
+   R002 roof 1.54 win 1.12 | ff 1.63 men 0.92 bot 0.44 | top/plate 2.20 frame/plate 2.13
+   R003 roof 0.10 win -0.21 | ff -1.04 men -1.02 bot -0.42 | top/plate 0.87 frame/plate 0.90
+   R004 roof 0.36 win 0.60 | ff 0.42 men 0.38 bot -0.33 | top/plate 1.21 frame/plate 1.03
+   R108 roof -0.21 win 0.76 | ff 0.61 men 0.07 bot -0.09 | top/plate 0.90 frame/plate 0.94
+   R110 roof 1.62 win 1.51 | ff -0.01 men -0.07 bot 0.13 | top/plate 1.46 frame/plate 1.19
+   R111 roof 0.90 win 1.29 | ff 0.06 men 0.50 bot -0.46 | top/plate 1.99 frame/plate 1.12
+   R112 roof 1.79 win 1.83 | ff 0.80 men 1.27 bot -0.30 | top/plate 3.49 frame/plate 1.61
+   W01 DH 0.995 (log2 vs plates -0.13) | colour far: mean 0.283 p5 0.146 p95 0.437 contrast 0.499
+   W02 DH 0.873 (log2 vs plates -0.32) | colour far: mean 0.572 p5 0.303 p95 0.848 contrast 0.473
+   W10 DH 0.834 (log2 vs plates -0.39) | colour far: mean 0.508 p5 0.283 p95 0.659 contrast 0.399
+least J: hazeScale 1.5

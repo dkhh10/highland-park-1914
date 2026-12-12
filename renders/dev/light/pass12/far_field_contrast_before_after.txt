@@ -1,0 +1,7 @@
+Far-field luma (critic round 09 rectangles [x, y, w, h]; Rec.709 of 8-bit display values; contrast = (p95-p5)/(p95+p5)); 1920 x 1080 renders
+W01 colour    before mean 0.186 p5 0.081 p95 0.345 contrast 0.621 | after mean 0.212 p5 0.096 p95 0.357 contrast 0.576
+W02 colour    before mean 0.428 p5 0.190 p95 0.867 contrast 0.640 | after mean 0.471 p5 0.217 p95 0.870 contrast 0.601
+W10 colour    before mean 0.418 p5 0.199 p95 0.674 contrast 0.545 | after mean 0.447 p5 0.222 p95 0.659 contrast 0.495
+W01 photo1914 before mean 0.044 p5 0.008 p95 0.133 contrast 0.888 | after mean 0.056 p5 0.008 p95 0.148 contrast 0.900
+W02 photo1914 before mean 0.231 p5 0.027 p95 0.682 contrast 0.923 | after mean 0.279 p5 0.035 p95 0.690 contrast 0.903
+W10 photo1914 before mean 0.205 p5 0.043 p95 0.479 contrast 0.836 | after mean 0.252 p5 0.055 p95 0.495 contrast 0.801

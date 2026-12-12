@@ -1,0 +1,69 @@
+{
+ "plateDH": {
+  "R001": 0.8872496520881221,
+  "R002": 1.2180293310151273,
+  "R004": 1.0881355847060015,
+  "R108": 0.5213883583132728,
+  "R111": 1.2561691597662263,
+  "R112": 1.0924886326594792
+ },
+ "target": 1.0924886326594792,
+ "rows": [
+  {
+   "hazeScale": 0.5,
+   "J": 0.9272,
+   "zoneRms": 1.2953,
+   "walkRms": 0.2035,
+   "holdoutRms": 0.6487
+  },
+  {
+   "hazeScale": 1,
+   "J": 0.8676,
+   "zoneRms": 1.2054,
+   "walkRms": 0.2287,
+   "holdoutRms": 0.6355
+  },
+  {
+   "hazeScale": 1.5,
+   "J": 0.8471,
+   "zoneRms": 1.1709,
+   "walkRms": 0.2532,
+   "holdoutRms": 0.64
+  },
+  {
+   "hazeScale": 2,
+   "J": 0.8558,
+   "zoneRms": 1.1791,
+   "walkRms": 0.2731,
+   "holdoutRms": 0.6473
+  },
+  {
+   "hazeScale": 2.5,
+   "J": 0.8614,
+   "zoneRms": 1.1853,
+   "walkRms": 0.2808,
+   "holdoutRms": 0.6524
+  },
+  {
+   "hazeScale": 3,
+   "J": 0.876,
+   "zoneRms": 1.2071,
+   "walkRms": 0.2791,
+   "holdoutRms": 0.659
+  },
+  {
+   "hazeScale": 4,
+   "J": 0.904,
+   "zoneRms": 1.2449,
+   "walkRms": 0.2908,
+   "holdoutRms": 0.6636
+  },
+  {
+   "hazeScale": 5,
+   "J": 0.9313,
+   "zoneRms": 1.2817,
+   "walkRms": 0.3031,
+   "holdoutRms": 0.6647
+  }
+ ]
+}
