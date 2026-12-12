@@ -48,8 +48,8 @@ describe("neighbour collisions (crowd r09, QA round 09 R001)", () => {
     for (const cp of pairs) {
       const [cr, cl] = cp.split("|");
       for (const own of ["v0", "v1", "v2"]) {
-        // alternating clips along a row facing south (yaw pi: his left is world -X, so x falls along the row
-        // from right to left as i grows)
+        // alternating clips along a row facing south (yaw pi: his left is world -X; x = -0.54 i, so each
+        // later man stands on the earlier man's left)
         const rows = Array.from({ length: 6 }, (_, i) => ({ id: `w${i}`, transport: "magneto.A.line", clip: i % 2 ? cl : cr, own, left: leftOf([-i * 0.54, 0, 0], Math.PI) }));
         const v = spreadNeighbourVariants(rows, {}, mixed);
         for (let i = 1; i < rows.length; i++) {

@@ -1,0 +1,565 @@
+{
+ "file": {
+  "params": {
+   "h27": {
+    "dx": 0.0,
+    "dy": 0.04,
+    "pitch": -12.0,
+    "flex": 0.0,
+    "side": 24.0,
+    "twist": 25.0,
+    "look": [
+     -0.6,
+     0.25
+    ],
+    "crouch": 0.0,
+    "cancel_back": 1.0,
+    "bolts": [
+     295.9,
+     318.4
+    ],
+    "screws": [
+     281.0,
+     303.5
+    ],
+    "screw_dy": 0.08,
+    "bolt_dy": 0.04,
+    "var": {
+     "v1": {
+      "dy": -0.06,
+      "pitch": -10.0
+     },
+     "v2": {
+      "dy": -0.06,
+      "pitch": 6.0,
+      "side": 6.0
+     }
+    },
+    "cell": {
+     "b1v0": {
+      "dy": 0.06,
+      "pitch": 6.0
+     },
+     "b1v1": {
+      "side": 6.0
+     },
+     "b4v1": {
+      "side": 6.0
+     }
+    }
+   }
+  },
+  "rows": [
+   {
+    "body": "b1",
+    "variant": "v0",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 9.0,
+    "face_above_head_cm": 16.1,
+    "lat_min_cm": 18.5,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 25.9
+   },
+   {
+    "body": "b1",
+    "variant": "v0",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 8.7,
+    "face_above_head_cm": 15.5,
+    "lat_min_cm": 15.5,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 25.9
+   },
+   {
+    "body": "b1",
+    "variant": "v1",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 3.4,
+    "face_above_head_cm": 10.0,
+    "lat_min_cm": 23.6,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 24.4
+   },
+   {
+    "body": "b1",
+    "variant": "v1",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 10.9,
+    "face_above_head_cm": 18.0,
+    "lat_min_cm": 19.3,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 15.8
+   },
+   {
+    "body": "b1",
+    "variant": "v2",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 13.6,
+    "face_above_head_cm": 20.4,
+    "lat_min_cm": 20.3,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 21.9
+   },
+   {
+    "body": "b1",
+    "variant": "v2",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 15.9,
+    "face_above_head_cm": 22.5,
+    "lat_min_cm": 15.9,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 21.2
+   },
+   {
+    "body": "b2",
+    "variant": "v0",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 20.7,
+    "face_above_head_cm": 27.9,
+    "lat_min_cm": 16.0,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 18.7
+   },
+   {
+    "body": "b2",
+    "variant": "v0",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 20.5,
+    "face_above_head_cm": 27.5,
+    "lat_min_cm": 13.5,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 18.7
+   },
+   {
+    "body": "b2",
+    "variant": "v1",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 18.4,
+    "face_above_head_cm": 25.5,
+    "lat_min_cm": 18.1,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 15.6
+   },
+   {
+    "body": "b2",
+    "variant": "v1",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 21.2,
+    "face_above_head_cm": 28.7,
+    "lat_min_cm": 16.2,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 13.9
+   },
+   {
+    "body": "b2",
+    "variant": "v2",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 21.7,
+    "face_above_head_cm": 28.6,
+    "lat_min_cm": 20.3,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 21.8
+   },
+   {
+    "body": "b2",
+    "variant": "v2",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 23.8,
+    "face_above_head_cm": 30.7,
+    "lat_min_cm": 16.5,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 19.9
+   },
+   {
+    "body": "b3",
+    "variant": "v0",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 3.3,
+    "face_above_head_cm": 10.3,
+    "lat_min_cm": 16.9,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 21.8
+   },
+   {
+    "body": "b3",
+    "variant": "v0",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 3.1,
+    "face_above_head_cm": 9.8,
+    "lat_min_cm": 13.9,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 21.8
+   },
+   {
+    "body": "b3",
+    "variant": "v1",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": -3.1,
+    "face_above_head_cm": 3.6,
+    "lat_min_cm": 21.0,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.91,
+     "tip": 0.0
+    },
+    "lean_max": 23.3
+   },
+   {
+    "body": "b3",
+    "variant": "v1",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": -3.1,
+    "face_above_head_cm": 3.6,
+    "lat_min_cm": 15.0,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 23.3
+   },
+   {
+    "body": "b3",
+    "variant": "v2",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 5.4,
+    "face_above_head_cm": 12.0,
+    "lat_min_cm": 19.6,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 23.1
+   },
+   {
+    "body": "b3",
+    "variant": "v2",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 8.1,
+    "face_above_head_cm": 14.5,
+    "lat_min_cm": 15.3,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 22.2
+   },
+   {
+    "body": "b4",
+    "variant": "v0",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 14.6,
+    "face_above_head_cm": 21.7,
+    "lat_min_cm": 15.2,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 18.7
+   },
+   {
+    "body": "b4",
+    "variant": "v0",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 14.4,
+    "face_above_head_cm": 21.3,
+    "lat_min_cm": 12.7,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 18.7
+   },
+   {
+    "body": "b4",
+    "variant": "v1",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 6.5,
+    "face_above_head_cm": 13.1,
+    "lat_min_cm": 20.6,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.6,
+     "tip": 0.0
+    },
+    "lean_max": 22.5
+   },
+   {
+    "body": "b4",
+    "variant": "v1",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 6.2,
+    "face_above_head_cm": 12.6,
+    "lat_min_cm": 18.7,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 22.5
+   },
+   {
+    "body": "b4",
+    "variant": "v2",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 10.8,
+    "face_above_head_cm": 17.1,
+    "lat_min_cm": 19.2,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 28.5
+   },
+   {
+    "body": "b4",
+    "variant": "v2",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 16.9,
+    "face_above_head_cm": 23.5,
+    "lat_min_cm": 15.2,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 20.1
+   },
+   {
+    "body": "b5",
+    "variant": "v0",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 5.6,
+    "face_above_head_cm": 12.5,
+    "lat_min_cm": 16.7,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 22.9
+   },
+   {
+    "body": "b5",
+    "variant": "v0",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 5.3,
+    "face_above_head_cm": 11.9,
+    "lat_min_cm": 14.6,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 22.9
+   },
+   {
+    "body": "b5",
+    "variant": "v1",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": -0.4,
+    "face_above_head_cm": 6.3,
+    "lat_min_cm": 21.6,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 24.3
+   },
+   {
+    "body": "b5",
+    "variant": "v1",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 6.9,
+    "face_above_head_cm": 14.0,
+    "lat_min_cm": 15.7,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 13.5
+   },
+   {
+    "body": "b5",
+    "variant": "v2",
+    "clip": "fasten.brace.bolt.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 9.2,
+    "face_above_head_cm": 15.7,
+    "lat_min_cm": 20.8,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 23.8
+   },
+   {
+    "body": "b5",
+    "variant": "v2",
+    "clip": "fasten.brace.screw.h27",
+    "hand": 0.0,
+    "head": 0.0,
+    "tool": 0.0,
+    "chin_clear_cm": 11.5,
+    "face_above_head_cm": 17.9,
+    "lat_min_cm": 16.1,
+    "grip_cm": {
+     "L": 0.0,
+     "R": 0.0,
+     "tip": 0.0
+    },
+    "lean_max": 23.1
+   }
+  ]
+ }
+}

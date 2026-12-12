@@ -154,6 +154,21 @@ _BRACE_BASE = dict(dx=0.0, dy=0.04, pitch=-12.0, flex=0.0, side=24.0, twist=25.0
 # measurements say (crowd r09; before, the 1.51 m head above every chin excluded them). The
 # re-authored clip measured more garment penetration there (check_workers, +746 vertex-frames).
 BRACE_R08 = {"h27": dict(_BRACE_BASE)}
+# Crowd r10 (item 5): the R001 reading (D046; docs/research/hist_r09.md; sources.md S107 addition: "right hand on
+# the head, left hand on the sweep handle") is the mirror of the r08/r09 clip (left palm on the head, right hand on
+# the crank). With BRACE_HEAD_HAND "R" the whole brace set-up is mirrored across his sagittal plane: the brace
+# runs down the pair on his RIGHT of the wheel (part-frame angles a -> 540 - a about the 270 deg point nearest
+# him: bolt heads 244.1 / 221.6 = 266.6 - 22.5 k, clamp screws 259.0 / 236.5, the measured screw at 258.8),
+# the axis in front of his right shoulder, the right palm on the head from above, the left hand on the crank,
+# the trunk leaning and turned to his LEFT, the gaze offset to his left of the fastener; dx, side, twist, the
+# look x and the hand aim and pole vectors change sign (brace_params). Length 0.36 m, 8 in sweep, h35 never
+# plays (make_clip_exclusions.mts source rule): unchanged.
+# Chief architect ruling before the r10 merge: "R" stays OFF. Mirrored as above, the men stood upright with the
+# right elbow raised over the head seen from behind (W02, renders/dev/crowd/r10/compare/W02_mirrored_rejected.jpg)
+# and 4 of 30 h27 pairs covered the face. "R" needs the stance re-tuned (diag_brace_r08.py, diag_arms_r09.py
+# --pairs, W02 from behind) before it can be used; until then the r09 hold ("L": left palm on the head, right
+# hand on the crank) ships, which is the mirror of the R001 reading (open, D046).
+BRACE_HEAD_HAND = os.environ.get("HP_BRACE_HEAD_HAND", "L")
 # The cloth is draped over a working pose taken from the brace clip (char_garments WORK_POSES). That
 # pose stays the pre-r08 brace pose (bent over, brace at the rail): with BRACE_LEGACY on, the brace
 # clips are authored as before crowd r08, for the drape only. Draped over the new upright brace pose
@@ -568,6 +583,17 @@ def brace_params(hk, sk):
         for k, v in inc.items():
             P[k] = P.get(k, 0.0) + v if isinstance(v, float) else v
     P.update(B.get("body", {}).get(sk.bt.get("id"), {}))
+    if BRACE_HEAD_HAND == "R":
+        # crowd r10: mirrored set-up (see BRACE_HEAD_HAND)
+        mx = lambda v: (-v[0],) + tuple(v[1:])
+        P["bolts"] = tuple(round(540.0 - a, 1) for a in P["bolts"])
+        P["screws"] = tuple(round(540.0 - a, 1) for a in P["screws"])
+        for k in ("dx", "side", "twist"):
+            P[k] = -P.get(k, 0.0)
+        P["look"] = mx(P["look"])
+        P["ly"] = mx(P.get("ly", (-0.25, -1.0, -0.35)))
+        P["lpole"] = mx(P.get("lpole", (1.0, 0.4, 0.1)))
+        P["head_hand"] = "R"
     return P
 
 
@@ -927,6 +953,11 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                 hands = {"L": lh,
                          "R": {"p": crank, "y": tup(V(0.25, -1, 0) - (crank - at).normalized() * 0.3), "z": (0, 0, 1),
                                "grip": "power", "pole": (-0.9, 0.5, -0.3)}}
+                if is_brace and BP.get("head_hand") == "R":
+                    # crowd r10: right palm on the head, left hand on the crank (BRACE_HEAD_HAND)
+                    hands = {"R": lh,
+                             "L": {"p": crank, "y": tup(V(-0.25, -1, 0) - (crank - at).normalized() * 0.3), "z": (0, 0, 1),
+                                   "grip": "power", "pole": (0.9, 0.5, -0.3)}}
             else:
                 turns = 3.0
                 phi = -360.0 * turns * prog
@@ -946,6 +977,8 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                          "R": {"p": crank, "y": (0.6, -0.8, -0.2), "palm": (0.2, 0, -1), "grip": "power",
                                "pole": (-0.9, 0.6, -0.3)}}
             contacts = {"L": C("tool head grip", head), "R": C("tool crank grip", crank)}
+            if is_brace and BP.get("head_hand") == "R":
+                contacts = {"R": C("tool head grip", head), "L": C("tool crank grip", crank)}
             if seated:
                 contacts["tip"] = C("%s head at %.1f deg (tool tip)" % (kind, th_a), F)
             # crowd pass 9 (lead: "one State B man's raised arm covers his face while using the brace"):
