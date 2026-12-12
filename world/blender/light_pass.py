@@ -613,8 +613,17 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         hn = mac_xy(nb.math("DIVIDE", vert_u, hw["scale_m"]), nb.math("DIVIDE", vert_v, hw["scale_m"]))[2]
         fit = LIB["macroTextures"][0]["bQuantileFit"]
         thr = fit["a"] - fit["b"] * math.sqrt(max(0.0, hw["chipCover"]))
-        t_ = nb.math("DIVIDE", nb.math("SUBTRACT", hn, thr), 0.02, clamp=True)
+        hwe = hw.get("edge", 0.02)     # materials pass 3: soft chip rim (lit.ts HWE)
+        t_ = nb.math("DIVIDE", nb.math("SUBTRACT", hn, thr + 0.01 - hwe / 2), hwe, clamp=True)
         chip = nb.math("MULTIPLY", nb.math("MULTIPLY", nb.math("MULTIPLY", t_, t_), nb.math("MULTIPLY_ADD", t_, -2.0, 3.0)), band)
+        if hw.get("boot"):
+            # materials pass 3: boot and truck scuffs at the foot (0 to about 1 ft), as lit.ts
+            bt = hw["boot"]
+            bband = nb.math("MULTIPLY", nb.math("SUBTRACT", 1.0, nb.smooth(bt["to_m"][0], bt["to_m"][1], z)), nb.math("SUBTRACT", 1.0, is_top))
+            thr_b = fit["a"] - fit["b"] * math.sqrt(max(0.0, bt["chipCover"]))
+            tb_ = nb.math("DIVIDE", nb.math("SUBTRACT", hn, thr_b + 0.01 - hwe / 2), hwe, clamp=True)
+            chip_b = nb.math("MULTIPLY", nb.math("MULTIPLY", nb.math("MULTIPLY", tb_, tb_), nb.math("MULTIPLY_ADD", tb_, -2.0, 3.0)), bband)
+            chip = nb.math("MAXIMUM", chip, chip_b)
         col = nb.mixrgb("MIX", chip, col, tuple(hw["bare"]))
         rough = nb.math("MULTIPLY_ADD", band, hw["roughnessAdd"], rough)
     if variation:
@@ -716,6 +725,7 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
 
         def screen1(a, b):       # 1 - (1 - a)(1 - b)
             return nb.math("SUBTRACT", 1.0, nb.math("MULTIPLY", nb.math("SUBTRACT", 1.0, a), nb.math("SUBTRACT", 1.0, b)))
+        fr = None
         if fmk.get("film"):
             fl_ = fmk["film"]
             fr = mac(fl_["scale_m"], fl_["scale_m"])[0]
@@ -741,6 +751,14 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         col = nb.mixrgb("SCREEN", nb.math("MULTIPLY", wear_s, fmk["wearLighten"]), col, (0.55, 0.5, 0.45))
         rough = nb.math("MULTIPLY_ADD", oil_s, fmk["oilRoughness"], rough)
         rough = nb.math("MULTIPLY_ADD", wear_s, fmk["wearRoughness"], rough)
+        if fmk.get("dust"):
+            # materials pass 3: dust and swarf film from the mask's B channel, as lit.ts
+            du_ = fmk["dust"]
+            d_amt = nb.math("MULTIPLY", nb.math("MULTIPLY", ms.outputs[2], is_floor), du_["strength"])
+            if fr is not None:
+                d_amt = nb.math("MULTIPLY", d_amt, nb.math("MULTIPLY_ADD", nb.math("SUBTRACT", fr, 0.5), 2 * du_["mottle"], 1.0))
+            d_amt = nb.math("MULTIPLY", d_amt, nb.math("MULTIPLY_ADD", oil_s, -du_["oilBind"], 1.0), clamp=True)
+            col = nb.mixrgb("MIX", d_amt, col, tuple(du_["color"]))
         if fmk.get("litter"):
             lt_ = fmk["litter"]
             fit = LIB["macroTextures"][0]["bQuantileFit"]
@@ -1101,16 +1119,128 @@ def floor_mask(inst):
         v = a * (1 - np.clip((d - 0.75) / 0.3, 0, 1)) * (0.8 + 0.2 * np.clip((d - 0.5) / 0.4, 0, 1))
         arr[w_] = np.maximum(arr[w_], v)
 
-    def spray(arr, cx, cy, rad, n, rmin, rmax, a):
+    def spray(arr, cx, cy, rad, n, rmin, rmax, a, g=None):
+        g = rng if g is None else g
         for _ in range(n):
-            ang, dist = rng.random() * 2 * math.pi, rad * math.sqrt(rng.random())
-            spot(arr, cx + dist * math.cos(ang), cy + dist * math.sin(ang), rmin + (rmax - rmin) * rng.random() ** 2, a * (0.5 + 0.5 * rng.random()))
+            ang, dist = g.random() * 2 * math.pi, rad * math.sqrt(g.random())
+            spot(arr, cx + dist * math.cos(ang), cy + dist * math.sin(ang), rmin + (rmax - rmin) * g.random() ** 2, a * (0.5 + 0.5 * g.random()))
 
     def seg_dist(xa, ya, xb, yb):
         dx, dy = xb - xa, yb - ya
         L2 = max(dx * dx + dy * dy, 1e-9)
         tt = np.clip(((XX - xa) * dx + (YY - ya) * dy) / L2, 0, 1)
         return np.hypot(XX - (xa + tt * dx), YY - (ya + tt * dy)), dx, dy, L2
+
+    # materials pass 3 (D060 item 3: the floor beside the line read almost clean after pass 2). Oil
+    # placed by its cause, values in library.json grimeModel.floorMask.cause (estimates): soaked
+    # boards under the parts troughs, dark rings and a dark band along the line's legs, the men's
+    # standing places, and drips under the line-shaft bearings. Own generator so the draws of the
+    # older terms (rng above) stay as they were.
+    CZ = GRIME["floorMask"]["cause"]
+    rng_c = np.random.default_rng(1915)
+    mpar = {}
+    for f_ in ("magneto_A.json", "magneto_B.json"):
+        for p_ in json.load(open(os.path.join(ROOT, "sim/params", f_)))["params"]:
+            mpar[p_["id"]] = p_
+
+    def par_ft(pid):
+        p_ = mpar[pid]
+        u_ = (p_.get("unit") or "").split(" ")[0]
+        return float(p_["value"]) / (12.0 if u_ in ("in", "inch", "inches") else 1.0)
+
+    def num_ft(v):
+        return v["ft"] if "ft" in v else (v["in"] / 12.0 if "in" in v else par_ft(v["param"]))
+
+    def soft_box(arr, cx, cy, hx, hy, soft, a):
+        """Flat-topped rectangle (half sizes hx, hy ft) with a soft edge `soft` ft wide."""
+        w_ = win(cx, cy, max(hx, hy) + soft)
+        if w_ is None:
+            return
+        dx_ = np.abs(XX[w_] - cx) - hx
+        dy_ = np.abs(YY[w_] - cy) - hy
+        d_ = np.maximum(dx_, dy_)
+        arr[w_] = np.maximum(arr[w_], a * np.clip(1 - d_ / soft, 0, 1))
+
+    def ellipse(arr, cx, cy, rx, ry, a):
+        w_ = win(cx, cy, 1.4 * max(rx, ry))
+        if w_ is None:
+            return
+        d_ = np.hypot((XX[w_] - cx) / rx, (YY[w_] - cy) / ry)
+        arr[w_] = np.maximum(arr[w_], a * np.clip((1.35 - d_) / 0.6, 0, 1))
+
+    def cause_grime(lay, st, oil, litter):
+        """Oil by cause along one magneto line. Geometry from the line generator's rules
+        (world/blender/build_magneto.py, read here from the same sim params, not copied values):
+        State A: pipe legs at each bay's -X end (bay = 3 flywheel OD), |y| = 7 in x K (K = OD / 16
+        in); troughs (bay - 3 in) long, 12 in x K wide at their layout position. State B: gray-iron
+        standards 24 in across the foot at each bay's -X end (bay 60 in), the two pipe bays at the
+        entry with legs at |y| 7 in; short troughs one work pitch long, 8.5 in wide, on the ledges."""
+        od_ft = par_ft("magneto.A.flywheel.diameter")
+        K = od_ft * 12.0 / 16.0
+        axis = lay["transports"][0]["path"][0]["Y"]
+        x_in = lay["transports"][0]["path"][0]["X"]
+        tu, lf, lr, sp = CZ["troughUnder"], CZ["legFoot"], CZ["legRow"], CZ["standing"]
+        legs = []
+        for pr in lay["props"]:
+            a_, X_ = pr["asset"], pr["at"]["X"]
+            if a_ == "mach.magneto.slide_a.bay":
+                legs += [(X_ - 1.5 * od_ft, axis + s_ * 7.0 * K / 12.0) for s_ in (-1, 1)]
+            elif a_ == "mach.magneto.line_b.bay":
+                legs += [(X_ - 2.5, axis + s_ * 1.0) for s_ in (-1, 1)]
+            elif a_ == "mach.magneto.line_b.pipe_bay":
+                legs += [(X_ - 1.5 * od_ft, axis + s_ * 7.0 / 12.0) for s_ in (-1, 1)]
+            if a_ == "prop.bin.trough":
+                L_, W_ = (3 * od_ft * 12.0 - 3.0) / 12.0, 12.0 * K / 12.0
+            elif a_ == "prop.bin.trough.short":
+                L_, W_ = par_ft("magneto.B.work.pitch"), 8.5 / 12.0
+            else:
+                continue
+            # soaked boards under the trough: oily parts are scooped out over its lip and drip
+            soft_box(oil, X_, pr["at"]["Y"], L_ / 2 + tu["margin_ft"], W_ / 2 + tu["margin_ft"], tu["soft_ft"], tu["oil"])
+            spray(oil, X_, pr["at"]["Y"], max(L_, W_) / 2 + tu["margin_ft"], tu["drips"], 0.08, 0.3, tu["oil"], rng_c)
+        for (lx, ly) in legs:
+            spot(oil, lx, ly, lf["r_ft"], lf["oil"])
+        # the band along each leg row, where the broom stops at the legs
+        if legs:
+            xs = [p_[0] for p_ in legs]
+            for ly in sorted({round(p_[1], 3) for p_ in legs}):
+                w_ = win((min(xs) + max(xs)) / 2, ly, (max(xs) - min(xs)) / 2 + 1.0)
+                if w_ is None:
+                    continue
+                inx = ((XX[w_] > min(xs) - 0.5) & (XX[w_] < max(xs) + 0.5)).astype(np.float32)
+                oil[w_] = np.maximum(oil[w_], lr["oil"] * np.exp(-((YY[w_] - ly) / lr["width_ft"]) ** 2) * inx)
+        # the men's standing places: oil from boots and hands, trodden into the boards
+        for s_ in lay["stations"]:
+            if "along" not in s_ or "side" not in s_:
+                continue
+            al = s_["along"]
+            X_ = x_in + num_ft(al["base"]) + num_ft(al["step"]) * al["index"]
+            Y_ = axis + (1.0 if s_["side"] == "N" else -1.0) * num_ft(s_.get("standOff", {"ft": 1.5}))
+            ellipse(oil, X_ + rng_c.normal(0, 0.15), Y_ + rng_c.normal(0, 0.1), sp["along_ft"], sp["across_ft"], sp["oil"] * (0.8 + 0.2 * rng_c.random()))
+
+    def shafting_drips(inst, oil):
+        """Drip lines under the line shafting: oil from the bearing boxes of the drop hangers (at 5
+        and 15 ft of each 20-ft section, build_env.line_shaft) falls straight down; a thin line of
+        drops along the shaft between them (oil thrown off the collars and couplings)."""
+        sd = CZ["shaftDrip"]
+        for t in inst["assets"].get("mach.shafting.line_shaft.20ft", []):
+            a = math.radians(t.get("rotZ", 0))
+            ux, uy = math.cos(a), math.sin(a)
+            sx = t.get("sx", 1.0)
+            for h_ in (5.0, 15.0):
+                bx, by = t["X"] + ux * h_ * sx, t["Y"] + uy * h_ * sx
+                spot(oil, bx, by, sd["bearingR_ft"], sd["bearingOil"])
+                spray(oil, bx, by, sd["dripSpread_ft"], sd["drips"], 0.06, 0.25, sd["bearingOil"], rng_c)
+            x0_, y0_ = t["X"], t["Y"]
+            x1_, y1_ = x0_ + ux * 20.0 * sx, y0_ + uy * 20.0 * sx
+            w_ = win((x0_ + x1_) / 2, (y0_ + y1_) / 2, 10.0 * sx + 2.0)
+            if w_ is None:
+                continue
+            dx, dy = x1_ - x0_, y1_ - y0_
+            L2 = dx * dx + dy * dy
+            tt = np.clip(((XX[w_] - x0_) * dx + (YY[w_] - y0_) * dy) / L2, 0, 1)
+            d_ = np.hypot(XX[w_] - (x0_ + tt * dx), YY[w_] - (y0_ + tt * dy))
+            oil[w_] = np.maximum(oil[w_], sd["lineOil"] * np.exp(-(d_ / sd["lineWidth_ft"]) ** 2))
 
     # columns: a small oil and dirt ring where brooms do not reach
     splat(oil, [(t["X"], t["Y"]) for t in inst["assets"]["env.shop.column"]], 1.1, 0.6)
@@ -1166,6 +1296,8 @@ def floor_mask(inst):
                 splat(litter, [(px_, py_)], 2.2, 0.9)     # spilled from the open troughs
             elif pr["asset"].startswith("prop."):
                 splat(litter, [(px_, py_)], 1.4, 0.35)
+        cause_grime(lay, st, oil, litter)
+    shafting_drips(inst, oil)
     # background layer (D014): tight pools and spray under the machine tools; swarf and grit
     # in front of the benches and a worn standing strip along their working edge
     bgl = json.load(open(os.path.join(ROOT, "world/layout/background_se.json")))

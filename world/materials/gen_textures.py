@@ -277,7 +277,15 @@ def paint(p, R, rng, tile):
     if p.get("dust"):
         # settled dust and fines: a grey film in broad, uneven drifts that lightens dark paint and
         # dulls it (rougher); thin, so the paint tone still dominates
-        dustf = smooth(0.4, 0.85, fbm(rng, R, 3, 5)) * p["dust"]
+        # materials pass 3 (QA round 10: sharp pale blotches up whole columns): optional softer
+        # drift edges (dustEdge: the smoothstep range) and a periodic blur of the noise (dustBlur:
+        # radius as a share of the tile) so the film has no ragged camouflage outline; the noise
+        # draws stay as before (same fbm call)
+        e0, e1 = p.get("dustEdge", [0.4, 0.85])
+        dn = fbm(rng, R, 3, 5)
+        if p.get("dustBlur"):
+            dn = blur(dn, int(round(R * p["dustBlur"])))
+        dustf = smooth(e0, e1, dn) * p["dust"]
         alb = lerp(alb, col(p.get("dustColor", [0.3, 0.28, 0.26])), dustf[..., None])
     h = chips * -0.0003 + (fine - 0.5) * 0.00015 - seam * 0.002
     r0, r1 = p["roughness"]

@@ -1,0 +1,85 @@
+R001  runtime / Blender final albedo (luminance), 5x5 px blocks at ray-picked grid points
+  floor <8 m                         n 1007  median 1.001  p25 0.957  p75 1.038
+  floor 8-15 m                       n  346  median 1.003  p25 0.976  p75 1.028
+  floor >15 m                        n  271  median 1.005  p25 0.988  p75 1.027
+  floor albedo median: runtime 0.0479  Blender 0.0483  ratio of medians 0.992
+  mat.env.wood_plank                 n 1621  median 1.002  p25 0.972  p75 1.033
+  mat.env.steel_dark                 n  419  median 1.003  p25 0.925  p75 1.019
+  mat.env.canvas                     n  110  median 1.004  p25 0.997  p75 1.009
+  mat.mach.iron_cast                 n   74  median 0.993  p25 0.872  p75 1.029
+  mat.env.interior_dark              n   65  median 0.521  p25 0.407  p75 0.670
+  mat.env.concrete                   n   39  median 0.661  p25 0.635  p75 0.699
+  mat.env.brick                      n   28  median 1.037  p25 1.016  p75 1.045
+  mat.mach.steel_shaft               n   16  median 0.977  p25 0.914  p75 1.003
+  mat.env.paint_white                n   15  median 0.969  p25 0.595  p75 1.000
+  mat.mach.belt_leather              n    5  median 0.363  p25 0.316  p75 0.382
+    belt leather, Z 6-12 ft          n    1  median 0.274  p25 0.274  p75 0.274
+    belt leather, Z <6 ft            n    4  median 0.382  p25 0.363  p75 0.502
+    concrete, John R facade X~741 (floor edge) n    1  median 0.733  p25 0.733  p75 0.733
+    concrete, John R facade X~741    n   38  median 0.661  p25 0.635  p75 0.689
+    mat.env.concrete block straddles an edge n   21  median 0.689  p25 0.629  p75 0.731
+    mat.env.concrete block wholly on it n   18  median 0.655  p25 0.639  p75 0.663
+    mat.env.interior_dark block straddles an edge n   19  median 0.617  p25 0.426  p75 0.825
+    mat.env.interior_dark block wholly on it n   46  median 0.508  p25 0.404  p75 0.618
+    mat.env.steel_dark block straddles an edge n  107  median 0.922  p25 0.742  p75 1.016
+    mat.env.steel_dark block wholly on it n  312  median 1.007  p25 0.975  p75 1.020
+    mat.mach.belt_leather block straddles an edge n    5  median 0.363  p25 0.316  p75 0.382
+    belt leather, dense grid, block wholly on a belt (9 picks) n    0  median NaN  p25 NaN  p75 NaN
+    belt leather, dense grid, block touching an edge          n   87  median 0.726  p25 0.626  p75 0.844
+R003  runtime / Blender final albedo (luminance), 5x5 px blocks at ray-picked grid points
+  floor <8 m                         n  958  median 1.007  p25 0.970  p75 1.037
+  floor 8-15 m                       n  434  median 1.003  p25 0.980  p75 1.024
+  floor >15 m                        n  379  median 1.004  p25 0.985  p75 1.019
+  floor albedo median: runtime 0.0483  Blender 0.0486  ratio of medians 0.995
+  mat.env.wood_plank                 n 1717  median 1.005  p25 0.977  p75 1.029
+  mat.env.canvas                     n  343  median 1.001  p25 0.993  p75 1.009
+  mat.env.steel_dark                 n  176  median 0.904  p25 0.804  p75 1.000
+  mat.env.concrete                   n   44  median 1.005  p25 0.976  p75 1.021
+  mat.mach.iron_cast                 n   26  median 0.991  p25 0.903  p75 1.004
+  mat.env.wood_block                 n   20  median 0.979  p25 0.899  p75 1.002
+  mat.mach.steel_shaft               n   19  median 1.002  p25 0.822  p75 1.094
+  mat.mach.belt_leather              n   16  median 0.948  p25 0.822  p75 0.995
+  mat.env.paint_white                n   15  median 0.996  p25 0.749  p75 1.016
+  mat.env.interior_dark              n   13  median 0.632  p25 0.380  p75 0.812
+    belt leather, Z 6-12 ft          n    8  median 0.948  p25 0.836  p75 0.996
+    belt leather, Z <6 ft            n    8  median 0.956  p25 0.822  p75 0.995
+    concrete, other non-floor        n   11  median 0.702  p25 0.606  p75 0.976
+    mat.env.concrete block straddles an edge n   21  median 0.980  p25 0.706  p75 1.011
+    mat.env.concrete block wholly on it n   23  median 1.009  p25 0.995  p75 1.024
+    mat.env.interior_dark block straddles an edge n   10  median 0.753  p25 0.577  p75 0.885
+    mat.env.interior_dark block wholly on it n    3  median 0.373  p25 0.351  p75 0.380
+    mat.env.steel_dark block straddles an edge n   82  median 0.867  p25 0.717  p75 0.933
+    mat.env.steel_dark block wholly on it n   94  median 0.927  p25 0.834  p75 1.010
+    mat.mach.belt_leather block straddles an edge n   15  median 0.948  p25 0.822  p75 0.995
+    mat.mach.belt_leather block wholly on it n    1  median 0.707  p25 0.707  p75 0.707
+    belt leather, dense grid, block wholly on a belt (9 picks) n   14  median 0.979  p25 0.921  p75 0.996
+    belt leather, dense grid, block touching an edge          n  385  median 0.877  p25 0.682  p75 0.972
+R108  runtime / Blender final albedo (luminance), 5x5 px blocks at ray-picked grid points
+  floor <8 m                         n  772  median 1.003  p25 0.974  p75 1.027
+  floor 8-15 m                       n  255  median 1.000  p25 0.980  p75 1.021
+  floor >15 m                        n  198  median 1.005  p25 0.986  p75 1.026
+  floor albedo median: runtime 0.0510  Blender 0.0512  ratio of medians 0.997
+  mat.env.wood_plank                 n 1222  median 1.003  p25 0.978  p75 1.024
+  mat.env.steel_dark                 n  657  median 1.000  p25 0.967  p75 1.020
+  mat.env.canvas                     n  119  median 0.997  p25 0.986  p75 1.016
+  mat.env.glass_wired                n   69  median 0.036  p25 0.013  p75 0.098
+  mat.mach.iron_cast                 n   53  median 0.973  p25 0.817  p75 1.019
+  mat.env.interior_dark              n   46  median 0.488  p25 0.358  p75 0.667
+  mat.env.brick                      n   33  median 1.031  p25 1.008  p75 1.044
+  mat.env.enamel_dome                n   27  median 1.001  p25 0.844  p75 1.317
+  mat.mach.steel_shaft               n   16  median 0.972  p25 0.884  p75 1.049
+  mat.env.concrete                   n   16  median 0.642  p25 0.623  p75 0.659
+  mat.env.paint_white                n   15  median 0.998  p25 0.686  p75 1.018
+  mat.mach.belt_leather              n    1  median 0.534  p25 0.534  p75 0.534
+    belt leather, Z <6 ft            n    1  median 0.534  p25 0.534  p75 0.534
+    concrete, John R facade X~741 (floor edge) n    1  median 0.642  p25 0.642  p75 0.642
+    concrete, John R facade X~741    n   15  median 0.634  p25 0.584  p75 0.659
+    mat.env.concrete block straddles an edge n    6  median 0.584  p25 0.546  p75 0.642
+    mat.env.concrete block wholly on it n   10  median 0.655  p25 0.633  p75 0.659
+    mat.env.interior_dark block straddles an edge n   19  median 0.620  p25 0.413  p75 0.807
+    mat.env.interior_dark block wholly on it n   27  median 0.387  p25 0.350  p75 0.616
+    mat.env.steel_dark block straddles an edge n  147  median 0.890  p25 0.559  p75 0.993
+    mat.env.steel_dark block wholly on it n  510  median 1.004  p25 0.986  p75 1.021
+    mat.mach.belt_leather block straddles an edge n    1  median 0.534  p25 0.534  p75 0.534
+    belt leather, dense grid, block wholly on a belt (9 picks) n    0  median NaN  p25 NaN  p75 NaN
+    belt leather, dense grid, block touching an edge          n   66  median 0.766  p25 0.648  p75 0.853
