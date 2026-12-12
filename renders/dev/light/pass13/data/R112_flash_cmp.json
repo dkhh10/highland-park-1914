@@ -1,0 +1,452 @@
+{
+ "env instances (bench tops etc.)": [
+  {
+   "d": "5-7 m",
+   "n": 11141,
+   "flashRtOverPt": 0.961,
+   "dayRtOverPt": 1.744,
+   "flashShareRt": 0.787,
+   "flashSharePt": 0.87,
+   "meanCos": 0.76
+  },
+  {
+   "d": "7-10 m",
+   "n": 12391,
+   "flashRtOverPt": 1.612,
+   "dayRtOverPt": 0.77,
+   "flashShareRt": 0.339,
+   "flashSharePt": 0.197,
+   "meanCos": 0.7
+  },
+  {
+   "d": "10-15 m",
+   "n": 20802,
+   "flashRtOverPt": 1.16,
+   "dayRtOverPt": 1.856,
+   "flashShareRt": 0.004,
+   "flashSharePt": 0.007,
+   "meanCos": 0.66
+  },
+  {
+   "d": "15-40 m",
+   "n": 56127,
+   "flashRtOverPt": 2.267,
+   "dayRtOverPt": 1.347,
+   "flashShareRt": 0.001,
+   "flashSharePt": 0.001,
+   "meanCos": 0.72
+  }
+ ],
+ "other static": [
+  {
+   "d": "3.5-5 m",
+   "n": 4384,
+   "flashRtOverPt": 1.694,
+   "dayRtOverPt": 0.088,
+   "flashShareRt": 0.702,
+   "flashSharePt": 0.109,
+   "meanCos": 0.62
+  },
+  {
+   "d": "5-7 m",
+   "n": 2089,
+   "flashRtOverPt": 1.293,
+   "dayRtOverPt": 0.381,
+   "flashShareRt": 0.238,
+   "flashSharePt": 0.084,
+   "meanCos": 0.47
+  },
+  {
+   "d": "7-10 m",
+   "n": 3331,
+   "flashRtOverPt": 1.169,
+   "dayRtOverPt": 1.059,
+   "flashShareRt": 0.18,
+   "flashSharePt": 0.166,
+   "meanCos": 0.72
+  },
+  {
+   "d": "10-15 m",
+   "n": 3733,
+   "flashRtOverPt": 1.173,
+   "dayRtOverPt": 1.163,
+   "flashShareRt": 0.131,
+   "flashSharePt": 0.13,
+   "meanCos": 0.63
+  },
+  {
+   "d": "15-40 m",
+   "n": 5268,
+   "flashRtOverPt": 1.341,
+   "dayRtOverPt": 1.133,
+   "flashShareRt": 0.039,
+   "flashSharePt": 0.033,
+   "meanCos": 0.65
+  }
+ ],
+ "dressing/bg": [
+  {
+   "d": "1.5-2.5 m",
+   "n": 63748,
+   "flashRtOverPt": 0.884,
+   "dayRtOverPt": 1.173,
+   "flashShareRt": 0.689,
+   "flashSharePt": 0.746,
+   "meanCos": 0.57
+  },
+  {
+   "d": "2.5-3.5 m",
+   "n": 139153,
+   "flashRtOverPt": 1.297,
+   "dayRtOverPt": 0.039,
+   "flashShareRt": 0.738,
+   "flashSharePt": 0.078,
+   "meanCos": 0.57
+  },
+  {
+   "d": "3.5-5 m",
+   "n": 36739,
+   "flashRtOverPt": 1.314,
+   "dayRtOverPt": 2.327,
+   "flashShareRt": 0.538,
+   "flashSharePt": 0.673,
+   "meanCos": 0.55
+  },
+  {
+   "d": "5-7 m",
+   "n": 8768,
+   "flashRtOverPt": 1.028,
+   "dayRtOverPt": 0.006,
+   "flashShareRt": 0.538,
+   "flashSharePt": 0.006,
+   "meanCos": 0.59
+  },
+  {
+   "d": "7-10 m",
+   "n": 66023,
+   "flashRtOverPt": 0.614,
+   "dayRtOverPt": 0.166,
+   "flashShareRt": 0.333,
+   "flashSharePt": 0.119,
+   "meanCos": 0.72
+  },
+  {
+   "d": "10-15 m",
+   "n": 14077,
+   "flashRtOverPt": 1.203,
+   "dayRtOverPt": 0.051,
+   "flashShareRt": 0.181,
+   "flashSharePt": 0.009,
+   "meanCos": 0.63
+  },
+  {
+   "d": "15-40 m",
+   "n": 23372,
+   "flashRtOverPt": 0.677,
+   "dayRtOverPt": 0.274,
+   "flashShareRt": 0.127,
+   "flashSharePt": 0.056,
+   "meanCos": 0.77
+  }
+ ],
+ "men: other": [
+  {
+   "d": "1.5-2.5 m",
+   "n": 69759,
+   "flashRtOverPt": 1,
+   "dayRtOverPt": 2.269,
+   "flashShareRt": 0.967,
+   "flashSharePt": 0.985,
+   "meanCos": 0.65
+  },
+  {
+   "d": "2.5-3.5 m",
+   "n": 29681,
+   "flashRtOverPt": 0.952,
+   "dayRtOverPt": 2.68,
+   "flashShareRt": 0.924,
+   "flashSharePt": 0.972,
+   "meanCos": 0.71
+  },
+  {
+   "d": "3.5-5 m",
+   "n": 22413,
+   "flashRtOverPt": 0.936,
+   "dayRtOverPt": 2.588,
+   "flashShareRt": 0.872,
+   "flashSharePt": 0.95,
+   "meanCos": 0.75
+  },
+  {
+   "d": "5-7 m",
+   "n": 9780,
+   "flashRtOverPt": 1.051,
+   "dayRtOverPt": 1.436,
+   "flashShareRt": 0.746,
+   "flashSharePt": 0.801,
+   "meanCos": 0.74
+  },
+  {
+   "d": "7-10 m",
+   "n": 168,
+   "flashRtOverPt": 0.98,
+   "dayRtOverPt": 2.142,
+   "flashShareRt": 0.472,
+   "flashSharePt": 0.661,
+   "meanCos": 0.69
+  },
+  {
+   "d": "10-15 m",
+   "n": 428,
+   "flashRtOverPt": 0.906,
+   "dayRtOverPt": 1.049,
+   "flashShareRt": 0.34,
+   "flashSharePt": 0.374,
+   "meanCos": 0.85
+  },
+  {
+   "d": "15-40 m",
+   "n": 460,
+   "flashRtOverPt": 0.947,
+   "dayRtOverPt": 1.581,
+   "flashShareRt": 0.19,
+   "flashSharePt": 0.281,
+   "meanCos": 0.83
+  }
+ ],
+ "men: shirt/coat": [
+  {
+   "d": "1.5-2.5 m",
+   "n": 40741,
+   "flashRtOverPt": 0.956,
+   "dayRtOverPt": 2.841,
+   "flashShareRt": 0.976,
+   "flashSharePt": 0.992,
+   "meanCos": 0.64
+  },
+  {
+   "d": "2.5-3.5 m",
+   "n": 14781,
+   "flashRtOverPt": 0.942,
+   "dayRtOverPt": 2.723,
+   "flashShareRt": 0.901,
+   "flashSharePt": 0.963,
+   "meanCos": 0.7
+  },
+  {
+   "d": "3.5-5 m",
+   "n": 11452,
+   "flashRtOverPt": 0.918,
+   "dayRtOverPt": 1.866,
+   "flashShareRt": 0.834,
+   "flashSharePt": 0.911,
+   "meanCos": 0.75
+  },
+  {
+   "d": "5-7 m",
+   "n": 10445,
+   "flashRtOverPt": 1.087,
+   "dayRtOverPt": 1.375,
+   "flashShareRt": 0.765,
+   "flashSharePt": 0.804,
+   "meanCos": 0.78
+  },
+  {
+   "d": "7-10 m",
+   "n": 136,
+   "flashRtOverPt": 0.86,
+   "dayRtOverPt": 2.399,
+   "flashShareRt": 0.484,
+   "flashSharePt": 0.723,
+   "meanCos": 0.75
+  },
+  {
+   "d": "10-15 m",
+   "n": 253,
+   "flashRtOverPt": 0.898,
+   "dayRtOverPt": 1.02,
+   "flashShareRt": 0.275,
+   "flashSharePt": 0.302,
+   "meanCos": 0.64
+  },
+  {
+   "d": "15-40 m",
+   "n": 204,
+   "flashRtOverPt": 1.239,
+   "dayRtOverPt": 1.068,
+   "flashShareRt": 0.142,
+   "flashSharePt": 0.125,
+   "meanCos": 0.77
+  }
+ ],
+ "magneto line": [
+  {
+   "d": "3.5-5 m",
+   "n": 4483,
+   "flashRtOverPt": 0.971,
+   "dayRtOverPt": 1.759,
+   "flashShareRt": 0.636,
+   "flashSharePt": 0.76,
+   "meanCos": 0.76
+  },
+  {
+   "d": "5-7 m",
+   "n": 7058,
+   "flashRtOverPt": 0.963,
+   "dayRtOverPt": 2.884,
+   "flashShareRt": 0.455,
+   "flashSharePt": 0.715,
+   "meanCos": 0.64
+  },
+  {
+   "d": "7-10 m",
+   "n": 2236,
+   "flashRtOverPt": 0.919,
+   "dayRtOverPt": 1.291,
+   "flashShareRt": 0.215,
+   "flashSharePt": 0.278,
+   "meanCos": 0.61
+  },
+  {
+   "d": "10-15 m",
+   "n": 905,
+   "flashRtOverPt": 0.872,
+   "dayRtOverPt": 1.071,
+   "flashShareRt": 0.193,
+   "flashSharePt": 0.227,
+   "meanCos": 0.56
+  }
+ ],
+ "men: face": [
+  {
+   "d": "1.5-2.5 m",
+   "n": 3129,
+   "flashRtOverPt": 0.868,
+   "dayRtOverPt": 2.575,
+   "flashShareRt": 0.958,
+   "flashSharePt": 0.985,
+   "meanCos": 0.59
+  },
+  {
+   "d": "2.5-3.5 m",
+   "n": 957,
+   "flashRtOverPt": 0.885,
+   "dayRtOverPt": 2.235,
+   "flashShareRt": 0.957,
+   "flashSharePt": 0.983,
+   "meanCos": 0.68
+  },
+  {
+   "d": "3.5-5 m",
+   "n": 1929,
+   "flashRtOverPt": 0.897,
+   "dayRtOverPt": 3.306,
+   "flashShareRt": 0.924,
+   "flashSharePt": 0.978,
+   "meanCos": 0.77
+  },
+  {
+   "d": "5-7 m",
+   "n": 631,
+   "flashRtOverPt": 0.881,
+   "dayRtOverPt": 2.709,
+   "flashShareRt": 0.907,
+   "flashSharePt": 0.968,
+   "meanCos": 0.7
+  },
+  {
+   "d": "7-10 m",
+   "n": 47,
+   "flashRtOverPt": 0.911,
+   "dayRtOverPt": 3.467,
+   "flashShareRt": 0.842,
+   "flashSharePt": 0.953,
+   "meanCos": 0.71
+  }
+ ],
+ "flow": [
+  {
+   "d": "3.5-5 m",
+   "n": 2671,
+   "flashRtOverPt": 1.031,
+   "dayRtOverPt": 1.345,
+   "flashShareRt": 0.59,
+   "flashSharePt": 0.652,
+   "meanCos": 0.63
+  },
+  {
+   "d": "5-7 m",
+   "n": 1192,
+   "flashRtOverPt": 1.039,
+   "dayRtOverPt": 2.396,
+   "flashShareRt": 0.567,
+   "flashSharePt": 0.751,
+   "meanCos": 0.65
+  },
+  {
+   "d": "7-10 m",
+   "n": 641,
+   "flashRtOverPt": 0.95,
+   "dayRtOverPt": 1.402,
+   "flashShareRt": 0.377,
+   "flashSharePt": 0.471,
+   "meanCos": 0.66
+  }
+ ],
+ "floor": [
+  {
+   "d": "2.5-3.5 m",
+   "n": 1853,
+   "flashRtOverPt": 1.401,
+   "dayRtOverPt": 7.485,
+   "flashShareRt": 0.777,
+   "flashSharePt": 0.949,
+   "meanCos": 0.61
+  },
+  {
+   "d": "3.5-5 m",
+   "n": 56684,
+   "flashRtOverPt": 1.086,
+   "dayRtOverPt": 1.705,
+   "flashShareRt": 0.513,
+   "flashSharePt": 0.623,
+   "meanCos": 0.51
+  },
+  {
+   "d": "5-7 m",
+   "n": 13379,
+   "flashRtOverPt": 1.482,
+   "dayRtOverPt": 1.131,
+   "flashShareRt": 0.298,
+   "flashSharePt": 0.245,
+   "meanCos": 0.38
+  },
+  {
+   "d": "7-10 m",
+   "n": 3006,
+   "flashRtOverPt": 1.873,
+   "dayRtOverPt": 0.861,
+   "flashShareRt": 0.161,
+   "flashSharePt": 0.081,
+   "meanCos": 0.28
+  },
+  {
+   "d": "10-15 m",
+   "n": 1968,
+   "flashRtOverPt": 1.61,
+   "dayRtOverPt": 0.896,
+   "flashShareRt": 0.029,
+   "flashSharePt": 0.016,
+   "meanCos": 0.17
+  },
+  {
+   "d": "15-40 m",
+   "n": 6312,
+   "flashRtOverPt": 1.158,
+   "dayRtOverPt": 0.844,
+   "flashShareRt": 0.008,
+   "flashSharePt": 0.006,
+   "meanCos": 0.11
+  }
+ ]
+}
