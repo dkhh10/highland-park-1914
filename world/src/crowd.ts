@@ -20,7 +20,7 @@
 // no capsule stand-in), then fade in over FADE_MS (hashed dissolve, opaque pipeline).
 
 import * as THREE from "three/webgpu";
-import { attribute, float, int, ivec2, mix, normalLocal, positionLocal, select, textureLoad, uniform, uv, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
+import { attribute, float, int, ivec2, mix, normalLocal, output, positionLocal, select, textureLoad, uniform, uv, vec3, vec4, vertexStage, instancedDynamicBufferAttribute } from "three/tsl";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -37,6 +37,7 @@ import { prof } from "./perf";
 import { unpackBones } from "./bonesPack";
 import { garmentAtlasNodes, garmentDetailNodes, type TilingLoader } from "./garmentDetail";
 import { swapTextureImage, type SwapImage } from "./lit/textureSwap";
+import { bodySphereTemplates, type Occluders, type SphereTemplate } from "./lighting/occluders";
 
 /** Linear albedo ceiling for clothing and every look colour (litConstants.ts clothingAlbedoMax). */
 const ALBEDO_MAX = clothingAlbedoMax();
@@ -250,6 +251,8 @@ interface Body {
   bonesF: Float32Array; // CPU copy of the bone texture (prop joint for far tools)
   width: number;
   propBind: THREE.Matrix4; // bind matrix of the prop joint (inverse of its inverse-bind)
+  /** Light pass 14: the body's occluder spheres in the rest pose (lighting/occluders.ts). */
+  spheres: SphereTemplate[];
   far: [FarSet, FarSet]; // normal, mirrored
   nearPool: NearMan[];
   bytes: number;
@@ -342,20 +345,25 @@ function bakedAO(): N {
 }
 
 /**
- * Crowd r11 (QA round 10: "faces read flat and mask-like, hard white eye shapes"): on the face (regions
- * skin_head and eyes) the baked occlusion, which now carries the short-range cavity term of the eye sockets,
- * lids, nose and mouth (world/blender/char_cavity.py), also darkens the albedo by FACE_CAVITY of its depth,
- * as a cavity map does: the 2048 shadow map over a 6 m box cannot resolve an eye socket, so the key light lit
- * the sclera and the socket as evenly as the cheek. Near men only. FACE_CAVITY 0.8: estimate (a visual rule).
+ * Light pass 14 (D075 ruling 1, replaces the crowd r11 FACE_CAVITY albedo factor): skin has one
+ * ambient occlusion, on indirect light only. The baked per-vertex AO (with the eye-socket, lid,
+ * nose and mouth cavity term of char_cavity.py) stays the aoNode (indirect light only); the albedo
+ * is no longer darkened by it (that also darkened the key light and the flash), and the screen-
+ * space GTAO of the post pass, which multiplies the whole colour, is kept off skin: the material
+ * writes alpha 0 on skin regions and photo1914.ts weights the GTAO factor by the scene alpha.
  */
-export const FACE_CAVITY = 0.8;
-function faceCavity(): N {
+const SKIN_REGIONS = ["skin_head", "eyes", "skin_hands"];
+function skinMask(): N {
   const region = L.int(L.uv().x.mul(N_REGIONS).floor());
-  const ids = ["skin_head", "eyes"].map((n) => CLIPS.regions.indexOf(n)).filter((i) => i >= 0);
-  // 1 on a face region, 0 elsewhere (one select per region; no bool constructor in this TSL build)
-  let face: N = L.float(0);
-  for (const i of ids) face = L.select(region.equal(L.int(i)), L.float(1), face);
-  return L.mix(L.float(1), bakedAO(), face.mul(FACE_CAVITY));
+  const ids = SKIN_REGIONS.map((n) => CLIPS.regions.indexOf(n)).filter((i) => i >= 0);
+  // 1 on a skin region, 0 elsewhere (one select per region; no bool constructor in this TSL build)
+  let skin: N = L.float(0);
+  for (const i of ids) skin = L.select(region.equal(L.int(i)), L.float(1), skin);
+  return skin;
+}
+/** Output with alpha 0 on skin: the post pass keeps GTAO off those pixels (photo1914.ts aoWeighted). */
+function skinAlphaOutput(): N {
+  return L.vec4((output as unknown as N).rgb, L.float(1).sub(skinMask()));
 }
 
 /** Moves the vertices of a piece the worker does not wear out of the clip volume (variants.json `shader`). */
@@ -432,7 +440,10 @@ class FarCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     const { colour, shown } = lookNodes(look, this.animNode.w, true);
     this.colorNode = colour;
     this.aoNode = bakedAO();
+    this.outputNode = skinAlphaOutput();
     this.shownNode = shown;
+    // Light pass 14: the man's own occluder spheres are skipped (lit.ts occlusion).
+    this.userData.hpOccSelf = this.animNode.w;
   }
   override setupPosition(builder: Builder) {
     const a = this.animNode;
@@ -489,13 +500,16 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
       ? garmentDetailNodes(NearCrowdMaterial.detailLoader, regionN, pieceN, this.roughness, VARIANTS.pieces, CLIPS.regions, (m) => console.warn(m), atlas?.normal)
       : null;
     const cloth = det ? colour.mul(det.colourMul) : colour;
-    this.colorNode = (atlas ? cloth.mul(atlas.tone) : cloth).mul(faceCavity());
+    this.colorNode = atlas ? cloth.mul(atlas.tone) : cloth;
+    this.outputNode = skinAlphaOutput();
     if (det) {
       this.roughnessNode = det.roughness;
       this.normalNode = det.normal;
     } else if (atlas) this.normalNode = atlas.normal;
     this.aoNode = bakedAO();
     this.shown = shown;
+    // Light pass 14: the man's own occluder spheres are skipped (lit.ts occlusion).
+    this.userData.hpOccSelf = this.row;
   }
   /** Garment weave detail on (diagnosis switch). */
   static detailOn = true;
@@ -799,6 +813,7 @@ export class Crowd {
       if (propIdx >= 0 && far.skeleton.boneInverses[propIdx]) propBind.copy(far.skeleton.boneInverses[propIdx]).invert();
       const body: Body = {
         id, ready: false, failed: null, scene, clips: gltf.animations as unknown as THREE.AnimationClip[], bones, bonesF, width: W, propBind,
+        spheres: bodySphereTemplates(far.geometry, CLIPS.joints, N_REGIONS, CLIPS.regions),
         far: [] as unknown as [FarSet, FarSet], nearPool: [], readyAt: 0, appear: { value: this.fadeMs > 0 ? 0 : 1 },
         bytes: glbBuf.byteLength + binBuf.byteLength, ms: 0,
       };
@@ -1013,6 +1028,8 @@ export class Crowd {
     for (const t of Object.values(this.tools)) t.count = 0;
     camera.updateMatrixWorld();
     const cam = this.v.setFromMatrixPosition(camera.matrixWorld).clone();
+    const occ = this.occluders;
+    occ?.begin();
     this.frustum.setFromProjectionMatrix(this.mtmp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), (camera as THREE.Camera & { coordinateSystem?: number }).coordinateSystem as never);
     // crowd r08: men on their body's own variant take another one where the man before them on the
     // line plays the same clip in the same variant (list order is line order)
@@ -1143,6 +1160,7 @@ export class Crowd {
           act.time = Math.min(choice.t, clip.duration - 1e-4);
           man.mixer.update(0);
         }
+        if (occ && d <= this.occluderM) this.addSpheres(occ, body, this.bodyRows(body, choice), this.mtmp, row);
         this.setNearProp(man, propAsset, choice.toolPart);
         if (isCarry && propAsset && man.propHolder.children.length > 0) st.carryDrawn[x.w.id] = "near";
         st.near++;
@@ -1154,6 +1172,7 @@ export class Crowd {
       set.mesh.setMatrixAt(i, this.mtmp);
       const r = this.bodyRows(body, choice);
       set.anim.setXYZW(i, r.a, r.b, r.bl, row);
+      if (occ && d <= this.occluderM) this.addSpheres(occ, body, r, this.mtmp, row);
       st.far++;
       if (st.nearestFarM === null) st.nearestFarM = +d.toFixed(2);
       if (inView && st.nearestFarInViewM === null) st.nearestFarInViewM = +d.toFixed(2);
@@ -1189,6 +1208,45 @@ export class Crowd {
     this.stats = st;
   }
   private readonly mtmp3 = new THREE.Matrix4();
+  /** Light pass 14: occluders of the probe light (world.ts sets them; null = none). */
+  occluders: Occluders | null = null;
+  /** Men farther than this from the camera add no occluder spheres (m). */
+  occluderM = 20;
+  /**
+   * The man's spheres posed as his far body is skinned (bone rows a, b blended by bl, then the
+   * root matrix): centre = root x S_j x c_rest; radius as in the rest pose. Albedo: luminance of
+   * his look colour of the sphere's region.
+   */
+  private addSpheres(occ: Occluders, body: Body, r: { a: number; b: number; bl: number }, root: THREE.Matrix4, row: number): void {
+    const B = body.bonesF, W = body.width, e = root.elements, bl = r.bl;
+    for (const sp of body.spheres) {
+      // Headwear disc: only when he wears that piece (look row flag texel).
+      if (sp.disc && !(this.lookData[(row * LOOK_W + N_REGIONS + sp.disc.piece) * 4] > 0.5)) continue;
+      const [px, py, pz] = sp.c;
+      const out = [0, 0, 0];
+      const nrm = [0, 0, 0];
+      const mm = sp.disc?.m;
+      for (let k = 0; k < 3; k++) {
+        const oa = (r.a * W + sp.joint * 3 + k) * 4, ob = (r.b * W + sp.joint * 3 + k) * 4;
+        const m0 = B[oa] + (B[ob] - B[oa]) * bl, m1 = B[oa + 1] + (B[ob + 1] - B[oa + 1]) * bl, m2 = B[oa + 2] + (B[ob + 2] - B[oa + 2]) * bl, m3 = B[oa + 3] + (B[ob + 3] - B[oa + 3]) * bl;
+        out[k] = m0 * px + m1 * py + m2 * pz + m3;
+        if (mm) nrm[k] = m0 * mm[0] + m1 * mm[1] + m2 * mm[2];
+      }
+      const x = e[0] * out[0] + e[4] * out[1] + e[8] * out[2] + e[12];
+      const y = e[1] * out[0] + e[5] * out[1] + e[9] * out[2] + e[13];
+      const z = e[2] * out[0] + e[6] * out[1] + e[10] * out[2] + e[14];
+      const o = (row * LOOK_W + sp.region) * 4;
+      const alb = 0.2126 * this.lookData[o] + 0.7152 * this.lookData[o + 1] + 0.0722 * this.lookData[o + 2];
+      if (mm) {
+        const nx = e[0] * nrm[0] + e[4] * nrm[1] + e[8] * nrm[2];
+        const ny = e[1] * nrm[0] + e[5] * nrm[1] + e[9] * nrm[2];
+        const nz = e[2] * nrm[0] + e[6] * nrm[1] + e[10] * nrm[2];
+        const len = Math.hypot(nx, ny, nz) || 1;
+        // The disc shades his own face as well: no owner.
+        occ.add(x, y, z, sp.r, alb, -1, [nx / len, ny / len, nz / len]);
+      } else occ.add(x, y, z, sp.r, alb, row);
+    }
+  }
   private readonly frustum = new THREE.Frustum();
   private readonly sphere = new THREE.Sphere();
   /** A standing man (sphere 1.2 m around his middle, a margin for arms and tools) touches the view frustum. */

@@ -35,6 +35,7 @@ import { bindStocks, fillsOf, RACK_ASSET, StockParts, stockPartsOf, withoutParts
 import staggerRaw from "../layout/crowd_stagger.json";
 import { followAlong } from "./followPos";
 import { carryPhase, type CarryPhase } from "./carry";
+import { OCCLUDER_TIERS, Occluders, assetSpheres, type AssetSphere } from "./lighting/occluders";
 
 /** D015 per-station posture variants (crowd builder, world/layout/crowd_stagger.json). */
 const STAGGER = staggerRaw as unknown as { lines: Record<string, { pattern: string[] }> };
@@ -316,9 +317,13 @@ export class World {
     this.scene.background = new THREE.Color().setRGB(sky.color_linear[0] * horizon, sky.color_linear[1] * horizon, sky.color_linear[2] * horizon, THREE.LinearSRGBColorSpace);
     this.rig = new CameraRig(canvas, window.innerWidth / Math.max(1, window.innerHeight));
     this.lit = new Lighting("high", 8);
+    // Light pass 14: the men as occluders of the probe light; built before any material, the same
+    // node graph on every tier (the low tier switches it off: updateOccluders).
+    this.occluders = new Occluders(OCCLUDER_TIERS.high!);
+    this.lit.setOccluders(this.occluders);
     setMaterialBinder((m) => this.lit.bind(m, "probe"));
     this.scene.fogNode = this.lit.hazeFogNode();
-    this.roots.light.add(this.lit.light, ...this.lit.lampLights, this.lit.flash, this.lit.flashSpot, this.lit.flashSpot.target, this.lit.key, this.lit.key.target);
+    this.roots.light.add(this.lit.light, ...this.lit.lampLights, this.lit.flash, this.lit.flashSpot, this.lit.flashSpot.target, this.lit.flashShadow, this.lit.flashShadow.target, this.lit.key, this.lit.key.target);
     renderer.shadowMap.enabled = false;
     renderer.shadowMap.type = THREE.PCFShadowMap; // soft via shadow.radius (PCFSoftShadowMap is gone in WebGPURenderer)
     this.post = new PostPass(renderer, this.scene, this.rig.camera, tierSettings(initialTier).antialias && !World.diagNoMsaa ? undefined : 0);
@@ -337,6 +342,7 @@ export class World {
     this.makeWorkerMeshes();
     setCrowdDetailLoader(loadTilingTexture);
     this.crowd = new Crowd(this.roots.crowd);
+    this.crowd.occluders = this.occluders;
   }
 
   private makeWorkerMeshes(): void {
@@ -788,6 +794,80 @@ export class World {
     const dz = lc[2] - pos[2];
     return { position: pos, yaw: Math.atan2(-dx, -dz), pitch: -Math.atan2(pos[1] - first.railHeightM, Math.hypot(dx, dz)) };
   }
+
+  /** Light pass 14: the probe-light occluders of this frame (crowd.update added the men's spheres). */
+  readonly occluders: Occluders;
+  /** Diagnosis (World.diag occluders): the occlusion term off for A/B captures. */
+  private occDiagOff = false;
+  private updateOccluders(): void {
+    const on = !this.occDiagOff && this.tier !== "low" && this.roots.crowd.visible;
+    this.lit.uOccOn.value = on ? 1 : 0;
+    this.crowd.occluders = this.tier === "low" ? null : this.occluders;
+    if (!on) return;
+    const c = this.rig.camera.getWorldPosition(this.occCam);
+    // Line occlusion (light pass 14): the static, lightmapped sets near the camera (benches,
+    // machines, racks, dressing) as a few spheres per instance, from the live instance lists, so
+    // a layout change moves them; they shade only probe-lit surfaces (men, moving parts).
+    // The static list is rebuilt when the camera has moved 2 m or every 30 frames (a layout or
+    // staffing change shows within half a second); added from the cache every frame.
+    const sc0 = this.occStaticCache;
+    const moved = Math.hypot(c.x - this.occStaticAt.x, c.z - this.occStaticAt.z) > 2;
+    if (!this.occStaticOff && !moved && this.occStaticAge++ < 30 && sc0.length) {
+      for (let i = 0; i < sc0.length; i += 5) this.occluders.add(sc0[i], sc0[i + 1], sc0[i + 2], sc0[i + 3], sc0[i + 4], -1);
+    } else if (!this.occStaticOff) {
+      this.occStaticAge = 0;
+      this.occStaticAt.copy(c);
+      sc0.length = 0;
+      const R = 20;
+      const sets = [...(this.env?.sets ?? []), ...(this.dressing?.sets.map((d) => d.set) ?? []), ...this.staticSets];
+      const t = this.occTmp;
+      for (const s of sets) {
+        let sp = World.occAssetCache.get(s.asset);
+        if (!sp) {
+          sp = assetSpheres(piecesAt(s.asset, s.asset.lods.length - 1));
+          World.occAssetCache.set(s.asset, sp);
+        }
+        if (!sp.length) continue;
+        const list = sp;
+        s.eachNear(c.x, c.z, R, (m) => {
+          const sc = Math.cbrt(Math.abs(m.determinant()));
+          for (const a of list) {
+            t.copy(a.c).applyMatrix4(m);
+            // Only the line furniture the 20 ft probe grid cannot resolve: spheres centred below
+            // OCC_STATIC_TOP_M, radius under OCC_STATIC_RMAX_M. Overhead shafting, girders, lamps
+            // and the roof stand over every probe as over every man: the probes carry them.
+            if (t.y > this.occTopM || a.r * sc > World.OCC_STATIC_RMAX_M) continue;
+            if (this.occNoShell && s.name.startsWith("env.env.")) continue;
+            this.occluders.add(t.x, t.y, t.z, a.r * sc, a.albedo, -1);
+            sc0.push(t.x, t.y, t.z, a.r * sc, a.albedo);
+            if (this.occStats) {
+              const e = (this.occStats[s.name] ??= { n: 0, rMax: 0, yMax: 0 });
+              e.n++;
+              e.rMax = Math.max(e.rMax, a.r * sc);
+              e.yMax = Math.max(e.yMax, t.y);
+            }
+          }
+        });
+      }
+    }
+    this.occluders.end(c.x, c.z);
+    this.lit.uOccOrigin.value.copy(this.occluders.origin);
+  }
+  private readonly occCam = new THREE.Vector3();
+  private readonly occTmp = new THREE.Vector3();
+  private occStaticOff = false;
+  private shellNoShadow = false;
+  private readonly occStaticCache: number[] = [];
+  private readonly occStaticAt = new THREE.Vector3(1e9, 0, 1e9);
+  private occStaticAge = 0;
+  /** Static occluder filter (light pass 14, estimates: head height 1.7 m rounded up; half the 20 ft probe step 3 m, halved). */
+  static readonly OCC_STATIC_TOP_M = 2.0;
+  static readonly OCC_STATIC_RMAX_M = 1.5;
+  private occTopM = World.OCC_STATIC_TOP_M;
+  private occNoShell = false;
+  /** Diagnosis: static occluder spheres per set of the last frame (set to {} to collect). */
+  occStats: Record<string, { n: number; rMax: number; yMax: number }> | null = null;
+  private static readonly occAssetCache = new WeakMap<object, AssetSphere[]>();
 
   applyTier(tier: Tier): void {
     this.tier = tier;
@@ -1687,6 +1767,7 @@ export class World {
         }
       }
       prof.time("upd.crowd", () => this.crowd.update(list, T, mode, this.animClock, this.rig.camera));
+      prof.time("upd.occluders", () => this.updateOccluders());
       // Men whose body has not loaded yet are held back (not drawn) and fade in when it arrives
       // (Crowd.update); the capsule stand-ins of earlier passes are gone (QA round 07 N7.3).
     }
@@ -1975,7 +2056,7 @@ export class World {
     const k = this.lit.key;
     return {
       exposure: this.post.exposure.value, key: { ...this.post.key }, settled: this.post.settled, pendingTextures: pendingTextures.n,
-      flashIntensity: this.lit.flash.visible ? this.lit.flash.intensity : this.lit.flashSpot.visible ? this.lit.flashSpot.intensity : 0, lightmapScale: this.lit.lightmapScale,
+      flashIntensity: this.lit.flash.visible ? this.lit.flash.intensity : this.lit.flashShadow.visible ? this.lit.flashShadow.intensity : this.lit.flashSpot.visible ? this.lit.flashSpot.intensity : 0, lightmapScale: this.lit.lightmapScale,
       lampLights: this.lit.lampLights.filter((l) => l.visible).length, mode: this.photoOn ? "photo1914" : "colour",
       /** Bake check (lit/bakeCheck.ts): verified, rejected (probes only) or forced; reasons and per-asset hash results. */
       bake: this.lit.bake ? { ...this.lit.bake } : null,
@@ -2150,7 +2231,7 @@ export class World {
    * Diagnosis only (`?diag=perf`, scorer/ui/perf_passes.ts): switches one GPU cost off or back on
    * to measure it by difference. Never used by the visitor app or a scored run.
    */
-  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number }): void {
+  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number; occluders?: boolean; occSelf?: number; occStatic?: boolean; occTopM?: number; occNoShell?: boolean; flashNoShadow?: boolean }): void {
     // Far-dressing bands (D027 item 5): a value <= 0 removes the override.
     const far = (k: "lod2M" | "maxM" | "thinFromM" | "thinKeep", v: number | undefined) => {
       if (v === undefined) return;
@@ -2168,6 +2249,7 @@ export class World {
     if (o.flashCutoff !== undefined) this.lit.diagFlash.cutoff = o.flashCutoff;
     if (o.flashSoft !== undefined) this.lit.diagFlash.soft = o.flashSoft;
     if (o.flashCharge !== undefined) this.lit.diagFlash.charge = o.flashCharge;
+    if (o.flashNoShadow !== undefined) this.lit.diagFlash.noShadow = o.flashNoShadow;
     // Haze density multiplier of matched renders (light pass 7d fit); null = shop_se.json haze.perCamera.
     if (o.hazeScale !== undefined) this.lit.diagHazeScale = o.hazeScale;
     // Frame cost of the glass view (light pass 7b): geometry-driven far-side light, or the open-sky constant.
@@ -2188,6 +2270,11 @@ export class World {
     if (o.lamps !== undefined) this.lit.lampLights.forEach((l, i) => (l.visible = o.lamps! && i < Lighting.lampCount(this.tier)));
     if (o.key !== undefined) this.lit.key.visible = o.key && this.settings.keyShadowM > 0;
     if (o.crowd !== undefined) this.roots.crowd.visible = o.crowd;
+    if (o.occluders !== undefined) this.occDiagOff = !o.occluders;
+    if (o.occSelf !== undefined) this.lit.uOccSelfMode.value = o.occSelf;
+    if (o.occStatic !== undefined) this.occStaticOff = !o.occStatic;
+    if (o.occTopM !== undefined) this.occTopM = o.occTopM;
+    if (o.occNoShell !== undefined) this.occNoShell = o.occNoShell;
     if (o.crowdNear !== undefined) this.crowd.maxNear = o.crowdNear ? this.settings.nearWorkers : 0;
     if (o.bg !== undefined) this.background?.setVisible(o.bg && this.bgOn);
     if (o.env !== undefined) this.roots.env.visible = o.env;
@@ -2224,6 +2311,14 @@ export class World {
     // matched camera's flash, or shop_se.json flash.perCamera.photoMode / flash.default for a
     // free camera, if present); never in the colour view.
     this.lit.setFlash({ matched: this.flashFor, photo: this.photoOn, view: this.matchedId }, this.rig.camera);
+    // Light pass 14: the shell (floor) material sits at WebGPU's 16-texture limit; a second
+    // shadow map (the flash's) broke it (floor printed white). While the flash shadow is drawn the
+    // shell receives no shadow maps (it keeps its baked light and the unshadowed flash).
+    const fsOn = this.lit.flashShadow.visible;
+    if (fsOn !== this.shellNoShadow) {
+      this.shellNoShadow = fsOn;
+      for (const m of this.env?.shell ?? []) (m as THREE.Mesh).receiveShadow = !fsOn;
+    }
     this.lit.setPhotoHaze(this.flashFor);
     this.lit.uExposure.value = this.post.exposure.value;
     // Print stage of the 1914 mode: the medium of the matched camera's photograph, else the default.

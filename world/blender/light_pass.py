@@ -2147,7 +2147,10 @@ def camera_setup(G, cfg, cid, flash_obj):
     co = G["camera_from"](cfg, f"cam.{cid}")
     fl = LIGHT["flash"]
     # bake 16 (D067 item 3): one charge for every flash plate (rule.charge), 0 for the others
-    s = float(fl["rule"]["charge"]) if fl["perCamera"].get(cid, {}).get("flash") else 0.0
+    # light pass 14 (D073 item 6, mirrors litConstants.ts flashStrengthOf): a flash plate's own dose
+    # perCamera.charge (= rule.dose_k_perM2 x subject_m^2) when written, else the rule's charge
+    pcam = fl["perCamera"].get(cid, {})
+    s = float(pcam.get("charge", fl["rule"]["charge"])) if pcam.get("flash") else 0.0
     cube = probe_cube_at(co.location)
     lum = cube @ np.array([0.2126, 0.7152, 0.0722])
     e_day = math.pi * float(lum[0] + lum[1] + lum[4] + lum[5]) / 4
@@ -2160,7 +2163,7 @@ def camera_setup(G, cfg, cid, flash_obj):
     pc = fl.get("pan", {})
     off = Vector(fl["offset_m"])
     up = pc.get("up_m", off.z)
-    side = pc.get("side_m", 0.0)
+    side = pcam.get("side_m", pc.get("side_m", 0.0))   # light pass 14: per plate side (shadow reading)
     m3 = co.matrix_world.to_3x3()
     right = Vector((m3.col[0].x, m3.col[0].y, 0.0)).normalized()
     fwd = Vector((-m3.col[2].x, -m3.col[2].y, 0.0)).normalized()
@@ -2370,7 +2373,7 @@ def main():
     bpy.context.scene.collection.children.link(lamp_coll)
     add_lamps(inst, lamp_coll)
     fd = bpy.data.lights.new("flash", "POINT")
-    fd.shadow_soft_size = 0.08
+    fd.shadow_soft_size = LIGHT["flash"].get("source_m", 0.16) / 2   # light pass 14 (D073 item 7): tray flame 0.3 m across
     fd.color = (1.0, 0.97, 0.92)
     flash = bpy.data.objects.new("light.flash", fd)
     flash.visible_camera = False

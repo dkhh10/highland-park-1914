@@ -303,6 +303,19 @@ export class CulledInstances {
     return this.mats.length;
   }
 
+  /**
+   * Light pass 14 (occluders): calls `cb` with the matrix of each drawn-state instance whose
+   * bounding sphere reaches within `R` of (x, z) in plan. Nothing when the set is off.
+   */
+  eachNear(x: number, z: number, R: number, cb: (m: THREE.Matrix4) => void): void {
+    if (!this.on) return;
+    for (let i = 0; i < this.centres.length; i++) {
+      const c = this.centres[i];
+      const dx = c.x - x, dz = c.z - z, rr = R + this.radii[i];
+      if (dx * dx + dz * dz < rr * rr) cb(this.mats[i]);
+    }
+  }
+
   private set(level: number): AssetInstances {
     // Levels the asset does not have fall back to the next finer one (piecesAt), so share sets by actual pieces.
     let s = this.levels[level];
