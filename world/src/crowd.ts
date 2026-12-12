@@ -96,6 +96,31 @@ function fmix32(h: number): number {
   return h >>> 0;
 }
 
+/**
+ * Crowd r12 (QA round 10, W02: "the whole row in one identical stance"): a per-man stance offset that survives
+ * instancing, because it is in the root transform, not in the clip. Each man standing at his work is turned by a
+ * seeded STANCE_YAW_DEG (uniform in +-max) about a vertical axis through his hands' work point, STANCE_PIVOT_M in
+ * front of his feet: the feet and hips swing round and turn, the hands stay on the work (a hand 15 cm to the side
+ * of the pivot moves 15 cm x sin 4 deg = 1 cm). Walk and carry clips are not turned (they would crab). Estimates:
+ * 0.42 m is the median work reach of the at-line clips (stand-off 16 to 18 in from the line centre less the hand's
+ * reach beyond it); +-4 deg keeps the shoulder within 3 cm of its measured place (the neighbour tables, 21.2 in
+ * spacing). u = fmix32(fnv1a32(id) ^ 0x5bd1e995) / 2^32, yaw = (2u - 1) * max.
+ */
+export const STANCE_YAW_DEG = 4.0;
+export const STANCE_PIVOT_M = 0.42;
+export function stanceYaw(workerId: string): number {
+  const u = fmix32((fnv1a32(workerId) ^ 0x5bd1e995) >>> 0) / 4294967296;
+  return ((2 * u - 1) * STANCE_YAW_DEG * Math.PI) / 180;
+}
+/** Root (feet) position and yaw after the stance turn about the work point (see STANCE_YAW_DEG). */
+export function stanceRoot(pos: [number, number, number], yaw: number, workerId: string): { pos: [number, number, number]; yaw: number } {
+  const d = stanceYaw(workerId);
+  const px = pos[0] + Math.sin(yaw) * STANCE_PIVOT_M;
+  const pz = pos[2] + Math.cos(yaw) * STANCE_PIVOT_M;
+  const y2 = yaw + d;
+  return { pos: [px - Math.sin(y2) * STANCE_PIVOT_M, pos[1], pz - Math.cos(y2) * STANCE_PIVOT_M], yaw: y2 };
+}
+
 const VARIANT_NAMES = ["v0", "v1", "v2"];
 /** WorkerDraw.variant value: play the body's own posture variant (char.worker.anim.json bodies.<b>.postureVariant). */
 export const OWN_VARIANT = "own";
@@ -539,7 +564,19 @@ export class Crowd {
   private readonly s = new THREE.Vector3();
   private readonly axisY = new THREE.Vector3(0, 1, 0);
 
+  /**
+   * Diagnosis (`?diag=who`, crowd r12): per drawn man, his id, body, clip, clip time, near or far,
+   * mirrored, and the screen position (0..1, y down) of his feet, pelvis and head, read through
+   * window.__hpCrowdWho() by world/tools/who.ts. Off (null) without the flag; nothing else changes.
+   */
+  private who: { id: string; bg: boolean; body: string; clip: string; t: number; near: boolean; mirror: boolean; pos: number[]; yaw: number; feet: number[]; pelvis: number[]; head: number[]; d: number }[] | null = null;
+
   constructor(parent: THREE.Object3D) {
+    const loc = (globalThis as unknown as { location?: { search: string } }).location;
+    if (loc && new URLSearchParams(loc.search).get("diag") === "who") {
+      this.who = [];
+      (globalThis as unknown as { __hpCrowdWho: () => unknown }).__hpCrowdWho = () => this.who;
+    }
     this.group.name = "crowd.workers";
     parent.add(this.group);
     this.lookData = new Float32Array(LOOK_W * LOOK_ROWS * 4);
@@ -922,6 +959,7 @@ export class Crowd {
     const nearTris: number[] = [];
     const st: CrowdStats = { ...this.stats, held: 0, fading: 0, nearestFarM: null, nearestFarInViewM: null, farInViewWithinNearM: 0, nearTriangles: null, near: 0, far: 0, mirrored: 0, proxies: 0, clips: {}, clamped: 0, background: 0, backgroundNear: 0, backgroundPending: 0, variants: {}, substituted: {}, variantChanged: 0, gaps: [], carryDrawn: {}, bodiesReady: Object.keys(this.bodies).filter((k) => this.bodies[k].ready), bodiesFailed: this.stats.bodiesFailed };
     this.proxyIds = [];
+    if (this.who) this.who = [];
     this.newNearThisFrame = 0;
     const wallNow = performance.now();
     for (const b of Object.values(this.bodies)) {
@@ -1005,8 +1043,17 @@ export class Crowd {
       const mirror = choice.flowDependent && flowToLeft(x.yaw, x.flow);
       if (mirror) st.mirrored++;
       const row = this.rowFor(x.w.id);
-      this.q.setFromAxisAngle(this.axisY, x.yaw);
-      this.mtmp.compose(this.v.set(x.pos[0], x.pos[1], x.pos[2]), this.q, this.s.set(mirror ? -1 : 1, 1, 1));
+      if (this.who) {
+        const scr = (dy: number) => {
+          const p = new THREE.Vector3(x.pos[0], x.pos[1] + dy, x.pos[2]).project(camera);
+          return [+((p.x + 1) / 2).toFixed(4), +((1 - p.y) / 2).toFixed(4), +p.z.toFixed(4)];
+        };
+        this.who.push({ id: x.w.id, bg: !!x.fixed, body: body.id, clip: choice.clip, t: +choice.t.toFixed(3), near: inView && d <= this.nearDistM, mirror, pos: x.pos.map((v) => +v.toFixed(3)), yaw: +x.yaw.toFixed(4), feet: scr(0), pelvis: scr(0.95), head: scr(1.6), d: +d.toFixed(2) });
+      }
+      // crowd r12: per-man stance turn about the work point (STANCE_YAW_DEG), not for walking or carrying
+      const root = /^(walk|carry)\./.test(choice.clip) ? { pos: x.pos, yaw: x.yaw } : stanceRoot(x.pos, x.yaw, x.w.id);
+      this.q.setFromAxisAngle(this.axisY, root.yaw);
+      this.mtmp.compose(this.v.set(root.pos[0], root.pos[1], root.pos[2]), this.q, this.s.set(mirror ? -1 : 1, 1, 1));
       // A carried unit (D021, carry.ts): the stage asset world.ts put in `carry` for this man, only
       // while the clip holds it; any other prop through propAssetFor.
       const isCarry = choice.prop === "unit";

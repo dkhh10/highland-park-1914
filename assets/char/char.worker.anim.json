@@ -1798,7 +1798,7 @@
      "part.set"
     ]
    ],
-   "maxTrunkFlex_deg_b1": 36.2,
+   "maxTrunkFlex_deg_b1": 37.0,
    "flowDependent": false,
    "notes": "State A magnets: turn round to the board of magnets on the bench behind (layout bench + board), take a magnet, turn back and seat it with both hands",
    "variantOf": "place.small_part.magnet.h27",
@@ -6586,7 +6586,7 @@
     ],
     "bboxMax": [
      0.59979,
-     1.8046,
+     1.80505,
      0.88603
     ],
     "fps": 15,

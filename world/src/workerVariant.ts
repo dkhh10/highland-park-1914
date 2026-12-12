@@ -19,6 +19,8 @@ export interface VariantTables {
   bareHeadHair?: { minRatio: number; plateWeights: number[] };
   /** crowd r09 (QA round 09 R003): a visible shirt prints apart from the skin (weights of bareHeadHair) */
   shirtSkin?: { minRatio: number; stripeFallback?: string };
+  /** crowd r12 (R112 B: "reads as naked from neck to ankle"): every body-covering piece prints clear of the skin */
+  coverSkin?: { lighter: number; darker: number; pieces: string[]; fallback: string };
   palettes: Record<string, Weighted[] | string>;
   pieces: string[];
   regions: string[];
@@ -87,6 +89,18 @@ function contrastPalette(pal: Weighted[], skin: string, k: number, w: number[]):
   return out.length ? out : pal;
 }
 
+/** Entries that print clear of the skin (lighter by `lighter` or darker by `darker`); else the single farthest
+ *  entry, first on ties (char_style.cover_palette). */
+function coverPalette(pal: Weighted[], skin: string, rule: { lighter: number; darker: number } | undefined, w: number[] | undefined): Weighted[] {
+  if (!rule || !w) return pal;
+  const ts = plateTone(skin, w);
+  const out = pal.filter(([c]) => { const tc = plateTone(c, w); return tc >= ts * rule.lighter || tc <= ts / rule.darker; });
+  if (out.length) return out;
+  let best = pal[0], br = -1;
+  for (const e of pal) { const tc = plateTone(e[0], w); const r = Math.max(ts / tc, tc / ts); if (r > br) { br = r; best = e; } }
+  return [best];
+}
+
 /** Hair palette of a man: all of it, or for a bare head the entries that print apart from his skin (char_style.hair_palette). */
 function hairPalette(hair: Weighted[], skin: string, head: string, rule?: { minRatio: number; plateWeights: number[] }): Weighted[] {
   if (head !== "none" || !rule) return hair;
@@ -117,12 +131,14 @@ export function decodeWorker(workerId: string, t: VariantTables, state?: string)
     && !shirtPal.some(([c]) => { const a = plateTone(skin, t.bareHeadHair!.plateWeights), b = plateTone(c, t.bareHeadHair!.plateWeights); return Math.max(a / b, b / a) >= t.shirtSkin!.minRatio; })) {
     shirtPal = P[fb];
   }
+  const cw = t.bareHeadHair?.plateWeights;
+  const cover = (pal: Weighted[]): Weighted[] => coverPalette(pal, skin, t.coverSkin, cw);
   const shirt = pick(unit("shirt"), o.shirt !== "jacket" && t.shirtSkin && t.bareHeadHair
-    ? contrastPalette(shirtPal, skin, t.shirtSkin.minRatio, t.bareHeadHair.plateWeights) : shirtPal);
-  const trousers = pick(unit("trousers"), outfit === "overalls" ? P.denim : P.trousers);
-  const apron = pick(unit("apron"), P.apron);
-  const jacket = pick(unit("jacket"), P.jacket);
-  const waistcoat = pick(unit("waistcoat"), P.waistcoat);
+    ? cover(contrastPalette(shirtPal, skin, t.shirtSkin.minRatio, t.bareHeadHair.plateWeights)) : shirtPal);
+  const trousers = pick(unit("trousers"), cover(outfit === "overalls" ? P.denim : P.trousers));
+  const apron = pick(unit("apron"), cover(P.apron));
+  const jacket = pick(unit("jacket"), cover(P.jacket));
+  const waistcoat = pick(unit("waistcoat"), cover(P.waistcoat));
   const capPal = ({ cap_flat: P.cap, cap_knit: P.knit, hat_bowler: P.bowler } as Record<string, Weighted[]>)[head] ?? P.cap;
   const capc = pick(unit("capColour"), capPal);
   const must = unit("moustache") < t.moustacheProbability;
