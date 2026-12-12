@@ -1624,3 +1624,28 @@ quiet machine.
    own worktree `build/` folder; the shared scratch folder is not used.
 
 Lighting 12 run: Opus 5.5, about 250 to 290k tokens.
+
+## D053 (2026-12-12): materials pass 1 merged; `check:photo` fails on `main` until the bake
+
+Merged `mat-pass1`. My checks: typecheck 0; tests 548 passed, 4 skipped.
+**`check:photo` is expected to FAIL on `main` now** (agent: 14 of 22 fixed
+points on its branch; the curve test passes 20 of 20). The fixed points compare
+the runtime with stored Blender previews that predate the floor grime. This is
+a stale reference, not a threshold to move: the bake pass re-renders the
+previews; `scorer/ui/fixed_points.json` is not edited to make it pass.
+
+1. Wear is position-driven from the layout (floor film, stains, board strands,
+   litter, base grime to 0.9 m, oil on bench tops and trough rims, worn paint
+   at hand height, grey heaps). All values `estimate`, none fitted to a plate.
+   Draw calls and triangles identical; the floor mask shrank by 491 KB; bytes
+   before first view 2.84 to 2.71 MB (agent's figure).
+2. Agent-measured zone ratios moved towards the plates (R003 floor 1.63 to 1.13,
+   plate 1.10; R108 heaps 1.28 to 0.97, plate 0.91). Still far: R001 floor 1.15
+   against 0.58, R001 painted leg 0.89 against 0.31. Worse: R108 open aisle 1.97
+   to 2.06 (plate 1.44); floor contrast spread went down.
+3. Open: the Blender mirror of the floor terms is unverified; strands run
+   east to west on north to south paths; litter reads decal-like close up; the
+   floor shader takes about 8 more texture samples and needs a trusted
+   performance run.
+
+Materials run: Opus 5.5, about 280 to 355k tokens.
