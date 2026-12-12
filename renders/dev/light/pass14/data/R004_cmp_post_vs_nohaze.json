@@ -1,0 +1,1683 @@
+{
+ "cam": "R004",
+ "rt": "post",
+ "pt": "nohaze",
+ "width": 1200,
+ "height": 634,
+ "rows": [
+  {
+   "man": "near1:crowd.near.b2.0",
+   "d_m": 7.23,
+   "facePx": 175,
+   "face": {
+    "n": 175,
+    "rt": 0.002723,
+    "pt": 0.002316,
+    "ratio": 1.176,
+    "ratioMed": 1.26,
+    "ratioOrtho": 1.158,
+    "albLum": 0.335,
+    "ptOrtho": 0.001334,
+    "rtOrtho": 0.001545
+   },
+   "hands": {
+    "n": 128,
+    "rt": 0.002684,
+    "pt": 0.002967,
+    "ratio": 0.904,
+    "ratioMed": 0.915,
+    "ratioOrtho": 0.899,
+    "albLum": 0.324,
+    "ptOrtho": 0.001702,
+    "rtOrtho": 0.001529
+   },
+   "shirt": {
+    "n": 3429,
+    "rt": 0.0003426,
+    "pt": 0.0003782,
+    "ratio": 0.906,
+    "ratioMed": 1.132,
+    "ratioOrtho": 0.89,
+    "albLum": 0.032,
+    "ptOrtho": 0.0002719,
+    "rtOrtho": 0.0002421
+   },
+   "apron": {
+    "n": 60,
+    "rt": 0.0003651,
+    "pt": 0.0004896,
+    "ratio": 0.746,
+    "ratioMed": 0.844,
+    "ratioOrtho": 0.735,
+    "albLum": 0.027,
+    "ptOrtho": 0.0003531,
+    "rtOrtho": 0.0002594
+   },
+   "floor": {
+    "n": 9617,
+    "rt": 0.0006168,
+    "pt": 0.0003326,
+    "ratio": 1.855,
+    "ratioMed": 2.8,
+    "ratioOrtho": 2.067,
+    "albLum": 0.052,
+    "ptOrtho": 0.0001967,
+    "rtOrtho": 0.0004065
+   },
+   "flywheel": {
+    "n": 1512,
+    "rt": 0.0008104,
+    "pt": 0.0005696,
+    "ratio": 1.423,
+    "ratioMed": 1.783,
+    "ratioOrtho": 1.423,
+    "albLum": 0.013,
+    "ptOrtho": 0.0004198,
+    "rtOrtho": 0.0005976
+   }
+  },
+  {
+   "man": "near0:crowd.near.b1.0",
+   "d_m": 8.48,
+   "facePx": 123,
+   "face": {
+    "n": 123,
+    "rt": 0.002999,
+    "pt": 0.002166,
+    "ratio": 1.385,
+    "ratioMed": 1.601,
+    "ratioOrtho": 1.358,
+    "albLum": 0.362,
+    "ptOrtho": 0.001353,
+    "rtOrtho": 0.001838
+   },
+   "hands": {
+    "n": 56,
+    "rt": 0.001774,
+    "pt": 0.001005,
+    "ratio": 1.765,
+    "ratioMed": 3.389,
+    "ratioOrtho": 1.758,
+    "albLum": 0.364,
+    "ptOrtho": 0.0006109,
+    "rtOrtho": 0.001074
+   },
+   "shirt": {
+    "n": 362,
+    "rt": 0.002782,
+    "pt": 0.002656,
+    "ratio": 1.048,
+    "ratioMed": 1.299,
+    "ratioOrtho": 1.032,
+    "albLum": 0.397,
+    "ptOrtho": 0.002312,
+    "rtOrtho": 0.002386
+   },
+   "cap": {
+    "n": 463,
+    "rt": 0.0003971,
+    "pt": 0.000455,
+    "ratio": 0.873,
+    "ratioMed": 1.029,
+    "ratioOrtho": 0.859,
+    "albLum": 0.035,
+    "ptOrtho": 0.0003262,
+    "rtOrtho": 0.0002801
+   },
+   "floor": {
+    "n": 6064,
+    "rt": 0.0007948,
+    "pt": 0.0005568,
+    "ratio": 1.427,
+    "ratioMed": 1.804,
+    "ratioOrtho": 1.536,
+    "albLum": 0.065,
+    "ptOrtho": 0.0003202,
+    "rtOrtho": 0.0004918
+   },
+   "flywheel": {
+    "n": 599,
+    "rt": 0.0008657,
+    "pt": 0.0005927,
+    "ratio": 1.461,
+    "ratioMed": 1.787,
+    "ratioOrtho": 1.434,
+    "albLum": 0.014,
+    "ptOrtho": 0.000445,
+    "rtOrtho": 0.0006383
+   }
+  },
+  {
+   "man": "near7:crowd.near.b3.0",
+   "d_m": 9.19,
+   "facePx": 96,
+   "face": {
+    "n": 96,
+    "rt": 0.001928,
+    "pt": 0.001224,
+    "ratio": 1.575,
+    "ratioMed": 1.662,
+    "ratioOrtho": 1.585,
+    "albLum": 0.239,
+    "ptOrtho": 0.0006717,
+    "rtOrtho": 0.001065
+   },
+   "hands": {
+    "n": 93,
+    "rt": 0.001839,
+    "pt": 0.001708,
+    "ratio": 1.077,
+    "ratioMed": 1.182,
+    "ratioOrtho": 1.069,
+    "albLum": 0.245,
+    "ptOrtho": 0.0009513,
+    "rtOrtho": 0.001017
+   },
+   "shirt": {
+    "n": 391,
+    "rt": 0.0006439,
+    "pt": 0.0005735,
+    "ratio": 1.123,
+    "ratioMed": 1.311,
+    "ratioOrtho": 1.107,
+    "albLum": 0.065,
+    "ptOrtho": 0.0004479,
+    "rtOrtho": 0.0004959
+   },
+   "waistcoat": {
+    "n": 1221,
+    "rt": 0.0003058,
+    "pt": 0.0003123,
+    "ratio": 0.979,
+    "ratioMed": 1.202,
+    "ratioOrtho": 0.958,
+    "albLum": 0.024,
+    "ptOrtho": 0.0002653,
+    "rtOrtho": 0.0002542
+   },
+   "cap": {
+    "n": 48,
+    "rt": 0.0002334,
+    "pt": 0.0001544,
+    "ratio": 1.512,
+    "ratioMed": 2.116,
+    "ratioOrtho": 1.535,
+    "albLum": 0.024,
+    "ptOrtho": 0.0001133,
+    "rtOrtho": 0.0001738
+   },
+   "floor": {
+    "n": 9297,
+    "rt": 0.0007595,
+    "pt": 0.0004878,
+    "ratio": 1.557,
+    "ratioMed": 1.969,
+    "ratioOrtho": 1.754,
+    "albLum": 0.053,
+    "ptOrtho": 0.0002694,
+    "rtOrtho": 0.0004727
+   }
+  },
+  {
+   "man": "near2:crowd.near.b1.2",
+   "d_m": 9.71,
+   "facePx": 45,
+   "face": {
+    "n": 45,
+    "rt": 0.002359,
+    "pt": 0.00234,
+    "ratio": 1.008,
+    "ratioMed": 1.216,
+    "ratioOrtho": 1.005,
+    "albLum": 0.313,
+    "ptOrtho": 0.001344,
+    "rtOrtho": 0.001352
+   },
+   "hands": {
+    "n": 50,
+    "rt": 0.002016,
+    "pt": 0.00124,
+    "ratio": 1.626,
+    "ratioMed": 2.26,
+    "ratioOrtho": 1.699,
+    "albLum": 0.295,
+    "ptOrtho": 0.0006842,
+    "rtOrtho": 0.001163
+   },
+   "shirt": {
+    "n": 375,
+    "rt": 0.0003356,
+    "pt": 0.0002721,
+    "ratio": 1.233,
+    "ratioMed": 1.535,
+    "ratioOrtho": 1.236,
+    "albLum": 0.031,
+    "ptOrtho": 0.0001897,
+    "rtOrtho": 0.0002345
+   },
+   "cap": {
+    "n": 497,
+    "rt": 0.0003112,
+    "pt": 0.0002635,
+    "ratio": 1.181,
+    "ratioMed": 1.54,
+    "ratioOrtho": 1.158,
+    "albLum": 0.025,
+    "ptOrtho": 0.0001995,
+    "rtOrtho": 0.0002309
+   },
+   "apron": {
+    "n": 213,
+    "rt": 0.0003756,
+    "pt": 0.0003813,
+    "ratio": 0.985,
+    "ratioMed": 1.295,
+    "ratioOrtho": 0.995,
+    "albLum": 0.028,
+    "ptOrtho": 0.0002745,
+    "rtOrtho": 0.0002731
+   },
+   "floor": {
+    "n": 1487,
+    "rt": 0.0008297,
+    "pt": 0.0005275,
+    "ratio": 1.573,
+    "ratioMed": 1.948,
+    "ratioOrtho": 1.623,
+    "albLum": 0.054,
+    "ptOrtho": 0.0003307,
+    "rtOrtho": 0.0005367
+   },
+   "flywheel": {
+    "n": 218,
+    "rt": 0.0008578,
+    "pt": 0.0005695,
+    "ratio": 1.506,
+    "ratioMed": 1.951,
+    "ratioOrtho": 1.495,
+    "albLum": 0.014,
+    "ptOrtho": 0.0004208,
+    "rtOrtho": 0.0006291
+   }
+  },
+  {
+   "man": "near8:crowd.near.b3.2",
+   "d_m": 10.1,
+   "facePx": 0,
+   "hands": {
+    "n": 32,
+    "rt": 0.001909,
+    "pt": 0.001858,
+    "ratio": 1.027,
+    "ratioMed": 0.964,
+    "ratioOrtho": 1.008,
+    "albLum": 0.309,
+    "ptOrtho": 0.001074,
+    "rtOrtho": 0.001082
+   },
+   "shirt": {
+    "n": 330,
+    "rt": 0.0005276,
+    "pt": 0.0002889,
+    "ratio": 1.826,
+    "ratioMed": 2.535,
+    "ratioOrtho": 1.862,
+    "albLum": 0.05,
+    "ptOrtho": 0.0001961,
+    "rtOrtho": 0.0003652
+   },
+   "floor": {
+    "n": 5992,
+    "rt": 0.0007343,
+    "pt": 0.0004313,
+    "ratio": 1.703,
+    "ratioMed": 2.434,
+    "ratioOrtho": 1.972,
+    "albLum": 0.044,
+    "ptOrtho": 0.000236,
+    "rtOrtho": 0.0004656
+   }
+  },
+  {
+   "man": "near4:crowd.near.b5.0",
+   "d_m": 10.38,
+   "facePx": 0,
+   "shirt": {
+    "n": 36,
+    "rt": 0.0002325,
+    "pt": 0.00004123,
+    "ratio": 5.639,
+    "ratioMed": null,
+    "ratioOrtho": 7.002,
+    "albLum": 0.028,
+    "ptOrtho": 0.00002348,
+    "rtOrtho": 0.0001644
+   },
+   "floor": {
+    "n": 382,
+    "rt": 0.0008576,
+    "pt": 0.0004789,
+    "ratio": 1.791,
+    "ratioMed": 2.391,
+    "ratioOrtho": 1.854,
+    "albLum": 0.055,
+    "ptOrtho": 0.0003013,
+    "rtOrtho": 0.0005586
+   },
+   "flywheel": {
+    "n": 231,
+    "rt": 0.0008189,
+    "pt": 0.0004672,
+    "ratio": 1.753,
+    "ratioMed": 2.661,
+    "ratioOrtho": 1.692,
+    "albLum": 0.014,
+    "ptOrtho": 0.0003439,
+    "rtOrtho": 0.0005817
+   }
+  },
+  {
+   "man": "near5:crowd.near.b5.2",
+   "d_m": 10.48,
+   "facePx": 0,
+   "shirt": {
+    "n": 966,
+    "rt": 0.0004401,
+    "pt": 0.0004618,
+    "ratio": 0.953,
+    "ratioMed": 1.094,
+    "ratioOrtho": 0.936,
+    "albLum": 0.052,
+    "ptOrtho": 0.0002537,
+    "rtOrtho": 0.0002374
+   },
+   "floor": {
+    "n": 4340,
+    "rt": 0.0009048,
+    "pt": 0.0005175,
+    "ratio": 1.748,
+    "ratioMed": 2.162,
+    "ratioOrtho": 2.002,
+    "albLum": 0.051,
+    "ptOrtho": 0.0002823,
+    "rtOrtho": 0.0005652
+   }
+  },
+  {
+   "man": "near9:crowd.near.b3.3",
+   "d_m": 10.93,
+   "facePx": 38,
+   "face": {
+    "n": 38,
+    "rt": 0.001766,
+    "pt": 0.0007223,
+    "ratio": 2.445,
+    "ratioMed": 3.445,
+    "ratioOrtho": 2.385,
+    "albLum": 0.24,
+    "ptOrtho": 0.0004102,
+    "rtOrtho": 0.0009784
+   },
+   "shirt": {
+    "n": 605,
+    "rt": 0.0003519,
+    "pt": 0.0004024,
+    "ratio": 0.874,
+    "ratioMed": 1.03,
+    "ratioOrtho": 0.875,
+    "albLum": 0.03,
+    "ptOrtho": 0.0002844,
+    "rtOrtho": 0.0002488
+   },
+   "cap": {
+    "n": 124,
+    "rt": 0.0002369,
+    "pt": 0.0001841,
+    "ratio": 1.287,
+    "ratioMed": 2.279,
+    "ratioOrtho": 1.267,
+    "albLum": 0.024,
+    "ptOrtho": 0.0001389,
+    "rtOrtho": 0.000176
+   },
+   "floor": {
+    "n": 2454,
+    "rt": 0.0007632,
+    "pt": 0.0004119,
+    "ratio": 1.853,
+    "ratioMed": 2.697,
+    "ratioOrtho": 2.064,
+    "albLum": 0.053,
+    "ptOrtho": 0.0002328,
+    "rtOrtho": 0.0004804
+   }
+  },
+  {
+   "man": "near3:crowd.near.b1.3",
+   "d_m": 11.02,
+   "facePx": 61,
+   "face": {
+    "n": 61,
+    "rt": 0.002602,
+    "pt": 0.002454,
+    "ratio": 1.06,
+    "ratioMed": 1.296,
+    "ratioOrtho": 1.041,
+    "albLum": 0.317,
+    "ptOrtho": 0.001433,
+    "rtOrtho": 0.001493
+   },
+   "hands": {
+    "n": 43,
+    "rt": 0.002403,
+    "pt": 0.003032,
+    "ratio": 0.793,
+    "ratioMed": 0.895,
+    "ratioOrtho": 0.792,
+    "albLum": 0.318,
+    "ptOrtho": 0.001737,
+    "rtOrtho": 0.001375
+   },
+   "shirt": {
+    "n": 819,
+    "rt": 0.0002939,
+    "pt": 0.0003434,
+    "ratio": 0.856,
+    "ratioMed": 1.155,
+    "ratioOrtho": 0.843,
+    "albLum": 0.022,
+    "ptOrtho": 0.0002894,
+    "rtOrtho": 0.000244
+   },
+   "apron": {
+    "n": 39,
+    "rt": 0.001526,
+    "pt": 0.001557,
+    "ratio": 0.98,
+    "ratioMed": 0.9,
+    "ratioOrtho": 0.991,
+    "albLum": 0.245,
+    "ptOrtho": 0.001119,
+    "rtOrtho": 0.001109
+   },
+   "floor": {
+    "n": 248,
+    "rt": 0.0006593,
+    "pt": 0.0004004,
+    "ratio": 1.647,
+    "ratioMed": 1.8,
+    "ratioOrtho": 1.831,
+    "albLum": 0.047,
+    "ptOrtho": 0.0002432,
+    "rtOrtho": 0.0004454
+   },
+   "flywheel": {
+    "n": 179,
+    "rt": 0.0006677,
+    "pt": 0.0005909,
+    "ratio": 1.13,
+    "ratioMed": 1.7,
+    "ratioOrtho": 1.108,
+    "albLum": 0.013,
+    "ptOrtho": 0.0004367,
+    "rtOrtho": 0.0004837
+   }
+  },
+  {
+   "man": "near10:crowd.near.b3.4",
+   "d_m": 11.6,
+   "facePx": 67,
+   "face": {
+    "n": 67,
+    "rt": 0.001525,
+    "pt": 0.0009008,
+    "ratio": 1.693,
+    "ratioMed": 2.118,
+    "ratioOrtho": 1.744,
+    "albLum": 0.186,
+    "ptOrtho": 0.000462,
+    "rtOrtho": 0.0008057
+   },
+   "shirt": {
+    "n": 318,
+    "rt": 0.0004512,
+    "pt": 0.0002829,
+    "ratio": 1.595,
+    "ratioMed": 2.042,
+    "ratioOrtho": 1.714,
+    "albLum": 0.045,
+    "ptOrtho": 0.0002071,
+    "rtOrtho": 0.0003551
+   },
+   "floor": {
+    "n": 286,
+    "rt": 0.001143,
+    "pt": 0.0004671,
+    "ratio": 2.446,
+    "ratioMed": 3.344,
+    "ratioOrtho": 2.772,
+    "albLum": 0.07,
+    "ptOrtho": 0.0002402,
+    "rtOrtho": 0.0006656
+   }
+  },
+  {
+   "man": "near6:crowd.near.b5.3",
+   "d_m": 11.84,
+   "facePx": 49,
+   "face": {
+    "n": 49,
+    "rt": 0.0006632,
+    "pt": 0.000358,
+    "ratio": 1.853,
+    "ratioMed": 2.266,
+    "ratioOrtho": 1.9,
+    "albLum": 0.059,
+    "ptOrtho": 0.0001923,
+    "rtOrtho": 0.0003655
+   },
+   "hands": {
+    "n": 18,
+    "rt": 0.0004199,
+    "pt": 0.00006678,
+    "ratio": 6.288,
+    "ratioMed": null,
+    "ratioOrtho": 7.124,
+    "albLum": 0.058,
+    "ptOrtho": 0.00003306,
+    "rtOrtho": 0.0002355
+   },
+   "shirt": {
+    "n": 318,
+    "rt": 0.0004149,
+    "pt": 0.0002312,
+    "ratio": 1.795,
+    "ratioMed": 3.004,
+    "ratioOrtho": 1.833,
+    "albLum": 0.037,
+    "ptOrtho": 0.0002306,
+    "rtOrtho": 0.0004228
+   },
+   "waistcoat": {
+    "n": 1178,
+    "rt": 0.0002573,
+    "pt": 0.0001626,
+    "ratio": 1.582,
+    "ratioMed": 2.22,
+    "ratioOrtho": 1.571,
+    "albLum": 0.018,
+    "ptOrtho": 0.0001182,
+    "rtOrtho": 0.0001857
+   },
+   "floor": {
+    "n": 2576,
+    "rt": 0.0007685,
+    "pt": 0.0002783,
+    "ratio": 2.762,
+    "ratioMed": 4.533,
+    "ratioOrtho": 3.153,
+    "albLum": 0.049,
+    "ptOrtho": 0.0001593,
+    "rtOrtho": 0.0005024
+   }
+  },
+  {
+   "man": "far:crowd.far.b3#5",
+   "d_m": 12.55,
+   "facePx": 28,
+   "face": {
+    "n": 28,
+    "rt": 0.00102,
+    "pt": 0.0009242,
+    "ratio": 1.104,
+    "ratioMed": 1.204,
+    "ratioOrtho": 1.12,
+    "albLum": 0.119,
+    "ptOrtho": 0.0003862,
+    "rtOrtho": 0.0004326
+   },
+   "shirt": {
+    "n": 263,
+    "rt": 0.001461,
+    "pt": 0.001882,
+    "ratio": 0.776,
+    "ratioMed": 0.803,
+    "ratioOrtho": 0.774,
+    "albLum": 0.208,
+    "ptOrtho": 0.0009148,
+    "rtOrtho": 0.0007079
+   },
+   "waistcoat": {
+    "n": 69,
+    "rt": 0.0003193,
+    "pt": 0.0003427,
+    "ratio": 0.932,
+    "ratioMed": 1.084,
+    "ratioOrtho": 0.907,
+    "albLum": 0.029,
+    "ptOrtho": 0.0002427,
+    "rtOrtho": 0.0002202
+   },
+   "floor": {
+    "n": 1647,
+    "rt": 0.0008567,
+    "pt": 0.0004404,
+    "ratio": 1.945,
+    "ratioMed": 2.639,
+    "ratioOrtho": 2.1,
+    "albLum": 0.055,
+    "ptOrtho": 0.0002565,
+    "rtOrtho": 0.0005386
+   }
+  },
+  {
+   "man": "far:crowd.far.b5#10",
+   "d_m": 12.95,
+   "facePx": 39,
+   "face": {
+    "n": 39,
+    "rt": 0.002156,
+    "pt": 0.001354,
+    "ratio": 1.592,
+    "ratioMed": 1.919,
+    "ratioOrtho": 1.555,
+    "albLum": 0.24,
+    "ptOrtho": 0.0007678,
+    "rtOrtho": 0.001194
+   },
+   "hands": {
+    "n": 29,
+    "rt": 0.001556,
+    "pt": 0.0002876,
+    "ratio": 5.41,
+    "ratioMed": 39.168,
+    "ratioOrtho": 5.567,
+    "albLum": 0.26,
+    "ptOrtho": 0.0001531,
+    "rtOrtho": 0.0008521
+   },
+   "shirt": {
+    "n": 531,
+    "rt": 0.0005626,
+    "pt": 0.0004848,
+    "ratio": 1.16,
+    "ratioMed": 1.382,
+    "ratioOrtho": 1.146,
+    "albLum": 0.065,
+    "ptOrtho": 0.0003772,
+    "rtOrtho": 0.0004324
+   },
+   "waistcoat": {
+    "n": 347,
+    "rt": 0.0002214,
+    "pt": 0.0001369,
+    "ratio": 1.617,
+    "ratioMed": 2.48,
+    "ratioOrtho": 1.631,
+    "albLum": 0.017,
+    "ptOrtho": 0.00009748,
+    "rtOrtho": 0.000159
+   },
+   "cap": {
+    "n": 49,
+    "rt": 0.0002515,
+    "pt": 0.0001959,
+    "ratio": 1.284,
+    "ratioMed": 1.733,
+    "ratioOrtho": 1.307,
+    "albLum": 0.021,
+    "ptOrtho": 0.0001427,
+    "rtOrtho": 0.0001866
+   },
+   "floor": {
+    "n": 2089,
+    "rt": 0.0007383,
+    "pt": 0.0001886,
+    "ratio": 3.915,
+    "ratioMed": 15.114,
+    "ratioOrtho": 4.676,
+    "albLum": 0.047,
+    "ptOrtho": 0.0001095,
+    "rtOrtho": 0.0005121
+   }
+  },
+  {
+   "man": "far:crowd.far.b5#12",
+   "d_m": 13.14,
+   "facePx": 0,
+   "floor": {
+    "n": 596,
+    "rt": 0.0008335,
+    "pt": 0.0005026,
+    "ratio": 1.658,
+    "ratioMed": 1.962,
+    "ratioOrtho": 1.661,
+    "albLum": 0.054,
+    "ptOrtho": 0.0003286,
+    "rtOrtho": 0.0005457
+   },
+   "flywheel": {
+    "n": 155,
+    "rt": 0.0007905,
+    "pt": 0.0006986,
+    "ratio": 1.132,
+    "ratioMed": 1.25,
+    "ratioOrtho": 1.119,
+    "albLum": 0.015,
+    "ptOrtho": 0.0005224,
+    "rtOrtho": 0.0005844
+   }
+  },
+  {
+   "man": "far:crowd.far.b4#0",
+   "d_m": 13.5,
+   "facePx": 4,
+   "shirt": {
+    "n": 71,
+    "rt": 0.003679,
+    "pt": 0.004373,
+    "ratio": 0.841,
+    "ratioMed": 0.844,
+    "ratioOrtho": 0.817,
+    "albLum": 0.503,
+    "ptOrtho": 0.003875,
+    "rtOrtho": 0.003168
+   },
+   "cap": {
+    "n": 208,
+    "rt": 0.0004285,
+    "pt": 0.0004369,
+    "ratio": 0.981,
+    "ratioMed": 1.328,
+    "ratioOrtho": 0.967,
+    "albLum": 0.021,
+    "ptOrtho": 0.0003334,
+    "rtOrtho": 0.0003223
+   },
+   "apron": {
+    "n": 18,
+    "rt": 0.003908,
+    "pt": 0.0004328,
+    "ratio": 9.03,
+    "ratioMed": 11.272,
+    "ratioOrtho": 9.444,
+    "albLum": 0.443,
+    "ptOrtho": 0.0002986,
+    "rtOrtho": 0.00282
+   },
+   "floor": {
+    "n": 54,
+    "rt": 0.0009538,
+    "pt": 0.0004438,
+    "ratio": 2.149,
+    "ratioMed": 2.826,
+    "ratioOrtho": 2.473,
+    "albLum": 0.06,
+    "ptOrtho": 0.0002384,
+    "rtOrtho": 0.0005895
+   }
+  },
+  {
+   "man": "far:crowd.far.b2#2",
+   "d_m": 13.89,
+   "facePx": 13,
+   "face": {
+    "n": 13,
+    "rt": 0.002387,
+    "pt": 0.001774,
+    "ratio": 1.346,
+    "ratioMed": 1.44,
+    "ratioOrtho": 1.351,
+    "albLum": 0.279,
+    "ptOrtho": 0.0009846,
+    "rtOrtho": 0.00133
+   },
+   "shirt": {
+    "n": 147,
+    "rt": 0.00411,
+    "pt": 0.005149,
+    "ratio": 0.798,
+    "ratioMed": 0.914,
+    "ratioOrtho": 0.792,
+    "albLum": 0.498,
+    "ptOrtho": 0.003606,
+    "rtOrtho": 0.002857
+   },
+   "waistcoat": {
+    "n": 80,
+    "rt": 0.0002679,
+    "pt": 0.0001534,
+    "ratio": 1.746,
+    "ratioMed": 2.687,
+    "ratioOrtho": 1.804,
+    "albLum": 0.02,
+    "ptOrtho": 0.0001094,
+    "rtOrtho": 0.0001974
+   },
+   "floor": {
+    "n": 654,
+    "rt": 0.0006323,
+    "pt": 0.0002358,
+    "ratio": 2.682,
+    "ratioMed": 6.22,
+    "ratioOrtho": 3.099,
+    "albLum": 0.037,
+    "ptOrtho": 0.0001436,
+    "rtOrtho": 0.0004449
+   }
+  },
+  {
+   "man": "far:crowd.far.b2#3",
+   "d_m": 14.01,
+   "facePx": 0,
+   "shirt": {
+    "n": 106,
+    "rt": 0.0003478,
+    "pt": 0.0003578,
+    "ratio": 0.972,
+    "ratioMed": 1.06,
+    "ratioOrtho": 0.976,
+    "albLum": 0.069,
+    "ptOrtho": 0.000234,
+    "rtOrtho": 0.0002285
+   }
+  },
+  {
+   "man": "far:crowd.far.b4#1",
+   "d_m": 14.08,
+   "facePx": 10,
+   "shirt": {
+    "n": 123,
+    "rt": 0.003664,
+    "pt": 0.003228,
+    "ratio": 1.135,
+    "ratioMed": 1.389,
+    "ratioOrtho": 1.13,
+    "albLum": 0.498,
+    "ptOrtho": 0.002242,
+    "rtOrtho": 0.002535
+   },
+   "floor": {
+    "n": 27,
+    "rt": 0.0007072,
+    "pt": 0.0003165,
+    "ratio": 2.235,
+    "ratioMed": 3.351,
+    "ratioOrtho": 2.324,
+    "albLum": 0.046,
+    "ptOrtho": 0.0001952,
+    "rtOrtho": 0.0004536
+   }
+  },
+  {
+   "man": "far:crowd.far.b5#14",
+   "d_m": 14.14,
+   "facePx": 0,
+   "cap": {
+    "n": 41,
+    "rt": 0.0002788,
+    "pt": 0.0002286,
+    "ratio": 1.22,
+    "ratioMed": 2.463,
+    "ratioOrtho": 1.205,
+    "albLum": 0.021,
+    "ptOrtho": 0.000173,
+    "rtOrtho": 0.0002085
+   },
+   "floor": {
+    "n": 337,
+    "rt": 0.0006655,
+    "pt": 0.00008523,
+    "ratio": 7.808,
+    "ratioMed": null,
+    "ratioOrtho": 9.354,
+    "albLum": 0.039,
+    "ptOrtho": 0.00005138,
+    "rtOrtho": 0.0004806
+   }
+  },
+  {
+   "man": "far:crowd.far.b2.mirrored#0",
+   "d_m": 14.61,
+   "facePx": 0,
+   "shirt": {
+    "n": 240,
+    "rt": 0.0005871,
+    "pt": 0.0006524,
+    "ratio": 0.9,
+    "ratioMed": 1.025,
+    "ratioOrtho": 0.888,
+    "albLum": 0.066,
+    "ptOrtho": 0.0005107,
+    "rtOrtho": 0.0004536
+   },
+   "waistcoat": {
+    "n": 132,
+    "rt": 0.0003165,
+    "pt": 0.000204,
+    "ratio": 1.551,
+    "ratioMed": 2.219,
+    "ratioOrtho": 1.529,
+    "albLum": 0.028,
+    "ptOrtho": 0.0001441,
+    "rtOrtho": 0.0002203
+   },
+   "cap": {
+    "n": 70,
+    "rt": 0.000384,
+    "pt": 0.0004643,
+    "ratio": 0.827,
+    "ratioMed": 0.982,
+    "ratioOrtho": 0.842,
+    "albLum": 0.021,
+    "ptOrtho": 0.0003441,
+    "rtOrtho": 0.0002896
+   },
+   "floor": {
+    "n": 161,
+    "rt": 0.0009376,
+    "pt": 0.0006702,
+    "ratio": 1.399,
+    "ratioMed": 1.513,
+    "ratioOrtho": 1.388,
+    "albLum": 0.057,
+    "ptOrtho": 0.000443,
+    "rtOrtho": 0.0006149
+   },
+   "flywheel": {
+    "n": 73,
+    "rt": 0.001074,
+    "pt": 0.0009422,
+    "ratio": 1.14,
+    "ratioMed": 1.233,
+    "ratioOrtho": 1.139,
+    "albLum": 0.018,
+    "ptOrtho": 0.0007229,
+    "rtOrtho": 0.0008231
+   }
+  },
+  {
+   "man": "far:crowd.far.b4#2",
+   "d_m": 16.02,
+   "facePx": 5,
+   "shirt": {
+    "n": 28,
+    "rt": 0.0006978,
+    "pt": 0.0007525,
+    "ratio": 0.927,
+    "ratioMed": 1.229,
+    "ratioOrtho": 0.913,
+    "albLum": 0.064,
+    "ptOrtho": 0.000592,
+    "rtOrtho": 0.0005407
+   },
+   "floor": {
+    "n": 168,
+    "rt": 0.0008154,
+    "pt": 0.0004155,
+    "ratio": 1.963,
+    "ratioMed": 2.295,
+    "ratioOrtho": 2.056,
+    "albLum": 0.036,
+    "ptOrtho": 0.0002649,
+    "rtOrtho": 0.0005446
+   }
+  },
+  {
+   "man": "far:crowd.far.b2#5",
+   "d_m": 16.73,
+   "facePx": 0,
+   "shirt": {
+    "n": 85,
+    "rt": 0.0005153,
+    "pt": 0.0004783,
+    "ratio": 1.077,
+    "ratioMed": 1.355,
+    "ratioOrtho": 1.079,
+    "albLum": 0.065,
+    "ptOrtho": 0.0002487,
+    "rtOrtho": 0.0002684
+   },
+   "floor": {
+    "n": 164,
+    "rt": 0.0006636,
+    "pt": 0.0001316,
+    "ratio": 5.042,
+    "ratioMed": null,
+    "ratioOrtho": 5.723,
+    "albLum": 0.026,
+    "ptOrtho": 0.00008592,
+    "rtOrtho": 0.0004917
+   }
+  },
+  {
+   "man": "far:crowd.far.b5#16",
+   "d_m": 16.82,
+   "facePx": 13,
+   "face": {
+    "n": 13,
+    "rt": 0.0008924,
+    "pt": 0.0002219,
+    "ratio": 4.021,
+    "ratioMed": 8.403,
+    "ratioOrtho": 3.811,
+    "albLum": 0.113,
+    "ptOrtho": 0.00009828,
+    "rtOrtho": 0.0003746
+   },
+   "shirt": {
+    "n": 61,
+    "rt": 0.00389,
+    "pt": 0.002558,
+    "ratio": 1.521,
+    "ratioMed": 2.502,
+    "ratioOrtho": 1.516,
+    "albLum": 0.498,
+    "ptOrtho": 0.002219,
+    "rtOrtho": 0.003364
+   },
+   "cap": {
+    "n": 21,
+    "rt": 0.000449,
+    "pt": 0.0004775,
+    "ratio": 0.94,
+    "ratioMed": 0.933,
+    "ratioOrtho": 0.894,
+    "albLum": 0.025,
+    "ptOrtho": 0.0003575,
+    "rtOrtho": 0.0003194
+   },
+   "apron": {
+    "n": 13,
+    "rt": 0.001923,
+    "pt": 0.001568,
+    "ratio": 1.227,
+    "ratioMed": 1.489,
+    "ratioOrtho": 1.233,
+    "albLum": 0.429,
+    "ptOrtho": 0.001056,
+    "rtOrtho": 0.001302
+   },
+   "floor": {
+    "n": 144,
+    "rt": 0.001031,
+    "pt": 0.0007809,
+    "ratio": 1.32,
+    "ratioMed": 1.433,
+    "ratioOrtho": 1.317,
+    "albLum": 0.055,
+    "ptOrtho": 0.0005236,
+    "rtOrtho": 0.0006898
+   },
+   "flywheel": {
+    "n": 43,
+    "rt": 0.001099,
+    "pt": 0.000793,
+    "ratio": 1.386,
+    "ratioMed": 1.583,
+    "ratioOrtho": 1.348,
+    "albLum": 0.013,
+    "ptOrtho": 0.0006285,
+    "rtOrtho": 0.0008471
+   }
+  },
+  {
+   "man": "far:crowd.far.b4#3",
+   "d_m": 16.84,
+   "facePx": 0,
+   "floor": {
+    "n": 151,
+    "rt": 0.0008725,
+    "pt": 0.0004352,
+    "ratio": 2.005,
+    "ratioMed": 2.82,
+    "ratioOrtho": 2.199,
+    "albLum": 0.036,
+    "ptOrtho": 0.0002655,
+    "rtOrtho": 0.0005839
+   }
+  },
+  {
+   "man": "far:crowd.far.b1#13",
+   "d_m": 17.27,
+   "facePx": 0,
+   "cap": {
+    "n": 28,
+    "rt": 0.0004016,
+    "pt": 0.0004703,
+    "ratio": 0.854,
+    "ratioMed": 0.943,
+    "ratioOrtho": 0.856,
+    "albLum": 0.021,
+    "ptOrtho": 0.0003504,
+    "rtOrtho": 0.0003
+   },
+   "floor": {
+    "n": 260,
+    "rt": 0.0007901,
+    "pt": 0.0002887,
+    "ratio": 2.737,
+    "ratioMed": 7.971,
+    "ratioOrtho": 3.277,
+    "albLum": 0.039,
+    "ptOrtho": 0.0001642,
+    "rtOrtho": 0.0005379
+   }
+  },
+  {
+   "man": "far:crowd.far.b5#17",
+   "d_m": 17.34,
+   "facePx": 0,
+   "shirt": {
+    "n": 142,
+    "rt": 0.000599,
+    "pt": 0.0003937,
+    "ratio": 1.521,
+    "ratioMed": 2.145,
+    "ratioOrtho": 1.51,
+    "albLum": 0.052,
+    "ptOrtho": 0.0004291,
+    "rtOrtho": 0.0006481
+   },
+   "cap": {
+    "n": 29,
+    "rt": 0.0003671,
+    "pt": 0.0006292,
+    "ratio": 0.584,
+    "ratioMed": 0.654,
+    "ratioOrtho": 0.615,
+    "albLum": 0.021,
+    "ptOrtho": 0.0004507,
+    "rtOrtho": 0.0002774
+   },
+   "floor": {
+    "n": 229,
+    "rt": 0.000711,
+    "pt": 0.0002358,
+    "ratio": 3.015,
+    "ratioMed": null,
+    "ratioOrtho": 3.375,
+    "albLum": 0.041,
+    "ptOrtho": 0.000151,
+    "rtOrtho": 0.0005096
+   }
+  },
+  {
+   "man": "far:crowd.far.b2#8",
+   "d_m": 18.28,
+   "facePx": 0,
+   "floor": {
+    "n": 52,
+    "rt": 0.0006711,
+    "pt": 0.00003243,
+    "ratio": 20.695,
+    "ratioMed": null,
+    "ratioOrtho": 22.878,
+    "albLum": 0.026,
+    "ptOrtho": 0.00002203,
+    "rtOrtho": 0.0005039
+   }
+  },
+  {
+   "man": "far:crowd.far.b1#17",
+   "d_m": 18.38,
+   "facePx": 24,
+   "face": {
+    "n": 24,
+    "rt": 0.003196,
+    "pt": 0.003035,
+    "ratio": 1.053,
+    "ratioMed": 1.126,
+    "ratioOrtho": 1.024,
+    "albLum": 0.348,
+    "ptOrtho": 0.001913,
+    "rtOrtho": 0.001959
+   },
+   "shirt": {
+    "n": 86,
+    "rt": 0.0006592,
+    "pt": 0.0008728,
+    "ratio": 0.755,
+    "ratioMed": 0.923,
+    "ratioOrtho": 0.769,
+    "albLum": 0.065,
+    "ptOrtho": 0.0004569,
+    "rtOrtho": 0.0003513
+   },
+   "cap": {
+    "n": 35,
+    "rt": 0.0009198,
+    "pt": 0.001406,
+    "ratio": 0.654,
+    "ratioMed": 0.664,
+    "ratioOrtho": 0.64,
+    "albLum": 0.09,
+    "ptOrtho": 0.0009817,
+    "rtOrtho": 0.0006281
+   }
+  },
+  {
+   "man": "far:crowd.far.b1#18",
+   "d_m": 18.55,
+   "facePx": 20,
+   "face": {
+    "n": 20,
+    "rt": 0.002486,
+    "pt": 0.001777,
+    "ratio": 1.399,
+    "ratioMed": 1.517,
+    "ratioOrtho": 1.368,
+    "albLum": 0.318,
+    "ptOrtho": 0.001034,
+    "rtOrtho": 0.001415
+   },
+   "shirt": {
+    "n": 67,
+    "rt": 0.0007521,
+    "pt": 0.0006691,
+    "ratio": 1.124,
+    "ratioMed": 1.342,
+    "ratioOrtho": 1.13,
+    "albLum": 0.066,
+    "ptOrtho": 0.0005125,
+    "rtOrtho": 0.0005794
+   },
+   "waistcoat": {
+    "n": 16,
+    "rt": 0.0003965,
+    "pt": 0.0006685,
+    "ratio": 0.593,
+    "ratioMed": 0.652,
+    "ratioOrtho": 0.599,
+    "albLum": 0.028,
+    "ptOrtho": 0.0004657,
+    "rtOrtho": 0.0002788
+   },
+   "floor": {
+    "n": 245,
+    "rt": 0.001088,
+    "pt": 0.0006319,
+    "ratio": 1.722,
+    "ratioMed": 1.968,
+    "ratioOrtho": 1.985,
+    "albLum": 0.063,
+    "ptOrtho": 0.0003427,
+    "rtOrtho": 0.0006801
+   }
+  },
+  {
+   "man": "far:crowd.far.b2#9",
+   "d_m": 18.87,
+   "facePx": 0,
+   "shirt": {
+    "n": 20,
+    "rt": 0.004116,
+    "pt": 0.004888,
+    "ratio": 0.842,
+    "ratioMed": 0.879,
+    "ratioOrtho": 0.837,
+    "albLum": 0.512,
+    "ptOrtho": 0.004301,
+    "rtOrtho": 0.003599
+   },
+   "floor": {
+    "n": 63,
+    "rt": 0.001047,
+    "pt": 0.0006422,
+    "ratio": 1.63,
+    "ratioMed": 1.723,
+    "ratioOrtho": 1.821,
+    "albLum": 0.046,
+    "ptOrtho": 0.0003891,
+    "rtOrtho": 0.0007087
+   }
+  },
+  {
+   "man": "far:crowd.far.b2.mirrored#1",
+   "d_m": 19.39,
+   "facePx": 0,
+   "floor": {
+    "n": 69,
+    "rt": 0.0009601,
+    "pt": 0.0006746,
+    "ratio": 1.423,
+    "ratioMed": 1.536,
+    "ratioOrtho": 1.461,
+    "albLum": 0.06,
+    "ptOrtho": 0.0004382,
+    "rtOrtho": 0.00064
+   }
+  },
+  {
+   "man": "far:crowd.far.b2#10",
+   "d_m": 19.46,
+   "facePx": 2,
+   "shirt": {
+    "n": 78,
+    "rt": 0.003692,
+    "pt": 0.002619,
+    "ratio": 1.409,
+    "ratioMed": 1.629,
+    "ratioOrtho": 1.422,
+    "albLum": 0.526,
+    "ptOrtho": 0.002183,
+    "rtOrtho": 0.003103
+   },
+   "apron": {
+    "n": 20,
+    "rt": 0.002115,
+    "pt": 0.000565,
+    "ratio": 3.743,
+    "ratioMed": 5.697,
+    "ratioOrtho": 4.075,
+    "albLum": 0.499,
+    "ptOrtho": 0.0003747,
+    "rtOrtho": 0.001527
+   }
+  },
+  {
+   "man": "far:crowd.far.b5#19",
+   "d_m": 19.54,
+   "facePx": 2,
+   "floor": {
+    "n": 208,
+    "rt": 0.001082,
+    "pt": 0.0006069,
+    "ratio": 1.783,
+    "ratioMed": 2.236,
+    "ratioOrtho": 2.039,
+    "albLum": 0.056,
+    "ptOrtho": 0.0003395,
+    "rtOrtho": 0.0006923
+   }
+  },
+  {
+   "man": "far:crowd.far.b1#19",
+   "d_m": 19.67,
+   "facePx": 20,
+   "face": {
+    "n": 20,
+    "rt": 0.001818,
+    "pt": 0.001647,
+    "ratio": 1.104,
+    "ratioMed": 1.338,
+    "ratioOrtho": 1.123,
+    "albLum": 0.189,
+    "ptOrtho": 0.0008504,
+    "rtOrtho": 0.0009549
+   },
+   "shirt": {
+    "n": 50,
+    "rt": 0.0003632,
+    "pt": 0.0005295,
+    "ratio": 0.686,
+    "ratioMed": 0.874,
+    "ratioOrtho": 0.694,
+    "albLum": 0.033,
+    "ptOrtho": 0.0004276,
+    "rtOrtho": 0.0002966
+   }
+  },
+  {
+   "man": "far:crowd.far.b1#22",
+   "d_m": 20.29,
+   "facePx": 0,
+   "floor": {
+    "n": 30,
+    "rt": 0.001122,
+    "pt": 0.0008571,
+    "ratio": 1.309,
+    "ratioMed": 1.39,
+    "ratioOrtho": 1.368,
+    "albLum": 0.068,
+    "ptOrtho": 0.0005301,
+    "rtOrtho": 0.0007249
+   }
+  },
+  {
+   "man": "far:crowd.far.b4#5",
+   "d_m": 20.4,
+   "facePx": 0
+  },
+  {
+   "man": "far:crowd.far.b4#6",
+   "d_m": 21.3,
+   "facePx": 0,
+   "shirt": {
+    "n": 48,
+    "rt": 0.00345,
+    "pt": 0.001482,
+    "ratio": 2.328,
+    "ratioMed": 2.779,
+    "ratioOrtho": 2.326,
+    "albLum": 0.495,
+    "ptOrtho": 0.001282,
+    "rtOrtho": 0.002982
+   }
+  },
+  {
+   "man": "far:crowd.far.b3#8",
+   "d_m": 21.72,
+   "facePx": 0,
+   "shirt": {
+    "n": 92,
+    "rt": 0.0003966,
+    "pt": 0.0003762,
+    "ratio": 1.054,
+    "ratioMed": 1.336,
+    "ratioOrtho": 1.037,
+    "albLum": 0.032,
+    "ptOrtho": 0.0002416,
+    "rtOrtho": 0.0002505
+   }
+  },
+  {
+   "man": "far:crowd.far.b2#14",
+   "d_m": 22.47,
+   "facePx": 0,
+   "shirt": {
+    "n": 97,
+    "rt": 0.0003982,
+    "pt": 0.0003652,
+    "ratio": 1.09,
+    "ratioMed": 1.441,
+    "ratioOrtho": 1.067,
+    "albLum": 0.028,
+    "ptOrtho": 0.0002695,
+    "rtOrtho": 0.0002876
+   }
+  },
+  {
+   "man": "far:crowd.far.b1#26",
+   "d_m": 22.77,
+   "facePx": 0,
+   "floor": {
+    "n": 66,
+    "rt": 0.0009946,
+    "pt": 0.000759,
+    "ratio": 1.311,
+    "ratioMed": 1.35,
+    "ratioOrtho": 1.342,
+    "albLum": 0.037,
+    "ptOrtho": 0.0004821,
+    "rtOrtho": 0.0006469
+   }
+  },
+  {
+   "man": "far:crowd.far.b4#7",
+   "d_m": 22.98,
+   "facePx": 0
+  },
+  {
+   "man": "far:crowd.far.b1#28",
+   "d_m": 23.2,
+   "facePx": 9,
+   "shirt": {
+    "n": 82,
+    "rt": 0.0002921,
+    "pt": 0.0003025,
+    "ratio": 0.966,
+    "ratioMed": 1.076,
+    "ratioOrtho": 0.971,
+    "albLum": 0.022,
+    "ptOrtho": 0.0002497,
+    "rtOrtho": 0.0002426
+   }
+  },
+  {
+   "man": "far:crowd.far.b2#15",
+   "d_m": 23.63,
+   "facePx": 0,
+   "shirt": {
+    "n": 30,
+    "rt": 0.002546,
+    "pt": 0.00138,
+    "ratio": 1.845,
+    "ratioMed": 1.784,
+    "ratioOrtho": 1.915,
+    "albLum": 0.241,
+    "ptOrtho": 0.001412,
+    "rtOrtho": 0.002704
+   }
+  },
+  {
+   "man": "far:crowd.far.b2#16",
+   "d_m": 23.73,
+   "facePx": 5,
+   "shirt": {
+    "n": 64,
+    "rt": 0.004443,
+    "pt": 0.004214,
+    "ratio": 1.054,
+    "ratioMed": 1.017,
+    "ratioOrtho": 1.052,
+    "albLum": 0.507,
+    "ptOrtho": 0.002938,
+    "rtOrtho": 0.003092
+   }
+  },
+  {
+   "man": "far:crowd.far.b1#29",
+   "d_m": 24.18,
+   "facePx": 0,
+   "floor": {
+    "n": 16,
+    "rt": 0.001275,
+    "pt": 0.001242,
+    "ratio": 1.027,
+    "ratioMed": 0.914,
+    "ratioOrtho": 1.014,
+    "albLum": 0.058,
+    "ptOrtho": 0.0007721,
+    "rtOrtho": 0.0007828
+   }
+  },
+  {
+   "man": "far:crowd.far.b1#32",
+   "d_m": 25.14,
+   "facePx": 13,
+   "face": {
+    "n": 13,
+    "rt": 0.002076,
+    "pt": 0.001911,
+    "ratio": 1.086,
+    "ratioMed": 1.103,
+    "ratioOrtho": 1.043,
+    "albLum": 0.199,
+    "ptOrtho": 0.001053,
+    "rtOrtho": 0.001098
+   },
+   "shirt": {
+    "n": 86,
+    "rt": 0.001782,
+    "pt": 0.001657,
+    "ratio": 1.075,
+    "ratioMed": 1.357,
+    "ratioOrtho": 1.062,
+    "albLum": 0.239,
+    "ptOrtho": 0.001759,
+    "rtOrtho": 0.001869
+   },
+   "floor": {
+    "n": 39,
+    "rt": 0.0009775,
+    "pt": 0.0006393,
+    "ratio": 1.529,
+    "ratioMed": 1.917,
+    "ratioOrtho": 1.691,
+    "albLum": 0.036,
+    "ptOrtho": 0.0003855,
+    "rtOrtho": 0.0006519
+   }
+  },
+  {
+   "man": "far:crowd.far.b3#10",
+   "d_m": 25.29,
+   "facePx": 0,
+   "shirt": {
+    "n": 70,
+    "rt": 0.0003554,
+    "pt": 0.0003635,
+    "ratio": 0.978,
+    "ratioMed": 1.104,
+    "ratioOrtho": 0.97,
+    "albLum": 0.022,
+    "ptOrtho": 0.0003074,
+    "rtOrtho": 0.000298
+   },
+   "floor": {
+    "n": 15,
+    "rt": 0.001058,
+    "pt": 0.000465,
+    "ratio": 2.275,
+    "ratioMed": 2.97,
+    "ratioOrtho": 2.622,
+    "albLum": 0.034,
+    "ptOrtho": 0.0002829,
+    "rtOrtho": 0.0007417
+   }
+  },
+  {
+   "man": "far:crowd.far.b2#18",
+   "d_m": 25.33,
+   "facePx": 0
+  },
+  {
+   "man": "far:crowd.far.b1#33",
+   "d_m": 25.45,
+   "facePx": 4
+  },
+  {
+   "man": "far:crowd.far.b2#17",
+   "d_m": 25.51,
+   "facePx": 0,
+   "shirt": {
+    "n": 54,
+    "rt": 0.004391,
+    "pt": 0.004285,
+    "ratio": 1.025,
+    "ratioMed": 1.094,
+    "ratioOrtho": 1.026,
+    "albLum": 0.535,
+    "ptOrtho": 0.003584,
+    "rtOrtho": 0.003677
+   },
+   "waistcoat": {
+    "n": 14,
+    "rt": 0.0003614,
+    "pt": 0.0002371,
+    "ratio": 1.524,
+    "ratioMed": 1.47,
+    "ratioOrtho": 1.491,
+    "albLum": 0.022,
+    "ptOrtho": 0.0002115,
+    "rtOrtho": 0.0003154
+   }
+  },
+  {
+   "man": "far:crowd.far.b1#37",
+   "d_m": 26.93,
+   "facePx": 0
+  }
+ ]
+}
