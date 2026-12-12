@@ -283,6 +283,23 @@ function bakedAO(): N {
   return L.vertexStage(L.uv().y).clamp(0, 1);
 }
 
+/**
+ * Crowd r11 (QA round 10: "faces read flat and mask-like, hard white eye shapes"): on the face (regions
+ * skin_head and eyes) the baked occlusion, which now carries the short-range cavity term of the eye sockets,
+ * lids, nose and mouth (world/blender/char_cavity.py), also darkens the albedo by FACE_CAVITY of its depth,
+ * as a cavity map does: the 2048 shadow map over a 6 m box cannot resolve an eye socket, so the key light lit
+ * the sclera and the socket as evenly as the cheek. Near men only. FACE_CAVITY 0.8: estimate (a visual rule).
+ */
+export const FACE_CAVITY = 0.8;
+function faceCavity(): N {
+  const region = L.int(L.uv().x.mul(N_REGIONS).floor());
+  const ids = ["skin_head", "eyes"].map((n) => CLIPS.regions.indexOf(n)).filter((i) => i >= 0);
+  // 1 on a face region, 0 elsewhere (one select per region; no bool constructor in this TSL build)
+  let face: N = L.float(0);
+  for (const i of ids) face = L.select(region.equal(L.int(i)), L.float(1), face);
+  return L.mix(L.float(1), bakedAO(), face.mul(FACE_CAVITY));
+}
+
 /** Moves the vertices of a piece the worker does not wear out of the clip volume (variants.json `shader`). */
 function hidePieces(shown: N): void {
   posL.assign(L.select(shown.lessThan(0.5), L.vec3(0, -1.0e4, 0), posL));
@@ -408,7 +425,7 @@ class NearCrowdMaterial extends THREE.MeshStandardNodeMaterial {
     const det = NearCrowdMaterial.detailOn && NearCrowdMaterial.detailLoader
       ? garmentDetailNodes(NearCrowdMaterial.detailLoader, L.int(L.uv().x.mul(N_REGIONS).floor()), L.int(L.uv(1).y.add(0.5)), this.roughness, VARIANTS.pieces, CLIPS.regions, (m) => console.warn(m))
       : null;
-    this.colorNode = det ? colour.mul(det.colourMul) : colour;
+    this.colorNode = (det ? colour.mul(det.colourMul) : colour).mul(faceCavity());
     if (det) {
       this.roughnessNode = det.roughness;
       this.normalNode = det.normal;

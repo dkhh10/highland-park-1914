@@ -83,6 +83,11 @@ def plate_tone(hexc):
 # the lightest skin (1.74, 1.54) stay by the all-if-none fallback (the stripe pattern itself parts them from
 # the skin). Estimate, a visual rule, no source.
 SHIRT_SKIN = dict(minRatio=1.8)
+# Crowd r11 (D061 item 6: check_worker_variant raised to 1.8): the all-if-none fallback above still gave the
+# stripe ground (#a8b2c0 1.74, #9ca7b6 1.54) to the lightest skin (#c4a295), 167 of 8,553 visible shirts under
+# 1.8. Now a striped shirt with no stripe ground at 1.8 takes its ground from SHIRT_STRIPE_FALLBACK (the washed
+# whites of SHIRT_LIGHT: a pinstripe on a white ground), filtered by the same rule. Estimate, a visual rule.
+SHIRT_STRIPE_FALLBACK = "shirtLightWhites"
 
 
 def contrast_palette(pal, skin, k):
@@ -128,6 +133,7 @@ SHIRT_LIGHT = [("#3a4250", 1.2), ("#4a4a48", 1.2), ("#5b4636", 1.1),            
 # light pass 9: light ground raised with the light shirts (0.38-0.44 linear; was #9aa4b2, #8e99a8 at
 # 0.33-0.37). Estimate.
 SHIRT_STRIPE = [("#a8b2c0", 2), ("#9ca7b6", 1)]
+SHIRT_LIGHT_WHITES = SHIRT_LIGHT[6:]      # the light quarter (crowd r11: stripe ground fallback, SHIRT_STRIPE_FALLBACK)
 TROUSERS = [("#2e2c29", 4), ("#3b3631", 3), ("#2a2e35", 2), ("#45403a", 1)]
 DENIM = [("#2b3441", 3), ("#38404c", 2), ("#252a30", 1)]
 # jackets and waistcoats print dark in every plate; browns print darker than they are, so mid
@@ -141,7 +147,7 @@ CAP = [("#3a3631", 3), ("#2b2926", 3), ("#4b4338", 2), ("#5a564e", 1.5)]
 KNIT = [("#2e2b28", 2), ("#45403a", 1)]
 BOWLER = [("#1c1b1a", 1)]
 BOOTS = "#1f1813"
-EYES = "#a3988a"   # sclera in the shade of the brow (the iris is the hair colour, char_mh_build); pass 7 (2026-12-10): was #857869, the eye read as a black band at 3-5 m
+EYES = "#968b7e"   # crowd r11 (QA round 10 R001/W05: "hard white eye shapes"): #a3988a -> #968b7e, between it and pass 7's #857869 (a black band at 3-5 m); estimate. Sclera in the shade of the brow (the iris is the hair colour, char_mh_build); pass 7 (2026-12-10): was #857869, the eye read as a black band at 3-5 m
 
 OUTFITS = [
     # id, weight, pieces (each garment its own mesh, char_garments.py, 2026-12-10), region colour
@@ -298,7 +304,10 @@ def decode(worker_id, state=None):
     hair = pick(unit(worker_id, "hair"), hair_palette(skin, head))
     shirt_pal = SHIRT_STRIPE if o["shirt"] == "stripe" else SHIRT_LIGHT
     if o["shirt"] != "jacket":
-        shirt_pal = contrast_palette(shirt_pal, skin, SHIRT_SKIN["minRatio"])
+        k = SHIRT_SKIN["minRatio"]
+        if o["shirt"] == "stripe" and not any(max(plate_tone(skin) / plate_tone(c), plate_tone(c) / plate_tone(skin)) >= k for c, _ in shirt_pal):
+            shirt_pal = SHIRT_LIGHT_WHITES     # crowd r11: no stripe ground passes (SHIRT_STRIPE_FALLBACK)
+        shirt_pal = contrast_palette(shirt_pal, skin, k)
     shirt = pick(unit(worker_id, "shirt"), shirt_pal)
     trousers = pick(unit(worker_id, "trousers"), DENIM if outfit == "overalls" else TROUSERS)
     apron = pick(unit(worker_id, "apron"), APRON)
@@ -349,8 +358,9 @@ def tables():
         fields=FIELDS, bodies=[list(x) for x in zip(BODY_IDS, BODY_WEIGHTS)],
         outfits=OUTFITS, outfitWeightsByState=OUTFIT_WEIGHTS_BY_STATE, headwear=HEADWEAR,
         headwearByState=HEADWEAR_BY_STATE, moustacheProbability=MOUSTACHE_P,
-        bareHeadHair=dict(BARE_HEAD_HAIR, plateWeights=PLATE_W), shirtSkin=dict(SHIRT_SKIN),
-        palettes=dict(skin=SKIN, hair=HAIR, shirtLight=SHIRT_LIGHT, shirtStripe=SHIRT_STRIPE, trousers=TROUSERS,
+        bareHeadHair=dict(BARE_HEAD_HAIR, plateWeights=PLATE_W), shirtSkin=dict(SHIRT_SKIN, stripeFallback=SHIRT_STRIPE_FALLBACK),
+        palettes=dict(skin=SKIN, hair=HAIR, shirtLight=SHIRT_LIGHT, shirtStripe=SHIRT_STRIPE,
+                      shirtLightWhites=SHIRT_LIGHT_WHITES, trousers=TROUSERS,
                       denim=DENIM, jacket=JACKET, waistcoat=WAISTCOAT, apron=APRON, cap=CAP, knit=KNIT,
                       bowler=BOWLER, boots=BOOTS, eyes=EYES),
         rules=["shirt palette: shirtStripe if outfit.shirt == 'stripe' else shirtLight",
@@ -363,7 +373,8 @@ def tables():
                "outfit weights: outfitWeightsByState[state] when the plant state (A or B) is known (missing id = 0), else outfit.weight",
                "headwear weights: headwearByState[state] when the plant state is known (missing kind = 0), else headwear",
                "hair palette: hair, except headwear none: only the hair entries h with max(t(skin)/t(h), t(h)/t(skin)) >= bareHeadHair.minRatio, t(c) = sum(bareHeadHair.plateWeights * linear(c)) (all of hair if none passes)",
-               "shirt palette filter: when outfit.shirt != 'jacket', only the entries s of the shirt palette with max(t(skin)/t(s), t(s)/t(skin)) >= shirtSkin.minRatio (t as for hair; all of the palette if none passes)"],
+               "shirt palette filter: when outfit.shirt != 'jacket', only the entries s of the shirt palette with max(t(skin)/t(s), t(s)/t(skin)) >= shirtSkin.minRatio (t as for hair; all of the palette if none passes)",
+               "stripe fallback: when outfit.shirt == 'stripe' and no entry of shirtStripe passes the shirt filter, the palette is palettes[shirtSkin.stripeFallback] (then filtered the same way)"],
     )
 
 

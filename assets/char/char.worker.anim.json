@@ -402,9 +402,9 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 32.0,
+   "maxTrunkFlex_deg_b1": 29.3,
    "flowDependent": true,
-   "notes": "blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream"
+   "notes": "blocked, starved or waiting for parts at the 27-in line: leans on the near rail with both hands in front of him, elbows at his sides, head bowed to the line; glances a little up and down the line at rail height; shifts a hand along the rail; never an arm out to the side (21.2 in spacing)"
   },
   "place.small_part.h27": {
    "set": "place.small_part",
@@ -1090,7 +1090,7 @@
    "events": [],
    "maxTrunkFlex_deg_b1": 28.0,
    "flowDependent": true,
-   "notes": "blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream",
+   "notes": "blocked, starved or waiting for parts at the 27-in line: leans on the near rail with both hands in front of him, elbows at his sides, head bowed to the line; glances a little up and down the line at rail height; shifts a hand along the rail; never an arm out to the side (21.2 in spacing)",
    "variantOf": "wait.h27",
    "variant": "v1"
   },
@@ -1746,9 +1746,9 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 37.0,
+   "maxTrunkFlex_deg_b1": 28.5,
    "flowDependent": true,
-   "notes": "blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream",
+   "notes": "blocked, starved or waiting for parts at the 27-in line: leans on the near rail with both hands in front of him, elbows at his sides, head bowed to the line; glances a little up and down the line at rail height; shifts a hand along the rail; never an arm out to the side (21.2 in spacing)",
    "variantOf": "wait.h27",
    "variant": "v2"
   },
@@ -2404,9 +2404,9 @@
    "propVisible": [],
    "rootSpeed_mps": 0.0,
    "events": [],
-   "maxTrunkFlex_deg_b1": 31.6,
+   "maxTrunkFlex_deg_b1": 29.5,
    "flowDependent": true,
-   "notes": "blocked, starved or waiting for parts: leans on the line with both hands on the rails, looks up the line for the next unit, leans down the line with the right hand on the near rail a step downstream, sorts parts in the trough with the right hand, rests the left hand on the hip; never both arms hanging; flow-dependent so he looks upstream",
+   "notes": "blocked, starved or waiting for parts at the 27-in line: leans on the near rail with both hands in front of him, elbows at his sides, head bowed to the line; glances a little up and down the line at rail height; shifts a hand along the rail; never an arm out to the side (21.2 in spacing)",
    "variantOf": "wait.h27",
    "variant": "v0"
   },
