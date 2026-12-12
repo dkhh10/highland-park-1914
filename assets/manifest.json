@@ -43,7 +43,7 @@
         2609,
         683
       ],
-      "bytes": 2078980,
+      "bytes": 2074648,
       "bytesRaw": 8879164,
       "skinned": true,
       "joints": 30,
@@ -216,7 +216,7 @@
         "min": [
           -0.5745,
           -0.0013,
-          -0.1276
+          -0.1275
         ],
         "max": [
           0.5745,
@@ -234,8 +234,8 @@
         2575,
         675
       ],
-      "bytes": 2049616,
-      "bytesRaw": 8869856,
+      "bytes": 2042800,
+      "bytesRaw": 8869788,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -425,8 +425,8 @@
         2600,
         682
       ],
-      "bytes": 2100356,
-      "bytesRaw": 8877784,
+      "bytes": 2092804,
+      "bytesRaw": 8877928,
       "skinned": true,
       "joints": 30,
       "clips": [
@@ -616,7 +616,7 @@
         2627,
         676
       ],
-      "bytes": 2088316,
+      "bytes": 2080712,
       "bytesRaw": 8873844,
       "skinned": true,
       "joints": 30,
@@ -807,8 +807,8 @@
         2619,
         675
       ],
-      "bytes": 2104408,
-      "bytesRaw": 8879572,
+      "bytes": 2099116,
+      "bytesRaw": 8879500,
       "skinned": true,
       "joints": 30,
       "clips": [

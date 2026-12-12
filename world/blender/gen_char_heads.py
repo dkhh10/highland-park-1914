@@ -70,6 +70,7 @@ IRIS_HU, IRIS_HV = 0.0125, 0.0140
 OPEN_HU, OPEN_HV = 0.030, 0.0135
 # the iris in brown_eye.png (1024 px): centre and radius, measured
 IRIS_PX = (296.0, 724.0, 116.0)
+EYE_PAINT = False         # crowd r11: see main(); the eyes are geometry
 
 
 # ------------------------------------------------------------------ own PNG reader (untrusted input)
@@ -304,7 +305,12 @@ def build():
     u, v = chart_grid()
     R = skin_detail(os.path.join(MH, SKIN["young"]), u, v, 1.6)
     G = skin_detail(os.path.join(MH, SKIN["old"]), u, v, 1.0)
-    B = eye_channel(u, v)
+    # crowd r11 (QA round 10, W05: "pupils painted off the eye"): the iris and lid shadow are painted at one
+    # chart position for all five bodies (EYE_U, EYE_V, an estimate), while the eyes are geometry (sclera and
+    # an iris disc, char_mh_build) whose chart position differs per body and with the head's turn; on a
+    # turned face the painted iris showed beside the eye. The channel is left neutral (0.5); the eye socket
+    # shading now comes from the face cavity occlusion (char_cavity.py). EYE_PAINT True restores it.
+    B = eye_channel(u, v) if EYE_PAINT else np.full(u.shape, 0.5)
     A = hair_channel(u, v)
     return np.stack([R, G, B, A], -1)
 
@@ -316,8 +322,8 @@ HEAD_RULE = {
               "only where uv2 is inside the head rect in glTF uv: x0 <= uv2.x <= x0 + w and 1 - y0 - h <= uv2.y <= 1 - y0",
     "apply": "c *= 2.0 * mix(T.r, T.g, s4) * 2.0 * T.b * 2.0 * T.a  (T = texture(head, hv), linear RGBA, "
              "alpha is data, not coverage; s4 = age seed, k = 105, 0 young .. 1 old)",
-    "channels": "R young skin detail, G old skin detail (MakeHuman CC0 skins, high-pass), B iris fibres, "
-                "limbal ring and lid shadow (MakeHuman CC0 eye), A hair strands on the hair zone (MakeHuman CC0 "
+    "channels": "R young skin detail, G old skin detail (MakeHuman CC0 skins, high-pass), B 0.5 (crowd r11; was iris fibres, "
+                "limbal ring and lid shadow, MakeHuman CC0 eye), A hair strands on the hair zone (MakeHuman CC0 "
                 "short02 strand texture); 0.5 = no change",
     "rights": "Derived from MakeHuman system assets, CC0 1.0 (docs/sources.md S160; licence text "
               "beside the source files in $HP_MAKEHUMAN_DIR/system_assets_cc0/LICENSE.CC0.txt)",
