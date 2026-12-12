@@ -1299,3 +1299,41 @@ not pass its gate. Snapshot 33.
 7. Largest gaps by rubric: men (1.94 short), surfaces too clean (1.67), density and
    overhead (1.50). The first waits on the owner's answer on character assets.
 8. Owner to confirm or revert check 5 v0.6 (D040); recorded again.
+
+## D044 (2026-12-12): four passes after round 08 merged
+
+Merged `fe-perf-r08`, `light-pass10`, `mach-pass7`, `crowd-r08` (`0c01f76`), no
+conflicts. My checks: typecheck 0; tests 539 passed, 4 skipped; check 1 = 82.4
+fitted (60.4 neutral); check 3 = 99.7; check 7 = 100; leakage 0; `check:ui` 13 of
+13; `check:photo` PASS; warm-hidden pass; variant parity OK. The background bake
+is rejected (asset changed) until the next bake.
+
+1. **Performance (corrects D043 item 6):** D042's content is not the cause. The
+   hitches are the load-time warm-up running inside check 6's window plus load
+   from other agents; D041's clean run and round 08's bad runs differ by that.
+   Warm-up builds are now capped by frame age (`world/src/warmDefer.ts`). Cost:
+   scene complete later (7.4 s against 6.0 s unthrottled; 10.7 s at 50 Mbit).
+   All figures untrusted; a quiet run decides whether the trade stands.
+2. **One flash geometry** (0.6 m up, 0.6 m left, cutoff 34, soft 45 degrees), charge
+   per plate, surfaces and holdouts in `world/lighting/flash_fit_surfaces.json`.
+   Joint fit rms 0.50 stops; side is not constrained. R003 much improved; R002
+   badly harmed (frame 2.07), R004 and R112 harmed. Ruling: a charge of zero is a
+   legitimate value (a plate taken without flash) and is to be tested for R002 and
+   R004 before the bake; a plate may not get another geometry.
+3. **R001 near troughs:** not the cutoff (withdraws that part of D043 item 2); the
+   gap is contents and trough walls. Disc (-2.2) and sheet (-1.9) remain.
+4. **R108** back at charge 3.25: hanging and clipping right, men 0.5 to 1.2 stops
+   dark. Accepted over the round 08 setting.
+5. **Skin** blue ×1.5, estimate. Shirt flatness is the print shoulder and fold-free
+   meshes, not the value.
+6. **Troughs:** display mapping removed; false bottom sized from part volumes
+   (estimates). Outer size unchanged: the plate does not resolve it. To the
+   historian: troughs never refill to full in the sim; equal set counts give
+   unequal volumes; "set" is ambiguous in the stock parameters.
+7. **Brace clip** plays on b1, b2, b4 on the 27 in line; b3 and the whole 35 in line
+   cannot (brace 0.558 m long, unsourced) and play the wrench. The brace length is
+   to be sourced before any further clip work. Penetration 72.6 (was 72.0),
+   accepted as the figure already fails at 32. A rig bug (named variants played
+   unturned) is fixed.
+8. **W09:** the sheet hangs between camera and men; the waypoint is to move (tour
+   hash will change and needs my approval of the new view).
