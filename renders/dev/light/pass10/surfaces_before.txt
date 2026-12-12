@@ -1,0 +1,24 @@
+plate {"faceNear":0.698,"faceMid":0.4431,"jacket":0.1529,"sleeve":0.902,"clothBack":0.6392,"hand":0.349,"floor":0.1725,"troughNear":0.2,"troughLow":0.1333,"troughMid":0.1725,"disc":0.8353,"sheet":0.6941,"roof":0.4392,"nearField":0.0784,"zone.roof":0.4392,"zone.farWindow":0.3686,"zone.farFloor":0.0902,"zone.menMid":0.1961,"frame":0.2,"top":0.4078,"bottom":0.0824,"clip":0.0092}
+renders/round-08/R001_A_t1800_photo1914.png fit 0.553 holdout 1.577 {"faceNear":0.06,"faceMid":-1.73,"jacket":0.42,"sleeve":-0.03,"clothBack":0.47,"hand":-0.21,"floor":-0.18,"troughNear":-1.03,"troughLow":0.2,"troughMid":0.52,"disc":-2.22,"sheet":-2.01,"roof":-1.16,"nearField":-0.24,"clip":-0.54}
+  render/plate: frame 0.63 top 0.48 bottom 0.62; top/near 2.96 (plate 5.20); clip 0.0060 (plate 0.0092)
+plate {"faceNear":0.3414,"face2":0.4299,"coat":0.2909,"coat2":0.2019,"hand":0.2812,"cloth":0.505,"floor":0.2638,"troughNear":0.2394,"trough2":0.147,"hanging":0.1905,"roof":0.2128,"nearField":0.1862,"zone.roof":0.2128,"zone.farWindow":0.1927,"zone.farFloor":0.1852,"zone.menMid":0.1865,"frame":0.18,"top":0.187,"bottom":0.1803,"clip":0.001}
+renders/round-08/R108_A_t1800_photo1914.png fit 1.045 holdout 0.774 {"faceNear":-0.12,"face2":-0.84,"coat":-0.4,"coat2":-0.4,"hand":0.1,"cloth":-0.08,"floor":0.19,"troughNear":0.67,"trough2":0.96,"hanging":0.66,"roof":0.54,"nearField":-0.1,"clip":3.08}
+  render/plate: frame 1.22 top 1.49 bottom 0.96; top/near 1.61 (plate 1.00); clip 0.0161 (plate 0.0010)
+plate {"roof":0.1098,"farWindow":0.1059,"farFloor":0.0902,"menMid":0.1529,"bottom":0.1216,"nearField":0.1137,"zone.roof":0.1098,"zone.farWindow":0.1059,"zone.farFloor":0.0902,"zone.menMid":0.1529,"frame":0.1176,"top":0.1176,"clip":0.0033}
+renders/round-08/R002_B_t1800_photo1914.png fit 0.956 holdout 0.200 {"roof":-0.27,"farWindow":-0.1,"farFloor":0.28,"menMid":-0.59,"bottom":0.04,"nearField":-0.11,"clip":-2.03}
+  render/plate: frame 0.90 top 0.74 bottom 1.03; top/near 0.82 (plate 1.03); clip 0.0001 (plate 0.0033)
+plate {"face":0.3176,"apron":0.3882,"shirt":0.4039,"roof":0.0667,"farWindow":0.1137,"menMid":0.1373,"nearField":0.0667,"zone.roof":0.0667,"zone.farWindow":0.1137,"zone.farFloor":0.0824,"zone.menMid":0.1373,"frame":0.0784,"top":0.0824,"bottom":0.0745,"clip":0.0001}
+renders/round-08/R003_B_t1800_photo1914.png fit 1.071 holdout 1.032 {"face":-2.23,"apron":-0.67,"shirt":-0.62,"roof":-0.51,"farWindow":-0.86,"menMid":-1.44,"nearField":-0.09,"clip":-0.12}
+  render/plate: frame 0.75 top 0.57 bottom 0.89; top/near 0.75 (plate 1.24); clip 0.0000 (plate 0.0001)
+plate {"roof":0.1255,"farWindow":0.1686,"farFloor":0.1176,"menMid":0.1176,"bottom":0.1373,"nearField":0.1333,"zone.roof":0.1255,"zone.farWindow":0.1686,"zone.farFloor":0.1176,"zone.menMid":0.1176,"frame":0.1373,"top":0.1333,"clip":0.0003}
+renders/round-08/R004_B_t1800_photo1914.png fit 0.971 holdout 0.203 {"roof":0.17,"farWindow":0.25,"farFloor":0.18,"menMid":0.01,"bottom":-0.23,"nearField":-0.05,"clip":2.15}
+  render/plate: frame 0.91 top 1.03 bottom 0.86; top/near 1.07 (plate 1.00); clip 0.0046 (plate 0.0003)
+plate {"roof":0.0932,"farWindow":0.1005,"farFloor":0.1226,"menMid":0.1605,"bottom":0.1335,"nearField":0.1803,"zone.roof":0.0932,"zone.farWindow":0.1005,"zone.farFloor":0.1226,"zone.menMid":0.1605,"frame":0.1252,"top":0.1103,"clip":0.0144}
+renders/round-08/R110_B_t1800_photo1914.png fit 1.964 holdout 0.130 {"roof":1.49,"farWindow":1.39,"farFloor":-0.1,"menMid":-0.18,"bottom":0.15,"nearField":-0.13,"clip":-3.88}
+  render/plate: frame 1.19 top 1.38 bottom 1.11; top/near 0.92 (plate 0.61); clip 0.0000 (plate 0.0144)
+plate {"roof":0.0504,"farWindow":0.0468,"farFloor":0.0487,"menMid":0.0423,"bottom":0.0428,"nearField":0.0412,"zone.roof":0.0504,"zone.farWindow":0.0468,"zone.farFloor":0.0487,"zone.menMid":0.0423,"frame":0.0451,"top":0.0473,"clip":0.0005}
+renders/round-08/R111_B_t1800_photo1914.png fit 0.718 holdout 0.341 {"roof":0.72,"farWindow":1.28,"farFloor":-0.47,"menMid":-0.26,"bottom":-0.13,"nearField":-0.08,"clip":-0.59}
+  render/plate: frame 1.04 top 1.82 bottom 0.92; top/near 2.21 (plate 1.15); clip 0.0000 (plate 0.0005)
+plate {"roof":0.0647,"farWindow":0.063,"farFloor":0.0787,"menMid":0.0619,"bottom":0.077,"nearField":0.0745,"zone.roof":0.0647,"zone.farWindow":0.063,"zone.farFloor":0.0787,"zone.menMid":0.0619,"frame":0.0736,"top":0.0619,"clip":0.0041}
+renders/round-08/R112_B_t1800_photo1914.png fit 1.584 holdout 0.060 {"roof":1.76,"farWindow":1.85,"farFloor":-0.08,"menMid":0.72,"bottom":-0.03,"nearField":-0.08,"clip":-2.34}
+  render/plate: frame 1.55 top 3.49 bottom 0.98; top/near 3.07 (plate 0.83); clip 0.0000 (plate 0.0041)

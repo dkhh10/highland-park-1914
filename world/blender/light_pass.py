@@ -1698,8 +1698,9 @@ def camera_setup(G, cfg, cid, flash_obj):
     # light pass 9b: the pan per photograph (mirrors lit.ts setFlash): height above the lens,
     # offset to the camera's right, and the lower cutoff as a 180-degree spot whose plane is
     # tilted from vertical towards the horizontal forward by cutoff_deg (Cycles spot power is
-    # that of the point light it masks)
-    pc = fl["perCamera"].get(cid, {})
+    # that of the point light it masks). Light pass 10 (D043 item 1): one pan geometry for every
+    # flash (flash.pan); only the charge (perCamera strength) belongs to the photograph.
+    pc = fl.get("pan", {})
     off = Vector(fl["offset_m"])
     up = pc.get("up_m", off.z)
     side = pc.get("side_m", 0.0)

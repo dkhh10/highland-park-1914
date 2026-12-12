@@ -1,0 +1,18 @@
+build/light10/cause/R108__up0.35_side0_cut-1_soft0_q3.25.png fit 0.997 holdout 1.144 {"faceNear":-0.72,"face2":-1.42,"coat":-1,"coat2":-0.83,"hand":0.21,"cloth":-0.09,"floor":0.24,"troughNear":0.7,"trough2":1.1,"hanging":-0.15,"roof":-0.21,"nearField":-0.1,"clip":2.79}
+  render/plate: frame 0.96 top 0.88 bottom 1.02; top/near 0.95 (plate 1.00); clip 0.0129 (plate 0.0010)
+build/light10/cause/R108__up0.35_side0_cut-1_soft0_q9.75.png fit 1.186 holdout 0.909 {"faceNear":-0.23,"face2":-1.05,"coat":-0.43,"coat2":-0.55,"hand":0.54,"cloth":-0.06,"floor":0.12,"troughNear":0.58,"trough2":1.04,"hanging":0.28,"roof":0.15,"nearField":-0.11,"clip":3.62}
+  render/plate: frame 1.03 top 1.11 bottom 1.00; top/near 1.20 (plate 1.00); clip 0.0237 (plate 0.0010)
+build/light10/cause/R108__up0.35_side0_cut34_soft45_q3.25.png fit 0.705 holdout 1.121 {"faceNear":-0.74,"face2":-1.41,"coat":-1.09,"coat2":-0.83,"hand":-0.18,"cloth":-0.14,"floor":0.23,"troughNear":0.71,"trough2":1.04,"hanging":-0.02,"roof":-0.09,"nearField":-0.11,"clip":1.62}
+  render/plate: frame 1.01 top 0.97 bottom 1.00; top/near 1.05 (plate 1.00); clip 0.0052 (plate 0.0010)
+build/light10/cause/R108__up0.35_side0_cut34_soft45_q9.75.png fit 1.124 holdout 0.747 {"faceNear":-0.05,"face2":-0.82,"coat":-0.3,"coat2":-0.33,"hand":0.3,"cloth":-0.06,"floor":0.18,"troughNear":0.66,"trough2":0.94,"hanging":0.63,"roof":0.5,"nearField":-0.1,"clip":3.37}
+  render/plate: frame 1.20 top 1.45 bottom 0.95; top/near 1.56 (plate 1.00); clip 0.0198 (plate 0.0010)
+build/light10/cause/R108__up0.6_side0_cut-1_soft0_q3.25.png fit 0.979 holdout 1.142 {"faceNear":-0.77,"face2":-1.42,"coat":-1,"coat2":-0.83,"hand":0.21,"cloth":-0.09,"floor":0.25,"troughNear":0.7,"trough2":1.09,"hanging":-0.14,"roof":-0.21,"nearField":-0.1,"clip":2.71}
+  render/plate: frame 0.96 top 0.90 bottom 1.02; top/near 0.97 (plate 1.00); clip 0.0122 (plate 0.0010)
+build/light10/cause/R108__up0.6_side0_cut-1_soft0_q9.75.png fit 1.188 holdout 0.897 {"faceNear":-0.23,"face2":-1.02,"coat":-0.38,"coat2":-0.51,"hand":0.54,"cloth":-0.06,"floor":0.18,"troughNear":0.61,"trough2":1.06,"hanging":0.35,"roof":0.22,"nearField":-0.1,"clip":3.61}
+  render/plate: frame 1.05 top 1.15 bottom 1.02; top/near 1.25 (plate 1.00); clip 0.0237 (plate 0.0010)
+build/light10/cause/R108__up0.6_side0_cut34_soft45_q3.25.png fit 0.542 holdout 1.146 {"faceNear":-0.85,"face2":-1.45,"coat":-1.21,"coat2":-0.87,"hand":-0.36,"cloth":-0.19,"floor":0.23,"troughNear":0.71,"trough2":1.04,"hanging":-0.01,"roof":-0.06,"nearField":-0.11,"clip":0.1}
+  render/plate: frame 1.01 top 0.97 bottom 1.00; top/near 1.05 (plate 1.00); clip 0.0012 (plate 0.0010)
+build/light10/cause/R108__up0.6_side0_cut34_soft45_q9.75.png fit 1.045 holdout 0.774 {"faceNear":-0.12,"face2":-0.84,"coat":-0.4,"coat2":-0.4,"hand":0.1,"cloth":-0.08,"floor":0.19,"troughNear":0.67,"trough2":0.96,"hanging":0.66,"roof":0.54,"nearField":-0.1,"clip":3.08}
+  render/plate: frame 1.22 top 1.49 bottom 0.96; top/near 1.61 (plate 1.00); clip 0.0161 (plate 0.0010)
+renders/round-07/R108_A_t1800_photo1914.png fit 0.448 holdout 1.052 {"faceNear":-0.47,"face2":-1.5,"coat":0.36,"coat2":0.67,"hand":0.26,"cloth":-0.2,"floor":0.02,"troughNear":0.24,"trough2":0.8,"hanging":-0.43,"roof":-0.48,"nearField":-0.37,"clip":-0.98}
+  render/plate: frame 0.82 top 0.74 bottom 0.83; top/near 0.95 (plate 1.00); clip 0.0000 (plate 0.0010)

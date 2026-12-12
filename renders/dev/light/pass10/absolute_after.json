@@ -1,0 +1,97 @@
+{
+ "dir": "renders/dev/light/pass10",
+ "rows": {
+  "R001": {
+   "plate": {
+    "frameMed": 0.2,
+    "frameP10": 0.035,
+    "frameP90": 0.741,
+    "nearMed": 0.078,
+    "roof": 5.6,
+    "farWindow": 4.7,
+    "farFloor": 1.15,
+    "menMid": 2.5
+   },
+   "render": {
+    "frameMed": 0.133,
+    "frameP10": 0.035,
+    "frameP90": 0.526,
+    "nearMed": 0.067,
+    "roof": 3.18,
+    "farWindow": 2.52,
+    "farFloor": 1.47,
+    "menMid": 2.36
+   },
+   "renderOverPlateFrame": 0.67
+  },
+  "R108": {
+   "plate": {
+    "frameMed": 0.18,
+    "frameP10": 0.088,
+    "frameP90": 0.306,
+    "nearMed": 0.186,
+    "roof": 1.14,
+    "farWindow": 1.04,
+    "farFloor": 0.99,
+    "menMid": 1
+   },
+   "render": {
+    "frameMed": 0.181,
+    "frameP10": 0.086,
+    "frameP90": 0.366,
+    "nearMed": 0.172,
+    "roof": 1.16,
+    "farWindow": 1.89,
+    "farFloor": 1.73,
+    "menMid": 1.35
+   },
+   "renderOverPlateFrame": 1.01
+  },
+  "R003": {
+   "plate": {
+    "frameMed": 0.078,
+    "frameP10": 0.047,
+    "frameP90": 0.216,
+    "nearMed": 0.067,
+    "roof": 1,
+    "farWindow": 1.71,
+    "farFloor": 1.24,
+    "menMid": 2.06
+   },
+   "render": {
+    "frameMed": 0.07,
+    "frameP10": 0.04,
+    "frameP90": 0.177,
+    "nearMed": 0.063,
+    "roof": 1.18,
+    "farWindow": 1.56,
+    "farFloor": 0.64,
+    "menMid": 1.08
+   },
+   "renderOverPlateFrame": 0.9
+  },
+  "R004": {
+   "plate": {
+    "frameMed": 0.137,
+    "frameP10": 0.09,
+    "frameP90": 0.31,
+    "nearMed": 0.133,
+    "roof": 0.94,
+    "farWindow": 1.26,
+    "farFloor": 0.88,
+    "menMid": 0.88
+   },
+   "render": {
+    "frameMed": 0.146,
+    "frameP10": 0.07,
+    "frameP90": 0.267,
+    "nearMed": 0.126,
+    "roof": 1.44,
+    "farWindow": 2.12,
+    "farFloor": 1.19,
+    "menMid": 1.21
+   },
+   "renderOverPlateFrame": 1.07
+  }
+ }
+}

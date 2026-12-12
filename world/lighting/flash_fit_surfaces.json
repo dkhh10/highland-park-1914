@@ -1,0 +1,107 @@
+{
+  "schema": "flash-fit-surfaces/0.1",
+  "purpose": "Light pass 10 (D043 items 1 to 3): surface rectangles for the shared flash-pan fit (tools/flash_fit.ts). Rectangles are fractions of the frame (x0, x1, y0, y1; y from the top). The plate rectangle is inside the camera file's photoCrop; the render rectangle is on the 1914-mode render of that camera (seed 1, t 1800 s). The matched cameras register the line, not the men, so each surface is picked by eye on its own image as the same KIND of surface at a similar distance (the near man's lit face, a dark coat, a white sleeve, the near trough's contents), not the same pixel. Value: median printed Rec. 709 luma (8-bit, as tools/light_absolute.ts); error: log2(render/plate). role fit: used to choose the shared geometry and the plate's charge; role holdout: never used in the choice, reported separately. clip: share of near-field pixels at or above 0.95 x the image's 99.9th percentile (pass 9b definition). Picked on renders/dev/light/pass10 base captures of 2026-12-12 (main 598a0bf).",
+  "plates": {
+    "R001": {
+      "surfaces": {
+        "faceNear": {"role": "fit", "plate": [0.62, 0.64, 0.25, 0.28], "render": [0.51, 0.535, 0.13, 0.165], "what": "near man's face, frontal flash (plate: vest man's cheek; render: profile man by the line)"},
+        "faceMid": {"role": "holdout", "plate": [0.51, 0.53, 0.205, 0.245], "render": [0.668, 0.692, 0.285, 0.31], "what": "second face one rank back, under a cap"},
+        "jacket": {"role": "fit", "plate": [0.67, 0.72, 0.33, 0.43], "render": [0.53, 0.56, 0.20, 0.30], "what": "dark coat of a near man"},
+        "sleeve": {"role": "fit", "plate": [0.565, 0.60, 0.32, 0.40], "render": [0.18, 0.24, 0.40, 0.48], "what": "light sleeve of the nearest man"},
+        "clothBack": {"role": "holdout", "plate": [0.355, 0.385, 0.48, 0.55], "render": [0.38, 0.45, 0.20, 0.32], "what": "second white cloth (plate: the boy's apron bib; render: shirt back)"},
+        "hand": {"role": "fit", "plate": [0.465, 0.49, 0.505, 0.53], "render": [0.215, 0.25, 0.67, 0.695], "what": "near hand over the work"},
+        "floor": {"role": "fit", "plate": [0.90, 0.98, 0.85, 0.97], "render": [0.90, 0.98, 0.85, 0.97], "what": "wood floor right of the line"},
+        "troughNear": {"role": "fit", "plate": [0.42, 0.56, 0.865, 0.915], "render": [0.44, 0.54, 0.855, 0.895], "what": "contents of the near trough below the camera (brightest foreground on the plate)"},
+        "troughLow": {"role": "fit", "plate": [0.22, 0.38, 0.94, 0.99], "render": [0.31, 0.44, 0.945, 0.99], "what": "contents of the nearest trough at the bottom edge"},
+        "troughMid": {"role": "holdout", "plate": [0.605, 0.665, 0.73, 0.79], "render": [0.52, 0.62, 0.795, 0.83], "what": "contents of the next trough up the line"},
+        "disc": {"role": "holdout", "plate": [0.28, 0.40, 0.69, 0.71], "render": [0.30, 0.40, 0.68, 0.71], "what": "machined face of the near flywheel (pass 9b: a material matter)"},
+        "sheet": {"role": "holdout", "plate": [0.0, 0.25, 0.07, 0.21], "render": [0.0, 0.25, 0.07, 0.21], "what": "pale sheet / hanging at the upper left (pass 9b: a material matter)"},
+        "roof": {"role": "fit", "plate": [0.30, 1.0, 0.0, 0.12], "render": [0.30, 1.0, 0.0, 0.12], "what": "roof zone (tone_regions.json)"},
+        "nearField": {"role": "fit", "plate": "NEAR_FIELD", "render": "NEAR_FIELD", "what": "near-field median (the exposure key)"}
+      }
+    },
+    "R108": {
+      "surfaces": {
+        "faceNear": {"role": "fit", "plate": [0.30, 0.35, 0.43, 0.48], "render": [0.515, 0.535, 0.395, 0.425], "what": "near man's face, frontal flash"},
+        "face2": {"role": "holdout", "plate": [0.445, 0.475, 0.39, 0.43], "render": [0.665, 0.685, 0.44, 0.465], "what": "second face along the line"},
+        "coat": {"role": "fit", "plate": [0.24, 0.32, 0.52, 0.62], "render": [0.32, 0.36, 0.42, 0.50], "what": "near man's coat"},
+        "coat2": {"role": "holdout", "plate": [0.44, 0.50, 0.48, 0.56], "render": [0.50, 0.53, 0.45, 0.52], "what": "second dark coat"},
+        "hand": {"role": "fit", "plate": [0.35, 0.38, 0.64, 0.68], "render": [0.38, 0.40, 0.665, 0.70], "what": "near hand at the work"},
+        "cloth": {"role": "fit", "plate": [0.70, 0.74, 0.63, 0.72], "render": [0.35, 0.39, 0.53, 0.62], "what": "white cloth (plate: cloth at right; render: shirt back)"},
+        "floor": {"role": "fit", "plate": [0.75, 0.95, 0.80, 0.95], "render": [0.75, 0.95, 0.80, 0.95], "what": "floor right of the line"},
+        "troughNear": {"role": "fit", "plate": [0.42, 0.50, 0.81, 0.88], "render": [0.37, 0.45, 0.845, 0.885], "what": "contents of the near trough"},
+        "trough2": {"role": "holdout", "plate": [0.24, 0.33, 0.955, 0.995], "render": [0.29, 0.39, 0.905, 0.95], "what": "contents of the trough at the bottom edge"},
+        "hanging": {"role": "fit", "plate": [0.30, 0.90, 0.13, 0.30], "render": [0.62, 0.95, 0.04, 0.25], "what": "the dark hanging behind the men (black on the plate)"},
+        "roof": {"role": "fit", "plate": [0.0, 1.0, 0.0, 0.15], "render": [0.0, 1.0, 0.0, 0.15], "what": "roof zone (tone_regions.json)"},
+        "nearField": {"role": "fit", "plate": "NEAR_FIELD", "render": "NEAR_FIELD", "what": "near-field median (the exposure key)"}
+      }
+    },
+    "R003": {
+      "note": "Charge only (geometry shared from R001 and R108). Low-resolution halftone; zones carry most of the signal.",
+      "surfaces": {
+        "face": {"role": "fit", "plate": [0.19, 0.215, 0.25, 0.29], "render": [0.495, 0.515, 0.275, 0.305], "what": "face of a near man"},
+        "apron": {"role": "fit", "plate": [0.19, 0.21, 0.47, 0.65], "render": [0.525, 0.555, 0.40, 0.47], "what": "white apron of a near man"},
+        "shirt": {"role": "holdout", "plate": [0.25, 0.29, 0.34, 0.44], "render": [0.73, 0.79, 0.35, 0.48], "what": "light shirt of a near man"},
+        "roof": {"role": "fit", "plate": [0.0, 1.0, 0.0, 0.12], "render": [0.0, 1.0, 0.0, 0.12], "what": "roof zone"},
+        "farWindow": {"role": "holdout", "plate": [0.05, 0.50, 0.25, 0.40], "render": [0.05, 0.50, 0.25, 0.40], "what": "far zone"},
+        "menMid": {"role": "holdout", "plate": [0.15, 0.40, 0.30, 0.75], "render": [0.15, 0.40, 0.30, 0.75], "what": "men zone"},
+        "nearField": {"role": "fit", "plate": "NEAR_FIELD", "render": "NEAR_FIELD", "what": "near-field median"}
+      }
+    },
+    "R004": {
+      "note": "Charge only (geometry shared from R001 and R108). Zones from tone_regions.json.",
+      "surfaces": {
+        "roof": {"role": "fit", "plate": [0.0, 1.0, 0.0, 0.25], "render": [0.0, 1.0, 0.0, 0.25], "what": "roof zone"},
+        "farWindow": {"role": "fit", "plate": [0.20, 0.60, 0.33, 0.50], "render": [0.20, 0.60, 0.33, 0.50], "what": "far zone"},
+        "farFloor": {"role": "holdout", "plate": [0.25, 0.55, 0.52, 0.65], "render": [0.25, 0.55, 0.52, 0.65], "what": "far floor zone"},
+        "menMid": {"role": "fit", "plate": [0.05, 0.50, 0.42, 0.70], "render": [0.05, 0.50, 0.42, 0.70], "what": "men zone"},
+        "bottom": {"role": "holdout", "plate": [0.0, 1.0, 0.667, 1.0], "render": [0.0, 1.0, 0.667, 1.0], "what": "bottom third"},
+        "nearField": {"role": "fit", "plate": "NEAR_FIELD", "render": "NEAR_FIELD", "what": "near-field median"}
+      }
+    },
+    "R002": {
+      "note": "Charge only, on the tone_regions.json zones (no surfaces picked in pass 10).",
+      "surfaces": {
+        "roof": {"role": "fit", "plate": [0.0, 1.0, 0.0, 0.12], "render": [0.0, 1.0, 0.0, 0.12], "what": "roof zone"},
+        "farWindow": {"role": "fit", "plate": [0.60, 1.0, 0.15, 0.30], "render": [0.60, 1.0, 0.15, 0.30], "what": "far zone"},
+        "farFloor": {"role": "holdout", "plate": [0.60, 1.0, 0.30, 0.45], "render": [0.60, 1.0, 0.30, 0.45], "what": "far floor zone"},
+        "menMid": {"role": "fit", "plate": [0.20, 0.60, 0.10, 0.45], "render": [0.20, 0.60, 0.10, 0.45], "what": "men zone"},
+        "bottom": {"role": "holdout", "plate": [0.0, 1.0, 0.667, 1.0], "render": [0.0, 1.0, 0.667, 1.0], "what": "bottom third"},
+        "nearField": {"role": "fit", "plate": "NEAR_FIELD", "render": "NEAR_FIELD", "what": "near-field median"}
+      }
+    },
+    "R110": {
+      "note": "Charge only, on the tone_regions.json zones (no surfaces picked in pass 10).",
+      "surfaces": {
+        "roof": {"role": "fit", "plate": [0.0, 1.0, 0.0, 0.05], "render": [0.0, 1.0, 0.0, 0.05], "what": "roof zone"},
+        "farWindow": {"role": "fit", "plate": [0.20, 0.95, 0.0, 0.10], "render": [0.20, 0.95, 0.0, 0.10], "what": "far zone"},
+        "farFloor": {"role": "holdout", "plate": [0.10, 0.50, 0.12, 0.30], "render": [0.10, 0.50, 0.12, 0.30], "what": "far floor zone"},
+        "menMid": {"role": "fit", "plate": [0.30, 0.70, 0.10, 0.45], "render": [0.30, 0.70, 0.10, 0.45], "what": "men zone"},
+        "bottom": {"role": "holdout", "plate": [0.0, 1.0, 0.667, 1.0], "render": [0.0, 1.0, 0.667, 1.0], "what": "bottom third"},
+        "nearField": {"role": "fit", "plate": "NEAR_FIELD", "render": "NEAR_FIELD", "what": "near-field median"}
+      }
+    },
+    "R111": {
+      "note": "Charge only, on the tone_regions.json zones (no surfaces picked in pass 10).",
+      "surfaces": {
+        "roof": {"role": "fit", "plate": [0.0, 1.0, 0.0, 0.15], "render": [0.0, 1.0, 0.0, 0.15], "what": "roof zone"},
+        "farWindow": {"role": "fit", "plate": [0.55, 0.95, 0.20, 0.35], "render": [0.55, 0.95, 0.20, 0.35], "what": "far zone"},
+        "farFloor": {"role": "holdout", "plate": [0.60, 0.95, 0.38, 0.50], "render": [0.60, 0.95, 0.38, 0.50], "what": "far floor zone"},
+        "menMid": {"role": "fit", "plate": [0.30, 0.70, 0.30, 0.60], "render": [0.30, 0.70, 0.30, 0.60], "what": "men zone"},
+        "bottom": {"role": "holdout", "plate": [0.0, 1.0, 0.667, 1.0], "render": [0.0, 1.0, 0.667, 1.0], "what": "bottom third"},
+        "nearField": {"role": "fit", "plate": "NEAR_FIELD", "render": "NEAR_FIELD", "what": "near-field median"}
+      }
+    },
+    "R112": {
+      "note": "Charge only, on the tone_regions.json zones (no surfaces picked in pass 10).",
+      "surfaces": {
+        "roof": {"role": "fit", "plate": [0.0, 1.0, 0.0, 0.15], "render": [0.0, 1.0, 0.0, 0.15], "what": "roof zone"},
+        "farWindow": {"role": "fit", "plate": [0.40, 1.0, 0.22, 0.35], "render": [0.40, 1.0, 0.22, 0.35], "what": "far zone"},
+        "farFloor": {"role": "holdout", "plate": [0.40, 0.90, 0.36, 0.45], "render": [0.40, 0.90, 0.36, 0.45], "what": "far floor zone"},
+        "menMid": {"role": "fit", "plate": [0.20, 0.60, 0.25, 0.50], "render": [0.20, 0.60, 0.25, 0.50], "what": "men zone"},
+        "bottom": {"role": "holdout", "plate": [0.0, 1.0, 0.667, 1.0], "render": [0.0, 1.0, 0.667, 1.0], "what": "bottom third"},
+        "nearField": {"role": "fit", "plate": "NEAR_FIELD", "render": "NEAR_FIELD", "what": "near-field median"}
+      }
+    }
+  }
+}
