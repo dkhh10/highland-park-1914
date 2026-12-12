@@ -492,6 +492,88 @@ Added 2026-12-11 (historian run: State B magneto work content and photographic r
   the spectral reflectance of lightly pigmented skin by wavelength; **contents not verified**, so
   not to be cited for any number until read. Confidence: not stated.
 
+Added 2026-12-12 (historian run r09: brace size, trough refilling and "set", workforce origin;
+report `docs/research/hist_r09.md`):
+
+- **S001 additions (page images read 2026-12-12).** p.65 (leaf 88): the shortage chaser "notifies
+  the 'checkers' who direct the movements of components reported at or below the 3,000 danger
+  limit" (plant stores of finished components, early 1914; not a line-side figure). p.68 (leaf 91):
+  the checker and counters "count the product into suitable receptacles, to enter the quantity on a
+  proper tag, and to wire ... the tag ... to the component receptacle, to serve as a direction for
+  delivering the components to the proper department by crane, mono rail or otherwise"; the Form 708
+  "Stock Advance Tag" printed on the same page has fields "No. of Boxes" and "No. of Pieces". Good
+  for: plant practice of moving components in counted, tagged boxes (early 1914). Says nothing
+  about the magneto line's troughs. Negative result: in the whole S001 OCR, 74 lines use "set"/"sets"
+  outside "set up"/"setting"; none refers to magneto parts (foundry pattern sets, cutter sets, roller
+  sets, etc.). Confidence: high for the quoted text; the negative result rests on noisy OCR (medium).
+- **S144 addition (negative).** The complete OCR of the article (pp.311-316, AM v.39 djvu text of
+  the archive.org item) was read on 2026-12-12: it covers magnet making, charging, trays, coil
+  winding, field assembly, insulating and test rigs, and **does not describe the flywheel assembly
+  line** (no parts presentation, trough, replenishment or tool on that line). The "bit-brace nut
+  wrenches" passage is about field-coil assembly only. Confidence: high (clean OCR, earlier
+  page-image check of pp.313-314).
+- **S107 addition (photogrammetric reading, 2026-12-12).** In R001 (NARA 1633486, full 3916 x 2826
+  copy) a man in the far row, on wheels that already carry the upright supports, runs down with a
+  carpenter's crank brace held upright, right hand on the head, left hand on the sweep handle.
+  Measured on the image (pixels at full resolution): head to socket tip about 365 px; the grip
+  section between the two crank bends about 135 px; the gripping fist about 100 px along the
+  handle; the same man's ear-to-nose profile about 135 px; crank offset (shaft axis to handle) about
+  64 px. Scaling by the fist (hand breadth about 3.5-4 in) and the profile (about 4.7-5 in) gives
+  about 25-29 px per inch, so **overall length about 13-15 in (0.33-0.38 m)** and a crank offset of
+  about 2.2-2.6 in (sweep about 4.5-5 in as seen; the crank plane may be turned from the camera, so
+  the true sweep may be larger). Also visible: a geared hand driver with a T-handle and side crank
+  standing on a wheel, and an L-shaped rod lying across a wheel. Rights: PD-ship (as S107).
+  Confidence: low (one frame, body-part scale references, perspective not modelled); the
+  flywheel could not serve as a scale because the wheels near the brace are partly hidden.
+- **S163 Meyer, Stephen, "The Degradation of Work Revisited: Workers and Technology in the
+  American Auto Industry, 1900-2000", section "Labor under Mass Production: Ford and the Five Dollar
+  Day", in "Automobile in American Life and Society" (University of Michigan-Dearborn and Benson Ford
+  Research Center), (c) 2004,** http://www.autolife.umd.umich.edu/Labor/L_Overview/L_Overview3.htm
+  (read 2026-12-12). Rights: copyrighted; cite and paraphrase only. Good for: "By 1914,
+  foreign-born workers, and especially southern and eastern European workers, represented the
+  majority of the 14,000 workers in the Highland Park factory"; shares by origin: American-born 29 %,
+  Poles 21 %, Russians 16 %, Romanians 6 %, Italians and Sicilians 5 %, Austro-Hungarians 5 %
+  (no date within 1914 and no archival citation on the page); quotes the industrial journalist O. J.
+  Abell: "Three quarters of the [Ford] employees are of foreign birth" (Abell's original not
+  identified or seen). No figure for Black workers. Confidence: medium (leading historian of the
+  subject, summary essay without footnotes).
+- **S164 Meyer, Stephen, "The Five Dollar Day: Labor Management and Social Control in the Ford
+  Motor Company, 1908-1921" (Albany: State University of New York Press, 1981).** Copyrighted. **Not
+  read**: known here only from a search-engine excerpt (2026-12-12); a full-text PDF found online is
+  not an authorised copy and was not opened. Excerpt, ch. 4: foreign-born workers "came from
+  twenty-two different national groups and numbered 9,109 persons, or 71 percent of the
+  workforce"; excerpt, ch. 7: "approximately 75 percent of Ford workers were foreign born in 1914,
+  only 58 percent were in 1916 and 60 percent were in 1917". Page numbers not verified (another
+  work cites Meyer p.83 for nativity figures). Would give the January 1914 nationality table and its
+  archival source if read in a library copy. Confidence: low until read (wording from an excerpt).
+- **S165 Esch, Elizabeth D., "The Color Line and the Assembly Line: Managing Race in the Ford
+  Empire" (University of California Press, 2018), ch. 3 "Out of the Melting Pot and into the Fire:
+  African Americans and the Uneven Ford Empire at Home", pp.83-118,** doi 10.1515/9780520960886-006
+  (bibliographic data from the Crossref record, read 2026-12-12). Copyrighted. Not read: the
+  publisher page refused the automated request (HTTP 405) and was not pursued. Search-engine
+  excerpt: "Just fifty African Americans worked in 1916 at Ford's flagship Highland Park plant."
+  Page within the chapter and the footnoted source not seen. Good for: an upper bound on Black
+  workers before the Great Migration hiring; no 1913/14 figure. Confidence: low-medium (one
+  sentence from an excerpt of a peer-reviewed university-press book).
+- **S166 "Millers Falls Bit Braces 50 through 134", oldtoolheaven.com (collector's reference,
+  undated), https://oldtoolheaven.com/millers-falls/brace/brace2.htm (read 2026-12-12 through a
+  web-fetch summary).** Copyrighted web page; facts only. States that "much of this listing has
+  been developed from information found in Millers Falls catalogs". Good for: sweeps offered in
+  the period: ratchet braces Nos. 130-134 (1912-1935/1915) in 14, 12, 10, 8 and 6 in sweep; Barber
+  Improved Ratchet Braces Nos. 120-124 in 14, 12, 10, 8 in (to 1919) and 6 in (1915-1917). Overall
+  length is not given for ordinary braces (only for sill borers, e.g. No. 52, 23 in long with 12 in
+  sweep, 1914-1931, a long special tool). Confidence: medium (secondary compilation of the maker's
+  catalogues; catalogue pages not seen).
+- **S167 eBay listing 117528134939, "Stanley No. 923 10" Sweep Bit Brace" (dealer listing, seen
+  only as a search-engine excerpt, 2026-12-12).** Commercial, copyrighted. Excerpt: "A TEN-INCH
+  SWEEP RATCHETING BIT BRACE, No. 923, by STANLEY ... Length = 14.00 Inches". The listing does not
+  date the example. Good for: one measured overall length of a 10 in sweep brace (about 0.36 m,
+  without bit). Confidence: low (single modern measurement, undated example).
+- **S168 (link only) Foote, C. L., Whatley, W. C. and Wright, G., "Arbitraging a Discriminatory
+  Labor Market: Black Workers at the Ford Motor Company, 1918-1947," Journal of Labor Economics
+  21(3), 2003,** https://www.journals.uchicago.edu/doi/10.1086/374957 . Copyrighted; not read. Its
+  data start in 1918, so it cannot settle 1913/14. Confidence: not stated.
+
 ## Modern assets (not historical evidence)
 
 - **S159 MakeHuman base mesh hm08 and macro targets** (male young/old, universal
