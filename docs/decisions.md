@@ -1583,3 +1583,44 @@ with the next merges (the machine is loaded).
    I re-run it on a quiet machine before the next round.
 
 Machinery run: Opus 5.5, about 230 to 360k tokens.
+
+## D052 (2026-12-12): light pass 12 merged; flash frozen; haze frozen as not identified
+
+Merged `light-pass12` (no bake). My checks so far: typecheck 0; tests 547 passed,
+4 skipped. Score, UI and photo checks follow with the remaining merges on a
+quiet machine.
+
+1. **R001 per-camera haze removed** (D049 item 1). No independent source exists.
+   Cost, as measured by the agent: R001 fit 0.66 to 0.98, frame 0.53 to 0.43 of
+   the plate, top third 0.25. The main view is now clearly too dark. Accepted:
+   the earlier figure was bought with a tuned input.
+2. **Flash frozen** at 0.6 m up, 0.6 m left, cutoff 34, soft 45; charges R001 28,
+   R003 16, R108 3.25, R110 3, R111 35, R112 20 (not identified), R002 and R004
+   0. No further flash fitting without new evidence about the photographs.
+3. **Haze source level is correct; D048's reservation is answered.** "18 times
+   the floor" is about 1/albedo of a near-black floor. What was wrong is the
+   direction: one narrow beam from the 5 ft key at every height. Now each probe
+   level uses its own measured spread and direction (tests within 6 % of the
+   exact source).
+4. **Extinction 0.003 / 0.012 per m is not identified by the data** (minimum
+   flat from 1.5 to 2.5 x; R001 alone sets it; without R001 the zones prefer
+   0.5 x; the walk term does not respond in 1914 mode). I freeze it here as an
+   estimate. No further haze fitting to the plates. It is revisited only with
+   new evidence: overhead content built in the line bay (D051 item 1) and a
+   probe level near 11 ft at the next bake.
+5. **Worse and on record:** R002 frame 1.64 to 1.80 of the plate; R112 fit 0.48
+   to 1.04, top third 1.01 to 1.90 (the roof excess is back, as expected once
+   the haze stopped hiding missing overhead content). Walk far contrast W01
+   0.62 to 0.58, W02 0.64 to 0.60, W10 0.55 to 0.50: still cleaner than round 08.
+6. **Conclusion for the plan:** two rounds of lighting fits moved check 4 by
+   0.2. The remaining brightness errors are content (overhead, men, surfaces),
+   not light. Lighting work now is limited to the bake and to material response.
+7. **Iron reflectance source** (Johnson and Christy 1974; Real-Time Rendering
+   table) proposed from memory by the agent: the historian verifies the figures
+   against the publication before the entry goes into `docs/sources.md`.
+8. **Process:** an agent again ran a script left by another agent in the shared
+   scratch folder (stopped by its own task id, output deleted, no foreign
+   worktree written). From now every brief says: scripts live in the agent's
+   own worktree `build/` folder; the shared scratch folder is not used.
+
+Lighting 12 run: Opus 5.5, about 250 to 290k tokens.
