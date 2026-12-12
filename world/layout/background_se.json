@@ -506,7 +506,21 @@
    "state": "AB",
    "farHall": true,
    "what": "a lighter shaft hung from the roof-frame chords beside each girder-row line shaft over the motor-assembly bays (Y 79.8-139.6, X 483-622), with 14- and 24-in pulleys, a belt drive from the line shaft, belts down to drills and small machines between the benches (some with an operator); and the sheet-metal duct across the top of R112 (Y 136, X 594-634)",
-   "why": "R004 (S001 p.110 lower; far_hall_evidence.md): at least 6 to 8 parallel E-W round members, line shafts and pipes, about Y 134-145 south of the line; R110-R112 (S001 pp.105, 107): dense shafting and small pulleys over the piston-and-rod department, and in R112 a large pale horizontal duct across the top of the frame; R113 (S001 p.118): overhead belts and a vertical drill beside a motor bench. Shafts on the frame lines next to the girder rows (the chords carry the hangers); counts, sizes, heights and machine positions are estimates (dressing_se.json dimensions.jackShaft, .duct). No part of this group stands in the frame of R108. Estimate, low."
+   "why": "R004 (S001 p.110 lower; far_hall_evidence.md): at least 6 to 8 parallel E-W round members, line shafts and pipes, about Y 134-145 south of the line; R110-R112 (S001 pp.105, 107): dense shafting and small pulleys over the piston-and-rod department, and in R112 a large pale horizontal duct across the top of the frame; R113 (S001 p.118): overhead belts and a vertical drill beside a motor bench. Shafts on the frame lines next to the girder rows (the chords carry the hangers); counts, sizes, heights and machine positions are estimates (dressing_se.json dimensions.jackShaft, .duct). Machinery pass 9: the pass-8 exclusion of the frame of R108 is withdrawn (D051 item 1). Estimate, low."
+  },
+  {
+   "id": "far_line_bay_shafting",
+   "photo": [
+    "R001",
+    "R108",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "farHall": true,
+   "what": "lighter shafts hung from the roof-frame chords on the two frame lines over the magneto line bay (Y 149.6 and 159.5) east of about X 582 to the end of the Transmission Assembly department, each segment with a belt drive from the girder-row line shaft, 14- and 24-in pulleys, and belts down to machines east and north of the line where one fits (some with an operator)",
+   "why": "R001 (NARA 1633486, upper centre): shafting parallel to the line, receding with it, at two levels: a large spoked pulley close under the roof and a row of smaller spoked pulleys about one per 5-10 ft further down, with near-vertical belts dropping from them to the machines and benches beyond the line (medium for the presence and direction, low for heights and spacing); R108 (S001 p.19): lattice roof members over the line and a long horizontal round member with bright collars receding along the line under them (low); R112 (S001 p.107 lower): rows of small bright pulleys at several heights beyond the duct across the whole width of the frame, i.e. over the line bay east of the bench (low); R111 (S001 p.107 upper): bright points and vertical streaks (belts or drops) in the dark upper half beyond the bench (low). Shafts on the frame lines between the girder rows, because the girder-row lines already carry the line shafts; east limit the plan's Block Test at X 627 (S106 p.20), whose test blocks are driven electrically, not by belt (S001 pp.130-132). Counts, heights, spacing and machine positions are estimates (dressing_se.json dimensions.lineBayShaft, .jackShaft). Estimate, low."
   }
  ],
  "placements": [
@@ -603,8 +617,8 @@
    "id": "bg.north_bench.06",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 531.508,
-    "Y": 167.226,
+    "X": 531.514,
+    "Y": 167.315,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -638,8 +652,8 @@
    "id": "bg.north_bench.08",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 548.412,
-    "Y": 170.715,
+    "X": 548.49,
+    "Y": 170.639,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -656,8 +670,8 @@
    "id": "bg.north_bench.09",
    "asset": "prop.bg.wip.piston_rod",
    "at": {
-    "X": 553.484,
-    "Y": 170.843,
+    "X": 553.428,
+    "Y": 170.833,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -674,8 +688,8 @@
    "id": "bg.north_bench.10",
    "asset": "prop.bg.wip.piston_rod",
    "at": {
-    "X": 558.484,
-    "Y": 170.843,
+    "X": 558.428,
+    "Y": 170.833,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -692,8 +706,8 @@
    "id": "bg.north_bench.11",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 546.354,
-    "Y": 167.226,
+    "X": 546.361,
+    "Y": 167.315,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -727,8 +741,8 @@
    "id": "bg.north_bench.13",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 568.415,
-    "Y": 170.774,
+    "X": 568.409,
+    "Y": 170.685,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -763,8 +777,8 @@
    "id": "bg.north_bench.15",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 566.358,
-    "Y": 167.285,
+    "X": 566.279,
+    "Y": 167.361,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -890,8 +904,8 @@
    "id": "bg.piston_bench.06",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 531.508,
-    "Y": 129.726,
+    "X": 531.514,
+    "Y": 129.815,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -912,8 +926,8 @@
    "id": "bg.piston_bench.07",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 536.508,
-    "Y": 129.726,
+    "X": 536.514,
+    "Y": 129.815,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -955,8 +969,8 @@
    "id": "bg.piston_bench.09",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 548.412,
-    "Y": 133.215,
+    "X": 548.49,
+    "Y": 133.139,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -977,8 +991,8 @@
    "id": "bg.piston_bench.10",
    "asset": "prop.bg.wip.piston_rod",
    "at": {
-    "X": 553.484,
-    "Y": 133.343,
+    "X": 553.428,
+    "Y": 133.333,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -999,8 +1013,8 @@
    "id": "bg.piston_bench.11",
    "asset": "prop.bg.wip.piston_rod",
    "at": {
-    "X": 558.484,
-    "Y": 133.343,
+    "X": 558.428,
+    "Y": 133.333,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -1021,8 +1035,8 @@
    "id": "bg.piston_bench.12",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 546.354,
-    "Y": 129.726,
+    "X": 546.361,
+    "Y": 129.815,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -1043,8 +1057,8 @@
    "id": "bg.piston_bench.13",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 551.354,
-    "Y": 129.726,
+    "X": 551.361,
+    "Y": 129.815,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -1065,8 +1079,8 @@
    "id": "bg.piston_bench.14",
    "asset": "prop.bg.wip.piston_rod",
    "at": {
-    "X": 556.439,
-    "Y": 129.657,
+    "X": 556.495,
+    "Y": 129.667,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -1108,8 +1122,8 @@
    "id": "bg.piston_bench.16",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 568.415,
-    "Y": 133.274,
+    "X": 568.409,
+    "Y": 133.185,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -1152,8 +1166,8 @@
    "id": "bg.piston_bench.18",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 578.415,
-    "Y": 133.274,
+    "X": 578.409,
+    "Y": 133.185,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -1174,8 +1188,8 @@
    "id": "bg.piston_bench.19",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 566.358,
-    "Y": 129.785,
+    "X": 566.279,
+    "Y": 129.861,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -1196,8 +1210,8 @@
    "id": "bg.piston_bench.20",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 571.358,
-    "Y": 129.785,
+    "X": 571.279,
+    "Y": 129.861,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -1239,8 +1253,8 @@
    "id": "bg.piston_bench.22",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 588.104,
-    "Y": 133.215,
+    "X": 588.183,
+    "Y": 133.139,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -1261,8 +1275,8 @@
    "id": "bg.piston_bench.23",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 593.104,
-    "Y": 133.215,
+    "X": 593.183,
+    "Y": 133.139,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -1283,8 +1297,8 @@
    "id": "bg.piston_bench.24",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 586.204,
-    "Y": 129.785,
+    "X": 586.125,
+    "Y": 129.861,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -1305,8 +1319,8 @@
    "id": "bg.piston_bench.25",
    "asset": "prop.bg.wip.rod_parts",
    "at": {
-    "X": 591.047,
-    "Y": 129.726,
+    "X": 591.053,
+    "Y": 129.815,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -1463,8 +1477,8 @@
    "id": "bg.motor_bench.08",
    "asset": "prop.bg.wip.main_caps",
    "at": {
-    "X": 531.508,
-    "Y": 109.726,
+    "X": 531.514,
+    "Y": 109.815,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -1559,8 +1573,8 @@
    "id": "bg.motor_bench.13",
    "asset": "prop.bg.wip.main_caps",
    "at": {
-    "X": 548.412,
-    "Y": 113.215,
+    "X": 548.49,
+    "Y": 113.139,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -1579,8 +1593,8 @@
    "id": "bg.motor_bench.14",
    "asset": "prop.bg.wip.main_caps",
    "at": {
-    "X": 553.484,
-    "Y": 113.343,
+    "X": 553.428,
+    "Y": 113.333,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -1599,8 +1613,8 @@
    "id": "bg.motor_bench.15",
    "asset": "prop.bg.wip.main_caps",
    "at": {
-    "X": 546.354,
-    "Y": 109.726,
+    "X": 546.361,
+    "Y": 109.815,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -5642,7 +5656,7 @@
    "id": "bg.man.line2_men.02",
    "at": {
     "X": 519.5,
-    "Y": 157.974,
+    "Y": 157.898,
     "Z": 0
    },
    "rotZ": 180,
@@ -5661,7 +5675,7 @@
    "id": "bg.man.line2_men.03",
    "at": {
     "X": 531,
-    "Y": 158.102,
+    "Y": 158.092,
     "Z": 0
    },
    "rotZ": 180,
@@ -5679,7 +5693,7 @@
   {
    "id": "bg.man.r006_elevator.01",
    "at": {
-    "X": 568.905,
+    "X": 568.83,
     "Y": 110.5,
     "Z": 0
    },
@@ -6978,6 +6992,51 @@
    ],
    "confidence": "low",
    "group": "far_hung_shafting"
+  },
+  {
+   "id": "bg.man.far_hung_shafting.06",
+   "at": {
+    "X": 622.177,
+    "Y": 135.543,
+    "Z": 0
+   },
+   "rotZ": 180,
+   "body": "b1",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R004",
+    "R110",
+    "R111",
+    "R112",
+    "R113"
+   ],
+   "confidence": "low",
+   "group": "far_hung_shafting"
+  },
+  {
+   "id": "bg.man.far_line_bay_shafting.01",
+   "at": {
+    "X": 611.327,
+    "Y": 154.476,
+    "Z": 0
+   },
+   "rotZ": 360,
+   "body": "b4",
+   "clip": "work.generic.h35",
+   "state": "AB",
+   "simulated": false,
+   "illustrative": true,
+   "photo": [
+    "R001",
+    "R108",
+    "R111",
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "far_line_bay_shafting"
   }
  ]
 }

@@ -1227,6 +1227,22 @@ def belt_jack(lod):
     return mb
 
 
+# machinery pass 9: the drives of the hung shafts over the magneto line bay (dressing_se.json dimensions.lineBayShaft)
+LB = BE.DIM["lineBayShaft"]
+LB_SPAN_LONG, LB_SPAN_SHORT = BE.ft(LB["driveSpans"]["long"]), BE.ft(LB["driveSpans"]["short"])
+
+
+def belt_jack_span(span):
+    """mach.bg.belt_jack_8ft / _2ft: as belt_jack, with the exact horizontal span of a line-bay frame line from its
+    girder-row line shaft (span towards local +Y, at the line-shaft height SHAFT_Z; the hung shaft's 24-in pulley at
+    the origin axis, JS_Z). Both pulleys are separate instances (mach.shafting.pulley.d24)."""
+    def build(lod):
+        mb = MB()
+        BE.belt_strands(mb, Vector((0, 0, JS_Z)), 1.0, Vector((0, span, BE.SHAFT_Z)), 1.0, BE.BELT_W, lod, wrap=False)
+        return mb
+    return build
+
+
 def duct_run(lod):
     """mach.bg.duct_run: sheet-metal air duct (R112), DU_R radius at DU_Z, along local X from 0 to
     DU_X1 - DU_X0 (plant X DU_X0-DU_X1 on Y DU_Y): girth seams, a closed west end, a bend and a riser to
@@ -1292,6 +1308,8 @@ ASSETS = {
     "mach.bg.belt_drop_hung": belt_drop_hung,
     "mach.bg.belt_jack": belt_jack,
     "mach.bg.duct_run": duct_run,
+    "mach.bg.belt_jack_8ft": belt_jack_span(LB_SPAN_LONG),
+    "mach.bg.belt_jack_2ft": belt_jack_span(LB_SPAN_SHORT),
 }
 # Sockets (plant feet, local frame): "belt" = where the dressing's belt drop ends (the driving
 # cone), "operator" = feet of a background man working the machine, facing local +Y.
@@ -1340,6 +1358,8 @@ PHOTOS = {
     "mach.bg.belt_drop_hung": ["R113", "R001"],
     "mach.bg.belt_jack": ["R004", "R112"],
     "mach.bg.duct_run": ["R112"],
+    "mach.bg.belt_jack_8ft": ["R001", "R112"],
+    "mach.bg.belt_jack_2ft": ["R001", "R112"],
 }
 LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "mach.bg.lathe": 128,
          "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128,
