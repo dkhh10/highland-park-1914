@@ -1,0 +1,25 @@
+curve PASS (20/20, backend webgpu)
+ok   fixed R001 floor_near       ratio 1.078
+ok   fixed R001 floor_line       ratio 1.137
+ok   fixed R001 whitewash        ratio 1.036
+ok   fixed R001 floor_far        ratio 1.032
+ok   fixed R003 floor_near       ratio 1.04
+ok   fixed R003 floor_line       ratio 1.003
+ok   fixed R003 column_near      ratio 1.025
+ok   fixed R003 whitewash        ratio 1.005
+ok   fixed R003 tarp_near        ratio 0.981
+ok   fixed R003 tarp_mid         ratio 1
+ok   fixed R003 tarp_far         ratio 1.019
+ok   fixed R003 floor_far        ratio 0.958
+ok   fixed R004 floor_near       ratio 0.995
+ok   fixed R004 floor_line       ratio 1.082
+ok   fixed R004 column_near      ratio 0.909
+ok   fixed R004 whitewash        ratio 1.004
+ok   fixed R004 floor_far        ratio 1.017
+ok   fixed R108 floor_near       ratio 1.008
+ok   fixed R108 floor_line       ratio 1.025
+ok   fixed R108 whitewash        ratio 0.997
+ok   fixed R108 tarp             ratio 1.023
+ok   fixed R108 floor_far        ratio 1.056
+fixed points PASS (tolerance 0.2)
+check:photo PASS -> /Users/dk/Projects/First Ford Factory 3D/.claude/worktrees/agent-acb14054924a7d20b/scorer/out/check_photo.json

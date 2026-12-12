@@ -1,0 +1,2 @@
+env.wall.bay_4storey lod0: 4 pier-front triangles x 78 instances; atlas alpha (baked AO) median 0.839 min 0.365 max 0.937; encoded light median 0.522
+env.wall.bay_4storey lod1: 4 pier-front triangles x 78 instances; atlas alpha (baked AO) median 0.129 min 0.098 max 0.275; encoded light median 0.244

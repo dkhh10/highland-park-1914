@@ -102,6 +102,47 @@ def log(*a):
     print(f"[light {time.time() - T0:7.1f}s]", *a, flush=True)
 
 
+def mem_gb():
+    """Bake 14 (D057 item 2): this process's physical footprint and its lifetime peak in GB, from
+    task_info(TASK_VM_INFO) (the figure /usr/bin/time -l reports as 'peak memory footprint';
+    on Apple unified memory it includes the Metal allocations). (None, None) off macOS."""
+    try:
+        import ctypes
+        import ctypes.util
+
+        class VMInfo(ctypes.Structure):
+            _fields_ = [("virtual_size", ctypes.c_uint64), ("region_count", ctypes.c_int32), ("page_size", ctypes.c_int32)]
+            _fields_ += [(n, ctypes.c_uint64) for n in (
+                "resident_size", "resident_size_peak", "device", "device_peak", "internal", "internal_peak",
+                "external", "external_peak", "reusable", "reusable_peak", "purgeable_volatile_pmap",
+                "purgeable_volatile_resident", "purgeable_volatile_virtual", "compressed", "compressed_peak",
+                "compressed_lifetime", "phys_footprint", "min_address", "max_address",
+                "ledger_phys_footprint_peak", "ledger_purgeable_nonvolatile", "ledger_purgeable_novolatile_compressed",
+                "ledger_purgeable_volatile", "ledger_purgeable_volatile_compressed", "ledger_tag_network_nonvolatile",
+                "ledger_tag_network_nonvolatile_compressed", "ledger_tag_network_volatile",
+                "ledger_tag_network_volatile_compressed", "ledger_tag_media_footprint",
+                "ledger_tag_media_footprint_compressed", "ledger_tag_media_nofootprint",
+                "ledger_tag_media_nofootprint_compressed", "ledger_tag_graphics_footprint",
+                "ledger_tag_graphics_footprint_compressed", "ledger_tag_graphics_nofootprint",
+                "ledger_tag_graphics_nofootprint_compressed", "ledger_tag_neural_footprint",
+                "ledger_tag_neural_footprint_compressed", "ledger_tag_neural_nofootprint",
+                "ledger_tag_neural_nofootprint_compressed")]
+        lib = ctypes.CDLL(ctypes.util.find_library("c"))
+        lib.mach_task_self.restype = ctypes.c_uint32
+        info = VMInfo()
+        cnt = ctypes.c_uint32(ctypes.sizeof(VMInfo) // 4)
+        if lib.task_info(lib.mach_task_self(), 22, ctypes.byref(info), ctypes.byref(cnt)) != 0:
+            return None, None
+        return round(info.phys_footprint / 1e9, 2), round(info.ledger_phys_footprint_peak / 1e9, 2)
+    except Exception:
+        return None, None
+
+
+def log_mem(stage):
+    now, peak = mem_gb()
+    log(f"memory {stage}: footprint {now} GB, peak so far {peak} GB")
+
+
 # ---- 1. scene from the environment builder's generator ---------------------------------------
 def run_build_env():
     saved = sys.argv
@@ -910,7 +951,10 @@ def setup_cycles(samples):
         # GPU path-state buffers scale with the tile's pixel count and, on unified memory, count
         # in the process footprint (floor 9.9 GB, shell 10.3 GB with the default 2048 tile)
         sc.cycles.use_auto_tile = True
-        sc.cycles.tile_size = int(BS.get("bakeTile_px", 512))
+        # bake 14 (D057 item 2): bake_all.sh may lower the tile for one part (HP_BAKE_TILE_PX);
+        # the tile only schedules the work, the per-texel samples do not depend on it
+        sc.cycles.tile_size = int(os.environ.get("HP_BAKE_TILE_PX") or BS.get("bakeTile_px", 512))
+        log(f"bake tile {sc.cycles.tile_size} px, CYCLES_CONCURRENT_STATES_MAX {os.environ.get('CYCLES_CONCURRENT_STATES_MAX')}")
 
 
 def setup_sky():
@@ -1349,6 +1393,7 @@ def bake_group(name, objs, W, H, samples):
         bk.target = "IMAGE_TEXTURES"
         t = time.time()
         bpy.ops.object.bake(type=kind)
+        log_mem(f"after bake {name} {kind}")
         a = np.empty(W * H * 4, np.float32)
         img.pixels.foreach_get(a)
         out[kind] = a.reshape(H, W, 4)          # row 0 = bottom
@@ -1651,6 +1696,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
     """Bake one part and write its fragment to build/light/part_<part>.json; light_finalize.py
     merges the fragments into assets/light/shop_se.lightmap.json."""
     os.makedirs(OUT_LIGHT, exist_ok=True)
+    log_mem(f"part {part} scene built")
     setup_cycles(BS["samples"]["instances"])
     frag = {"atlases": {}, "timings_s": {}}
     fl = BS["atlases"]["floor"]
@@ -1668,22 +1714,52 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
             # rects bake (as the state-tagged dressing in every static atlas); their own rects are
             # baked afterwards, per state, with that state's instances and dressing visible, and
             # added in (the rects are disjoint and the bake does not clear: zero elsewhere)
-            for s in sorted((tagged or {}).keys()):
+            # bake 14 (D057 item 2): the per-state bakes set the part's peak (8.39 GB footprint with
+            # 1M states and a 256 px tile: Cycles re-syncs the scene while the AB result is held). The
+            # AB result is spilled to build/light while they run, and each state result is kept only
+            # inside the bounding box of its own non-zero texels; then added back in. Same sums.
+            states = [s for s in sorted((tagged or {}).keys()) if any(k.endswith(f"@{s}") for k in scene_objs["baked"])]
+            spill = {}
+            if states:
+                import gc
+                for kind in list(res):
+                    spill[kind] = os.path.join(SRC_LIGHT, f"spill_{part}_{kind}.npy")
+                    os.makedirs(SRC_LIGHT, exist_ok=True)
+                    np.save(spill[kind], res[kind])
+                res = None
+                gc.collect()
+                log_mem(f"{part} AB result spilled to disk")
+            crops = []
+            for s in states:
                 tobj = [o for k, o in scene_objs["baked"].items() if k.endswith(f"@{s}")]
-                if not tobj:
-                    continue
                 tagged[s].hide_render = False
                 if s in (dress or {}):
                     dress[s].hide_render = False
                 r2 = bake_group(f"{part}@{s}", tobj, W, H, spp)
-                for kind in res:
-                    res[kind] = res[kind] + r2[kind]
-                del r2
+                nz = np.zeros((H, W), bool)
+                for kind in r2:
+                    nz |= np.any(r2[kind] != 0, axis=-1)
+                if nz.any():
+                    ys, xs = np.nonzero(nz)
+                    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+                    crops.append((y0, y1, x0, x1, {kind: r2[kind][y0:y1, x0:x1].copy() for kind in r2}))
+                    log(f"state {s}: non-zero texels in rows {y0}-{y1}, columns {x0}-{x1}")
+                del r2, nz
                 tagged[s].hide_render = True
                 if s in (dress or {}):
                     dress[s].hide_render = True
+            if spill:
+                res = {kind: np.load(f) for kind, f in spill.items()}
+                for f in spill.values():
+                    os.remove(f)
+                for y0, y1, x0, x1, c in crops:
+                    for kind in res:
+                        res[kind][y0:y1, x0:x1] += c[kind]
+                del crops
+        log_mem(f"{part} bakes done")
         rng_, stats = encode_lightmap(part, res)
         del res
+        log_mem(f"{part} encoded")
         a = {"file": f"assets/light/shop_se.{part}.lm.webp", "px": [W, H], "range": round(rng_, 6), "stats": stats}
         if part == "floor":
             a["planar"] = {"X0_ft": fl["X_ft"][0], "Y0_ft": fl["Y_ft"][0], "W_ft": fl["X_ft"][1] - fl["X_ft"][0], "H_ft": fl["Y_ft"][1] - fl["Y_ft"][0],
@@ -1735,6 +1811,7 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
     elif part == "lineao":
         frag["lineAO"] = bake_line_ao(lines, dress, tagged or {})
     frag["timings_s"][part] = round(time.time() - t, 1)
+    log_mem(f"part {part} end")
     os.makedirs(SRC_LIGHT, exist_ok=True)
     json.dump(frag, open(os.path.join(SRC_LIGHT, f"part_{part}.json"), "w"), separators=(",", ":"))
     log(f"bake part {part} done in {frag['timings_s'][part]} s")

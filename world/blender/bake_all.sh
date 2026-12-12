@@ -25,8 +25,17 @@ npx tsx world/tools/expand_instances.ts
 grep -E "peak memory footprint" build/light/time_textures.txt
 for p in $PARTS; do
   echo "=== bake part $p"
+  # bake 14 (D057 item 2): the inst part (4096^2 atlas, every baked env instance as real geometry,
+  # plus two per-state passes) peaked at 8.66 GB footprint in bake 13 against the 8 GB limit.
+  # First try: 1M states and a 256 px tile: 8.39 GB, peak during the per-state passes (light_pass.py
+  # now spills the AB result to disk during those). Now 512k states and the 256 px tile;
+  # the other parts keep 2M states and the 512 px tile of shop_se.json.
+  STATES=2097152; TILE=""
+  if [ "$p" = "inst" ]; then STATES=524288; TILE=256; fi
+  CYCLES_CONCURRENT_STATES_MAX=$STATES HP_BAKE_TILE_PX=$TILE \
   /usr/bin/time -l blender -b --factory-startup --python-exit-code 1 -P world/blender/light_pass.py -- --bake-part "$p" \
     > "build/light/log_$p.txt" 2> "build/light/time_$p.txt" || { tail -30 "build/light/log_$p.txt"; tail -30 "build/light/time_$p.txt"; exit 1; }
+  grep -E "memory .*peak so far" "build/light/log_$p.txt" | tail -12 || true
   grep -E "maximum resident set size|peak memory footprint" "build/light/time_$p.txt"
   grep -E "bake part .* done" "build/light/log_$p.txt" || true
 done
