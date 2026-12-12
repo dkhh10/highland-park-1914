@@ -996,7 +996,14 @@ export class Lighting {
       const band = smoothstep(HW.from_m[0], HW.from_m[1], h).mul(float(1).sub(smoothstep(HW.to_m[0], HW.to_m[1], h))).mul(float(1).sub(isTop));
       const n = texture(this.lm.macro, vec2(positionWorld.x.add(positionWorld.z), h).div(HW.scale_m)).b;
       const t = macroBThreshold(HW.chipCover);
-      const chip = smoothstep(t, t + 0.02, n).mul(band);
+      const HWE = HW.edge ?? 0.02; // materials pass 3: soft chip rim in noise units (0.02 before)
+      let chip: N = smoothstep(t + 0.01 - HWE / 2, t + 0.01 + HWE / 2, n).mul(band);
+      if (HW.boot) {
+        // Materials pass 3: boot and truck scuffs at the foot (0 to about 1 ft); same noise sample.
+        const bBand = float(1).sub(smoothstep(HW.boot.to_m[0], HW.boot.to_m[1], h)).mul(float(1).sub(isTop));
+        const tb = macroBThreshold(HW.boot.chipCover);
+        chip = max(chip, smoothstep(tb + 0.01 - HWE / 2, tb + 0.01 + HWE / 2, n).mul(bBand));
+      }
       albedo = mix(albedo, vec3(...HW.bare), chip);
       rough = rough.add(band.mul(HW.roughnessAdd));
     }
@@ -1035,9 +1042,10 @@ export class Lighting {
       const FM = G.floorMask;
       const p2 = vec2(positionWorld.x, positionWorld.z);
       let oilT: N = mask.r;
+      let mf: N | null = null;
       if (FM.film) {
         // General film (materials pass 1), mottled at board-to-yard scale.
-        const mf = texture(this.lm.macro, p2.div(FM.film.scale_m)).r;
+        mf = texture(this.lm.macro, p2.div(FM.film.scale_m)).r;
         const film = mf.sub(0.5).mul(2 * FM.film.mottle).add(1).mul(FM.film.base).clamp(0, 1);
         oilT = float(1).sub(float(1).sub(oilT).mul(float(1).sub(film)));
       }
@@ -1062,6 +1070,15 @@ export class Lighting {
       albedo = mix(albedo, albedo.mul(vec3(0.25, 0.22, 0.2)), oil.mul(FM.oilDarken));
       albedo = float(1).sub(float(1).sub(albedo).mul(float(1).sub(wear.mul(FM.wearLighten).mul(vec3(0.55, 0.5, 0.45)))));
       rough = rough.add(oil.mul(FM.oilRoughness)).add(wear.mul(FM.wearRoughness));
+      if (FM.dust) {
+        // Materials pass 3: dust and swarf film where the plan mask's B (litter density) is high,
+        // mottled by the film's macro sample (no extra texture read), bound into the oil where the
+        // boards are soaked (1 - oilBind x oil). Mirrored in light_pass.py.
+        const D = FM.dust;
+        const mott = mf ? mf.sub(0.5).mul(2 * D.mottle).add(1) : float(1);
+        const dAmt = mask.b.mul(isFloorFrag).mul(D.strength).mul(mott).mul(float(1).sub(oil.mul(D.oilBind))).clamp(0, 1);
+        albedo = mix(albedo, vec3(...D.color), dAmt);
+      }
       if (FM.litter) {
         // Chips, turnings, screws, sand where the plan mask's B (litter density) is high: speckle
         // from the macro texture's B channel above a threshold set by the wanted cover.

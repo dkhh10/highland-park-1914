@@ -37,7 +37,7 @@
     "normal": "assets/tex/mat.env.steel_dark.normal.webp",
     "orm": "assets/tex/mat.env.steel_dark.orm.webp"
    },
-   "bytes": 94076
+   "bytes": 95490
   },
   {
    "id": "mat.env.deck_paint",
@@ -253,7 +253,7 @@
     "normal": "assets/tex/mat.mach.painted_pipe.normal.webp",
     "orm": "assets/tex/mat.mach.painted_pipe.orm.webp"
    },
-   "bytes": 24430
+   "bytes": 24246
   },
   {
    "id": "mat.mach.oiled_wood",
@@ -292,7 +292,7 @@
    "bytes": 29356
   }
  ],
- "totalBytes": 1549058,
+ "totalBytes": 1550288,
  "detail": [
   {
    "id": "tex.cloth.woven",
