@@ -385,3 +385,54 @@ PASS. Check 4 not re-judged since round 07 (12.4, FAIL); QA round 08 is the next
 Performance not re-measured after the added contents.
 Agent runs (Opus 5.5): lighting 9 part 1 about 150k, part 2 about 200k; machinery 6
 about 280k. Open questions for Dennis unchanged from the night note.
+
+## State on 2026-12-12 (after QA round 08, D043 to D045)
+
+**QA round 08 (critic, `docs/qa/round-08.md`):** overall 77.1 (74.1 with check 4
+weighted as scored). Check 1 = 82.4 fitted, 60.4 at neutral pace. Check 3 = 99.7
+(State B arm fails one line). Check 4 = 13.6 FAIL (photo 1.88, tour 2.26, people
+1.56, blind test 0 of 8). Check 5 = 100. Check 6 = 66.7 FAIL. Check 7 = 100.
+**Slice 1 does not pass its gate.** Largest gaps: the men (1.94 short), surfaces
+too clean (1.67), density and overhead (1.50).
+
+**Since round 08 (merged, my checks pass, D044 and D045):** warm-up builds capped
+by frame age; one shared flash geometry with charge only per plate; trough false
+bottoms and per-part heaps; brace clip on part of the line; full re-bake; Blender
+flash matched to the runtime. Snapshots 33 and 34.
+
+**Scores on `main` now (measured by me):** check 1 = 82.4 / 60.4 neutral; check 3
+= 99.7; check 5 = 100 (13 of 13); check 6 = 50.0 and 66.7 in two consecutive
+full runs (WebGL2 medium 1 % low 30.0 on the budget line; WebGPU 59.5 on all
+tiers); check 7 = 100; leakage 0. Check 4 not re-scored since round 08.
+
+**Known faults, open:**
+- Men: faces and cloth below the bar; garment penetration 72.6 per frame (budget
+  32); R108 men 0.5 to 1.45 stops dark; brace clip missing on b3 and the State B
+  line (brace length unsourced).
+- Lighting: roof and far window 1 to 2 stops too bright on R002, R111, R112;
+  R002 frame 2.07 x plate under the shared flash; R001 machined disc and pale
+  sheet about 2 stops dark.
+- WebGL2 hitches (D045 item 6); phone record stale.
+- W09 looks at a sheet, not men; W03 shows bare wheels at run-down stations.
+- Check 3 State B arm.
+
+**Agent runs (all Opus 5.5, high effort; rough tokens):** critic round 08 230 to
+260k; frontend warm-up 460k; lighting 10 390k; machinery 7 960k; crowd r08 1.2
+to 1.5M; lighting 10b 215k.
+
+**Next:** historian (brace length, skin tones, trough refill and capacities);
+frontend (WebGL2 hitch, W09 waypoint, W03 stage detail); lighting (roof excess,
+shared flash geometry on all plates, R001 materials, wear); crowd (penetration,
+R108 men); then QA round 09.
+
+**Open questions for Dennis (none blocks work):**
+1. Calibration procedure: (a) State A alone [recommended], (b) joint fit, (c)
+   wider State B tolerance.
+2. May I list CC0 ready-made clothed character assets for your approval? The
+   hand-built men are the largest gap and are not converging.
+3. Confirm or revert check 5 v0.6 (D040).
+4. Scorer proposals: check 3 binding set, check 4 absolute brightness, median cap.
+5. Manual download of Engineering Magazine July 1914 pages (HathiTrust
+   `mdp.39015011400986`, seq 581 to 583).
+6. A phone run (`?perf=1`) when convenient.
+7. `main` is far ahead of GitHub; I push only on your word.

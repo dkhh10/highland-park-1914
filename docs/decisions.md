@@ -1337,3 +1337,53 @@ is rejected (asset changed) until the next bake.
    unturned) is fixed.
 8. **W09:** the sheet hangs between camera and men; the waypoint is to move (tour
    hash will change and needs my approval of the new view).
+
+## D045 (2026-12-12): light pass 10b merged; flash charge rulings; quiet performance run
+
+Merged `light-pass10b` (bake `ea06770`, charges and Blender fix `383b442`). My
+checks on `main`: typecheck 0; tests 539 passed, 4 skipped; check 1 = 82.4 fitted
+(60.4 neutral); check 3 = 99.7 (1 failure line); check 7 = 100; leakage 0;
+`check:ui` 13 of 13 (0 console errors, max frame 83.3 ms); `check:photo` PASS;
+tour hash unchanged; warm-hidden pass. Snapshot 34.
+
+1. **Bake.** Full split re-bake after machinery pass 7. The background bake
+   verifies at runtime again (20 of 20 assets). Agent-reported: every part under
+   8 GB (peak 7.91 GB in the reference render), encoding gate passed.
+2. **R112 charge: 280 not taken, 20 kept.** The scan's minimum at 280 comes from
+   the roof and far-window excess at zero flash (+1.91 and +2.00 stops), which is
+   content (round 08 N2). The held-out zones get worse with every step (held-out
+   rms 0.095 at 0, 0.50 at 20, 1.27 at 280). Rule added: a charge is bounded by
+   the best-constrained plate (R001, 42, a face at a known distance); a scan with
+   no minimum inside 0 to 42 does not identify the charge and the earlier value
+   stays. I did not pick 0 by the held-out zones: choosing by them would end
+   their use as a hold-out.
+3. **R002 and R004 at charge 0: accepted as the rule's result, harm stands.**
+   R002 frame 2.07 x plate (point flash before pass 10: 0.90); R004 top third
+   1.35 (before: 1.03). Zero charge does not remove the harm, so the charge is
+   not the cause. Two causes remain, both for the next lighting pass:
+   (a) the roof and far window are 1 to 2 stops too bright against the near
+   field on R002, R111, R112 with no flash at all: content or daylight, the
+   largest lighting error now;
+   (b) the shared cutoff (34 degrees) was fitted on three plates and on a reading
+   of R001's troughs that D043 item 2 found wrong. The shared geometry is to be
+   re-fitted on all eight plates together, with "no cutoff" among the candidates.
+   One geometry for all plates stays the rule (D043); which geometry is open.
+4. **Blender flash now matches the runtime** (spot blend = sin(soft); measured
+   falloff within 0.02 of three.js at six angles; intensity identical). Blender
+   reference frames still hold no workers, so men's surfaces cannot be compared
+   there.
+5. **R001 since pass 10** (fit 0.52 to 0.60, frame 0.67 to 0.57) is content from
+   crowd r08 (a dark coat where a white shirt stood), not lighting; the near
+   trough improved (-0.91 to -0.24 stops) through the false bottom.
+6. **Performance, quiet machine, trusted run** (peak 3.0, mean 1.9 competing
+   cores): WebGPU high, medium, low: median 59.9, 1 % low 59.5, p99 16.8 ms.
+   WebGL2 medium: 1 % low 30.0, p99 33.3 ms, max 83.3 ms (D041: 59.5 and 16.8):
+   a regression on the fallback renderer, from node builds forced inside a
+   frame. Load: first frame 0.40 to 0.55 s, crowd ready 1.7 to 1.8 s (D041: 1.3
+   to 1.4), complete 6.2 to 6.3 s unthrottled (D041: 5.8 to 6.0), 7.0 s at 50
+   Mbit. Ruling: the warm-up cap stands (0.3 to 0.4 s later completion is
+   acceptable); the WebGL2 hitch is a defect to fix. Check 6 scored 50.0 in one
+   full run (desktop not met) and 66.7 in the next (desktop met): the WebGL2
+   figure sits on the budget line. Phone still not measured for this build.
+7. **Tests:** the agent's worktree showed 543 passed, 0 skipped; `main` shows 539
+   passed, 4 skipped. The four run only where the build outputs are present.
