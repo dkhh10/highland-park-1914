@@ -1,0 +1,290 @@
+{
+ "schema": "hp-check4-visual/1",
+ "round": 9,
+ "critic": "QA critic, Opus 5.5 (high effort), 2026-12-12; built none of the scored work",
+ "photos": [
+  {
+   "photo": "R001",
+   "render": "renders/round-09/R001_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Machined flywheel faces now read as bare light iron (D048 item 5): the near disc is the clearest material gain this round. Still wrong: the plate's milky, bright upper third against a dark render top (top third 0.37 of the plate, top/near field 2.27 against 5.23; round 08 2.97), so the main view is darker overall (frame 0.53; round 08 0.63). Men: painted faces, oversized plate caps, fold-free white sleeves; one man stares into the lens with a stretched neck, another grimaces; one man's forearm passes through his neighbour's arm, and two men's hands hang limp beside the work. No knit cap or striped shirt where the plate has both in front."
+  },
+  {
+   "photo": "R002",
+   "render": "renders/round-09/R002_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Regression: frame 1.63 x the plate (round 08 0.90), bottom third 1.41; the clean plank floor now prints light grey and dominates the frame, where the plate is a dark ground. Composition still does not correspond (plate: pipe-leg stand and a close group; render: long view down the line). The near man's pale shirt is smooth and fold-free."
+  },
+  {
+   "photo": "R003",
+   "render": "renders/round-09/R003_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Tone in range (frame 0.79). The centre man now holds the geared driver with its bit on the work, which matches what the plate shows for State B; the round-08 tool-before-the-face is gone. Still wrong: the near man's pale shirt reads as a bare back (fourth round), the men stand widely spaced where the plate packs them, and the flywheels print as bright white rims where the plate's are dark."
+  },
+  {
+   "photo": "R004",
+   "render": "renders/round-09/R004_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Largely unchanged. The far end is clearer after the haze cut; the overhead is still a clean regular roof with domed lamps where the plate is a dark tangle; the stacked units sit at the right where the plate has them centre. Tone close (frame 0.91, top 0.94)."
+  },
+  {
+   "photo": "R108",
+   "render": "renders/round-09/R108_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 2.5
+   },
+   "notes": "Lighting better than round 08: frame back below the plate (0.79; round 08 1.22), the hanging darker, the far end no longer fades to white. The hanging still reads as planked grey with streaks where the plate shows black. Trough heaps still pale and uniform. Men too small and too far right; most near men wear white shirts where the plate shows dark coats; the dark boxes are still in the aisle (fourth round)."
+  },
+  {
+   "photo": "R110",
+   "render": "renders/round-09/R110_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Bench loads are now irregular groups (pistons with rods standing, leaning and lying) instead of round 08's grid of rooks: a real gain, but still sparse dark primitives on a bare bench where the plate is a dense bright tangle under men's hands. Tone right (frame 1.07, top 0.94). Men spaced and mannequin-like."
+  },
+  {
+   "photo": "R111",
+   "render": "renders/round-09/R111_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Top third fixed by the haze cut (0.83 of the plate; round 08 1.83); the frame now 0.78. Pistons print pale and grouped. Still a bright glazing band and domed lamps over an open floor where the plate is murk and clutter; men sparse."
+  },
+  {
+   "photo": "R112",
+   "render": "renders/round-09/R112_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "Top third now matches (1.00; round 08 3.48). New faults: a man at the left has a bald, featureless pale head that reads as a mannequin; the pistons read as pale cotton reels. Overhead regular and empty against the plate's tangle of shafts and belts; men spaced."
+  }
+ ],
+ "blind": {
+  "pairs": "renders/round-09/blind/pairs.json",
+  "viewer": "QA critic (Opus 5.5), round 09; before picking had opened only renders/round-09/blind/P01..P08.png (no round-09 or earlier render, no reference photo file, no progress snapshot, not pairs.json, not the key); no tone statistics run before the picks; had read round-08.md, D043-D048 and the light-pass-11 fit tables (numbers only) describing the renders in words and figures; picks recorded in docs/qa/round-09.picks.md before any other image was opened. Knowledge of the famous R001 NARA image from training cannot be excluded.",
+  "viewerSawImagesBefore": false,
+  "picks": [
+   {
+    "pair": "P01",
+    "pick": "right",
+    "confidence": 0.93
+   },
+   {
+    "pair": "P02",
+    "pick": "left",
+    "confidence": 0.92
+   },
+   {
+    "pair": "P03",
+    "pick": "right",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P04",
+    "pick": "left",
+    "confidence": 0.96
+   },
+   {
+    "pair": "P05",
+    "pick": "right",
+    "confidence": 0.88
+   },
+   {
+    "pair": "P06",
+    "pick": "right",
+    "confidence": 0.92
+   },
+   {
+    "pair": "P07",
+    "pick": "right",
+    "confidence": 0.99
+   },
+   {
+    "pair": "P08",
+    "pick": "left",
+    "confidence": 0.95
+   }
+  ]
+ },
+ "tour": [
+  {
+   "waypoint": "W01",
+   "render": "renders/round-09/tour/W01_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Neighbour variants pack the line more irregularly (good). Haze cut: far-field contrast up (p95-p5 ratio 0.55 -> 0.63), the far end loses its depth haze. One man looks into the camera."
+  },
+  {
+   "waypoint": "W02",
+   "render": "renders/round-09/tour/W02_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Regression in people: the near men stand with forearms showing across their backs (arm through torso or hands behind the back), heads bowed onto the chest, no hand at the work. Feet read as socks. Far field crisp after the haze cut (contrast 0.48 -> 0.64)."
+  },
+  {
+   "waypoint": "W03",
+   "render": "renders/round-09/tour/W03_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Stage detail fixed: every unit shows its magnets, no bare discs. Brace clip works: braces stand on the work with the bit in the wheel. Still: five identical leaning brace men; one man's forearm enters his neighbour; boots read as bare feet under the line."
+  },
+  {
+   "waypoint": "W04",
+   "render": "renders/round-09/tour/W04_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Unchanged in substance; far end clearer."
+  },
+  {
+   "waypoint": "W05",
+   "render": "renders/round-09/tour/W05_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Near faces still painted and faceted with black brows; a back-row man stares at the camera, another has a dark mask over the eyes. Back-row men hold braces at chest height with the bit not visibly on a wheel. Torsos are sacks without folds."
+  },
+  {
+   "waypoint": "W06",
+   "render": "renders/round-09/tour/W06_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Unchanged in substance; far end crisper (contrast 0.54 -> 0.66)."
+  },
+  {
+   "waypoint": "W07",
+   "render": "renders/round-09/tour/W07_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Unchanged in substance."
+  },
+  {
+   "waypoint": "W08",
+   "render": "renders/round-09/tour/W08_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Unchanged in substance; near men's hands now on the units."
+  },
+  {
+   "waypoint": "W09",
+   "render": "renders/round-09/tour/W09_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "New view (D047): the line, its men and loaded flywheels read well, a clear gain in composition. At the left edge at least six north-bench men stand with heads and bodies inside the hanging sheet; only forearms and hands show on the bench. Far men in lunging walk poses at benches."
+  },
+  {
+   "waypoint": "W10",
+   "render": "renders/round-09/tour/W10_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Haze cut: the long view loses its depth grading (contrast 0.40 -> 0.56); the shop reads clean and airless."
+  }
+ ]
+}

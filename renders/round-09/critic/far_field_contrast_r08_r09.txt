@@ -1,0 +1,11 @@
+Far-field luma in the colour tour renders, round 08 against round 09 (QA critic, round 09).
+Rectangle per waypoint as fractions of the frame [x, y, w, h], centred on the far end of the shop.
+Luma = Rec.709 of the 8-bit display value. Contrast = (p95 - p5) / (p95 + p5). W09 moved (D047), so
+its two rows are not the same view and are listed for completeness only.
+
+W01 [0.28,0.28,0.12,0.15]  r08 mean 0.268 p5 0.122 p95 0.418 contrast 0.547 | r09 mean 0.187 p5 0.080 p95 0.350 contrast 0.626
+W02 [0.00,0.15,0.20,0.20]  r08 mean 0.600 p5 0.315 p95 0.899 contrast 0.481 | r09 mean 0.432 p5 0.191 p95 0.879 contrast 0.643
+W04 [0.40,0.30,0.15,0.12]  r08 mean 0.459 p5 0.264 p95 0.677 contrast 0.438 | r09 mean 0.457 p5 0.232 p95 0.733 contrast 0.519
+W06 [0.42,0.33,0.16,0.15]  r08 mean 0.423 p5 0.236 p95 0.799 contrast 0.544 | r09 mean 0.396 p5 0.200 p95 0.986 contrast 0.663
+W10 [0.00,0.38,0.25,0.15]  r08 mean 0.500 p5 0.276 p95 0.648 contrast 0.403 | r09 mean 0.408 p5 0.190 p95 0.671 contrast 0.559
+W09 (moved)                r08 contrast 0.149 | r09 contrast 0.595
