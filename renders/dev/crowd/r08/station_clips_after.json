@@ -1,0 +1,3242 @@
+{
+ "note": "= : the base clip plays on that body",
+ "rows": [
+  {
+   "op": "magneto.A.line.push",
+   "segment": null,
+   "base": "push.slide.h27",
+   "own": {
+    "b1": "push.slide.h27",
+    "b2": "push.slide.h27",
+    "b3": "push.slide.h27",
+    "b4": "push.slide.h27",
+    "b5": "push.slide.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "push.slide.h27",
+     "v1": "push.slide.h27.v1",
+     "v2": "push.slide.h27.v2"
+    },
+    "b2": {
+     "v0": "push.slide.h27.v0",
+     "v1": "push.slide.h27",
+     "v2": "push.slide.h27.v2"
+    },
+    "b3": {
+     "v0": "push.slide.h27.v0",
+     "v1": "push.slide.h27.v1",
+     "v2": "push.slide.h27"
+    },
+    "b4": {
+     "v0": "push.slide.h27",
+     "v1": "push.slide.h27.v1",
+     "v2": "push.slide.h27.v2"
+    },
+    "b5": {
+     "v0": "push.slide.h27.v0",
+     "v1": "push.slide.h27",
+     "v2": "push.slide.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s01",
+   "segment": "magneto.op01",
+   "base": "place.heavy_part.load.h35",
+   "own": {
+    "b1": "place.heavy_part.load.h35",
+    "b2": "place.heavy_part.load.h35",
+    "b3": "place.heavy_part.load.h35",
+    "b4": "place.heavy_part.load.h35",
+    "b5": "place.heavy_part.load.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.heavy_part.load.h35",
+     "v1": "place.heavy_part.load.h35",
+     "v2": "place.heavy_part.load.h35"
+    },
+    "b2": {
+     "v0": "place.heavy_part.load.h35",
+     "v1": "place.heavy_part.load.h35",
+     "v2": "place.heavy_part.load.h35"
+    },
+    "b3": {
+     "v0": "place.heavy_part.load.h35",
+     "v1": "place.heavy_part.load.h35",
+     "v2": "place.heavy_part.load.h35"
+    },
+    "b4": {
+     "v0": "place.heavy_part.load.h35",
+     "v1": "place.heavy_part.load.h35",
+     "v2": "place.heavy_part.load.h35"
+    },
+    "b5": {
+     "v0": "place.heavy_part.load.h35",
+     "v1": "place.heavy_part.load.h35",
+     "v2": "place.heavy_part.load.h35"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s01",
+   "segment": "magneto.op02",
+   "base": "place.small_part.magnet.h35",
+   "own": {
+    "b1": "place.small_part.magnet.h35",
+    "b2": "place.small_part.magnet.h35",
+    "b3": "place.small_part.magnet.h35",
+    "b4": "place.small_part.magnet.h35",
+    "b5": "place.small_part.magnet.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s02",
+   "segment": "magneto.op03",
+   "base": "place.small_part.magnet.h35",
+   "own": {
+    "b1": "place.small_part.magnet.h35",
+    "b2": "place.small_part.magnet.h35",
+    "b3": "place.small_part.magnet.h35",
+    "b4": "place.small_part.magnet.h35",
+    "b5": "place.small_part.magnet.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s03",
+   "segment": "magneto.op04",
+   "base": "place.small_part.magnet.h35",
+   "own": {
+    "b1": "place.small_part.magnet.h35",
+    "b2": "place.small_part.magnet.h35",
+    "b3": "place.small_part.magnet.h35",
+    "b4": "place.small_part.magnet.h35",
+    "b5": "place.small_part.magnet.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s04",
+   "segment": "magneto.op05",
+   "base": "place.small_part.magnet.h35",
+   "own": {
+    "b1": "place.small_part.magnet.h35",
+    "b2": "place.small_part.magnet.h35",
+    "b3": "place.small_part.magnet.h35",
+    "b4": "place.small_part.magnet.h35",
+    "b5": "place.small_part.magnet.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s05",
+   "segment": "magneto.op06",
+   "base": "work.generic.h35",
+   "own": {
+    "b1": "work.generic.h35",
+    "b2": "work.generic.h35",
+    "b3": "work.generic.h35",
+    "b4": "work.generic.h35",
+    "b5": "work.generic.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "work.generic.h35",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35.v2"
+    },
+    "b2": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35",
+     "v2": "work.generic.h35.v2"
+    },
+    "b3": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35"
+    },
+    "b4": {
+     "v0": "work.generic.h35",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35.v2"
+    },
+    "b5": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35",
+     "v2": "work.generic.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s05",
+   "segment": "magneto.op07",
+   "base": "fasten.geared_driver.bolt.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2",
+    "b2": "fasten.geared_driver.bolt.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.bolt.h35.v0",
+     "v1": "fasten.geared_driver.bolt.h35.v0",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s05",
+   "segment": "magneto.op08",
+   "base": "fasten.geared_driver.bolt.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2",
+    "b2": "fasten.geared_driver.bolt.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.bolt.h35.v0",
+     "v1": "fasten.geared_driver.bolt.h35.v0",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s06",
+   "segment": "magneto.op09",
+   "base": "fasten.geared_driver.bolt.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2",
+    "b2": "fasten.geared_driver.bolt.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.bolt.h35.v0",
+     "v1": "fasten.geared_driver.bolt.h35.v0",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s06",
+   "segment": "magneto.op10",
+   "base": "fasten.geared_driver.bolt.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2",
+    "b2": "fasten.geared_driver.bolt.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.bolt.h35.v0",
+     "v1": "fasten.geared_driver.bolt.h35.v0",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s07",
+   "segment": "magneto.op11",
+   "base": "place.small_part.h35",
+   "own": {
+    "b1": "place.small_part.h35",
+    "b2": "place.small_part.h35",
+    "b3": "place.small_part.h35",
+    "b4": "place.small_part.h35",
+    "b5": "place.small_part.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s08",
+   "segment": "magneto.op12",
+   "base": "place.small_part.h35",
+   "own": {
+    "b1": "place.small_part.h35",
+    "b2": "place.small_part.h35",
+    "b3": "place.small_part.h35",
+    "b4": "place.small_part.h35",
+    "b5": "place.small_part.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s09",
+   "segment": "magneto.op13",
+   "base": "place.small_part.h35",
+   "own": {
+    "b1": "place.small_part.h35",
+    "b2": "place.small_part.h35",
+    "b3": "place.small_part.h35",
+    "b4": "place.small_part.h35",
+    "b5": "place.small_part.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s10",
+   "segment": "magneto.op14",
+   "base": "place.small_part.h35",
+   "own": {
+    "b1": "place.small_part.h35",
+    "b2": "place.small_part.h35",
+    "b3": "place.small_part.h35",
+    "b4": "place.small_part.h35",
+    "b5": "place.small_part.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s11",
+   "segment": "magneto.op15",
+   "base": "place.small_part.h35",
+   "own": {
+    "b1": "place.small_part.h35",
+    "b2": "place.small_part.h35",
+    "b3": "place.small_part.h35",
+    "b4": "place.small_part.h35",
+    "b5": "place.small_part.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s12",
+   "segment": "magneto.op16",
+   "base": "place.small_part.h35",
+   "own": {
+    "b1": "place.small_part.h35",
+    "b2": "place.small_part.h35",
+    "b3": "place.small_part.h35",
+    "b4": "place.small_part.h35",
+    "b5": "place.small_part.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s12",
+   "segment": "magneto.op17",
+   "base": "fasten.geared_driver.screw.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+    "b2": "fasten.geared_driver.screw.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.screw.h35.v0",
+     "v1": "fasten.geared_driver.screw.h35.v0",
+     "v2": "fasten.geared_driver.screw.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s13",
+   "segment": "magneto.op18",
+   "base": "fasten.geared_driver.screw.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+    "b2": "fasten.geared_driver.screw.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.screw.h35.v0",
+     "v1": "fasten.geared_driver.screw.h35.v0",
+     "v2": "fasten.geared_driver.screw.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s13",
+   "segment": "magneto.op19",
+   "base": "fasten.geared_driver.screw.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+    "b2": "fasten.geared_driver.screw.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.screw.h35.v0",
+     "v1": "fasten.geared_driver.screw.h35.v0",
+     "v2": "fasten.geared_driver.screw.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s14",
+   "segment": "magneto.op20",
+   "base": "fasten.geared_driver.screw.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+    "b2": "fasten.geared_driver.screw.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.screw.h35.v0",
+     "v1": "fasten.geared_driver.screw.h35.v0",
+     "v2": "fasten.geared_driver.screw.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s14",
+   "segment": "magneto.op21",
+   "base": "fasten.brace.screw.h35",
+   "own": {
+    "b1": "fasten.wrench.h35 (substitute)",
+    "b2": "fasten.wrench.h35 (substitute)",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.wrench.h35 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b2": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s15",
+   "segment": "magneto.op22",
+   "base": "fasten.brace.screw.h35",
+   "own": {
+    "b1": "fasten.wrench.h35 (substitute)",
+    "b2": "fasten.wrench.h35 (substitute)",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.wrench.h35 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b2": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s16",
+   "segment": "magneto.op23",
+   "base": "fasten.wrench.h35",
+   "own": {
+    "b1": "fasten.wrench.h35",
+    "b2": "fasten.wrench.h35",
+    "b3": "fasten.wrench.h35",
+    "b4": "fasten.wrench.h35",
+    "b5": "fasten.wrench.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.wrench.h35",
+     "v1": "fasten.wrench.h35.v1",
+     "v2": "fasten.wrench.h35.v2"
+    },
+    "b2": {
+     "v0": "fasten.wrench.h35.v0",
+     "v1": "fasten.wrench.h35",
+     "v2": "fasten.wrench.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0",
+     "v1": "fasten.wrench.h35.v1",
+     "v2": "fasten.wrench.h35"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35",
+     "v1": "fasten.wrench.h35.v1",
+     "v2": "fasten.wrench.h35.v2"
+    },
+    "b5": {
+     "v0": "fasten.wrench.h35.v0",
+     "v1": "fasten.wrench.h35",
+     "v2": "fasten.wrench.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s17",
+   "segment": "magneto.op24",
+   "base": "fasten.wrench.h35",
+   "own": {
+    "b1": "fasten.wrench.h35",
+    "b2": "fasten.wrench.h35",
+    "b3": "fasten.wrench.h35",
+    "b4": "fasten.wrench.h35",
+    "b5": "fasten.wrench.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.wrench.h35",
+     "v1": "fasten.wrench.h35.v1",
+     "v2": "fasten.wrench.h35.v2"
+    },
+    "b2": {
+     "v0": "fasten.wrench.h35.v0",
+     "v1": "fasten.wrench.h35",
+     "v2": "fasten.wrench.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0",
+     "v1": "fasten.wrench.h35.v1",
+     "v2": "fasten.wrench.h35"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35",
+     "v1": "fasten.wrench.h35.v1",
+     "v2": "fasten.wrench.h35.v2"
+    },
+    "b5": {
+     "v0": "fasten.wrench.h35.v0",
+     "v1": "fasten.wrench.h35",
+     "v2": "fasten.wrench.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s18",
+   "segment": "magneto.op28",
+   "base": "work.generic.h35",
+   "own": {
+    "b1": "work.generic.h35",
+    "b2": "work.generic.h35",
+    "b3": "work.generic.h35",
+    "b4": "work.generic.h35",
+    "b5": "work.generic.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "work.generic.h35",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35.v2"
+    },
+    "b2": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35",
+     "v2": "work.generic.h35.v2"
+    },
+    "b3": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35"
+    },
+    "b4": {
+     "v0": "work.generic.h35",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35.v2"
+    },
+    "b5": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35",
+     "v2": "work.generic.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B_early.station.s18",
+   "segment": "magneto.op29",
+   "base": "place.heavy_part.unload.h35",
+   "own": {
+    "b1": "place.heavy_part.unload.h35",
+    "b2": "place.heavy_part.unload.h35",
+    "b3": "place.heavy_part.unload.h35",
+    "b4": "place.heavy_part.unload.h35",
+    "b5": "place.heavy_part.unload.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.heavy_part.unload.h35",
+     "v1": "place.heavy_part.unload.h35",
+     "v2": "place.heavy_part.unload.h35"
+    },
+    "b2": {
+     "v0": "place.heavy_part.unload.h35",
+     "v1": "place.heavy_part.unload.h35",
+     "v2": "place.heavy_part.unload.h35"
+    },
+    "b3": {
+     "v0": "place.heavy_part.unload.h35",
+     "v1": "place.heavy_part.unload.h35",
+     "v2": "place.heavy_part.unload.h35"
+    },
+    "b4": {
+     "v0": "place.heavy_part.unload.h35",
+     "v1": "place.heavy_part.unload.h35",
+     "v2": "place.heavy_part.unload.h35"
+    },
+    "b5": {
+     "v0": "place.heavy_part.unload.h35",
+     "v1": "place.heavy_part.unload.h35",
+     "v2": "place.heavy_part.unload.h35"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.op_all",
+   "segment": null,
+   "base": "work.generic.h35",
+   "own": {
+    "b1": "work.generic.h35",
+    "b2": "work.generic.h35",
+    "b3": "work.generic.h35",
+    "b4": "work.generic.h35",
+    "b5": "work.generic.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "work.generic.h35",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35.v2"
+    },
+    "b2": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35",
+     "v2": "work.generic.h35.v2"
+    },
+    "b3": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35"
+    },
+    "b4": {
+     "v0": "work.generic.h35",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35.v2"
+    },
+    "b5": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35",
+     "v2": "work.generic.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st01",
+   "segment": "magneto.op01",
+   "base": "place.heavy_part.load.h35",
+   "own": {
+    "b1": "place.heavy_part.load.h35",
+    "b2": "place.heavy_part.load.h35",
+    "b3": "place.heavy_part.load.h35",
+    "b4": "place.heavy_part.load.h35",
+    "b5": "place.heavy_part.load.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.heavy_part.load.h35",
+     "v1": "place.heavy_part.load.h35",
+     "v2": "place.heavy_part.load.h35"
+    },
+    "b2": {
+     "v0": "place.heavy_part.load.h35",
+     "v1": "place.heavy_part.load.h35",
+     "v2": "place.heavy_part.load.h35"
+    },
+    "b3": {
+     "v0": "place.heavy_part.load.h35",
+     "v1": "place.heavy_part.load.h35",
+     "v2": "place.heavy_part.load.h35"
+    },
+    "b4": {
+     "v0": "place.heavy_part.load.h35",
+     "v1": "place.heavy_part.load.h35",
+     "v2": "place.heavy_part.load.h35"
+    },
+    "b5": {
+     "v0": "place.heavy_part.load.h35",
+     "v1": "place.heavy_part.load.h35",
+     "v2": "place.heavy_part.load.h35"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st01",
+   "segment": "magneto.op02",
+   "base": "place.small_part.magnet.h35",
+   "own": {
+    "b1": "place.small_part.magnet.h35",
+    "b2": "place.small_part.magnet.h35",
+    "b3": "place.small_part.magnet.h35",
+    "b4": "place.small_part.magnet.h35",
+    "b5": "place.small_part.magnet.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st02",
+   "segment": "magneto.op03",
+   "base": "place.small_part.magnet.h35",
+   "own": {
+    "b1": "place.small_part.magnet.h35",
+    "b2": "place.small_part.magnet.h35",
+    "b3": "place.small_part.magnet.h35",
+    "b4": "place.small_part.magnet.h35",
+    "b5": "place.small_part.magnet.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st03",
+   "segment": "magneto.op04",
+   "base": "place.small_part.magnet.h35",
+   "own": {
+    "b1": "place.small_part.magnet.h35",
+    "b2": "place.small_part.magnet.h35",
+    "b3": "place.small_part.magnet.h35",
+    "b4": "place.small_part.magnet.h35",
+    "b5": "place.small_part.magnet.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st04",
+   "segment": "magneto.op05",
+   "base": "place.small_part.magnet.h35",
+   "own": {
+    "b1": "place.small_part.magnet.h35",
+    "b2": "place.small_part.magnet.h35",
+    "b3": "place.small_part.magnet.h35",
+    "b4": "place.small_part.magnet.h35",
+    "b5": "place.small_part.magnet.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.magnet.h35",
+     "v1": "place.small_part.magnet.h35.v1",
+     "v2": "place.small_part.magnet.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.magnet.h35.v0",
+     "v1": "place.small_part.magnet.h35",
+     "v2": "place.small_part.magnet.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st05",
+   "segment": "magneto.op06",
+   "base": "work.generic.h35",
+   "own": {
+    "b1": "work.generic.h35",
+    "b2": "work.generic.h35",
+    "b3": "work.generic.h35",
+    "b4": "work.generic.h35",
+    "b5": "work.generic.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "work.generic.h35",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35.v2"
+    },
+    "b2": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35",
+     "v2": "work.generic.h35.v2"
+    },
+    "b3": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35"
+    },
+    "b4": {
+     "v0": "work.generic.h35",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35.v2"
+    },
+    "b5": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35",
+     "v2": "work.generic.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st05",
+   "segment": "magneto.op07",
+   "base": "fasten.geared_driver.bolt.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2",
+    "b2": "fasten.geared_driver.bolt.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.bolt.h35.v0",
+     "v1": "fasten.geared_driver.bolt.h35.v0",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st05",
+   "segment": "magneto.op08",
+   "base": "fasten.geared_driver.bolt.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2",
+    "b2": "fasten.geared_driver.bolt.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.bolt.h35.v0",
+     "v1": "fasten.geared_driver.bolt.h35.v0",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st06",
+   "segment": "magneto.op09",
+   "base": "fasten.geared_driver.bolt.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2",
+    "b2": "fasten.geared_driver.bolt.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.bolt.h35.v0",
+     "v1": "fasten.geared_driver.bolt.h35.v0",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st06",
+   "segment": "magneto.op10",
+   "base": "fasten.geared_driver.bolt.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2",
+    "b2": "fasten.geared_driver.bolt.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.bolt.h35.v0",
+     "v1": "fasten.geared_driver.bolt.h35.v0",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2",
+     "v1": "fasten.geared_driver.bolt.h35.v2",
+     "v2": "fasten.geared_driver.bolt.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st07",
+   "segment": "magneto.op11",
+   "base": "place.small_part.h35",
+   "own": {
+    "b1": "place.small_part.h35",
+    "b2": "place.small_part.h35",
+    "b3": "place.small_part.h35",
+    "b4": "place.small_part.h35",
+    "b5": "place.small_part.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st08",
+   "segment": "magneto.op12",
+   "base": "place.small_part.h35",
+   "own": {
+    "b1": "place.small_part.h35",
+    "b2": "place.small_part.h35",
+    "b3": "place.small_part.h35",
+    "b4": "place.small_part.h35",
+    "b5": "place.small_part.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st09",
+   "segment": "magneto.op13",
+   "base": "place.small_part.h35",
+   "own": {
+    "b1": "place.small_part.h35",
+    "b2": "place.small_part.h35",
+    "b3": "place.small_part.h35",
+    "b4": "place.small_part.h35",
+    "b5": "place.small_part.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st09",
+   "segment": "magneto.op14",
+   "base": "place.small_part.h35",
+   "own": {
+    "b1": "place.small_part.h35",
+    "b2": "place.small_part.h35",
+    "b3": "place.small_part.h35",
+    "b4": "place.small_part.h35",
+    "b5": "place.small_part.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st10",
+   "segment": "magneto.op15",
+   "base": "place.small_part.h35",
+   "own": {
+    "b1": "place.small_part.h35",
+    "b2": "place.small_part.h35",
+    "b3": "place.small_part.h35",
+    "b4": "place.small_part.h35",
+    "b5": "place.small_part.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st10",
+   "segment": "magneto.op16",
+   "base": "place.small_part.h35",
+   "own": {
+    "b1": "place.small_part.h35",
+    "b2": "place.small_part.h35",
+    "b3": "place.small_part.h35",
+    "b4": "place.small_part.h35",
+    "b5": "place.small_part.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35"
+    },
+    "b4": {
+     "v0": "place.small_part.h35",
+     "v1": "place.small_part.h35.v1",
+     "v2": "place.small_part.h35.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h35.v0",
+     "v1": "place.small_part.h35",
+     "v2": "place.small_part.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st11",
+   "segment": "magneto.op17",
+   "base": "fasten.geared_driver.screw.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+    "b2": "fasten.geared_driver.screw.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.screw.h35.v0",
+     "v1": "fasten.geared_driver.screw.h35.v0",
+     "v2": "fasten.geared_driver.screw.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st11",
+   "segment": "magneto.op18",
+   "base": "fasten.geared_driver.screw.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+    "b2": "fasten.geared_driver.screw.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.screw.h35.v0",
+     "v1": "fasten.geared_driver.screw.h35.v0",
+     "v2": "fasten.geared_driver.screw.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st11",
+   "segment": "magneto.op19",
+   "base": "fasten.geared_driver.screw.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+    "b2": "fasten.geared_driver.screw.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.screw.h35.v0",
+     "v1": "fasten.geared_driver.screw.h35.v0",
+     "v2": "fasten.geared_driver.screw.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st12",
+   "segment": "magneto.op20",
+   "base": "fasten.geared_driver.screw.h35",
+   "own": {
+    "b1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+    "b2": "fasten.geared_driver.screw.h35.v0",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    },
+    "b2": {
+     "v0": "fasten.geared_driver.screw.h35.v0",
+     "v1": "fasten.geared_driver.screw.h35.v0",
+     "v2": "fasten.geared_driver.screw.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v1": "fasten.geared_driver.bolt.h35.v2 (substitute)",
+     "v2": "fasten.geared_driver.bolt.h35.v2 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st12",
+   "segment": "magneto.op21",
+   "base": "fasten.brace.screw.h35",
+   "own": {
+    "b1": "fasten.wrench.h35 (substitute)",
+    "b2": "fasten.wrench.h35 (substitute)",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.wrench.h35 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b2": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st13",
+   "segment": "magneto.op22",
+   "base": "fasten.brace.screw.h35",
+   "own": {
+    "b1": "fasten.wrench.h35 (substitute)",
+    "b2": "fasten.wrench.h35 (substitute)",
+    "b3": "fasten.wrench.h35 (substitute)",
+    "b4": "fasten.wrench.h35 (substitute)",
+    "b5": "fasten.wrench.h35 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b2": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35 (substitute)",
+     "v1": "fasten.wrench.h35.v1 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    },
+    "b5": {
+     "v0": "fasten.wrench.h35.v0 (substitute)",
+     "v1": "fasten.wrench.h35 (substitute)",
+     "v2": "fasten.wrench.h35.v2 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st13",
+   "segment": "magneto.op23",
+   "base": "fasten.wrench.h35",
+   "own": {
+    "b1": "fasten.wrench.h35",
+    "b2": "fasten.wrench.h35",
+    "b3": "fasten.wrench.h35",
+    "b4": "fasten.wrench.h35",
+    "b5": "fasten.wrench.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.wrench.h35",
+     "v1": "fasten.wrench.h35.v1",
+     "v2": "fasten.wrench.h35.v2"
+    },
+    "b2": {
+     "v0": "fasten.wrench.h35.v0",
+     "v1": "fasten.wrench.h35",
+     "v2": "fasten.wrench.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0",
+     "v1": "fasten.wrench.h35.v1",
+     "v2": "fasten.wrench.h35"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35",
+     "v1": "fasten.wrench.h35.v1",
+     "v2": "fasten.wrench.h35.v2"
+    },
+    "b5": {
+     "v0": "fasten.wrench.h35.v0",
+     "v1": "fasten.wrench.h35",
+     "v2": "fasten.wrench.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st14",
+   "segment": "magneto.op24",
+   "base": "fasten.wrench.h35",
+   "own": {
+    "b1": "fasten.wrench.h35",
+    "b2": "fasten.wrench.h35",
+    "b3": "fasten.wrench.h35",
+    "b4": "fasten.wrench.h35",
+    "b5": "fasten.wrench.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.wrench.h35",
+     "v1": "fasten.wrench.h35.v1",
+     "v2": "fasten.wrench.h35.v2"
+    },
+    "b2": {
+     "v0": "fasten.wrench.h35.v0",
+     "v1": "fasten.wrench.h35",
+     "v2": "fasten.wrench.h35.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h35.v0",
+     "v1": "fasten.wrench.h35.v1",
+     "v2": "fasten.wrench.h35"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h35",
+     "v1": "fasten.wrench.h35.v1",
+     "v2": "fasten.wrench.h35.v2"
+    },
+    "b5": {
+     "v0": "fasten.wrench.h35.v0",
+     "v1": "fasten.wrench.h35",
+     "v2": "fasten.wrench.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st14",
+   "segment": "magneto.op28",
+   "base": "work.generic.h35",
+   "own": {
+    "b1": "work.generic.h35",
+    "b2": "work.generic.h35",
+    "b3": "work.generic.h35",
+    "b4": "work.generic.h35",
+    "b5": "work.generic.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "work.generic.h35",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35.v2"
+    },
+    "b2": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35",
+     "v2": "work.generic.h35.v2"
+    },
+    "b3": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35"
+    },
+    "b4": {
+     "v0": "work.generic.h35",
+     "v1": "work.generic.h35.v1",
+     "v2": "work.generic.h35.v2"
+    },
+    "b5": {
+     "v0": "work.generic.h35.v0",
+     "v1": "work.generic.h35",
+     "v2": "work.generic.h35.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.B.st14",
+   "segment": "magneto.op29",
+   "base": "place.heavy_part.unload.h35",
+   "own": {
+    "b1": "place.heavy_part.unload.h35",
+    "b2": "place.heavy_part.unload.h35",
+    "b3": "place.heavy_part.unload.h35",
+    "b4": "place.heavy_part.unload.h35",
+    "b5": "place.heavy_part.unload.h35"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.heavy_part.unload.h35",
+     "v1": "place.heavy_part.unload.h35",
+     "v2": "place.heavy_part.unload.h35"
+    },
+    "b2": {
+     "v0": "place.heavy_part.unload.h35",
+     "v1": "place.heavy_part.unload.h35",
+     "v2": "place.heavy_part.unload.h35"
+    },
+    "b3": {
+     "v0": "place.heavy_part.unload.h35",
+     "v1": "place.heavy_part.unload.h35",
+     "v2": "place.heavy_part.unload.h35"
+    },
+    "b4": {
+     "v0": "place.heavy_part.unload.h35",
+     "v1": "place.heavy_part.unload.h35",
+     "v2": "place.heavy_part.unload.h35"
+    },
+    "b5": {
+     "v0": "place.heavy_part.unload.h35",
+     "v1": "place.heavy_part.unload.h35",
+     "v2": "place.heavy_part.unload.h35"
+    }
+   }
+  },
+  {
+   "op": "magneto.op01",
+   "segment": null,
+   "base": "place.heavy_part.load.h27",
+   "own": {
+    "b1": "place.heavy_part.load.h27",
+    "b2": "place.heavy_part.load.h27",
+    "b3": "place.heavy_part.load.h27",
+    "b4": "place.heavy_part.load.h27",
+    "b5": "place.heavy_part.load.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.heavy_part.load.h27",
+     "v1": "place.heavy_part.load.h27",
+     "v2": "place.heavy_part.load.h27"
+    },
+    "b2": {
+     "v0": "place.heavy_part.load.h27",
+     "v1": "place.heavy_part.load.h27",
+     "v2": "place.heavy_part.load.h27"
+    },
+    "b3": {
+     "v0": "place.heavy_part.load.h27",
+     "v1": "place.heavy_part.load.h27",
+     "v2": "place.heavy_part.load.h27"
+    },
+    "b4": {
+     "v0": "place.heavy_part.load.h27",
+     "v1": "place.heavy_part.load.h27",
+     "v2": "place.heavy_part.load.h27"
+    },
+    "b5": {
+     "v0": "place.heavy_part.load.h27",
+     "v1": "place.heavy_part.load.h27",
+     "v2": "place.heavy_part.load.h27"
+    }
+   }
+  },
+  {
+   "op": "magneto.op02",
+   "segment": null,
+   "base": "place.small_part.magnet.h27",
+   "own": {
+    "b1": "place.small_part.magnet.h27",
+    "b2": "place.small_part.magnet.h27",
+    "b3": "place.small_part.magnet.h27",
+    "b4": "place.small_part.magnet.h27",
+    "b5": "place.small_part.magnet.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.magnet.h27",
+     "v1": "place.small_part.magnet.h27.v1",
+     "v2": "place.small_part.magnet.h27.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.magnet.h27.v0",
+     "v1": "place.small_part.magnet.h27",
+     "v2": "place.small_part.magnet.h27.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.magnet.h27.v0",
+     "v1": "place.small_part.magnet.h27.v1",
+     "v2": "place.small_part.magnet.h27"
+    },
+    "b4": {
+     "v0": "place.small_part.magnet.h27",
+     "v1": "place.small_part.magnet.h27.v1",
+     "v2": "place.small_part.magnet.h27.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.magnet.h27.v0",
+     "v1": "place.small_part.magnet.h27",
+     "v2": "place.small_part.magnet.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op03",
+   "segment": null,
+   "base": "place.small_part.magnet.h27",
+   "own": {
+    "b1": "place.small_part.magnet.h27",
+    "b2": "place.small_part.magnet.h27",
+    "b3": "place.small_part.magnet.h27",
+    "b4": "place.small_part.magnet.h27",
+    "b5": "place.small_part.magnet.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.magnet.h27",
+     "v1": "place.small_part.magnet.h27.v1",
+     "v2": "place.small_part.magnet.h27.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.magnet.h27.v0",
+     "v1": "place.small_part.magnet.h27",
+     "v2": "place.small_part.magnet.h27.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.magnet.h27.v0",
+     "v1": "place.small_part.magnet.h27.v1",
+     "v2": "place.small_part.magnet.h27"
+    },
+    "b4": {
+     "v0": "place.small_part.magnet.h27",
+     "v1": "place.small_part.magnet.h27.v1",
+     "v2": "place.small_part.magnet.h27.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.magnet.h27.v0",
+     "v1": "place.small_part.magnet.h27",
+     "v2": "place.small_part.magnet.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op04",
+   "segment": null,
+   "base": "place.small_part.magnet.h27",
+   "own": {
+    "b1": "place.small_part.magnet.h27",
+    "b2": "place.small_part.magnet.h27",
+    "b3": "place.small_part.magnet.h27",
+    "b4": "place.small_part.magnet.h27",
+    "b5": "place.small_part.magnet.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.magnet.h27",
+     "v1": "place.small_part.magnet.h27.v1",
+     "v2": "place.small_part.magnet.h27.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.magnet.h27.v0",
+     "v1": "place.small_part.magnet.h27",
+     "v2": "place.small_part.magnet.h27.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.magnet.h27.v0",
+     "v1": "place.small_part.magnet.h27.v1",
+     "v2": "place.small_part.magnet.h27"
+    },
+    "b4": {
+     "v0": "place.small_part.magnet.h27",
+     "v1": "place.small_part.magnet.h27.v1",
+     "v2": "place.small_part.magnet.h27.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.magnet.h27.v0",
+     "v1": "place.small_part.magnet.h27",
+     "v2": "place.small_part.magnet.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op05",
+   "segment": null,
+   "base": "place.small_part.magnet.h27",
+   "own": {
+    "b1": "place.small_part.magnet.h27",
+    "b2": "place.small_part.magnet.h27",
+    "b3": "place.small_part.magnet.h27",
+    "b4": "place.small_part.magnet.h27",
+    "b5": "place.small_part.magnet.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.magnet.h27",
+     "v1": "place.small_part.magnet.h27.v1",
+     "v2": "place.small_part.magnet.h27.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.magnet.h27.v0",
+     "v1": "place.small_part.magnet.h27",
+     "v2": "place.small_part.magnet.h27.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.magnet.h27.v0",
+     "v1": "place.small_part.magnet.h27.v1",
+     "v2": "place.small_part.magnet.h27"
+    },
+    "b4": {
+     "v0": "place.small_part.magnet.h27",
+     "v1": "place.small_part.magnet.h27.v1",
+     "v2": "place.small_part.magnet.h27.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.magnet.h27.v0",
+     "v1": "place.small_part.magnet.h27",
+     "v2": "place.small_part.magnet.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op06",
+   "segment": null,
+   "base": "work.generic.h27",
+   "own": {
+    "b1": "work.generic.h27",
+    "b2": "work.generic.h27",
+    "b3": "work.generic.h27",
+    "b4": "work.generic.h27",
+    "b5": "work.generic.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "work.generic.h27",
+     "v1": "work.generic.h27.v1",
+     "v2": "work.generic.h27.v2"
+    },
+    "b2": {
+     "v0": "work.generic.h27.v0",
+     "v1": "work.generic.h27",
+     "v2": "work.generic.h27.v2"
+    },
+    "b3": {
+     "v0": "work.generic.h27.v0",
+     "v1": "work.generic.h27.v1",
+     "v2": "work.generic.h27"
+    },
+    "b4": {
+     "v0": "work.generic.h27",
+     "v1": "work.generic.h27.v1",
+     "v2": "work.generic.h27.v2"
+    },
+    "b5": {
+     "v0": "work.generic.h27.v0",
+     "v1": "work.generic.h27",
+     "v2": "work.generic.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op07a",
+   "segment": null,
+   "base": "fasten.brace.bolt.h27",
+   "own": {
+    "b1": "fasten.brace.bolt.h27.v2",
+    "b2": "fasten.brace.bolt.h27",
+    "b3": "fasten.wrench.h27 (substitute)",
+    "b4": "fasten.brace.bolt.h27",
+    "b5": "fasten.brace.screw.h27.v0 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.brace.bolt.h27.v2",
+     "v1": "fasten.brace.bolt.h27.v2",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.brace.bolt.h27.v0",
+     "v1": "fasten.brace.bolt.h27",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0 (substitute)",
+     "v1": "fasten.wrench.h27.v1 (substitute)",
+     "v2": "fasten.wrench.h27 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.brace.bolt.h27",
+     "v1": "fasten.brace.bolt.h27.v1",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.brace.screw.h27.v0 (substitute)",
+     "v1": "fasten.brace.screw.h27.v0 (substitute)",
+     "v2": "fasten.brace.screw.h27.v0 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.op07b",
+   "segment": null,
+   "base": "fasten.brace.bolt.h27",
+   "own": {
+    "b1": "fasten.brace.bolt.h27.v2",
+    "b2": "fasten.brace.bolt.h27",
+    "b3": "fasten.wrench.h27 (substitute)",
+    "b4": "fasten.brace.bolt.h27",
+    "b5": "fasten.brace.screw.h27.v0 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.brace.bolt.h27.v2",
+     "v1": "fasten.brace.bolt.h27.v2",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.brace.bolt.h27.v0",
+     "v1": "fasten.brace.bolt.h27",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0 (substitute)",
+     "v1": "fasten.wrench.h27.v1 (substitute)",
+     "v2": "fasten.wrench.h27 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.brace.bolt.h27",
+     "v1": "fasten.brace.bolt.h27.v1",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.brace.screw.h27.v0 (substitute)",
+     "v1": "fasten.brace.screw.h27.v0 (substitute)",
+     "v2": "fasten.brace.screw.h27.v0 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.op08a",
+   "segment": null,
+   "base": "fasten.brace.bolt.h27",
+   "own": {
+    "b1": "fasten.brace.bolt.h27.v2",
+    "b2": "fasten.brace.bolt.h27",
+    "b3": "fasten.wrench.h27 (substitute)",
+    "b4": "fasten.brace.bolt.h27",
+    "b5": "fasten.brace.screw.h27.v0 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.brace.bolt.h27.v2",
+     "v1": "fasten.brace.bolt.h27.v2",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.brace.bolt.h27.v0",
+     "v1": "fasten.brace.bolt.h27",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0 (substitute)",
+     "v1": "fasten.wrench.h27.v1 (substitute)",
+     "v2": "fasten.wrench.h27 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.brace.bolt.h27",
+     "v1": "fasten.brace.bolt.h27.v1",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.brace.screw.h27.v0 (substitute)",
+     "v1": "fasten.brace.screw.h27.v0 (substitute)",
+     "v2": "fasten.brace.screw.h27.v0 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.op08b",
+   "segment": null,
+   "base": "fasten.brace.bolt.h27",
+   "own": {
+    "b1": "fasten.brace.bolt.h27.v2",
+    "b2": "fasten.brace.bolt.h27",
+    "b3": "fasten.wrench.h27 (substitute)",
+    "b4": "fasten.brace.bolt.h27",
+    "b5": "fasten.brace.screw.h27.v0 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.brace.bolt.h27.v2",
+     "v1": "fasten.brace.bolt.h27.v2",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.brace.bolt.h27.v0",
+     "v1": "fasten.brace.bolt.h27",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0 (substitute)",
+     "v1": "fasten.wrench.h27.v1 (substitute)",
+     "v2": "fasten.wrench.h27 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.brace.bolt.h27",
+     "v1": "fasten.brace.bolt.h27.v1",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.brace.screw.h27.v0 (substitute)",
+     "v1": "fasten.brace.screw.h27.v0 (substitute)",
+     "v2": "fasten.brace.screw.h27.v0 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.op09a",
+   "segment": null,
+   "base": "fasten.brace.bolt.h27",
+   "own": {
+    "b1": "fasten.brace.bolt.h27.v2",
+    "b2": "fasten.brace.bolt.h27",
+    "b3": "fasten.wrench.h27 (substitute)",
+    "b4": "fasten.brace.bolt.h27",
+    "b5": "fasten.brace.screw.h27.v0 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.brace.bolt.h27.v2",
+     "v1": "fasten.brace.bolt.h27.v2",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.brace.bolt.h27.v0",
+     "v1": "fasten.brace.bolt.h27",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0 (substitute)",
+     "v1": "fasten.wrench.h27.v1 (substitute)",
+     "v2": "fasten.wrench.h27 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.brace.bolt.h27",
+     "v1": "fasten.brace.bolt.h27.v1",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.brace.screw.h27.v0 (substitute)",
+     "v1": "fasten.brace.screw.h27.v0 (substitute)",
+     "v2": "fasten.brace.screw.h27.v0 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.op09b",
+   "segment": null,
+   "base": "fasten.brace.bolt.h27",
+   "own": {
+    "b1": "fasten.brace.bolt.h27.v2",
+    "b2": "fasten.brace.bolt.h27",
+    "b3": "fasten.wrench.h27 (substitute)",
+    "b4": "fasten.brace.bolt.h27",
+    "b5": "fasten.brace.screw.h27.v0 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.brace.bolt.h27.v2",
+     "v1": "fasten.brace.bolt.h27.v2",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.brace.bolt.h27.v0",
+     "v1": "fasten.brace.bolt.h27",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0 (substitute)",
+     "v1": "fasten.wrench.h27.v1 (substitute)",
+     "v2": "fasten.wrench.h27 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.brace.bolt.h27",
+     "v1": "fasten.brace.bolt.h27.v1",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.brace.screw.h27.v0 (substitute)",
+     "v1": "fasten.brace.screw.h27.v0 (substitute)",
+     "v2": "fasten.brace.screw.h27.v0 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.op10",
+   "segment": null,
+   "base": "fasten.brace.bolt.h27",
+   "own": {
+    "b1": "fasten.brace.bolt.h27.v2",
+    "b2": "fasten.brace.bolt.h27",
+    "b3": "fasten.wrench.h27 (substitute)",
+    "b4": "fasten.brace.bolt.h27",
+    "b5": "fasten.brace.screw.h27.v0 (substitute)"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.brace.bolt.h27.v2",
+     "v1": "fasten.brace.bolt.h27.v2",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.brace.bolt.h27.v0",
+     "v1": "fasten.brace.bolt.h27",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0 (substitute)",
+     "v1": "fasten.wrench.h27.v1 (substitute)",
+     "v2": "fasten.wrench.h27 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.brace.bolt.h27",
+     "v1": "fasten.brace.bolt.h27.v1",
+     "v2": "fasten.brace.bolt.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.brace.screw.h27.v0 (substitute)",
+     "v1": "fasten.brace.screw.h27.v0 (substitute)",
+     "v2": "fasten.brace.screw.h27.v0 (substitute)"
+    }
+   }
+  },
+  {
+   "op": "magneto.op11",
+   "segment": null,
+   "base": "place.small_part.h27",
+   "own": {
+    "b1": "place.small_part.h27",
+    "b2": "place.small_part.h27",
+    "b3": "place.small_part.h27",
+    "b4": "place.small_part.h27",
+    "b5": "place.small_part.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h27",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27"
+    },
+    "b4": {
+     "v0": "place.small_part.h27",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27",
+     "v2": "place.small_part.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op12",
+   "segment": null,
+   "base": "place.small_part.h27",
+   "own": {
+    "b1": "place.small_part.h27",
+    "b2": "place.small_part.h27",
+    "b3": "place.small_part.h27",
+    "b4": "place.small_part.h27",
+    "b5": "place.small_part.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h27",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27"
+    },
+    "b4": {
+     "v0": "place.small_part.h27",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27",
+     "v2": "place.small_part.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op13",
+   "segment": null,
+   "base": "place.small_part.h27",
+   "own": {
+    "b1": "place.small_part.h27",
+    "b2": "place.small_part.h27",
+    "b3": "place.small_part.h27",
+    "b4": "place.small_part.h27",
+    "b5": "place.small_part.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h27",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27"
+    },
+    "b4": {
+     "v0": "place.small_part.h27",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27",
+     "v2": "place.small_part.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op14",
+   "segment": null,
+   "base": "place.small_part.h27",
+   "own": {
+    "b1": "place.small_part.h27",
+    "b2": "place.small_part.h27",
+    "b3": "place.small_part.h27",
+    "b4": "place.small_part.h27",
+    "b5": "place.small_part.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h27",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27"
+    },
+    "b4": {
+     "v0": "place.small_part.h27",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27",
+     "v2": "place.small_part.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op15",
+   "segment": null,
+   "base": "place.small_part.h27",
+   "own": {
+    "b1": "place.small_part.h27",
+    "b2": "place.small_part.h27",
+    "b3": "place.small_part.h27",
+    "b4": "place.small_part.h27",
+    "b5": "place.small_part.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h27",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27"
+    },
+    "b4": {
+     "v0": "place.small_part.h27",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27",
+     "v2": "place.small_part.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op16",
+   "segment": null,
+   "base": "place.small_part.h27",
+   "own": {
+    "b1": "place.small_part.h27",
+    "b2": "place.small_part.h27",
+    "b3": "place.small_part.h27",
+    "b4": "place.small_part.h27",
+    "b5": "place.small_part.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.small_part.h27",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b2": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b3": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27"
+    },
+    "b4": {
+     "v0": "place.small_part.h27",
+     "v1": "place.small_part.h27.v1",
+     "v2": "place.small_part.h27.v2"
+    },
+    "b5": {
+     "v0": "place.small_part.h27.v0",
+     "v1": "place.small_part.h27",
+     "v2": "place.small_part.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op17",
+   "segment": null,
+   "base": "fasten.brace.screw.h27",
+   "own": {
+    "b1": "fasten.brace.screw.h27.v2",
+    "b2": "fasten.brace.screw.h27",
+    "b3": "fasten.wrench.h27 (substitute)",
+    "b4": "fasten.brace.screw.h27",
+    "b5": "fasten.brace.screw.h27.v0"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.brace.screw.h27.v2",
+     "v1": "fasten.brace.screw.h27.v2",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.brace.screw.h27.v0",
+     "v1": "fasten.brace.screw.h27",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0 (substitute)",
+     "v1": "fasten.wrench.h27.v1 (substitute)",
+     "v2": "fasten.wrench.h27 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.brace.screw.h27",
+     "v1": "fasten.brace.screw.h27.v1",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.brace.screw.h27.v0",
+     "v1": "fasten.brace.screw.h27.v0",
+     "v2": "fasten.brace.screw.h27.v0"
+    }
+   }
+  },
+  {
+   "op": "magneto.op18",
+   "segment": null,
+   "base": "fasten.brace.screw.h27",
+   "own": {
+    "b1": "fasten.brace.screw.h27.v2",
+    "b2": "fasten.brace.screw.h27",
+    "b3": "fasten.wrench.h27 (substitute)",
+    "b4": "fasten.brace.screw.h27",
+    "b5": "fasten.brace.screw.h27.v0"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.brace.screw.h27.v2",
+     "v1": "fasten.brace.screw.h27.v2",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.brace.screw.h27.v0",
+     "v1": "fasten.brace.screw.h27",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0 (substitute)",
+     "v1": "fasten.wrench.h27.v1 (substitute)",
+     "v2": "fasten.wrench.h27 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.brace.screw.h27",
+     "v1": "fasten.brace.screw.h27.v1",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.brace.screw.h27.v0",
+     "v1": "fasten.brace.screw.h27.v0",
+     "v2": "fasten.brace.screw.h27.v0"
+    }
+   }
+  },
+  {
+   "op": "magneto.op19",
+   "segment": null,
+   "base": "fasten.brace.screw.h27",
+   "own": {
+    "b1": "fasten.brace.screw.h27.v2",
+    "b2": "fasten.brace.screw.h27",
+    "b3": "fasten.wrench.h27 (substitute)",
+    "b4": "fasten.brace.screw.h27",
+    "b5": "fasten.brace.screw.h27.v0"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.brace.screw.h27.v2",
+     "v1": "fasten.brace.screw.h27.v2",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.brace.screw.h27.v0",
+     "v1": "fasten.brace.screw.h27",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0 (substitute)",
+     "v1": "fasten.wrench.h27.v1 (substitute)",
+     "v2": "fasten.wrench.h27 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.brace.screw.h27",
+     "v1": "fasten.brace.screw.h27.v1",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.brace.screw.h27.v0",
+     "v1": "fasten.brace.screw.h27.v0",
+     "v2": "fasten.brace.screw.h27.v0"
+    }
+   }
+  },
+  {
+   "op": "magneto.op20",
+   "segment": null,
+   "base": "fasten.brace.screw.h27",
+   "own": {
+    "b1": "fasten.brace.screw.h27.v2",
+    "b2": "fasten.brace.screw.h27",
+    "b3": "fasten.wrench.h27 (substitute)",
+    "b4": "fasten.brace.screw.h27",
+    "b5": "fasten.brace.screw.h27.v0"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.brace.screw.h27.v2",
+     "v1": "fasten.brace.screw.h27.v2",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.brace.screw.h27.v0",
+     "v1": "fasten.brace.screw.h27",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0 (substitute)",
+     "v1": "fasten.wrench.h27.v1 (substitute)",
+     "v2": "fasten.wrench.h27 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.brace.screw.h27",
+     "v1": "fasten.brace.screw.h27.v1",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.brace.screw.h27.v0",
+     "v1": "fasten.brace.screw.h27.v0",
+     "v2": "fasten.brace.screw.h27.v0"
+    }
+   }
+  },
+  {
+   "op": "magneto.op21",
+   "segment": null,
+   "base": "fasten.brace.screw.h27",
+   "own": {
+    "b1": "fasten.brace.screw.h27.v2",
+    "b2": "fasten.brace.screw.h27",
+    "b3": "fasten.wrench.h27 (substitute)",
+    "b4": "fasten.brace.screw.h27",
+    "b5": "fasten.brace.screw.h27.v0"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.brace.screw.h27.v2",
+     "v1": "fasten.brace.screw.h27.v2",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.brace.screw.h27.v0",
+     "v1": "fasten.brace.screw.h27",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0 (substitute)",
+     "v1": "fasten.wrench.h27.v1 (substitute)",
+     "v2": "fasten.wrench.h27 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.brace.screw.h27",
+     "v1": "fasten.brace.screw.h27.v1",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.brace.screw.h27.v0",
+     "v1": "fasten.brace.screw.h27.v0",
+     "v2": "fasten.brace.screw.h27.v0"
+    }
+   }
+  },
+  {
+   "op": "magneto.op22",
+   "segment": null,
+   "base": "fasten.brace.screw.h27",
+   "own": {
+    "b1": "fasten.brace.screw.h27.v2",
+    "b2": "fasten.brace.screw.h27",
+    "b3": "fasten.wrench.h27 (substitute)",
+    "b4": "fasten.brace.screw.h27",
+    "b5": "fasten.brace.screw.h27.v0"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.brace.screw.h27.v2",
+     "v1": "fasten.brace.screw.h27.v2",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.brace.screw.h27.v0",
+     "v1": "fasten.brace.screw.h27",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0 (substitute)",
+     "v1": "fasten.wrench.h27.v1 (substitute)",
+     "v2": "fasten.wrench.h27 (substitute)"
+    },
+    "b4": {
+     "v0": "fasten.brace.screw.h27",
+     "v1": "fasten.brace.screw.h27.v1",
+     "v2": "fasten.brace.screw.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.brace.screw.h27.v0",
+     "v1": "fasten.brace.screw.h27.v0",
+     "v2": "fasten.brace.screw.h27.v0"
+    }
+   }
+  },
+  {
+   "op": "magneto.op23",
+   "segment": null,
+   "base": "fasten.wrench.h27",
+   "own": {
+    "b1": "fasten.wrench.h27",
+    "b2": "fasten.wrench.h27",
+    "b3": "fasten.wrench.h27",
+    "b4": "fasten.wrench.h27",
+    "b5": "fasten.wrench.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.wrench.h27",
+     "v1": "fasten.wrench.h27.v1",
+     "v2": "fasten.wrench.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.wrench.h27.v0",
+     "v1": "fasten.wrench.h27",
+     "v2": "fasten.wrench.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0",
+     "v1": "fasten.wrench.h27.v1",
+     "v2": "fasten.wrench.h27"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h27",
+     "v1": "fasten.wrench.h27.v1",
+     "v2": "fasten.wrench.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.wrench.h27.v0",
+     "v1": "fasten.wrench.h27",
+     "v2": "fasten.wrench.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op24",
+   "segment": null,
+   "base": "fasten.wrench.h27",
+   "own": {
+    "b1": "fasten.wrench.h27",
+    "b2": "fasten.wrench.h27",
+    "b3": "fasten.wrench.h27",
+    "b4": "fasten.wrench.h27",
+    "b5": "fasten.wrench.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "fasten.wrench.h27",
+     "v1": "fasten.wrench.h27.v1",
+     "v2": "fasten.wrench.h27.v2"
+    },
+    "b2": {
+     "v0": "fasten.wrench.h27.v0",
+     "v1": "fasten.wrench.h27",
+     "v2": "fasten.wrench.h27.v2"
+    },
+    "b3": {
+     "v0": "fasten.wrench.h27.v0",
+     "v1": "fasten.wrench.h27.v1",
+     "v2": "fasten.wrench.h27"
+    },
+    "b4": {
+     "v0": "fasten.wrench.h27",
+     "v1": "fasten.wrench.h27.v1",
+     "v2": "fasten.wrench.h27.v2"
+    },
+    "b5": {
+     "v0": "fasten.wrench.h27.v0",
+     "v1": "fasten.wrench.h27",
+     "v2": "fasten.wrench.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op28",
+   "segment": null,
+   "base": "work.generic.h27",
+   "own": {
+    "b1": "work.generic.h27",
+    "b2": "work.generic.h27",
+    "b3": "work.generic.h27",
+    "b4": "work.generic.h27",
+    "b5": "work.generic.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "work.generic.h27",
+     "v1": "work.generic.h27.v1",
+     "v2": "work.generic.h27.v2"
+    },
+    "b2": {
+     "v0": "work.generic.h27.v0",
+     "v1": "work.generic.h27",
+     "v2": "work.generic.h27.v2"
+    },
+    "b3": {
+     "v0": "work.generic.h27.v0",
+     "v1": "work.generic.h27.v1",
+     "v2": "work.generic.h27"
+    },
+    "b4": {
+     "v0": "work.generic.h27",
+     "v1": "work.generic.h27.v1",
+     "v2": "work.generic.h27.v2"
+    },
+    "b5": {
+     "v0": "work.generic.h27.v0",
+     "v1": "work.generic.h27",
+     "v2": "work.generic.h27.v2"
+    }
+   }
+  },
+  {
+   "op": "magneto.op29",
+   "segment": null,
+   "base": "place.heavy_part.unload.h27",
+   "own": {
+    "b1": "place.heavy_part.unload.h27",
+    "b2": "place.heavy_part.unload.h27",
+    "b3": "place.heavy_part.unload.h27",
+    "b4": "place.heavy_part.unload.h27",
+    "b5": "place.heavy_part.unload.h27"
+   },
+   "variants": {
+    "b1": {
+     "v0": "place.heavy_part.unload.h27",
+     "v1": "place.heavy_part.unload.h27",
+     "v2": "place.heavy_part.unload.h27"
+    },
+    "b2": {
+     "v0": "place.heavy_part.unload.h27",
+     "v1": "place.heavy_part.unload.h27",
+     "v2": "place.heavy_part.unload.h27"
+    },
+    "b3": {
+     "v0": "place.heavy_part.unload.h27",
+     "v1": "place.heavy_part.unload.h27",
+     "v2": "place.heavy_part.unload.h27"
+    },
+    "b4": {
+     "v0": "place.heavy_part.unload.h27",
+     "v1": "place.heavy_part.unload.h27",
+     "v2": "place.heavy_part.unload.h27"
+    },
+    "b5": {
+     "v0": "place.heavy_part.unload.h27",
+     "v1": "place.heavy_part.unload.h27",
+     "v2": "place.heavy_part.unload.h27"
+    }
+   }
+  }
+ ]
+}

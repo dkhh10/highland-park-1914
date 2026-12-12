@@ -1,0 +1,3 @@
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' world/tools/make_clip_exclusions.mts
+wrote world/layout/clip_exclusions.json: 97 excluded (body, clip) pairs

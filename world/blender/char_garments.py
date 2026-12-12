@@ -808,7 +808,14 @@ def working_poses(sk):
     import char_bake as cb
     import char_clips as cc
     sol = cr.Solver(sk)
-    clips = {c.name: c for c in cc.make_clips(sk, cc.build_context())}
+    # the brace pose is the pre-crowd-r08 one (char_clips BRACE_LEGACY: the drape, and so the
+    # garment penetration of every clip, stays as measured before the brace was re-authored)
+    was = cc.BRACE_LEGACY["on"]
+    cc.BRACE_LEGACY["on"] = True
+    try:
+        clips = {c.name: c for c in cc.make_clips(sk, cc.build_context())}
+    finally:
+        cc.BRACE_LEGACY["on"] = was
     # the drape poses are the clip poses without the small living motion (char_rig.LIVE): the
     # cloth rest shape should not depend on where in his sway the sample falls
     cr.LIVE["on"] = False

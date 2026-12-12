@@ -1,0 +1,153 @@
+carry.loop                           lean max   5.9 mean   5.3  face-down  -2.0  neck  13.5  elbow@contact med None max None  (b4 t=0.88)
+fasten.brace.bolt.h27                lean max  41.7 mean  25.4  face-down  47.3  neck  26.0  elbow@contact med 55.1 max 154.3  (b5 t=10.87)
+fasten.brace.bolt.h35                lean max  32.0 mean  13.3  face-down  22.8  neck  43.2  elbow@contact med 103.3 max 167.3  (b5 t=10.87)
+fasten.brace.screw.h27               lean max  34.4 mean  19.7  face-down  47.5  neck  29.3  elbow@contact med 52.7 max 143.6  (b2 t=8.53)
+fasten.brace.screw.h35               lean max  22.5 mean   8.2  face-down  25.3  neck  30.1  elbow@contact med 92.7 max 160.1  (b5 t=10.80)
+fasten.geared_driver.bolt.h27        lean max  35.0 mean  18.6  face-down  47.0  neck  29.2  elbow@contact med 50.6 max 143.6  (b5 t=4.47)
+fasten.geared_driver.bolt.h35        lean max  28.7 mean  18.3  face-down  31.3  neck  42.2  elbow@contact med 91.9 max 163.6  (b5 t=2.53)
+fasten.geared_driver.screw.h27       lean max  27.1 mean  14.7  face-down  47.2  neck  32.8  elbow@contact med 44.9 max 129.0  (b5 t=4.40)
+fasten.geared_driver.screw.h35       lean max  19.8 mean  14.1  face-down  33.0  neck  24.2  elbow@contact med 85.5 max 160.1  (b5 t=0.80)
+fasten.lockwire.h27                  lean max  25.3 mean  19.9  face-down  46.6  neck  13.7  elbow@contact med 104.9 max 118.2  (b4 t=1.40)
+fasten.lockwire.h35                  lean max  15.1 mean  11.6  face-down  47.4  neck  20.2  elbow@contact med 84.2 max 90.3  (b2 t=0.87)
+fasten.wrench.h27                    lean max  33.0 mean  27.5  face-down  46.7  neck  14.3  elbow@contact med 105.4 max 143.6  (b2 t=0.87)
+fasten.wrench.h35                    lean max  19.8 mean  13.7  face-down  47.4  neck  20.0  elbow@contact med 98.4 max 124.1  (b5 t=1.60)
+idle.stand                           lean max   3.1 mean   2.3  face-down  46.8  neck  37.4  elbow@contact med None max None  (b3 t=3.00)
+inspect.gauge.h27                    lean max  27.6 mean  24.8  face-down  46.6  neck  13.5  elbow@contact med 106.9 max 143.4  (b2 t=2.87)
+inspect.gauge.h35                    lean max  20.5 mean  15.1  face-down  47.5  neck  19.2  elbow@contact med 102.1 max 133.8  (b5 t=3.07)
+place.heavy_part.load.h27            lean max  35.1 mean  18.4  face-down  48.1  neck  30.0  elbow@contact med 101.1 max 162.6  (b4 t=0.80)
+place.heavy_part.load.h35            lean max  35.1 mean  19.0  face-down  48.0  neck  30.7  elbow@contact med 96.6 max 162.6  (b4 t=0.80)
+place.heavy_part.unload.h27          lean max  31.6 mean  15.4  face-down  47.9  neck  24.7  elbow@contact med 99.7 max 138.6  (b3 t=4.53)
+place.heavy_part.unload.h35          lean max  31.5 mean  16.3  face-down  47.9  neck  25.1  elbow@contact med 101.3 max 138.6  (b3 t=4.47)
+place.small_part.h27                 lean max  39.9 mean  25.4  face-down  52.6  neck  18.1  elbow@contact med 105.6 max 147.7  (b4 t=1.53)
+place.small_part.h35                 lean max  15.3 mean  10.2  face-down  47.6  neck  30.1  elbow@contact med 103.4 max 108.4  (b2 t=3.13)
+place.small_part.magnet.h27          lean max  25.5 mean  15.4  face-down  47.9  neck  35.3  elbow@contact med 106.0 max 120.1  (b4 t=0.20)
+place.small_part.magnet.h35          lean max  15.1 mean  10.3  face-down  47.4  neck  29.2  elbow@contact med 105.4 max 110.9  (b2 t=2.65)
+push.slide.h27                       lean max  35.2 mean  28.9  face-down  47.9  neck  18.9  elbow@contact med 106.8 max 143.5  (b2 t=0.33)
+push.slide.h35                       lean max  18.6 mean  13.9  face-down  46.5  neck  19.5  elbow@contact med 95.7 max 125.0  (b5 t=0.00)
+wait.h27                             lean max  28.8 mean  25.5  face-down  47.9  neck  34.0  elbow@contact med 107.5 max 143.6  (b2 t=11.73)
+wait.h35                             lean max  19.3 mean  13.7  face-down  47.8  neck  22.0  elbow@contact med 105.8 max 121.7  (b4 t=10.67)
+walk.loop                            lean max   4.6 mean   3.4  face-down  12.2  neck  11.5  elbow@contact med None max None  (b3 t=0.79)
+work.generic.h27                     lean max  31.9 mean  26.8  face-down  46.6  neck  16.6  elbow@contact med 106.5 max 143.6  (b3 t=1.00)
+work.generic.h35                     lean max  15.1 mean  11.5  face-down  47.5  neck  20.0  elbow@contact med 104.1 max 114.6  (b2 t=1.67)
+garment b1 lod0 shirt_long: 1406 triangles
+garment b1 lod0 shirt_rolled: 1185 triangles
+garment b1 lod0 trousers: 928 triangles
+garment b1 lod0 overalls: 900 triangles
+garment b1 lod0 waistcoat: 710 triangles
+garment b1 lod0 jacket: 1459 triangles
+garment b1 lod0 apron_long: 930 triangles
+garment b1 lod0 apron_half: 552 triangles
+garment b1 lod0 braces: 84 triangles
+skin b1 lod0: 2895 triangles (target 2622; headwear 1624, garments 8154)
+headwear clear b1: 60 vertex moves
+resolve b1 lod0: cached b1_lod0_d4dd388d73cb.npz
+body b1 lod0: 13511 triangles (budget 13500)
+garment b2 lod0 shirt_long: 1406 triangles
+garment b2 lod0 shirt_rolled: 1186 triangles
+garment b2 lod0 trousers: 928 triangles
+garment b2 lod0 overalls: 900 triangles
+garment b2 lod0 waistcoat: 711 triangles
+garment b2 lod0 jacket: 1548 triangles
+garment b2 lod0 apron_long: 930 triangles
+garment b2 lod0 apron_half: 552 triangles
+garment b2 lod0 braces: 84 triangles
+skin b2 lod0: 2810 triangles (target 2531; headwear 1624, garments 8245)
+headwear clear b2: 70 vertex moves
+resolve b2 lod0: cached b2_lod0_eeeea797954c.npz
+body b2 lod0: 13495 triangles (budget 13500)
+garment b3 lod0 shirt_long: 1405 triangles
+garment b3 lod0 shirt_rolled: 1185 triangles
+garment b3 lod0 trousers: 927 triangles
+garment b3 lod0 overalls: 900 triangles
+garment b3 lod0 waistcoat: 711 triangles
+garment b3 lod0 jacket: 1460 triangles
+garment b3 lod0 apron_long: 930 triangles
+garment b3 lod0 apron_half: 552 triangles
+garment b3 lod0 braces: 84 triangles
+skin b3 lod0: 2898 triangles (target 2622; headwear 1624, garments 8154)
+headwear clear b3: 104 vertex moves
+resolve b3 lod0: cached b3_lod0_f8265ec956fa.npz
+body b3 lod0: 13498 triangles (budget 13500)
+garment b4 lod0 shirt_long: 1406 triangles
+garment b4 lod0 shirt_rolled: 1186 triangles
+garment b4 lod0 trousers: 928 triangles
+garment b4 lod0 overalls: 900 triangles
+garment b4 lod0 waistcoat: 712 triangles
+garment b4 lod0 jacket: 1460 triangles
+garment b4 lod0 apron_long: 930 triangles
+garment b4 lod0 apron_half: 552 triangles
+garment b4 lod0 braces: 84 triangles
+skin b4 lod0: 2895 triangles (target 2618; headwear 1624, garments 8158)
+headwear clear b4: 134 vertex moves
+resolve b4 lod0: cached b4_lod0_686d2e94ee82.npz
+body b4 lod0: 13490 triangles (budget 13500)
+garment b5 lod0 shirt_long: 1406 triangles
+garment b5 lod0 shirt_rolled: 1186 triangles
+garment b5 lod0 trousers: 928 triangles
+garment b5 lod0 overalls: 900 triangles
+garment b5 lod0 waistcoat: 712 triangles
+garment b5 lod0 jacket: 1460 triangles
+garment b5 lod0 apron_long: 930 triangles
+garment b5 lod0 apron_half: 552 triangles
+garment b5 lod0 braces: 84 triangles
+skin b5 lod0: 2892 triangles (target 2618; headwear 1624, garments 8158)
+headwear clear b5: 77 vertex moves
+resolve b5 lod0: cached b5_lod0_0c3f14a84f8c.npz
+body b5 lod0: 13514 triangles (budget 13500)
+penetration: 96477 piece vertex-frames more than 2 mm inside visible skin or the garment beneath, over 1339 posed frames (apron_half 5045, apron_half/jacket 9900, apron_half/waistcoat 11298, apron_long 7591, apron_long/shirt_long 2134, apron_long/shirt_rolled 1965, apron_long/trousers 10420, braces 590, braces/shirt_rolled 169, hidden apron_half 24659, hidden apron_long 18674, hidden braces 927, hidden jacket 36811, hidden overalls 8708, hidden shirt_long 32687, hidden shirt_rolled 29156, hidden trousers 4859, hidden waistcoat 21255, jacket 6248, jacket/trousers 12365, overalls 5403, overalls/shirt_rolled 1022, shirt_long 6092, shirt_rolled 4797, trousers 4015, waistcoat 2891, waistcoat/shirt_long 2394, waistcoat/shirt_rolled 2138)
+  place.small_part.h27                 jacket/trousers          1694 over  46 frames, worst 71 at b1 t=4.80
+  fasten.wrench.h27                    jacket/trousers          1423 over  40 frames, worst 65 at b1 t=0.00
+  place.heavy_part.load.h35            apron_long/trousers      1375 over  45 frames, worst 122 at b5 t=0.60Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:31:21)
+
+  place.heavy_part.load.h27            apron_long/trousers      1352 over  44 frames, worst 105 at b1 t=0.93
+  place.small_part.magnet.h27          jacket/trousers          1329 over  46 frames, worst 77 at b4 t=4.13
+  place.small_part.h27                 apron_long/trousers      1178 over  47 frames, worst 65 at b3 t=1.53
+  wait.h27                             apron_half/jacket        1124 over  54 frames, worst 36 at b3 t=3.20
+  work.generic.h27                     jacket/trousers          1106 over  33 frames, worst 68 at b1 t=0.00
+  push.slide.h27                       jacket/trousers          1084 over  35 frames, worst 82 at b3 t=0.27
+  fasten.lockwire.h27                  jacket/trousers          1051 over  39 frames, worst 51 at b4 t=0.93
+  wait.h27                             apron_half/waistcoat      950 over  54 frames, worst 33 at b1 t=1.47
+  inspect.gauge.h27                    jacket/trousers           934 over  34 frames, worst 40 at b1 t=0.00
+  place.heavy_part.load.h27            apron_half/waistcoat      849 over  45 frames, worst 53 at b2 t=2.07
+  place.heavy_part.unload.h35          apron_long/trousers       811 over  44 frames, worst 96 at b3 t=4.00
+  place.heavy_part.load.h35            apron_half/waistcoat      799 over  45 frames, worst 46 at b2 t=1.07
+  fasten.brace.screw.h27               shirt_long                784 over  48 frames, worst 70 at b3 t=2.93
+  place.heavy_part.load.h27            jacket/trousers           760 over  24 frames, worst 60 at b2 t=1.33
+  fasten.lockwire.h27                  apron_half                756 over  31 frames, worst 33 at b4 t=0.00
+  place.heavy_part.unload.h27          apron_long/trousers       748 over  43 frames, worst 96 at b3 t=4.00
+  place.heavy_part.unload.h35          shirt_long                746 over  45 frames, worst 76 at b3 t=3.00
+  place.heavy_part.load.h35            jacket/trousers           738 over  23 frames, worst 59 at b2 t=1.33
+  place.small_part.magnet.h35          apron_half/jacket         710 over  42 frames, worst 45 at b4 t=0.93
+  place.small_part.h27                 apron_long                682 over  44 frames, worst 34 at b5 t=0.00
+  place.heavy_part.unload.h35          jacket                    665 over  44 frames, worst 66 at b3 t=3.00
+  place.small_part.magnet.h27          trousers                  659 over  36 frames, worst 50 at b1 t=3.73
+  part apron_long/trousers    thigh        7452
+  part jacket/trousers        thigh        6341
+  part apron_half/jacket      forearm      6094
+  part apron_half/waistcoat   forearm      4665
+  part jacket/trousers        hips         4471
+  part shirt_long             forearm      4323
+  part jacket                 forearm      4098
+  part apron_half/waistcoat   hips         3924
+  part overalls               hips         3466
+  part apron_long             hips         3371
+  part trousers               hips         3326
+  part apron_half             thigh        2856
+  part apron_long             thigh        2505
+  part apron_half             hips         2189
+  part shirt_rolled           upperarm     1886
+  part shirt_rolled           hips         1549
+  part apron_long             spine1       1303
+  part overalls               spine1       1303
+  part waistcoat/shirt_long   upperarm     1213
+  part waistcoat              hips         1190
+  part apron_long/trousers    shin         1184
+  part apron_half/jacket      hips         1069
+  part waistcoat/shirt_rolled upperarm     1065
+  part apron_long/shirt_long  forearm       884
+  part apron_long/shirt_rolled forearm       873
+  part apron_half/waistcoat   thigh         768
+  part jacket/trousers        forearm       763
+  part waistcoat              clavicle      759
+  part jacket                 thigh         756
+  part apron_half/jacket      thumb         632
