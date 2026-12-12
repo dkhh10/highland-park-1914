@@ -13,7 +13,7 @@
     "normal": "assets/tex/mat.env.wood_block.normal.webp",
     "orm": "assets/tex/mat.env.wood_block.orm.webp"
    },
-   "bytes": 206120
+   "bytes": 228322
   },
   {
    "id": "mat.env.wood_plank",
@@ -37,7 +37,19 @@
     "normal": "assets/tex/mat.env.steel_dark.normal.webp",
     "orm": "assets/tex/mat.env.steel_dark.orm.webp"
    },
-   "bytes": 95490
+   "bytes": 97800
+  },
+  {
+   "id": "mat.env.steel_roof_light",
+   "srcPx": 1024,
+   "shipPx": 256,
+   "tile_m": 1.0,
+   "files": {
+    "albedo": "assets/tex/mat.env.steel_roof_light.albedo.webp",
+    "normal": "assets/tex/mat.env.steel_roof_light.normal.webp",
+    "orm": "assets/tex/mat.env.steel_roof_light.orm.webp"
+   },
+   "bytes": 25234
   },
   {
    "id": "mat.env.deck_paint",
@@ -49,7 +61,7 @@
     "normal": "assets/tex/mat.env.deck_paint.normal.webp",
     "orm": "assets/tex/mat.env.deck_paint.orm.webp"
    },
-   "bytes": 11758
+   "bytes": 11602
   },
   {
    "id": "mat.env.paint_white",
@@ -253,7 +265,7 @@
     "normal": "assets/tex/mat.mach.painted_pipe.normal.webp",
     "orm": "assets/tex/mat.mach.painted_pipe.orm.webp"
    },
-   "bytes": 24246
+   "bytes": 24866
   },
   {
    "id": "mat.mach.oiled_wood",
@@ -265,7 +277,7 @@
     "normal": "assets/tex/mat.mach.oiled_wood.normal.webp",
     "orm": "assets/tex/mat.mach.oiled_wood.orm.webp"
    },
-   "bytes": 101216
+   "bytes": 108002
   },
   {
    "id": "mat.mach.sheet_steel",
@@ -292,7 +304,7 @@
    "bytes": 29356
   }
  ],
- "totalBytes": 1550288,
+ "totalBytes": 1607284,
  "detail": [
   {
    "id": "tex.cloth.woven",

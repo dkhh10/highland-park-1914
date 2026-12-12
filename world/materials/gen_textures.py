@@ -587,11 +587,38 @@ def down(a, n):
     return a.reshape(n, f, n, f, a.shape[2]).mean(axis=(1, 3))
 
 
+def _lin(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def _enc(c):
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.clip(c, 0, None), 1 / 2.4) - 0.055)
+
+
+def norm_mean_y(alb, target, ship_px):
+    """Materials pass 4 (D076 item 2): scale the albedo in linear light so that the luminance Y
+    (Rec. 709) of the SHIPPED map's mean, i.e. after the sRGB box downscale to shipPx, equals the
+    slot's `meanY`. One factor on R, G and B keeps the hue and the relative weathering contrast;
+    a few iterations absorb the clipping at 1 and the sRGB-space downscale."""
+    lum = lambda c: c[..., 0] * 0.2126 + c[..., 1] * 0.7152 + c[..., 2] * 0.0722
+    base = _lin(alb)
+    k = 1.0
+    for _ in range(6):
+        out = _enc(np.clip(base * k, 0, 1))
+        m = float(lum(_lin(down(out, ship_px))).mean())
+        k *= target / max(m, 1e-6)
+    out = _enc(np.clip(base * k, 0, 1)).astype(np.float32)
+    print(f"[tex] meanY: target {target}, shipped-size mean {float(lum(_lin(down(out, ship_px))).mean()):.4f}, factor {k:.3f}")
+    return out
+
+
 def gen_slot(s, index):
     R, tile = s["px"], s["tile_m"]
     rng = rng_for(s["id"])
     alb, alpha, h, rough, metal = RECIPES[s["recipe"]](s["params"], R, rng, tile)
     alb = np.clip(alb, 0, 1)
+    if "meanY" in s:
+        alb = norm_mean_y(alb, s["meanY"], s["shipPx"])
     nrm = normal_from_height(h, s["params"].get("normalStrength", 1.0), tile, R)
     ao = cavity(h)
     orm = np.stack([ao, np.clip(rough, 0.03, 1), np.clip(metal, 0, 1)], -1)
@@ -649,6 +676,17 @@ def main():
     if not ONLY:
         gen_macro(index)
         json.dump(index, open(os.path.join(OUT, "index.json"), "w"), indent=1)
+    else:
+        # materials pass 4: --only updates (or adds, in library order) the regenerated slots'
+        # entries in the existing index instead of leaving them stale
+        old = json.load(open(os.path.join(OUT, "index.json")))
+        new = {e["id"]: e for e in index["slots"]}
+        order = [s["id"] for s in LIB["slots"]]
+        have = {e["id"]: e for e in old["slots"]}
+        have.update(new)
+        old["slots"] = [have[i] for i in order if i in have] + [e for i, e in have.items() if i not in order]
+        old["totalBytes"] = sum(e["bytes"] for e in old["slots"]) + sum(e["bytes"] for e in old.get("detail", [])) + old.get("macro", {}).get("bytes", 0)
+        json.dump(old, open(os.path.join(OUT, "index.json"), "w"), indent=1)
     print(f"[tex] shipped total {index['totalBytes'] / 1024 / 1024:.2f} MiB")
 
 
