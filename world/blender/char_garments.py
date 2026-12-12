@@ -39,6 +39,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
 import build_paths
+import char_loose as cl
 import char_rig as cr
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -276,6 +277,7 @@ def landmarks(sk, base):
     L["neck"] = np.array(J["neck"])
     L["hem"] = J["l-ankle"].z + 0.045 * H - 0.010 * s      # trouser hem: over the boot top
     zc = sk.bones["chest"][0].z
+    L["chest_z"] = float(zc)
     band = V[(np.abs(V[:, 2] - zc) < 0.02) & (np.abs(V[:, 0]) < 0.06)]
     L["yc"] = float(0.5 * (band[:, 1].min() + band[:, 1].max())) if len(band) else 0.0
     for sd, S in (("l", "L"), ("r", "R")):
@@ -336,6 +338,15 @@ def neck_field(V, L, drop=0.0, radius=0.085, tilt=22.0):
     return np.maximum(below, r - radius * s - 4.0 * fwd)
 
 
+def hem_break(V, L):
+    """Crowd r14: the loose trouser leg is longer at the front, where it rests on the boot (the break):
+    up to 1.4 cm lower in front of the ankle, nothing at the back (estimate)."""
+    s = L["s"]
+    J = L["J"]
+    ya = np.where(V[:, 0] * np.sign(J["l-ankle"].x) > 0, J["l-ankle"].y, J["r-ankle"].y)
+    return 0.014 * s * smoothstep(0.0, 0.06 * s, ya - V[:, 1])
+
+
 def field(gid, V, W, L):
     s, H, waist = L["s"], L["H"], L["waist"]
     x, y, z = V[:, 0], V[:, 1], V[:, 2]
@@ -348,13 +359,13 @@ def field(gid, V, W, L):
         # sack coat to the hip, sleeves to the wrist; the open V is a colour region (_regions)
         return np.minimum.reduce([z - 0.492 * H, neck_field(V, L, drop=-0.006 * s), sleeve_field(V, W, L, 0.93), head])
     if gid == "trousers":
-        return np.minimum.reduce([(waist + 0.012 * s) - z, z - L["hem"], 0.5 - a_arm])
+        return np.minimum.reduce([(waist + 0.012 * s) - z, z - (L["hem"] - hem_break(V, L)), 0.5 - a_arm])
     if gid == "overalls":
         bib_top, bib_hw = 0.735 * H, 0.042 * H
         sx = smoothstep(bib_hw + 0.012 * s, bib_hw, np.abs(x))
         sy = smoothstep(L["yc"] - 0.030, L["yc"] - 0.065, y)     # the bib is on the front only
         top = waist + 0.030 * s + (bib_top - waist - 0.030 * s) * sx * sy
-        return np.minimum.reduce([top - z, z - L["hem"], 0.5 - a_arm])
+        return np.minimum.reduce([top - z, z - (L["hem"] - hem_break(V, L)), 0.5 - a_arm])
     if gid == "waistcoat":
         zb = 0.690 * H
         vw = np.where(z > zb, 0.006 + 0.052 * np.clip((z - zb) / (L["neck"][2] - zb), 0, 1.2), -0.02) * s
@@ -599,6 +610,9 @@ def _shell(gid, base, L, colliders, poses=None):
     X = taubin(X, nb, 4, inner)
     X = _hold_out(X, bvh, 0.30 * e + 0.004 * L["s"])
     X = smooth_loops(X, Fp, 6)
+    if gid in cl.EASE_CM:
+        # crowd r14: the garment hangs as cloth, not as the body pushed out (char_loose.py)
+        X = cl.loosen(gid, P, X, Fp, Wd, base, L, B, L["chest_z"], bvh, under=[(c[0], c[1]) for c in colliders])
     pin = _pins(gid, X, L, bnd)
     D = drape(X, Fp, pin, colliders + [(V, F, 0.006)], FABRIC[gid])
     D = smooth_loops(D, Fp, 8)
@@ -861,7 +875,13 @@ def build(sk, base, poses=()):
             g = _apron(gid, base, L, cols_for(gid))
         else:
             g = _shell(gid, base, L, cols_for(gid))
-            g["W"], _ = bary_weights(g["V"], base["V"], base["T"], base["W"])
+            if gid in cl.EASE_CM:
+                # crowd r14: a loose garment keeps the weights of the body point it was cut from,
+                # smoothed over its own surface (char_loose doc); the nearest body point of a loose
+                # tube can be the other leg or the far side of a fold
+                g["W"] = cl.smooth_weights(g["W"], g["F"])
+            else:
+                g["W"], _ = bary_weights(g["V"], base["V"], base["T"], base["W"])
             if gid == "jacket":
                 g["W"] = _skirt_weights(g["V"], g["W"], L)
         if poses:
@@ -926,6 +946,8 @@ def _key(sk, base, poses):
         h.update(f.read())
     # the working poses come from the clips (pass 8: a clip change re-drapes; it did not before)
     with open(os.path.join(HERE, "char_clips.py"), "rb") as f:
+        h.update(f.read())
+    with open(os.path.join(HERE, "char_loose.py"), "rb") as f:
         h.update(f.read())
     h.update(np.ascontiguousarray(np.round(base["V"], 5)).tobytes())
     h.update(str(len(poses)).encode())

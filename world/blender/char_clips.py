@@ -906,9 +906,13 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         Bp = board
 
         def magnet(t):
-            home = tgt_m + V(0.05, 0.04, 0.07)
-            p = keys(t, [(0, tup(home)), (1.0, tup(Bp + V(0, 0, 0.05))), (1.2, tup(Bp)), (1.35, tup(Bp)), (1.55, tup(Bp + V(0, 0, 0.06))),
-                         (2.6, tup(tgt_m + V(0, 0, 0.05))), (2.9, tup(tgt_m)), (3.8, tup(tgt_m)), (4.5, tup(home))])
+            # crowd r14 (hands measure, world/tools/hands_measure.ts): between magnets the left hand
+            # waited 7 cm above the flywheel, held still in the air for 25 % of the clip; it now rests
+            # on the tops of the seated magnets beside the next seat (a contact)
+            home = tgt_m + V(0.04, -0.04, 0.0)
+            p = keys(t, [(0, tup(home)), (0.35, tup(home)), (1.0, tup(Bp + V(0, 0, 0.05))), (1.2, tup(Bp)), (1.35, tup(Bp)),
+                         (1.55, tup(Bp + V(0, 0, 0.06))), (2.6, tup(tgt_m + V(0, 0, 0.05))), (2.9, tup(tgt_m)), (3.8, tup(tgt_m)),
+                         (4.15, tup(home)), (4.5, tup(home))])
             hands = {"L": {"p": p, "y": (-0.2, -0.7, -1), "palm": (-0.2, 0.1, -1),
                            "g": keys(t, [(0, G["flat"]), (1.1, G["flat"]), (1.3, G["pinch"]), (2.8, G["pinch"]), (3.1, G["flat"]),
                                          (3.8, G["flat"]), (4.5, G["flat"])])}}
@@ -922,6 +926,8 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             if 2.9 <= t <= 3.8:
                 contacts["L"] = C("magnet seat at 270 deg", tgt_m)
                 contacts["R"] = C("magnet (second hand)", tgt_m + V(-0.07, 0, 0))
+            elif (V(*p) - home).length < 0.005:
+                contacts["L"] = C("on the seated magnets beside the next seat (resting)", home)
             vis = 1.25 <= t <= 2.9
             return dict(hands=hands, feet=feet(lead="L", stagger=0.08), look=look, prop_attach="L" if vis else None,
                         prop_visible=vis, twist=keys(t, [(0, 0), (1.0, 10), (1.6, 10), (2.6, 0), (4.5, 0)]),
@@ -1170,11 +1176,20 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         pL = rim(318) + V(-dl, 0, on_l)
         hands = {"R": {"p": pR, "y": (-0.35, -0.85, -0.5), "palm": (-0.55, 0.1, -0.8), "grip": "flat"},
                  "L": {"p": pL, "y": (-0.2, -0.9, -0.5), "palm": (-0.3, 0, -0.9), "grip": "flat"}}
+        # crowd r14 (hands measure): once the trailing hand lets go it no longer hangs still over the
+        # rim (23 % of the clip at h35, 9 % at h27) but goes down onto the near rail upstream of him,
+        # in his own bay (as in the wait clip), and back to the rim for the next push
+        rail_l = {"p": (0.17, yl + fr * 0.55, h + 0.03), "y": (0, -1, -0.45), "palm": (0, 0.2, -1), "grip": "rail"}
+        u_rail = keys(t, [(0, 0.0), (0.55, 0.0), (0.80, 1.0), (1.02, 1.0), (1.2, 0.0)])
+        if u_rail > 0:
+            hands["L"] = blend_hand(hands["L"], rail_l, u_rail)
         contacts = {}
         if on < 0.001:
             contacts["R"] = C("flywheel rim, near side (moving with it)", pR)
-        if on_l < 0.001:
+        if on_l < 0.001 and u_rail < 0.001:
             contacts["L"] = C("flywheel rim, upstream quarter (trailing)", pL)
+        elif u_rail > 0.999:
+            contacts["L"] = C("near rail, upstream", rail_l["p"])
         u = d / D
         return dict(hands=hands, feet=work_feet, pelvis=(-0.06 * u, -0.02 * u, 0), pelvis_rot=(-3 * u, 0, 0),
                     look=tup(pR + V(-0.25, -0.05, -0.05)), twist=-5 * u, contacts=contacts, shift=-0.03 * u,

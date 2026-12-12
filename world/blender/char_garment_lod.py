@@ -324,6 +324,49 @@ def front_points(P, L, s):
 LOD0_MIN = {"apron_long": 320, "apron_half": 180}
 
 
+def split_long(V, tris, treg, Wf, lmax):
+    """Split every edge longer than lmax at its midpoint, longest first, until none is left."""
+    V, Wf = [np.asarray(V, dtype=np.float64)], [np.asarray(Wf, dtype=np.float64)]
+    V, Wf = V[0].copy(), Wf[0].copy()
+    tris, treg = [tuple(int(i) for i in t) for t in tris], list(treg)
+    n = 0
+    while n < 400:
+        best, be = lmax, None
+        for t in tris:
+            for k in range(3):
+                a, b = t[k], t[(k + 1) % 3]
+                d = np.linalg.norm(V[a] - V[b])
+                if d > best:
+                    best, be = d, (a, b)
+        if be is None:
+            break
+        a, b = be
+        m = len(V)
+        V = np.vstack([V, 0.5 * (V[a] + V[b])])
+        Wf = np.vstack([Wf, 0.5 * (Wf[a] + Wf[b])])
+        out, oreg = [], []
+        for t, r in zip(tris, treg):
+            hit = False
+            for k in range(3):
+                u, v, w = t[k], t[(k + 1) % 3], t[(k + 2) % 3]
+                if {u, v} == {a, b}:
+                    out += [(u, m, w), (m, v, w)]
+                    oreg += [r, r]
+                    hit = True
+                    break
+            if not hit:
+                out.append(t)
+                oreg.append(r)
+        tris, treg = out, oreg
+        n += 1
+    return V, np.array(tris, dtype=np.int64), np.array(treg), Wf, n
+
+
+# m at H 1.7: longest garment edge per LOD after decimation (char_meshcheck EDGE_MAX 0.30 / 0.50 / 0.70;
+# the margin covers the stretch of the later clearance push: b2 jacket 0.278 -> 0.315 m)
+EDGE_GUARD = {0: 0.24, 1: 0.44, 2: 0.62}
+
+
 def garment_lod(gid, g, lod, L, target):
     s = L["s"]
     if lod == 0:
@@ -334,6 +377,14 @@ def garment_lod(gid, g, lod, L, target):
     # edges (mesh check limits 0.50 / 0.70; b1 apron_long, overalls, trousers), and at their
     # distances the zigzag does not show
     V, tris, treg, Wf = decimate(g["V"], g["F"], g["W"], freg, target, keep_border=(lod == 0))
+    # crowd r14: a loose trouser leg is a nearly straight tube, and the collapse decimation runs its
+    # triangles the whole length of it (b2 lod0 trousers 0.317 m, overalls 0.311 m against the mesh
+    # check's 0.30 m; raising the target by up to 77 % did not shorten them). Edges longer than
+    # EDGE_GUARD are split at their midpoint (both faces), a few triangles per garment
+    if lod in EDGE_GUARD:
+        V, tris, treg, Wf, nsplit = split_long(V, tris, treg, Wf, EDGE_GUARD[lod] * s)
+        if nsplit:
+            print("garment %s lod%d: %d long edges split" % (gid, lod, nsplit), flush=True)
     V = cg.smooth_loops(V, tris, 3)
     surf_tris = len(tris)
     N = cr.vertex_normals(V, tris)
@@ -554,12 +605,25 @@ def _ray(bvh, o, d):
 def braces(G, base, L, lod):
     """Braces over the shirt (shirt_braces, and since crowd r13 every shirt-sleeved outfit without
     waistcoat, jacket or overalls): two straps from the front waistband over the shoulders, crossed
-    on the back (X-back, estimate). Laid on both shirts (the rays meet the outer one first)."""
+    on the back (X-back, estimate). Laid on both shirts (the rays meet the outer one first).
+    Crowd r14 (D074 item 2, "angular, faceted ribbons at close range"): the strap was laid along the
+    nearest shirt FACE's normal at 22 points, so it turned with every facet of the shirt beneath and
+    kinked between the points. Now: a centre line of BRACE_N points, laid on the shirt along its
+    interpolated (smooth) vertex normal, relaxed along itself and laid again, normals smoothed along
+    the strap; even width BRACE_W; the X crosses high, between the shoulder blades, and the second
+    strap passes over the first there (2.5 mm higher over 12 cm), so the two never share a surface."""
     s, H, waist = L["s"], L["H"], L["waist"]
-    bvh = _bvh_union([(G[k]["V"], G[k]["F"]) for k in ("shirt_rolled", "shirt_long") if k in G])
-    shz = max(L["sh_l"][2], L["sh_r"][2])
+    shirts = [(G[k]["V"], G[k]["F"]) for k in ("shirt_rolled", "shirt_long") if k in G]
+    bvh = _bvh_union(shirts)
+    UV = np.concatenate([v for v, _ in shirts])
+    UF, off_ = [], 0
+    for v, f in shirts:
+        UF.append(np.asarray(f) + off_)
+        off_ += len(v)
+    UF = np.concatenate(UF)
+    UN = cr.vertex_normals(UV, UF)
     parts = []
-    n = 22 if lod == 0 else 12
+    n = BRACE_N[lod]
     bw = _weights_fn(base)
     for sg in (1.0, -1.0):
         x = 0.072 * s * sg
@@ -567,12 +631,85 @@ def braces(G, base, L, lod):
                 _ray(bvh, (x * 1.05, -1, 0.70 * H), (0, 1, 0)),
                 _ray(bvh, (x * 1.15, -1, 0.77 * H), (0, 1, 0)),
                 _ray(bvh, (x * 1.20, L["yc"] - 0.01, 2.5), (0, 0, -1)),
-                _ray(bvh, (x * 1.05, 1, 0.77 * H), (0, -1, 0)),
-                _ray(bvh, (x * 0.30, 1, 0.66 * H), (0, -1, 0)),
-                _ray(bvh, (-x * 0.85, 1, waist + 0.025 * s), (0, -1, 0))]
-        parts.append(strap(path, bvh, 0.034 * s, 0.003 * s, 0.002 * s, n, bw, R["overall_bib"], "braces",
-                           LAYER["braces"], lod))
+                _ray(bvh, (x * 1.00, 1, 0.77 * H), (0, -1, 0)),
+                _ray(bvh, (x * 0.45, 1, 0.725 * H), (0, -1, 0)),
+                _ray(bvh, (0.0, 1, 0.695 * H), (0, -1, 0)),
+                _ray(bvh, (-x * 0.55, 1, 0.64 * H), (0, -1, 0)),
+                _ray(bvh, (-x * 0.80, 1, waist + 0.025 * s), (0, -1, 0))]
+        C = _catmull(path, n)
+        lift = np.zeros(n)
+        if sg < 0:
+            # over the other strap where they cross (back centre)
+            lift = 0.0025 * s * np.exp(-((C[:, 0] / (0.06 * s)) ** 2)) * (C[:, 1] > L["yc"])
+        # crowd r14 (apron_long/braces, 5,399 vertex-frames in r13): under the bib of the long apron
+        # the front straps are pressed flat on the shirt (BRACE_OFF_BIB), so a bib lying on the shirt
+        # is never more than the measure's 2 mm under a strap; full offset again above the bib top
+        front = smoothstep_np(L["yc"] - 0.02, L["yc"] - 0.06, C[:, 1]) * smoothstep_np(0.80 * H, 0.76 * H, C[:, 2])
+        off = (BRACE_OFF + (BRACE_OFF_BIB - BRACE_OFF) * front) * s + lift
+        Pn, Nn = _lay(C, bvh, UV, UF, UN, off)
+        for _ in range(3):
+            Pn[1:-1] = 0.5 * Pn[1:-1] + 0.25 * (Pn[:-2] + Pn[2:])
+            Pn, Nn = _lay(Pn, bvh, UV, UF, UN, off)
+        for _ in range(4):
+            Nn[1:-1] = 0.5 * Nn[1:-1] + 0.25 * (Nn[:-2] + Nn[2:])
+            Nn /= np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-9)
+        parts.append(ribbon(Pn, Nn, BRACE_W * s, bw, R["overall_bib"], "braces", LAYER["braces"]))
     return merge(parts)
+
+
+BRACE_N = {0: 44, 1: 18, 2: 10}    # centre-line points per strap per LOD
+BRACE_W = 0.034                     # m at H 1.7: strap width (3.4 cm; period braces 1 1/4 to 1 1/2 in, estimate)
+BRACE_OFF = 0.003                   # m at H 1.7: centre line over the shirt
+BRACE_OFF_BIB = 0.0012              # m at H 1.7: front straps under the long apron's bib
+
+
+def smoothstep_np(e0, e1, x):
+    t = np.clip((np.asarray(x) - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def _lay(C, bvh, UV, UF, UN, off):
+    """Points onto the surface: nearest point plus the interpolated vertex normal times off."""
+    off = np.broadcast_to(off, (len(C),))
+    P, N = [], []
+    for i, p in enumerate(C):
+        q, fn, fi, _ = bvh.find_nearest(Vector(p))
+        if q is None:
+            P.append(np.array(p))
+            N.append(np.array((0.0, -1.0, 0.0)))
+            continue
+        a, b, c = (UV[j] for j in UF[fi])
+        w = cg._bary(q, Vector(a), Vector(b), Vector(c))
+        nv = w[0] * UN[UF[fi][0]] + w[1] * UN[UF[fi][1]] + w[2] * UN[UF[fi][2]]
+        if np.dot(nv, np.array(fn)) < 0:
+            nv = -nv
+        nv /= max(np.linalg.norm(nv), 1e-9)
+        P.append(np.array(q) + nv * off[i])
+        N.append(nv)
+    return np.array(P), np.array(N)
+
+
+def ribbon(Pn, Nn, width, Wfn, region, piece, layer):
+    """A flat strap of even width along a centre line with its surface normals."""
+    T = np.gradient(Pn, axis=0)
+    T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
+    S = np.cross(T, Nn)
+    S /= np.maximum(np.linalg.norm(S, axis=1, keepdims=True), 1e-9)
+    for _ in range(3):
+        S[1:-1] = 0.5 * S[1:-1] + 0.25 * (S[:-2] + S[2:])
+        S /= np.maximum(np.linalg.norm(S, axis=1, keepdims=True), 1e-9)
+    h = 0.5 * width
+    m = len(Pn)
+    V = np.concatenate([Pn - S * h, Pn + S * h])
+    strip, want = [], np.zeros_like(V)
+    for i in range(m - 1):
+        a, b, c, e = i, i + 1, m + i + 1, m + i
+        strip += [(a, b, c), (a, c, e)]
+    want[:m] = Nn
+    want[m:] = Nn
+    F = _orient(V, strip, want)
+    N = np.concatenate([Nn, Nn])
+    return part(V, F, Wfn(V), region, piece, layer, N=N)
 
 
 def apron_straps(gid, G, A, base, L, lod):
