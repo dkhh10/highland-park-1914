@@ -3325,18 +3325,18 @@
         "min": [
           -0.4572,
           0,
-          -0.293
+          -0.2946
         ],
         "max": [
           0.6756,
           1.176,
-          0.293
+          0.2946
         ]
       },
       "triangles": [
-        2404,
-        1328,
-        804
+        1668,
+        1184,
+        692
       ],
       "textures": [],
       "materials": [
@@ -3398,7 +3398,7 @@
       ],
       "dimensionsEstimated": "3 of 5",
       "notes": "West (tail) end of the chain on the old pipe construction (S001 p.109): idler sprocket in screw take-up bearings on an X-braced pipe stand that carries a vertical spindle fixture with a lever outboard. The line runs towards local -X, so the layout turns it with the bays (rotZ 180). Rotating child 'sprocket' turns with the chain. Socket 'fixture' = centre of the fixture seat.",
-      "lodNote": "lod2 is 33 % of lod0 (804 of 2404 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
+      "lodNote": "lod2 is 41 % of lod0 (692 of 1668 triangles): the asset is small and lod2 is already its closed box/prism silhouette; the instance count, not the per-instance count, drives the cost.",
       "childParts": {
         "sprocket": [
           464,
@@ -3409,17 +3409,17 @@
       "lightmapUV2": {
         "atlasPx": 64,
         "islands": 8,
-        "texelsPerMetre": 29.23,
-        "uvCoverage": 0.2043,
+        "texelsPerMetre": 29.28,
+        "uvCoverage": 0.2041,
         "minPadPx": 2,
         "borderPx": 3,
         "overlapTexels": 0,
-        "sharedTexelFaces": 608,
+        "sharedTexelFaces": 372,
         "pass": true
       },
-      "bytes": 142148,
+      "bytes": 118984,
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)",
-      "bytesRaw": 331548
+      "bytesRaw": 267028
     },
     {
       "id": "mach.magneto.slide_a.bay",
@@ -8700,19 +8700,19 @@
       "class": "prop",
       "bbox_m": {
         "min": [
-          -0.23,
+          -0.229,
           -0.366,
-          -0.108
+          -0.103
         ],
         "max": [
-          0.23,
-          0.009,
-          0.032
+          0.229,
+          0.006,
+          0.028
         ]
       },
       "triangles": [
-        180,
-        36,
+        102,
+        34,
         12
       ],
       "textures": [],
@@ -8729,29 +8729,30 @@
       "simulated": false,
       "layer": "background",
       "materials": [
-        "mat.env.canvas"
+        "mat.belt_canvas"
       ],
       "footprint_ft": [
-        -0.755,
-        0.755,
-        -0.105,
-        0.353
+        -0.75,
+        0.75,
+        -0.091,
+        0.338
       ],
-      "height_ft": 0.03,
-      "bytes": 14496,
-      "notes": "State A. Machinery pass 13: a white cloth or garment draped over the edge of the near-side trough (R108, S001 p.19; hist_r11 section 1 and item 7: white cloths at x 69-76 %, y 60-75 % and at the right edge). About 1.5 ft wide, 0.35 ft over the top, falling 0.8-1.2 ft in three folds; canvas slot mat.env.canvas. What the cloths were is not known (rags, aprons or coats); every size an estimate. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
+      "height_ft": 0.02,
+      "bytes": 11120,
+      "notes": "State A. Machinery pass 13: a white cloth or garment draped over the edge of the near-side trough (R108, S001 p.19; hist_r11 section 1 and item 7: white cloths at x 69-76 %, y 60-75 % and at the right edge). About 1.5 ft wide, 0.35 ft over the top, falling 0.8-1.2 ft in three folds; canvas slot mat.belt_canvas (mat.mach.canvas_belt). What the cloths were is not known (rags, aprons or coats); every size an estimate. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 15,
-        "texelsPerMetre": 26.49,
-        "uvCoverage": 0.0764,
+        "islands": 8,
+        "texelsPerMetre": 33.86,
+        "uvCoverage": 0.1151,
         "minPadPx": 2,
-        "borderPx": 3,
+        "borderPx": 2,
         "overlapTexels": 0,
-        "sharedTexelFaces": 0,
-        "signedVolume_ft3": 0,
+        "sharedTexelFaces": 8,
+        "signedVolume_ft3": 0.042,
         "pass": true
-      }
+      },
+      "lodNote": "lod2 is 12 % of lod0 (12 of 102): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bg.line_pipe_27",
@@ -9276,8 +9277,8 @@
         ]
       },
       "triangles": [
-        580,
-        244,
+        292,
+        212,
         80
       ],
       "textures": [],
@@ -9303,21 +9304,21 @@
         1.45
       ],
       "height_ft": 2.9,
-      "bytes": 29896,
+      "bytes": 22692,
       "notes": "State B. Machinery pass 13: the large wheel standing on edge at the right edge of R002 (S001 p.109; hist_r11 section 2 and item 5: x 83-100 %, y 40-75 %). Identity not known; drawn as a cast-iron belt pulley 2.9 ft across (its height on the plate through the R002 camera file, estimate), 5.4-in face, six arms, upright between two wooden chocks. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,
-        "islands": 8,
-        "texelsPerMetre": 32.42,
-        "uvCoverage": 0.2053,
+        "islands": 7,
+        "texelsPerMetre": 32.49,
+        "uvCoverage": 0.1813,
         "minPadPx": 2,
         "borderPx": 2,
         "overlapTexels": 0,
-        "sharedTexelFaces": 224,
-        "signedVolume_ft3": 0.642,
+        "sharedTexelFaces": 99,
+        "signedVolume_ft3": 0.589,
         "pass": true
       },
-      "lodNote": "lod2 is 14 % of lod0 (80 of 580): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
+      "lodNote": "lod2 is 27 % of lod0 (80 of 292): lod0 is already under 1000 triangles and lod2 is the closed box silhouette; going lower would open the solid."
     },
     {
       "id": "prop.bg.wip.cylinder_block",
@@ -9933,7 +9934,7 @@
       },
       "triangles": [
         780,
-        144,
+        192,
         12
       ],
       "textures": [],
@@ -9965,7 +9966,7 @@
         0.218
       ],
       "height_ft": 1.283,
-      "bytes": 37252,
+      "bytes": 39204,
       "notes": "State B. Machinery pass 12 (D067 item 6), section narrowed in machinery pass 13 (R110: a narrow pale bar where pass 12 drew a broad grey slab): the work-slide of the new-style piston-and-rod bench (S001 p.105 OCR: \"a short work-slide lengthwise of the assembling bench\"; p.108: \"Bench provided with slide, 3 men on each side of bench and inspector at one end\"; p.110: work-slides are \"usually inclined sheet-iron troughs\"; p.109: it carries the completed assemblies only, to the inspector). R112: its near part level at about 0.7-0.9 ft above the bench top, parallel to the bench. Sheet-iron trough 4.5 in wide inside (a 3.75-in piston and 3/4 in play) with 2-in sides, worn bright, 8 ft long, falling 2 in towards the inspector, on three pipe posts; six assemblies lying in it end to end. Width, sides, length, fall and posts are estimates. Background layer (D014): not simulated; placed only by world/layout/background_se.json; no station id or simulation link.",
       "lightmapUV2": {
         "atlasPx": 64,

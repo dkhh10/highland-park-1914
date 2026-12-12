@@ -1081,14 +1081,14 @@ def _tail(lod):
     mb = MeshBuilder()
     H = H_B
     zc = H - CHAIN_Z_OFF - SPR_RP
-    ps = seg(lod, 10, 6, 4)
+    ps = seg(lod, 8, 6, 4)
     pipe = "mat.pipe_painted"
     xs, ys = (-4.0, 24.0), (-9.0, 9.0)
     ztop = zc - 1.75 - PIPE_15
     chain_runs(mb, lod, -18.0, 0.0, H)
     for x in xs:                                             # legs, flanges, cross pipes
         for y in ys:
-            floor_flange(mb, lod, x, y)
+            mb.cyl(2.6, 0.45, seg(lod, 8, 6, 4), "mat.pipe_painted", tr(x, y, 0))   # plain flange (download budget)
             mb.rod((x, y, 0.45), (x, y, ztop + PIPE_15), PIPE_15, ps, pipe)
             if lod < 2:
                 pipe_fitting(mb, lod, (x, y, ztop), PIPE_15, "z")

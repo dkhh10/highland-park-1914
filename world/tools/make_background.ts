@@ -1010,75 +1010,50 @@ groups.push(gSouthB);
   place(gSouthB, 'prop.bg.work_slide', sb.at.X - 7 + 1.7 + 4.0, sb.at.Y - 0.5, 0, BENCH_TOP, { check: false, note: 'work-slide (S001 pp.105, 108); lower end at the west end, where R110\'s caption puts the inspector' });
 }
 
-// 13. R003 (machinery pass 13): the bench row between the State B line and its hung sheets. What stands where in the
+// 13. R003 (machinery pass 13): men at benches between the State B line and its hung sheets. What stands where in the
 // plate (S001 p.21 upper, April 1914; crop read in plate fractions x right, y down): a band of fixtures and parts across
 // y 0.50-0.60 from x 0.42 to the right edge (the line, with men behind it at the fixtures, x 0.47-0.68, faces to the
 // camera); blurred dark men close to the camera in the right half (x 0.62-1.0, heads y 0.15-0.25: the near-side line
 // men); four to five men in white aprons at the left (x 0.08-0.40), whole figures; behind all of them, from y 0.27 up to
 // the sheets, a dark mass of men and benches with no floor seen; mid-grey sheets hung at y 0.10-0.27 over x 0.15-0.60
 // with a gap; a vertical pipe at x 0.33; drop cords at x 0.65. The render had open floor and far machines under the
-// sheets there. Built: two 14 x 4 ft benches of the department (S001 pp.106/109 sizes, as section 1) midway between the
-// column lines on Y 160.9, which is the free strip between the line's north workers (to Y 157.2) and the State B hanging
-// (Y 163.25); three men on the south side of each, facing north (their dark backs to the camera, as the dark mass), each
-// with a piece at his work point (the department's work on these benches is not identified: a magneto flywheel or a
-// magnet board, by work height; illustrative); stock: a tote on each bench and on the floor, a barrel between the
-// benches. The white-apron men at the left stand where the render has the line's west end (sim layout): not placed.
-// State B only (the plate); confidence low; check: false because the State A line-2 envelope there is not in State B.
-const gR003: Group = { id: 'r003_bench', photo: ['R003'], confidence: 'low', state: 'B', what: 'R003: a bench row with men between the State B magneto line and its hung sheets (the dark crowd behind the line)', why: 'R003 (S001 p.21 upper, April 1914): behind the line, from the fixtures (plate y 0.50-0.60) up to the hung sheets (y 0.10-0.27), a dark mass of men and benches with no open floor (machinery pass 13 plate reading, section 13 of the generator). Bench type and size from S001 pp.106/109 (14 x 4 ft) as the department\'s benches; places estimated in the free strip Y 158.9-162.9 between the line\'s north workers and the hanging; men and pieces illustrative.' };
+// sheets there. The free strip between the line envelope (background items keep out of Y 147-156.5,
+// world/test/background.test.ts) and the State B sheets (plan edge about Y 161.05, world/test/sheetClearance.test.ts)
+// is 4.5 ft: too narrow for the 4-ft department bench with men (a first try with prop.bg.bench_flat on Y 160.9 put the
+// benches 1.85 ft under the sheets). Built: four 8 x 2.5 ft work benches (prop.bench.work, the line's own bench type,
+// top 34 in) on Y 159.5, edges 0.3 ft clear of the sheets, gaps left for the columns and the R002 flywheel rack; two men
+// on the south side of each, facing north (their dark backs to the camera, as the dark mass), each with a flywheel at
+// his work point (the work on these benches is not identified; the generic clip, the only one whose work height the
+// 34-in top meets; illustrative). The white-apron men at the left stand where the render has the line's west end
+// (sim layout): not placed. State B only (the plate); confidence low; check: false (State A obstacles there).
+const gR003: Group = { id: 'r003_bench', photo: ['R003'], confidence: 'low', state: 'B', what: 'R003: men at narrow work benches between the State B magneto line and its hung sheets (the dark crowd behind the line)', why: 'R003 (S001 p.21 upper, April 1914): behind the line, from the fixtures (plate y 0.50-0.60) up to the hung sheets (y 0.10-0.27), a dark mass of men and benches with no open floor (machinery pass 13 plate reading, section 13 of the generator). Bench: the line\'s 8 x 2.5 ft work bench, as the only one that fits the 4.5-ft strip between the line envelope and the sheets; places estimated; men and pieces illustrative.' };
 groups.push(gR003);
 {
-  const Yb = 160.9;
-  const R003_WIP = ['part.flywheel.lockwired16', 'prop.board.magnets16'];
-  [mid(530), mid(550)].forEach((X, i) => {
-    place(gR003, 'prop.bg.bench_flat', X, Yb, 0, 0, { check: false });
-    VISE_X.forEach((dx, k) => {
-      const mx = X + dx - 0.95, my = Yb - BENCH_HALF_W - STAND;
-      const clip = clipFor(i * 10 + k, 13);
-      if (!person(gR003, mx, my, FACE_N, clip)) return;
+  const Yb = 159.5, HALF = 1.25, TOP = 0.8649 / FT;   // prop.bench.work: 2.5 ft deep, top 34 in (manifest bbox)
+  const clip = 'work.generic.h35';
+  [531, 540, 555, 564].forEach((X) => {
+    place(gR003, 'prop.bench.work', X, Yb, 0, 0, { check: false });
+    for (const dx of [-2, 2]) {
+      const mx = X + dx, my = Yb - HALF - STAND;
+      if (!person(gR003, mx, my, FACE_N, clip)) continue;
       const w = workPoint(mx, my, FACE_N, clip);
-      place(gR003, fitWork(clip, BENCH_TOP, R003_WIP), w.X, w.Y, FACE_N, BENCH_TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip}); piece not identified (illustrative)` });
-    });
-    place(gR003, 'prop.box.tote', X + 6.0, Yb + 1.1, 4, BENCH_TOP, { check: false, note: 'stock on the bench (R003 dark mass behind the line)' });
+      place(gR003, 'part.flywheel.lockwired16', w.X, w.Y, FACE_N, TOP, { check: false, note: `work of ${men[men.length - 1].id} (${clip}); piece not identified (illustrative)` });
+    }
   });
-  place(gR003, 'prop.barrel.parts', 541.0, 159.4, 0, 0, { check: false, note: 'stock between the benches, clear of the column at (542.54, 161.5)' });
-  place(gR003, 'prop.box.tote', 544.2, 159.3, 12, 0, { check: false, note: 'stock on the floor at the east bench\'s west end' });
 }
 
-// 14. R108 (machinery pass 13, hist_r11 item 7): "white cloths or garments draped over its edge at mid-right" (plate
-// x 0.69-0.76, y 0.60-0.75). Placed on the outer rim of the State A trough (magneto_A.json troughs: centre 15.5 in
-// south of the axis, 12 x K in wide, top at the trough top 1.945 ft), where it projects through the R108 camera
-// (machinery pass 13 pose) at u 0.70-0.72, v 0.63-0.72. The second cloth the plate shows at the right edge
-// (x 0.93-1.0, y 0.60-0.70) cannot lie on that trough: its rim never reaches u 0.89 in this camera; not placed.
-const gR108: Group = { id: 'r108_cloth', photo: ['R108'], confidence: 'low', state: 'A', what: 'R108: a white cloth or garment draped over the near-side trough', why: 'R108 (S001 p.19): white cloths or garments draped over the trough edge at mid-right (hist_r11 section 1a and item 7). What it is and its size are estimates; place from its plate position through the R108 camera.' };
-groups.push(gR108);
+// 14. R108 cloth: in the line layout (make_magneto_layout.py, magneto.A.prop.cloth01): the background keeps out of
+// the line envelope (world/test/background.test.ts), and the cloth lies on the line's trough.
+
 // 15. R002 (machinery pass 13, hist_r11 item 5): the line end. The X-braced pipe stand with the spindle fixture is the
-// rebuilt mach.magneto.line_b.tail (magneto_B.json, X 530, rotZ 180; fixture seat 16.5 in outboard at 34.65 in).
-// Here: the man working the fixture on the north side (turned 33 deg to it so his body keeps the camera clearance
-// from R002), a flywheel on the fixture seat, the large wheel on edge at the right edge (plate x 83-100 %, y 40-75 %;
-// through the R002 camera at u 0.86-1.0, v 0.37-0.67, south of the s01/s02 men's zones), the thin pipe column at the
-// left (x 15-19 %, its foot higher in the frame than the stand's legs: u 0.14-0.19, foot v 0.72), the flywheel
-// stacks on shelves at the upper left (x 0-25 %, y 10-45 %: a flywheel rack at u 0.10, v 0.28) and a box on the floor
-// at the bottom (x 37-50 %, y 91-99 %: u 0.41, v 0.84-0.9, east of the stand, the nearest free floor). The man on the
-// south side of the stand in the plate is not added: there the sim's s01 man works (zone from X 530.25).
-const gR002: Group = { id: 'r002_line_end', photo: ['R002'], confidence: 'low', state: 'B', what: 'R002: the man at the line-end fixture with his flywheel, a large spoked wheel on edge, a thin pipe column, flywheel stacks, a box on the floor', why: 'R002 (S001 p.109, "at this end the old pipe construction yet remains in place"): plate features read in hist_r11 section 2 and item 5, placed through the R002 camera (machinery pass 13, make_background.ts section 15). Identities of the wheel and the pipe column unknown; sizes and places estimates.' };
+// rebuilt mach.magneto.line_b.tail (magneto_B.json); the wheel, the pipe column and the floor box are line-layout
+// props (make_magneto_layout.py, magneto.B.prop.r002_*), because they stand inside the line envelope that background
+// items keep out of. Here only the flywheel stacks on shelves at the upper left (x 0-25 %, y 10-45 %: a flywheel rack
+// at u 0.10, v 0.28 through the R002 camera), outside the envelope. The men at the fixture (plate: both sides) are not
+// added: a background man there would stand inside the line envelope (north side) or in the s01 man's zone (south).
+const gR002: Group = { id: 'r002_line_end', photo: ['R002'], confidence: 'low', state: 'B', what: 'R002: flywheel stacks on a rack beyond the line end', why: 'R002 (S001 p.109): flywheel stacks on shelves at the upper left (hist_r11 section 2 and item 5), placed through the R002 camera (machinery pass 13, make_background.ts section 15); estimate.' };
 groups.push(gR002);
-{
-  const fx = 530 - 16.5 / 12, fy = 151.5, seat = (35 - 0.35) / 12;   // build_magneto TAIL_FIX_X, TAIL_FIX_SEAT_Z (rotZ 180)
-  const clip = 'work.generic.h35', rz = -33;
-  const [lx, , lz] = WORK_PT[clip];
-  const a = (rz * Math.PI) / 180;
-  const mx = fx - (lx * Math.cos(a) + lz * Math.sin(a)) / FT, my = fy - (lx * Math.sin(a) - lz * Math.cos(a)) / FT;
-  if (person(gR002, mx, my, rz, clip)) {
-    const w = workPoint(mx, my, rz, clip);
-    place(gR002, 'part.flywheel.lockwired16', w.X, w.Y, 0, seat, { check: false, note: `work of ${men[men.length - 1].id} (${clip}): a flywheel on the line-end fixture seat` });
-  }
-  place(gR002, 'prop.bg.wheel_spoked', 534.0, 147.3, 0, 0, { check: false, note: 'R002 right edge (x 83-100 %, y 40-75 %)' });
-  place(gR002, 'prop.bg.pipe_stanchion', 533.0, 153.7, 0, 0, { check: false, note: 'R002 left (x 15-19 %)' });
-  place(gR002, 'prop.bg.rack_flywheel', 549.0, 158.3, 0, 0, { check: false, note: 'R002 flywheel stacks upper left (x 0-25 %, y 10-45 %), in front of the R003 bench row (section 13)' });
-  place(gR002, 'prop.box.tote', 530.9, 151.9, 0, 0, { check: false, note: 'R002 box on the floor (x 37-50 %, y 91-99 %), under the rails east of the stand' });
-}
-
-place(gR108, 'prop.bg.cloth_draped', 560.5, 151.5 - 15.5 / 12 - (12 * (14.63 / 16)) / 24, 3, 27 / 12 - (4 * 14.63) / (16 * 12), { check: false, note: 'over the outer rim of the trough of bay 9 (R108 x 0.69-0.76)' });
+place(gR002, 'prop.bg.rack_flywheel', 549.0, 158.3, 0, 0, { check: false, note: 'R002 flywheel stacks upper left (x 0-25 %, y 10-45 %), between the R003 benches (section 13)' });
 
 // 16. R001 (machinery pass 13, hist_r11 item 9): "a large spoked pulley at top centre (x 41-48 %, y 0-8 %) and dense
 // receding rows of pulleys and belts (x 45-100 %, y 8-25 %)". Sources as section 10 (R001 upper centre: "a large spoked

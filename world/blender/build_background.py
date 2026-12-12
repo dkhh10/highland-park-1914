@@ -73,6 +73,8 @@ EXTRA_MATS = {
     STL_MACH: ((0.55, 0.55, 0.54), 0.3, 1.0, 1.0, False),
     BRASS: ((0.55, 0.42, 0.18), 0.4, 1.0, 1.0, False),
     BABBITT: ((0.44, 0.44, 0.43), 0.55, 0.8, 1.0, False),
+    # machinery pass 13: the draped cloth (closed boxes, single-sided; library alias of mat.mach.canvas_belt)
+    "mat.belt_canvas": ((0.55, 0.50, 0.42), 0.9, 0.0, 1.0, False),
 }
 
 
@@ -1234,9 +1236,9 @@ def work_slide(lod):
             _pr_lying(mb, Vector((x, 0.0, z)), math.radians(rng.choice((0, 180)) + rng.uniform(-4, 4)), rng.uniform(-6, 6), rng)
     else:
         R = P["piston_d"] / 2 * IN
-        for x in xs:                                                           # lod1: the pistons as short boxes
+        for x in xs:                                                           # lod1: the pistons as six-sided drums
             z = zl + (zh - zl) * (x + L) / (2 * L) + t / 2
-            mb.box(x - 0.17, x + 0.17, -R, R, z, z + 2 * R, CI_MACH)
+            cyl_axis(mb, (x - 0.17, 0, z + R), (x + 0.17, 0, z + R), R, 6, CI_MACH)
     return mb
 
 
@@ -1292,26 +1294,23 @@ def cloth_draped(lod):
     garments draped over its edge at mid-right and at the right edge", hist_r11 section 1 and item 7). Shape
     estimated: about 1.5 ft wide (local X), lying 0.35 ft over the top towards local +Y and falling 0.8-1.2 ft
     down the outside (local -Y) in three folds of unequal length. Origin: the top of the edge it hangs on.
-    Pale canvas material (mat.env.canvas, the hung sheets' slot; the cloth itself is not identified). lod2 one
+    Pale canvas material (mat.belt_canvas, alias of mat.mach.canvas_belt; the cloth itself is not identified). lod2 one
     slab."""
     W, t, ins = CLOTH["W"], CLOTH["t"], CLOTH["inside"]
     mb = MB()
     if lod == 2:
-        mb.box(-W / 2, W / 2, -0.06, -0.06 + t * 2, -0.95, 0.0, "mat.env.canvas")
+        mb.box(-W / 2, W / 2, -0.06, -0.06 + t * 2, -0.95, 0.0, "mat.belt_canvas")
         return mb
     folds = CLOTH["drop"] if lod == 0 else (0.95,)
     n = len(folds)
     rng = random.Random(1308)
     for k, drop in enumerate(folds):
-        x = -W / 2 + W * (k + 0.5) / n
-        bulge = rng.uniform(0.02, 0.07)
-        pts = [Vector((x, ins, -0.08)), Vector((x, ins * 0.4, -0.01)), Vector((x, 0.0, t)),
-               Vector((x, -0.05 - bulge, -drop * 0.35)), Vector((x, -0.06 - bulge * 0.5, -drop * 0.7)),
-               Vector((x, -0.04, -drop))]
-        if lod == 1:
-            pts = [pts[0], pts[2], pts[3], pts[5]]
-        for p0, p1 in zip(pts, pts[1:]):
-            mb.beam(p0, p1, W / n * 1.02, t, "mat.env.canvas", up=(0, 0, 1))
+        # axis-aligned boxes (closed, outward): the part lying over the top, the fold over the edge, the hanging part
+        x0, x1 = -W / 2 + W * k / n, -W / 2 + W * (k + 1) / n
+        y = -0.05 - rng.uniform(0.0, 0.06)
+        mb.box(x0, x1, 0.0, ins * rng.uniform(0.7, 1.0), 0.0, t, "mat.belt_canvas")
+        mb.box(x0, x1, y, 0.0, 0.0, t, "mat.belt_canvas")
+        mb.box(x0, x1, y, y + t, -drop, 0.0, "mat.belt_canvas")
     return mb
 
 
@@ -1328,10 +1327,8 @@ def wheel_spoked(lod):
     if lod == 2:
         tube(mb, c - ax * f / 2, c + ax * f / 2, R, R - 0.1, 10, IRON)
         return mb
-    n = 28 if lod == 0 else 16
+    n = 20 if lod == 0 else 12
     tube(mb, c - ax * f / 2, c + ax * f / 2, R, R - 0.07, n, IRON)                  # rim
-    if lod == 0:
-        tube(mb, c - ax * 0.05, c + ax * 0.05, R - 0.07, R - 0.13, n, IRON)        # rim bead inside
     cyl_axis(mb, c - ax * WHEEL["hub_L"] / 2, c + ax * WHEEL["hub_L"] / 2, WHEEL["hub_r"], 10 if lod == 0 else 6, IRON)
     for k in range(na):
         a = 2 * math.pi * (k + 0.25) / na

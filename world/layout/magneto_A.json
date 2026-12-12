@@ -1911,6 +1911,20 @@
       "note": "one deep trough per bay between the bin-side legs, outboard of the edge pipe, centre 15.5 in (0.39 m) from the line axis on the side away from the men (south, see sides; D015 0.33-0.45 m); the '/fill' child follows the sim's station stocks bound to the nearest trough (world/src/stocks.ts)"
     },
     {
+      "id": "magneto.A.prop.cloth01",
+      "asset": "prop.bg.cloth_draped",
+      "at": {
+        "X": 560.5,
+        "Y": 149.751,
+        "Z": 1.945
+      },
+      "rotZ": 3.0,
+      "source": "S001",
+      "locator": "p.19 (leaf 40), plate R108: white cloths or garments draped over the trough edge (docs/research/hist_r11.md section 1a, item 7)",
+      "confidence": "low",
+      "note": "machinery pass 13: on the outer rim of the trough of bay 9; what it is and its size are estimates"
+    },
+    {
       "id": "magneto.A.prop.end_w",
       "asset": "mach.magneto.slide_a.end",
       "at": {
