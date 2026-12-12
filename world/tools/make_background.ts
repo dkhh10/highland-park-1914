@@ -203,9 +203,16 @@ const mid = (a: number) => {
   return (COLX[i - 1] + COLX[i]) / 2;
 };
 
-const gNorthBench: Group = { id: 'north_bench', photo: ['R001'], confidence: 'low', state: 'AB', what: 'bench row north of the magneto line, behind the tarpaulins, men at vises on both sides', why: 'R001 centre and left background: men at benches beyond the line facing the camera (a man with a moustache holding two rods), work on bench tops; bench type and size from S001 pp.106/109 (14 x 4 ft, vises 60 in) as in the same department (R110); row position estimated (between the tarpaulin line and the machine rows).' };
+const gNorthBench: Group = { id: 'north_bench', photo: ['R001'], confidence: 'low', state: 'AB', what: 'bench row north of the magneto line, behind the tarpaulins, men at vises on both sides', why: 'R001 centre and left background: men at benches beyond the line facing the camera (a man with a moustache holding two rods), work on bench tops; bench type and size from S001 pp.106/109 (14 x 4 ft, vises 60 in) as in the same department (R110); row position estimated (between the tarpaulin line and the machine rows; machinery pass 8: Y 169, 1.5 ft further north than before, so the south-side men stand 2.28 ft from the hung sheets\' plan box, clear of a 1.0-ft man disc).' };
 groups.push(gNorthBench);
-benchRow(gNorthBench, 'prop.bg.bench_flat', [mid(530), mid(550), mid(570)], 167.5, [3, 3, 2], [2, 1, 1]);
+// Machinery pass 8 (chief architect via coordinator; W09 "men inside the sheet"): the row moved north from
+// Y 167.5 to 169 (estimate). At 167.5 its south-side men stood at Y 164.25, 0.78 ft from the hung sheets'
+// plan box (to Y 163.47) against a 1.0-ft man disc (world/test/sheetClearance.test.ts: -0.22 ft for
+// bg.man.north_bench.04, .05, .09). The sheets are sourced (R001, R003, R108) and stay. 1.5 ft is the
+// largest move asked for; at Y 169 every machine of section 2 and every far.* placement is unchanged
+// (scanned 167.75-169 in 0.25-ft steps), so the move costs nothing to the north.
+const NORTH_BENCH_Y = 169;
+benchRow(gNorthBench, 'prop.bg.bench_flat', [mid(530), mid(550), mid(570)], NORTH_BENCH_Y, [3, 3, 2], [2, 1, 1]);
 
 const gPiston: Group = { id: 'piston_bench', photo: ['R110', 'R111', 'R112', 'R003', 'R004'], confidence: 'low', state: 'AB', what: 'piston-and-rod assembling benches south of the line (motor assembly), men on both sides', why: 'R110-R112 show the piston-and-rod benches of "this same assembling department" (S001 p.111) with about 10 men per bench on both sides; R003 left and R004 left show men and dark mass south of the line. Bench positions in the department are not known (estimate: mid-bay row Y 131.5). Photographs are spring 1914; the same bench work is assumed in Sept 1913 (no State A photograph).' };
 groups.push(gPiston);

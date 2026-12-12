@@ -295,7 +295,7 @@
    "confidence": "low",
    "state": "AB",
    "what": "bench row north of the magneto line, behind the tarpaulins, men at vises on both sides",
-   "why": "R001 centre and left background: men at benches beyond the line facing the camera (a man with a moustache holding two rods), work on bench tops; bench type and size from S001 pp.106/109 (14 x 4 ft, vises 60 in) as in the same department (R110); row position estimated (between the tarpaulin line and the machine rows)."
+   "why": "R001 centre and left background: men at benches beyond the line facing the camera (a man with a moustache holding two rods), work on bench tops; bench type and size from S001 pp.106/109 (14 x 4 ft, vises 60 in) as in the same department (R110); row position estimated (between the tarpaulin line and the machine rows; machinery pass 8: Y 169, 1.5 ft further north than before, so the south-side men stand 2.28 ft from the hung sheets' plan box, clear of a 1.0-ft man disc)."
   },
   {
    "id": "piston_bench",
@@ -515,7 +515,7 @@
    "asset": "prop.bg.bench_flat",
    "at": {
     "X": 532.615,
-    "Y": 167.5,
+    "Y": 169,
     "Z": 0
    },
    "rotZ": 0,
@@ -532,7 +532,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 528.45,
-    "Y": 169.32,
+    "Y": 170.82,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -550,7 +550,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 533.45,
-    "Y": 169.32,
+    "Y": 170.82,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -568,7 +568,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 538.45,
-    "Y": 169.32,
+    "Y": 170.82,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -586,7 +586,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 526.78,
-    "Y": 165.68,
+    "Y": 167.18,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -604,7 +604,7 @@
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 531.508,
-    "Y": 165.726,
+    "Y": 167.226,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -622,7 +622,7 @@
    "asset": "prop.bg.bench_flat",
    "at": {
     "X": 552.462,
-    "Y": 167.5,
+    "Y": 169,
     "Z": 0
    },
    "rotZ": 0,
@@ -639,7 +639,7 @@
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 548.412,
-    "Y": 169.215,
+    "Y": 170.715,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -657,7 +657,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 553.484,
-    "Y": 169.343,
+    "Y": 170.843,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -675,7 +675,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 558.484,
-    "Y": 169.343,
+    "Y": 170.843,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -693,7 +693,7 @@
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 546.354,
-    "Y": 165.726,
+    "Y": 167.226,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -711,7 +711,7 @@
    "asset": "prop.bg.bench_flat",
    "at": {
     "X": 572.308,
-    "Y": 167.5,
+    "Y": 169,
     "Z": 0
    },
    "rotZ": 0,
@@ -728,7 +728,7 @@
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 568.415,
-    "Y": 169.274,
+    "Y": 170.774,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -746,7 +746,7 @@
    "asset": "prop.bg.wip.piston_rod",
    "at": {
     "X": 573.143,
-    "Y": 169.32,
+    "Y": 170.82,
     "Z": 2.917
    },
    "rotZ": 0,
@@ -764,7 +764,7 @@
    "asset": "prop.bg.wip.rod_parts",
    "at": {
     "X": 566.358,
-    "Y": 165.785,
+    "Y": 167.285,
     "Z": 2.917
    },
    "rotZ": 180,
@@ -4281,7 +4281,7 @@
    "id": "bg.man.north_bench.01",
    "at": {
     "X": 528.565,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4300,7 +4300,7 @@
    "id": "bg.man.north_bench.02",
    "at": {
     "X": 533.565,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4319,7 +4319,7 @@
    "id": "bg.man.north_bench.03",
    "at": {
     "X": 538.565,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4338,7 +4338,7 @@
    "id": "bg.man.north_bench.04",
    "at": {
     "X": 526.665,
-    "Y": 164.25,
+    "Y": 165.75,
     "Z": 0
    },
    "rotZ": 180,
@@ -4357,7 +4357,7 @@
    "id": "bg.man.north_bench.05",
    "at": {
     "X": 531.665,
-    "Y": 164.25,
+    "Y": 165.75,
     "Z": 0
    },
    "rotZ": 180,
@@ -4376,7 +4376,7 @@
    "id": "bg.man.north_bench.06",
    "at": {
     "X": 548.412,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4395,7 +4395,7 @@
    "id": "bg.man.north_bench.07",
    "at": {
     "X": 553.412,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4414,7 +4414,7 @@
    "id": "bg.man.north_bench.08",
    "at": {
     "X": 558.412,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4433,7 +4433,7 @@
    "id": "bg.man.north_bench.09",
    "at": {
     "X": 546.512,
-    "Y": 164.25,
+    "Y": 165.75,
     "Z": 0
    },
    "rotZ": 180,
@@ -4452,7 +4452,7 @@
    "id": "bg.man.north_bench.10",
    "at": {
     "X": 568.258,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4471,7 +4471,7 @@
    "id": "bg.man.north_bench.11",
    "at": {
     "X": 573.258,
-    "Y": 170.75,
+    "Y": 172.25,
     "Z": 0
    },
    "rotZ": 0,
@@ -4490,7 +4490,7 @@
    "id": "bg.man.north_bench.12",
    "at": {
     "X": 566.358,
-    "Y": 164.25,
+    "Y": 165.75,
     "Z": 0
    },
    "rotZ": 180,
