@@ -41,7 +41,13 @@ interface FlashData {
   offset_m: [number, number, number];
   /** Light pass 10 (D043 item 1): one pan geometry for every flash; only the charge is per photograph. */
   pan?: FlashPan;
-  perCamera: Record<string, { strength: number }>;
+  /**
+   * Bake 16 (D067 item 3): whether each plate has flash (its recorded exposure reading); the
+   * strength is rule.charge for a flash plate and 0 otherwise. No per-plate charge.
+   */
+  perCamera: Record<string, { flash: boolean }>;
+  /** Bake 16 (D067 item 3): the ONE charge every flash plate (and the visitor's toggle) takes. */
+  rule: { charge: number };
   default?: { strength: number };
   photoMode?: { default?: string; strength?: number };
   /** Change request (optional): radius of the flash-powder cloud, m. */
@@ -118,12 +124,17 @@ export function keyLightConstants() {
   return { dirWorld: dir, elevation_deg: k.elevation_deg, azimuthPlant_deg: k.azimuthPlant_deg, share: k.share, tiers: { high: tier("high"), medium: tier("medium"), low: tier("low") } };
 }
 
-/** Flash: per-camera strength (matched renders), photo-mode toggle default and strength. */
+/** Strength of a matched plate under the flash rule (bake 16, D067 item 3): rule.charge if the plate has flash, else 0. */
+export function flashStrengthOf(f: Pick<FlashData, "perCamera" | "rule">, id: string): number {
+  return f.perCamera[id]?.flash ? f.rule.charge : 0;
+}
+
+/** Flash: per-camera strength (matched renders, from the rule), photo-mode toggle default and strength. */
 export function flashConstants() {
   const f = L.flash;
   return {
     offset_m: f.offset_m,
-    perCamera: Object.fromEntries(Object.entries(f.perCamera).map(([k, v]) => [k, v.strength])) as Record<string, number>,
+    perCamera: Object.fromEntries(Object.keys(f.perCamera).map((k) => [k, flashStrengthOf(f, k)])) as Record<string, number>,
     /**
      * The one pan geometry (light pass 10, D043 item 1), shared by every flash: matched renders
      * and the visitor's photo-mode toggle. Missing fields: offset_m height, no side offset, no cutoff.
@@ -131,7 +142,8 @@ export function flashConstants() {
     pan: { up_m: f.pan?.up_m, side_m: f.pan?.side_m, cutoff_deg: f.pan?.cutoff_deg ?? null, cutoffSoft_deg: f.pan?.cutoffSoft_deg ?? 0 } as FlashPan,
     defaultStrength: f.default?.strength ?? 0,
     photoModeOn: (f.photoMode?.default ?? "off") === "on",
-    photoModeStrength: f.photoMode?.strength ?? f.default?.strength ?? 0,
+    /** The visitor's toggle uses the same apparatus as the plates (bake 16): rule.charge unless photoMode.strength is set. */
+    photoModeStrength: f.photoMode?.strength ?? f.rule.charge,
     /** eDay definition (shop_se.json flash.description): strength s lights a surface 3 m away with s x eDay. */
     referenceDistance_m: 3,
   };

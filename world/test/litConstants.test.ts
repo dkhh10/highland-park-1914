@@ -46,7 +46,12 @@ describe("litConstants equal the data", () => {
   });
   it("flash: per-camera strengths and the photo-mode default", () => {
     const f = flashConstants();
-    for (const [id, v] of Object.entries(L.flash.perCamera as Record<string, { strength: number }>)) expect(f.perCamera[id]).toBe(v.strength);
+    // bake 16 (D067 item 3): one shared charge; a plate has it or 0, by its recorded regime
+    for (const [id, v] of Object.entries(L.flash.perCamera as Record<string, { flash: boolean }>)) expect(f.perCamera[id]).toBe(v.flash ? L.flash.rule.charge : 0);
+    expect(new Set(Object.values(f.perCamera).filter((s) => s > 0)).size).toBeLessThanOrEqual(1);
+    for (const id of ["R001", "R004"]) expect(f.perCamera[id]).toBe(0);
+    for (const id of ["R002", "R003", "R108", "R110", "R111", "R112"]) expect(f.perCamera[id]).toBe(L.flash.rule.charge);
+    expect(f.pan.cutoff_deg).toBeNull();
     expect(f.photoModeOn).toBe((L.flash.photoMode?.default ?? "off") === "on");
     expect(f.offset_m).toEqual(L.flash.offset_m);
   });

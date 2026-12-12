@@ -97,7 +97,7 @@ for (const id of Object.keys(def)) {
   for (let s = 0; s <= 1.0001; s += 0.01) if (at("clip", s) <= allow + 1e-9) sClip = +s.toFixed(2);
   const zoneUsed = !GEOMETRY_RULED.has(id);
   const fit = zoneUsed ? Math.min(sZone, sClip) : sClip;
-  const strength = light.flash.perCamera[id]?.strength ?? 0;
+  const strength = light.flash.perCamera[id]?.flash ? light.flash.rule.charge : 0; // bake 16: the rule's strength
   out[id] = { strengthNow: strength, sZone, sClip, fit, strengthFit: +(fit * strength).toFixed(2), zoneErrNow: +at("err", 1).toFixed(3), zoneErrFit: +at("err", fit).toFixed(3), clipPlate: +plate.clip.toFixed(4), clipNow: +at("clip", 1).toFixed(4), clipFit: +at("clip", fit).toFixed(4), byScale: ms.map((m) => ({ s: m.s, err: +m.err.toFixed(3), clip: +m.clip.toFixed(4) })) };
   const o = out[id] as Record<string, number>;
   console.log(`${id}   ${String(strength).padStart(6)}   ${String(sZone).padStart(5)}  ${String(sClip).padStart(5)}  ${String(fit).padStart(4)} -> ${String(o.strengthFit).padStart(6)}   ${o.zoneErrNow.toFixed(3)}/${o.zoneErrFit.toFixed(3)}   ${o.clipPlate.toFixed(4)} ${o.clipNow.toFixed(4)} ${o.clipFit.toFixed(4)}   ${ms.map((m) => `${m.s}:${m.clip.toFixed(3)}`).join(" ")}`);
