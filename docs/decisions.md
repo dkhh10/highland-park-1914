@@ -2335,3 +2335,31 @@ lighting pass 13 hands back, in one pass, results reported whatever they are.
    changes.
 6. S001 p.227 "The pictures are flash" covers the commutator chapter only;
    R001/R004 stay time exposures by D067's evidence.
+
+## D074: crowd r13 merged; garment fit is the next crowd task (2026-12-12)
+
+**Evidence.** `crowd-r13` (e8002f3), `renders/dev/crowd/r13/` (I looked at the
+R112 colour and R003 1914-mode crops). My checks on `main` after the merge:
+typecheck 0; vitest 639 passed, 4 skipped; check 1 = 82.4, check 3 = 99.7,
+check 7 = 100, leakage 0; men's work 0 failing; worker variant OK; camera
+clearance OK. Not re-run by me: `check:ui` (agent: 13 of 13, max frame 250 ms
+under Blender load), warm-hidden, `check:perf`.
+
+**Rulings.**
+1. Braces on every shirt-sleeved outfit and the cloth atlas (seams, folds,
+   tone): accepted. The two named men now read as clothed. Braces on all such
+   men is an estimate, marked so.
+2. What I still see: trousers and shirts are skin-tight, so legs read as
+   tights and backs as body shapes with lines drawn on; the braces are
+   angular ribbons at close range; folds are weak at 2 to 3 m. Next crowd
+   pass: garment silhouette (ease at trouser leg, seat, shirt body and
+   sleeve; blousing above the waistband), smoother braces.
+3. Penetration 59.3 per frame on the r12 pairs, 63.5 with the two new pairs
+   (apron over braces): FAILS, unchanged. Loose garments change this measure;
+   it is re-based in the next pass and reported both ways.
+4. lod1 now 4,477 to 4,486 triangles: inside budget. Closed.
+5. First-view download +283 kB (agent figure), inside the 600 kB allowance; to
+   be confirmed by the next trusted performance run.
+6. D072 item 7 withdrawn: no background crowd bake reads the colour table
+   (agent finding). My error.
+7. Floating hands in seven clips: still open; needs a measure first.
