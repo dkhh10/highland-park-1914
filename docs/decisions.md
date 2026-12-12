@@ -1949,3 +1949,44 @@ of 66 near and 0 of 63 far failing; `check:photo` PASS.
 7. The critic could not find the John R piers in any scored frame. The fix
    (environment pass 10) continues because the fault is measured, but it is not
    expected to move check 4.
+
+## D064: environment 10 and materials 3 merged; bake 15 waits for bench density (2026-12-12)
+
+**Evidence.** `env-pass10-lmuv` (b7d97f6), `renders/dev/env/pass10/`; `mat-pass3`
+(4a7a928), `renders/dev/mat/pass3/` (I looked at the W04 and R108 pairs). My
+checks on `main` at 3dbe117: typecheck 0; vitest 624 passed, 4 skipped; check 1
+= 82.4, check 3 = 99.7, check 7 = 100, leakage 0; `check:photo` PASS; after the
+environment merge also men's work 0 failing and `check_lod_uv2 --all` 0 of 70
+assets failing. Not re-run: `check:ui`, `check:perf`, tour hash.
+
+**Rulings.**
+1. Lower-LOD lightmap transfer (D062 item 3): cause confirmed and fixed. 37
+   asset LODs failed the new gate before, 0 after (agent audit). lod0 is
+   byte-identical, so no re-bake was needed for this. The far piers now read
+   their own bake and are darker than before (0.51 to 0.72 of the old value,
+   agent figures): correct, and it pushes R001 further from its plate.
+2. Sash bars: lod2 had none. All bars are now drawn as strips at lod1 and lod2
+   (about 3k to 9k triangles per reference view). Accepted. `interior_dark`
+   not re-measured.
+3. I had told the environment agent to re-record the lightmap hashes of
+   `mach.bg.miller` and `prop.bg.wip.mill_work` after machinery 10 changed their
+   lod0. That would have reported a stale bake as verified. Withdrawn: the
+   record keeps the bake 14 hashes for those two, the bake check shows them as
+   mismatched, and they are wrong until bake 15.
+4. Leakage scan and file hashes: a rebuilt `prop.bg.pile_castings` got a sha256
+   that contained a pattern the scan looks for; the agent kept the old file. The
+   scanner is not changed. Proposal for Dennis: exclude hex digests from the
+   scan. Until then a tripping asset is kept at its previous version and named.
+5. `part.*` assets on `main` do not match what `build_magneto.py` builds now.
+   Unexplained. Goes to the machinery builder as a first task of its next pass.
+6. Materials 3: paint blotches reduced at W04 (seen). Floor: oil is placed by
+   cause and the gloss fault is fixed, but at R108 the aisle is still pale and
+   clean (seen). "Floor too clean" stays OPEN. One floor mask serves both
+   states, so State A shows State B trough stains: accepted for now, noted.
+7. Conflict: bolts and clamps fitted on the flywheels use `mat.steel_rolled`
+   (about 0.05 linear), the same parts loose in the troughs about 0.26. One is
+   wrong. Goes to machinery with item 5.
+8. Order of work: machinery 11 (bench density at R110, R111, R112; items 5 and
+   7) and a lighting diagnosis (no fitting, no file changes outside
+   `docs/research/`) run now beside crowd r11. Bake 15 follows machinery 11,
+   then the quiet re-run of the round 10 scorer, then snapshot 40.
