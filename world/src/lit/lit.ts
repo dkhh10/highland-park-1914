@@ -313,6 +313,8 @@ export interface BindReport {
 }
 
 export class Lighting {
+  /** Diagnosis (`?matshare=0`, A/B pixel runs): one runtime material per glTF material, as before frontend r09. */
+  static shareOff = false;
   /** Debug override (URL ?lightmaps=unverified): use a bake that fails the check, with a warning. */
   static forceUnverified = false;
   readonly tex: Record<string, { albedo: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture }> = {};
@@ -721,10 +723,17 @@ export class Lighting {
    * level, probes elsewhere). Unknown names keep their authored factors and are reported.
    */
   bind(src: THREE.Material, mode: LitMode): THREE.Material {
-    const key = `${src.uuid}|${mode}`;
+    const r = resolveMaterial(LIBRARY, src.name || "");
+    // A resolved material depends only on its name, the mode and the authored side (fromSlot,
+    // fromFactor, glassMaterial read nothing else of src), so every glTF copy of a library
+    // material shares one runtime material, and with it one node build per pass. Keyed by the
+    // source uuid, each asset's copy was its own node graph: three keys node builds by node ids,
+    // so `?diag=pipes` counted 37 builds of mat.mach.iron_cast and 191 shadow-pass builds (their
+    // shadow colour reads the material's colorNode) for the magneto scene, each 5 to 35 ms inside
+    // a frame on WebGL2 (frontend r09). Unbound materials keep their authored values: by uuid.
+    const key = r && !Lighting.shareOff ? `name:${src.name}|${mode}|${src.side}` : `${src.uuid}|${mode}`;
     const hit = this.cache.get(key);
     if (hit) return hit;
-    const r = resolveMaterial(LIBRARY, src.name || "");
     let m: THREE.Material;
     if (!r) {
       if (!this.report.unbound.includes(src.name)) this.report.unbound.push(src.name);
@@ -747,7 +756,7 @@ export class Lighting {
   bindLampOff(src: THREE.Material): THREE.Material | null {
     const r = resolveMaterial(LIBRARY, src.name || "");
     if (!r || r.kind !== "factor" || !r.factor.emissive) return null;
-    const key = `${src.uuid}|off`;
+    const key = Lighting.shareOff ? `${src.uuid}|off` : `name:${src.name}|off`; // depends on the name only, as bind
     let m = this.cache.get(key);
     if (!m) {
       m = this.fromFactor({ ...r, factor: { ...r.factor, emissive: undefined } } as typeof r);
