@@ -585,26 +585,67 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         nb.link(mk.outputs["Color"], ms.inputs[0])
         fmk = g["floorMask"]
         oil_s = ms.outputs[0]
+        wear_s = ms.outputs[1]
+        # materials pass 1: film, stains, strands and litter as the runtime (lit.ts fromSlot), same
+        # macro texture and same world-space sampling. Runtime samples vec2(x, z) / s with three's
+        # z = -plant Y and rows top-down (flipY false); Blender's image v runs bottom-up, so the
+        # runtime's (u, v) is Blender's (X / s, Y / s), and a runtime offset (ou, ov) is (ou, -ov).
+        macro_png = os.path.join(ROOT, "build/tex/tex.macro.noise.png")
+
+        def mac(su, sv, loc=(0.0, 0.0)):
+            mp_ = nb.n("ShaderNodeMapping")
+            mp_.inputs["Scale"].default_value = (1.0 / su, 1.0 / sv, 1.0)
+            mp_.inputs["Location"].default_value = (loc[0], loc[1], 0.0)
+            nb.link(mtc.outputs["Position"], mp_.inputs["Vector"])
+            im = nb.n("ShaderNodeTexImage", image=image(macro_png))
+            nb.link(mp_.outputs[0], im.inputs["Vector"])
+            sp = nb.n("ShaderNodeSeparateColor")
+            nb.link(im.outputs["Color"], sp.inputs[0])
+            return sp.outputs
+
+        def sstep(e0, w, x):     # smoothstep(e0, e0 + w, x); e0 a socket or a number
+            t_ = nb.math("DIVIDE", nb.math("SUBTRACT", x, e0), w, clamp=True)
+            return nb.math("MULTIPLY", nb.math("MULTIPLY", t_, t_), nb.math("MULTIPLY_ADD", t_, -2.0, 3.0))
+
+        def screen1(a, b):       # 1 - (1 - a)(1 - b)
+            return nb.math("SUBTRACT", 1.0, nb.math("MULTIPLY", nb.math("SUBTRACT", 1.0, a), nb.math("SUBTRACT", 1.0, b)))
         if fmk.get("film"):
-            # materials pass 1: the general film (library.json floorMask.film), as the runtime
-            # (lit.ts fromSlot): oil' = 1 - (1 - oil)(1 - film), film mottled by macro R. The
-            # stains, strands and litter of the runtime are not mirrored here (their mean effect
-            # on the floor albedo is a few per cent; the film carries most of the change).
             fl_ = fmk["film"]
-            fmap = nb.n("ShaderNodeMapping")
-            fs = 1.0 / fl_["scale_m"]
-            fmap.inputs["Scale"].default_value = (fs, fs, fs)
-            nb.link(mtc.outputs["Position"], fmap.inputs["Vector"])
-            fimg = nb.n("ShaderNodeTexImage", image=image(os.path.join(ROOT, "build/tex/tex.macro.noise.png")))
-            nb.link(fmap.outputs[0], fimg.inputs["Vector"])
-            fsep = nb.n("ShaderNodeSeparateColor")
-            nb.link(fimg.outputs["Color"], fsep.inputs[0])
-            film = nb.math("MULTIPLY", nb.math("MULTIPLY_ADD", nb.math("SUBTRACT", fsep.outputs[0], 0.5), 2 * fl_["mottle"], 1.0), fl_["base"], clamp=True)
-            oil_s = nb.math("SUBTRACT", 1.0, nb.math("MULTIPLY", nb.math("SUBTRACT", 1.0, oil_s), nb.math("SUBTRACT", 1.0, film)))
+            fr = mac(fl_["scale_m"], fl_["scale_m"])[0]
+            film = nb.math("MULTIPLY", nb.math("MULTIPLY_ADD", nb.math("SUBTRACT", fr, 0.5), 2 * fl_["mottle"], 1.0), fl_["base"], clamp=True)
+            oil_s = screen1(oil_s, film)
+        if fmk.get("stain"):
+            sg = fmk["stain"]
+            sA = mac(sg["scale_m"], sg["scale_m"])[1]
+            sB = mac(sg["scale_m"] * 0.37, sg["scale_m"] * 0.37, (0.31, -0.17))[1]
+            sn_ = nb.math("MULTIPLY_ADD", sA, 0.6, nb.math("MULTIPLY", sB, 0.4))
+            work = nb.math("MULTIPLY", nb.math("ADD", ms.outputs[0], ms.outputs[2]), 2.0, clamp=True)
+            near = nb.math("MULTIPLY_ADD", work, sg["near"] - sg["away"], sg["away"])
+            st = nb.math("MULTIPLY", nb.math("MULTIPLY", sstep(sg["threshold"], sg["edge"], sn_), near), sg["strength"])
+            oil_s = screen1(oil_s, st)
+        if fmk.get("strands"):
+            sd_ = fmk["strands"]
+            sb_ = mac(sd_["along_m"], sd_["across_m"])[2]
+            wear_s = nb.math("MULTIPLY", wear_s, nb.math("MULTIPLY_ADD", sb_, sd_["amp"], sd_["low"]), clamp=True)
         col = nb.mixrgb("MULTIPLY", nb.math("MULTIPLY", oil_s, fmk["oilDarken"]), col, (0.25, 0.22, 0.2))
-        col = nb.mixrgb("SCREEN", nb.math("MULTIPLY", ms.outputs[1], fmk["wearLighten"]), col, (0.55, 0.5, 0.45))
+        col = nb.mixrgb("SCREEN", nb.math("MULTIPLY", wear_s, fmk["wearLighten"]), col, (0.55, 0.5, 0.45))
         rough = nb.math("MULTIPLY_ADD", oil_s, fmk["oilRoughness"], rough)
-        rough = nb.math("MULTIPLY_ADD", ms.outputs[1], fmk["wearRoughness"], rough)
+        rough = nb.math("MULTIPLY_ADD", wear_s, fmk["wearRoughness"], rough)
+        if fmk.get("litter"):
+            lt_ = fmk["litter"]
+            fit = LIB["macroTextures"][0]["bQuantileFit"]
+            dens = ms.outputs[2]
+            ln = mac(lt_["scale_m"], lt_["scale_m"])[2]
+            ln2 = mac(lt_["scale_m"] * 0.53, lt_["scale_m"] * 0.53, (0.43, -0.71))[0]
+            thr = nb.math("MULTIPLY_ADD", nb.math("SQRT", nb.math("MULTIPLY", dens, lt_["cover"])), -fit["b"], fit["a"])
+            speck = nb.math("MULTIPLY", sstep(thr, 0.015, ln), sstep(0.02, 0.06, dens))
+            halo = nb.math("MULTIPLY", nb.math("MULTIPLY", sstep(nb.math("SUBTRACT", thr, 0.07), 0.07, ln), dens), lt_["gritHalo"])
+            col = nb.mixrgb("MULTIPLY", halo, col, (0.0, 0.0, 0.0))
+            steel = sstep(0.47, 0.02, ln2)
+            chip = nb.mixrgb("MIX", steel, tuple(lt_["grit"]), tuple(lt_["steel"]))
+            col = nb.mixrgb("MIX", speck, col, chip)
+            r_chip = nb.math("MULTIPLY_ADD", steel, lt_["steelRoughness"] - 0.9, 0.9)
+            rough = nb.math("MULTIPLY_ADD", nb.math("SUBTRACT", r_chip, rough), speck, rough)
     if rough_add:
         rough = nb.math("ADD", rough, rough_add)
     rough = nb.math("MAXIMUM", nb.math("MINIMUM", rough, 1.0), 0.04)

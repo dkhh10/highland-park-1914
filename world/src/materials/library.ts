@@ -211,5 +211,6 @@ if (uIsFloor > 0.5) {
   diffuseColor.rgb = 1.0 - (1.0 - diffuseColor.rgb) * (1.0 - uWearLighten * floorMask.g * vec3(0.55, 0.5, 0.45));
 }
 // Materials pass 1 (floor film, stains, strands and litter; splash jitter; top grime; hand wear):
-// runtime only, world/src/lit/lit.ts fromSlot; not mirrored in this reference snippet.
+// world/src/lit/lit.ts fromSlot; the four floor terms are mirrored in the Blender material
+// (world/blender/light_pass.py build_slot_material), the other three are not; none is in this snippet.
 `;
