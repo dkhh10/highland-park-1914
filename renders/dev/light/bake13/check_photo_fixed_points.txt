@@ -1,0 +1,24 @@
+curve PASS (20/20, backend webgpu)
+ok   fixed R001 floor_near       ratio 1.08
+ok   fixed R001 floor_line       ratio 1.101
+ok   fixed R001 whitewash        ratio 1.015
+ok   fixed R001 floor_far        ratio 1.031
+ok   fixed R003 floor_near       ratio 1.037
+ok   fixed R003 floor_line       ratio 0.979
+ok   fixed R003 column_near      ratio 1.006
+ok   fixed R003 whitewash        ratio 1.026
+ok   fixed R003 tarp_near        ratio 0.971
+ok   fixed R003 tarp_mid         ratio 0.991
+ok   fixed R003 tarp_far         ratio 1.007
+ok   fixed R003 floor_far        ratio 0.954
+ok   fixed R004 floor_near       ratio 0.994
+ok   fixed R004 floor_line       ratio 1.056
+ok   fixed R004 column_near      ratio 0.902
+ok   fixed R004 whitewash        ratio 1.009
+ok   fixed R004 floor_far        ratio 1.05
+ok   fixed R108 floor_near       ratio 1.05
+ok   fixed R108 floor_line       ratio 0.986
+ok   fixed R108 whitewash        ratio 0.976
+ok   fixed R108 tarp             ratio 1.006
+ok   fixed R108 floor_far        ratio 1.032
+fixed points PASS (tolerance 0.2)

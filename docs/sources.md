@@ -604,6 +604,135 @@ report `docs/research/hist_r09.md`):
   iris fibres from `brown_eye.png`; strand detail on the hair zone from `short02_diffuse.png`); the
   shipped file is derived, CC0 source. Not historical evidence. Confidence: high (licence).
 
+### MakeHuman licence statements (historian r10, read 2026-12-12; see `docs/research/hist_r10.md`)
+
+- **S312 MakeHuman Team, `LICENSE.md`, repository makehumancommunity/makehuman, branch master,**
+  https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md (raw file read through a
+  web-fetch summary, 2026-12-12; "Copyright (C) 2001-2020 MakeHuman Team"). Licence document; cited
+  and paraphrased. Sections A-D. Sec. C: the assets bundled in the MakeHuman distribution (any data
+  contributing to the graphical output) are released under CC0 1.0 Universal; the section applies
+  only to bundled assets; for a third-party asset downloaded from the asset repositories the user
+  must abide by that asset's own licence, which may differ. Sec. D (output): "no output from
+  MakeHuman contains any trace of program logic"; exports, renders, screenshots and saved models
+  are the user's data, and because the assets are CC0 there is no limitation on the combined
+  output. Good for: question (a), the licence of an exported character (base mesh, targets, skins
+  from the bundled assets): CC0 / no restriction. Confidence: high (the project's own licence
+  file; S159 already used sec. C).
+- **S313 MakeHuman Community, FAQ "What changed regarding the license in 2020?" (old site),**
+  https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html
+  (read 2026-12-12; undated page). Copyrighted page; cited. Lists before/after changes of
+  September 2020: assets were AGPL by default, now CC0 by default; targets, proxies and the base
+  mesh are now graphical assets under CC0; exports consist only of things that were CC0 to start
+  with. Closing note asks users to report leftovers, "particularly where assets are listed as
+  AGPL, please report these". Good for: reading AGPL lines in older asset files as remnants of the
+  pre-2020 default, not as a deliberate licence choice. Confidence: high for the change; the page
+  does not speak about community (user-contributed) assets.
+- **S314 MakeHuman Community, "License :: MakeHuman Community",**
+  https://static.makehumancommunity.org/about/license.html (read 2026-12-12; undated). Copyrighted
+  page; cited. "All core assets are shared under Creative Commons, CC0." No attribution or
+  notice is needed; derivatives of the assets may be used freely. Does not define "core assets"
+  and says nothing about community packs or per-file licence lines. Confidence: high (official),
+  narrow in scope.
+- **S315 MakeHuman Community, asset-pack pages,** index
+  https://static.makehumancommunity.org/assets/assetpacks/index.html and pack page
+  https://static.makehumancommunity.org/assets/assetpacks/shoes01.html (read 2026-12-12).
+  Copyrighted pages; cited. The index lists pants01, shirts01, suits01, shoes01 and hats01 under
+  the heading "Mesh assets shared under CC0:". The shoes01 page has a per-asset "License" column
+  showing CC0 for every item, including items whose files say AGPL3 (e.g. `culturalibre_male_boots`,
+  `cortu_t-bar`); downloads `shoes01_cc0.zip` (files and files2 mirrors). The pages of pants01,
+  shirts01, suits01 and hats01 were **not opened** in this run. The pages do not mention per-file
+  licence lines. Confidence: medium-high (official listing; it contradicts some file headers
+  without comment).
+- **S316 MakeHuman, old-site documentation "File formats and extensions",** repository
+  makehumancommunity/makehuman-static-website, `old_data/OldSite/Documentation/file_formats_and_extensions.md`
+  (read through the GitHub API, 2026-12-12; undated, pre-2020 content). Documentation; cited. "The
+  header in a mhclo file looks like this:" followed by the example `# Exported from MakeClothes (TM)`,
+  `# author Unknown`, `# license AGPL3 (see also http://www.makehuman.org/doc/node/external_tools_license.html)`.
+  Good for: the AGPL3 line with author Unknown is the header MakeClothes writes when the author
+  sets nothing; the AGPL3 files in the five packs carry exactly this header (checked on
+  `male_boots.obj` and `jujube_newsboy_cap.mhclo`), while the four MRT items carry `# author MRT`,
+  `# license CC0`. MakeClothes source code itself not seen. Confidence: medium (example header in
+  the project's own documentation; default behaviour inferred, not read in code).
+- **S317 (secondary) makehumancommunity/mpfb-mcp, feature note
+  `feature-requests/done/046-license-in-the-catalogues/README.md`** (repository created
+  2026-10-03; read through the GitHub API, 2026-12-12; author not named). Developer note in the
+  official organisation's repository; cited. Calls the AGPL3 header "MakeClothes' boilerplate about
+  the tool, not the asset" and treats the pack JSON metadata, not the file line, as the licence
+  source. Interpretation by a developer, not a licence statement. Confidence: low-medium.
+
+- **S318 Provenance of the four CC0 garments by MargaretToigo (files say `# author MRT`), MakeHuman
+  community packs, downloaded under D055 into `build/vendor/mh_packs/` (not in git; never
+  committed).** Archives (SHA-256, recomputed 2026-12-12):
+  `pants01_cc0.zip` e4e0ec60db34f279be291a83cfd7b342a7c5cf09bb7676682a5f39f4f6ac4ad9;
+  `shirts01_cc0.zip` a5a723b0e84a109bb190fcfeac7f1de4138d875da3e30fe5b3340eac9f38bcd3;
+  `suits01_cc0.zip` 2b1d8676f3863b188e9eea98c1d8f234543d54c440e791d92b819f8ee1861f19;
+  `shoes01_cc0.zip` ded3f70428505eabbf1f6d7b5f61196a7366ef20757103d276ad0ed336c35ada;
+  `hats01_cc0.zip` 97b70d7bd90e74ee87a49faeb7c4a1b2762b311902974db575851daaae05b50e.
+  Pack metadata (`x/packs/<pack>.json`, read as data): all four items `"license": "CC0"`,
+  `"author": "MargaretToigo"`; source pages and dates: `toigo_wool_pants` node/1194 (2017-12-07),
+  `toigo_basic_tucked_t-shirt` node/1203 (2017-12-07), `toigo_male_suit_3` node/1733 (2018-11-12),
+  `toigo_ankle_boots_male` node/1743 (2018-11-19), all under http://www.makehumancommunity.org/
+  (node/1743 returned HTTP 404 on 2026-12-12; the others were not tried). "MRT" = MargaretToigo is
+  an inference from the pack metadata and the `toigo_` prefix, not stated in the files. Per-file
+  table (script `build/hist_r10/provenance.py`; paths under `build/vendor/mh_packs/`; licence and
+  author lines as written; `.mhmat` files carry no licence line; PNG and `.thumb` files are binary
+  and carry none, so their CC0 rests on the pack metadata and S315 only):
+
+  | file | bytes | licence line | author line | SHA-256 |
+  |---|---|---|---|---|
+  | `pants01/x/clothes/toigo_wool_pants/Pants_wool.png` | 1355120 | (binary) | - | `a820b0dc4f9f881956a068f26889ca677b696dbdccfdbf2a168e7b327b390ab6` |
+  | `pants01/x/clothes/toigo_wool_pants/pants_wool.mhmat` | 473 | (none) | - | `fedf31e98ea92b57c8f45e10ec167d420f5eb11b9410feb075c321c3798fdb53` |
+  | `pants01/x/clothes/toigo_wool_pants/pants_wool.obj` | 108902 | `# license CC0` | `# author MRT` | `e02cd1e417ca3365e4dafc033f415c5186739df535d98810075cface0ce59c96` |
+  | `pants01/x/clothes/toigo_wool_pants/toigo_wool_pants.mhclo` | 93219 | `# license CC0` | `# author MRT` | `ac1a57a817976d80ece8a88698873d54de7f252d01ba3dca5e361693621fcf22` |
+  | `pants01/x/clothes/toigo_wool_pants/toigo_wool_pants.thumb` | 36834 | (binary) | - | `23dfe8875ee2fbdaef1e705871d2054868198fc415188ec177bebf96a09b944c` |
+  | `shoes01/x/clothes/toigo_ankle_boots_male/BootsAnkle-norm.png` | 2155003 | (binary) | - | `d4bbc26383a8c191be31a645c5ddfdea4c3ba27d56140305271c4553dbaae8a3` |
+  | `shoes01/x/clothes/toigo_ankle_boots_male/BootsAnkle-spec.png` | 291316 | (binary) | - | `30e2ce35ab197a55f43f2cdae248940445b5fe14de30eebe4f3c2aed96a80802` |
+  | `shoes01/x/clothes/toigo_ankle_boots_male/BootsAnkleM.png` | 1545946 | (binary) | - | `0e476df27c5ddebca2c55ce889abd46387ba405f34833de81db466d1a4b1ca5b` |
+  | `shoes01/x/clothes/toigo_ankle_boots_male/boots_ankle_male.mhmat` | 554 | (none) | - | `0731fd75bc7333f83010e64d9d5ff7441a0067bc79e3baf489f9ec7abcb47aba` |
+  | `shoes01/x/clothes/toigo_ankle_boots_male/boots_ankle_male.obj` | 171260 | `# license CC0` | `# author MRT` | `b23f306d072e5ec89b5958242111e647a76db374a8ff219b006010ff2e504294` |
+  | `shoes01/x/clothes/toigo_ankle_boots_male/toigo_ankle_boots_male.mhclo` | 142277 | `# license CC0` | `# author MRT` | `0143dbcfdac444a42af339bcc65352af8ad6d8d2519457aa1aff89a639dd554a` |
+  | `shoes01/x/clothes/toigo_ankle_boots_male/toigo_ankle_boots_male.thumb` | 36133 | (binary) | - | `96306005c0346eeb670fc2f66cf2b831f520a53668290f3abdc380ffadee610f` |
+  | `shirts01/x/clothes/toigo_basic_tucked_t-shirt/T-shirt_basic-bump.png` | 181491 | (binary) | - | `dfe923b14a9188857d12eb227ceb6365dcf1ec3cd97e42f30c6fe3ae2c474578` |
+  | `shirts01/x/clothes/toigo_basic_tucked_t-shirt/T-shirt_basic.png` | 861166 | (binary) | - | `c1992ad975e14aa2cef891ff9632d28283607b2de6160d72e350f059043a063b` |
+  | `shirts01/x/clothes/toigo_basic_tucked_t-shirt/t_shirt_basic_tucked.mhmat` | 509 | (none) | - | `44098003a7ed47cd4c613d04adcdccaae47fe0d2b380bf3c25f105a739814f94` |
+  | `shirts01/x/clothes/toigo_basic_tucked_t-shirt/t_shirt_basic_tucked.obj` | 109974 | `# license CC0` | `# author MRT` | `22159cf14d1f6831f931b49625f8f7692910bac22499c43466c0b5a2159b4d03` |
+  | `shirts01/x/clothes/toigo_basic_tucked_t-shirt/toigo_basic_tucked_t-shirt.mhclo` | 94278 | `# license CC0` | `# author MRT` | `c34bd03895c5ad9ec46965ef7d5f3e5e8c567630797ab312f8762c1d9fde8f71` |
+  | `shirts01/x/clothes/toigo_basic_tucked_t-shirt/toigo_basic_tucked_t-shirt.thumb` | 62324 | (binary) | - | `2826621aa9c17847e95506e8615db52ad45675914e5e3798f65cbf92c5b3811d` |
+  | `suits01/x/clothes/toigo_male_suit_3/NewSuit3-norm.png` | 2834770 | (binary) | - | `118115b7ecd7254e3f0da718ac728ca9113ae602ba6e77f59b7272490eb87f95` |
+  | `suits01/x/clothes/toigo_male_suit_3/NewSuit3-spec.png` | 31606 | (binary) | - | `a08f5774194f56770cc9fecb117667554b0769fdbb74dd87ecd3ac3df9da110b` |
+  | `suits01/x/clothes/toigo_male_suit_3/NewSuit3.png` | 2396683 | (binary) | - | `7a3fa6cf10d3fcc2946469efcf066e2f5898d1a9dfa10a3df4a1ff2495dc17dc` |
+  | `suits01/x/clothes/toigo_male_suit_3/suit3.mhmat` | 559 | (none) | - | `be7be987fa5aede1aee34112cbbc1ff5a803240f21ee16f40655efb6161cd92e` |
+  | `suits01/x/clothes/toigo_male_suit_3/suit3.obj` | 704735 | `# license CC0` | `# author MRT` | `1412a998988f19696e00637afd69e64499d727a0c6ab7527f8713129990f0e43` |
+  | `suits01/x/clothes/toigo_male_suit_3/toigo_male_suit_3.mhclo` | 577386 | `# license CC0` | `# author MRT` | `e5457dffafce4a5f44e179278c712e64a040b5e5e3aa41f15ed8100be5694c01` |
+  | `suits01/x/clothes/toigo_male_suit_3/toigo_male_suit_3.thumb` | 36626 | (binary) | - | `cbba6702cb0ba9b78e2e57308007a7fd519aade72c8e97542e0ee782649cdb58` |
+
+  Rights reading (historian, not legal advice): geometry derived from these four items may ship
+  in a public website. The CC0 mark appears in three independent places (named-author file
+  headers, not the MakeClothes default; pack metadata; official pack page S315), and the body
+  they are fitted to is CC0 (S159, S312 sec. C, S313). CC0 asks no attribution; this entry is
+  the provenance D055 item 3 requires. Residual risk: CC0 is the uploader's own declaration, and
+  the original upload pages could not be checked. Confidence: medium-high.
+
+## Physical reference data (not historical evidence)
+
+- **S319 Johnson, P. B. and Christy, R. W., "Optical constants of transition metals: Ti, V, Cr,
+  Mn, Fe, Co, Ni, and Pd", Physical Review B 9(12), 5056-5070, 15 June 1974,**
+  doi 10.1103/PhysRevB.9.5056. Citation checked on the APS abstract page
+  https://journals.aps.org/prb/abstract/10.1103/PhysRevB.9.5056 (2026-12-12). Copyrighted paper;
+  **the paper itself was not read**. Data read from the refractiveindex.info database record that
+  cites it (https://refractiveindex.info/database/data/main/Fe/nk/Johnson.yml, "Room
+  temperature", range 0.188-1.94 um; read 2026-12-12). Fe rows (wavelength um, n, k): 0.451 2.59
+  2.77; 0.496 2.74 2.88; 0.549 2.95 2.93; 0.582 2.94 2.99; 0.617 2.88 3.05; 0.659 2.92 3.10.
+  Normal-incidence reflectance R = ((n-1)^2 + k^2) / ((n+1)^2 + k^2), computed here: 0.496 at 451
+  nm, 0.508 at 496 nm, 0.512 at 549 nm, 0.527 at 617 nm, 0.532 at 659 nm; **bare iron F0 about
+  0.50 / 0.51 / 0.53 (blue / green / red, linear)**. Laboratory samples (preparation not read
+  here): an upper bound for shop iron, whose oxide, oil and graphite lower it. Database note: room
+  temperature. Confidence: high for the data as tabulated (widely used database; row values not
+  checked against the paper's own table). Conflict: `world/materials/library.json`
+  `mat.mach.cast_iron_machined` (light pass 11) uses linear F0 about 0.56 / 0.57 / 0.58 for clean
+  iron, a value attributed to a Real-Time Rendering table (not verified here); S319 gives about
+  0.05 less.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
