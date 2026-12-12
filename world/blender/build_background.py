@@ -1697,6 +1697,31 @@ def duct_run(lod):
     return mb
 
 
+# Machinery pass 13 (R112): the plate's "light horizontal girder or duct underside across the top right" (hist_r11
+# section 2), which the brief reads as a north-south member at about 9.4 ft; the pass-8 duct (E-W on Y 136) left the
+# frame when pass 12 re-registered the camera. Same section as that duct (14 in, dressing_se.json dimensions.duct).
+DUCT_NS = {"L": 14.0, "z": 9.4, "hangers": (2.0, 12.0)}
+
+
+def duct_ns(lod):
+    """mach.bg.duct_ns: a 14-ft run of the 14-in sheet-metal duct (as mach.bg.duct_run) along local X at 9.4 ft,
+    closed ends (the run continues out of sight: estimate), girth seams at lod0, two flat strap hangers up to the
+    roof-frame bottom chords (CHORD_UNDER). Origin on the floor below the start of the run."""
+    mb = MB()
+    L, z = DUCT_NS["L"], DUCT_NS["z"]
+    n = {0: 16, 1: 10, 2: 6}[lod]
+    cyl_axis(mb, (0, 0, z), (L, 0, z), DU_R, n, SHEET, caps=True)
+    if lod == 0:
+        for k in range(1, int(L // 3.5) + 1):
+            x = k * 3.5
+            if x < L - 0.2:
+                tube(mb, Vector((x - 0.04, 0, z)), Vector((x + 0.04, 0, z)), DU_R + 0.02, DU_R - 0.02, n, SHEET)
+    if lod < 2:
+        for x in DUCT_NS["hangers"]:
+            mb.box(x - 0.06, x + 0.06, -0.02, 0.02, z + DU_R - 0.02, CHORD_UNDER, SHEET)
+    return mb
+
+
 ASSETS = {
     "mach.bg.lathe": lathe,
     "mach.bg.drill_press": drill_press,
@@ -1731,6 +1756,7 @@ ASSETS = {
     "prop.bg.cloth_draped": cloth_draped,
     "prop.bg.wheel_spoked": wheel_spoked,
     "prop.bg.pipe_stanchion": pipe_stanchion,
+    "mach.bg.duct_ns": duct_ns,
 }
 # Sockets (plant feet, local frame): "belt" = where the dressing's belt drop ends (the driving
 # cone), "operator" = feet of a background man working the machine, facing local +Y.
@@ -1790,6 +1816,7 @@ PHOTOS = {
     "prop.bg.cloth_draped": ["R108"],
     "prop.bg.wheel_spoked": ["R002"],
     "prop.bg.pipe_stanchion": ["R002"],
+    "mach.bg.duct_ns": ["R112"],
 }
 LM_PX = {"mach.bg.chain_elevator": 256, "prop.bg.bench_flat": 128, "prop.bg.bench_motor": 128, "mach.bg.lathe": 128,
          "mach.bg.miller": 128, "mach.bg.drill_press": 128, "prop.bg.rack_stock": 128, "prop.bg.rack_flywheel": 128,

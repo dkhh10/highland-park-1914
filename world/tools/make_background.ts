@@ -357,8 +357,15 @@ if (missingL2.length) throw new Error(`dressing_se.json lacks the second line's 
 // 4. R004: static flywheel stock racks beyond the simulated finished racks (State B) --------
 const gFly: Group = { id: 'flywheel_racks', photo: ['R004'], confidence: 'low', state: 'B', what: 'tall racks stacked with flywheels at the east end, north of the line', why: 'R004 right: racks stacked high with flywheels behind the drive end and one more beyond the right-hand column. The simulated finished racks (magneto_B.json, prop.rack.magneto_finished at Y 156) stay as they are; these static racks stand behind them and show no simulated quantity.' };
 groups.push(gFly);
-place(gFly, 'prop.bg.rack_flywheel', 583.5, 158.75, 0);   // pass four: 0.45 ft south, clear of dress.hang03 (the committed layout predated it)
-place(gFly, 'prop.bg.rack_flywheel', 591.6, 159.2, 0);
+// Machinery pass 13 (R004 plate, hist_r11 / brief task 5): the plate's stacks of white flywheels stand on a rack seen
+// broadside at x 0.65-0.88, top y 0.38, left of the heavy column at x 0.86-0.92 (model column (582.23, 161.5), u 0.899),
+// and more stacks beyond that column at the right edge (x 0.96-1.0). Before, the racks stood end-on at X 583.5 and
+// 591.6 (u 0.75-1.0, 17-25 ft) and read too near and too large. Now rack 1 broadside (rotZ 90) at X 580.3, Y 154.4-161.4
+// (u 0.64-0.87, top v 0.355, 28 ft) and rack 2 broadside beyond the column at X 583.8, Y 161.8-168.8 (u 0.94-1.0).
+// Load unchanged (the asset is in the background bake). check: false: the coarse line envelope covers X 580 to Y 157.2;
+// the nearest line man (s14, north) stands at Y about 153.5 with his body to Y 154.25.
+place(gFly, 'prop.bg.rack_flywheel', 580.3, 157.9, 90, 0, { check: false, note: 'R004 x 0.65-0.88 (machinery pass 13; before: 583.5, 158.75, rotZ 0)' });
+place(gFly, 'prop.bg.rack_flywheel', 583.8, 165.3, 90, 0, { check: false, note: 'R004 right edge beyond the column (machinery pass 13; before: 591.6, 159.2, rotZ 0)' });
 place(gFly, 'prop.bg.rack_flywheel', 597.0, 165.6, 0);
 
 // 5. R006: chain elevator, the pipe line in front of it, the man at the pedal, heaps (B) ----
@@ -1072,6 +1079,46 @@ groups.push(gR002);
 }
 
 place(gR108, 'prop.bg.cloth_draped', 560.5, 151.5 - 15.5 / 12 - (12 * (14.63 / 16)) / 24, 3, 27 / 12 - (4 * 14.63) / (16 * 12), { check: false, note: 'over the outer rim of the trough of bay 9 (R108 x 0.69-0.76)' });
+
+// 16. R001 (machinery pass 13, hist_r11 item 9): "a large spoked pulley at top centre (x 41-48 %, y 0-8 %) and dense
+// receding rows of pulleys and belts (x 45-100 %, y 8-25 %)". Sources as section 10 (R001 upper centre: "a large spoked
+// pulley close under the roof and a row of smaller spoked pulleys about one per 5-10 ft further down"; medium for
+// presence and direction, low for heights and spacing). On the girder-row line shaft Y 161.5 (axis 8.25 ft, the
+// shafting assets' origin rule): a 36-in pulley at X 555.3, which projects through the R001 camera at u 0.41-0.48,
+// v 0.0-0.10; then 24-in pulleys about one per 5 ft from X 557 to 600 wherever one clears every pulley and belt drop
+// already on that shaft by 1.2 ft (faces included), the columns (shaft ends and hangers) and the mid-span points
+// (column + 9.92 ft, assumed hanger places) by 1.2 ft. No belts: a pulley without a machine below keeps no belt (as
+// section 10); these are read as idler or spare pulleys on the shaft. Both states (shafting); estimate, low.
+const gR001: Group = { id: 'r001_pulleys', photo: ['R001'], confidence: 'low', state: 'AB', what: 'R001: a large pulley and a denser row of pulleys on the girder-row line shaft Y 161.5', why: 'R001 (NARA 1633486, upper centre; hist_r11 item 9): a large spoked pulley at top centre and dense receding rows of pulleys (machinery pass 13, make_background.ts section 16). Positions from the plate through the R001 camera and a 1.2-ft clearance rule; sizes are the shop\'s pulley sizes; estimate.' };
+groups.push(gR001);
+{
+  const SY = 161.5;
+  const onShaft: number[] = [];
+  for (const [a, v] of Object.entries(env.assets)) if (/^mach\.shafting\.(pulley|belt)|^env\.shop\.column$/.test(a)) for (const i of v as Instance[]) if (Math.abs(i.Y - SY) < 0.6) onShaft.push(i.X);
+  for (const m of Object.values(dress.byState) as any[]) for (const [a, v] of Object.entries(m)) if (/^mach\.shafting\.(pulley|belt)/.test(a)) for (const i of v as any[]) if (Math.abs(i.Y - SY) < 0.6) onShaft.push(i.X);
+  for (const c of COLX) onShaft.push(c + 9.923);
+  const FACE = 0.6, CLR = 1.2;
+  const free = (X: number) => onShaft.every((x) => Math.abs(x - X) >= CLR + FACE);
+  if (!free(555.3)) throw new Error('section 16: the R001 large pulley place is taken');
+  place(gR001, 'mach.shafting.pulley.d36', 555.3, SY, 0, 0, { check: false, note: 'R001 top centre (x 41-48 %, y 0-8 %)' });
+  onShaft.push(555.3);
+  let last = 555.3;
+  for (let X = 557; X <= 600; X += 0.5) {
+    if (X - last < 4.5 || !free(X)) continue;
+    place(gR001, 'mach.shafting.pulley.d24', X, SY, 0, 0, { check: false, note: 'R001 receding pulley row (x 45-100 %, y 8-25 %)' });
+    onShaft.push(X);
+    last = X;
+  }
+}
+
+// 17. R112 (machinery pass 13, brief task 4): the light horizontal girder or duct underside across the top right
+// (hist_r11 section 2), a north-south member at about 9.4 ft. mach.bg.duct_ns (14 ft, centre 9.4 ft) on X 585.2,
+// Y 142.0-156.0: through the R112 camera from u 0.80 (Y 142) to u 0.53 (Y 156) at v 0.02-0.08. X 585.2 clears the
+// 24-in pulleys at X 583.73 (Y 139.6, 149.6; bottom 9.25 ft) and the drop cord at X 584; Y 142.0 clears the hung
+// pipe runs on Y 139.2-141.5 (7.6-10 ft) and Y 156 the pulley at (585.73, 159.5). The pass-8 duct on Y 136 stays.
+const gR112: Group = { id: 'r112_duct', photo: ['R112'], confidence: 'low', state: 'AB', what: 'R112: a north-south duct at 9.4 ft over the line bay, top right of the plate', why: 'R112 (S001 p.107 lower; hist_r11 section 2): a light girder or duct underside across the top right; read as a N-S member at about 9.4 ft (brief, machinery pass 13). Same section as the pass-8 duct; place from the plate through the R112 camera; estimate.' };
+groups.push(gR112);
+place(gR112, 'mach.bg.duct_ns', 585.2, 142.0, 90, 0, { check: false, note: 'R112 top right (u 0.53-0.80, v 0.02-0.08)' });
 
 // ---- camera counts (frustum test of the object centre; no occlusion) -------------------
 function inFrame(cam: any, p: P, h: number) {

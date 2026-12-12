@@ -60,6 +60,16 @@
    "confidence": "low"
   },
   {
+   "id": "mach.bg.duct_ns",
+   "file": "assets/mach/mach.bg.duct_ns.glb",
+   "simulated": false,
+   "own": true,
+   "photo": [
+    "R112"
+   ],
+   "confidence": "low"
+  },
+  {
    "id": "mach.bg.lathe",
    "file": "assets/mach/mach.bg.lathe.glb",
    "simulated": false,
@@ -81,6 +91,28 @@
     "R040"
    ],
    "confidence": "low"
+  },
+  {
+   "id": "mach.shafting.pulley.d24",
+   "file": "assets/mach/mach.shafting.pulley.d24.glb",
+   "simulated": false,
+   "own": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "note": "existing asset of another layer, reused; placed here only"
+  },
+  {
+   "id": "mach.shafting.pulley.d36",
+   "file": "assets/mach/mach.shafting.pulley.d36.glb",
+   "simulated": false,
+   "own": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "note": "existing asset of another layer, reused; placed here only"
   },
   {
    "id": "part.flywheel.lockwired16",
@@ -722,6 +754,26 @@
    "state": "B",
    "what": "R002: the man at the line-end fixture with his flywheel, a large spoked wheel on edge, a thin pipe column, flywheel stacks, a box on the floor",
    "why": "R002 (S001 p.109, \"at this end the old pipe construction yet remains in place\"): plate features read in hist_r11 section 2 and item 5, placed through the R002 camera (machinery pass 13, make_background.ts section 15). Identities of the wheel and the pipe column unknown; sizes and places estimates."
+  },
+  {
+   "id": "r001_pulleys",
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "what": "R001: a large pulley and a denser row of pulleys on the girder-row line shaft Y 161.5",
+   "why": "R001 (NARA 1633486, upper centre; hist_r11 item 9): a large spoked pulley at top centre and dense receding rows of pulleys (machinery pass 13, make_background.ts section 16). Positions from the plate through the R001 camera and a 1.2-ft clearance rule; sizes are the shop's pulley sizes; estimate."
+  },
+  {
+   "id": "r112_duct",
+   "photo": [
+    "R112"
+   ],
+   "confidence": "low",
+   "state": "AB",
+   "what": "R112: a north-south duct at 9.4 ft over the line bay, top right of the plate",
+   "why": "R112 (S001 p.107 lower; hist_r11 section 2): a light girder or duct underside across the top right; read as a N-S member at about 9.4 ft (brief, machinery pass 13). Same section as the pass-8 duct; place from the plate through the R112 camera; estimate."
   }
  ],
  "placements": [
@@ -3134,35 +3186,37 @@
    "id": "bg.flywheel_racks.01",
    "asset": "prop.bg.rack_flywheel",
    "at": {
-    "X": 583.5,
-    "Y": 158.75,
+    "X": 580.3,
+    "Y": 157.9,
     "Z": 0
    },
-   "rotZ": 0,
+   "rotZ": 90,
    "state": "B",
    "simulated": false,
    "photo": [
     "R004"
    ],
    "confidence": "low",
-   "group": "flywheel_racks"
+   "group": "flywheel_racks",
+   "note": "R004 x 0.65-0.88 (machinery pass 13; before: 583.5, 158.75, rotZ 0)"
   },
   {
    "id": "bg.flywheel_racks.02",
    "asset": "prop.bg.rack_flywheel",
    "at": {
-    "X": 591.6,
-    "Y": 159.2,
+    "X": 583.8,
+    "Y": 165.3,
     "Z": 0
    },
-   "rotZ": 0,
+   "rotZ": 90,
    "state": "B",
    "simulated": false,
    "photo": [
     "R004"
    ],
    "confidence": "low",
-   "group": "flywheel_racks"
+   "group": "flywheel_racks",
+   "note": "R004 right edge beyond the column (machinery pass 13; before: 591.6, 159.2, rotZ 0)"
   },
   {
    "id": "bg.r006_elevator.01",
@@ -6031,6 +6085,168 @@
    "confidence": "low",
    "group": "r108_cloth",
    "note": "over the outer rim of the trough of bay 9 (R108 x 0.69-0.76)"
+  },
+  {
+   "id": "bg.r001_pulleys.01",
+   "asset": "mach.shafting.pulley.d36",
+   "at": {
+    "X": 555.3,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 top centre (x 41-48 %, y 0-8 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.02",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 560,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.03",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 567,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.04",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 574.5,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.05",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 579,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.06",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 584.5,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.07",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 594,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r001_pulleys.08",
+   "asset": "mach.shafting.pulley.d24",
+   "at": {
+    "X": 598.5,
+    "Y": 161.5,
+    "Z": 0
+   },
+   "rotZ": 0,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R001"
+   ],
+   "confidence": "low",
+   "group": "r001_pulleys",
+   "note": "R001 receding pulley row (x 45-100 %, y 8-25 %)"
+  },
+  {
+   "id": "bg.r112_duct.01",
+   "asset": "mach.bg.duct_ns",
+   "at": {
+    "X": 585.2,
+    "Y": 142,
+    "Z": 0
+   },
+   "rotZ": 90,
+   "state": "AB",
+   "simulated": false,
+   "photo": [
+    "R112"
+   ],
+   "confidence": "low",
+   "group": "r112_duct",
+   "note": "R112 top right (u 0.53-0.80, v 0.02-0.08)"
   }
  ],
  "men": [
