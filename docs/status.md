@@ -504,3 +504,62 @@ frame against a budget of 32; MakeHuman export-licence statement not verified.
 
 **Open questions for Dennis:** as in the previous entry; question 8 is answered
 ("you decide", five files only).
+
+## State on 2026-12-12, before QA round 10 (D056 to D062)
+
+**QA round 10 is running; scores below the checks line are still those of round 09**
+(overall 77.1; check 4 = 13.8 FAIL; check 6 = 66.7 FAIL, phone not measured).
+Slice 1 does not pass its gate.
+
+**Merged since the last entry:**
+- Crowd CC0 pilot (D056): not clearly better (penetration 1,034 per frame against
+  51). The crowd is not converted; single garments only if visibly better.
+- Bake 13 (D057) and bake 14 (D062): full re-bakes; probe levels at 1, 5, 11 and
+  15 ft; inst part now 7.93 GB peak (agent figure) against the 8 GB limit.
+- Historian r10 (D058): MakeHuman exports are CC0 (S312 to S314); four garments
+  may ship as derived geometry; iron tone from S319.
+- Machinery 9 (D059): far-line bay shafting and belt jacks. The top-third bright
+  share barely moved; plates miss in opposite directions, so the gap is lighting.
+- Materials 2 (D060): iron from S319, 22 estimate marks, softer litter, weathered
+  paint. Regression: the floor beside the line is now almost clean.
+- Crowd r10 (D061): apron clearance, bit tip on the work, shirt tone 1.8, mixed
+  neighbour table. Brace mirroring rejected and reverted.
+
+**Checks run by me on `main` at 31a44c7:** typecheck 0; vitest 552 passed, 4
+skipped; check 1 = 82.4 (60.4 neutral); check 3 = 99.7 (1 failure line); check 7 =
+100; leakage 0; `check:photo` PASS; tour approval valid; warm-hidden pass;
+`check:ui` 13 of 13, max frame 83.4 ms; men's work near 1 of 66 failing, far 0 of
+63; worker variant checks OK. `check:perf`: run 1 not trustworthy (competing load
+4.017 cores against 4); run 2 trustworthy: every tier 59.9 fps median, 59.5 fps
+1 % low. Snapshots 38 and 39.
+
+**Agent runs (Opus 5.5; rough tokens):** crowd pilot 420k; bake 13 170 to 250k;
+historian r10 90 to 150k; machinery 9 250 to 340k; materials 2 230 to 340k; crowd
+r10 400 to 450k plus 60k follow-up; bake 14 230 to 290k.
+
+**Running:** QA round 10 (critic, alone on the machine until its performance file
+is written). **Next, in parallel:** environment (lightmap UV of wall LODs, sash
+LOD); machinery (line-2 jig height, brace work-point rows); crowd (`wait.h27`
+arms and gaze, penetration, half apron); materials (oil and dust film beside the
+line); then one re-bake.
+
+**Known open faults:** plate brightness (R001 0.43, R002 1.63, R112 1.29 of the
+plate; cause unknown; flash and haze frozen); John R piers dark at distance
+(lightmap UV); floor too clean beside the line; belt leather 0.83 (weak
+measurement); brace hands not per D046; penetration 62.5 per frame against 32;
+R001 arm through neighbour and lens gaze; h35 brace clip on the old hold; body
+lod0 b1 and b5 slightly over 13,500 triangles; `bQuantileFit` source `derived`;
+check 3 State B arm; phone record stale.
+
+**Open questions for Dennis (none blocks the work):**
+1. Calibration procedure: (a) State A alone [recommended], (b) joint, (c) wider
+   tolerance.
+2. Confirm or revert check 5 v0.6 (D040).
+3. Scorer proposals: check 3 binding set; check 4 absolute brightness; median
+   cap; a check 7 line for `world/lighting/` and `world/materials/` values;
+   count `MTLCompilerService` as own load in check 6 (D062).
+4. Engineering Magazine July 1914 pages: manual download (HathiTrust
+   `mdp.39015011400986`, seq 581 to 583).
+5. Phone run with `?perf=1`: the only thing that keeps check 6 from passing.
+6. S164 and S165 need a library copy or a purchase.
+7. `main` is far ahead of GitHub; I push only on your word.
