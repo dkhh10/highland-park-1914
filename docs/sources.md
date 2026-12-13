@@ -1222,6 +1222,48 @@ the records; publication status unknown. **Reference only** until DPL confirms.
   Section" (leaf 361, p. 338) draws no roof profile. Confidence: high (that neither shows the
   shop teeth).
 
+## Added by historian r17 (2026-12-13): what the flash plates were exposed for; print highlights
+
+Detail, per-plate tables and method: `docs/research/hist_r17.md`. Quotes under 15 words.
+
+- **S001 addition (flash plates read for exposure band, historian r17).** Plates R002 (p.109,
+  leaf 132), R108 (p.19, leaf 40), R110 (p.105, leaf 128), R111 and R112 (p.107, leaf 130), read
+  on the repository page images (halftones, about 100 lines per inch at the scan's resolution;
+  reference only). Box luma on the scans: in R110, R111 and R112 the nearest figure's light
+  clothing prints at the same top tone as the white-clad men 3 to 6 m off (R111 nearest shirt
+  median 109, bench-row shirt 98, photo 99.5th percentile 119; R112 inspector 118, bench-row
+  shirt 120, top 132; R110 inspector's sleeve 119, middle shirts 121 and 126, top 134; paper
+  white 180 to 185); the room beyond the bench row falls to the print's black (R111, R112
+  median 11 to 15). Reading: the exposure serves the middle band (the bench or line row); one
+  lamp near the camera; the nearest man rides at the top of the print with fold modelling
+  left. A charge reckoned for the nearest man would have printed the bench row about 1.2 log
+  lower; the plates exclude that for a single lamp at the camera. Confidence: medium (R110,
+  R111, R112), medium-low (R002, R108). Cast shadows are not legible enough to give lamp side
+  or height with more than low confidence.
+- **S001 addition (R001 flow direction, historian r17).** On the NARA print (S107, 3916 x 2826)
+  the flywheels grow more complete away from the camera: nearest wheel bare (hub and studs
+  only), the next two with magnets laid in, the wheels beyond with supports and clamp screws
+  standing up. Flow runs away from the camera, as in R108's caption ("The work is moving toward
+  the back of the picture", S001 p.19). Confirms the photo_index correction of 2026-12-09.
+  Confidence: medium-high.
+- **S321 addition (Schriever, "Elementary Flashlight Photography", Part 3, ¶689-690, read
+  2026-12-13 through the chestofbooks.com transcription, web-fetch summary; volume number not
+  shown on the page).** The charge for a room depends on wall and hanging colour "as well as
+  the distance of the object furthest from the camera" (¶689). Table ¶690 for Eastman No. 2
+  flash cartridges, lens wide open: 10 ft 1 (light walls) or 2 (dark); 15 ft 2 or 3; 25 ft 3 or
+  4. Amateur hand-camera practice, 1908-09. Rights: US public domain. Confidence: medium (one
+  short phrase verbatim through a summary; table numbers through a summary).
+- **S332 addition (Mees 1920, chapter on printing, read 2026-12-13 through the archive.org OCR
+  text `fundamentalsofph00mees_djvu.txt`, web-fetch summary, characters 100,000-200,000; page
+  numbers approximate, the OCR's running heads are broken).** About pp.66-67: a good print
+  needs "highlights which are almost white paper", shadows as black as the deposit gives;
+  about p.68: "in printing we are forced to use the whole curve" and tones on the straight
+  line "are rendered correctly"; about p.76: paper scale measured from "the first perceptible
+  difference from white paper"; about p.79: print exposure found by trial exposures (15, 20,
+  30 s) with a standard negative and fixed development time. No numeric gradient of the
+  paper's toe in the text (Figs. 68-69 still not read as images). Confidence: medium (verbatim
+  as returned by the summary; not checked against the page image).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
