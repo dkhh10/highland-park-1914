@@ -36,7 +36,8 @@ META = os.path.join(ROOT, "assets/light/shop_se.lightmap.json")
 PROBES = os.path.join(ROOT, "assets/light/shop_se.probes.json")
 RUN = sys.argv[sys.argv.index("--run") + 1] if "--run" in sys.argv else "pass5-2026-12-10"
 BUILD = os.path.join(ROOT, "build/light")
-PARTS = ("floor", "shell", "inst", "bg", "probes", "lineao")
+# bake 17: probes@A, probes@B = the per-state line probes (light_pass.py bake_line_probes)
+PARTS = ("floor", "shell", "inst", "bg", "probes", "lineao", "probes@A", "probes@B")
 
 
 def sha(path):
@@ -135,6 +136,8 @@ def merge():
         for k, v in fr.items():
             if k in ("atlases", "timings_s", "instances"):
                 m[k].update(v)
+            elif k == "lineProbes":
+                m.setdefault("lineProbes", {}).update(v)
             else:
                 m[k] = v
         mem = os.path.join(BUILD, f"time_{part}.txt")
@@ -156,7 +159,7 @@ def merge():
             if "peak memory footprint" in line:
                 m["peakMemory_GB"][part + ".footprint"] = round(int(line.split()[0]) / 1e9, 2)
     if "--keep-old" in sys.argv:
-        for k in ("floorMask", "probes", "keyLight", "lineAO", "background", "instanceOrder", "instanceStates"):
+        for k in ("floorMask", "probes", "keyLight", "lineAO", "background", "instanceOrder", "instanceStates", "lineProbes"):
             if k not in m and k in old:
                 m[k] = old[k]
         for k in ("atlases", "instances"):
@@ -205,6 +208,15 @@ def main():
         a["bytesLow"] = half(png if os.path.exists(png) else src, os.path.join(ROOT, low), enc.get("lowFactor", 2), enc.get("lowQuality", 88))
         a["lowFactor"] = enc.get("lowFactor", 2)
         a["bytes"] = os.path.getsize(src)
+    for st, rec in m.get("lineProbes", {}).items():
+        # bake 17: the line probe files are hashed as written (world/test/lineProbes.test.ts checks them)
+        f = os.path.join(ROOT, rec["file"])
+        rec["sha256"] = sha(f)
+        rec["bytes"] = os.path.getsize(f)
+        # the inputs the grid was baked from besides the env glbs (hashed above): the state's line
+        # layout, the tagged dressing and the proxy men; world/test/lineProbes.test.ts fails when one
+        # of them changes after the bake (stale probes)
+        rec["inputs"] = {p: sha(os.path.join(ROOT, p)) for p in (f"world/layout/magneto_{st}.json", "world/layout/dressing_se.json", "world/lighting/probe_men.json")}
     m["haze"] = lighting["haze"]      # runtime-only parameter: the copy follows the lighting file
     json.dump(m, open(META, "w"), separators=(",", ":"))
     p = json.load(open(PROBES))
