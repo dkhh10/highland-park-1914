@@ -68,15 +68,23 @@ describe("photo1914 pass constants", () => {
     };
     walk(params);
     // Numbers that are structural, not look parameters (0, 1, 2 and 50 appear as indices/percentiles).
-    for (const n of [0, 1, 2, 50]) nums.delete(n);
+    // Light pass 17: 0.5 (paper.highlightKey.tKey_toeFraction) is also the screen centre and the
+    // halves in the pass source (uv - 0.5, screenSize x 0.5); the pass reads t_k only through fitHi.
+    for (const n of [0, 1, 2, 50, 0.5]) nums.delete(n);
     const literals = [...src.matchAll(/(?<![\w.])(\d+\.\d+|\d+)(?![\w.])/g)].map((m) => Number(m[1]));
     const copies = literals.filter((x) => nums.has(x));
     expect(copies).toEqual([]);
   });
 
   it("the CPU reference agrees with the params maths at fixed points", () => {
-    // the chain at the frozen fit: the end of the negative's straight line prints paper white
-    expect(characteristicCurve(C.chain.threshold * PHOTO1914.negative.straightLineRatio)).toBeCloseTo(1, 10);
+    // the chain at the frozen fit (light pass 17, paper.highlightKey): the end of the negative's
+    // straight line is the key highlight and prints at t_k = tKey x tau of the paper's scale
+    const tk = params.paper.highlightKey.tKey_toeFraction * params.paper.toeFraction;
+    const k = 1 / (1 - params.paper.toeFraction / 2);
+    const dp = Math.log10(params.paper.printRange) * ((k * tk * tk) / (2 * params.paper.toeFraction));
+    const rho = Math.pow(10, -dp);
+    const enc = rho <= 0.0031308 ? rho * 12.92 : 1.055 * Math.pow(rho, 1 / 2.4) - 0.055;
+    expect(characteristicCurve(C.chain.threshold * PHOTO1914.negative.straightLineRatio)).toBeCloseTo(enc, 10);
     expect(vignette(1)).toBeCloseTo(1 - params.vignette.strength, 12);
     expect(halationSource(C.halationThreshold)).toBe(0);
   });

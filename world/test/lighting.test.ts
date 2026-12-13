@@ -7,7 +7,7 @@ import { decodeLightmap, lightmapSTArray, planarFloorUV, planarFloorUVTransform,
 import { ambientCubeToThreeSH, evalAmbientCube, sampleAmbientCube, threeSHIrradiance, validateProbeGrid, type AmbientCube, type ProbeGrid } from '../src/lighting/probes';
 import { dayOfYear, sunDirectionWorld, sunOnGlazing, sunPosition } from '../src/lighting/sun';
 import { baseMaterialName, loadLibrary, resolveMaterial, standardMaterialOptions, textureUrls } from '../src/materials/library';
-import { characteristicCurve, flashExposure, flashPlacementLog10, grainWeight, halationSource, negativeDensity, negativeThreshold, neutralPrintFit, orthoLuminance, paperBlackValue, PHOTO1914, printPixel, shadowExposure, vignette } from '../src/lighting/photo1914ref';
+import { characteristicCurve, flashExposure, flashPlacementLog10, grainWeight, halationSource, negativeDensity, negativeThreshold, neutralPrintFit, orthoLuminance, paperBlackValue, paperValue, PHOTO1914, printPixel, shadowExposure, vignette } from '../src/lighting/photo1914ref';
 
 const repo = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 const json = (p: string) => JSON.parse(readFileSync(repo(p), 'utf8'));
@@ -75,10 +75,14 @@ describe('photo1914 reference', () => {
       expect(v).toBeLessThanOrEqual(1);
       prev = v;
     }
-    // neutral fit: the straight line's ends map to the paper's threshold (white) and max black
+    // neutral fit (light pass 17, paper.highlightKey): the straight line's end, the key highlight,
+    // prints at t_k of the paper's scale (with tone, not paper white); its start at max black
     const thr = negativeThreshold();
-    expect(characteristicCurve(thr * PHOTO1914.negative.straightLineRatio)).toBeCloseTo(1, 9);
+    const tk = PHOTO1914.paper.highlightKey.tKey_toeFraction * PHOTO1914.paper.toeFraction;
     const f = neutralPrintFit();
+    expect(characteristicCurve(thr * PHOTO1914.negative.straightLineRatio)).toBeCloseTo(paperValue(negativeDensity(thr * PHOTO1914.negative.straightLineRatio), f), 12);
+    expect((f.dHi - negativeDensity(thr * PHOTO1914.negative.straightLineRatio)) / f.lp).toBeCloseTo(tk, 9);
+    expect(characteristicCurve(thr * PHOTO1914.negative.straightLineRatio)).toBeLessThan(1);
     expect(f.dHi - negativeDensity(thr)).toBeCloseTo(f.lp, 9);
     expect(characteristicCurve(thr)).toBeCloseTo(vb, 9);
     // abrupt maximum black: everything below the threshold prints the same black

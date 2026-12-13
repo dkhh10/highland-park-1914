@@ -79,7 +79,11 @@ export function chainConstants(p = PHOTO_PARAMS) {
   const [lpMin, lpMax] = p.paper.scaleBounds_log as [number, number];
   const tau = p.paper.toeFraction;
   const enc = (x: number) => (x <= SRGB_OETF.cut ? x * SRGB_OETF.slope : SRGB_OETF.scale * Math.pow(x, 1 / SRGB_OETF.gamma) - SRGB_OETF.offset);
-  const dLo = D(0), dHi = D(L);
+  // Neutral (frozen) fit, light pass 17 paper.highlightKey: the straight line's end D(L) is the key
+  // highlight (it is also the latitude cap), printed at t_k; D(0) the deepest shadow.
+  const dLo = D(0), dKey = D(L);
+  const tk = p.paper.highlightKey.tKey_toeFraction * tau;
+  const lpN = Math.min(lpMax, Math.max(lpMin, (dKey - dLo) / (1 - tk)));
   return {
     threshold,
     L,
@@ -92,7 +96,7 @@ export function chainConstants(p = PHOTO_PARAMS) {
     vBlack: enc(1 / p.paper.printRange),
     lpMin,
     lpMax,
-    neutralFit: { dHi, lp: Math.min(lpMax, Math.max(lpMin, dHi - dLo)) },
+    neutralFit: { dHi: dKey + tk * lpN, lp: lpN },
   };
 }
 export type ChainConstants = ReturnType<typeof chainConstants>;

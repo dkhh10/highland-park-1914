@@ -17,8 +17,10 @@
 //    print tone. Exposure: daylight frames put the shadowPercentile of the whole frame's
 //    orthochromatic luminance (after vignette and GTAO) at the negative's threshold; frames with a
 //    flash take the flash dose chain (exposure.flash, from the flash at the main subject). The
-//    print fit (density of the 99th percentile at the paper's threshold, the 1st-99th percentile
-//    range as the paper's scale, bounded) is computed from the same readback. A frozen view
+//    print fit (light pass 17, paper.highlightKey: the 99th-percentile density, capped at the end of
+//    the negative's straight line, prints at half the paper toe; the range from it to the 1st
+//    percentile fills the rest of the paper's scale, bounded; photo1914ref.ts printFit) is computed
+//    from the same readback. A frozen view
 //    (paused QA render) sets both from the second readback, deterministic; the live view moves its
 //    targets only outside a dead band and eases to them (exposure.adaptation). A fixed exposure
 //    (check:photo's photoTest hook) freezes the fit at its neutral value, the negative's straight

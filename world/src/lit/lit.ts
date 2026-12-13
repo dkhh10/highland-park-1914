@@ -1621,7 +1621,8 @@ export class Lighting {
     const lum = (c: number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     const eDay = (Math.PI * (lum(cube[0]) + lum(cube[1]) + lum(cube[4]) + lum(cube[5]))) / 4;
     const off = FLASH.offset_m;
-    const up = this.diagFlash.up ?? pan.up_m ?? off[2];
+    // Light pass 17: pan.height_m is the flash's height above the floor (world y = 0), sourced rule; up_m the older lens-relative height.
+    const up = this.diagFlash.up ?? (pan.height_m != null ? pan.height_m - cp.y : pan.up_m ?? off[2]);
     const view = o.matched ?? o.view;
     const side = this.diagFlash.side ?? (view ? FLASH.perCameraSide[view] : undefined) ?? pan.side_m ?? 0;
     this.flashSubjectM = (view ? FLASH.perCameraSubject[view] : undefined) ?? null;
@@ -1645,9 +1646,15 @@ export class Lighting {
       const pc = camera as THREE.PerspectiveCamera;
       const vh = THREE.MathUtils.degToRad(pc.fov ?? 60) / 2;
       const hd = Math.atan(Math.tan(vh) * Math.hypot(1, pc.aspect ?? 1.5));
-      this.flashShadow.angle = Math.min(THREE.MathUtils.degToRad(80), hd + THREE.MathUtils.degToRad(20));
+      // Light pass 17: the lamp may sit well above the lens (pan.height_m), so the spot is aimed from
+      // the lamp at the lens-axis point at the main subject's distance and its cone is widened by the
+      // angle between that aim and the lens axis (the frame stays inside the cone).
       const ax = new THREE.Vector3(-e[8], -e[9], -e[10]).normalize();
-      this.flashShadow.target.position.copy(L.position).add(ax);
+      const aim = cp.clone().addScaledVector(ax, Math.max(1, this.flashSubjectM ?? 4));
+      const dir = aim.clone().sub(L.position).normalize();
+      const tilt = Math.acos(Math.min(1, Math.max(-1, dir.dot(ax))));
+      this.flashShadow.angle = Math.min(THREE.MathUtils.degToRad(80), hd + THREE.MathUtils.degToRad(20) + tilt);
+      this.flashShadow.target.position.copy(aim);
       this.flashShadow.target.updateMatrixWorld();
       // Soft edge from the source size: the penumbra a source of diameter S throws at the main
       // subject (distance D) from an occluder GAP_M in front of it is S GAP / (D - GAP); as PCF

@@ -2342,7 +2342,14 @@ def photo1914(lin, cid=None):
     q_lo, q_hi = P["paper"]["fitPercentiles"]
     d_lo = float(photo1914_density(np.array(scale * np.percentile(y, q_lo)), c))
     d_hi = float(photo1914_density(np.array(scale * np.percentile(y, q_hi)), c))
-    lp = min(c["lp"][1], max(c["lp"][0], d_hi - d_lo))
+    # light pass 17 (paper.highlightKey, mirrors photo1914ref.ts printFit): the key highlight,
+    # capped at the end of the straight line, prints at t_k = tKey_toeFraction x tau
+    hk = P["paper"]["highlightKey"]
+    if hk["capAtLatitude"]:
+        d_hi = min(d_hi, float(photo1914_density(np.array(c["thr"] * 10 ** c["L"]), c)))
+    tk = hk["tKey_toeFraction"] * c["tau"]
+    lp = min(c["lp"][1], max(c["lp"][0], (d_hi - d_lo) / (1 - tk)))
+    d_hi = d_hi + tk * lp
     EXPOSURE_LOG[cid or "?"] = {"medium": med_name, "rule": rule, "key": round(float(key), 6), "exposureScale": round(scale, 4), "fit": {"dHi": round(d_hi, 4), "lp": round(lp, 4)}}
     y = y * scale
     ha = P["halation"]
@@ -2461,6 +2468,8 @@ def camera_setup(G, cfg, cid, flash_obj):
     pc = fl.get("pan", {})
     off = Vector(fl["offset_m"])
     up = pc.get("up_m", off.z)
+    if pc.get("height_m") is not None:   # light pass 17: height above the floor (z = 0), mirrors lit.ts
+        up = pc["height_m"] - co.location.z
     side = pcam.get("side_m", pc.get("side_m", 0.0))   # light pass 14: per plate side (shadow reading)
     m3 = co.matrix_world.to_3x3()
     right = Vector((m3.col[0].x, m3.col[0].y, 0.0)).normalized()
