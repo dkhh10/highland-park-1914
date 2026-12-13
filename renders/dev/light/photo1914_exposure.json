@@ -1,56 +1,92 @@
 {
  "R001": {
   "medium": "photographicPrint",
-  "keyValue": 0.0517,
-  "nearFieldMedianOrtho": 0.000225,
-  "exposureScale": 230.2663
+  "rule": "shadowThreshold",
+  "key": 6e-06,
+  "exposureScale": 3127.3512,
+  "fit": {
+   "dHi": 1.5939,
+   "lp": 1.5915
+  }
  },
  "R003": {
   "medium": "halftonePage",
-  "keyValue": 0.0568,
-  "nearFieldMedianOrtho": 0.000222,
-  "exposureScale": 256.1084
+  "rule": "flashDoseChain",
+  "key": 0.078672,
+  "exposureScale": 244.3217,
+  "fit": {
+   "dHi": 1.3665,
+   "lp": 1.3664
+  }
  },
  "R004": {
   "medium": "halftonePage",
-  "keyValue": 0.1111,
-  "nearFieldMedianOrtho": 0.000214,
-  "exposureScale": 518.348
+  "rule": "shadowThreshold",
+  "key": 1.2e-05,
+  "exposureScale": 1460.7025,
+  "fit": {
+   "dHi": 1.5928,
+   "lp": 1.591
+  }
  },
  "R006": {
   "medium": "halftonePage",
-  "keyValue": 0.1129,
-  "nearFieldMedianOrtho": 0.000589,
-  "exposureScale": 191.5936
+  "rule": "shadowThreshold",
+  "key": 8e-06,
+  "exposureScale": 2257.7612,
+  "fit": {
+   "dHi": 1.6,
+   "lp": 1.5968
+  }
  },
  "R108": {
   "medium": "halftonePage",
-  "keyValue": 0.1409,
-  "nearFieldMedianOrtho": 0.000222,
-  "exposureScale": 635.4371
+  "rule": "flashDoseChain",
+  "key": 0.078897,
+  "exposureScale": 243.6267,
+  "fit": {
+   "dHi": 1.5997,
+   "lp": 1.5996
+  }
  },
  "R002": {
   "medium": "halftonePage",
-  "keyValue": 0.0764,
-  "nearFieldMedianOrtho": 0.000254,
-  "exposureScale": 300.6426
+  "rule": "flashDoseChain",
+  "key": 0.081347,
+  "exposureScale": 236.2897,
+  "fit": {
+   "dHi": 1.593,
+   "lp": 1.5929
+  }
  },
  "R110": {
   "medium": "halftonePage",
-  "keyValue": 0.1295,
-  "nearFieldMedianOrtho": 0.000148,
-  "exposureScale": 875.5213
+  "rule": "flashDoseChain",
+  "key": 0.087148,
+  "exposureScale": 220.5587,
+  "fit": {
+   "dHi": 0.5861,
+   "lp": 0.7
+  }
  },
  "R111": {
   "medium": "halftonePage",
-  "keyValue": 0.0416,
-  "nearFieldMedianOrtho": 0.000201,
-  "exposureScale": 206.7126
+  "rule": "flashDoseChain",
+  "key": 0.081834,
+  "exposureScale": 234.8828,
+  "fit": {
+   "dHi": 0.825,
+   "lp": 0.825
+  }
  },
  "R112": {
   "medium": "halftonePage",
-  "keyValue": 0.0714,
-  "nearFieldMedianOrtho": 0.000228,
-  "exposureScale": 312.7062
+  "rule": "flashDoseChain",
+  "key": 0.078073,
+  "exposureScale": 246.197,
+  "fit": {
+   "dHi": 1.5959,
+   "lp": 1.5959
+  }
  }
 }
