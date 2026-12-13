@@ -2514,3 +2514,52 @@ clearance OK. Not re-run by me: `check:ui` (agent: 13 of 13), warm-hidden.
 5. What I see as the first giveaway now, in line with the critic's ranking:
    heads. Eye sockets print as dark holes, faces are mask-like planes, hair
    and ears are crude, necks meet collars with a gap. Next crowd pass.
+
+## D079: bake 17 merged; viewer closer to its path trace; occluder cost to be settled (2026-12-13)
+
+**Evidence.** `light-bake17` (a5eb52a to 1019967), `renders/dev/light/bake17/`,
+`build/bake17/tables/`. Agent figures. My checks on `main` after the merge:
+typecheck 0; vitest 660 passed, 4 skipped; check 1 = 82.4, check 3 = 99.7,
+check 7 = 100, leakage 0; men's work 0 failing; camera clearance OK; lod_uv2
+0 of 79; `check:photo` curve 20/20, fixed points FAIL on R108 only (stale
+reference, D070); tour approval valid. Not re-run by me: `check:ui`,
+warm-hidden, `check:perf`.
+
+**Result as measured (runtime / path trace, no haze).** R001: faces 1.97,
+hands 1.15, shirts 1.27, caps 1.20, aprons 1.02, flywheels 1.26, bench tops
+0.86, floor 1.00. R112 flash: all within 0.89 to 1.19. R004: floor 1.68,
+bench tops 2.00, caps 0.78. W02: faces 1.26, hands 1.97, bench tops 1.60,
+floor 1.23, flywheels 0.73. Acceptance (15 %) NOT MET, but the R001 excess
+on cloth and iron fell from about 1.7 to 2.0 down to 1.2 to 1.3.
+
+**Rulings.**
+1. Merged. Build drift was stale outputs (three causes named) and is now
+   guarded by a test. Lamps were counted twice and are now counted once.
+   Per-state line probes with proxy men accepted; the emptied-station error
+   (5 %) needs no remedy.
+2. Frame cost. The agent reports a 33.3 ms frame interval on the high tier
+   with the pass 14 sphere occluders on and 16.7 ms without, in headless
+   Chrome. If my trusted `check:perf` confirms it, the occluders go off by
+   default on every tier: halving the frame rate for 0.1 on the face ratio
+   is not a trade the checklist allows. Decided by measurement on a quiet
+   machine, after crowd r15.
+3. Faces at R001 remain about 2x the path trace. Cause per the normal bins:
+   downward-facing skin of men bent over the bench, lit by a probe that
+   does not see the bench and the man's own trunk above it. My ruling in
+   D075/D077 (one occlusion on skin, indirect only) stands as a principle;
+   what is missing is occlusion with enough reach. Next lighting pass: a
+   bent-normal and long-range AO baked per clip frame into the character
+   data (the poses are known at build time), applied to probe light only.
+   That costs no frame time and needs no screen-space term on skin.
+4. R004 floor 1.68 and bench tops 2.0: no per-state lightmap for the floor
+   between the State B benches. Open fault; same next pass.
+5. The round 10 quiet re-run owed since D063 is dropped: the code has moved
+   through ten merges and a re-run would score today's code against round
+   10's visual file. Round 10 stays recorded at 66.0 as scored. Round 11 is
+   run under the D063 rule.
+6. Plate ratios after bake 17, reported, not acted on: R001 0.35 / top 0.18;
+   R002 0.90; R003 0.85; R004 1.12 / top 1.59; R108 1.40 / top 1.91; R110
+   1.06; R111 0.71; R112 0.69. R001's top third at 0.18 of the plate and
+   R108/R004 tops now over are the largest gaps. No value follows from them.
+7. Side note to chase: a background-layer object near station st02 renders
+   like an emitter in the path trace (agent observation).
