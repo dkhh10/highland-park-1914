@@ -1,0 +1,290 @@
+{
+ "schema": "hp-check4-visual/1",
+ "round": 11,
+ "critic": "QA critic, Opus 5.5, 2026-12-13; built none of the scored work",
+ "photos": [
+  {
+   "photo": "R001",
+   "render": "renders/round-11/R001_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Tone, frame 0.41 -> 1.78 of the plate, top third 0.24 -> 0.85, bottom third 0.63 -> 4.84 (photo chain D080/D082). The milky bright upper half of the plate now has a counterpart; the floor and the lower half print light grey planks where the plate is near black, so the order of tones is still inverted (D087 conflict), and lighting stays 1.5. Men: the back-row stare of round 10 is gone (the man looks down at the work); lapels, waistcoats and mixed jackets read better; but every face is smooth and doll-like with the same downcast tilt and cap angle, the near man's white sleeve is still one fold-free shape, and his apron is a crumpled pale sheet at the waist (renders/round-11/critic/R001_near_men.jpg). No knit cap, no striped shirt. Roof: bake 18 makes no visible difference at this camera (sheet against renders/dev/light/bake18/before)."
+  },
+  {
+   "photo": "R002",
+   "render": "renders/round-11/R002_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Composition gained content (camera file unchanged since round 10): an X-braced stand with a flywheel on top in the foreground and a large wheel at the right edge, as the plate has a stand and a wheel. Tone worse: frame 1.63 -> 2.33 of the plate, bottom 1.42 -> 2.38; the clean pale plank floor fills the lower half. Men spaced, one at the stand."
+  },
+  {
+   "photo": "R003",
+   "render": "renders/round-11/R003_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 2,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "People up: the near man now wears braces and an apron over a shirt and reads as a clothed back, not a bare torso (fifth-round fault closed; renders/round-11/critic/R003_near_men.jpg). Lighting down: frame 0.82 -> 2.42 of the plate, near field 2.93; the plate is near black with pale aprons, the render a flat mid grey. Flywheel rims still print white."
+  },
+  {
+   "photo": "R004",
+   "render": "renders/round-11/R004_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Closest plate in tone: frame 1.15, top 1.18 (round 10 0.92 / 0.98). Bake 18: the deck and roof members read darker and warmer, a used shop ceiling rather than a clean painted one; members still lighter than the deck as in the plate, but the roof is still a regular, empty grid with a row of domed lamps where the plate shows a dark tangle with pale hanging shapes. A long dark box now spans the top of the frame. Stacks at the right."
+  },
+  {
+   "photo": "R108",
+   "render": "renders/round-11/R108_A_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1,
+    "props": 2,
+    "period": 2.5
+   },
+   "notes": "REGRESSION. The camera was moved one column bay east (machinery pass 13, D068) and the near men are now about 2 m from the lens: six or more men overlap in a heap of pale, flat shapes with white cut-out hands and tool sticks; no face or limb can be followed (renders/round-11/critic/R108_near_men.jpg; colour view renders/round-11/critic/R108_A_t1800_colour.png shows the same men interpenetrating, arms through the neighbour's back). The flash dose chain (D082) prints them near white and shadowless. The plate shows one man in a dark checked coat with a moustache, then a receding row. Glass ahead and the lattice trusses agree with the plate; the aisle boxes are still there. Frame 1.51 of the plate (0.81)."
+  },
+  {
+   "photo": "R110",
+   "render": "renders/round-11/R110_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Props up: the bench now carries a dense load of rods, pistons and a box of parts, no longer a sparse grid of primitives. Geometry up: the bench recedes between two rows of men as in the plate. Lighting down: frame 1.13 -> 1.98, near men flash-burnt to flat white faces and arms (renders/round-11/critic/R110_near_men.jpg); the near man's lower arm runs into a pale cloth shape at his waist."
+  },
+  {
+   "photo": "R111",
+   "render": "renders/round-11/R111_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 1.5,
+    "materials": 1.5,
+    "lighting": 1,
+    "people": 1,
+    "props": 1.5,
+    "period": 3
+   },
+   "notes": "REGRESSION in tone: frame 0.87 -> 5.84 of the plate, bottom third 7.49; the plate is the darkest of the set and the render is a pale grey room. The near man is a white, featureless mannequin (cap, shoulders and back one flat shape; renders/round-11/critic/R111_near_man.jpg). Bench load denser."
+  },
+  {
+   "photo": "R112",
+   "render": "renders/round-11/R112_B_t1800_photo1914.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 1.5,
+    "lighting": 1,
+    "people": 1,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "REGRESSION in tone and people: frame 1.27 -> 2.97, near field 4.08. The near man is a pale flat silhouette whose right forearm disappears into his torso, only the hand showing at his side (renders/round-11/critic/R112_near_man.jpg); faces of the far men half white. Roof shafting and belt drops read well."
+  }
+ ],
+ "blind": {
+  "pairs": "renders/round-11/blind/pairs.json",
+  "viewer": "QA critic (Opus 5.5), round 11; before picking had opened only renders/round-11/blind/P01..P08.png (no round-11 or earlier render, no reference photo file, no progress snapshot, no renders/dev file, not pairs.json, not the key); no tone statistics run before the picks; had read round-10.md (with its picks and per-view notes), status.md last two blocks and D063, D080-D089 describing the renders in words and figures; picks recorded in docs/qa/round-11.picks.md and committed (0cef8be) before any other image was opened. Knowledge of the famous R001 NARA image from training cannot be excluded. P08 leaned on round 10's words for the R002 pair.",
+  "viewerSawImagesBefore": false,
+  "picks": [
+   {
+    "pair": "P01",
+    "pick": "left",
+    "confidence": 0.93
+   },
+   {
+    "pair": "P02",
+    "pick": "left",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P03",
+    "pick": "right",
+    "confidence": 0.97
+   },
+   {
+    "pair": "P04",
+    "pick": "right",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P05",
+    "pick": "left",
+    "confidence": 0.99
+   },
+   {
+    "pair": "P06",
+    "pick": "left",
+    "confidence": 0.99
+   },
+   {
+    "pair": "P07",
+    "pick": "left",
+    "confidence": 0.95
+   },
+   {
+    "pair": "P08",
+    "pick": "right",
+    "confidence": 0.8
+   }
+  ]
+ },
+ "tour": [
+  {
+   "waypoint": "W01",
+   "render": "renders/round-11/tour/W01_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Long line with the hanging tarpaulin, haze toward an open far end (the flat dark wall of round 10 is now a bright window). Floor clean with dust specks; two dark boxes still in the aisle. Men in one bent stance along the line."
+  },
+  {
+   "waypoint": "W02",
+   "render": "renders/round-11/tour/W02_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "The row of men in one identical bent-knee stance, bulky jackets, rounded sock-like feet; in the left row each man's chest passes into the back of the man in front. Roof bright with pulleys; floor pale and clean."
+  },
+  {
+   "waypoint": "W03",
+   "render": "renders/round-11/tour/W03_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Column paint blotches of round 10 gone. New tell: every dark jacket shows a pale four-pointed star or X at the chest (shirt and collar showing through the jacket front), the same on every man (renders/round-11/critic/W03_centre.jpg). A camouflage-patterned brown cloth hangs on the trough. A background man has a dark band across his eyes."
+  },
+  {
+   "waypoint": "W04",
+   "render": "renders/round-11/tour/W04_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Materials up: the pale camouflage blotches on posts and columns are gone; wear is faint and low (renders/round-11/critic/W04_posts_paint.jpg). Near man at the line: cap low over the face, face shaded; row of men behind in one lean."
+  },
+  {
+   "waypoint": "W05",
+   "render": "renders/round-11/tour/W05_A_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Faces better than round 10 (no pupils off the eye, softer brows) but at about 1 m: pale lid rims that read as a second pair of eyes, a pale notch at the mouth, faceted cheek and ear, flat orange skin, one downcast expression (renders/round-11/critic/W05_near_men.jpg). Penetration visible: a cap brim inside the forehead of the second back-row man; the lower-left man's head inside the neighbour's cap; star-shaped spiky sleeve cuffs with pale lining; pale X on every jacket (renders/round-11/critic/W05_back_row.jpg)."
+  },
+  {
+   "waypoint": "W06",
+   "render": "renders/round-11/tour/W06_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "People up: no man inside the camera any more (round-10 fault closed). Bench room with racks of stacked parts, shafting and lamps; men small."
+  },
+  {
+   "waypoint": "W07",
+   "render": "renders/round-11/tour/W07_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Chain line with men both sides; near-left man's dark bib floats in front of his shirt; near-right man's shirt reads as a pale sculpted torso. Tarpaulin hangs at top left."
+  },
+  {
+   "waypoint": "W08",
+   "render": "renders/round-11/tour/W08_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 1.5,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Line end with stacks and the drive; near man has the pale X at the chest; row of men behind in one stance with sock feet."
+  },
+  {
+   "waypoint": "W09",
+   "render": "renders/round-11/tour/W09_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2.5,
+    "people": 2,
+    "props": 2.5,
+    "period": 3
+   },
+   "notes": "Wide view of both lines and benches, haze and glazing; reads as a busy shop. Near men in braces and white shirts look alike."
+  },
+  {
+   "waypoint": "W10",
+   "render": "renders/round-11/tour/W10_B_t1800_colour.png",
+   "rubric": {
+    "geometry": 2.5,
+    "materials": 2,
+    "lighting": 2,
+    "people": 1.5,
+    "props": 2,
+    "period": 3
+   },
+   "notes": "Bright glazed roof with shafting; machine stands simple boxes; men spaced with daylight between them, braces crossed identically."
+  }
+ ]
+}
