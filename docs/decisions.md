@@ -2806,3 +2806,50 @@ tracer with grey proxy men, overcast sky, 128 samples; I looked at
    these plates. If the plates cannot be reconciled with each other, the
    best reachable score at R001 or at R004 and R108 is capped by the
    sources, not by rendering.
+
+## D086: glazing east is sourced; the 1913 magneto line is turned to flow east to west; the shop roof underside is soiled (2026-12-13)
+
+**Evidence** (`docs/research/hist_r16.md`; check 7 = 100 and leakage 0 after
+the merge, run by me).
+- Four construction photographs of October 1911 to January 1912 (Detroit
+  Public Library, S343 to S346; reference only, rights unconfirmed) show
+  the south-east block's teeth with their steep glazed faces to plant
+  east, located by Craneway No. 1, Factory H, the stacks and the water
+  tank. Confidence medium-high. The same method reads the west half as
+  glazed north, as modelled.
+- The block's roof is lattice trusses throughout, as in R108. R108 and
+  R004 therefore fit the roof as built. R001 alone does not.
+- R001 is lit from the camera's side. Under east glazing that needs a
+  camera looking plant west. In pass 16, turning line and camera (V5) took
+  face to floor from 0.29 to 2.64 (plate 4.2 to 21), rim to top from 0.23
+  to 0.80 (plate about 1.1) and removed the glass from the far roof.
+- No source gives the flow direction of either line (hist_r15 F1). West to
+  east was inferred from the chain drive at the east end, and the chain
+  belongs to the 1914 line. The 1913 line was pushed by hand.
+- On the plates the roof underside prints darker than lit faces (R001:
+  0.43 to 0.58 of faces in print value); the model has it 3 to 6 times
+  brighter. Implied underside reflectance about 0.03 to 0.13 in the
+  plate's band (consistency figure, low-medium).
+
+**Rulings.**
+1. G1 closed: south-east glazing faces plant east, source S343 to S346
+   replacing `estimate`. `instances.ts` is to read `glazingFaces`.
+2. State A's magneto line is turned 180 degrees about its centre: flow
+   east to west, men and camera relation unchanged, R001 camera turned
+   with it. Source `estimate`, reasoning as above; confidence medium-low.
+   It is the only arrangement tested that agrees with all three plates
+   and the roof photographs. State B's line is not touched. Operation
+   times, staffing and station spacing are unchanged; if any simulated
+   distance changes, the builder stops and reports (no KPI may move
+   without a decision).
+3. D076 is revised for the shop roof underside only: the value moves
+   from the middle of its sourced range to the soiled end, by a soiling
+   layer over the sourced paint, marked `estimate` from the plate order.
+   No other D076 value moves.
+4. Cost accepted: R001's camera file changes, so `check:photo` will
+   report R001's fixed points as stale beside R108's. Re-picking both is
+   Dennis's. Until then the fixed-point part covers R003 and R004 only.
+5. Queued, low confidence, not in this pass: main girder direction under
+   the south-east teeth; Craneway No. 1's roof glazing.
+6. Order: layout pass (environment builder), then materials and bake 18
+   with State A line probes, then checks, snapshot and QA round 11.
