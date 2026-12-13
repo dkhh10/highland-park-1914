@@ -3077,3 +3077,43 @@ still mid grey where the plate is near black.
    the answer is not chosen by which makes the render darker.
 5. R001 is confirmed again as a lighting conflict (D087), not a chain
    fault: its faces print dark and its floor bright.
+
+## D092: historian r17 merged; flash served the working row; R001 looks downstream (2026-12-13)
+
+**Evidence.** `hist-r17` (34690e1), `docs/research/hist_r17.md`; only
+`docs/sources.md` and that file changed. On `main` after the merge:
+check 7 100, leakage 0.
+
+**Readings (historian, from halftone page scans, about 970 px a page).**
+- In none of R002, R108, R110, R111, R112 is the nearest figure clearly
+  brighter than the white-clad men of the middle band; the evident
+  subject is the working row (confidence medium). The plates cannot show
+  negative density, so they do not prove or exclude a blocked near man.
+- Near low objects (troughs, floor, bench front) are darker than a lamp
+  just above the lens would make them: darker materials or a higher
+  lamp; the plates cannot separate the two.
+- Period text: S321 par. 689 reckons the charge for the object furthest
+  from the camera; S320 p.257 for the "main object"; none for the
+  nearest figure. Lamp: above the heads, as high as possible, to one
+  side (S320 p.258, S321 par. 523-524, 536-538). Printing: highlights
+  "almost white paper" (S332, page approximate, wording unchecked).
+- R001: the flywheels grow more complete away from the camera
+  (medium-high). The camera looks downstream, as at R108.
+
+**Rulings.**
+1. The flash charge stays reckoned for the working row (the camera
+   file's subject). D091 item 4 is closed: not the nearest man.
+2. Pass 18 puts the lamp where the sources put it: above the heads, as
+   high as the room allows under the 2 ft ceiling rule, to one side
+   (left where a plate's reading says left, otherwise an estimate), and
+   doses to the straight line (D091 item 3a). A high lamp shortens the
+   ratio between the nearest man's and the row's distance to the lamp;
+   whether that is enough is measured, not tuned.
+3. D087's candidate "R001 taken looking upstream" is removed. R001
+   against R108 stays an open conflict: a light on R001's camera side
+   that no source shows, or a different date or position on the line.
+4. Pass 17's highlight placement stays an estimate; Mees's wording fits
+   it but gives no number and is unchecked against the page.
+5. The historian wrote crops into the shared scratch folder against the
+   brief rule and overwrote five non-project files there. No project
+   harm; the rule goes into every historian brief from now on.
