@@ -49,7 +49,7 @@
     "normal": "assets/tex/mat.env.steel_roof_light.normal.webp",
     "orm": "assets/tex/mat.env.steel_roof_light.orm.webp"
    },
-   "bytes": 25234
+   "bytes": 24658
   },
   {
    "id": "mat.env.deck_paint",
@@ -61,7 +61,7 @@
     "normal": "assets/tex/mat.env.deck_paint.normal.webp",
     "orm": "assets/tex/mat.env.deck_paint.orm.webp"
    },
-   "bytes": 11602
+   "bytes": 10800
   },
   {
    "id": "mat.env.paint_white",
@@ -304,7 +304,7 @@
    "bytes": 29356
   }
  ],
- "totalBytes": 1607284,
+ "totalBytes": 1605906,
  "detail": [
   {
    "id": "tex.cloth.woven",

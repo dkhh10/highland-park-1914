@@ -1212,8 +1212,15 @@ export class Lighting {
       const v = texture(this.lm.macro, vec2(positionWorld.x.add(positionWorld.y.mul(0.7)), positionWorld.z.sub(positionWorld.y.mul(0.4))).div(r.variation.scale_m)).b;
       albedo = albedo.mul(v.sub(0.5).mul(2 * r.variation.amplitude * 2.5).clamp(-r.variation.amplitude, r.variation.amplitude).add(1));
     }
-    albedo = mix(albedo, albedo.mul(0.25), smoothstep(G.heightGrime.sootFrom_m, G.heightGrime.sootTo_m, h).mul(G.heightGrime.sootDarken));
-    const macro = texture(this.lm.macro, vec2(positionWorld.x, positionWorld.z).div(MACRO.scale_m));
+    const SO = s.soiling;
+    if (SO) {
+      // Bake 18 (D086 item 3): soiling layer of the roof underside (library.json slot soiling):
+      // heavier on horizontal faces (deck, ledges, soffits) than on the vertical faces of members.
+      const horiz = smoothstep(SO.horizontalFrom, SO.horizontalTo, abs(normalWorldGeometry.y));
+      albedo = albedo.mul(vec3(...SO.tint)).mul(mix(float(SO.factorVertical), float(SO.factorHorizontal), horiz));
+    }
+    if (!SO?.replacesHeightSoot) albedo = mix(albedo, albedo.mul(0.25), smoothstep(G.heightGrime.sootFrom_m, G.heightGrime.sootTo_m, h).mul(G.heightGrime.sootDarken));
+    const macro =texture(this.lm.macro, vec2(positionWorld.x, positionWorld.z).div(MACRO.scale_m));
     albedo = albedo.mul(macro.r.mul(2).sub(1).mul(MACRO.amplitude).add(1));
     if (MACRO.large) {
       // Second, larger octave (library.json grimeModel.macro.large): another channel of the same texture.
