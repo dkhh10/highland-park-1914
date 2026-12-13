@@ -1065,6 +1065,75 @@ page numbers from running heads, may be off by one); not a web-fetch summary.
   is not recorded in anything read; the catalogue page returned no content to an automated fetch.
   A later copy print cannot be excluded. Confidence: not stated.
 
+## Added by historian r15 (2026-12-13): daylight direction and the shop's sawtooth orientation
+
+Detail, per-plate table and configurations: `docs/research/hist_r15.md`. Quotes under 15 words.
+Plant bearings: 0 = plant north (up Woodward), 90 = plant east (along Manchester).
+
+- **S339 Wikipedia, "Highland Park Ford Plant"** (read 2026-12-13).
+  https://en.wikipedia.org/wiki/Highland_Park_Ford_Plant Rights: CC BY-SA 4.0 (used for one
+  coordinate pair only, no text copied). Good for: site coordinates 42.4105 N, 83.0996 W; address
+  "91 Manchester Street at Woodward". The coordinate is not on the Woodward street line. Used only
+  for a rough check of Woodward's true bearing (`hist_r15.md` §2.2). Confidence: low (for bearing
+  work).
+- **S340 Wikipedia, "Detroit Institute of Arts"** (read 2026-12-13).
+  https://en.wikipedia.org/wiki/Detroit_Institute_of_Arts Rights: CC BY-SA 4.0 (coordinates only).
+  Good for: 42.3594 N, 83.0647 W, 5200 Woodward Avenue. With S339 it gives Woodward about N 27 W
+  (±3 or more; neither point is on the centre line), against 13-15 deg from the plan arrows
+  (conflict O1, `hist_r15.md` §4). Confidence: low.
+- **S341 SAH Archipedia, "Highland Park Plant of the Ford Motor Company" (MI-01-WN126).**
+  https://sah-archipedia.org/buildings/MI-01-WN126 Rights: copyrighted (Society of Architectural
+  Historians / University of Virginia Press): cite only. **Not read**: HTTP 403 to an automated
+  fetch; the mirror archipediavm.upress.virginia.edu refused the connection (2026-12-13). May
+  describe the 1910 machine shop and its roof. Confidence: not stated.
+- **S342 Wikipedia, "Saw-tooth roof"** (search-result text only, 2026-12-13).
+  https://en.wikipedia.org/wiki/Saw-tooth_roof Rights: CC BY-SA 4.0; paraphrased. Good for: the
+  general rule that the steep glazed faces are turned away from the equator (north in the northern
+  hemisphere) to keep out direct sun. Modern, secondary; no period engineering text stating the
+  rule was found in this run (one search). Confidence: medium for the rule as general practice;
+  says nothing about Highland Park.
+- **S001 addition (north arrow and roof strips, leaf 47, read 2026-12-13 on the intern 2x copy).**
+  The second-floor plan dated "FEB. 20, 1914" (caption "As of April, 1914") carries a north arrow
+  12.6 deg clockwise of plant north (tail-to-head 290 px along, 65 px across): plant north about
+  13 deg west of true north on this drawing. The south-east block's sawtooth strips run plant N-S;
+  the west half and the block north of Craneway No. 2 run E-W (confirms `magneto_location.md`
+  §2.1). The strip symbol is symmetric: **the plan does not show which side is glazed.**
+  Confidence: medium (drafting record).
+- **S001 addition (captions read on the page images, 2026-12-13).** p.19 (intern file IAleaf0039):
+  "The work is moving toward the back of the picture" (R108). p.110 (intern file IAleaf0132): "Eastern
+  End of Flywheel-Magneto Assembling Line, Showing Part of Chain Drive"; the chain is "belt-driven
+  to a worm shaft". p.109: "West End"; "the old pipe construction yet remains in place". **No
+  caption or text read states the direction of flow on either the 1913 or the 1914 line**; W to E
+  is an inference (drive at the east end). p.419 upper (leaf 444, Google copy): the "Main
+  Craneway" looking north has a glazed ridge, clerestory sash on both sides and open, X-braced
+  lower sides onto the shop; the glazing side of the adjoining teeth is not legible at this
+  resolution. Confidence: high for wording; low for the craneway reading.
+- **S005 addition (postcard re-read, 2026-12-13, local file
+  `docs/reference/architecture/S005_1917_Noble_postcard_factory_plan.jpg`, 3498 x 2323).** View
+  from above Woodward looking plant east (power house at left = plant north). The west half's
+  teeth run plant E-W; the block south of Craneway No. 2 is drawn as stripes running **plant N-S**
+  (light blue); the block north of it E-W. This agrees with S001 leaf 47 and corrects the reading
+  "E-W over the whole shop" (`magneto_location.md` C2, `plant.json` gaps). Glazing side not
+  legible (pictorial, colourised). Rights: public domain (SWODA). Confidence: low-medium for ridge
+  direction, very low for anything about glass.
+- **S106 addition (north arrow, v.47 p.20 ground plan, re-measured 2026-12-13).** The arrow points
+  13.2 deg clockwise of plant north (680 px along, 160 px across at 4x zoom of the 1928 x 2872 image),
+  against 15 ±3 in `architecture.md` §1.2: the two plan arrows of 20 Feb 1914 agree at about 13
+  deg. A drafting symbol, not a survey. Confidence: medium.
+- **S201 addition (NHL text, read 2026-12-13 on the local PDF text).** Factory H, "completed
+  around 1911", was joined at its rear to the original factory; the void between them "was
+  filled by a one-story machine shop with a saw-tooth roof", since demolished. No orientation or
+  glazing side given. Rights: federal record. Confidence: high (that the roof was sawtooth).
+- **S107 addition (R001 light direction, historian r15, 2026-12-13).** On the NARA print, lens-facing
+  surfaces (cheeks, sleeves, the back of the man at far left, the nearest flywheel rim) are lit as
+  strongly as upward ones; the men's outlines against the bright far field carry no rim light; no
+  hard shadow anywhere; floor the darkest lit surface (median print value 0.13). Main daylight from
+  the camera's side and from above, left or right not separable. The far top band (plant bearing
+  about 70-85, elevation 5.5-7.9 deg) is a uniform grey plane (median 0.39) with girders, one
+  marked "X"; a barred brighter field (median 0.53-0.61, peaks 0.92) lies at bearing 57-68,
+  elevation 2-7.5 deg, nature not decidable. Print values are scan tones (ranks within the plate),
+  not exposures. Confidence: medium (direction), low-medium (overhead).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
