@@ -644,3 +644,68 @@ trusted performance run.
 6. Phone run with `?perf=1`.
 7. S164 and S165 need a library copy or a purchase.
 8. `main` is far ahead of GitHub; I push only on your word.
+
+## State on 2026-12-13, after light pass 15 and crowd r15 (D073 to D083)
+
+**No QA round since round 10 (66.0; check 4 = 13.8 FAIL, check 6 = 0 FAIL from
+a sequencing error of mine).** Everything below is between rounds.
+
+### Measured by me on `main` (f16f6f6)
+- Typecheck 0. Vitest 685 passed, 4 skipped, 0 failed.
+- Check 1: 82.4 with fitted pace 0.75, 60.4 neutral. Check 3: 99.7 (one
+  failure line). Check 7: 100. Leakage 0.
+- Check 5 (`check:ui`): 13 of 13, 0 console errors.
+- Check 6 (`check:perf`, trusted, at 5577c93, before the two merges): high
+  tier 59.9 fps median, 59.5 fps 1 % low; medium and low the same; high at
+  1000x the same; medium on WebGL2 59.9 median, 30.0 1 % low (open). Load
+  457 ms. Not re-run after the merges.
+- `check:photo`: curve 20/20; fixed points fail on R108 only (stale
+  reference; Dennis's to re-pick). Warm-hidden passes. Tour approval valid.
+- Men's work 0 of 70 and 0 of 60; shirt-skin and cover-skin OK; camera
+  clearance OK; LOD lightmap 0 of 79.
+
+### What changed
+- D073, D077, D079: flash geometry and dose from period practice; light
+  pass 14; bake 17 with the material reflectances of D076.
+- D081: the pass-14 occlusion spheres doubled the high tier's frame time
+  and are off by default; GTAO samples 16 to 6. This restored check 6.
+- D080, D082: the 1914 photo mode is an exposure, negative and print chain
+  with sourced parameters; the plate-fitted exposure key is withdrawn.
+- D072, D074, D078, D083: crowd r12 to r15: braces, cloth atlas, loose fit,
+  heads, face texture registered to the geometry.
+
+### Known faults, in order of weight
+1. **Light direction at R001.** In the plate the men are lit from the
+   camera's side and the floor is dark; ours are back-lit with a bright
+   floor. The glazing side of the south-east block is an estimate.
+   Historian r15 is on it. Until it reports, no lighting or material pass.
+2. Every plate prints brighter than its photograph in 1914 mode (agent
+   figures: 1.2 to 5.8 times). Consequence of 1 and of the scene, not to be
+   tuned away in the chain.
+3. Penetration 76.7 per frame against a budget of 32 (crowd r16 running).
+4. Faces at 0.6 m: outlined eyes, mouth-corner notches, one expression.
+5. Medium tier on WebGL2: 1 % low 30 fps. Photo mode's own frame cost at
+   2560x1440 unmeasured on a quiet machine.
+6. Older items unchanged: R004 floor without per-state lightmap, heavy-part
+   hands reach outward, pipes dark, column paint conflict K1, floor too
+   clean, check 3 State B arm, phone record stale.
+
+### Next
+Historian r15 answer, then layout correction and bake 18 if it calls for
+one; crowd r16 merge; full checks; trusted `check:perf` alone; snapshot;
+QA round 11 alone on the machine (D063).
+
+### Agent runs since the last entry (all Opus 5.5 unless noted; rough tokens)
+Historian r12 230k, r13 230k, r14 180k. Lighting 13 320k, 14 450k, bake 17
+0.7M, 15 about 0.7M across the usage-limit stop. Materials 4 230k. Crowd
+r13 450k, r14 420k, r15 1.5 to 2M. The weekly agent usage limit was hit
+on 2026-12-13 at about 03:54 and work resumed at about 17:15.
+
+### Open with Dennis (none blocking)
+- GitHub: `main` pushed on his word on 2026-12-13 up to 5577c93; later
+  commits are local.
+- A public hosted build, if he wants a link to share: needs his choice of
+  host and a rights check of shipped assets first.
+- R108's five fixed points; calibration procedure (a), (b) or (c); check 5
+  v0.6 (D040); the scorer proposals; Engineering Magazine July 1914 pages;
+  phone run; S164 and S165.
