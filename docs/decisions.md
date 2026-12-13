@@ -2927,3 +2927,56 @@ little. Better than r15, not good at 0.6 m.
 3. Faces: the painted lid and mouth lines are the remaining fault, and
    they are texture, not geometry. Queued for the pass after the round,
    with the critic's notes.
+
+## D089: bake 18 merged; soiled roof underside helps R004 and R108, makes R001 worse (2026-12-13)
+
+**What was built** (D086 item 3). `steel_roof_light` and `deck_paint` now
+carry a soiling layer: clean base = low end of the D076 range (0.30 and
+0.40), times a soiling factor from S329 (Bell 1912 p.49: plain deal
+0.45 to 0.20 = x0.444; yellow-painted wall 0.40 to 0.20 = x0.500), with
+a warm tint. Results: roof steel 0.151 (vertical faces) and 0.134
+(horizontal), deck 0.178. The two factors are sourced; which factor goes
+on which face, the tint, and the use of the range's low end as "clean"
+are estimates, confidence low. The general height soot is not applied on
+top of these two slots. Full rebake through `bake_all.sh`; preview
+references re-rendered.
+
+**Checked by me on `main` after the merge.** Typecheck 0; vitest 689
+passed, 4 skipped; check 1 82.4 (fitted pace 0.75; 60.4 neutral), check 3
+99.7, check 7 100, leakage 0; `check:ui` 13 of 13, 0 console errors, 6 of
+3134 frames over 100 ms (all in loads); `check:photo` curve 20 of 20,
+fixed points pass at R001, R003, R004 and FAIL at R108 only (stale
+reference, as before); warm-hidden pass; worker variant, men's work
+(0 of 70, 0 of 60), lod_uv2 (0 of 79) and camera clearance OK. The branch
+touched only `assets/light`, `assets/tex`, `renders/dev`, three source
+files and `world/materials/library.json`.
+
+**Agent figures, not verified by me.** Path trace before the bake, old to
+new: R004 far roof band / face 1.24 to 0.55, roof steel / deck 2.40 to
+2.77 (plate about 3); R001 face / near floor 0.297 to 0.236 (plate 4.2
+to 21), faces -22 %, near floor -4 %; R108 similar to R001. 1914 mode,
+render / plate over the frame: R001 1.59 to 1.78, R004 1.18 to 1.15
+(top half 1.48 to 1.25), R108 1.61 to 1.50 (top 1.70 to 1.37), others
+within 0.05 except R112 3.15 to 2.99. First view 49.6 kB smaller. Bake
+peak 6.57 GB. Frame cost not measured (machine busy).
+
+**What I saw** (`renders/dev/light/bake18/before|after`). R004: the deck
+and members overhead are darker and warmer and read as a used shop
+ceiling; members still lighter than the deck, as in the plate. R001
+colour view: almost no visible change.
+
+**Rulings.**
+1. Merged. The layer replaces an unsourced height soot by a sourced
+   factor, and the one plate that shows the ceiling clearly (R004) moved
+   toward it. It was not tuned to a plate.
+2. R001 moved away from its plate and this is accepted, not corrected.
+   The roof's bounce was lifting the men's faces; the plate's camera-side
+   light on the men is the unresolved conflict of D087, and brightening
+   the roof again to hide it would be tuning an input to an output.
+3. The possible double count (D076's range already said "soiled") stands
+   as a recorded caveat. If the historian finds a period figure for
+   machine-shop ceilings, it replaces this estimate.
+4. The runtime / path-trace gap at R001 for cloth and iron (shirt 1.56,
+   flywheel 1.45) is larger than after bake 17, with the men changed in
+   between, so not like for like. Queued with per-clip long-range AO for
+   characters (D079 item 3), after QA round 11.
