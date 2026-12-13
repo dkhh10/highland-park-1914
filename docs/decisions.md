@@ -2725,3 +2725,35 @@ expression.
    penetration measured before and after per cell; the budget stays 32.
 2. Same pass: mouth-corner geometry, eye rim, and two or three neutral
    expression variants so the row is not one face.
+
+## D084: glazing side of the south-east block is an open conflict; settled by experiment, not by a flip (2026-12-13)
+
+**Evidence** (`docs/research/hist_r15.md`, merged f8d61fb; check 7 = 100,
+leakage 0 after the merge, run by me).
+- No plan, text or exterior view states which face of the south-east
+  block's teeth was glazed. Ridges run plant north-south (S001 leaf 47 and
+  the 1917 postcard agree; `magneto_location.md` C2 corrected), so the
+  north-light rule gives no preference there.
+- R001 (daylight): lit from the camera's side, floor darkest, far roof band
+  without glass. Our model has R001 looking toward the glazing.
+- R004 looks the opposite way and is also lit from the camera's side. R108
+  shows glass ahead and above while looking the same way as R001, on
+  trusses that may not be the same roof. So the plates contradict each
+  other under any single glazing side (conflicts G1 to G3).
+- Craneway No. 1 lies about 45 ft behind R001 and its lower sides are open
+  to the shop (S001 p.419). It may be R001's camera-side light.
+- Plan north arrows give 13 degrees west of true north (model: 15); modern
+  coordinates suggest about 27. Affects sun azimuth only (conflict O1).
+
+**Rulings.**
+1. No flip on the R001 evidence alone: it would trade one plate for two.
+2. Light pass 16 is an experiment in the path tracer: as built; glazing
+   flipped west; craneway corrected to S001 p.419 if the model differs;
+   both; and overcast. Measured at R001, R004 and R108 as the order of
+   tones (face to floor, lens-facing to upward-facing, glass in frame),
+   against the plates. Discrete variants only; nothing is tuned.
+3. I decide the layout from that table. If no variant reproduces R001's
+   order, the remaining suspects are the floor reflectance at that spot
+   and the camera position along the line, and those go back to the
+   historian.
+4. D067 item 7 stands as one of two readings until then.
