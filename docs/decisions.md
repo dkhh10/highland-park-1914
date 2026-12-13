@@ -2980,3 +2980,50 @@ colour view: almost no visible change.
    flywheel 1.45) is larger than after bake 17, with the men changed in
    between, so not like for like. Queued with per-clip long-range AO for
    characters (D079 item 3), after QA round 11.
+
+## D090: QA round 11 recorded at 77.1; check 4 did not move; next passes (2026-12-13)
+
+**Evidence.** `qa-round-11` (5311611), `docs/qa/round-11.md` with the
+critic's notes, `renders/round-11/`. The branch touched only `docs/qa`
+and `renders/round-11`.
+
+**As scored.** Overall 77.1 (round 10: 66.0). Check 1 82.4 (fitted pace
+0.75; 60.4 neutral, lowest KPI 0, would fail), check 3 99.7, check 4
+13.7 FAIL (photo rubric 1.85, was 1.90; tour 2.28, unchanged; fool rate
+0 of 8), check 5 100, check 6 66.7 FAIL (trusted, 4 of 6 budgets, phone
+record stale), check 7 100, leakage 0. Slice 1 does not pass its gate.
+The whole gain over round 10 is check 6 measured on a quiet machine
+(D063); nothing a viewer sees improved the score.
+
+**What I saw myself** (`renders/round-11/critic/R108_colour_near.jpg`,
+`W03_centre.jpg`). R108: the near men are bent so far that each lies in
+his neighbour; caps cover the heads; forearms come out of the next
+man's jacket. W03: a pale star-shaped patch sits on the chest of every
+jacket. Both are plain defects, not matters of taste.
+
+**Rulings.**
+1. Round 11 stands as scored.
+2. Two rounds of work by every role have not moved check 4. The critic's
+   ranking decides the order: (1) flash plates burn the near men white
+   and 1914 mode is pale on every plate (frame 1.15x to 5.84x the plate);
+   (2) faces; (3) men inside men and the star on the jackets; (4) clean
+   pale floors; (5) order and emptiness.
+3. 1914 mode: D082's rule stands (no parameter tuned to a plate ratio).
+   But a print that burns faces to paper white is not how a print was
+   made: the negative is exposed for the shadows and the print for the
+   highlights. The next lighting task is to examine the print stage and
+   the flash geometry against that principle and against the ledger, and
+   to change the chain only where a stated principle or source says so.
+4. Crowd: the next pass is on what shows, in this order: men overlapping
+   at R108 and W02 (lean of the bent clips against the station pitch),
+   the star on the jacket chest, caps set into foreheads, then the lid
+   rim and mouth lines of the face texture. The penetration budget of 32
+   stays; the critic confirmed a viewer sees it.
+5. My D088 ruling 2 (no pass before the round) cost nothing but showed
+   the measure misses the worst case: man against man is not counted.
+   The crowd pass adds that to the measure.
+6. Frontend budget review (D081 item 3) starts now: WebGL2 1 % low
+   swings between 15 and 59.5 fps between runs; frames over 100 ms in
+   check 5 rose from 0 to 4.
+7. R108's camera stands 2 m from the near men since D068. It stays until
+   the men are fixed; then I look again (D087 lesson).
