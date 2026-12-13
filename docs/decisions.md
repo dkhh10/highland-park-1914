@@ -3117,3 +3117,47 @@ check 7 100, leakage 0.
 5. The historian wrote crops into the shared scratch folder against the
    brief rule and overwrote five non-project files there. No project
    harm; the rule goes into every historian brief from now on.
+
+## D093: frontend performance review merged; the slow frames are first draws of streamed content (2026-12-13)
+
+**Evidence.** `fe-perf-review` (5d2b385). On `main` after the merge:
+typecheck 0; vitest 692 passed, 4 skipped; check 1 82.4 (fitted pace
+0.75; 60.4 neutral), check 3 99.7, check 7 100, leakage 0.
+
+**My error.** I started this review beside a crowd agent running Blender.
+The agent found no quiet window in 65 minutes of waiting, so none of its
+absolute figures is trusted. Performance work is measured alone from now
+on, like a QA round (D063 extended).
+
+**Agent findings (attribution by per-frame rows; figures untrusted).**
+- WebGL2 1 % low, check 5 long frames and the phone proxy share one
+  cause: check 6 starts measuring 2 s after ready, while 420 to 670
+  objects are still streaming in; each first draw builds render state
+  (10 to 50 ms on WebGL2, about 72 builds a load), forced through every
+  7th frame. How much of that falls inside the window decides the 1 %
+  low, hence 59.5 / 30 / 28.8 / 15 between runs.
+- Round 11's four frames over 100 ms were all load frames; outside loads
+  the count was 0. My D090 item 6 misread that.
+- 1914 mode adds about 6.5 ms of GPU time per frame (four
+  full-resolution blur passes and halation, by reading the code).
+- High tier: a GPU-bound frame costs about 17.7 ms back to back on a
+  busy machine. Headroom is about zero; to be re-measured quiet.
+
+**Change merged.** WebGL2 only: the texture flip-Y uniform is updated
+once per render call, not per object; pixels byte-identical (agent).
+Diagnosis tools behind `?diag=perf&passes=1`.
+
+**Rulings.**
+1. Merged. The scorer is not changed by me. The agent's proposals (start
+   the check 6 window at load stage complete or report the streaming
+   phase apart; long frames by phase; count other processes' GPU use in
+   the trust rule) go to Dennis with the standing scorer proposals. I do
+   not argue for the first one as a way to pass: a visitor does see the
+   streaming hitches.
+2. The real lever is fewer and cheaper first draws: fewer distinct
+   render states, and compiling them before the world is shown. Next
+   frontend pass, run alone.
+3. 1914 mode's blur goes to half resolution or one pass, pixel
+   difference stated; with the next lighting pass after pass 18.
+4. No visual pass may add GPU cost on the high tier until a quiet
+   re-measure gives the headroom.
