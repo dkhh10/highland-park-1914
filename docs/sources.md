@@ -1134,6 +1134,94 @@ Plant bearings: 0 = plant north (up Woodward), 90 = plant east (along Manchester
   elevation 2-7.5 deg, nature not decidable. Print values are scan tones (ranks within the plate),
   not exposures. Confidence: medium (direction), low-medium (overhead).
 
+## Added by historian r16 (2026-12-13): exterior and construction views of the old machine shop roof
+
+Detail and readings: `docs/research/hist_r16.md`. Images were viewed in place in the browser;
+nothing was saved from the web. Quotes under 15 words. Plant directions as `plant.json`.
+
+DPL rights statement on every DPL item below (read 2026-12-13): "Physical rights are retained
+by DPL. Copyright is retained in accordance with U.S. copyright laws." No photographer named on
+the records; publication status unknown. **Reference only** until DPL confirms.
+
+- **S343 Detroit Public Library, National Automotive History Collection (Lazarnick
+  Collection), na007091, "Ford Motor Company factory roof under construction"**, negative C9203,
+  print dated "10-28-11", filed "Factories--Ford Motor Co. #2"; subject "Highland Park--Design
+  and construction". https://digitalcollections.detroitpubliclibrary.org/na007091 Shows the
+  south-east block's bare lattice sawtooth trusses, looking plant north. Craneway No. 1 is on the
+  left and Factory H's RC frame is going up on the right; Power House No. 2's stacks stand beyond
+  H's north end. Truss profile: gentle rise to the east, steep end east, so **glass faces plant
+  east**. Block identified by landmarks (`hist_r16.md` §2.2). Confidence: medium.
+- **S344 DPL na007092**, same series and title, negative C9208, print dated "10-21-11",
+  description "water tower in background".
+  https://digitalcollections.detroitpubliclibrary.org/na007092 Ground view looking plant west
+  across the south-east block, with Craneway No. 1 across the background and the water tank to
+  the north-west. Tooth trusses on the near girder have their steep ends on the near (east) side,
+  so **glass faces east**. Confidence: medium.
+- **S345 DPL na007099**, same title ("View of workers constructing ... roof"), negative C9185,
+  print dated "1-2-12". https://digitalcollections.detroitpubliclibrary.org/na007099 Elevated
+  view looking plant north-north-east over the roofed south-east block. Factory H is nearly
+  complete on the right; five stacks stand beyond its north end; the glazed roof of Craneway No. 2
+  crosses the far end. The near steep sash face is seen from its east side, and the broad back
+  slopes face west, so **glass faces east**. Confidence: medium-high.
+- **S346 DPL na007101**, same title, negative C9184 (consecutive with S345), print dated "1-2-12".
+  https://digitalcollections.detroitpubliclibrary.org/na007101 Elevated view looking plant west
+  from the Factory H side. Sash grids being glazed face the camera; Craneway No. 1 and Building
+  A's penthouses are behind. **Glass faces east.** Confidence: medium-high.
+- **S347 DPL na007105**, same title, negative C9217, print dated "10-21-11".
+  https://digitalcollections.detroitpubliclibrary.org/na007105 Inside the south-east block's
+  steel (columns, girders, lattice sawtooth trusses). A tall craneway frame, probably Craneway
+  No. 2, is under construction. Glazing side not read (oblique view). Good for: truss type
+  (lattice), which fits R108. Confidence: low for anything beyond the truss type.
+- **S348 DPL na007066**, "Ford Motor Company factory addition under construction" (bird's-eye),
+  negative C9176, 1911. https://digitalcollections.detroitpubliclibrary.org/na007066 From
+  Building A looking plant east.
+  - Foreground: the west half's E-W teeth, with glass facing plant north as `plant.json` has it.
+  - Across the view: Craneway No. 1, roof opaque on its west slope, with ventilators and an
+    eaves-level window band.
+  - Beyond: Factory H's lower floors.
+  - Confidence: medium (west half), low (craneway roof).
+- **S349 DPL na007067**, same title, negative C9175, print dated "9-23-11".
+  https://digitalcollections.detroitpubliclibrary.org/na007067 As S348; south-east block not
+  visible. Confidence: not stated.
+- **S350 The Henry Ford, "Aerial View of Ford Motor Company Highland Park Plant, 1923"**, THF116291,
+  object 84.1.1660.P.833.34974, print dated 24 July 1923 (Photographic Department).
+  https://www.thehenryford.org/collections/explore/artifact/96204 THF credit line only;
+  reference only. View plant east from over Woodward. **Teeth not legible** on the 1038 x 800
+  preview; the original is at the Benson Ford Research Center. Confidence: not stated.
+- **S351 The Henry Ford, "Aerial View ... Highland Park Plant, 1927"**, THF121049, object
+  84.1.1660.P.833.48953, 25 April 1927.
+  https://www.thehenryford.org/collections/explore/artifact/78411 Reference only. Same direction
+  of view as S350; teeth not legible on the 1050 x 800 preview. Confidence: not stated.
+- **S352 DPL bh014608, Garraway Co. real-photo postcard "Highland Park Plant, Ford Motor
+  Company"**, undated (the same aerial view as S351), Burton Historical Collection.
+  https://digitalcollections.detroitpubliclibrary.org/bh014608 DPL statement as above. Teeth not
+  legible at 802 x 504. Confidence: not stated.
+- **S353 The Henry Ford, "Manufacturing Plant of Ford Motor Company Detroit U.S.A.," c.1910,
+  rendering by H. I. Joseph**, THF710378, object 84.1.1660.1232.
+  https://www.thehenryford.org/collections/explore/artifact/80156 Reference only. A pictorial
+  bird's-eye from the south-west. It draws the west-half teeth across Craneway No. 1 and the
+  south-east block as strips parallel to it (agrees with S001 leaf 47); glazing not drawn.
+  Confidence: low (design drawing).
+- **S354 Johnson, Bernard L., "Henry Ford and His Power Farm," Farm Mechanics (Feb 1922),
+  bird's-eye of the plant ("90 Acres Under Roof").** Wikimedia Commons
+  `File:Farm_Mechanics_1922_Ford_Highland_Park_cropped.png` (1491 x 583); HathiTrust
+  mdp.39015080122974. Public domain (published 1922). Pictorial; interior roofs drawn as a flat
+  field; nothing on the glazing. Confidence: not stated.
+- **S355 The Henry Ford, postcard "Ford's Highland Park Plant, Detroit, Mich.," aerial, c.1930
+  (United News Co.)**, THF127817, object 2018.0.4.21.
+  https://www.thehenryford.org/collections/explore/artifact/462402 Catalogue read only; image not
+  viewed. Reference only. Confidence: not stated.
+- **S356 The Henry Ford, items viewed with no shop roof in frame:** "Construction of Ford Motor
+  Company Highland Park Plant, circa 1909" (Building A, ground view; Google Arts & Culture
+  BAGjlx37p9G8nA) and "Ford Motor Company Highland Park Plant, 1914" (Woodward front, print
+  "251-NOV-14", object P.833.251; Arts & Culture uAGFAE9SUzGl6g). Reference only. Confidence:
+  not stated.
+- **S001 addition (leaf 415, p. 390, read on the local PDF 2026-12-13).** The roof photographs
+  "Roof of the North Buildings Showing Skylights, Air Ducts, Pent Houses, and Craneway Glass
+  Roof" show the new six-storey buildings' roofs, not the old shop. The foundry "Plan and
+  Section" (leaf 361, p. 338) draws no roof profile. Confidence: high (that neither shows the
+  shop teeth).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
