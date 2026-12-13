@@ -2650,3 +2650,78 @@ where the plate is bright and soft.
    reported "within noise" or CPU milliseconds. Fragment cost only shows at
    the check's own size. Every brief that touches shading now measures at
    2560x1440 with the tour, by slow-frame count.
+
+## D082: light pass 15 merged; the photo chain is no longer a fit, and it shows the scene is lit from the wrong side at R001 (2026-12-13)
+
+**Merged.** `light-pass15` (a591328). The 1914 mode is now exposure, negative
+and print as D080 ruled: shadow-keyed exposure for daylight plates (5th
+percentile at the toe), the flash dose chain for flash plates, negative
+gamma 0.8 over a 1:100 straight line, an adaptive print fit to a 1:25
+paper, backed plate. The plate-fitted exposure key and the log-logistic
+curve are withdrawn and no code reads them (a test enforces it).
+
+**Checked by me on `main` after the merge.** Typecheck 0; vitest 662 passed,
+4 skipped; check 1 82.4 (60.4 neutral unchanged), check 3 99.7, check 7
+100, leakage 0; `check:photo` curve 20/20, fixed points fail on R108 only
+(stale reference, Dennis's to re-pick).
+
+**Agent figures, not verified by me.** Render / plate mean after the pass:
+R001 1.71 (top 0.86, bottom 4.53), R002 2.31, R003 2.50, R004 1.20, R108
+1.57, R110 1.94, R111 5.83, R112 2.99. Before: 0.35 to 1.42. At R001 the
+floor prints 0.72 (historian reading 0.08 to 0.14), faces 0.26 (about 0.7),
+flywheel rims 0.28 (0.85). Frame cost of photo mode at 2560x1440 could not
+be separated from machine noise; photo mode adds slow frames before and
+after the pass alike.
+
+**What I saw.** On `renders/dev/light/pass15/sheet_R001.jpg`: in the plate the
+men are lit from the camera's side and the floor is the darkest lit
+surface. In our render the men are back-lit, glazing is visible ahead in
+the roof, and the floor carries its reflection. The order of tones is
+inverted, not only their level.
+
+**Rulings.**
+1. The chain stays. Every plate printing too bright is an honest result of
+   sourced parameters meeting a scene that is wrong; no parameter is to be
+   moved to bring the ratios back. Not sourced and listed as such: toe and
+   shoulder widths, paper toe fraction, adaptation constants.
+2. The south-east block's glazing side in `world/layout/plant.json` has
+   source `estimate` ("judged from the photographs"). Historian pass r15
+   tests it against each plate's light direction and the building's
+   orientation. If the glazing or the R001 camera is reversed, that is a
+   layout change, then bake 18. No further lighting or material pass on
+   faces or floor before that answer: passes 12 to 15 each treated a
+   symptom of what may be one geometric error.
+3. Photo mode's own frame cost at 2560x1440 goes to the frontend budget
+   review of D081 item 3.
+
+## D083: crowd r15 merged; faces registered; penetration budget still missed (2026-12-13)
+
+**Merged.** `crowd-r15`: heads and face texture, the texture now registered
+to each body's own landmarks (the MakeHuman `mouth` joint sits at the nose;
+inner-lip triangles had overwritten the outer lips in the position map),
+`check_face_registration.py` with a 4 mm limit and a test, cover masks out
+of the shipped build (D078 ruling 2 withdrawn in full).
+
+**Checked by me on `main` after the merge.** Typecheck 0; vitest 685 passed,
+4 skipped; check 1 82.4, check 3 99.7, check 7 100, leakage 0; shirt-skin
+and cover-skin OK; men's work 0 of 70 and 0 of 60; camera clearance OK;
+LOD lightmap check 0 of 79.
+
+**Agent figures.** Registration worst 3.68 mm, 0 failures. Penetration 76.7
+per frame against the budget of 32: FAILS, unchanged in substance since
+r14. The agent changed its own registration check during the work (visible
+front surface only); the effect was 7.40 to 6.82 mm, the pass came from
+the generator fix. Accepted.
+
+**What I saw** (`renders/dev/crowd/r15/heads_after/lineup.png`): features sit
+where they belong. Still wrong at 0.6 m: eyes read as outlined, dark
+notches at the mouth corners, and all eight men wear one downturned
+expression.
+
+**Rulings.**
+1. Next crowd pass (r16) is garment fit, from the agent's top-ten table:
+   jacket skirt and thigh weights, sleeve ends, seat ease, apron stand-off,
+   waistcoat armhole; work poses added to the cloth solve. Acceptance:
+   penetration measured before and after per cell; the budget stays 32.
+2. Same pass: mouth-corner geometry, eye rim, and two or three neutral
+   expression variants so the row is not one face.
