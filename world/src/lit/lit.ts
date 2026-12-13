@@ -1403,8 +1403,9 @@ export class Lighting {
   }
 
   /**
-   * Line probes of the active state (bake 17): fetched once per state (the active state first; the
-   * other after it), decoded and packed; until they have arrived the coarse grid lights the line.
+   * Line probes of the active state (bake 17): fetched when a state first becomes active (158 kB;
+   * the other state's file is not fetched ahead, so the first view carries one), decoded and
+   * packed; until they have arrived the coarse grid lights the line.
    */
   private applyLineProbes(): void {
     const tex = this.lineProbeTex;
@@ -1417,8 +1418,6 @@ export class Lighting {
         tex.needsUpdate = true;
       }
       this.uLineProbes.value = 1;
-      const other = st === "A" ? "B" : "A";
-      if (!this.lineProbeData[other]) this.fetchLineProbes(other);
       return;
     }
     this.uLineProbes.value = 0;
