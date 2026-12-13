@@ -29,6 +29,11 @@ import char_rig as cr
 PUPIL_DEG = 9.0
 IRIS_DEG = 21.0
 LIMBAL_DEG = 24.0
+# crowd r15 (Part A: "eyes that carry a highlight"): catchlight disc, CATCH_DEG off the eye axis, CATCH_R_DEG radius;
+# estimates. HP_CHAR_HEAD_R14=1 builds the r14 eyes (before/after renders)
+import os  # noqa: E402
+CATCHLIGHT = os.environ.get("HP_CHAR_HEAD_R14") != "1"
+CATCH_DEG, CATCH_R_DEG = 9.0, 2.6
 # lod0: rings of the sclera out to 85 deg (the eye opening reaches about 70 deg at the corners)
 RINGS = {0: dict(seg=12, sclera=(40.0, 62.0, 85.0), limbal=True),
          1: dict(seg=8, sclera=(50.0, 85.0), limbal=False)}
@@ -102,6 +107,25 @@ def eyeballs(V, eye_faces, lod):
                 b0, b1 = outer0 + k, outer0 + (k + 1) % seg
                 Fo += [(a0, b0, b1), (a0, b1, a1)]
             prev = outer0
+    if CATCHLIGHT:
+        # crowd r15: a catchlight on the cornea over the iris (the roof glazing's reflection, up and to the
+        # man's left in both eyes), raised 0.3 mm off the eyeball so it never fights the iris; sclera colour
+        for side in (P[:, 0] > 0, P[:, 0] <= 0):
+            c, r = fit_sphere(P[side])
+            a = math.radians(CATCH_DEG)
+            d0 = axis * math.cos(a) + (u * 0.55 + v * 0.83) * math.sin(a)
+            d0 /= np.linalg.norm(d0)
+            uu = np.cross(d0, v)
+            uu /= np.linalg.norm(uu)
+            vv = np.cross(uu, d0)
+            base = len(Vo)
+            rr = r + 0.0003
+            Vo.append(c + rr * d0)
+            Ro.append(cr.R["eyes"])
+            Vo.extend(_ring(c, rr, d0, uu, vv, CATCH_R_DEG, 6))
+            Ro.extend([cr.R["eyes"]] * 6)
+            for k in range(6):
+                Fo.append((base, base + 1 + k, base + 1 + (k + 1) % 6))
     Vo = np.array(Vo, dtype=np.float64)
     F = np.array(Fo, dtype=np.int64)
     # winding: the front faces look out of the eyeball (face normal along the radius)
@@ -126,4 +150,4 @@ def n_tris(lod):
         return 0
     c = RINGS[lod]
     bands = 3 if c["limbal"] else 2
-    return 2 * (c["seg"] + 2 * c["seg"] * (bands - 1) + 2 * c["seg"] * len(c["sclera"]))
+    return 2 * (c["seg"] + 2 * c["seg"] * (bands - 1) + 2 * c["seg"] * len(c["sclera"])) + (12 if CATCHLIGHT else 0)

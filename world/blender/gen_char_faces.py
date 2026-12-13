@@ -44,9 +44,27 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(REPO, "assets", "char", "tex")
 SRC = os.path.join(REPO, build_paths.CHAR_TEX_BUILD)
 MAPS = os.path.join(SRC, "face_maps.npz")
-FACE_W = 512
+FACE_W = 512   # the maps and fields; the shipped texture is OUT_W wide
+OUT_W = 384     # 512 cost 576 kB with 8 tiles (budget +300 kB); a head is about 100 px tall at R001
 X0, Y0, RW, RH = cu.RECTS["head"]
 FACE_H = int(round(FACE_W * RH / RW))
+OUT_H = int(round(OUT_W * RH / RW))
+
+
+def shrink(T):
+    """Each FACE_W x FACE_H tile resampled (area-weighted, separable linear) to OUT_W x OUT_H."""
+    def axis_matrix(n_in, n_out):
+        M = np.zeros((n_out, n_in))
+        sc = n_in / n_out
+        for o in range(n_out):
+            a, b = o * sc, (o + 1) * sc
+            for i in range(int(a), min(n_in, int(np.ceil(b)))):
+                M[o, i] = min(b, i + 1) - max(a, i)
+        return M / M.sum(axis=1, keepdims=True)
+    Mx, My = axis_matrix(FACE_W, OUT_W), axis_matrix(FACE_H, OUT_H)
+    tiles = [np.stack([My @ T[k * FACE_H:(k + 1) * FACE_H, :, c] @ Mx.T for c in range(T.shape[2])], -1)
+             for k in range(len(T) // FACE_H)]
+    return np.concatenate(tiles, axis=0)
 BODIES = ["b1", "b2", "b3", "b4", "b5"]
 BODY_W = [0.34, 0.18, 0.18, 0.12, 0.18]
 # regions the runtime binds the texture on (world/src/crowd.ts faceNodes)
@@ -64,7 +82,13 @@ VARIANTS = [
     dict(name="young, grimy", age=0.15, brow=1.0, lift=0.0025, furrow=-0.001, red=0.7, stubble=0.26,
          crease=0.15, bags=0.3, grime=0.85, hairline=0.95),
 ]
-FACE_VARIANTS = len(VARIANTS)
+FACES = len(VARIANTS)
+# moustache tiles: tile FACES + k is face k with a painted moustache (the runtime picks it when the man wears the
+# moustache piece and leaves the moustache card undrawn: the card stood off the lip, crowd r15 head diagnosis).
+# Shapes per face (half-width, depth, droop; fractions of stature/1.7, estimates after R001, R053: clipped, full,
+# walrus, brush; no likeness of anyone)
+MOUSTACHES = [(0.020, 0.0085, 0.002), (0.024, 0.0105, 0.004), (0.027, 0.0125, 0.007), (0.017, 0.0080, 0.001)]
+FACE_VARIANTS = 2 * FACES
 
 
 def ss(a, b, x):
@@ -199,7 +223,7 @@ def fields(d):
         q = L[k:k + 64]
         dl = np.minimum(dl, np.sqrt(((flat[:, None, :] - q[None]) ** 2).sum(axis=2)).min(axis=1))
     dl = dl.reshape(x.shape)
-    f["lidline"] = np.exp(-(dl / (0.0016 * s)) ** 2) * front
+    f["lidline"] = np.exp(-(dl / (0.0024 * s)) ** 2) * front
     # lid crease above the eye: an arc 8 mm over the eye centre
     cre = np.zeros_like(x)
     for e in (le, re):
@@ -208,7 +232,6 @@ def fields(d):
         cre = np.maximum(cre, np.exp(-((z - zc) / (0.0018 * s)) ** 2) * (1 - ss(0.8, 1.2, np.abs(dx))))
     f["crease_lid"] = cre * front
     # brows: the centre line of char_mh_build._brows (u along the brow, 0 inner .. 1 outer)
-    f["brow_u"], f["brow_dz"], f["brow_in"] = [], [], []
     bu = np.full(x.shape, -1.0)
     bdz = np.full(x.shape, 9.0)
     for e in (le, re):
@@ -228,6 +251,9 @@ def fields(d):
     f["nose"] = (1 - ss(0.2, 1.0, np.hypot((x - nose[0]) / (0.012 * s), (z - nose[2]) / (0.014 * s)))) * front
     lip_dz = (z - mo[2] + 0.002 * s) / (0.0085 * s)
     f["lip"] = (1 - ss(0.5, 1.0, np.hypot(x / (0.026 * s), lip_dz))) * front
+    # moustache coordinates from the upper lip border, placed from the nose tip found on the surface (the MakeHuman
+    # mouth joint sits deep in the head and put the moustache on the nose, crowd r15 line-up); 26 mm: estimate
+    f["mx"], f["mz"] = x / s, (z - (nose[2] - 0.026 * s)) / s
     f["mouthline"] = np.exp(-((z - mo[2] + 0.0005 * s) / (0.0012 * s)) ** 2) * (1 - ss(0.020 * s, 0.027 * s, np.abs(x))) * front
     side = np.abs(x) > 0.055 * s
     f["ear"] = (side & (np.abs(z - E[2] + 0.016 * s) < 0.035 * s)).astype(float) * ss(0.055 * s, 0.065 * s, np.abs(x))
@@ -235,6 +261,7 @@ def fields(d):
     cheekline = E[2] - 0.030 * s - 0.25 * np.clip(np.abs(x) - 0.02 * s, 0, None)
     beard = ss(0.004 * s, -0.008 * s, z - cheekline) * ss(d["neck"][2] - 0.01 * s, d["neck"][2] + 0.03 * s, z)
     beard *= 1 - f["lip"] * 0.9
+    beard *= ss(E[1] + 0.075 * s, E[1] + 0.055 * s, y)       # forward of the jaw angle: not the neck sides or nape
     beard *= 1 - ss(0.050 * s, 0.062 * s, np.abs(x)) * ss(E[2] - 0.05 * s, E[2] - 0.02 * s, z)    # not on the ears
     f["beard"] = np.clip(beard, 0, 1)
     # creases: forehead lines, nasolabial folds, crow's feet, under-eye
@@ -274,6 +301,16 @@ def fields(d):
     return f
 
 
+def brow_shape(f, V):
+    """0..1 brow of one body's fields for variant V (bushiness, lift, a furrow lowering the inner end)."""
+    bu, bdz = f["brow_u"], f["brow_dz"]
+    lift = V["lift"] - V["furrow"] * np.clip(1 - bu * 2.5, 0, 1)
+    half = (0.0064 - 0.0024 * np.clip(bu, 0, 1)) * V["brow"]
+    prof = 1 - ss(0.45, 1.05, np.abs(bdz - lift) / half)
+    ends = ss(-0.12, 0.08, bu) * (1 - ss(0.88, 1.12, bu))
+    return np.clip(prof * ends, 0, 1)
+
+
 def texture():
     M = np.load(MAPS)
     per = []
@@ -303,25 +340,22 @@ def texture():
         mul = np.ones((FACE_H, FACE_W, 3))
         A = np.zeros((FACE_H, FACE_W))
         det = young * (1 - V["age"]) + old * V["age"]
-        mul *= (1 + (det - 1) * 0.8)[..., None]
+        mul *= (1 + (det - 1) * 0.3)[..., None]
         # low-frequency tone (blotchy daylight complexion)
         mul *= (1 + 0.035 * low)[..., None]
         # socket: soft shade (no rim), slightly cool; the lid crease
         mul *= (1 - 0.16 * F["socket"])[..., None] * np.array([1.0, 0.985, 1.0])
         mul *= (1 - 0.10 * F["crease_lid"] * (0.6 + 0.4 * V["age"]))[..., None]
         # lid line (lashes): a soft dark line, part hair tone
-        mul *= (1 - 0.30 * F["lidline"])[..., None]
-        A = np.maximum(A, 0.30 * F["lidline"])
+        mul *= (1 - 0.50 * F["lidline"])[..., None]
+        A = np.maximum(A, 0.55 * F["lidline"])
         # brows: soft hair-toned shapes with strands; bushiness, lift and a furrow (inner end lowered)
-        bu, bdz = F["brow_u"], F["brow_dz"]
-        lift = V["lift"] - V["furrow"] * np.clip(1 - bu * 2.5, 0, 1)
-        half = (0.0046 - 0.0019 * np.clip(bu, 0, 1)) * V["brow"]
-        prof = 1 - ss(0.45, 1.05, np.abs(bdz - lift) / half)
-        ends = ss(-0.12, 0.08, bu) * (1 - ss(0.88, 1.12, bu))
-        brow = np.clip(prof * ends, 0, 1)
-        brow_a = brow * np.clip(0.62 + 0.30 * brow_n, 0.15, 1.0) * 0.88
+        # per body, then averaged: brow_u / brow_dz are coordinates with off-brow sentinels, and averaging
+        # them across bodies put brow strokes across the nose (crowd r15 line-up)
+        brow = sum(w * brow_shape(p, V) for w, p in zip(wts, per))
+        brow_a = brow * np.clip(0.80 + 0.25 * brow_n, 0.3, 1.0) * 0.95
         A = np.maximum(A, brow_a)
-        mul *= (1 - 0.12 * brow)[..., None]
+        mul *= (1 - 0.35 * brow)[..., None]
         # tone: cheeks, nose, ears, lips (estimates; ruddier with age and outdoor work)
         red = V["red"]
         for key, k in (("cheek", 0.10), ("nose", 0.14), ("ear", 0.12)):
@@ -350,19 +384,36 @@ def texture():
         nape = F["back"] * ss(-0.02, 0.03, F["neckz"])
         hair_edge = np.clip(hl * (0.55 + 0.45 * np.clip(hair_n * 0.6 + 0.6, 0, 1)) * V["hairline"], 0, 0.95)
         A = np.maximum(A, hair_edge * (0.85 + 0.15 * nape))
-        mul = np.where(F["scalp"][..., None] > 0.5, (1 + (strands - 1) * 1.2)[..., None] * np.ones(3), mul)
+        mul = np.where(F["scalp"][..., None] > 0.5, (1 + (strands - 1) * 0.6)[..., None] * np.ones(3), mul)
         A = np.where(F["scalp"] > 0.5, 0.0, A)     # the shell is hair-coloured already
-        tiles.append(np.concatenate([np.clip(mul * 0.5, 0, 1), np.clip(A, 0, 1)[..., None]], -1))
+        tiles.append((mul.copy(), A.copy()))
         print("variant %d %-24s mul %.2f..%.2f (mean %.3f on the face) A max %.2f" % (
             vi, V["name"], mul.min(), mul.max(), mul[F["front"] > 0.5].mean(), A.max()))
-    return np.concatenate(tiles, axis=0)
+    out = [np.concatenate([np.clip(m * 0.5, 0, 1), np.clip(a, 0, 1)[..., None]], -1) for m, a in tiles]
+    # moustache tiles: the face's tile with a moustache over the upper lip, hair-toned, strands downward
+    must_n = noise(np.random.default_rng(77), 0.5, 1.4)
+    for vi, (m, a) in enumerate(tiles):
+        hw, dep, dr = MOUSTACHES[vi]
+        mx, mz = F["mx"], F["mz"]
+        t = np.clip(np.abs(mx) / hw, 0, 2)
+        lo = 0.0002 - dr * t ** 2                      # lower edge just over the lip line, drooping to the ends
+        hi = lo + dep * (1 - 0.45 * t ** 2)
+        band = ss(lo - 0.0012, lo + 0.0006, mz) * (1 - ss(hi - 0.0018, hi + 0.0004, mz))
+        band *= (1 - ss(0.85, 1.05, t)) * F["front"]
+        band *= 1 - 0.55 * np.exp(-(mx / 0.0022) ** 2) * ss(hi - 0.004, hi, mz)   # the philtrum parts it at the top
+        am = np.clip(band * np.clip(0.80 + 0.30 * must_n, 0.3, 1.0), 0, 0.97)
+        a2 = np.maximum(a, am)
+        m2 = m * (1 - 0.45 * band)[..., None]
+        out.append(np.concatenate([np.clip(m2 * 0.5, 0, 1), np.clip(a2, 0, 1)[..., None]], -1))
+        print("moustache tile %d: %d texels" % (vi, int((am > 0.5).sum())))
+    return np.concatenate(out, axis=0)
 
 
 RULE = {
     "file": "assets/char/tex/tex.char.face.webp",
     "covers": "the head chart rect of the atlas (x0, y0, w, h = files.face.rect), once per variant, variant 0 on top",
     "sample": "t = ((uv2.x - x0) / w, (uv2.y - (1 - y0 - h)) / h); texel = (t.x, (variant + clamp(t.y)) / variants); "
-              "variant = the man's face index (char_style.decode 'face'; look row: G of piece texel 0)",
+              "variant = the man's face index (char_style.decode 'face'), plus faces when he wears the moustache (look row: G of piece texel 0)",
     "apply": "on the regions listed: c = mix(c * 2 * T.rgb, hair colour, T.a)  (T linear RGBA, alpha is data)",
     "rights": "Pore, crease and strand detail derived from MakeHuman system assets, CC0 1.0 (docs/sources.md S160); "
               "everything else procedural (world/blender/gen_char_faces.py)",
@@ -376,22 +427,23 @@ def main():
         if "--maps" in argv:
             return
     import gen_char_textures as gt
-    T = texture()
+    T = shrink(texture())
     png = os.path.join(SRC, "tex.char.face.png")
     gt.write_png(png, T)
     webp = os.path.join(OUT, "tex.char.face.webp")
-    n = gt.to_webp(png, webp, 88, lossless_alpha=False)
+    n = gt.to_webp(png, webp, 82, lossless_alpha=False)
     meta_p = os.path.join(OUT, "tex.char.atlas.json")
     meta = json.load(open(meta_p))
-    meta["files"]["face"] = {"file": os.path.relpath(webp, REPO), "px": [FACE_W, FACE_H * FACE_VARIANTS], "bytes": n,
+    meta["files"]["face"] = {"file": os.path.relpath(webp, REPO), "px": [OUT_W, OUT_H * FACE_VARIANTS], "bytes": n,
                              "rect": [X0, Y0, RW, RH], "variants": FACE_VARIANTS, "regions": REGIONS,
-                             "variantNames": [v["name"] for v in VARIANTS]}
+                             "faces": FACES, "moustacheTiles": True,
+                             "variantNames": [v["name"] for v in VARIANTS] + [v["name"] + ", moustache" for v in VARIANTS]}
     meta["rule"]["face"] = RULE
     meta["bytes"] = sum(f["bytes"] for f in meta["files"].values())
     with open(meta_p, "w") as f:
         json.dump(meta, f, indent=1)
         f.write("\n")
-    print("face texture %d x %d: %d B" % (FACE_W, FACE_H * FACE_VARIANTS, n))
+    print("face texture %d x %d: %d B" % (OUT_W, OUT_H * FACE_VARIANTS, n))
 
 
 if __name__ == "__main__":

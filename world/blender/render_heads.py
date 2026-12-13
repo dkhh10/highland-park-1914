@@ -67,7 +67,7 @@ def face_texture():
     import json
     meta = json.load(open(os.path.join(REPO, "assets/char/tex/tex.char.atlas.json")))
     f = meta.get("files", {}).get("face")
-    if not f:
+    if not f or os.environ.get("HP_HEAD_NO_FACE") == "1":
         return None
     png = os.path.join(REPO, build_paths.CHAR_TEX_BUILD, "tex.char.face.png")
     if not os.path.exists(png):
@@ -84,7 +84,8 @@ def look(skin=1, hair=1, variant=0):
     c["hair"] = c["moustache"] = cs.HAIR[hair][0]
     c["torso_upper"] = c["sleeve_upper"] = "#b9b6ae"
     c["cap"] = c["cap_band"] = cs.CAP[0][0]
-    return {k: cs.hex_to_linear(v) for k, v in c.items()}, variant
+    lin = {k: cs.hex_to_linear(v) for k, v in c.items()}
+    return lin, (variant, tuple(lin["hair"]))
 
 
 def posed(bid, lod):
@@ -104,6 +105,10 @@ def posed(bid, lod):
 def build_mesh(name, b, pieces, lk, mode):
     arr = b["arr"]
     cols, variant = lk
+    if FACE is not None and FACE.get("moustacheTiles") and "moustache" in pieces:
+        # as the runtime: the moustache tile of his face, the moustache card not drawn
+        pieces = [p for p in pieces if p != "moustache"]
+        variant = (variant[0] + FACE["faces"], variant[1])
     keep = np.isin(arr["PIECE"], [cr.PC[p] for p in pieces])
     F = arr["F"][keep[arr["F"]].all(axis=1)]
     used = np.unique(F)
@@ -146,7 +151,7 @@ def material(mode, variant):
     key = (mode, variant)
     if key in _MATS:
         return _MATS[key]
-    m = bpy.data.materials.new("m_%s_%d" % key)
+    m = bpy.data.materials.new("m_%s_%d" % (mode, variant[0]))
     m.use_nodes = True
     nt = m.node_tree
     Nd, Ln = nt.nodes, nt.links
@@ -159,7 +164,7 @@ def material(mode, variant):
     ao.layer_name = "ao"
     col = alb.outputs["Color"]
     if FACE is not None and mode in ("runtime", "albedo"):
-        col = face_nodes(nt, col, variant)
+        col = face_nodes(nt, col, variant[0], variant[1])
     if mode == "albedo":
         em = Nd.new("ShaderNodeEmission")
         Ln.new(col, em.inputs["Color"])
@@ -212,7 +217,7 @@ def material(mode, variant):
 _FACE_IMG = None
 
 
-def face_nodes(nt, col, variant):
+def face_nodes(nt, col, variant, hair):
     """Albedo x face texture on the head regions, as world/src/crowd.ts faceNodes binds it: the texture
     covers the head chart rect; variant v of K stacked vertically; RGB = multiplier / 2, A = mix toward
     the hair colour (brows, stubble, hairline). Here the hair colour is the default style's."""
@@ -233,11 +238,12 @@ def face_nodes(nt, col, variant):
     tu.inputs[1].default_value = 1.0 / w
     tu.inputs[2].default_value = -x0 / w
     Ln.new(sep.outputs["X"], tu.inputs[0])
-    # v_gltf = 1 - Y; t = (1 - Y - y0) / h; image y over the stack = 1 - (variant + t) / K
+    # as gen_char_faces._raster and crowd.ts faceNodes: t = (v_gltf - (1 - y0 - h)) / h with v_gltf = 1 - Y,
+    # so t = (y0 + h - Y) / h; image y over the stack (0 = bottom) = 1 - (variant + t) / K
     tv = Nd.new("ShaderNodeMath")
     tv.operation = "MULTIPLY_ADD"
     tv.inputs[1].default_value = 1.0 / (h * K)
-    tv.inputs[2].default_value = 1.0 - (1.0 - y0) / (h * K) - variant / K
+    tv.inputs[2].default_value = 1.0 - variant / K - (y0 + h) / (h * K)
     Ln.new(sep.outputs["Y"], tv.inputs[0])
     comb = Nd.new("ShaderNodeCombineXYZ")
     Ln.new(tu.outputs["Value"], comb.inputs["X"])
@@ -276,7 +282,6 @@ def face_nodes(nt, col, variant):
     m1.inputs["Factor"].default_value = 1.0
     Ln.new(col, m1.inputs["A"])
     Ln.new(mul.outputs["Vector"], m1.inputs["B"])
-    hair = cs.hex_to_linear(cs.default_style()["colours"]["hair"])
     m2 = Nd.new("ShaderNodeMix")
     m2.data_type = "RGBA"
     Ln.new(tex.outputs["Alpha"], m2.inputs["Factor"])

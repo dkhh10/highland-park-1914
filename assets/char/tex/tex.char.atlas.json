@@ -239,9 +239,43 @@
     580
    ],
    "bytes": 205684
+  },
+  "face": {
+   "file": "assets/char/tex/tex.char.face.webp",
+   "px": [
+    384,
+    1744
+   ],
+   "bytes": 180452,
+   "rect": [
+    0.37047826086871277,
+    0.37047826086871277,
+    0.33739130434702375,
+    0.1911884057966468
+   ],
+   "variants": 8,
+   "regions": [
+    "skin_head",
+    "neck",
+    "hair",
+    "moustache",
+    "eyes"
+   ],
+   "faces": 4,
+   "moustacheTiles": true,
+   "variantNames": [
+    "young, clean-shaven",
+    "mid-age, day's stubble",
+    "older, weathered",
+    "young, grimy",
+    "young, clean-shaven, moustache",
+    "mid-age, day's stubble, moustache",
+    "older, weathered, moustache",
+    "young, grimy, moustache"
+   ]
   }
  },
- "bytes": 403856,
+ "bytes": 584308,
  "linear": true,
  "channels": {
   "soil": "R oil and grease, G sweat and body soil, B mottle/fade (0.5 neutral), A fold cavity; head chart: R beard and stubble zone, G brows, B flush, A cavity (not bound at runtime; the per-vertex wear carries it)",
@@ -340,6 +374,13 @@
    "apply": "c *= 2.0 * mix(T.r, T.g, s4) * 2.0 * T.b * 2.0 * T.a  (T = texture(head, hv), linear RGBA, alpha is data, not coverage; s4 = age seed, k = 105, 0 young .. 1 old)",
    "channels": "R young skin detail, G old skin detail (MakeHuman CC0 skins, high-pass), B 0.5 (crowd r11; was iris fibres, limbal ring and lid shadow, MakeHuman CC0 eye), A hair strands on the hair zone (MakeHuman CC0 short02 strand texture); 0.5 = no change",
    "rights": "Derived from MakeHuman system assets, CC0 1.0 (docs/sources.md S160; licence text beside the source files in $HP_MAKEHUMAN_DIR/system_assets_cc0/LICENSE.CC0.txt)"
+  },
+  "face": {
+   "file": "assets/char/tex/tex.char.face.webp",
+   "covers": "the head chart rect of the atlas (x0, y0, w, h = files.face.rect), once per variant, variant 0 on top",
+   "sample": "t = ((uv2.x - x0) / w, (uv2.y - (1 - y0 - h)) / h); texel = (t.x, (variant + clamp(t.y)) / variants); variant = the man's face index (char_style.decode 'face'), plus faces when he wears the moustache (look row: G of piece texel 0)",
+   "apply": "on the regions listed: c = mix(c * 2 * T.rgb, hair colour, T.a)  (T linear RGBA, alpha is data)",
+   "rights": "Pore, crease and strand detail derived from MakeHuman system assets, CC0 1.0 (docs/sources.md S160); everything else procedural (world/blender/gen_char_faces.py)"
   }
  },
  "binding": {
