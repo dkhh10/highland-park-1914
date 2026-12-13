@@ -1,0 +1,29 @@
+{
+ "tag": "before1",
+ "view": "R001",
+ "frames": 2,
+ "simAdvancedMs": {
+  "warm": 4501,
+  "during": 21984
+ },
+ "meanPrint": {
+  "first": 0,
+  "last": 0,
+  "min": 0,
+  "max": 0
+ },
+ "frameToFrame": {
+  "median": 0,
+  "p99": 0,
+  "max": 0,
+  "maxRel": 0
+ },
+ "medianCpuMs": 7.8,
+ "medianFrameMs": 33.3,
+ "exposureEnd": 142.27390672261905,
+ "photo": null,
+ "means": [
+  0,
+  0
+ ]
+}
