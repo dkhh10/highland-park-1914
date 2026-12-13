@@ -1,10 +1,10 @@
-// WebGL2 flip-Y uniform patch (world/src/renderer.ts, frontend performance review): after
+// WebGL2 flip-Y uniform patch (world/src/flipYPatch.ts, frontend performance review): after
 // TextureNode.setupUV on a flip-Y (GLSL) builder, the shared flip-Y uniform is updated once per
 // render call instead of once per object, and still computes the same value from the texture.
 import { describe, expect, it } from "vitest";
 import * as THREE from "three/webgpu";
 import { texture, uv } from "three/tsl";
-import { patchFlipYUniformPerRender } from "../src/renderer";
+import { patchFlipYUniformPerRender } from "../src/flipYPatch";
 
 // Node has no ImageBitmap; three's flip-Y callback tests `instanceof ImageBitmap`.
 (globalThis as { ImageBitmap?: unknown }).ImageBitmap ??= class ImageBitmap {};
