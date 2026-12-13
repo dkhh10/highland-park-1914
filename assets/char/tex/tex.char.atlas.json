@@ -246,7 +246,7 @@
     384,
     1744
    ],
-   "bytes": 172750,
+   "bytes": 173316,
    "rect": [
     0.37047826086871277,
     0.37047826086871277,
@@ -263,6 +263,12 @@
    ],
    "faces": 4,
    "moustacheTiles": true,
+   "expressions": [
+    "parted",
+    "frown",
+    "level",
+    "frown"
+   ],
    "variantNames": [
     "young, clean-shaven",
     "mid-age, day's stubble",
@@ -275,7 +281,7 @@
    ]
   }
  },
- "bytes": 576606,
+ "bytes": 577172,
  "linear": true,
  "channels": {
   "soil": "R oil and grease, G sweat and body soil, B mottle/fade (0.5 neutral), A fold cavity; head chart: R beard and stubble zone, G brows, B flush, A cavity (not bound at runtime; the per-vertex wear carries it)",

@@ -1,7 +1,7 @@
 """Registration of the painted face features on the head geometry (crowd r15 follow-up).
 
     blender -b --factory-startup --python-exit-code 1 -P world/blender/check_face_registration.py -- \
-        [--regen] [--out renders/dev/crowd/r15/face_registration.json] [--tol-mm 4]
+        [--regen] [--out renders/dev/crowd/r16/face_registration.json] [--tol-mm 4]
 
 --regen first rebuilds the face maps and the face texture (gen_char_faces.make_maps, main) in this process, so
 the bodies are built once for both.
@@ -47,7 +47,7 @@ def opt(name, default):
     return ARGV[ARGV.index(name) + 1] if name in ARGV else default
 
 
-OUT = os.path.join(REPO, opt("--out", "renders/dev/crowd/r15/face_registration.json"))
+OUT = os.path.join(REPO, opt("--out", "renders/dev/crowd/r16/face_registration.json"))
 TOL = float(opt("--tol-mm", "4"))
 WEBP = os.path.join(REPO, "assets", "char", "tex", "tex.char.face.webp")
 META = os.path.join(REPO, "assets", "char", "tex", "tex.char.atlas.json")
@@ -189,17 +189,21 @@ def check_body(bid, arr, sk, b, feat, tex, meta):
         c = centroid(P[sel], wl[sel])
         rows.append(dict(body=bid, face=None, feature="lidline_" + side, source="generator layer",
                          mm=fdist(c, lm["lid_" + side])))
-    wq = layer("mouthline") * W
-    c = centroid(P, wq)
-    rows.append(dict(body=bid, face=None, feature="lipline_middle", source="generator layer", mm=fdist(c, lm["stomion"])))
-    m = wq > 0.05 * wq.max()
-    for side, q in (("l", 0.98), ("r", 0.02)):
-        xe = wpct(P[m, 0], wq[m], q)
-        cn = lm["lip_corner_" + side]
-        sel = m & (np.abs(P[:, 0] - xe) < 0.002)
-        ze = centroid(P[sel], wq[sel])[2] if sel.any() else cn[2]
-        rows.append(dict(body=bid, face=None, feature="lipline_end_" + side, source="generator layer",
-                         mm=fdist(np.array([xe, 0, ze]), cn)))
+    # crowd r16: each face's own lip line (its expression, gen_char_faces EXPRESSIONS) is tested as well, when the
+    # generator wrote it (mouthline<k>); the generic layer as before
+    lines = [(None, "mouthline")] + [(k, "mouthline%d" % k) for k in range(faces) if ("mouthline%d" % k) in feat.files]
+    for fk, key in lines:
+        wq = layer(key) * W
+        c = centroid(P, wq)
+        rows.append(dict(body=bid, face=fk, feature="lipline_middle", source="generator layer", mm=fdist(c, lm["stomion"])))
+        m = wq > 0.05 * wq.max()
+        for side, q in (("l", 0.98), ("r", 0.02)):
+            xe = wpct(P[m, 0], wq[m], q)
+            cn = lm["lip_corner_" + side]
+            sel = m & (np.abs(P[:, 0] - xe) < 0.002)
+            ze = centroid(P[sel], wq[sel])[2] if sel.any() else cn[2]
+            rows.append(dict(body=bid, face=fk, feature="lipline_end_" + side, source="generator layer",
+                             mm=fdist(np.array([xe, 0, ze]), cn)))
     return rows
 
 

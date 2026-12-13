@@ -49,12 +49,16 @@ EASE_CM = {
     "shirt_long": dict(chest=20.0, waist=28.0, upper_arm=13.0),
     "shirt_rolled": dict(chest=20.0, waist=28.0, upper_arm=13.0),
     "waistcoat": dict(chest=18.0, waist=26.0),
+    # crowd r16: seat 24 -> 30 tried (the skirt's back lies 1 cm off the trouser seat; most jacket/trousers hits are
+    # there in the forward bends) and dropped: with the full share it took jacket/trousers down by 0.5k but put the
+    # waist apron through the fuller skirt (apron_half/jacket +1.5k)
     "jacket": dict(chest=26.0, waist=36.0, seat=24.0, upper_arm=15.0),
 }
 MIN_CLEAR = 0.010           # m at H 1.7: least radial clearance of a loosened garment over the body section
 LAYER_CLEAR = 0.006         # m at H 1.7: over the garments worn under (waistcoat, jacket, overalls)
 SLEEVE_TAPER = 0.12         # m of radius per m of arm (r14 iteration 2: 0.05 ballooned the forearm of the jacket)
 WEIGHT_SMOOTH = 4           # passes of weight smoothing over the garment surface
+SLEEVE_CUFF_EASE = 0.007    # m at H 1.7: radial ease the long sleeve keeps at the cuff (crowd r16, estimate; was 0.004)
 NTH = 72                    # angular samples of a section
 TH = np.linspace(-math.pi, math.pi, NTH, endpoint=False)
 UNDER = {"waistcoat": ("shirt_long", "shirt_rolled"), "jacket": ("trousers",), "overalls": ("shirt_rolled",)}
@@ -426,7 +430,9 @@ def sleeve(gid, P0, W0, L, B, S, sd):
         import char_garments as cg
         dist_end = (1.0 + cg.SLEEVE_LONG_END - u) * lens[1]
         g = smoothstep(0.0, 0.06 * s, dist_end)          # gathered into the cuff over its last 6 cm
-        d_eff = 0.004 * s + (d - 0.004 * s) * g
+        # crowd r16: the cuff keeps 7 mm of radial ease (was 4: the buttoned cuff went into the wrist and the back
+        # of the hand when the hand bent, shirt_long at forearm 5.5k vertex-frames)
+        d_eff = SLEEVE_CUFF_EASE * s + (d - SLEEVE_CUFF_EASE * s) * g
         kappa = kappa * g
     elif gid == "shirt_rolled":
         dist_end = (1.30 - u) * lens[1]

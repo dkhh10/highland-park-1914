@@ -409,7 +409,63 @@ def _base(sk):
     lash = dict(V=Vc[lu], F=[tuple(lr[i] for i in f) for f in lash_f])
     T = np.array([(f[0], f[k], f[k + 1]) for f in bf for k in range(1, len(f) - 1)], dtype=np.int64)
     _BASE[bid] = dict(V=Vd, W=W, reg=reg, bf=bf, ef=ef, J=J, lash=lash, T=T)
+    if MOUTH_SEAL:
+        _seal_mouth(sk, _BASE[bid])
     return _BASE[bid]
+
+
+
+# crowd r16 (D083: "dark notches at the mouth corners"): the MakeHuman base mesh carries the mouth's inside (the lips
+# roll in to a cavity). Decimated, the cavity's walls showed between the lips at the corners as dark notches (deep in
+# the baked cavity term). The inside is pulled forward to MOUTH_SEAL_DEPTH behind the outer lip surface at the same
+# (x, z): a shallow seal, so the lip line is a crease and not a hole. Landmarks are measured first, on the open mouth
+# (char_face_landmarks needs the lips' inner faces for the corners). HP_CHAR_MOUTH_R15=1 builds the r15 mouth.
+MOUTH_SEAL = os.environ.get("HP_CHAR_MOUTH_R15") != "1"
+MOUTH_SEAL_DEPTH = 0.0025      # m at H 1.7 (estimate)
+MOUTH_SEAL_BIN = 0.0015
+MOUTH_SEAL_HALF_H = 0.005     # m: the lip gap only (9 mm reached the crease under the lower lip and raised a spike there)
+
+
+def _seal_mouth(sk, b):
+    import char_face_landmarks as cfl
+    lm = cfl.of_base(sk, b)
+    V = b["V"].copy()
+    s = sk.H / 1.7
+    st = np.asarray(lm["stomion"])
+    xc = max(abs(lm["lip_corner_l"][0]), abs(lm["lip_corner_r"][0]))
+    N = cfl._normals(V, b["T"])
+    eye_y = 0.5 * (b["J"]["l-eye"].y + b["J"]["r-eye"].y)
+    mid = (np.abs(V[:, 0]) < 0.01) & (V[:, 1] < eye_y - 0.02 * s) & (np.abs(V[:, 2] - st[2]) < 0.03 * s)
+    if np.median(N[mid][:, 1]) > 0:
+        N = -N
+    reg = np.asarray(b["reg"])
+    win = (np.abs(V[:, 0]) < xc + 0.002 * s) & (np.abs(V[:, 2] - st[2]) < MOUTH_SEAL_HALF_H * s) & \
+        (V[:, 1] > st[1] - 0.02 * s) & (V[:, 1] < st[1] + 0.05 * s) & (reg != cr.R["eyes"])
+    outer = win & (N[:, 1] < -0.3)
+    bx = np.floor(V[:, 0] / MOUTH_SEAL_BIN).astype(np.int64)
+    bz = np.floor(V[:, 2] / MOUTH_SEAL_BIN).astype(np.int64)
+    ymin = {}
+    for i in np.where(outer)[0]:
+        k = (bx[i], bz[i])
+        if V[i, 1] < ymin.get(k, 9.0):
+            ymin[k] = V[i, 1]
+    moved = 0
+    # only the mouth's inside: skin facing forward at all (the crease under the lower lip, N.y < -0.1) is outer skin,
+    # and pulling it forward raised a spike under the lip's middle (r16 diagnosis strip, b1)
+    for i in np.where(win & (N[:, 1] >= -0.1))[0]:
+        y0 = ymin.get((bx[i], bz[i]))
+        if y0 is None:
+            near = [ymin[(bx[i] + dx, bz[i] + dz)] for dx in (-1, 0, 1) for dz in (-1, 0, 1)
+                    if (bx[i] + dx, bz[i] + dz) in ymin]
+            if not near:
+                continue
+            y0 = max(near)                       # the receding side: never pull a vertex forward of its own surface
+        if V[i, 1] > y0 + (MOUTH_SEAL_DEPTH + 0.001) * s:
+            V[i, 1] = y0 + MOUTH_SEAL_DEPTH * s
+            moved += 1
+    print("mouth seal %s: %d vertices of the mouth's inside brought to %.1f mm behind the lips (corners at +-%.1f mm)"
+          % (sk.bt["id"], moved, 1000 * MOUTH_SEAL_DEPTH * s, 1000 * xc), flush=True)
+    b["V"] = V
 
 
 def _face_region(f, reg):
@@ -1197,6 +1253,40 @@ def _ao_pieces(arr, rays):
         vids = np.unique(sel)
         a = _ao_at(V, N, Fu, vids, rays)
         ao[vids] = a
+    return _face_ao(arr, ao)
+
+
+# crowd r16 (faces at 0.6 m: "eyes read as outlined", "dark notches below the mouth"): the render_heads diagnosis
+# strip shows both in the 22 cm vertex AO, not in the short cavity term (char_cavity; zeroing its eye share left the
+# AO view unchanged). Every eyeball vertex next to a lid is half closed, which draws a ring round the visible
+# sclera; single face vertices at the lips' crease see into the sealed mouth and go black. The eyeball keeps
+# EYE_AO_SHARE of the occlusion; a face vertex darker than the median of its ring neighbours by more than
+# FACE_AO_SPECK is raised to that median less the allowance. Estimates.
+EYE_AO_SHARE = 0.35
+FACE_AO_SPECK = 0.12
+
+
+def _face_ao(arr, ao):
+    body = arr["PIECE"] == cr.PC["body"]
+    eye = body & (arr["REG"] == cr.R["eyes"])
+    ao = ao.copy()
+    ao[eye] = 1.0 - EYE_AO_SHARE * (1.0 - ao[eye])
+    face = body & np.isin(arr["REG"], [cr.R["skin_head"]])
+    F = arr["F"]
+    nb = [set() for _ in range(len(ao))]
+    for a, b, c in F[face[F].all(axis=1)]:
+        nb[a].update((b, c)); nb[b].update((a, c)); nb[c].update((a, b))
+    src = ao.copy()
+    raised = 0
+    for i in np.where(face)[0]:
+        if len(nb[i]) < 3:
+            continue
+        m = float(np.median(src[list(nb[i])]))
+        if src[i] < m - FACE_AO_SPECK:
+            ao[i] = m - FACE_AO_SPECK
+            raised += 1
+    if raised:
+        print("face AO: %d specks raised, eyeball occlusion at %.2f" % (raised, EYE_AO_SHARE))
     return ao
 
 

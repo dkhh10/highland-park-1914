@@ -73,6 +73,14 @@ APRON_SIDE = 0.20
 # long sleeve's end along the forearm (fraction; pass 10: 0.97): the buttoned cuff ended in the
 # wrist skin when the hand bent (shirt_long, part forearm, 6.2k vertex-frames)
 SLEEVE_LONG_END = 0.94
+# crowd r16 (shirt_long at forearm 5.5k, jacket at forearm 4.2k: the cuff inside the bent hand; estimates):
+# the long shirt's and the jacket's sleeve ends along the forearm
+SLEEVE_LONG_END = 0.91
+JACKET_SLEEVE_END = 0.90       # was 0.93
+# crowd r16 (waistcoat over the shirts at the upper arm, 5.9k): the armhole cut where the arm weight passes this
+# (was 0.30: the armhole edge lay on the sleeve's top and the shirt sleeve came through it as the arm rose)
+WAISTCOAT_ARMHOLE = 0.24
+APRON_THIGH_OFF = 0.008        # m at H 1.7: the long apron's canvas in front of the thighs (crowd r16: 0.014 tried, worse)
 
 
 # ------------------------------------------------------------------ small helpers
@@ -362,7 +370,7 @@ def field(gid, V, W, L):
         return np.minimum.reduce([z - (waist - 0.040 * s), neck_field(V, L), sleeve_field(V, W, L, u_end), head])
     if gid == "jacket":
         # sack coat to the hip, sleeves to the wrist; the open V is a colour region (_regions)
-        return np.minimum.reduce([z - 0.492 * H, neck_field(V, L, drop=-0.006 * s), sleeve_field(V, W, L, 0.93), head])
+        return np.minimum.reduce([z - 0.492 * H, neck_field(V, L, drop=-0.006 * s), sleeve_field(V, W, L, JACKET_SLEEVE_END), head])
     if gid == "trousers":
         return np.minimum.reduce([(waist + 0.012 * s) - z, z - (L["hem"] - hem_break(V, L)), 0.5 - a_arm])
     if gid == "overalls":
@@ -375,7 +383,7 @@ def field(gid, V, W, L):
         zb = 0.690 * H
         vw = np.where(z > zb, 0.006 + 0.052 * np.clip((z - zb) / (L["neck"][2] - zb), 0, 1.2), -0.02) * s
         vee = np.maximum(np.abs(x) - vw, (y - L["yc"]) * 2.0)
-        arm = 0.30 - a_arm
+        arm = WAISTCOAT_ARMHOLE - a_arm
         return np.minimum.reduce([z - (waist - 0.050 * s), neck_field(V, L, drop=-0.004 * s, radius=0.095), arm, vee, head])
     raise KeyError(gid)
 
@@ -694,7 +702,8 @@ def _apron(gid, base, L, colliders):
             row[:, 1] = np.minimum(row[:, 1], front_row + 0.05 * s * np.abs(np.linspace(-1, 1, nu + 1)) ** 2)
             # crowd pass 10: 8 mm more ease in front of the thighs (canvas stands off the legs;
             # estimate, with the thigh weights above)
-            row[:, 1] -= 0.008 * s * smoothstep(0.50, 0.42, zH)
+            # crowd r16 (apron_long/trousers at thigh 4.6k): 14 mm (was 8; estimate)
+            row[:, 1] -= APRON_THIGH_OFF * s * smoothstep(0.50, 0.42, zH)
         row[:, 1] -= 0.010 * s
         rows.append(row)
     G = np.array(rows)
@@ -953,6 +962,9 @@ def _key(sk, base, poses):
     with open(os.path.join(HERE, "char_clips.py"), "rb") as f:
         h.update(f.read())
     with open(os.path.join(HERE, "char_loose.py"), "rb") as f:
+        h.update(f.read())
+    # crowd r16: the working poses are solved by char_rig (a solver change re-solves them; the key did not see it)
+    with open(os.path.join(HERE, "char_rig.py"), "rb") as f:
         h.update(f.read())
     h.update(np.ascontiguousarray(np.round(base["V"], 5)).tobytes())
     h.update(str(len(poses)).encode())
