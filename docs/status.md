@@ -709,3 +709,44 @@ on 2026-12-13 at about 03:54 and work resumed at about 17:15.
 - R108's five fixed points; calibration procedure (a), (b) or (c); check 5
   v0.6 (D040); the scorer proposals; Engineering Magazine July 1914 pages;
   phone run; S164 and S165.
+
+## State on 2026-12-13 (evening), after bake 18 and crowd r16 (D084 to D089)
+
+**Changed since the last block.**
+- Glazing side of the south-east sawtooth sourced (S343 to S346, DPL
+  construction photos, reference only) and now read from
+  `world/layout/plant.json` (D086 item 1).
+- Path-trace experiment on glazing layouts: no layout reproduces R001
+  (D085). My ruling to turn the State A line was wrong and is withdrawn
+  (D087); branch `layout-stateA-turn` kept unmerged as a record.
+- Crowd r16: garment fit, mouth seal, eye occlusion, three expressions
+  (D088). Penetration 71.9 per frame against a budget of 32: FAILS.
+- Bake 18: roof underside soiled with the S329 factors, full rebake
+  (D089). R004 and R108 moved toward their plates, R001 away.
+
+**Measured by me on `main` (07f36d0).** Typecheck 0; vitest 689 passed,
+4 skipped. Check 1 82.4 (fitted pace 0.75; 60.4 neutral), check 3 99.7,
+check 7 100, leakage 0. `check:ui` 13 of 13. `check:photo` curve 20 of
+20; fixed points FAIL at R108 only (stale reference, Dennis's to
+re-pick). `check:perf`, trustworthy: high webgpu 59.9 median / 59.5
+1 % low; medium and low webgpu the same; high at 1000x the same; medium
+webgl2 59.9 / 15.0 (FAILS the 45 budget; was 30.0 at 5577c93); phone
+proxy 59.9 / 8.6. QA round 10 stays the last round: 66.0.
+
+**Agent runs since the last block** (model per `.claude/agents/`, rough
+tokens): historian r15 250k; historian r16 250k; lighting pass 15 300k;
+lighting pass 16 300k; crowd r15 follow-up 200k; crowd r16 380k; layout
+turn 1.6M (mostly cached, result withdrawn); bake 18 400k.
+
+**Open faults.** R001 camera-side light (D087, unresolved conflict);
+every plate prints brighter than its photo in 1914 mode; penetration
+budget; faces at 0.6 m (painted lid and mouth lines); medium webgl2
+1 % low; runtime / path-trace gap for cloth and iron at R001; R004 floor
+without per-state lightmap; photo-mode frame cost unmeasured; frontend
+budget review (D081 item 3) not started.
+
+**Next.** QA round 11, alone on the machine (D063).
+
+**Open for Dennis.** Local `main` is ahead of GitHub (push on your
+word); R108 fixed points re-pick; hosted build for sharing (host and
+rights check); the standing list of the previous block.
