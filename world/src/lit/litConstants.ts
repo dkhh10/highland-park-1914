@@ -159,6 +159,8 @@ export function flashConstants() {
     photoModeStrength: f.photoMode?.strength ?? f.rule.charge,
     /** eDay definition (shop_se.json flash.description): strength s lights a surface 3 m away with s x eDay. */
     referenceDistance_m: 3,
+    /** Dose rule constant k (charge = k d^2, flash.rule.dose_k_perM2); null when the data has none. Light pass 15: the photo mode's flash exposure (dose chain) reads the flash at the main subject as I k / s. */
+    doseK_perM2: f.rule.dose_k_perM2 ?? null,
   };
 }
 
@@ -211,11 +213,11 @@ export function edgeWearConstants() {
 
 /** Lamp globes: emissive radiance and the exposed cap (globeCap_midIn x midIn). */
 export function lampConstants() {
-  const P = photoRaw as unknown as { characteristicCurve: { midIn: number } };
+  const P = photoRaw as unknown as { negative: { midIn: number } };
   return {
     radiance: L.lamps.on ? L.lamps.bulbRadiance_rel : 0,
     color_linear: L.lamps.color_linear,
-    capExposed: (L.lamps.globeCap_midIn ?? LAMP_GLOBE_CAP_FALLBACK) * P.characteristicCurve.midIn,
+    capExposed: (L.lamps.globeCap_midIn ?? LAMP_GLOBE_CAP_FALLBACK) * P.negative.midIn,
   };
 }
 

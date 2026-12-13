@@ -445,6 +445,13 @@ export class Lighting {
   flashSourceM = FLASH.source_m;
   /** Distance to the main subject, m (camera flash block subject_m when present), for the shadow softness. */
   flashSubjectM: number | null = null;
+  /**
+   * Light pass 15: flash illuminance at the main subject (relative unit; a white Lambertian surface
+   * there has luminance E / pi), 0 without flash. Under the dose rule (charge = k d^2) the subject
+   * sits at d = sqrt(s / k), so E = I / d^2 = I k / s; without k, at subject_m or the 3 m reference.
+   * Read by the 1914 photo mode's flash exposure (photo1914.params.json exposure.flash).
+   */
+  flashSubjectE = 0;
   /** Near-field key light (lit.ts header); off on low. */
   readonly key: THREE.DirectionalLight;
   /** Key irradiance (E, relative units) and unit direction towards the light, set per frame. */
@@ -1598,6 +1605,7 @@ export class Lighting {
     L.visible = s > 0;
     if (s <= 0) {
       L.intensity = 0;
+      this.flashSubjectE = 0;
       return 0;
     }
     camera.updateMatrixWorld();
@@ -1643,6 +1651,8 @@ export class Lighting {
       this.flashShadow.shadow.radius = Math.min(12, Math.max(1, pen / 2 / texel));
     }
     L.intensity = s * this.diagFlash.scale * eDay * FLASH.referenceDistance_m * FLASH.referenceDistance_m;
+    const dSubj = FLASH.doseK_perM2 ? Math.sqrt(s / FLASH.doseK_perM2) : this.flashSubjectM ?? FLASH.referenceDistance_m;
+    this.flashSubjectE = L.intensity / (dSubj * dSubj);
     return L.intensity;
   }
 

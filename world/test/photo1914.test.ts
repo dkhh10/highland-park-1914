@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import params from "../src/photo1914.params.json";
 import { photoConstants, photoPrintFor, printMedium, printMediumFor } from "../src/photo1914.constants";
-import { characteristicCurve, halationSource, PHOTO1914, printStage, vignette } from "../src/lighting/photo1914ref";
+import { characteristicCurve, halationSource, neutralPrintFit, paperBlackValue, PHOTO1914, printStage, vignette } from "../src/lighting/photo1914ref";
 import { planeIrradianceOverPi, slopedNormal } from "../src/lit/sky";
 
 describe("photo1914 pass constants", () => {
@@ -18,11 +18,22 @@ describe("photo1914 pass constants", () => {
     expect(C.lensSigmaEdge_w).toBe(params.lensSoftness.sigmaEdge_w);
     expect(C.vignetteStrength).toBe(params.vignette.strength);
     expect(C.vignettePower).toBe(params.vignette.power);
-    expect(C.halationThreshold).toBeCloseTo(params.halation.threshold_rel * params.characteristicCurve.midIn, 12);
+    expect(C.halationThreshold).toBeCloseTo(params.halation.threshold_rel * params.negative.midIn, 12);
     expect(C.halationRadius_w).toBe(params.halation.radius_w);
     expect(C.halationStrength).toBe(params.halation.strength);
-    expect(C.keyValue).toBe(params.exposure.keyValue);
-    expect(C.curve).toEqual(params.characteristicCurve);
+    expect(C.shadowPercentile).toBe(params.exposure.shadowPercentile);
+    expect(C.fitPercentiles).toEqual(params.paper.fitPercentiles);
+    expect(C.adaptTau_s).toBe(params.exposure.adaptation.timeConstant_s);
+    expect(C.chain.gamma).toBe(params.negative.gamma);
+    expect(C.chain.threshold).toBeCloseTo(params.negative.midIn / Math.sqrt(params.negative.straightLineRatio), 12);
+    expect(C.chain.L).toBeCloseTo(Math.log10(params.negative.straightLineRatio), 12);
+    expect(C.chain.toeW).toBe(params.negative.toeWidth_log);
+    expect(C.chain.shoulderW).toBe(params.negative.shoulderWidth_log);
+    expect(C.chain.tau).toBe(params.paper.toeFraction);
+    expect(C.chain.dpMax).toBeCloseTo(Math.log10(params.paper.printRange), 12);
+    expect(C.chain.vBlack).toBeCloseTo(paperBlackValue(), 12);
+    expect(C.chain.neutralFit.dHi).toBeCloseTo(neutralPrintFit().dHi, 12);
+    expect(C.chain.neutralFit.lp).toBeCloseTo(neutralPrintFit().lp, 12);
     expect(C.grainSigma).toBe(params.grain.sigma);
     expect(C.grainSize_w).toBe(params.grain.size_w);
     expect(C.grainMidtoneWeight).toBe(params.grain.midtoneWeight);
@@ -31,19 +42,18 @@ describe("photo1914 pass constants", () => {
   });
 
   it("covers every step of the params' order", () => {
-    expect(params.order).toEqual(["orthochromaticResponse", "lensSoftness", "vignette", "halation", "exposure", "characteristicCurve", "grain", "printStage", "printTone"]);
+    expect(params.order).toEqual(["orthochromaticResponse", "lensSoftness", "vignette", "halation", "exposure", "negative", "paper", "grain", "printStage", "printTone"]);
   });
 
-  it("print stage: medium by the matched camera's photograph, the curve's range onto the paper", () => {
+  it("print stage: medium by the matched camera's photograph, the print's range onto the reproduction", () => {
     expect(printMediumFor("docs/reference/photos/S001_leaf133_magneto-line-middle-and-east-end.jpg")).toBe("halftonePage");
     expect(printMediumFor("docs/reference/photos/NARA_1633486_magneto-line-1913.jpg")).toBe("photographicPrint");
     expect(printMediumFor(null)).toBe(params.printStage.default);
-    const c = params.characteristicCurve;
     for (const m of ["halftonePage", "photographicPrint"] as const) {
       const e = params.printStage.media[m];
       expect(printMedium(m)).toEqual({ white: e.paperWhite, black: e.paperBlack });
-      expect(printStage(c.whiteOut, m)).toBeCloseTo(e.paperWhite, 12);
-      expect(printStage(c.blackOut, m)).toBeCloseTo(e.paperBlack, 12);
+      expect(printStage(1, m)).toBeCloseTo(e.paperWhite, 12);
+      expect(printStage(paperBlackValue(), m)).toBeCloseTo(e.paperBlack, 12);
       expect(e.paperWhite).toBeGreaterThan(e.paperBlack);
     }
   });
@@ -65,8 +75,8 @@ describe("photo1914 pass constants", () => {
   });
 
   it("the CPU reference agrees with the params maths at fixed points", () => {
-    // curve(midIn) = midOut by construction of the log-logistic
-    expect(characteristicCurve(PHOTO1914.characteristicCurve.midIn)).toBeCloseTo(PHOTO1914.characteristicCurve.midOut, 10);
+    // the chain at the frozen fit: the end of the negative's straight line prints paper white
+    expect(characteristicCurve(C.chain.threshold * PHOTO1914.negative.straightLineRatio)).toBeCloseTo(1, 10);
     expect(vignette(1)).toBeCloseTo(1 - params.vignette.strength, 12);
     expect(halationSource(C.halationThreshold)).toBe(0);
   });
@@ -85,27 +95,25 @@ describe("overcast sky through diffusing glass (lit/sky.ts)", () => {
   });
 });
 
-describe("per-photograph print stage and exposure (light pass 8)", () => {
-  const C = params.characteristicCurve;
-  const print = (v: number, w: number, b: number) => b + ((w - b) * (v - C.blackOut)) / (C.whiteOut - C.blackOut);
+describe("per-photograph print stage (light pass 8; exposure keys withdrawn in light pass 15)", () => {
   const cams = ["R002", "R003", "R004", "R108", "R110", "R111", "R112"];
   const cam = (id: string) => JSON.parse(readFileSync(fileURLToPath(new URL(`../cameras/${id}.json`, import.meta.url)), "utf8"));
-  it("a matched camera gets its own key and its page's black; a free camera the medium's", () => {
+  it("a matched camera gets its page's black and no exposure key; a free camera the medium's", () => {
     for (const id of cams) {
       const e = photoPrintFor(id, cam(id).photoFile);
-      expect(e.key).toBe((params.exposure.keyValueByCamera as Record<string, number>)[id]);
+      expect(e).not.toHaveProperty("key");
       expect(e.medium).toBe("halftonePage");
     }
     expect(photoPrintFor("R111", cam("R111").photoFile).black).toBe(0.016);
     const free = photoPrintFor(null, null);
-    expect(free.key).toBeNull();
     expect(free.black).toBe(params.printStage.media.photographicPrint.paperBlack);
   });
-  it("each camera key prints the near-field value it was derived from (curve and print stage, no spatial steps)", () => {
-    const nf: Record<string, number> = { R002: 0.114, R003: 0.067, R004: 0.133, R108: 0.186, R110: 0.18, R111: 0.041, R112: 0.074 };
-    for (const id of cams) {
-      const e = photoPrintFor(id, cam(id).photoFile);
-      expect(print(characteristicCurve(e.key!), e.white, e.black)).toBeCloseTo(nf[id], 3);
+  it("no code reads a per-plate key: the withdrawn block is history only", () => {
+    expect(params.exposure).not.toHaveProperty("keyValueByCamera");
+    expect(params.exposure).not.toHaveProperty("keyValue");
+    for (const f of ["../src/photo1914.ts", "../src/photo1914.constants.ts", "../src/lighting/photo1914ref.ts", "../src/world.ts"]) {
+      const src = readFileSync(fileURLToPath(new URL(f, import.meta.url)), "utf8");
+      expect(src.includes("withdrawn") && /\.withdrawn\b/.test(src), f).toBe(false);
     }
   });
 });

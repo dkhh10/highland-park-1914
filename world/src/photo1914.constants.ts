@@ -14,6 +14,8 @@ export const SRGB_OETF = { cut: 0.0031308, slope: 12.92, scale: 1.055, offset: 0
  * photo1914.params.json colourPreview.keyValue; shoulder and gain mirror light_pass.py COLOUR_MAP.
  */
 export const COLOUR_MAP = { keyValue: params.colourPreview.keyValue, shoulder: 4.0, gain: 1.25 } as const;
+/** Colour mode's live exposure easing time constant (s); moved here from photo1914.ts in light pass 15, value unchanged. */
+export const COLOUR_ADAPT_TAU_S = 0.6;
 /**
  * Scene-linear value that the colour mapping (x = L * exposure, m = gain * x / (1 + x / shoulder),
  * then sRGB) turns into the given linear display value m (0..1): x = m / (gain - m / shoulder).
@@ -40,15 +42,19 @@ export function photoConstants(p = PHOTO_PARAMS) {
     lensSigmaEdge_w: p.lensSoftness.sigmaEdge_w,
     vignetteStrength: p.vignette.strength,
     vignettePower: p.vignette.power,
-    halationThreshold: p.halation.threshold_rel * p.characteristicCurve.midIn,
+    halationThreshold: p.halation.threshold_rel * p.negative.midIn,
     halationRadius_w: p.halation.radius_w,
     halationStrength: p.halation.strength,
     /** Halation source cap above the threshold (sourceCap_rel x midIn on the exposed value). */
-    halationCap: p.halation.sourceCap_rel * p.characteristicCurve.midIn,
-    keyValue: p.exposure.keyValue,
-    /** Exposure key per print medium (print stage on); keyValue is the key of the curve alone. */
-    keyValueByMedium: { ...p.exposure.keyValueByMedium },
-    curve: { ...p.characteristicCurve },
+    halationCap: p.halation.sourceCap_rel * p.negative.midIn,
+    /** Light pass 15 (D080): the process chain (photo1914.params.json negative, paper; photo1914ref.ts). */
+    chain: chainConstants(p),
+    /** Exposure rule: shadow percentile (daylight plates), adaptation of the live view. */
+    shadowPercentile: p.exposure.shadowPercentile,
+    fitPercentiles: p.paper.fitPercentiles as [number, number],
+    adaptTau_s: p.exposure.adaptation.timeConstant_s,
+    adaptDeadband_log10: p.exposure.adaptation.deadband_log10,
+    fitDeadband_D: p.exposure.adaptation.fitDeadband_D,
     grainSigma: p.grain.sigma,
     grainSize_w: p.grain.size_w,
     grainMidtoneWeight: p.grain.midtoneWeight,
@@ -58,6 +64,41 @@ export function photoConstants(p = PHOTO_PARAMS) {
 }
 export type PhotoConstants = ReturnType<typeof photoConstants>;
 
+/**
+ * Constants of the negative and paper stages (formulas in photo1914.params.json negative.formula
+ * and paper.formula; photo1914ref.ts negativeDensity, paperValue):
+ * threshold = midIn / sqrt(ratio), L = log10(ratio), paper toe tau, k = 1 / (1 - tau / 2),
+ * dpMax = log10(printRange), vBlack = sRGB(1 / printRange), the neutral (frozen) print fit.
+ */
+export function chainConstants(p = PHOTO_PARAMS) {
+  const n = p.negative;
+  const threshold = n.midIn / Math.sqrt(n.straightLineRatio);
+  const L = Math.log10(n.straightLineRatio);
+  const sp = (u: number, w: number) => w * (Math.max(u / w, 0) + Math.log1p(Math.exp(-Math.abs(u / w))));
+  const D = (x: number) => n.gamma * (sp(x, n.toeWidth_log) - sp(x - L, n.shoulderWidth_log));
+  const [lpMin, lpMax] = p.paper.scaleBounds_log as [number, number];
+  const tau = p.paper.toeFraction;
+  const enc = (x: number) => (x <= SRGB_OETF.cut ? x * SRGB_OETF.slope : SRGB_OETF.scale * Math.pow(x, 1 / SRGB_OETF.gamma) - SRGB_OETF.offset);
+  const dLo = D(0), dHi = D(L);
+  return {
+    threshold,
+    L,
+    gamma: n.gamma,
+    toeW: n.toeWidth_log,
+    shoulderW: n.shoulderWidth_log,
+    tau,
+    k: 1 / (1 - tau / 2),
+    dpMax: Math.log10(p.paper.printRange),
+    vBlack: enc(1 / p.paper.printRange),
+    lpMin,
+    lpMax,
+    neutralFit: { dHi, lp: Math.min(lpMax, Math.max(lpMin, dHi - dLo)) },
+  };
+}
+export type ChainConstants = ReturnType<typeof chainConstants>;
+/** Point-sampled readback grid of the exposure measurement (photo1914.params.json exposure.measure). */
+export const MEASURE_GRID = { w: 64, h: 36 } as const;
+
 export type PrintMedium = keyof typeof params.printStage.media;
 /** Paper white and black of a print medium (photo1914.params.json printStage). */
 export function printMedium(m: PrintMedium, p = PHOTO_PARAMS): { white: number; black: number } {
@@ -65,18 +106,18 @@ export function printMedium(m: PrintMedium, p = PHOTO_PARAMS): { white: number; 
   return { white: e.paperWhite, black: e.paperBlack };
 }
 /**
- * Print stage and exposure key of one matched photograph (light pass 8): the medium's paper white,
- * the page's paper black (printStage.paperBlackByPage, else the medium's) and the camera's own
- * exposure key (exposure.keyValueByCamera, else null: the medium's key).
+ * Print stage of one matched photograph (light pass 8): the medium's paper white and the page's
+ * paper black (printStage.paperBlackByPage, else the medium's). Light pass 15 (D080): no exposure
+ * key per camera any more (the withdrawn keyValueByCamera); the exposure follows the chain's rule.
  */
-export function photoPrintFor(cameraId: string | null | undefined, photoFile: string | null | undefined, p = PHOTO_PARAMS): { medium: PrintMedium; white: number; black: number; key: number | null } {
+export function photoPrintFor(cameraId: string | null | undefined, photoFile: string | null | undefined, p = PHOTO_PARAMS): { medium: PrintMedium; white: number; black: number } {
+  void cameraId;
   const medium = printMediumFor(photoFile, p);
   const m = printMedium(medium, p);
   const name = (photoFile ?? "").split("/").pop() ?? "";
   let black = m.black;
   for (const [prefix, b] of Object.entries(p.printStage.paperBlackByPage as Record<string, number>)) if (name.startsWith(prefix)) black = b;
-  const key = cameraId ? ((p.exposure.keyValueByCamera as Record<string, number>)[cameraId] ?? null) : null;
-  return { medium, white: m.white, black, key };
+  return { medium, white: m.white, black };
 }
 /**
  * The print medium of a matched camera's photograph (printStage.bySource: prefix of the photo

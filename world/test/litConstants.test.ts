@@ -85,11 +85,11 @@ describe("litConstants equal the data", () => {
     }
   });
   it("lamp globe cap = globeCap_midIn x midIn (fallback 4 until the data carries it)", () => {
-    expect(lampConstants().capExposed).toBeCloseTo((L.lamps.globeCap_midIn ?? 4) * P.characteristicCurve.midIn, 9);
+    expect(lampConstants().capExposed).toBeCloseTo((L.lamps.globeCap_midIn ?? 4) * P.negative.midIn, 9);
     expect(lampConstants().radiance).toBe(L.lamps.on ? L.lamps.bulbRadiance_rel : 0);
   });
   it("photo pass: halation cap and colour preview key from the params", () => {
-    expect(photoConstants().halationCap).toBeCloseTo(P.halation.sourceCap_rel * P.characteristicCurve.midIn, 12);
+    expect(photoConstants().halationCap).toBeCloseTo(P.halation.sourceCap_rel * P.negative.midIn, 12);
     expect(COLOUR_MAP.keyValue).toBe(P.colourPreview.keyValue);
   });
   it("clothing albedo ceiling is the whitewash luminance and below 0.7", () => {
