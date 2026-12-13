@@ -3,6 +3,7 @@
 // set resolution, shadows and crowd detail; the simulation is identical in every tier.
 
 import * as THREE from "three/webgpu";
+import { patchFlipYUniformPerRender } from "./flipYPatch";
 
 export type Tier = "high" | "medium" | "low";
 export type Backend = "webgpu" | "webgl2";
@@ -59,7 +60,7 @@ export function defaultTier(backend: Backend): Tier {
   return backend === "webgpu" ? "high" : "medium";
 }
 
-export async function createRenderer(canvas: HTMLCanvasElement, forceWebGL: boolean): Promise<{ renderer: THREE.WebGPURenderer; backend: Backend; note: string }> {
+export async function createRenderer(canvas: HTMLCanvasElement, forceWebGL: boolean, opts: { trackTimestamp?: boolean } = {}): Promise<{ renderer: THREE.WebGPURenderer; backend: Backend; note: string }> {
   const hasGpu = typeof navigator !== "undefined" && "gpu" in navigator && !!(navigator as Navigator & { gpu?: unknown }).gpu;
   let note = "";
   let force = forceWebGL || !hasGpu;
@@ -77,7 +78,7 @@ export async function createRenderer(canvas: HTMLCanvasElement, forceWebGL: bool
     }
   }
   if (forceWebGL) note = "WebGL2 backend forced by URL";
-  const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, forceWebGL: force, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, forceWebGL: force, powerPreference: "high-performance", ...(opts.trackTimestamp ? { trackTimestamp: true } : {}) });
   await renderer.init();
   const backendObj = (renderer as unknown as { backend: { isWebGPUBackend?: boolean } }).backend;
   const backend: Backend = backendObj && backendObj.isWebGPUBackend ? "webgpu" : "webgl2";
@@ -85,5 +86,11 @@ export async function createRenderer(canvas: HTMLCanvasElement, forceWebGL: bool
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  if (backend === "webgl2" && !webglFlipYPatchOff()) patchFlipYUniformPerRender();
   return { renderer, backend, note };
+}
+
+/** Diagnosis A/B only: `?flipy=object` keeps three's per-object flipY uniform (patch below off). */
+function webglFlipYPatchOff(): boolean {
+  return typeof location !== "undefined" && new URLSearchParams(location.search).get("flipy") === "object";
 }

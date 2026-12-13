@@ -21,6 +21,7 @@ import { PostPass } from "../../world/src/photo1914";
 import { Lighting } from "../../world/src/lit/lit";
 import { buildGeometry } from "../../world/src/lineLayout";
 import { FrameStats, prof } from "../../world/src/perf";
+import { PassProfiler } from "../../world/src/passProfile";
 import { MATCHED_CAMERAS } from "../../world/src/cameras";
 import { Vector2 as THREE_Vector2 } from "three/webgpu";
 import { runPerf } from "./perfrun";
@@ -44,7 +45,11 @@ async function main(): Promise<void> {
   render(<App />, document.getElementById("ui")!);
 
   S.load.value = { phase: "starting renderer", progress: 0.1, errors: [] };
-  const { renderer, backend, note } = await createRenderer(canvas, url.forceWebGL);
+  // Diagnosis only (?diag=perf&passes=1): CPU and GPU time per render pass (world/src/passProfile.ts).
+  const diagPasses = new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("passes") === "1";
+  const { renderer, backend, note } = await createRenderer(canvas, url.forceWebGL, { trackTimestamp: diagPasses });
+  const passProf = diagPasses ? new PassProfiler(renderer) : null;
+  if (passProf) Object.assign(window, { __hpPasses: () => passProf.dump(), __hpPassesReset: () => passProf.reset() });
   if (note) console.info(`[renderer] ${note}`);
   const tier = url.tier ?? defaultTier(backend);
   S.quality.value = { tier, renderer: backend };
@@ -350,7 +355,7 @@ async function main(): Promise<void> {
   let lastHeap = 0;
   let lastTex = 0;
   let lastGeo = 0;
-  renderer.setAnimationLoop((rafTs?: number) => {
+  const frameLoop = (rafTs?: number) => {
     const now = performance.now();
     // Frame intervals from the requestAnimationFrame timestamp (the frame's vsync-aligned begin
     // time), not from performance.now() at the start of the callback: the callback starts late
@@ -373,6 +378,7 @@ async function main(): Promise<void> {
     prof.time("rig", () => world.rig.update(dt));
     world.update({ view, t: T, speed, running, dt, unitOps: driver.unitOps, lastEnd: driver.lastEnd });
     world.render();
+    passProf?.endFrame();
     prof.time("labels", () => world.updateLabels(window.innerWidth, window.innerHeight));
     const work = performance.now() - now;
     frames.markWork(work);
@@ -421,7 +427,50 @@ async function main(): Promise<void> {
       const sc = S.scenario.value;
       writeUrl({ state: sc.state, slice: sc.slice, seed: sc.seed, tSec: driver.now / 1000, cam: S.camera.value.mode, tier: S.quality.value.tier, background: S.overlays.value.background, start: S.time.value.start.mode });
     }
-  });
+  };
+  renderer.setAnimationLoop(frameLoop);
+  // Diagnosis only (?diag=perf&passes=1, frontend performance review): renders n frames of the
+  // current view back to back outside requestAnimationFrame (camera and sim held), then waits for
+  // the GPU. Wall ms per frame = max(CPU submit, GPU) per frame, without the 60 Hz cap; with
+  // __hpDiag toggles it measures what a feature costs. The animation loop is restored after.
+  if (passProf) {
+    Object.assign(window, {
+      __hpBench: async (n = 60) => {
+        renderer.setAnimationLoop(null);
+        try {
+          const view = live.view.value;
+          const T = view ? view.t : 0;
+          // As three's animation loop does per frame (common/Animation.js): without a new node
+          // frame the scene pass (a FRAME-updated PassNode) is not drawn again.
+          const r3 = renderer as unknown as { info: { autoReset: boolean; reset(): void; frame: number }; _nodes: { nodeFrame: { update(): void; frameId: number } } };
+          const f = () => {
+            if (r3.info.autoReset) r3.info.reset();
+            r3._nodes.nodeFrame.update();
+            r3.info.frame = r3._nodes.nodeFrame.frameId;
+            world.update({ view, t: T, speed: S.time.value.speed, running: false, dt: 1 / 60, unitOps: driver.unitOps, lastEnd: driver.lastEnd });
+            world.render();
+          };
+          const be = renderer.backend as unknown as { device?: { queue: { onSubmittedWorkDone(): Promise<void> } }; gl?: { finish(): void } };
+          const done = async () => (be.device ? be.device.queue.onSubmittedWorkDone() : be.gl?.finish());
+          for (let i = 0; i < 5; i++) f();
+          await done();
+          let cpu = 0;
+          const t0 = performance.now();
+          for (let i = 0; i < n; i++) {
+            const c0 = performance.now();
+            f();
+            cpu += performance.now() - c0;
+          }
+          await done();
+          const ms = (performance.now() - t0) / n;
+          return { frames: n, msPerFrame: +ms.toFixed(3), cpuMsPerFrame: +(cpu / n).toFixed(3) };
+        } finally {
+          last = performance.now();
+          renderer.setAnimationLoop(frameLoop);
+        }
+      },
+    });
+  }
 
   // --------------------------------------------------------------- first scenario
   const first = url.scenario && SCENARIOS[url.scenario] ? url.scenario : scenarioFor(url.slice, url.state);
