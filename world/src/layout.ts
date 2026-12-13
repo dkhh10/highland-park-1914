@@ -86,7 +86,8 @@ function checkProvenance(p: unknown, where: string, errors: string[]): void {
   if (p.source === 'estimate') {
     if (typeof p.reason !== 'string' || p.reason.length < 10) errors.push(`${where}: estimate without a reason`);
   } else {
-    if (!/^S\d{3}$/.test(p.source)) errors.push(`${where}: source "${p.source}" is not a source id (S###) or "estimate"`);
+    // one source id, or several separated by ", " (as the scorer's layout attribution reads them)
+    if (!/^S\d{3}(, S\d{3})*$/.test(p.source)) errors.push(`${where}: source "${p.source}" is not a source id (S###, or a list "S###, S###") or "estimate"`);
     if (typeof p.locator !== 'string' || p.locator.length === 0) errors.push(`${where}: sourced value without locator`);
   }
 }

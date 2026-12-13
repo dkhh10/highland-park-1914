@@ -97,7 +97,36 @@ export interface ShopBlock {
   X: [number, number];
   Y: [number, number];
   ridgeDirection: 'E-W' | 'N-S';
-  glazingFaces: 'N' | 'E';
+  /** Plant direction the steep glazed face of every tooth looks to (plant.json; read by tileTransform). */
+  glazingFaces: 'N' | 'E' | 'S' | 'W';
+}
+
+/**
+ * Transform of one sawtooth tile covering the plan cell [x, x + lx] x [y, y + ly] (ft) of a block,
+ * from the block's ridge direction and glazing side (plant.json `glazingFaces`); ex and ey are the
+ * cell's scales along plant X and Y (lx = ex * MODULE_FT, ly = ey * MODULE_FT). The tile asset
+ * (build_env.py sawtooth_tile) is one tooth: local X along the ridge (20 ft), local +Y the way its
+ * glazing faces, origin at the local (0, 0) corner. sx scales along the ridge, sy across it.
+ * Ridges E-W take glazing N or S; ridges N-S take E or W; any other pairing is refused.
+ *   N: rotZ 0, origin at the cell's south-west corner (local +Y -> plant +Y);
+ *   S: rotZ 180, origin at the north-east corner (local +Y -> plant -Y);
+ *   E: rotZ -90, origin at the north-west corner (local +Y -> plant +X, local +X -> plant -Y);
+ *   W: rotZ 90, origin at the south-east corner (local +Y -> plant -X, local +X -> plant +Y).
+ */
+export function tileTransform(
+  b: Pick<ShopBlock, 'id' | 'ridgeDirection' | 'glazingFaces'>, x: number, y: number, ex: number, ey: number,
+): { X: number; Y: number; rotZ: number; sx: number; sy: number } {
+  const g = b.glazingFaces;
+  const ok = b.ridgeDirection === 'E-W' ? g === 'N' || g === 'S' : b.ridgeDirection === 'N-S' ? g === 'E' || g === 'W' : false;
+  if (!ok) throw new Error(`block ${b.id}: glazingFaces "${g}" does not fit ridgeDirection "${b.ridgeDirection}" (E-W ridges glaze N or S, N-S ridges E or W)`);
+  const lx = ex * MODULE_FT;
+  const ly = ey * MODULE_FT;
+  switch (g) {
+    case 'N': return { X: x, Y: y, rotZ: 0, sx: ex, sy: ey };
+    case 'S': return { X: x + lx, Y: y + ly, rotZ: 180, sx: ex, sy: ey };
+    case 'E': return { X: x, Y: y + ly, rotZ: -90, sx: ey, sy: ex };
+    default: return { X: x + lx, Y: y, rotZ: 90, sx: ey, sy: ex };
+  }
 }
 
 const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
@@ -185,15 +214,19 @@ export function expandEnvInstances(plant: PlantLayout): InstanceSet {
   const A: Record<string, Instance[]> = {};
   const push = (id: string, i: Instance) => (A[id] ??= []).push(i);
 
+  const tile = (b: ShopBlock, x: number, y: number, ex: number, ey: number) => {
+    const t = tileTransform(b, x, y, ex, ey);
+    push(ENV_ASSETS.tile, inst(t.X, t.Y, t.rotZ, t.sx, t.sy));
+  };
   for (const b of blocks) {
     const letter = b.id === 'west' ? 'W' : b.id === 'se' ? 'S' : 'N';
     if (b.ridgeDirection === 'E-W') {
-      // teeth across Y (valleys E-W), tiles along X; glazing faces local +Y = plant north
+      // teeth across Y (valleys E-W), tiles along X; glazing side from plant.json (tileTransform)
       const dx = divide(b.X[0], b.X[1]);
       const dy = divide(b.Y[0], b.Y[1]);
       const lx = dx.scale * MODULE_FT;
       const ly = dy.scale * MODULE_FT;
-      for (const x of dx.starts) for (const y of dy.starts) push(ENV_ASSETS.tile, inst(x, y, 0, dx.scale, dy.scale));
+      for (const x of dx.starts) for (const y of dy.starts) tile(b, x, y, dx.scale, dy.scale);
       // girder rows run N-S on the interior X lines, one segment per tooth (rotZ 90: local +X -> plant +Y)
       const xLines = dx.starts.slice(1);
       const yValleys = dy.starts.slice(1);
@@ -207,13 +240,13 @@ export function expandEnvInstances(plant: PlantLayout): InstanceSet {
       // one lamp per bay centre
       for (const x of dx.starts) for (const y of dy.starts) push(ENV_ASSETS.lamp, inst(x + lx / 2, y + ly / 2));
     } else {
-      // teeth across X (valleys N-S), tiles along Y; rotZ −90: local +Y (glazing) -> plant +X (east),
-      // local +X -> plant −Y, so the origin sits at the north end of the tile
+      // teeth across X (valleys N-S), tiles along Y; glazing side from plant.json (tileTransform:
+      // E = rotZ −90, origin at the north end of the tile; W = rotZ 90, origin at the south end)
       const dx = divide(b.X[0], b.X[1]);
       const dy = divide(b.Y[0], b.Y[1]);
       const lx = dx.scale * MODULE_FT;
       const ly = dy.scale * MODULE_FT;
-      for (const x of dx.starts) for (const y of dy.starts) push(ENV_ASSETS.tile, inst(x, y + ly, -90, dy.scale, dx.scale));
+      for (const x of dx.starts) for (const y of dy.starts) tile(b, x, y, dx.scale, dy.scale);
       const rows: number[] = [];
       for (let y = rowStart; y < b.Y[1] - 1e-9; y += rowPitch) if (y > b.Y[0]) rows.push(y);
       const xValleys = dx.starts.slice(1);
