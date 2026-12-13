@@ -1,0 +1,13 @@
+{
+ "bundleBytes": 45024429,
+ "B": {
+  "bytesAtBuilt": 2703566,
+  "bytesAtComplete": 26258340,
+  "probeRequests": []
+ },
+ "A": {
+  "bytesAtBuilt": 2961851,
+  "bytesAtComplete": 27197688,
+  "probeRequests": []
+ }
+}

@@ -1,0 +1,18 @@
+{
+ "photo": "W02",
+ "state": "A",
+ "position": {
+  "X": 545,
+  "Y": 160,
+  "Z": 5.2
+ },
+ "target": {
+  "X": 556,
+  "Y": 151.5,
+  "Z": 3.0
+ },
+ "hfov_deg": 60,
+ "focalLength_mm_35eq": 31.1769145362398,
+ "sensorAspect": 1.7777777777777777,
+ "notes": "light pass 14: tour waypoint as a camera file for the path trace"
+}
