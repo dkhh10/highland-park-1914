@@ -658,7 +658,19 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         vb = mac_xy(vu, vv)[2]
         vf = nb.math("ADD", nb.math("MINIMUM", nb.math("MAXIMUM", nb.math("MULTIPLY", nb.math("SUBTRACT", vb, 0.5), 5.0 * va), -va), va), 1.0)
         col = nb.mixrgb("MULTIPLY", 1.0, col, vf)
-    col = nb.mixrgb("MULTIPLY", soot, col, (0.25, 0.25, 0.25))
+    so = s.get("soiling")
+    if so:
+        # bake 18 (D086 item 3), mirrors lit.ts fromSlot: soiling layer of the roof underside,
+        # albedo x tint x factor, factor from factorVertical to factorHorizontal over |n_z|
+        horiz = nb.smooth(so["horizontalFrom"], so["horizontalTo"], nb.math("ABSOLUTE", tn_z))
+        fac = nb.math("MULTIPLY_ADD", horiz, so["factorHorizontal"] - so["factorVertical"], so["factorVertical"])
+        col = nb.mixrgb("MULTIPLY", 1.0, col, tuple(so["tint"]))
+        comb_s = nb.n("ShaderNodeCombineColor")
+        for i in range(3):
+            nb.link(fac, comb_s.inputs[i])
+        col = nb.mixrgb("MULTIPLY", 1.0, col, comb_s.outputs[0])
+    if not (so and so.get("replacesHeightSoot")):
+        col = nb.mixrgb("MULTIPLY", soot, col, (0.25, 0.25, 0.25))
     # macro variation in world space
     mtc = nb.n("ShaderNodeNewGeometry")
     mmap = nb.n("ShaderNodeMapping")

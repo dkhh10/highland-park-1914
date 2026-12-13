@@ -26,6 +26,14 @@ export interface SlotDef {
   doubleSided?: boolean;
   transmissive?: boolean;
   heightMask?: { dadoTop_m: number; below: { color: RGB; roughness: number }; above: { color: RGB; roughness: number; keepNormal?: number } };
+  /**
+   * Bake 18 (D086 item 3): a soiling layer over the sourced paint. albedo x tint x factor, the
+   * factor going from factorVertical to factorHorizontal as |n.up| of the geometric normal runs
+   * over [horizontalFrom, horizontalTo]; tint has luminance 1 (hue only). replacesHeightSoot: the
+   * generic height soot of grimeModel is not applied on top (the factor is the whole soiling).
+   * Mirrored in world/blender/light_pass.py build_slot_material.
+   */
+  soiling?: { factorVertical: number; factorHorizontal: number; horizontalFrom: number; horizontalTo: number; tint: RGB; replacesHeightSoot?: boolean; src?: unknown };
   src: unknown;
 }
 
