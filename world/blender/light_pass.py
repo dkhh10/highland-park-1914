@@ -2468,8 +2468,6 @@ def camera_setup(G, cfg, cid, flash_obj):
     pc = fl.get("pan", {})
     off = Vector(fl["offset_m"])
     up = pc.get("up_m", off.z)
-    if pc.get("height_m") is not None:   # light pass 17: height above the floor (z = 0), mirrors lit.ts
-        up = pc["height_m"] - co.location.z
     side = pcam.get("side_m", pc.get("side_m", 0.0))   # light pass 14: per plate side (shadow reading)
     m3 = co.matrix_world.to_3x3()
     right = Vector((m3.col[0].x, m3.col[0].y, 0.0)).normalized()

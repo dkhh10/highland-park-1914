@@ -32,8 +32,6 @@ interface KeyLightData {
  * along the camera's horizontal forward direction, softened over cutoffSoft_deg.
  */
 export interface FlashPan {
-  /** Light pass 17: height of the flash above the floor (m); when present it replaces up_m. */
-  height_m?: number;
   up_m?: number;
   side_m?: number;
   cutoff_deg?: number | null;
@@ -154,7 +152,7 @@ export function flashConstants() {
      * The one pan geometry (light pass 10, D043 item 1), shared by every flash: matched renders
      * and the visitor's photo-mode toggle. Missing fields: offset_m height, no side offset, no cutoff.
      */
-    pan: { height_m: f.pan?.height_m, up_m: f.pan?.up_m, side_m: f.pan?.side_m, cutoff_deg: f.pan?.cutoff_deg ?? null, cutoffSoft_deg: f.pan?.cutoffSoft_deg ?? 0 } as FlashPan,
+    pan: { up_m: f.pan?.up_m, side_m: f.pan?.side_m, cutoff_deg: f.pan?.cutoff_deg ?? null, cutoffSoft_deg: f.pan?.cutoffSoft_deg ?? 0 } as FlashPan,
     defaultStrength: f.default?.strength ?? 0,
     photoModeOn: (f.photoMode?.default ?? "off") === "on",
     /** The visitor's toggle uses the same apparatus as the plates (bake 16): rule.charge unless photoMode.strength is set. */
