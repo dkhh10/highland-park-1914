@@ -299,7 +299,7 @@
   },
   "ambientOcclusion": {
     "description": "Screen-space AO for the runtime (change request): GTAO on the high tier only, applied to the probe (indirect) light and to the key's ambient remainder, NOT to the lightmapped irradiance of static surfaces (their AO is baked, lightmap alpha) except as contact darkening where dynamic objects stand on them.",
-    "high": {"method": "GTAO", "radius_m": 0.8, "distanceExponent": 1.0, "thickness_m": 0.25, "scale": 1.0, "samples": 16, "resolution": "half", "denoise": "bilateral 4 px", "intensity": 0.85},
+    "high": {"method": "GTAO", "radius_m": 0.8, "distanceExponent": 1.0, "thickness_m": 0.25, "scale": 1.0, "samples": 6, "resolution": "half", "denoise": "bilateral 4 px", "intensity": 0.85},
     "medium": {"method": "none; the per-state line AO ground term (lineAO) and the key light's shadow only"},
     "low": {"method": "none"},
     "lineAO": "The per-state floor AO of the magneto line (assets/light/shop_se.lineAO_A.webp / _B.webp, lightmap.json lineAO): multiplied into the floor's baked irradiance on every tier.",

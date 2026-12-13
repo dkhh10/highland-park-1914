@@ -959,6 +959,112 @@ Detail and tables: `docs/research/hist_r13.md`. Quotes under 15 words.
   shadows: daylight time exposure, no flash shown (medium); camera-facing surfaces lit about as
   strongly as upward-facing ones. Detail: `docs/research/hist_r13.md` §1.2, §2.2.
 
+## Added by historian r14 (2026-12-13): interior exposure practice and the tone chain
+
+Detail and tables: `docs/research/hist_r14.md`. Quotes under 15 words. "OCR text" = the full
+archive.org djvu OCR, streamed and searched line by line (exact wording, OCR errors possible;
+page numbers from running heads, may be off by one); not a web-fetch summary.
+
+- **S332 Mees, C. E. Kenneth, "The Fundamentals of Photography" (Rochester, N.Y.: Eastman Kodak
+  Co., 1920).** archive.org `fundamentalsofph00mees`. Read 2026-12-13, OCR text. Rights: US public
+  domain (1920); Mees died 1960, in copyright in the UK and EU until the end of 2030: cite and
+  quote briefly. Good for: negative densities about 2 (densest), 1 or less (middle), 0.1
+  (shadows) (p.43); subject contrast 1 : 4 flat to 1 : 100 extreme (p.60); expose so the subject
+  falls on the straight line (pp.65-66); paper curve rises "gradually at first" and soon stops at
+  maximum black; printing must use the whole curve (pp.66-67); gaslight papers carry almost all
+  contact printing (p.72); velvet paper white about 25 times its deepest black (p.74); halftone
+  reproduction shows fewer tones (p.75); paper "scale" defined (p.76); Special Velox 1 : 20,
+  Regular 1 : 10, Contrast 1 : 5; paper too hard gives empty highlights or blocked shadows, too
+  soft a grey print; paper contrast fixed by the maker (p.77). Figures not read as images.
+  Confidence: high (manufacturer's research director; 1920, six years after the plates).
+- **S333 "Studio Light" (Rochester, N.Y.: Eastman Kodak Co.), vol. 9 (1917): C. E. K. Mees, "Tone
+  Values" parts I to V (about May, June, July, August, September 1917).** archive.org
+  `studiolightmagaz1917rochuoft`, OCR text; Part IV also read through the chestofbooks.com
+  transcription (`Studio-Light-1917/The-Photographic-Rendering-Of-Tone-Values-IV-Printing-Papers`).
+  Read 2026-12-13. Rights: US public domain (1917); Mees as S332 for the UK and EU. Good for:
+  measured subject ranges (I): 1 : 40 "normal", landscapes 1 : 5 to 1 : 250, home portraits 1 : 65,
+  to 1 : 100 against dark furnishings; correct exposure places the subject on the straight line,
+  a 1 : 32 subject exposed 4 times above the clear-glass threshold (II, pp.9-11); Seed 30 portrait
+  plate straight line 1 : 256, commercial and process plates shorter (II); contrast grows with
+  development to a limit; portrait plates low, process plates up to 4; process plate renders
+  only 1 : 4 (III); paper blacks reflect 2 % glossy, 4 % velvet, 7 % matt, ranges 1 : 50, 1 : 25,
+  1 : 15; scales Special Velox 1 : 20, Regular 1 : 10, Contrast 1 : 5, Artura Iris 1 : 60 (IV);
+  hardest papers 1 : 5, softest 1 : 100; negative scales 1 : 100 / 1 : 20 / 1 : 5; the paper's
+  scale "must be numerically equal" to the negative's range (V, pp.9-11). Issue month of Part I
+  not verified. Confidence: high.
+- **S334 Davis, Raymond and Walters, F. M., jr., "Sensitometry of photographic emulsions and a
+  survey of the characteristics of plates and films of American manufacture," Scientific Papers
+  of the Bureau of Standards 18 (Sci. Paper 439), 1922.**
+  https://nvlpubs.nist.gov/nistpubs/ScientificPapers/nbsscientificpaper439vol18p1_A2b.pdf
+  Read 2026-12-13 on the page images pp.1-3, 8-14, 30-41 (the fetch tool saved the PDF in its own
+  result folder; not downloaded by me). Rights: US government work, public domain. Good for:
+  survey of about 90 US plates and films made in spring 1920 (p.2); toe, straight line, shoulder
+  (p.10); exposure on the straight line, too short gives no shadow detail (p.10); gamma defined
+  (p.11); "negatives are developed not to unit contrast but to a less contrast" because papers
+  have gamma above 1; the scale of a paper "commonly much less" than the subject's (p.12);
+  scales of two example plates 1 : 132 and 1 : 10.5 (p.14); all test plates backed with
+  lampblack in shellac (pp.30-31); development 3, 6, 12 min in pyro at 20 C; charts 1-86 per
+  plate (pp.31-35 ff.; values on the charts not legible at the resolution read). Confidence: high
+  for the text; chart values not read.
+- **S335 Wall, E. J., "The Dictionary of Photography and Reference Book for Amateur and
+  Professional Photographers," 9th ed., revised by T. Bolas and others (London and Aylesbury:
+  Hazell, Watson and Viney, 1912).** archive.org `dictionaryofphot1912wall`, OCR text, read
+  2026-12-13. Rights: public domain (Wall died 1928). Good for (entry "Architectural
+  Photography", pp.48-49): rapid plates for interiors; under-exposure in interior work
+  "absolutely hopeless"; never use a plate unbacked, almost all commercial plates "now supplied
+  backed"; Bennett's interior times (church rows) for 200 H and D at f/16; dilute the developer
+  three or four times for contrasty interiors. British practice. Confidence: high.
+- **S336 Watkins, Alfred, "Photography: its principles and applications" (The Watkins Manual of
+  Exposure and Development), 8th ed. (Hereford and London, August 1919; 7th ed. 1915).**
+  archive.org `photographywatk00watkgoog` (Google scan), OCR text, read 2026-12-13. Rights:
+  public domain (Watkins died 1935). Good for: latitude: shadow detail below the minimum or
+  highlights above the maximum (p.28); interior method: actinometer exposed with the camera,
+  held where the lighting is "a fair average", neither in the deepest shadow nor at the window,
+  facing the source; stop table by plate speed for whole, quarter and sixteenth tints (pp.45-46);
+  an included window "usually greatly over-exposed", ignored in timing development (pp.98, 104).
+  Confidence: high (the author's own method; edition later than the plates).
+- **S337 Sheppard, S. E. and Mees, C. E. K., "Investigations on the Theory of the Photographic
+  Process" (London: Longmans, Green, 1907).** archive.org `cu31924031218237`, OCR text, read
+  2026-12-13. Rights: US public domain; Mees as S332 for the UK and EU. Good for: latitude
+  defined between the exposures where the slope falls to 2/3 (under) and 1/2 (over) of the
+  development factor (pp.289-290); under-exposed part compensated by higher development factor
+  (p.293). Confidence: high (formula text; OCR of equations poor).
+- **S338 Verfasser, Julius, "The Half-tone Process: a practical manual of photo-engraving in
+  half-tone on zinc, copper, and brass," 5th ed., fully revised (London: Iliffe and Sons, about
+  1912-1919; year not printed in the OCR read).** archive.org `halftoneprocessp00verfuoft`, OCR
+  text, read 2026-12-13. Rights: public domain in the US (published before 1930); author's death
+  date not established, UK status not established: cite and quote briefly. Good for: screen
+  rulings, commercial, book and periodical printing 125-140 lines per inch, magazine and fine
+  book 140-166; "coarse screens give most contrast" (pp.31-32). No density figures. Confidence:
+  high for what it says; British.
+- **S320 additions (Cassell 1911, read 2026-12-13 as OCR text of two scans, `cu31924030707867`
+  and `cassellscyclopae00jone`; page images not seen).** Exposure, p.229 (Scott, Burton tables;
+  meters); Exposure, Incorrect, p.229: dilute developer "lessens contrasts considerably", 1.5 to
+  2 times over-exposure needs no treatment; Exposure Tables, p.231 (H. W. Bennett): f/16, 200
+  H and D, best light at midday in June: "Workshops 30 sec. to 1 min.", "Rooms or workshops with
+  skylights 10 to 20 sec.", ordinary rooms 1-3 min, times "sufficient to secure a fully-exposed
+  plate" (both scans agree), season and hour factors in Table II (not legible); Factories,
+  Photographing in, p.235: short exposure when men work, dinner-hour exposures, windows in the
+  picture covered "during nine-tenths of the exposure"; Interiors, Photographing, pp.307-308:
+  windows facing the lens fog the plate, sky-shade; Auxiliary Exposure, p.49: magnesium "for the
+  shadows" in gloomy interiors (full entry; supersedes the OCR-only reading of hist_r12);
+  Backings, p.50: unbacked "Very bad", caramel and sienna "Nil"; Compensator Negatives, about
+  p.136 (Gibson 1905); Contrast, about p.140: nature "one to several hundreds", matt print
+  1 : 25, glazed 1 : 50; flower photography, p.261: "a full exposure for the deepest shadows",
+  develop until the highest light is right; Gaslight Papers, about p.271; Halation, p.285: worst
+  in a dark interior with a bright window; Latitude, about p.329: latitude only in
+  over-exposure; Magnesium, p.347: "one-sixty fourth of a grain of magnesium burnt in air gives
+  as much photographically active light as 300 standard candles burning for one second" (as
+  through a negative's glass; both scans agree); Artificial Light, about p.40: ribbon and powder
+  equal weight for weight; Sensitometry, pp.480-481: inertia, speed = 34 / inertia, plate A
+  (226 H and D) straight line about 1 : 25, plate B (95 H and D) 1 : 111, gamma above 1
+  increases contrast, landscape range about 1 : 30. Confidence: high for wording (OCR, two
+  scans), medium for page numbers.
+- **S107 addition (medium of the R001 image, historian r14, 2026-12-13).** The NARA image is a
+  continuous-tone print in series 306-PSE (USIA). When and from what negative this print was made
+  is not recorded in anything read; the catalogue page returned no content to an automated fetch.
+  A later copy print cannot be excluded. Confidence: not stated.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2

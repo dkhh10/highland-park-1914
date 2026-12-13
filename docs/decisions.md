@@ -2563,3 +2563,90 @@ on cloth and iron fell from about 1.7 to 2.0 down to 1.2 to 1.3.
    R108/R004 tops now over are the largest gaps. No value follows from them.
 7. Side note to chase: a background-layer object near station st02 renders
    like an emitter in the path trace (agent observation).
+
+## D080: the 1914 photo mode becomes a process chain; its exposure key was a fit (2026-12-13)
+
+**Evidence.** `docs/research/hist_r14.md`, S332 to S338 (agent readings, not
+verified by me). Snapshot 41, R001 in 1914 mode (seen by me): dark and hard
+where the plate is bright and soft.
+
+**Findings I accept.**
+1. The photo mode's exposure key reproduces each plate's own near-field
+   print value. That is a fit to the plate. It is not a KPI target, so
+   guardrail 1 is not broken in the letter, but it is the same fault: an
+   input tuned to an output. It goes.
+2. The mode has one symmetric print curve and no negative stage. Period
+   practice was a chain: exposure for the shadows, a negative with toe and
+   shoulder developed below unit contrast, a paper chosen so the negative's
+   range fills it, with a flat highlight end.
+
+**Rulings.** Every number below is the middle of its sourced range, marked
+`estimate` with the range, and none is taken from a plate ratio.
+1. Exposure, daylight plates: the deepest shadow in which detail is wanted
+   sits at the plate's threshold (S320 p.261). In the model: the 5th
+   percentile of scene luminance inside the frame, taken on the plate's
+   spectral response, is placed at the toe. The percentile is my estimate of
+   "deepest shadow with detail" (range 2nd to 10th).
+2. Exposure, flash plates: from the dose chain where it closes (S320 p.347
+   with Crabtree's table and H and D inertia, about an order of magnitude
+   wide), otherwise the same shadow rule. The agent states which was used.
+3. Negative: characteristic curve with toe, straight line of gamma 0.8
+   (range 0.6 to 1.0) and a shoulder; straight-line length 1 : 100 (range
+   1 : 25 to 1 : 256).
+4. Print: the negative's density range between its 1st and 99th percentile
+   is mapped onto the paper's exposure scale (the grade is chosen to fit, as
+   practice did), paper print range 1 : 25 (range 1 : 15 to 1 : 50), toe at
+   the highlight end, abrupt maximum black.
+5. Plate backed (S333: general by 1912): halation reduced accordingly; the
+   unbacked model is withdrawn.
+6. `check:photo` stays untouched. It compares the GPU pass with the CPU
+   reference in `world/src/lighting/photo1914ref.ts` on a uniform field at
+   fixed exposure; the chain must be written so that this still holds with
+   the adaptive parts frozen in the test.
+7. Results for all eight cameras are reported whatever they are. If R001 is
+   still far from the plate after this, the remaining suspects are the
+   scene's light (D075) and the medium of the reference (a later copy print
+   cannot be excluded for R001).
+
+## D081: high-tier frame rate restored; occlusion spheres off; contact-shadow samples 16 to 6 (2026-12-13)
+
+**Evidence, all measured by me on `main`.**
+- `npm run check:perf` on dcc1d03 timed out: the phone-sized page never
+  became ready while the 2560x1440 high-tier page was still drawing.
+- Sphere occluders (light pass 14) on / off / on in one page load at
+  2560x1440: high tier 37.2 / 17.4 / 37.2 ms median (State A), 36.4 / 17.2 /
+  36.4 (State B); medium 26.4 / 16.5 / 26.4.
+- With the spheres off, two trusted `check:perf` runs: every tier 59.9 fps
+  median, but high tier 1 % low 29.9 fps, 101 of 1,098 frames over 25 ms
+  (bake 14: 59.5). Budget is 45.
+- High-tier tour, 12 s per variant: base 67 to 69 slow frames; crowd off 1;
+  GTAO off 1; key light off 2; haze off 0; cloth atlas off 59; GTAO samples
+  8: 12; GTAO samples 6: 1. So no one feature is at fault; the frame had
+  crept just over 16.7 ms.
+- After both changes, trusted `check:perf`: high 59.9 / 59.5 fps, 0 of 1,201
+  frames over 25 ms; medium 59.9 / 59.5; low 59.9 / 59.5; high at 1000x
+  59.9 / 59.5. Medium on the WebGL2 fallback: 59.9 median but 1 % low 30.0
+  (16 of 1,185 frames over 25 ms; 10 before the change). Vitest 660 passed;
+  `check:photo` curve 20/20, fixed points fail on R108 only (stale).
+- The owner's browser was open during these runs; `trustworthy` covers CPU
+  load only. The on/off comparisons are within one page load.
+
+**Rulings.**
+1. Sphere occluders off by default on every tier (D079 item 2 applied). The
+   code stays behind `World.diag({ occluders: true })` for captures. The
+   R001 face ratio goes back from 1.97 to about 2.07 of the path trace
+   (bake 17 figures); the fix for faces is the baked long-range occlusion of
+   D079 item 3, which costs no frame time.
+2. GTAO samples 16 to 6 on the high tier (half resolution and the bilateral
+   filter unchanged). This is a quality setting with source `estimate`; it
+   buys the margin back. Its visible cost (more noise in contact shadows) is
+   to be judged in the next QA round; if it shows, the saving is taken
+   elsewhere (triangles went from 1.51 M to 1.65 M since bake 14).
+3. I made both edits myself because the builder agents were stopped by the
+   usage limit and a broken performance check blocks every QA round. They
+   are two lines; a frontend pass owns the proper budget review: where the
+   high tier's 16.7 ms goes at 2560x1440, and the WebGL2 fallback's 1 % low.
+4. Lesson: three agents measured frame cost in a small headless window and
+   reported "within noise" or CPU milliseconds. Fragment cost only shows at
+   the check's own size. Every brief that touches shading now measures at
+   2560x1440 with the tour, by slow-frame count.
