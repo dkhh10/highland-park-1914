@@ -1,0 +1,10 @@
+npm notice run highland-park-1914@0.1.0 npx
+npm notice run 'tsx' build/bake17/frame_cost.ts --url http://127.0.0.1:5495/ --camera R001 --state A --tier high
+{"view":"R001","tier":"high","round":0,"set":"all","spheres":1446,"medianCpuMs":7,"medianFrameMs":33.3,"drawCalls":394,"triangles":1248801}
+{"view":"R001","tier":"high","round":0,"set":"noFurniture","spheres":1192,"medianCpuMs":6.5,"medianFrameMs":33.3,"drawCalls":394,"triangles":1248801}
+{"view":"R001","tier":"high","round":0,"set":"noMen","spheres":254,"medianCpuMs":6.5,"medianFrameMs":33.3,"drawCalls":394,"triangles":1248801}
+{"view":"R001","tier":"high","round":0,"set":"none","spheres":1192,"medianCpuMs":5.7,"medianFrameMs":16.7,"drawCalls":394,"triangles":1248801}
+{"view":"R001","tier":"high","round":1,"set":"all","spheres":1446,"medianCpuMs":8,"medianFrameMs":33.3,"drawCalls":394,"triangles":1248801}
+{"view":"R001","tier":"high","round":1,"set":"noFurniture","spheres":1192,"medianCpuMs":7.1,"medianFrameMs":33.3,"drawCalls":394,"triangles":1248801}
+{"view":"R001","tier":"high","round":1,"set":"noMen","spheres":254,"medianCpuMs":6.7,"medianFrameMs":33.3,"drawCalls":394,"triangles":1248801}
+{"view":"R001","tier":"high","round":1,"set":"none","spheres":1192,"medianCpuMs":6.2,"medianFrameMs":16.7,"drawCalls":394,"triangles":1248801}

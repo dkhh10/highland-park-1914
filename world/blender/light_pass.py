@@ -74,11 +74,14 @@ BAKE_PARTS = ("floor", "shell", "inst", "bg", "probes", "lineao")
 #   instenc       no scene: adds the state crops into the AB result, encodes the atlas and completes
 #                 build/light/part_inst.json (the per-state processes must have run first)
 INST_STATE = PART.split("@", 1)[1] if PART and PART.startswith("inst@") else None
-PART_BASE = "inst" if INST_STATE else PART
+# bake 17 (D077 item 2): probes@<state>, the dense per-state probe grid along the magneto line, baked
+# with that state's line, furniture, state-tagged dressing and proxy men present (bake_line_probes)
+PROBE_STATE = PART.split("@", 1)[1] if PART and PART.startswith("probes@") else None
+PART_BASE = "inst" if INST_STATE else ("probes_line" if PROBE_STATE else PART)
 ARG_DB = ARGS[ARGS.index("--diffuse-bounces") + 1] if "--diffuse-bounces" in ARGS else None
 ARG_CLAMP = ARGS[ARGS.index("--clamp-indirect") + 1] if "--clamp-indirect" in ARGS else None
 ARG_PROBE_SPP = int(ARGS[ARGS.index("--probe-samples") + 1]) if "--probe-samples" in ARGS else None
-assert PART is None or PART in BAKE_PARTS + ("instenc",) or INST_STATE, f"unknown bake part {PART}"
+assert PART is None or PART in BAKE_PARTS + ("instenc",) or INST_STATE or PROBE_STATE in ("A", "B"), f"unknown bake part {PART}"
 FT = 0.3048
 
 LIB = json.load(open(os.path.join(ROOT, "world/materials/library.json")))
@@ -1575,6 +1578,12 @@ def make_probes(coll):
     ys = np.arange(P["Y_ft"][0], P["Y_ft"][1] + 0.1, P["step_ft"])
     zs = P["Z_ft"]
     pts = [(x, y, z) for z in zs for y in ys for x in xs]
+    o, geom = probe_mesh(coll, pts)
+    return o, pts, geom, (len(xs), len(ys), len(zs))
+
+
+def probe_mesh(coll, pts, name="probes"):
+    """Six tiny bake quads per probe point (plant ft), one 4 x 4 texel cell each in the bake image."""
     nf = len(pts) * 6
     cols = int(math.ceil(math.sqrt(nf)))
     rows = int(math.ceil(nf / cols))
@@ -1597,7 +1606,7 @@ def make_probes(coll):
             for lp, (su, sv) in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))):
                 lp[uvl].uv = ((ci * cell + 0.3 + su * (cell - 0.6)) / W, (ri * cell + 0.3 + sv * (cell - 0.6)) / H)
             k += 1
-    me = bpy.data.meshes.new("probes")
+    me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
     bm.free()
     m = bpy.data.materials.new("mat.probe")
@@ -1606,23 +1615,27 @@ def make_probes(coll):
     df = nb.n("ShaderNodeBsdfDiffuse")
     nb.link(df.outputs[0], o_.inputs["Surface"])
     me.materials.append(m)
-    o = bpy.data.objects.new("bake.probes", me)
+    o = bpy.data.objects.new(f"bake.{name}", me)
     for attr in ("visible_camera", "visible_diffuse", "visible_glossy", "visible_transmission", "visible_volume_scatter", "visible_shadow"):
         setattr(o, attr, False)
     coll.objects.link(o)
-    return o, pts, (W, H, cols, cell), (len(xs), len(ys), len(zs))
+    return o, (W, H, cols, cell)
 
 
-def read_probes(res, pts, geom, dims):
+def probe_faces(d, n, geom):
+    """Mean bake value per probe face (n probes): (n, 6, 3), world face order +x, -x, +y, -y, +z, -z."""
     W, H, cols, cell = geom
-    d = res["DIFFUSE"]
     vals = []
-    for k in range(len(pts) * 6):
+    for k in range(n * 6):
         ci, ri = k % cols, k // cols
         blk = d[ri * cell:(ri + 1) * cell, ci * cell:(ci + 1) * cell]
         m = blk[..., 3] > 0.5
         vals.append(blk[m][:, :3].mean(axis=0) if m.any() else np.zeros(3))
-    v = np.array(vals).reshape(len(pts), 6, 3)
+    return np.array(vals).reshape(n, 6, 3)
+
+
+def read_probes(res, pts, geom, dims):
+    v = probe_faces(res["DIFFUSE"], len(pts), geom)
     P = BS["probes"]
     # Directional information (pass 2): L1 fit L(n) = c0 + c . n per channel (c0 = mean of the six
     # faces, c_axis = (f+ - f-) / 2), and the dominant light: direction d = c_lum / |c_lum|, a
@@ -1649,6 +1662,239 @@ def read_probes(res, pts, geom, dims):
                "data": [round(float(x), 5) for x in l1.ravel()]},
         "dominantLobe": {"layout": "per probe 6 floats: direction TOWARDS the light dx, dy, dz (world, unit), then Ld rgb = the radiance a white Lambertian surface facing d receives from the lobe (E/pi); as a directional light: irradiance pi x Ld. Ambient remainder of a cube face f with normal n: f - Ld max(0, n . d)",
                      "data": [round(float(x), 5) for x in dom.ravel()]},
+    }
+
+
+# ------------------------------------------------------------------ bake 17: per-state line probes
+
+def render_visible_objects():
+    """Mesh objects that take part in the render: not hide_render and in at least one collection
+    whose chain up to the scene collection has no hide_render."""
+    sc = bpy.context.scene
+    hidden = set()
+
+    def walk(c, h):
+        h = h or c.hide_render
+        if h:
+            hidden.add(c.name)
+        for ch in c.children:
+            walk(ch, h)
+    for c in sc.collection.children:
+        walk(c, False)
+    out = []
+    for o in sc.objects:
+        if o.type != "MESH" or o.hide_render:
+            continue
+        if any(c == sc.collection or c.name not in hidden for c in o.users_collection):
+            out.append(o)
+    return out
+
+
+def probe_validity(pts, box_m):
+    """Bake 17: a probe point inside closed geometry (the solid box of a bench, a rack, a stack)
+    sees back faces in most directions and would bake dark. Rays in 26 directions (3 m) against
+    the render-visible meshes near the probe box (+3 m); invalid when more than 15 of the 26 first
+    hits are back faces (hit normal . ray > 0). Returns (valid bool array, back-face counts)."""
+    from mathutils.bvhtree import BVHTree
+    dg = bpy.context.evaluated_depsgraph_get()
+    (x0, y0, z0), (x1, y1, z1) = box_m
+    verts, tris = [], []
+    nobj, base = 0, 0
+    for o in render_visible_objects():
+        bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        if max(v.x for v in bb) < x0 - 3 or min(v.x for v in bb) > x1 + 3 or max(v.y for v in bb) < y0 - 3 or min(v.y for v in bb) > y1 + 3 or min(v.z for v in bb) > z1 + 3:
+            continue
+        oe = o.evaluated_get(dg)
+        me = oe.to_mesh()
+        me.calc_loop_triangles()
+        nv = len(me.vertices)
+        if nv and len(me.loop_triangles):
+            co = np.empty(nv * 3, np.float32)
+            me.vertices.foreach_get("co", co)
+            M = np.array(o.matrix_world, np.float64)
+            co = co.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+            t = np.empty(len(me.loop_triangles) * 3, np.int64)
+            me.loop_triangles.foreach_get("vertices", t)
+            verts.append(co)
+            tris.append(t.reshape(-1, 3) + base)
+            base += nv
+            nobj += 1
+        oe.to_mesh_clear()
+    V = np.concatenate(verts) if verts else np.zeros((0, 3))
+    T = np.concatenate(tris) if tris else np.zeros((0, 3), np.int64)
+    log(f"probe validity: {nobj} objects, {len(T)} triangles")
+    bvh = BVHTree.FromPolygons(V.tolist(), T.tolist(), all_triangles=True)
+    dirs = [Vector((a, b, c)).normalized() for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1) if (a, b, c) != (0, 0, 0)]
+    back = np.zeros(len(pts), np.int32)
+    for i, (x, y, z) in enumerate(pts):
+        c = Vector((x * FT, y * FT, z * FT))
+        for d in dirs:
+            loc, nrm, idx, dist = bvh.ray_cast(c, d, 3.0)
+            if loc is not None and nrm.dot(d) > 0:
+                back[i] += 1
+    return back <= 15, back
+
+
+def proxy_man_material():
+    """Mid-grey cloth (linear albedo 0.18) seen from outside; from inside (back faces) transparent,
+    so a probe inside a proxy man sees past his own body (he does not shade himself: his own
+    occlusion is the men's baked per-vertex AO) while his neighbours shade him."""
+    m = bpy.data.materials.get("mat.proxy_man")
+    if m:
+        return m
+    m = bpy.data.materials.new("mat.proxy_man")
+    nb = NB(m)
+    o_ = nb.n("ShaderNodeOutputMaterial")
+    df = nb.n("ShaderNodeBsdfDiffuse")
+    df.inputs["Color"].default_value = (0.18, 0.18, 0.18, 1.0)
+    tr = nb.n("ShaderNodeBsdfTransparent")
+    geo = nb.n("ShaderNodeNewGeometry")
+    mx = nb.n("ShaderNodeMixShader")
+    nb.link(geo.outputs["Backfacing"], mx.inputs[0])
+    nb.link(df.outputs[0], mx.inputs[1])
+    nb.link(tr.outputs[0], mx.inputs[2])
+    nb.link(mx.outputs[0], o_.inputs["Surface"])
+    return m
+
+
+def add_proxy_men(state, coll):
+    """Proxy men of world/lighting/probe_men.json for one state: closed elliptic capsules (bake
+    settings lineProbes.proxyMan), feet at the man's root, the lateral axis across his facing."""
+    pm = BS["lineProbes"]["proxyMan"]
+    men = json.load(open(os.path.join(ROOT, "world/lighting/probe_men.json")))["states"][state]["men"]
+    h, rl, rd = pm["height_m"], pm["radiusLateral_m"], pm["radiusDepth_m"]
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=12, radius=1.0)
+    for v in bm.verts:            # unit sphere -> elliptic capsule: x lateral rl, y depth rd, caps rd high, total height h
+        up = v.co.z > 0
+        v.co.x *= rl
+        v.co.y *= rd
+        v.co.z = v.co.z * rd + (h - rd if up else rd)
+    me = bpy.data.meshes.new("proxy_man")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(proxy_man_material())
+    objs = []
+    for k, w in enumerate(men):
+        o = bpy.data.objects.new(f"proxy.man.{state}.{k}", me)
+        o.location = (w["X"] * FT, w["Y"] * FT, w.get("Z", 0.0) * FT)
+        # facing in Blender: the three yaw turns +Z (forward) about +Y -> (sin yaw, -cos yaw, 0);
+        # local Y (depth, radius rd) along the facing, local X (lateral, radius rl) across it
+        # (R(theta) (0, 1) = (-sin theta, cos theta) = facing  ->  theta = yaw + pi)
+        o.rotation_euler = (0.0, 0.0, w["yaw"] + math.pi)
+        coll.objects.link(o)
+        objs.append(o)
+    log(f"proxy men {state}: {len(objs)}")
+    return objs
+
+
+def rgb9e5(v):
+    """Shared-exponent packing (9-bit mantissas, 5-bit exponent, bias 15) of rgb >= 0: uint32."""
+    N, B = 9, 15
+    maxv = (2 ** N - 1) / 2 ** N * 2.0 ** (31 - B)
+    c = np.clip(np.nan_to_num(v.astype(np.float64)), 0, maxv)
+    mc = np.maximum(c.max(axis=1), 1e-30)
+    e = np.maximum(-B - 1, np.floor(np.log2(mc))) + 1 + B
+    den = 2.0 ** (e - B - N)
+    mm = np.floor(mc / den + 0.5)
+    up = mm >= 2 ** N
+    e = np.where(up, e + 1, e)
+    den = np.where(up, den * 2, den)
+    q = np.minimum(np.floor(c / den[:, None] + 0.5), 2 ** N - 1).astype(np.uint32)
+    return (q[:, 0] | (q[:, 1] << 9) | (q[:, 2] << 18) | (e.astype(np.uint32) << 27)).astype("<u4")
+
+
+def unrgb9e5(u):
+    u = u.astype(np.uint64)
+    e = (u >> 27).astype(np.int64)
+    s = 2.0 ** (e - 15 - 9)
+    return np.stack([(u & 511) * s, ((u >> 9) & 511) * s, ((u >> 18) & 511) * s], 1)
+
+
+def bake_line_probes(state, lines, dress, tagged):
+    """Bake 17 (D077 item 2): the dense probe grid of bakeSettings.lineProbes for one state, with the
+    state's magneto line (render_line.py: hardware, benches, racks, bins, flywheel stacks), its
+    state-tagged env instances and dressing, and proxy men at the default staffed stations
+    (world/lighting/probe_men.json) present. Probes inside closed geometry are refilled from valid
+    neighbours (probe_validity). Writes assets/light/shop_se.probes_line_<state>.bin (rgb9e5 per
+    face) and returns its record for shop_se.lightmap.json lineProbes.<state>."""
+    P = BS["lineProbes"]
+    lines[state].hide_render = False
+    if state in dress:
+        dress[state].hide_render = False
+    if state in tagged:
+        tagged[state].hide_render = False
+    xs = np.arange(P["X_ft"][0], P["X_ft"][1] + 1e-6, P["step_ft"])
+    ys = np.arange(P["Y_ft"][0], P["Y_ft"][1] + 1e-6, P["step_ft"])
+    zs = P["Z_ft"]
+    pts = [(float(x), float(y), float(z)) for z in zs for y in ys for x in xs]
+    nx, ny, nz = len(xs), len(ys), len(zs)
+    box = ((xs[0] * FT, ys[0] * FT, zs[0] * FT), (xs[-1] * FT, ys[-1] * FT, zs[-1] * FT))
+    t = time.time()
+    valid, back = probe_validity(pts, box)
+    log(f"line probes {state}: {int((~valid).sum())} of {len(pts)} inside closed geometry ({time.time() - t:.0f}s)")
+    pcoll = bpy.data.collections.new(f"proxy_men_{state}")
+    bpy.context.scene.collection.children.link(pcoll)
+    men = add_proxy_men(state, pcoll) if "--no-proxy-men" not in ARGS else []
+    po, geom = probe_mesh(bpy.context.scene.collection, pts, name=f"probes_line_{state}")
+    W, H = geom[0], geom[1]
+    sc = bpy.context.scene
+    img = bpy.data.images.new(f"lm.probes_line_{state}", W, H, alpha=True, float_buffer=True)
+    img.generated_color = (0, 0, 0, 0)
+    set_bake_target([po], img)
+    for o in bpy.context.view_layer.objects:
+        o.select_set(False)
+    po.select_set(True)
+    bpy.context.view_layer.objects.active = po
+    sc.cycles.samples = ARG_PROBE_SPP or P["samples"]
+    bk = sc.render.bake
+    bk.use_pass_direct = True
+    bk.use_pass_indirect = True
+    bk.use_pass_color = False
+    bk.margin = 0
+    bk.use_clear = False
+    bk.target = "IMAGE_TEXTURES"
+    t = time.time()
+    bpy.ops.object.bake(type="DIFFUSE")
+    log_mem(f"after bake probes_line_{state}")
+    a = np.empty(W * H * 4, np.float32)
+    img.pixels.foreach_get(a)
+    bake_s = time.time() - t
+    log(f"bake probes_line_{state} {W}x{H} {sc.cycles.samples} spp: {bake_s:.0f}s")
+    bpy.data.images.remove(img)
+    v = probe_faces(a.reshape(H, W, 4), len(pts), geom).reshape(nz, ny, nx, 6, 3)
+    ok = valid.reshape(nz, ny, nx).copy()
+    for _ in range(8):           # refill invalid probes from valid neighbours (3 x 3 x 3), repeated
+        if ok.all():
+            break
+        new_ok = ok.copy()
+        for k, j, i in zip(*np.nonzero(~ok)):
+            sl = (slice(max(k - 1, 0), k + 2), slice(max(j - 1, 0), j + 2), slice(max(i - 1, 0), i + 2))
+            m = ok[sl]
+            if m.any():
+                v[k, j, i] = v[sl][m].mean(axis=0)
+                new_ok[k, j, i] = True
+        ok = new_ok
+    assert ok.all(), f"line probes {state}: {int((~ok).sum())} probes could not be refilled"
+    flat = v.reshape(-1, 3)
+    packed = rgb9e5(flat)
+    out = ARGS[ARGS.index("--probe-out") + 1] if "--probe-out" in ARGS else os.path.join(ROOT, f"assets/light/shop_se.probes_line_{state}.bin")
+    packed.tofile(out)
+    err = np.abs(unrgb9e5(packed) - flat).max(axis=1) / np.maximum(flat.max(axis=1), 1e-9)
+    lum = v @ np.array([0.2126, 0.7152, 0.0722])
+    bpy.data.objects.remove(po)
+    for o in men:
+        bpy.data.objects.remove(o)
+    f = f"assets/light/shop_se.probes_line_{state}.bin"
+    return {
+        "file": f, "bytes": os.path.getsize(out),
+        "origin_ft": {"X": float(xs[0]), "Y": float(ys[0])}, "step_ft": P["step_ft"], "Z_ft": list(zs), "dims": [nx, ny, nz],
+        "layout": "uint32 little-endian rgb9e5 (9-bit mantissas r, g, b in bits 0-26, shared exponent in bits 27-31, bias 15) per probe face; 6 faces per probe (+x, -x, +y, -y, +z, -z, world frame); probes x fastest, then plant Y, then height (Z_ft); same unit as shop_se.probes.json",
+        "encodingMaxRelError": round(float(err.max()), 5),
+        "bakedWith": f"state {state}: the magneto line (world/layout/magneto_{state}.json via render_line.py), the state's tagged env instances and dressing, every AB static of the probes part, and {len(men)} proxy men (world/lighting/probe_men.json; bakeSettings.lineProbes.proxyMan: closed capsules, albedo 0.18, back faces transparent)",
+        "invalidRefilled": {"count": int((~valid).sum()), "rule": "more than 15 of 26 rays (3 m) hit a back face first: inside closed geometry; refilled with the mean of valid neighbours (3 x 3 x 3)"},
+        "proxyMen": len(men), "samples": sc.cycles.samples, "bake_s": round(bake_s, 1),
+        "levelMeanLum": [round(float(lum[k].mean()), 5) for k in range(nz)],
     }
 
 
@@ -1956,6 +2202,8 @@ def bake_part(part, scene_objs, st_gltf, inst_px, bg=None, dress=None, lines=Non
         frag["keyLight"] = key_light(probes)
     elif part == "lineao":
         frag["lineAO"] = bake_line_ao(lines, dress, tagged or {})
+    elif PROBE_STATE and part == f"probes@{PROBE_STATE}":
+        frag["lineProbes"] = {PROBE_STATE: bake_line_probes(PROBE_STATE, lines, dress, tagged or {})}
     frag["timings_s"][part] = round(time.time() - t, 1)
     log_mem(f"part {part} end")
     os.makedirs(SRC_LIGHT, exist_ok=True)
@@ -2364,6 +2612,9 @@ def main():
         lines = {"A": G["place_line"]("A"), "B": G["place_line"]("B")}
         lines["A"].hide_render = True
         lines["B"].hide_render = True
+    elif PROBE_STATE:
+        lines = {PROBE_STATE: G["place_line"](PROBE_STATE)}
+        lines[PROBE_STATE].hide_render = True
     else:
         lines = {}               # the magneto lines are not in the static bake
     unbound = bind_materials()

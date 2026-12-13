@@ -19,7 +19,10 @@ export CYCLES_CONCURRENT_STATES_MAX=2097152
 # scene, no Cycles: adds the state crops in and encodes the atlas). Bake 14 did all of it in one
 # process and peaked at 7.93 GB. The state tags are those of plant.json (Instance.state); instenc
 # refuses to encode if a state that has tagged instances was not baked.
-PARTS="${*:-floor shell inst@A inst@B inst instenc bg probes lineao}"
+# bake 17 (D077 item 2): probes@A and probes@B are the per-state line probes (dense grid over the
+# magneto line, baked with the state's line, furniture and proxy men present; light_pass.py
+# bake_line_probes), one process each.
+PARTS="${*:-floor shell inst@A inst@B inst instenc bg probes lineao probes@A probes@B}"
 mkdir -p build/light
 npx tsx world/tools/expand_instances.ts
 # pass 5: the bake reads the slot textures from build/tex (gen_textures.py); a fresh tree has none,

@@ -1,0 +1,25 @@
+{
+ "bundleBytes": 45390708,
+ "B": {
+  "bytesAtBuilt": 3997159,
+  "bytesAtComplete": 40441997,
+  "probeRequests": [
+   {
+    "url": "/assets/shop_se.probes_line_B-Cp9ejzVQ.bin",
+    "bytes": 158396,
+    "atBuilt": true
+   }
+  ]
+ },
+ "A": {
+  "bytesAtBuilt": 4646682,
+  "bytesAtComplete": 41381345,
+  "probeRequests": [
+   {
+    "url": "/assets/shop_se.probes_line_A-CEnQW2Dz.bin",
+    "bytes": 158396,
+    "atBuilt": true
+   }
+  ]
+ }
+}

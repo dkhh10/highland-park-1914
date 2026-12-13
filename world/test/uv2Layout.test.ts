@@ -93,7 +93,8 @@ describe('UV2 layout agrees with the bake texel count (D036 item 5a)', () => {
   }
 
   it('the check can fail: bounds of a 64-texel layout are rejected at 160 texels, and the shipped asset at 64', async () => {
-    const f = repo('assets/env/env.shop.tarpaulin_deep.glb');
+    // bake 17: env.shop.tarpaulin_deep is retired; env.shop.tarpaulin_band is laid out for 160 as well
+    const f = repo('assets/env/env.shop.tarpaulin_band.glb');
     const b = await uv2Bounds(f);   // laid out for 160
     expect(uv2Mismatch(b, 160)).toEqual([]);
     expect(uv2Mismatch(b, 64).length).toBeGreaterThan(0);

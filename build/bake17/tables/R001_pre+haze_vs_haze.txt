@@ -1,0 +1,13 @@
+R001 runtime pre+haze / path trace haze (mean Rec.709 luminance ratio; n px)
+man	d m	face	hands	shirt	waistcoat	cap	apron	floor	flywheel	bench
+near12:near.b3.1	2.37	1.652 (84)	1.321 (109)	1.321 (577)	0.923 (463)	0.951 (28)	0.89 (17)	-	1.372 (144)	0.963 (210)
+near0:near.b1.0	2.88	1.282 (34)	1.212 (36)	1.379 (211)	-	1.344 (54)	-	-	1.271 (226)	2.836 (16)
+near2:near.b2.0	3.96	2.211 (13)	1.701 (21)	1.19 (158)	-	1.219 (63)	-	-	1.743 (80)	0.844 (12)
+near7:near.b1.6	4.36	2.166 (18)	-	1.234 (106)	-	0.871 (50)	-	-	2.593 (54)	-
+near5:near.b5.0	4.8	0.927 (14)	-	0.929 (117)	-	1.588 (24)	-	-	2.012 (35)	-
+near1:near.b1.1	5.38	1.982 (19)	-	1.645 (46)	-	-	0.741 (30)	-	1.492 (27)	-
+near9:near.b5.2	6.51	-	-	0.708 (56)	-	-	-	-	-	-
+near8:near.b1.7	6.98	-	0.838 (15)	0.632 (20)	-	-	-	-	1.432 (12)	-
+near19:near.b5.5	9.6	-	-	1.214 (22)	-	-	-	-	-	-
+aggregate near men d <= 7 m: {"shirt":{"ratio":1.297,"rt":0.0008792,"pt":0.0006777,"n":1296},"cap":{"ratio":1.195,"rt":0.00034,"pt":0.0002846,"n":229},"face":{"ratio":1.463,"rt":0.0005825,"pt":0.0003981,"n":193},"apron":{"ratio":0.849,"rt":0.0003024,"pt":0.0003562,"n":83},"hands":{"ratio":1.332,"rt":0.001076,"pt":0.0008078,"n":212},"flywheel":{"ratio":1.431,"rt":0.002045,"pt":0.00143,"n":596},"bench":{"ratio":1.227,"rt":0.001017,"pt":0.0008288,"n":439},"floor":{"ratio":1.534,"rt":0.001795,"pt":0.00117,"n":18},"waistcoat":{"ratio":0.923,"rt":0.000206,"pt":0.0002231,"n":463}}
+classes (0 other, 1 floor, 2 flywheel units, 3 other flow, 4 line, 5 env inst, 6 shell rest, 7 dressing/bg, 1000 men): {"0":{"ratio":0.346,"ratioMedian":1.241,"n":16211},"1":{"ratio":1.05,"ratioMedian":1.532,"n":52},"2":{"ratio":1.405,"ratioMedian":1.765,"n":643},"3":{"ratio":1.305,"ratioMedian":1.715,"n":407},"4":{"ratio":1.134,"ratioMedian":4.639,"n":3073},"5":{"ratio":0.732,"ratioMedian":1.484,"n":1490},"7":{"ratio":0.014,"ratioMedian":2.608,"n":761},"1000":{"ratio":1.171,"ratioMedian":2.925,"n":3826}}
