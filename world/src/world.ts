@@ -804,6 +804,8 @@ export class World {
     this.lit.uOccOn.value = on ? 1 : 0;
     this.crowd.occluders = this.tier === "low" ? null : this.occluders;
     if (!on) return;
+    // Diagnosis (bake 17 cost test): drop the men's spheres crowd.update added this frame.
+    if (this.occMenOff) this.occluders.begin();
     const c = this.rig.camera.getWorldPosition(this.occCam);
     // Line occlusion (light pass 14): the static, lightmapped sets near the camera (benches,
     // machines, racks, dressing) as a few spheres per instance, from the live instance lists, so
@@ -856,7 +858,10 @@ export class World {
   private readonly occCam = new THREE.Vector3();
   private readonly occTmp = new THREE.Vector3();
   private occStaticOff = false;
+  private occMenOff = false;
   private shellNoShadow = false;
+  /** Diagnosis: the light pass 14 workaround (no shadow maps on the shell while the flash shadow is drawn). */
+  private shellNoShadowDiag = false;
   private readonly occStaticCache: number[] = [];
   private readonly occStaticAt = new THREE.Vector3(1e9, 0, 1e9);
   private occStaticAge = 0;
@@ -2067,6 +2072,8 @@ export class World {
         ? { on: true, source: this.lit.keySource, dirToLight: k.position.clone().sub(k.target.position).normalize().toArray().map((x) => +x.toFixed(4)), irradiance: this.lit.uKeyE.value.toArray().map((x) => +x.toFixed(5)), shadowMap: k.shadow.mapSize.x, boxHalfM: k.shadow.camera.right }
         : { on: false },
       gtao: this.settings.gtao,
+      /** Bake 17: the active state's line probes drawn (1) or the coarse grid only (0). */
+      lineProbes: this.lit.uLineProbes.value,
       loadStage: this.loadStage,
     };
   }
@@ -2231,7 +2238,7 @@ export class World {
    * Diagnosis only (`?diag=perf`, scorer/ui/perf_passes.ts): switches one GPU cost off or back on
    * to measure it by difference. Never used by the visitor app or a scored run.
    */
-  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number; occluders?: boolean; occSelf?: number; occStatic?: boolean; occTopM?: number; occNoShell?: boolean; flashNoShadow?: boolean }): void {
+  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number; occluders?: boolean; occSelf?: number; occStatic?: boolean; occTopM?: number; occNoShell?: boolean; flashNoShadow?: boolean; shellNoShadow?: boolean; occMen?: boolean }): void {
     // Far-dressing bands (D027 item 5): a value <= 0 removes the override.
     const far = (k: "lod2M" | "maxM" | "thinFromM" | "thinKeep", v: number | undefined) => {
       if (v === undefined) return;
@@ -2272,6 +2279,8 @@ export class World {
     if (o.crowd !== undefined) this.roots.crowd.visible = o.crowd;
     if (o.occluders !== undefined) this.occDiagOff = !o.occluders;
     if (o.occSelf !== undefined) this.lit.uOccSelfMode.value = o.occSelf;
+    if (o.shellNoShadow !== undefined) this.shellNoShadowDiag = o.shellNoShadow;
+    if (o.occMen !== undefined) this.occMenOff = !o.occMen;
     if (o.occStatic !== undefined) this.occStaticOff = !o.occStatic;
     if (o.occTopM !== undefined) this.occTopM = o.occTopM;
     if (o.occNoShell !== undefined) this.occNoShell = o.occNoShell;
@@ -2311,10 +2320,11 @@ export class World {
     // matched camera's flash, or shop_se.json flash.perCamera.photoMode / flash.default for a
     // free camera, if present); never in the colour view.
     this.lit.setFlash({ matched: this.flashFor, photo: this.photoOn, view: this.matchedId }, this.rig.camera);
-    // Light pass 14: the shell (floor) material sits at WebGPU's 16-texture limit; a second
-    // shadow map (the flash's) broke it (floor printed white). While the flash shadow is drawn the
-    // shell receives no shadow maps (it keeps its baked light and the unshadowed flash).
-    const fsOn = this.lit.flashShadow.visible;
+    // Bake 17: the shell (floor) material was at WebGPU's 16-texture limit, so light pass 14 took
+    // its shadow maps away while the flash shadow was drawn. The probe grids now take two texture
+    // bindings instead of six (lit.ts makePackedProbeTexture), and the floor receives the flash
+    // shadow; shellNoShadow stays false unless diag({ shellNoShadow }) asks for the old behaviour.
+    const fsOn = this.lit.flashShadow.visible && this.shellNoShadowDiag;
     if (fsOn !== this.shellNoShadow) {
       this.shellNoShadow = fsOn;
       for (const m of this.env?.shell ?? []) (m as THREE.Mesh).receiveShadow = !fsOn;
