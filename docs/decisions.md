@@ -2563,3 +2563,47 @@ on cloth and iron fell from about 1.7 to 2.0 down to 1.2 to 1.3.
    R108/R004 tops now over are the largest gaps. No value follows from them.
 7. Side note to chase: a background-layer object near station st02 renders
    like an emitter in the path trace (agent observation).
+
+## D080: the 1914 photo mode becomes a process chain; its exposure key was a fit (2026-12-13)
+
+**Evidence.** `docs/research/hist_r14.md`, S332 to S338 (agent readings, not
+verified by me). Snapshot 41, R001 in 1914 mode (seen by me): dark and hard
+where the plate is bright and soft.
+
+**Findings I accept.**
+1. The photo mode's exposure key reproduces each plate's own near-field
+   print value. That is a fit to the plate. It is not a KPI target, so
+   guardrail 1 is not broken in the letter, but it is the same fault: an
+   input tuned to an output. It goes.
+2. The mode has one symmetric print curve and no negative stage. Period
+   practice was a chain: exposure for the shadows, a negative with toe and
+   shoulder developed below unit contrast, a paper chosen so the negative's
+   range fills it, with a flat highlight end.
+
+**Rulings.** Every number below is the middle of its sourced range, marked
+`estimate` with the range, and none is taken from a plate ratio.
+1. Exposure, daylight plates: the deepest shadow in which detail is wanted
+   sits at the plate's threshold (S320 p.261). In the model: the 5th
+   percentile of scene luminance inside the frame, taken on the plate's
+   spectral response, is placed at the toe. The percentile is my estimate of
+   "deepest shadow with detail" (range 2nd to 10th).
+2. Exposure, flash plates: from the dose chain where it closes (S320 p.347
+   with Crabtree's table and H and D inertia, about an order of magnitude
+   wide), otherwise the same shadow rule. The agent states which was used.
+3. Negative: characteristic curve with toe, straight line of gamma 0.8
+   (range 0.6 to 1.0) and a shoulder; straight-line length 1 : 100 (range
+   1 : 25 to 1 : 256).
+4. Print: the negative's density range between its 1st and 99th percentile
+   is mapped onto the paper's exposure scale (the grade is chosen to fit, as
+   practice did), paper print range 1 : 25 (range 1 : 15 to 1 : 50), toe at
+   the highlight end, abrupt maximum black.
+5. Plate backed (S333: general by 1912): halation reduced accordingly; the
+   unbacked model is withdrawn.
+6. `check:photo` stays untouched. It compares the GPU pass with the CPU
+   reference in `world/src/lighting/photo1914ref.ts` on a uniform field at
+   fixed exposure; the chain must be written so that this still holds with
+   the adaptive parts frozen in the test.
+7. Results for all eight cameras are reported whatever they are. If R001 is
+   still far from the plate after this, the remaining suspects are the
+   scene's light (D075) and the medium of the reference (a later copy print
+   cannot be excluded for R001).
