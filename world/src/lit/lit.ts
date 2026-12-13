@@ -24,7 +24,10 @@
 //    Direction and share: shop_se.json keyLight (the glazing band seen from the line, 49° up,
 //    4° south of plant east; pass 2). Shadow map size, PCF radius and normal bias per tier from
 //    keyLight.tiers. The probes' per-probe dominant direction is no longer used for it.
-//  - Probes: the ambient-cube grid (assets/light/shop_se.probes.json) as six 3D textures,
+//  - Probes: the ambient-cube grid (assets/light/shop_se.probes.json) as one 3D texture (the six
+//    faces stacked along its depth, bake 17), and over the magneto line the active state's dense
+//    line grid (lightmap.json lineProbes, baked with the line, its furniture and proxy men present;
+//    lighting/lineProbes.ts), blended in over blend_ft inside the rect's edge;
 //    evaluated per fragment by a custom light (ProbeGridLight) that every lit material sees:
 //    diffuse irradiance pi x cube(n) for everything not lightmapped, and a rough specular
 //    radiance cube(reflect) for every material (lightmapped ones too, so metal is not black).
@@ -32,9 +35,12 @@
 //    iblIrradiance into diffuse as well as multi-scatter specular; adding it to `irradiance` too
 //    counted the probe light twice on men and machines, and added it on top of the lightmap on
 //    baked surfaces: frontend pass 3, fixed-point comparison).
-//  - Lamps: the enamel-dome lamp glass is emissive (shop_se.json lamps.bulbRadiance_rel); a few
-//    real point lights at the lamps nearest the camera (high 3, medium 1, low 0) carry the lamp
-//    flux (lamps.power_rel). The globes' exposed radiance is capped at lamps.globeCap_midIn x
+//  - Lamps: the enamel-dome lamp glass is emissive (shop_se.json lamps.bulbRadiance_rel). The lamp
+//    flux (lamps.power_rel) is in the bake: lightmaps and probes carry it, shadowed by everything
+//    baked (light_pass.py add_lamps lights every bake part). Bake 17 (D077 item 2): the runtime's
+//    point lights at the nearest lamps (high 3, medium 1) added the same flux a second time,
+//    unshadowed; lampCount() is now 0 on every tier, so lamp light comes from one place, the bake.
+//    The globes' exposed radiance is capped at lamps.globeCap_midIn x
 //    midIn (they bloomed into soft balls). Matched-camera renders add the photographer's flash
 //    (shop_se.json flash.perCamera); the visitor's 1914 photo mode has a flash toggle
 //    (flash.photoMode default and strength).
@@ -65,6 +71,7 @@ import { swapTextureImage } from "./textureSwap";
 import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
 import { planarFloorUVTransform, validateLightmapMeta, type LightmapMeta } from "../lighting/lightmap";
 import { sampleAmbientCube, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
+import { decodeLineProbes, packFaces, type LineProbeRecord } from "../lighting/lineProbes";
 import { hazeSourceOfCube } from "../lighting/hazeSource";
 import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
 import { glassViewSpec, type GlassViewData } from "./glassView";
@@ -102,7 +109,7 @@ function tiledUV(uvScale: number): N {
 export type LitMode = "probe" | "inst" | "floor" | "bg";
 export type LitTier = "high" | "medium" | "low";
 
-const texUrls = import.meta.glob(["../../../assets/tex/*.webp", "../../../assets/light/*.webp", "../../../assets/light/*.avif"], { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const texUrls = import.meta.glob(["../../../assets/tex/*.webp", "../../../assets/light/*.webp", "../../../assets/light/*.avif", "../../../assets/light/*.bin"], { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 function urlOf(file: string): string | null {
   const norm = file.replace(/^\.?\/?/, "");
   for (const [k, v] of Object.entries(texUrls)) if (k.endsWith("/" + norm)) return v;
@@ -133,6 +140,18 @@ export const BG_BAKE: BackgroundBake | null = (() => {
 /** The atlas spec of the background bake (file, px, range, low-resolution file). */
 const BG_ATLAS = BG_BAKE ? (lightmapRaw as unknown as { atlases: Record<string, { file: string; px: [number, number]; range: number; fileLow?: string }> }).atlases[BG_BAKE.atlas] : null;
 export const PROBES = probesRaw as unknown as ProbeGrid;
+/** Per-state line probes of the bake (lightmap.json lineProbes; bake 17), null when the bake has none or they disagree. */
+export const LINE_PROBES: { A: LineProbeRecord; B: LineProbeRecord } | null = (() => {
+  const lp = (lightmapRaw as unknown as { lineProbes?: Record<string, LineProbeRecord> }).lineProbes;
+  if (!lp?.A || !lp?.B) return null;
+  const same = lp.A.dims.every((d, i) => d === lp.B.dims[i]) && lp.A.step_ft === lp.B.step_ft && lp.A.origin_ft.X === lp.B.origin_ft.X && lp.A.origin_ft.Y === lp.B.origin_ft.Y && lp.A.Z_ft.join() === lp.B.Z_ft.join();
+  return same ? { A: lp.A, B: lp.B } : null;
+})();
+/** Blend widths of the line grid (shop_se.json bakeSettings.lineProbes). */
+const LINE_PROBE_BLEND = (() => {
+  const b = (lightingRaw as unknown as { bakeSettings?: { lineProbes?: { blend_ft?: number; topBlend_ft?: number; normalOffset_m?: number } } }).bakeSettings?.lineProbes;
+  return { xy: b?.blend_ft ?? 2, top: b?.topBlend_ft ?? 2, normalOffsetM: b?.normalOffset_m ?? 0 };
+})();
 export const LIGHTING = lightingRaw as unknown as {
   bakes?: { id: string }[];
   lamps: { asset: string; power_rel: number; bulbRadiance_rel: number; color_linear: RGB; on: boolean };
@@ -237,25 +256,22 @@ function loadBitmapTexture(urls: string | readonly string[], o: BitmapOpts, onEr
   return t;
 }
 
-function makeProbeTextures(g: ProbeGrid): THREE.Data3DTexture[] {
-  const [nx, ny, nz] = g.dims;
-  const out: THREE.Data3DTexture[] = [];
-  for (let f = 0; f < 6; f++) {
-    const data = new Uint16Array(nx * ny * nz * 4);
-    for (let p = 0; p < nx * ny * nz; p++) {
-      for (let c = 0; c < 3; c++) data[p * 4 + c] = THREE.DataUtils.toHalfFloat(g.data[p * 18 + f * 3 + c]);
-      data[p * 4 + 3] = THREE.DataUtils.toHalfFloat(1);
-    }
-    const t = new THREE.Data3DTexture(data, nx, ny, nz);
-    t.type = THREE.HalfFloatType;
-    t.format = THREE.RGBAFormat;
-    t.minFilter = t.magFilter = THREE.LinearFilter;
-    t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping;
-    t.unpackAlignment = 1;
-    t.needsUpdate = true;
-    out.push(t);
-  }
-  return out;
+/**
+ * One 3D texture per probe grid, the six faces stacked along the depth (lighting/lineProbes.ts
+ * packFaces). Bake 17: was six textures; the shell material is at WebGPU's 16-texture limit and the
+ * line grid needs its own texture, so both grids together now take two bindings.
+ */
+function makePackedProbeTexture(dims: [number, number, number], data: ArrayLike<number> | null): THREE.Data3DTexture {
+  const [nx, ny, nz] = dims;
+  const packed = data ? packFaces(dims, data, (v) => THREE.DataUtils.toHalfFloat(v)) : new Uint16Array(nx * ny * nz * 6 * 4);
+  const t = new THREE.Data3DTexture(packed, nx, ny, nz * 6);
+  t.type = THREE.HalfFloatType;
+  t.format = THREE.RGBAFormat;
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping;
+  t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return t;
 }
 
 // ------------------------------------------------------------------ probe light
@@ -288,18 +304,22 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N };
     // The six cube faces once per fragment (light pass 14): diffuse, specular and the men's
     // occlusion (lighting/occluders.ts) all evaluate them.
-    const faces = lit.probeFaces(positionWorld);
+    // Bake 17: diffuse (and the occlusion weights) take the line grid where it applies. Specular:
+    // probe-lit surfaces (men, moving parts, line furniture) take the same blended faces;
+    // lightmapped surfaces (floor, env instances) the coarse far-field grid (probeFaces note).
+    const coarse = lit.coarseFaces(positionWorld);
+    const faces = lit.probeFaces(positionWorld, normalWorld, coarse);
     // Occlusion of the probe light by the men (light pass 14, D075 ruling 1); a man's own spheres
     // are skipped (userData.hpOccSelf: his look row).
     // Lightmapped surfaces take none: their diffuse light is the bake, and the floor material is at
     // the 16-texture limit of WebGPU's default device (two more textures failed its pipeline).
     // Evaluated per vertex (its own probe lookup) and interpolated: the occluders are 0.1 m and
     // larger, and per fragment the sphere loop cost 2 to 4 x the frame interval (light pass 14).
-    const V = ud.hpLightmapped ? float(1) : (vertexStage as (n: N) => N)(lit.occlusion(positionWorld, normalWorld, lit.probeFaces(positionWorld), ud.hpOccSelf ?? float(-2)));
+    const V = ud.hpLightmapped ? float(1) : (vertexStage as (n: N) => N)(lit.occlusion(positionWorld, normalWorld, lit.probeFaces(positionWorld, normalWorld), ud.hpOccSelf ?? float(-2)));
     // Rough specular: the cube along the reflection, widened towards the normal with roughness.
     const r: N = roughnessProp;
     const dir = mix(reflectVector, normalWorld, r.mul(r)).normalize();
-    builder.context.radiance.addAssign(cubeAlong(faces, dir).mul(lit.uProbeGain).mul(V));
+    builder.context.radiance.addAssign(cubeAlong(ud.hpLightmapped ? coarse : faces, dir).mul(lit.uProbeGain).mul(V));
     // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
     // surfaces, whose diffuse light is the bake (setupLightMap -> irradiance). The key light
     // carries part of this light: its unshadowed share leaves the probe term.
@@ -394,7 +414,15 @@ export class Lighting {
   photoFlash = FLASH.photoModeOn;
   /** 1 once an atlas's texture (low or full resolution) has arrived; until then its faces take the probes. */
   readonly uLm = { floor: uniform(0), inst: uniform(0), shell: uniform(0), bg: uniform(0) };
-  readonly probeTex: THREE.Data3DTexture[];
+  /** Coarse probe grid, faces stacked along the depth (makePackedProbeTexture). */
+  readonly probeTex: THREE.Data3DTexture;
+  /** Active state's line probe grid (LINE_PROBES), same packing; weight uLineProbes. */
+  readonly lineProbeTex: THREE.Data3DTexture | null;
+  /** 1 once the active state's line probes have arrived (0: coarse grid only). */
+  readonly uLineProbes = uniform(0);
+  /** Decoded line probe data per state, once fetched. */
+  private readonly lineProbeData: Partial<Record<"A" | "B", Uint16Array>> = {};
+  private readonly lineProbeFetch = new Set<string>();
   readonly light: ProbeGridLight;
   readonly errors: string[] = [...LIT_DATA_ERRORS];
   readonly report: BindReport = { bound: {}, unbound: [] };
@@ -485,7 +513,8 @@ export class Lighting {
       }
       this.lm.lineAO[st] = loadBitmapTexture(u, { srgb: false, flip: true, mipmaps: true, repeat: false }, err, undefined, () => this.applyLineAO());
     }
-    this.probeTex = makeProbeTextures(PROBES);
+    this.probeTex = makePackedProbeTexture(PROBES.dims, PROBES.data);
+    this.lineProbeTex = LINE_PROBES ? makePackedProbeTexture(LINE_PROBES.A.dims, null) : null;
     this.light = new ProbeGridLight(this);
     const lampCol = new THREE.Color(...LIGHTING.lamps.color_linear);
     for (let i = 0; i < 3; i++) {
@@ -655,9 +684,13 @@ export class Lighting {
   /** Lightmaps sampled with a mip chain (see loadLightmaps). */
   static readonly MIP_KEYS: ReadonlySet<string> = new Set(["floor"]);
 
-  /** Real-time lamp lights per tier (high 3, medium 1, low 0). */
-  static lampCount(tier: LitTier): number {
-    return tier === "high" ? 3 : tier === "medium" ? 1 : 0;
+  /**
+   * Real-time lamp lights per tier: none (bake 17, D077 item 2). The lamp flux is in the bake
+   * (lightmaps and probes, shadowed); the point lights (high 3, medium 1 until bake 16) added it a
+   * second time, unshadowed: 22 % of the face light at R001 against 10 % in the path trace.
+   */
+  static lampCount(_tier: LitTier): number {
+    return 0;
   }
 
   /**
@@ -740,43 +773,52 @@ export class Lighting {
 
   /** Ambient cube (E/pi per direction, same unit as the decoded lightmaps) at a world point. */
   probeCube(pos: N, dir: N): N {
-    const g = PROBES;
-    const [nx, ny, nz] = g.dims;
-    const X = pos.x.div(FT);
-    const Y = pos.z.negate().div(FT);
-    const Z = pos.y.div(FT);
-    const u = X.sub(g.origin_ft.X).div(g.step_ft).add(0.5).div(nx);
-    const v = Y.sub(g.origin_ft.Y).div(g.step_ft).add(0.5).div(ny);
-    // Height levels are not evenly spaced (Z_ft): piecewise-linear index.
-    let idx: N = float(0);
-    for (let k = 0; k + 1 < nz; k++) {
-      const seg = clamp(Z.sub(g.Z_ft[k]).div(g.Z_ft[k + 1] - g.Z_ft[k]), 0, 1);
-      idx = idx.add(seg);
-    }
-    const w = idx.add(0.5).div(nz);
-    const uvw = vec3(u, v, w);
-    const d = dir.normalize();
-    const d2 = d.mul(d);
-    const pick = (f: number) => texture3D(this.probeTex[f], uvw).rgb;
-    const xs = select(d.x.greaterThan(0), pick(0), pick(1));
-    const ys = select(d.y.greaterThan(0), pick(2), pick(3));
-    const zs = select(d.z.greaterThan(0), pick(4), pick(5));
-    return xs.mul(d2.x).add(ys.mul(d2.y)).add(zs.mul(d2.z));
+    return cubeAlong(this.probeFaces(pos, dir), dir);
   }
 
-  /** The six ambient-cube faces (vec3, E/pi) at a world point: one 3D-texture fetch each. */
-  probeFaces(pos: N): N[] {
-    const g = PROBES;
+  /** The coarse grid's six faces at a world point (the far field; the probe specular takes these). */
+  coarseFaces(pos: N): N[] {
+    return this.gridFaces(this.probeTex, PROBES, pos.x.div(FT), pos.z.negate().div(FT), pos.y.div(FT));
+  }
+
+  /** Six faces of a packed grid texture (makePackedProbeTexture) at plant feet X, Y, Z. */
+  private gridFaces(tex: THREE.Data3DTexture, g: { origin_ft: { X: number; Y: number }; step_ft: number; Z_ft: number[]; dims: [number, number, number] }, X: N, Y: N, Z: N): N[] {
     const [nx, ny, nz] = g.dims;
-    const X = pos.x.div(FT);
-    const Y = pos.z.negate().div(FT);
-    const Z = pos.y.div(FT);
     const u = X.sub(g.origin_ft.X).div(g.step_ft).add(0.5).div(nx);
     const v = Y.sub(g.origin_ft.Y).div(g.step_ft).add(0.5).div(ny);
+    // Height levels are not evenly spaced (Z_ft): piecewise-linear index, clamped to [0, nz - 1]
+    // so the depth filter stays inside one face's slices.
     let idx: N = float(0);
     for (let k = 0; k + 1 < nz; k++) idx = idx.add(clamp(Z.sub(g.Z_ft[k]).div(g.Z_ft[k + 1] - g.Z_ft[k]), 0, 1));
-    const uvw = vec3(u, v, idx.add(0.5).div(nz));
-    return [0, 1, 2, 3, 4, 5].map((f) => texture3D(this.probeTex[f], uvw).rgb);
+    return [0, 1, 2, 3, 4, 5].map((f) => texture3D(tex, vec3(u, v, idx.add(f * nz + 0.5).div(6 * nz))).rgb);
+  }
+
+  /**
+   * The six ambient-cube faces (vec3, E/pi) for diffuse light at a world point: the coarse grid,
+   * and over the magneto line the active state's line grid (bake 17), weighted by lineProbes.ts
+   * lineProbeWeight. With a normal `n` the line grid is read at pos + n x normalOffset_m
+   * (shop_se.json bakeSettings.lineProbes): a bench top lies between a level under the top and one
+   * above it, and without the offset it took half its light from under the bench.
+   * The specular of lightmapped surfaces does not use the line grid (light node): its cubes are
+   * cosine-weighted irradiance at points among the furniture, and a glossy lobe at grazing view
+   * (the floor beside the line: about 70 % of its radiance is probe specular, albedo 0.05) leaves
+   * that zone; read as radiance they put the floor at 0.64 of the path trace (bake 17 R001,
+   * measured). Probe-lit surfaces (men, flywheels, line furniture) sit in that zone and keep it.
+   */
+  probeFaces(pos: N, n: N | null = null, coarseIn: N[] | null = null): N[] {
+    const coarse = coarseIn ?? this.coarseFaces(pos);
+    const lp = LINE_PROBES?.A;
+    if (!lp || !this.lineProbeTex) return coarse;
+    const q = n ? pos.add(n.mul(LINE_PROBE_BLEND.normalOffsetM)) : pos;
+    const X = q.x.div(FT);
+    const Y = q.z.negate().div(FT);
+    const Z = q.y.div(FT);
+    const fine = this.gridFaces(this.lineProbeTex, lp, X, Y, Z);
+    const [nx, ny, nz] = lp.dims;
+    const x0 = lp.origin_ft.X, x1 = x0 + (nx - 1) * lp.step_ft, y0 = lp.origin_ft.Y, y1 = y0 + (ny - 1) * lp.step_ft;
+    const d = min(min(X.sub(x0), float(x1).sub(X)), min(Y.sub(y0), float(y1).sub(Y)));
+    const w = clamp(d.div(LINE_PROBE_BLEND.xy), 0, 1).mul(clamp(float(lp.Z_ft[nz - 1] + LINE_PROBE_BLEND.top).sub(Z).div(LINE_PROBE_BLEND.top), 0, 1)).mul(this.uLineProbes);
+    return coarse.map((c, f) => mix(c, fine[f], w));
   }
 
   /** Men as occluders of the probe light (lighting/occluders.ts); null on the low tier. */
@@ -1353,10 +1395,54 @@ export class Lighting {
     return select(inside, v, float(1));
   }
 
-  /** Active state for the per-state line AO. */
+  /** Active state for the per-state line AO and line probes. */
   setLineState(state: "A" | "B"): void {
     this.lineState = state;
     this.applyLineAO();
+    this.applyLineProbes();
+  }
+
+  /**
+   * Line probes of the active state (bake 17): fetched when a state first becomes active (158 kB;
+   * the other state's file is not fetched ahead, so the first view carries one), decoded and
+   * packed; until they have arrived the coarse grid lights the line.
+   */
+  private applyLineProbes(): void {
+    const tex = this.lineProbeTex;
+    if (!tex || !LINE_PROBES) return;
+    const st = this.lineState;
+    const have = this.lineProbeData[st];
+    if (have) {
+      if ((tex.image as { data: Uint16Array }).data !== have) {
+        (tex.image as { data: Uint16Array }).data = have;
+        tex.needsUpdate = true;
+      }
+      this.uLineProbes.value = 1;
+      return;
+    }
+    this.uLineProbes.value = 0;
+    this.fetchLineProbes(st);
+  }
+
+  private fetchLineProbes(st: "A" | "B"): void {
+    if (this.lineProbeFetch.has(st) || !LINE_PROBES) return;
+    this.lineProbeFetch.add(st);
+    const rec = LINE_PROBES[st];
+    const u = urlOf(rec.file);
+    if (!u) {
+      this.errors.push(`line probes ${rec.file} not shipped`);
+      return;
+    }
+    pendingTextures.n++;
+    fetch(u)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${rec.file}: HTTP ${r.status}`))))
+      .then((buf) => {
+        const g = decodeLineProbes(rec, buf);
+        this.lineProbeData[st] = packFaces(g.dims, g.data, (v) => THREE.DataUtils.toHalfFloat(v));
+        this.applyLineProbes();
+      })
+      .catch((e: Error) => this.errors.push(`line probes ${rec.file}: ${e.message}`))
+      .finally(() => pendingTextures.n--);
   }
 
   /** Test: the Blender baked-preview configuration (lamps, key, flash and the line AO off). */

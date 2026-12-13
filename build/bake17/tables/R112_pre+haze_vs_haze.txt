@@ -1,0 +1,10 @@
+R112 runtime pre+haze / path trace haze (mean Rec.709 luminance ratio; n px)
+man	d m	face	hands	shirt	waistcoat	cap	apron	floor	flywheel	bench
+near7:near.b4.0	1.47	1.101 (31)	0.585 (20)	1.088 (421)	-	0.898 (265)	0.889 (273)	-	-	-
+near6:near.b3.0	3.04	0.945 (17)	-	0.766 (208)	-	-	-	-	-	-
+near10:near.b3.3	4.06	-	-	0.55 (30)	-	-	-	-	-	-
+near11:near.b3.4	4.39	-	-	0.577 (165)	-	-	-	-	-	-
+near12:near.b5.3	5.39	-	-	0.424 (64)	-	-	0.448 (29)	-	0.648 (16)	-
+near0:near.b1.0	5.68	-	-	0.386 (51)	-	-	-	-	-	-
+aggregate near men d <= 7 m: {"apron":{"ratio":0.88,"rt":0.01606,"pt":0.01824,"n":329},"face":{"ratio":1.074,"rt":0.01396,"pt":0.013,"n":60},"cap":{"ratio":0.894,"rt":0.004031,"pt":0.004507,"n":274},"shirt":{"ratio":1.066,"rt":0.02854,"pt":0.02676,"n":965},"hands":{"ratio":0.667,"rt":0.007039,"pt":0.01055,"n":30},"flywheel":{"ratio":0.79,"rt":0.002826,"pt":0.003577,"n":50},"floor":{"ratio":1.057,"rt":0.001436,"pt":0.001358,"n":19},"waistcoat":{"ratio":0.398,"rt":0.0007043,"pt":0.001768,"n":4}}
+classes (0 other, 1 floor, 2 flywheel units, 3 other flow, 4 line, 5 env inst, 6 shell rest, 7 dressing/bg, 1000 men): {"0":{"ratio":0.366,"ratioMedian":0.684,"n":24594},"1":{"ratio":0.639,"ratioMedian":0.697,"n":146},"2":{"ratio":0.781,"ratioMedian":0.873,"n":61},"3":{"ratio":1.119,"ratioMedian":1.119,"n":1},"4":{"ratio":0.356,"ratioMedian":0.335,"n":200},"5":{"ratio":1.039,"ratioMedian":0.7,"n":1468},"7":{"ratio":0.178,"ratioMedian":0.537,"n":4707},"1000":{"ratio":1.033,"ratioMedian":0.788,"n":2934}}

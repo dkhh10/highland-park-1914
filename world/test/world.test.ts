@@ -184,7 +184,7 @@ describe('instances', () => {
     const cols = set.assets[ENV_ASSETS.column].filter((c) => c.Y === 161.5).map((c) => c.X);
     expect(tarps.some((t) => cols.some((c) => Math.abs(c - t.X) < 0.01))).toBe(true);
     // State A: one band, unscaled, at the column line X 542.54, no deep sheet placed (pass 11)
-    expect(set.assets[ENV_ASSETS.tarpDeep] ?? []).toEqual([]);
+    expect(set.assets['env.shop.tarpaulin_deep'] ?? []).toEqual([]);
     expect(band.length).toBe(1);
     expect(band[0].state).toBe('A');
     expect(band[0].sx ?? 1).toBe(1);
@@ -206,7 +206,7 @@ describe('instances', () => {
   });
   it('instances every repeated element (interface: >4 occurrences are instanced)', () => {
     // tarpaulins: one or two sheets per state since D029 item 4 (A on the deep sheet in pass 10, on the band since pass 11; the deep sheet is not placed); still instanced, exempt from the count
-    for (const id of [...Object.values(ENV_ASSETS), ...Object.values(SHAFT_ASSETS)]) if (id !== ENV_ASSETS.tarp && id !== ENV_ASSETS.tarpDeep && id !== ENV_ASSETS.tarpBand) expect(set.assets[id]?.length ?? 0).toBeGreaterThan(4);
+    for (const id of [...Object.values(ENV_ASSETS), ...Object.values(SHAFT_ASSETS)]) if (id !== ENV_ASSETS.tarp && id !== ENV_ASSETS.tarpBand) expect(set.assets[id]?.length ?? 0).toBeGreaterThan(4);
   });
   it('is deterministic', () => {
     expect(JSON.stringify(expandEnvInstances(loadPlant(raw())))).toBe(JSON.stringify(set));

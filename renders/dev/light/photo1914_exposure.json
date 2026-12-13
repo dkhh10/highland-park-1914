@@ -2,55 +2,55 @@
  "R001": {
   "medium": "photographicPrint",
   "keyValue": 0.0517,
-  "nearFieldMedianOrtho": 0.000198,
-  "exposureScale": 260.8485
+  "nearFieldMedianOrtho": 0.000225,
+  "exposureScale": 230.2663
  },
  "R003": {
   "medium": "halftonePage",
   "keyValue": 0.0568,
-  "nearFieldMedianOrtho": 0.000202,
-  "exposureScale": 281.0103
+  "nearFieldMedianOrtho": 0.000222,
+  "exposureScale": 256.1084
  },
  "R004": {
   "medium": "halftonePage",
   "keyValue": 0.1111,
-  "nearFieldMedianOrtho": 0.000185,
-  "exposureScale": 600.9093
+  "nearFieldMedianOrtho": 0.000214,
+  "exposureScale": 518.348
  },
  "R006": {
   "medium": "halftonePage",
   "keyValue": 0.1129,
-  "nearFieldMedianOrtho": 5.7e-05,
-  "exposureScale": 1971.6261
+  "nearFieldMedianOrtho": 0.000589,
+  "exposureScale": 191.5936
  },
  "R108": {
   "medium": "halftonePage",
   "keyValue": 0.1409,
-  "nearFieldMedianOrtho": 0.000199,
-  "exposureScale": 708.1469
+  "nearFieldMedianOrtho": 0.000222,
+  "exposureScale": 635.4371
  },
  "R002": {
   "medium": "halftonePage",
   "keyValue": 0.0764,
-  "nearFieldMedianOrtho": 0.000229,
-  "exposureScale": 333.4454
+  "nearFieldMedianOrtho": 0.000254,
+  "exposureScale": 300.6426
  },
  "R110": {
   "medium": "halftonePage",
   "keyValue": 0.1295,
-  "nearFieldMedianOrtho": 0.000137,
-  "exposureScale": 943.0014
+  "nearFieldMedianOrtho": 0.000148,
+  "exposureScale": 875.5213
  },
  "R111": {
   "medium": "halftonePage",
   "keyValue": 0.0416,
-  "nearFieldMedianOrtho": 0.000179,
-  "exposureScale": 232.0978
+  "nearFieldMedianOrtho": 0.000201,
+  "exposureScale": 206.7126
  },
  "R112": {
   "medium": "halftonePage",
   "keyValue": 0.0714,
-  "nearFieldMedianOrtho": 0.000204,
-  "exposureScale": 349.4743
+  "nearFieldMedianOrtho": 0.000228,
+  "exposureScale": 312.7062
  }
 }

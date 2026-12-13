@@ -1,0 +1,364 @@
+{
+ "schema": "probe-men/0.1",
+ "how": "the men World draws at the default scenario of each state (slice magneto, seed 1, t = 1800 s, tier high), from crowd.who; plant feet (X east, Y north), yaw = runtime yaw (rad, world). Line men only (bg = false); men on walk or carry clips are excluded (not at a station). Written by build/bake17/men_dump.ts.",
+ "t_s": 1800,
+ "seed": 1,
+ "states": {
+  "A": {
+   "men": [
+    {
+     "id": "w1",
+     "clip": "wait.h27",
+     "X": 534.882,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w2",
+     "clip": "place.small_part.magnet.h27",
+     "X": 536.65,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w3",
+     "clip": "place.small_part.magnet.h27.v2",
+     "X": 538.415,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w4",
+     "clip": "place.small_part.magnet.h27",
+     "X": 540.184,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w5",
+     "clip": "place.small_part.magnet.h27",
+     "X": 541.949,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w6",
+     "clip": "work.generic.h27.v2",
+     "X": 543.717,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w7",
+     "clip": "wait.h27",
+     "X": 545.482,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w8",
+     "clip": "push.slide.h27",
+     "X": 547.251,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w9",
+     "clip": "fasten.brace.bolt.h27.v2",
+     "X": 549.016,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w10",
+     "clip": "fasten.brace.bolt.h27",
+     "X": 550.784,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w11",
+     "clip": "fasten.brace.bolt.h27.v0",
+     "X": 552.549,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w12",
+     "clip": "fasten.brace.bolt.h27",
+     "X": 554.318,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w13",
+     "clip": "fasten.brace.bolt.h27",
+     "X": 556.083,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w14",
+     "clip": "place.small_part.h27",
+     "X": 557.851,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w15",
+     "clip": "place.small_part.h27.v0",
+     "X": 559.616,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w16",
+     "clip": "push.slide.h27",
+     "X": 561.385,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w17",
+     "clip": "wait.h27",
+     "X": 563.15,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w18",
+     "clip": "place.small_part.h27",
+     "X": 564.918,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w19",
+     "clip": "place.small_part.h27",
+     "X": 566.683,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w20",
+     "clip": "fasten.brace.screw.h27.v2",
+     "X": 568.451,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w21",
+     "clip": "fasten.brace.screw.h27.v0",
+     "X": 570.217,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w22",
+     "clip": "fasten.brace.screw.h27.v0",
+     "X": 571.985,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w23",
+     "clip": "fasten.brace.screw.h27",
+     "X": 573.75,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w24",
+     "clip": "fasten.brace.screw.h27",
+     "X": 575.515,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w25",
+     "clip": "fasten.brace.screw.h27",
+     "X": 577.283,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w26",
+     "clip": "fasten.wrench.h27.v2",
+     "X": 579.049,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w27",
+     "clip": "wait.h27.v0",
+     "X": 580.817,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w28",
+     "clip": "work.generic.h27",
+     "X": 582.582,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w29",
+     "clip": "place.heavy_part.unload.h27",
+     "X": 584.35,
+     "Y": 152.999,
+     "Z": 0,
+     "yaw": 6.2832
+    }
+   ],
+   "excluded": [],
+   "background": 112
+  },
+  "B": {
+   "men": [
+    {
+     "id": "w14",
+     "clip": "work.generic.h35",
+     "X": 584.803,
+     "Y": 153.501,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w13",
+     "clip": "fasten.wrench.h35.v2",
+     "X": 580.646,
+     "Y": 149.501,
+     "Z": 0,
+     "yaw": 3.1416
+    },
+    {
+     "id": "w12",
+     "clip": "fasten.geared_driver.bolt.h35.v2",
+     "X": 576.486,
+     "Y": 149.501,
+     "Z": 0,
+     "yaw": 3.1416
+    },
+    {
+     "id": "w11",
+     "clip": "fasten.geared_driver.bolt.h35.v2",
+     "X": 574.682,
+     "Y": 149.501,
+     "Z": 0,
+     "yaw": 3.1416
+    },
+    {
+     "id": "w10",
+     "clip": "place.small_part.h35.v1",
+     "X": 572.329,
+     "Y": 153.501,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w9",
+     "clip": "place.small_part.h35.v2",
+     "X": 565.4,
+     "Y": 149.501,
+     "Z": 0,
+     "yaw": 3.1416
+    },
+    {
+     "id": "w8",
+     "clip": "wait.h35",
+     "X": 560.417,
+     "Y": 153.501,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w7",
+     "clip": "place.small_part.h35",
+     "X": 557.087,
+     "Y": 149.501,
+     "Z": 0,
+     "yaw": 3.1416
+    },
+    {
+     "id": "w6",
+     "clip": "fasten.geared_driver.bolt.h35.v2",
+     "X": 552.93,
+     "Y": 153.501,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w5",
+     "clip": "work.generic.h35.v2",
+     "X": 548.77,
+     "Y": 149.501,
+     "Z": 0,
+     "yaw": 3.1416
+    },
+    {
+     "id": "w4",
+     "clip": "wait.h35",
+     "X": 544.751,
+     "Y": 153.501,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w3",
+     "clip": "place.small_part.magnet.h35",
+     "X": 541.841,
+     "Y": 153.501,
+     "Z": 0,
+     "yaw": 6.2832
+    },
+    {
+     "id": "w2",
+     "clip": "place.small_part.magnet.h35.v1",
+     "X": 537.684,
+     "Y": 149.501,
+     "Z": 0,
+     "yaw": 3.1416
+    },
+    {
+     "id": "w1",
+     "clip": "place.small_part.magnet.h35",
+     "X": 533.527,
+     "Y": 149.501,
+     "Z": 0,
+     "yaw": 3.1416
+    }
+   ],
+   "excluded": [],
+   "background": 127
+  }
+ }
+}

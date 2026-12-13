@@ -1,0 +1,19 @@
+W02 runtime pre+haze / path trace haze (mean Rec.709 luminance ratio; n px)
+man	d m	face	hands	shirt	waistcoat	cap	apron	floor	flywheel	bench
+near3:near.b2.1	2.4	-	-	0.867 (47)	-	2.09 (19)	-	-	-	-
+near8:near.b5.2	2.58	1.204 (19)	-	1.017 (409)	-	-	0.468 (19)	-	0.957 (49)	-
+near0:near.b1.0	2.83	1.395 (25)	-	0.662 (243)	-	1.019 (124)	-	-	4.057 (24)	24.03 (12)
+near9:near.b5.3	3.19	-	-	0.695 (165)	-	0.842 (52)	0.9 (17)	-	-	-
+near20:near.b1.2	3.58	-	-	0.762 (126)	-	0.64 (80)	-	-	-	-
+near21:near.b1.3	3.93	-	-	1.455 (37)	-	0.493 (51)	1.282 (32)	-	-	-
+near2:near.b2.0	4.56	-	-	0.497 (30)	-	-	-	-	-	-
+near12:near.b5.4	5.09	-	-	0.614 (18)	-	1.751 (23)	-	-	-	-
+near5:near.b5.1	6.05	-	-	0.538 (63)	-	-	-	-	-	-
+near16:near.b4.0	6.98	-	-	0.575 (39)	-	-	-	-	-	-
+near6:near.b2.2	7.46	-	-	0.522 (33)	-	-	-	-	-	-
+near7:near.b2.3	7.85	-	-	0.616 (22)	-	0.369 (16)	-	-	-	-
+far:far.b5#2	11.54	-	-	0.304 (21)	-	-	-	-	-	-
+far:far.b1.mirrored#0	12.36	-	-	0.434 (16)	-	-	-	0.842 (13)	-	-
+far:far.b5#4	12.5	-	-	0.705 (18)	-	-	-	-	-	-
+aggregate near men d <= 7 m: {"apron":{"ratio":0.84,"rt":0.0003184,"pt":0.0003791,"n":93},"cap":{"ratio":0.707,"rt":0.00016,"pt":0.0002263,"n":381},"face":{"ratio":1.453,"rt":0.0005618,"pt":0.0003867,"n":71},"shirt":{"ratio":0.799,"rt":0.0002758,"pt":0.0003453,"n":1178},"flywheel":{"ratio":1.086,"rt":0.0009664,"pt":0.0008898,"n":96},"floor":{"ratio":1.371,"rt":0.0013,"pt":0.0009481,"n":8},"hands":{"ratio":28.047,"rt":0.0008534,"pt":0.00003043,"n":11},"bench":{"ratio":5.812,"rt":0.0005534,"pt":0.00009522,"n":20},"waistcoat":{"ratio":0.778,"rt":0.0003631,"pt":0.0004666,"n":39}}
+classes (0 other, 1 floor, 2 flywheel units, 3 other flow, 4 line, 5 env inst, 6 shell rest, 7 dressing/bg, 1000 men): {"0":{"ratio":0.709,"ratioMedian":0.848,"n":38176},"1":{"ratio":1.025,"ratioMedian":1.24,"n":164},"2":{"ratio":1.086,"ratioMedian":8.682,"n":96},"3":{"ratio":null,"ratioMedian":null,"n":2},"4":{"ratio":1.861,"ratioMedian":null,"n":314},"5":{"ratio":0.308,"ratioMedian":0.777,"n":1195},"7":{"ratio":0.007,"ratioMedian":0.883,"n":801},"1000":{"ratio":0.775,"ratioMedian":2.338,"n":3211}}

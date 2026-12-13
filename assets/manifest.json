@@ -974,9 +974,9 @@
         ]
       },
       "triangles": [
-        1777478,
-        851854,
-        250650
+        1777114,
+        851658,
+        250640
       ],
       "textures": [],
       "state": "AB",
@@ -1000,7 +1000,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin; world frame per world_scene.md §2",
       "notes": "Preview convenience only (world_scene.md §12: the runtime loads the components plus expandEnvInstances()). Assembled machine shop with surroundings, including the line shafting (mach.shafting.*) and the overhead and floor dressing of world/layout/dressing_se.json (A-only nodes carry extras.state = \"A\"; prop.box.tote of the dressing is the machinery builder's asset and is not in this file): every component LOD mesh once, placed with EXT_mesh_gpu_instancing (triangles = total drawn if every instance uses that LOD; the shell is in every LOD total). LOD nodes carry extras.lod; the frontend chooses which to show.",
-      "bytes": 1316064
+      "bytes": 1305100
     },
     {
       "id": "env.bldg.shop_se.shell",
@@ -1726,53 +1726,6 @@
         "borderPx": 3,
         "overlapTexels": 0,
         "sharedTexelFaces": 0,
-        "pass": true
-      }
-    },
-    {
-      "id": "env.shop.tarpaulin_deep",
-      "file": "assets/env/env.shop.tarpaulin_deep.glb",
-      "class": "env",
-      "bbox_m": {
-        "min": [
-          0.091,
-          1.439,
-          -0.599
-        ],
-        "max": [
-          6.005,
-          3.048,
-          0
-        ]
-      },
-      "triangles": [
-        284,
-        116,
-        2
-      ],
-      "textures": [],
-      "state": "AB",
-      "sources": [
-        "S107"
-      ],
-      "photoRefs": [
-        "R001"
-      ],
-      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
-      "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
-      "origin": "floor point below the west end of the sheet, on the girder line; the sheet hangs 1.75 ft towards local +Y",
-      "instances": 0,
-      "bytes": 20048,
-      "notes": "env.shop.tarpaulin with the lower edge at 4.8 ft (plant.json tarpaulins.extents.A.bottomHeight; environment pass 10: R001 projected into the sheet plane Y 163.25 gives 4.74-4.91 ft); same width, top edge 8.5 ft, batten, straps, canvas and folds. The State A sheet until environment pass 11; not placed since (replaced by env.shop.tarpaulin_band) and kept byte-identical for the bake record until the next bake.",
-      "lightmapUV2": {
-        "atlasPx": 160,
-        "islands": 4,
-        "texelsPerMetre": 25.53,
-        "uvCoverage": 0.1726,
-        "minPadPx": 2,
-        "borderPx": 2,
-        "overlapTexels": 0,
-        "sharedTexelFaces": 24,
         "pass": true
       }
     },
@@ -3900,7 +3853,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
-      "instances": 693,
+      "instances": 694,
       "bytes": 14300,
       "notes": "Small cast-iron spoked pulley Ø14 in, 4-in face (estimate: about half the large pulleys in R001). 2-4 per 20-ft segment on the shafts north of Y 155 ft, where R001 shows rows of small pulleys beyond the line (dressing_se.json rules.densePulleys).",
       "lightmapUV2": {
@@ -3948,7 +3901,7 @@
       "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "floor point below the pulley centre; axis along local X at shaft height",
-      "instances": 562,
+      "instances": 561,
       "bytes": 19188,
       "notes": "Cast-iron spoked pulley Ø24 in, 6 spokes; pulley sizes 1-3 ft from R001. Placed 1-3 per shaft segment by a deterministic hash.",
       "lightmapUV2": {

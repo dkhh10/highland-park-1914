@@ -98,10 +98,8 @@ LAMP_BOTTOM = ft(SHOP["lighting"]["bottomHeight"])   # 8 ft
 TARP_BOTTOM = ft(SHOP["tarpaulins"]["bottomHeight"])  # 5.75 ft (pass 6, R001/R003)
 TARP_TOP = ft(SHOP["tarpaulins"]["topHeight"])        # 8.5 ft (pass 6, R001/R003)
 TARP_W = ft(SHOP["tarpaulins"]["width"])             # 20 ft
-# 4.8 ft (pass 10, R001; plant.json tarpaulins.extents.src_pass10). Retired in pass 11 (no longer
-# placed; the State A sheet is the band below) but still built, byte-identical, so the shipped file
-# keeps matching its bake record until the next bake drops it.
-TARP_BOTTOM_DEEP = 4.8
+# env.shop.tarpaulin_deep (pass 10's deep State A sheet, lower edge 4.8 ft) was retired in pass 11
+# and is no longer built since bake 17 (world/src/instances.ts RETIRED_ASSETS).
 # Pass 11 (D067 item 2, R001): the State A band, shallow sheets of their own size (plant.json
 # tarpaulins.extents.A.band), in local X from the band's placement point extents.A.X[0].
 TARP_BAND_X0 = float(SHOP["tarpaulins"]["extents"]["A"]["X"][0])
@@ -1237,15 +1235,6 @@ def tarpaulin(lod):
     return hung_sheet(MB(), lod, TARP_W, TARP_BOTTOM, TARP_TOP, TARP_OFF, "mat.env.canvas", 1.0, inset=0.3)
 
 
-def tarpaulin_deep(lod):
-    """env.shop.tarpaulin_deep: env.shop.tarpaulin with its lower edge at TARP_BOTTOM_DEEP 4.8 ft
-    (plant.json tarpaulins.extents.A.bottomHeight; environment pass 10: R001's sheet projected into
-    the sheet plane Y 163.25 has its lower edge at 4.74-4.91 ft). Same width, top, batten, straps,
-    material and fold seed; a separate asset because instance scale is limited to +-10 %
-    (world_scene.md §12)."""
-    return hung_sheet(MB(), lod, TARP_W, TARP_BOTTOM_DEEP, TARP_TOP, TARP_OFF, "mat.env.canvas", 1.0, inset=0.3)
-
-
 def tarpaulin_band(lod):
     """env.shop.tarpaulin_band (environment pass 11, D067 item 2): R001's upper-left hanging as the
     plate shows it, a shallow pale band rather than a tall sheet. Two sheets side by side in the
@@ -1836,7 +1825,6 @@ ASSETS = {
     "env.shop.girder.20ft": girder,
     "env.shop.lamp_pendant": lamp_pendant,
     "env.shop.tarpaulin": tarpaulin,
-    "env.shop.tarpaulin_deep": tarpaulin_deep,
     "env.shop.tarpaulin_band": tarpaulin_band,
     "env.craneway.bay": craneway_bay,
     "env.wall.bay_2storey": lambda lod: wall_bay(lod, **WALL2),
