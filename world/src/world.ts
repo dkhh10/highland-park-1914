@@ -2249,7 +2249,7 @@ export class World {
    * Diagnosis only (`?diag=perf`, scorer/ui/perf_passes.ts): switches one GPU cost off or back on
    * to measure it by difference. Never used by the visitor app or a scored run.
    */
-  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number; occluders?: boolean; occSelf?: number; occStatic?: boolean; occTopM?: number; occNoShell?: boolean; flashNoShadow?: boolean; shellNoShadow?: boolean; occMen?: boolean }): void {
+  diag(o: { lamps?: boolean; key?: boolean; gtaoScale?: number; gtaoSamples?: number; gtaoRadius?: number; gtao?: boolean; shadow?: boolean; haze?: boolean; crowd?: boolean; crowdNear?: boolean; bg?: boolean; env?: boolean; mach?: boolean; flow?: boolean; flashScale?: number; flashUp?: number | null; flashHeight?: number | null; flashFore?: number | null; flashSide?: number | null; flashCutoff?: number | null; flashSoft?: number | null; flashCharge?: number | null; hazeScale?: number | null; glassView?: boolean; glassScale?: number; lampGlobeScale?: number; farLod2M?: number; farMaxM?: number; farThinFromM?: number; farThinKeep?: number; occluders?: boolean; occSelf?: number; occStatic?: boolean; occTopM?: number; occNoShell?: boolean; flashNoShadow?: boolean; shellNoShadow?: boolean; occMen?: boolean }): void {
     // Far-dressing bands (D027 item 5): a value <= 0 removes the override.
     const far = (k: "lod2M" | "maxM" | "thinFromM" | "thinKeep", v: number | undefined) => {
       if (v === undefined) return;
@@ -2264,6 +2264,8 @@ export class World {
     if (o.flashScale !== undefined) this.lit.diagFlash.scale = o.flashScale;
     if (o.flashUp !== undefined) this.lit.diagFlash.up = o.flashUp;
     if (o.flashSide !== undefined) this.lit.diagFlash.side = o.flashSide;
+    if (o.flashHeight !== undefined) this.lit.diagFlash.height = o.flashHeight;
+    if (o.flashFore !== undefined) this.lit.diagFlash.fore = o.flashFore;
     if (o.flashCutoff !== undefined) this.lit.diagFlash.cutoff = o.flashCutoff;
     if (o.flashSoft !== undefined) this.lit.diagFlash.soft = o.flashSoft;
     if (o.flashCharge !== undefined) this.lit.diagFlash.charge = o.flashCharge;

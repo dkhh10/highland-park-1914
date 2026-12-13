@@ -32,6 +32,10 @@ interface KeyLightData {
  * along the camera's horizontal forward direction, softened over cutoffSoft_deg.
  */
 export interface FlashPan {
+  /** Light pass 18 (D092 item 2): height of the flash above the floor (m); when present it replaces up_m. */
+  height_m?: number;
+  /** Light pass 18: offset along the camera's horizontal forward direction (m, + towards the subject). */
+  fore_m?: number;
   up_m?: number;
   side_m?: number;
   cutoff_deg?: number | null;
@@ -50,7 +54,12 @@ interface FlashData {
    * Bake 16 (D067 item 3): the charge of the visitor's toggle. Light pass 14 (D073 item 6): a flash
    * plate takes its own dose k d^2 (perCamera.charge, d = perCamera.subject_m, k = dose_k_perM2).
    */
-  rule: { charge: number; dose_k_perM2?: number };
+  /**
+   * Light pass 18 (D092 items 1, 2): distanceFrom "lamp" = the charge k d^2 is reckoned with d the
+   * distance from the lamp to the subject point (subject_m along the camera's horizontal forward
+   * line, subjectHeight_m above the floor), computed where the lamp is placed (lit.ts setFlash).
+   */
+  rule: { charge: number; dose_k_perM2?: number; distanceFrom?: "lens" | "lamp"; subjectHeight_m?: number };
   /** Light pass 14 (D073 item 7): flash tray flame diameter, m. */
   source_m?: number;
   default?: { strength: number };
@@ -152,7 +161,11 @@ export function flashConstants() {
      * The one pan geometry (light pass 10, D043 item 1), shared by every flash: matched renders
      * and the visitor's photo-mode toggle. Missing fields: offset_m height, no side offset, no cutoff.
      */
-    pan: { up_m: f.pan?.up_m, side_m: f.pan?.side_m, cutoff_deg: f.pan?.cutoff_deg ?? null, cutoffSoft_deg: f.pan?.cutoffSoft_deg ?? 0 } as FlashPan,
+    pan: { height_m: f.pan?.height_m, fore_m: f.pan?.fore_m ?? 0, up_m: f.pan?.up_m, side_m: f.pan?.side_m, cutoff_deg: f.pan?.cutoff_deg ?? null, cutoffSoft_deg: f.pan?.cutoffSoft_deg ?? 0 } as FlashPan,
+    /** Light pass 18: the charge of a plate with a subject distance is k x (lamp-to-subject distance)^2 (rule.distanceFrom "lamp"). */
+    chargeFromLamp: f.rule.distanceFrom === "lamp" && f.rule.dose_k_perM2 !== undefined,
+    /** Light pass 18: height of the subject point above the floor (m) for the lamp distance. */
+    subjectHeight_m: f.rule.subjectHeight_m ?? 1.4,
     defaultStrength: f.default?.strength ?? 0,
     photoModeOn: (f.photoMode?.default ?? "off") === "on",
     /** The visitor's toggle uses the same apparatus as the plates (bake 16): rule.charge unless photoMode.strength is set. */

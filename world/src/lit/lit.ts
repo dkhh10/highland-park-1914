@@ -399,7 +399,7 @@ export class Lighting {
   /** Slot-texture UV per material (debug output 6; light pass 7d colour diagnosis). */
   private readonly debugTexUV = new WeakMap<THREE.Material, N>();
   /** Diagnosis only (World.diag): flash strength multiplier and height above the lens (m, null = shop_se.json). */
-  readonly diagFlash: { scale: number; up: number | null; side?: number | null; cutoff?: number | null; soft?: number | null; charge?: number | null; noShadow?: boolean } = { scale: 1, up: null, side: null, cutoff: null, soft: null, charge: null };
+  readonly diagFlash: { scale: number; up: number | null; height?: number | null; fore?: number | null; side?: number | null; cutoff?: number | null; soft?: number | null; charge?: number | null; noShadow?: boolean } = { scale: 1, up: null, side: null, cutoff: null, soft: null, charge: null };
   /** Occluder-to-receiver gap the flash shadow softness is set for (m, estimate: a cap brim over the face 0.1 m, a man over the floor 1 m; 0.5 m between). */
   static readonly FLASH_GAP_M = 0.5;
   private readonly glassMats: { m: THREE.MeshBasicNodeMaterial; view: THREE.MeshBasicNodeMaterial["colorNode"]; flat: THREE.MeshBasicNodeMaterial["colorNode"] }[] = [];
@@ -1621,15 +1621,28 @@ export class Lighting {
     const lum = (c: number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     const eDay = (Math.PI * (lum(cube[0]) + lum(cube[1]) + lum(cube[4]) + lum(cube[5]))) / 4;
     const off = FLASH.offset_m;
-    const up = this.diagFlash.up ?? pan.up_m ?? off[2];
+    // Light pass 18 (D092 item 2): pan.height_m is the flash's height above the floor (world y = 0),
+    // the sourced rule; up_m (above the lens) is used only without it or under the diagnosis override.
+    const height = this.diagFlash.height ?? (this.diagFlash.up == null ? pan.height_m ?? null : null);
+    const up = this.diagFlash.up ?? (height != null ? height - cp.y : pan.up_m ?? off[2]);
     const view = o.matched ?? o.view;
     const side = this.diagFlash.side ?? (view ? FLASH.perCameraSide[view] : undefined) ?? pan.side_m ?? 0;
+    const fore = this.diagFlash.fore ?? pan.fore_m ?? 0;
     this.flashSubjectM = (view ? FLASH.perCameraSubject[view] : undefined) ?? null;
     // camera axes: right (local +x) and horizontal forward (local -z projected on the floor plane)
     const e = camera.matrixWorld.elements;
     const right = new THREE.Vector3(e[0], 0, e[2]).normalize();
     const fwd = new THREE.Vector3(-e[8], 0, -e[10]).normalize();
-    L.position.set(cp.x + off[0] + right.x * side, cp.y + up, cp.z - off[1] + right.z * side);
+    L.position.set(cp.x + off[0] + right.x * side + fwd.x * fore, cp.y + up, cp.z - off[1] + right.z * side + fwd.z * fore);
+    // Light pass 18 (D092 items 1, 2): the charge stays reckoned for the working row (subject_m) but
+    // from the lamp: s = k d_L^2, d_L = lamp to the subject point (subject_m along the horizontal
+    // forward line, rule.subjectHeight_m above the floor). Not under the diagnosis charge override.
+    let dLamp: number | null = null;
+    if (FLASH.chargeFromLamp && FLASH.doseK_perM2 && this.flashSubjectM !== null && !(o.matched && this.diagFlash.charge != null)) {
+      const sp = this.tmpV2.set(cp.x + fwd.x * this.flashSubjectM, FLASH.subjectHeight_m, cp.z + fwd.z * this.flashSubjectM);
+      dLamp = L.position.distanceTo(sp);
+      s = FLASH.doseK_perM2 * dLamp * dLamp;
+    }
     if (L === this.flashSpot) {
       const a = THREE.MathUtils.degToRad(cutoff as number);
       const soft = this.diagFlash.soft ?? pan.cutoffSoft_deg ?? 0;
@@ -1645,9 +1658,14 @@ export class Lighting {
       const pc = camera as THREE.PerspectiveCamera;
       const vh = THREE.MathUtils.degToRad(pc.fov ?? 60) / 2;
       const hd = Math.atan(Math.tan(vh) * Math.hypot(1, pc.aspect ?? 1.5));
-      this.flashShadow.angle = Math.min(THREE.MathUtils.degToRad(80), hd + THREE.MathUtils.degToRad(20));
+      // Light pass 18: the lamp may sit well above and beside the lens (pan.height_m, side_m), so the
+      // spot is aimed from the lamp at the lens-axis point at the main subject's distance and its
+      // cone is widened by the angle between that aim and the lens axis (the frame stays inside it).
       const ax = new THREE.Vector3(-e[8], -e[9], -e[10]).normalize();
-      this.flashShadow.target.position.copy(L.position).add(ax);
+      const aim = cp.clone().addScaledVector(ax, Math.max(1, this.flashSubjectM ?? 4));
+      const tilt = Math.acos(Math.min(1, Math.max(-1, aim.clone().sub(L.position).normalize().dot(ax))));
+      this.flashShadow.angle = Math.min(THREE.MathUtils.degToRad(80), hd + THREE.MathUtils.degToRad(20) + tilt);
+      this.flashShadow.target.position.copy(aim);
       this.flashShadow.target.updateMatrixWorld();
       // Soft edge from the source size: the penumbra a source of diameter S throws at the main
       // subject (distance D) from an occluder GAP_M in front of it is S GAP / (D - GAP); as PCF
@@ -1658,7 +1676,7 @@ export class Lighting {
       this.flashShadow.shadow.radius = Math.min(12, Math.max(1, pen / 2 / texel));
     }
     L.intensity = s * this.diagFlash.scale * eDay * FLASH.referenceDistance_m * FLASH.referenceDistance_m;
-    const dSubj = FLASH.doseK_perM2 ? Math.sqrt(s / FLASH.doseK_perM2) : this.flashSubjectM ?? FLASH.referenceDistance_m;
+    const dSubj = dLamp ?? (FLASH.doseK_perM2 ? Math.sqrt(s / FLASH.doseK_perM2) : this.flashSubjectM ?? FLASH.referenceDistance_m);
     this.flashSubjectE = L.intensity / (dSubj * dSubj);
     return L.intensity;
   }
