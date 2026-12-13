@@ -18,10 +18,13 @@ Writes
   and files.face in assets/char/tex/tex.char.atlas.json (rect, variants, regions it is bound on).
 
 Feature placement: every field is a function of the rest-pose 3D position under each texel (the five
-bodies' lod0 head charts rasterised; landmarks: the MakeHuman eye joints, the mouth joint, the upper lash
-strips, the nose tip, char_mh_build.hair_field), computed per body and averaged over the five bodies,
-weighted by BODY_WEIGHTS (the atlas is shared and landmark-normalised at eyes, mouth, chin and crown, so
-the bodies agree within a few millimetres). Pore and crease detail: MakeHuman CC0 young and old skins,
+bodies' lod0 head charts rasterised; landmarks: the MakeHuman eye joints, the upper lash strips, the brow
+ridge strip's centre line with the body's offset, and nose tip, nose base, lips, lip line and lip corners
+measured on the skin by char_face_landmarks.py (NOT the MakeHuman mouth joint, which sits at the nose:
+the r15 cause of moustache and mouth line on the nose), char_mh_build.hair_field), computed per body and
+averaged over the five bodies, weighted by BODY_W (the head chart is registered on eyes, nose tip, nose
+base and lip line, char_uv.params, so the bodies agree there). The painted layers are also written to
+face_features.npz for world/blender/check_face_registration.py. Pore and crease detail: MakeHuman CC0 young and old skins,
 high-passed (gen_char_heads.skin_detail; S160); hair strands: MakeHuman CC0 short02 (gen_char_heads.hair_channel).
 Everything else is procedural (seeded numpy noise). All strengths are estimates (a visual rule, no source);
 the variants are generic working faces, no likeness of anyone.
@@ -79,7 +82,7 @@ VARIANTS = [
          crease=0.45, bags=0.45, grime=0.15, hairline=1.0),
     dict(name="older, weathered", age=1.0, brow=1.25, lift=-0.001, furrow=0.0015, red=1.1, stubble=0.22,
          crease=1.0, bags=1.0, grime=0.1, hairline=0.7),
-    dict(name="young, grimy", age=0.15, brow=1.0, lift=0.0025, furrow=-0.001, red=0.7, stubble=0.26,
+    dict(name="young, grimy", age=0.15, brow=1.0, lift=0.0015, furrow=-0.001, red=0.7, stubble=0.26,
          crease=0.15, bags=0.3, grime=0.85, hairline=0.95),
 ]
 FACES = len(VARIANTS)
@@ -88,6 +91,8 @@ FACES = len(VARIANTS)
 # Shapes per face (half-width, depth, droop; fractions of stature/1.7, estimates after R001, R053: clipped, full,
 # walrus, brush; no likeness of anyone)
 MOUSTACHES = [(0.020, 0.0085, 0.002), (0.024, 0.0105, 0.004), (0.027, 0.0125, 0.007), (0.017, 0.0080, 0.001)]
+# top edge per shape as a fraction of the upper lip (nose base = 1); estimates
+MOUSTACHE_TOP = [0.82, 0.92, 0.95, 0.80]
 FACE_VARIANTS = 2 * FACES
 
 
@@ -97,10 +102,15 @@ def ss(a, b, x):
 
 # ------------------------------------------------------------------ maps (Blender, body arrays)
 
-def _raster(uv, P, F, reg):
-    """Rest positions (H, W, 3), region (H, W) and coverage of the head-chart triangles."""
+def _raster(uv, P, F, reg, axis_y=0.0):
+    """Rest positions (H, W, 3), region (H, W) and coverage of the head-chart triangles. Where triangles share
+    texels (the chart's cylindrical projection gives the lips' inner faces and the mouth's inside the outer
+    lips' texels) the outermost surface wins: largest distance from the chart's vertical axis (x 0, y axis_y).
+    r15 follow-up: without this the last triangle won, and the moustache, lip and mouth-line coordinates of
+    many lip texels came from the mouth's inside (low, narrow and left-right uneven)."""
     px = (uv[:, 0] - X0) / RW * FACE_W - 0.5
     py = (uv[:, 1] - (1.0 - Y0 - RH)) / RH * FACE_H - 0.5
+    rbuf = np.full((FACE_H, FACE_W), -1.0)
     pos = np.zeros((FACE_H, FACE_W, 3))
     rg = -np.ones((FACE_H, FACE_W), dtype=np.int64)
     cov = np.zeros((FACE_H, FACE_W), dtype=bool)
@@ -123,9 +133,14 @@ def _raster(uv, P, F, reg):
         if not m.any():
             continue
         p = l0[m, None] * P[f[0]] + l1[m, None] * P[f[1]] + l2[m, None] * P[f[2]]
-        pos[gy[m], gx[m]] = p
-        rg[gy[m], gx[m]] = reg[f[0]]
-        cov[gy[m], gx[m]] = True
+        yy, xx = gy[m], gx[m]
+        r = np.hypot(p[:, 0], p[:, 1] - axis_y)
+        win = r > rbuf[yy, xx]
+        yy, xx, p, r = yy[win], xx[win], p[win], r[win]
+        rbuf[yy, xx] = r
+        pos[yy, xx] = p
+        rg[yy, xx] = reg[f[0]]
+        cov[yy, xx] = True
     # fill uncovered texels from the nearest covered one (a few passes of 4-neighbour growth)
     for _ in range(64):
         if cov.all():
@@ -142,6 +157,7 @@ def _raster(uv, P, F, reg):
 
 
 def make_maps():
+    import char_face_landmarks as cfl
     import char_mh_build as mb
     import char_rig as cr
     out = {}
@@ -154,18 +170,19 @@ def make_maps():
         body = arr["PIECE"] == cr.PC["body"]
         keepv = (ch == "head") & body
         F = arr["F"][keepv[arr["F"]].all(axis=1)]
-        pos, rg = _raster(arr["UV2"], arr["V"], F, arr["REG"])
-        V = arr["V"]
-        hv = V[body & (arr["REG"] == cr.R["skin_head"])]
-        E = 0.5 * (np.array(J["l-eye"]) + np.array(J["r-eye"]))
-        mz = float(J["mouth"].z)
-        front = hv[(np.abs(hv[:, 0]) < 0.006) & (hv[:, 2] > mz + 0.01) & (hv[:, 2] < E[2] - 0.01)]
-        nose = front[np.argmin(front[:, 1])] if len(front) else E + np.array([0, -0.03, -0.04])
+        Ey = 0.5 * (J["l-eye"].y + J["r-eye"].y)
+        pos, rg = _raster(arr["UV2"], arr["V"], F, arr["REG"], axis_y=Ey + 0.095 * sk.H / 1.7)   # char_uv's axis
+        # landmarks on the skin (char_face_landmarks.py): the MakeHuman mouth joint sits at the nose, 30-32 mm
+        # under the eyes, and placed lip tone, mouth line and (through the nose search window) the moustache
+        # on the nose in r15 (crowd r15 follow-up)
+        lm = cfl.of_base(sk, b)
+        bushy, bdz = mb.BROW.get(bid, (1.0, 0.0))
         out[bid] = dict(pos=pos, reg=rg, le=np.array(J["l-eye"]), re=np.array(J["r-eye"]),
-                        mouth=np.array(J["mouth"]), neck=np.array(J["neck"]), nose=nose,
-                        lash=np.asarray(b["lash"]["V"]), H=sk.H,
+                        neck=np.array(J["neck"]), nose=lm["nose_tip"], sn=lm["subnasale"], st=lm["stomion"],
+                        ls=lm["labrale_sup"], li=lm["labrale_inf"], lc=lm["lip_corner_l"], rc=lm["lip_corner_r"],
+                        browdz=np.array(bdz), lash=np.asarray(b["lash"]["V"]), H=sk.H,
                         hair=mb.hair_field(pos.reshape(-1, 3), J, bid, sk.H).reshape(FACE_H, FACE_W))
-        print("face maps %s: covered head chart, nose tip %s" % (bid, np.round(nose, 3)))
+        print("face maps %s: nose tip %s, lip line %s" % (bid, np.round(lm["nose_tip"], 3), np.round(lm["stomion"], 3)))
     os.makedirs(SRC, exist_ok=True)
     flat = {}
     for bid, d in out.items():
@@ -202,7 +219,10 @@ def fields(d):
     P = d["pos"]
     s = d["H"] / 1.7
     x, y, z = P[..., 0], P[..., 1], P[..., 2]
-    le, re, mo, nose = d["le"], d["re"], d["mouth"], d["nose"]
+    le, re, nose, sn, st = d["le"], d["re"], d["nose"], d["sn"], d["st"]
+    ls, li = d["ls"], d["li"]
+    xc = 0.5 * (abs(d["lc"][0]) + abs(d["rc"][0]))          # lip corners: half the mouth width
+    zc_ = 0.5 * (d["lc"][2] + d["rc"][2])
     E = 0.5 * (le + re)
     front = ss(0.02 * s, -0.01 * s, y - E[1])                 # 1 on the face, 0 behind the cheekbones
     f = {}
@@ -223,7 +243,7 @@ def fields(d):
         q = L[k:k + 64]
         dl = np.minimum(dl, np.sqrt(((flat[:, None, :] - q[None]) ** 2).sum(axis=2)).min(axis=1))
     dl = dl.reshape(x.shape)
-    f["lidline"] = np.exp(-(dl / (0.0024 * s)) ** 2) * front
+    f["lidline"] = np.exp(-(dl / (0.0030 * s)) ** 2) * front
     # lid crease above the eye: an arc 8 mm over the eye centre
     cre = np.zeros_like(x)
     for e in (le, re):
@@ -237,8 +257,10 @@ def fields(d):
     for e in (le, re):
         sd = 1.0 if e[0] > 0 else -1.0
         u = (sd * (x - e[0]) + 0.017 * s) / (0.040 * s)
-        zc = E[2] + (0.018 + 0.008 * np.sin(np.pi * np.clip(u * 1.1, 0, 1)) - 0.004 * u) * s
-        on = (u > -0.15) & (u < 1.15) & (np.sign(x) == sd)
+        # the brow ridge geometry's centre line, with the body's brow offset (char_mh_build.BROW, _brows)
+        zc = E[2] + (0.018 + 0.008 * np.sin(np.pi * np.clip(u * 1.1, 0, 1)) - 0.004 * u) * s + float(d["browdz"]) * s
+        # (front: without it the brow band also ran round the back of the head at brow height, r15 follow-up)
+        on = (u > -0.15) & (u < 1.15) & (np.sign(x) == sd) & (front > 0.5)
         bu = np.where(on, u, bu)
         bdz = np.where(on, (z - zc) / s, bdz)
     f["brow_u"], f["brow_dz"] = bu, bdz
@@ -249,19 +271,25 @@ def fields(d):
         cheek = np.maximum(cheek, 1 - ss(0.3, 1.0, np.hypot((x - e[0] * 1.3) / (0.026 * s), (z - e[2] + 0.034 * s) / (0.022 * s))))
     f["cheek"] = cheek * front
     f["nose"] = (1 - ss(0.2, 1.0, np.hypot((x - nose[0]) / (0.012 * s), (z - nose[2]) / (0.014 * s)))) * front
-    lip_dz = (z - mo[2] + 0.002 * s) / (0.0085 * s)
-    f["lip"] = (1 - ss(0.5, 1.0, np.hypot(x / (0.026 * s), lip_dz))) * front
-    # moustache coordinates from the upper lip border, placed from the nose tip found on the surface (the MakeHuman
-    # mouth joint sits deep in the head and put the moustache on the nose, crowd r15 line-up); 26 mm: estimate
-    f["mx"], f["mz"] = x / s, (z - (nose[2] - 0.026 * s)) / s
-    f["mouthline"] = np.exp(-((z - mo[2] + 0.0005 * s) / (0.0012 * s)) ** 2) * (1 - ss(0.020 * s, 0.027 * s, np.abs(x))) * front
+    # lips: between the upper and lower lip's most forward points, out to the corners
+    lip_dz = (z - 0.5 * (ls[2] + li[2])) / (0.5 * (ls[2] - li[2]) + 0.002 * s)
+    f["lip"] = (1 - ss(0.6, 1.0, np.hypot(x / (xc + 0.001 * s), lip_dz))) * front
+    # moustache coordinates: height over the lip line (curving to the corners' height), and the upper lip's
+    # height (lip line to nose base) at the middle
+    zline = st[2] + (zc_ - st[2]) * np.clip(np.abs(x) / xc, 0, 1.3) ** 2
+    f["mx"], f["mz"] = x / s, (z - zline) / s
+    # the same as a fraction of the body's upper lip (lip line 0, nose base 1): upper lips are 10-14 mm
+    f["mq"] = (z - zline) / (sn[2] - st[2])
+    f["lipH"] = np.full(x.shape, (sn[2] - st[2]) / s)
+    f["mouthline"] = np.exp(-((z - zline) / (0.0012 * s)) ** 2) * (1 - ss(0.96 * xc, 1.09 * xc, np.abs(x))) * front
     side = np.abs(x) > 0.055 * s
     f["ear"] = (side & (np.abs(z - E[2] + 0.016 * s) < 0.035 * s)).astype(float) * ss(0.055 * s, 0.065 * s, np.abs(x))
     # beard zone: below the cheek line, above the neck; not the lips
-    cheekline = E[2] - 0.030 * s - 0.25 * np.clip(np.abs(x) - 0.02 * s, 0, None)
-    beard = ss(0.004 * s, -0.008 * s, z - cheekline) * ss(d["neck"][2] - 0.01 * s, d["neck"][2] + 0.03 * s, z)
+    # (r15 follow-up: soft edges, 25-40 mm, so the stubble reads as a tone and not a beard-shaped patch)
+    cheekline = E[2] - 0.034 * s - 0.25 * np.clip(np.abs(x) - 0.02 * s, 0, None)
+    beard = ss(0.012 * s, -0.022 * s, z - cheekline) * ss(d["neck"][2] - 0.02 * s, d["neck"][2] + 0.04 * s, z)
     beard *= 1 - f["lip"] * 0.9
-    beard *= ss(E[1] + 0.075 * s, E[1] + 0.055 * s, y)       # forward of the jaw angle: not the neck sides or nape
+    beard *= ss(E[1] + 0.090 * s, E[1] + 0.045 * s, y)       # forward of the jaw angle: not the neck sides or nape
     beard *= 1 - ss(0.050 * s, 0.062 * s, np.abs(x)) * ss(E[2] - 0.05 * s, E[2] - 0.02 * s, z)    # not on the ears
     f["beard"] = np.clip(beard, 0, 1)
     # creases: forehead lines, nasolabial folds, crow's feet, under-eye
@@ -271,8 +299,8 @@ def fields(d):
     f["forehead"] = np.clip(fh, 0, 1) * front
     nl = np.zeros_like(x)
     for sd in (1.0, -1.0):
-        a = np.array([sd * 0.017 * s, nose[2] - 0.004 * s])
-        b = np.array([sd * 0.029 * s, mo[2] - 0.010 * s])
+        a = np.array([sd * 0.017 * s, sn[2] + 0.004 * s])          # from the nose wing
+        b = np.array([sd * (xc + 0.004 * s), zc_ - 0.006 * s])      # to just past the mouth corner
         ab = b - a
         t = np.clip(((x - a[0]) * ab[0] + (z - a[1]) * ab[1]) / (ab @ ab), 0, 1)
         dd = np.hypot(x - a[0] - t * ab[0], z - a[1] - t * ab[1])
@@ -344,15 +372,17 @@ def texture():
         # low-frequency tone (blotchy daylight complexion)
         mul *= (1 + 0.035 * low)[..., None]
         # socket: soft shade (no rim), slightly cool; the lid crease
-        mul *= (1 - 0.16 * F["socket"])[..., None] * np.array([1.0, 0.985, 1.0])
+        mul *= (1 - 0.13 * F["socket"])[..., None] * np.array([1.0, 0.985, 1.0])
         mul *= (1 - 0.10 * F["crease_lid"] * (0.6 + 0.4 * V["age"]))[..., None]
-        # lid line (lashes): a soft dark line, part hair tone
-        mul *= (1 - 0.50 * F["lidline"])[..., None]
-        A = np.maximum(A, 0.55 * F["lidline"])
+        # lid line (lashes): a soft dark line, part hair tone (r15 follow-up: 0.50 / 0.55 read as an outlined
+        # cut-out at 0.6 m)
+        mul *= (1 - 0.30 * F["lidline"])[..., None]
+        A = np.maximum(A, 0.30 * F["lidline"])
         # brows: soft hair-toned shapes with strands; bushiness, lift and a furrow (inner end lowered)
         # per body, then averaged: brow_u / brow_dz are coordinates with off-brow sentinels, and averaging
         # them across bodies put brow strokes across the nose (crowd r15 line-up)
         brow = sum(w * brow_shape(p, V) for w, p in zip(wts, per))
+        FEAT["brow%d" % vi] = brow.astype(np.float32)
         brow_a = brow * np.clip(0.80 + 0.25 * brow_n, 0.3, 1.0) * 0.95
         A = np.maximum(A, brow_a)
         mul *= (1 - 0.35 * brow)[..., None]
@@ -370,9 +400,10 @@ def texture():
         b_ = F["bags"] * V["bags"]
         mul *= np.stack([1 - 0.06 * b_, 1 - 0.10 * b_, 1 - 0.07 * b_], -1)
         # stubble: a shadow toward the hair colour, grainy
-        st = F["beard"] * V["stubble"] * np.clip(0.75 + 0.35 * fine, 0, 1.4)
-        A = np.maximum(A, np.clip(st, 0, 0.6))
-        mul *= (1 - 0.10 * F["beard"] * V["stubble"])[..., None]
+        # (r15 follow-up: mostly a cool darkening, the hair-tone mix capped low, so it is a tone, not a patch)
+        st = F["beard"] * V["stubble"] * np.clip(0.85 + 0.20 * fine, 0, 1.3)
+        A = np.maximum(A, np.clip(0.55 * st, 0, 0.30))
+        mul *= np.stack([1 - 0.16 * st, 1 - 0.14 * st, 1 - 0.10 * st], -1)
         # grime: soot smudges on temples, cheekbones, jaw and neck, brown-black, low frequency
         g = np.clip(grime_n * 0.6 + 0.2, 0, 1.5) * V["grime"]
         zone = np.clip(F["temple"] + F["cheek"] * 0.8 + F["beard"] * 0.5 + (1 - F["front"]) * 0.4, 0, 1)
@@ -392,21 +423,35 @@ def texture():
     out = [np.concatenate([np.clip(m * 0.5, 0, 1), np.clip(a, 0, 1)[..., None]], -1) for m, a in tiles]
     # moustache tiles: the face's tile with a moustache over the upper lip, hair-toned, strands downward
     must_n = noise(np.random.default_rng(77), 0.5, 1.4)
+    must_n = (must_n + must_n[:, ::-1]) / np.sqrt(2.0)       # mirrored about the face's middle (u 0.5)
+    # r15 follow-up: in fractions of the body's upper lip (q: lip line 0, nose base 1), so it fills the upper lip
+    # of every body under the nose base (its height in mm put it on the lower half of the longer lips)
     for vi, (m, a) in enumerate(tiles):
         hw, dep, dr = MOUSTACHES[vi]
-        mx, mz = F["mx"], F["mz"]
+        top = MOUSTACHE_TOP[vi]
+        drq = dr / 0.012                                         # droop as a share of a 12 mm lip
+        mx, q = F["mx"], F["mq"]
         t = np.clip(np.abs(mx) / hw, 0, 2)
-        lo = 0.0002 - dr * t ** 2                      # lower edge just over the lip line, drooping to the ends
-        hi = lo + dep * (1 - 0.45 * t ** 2)
-        band = ss(lo - 0.0012, lo + 0.0006, mz) * (1 - ss(hi - 0.0018, hi + 0.0004, mz))
+        lo = 0.06 - drq * t ** 2                       # lower edge just over the lip line, drooping to the ends
+        hi = top * (1 - 0.22 * t ** 2)
+        band = ss(lo - 0.08, lo + 0.05, q) * (1 - ss(hi - 0.12, hi + 0.03, q))
         band *= (1 - ss(0.85, 1.05, t)) * F["front"]
-        band *= 1 - 0.55 * np.exp(-(mx / 0.0022) ** 2) * ss(hi - 0.004, hi, mz)   # the philtrum parts it at the top
+        band *= 1 - 0.40 * np.exp(-(mx / 0.0022) ** 2) * ss(hi - 0.25, hi, q)   # the philtrum parts it at the top
         am = np.clip(band * np.clip(0.80 + 0.30 * must_n, 0.3, 1.0), 0, 0.97)
+        FEAT["moustache%d" % vi] = band.astype(np.float32)
         a2 = np.maximum(a, am)
         m2 = m * (1 - 0.45 * band)[..., None]
         out.append(np.concatenate([np.clip(m2 * 0.5, 0, 1), np.clip(a2, 0, 1)[..., None]], -1))
         print("moustache tile %d: %d texels" % (vi, int((am > 0.5).sum())))
+    FEAT["lidline"] = F["lidline"].astype(np.float32)
+    FEAT["mouthline"] = F["mouthline"].astype(np.float32)
     return np.concatenate(out, axis=0)
+
+
+# the painted feature layers (FACE_W x FACE_H, head chart rect, row 0 at the chart's low v), written for
+# world/blender/check_face_registration.py: brows and moustache per face variant, the lid and lip lines
+FEAT = {}
+FEATURES = os.path.join(SRC, "face_features.npz")
 
 
 RULE = {
@@ -426,12 +471,18 @@ def main():
         make_maps()
         if "--maps" in argv:
             return
+    main_texture()
+
+
+def main_texture():
     import gen_char_textures as gt
     T = shrink(texture())
     png = os.path.join(SRC, "tex.char.face.png")
     gt.write_png(png, T)
     webp = os.path.join(OUT, "tex.char.face.webp")
     n = gt.to_webp(png, webp, 82, lossless_alpha=False)
+    import hashlib
+    np.savez_compressed(FEATURES, webp_sha=np.array(hashlib.sha256(open(webp, "rb").read()).hexdigest()), **FEAT)
     meta_p = os.path.join(OUT, "tex.char.atlas.json")
     meta = json.load(open(meta_p))
     meta["files"]["face"] = {"file": os.path.relpath(webp, REPO), "px": [OUT_W, OUT_H * FACE_VARIANTS], "bytes": n,

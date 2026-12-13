@@ -1,8 +1,9 @@
-// crowd r15 (Part B): covered triangles left out of a near man's index (world/src/coverMask.ts), and the
-// hole check of the build (world/blender/check_cover_holes.py, renders/dev/crowd/r15/cover_holes.json):
-// zero background pixels inside the silhouette, and the report's drawn triangle counts equal what the
-// runtime's code computes from the shipped glbs (so a stale report or a mask the runtime reads differently
-// fails here).
+// crowd r15: cover masks (covered triangles left out of a near man's index, world/src/coverMask.ts) were
+// built and measured in r15 Part B and then taken out of the shipped build (r15 follow-up): they removed only
+// 649 vertex-frames of penetration and still left hole pixels on unseen clip frames. The runtime code stays
+// (a glb without `_COVER` cuts by piece only); world/blender/check_cover_holes.py stays as a tool and builds
+// its own masks with HP_CHAR_COVER=1. This test holds the shipped state: no glb carries a cover mask, and
+// no uncover list is shipped.
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -12,9 +13,8 @@ import { MeshoptDecoder } from "meshoptimizer";
 import { splitByPiece, wornIndex } from "../src/coverMask";
 
 const REPO = resolve(__dirname, "..", "..");
-const REPORT = join(REPO, "renders", "dev", "crowd", "r15", "cover_holes.json");
 
-describe("coverMask", () => {
+describe("coverMask (runtime rule, kept for a future build)", () => {
   // two pieces: 0 (inner) with triangles (0,1,2) covered by piece 1 and (2,3,4) half covered; 1 (outer)
   const index = [0, 1, 2, 2, 3, 4, 5, 6, 7];
   const piece = [0, 0, 0, 0, 0, 1, 1, 1];
@@ -35,34 +35,20 @@ describe("coverMask", () => {
   });
 });
 
-describe("cover hole report", async () => {
+describe("shipped build has no cover masking", async () => {
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.decoder": MeshoptDecoder });
-  const rep = existsSync(REPORT) ? JSON.parse(readFileSync(REPORT, "utf8")) : null;
-  it("exists", () => expect(rep, REPORT).toBeTruthy());
-  if (!rep) return;
-  it("has no hole pixels (background inside the silhouette)", () => {
-    expect(rep.holePixels).toBe(0);
-    for (const r of rep.rows) expect(r.holePixels, `${r.body} ${r.outfit}`).toBe(0);
-  });
-  it("covers the five bodies, every outfit and frames of every clip", () => {
-    expect(Object.keys(rep.bodies).sort()).toEqual(["b1", "b2", "b3", "b4", "b5"]);
-    for (const b of Object.values(rep.bodies) as { frames: number }[]) expect(b.frames).toBeGreaterThan(20);
+  it("no uncover list in assets/ or the manifest", () => {
+    expect(existsSync(join(REPO, "assets", "char", "char.worker.uncover.json"))).toBe(false);
+    expect(readFileSync(join(REPO, "assets", "manifest.json"), "utf8")).not.toMatch(/uncover/);
   });
   for (const bid of ["b1", "b2", "b3", "b4", "b5"]) {
-    it(`${bid}: drawn triangles per outfit match the shipped glb under the runtime's rule`, async () => {
-      const doc = await io.read(join(REPO, "assets", "char", `char.worker.${bid}.glb`));
-      const lod0 = doc.getRoot().listMeshes().find((m) => m.getName().endsWith("_lod0"))!;
-      const p = lod0.listPrimitives()[0];
-      const idx = p.getIndices()!.getArray()!;
-      const t1 = p.getAttribute("TEXCOORD_1")!;
-      const cov = p.getAttribute("_COVER");
-      expect(cov, "_COVER attribute").toBeTruthy();
-      const u = [0, 0], c = [0];
-      const split = splitByPiece(idx, (v) => Math.round(t1.getElement(v, u)[1]), (v) => Math.round(cov!.getElement(v, c)[0]));
-      for (const r of rep.rows.filter((x: { body: string }) => x.body === bid)) {
-        expect(wornIndex(split, r.mask).length / 3, r.outfit).toBe(r.drawnTriangles);
-      }
-    });
+    for (const file of [`char.worker.${bid}.glb`, `char.worker.${bid}.far.glb`]) {
+      it(`${file}: no _COVER attribute, so every worn piece draws all its triangles`, async () => {
+        const doc = await io.read(join(REPO, "assets", "char", file));
+        for (const m of doc.getRoot().listMeshes())
+          for (const p of m.listPrimitives()) expect(p.getAttribute("_COVER"), m.getName()).toBeNull();
+      });
+    }
   }
 });

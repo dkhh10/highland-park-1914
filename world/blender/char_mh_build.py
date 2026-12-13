@@ -1084,19 +1084,24 @@ HEAD_SHARE = {"head": 0.58, "arm": 0.16, "foot": 0.05}
 HEAD_FREE_FACTOR = 6.0
 
 
-def _head_free(sk, J, P):
+def _head_free(sk, J, P, lm):
     """Per-vertex decimation freedom of the head (1 = collapse first, 0 = keep longest): the triangles go to the
     eyes and lids, nose, mouth and ears, little to the scalp under the hair shell or the cap and the nape
     (crowd r15 diagnosis: a uniform collapse spent them evenly over the skull and left the lids and ears flat)."""
     s = sk.H / 1.7
     P = np.asarray(P)
     out = np.full(len(P), 0.45)
-    le, re, mo = np.array(J["l-eye"]), np.array(J["r-eye"]), np.array(J["mouth"])
+    le, re = np.array(J["l-eye"]), np.array(J["r-eye"])
     E = 0.5 * (le + re)
     d_eye = np.minimum(np.linalg.norm(P - le, axis=1), np.linalg.norm(P - re, axis=1))
     front = P[:, 1] < E[1] + 0.02 * s
-    out = np.where(front & (np.abs(P[:, 0]) < 0.022 * s) & (P[:, 2] > mo[2]) & (P[:, 2] < E[2] + 0.01 * s), 0.15, out)
-    out = np.where(front & (np.linalg.norm((P - mo) * np.array([1.0, 1.0, 1.6]), axis=1) < 0.032 * s), 0.15, out)
+    # nose and mouth from the landmarks on the skin (r15 follow-up: the mouth joint sits at the nose, so the
+    # r15 protection covered the nose twice and left the lips free)
+    st = np.asarray(lm["stomion"])
+    xc = abs(float(lm["lip_corner_l"][0]))
+    out = np.where(front & (np.abs(P[:, 0]) < 0.022 * s) & (P[:, 2] > st[2] + 0.004 * s) & (P[:, 2] < E[2] + 0.01 * s), 0.15, out)
+    mo = st + np.array([0.0, 0.0, 0.002 * s])
+    out = np.where(front & (np.hypot(P[:, 0] / (xc + 0.008 * s), (P[:, 2] - mo[2]) / (0.016 * s)) < 1.0), 0.12, out)
     out = np.where(d_eye < 0.030 * s, 0.05 + 0.25 * np.clip((d_eye / s - 0.018) / 0.012, 0, 1), out)
     hf = hair_field(P, J, sk.bt["id"], sk.H)
     ear = (np.abs(P[:, 0]) > 0.060 * s) & (np.abs(P[:, 2] - E[2] + 0.016 * s) < 0.036 * s)
@@ -1141,7 +1146,7 @@ def _skin(sk, b, L, lod, target):
         used = np.unique(Fc)
         remap = -np.ones(len(P), dtype=np.int64)
         remap[used] = np.arange(len(used))
-        fw = _head_free(sk, b["J"], P[used]) if (HEAD_R15 and kind == "head") else None
+        fw = _head_free(sk, b["J"], P[used], L["face"]) if (HEAD_R15 and kind == "head") else None
         v, t, r, w = gl.decimate(P[used], remap[Fc], Wd[used], freg[sel], int(target * share[kind]),
                                  free_w=fw, free_factor=HEAD_FREE_FACTOR)
         Vs.append(v)
@@ -1298,8 +1303,10 @@ def body_arrays(sk, lod):
     # texture coordinates of the shared atlas (TEXCOORD_2; char_uv.py): splits seam vertices
     out = cu.apply(out, L, b["J"])
     out["WEAR"] = _wear(sk, b["J"], out)
-    if lod == 0 and os.environ.get("HP_CHAR_NO_COVER") != "1":
-        # crowd r15 (Part B): per-vertex mask of the pieces that hide each vertex (char_cover.py); the near men
+    if lod == 0 and os.environ.get("HP_CHAR_COVER") == "1":
+        # crowd r15 (Part B): per-vertex mask of the pieces that hide each vertex (char_cover.py); NOT in the
+        # shipped build (r15 follow-up: it removed 649 vertex-frames of penetration and left hole pixels), only
+        # when HP_CHAR_COVER=1 (world/blender/check_cover_holes.py sets it for its own build); the near men
         # draw lod0 only (world/src/crowd.ts nearMan), so lod1 and the far lod2 carry none
         import char_cover as ccv
         rep = []

@@ -154,7 +154,7 @@ def cover_masks(arr, sk, poses, report=None):
     return cover.astype(np.uint16)
 
 
-UNCOVER = "assets/char/char.worker.uncover.json"
+UNCOVER = "build/char_cover/char.worker.uncover.json"   # tool output, not shipped (cover masking is off in the shipped build)
 
 
 def mesh_key(arr):

@@ -99,7 +99,13 @@ def posed(bid, lod):
     X, Nx = cr.lbs(arr, S, arr["N"])
     ao = arr["AO"] * (char_cavity.head_cavity(arr) if len(arr["V"]) >= char_cavity.CAVITY_MIN_VERTS else 1.0)
     head = X[np.isin(arr["REG"], [cr.R["skin_head"]]) & (arr["PIECE"] == cr.PC["body"])]
-    return dict(arr=arr, X=X, N=Nx, ao=ao, head_c=head.mean(axis=0), head_top=head[:, 2].max())
+    # the face's own forward direction (the head bone's -Y) and the eyes' centre, for a straight-on view
+    Hm = np.asarray(S[cr.BONE_ORDER.index("head")])
+    fwd = Hm[:3, :3] @ np.array([0.0, -1.0, 0.0])
+    eyes = X[arr["REG"] == cr.R["eyes"]]
+    return dict(arr=arr, X=X, N=Nx, ao=ao, head_c=head.mean(axis=0), head_top=head[:, 2].max(),
+                face_az=math.degrees(math.atan2(fwd[0], -fwd[1])),
+                eye_c=eyes.mean(axis=0) if len(eyes) else head.mean(axis=0))
 
 
 def build_mesh(name, b, pieces, lk, mode):
@@ -402,11 +408,16 @@ def lineup(cam):
         build_mesh("m", b, pcs, lk, "runtime")
         tgt = b["head_c"] + np.array([0.0, 0.0, 0.01])
         row = []
+        # r15 follow-up: first a straight-on view of the face at 0.6 m, eyes level (camera on the head's forward
+        # axis at eye height), then front, three-quarter and above-front at 1.5 m
+        p = os.path.join(TMP, "lineup_%d_face.png" % i)
+        row.append(rr.label(shoot(cam, b["eye_c"] + np.array([0.0, 0.0, -0.025]), 0.6, b["face_az"], 0, p, TILE),
+                            "%d %s V%d 0.6M" % (i + 1, bid, var)))
         for vn, az, el in (("front", 0, 0), ("3q", 35, 0), ("above", 15, 35)):
             p = os.path.join(TMP, "lineup_%d_%s.png" % (i, vn))
             row.append(rr.label(shoot(cam, tgt, 1.5, az, el, p, TILE), "%d %s V%d" % (i + 1, bid, var)))
         tiles += row
-    rr.save_rgb(np.clip(rr.sheet(tiles, 6), 0, 1), os.path.join(OUT, "lineup.png"))
+    rr.save_rgb(np.clip(rr.sheet(tiles, 8), 0, 1), os.path.join(OUT, "lineup.png"))
 
 
 CTX = None

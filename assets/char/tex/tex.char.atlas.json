@@ -246,7 +246,7 @@
     384,
     1744
    ],
-   "bytes": 180452,
+   "bytes": 172750,
    "rect": [
     0.37047826086871277,
     0.37047826086871277,
@@ -275,7 +275,7 @@
    ]
   }
  },
- "bytes": 584308,
+ "bytes": 576606,
  "linear": true,
  "channels": {
   "soil": "R oil and grease, G sweat and body soil, B mottle/fade (0.5 neutral), A fold cavity; head chart: R beard and stubble zone, G brows, B flush, A cavity (not bound at runtime; the per-vertex wear carries it)",

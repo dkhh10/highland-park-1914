@@ -19,7 +19,7 @@ Hole pixels must be zero (exit 1 otherwise).
 
 --fix: every removed triangle with a lattice sample on a hole pixel is restored: the cover bits that removed it
 are cleared on its three vertices and their one-ring neighbours, and the clears are written (merged with the
-earlier ones) to assets/char/char.worker.uncover.json, which char_cover.apply_uncover applies at build time.
+earlier ones) to build/char_cover/char.worker.uncover.json (not shipped), which char_cover.apply_uncover applies at build time.
 Restoring triangles only adds to B, so the hole pixels of the frames checked go to zero; a run without --fix
 on other frames (--offset) is the independent check. The report also records, per body and outfit, the triangles drawn
 and removed, which world/test/coverMask.test.ts recomputes from the shipped glb with the runtime's code.
@@ -32,6 +32,9 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+# crowd r15 follow-up (D-ruling of the chief architect): cover masking is not shipped; the build computes the
+# masks only when asked (HP_CHAR_COVER=1), which this tool does for its own in-memory build
+os.environ["HP_CHAR_COVER"] = "1"
 
 import numpy as np  # noqa: E402
 
@@ -122,7 +125,7 @@ def check_body(bid, ctx):
     sol = cr.Solver(sk)
     arr = cr.body_arrays(sk, 0)
     if "COVER" not in arr:
-        raise SystemExit("check_cover_holes: body %s lod0 has no COVER mask (HP_CHAR_NO_COVER set?)" % bid)
+        raise SystemExit("check_cover_holes: body %s lod0 has no COVER mask (the tool sets HP_CHAR_COVER=1; a cached build without it?)" % bid)
     F, P, cover = arr["F"], arr["PIECE"], arr["COVER"]
     fpc = P[F[:, 0]]
     frames = []
@@ -222,6 +225,7 @@ def write_uncover(bid, fx):
     for v, b in fx["clear"].items():
         merged[int(v)] = merged.get(int(v), 0) | int(b)
     d["bodies"][bid] = dict(meshKey=fx["meshKey"], clear=[[v, merged[v]] for v in sorted(merged)])
+    os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p + ".tmp", "w") as f:            # written whole, then moved: a crash leaves the old file
         json.dump(d, f, separators=(",", ":"))
         f.write("\n")
