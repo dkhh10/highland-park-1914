@@ -797,12 +797,16 @@ export class World {
 
   /** Light pass 14: the probe-light occluders of this frame (crowd.update added the men's spheres). */
   readonly occluders: Occluders;
-  /** Diagnosis (World.diag occluders): the occlusion term off for A/B captures. */
-  private occDiagOff = false;
+  /**
+   * The occlusion term is OFF by default (D081): measured on main at 2560x1440 it raises the frame
+   * time from 17 to 37 ms on the high tier and from 16.5 to 26 ms on medium, for about 0.1 on the
+   * face ratio against the path trace. World.diag({ occluders: true }) turns it on for captures.
+   */
+  private occDiagOff = true;
   private updateOccluders(): void {
     const on = !this.occDiagOff && this.tier !== "low" && this.roots.crowd.visible;
     this.lit.uOccOn.value = on ? 1 : 0;
-    this.crowd.occluders = this.tier === "low" ? null : this.occluders;
+    this.crowd.occluders = on ? this.occluders : null;
     if (!on) return;
     // Diagnosis (bake 17 cost test): drop the men's spheres crowd.update added this frame.
     if (this.occMenOff) this.occluders.begin();

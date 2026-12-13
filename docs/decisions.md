@@ -2607,3 +2607,46 @@ where the plate is bright and soft.
    still far from the plate after this, the remaining suspects are the
    scene's light (D075) and the medium of the reference (a later copy print
    cannot be excluded for R001).
+
+## D081: high-tier frame rate restored; occlusion spheres off; contact-shadow samples 16 to 6 (2026-12-13)
+
+**Evidence, all measured by me on `main`.**
+- `npm run check:perf` on dcc1d03 timed out: the phone-sized page never
+  became ready while the 2560x1440 high-tier page was still drawing.
+- Sphere occluders (light pass 14) on / off / on in one page load at
+  2560x1440: high tier 37.2 / 17.4 / 37.2 ms median (State A), 36.4 / 17.2 /
+  36.4 (State B); medium 26.4 / 16.5 / 26.4.
+- With the spheres off, two trusted `check:perf` runs: every tier 59.9 fps
+  median, but high tier 1 % low 29.9 fps, 101 of 1,098 frames over 25 ms
+  (bake 14: 59.5). Budget is 45.
+- High-tier tour, 12 s per variant: base 67 to 69 slow frames; crowd off 1;
+  GTAO off 1; key light off 2; haze off 0; cloth atlas off 59; GTAO samples
+  8: 12; GTAO samples 6: 1. So no one feature is at fault; the frame had
+  crept just over 16.7 ms.
+- After both changes, trusted `check:perf`: high 59.9 / 59.5 fps, 0 of 1,201
+  frames over 25 ms; medium 59.9 / 59.5; low 59.9 / 59.5; high at 1000x
+  59.9 / 59.5. Medium on the WebGL2 fallback: 59.9 median but 1 % low 30.0
+  (16 of 1,185 frames over 25 ms; 10 before the change). Vitest 660 passed;
+  `check:photo` curve 20/20, fixed points fail on R108 only (stale).
+- The owner's browser was open during these runs; `trustworthy` covers CPU
+  load only. The on/off comparisons are within one page load.
+
+**Rulings.**
+1. Sphere occluders off by default on every tier (D079 item 2 applied). The
+   code stays behind `World.diag({ occluders: true })` for captures. The
+   R001 face ratio goes back from 1.97 to about 2.07 of the path trace
+   (bake 17 figures); the fix for faces is the baked long-range occlusion of
+   D079 item 3, which costs no frame time.
+2. GTAO samples 16 to 6 on the high tier (half resolution and the bilateral
+   filter unchanged). This is a quality setting with source `estimate`; it
+   buys the margin back. Its visible cost (more noise in contact shadows) is
+   to be judged in the next QA round; if it shows, the saving is taken
+   elsewhere (triangles went from 1.51 M to 1.65 M since bake 14).
+3. I made both edits myself because the builder agents were stopped by the
+   usage limit and a broken performance check blocks every QA round. They
+   are two lines; a frontend pass owns the proper budget review: where the
+   high tier's 16.7 ms goes at 2560x1440, and the WebGL2 fallback's 1 % low.
+4. Lesson: three agents measured frame cost in a small headless window and
+   reported "within noise" or CPU milliseconds. Fragment cost only shows at
+   the check's own size. Every brief that touches shading now measures at
+   2560x1440 with the tour, by slow-frame count.
