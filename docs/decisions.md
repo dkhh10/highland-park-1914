@@ -3027,3 +3027,53 @@ jacket. Both are plain defects, not matters of taste.
    check 5 rose from 0 to 4.
 7. R108's camera stands 2 m from the near men since D068. It stays until
    the men are fixed; then I look again (D087 lesson).
+
+## D091: light pass 17 merged; the burnt men are burnt on the negative (2026-12-13)
+
+**Evidence.** `light-pass17` (28fac0b), `docs/research/light_pass17.md`,
+`renders/dev/light/pass17/`. The branch touched the photo chain, its
+tests, `light_pass.py` and renders only.
+
+**Checked by me on `main` after the merge.** Typecheck 0; vitest 690
+passed, 4 skipped; check 1 82.4 (fitted pace 0.75; 60.4 neutral), check 3
+99.7, check 7 100, leakage 0; `check:photo` curve 20 of 20, fixed points
+FAIL at R108 only (stale reference).
+
+**Agent findings, not verified by me.**
+- At R111 and R112 the nearest man stands 1.3 to 1.65 m from the lens;
+  the flash charge is dosed for a subject at 5.88 m and 4.13 m, so he
+  gets about 15 times the subject's light and sits a full log into the
+  shoulder of the negative (D max 1.6). No print setting recovers that.
+- The old print fit put that blocked density at paper white, so the
+  faces just under it printed at 0.93 to 0.97 of paper white.
+- The frame as a whole is pale because the fit spreads the 1st to 99th
+  percentile over the whole paper; no single stage clips.
+- Render / plate, frame, before to after: R001 1.78 to 1.43, R002 2.34
+  to 2.10, R003 2.40 to 2.06, R004 1.15 to 0.98, R108 1.50 to 1.35,
+  R110 1.97 to 1.69, R111 5.83 to 5.14, R112 2.99 to 2.66.
+
+**What I saw** (`sheet_R112.jpg`, `sheet_R004.jpg`): the change is small
+to the eye. R112's near man is still a flat pale figure and the room is
+still mid grey where the plate is near black.
+
+**Rulings.**
+1. Merged. The print key is now the densest negative density that still
+   carries detail (S337, S336); its place on the paper toe (half the toe
+   fraction) is an estimate, written before any plate comparison.
+2. The flash lamp height stays as it is in this pass. The ledger (S320,
+   S321) asks for the lamp above the heads; the agent's trial changed
+   the colour view at R110, which the brief forbade. Since the matched
+   colour view carries the photograph's flash by design, that
+   prohibition was mine and too strict: a sourced lamp height may change
+   the colour view at flash plates. Goes into pass 18.
+3. Two conflicts the agent found are decided by source, not by plate:
+   (a) the dose chain puts a white main subject 0.53 log past the
+   straight line, against S332 pp.65-66 (correct exposure places the
+   subject on the straight line); pass 18 doses to the straight line.
+   (b) D max 1.6 against "perhaps 2" (S332 p.43); pass 18 examines the
+   shoulder form.
+4. Who the flash was dosed for at R108, R111 and R112 (bench row or
+   nearest man) is a reading of each photograph. The historian reads it;
+   the answer is not chosen by which makes the render darker.
+5. R001 is confirmed again as a lighting conflict (D087), not a chain
+   fault: its faces print dark and its floor bright.
