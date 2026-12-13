@@ -1,0 +1,38 @@
+[
+ {
+  "photo": false,
+  "round": 0,
+  "frames": 600,
+  "slow": 72,
+  "medianMs": 16.7,
+  "p99Ms": 33.4,
+  "cpuMedianMs": 10.2
+ },
+ {
+  "photo": true,
+  "round": 0,
+  "frames": 545,
+  "slow": 175,
+  "medianMs": 16.7,
+  "p99Ms": 33.4,
+  "cpuMedianMs": 10.3
+ },
+ {
+  "photo": false,
+  "round": 1,
+  "frames": 600,
+  "slow": 30,
+  "medianMs": 16.7,
+  "p99Ms": 33.4,
+  "cpuMedianMs": 9.9
+ },
+ {
+  "photo": true,
+  "round": 1,
+  "frames": 508,
+  "slow": 212,
+  "medianMs": 16.7,
+  "p99Ms": 33.4,
+  "cpuMedianMs": 10
+ }
+]

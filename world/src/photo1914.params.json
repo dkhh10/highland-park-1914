@@ -1,13 +1,14 @@
 {
-  "schema": "photo1914/0.1",
-  "purpose": "Reference definition of the '1914 photo' look (world_scene.md §9): a post-process for fair comparison with period photographs, never a way to hide weak geometry. The frontend implements it as a GPU pass from these numbers; world/src/photo1914.ts is the CPU reference of the same maths (tests pin it); world/blender/light_pass.py applies it to the matched-camera renders. All image-space lengths are fractions of the image WIDTH so the look does not change with resolution.",
+  "schema": "photo1914/0.2",
+  "purpose": "Reference definition of the '1914 photo' look (world_scene.md §9): a post-process for fair comparison with period photographs, never a way to hide weak geometry. Light pass 15 (D080): the mode is the period process chain, plate exposure -> negative (characteristic curve with toe, straight line and shoulder) -> print (the negative's density range fitted onto the paper's exposure scale, paper toe at the highlight end, abrupt maximum black) -> reproduction (scan or halftone page). world/src/photo1914.ts is the GPU pass, world/src/lighting/photo1914ref.ts the CPU reference of the same maths (check:photo and the tests pin it), world/blender/light_pass.py photo1914() the numpy mirror for offline renders. Every number of the chain is the middle of a sourced range (docs/research/hist_r14.md), marked estimate with its range where the range or the number is not printed in a source; none is chosen from a plate ratio or from how a render compares with a photograph. All image-space lengths are fractions of the image WIDTH.",
   "order": [
     "orthochromaticResponse",
     "lensSoftness",
     "vignette",
     "halation",
     "exposure",
-    "characteristicCurve",
+    "negative",
+    "paper",
     "grain",
     "printStage",
     "printTone"
@@ -18,55 +19,166 @@
       0.024,
       0.976
     ],
-    "reasoning": "Light pass 9 (D039 item 5, D038): source S161 (Eastman Kodak, 'The Photography of Colored Objects', 1919 text of Mees 1909, ch. II): 'the sensitiveness of the ordinary orthochromatic plate is distributed in the ratio of 40 parts in the blue, one part in the green, and none in the red' (blue below 5,000 A, green 5,000-6,000 A, red above; the eye taken to see the three bands at equal intensity); the ordinary (non-colour-sensitive) plate sees objects 'only by the blue and violet light which they reflect'. Mapped onto the linear sRGB primaries as band weights 0 : 1/41 : 40/41 = [0.0, 0.024, 0.976] (sum 1). The two plate types are indistinguishable in our renders ([0, 0, 1] for the ordinary plate: frame medians within 0.001, surface values within 0.004 on the eight matched views). Tested on all eight matched views against the previous weights [0.06, 0.42, 0.52] (no source; close to an orthochromatic plate behind a yellow filter): whole-frame medians change by at most 0.008 (each view keys its own near field), and on the surfaces the response moves, S161 is nearer the plates in 5 of 6 comparisons (R001 shaded hand / light sleeve: plate 0.39, old 0.46, S161 0.36; R108 hand / white cloth: plate 0.56, old 0.77, S161 0.70; R108 hand 0.281: old 0.362, S161 0.333; wood floor R001 0.173: old 0.228, S161 0.208; R108 0.264: old 0.311, S161 0.306; R001 light shirt 0.902: old 0.813, S161 0.828); the R001 hand alone favours the old weights (0.349: old 0.373, S161 0.298). Uncertainty, stated: the plate type of each photograph is unknown. A plate exposed through a yellow filter would weight green more; S161 as read gives no proportion for that case, and no filter is recorded for the Ford photographs. The sRGB band mapping is approximate (the sRGB green primary reaches below 5,000 A). Consequences in the prints: red, brown and tan (brick, oiled wood, skin, brass) print dark; blue and blue-grey cloth and skylight light.",
+    "reasoning": "Light pass 9 (D039 item 5, D038): source S161 (Eastman Kodak, 'The Photography of Colored Objects', 1919 text of Mees 1909, ch. II): 'the sensitiveness of the ordinary orthochromatic plate is distributed in the ratio of 40 parts in the blue, one part in the green, and none in the red' (blue below 5,000 A, green 5,000-6,000 A, red above; the eye taken to see the three bands at equal intensity); the ordinary (non-colour-sensitive) plate sees objects 'only by the blue and violet light which they reflect'. Mapped onto the linear sRGB primaries as band weights 0 : 1/41 : 40/41 = [0.0, 0.024, 0.976] (sum 1). Light pass 15: unchanged; hist_r12 section 2.1 (S325, S321) and hist_r14 section 2.5 find nothing that contradicts it. Uncertainty, stated: the plate type of each photograph is unknown; a yellow filter is not recorded for the Ford photographs; the sRGB band mapping is approximate.",
     "confidence": "medium"
   },
   "lensSoftness": {
     "sigmaCentre_w": 0.0006,
     "sigmaEdge_w": 0.0016,
-    "reasoning": "View-camera lenses of the period (rapid rectilinear, early anastigmats) stopped down to f/16-f/32 are sharp in the centre but soft at the corners of a wide field; book halftones (S001) add more softness, the NARA print R001 less. Gaussian sigma grows with radius squared from centre to corner."
+    "reasoning": "NO SOURCE (reasoning only; unchanged in light pass 15, hist_r14 gives no number). View-camera lenses of the period stopped down are sharp in the centre and softer at the corners of a wide field. Gaussian sigma grows with radius squared from centre to corner."
   },
   "vignette": {
     "strength": 0.35,
     "power": 2.0,
-    "reasoning": "cos^4-type fall-off of wide view lenses; multiply by 1 - strength * r^power, r = 1 at the corner."
+    "reasoning": "NO SOURCE (reasoning only; unchanged in light pass 15). cos^4-type fall-off of wide view lenses; multiply by 1 - strength * r^power, r = 1 at the corner."
   },
   "halation": {
     "threshold_rel": 2.8,
     "radius_w": 0.004,
-    "strength": 0.25,
+    "strength": 0.025,
     "sourceCap_rel": 6.2,
-    "reasoning": "Light passing through the emulsion reflects off the back of an un-backed glass plate and re-exposes a ring around bright sources (lamps, glazing, white aprons under flash). Threshold relative to midIn on the exposed value. Pass 2: the source is capped at sourceCap_rel x midIn above the threshold (halation saturates: the plate cannot re-expose more than the light it passed), the radius is smaller and the strength lower, so glazing prints as bright panes between dark bars with a soft fringe instead of a white field halating across the frame (renders/progress/08 R001, R108). The cap (6.2 x midIn = 1.12 above the threshold) binds only for the glazing, lamps and flash highlights, not for the test colours of npm run check:photo (exposed up to about 1.4); until the GPU pass applies it (change request) the runtime differs from this reference only where it binds."
+    "plate": "backed",
+    "strength_src": {
+      "source": "S320 p.50 (Backings: unbacked 'Very bad', caramel and sienna backings 'Nil') and p.285 (Halation: worst in a dark interior with a bright window); S335 p.49 (never use a plate unbacked; almost all commercial plates 'now supplied backed', London 1912); S334 pp.30-31 (Bureau of Standards backed every test plate, 1920)",
+      "estimate": true,
+      "range": [0.0, 0.05],
+      "reason": "Light pass 15, D080 ruling 5: the plate is modelled BACKED (backing general for commercial plates by 1912; Ford practice not recorded, conflict R14-C2). Cassell's table rates the halation of a backed plate 'Nil'; that is the lower end of the range (0). The upper end, 0.05 = one fifth of the unbacked model's 0.25, is my estimate for an imperfect or partly rubbed backing and the scatter that remains inside the emulsion (irradiation), which no source read quantifies. Middle of the range: 0.025 (one tenth of the unbacked value). Threshold, radius and cap keep their meaning and values (no source; reasoning in the withdrawn block); the threshold and cap are in units of negative.midIn, the middle of the negative's straight line."
+    },
+    "reasoning": "Light that passes the emulsion and reflects off the back of the glass re-exposes a ring around bright sources. With a backed plate that ring is close to nil (strength_src). The unbacked model (strength 0.25) is withdrawn (withdrawn.halationUnbacked)."
   },
   "exposure": {
-    "mode": "key",
-    "keyPercentile": 50,
-    "keyValue": 0.0475,
-    "keyValueByMedium": {
-      "photographicPrint": 0.0517,
-      "halftonePage": 0.1129
+    "rule": "daylight plates: shadowThreshold; flash plates: flashDoseChain",
+    "shadowPercentile": 5,
+    "shadowPercentile_src": {
+      "source": "S320 p.261 ('give the plate a full exposure for the deepest shadows'); S334 p.10 (exposure on the straight line; too short, no detail in the shadows); S333 II pp.9-11; S332 pp.65-66; D080 ruling 1",
+      "estimate": true,
+      "range": [2, 10],
+      "reason": "Period rule: the deepest shadow in which detail is wanted is placed at the plate's threshold. In the model: the 5th percentile of the frame's scene luminance taken on the plate's spectral response (orthochromaticResponse, after lens vignette and screen-space occlusion: the signal that is printed) is placed at the negative's threshold (negative.threshold: the inertia point, where the straight line meets zero density). The percentile as 'deepest shadow wanted' is the chief architect's estimate (D080 ruling 1), range 2nd to 10th; 5 is the value D080 ruled (the geometric middle of 2 and 10 is 4.5, the arithmetic 6)."
     },
-    "keyValueByCamera": {"R002": 0.0764, "R003": 0.0568, "R004": 0.1111, "R108": 0.1409, "R110": 0.1295, "R111": 0.0416, "R112": 0.0714},
-    "keyValueByCameraReasoning": "Light pass 8 (D037 item 2). The exposure of each photograph: a matched view keys its near field to the printed near-field median of ITS plate, not to the median of the medium. Physical meaning: every plate was exposed, developed and printed on its own (exposure time, flash charge, plate speed, development, block-making), and the eight plates' own near fields print 0.041 to 0.186 (R001 0.078, R002 0.114, R003 0.067, R004 0.133, R108 0.186, R110 0.180, R111 0.041, R112 0.074; NEAR_FIELD, Rec. 709 luma inside photoCrop, build/light8/plate_density.mts). R003 and R004 are two photographs on the SAME page (leaf 133: same paper, ink and screen) and their near fields differ 2 times, so the spread is the photographs' exposure, not the medium. Derived exactly as keyValueByMedium (bisection through characteristicCurve and the camera's print stage: medium paper white, page black of printStage.paperBlackByPage), one value per camera, fitted on the near field only; vignette, grain, halation and print tone not in the inversion. Not memorising the plate: the whole-frame median, p10 and p90 and the near-field-relative zones are not fitted and are reported against the plate (tools/light_absolute.ts). R001 keeps the medium key (it is that medium's only plate, same derivation). Used only in matched views of these cameras (World: matchedId or the render's camera); a free camera keys by the medium.",
-    "keyValueByMediumReasoning": "Used when the print stage is on (keyValue above stays the key of the curve alone: check:photo's photoTest and the colour of a frame without a medium). Derived, not tuned per camera: the exposed near-field median k for which printStage(characteristicCurve(k), medium) equals the medium's measured near-field median printed value (NEAR_FIELD region, scorer/ui/tone_stats.ts on the photographs inside photoCrop): photographic print R001 (NARA) 0.078 -> k 0.0517; halftone page = median of the four S001 views R003 0.067, R004 0.133, R006 0.173, R108 0.186 = 0.153 -> k 0.0816 with paper white 0.757 (pass 5); light pass 6: the same 0.153 through the plate ceiling (halftonePage.paperWhite 0.501) -> k 0.1129 (the near field keeps its printed value; the exposure rises 0.47 stop because the stage now spans a shorter range). The near-field target was not re-measured on the new cameras (R002 0.114, R110 0.180, R111 0.041, R112 0.074 inside their crops); with them the median of eight would be 0.124. keyValue 0.0475 was derived before the print stage existed (D017 item 2): through the stage it printed 0.070 on the photographic print and 0.095 on the halftone page. Solved with world/src/lighting/photo1914ref.ts (bisection). Vignette, grain and halation are not in the inversion; their residual is reported, not absorbed.",
-    "region": "NEAR_FIELD of world/src/photo1914.constants.ts (x 15-85 %, y 50-95 % of the frame from the top: the lower-centre near field, where the photographer's subject is); light_pass.py mirrors it",
-    "reasoning": "Pass 2, re-derived from the one true print in the set: the median printed value of R001 (NARA scan) in the near-field region is 0.078 (lower centre: troughs, rail, floor, aprons). The characteristic curve below maps an exposed orthochromatic luminance of 0.0475 to 0.078, so keying the render's near-field median to 0.0475 reproduces the photographer's exposure; everything else in the frame (far field, overhead, glazing) then prints where the scene's lighting puts it, which is what the comparison tests. Pass 1 keyed the whole-frame median to 0.12, which printed the near field at about 0.25 (renders/progress/08: lower third 0.18-0.28) and made the room look bright and even. The book halftones (R003, R004, R006, R108) print the same region at 0.07-0.19 on a compressed range (paper white about 0.45); they are not used for the key."
+    "measure": {
+      "grid": "whole frame, point-sampled into a 64 x 36 float target (2304 samples), log-encoded; read back asynchronously every 8th frame on WebGPU, every 32nd on WebGL2 (as the colour-mode key); percentile by sorting the samples on the CPU",
+      "reason": "A 2304-sample grid gives the 5th percentile as the 115th darkest sample; a man crossing the frame changes a few samples. The same readback carries the colour mode's near-field key (unchanged)."
+    },
+    "adaptation": {
+      "timeConstant_s": 1.5,
+      "deadband_log10": 0.03,
+      "fitDeadband_D": 0.03,
+      "src": {
+        "source": "viewer engineering, not a period or look parameter",
+        "estimate": true,
+        "reason": "Live view only (a frozen QA render sets the exposure and the print fit directly from the second readback, deterministic). The target exposure and print fit move only when the newly measured value leaves a dead band around the current target (hysteresis: 0.03 log10 = 0.1 stop of exposure, 0.03 of negative density for the fit), then the applied values ease to the target with a 1.5 s time constant in the log domain. Purpose: no pumping when a man walks through the frame. Measured stability: light pass 15 report (600 frames at R001 and W02, build/pass15/live.ts)."
+      }
+    },
+    "flash": {
+      "rule": "flashDoseChain",
+      "crabtreeDose_grPerFt2": 0.185,
+      "crabtreeDose_src": {
+        "source": "Crabtree dose table as quoted in S320 p.257 (hist_r12 section 1; f/11, 'fairly rapid plate'): 30 gr at 15 ft, 120 at 25, 460 at 50, 1850 at 100",
+        "estimate": true,
+        "range": [0.133, 0.192],
+        "reason": "Grains per square foot of subject distance: 0.133, 0.192, 0.184, 0.185 for the four rows; the dose is proportional to d^2 beyond 15 ft (the form of shop_se.json flash.rule). The value of the d^2 regime, 0.185, is taken (the 15 ft row is the low end)."
+      },
+      "candleSecondsPerGrain": 19200,
+      "candleSecondsPerGrain_src": {
+        "source": "S320 p.347 (Magnesium): one sixty-fourth of a grain of magnesium burnt in air gives the photographically active light of 300 standard candles for one second (hist_r14 L1)",
+        "estimate": false,
+        "range": null,
+        "reason": "64 x 300 = 19,200 standard-candle-seconds per grain, actinic (as a plate sees it), not visual. Ribbon and powder about the same weight for weight (S320 about p.40, hist_r14 L2)."
+      },
+      "fNumber": 11,
+      "fNumber_src": {
+        "source": "S320 p.257 (Crabtree's table is given for f/11)",
+        "estimate": false,
+        "range": null,
+        "reason": "The stop of the dose table; image-plane exposure H = R x E t / (4 N^2), lens transmission and cos^4 ignored (hist_r14 section 3)."
+      },
+      "inertia_cms": 0.2324,
+      "inertia_src": {
+        "source": "S320 pp.480-481 (H and D inertia: 0.15 candle-metre-seconds for a 226 H and D plate, 0.36 for a 95 H and D plate)",
+        "estimate": true,
+        "range": [0.15, 0.36],
+        "reason": "Geometric middle of the two plates of Cassell's chart, sqrt(0.15 x 0.36) = 0.2324 c.m.s. (a ratio quantity; the arithmetic middle 0.255 differs by 0.04 log). Which plate the Ford photographer used is not known."
+      },
+      "reason": "Light pass 15, D080 ruling 2: the dose chain closes. A charge dosed by Crabtree's rule (grains = 0.185 d_ft^2 at f/11) gives the main subject, at any distance, 19,200 x 0.185 x 10.764 = 38,233 candle-metre-seconds (the d^2 cancels); a surface of reflectance R there is exposed on the plate with H = R x 38,233 / (4 x 11^2) = 79.0 R c.m.s., which is 340 R times the inertia (log10 2.53 + log10 R above the threshold). Uncertainty as stated by hist_r14 section 3: about an order of magnitude (inertia range 0.38 log, Crabtree rows 0.16 log, tray losses, lens transmission, the actinic equivalence and what 'fairly rapid' means unknown). In the runtime the flash of a matched flash plate is dosed by the same rule (shop_se.json flash.rule: charge = k d^2), so the flash illuminance at the main subject is E_f = I k / s (I the flash intensity, s its charge, k = flash.rule.dose_k_perM2), and a white surface there has scene luminance E_f / pi. The exposure scale is therefore exposure = threshold x 340 x pi / E_f: the flash plate's exposure follows from charge, distance and stop, not from the scene's shadows. Daylight in the frame adds to it as it falls. Used whenever the frame has a flash (matched flash plates and the visitor's flash toggle); otherwise the shadow rule."
+    }
   },
-  "characteristicCurve": {
-    "type": "log-logistic",
-    "contrast": 1.7,
+  "negative": {
     "midIn": 0.18,
-    "midOut": 0.38,
-    "blackOut": 0.02,
-    "whiteOut": 0.93,
-    "reasoning": "Printed value = black + (white - black) / (1 + (x / midIn)^-contrast * (1 / midOut' - 1)) with midOut' the mid point between black and white; a toe and shoulder in log exposure like a plate developed for contrast and printed on gaslight paper. Black and white are the paper's limits (no pure black or white in a period print). Pass 2: blackOut 0.035 -> 0.02: the NARA print R001 reaches 0.024 at its 5th percentile (measured on docs/reference/photos/NARA_1633486_magneto-line-1913.jpg)."
+    "midIn_src": {
+      "source": "unit definition, not a look parameter",
+      "estimate": false,
+      "range": null,
+      "reason": "Exposed values are expressed in units in which the geometric middle of the negative's straight line is 0.18 (the numerical value of the withdrawn curve's midIn, so the lamp globe cap shop_se.json lamps.globeCap_midIn and the halation threshold and cap keep their numbers: 4, 2.8 and 6.2 x the middle of the straight line). The threshold (inertia point) is then threshold = midIn / sqrt(straightLineRatio) = 0.018 at 1 : 100."
+    },
+    "gamma": 0.8,
+    "gamma_src": {
+      "source": "S334 p.12 ('negatives are developed not to unit contrast but to a less contrast'); S320 p.481 and S333 III (gamma 1 renders tones correctly, below 1 reduces contrast; portrait plates low, 'no portrait requires' over unity); hist_r14 section 2.1",
+      "estimate": true,
+      "range": [0.6, 1.0],
+      "reason": "Development gamma of a commercial negative for contact printing, 1913/14: below 1 (upper bound sourced), lower bound 0.6 the historian's estimate (no period number read); middle 0.8 (D080 ruling 3)."
+    },
+    "straightLineRatio": 100,
+    "straightLineRatio_src": {
+      "source": "S320 pp.480-481 (Cassell chart: plate A 1 : 25, plate B 1 : 111); S334 pp.13-14 (1 : 132 and 1 : 10.5); S333 II (Seed 30 portrait plate 1 : 256); hist_r14 section 1.3",
+      "estimate": true,
+      "range": [25, 256],
+      "reason": "Exposure ratio from the threshold to the end of the straight line (start of the shoulder). Range 1 : 25 (rapid plate) to 1 : 256 (portrait plate); 1 : 100 is the D080 value (geometric middle of 25 and 256 is 1 : 80, 0.1 log away)."
+    },
+    "toeWidth_log": 0.2,
+    "toeWidth_src": {
+      "source": "NO SOURCE (estimate)",
+      "estimate": true,
+      "range": [0.1, 0.3],
+      "reason": "Width w (log10 exposure) of the soft toe below the threshold: the slope is half the gamma at the threshold, 2/3 of it (S337 pp.289-290, Sheppard and Mees's under-exposure limit) at x = 0.69 w, 90 % at x = 2.2 w. No period number for the toe length was read (the Bureau of Standards charts, S334, were not legible); range 0.1 to 0.3, middle 0.2."
+    },
+    "shoulderWidth_log": 0.2,
+    "shoulderWidth_src": {
+      "source": "NO SOURCE (estimate)",
+      "estimate": true,
+      "range": [0.1, 0.3],
+      "reason": "Width w of the shoulder above the end of the straight line, same form as the toe (the slope falls to half the gamma at the end of the straight line; Sheppard and Mees's over-exposure limit, slope 1/2 gamma, S337). No period number read; range and middle as the toe."
+    },
+    "formula": "x = log10(E / threshold), threshold = midIn / sqrt(straightLineRatio), L = log10(straightLineRatio); sp(u) = w ln(1 + exp(u / w)) (log10 units); D(x) = gamma x [sp_toe(x) - sp_shoulder(x - L)]. D is the density above fog (fog adds a constant that the print fit removes). Straight line D = gamma x between x = 0 (threshold = H and D inertia) and x = L; D tends to 0 below the toe and to gamma L (maximum density) above the shoulder. E is the exposed value: orthochromatic luminance x vignette x exposure + halation.",
+    "confidence": "medium for the form and the ranges; low-medium for gamma; toe and shoulder widths have no source"
+  },
+  "paper": {
+    "printRange": 25,
+    "printRange_src": {
+      "source": "S333 IV (deepest black 2 % glossy, 4 % velvet, 7 % matt: 1 : 50, 1 : 25, 1 : 15); S332 p.74 (velvet 1 : 25); S320 p.140 (matt 1 : 25, glazed 1 : 50); conflict R14-C3",
+      "estimate": true,
+      "range": [15, 50],
+      "reason": "Reflectance of the paper white over the deepest black. The paper of the R001 print is not known; 1 : 25 (velvet; Cassell's matt) is the D080 value, the geometric middle of 15 and 50 is 1 : 27."
+    },
+    "scaleBounds_log": [0.7, 2.0],
+    "scaleBounds_src": {
+      "source": "S332 p.77 and S333 IV, V: Contrast Velox 1 : 5 (0.7 log), Regular 1 : 10, Special 1 : 20, Artura Iris 1 : 60, the softest papers 1 : 100 (2.0 log)",
+      "estimate": false,
+      "range": [0.7, 2.0],
+      "reason": "The paper's exposure scale (log exposure from the first tint to maximum black) is chosen equal to the negative's density range (S333 V: 'numerically equal'; S332 p.77; P7), bounded by the papers that existed. Outside the bounds the scale stays at the bound: a negative longer than 2.0 does not fit the softest paper and its thinnest parts (the deepest shadows) print at the abrupt maximum black; a negative shorter than 0.7 does not fill the hardest paper and prints grey and flat (S332 p.77, P8). The print exposure is anchored on the highlights in both cases (see fitPercentiles)."
+    },
+    "fitPercentiles": [1, 99],
+    "fitPercentiles_src": {
+      "source": "D080 ruling 4 (the chief architect's estimate of 'the negative's whole range, deepest shadow to highest light', S333 V, S332 p.77)",
+      "estimate": true,
+      "range": null,
+      "reason": "The negative's density range is taken between the frame's 1st and 99th percentile of density (the same 2304-sample readback as the exposure; halation and lens blur not included in the density estimate). The printing exposure puts the 99th-percentile density (the highest light kept) at the paper's threshold (first tint) and, when the scale fits, the 1st-percentile density (the deepest shadow) at maximum black. Densities above the 99th percentile print paper white."
+    },
+    "toeFraction": 0.3,
+    "toeFraction_src": {
+      "source": "NO SOURCE for the number (estimate); the shape is S332 pp.66-67 (densities 'increase gradually at first', then a straight part, then a quick stop at maximum black) and S332 p.67 (printing uses the whole paper curve)",
+      "estimate": true,
+      "range": [0.15, 0.45],
+      "reason": "Fraction of the paper's exposure scale, from the highlight end, over which the paper's gradient rises from zero to its straight-line value (quadratic toe). No period number for the toe of a gaslight paper was read (Mees Figs. 68-69 not read as images, hist_r14 section 2.2); range 0.15 to 0.45, middle 0.3."
+    },
+    "formula": "u = D_hi - D (paper log exposure above the paper's threshold; u < 0 prints paper white), Lp = clamp(D_hi - D_lo, scaleBounds); t = u / Lp; f(t) = k t^2 / (2 tau) for t < tau, k (t - tau / 2) for tau <= t < 1, 1 for t >= 1 (abrupt maximum black), k = 1 / (1 - tau / 2), tau = toeFraction; print density Dp = log10(printRange) x f(t); reflectance relative to the paper white rho = 10^-Dp; printed display value v = sRGB OETF(rho) (the print seen on a display whose white is the paper white). Frozen print fit (check:photo, the photoTest hook: fixed exposure): D_lo = D(0), D_hi = D(L), the negative's straight line.",
+    "confidence": "high for print range and scale bounds; toe fraction has no source"
   },
   "grain": {
     "sigma": 0.018,
     "size_w": 0.0006,
     "midtoneWeight": 0.7,
     "seed": 1914,
-    "reasoning": "Silver grain plus the paper and halftone texture; strongest in the mid tones, weaker in the shadows and highlights. Size about 1 px at 1100 px width."
+    "reasoning": "NO SOURCE (unchanged in light pass 15). Silver grain plus the paper and halftone texture; strongest in the mid tones, weaker in the shadows and highlights. Size about 1 px at 1100 px width. Applied to the printed display value v before the reproduction stage."
   },
   "printStage": {
     "media": {
@@ -87,18 +199,18 @@
           "docs/reference/photos/S001_leaf308_transmission-magneto-line-chutes.jpg",
           "docs/reference/photos/S001_leaf040_magneto-team-work.jpg"
         ],
-        "measure": "Per page: paper white = the brighter of the medians of two 45 px strips of bare page beside the plate (10 px off its left and right edges, over the plate's rows; the other side holds text or the gutter shading); paper black = 0.5th percentile inside the plate (photoCrop). Pages: leaf 133 (R003, R004) white 0.773 black 0.031; leaf 308 (R006) 0.757 / 0.055; leaf 40 (R108) 0.735 / 0.050; the median over the three pages is paperBare (0.757), kept for the record. Light pass 6: paperWhite is now the brightest the halftone plates themselves print, because the screen's smallest dot never reaches bare paper and the comparison is with the plate, not the page: 99.5th percentile of Rec. 709 luma inside each matched camera's current photoCrop (build/ scratch measure with scorer/ui/tone_stats.ts lumaOf, 2026-12-10): R002 (leaf 132) 0.475, R003 (leaf 133) 0.463, R004 (leaf 133) 0.486, R006 (leaf 308) 0.565, R108 (leaf 40) 0.556, R110 (leaf 128) 0.525, R111 (leaf 130) 0.467, R112 (leaf 130) 0.516; median of the eight 0.501 (99.9th percentiles 0.49-0.60, so the ceiling is a plateau, not a few specks). The pass-5 note gave 0.776 for leaf 133; with the re-derived crops of R003 and R004 (inside the plate, no page margin) it is 0.46-0.49. Effect measured on the eight matched cameras: glazing and far windows printed up to 5.3 x the near-field median (bare paper) where the plates reach 2.1-3.7; with the plate ceiling they print at most 3.3-3.5 x. This is the medium's range, not a darkening of the scene: below the ceiling the map stays linear. Paper black unchanged (it was already measured inside the plate)."
+        "measure": "Per page: paper white = the brighter of the medians of two 45 px strips of bare page beside the plate (10 px off its left and right edges, over the plate's rows; the other side holds text or the gutter shading); paper black = 0.5th percentile inside the plate (photoCrop). Pages: leaf 133 (R003, R004) white 0.773 black 0.031; leaf 308 (R006) 0.757 / 0.055; leaf 40 (R108) 0.735 / 0.050; the median over the three pages is paperBare (0.757), kept for the record. Light pass 6: paperWhite is now the brightest the halftone plates themselves print, because the screen's smallest dot never reaches bare paper and the comparison is with the plate, not the page: 99.5th percentile of Rec. 709 luma inside each matched camera's current photoCrop (build/ scratch measure with scorer/ui/tone_stats.ts lumaOf, 2026-12-10): R002 (leaf 132) 0.475, R003 (leaf 133) 0.463, R004 (leaf 133) 0.486, R006 (leaf 308) 0.565, R108 (leaf 40) 0.556, R110 (leaf 128) 0.525, R111 (leaf 130) 0.467, R112 (leaf 130) 0.516; median of the eight 0.501 (99.9th percentiles 0.49-0.60, so the ceiling is a plateau, not a few specks)."
       }
     },
     "paperBlackByPage": {"S001_leaf132_": 0.055, "S001_leaf133_": 0.027, "S001_leaf040_": 0.05, "S001_leaf128_": 0.06, "S001_leaf130_": 0.016},
-    "paperBlackByPageReasoning": "Light pass 8 (D037 item 2): the densest ink of each printed page, by the medium's own definition (0.5th percentile of Rec. 709 luma inside the plate, halftonePage.measure) applied per page instead of as one median: the lowest over the page's matched plates (leaf 133: R003 0.027, R004 0.067; leaf 130: R111 0.016, R112 0.029; leaf 132 R002 0.055; leaf 40 R108 0.050; leaf 128 R110 0.060; build/light8/plate_density.mts). Physical meaning: ink density and screen of that page's block and press run. Needed because one plate (R111) prints its whole near field at 0.041, below the medium's paper black 0.05, which the print stage could never reach. Paper white stays the medium's (the 0.46-0.56 plate ceilings are a plateau, light pass 6). Keyed by the photo file's page prefix; a photo without an entry takes the medium's paperBlack.",
+    "paperBlackByPageReasoning": "Light pass 8 (D037 item 2): the densest ink of each printed page, by the medium's own definition (0.5th percentile of Rec. 709 luma inside the plate, halftonePage.measure) applied per page instead of as one median: the lowest over the page's matched plates (leaf 133: R003 0.027, R004 0.067; leaf 130: R111 0.016, R112 0.029; leaf 132 R002 0.055; leaf 40 R108 0.050; leaf 128 R110 0.060; build/light8/plate_density.mts). Physical meaning: ink density and screen of that page's block and press run. Keyed by the photo file's page prefix; a photo without an entry takes the medium's paperBlack.",
     "bySource": {
       "S001_": "halftonePage",
       "NARA_": "photographicPrint"
     },
     "default": "photographicPrint",
-    "formula": "v' = paperBlack + (paperWhite - paperBlack) x (v - characteristicCurve.blackOut) / (characteristicCurve.whiteOut - characteristicCurve.blackOut), clamped to 0..1, with v the printed value after the curve and the grain; then the print tone.",
-    "reasoning": "D017 item 2. A reproduction cannot print whiter than its paper or blacker than its densest ink or silver; the S001 book pages are halftones on a greyish page, the NARA image a photographic print. The medium is chosen by the matched camera's photograph (bySource: prefix of the photoFile name; R003, R004, R006 and R108 are S001 pages, R001 the NARA print); a free camera takes the default, the photographic print. Measured on the scans themselves (npx tsx scorer/ui/print_measure.ts), not tuned per camera. The curve keeps its own black and white (the plate developed and printed on the photographer's paper); check:photo's curve test runs with the stage off (photoTest) and describes the curve before it.",
+    "formula": "v' = paperBlack + (paperWhite - paperBlack) x (v - v_black) / (1 - v_black), clamped to 0..1, with v the printed display value after the paper and the grain and v_black = sRGB OETF(1 / paper.printRange) the display value of the paper's maximum black; then the print tone. Linear in display value: NO SOURCE for the linearity (the scanner's tone curve and the halftone's tone transfer are unknown, hist_r14 H4).",
+    "reasoning": "D017 item 2. The reproduction we compare with: the NARA scan of a photographic print (R001) or an S001 halftone page (all others). It cannot print whiter than its paper or blacker than its densest ink or silver; measured on the scans themselves (npx tsx scorer/ui/print_measure.ts), not tuned per camera. Light pass 15: the stage maps the period print's range (paper white to the paper's maximum black) onto the scan's measured range, as before it mapped the withdrawn curve's range.",
     "confidence": "medium"
   },
   "printTone": {
@@ -107,10 +219,37 @@
       0.985,
       0.95
     ],
-    "reasoning": "Slightly warm paper; R001 (NARA print) is nearly neutral, the S001 scans are grey-pink from the page."
+    "reasoning": "NO SOURCE (unchanged in light pass 15). Slightly warm paper; R001 (NARA print) is nearly neutral, the S001 scans are grey-pink from the page."
   },
   "colourPreview": {
     "keyValue": 0.06,
-    "reasoning": "Colour mode (not a period look): exposure x = L x keyValue / near-field median Rec.709 luminance, then the shoulder and gain of COLOUR_MAP (world/src/photo1914.constants.ts), sRGB. Pass 2 lowers the key 0.11 -> 0.06 so the colour view keeps the low-key interior of the photographs instead of lifting the near field to mid grey (change request: COLOUR_MAP.keyValue reads this value)."
+    "reasoning": "Colour mode (not a period look): exposure x = L x keyValue / near-field median Rec.709 luminance, then the shoulder and gain of COLOUR_MAP (world/src/photo1914.constants.ts), sRGB. Pass 2 lowers the key 0.11 -> 0.06 so the colour view keeps the low-key interior of the photographs instead of lifting the near field to mid grey (change request: COLOUR_MAP.keyValue reads this value). Unchanged in light pass 15."
+  },
+  "withdrawn": {
+    "note": "Light pass 15 (D080): withdrawn, kept for history only; no code reads this block.",
+    "exposureKey": {
+      "mode": "key",
+      "keyPercentile": 50,
+      "keyValue": 0.0475,
+      "keyValueByMedium": {"photographicPrint": 0.0517, "halftonePage": 0.1129},
+      "keyValueByCamera": {"R002": 0.0764, "R003": 0.0568, "R004": 0.1111, "R108": 0.1409, "R110": 0.1295, "R111": 0.0416, "R112": 0.0714},
+      "why": "D080 finding 1: each key reproduced the plate's own near-field print value (bisection through the curve and print stage onto the plate's measured near-field median, e.g. R001 0.078): a fit to the plate, not a period practice. Region: NEAR_FIELD (x 15-85 %, y 50-95 % from the top)."
+    },
+    "characteristicCurve": {
+      "type": "log-logistic",
+      "contrast": 1.7,
+      "midIn": 0.18,
+      "midOut": 0.38,
+      "blackOut": 0.02,
+      "whiteOut": 0.93,
+      "why": "D080 finding 2: one symmetric print curve with no negative stage and no period sensitometric source; blackOut was taken from R001's 5th percentile."
+    },
+    "halationUnbacked": {
+      "threshold_rel": 2.8,
+      "radius_w": 0.004,
+      "strength": 0.25,
+      "sourceCap_rel": 6.2,
+      "why": "D080 ruling 5: the plate is modelled backed (S320 p.50, S335 p.49, S334 pp.30-31); the unbacked strength 0.25 (no source) is withdrawn. Threshold, radius and cap (no source, pass 2 reasoning: the glazing must not halate into a field) are kept in the live block."
+    }
   }
 }

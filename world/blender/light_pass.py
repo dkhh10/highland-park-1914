@@ -2271,10 +2271,39 @@ def print_medium(cid):
     return ps["default"]
 
 
+def photo1914_chain(P):
+    """Light pass 15 (D080): constants of the process chain (photo1914.params.json negative,
+    paper; mirrors world/src/photo1914.constants.ts chainConstants)."""
+    n, pa = P["negative"], P["paper"]
+    thr = n["midIn"] / math.sqrt(n["straightLineRatio"])
+    L = math.log10(n["straightLineRatio"])
+    return dict(thr=thr, L=L, g=n["gamma"], tw=n["toeWidth_log"], sw=n["shoulderWidth_log"],
+                tau=pa["toeFraction"], dpmax=math.log10(pa["printRange"]),
+                vb=float(srgb_enc(np.array(1.0 / pa["printRange"]))), lp=tuple(pa["scaleBounds_log"]))
+
+
+def photo1914_density(E, c):
+    """Negative density above fog (negative.formula): D = gamma (sp_toe(x) - sp_shoulder(x - L))."""
+    x = np.log10(np.maximum(E, 1e-9) / c["thr"])
+    sp = lambda u, w: w * (np.maximum(u / w, 0) + np.log1p(np.exp(-np.abs(u / w))))
+    return c["g"] * (sp(x, c["tw"]) - sp(x - c["L"], c["sw"]))
+
+
+def photo1914_paper(D, d_hi, lp, c):
+    """Printed display value (paper.formula): paper toe at the highlight end, abrupt black."""
+    t = np.clip((d_hi - D) / lp, 0, 1)
+    k = 1 / (1 - c["tau"] / 2)
+    f = np.where(t < c["tau"], k * t * t / (2 * c["tau"]), k * (t - c["tau"] / 2))
+    return srgb_enc(np.power(10.0, -c["dpmax"] * f))
+
+
 def photo1914(lin, cid=None):
     """Reference implementation (numpy) of world/src/photo1914.params.json; mirrors
-    world/src/photo1914.ts. lin: H x W x 3 scene-linear. Returns display RGB."""
+    world/src/photo1914.ts (light pass 15, D080: the process chain). lin: H x W x 3 scene-linear.
+    Returns display RGB. Differences from the runtime, stated: percentiles are taken over every
+    pixel (the runtime point-samples a 64 x 36 grid) and the grain is a blurred gaussian field."""
     P = PHOTO
+    c = photo1914_chain(P)
     H, W = lin.shape[:2]
     w = np.array(P["orthochromaticResponse"]["weights_linearRGB"], np.float32)
     y = lin[..., :3] @ w
@@ -2287,43 +2316,48 @@ def photo1914(lin, cid=None):
     vg = P["vignette"]
     y = y * (1 - vg["strength"] * r ** vg["power"])
     ex = P["exposure"]
-    key = np.percentile(near_field(y), ex["keyPercentile"])
-    # pass 5: the print stage is always on here, so the key is the medium's (keyValueByMedium), as
-    # the runtime does with the stage on (world/src/photo1914.ts: printOn ? keyValueByMedium[medium]
-    # : keyValue); pass 4 keyed every medium with the curve-only keyValue 0.0475
     med_name = print_medium(cid)
-    kv = ex.get("keyValueByMedium", {}).get(med_name, ex["keyValue"])
-    # light pass 8: the camera's own exposure key (exposure.keyValueByCamera), mirrors photo1914.ts
-    kv = ex.get("keyValueByCamera", {}).get(cid or "", kv)
-    scale = kv / max(float(key), 1e-6)
-    EXPOSURE_LOG[cid or "?"] = {"medium": med_name, "keyValue": kv, "nearFieldMedianOrtho": round(float(key), 6), "exposureScale": round(scale, 4)}
+    fe = FLASH_SUBJECT_E.get(cid or "", 0.0)
+    if fe > 0:
+        f = ex["flash"]
+        place = math.log10(f["candleSecondsPerGrain"] * f["crabtreeDose_grPerFt2"] / 0.3048 ** 2 / (4 * f["fNumber"] ** 2) / f["inertia_cms"])
+        scale = c["thr"] * 10 ** place * math.pi / fe
+        rule, key = "flashDoseChain", fe
+    else:
+        key = float(np.percentile(y, ex["shadowPercentile"]))
+        scale = c["thr"] / max(key, 1e-9)
+        rule = "shadowThreshold"
+    q_lo, q_hi = P["paper"]["fitPercentiles"]
+    d_lo = float(photo1914_density(np.array(scale * np.percentile(y, q_lo)), c))
+    d_hi = float(photo1914_density(np.array(scale * np.percentile(y, q_hi)), c))
+    lp = min(c["lp"][1], max(c["lp"][0], d_hi - d_lo))
+    EXPOSURE_LOG[cid or "?"] = {"medium": med_name, "rule": rule, "key": round(float(key), 6), "exposureScale": round(scale, 4), "fit": {"dHi": round(d_hi, 4), "lp": round(lp, 4)}}
     y = y * scale
     ha = P["halation"]
-    cc = P["characteristicCurve"]
-    hi = np.clip(y - ha["threshold_rel"] * cc["midIn"], 0, ha.get("sourceCap_rel", 1e9) * cc["midIn"])
+    mid = P["negative"]["midIn"]
+    hi = np.clip(y - ha["threshold_rel"] * mid, 0, ha.get("sourceCap_rel", 1e9) * mid)
     y = y + ha["strength"] * gblur(hi, ha["radius_w"] * W)
-    m = (cc["midOut"] - cc["blackOut"]) / (cc["whiteOut"] - cc["blackOut"])
-    k = 1 / m - 1
-    t = 1 / (1 + np.power(np.maximum(y, 1e-6) / cc["midIn"], -cc["contrast"]) * k)
-    v = cc["blackOut"] + (cc["whiteOut"] - cc["blackOut"]) * t
+    v = photo1914_paper(photo1914_density(y, c), d_hi, lp, c)
     gr = P["grain"]
     rng = np.random.default_rng(gr["seed"])
     n = gblur(rng.standard_normal((H, W)).astype(np.float32), gr["size_w"] * W)
     n /= max(float(n.std()), 1e-6)
     wgt = (1 - gr["midtoneWeight"]) + gr["midtoneWeight"] * 4 * v * (1 - v)
     v = np.clip(v + gr["sigma"] * wgt * n, 0, 1)
-    # print stage (pass 4, mirrors world/src/photo1914.ts): the curve's paper range mapped onto the
-    # reproduction's measured paper white and black
-    med = dict(PHOTO["printStage"]["media"][print_medium(cid)])
-    # light pass 8: the page's paper black (printStage.paperBlackByPage), mirrors photoPrintFor
+    # print stage (mirrors world/src/photo1914.ts): the print's range [paper black value, 1] onto
+    # the reproduction's measured paper white and black (page black per printStage.paperBlackByPage)
+    med = dict(PHOTO["printStage"]["media"][med_name])
     pname = ""
     if cid and os.path.exists(os.path.join(ROOT, f"world/cameras/{cid}.json")):
         pname = os.path.basename(json.load(open(os.path.join(ROOT, f"world/cameras/{cid}.json"))).get("photoFile", ""))
     for pre, bk in PHOTO["printStage"].get("paperBlackByPage", {}).items():
         if pname.startswith(pre):
             med["paperBlack"] = bk
-    v = np.clip(med["paperBlack"] + (med["paperWhite"] - med["paperBlack"]) * (v - cc["blackOut"]) / (cc["whiteOut"] - cc["blackOut"]), 0, 1)
+    v = np.clip(med["paperBlack"] + (med["paperWhite"] - med["paperBlack"]) * (v - c["vb"]) / (1 - c["vb"]), 0, 1)
     return v[..., None] * np.array(P["printTone"]["rgb"], np.float32)[None, None, :]
+
+
+FLASH_SUBJECT_E = {}  # light pass 15: per camera the flash illuminance at the main subject (camera_setup)
 
 
 EXPOSURE_LOG = {}    # pass 5: per camera the medium, key, near-field median and exposure scale used
@@ -2403,6 +2437,10 @@ def camera_setup(G, cfg, cid, flash_obj):
     lum = cube @ np.array([0.2126, 0.7152, 0.0722])
     e_day = math.pi * float(lum[0] + lum[1] + lum[4] + lum[5]) / 4
     flash_obj.data.energy = 4 * math.pi * 9 * s * e_day
+    # light pass 15 (mirrors lit.ts flashSubjectE): flash illuminance at the main subject, which the
+    # dose rule (charge = k d^2) puts at d = sqrt(s / k): E = 9 s e_day / d^2 = 9 k e_day
+    k = fl["rule"].get("dose_k_perM2")
+    FLASH_SUBJECT_E[cid] = (9 * s * e_day / ((s / k) if k else (pcam.get("subject_m") or 3.0) ** 2)) if s > 0 else 0.0
     # light pass 9b: the pan per photograph (mirrors lit.ts setFlash): height above the lens,
     # offset to the camera's right, and the lower cutoff as a 180-degree spot whose plane is
     # tilted from vertical towards the horizontal forward by cutoff_deg (Cycles spot power is

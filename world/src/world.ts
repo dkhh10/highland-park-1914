@@ -2071,7 +2071,7 @@ export class World {
   exposureInfo() {
     const k = this.lit.key;
     return {
-      exposure: this.post.exposure.value, key: { ...this.post.key }, settled: this.post.settled, pendingTextures: pendingTextures.n,
+      exposure: this.post.exposure.value, key: { ...this.post.key }, photo: this.post.photoInfo(), settled: this.post.settled, pendingTextures: pendingTextures.n,
       flashIntensity: this.lit.flash.visible ? this.lit.flash.intensity : this.lit.flashShadow.visible ? this.lit.flashShadow.intensity : this.lit.flashSpot.visible ? this.lit.flashSpot.intensity : 0, lightmapScale: this.lit.lightmapScale,
       lampLights: this.lit.lampLights.filter((l) => l.visible).length, mode: this.photoOn ? "photo1914" : "colour",
       /** Bake check (lit/bakeCheck.ts): verified, rejected (probes only) or forced; reasons and per-asset hash results. */
@@ -2331,6 +2331,8 @@ export class World {
     // matched camera's flash, or shop_se.json flash.perCamera.photoMode / flash.default for a
     // free camera, if present); never in the colour view.
     this.lit.setFlash({ matched: this.flashFor, photo: this.photoOn, view: this.matchedId }, this.rig.camera);
+    // Light pass 15: the photo mode exposes a frame with flash by the dose chain (photo1914.params.json exposure.flash).
+    this.post.flashE = this.photoOn ? this.lit.flashSubjectE : 0;
     // Bake 17: the shell (floor) material was at WebGPU's 16-texture limit, so light pass 14 took
     // its shadow maps away while the flash shadow was drawn. The probe grids now take two texture
     // bindings instead of six (lit.ts makePackedProbeTexture), and the floor receives the flash

@@ -1,11 +1,21 @@
 /**
  * "1914 photo" look: CPU reference of the per-pixel maths in photo1914.params.json
- * (world_scene.md §9). The frontend writes the GPU pass; these functions pin the numbers so the
- * pass, the offline renders (world/blender/light_pass.py photo1914()) and the QA renders agree.
- * Spatial steps (lens blur, halation blur, grain) are described by the params and implemented
- * by the image pipelines; here only their per-pixel parts.
+ * (world_scene.md §9). Light pass 15 (D080): the period process chain
+ *
+ *   exposed value E (orthochromatic luminance x vignette x exposure, plus halation)
+ *   -> negative density D(E): toe, straight line of slope gamma, shoulder (negativeDensity)
+ *   -> print: the frame's negative density range fitted onto the paper's exposure scale,
+ *      paper toe at the highlight end, abrupt maximum black (paperValue)
+ *   -> reproduction (scan / halftone page) (printStage) and print tone.
+ *
+ * The adaptive parts (the exposure and the print fit) are measured on the frame by the GPU pass
+ * (world/src/photo1914.ts); characteristicCurve() is the chain with the print fit frozen at its
+ * neutral value (the negative's straight line), which is what the pass draws under a fixed
+ * exposure (check:photo's photoTest hook). Spatial steps (lens blur, halation blur, grain) are
+ * implemented by the image pipelines; here only their per-pixel parts.
  */
 import params from '../photo1914.params.json';
+import { SRGB_OETF } from '../photo1914.constants';
 
 export type Photo1914Params = typeof params;
 export const PHOTO1914: Photo1914Params = params;
@@ -14,11 +24,6 @@ export const PHOTO1914: Photo1914Params = params;
 export function orthoLuminance(rgb: [number, number, number], p: Photo1914Params = PHOTO1914): number {
   const w = p.orthochromaticResponse.weights_linearRGB;
   return rgb[0] * w[0] + rgb[1] * w[1] + rgb[2] * w[2];
-}
-
-/** Exposure scale that puts the frame's key luminance (e.g. the median) at keyValue. */
-export function exposureScale(keyLuminance: number, p: Photo1914Params = PHOTO1914): number {
-  return p.exposure.keyValue / Math.max(keyLuminance, 1e-6);
 }
 
 /** Vignette factor at normalised radius r (0 centre, 1 corner). */
@@ -32,22 +37,121 @@ export function lensSigmaPx(r: number, W: number, p: Photo1914Params = PHOTO1914
   return (l.sigmaCentre_w + (l.sigmaEdge_w - l.sigmaCentre_w) * r * r) * W;
 }
 
+/** Exposed value of the negative's threshold (H and D inertia point): midIn / sqrt(straight-line ratio). */
+export function negativeThreshold(p: Photo1914Params = PHOTO1914): number {
+  return p.negative.midIn / Math.sqrt(p.negative.straightLineRatio);
+}
+
 /**
  * Halation source term (added back after blurring with radius_w · W), saturating at
- * sourceCap_rel · midIn above the threshold (pass 2: the glazing must not halate into a field).
+ * sourceCap_rel · midIn above the threshold; midIn is the middle of the negative's straight line.
  */
 export function halationSource(y: number, p: Photo1914Params = PHOTO1914): number {
-  const mid = p.characteristicCurve.midIn;
+  const mid = p.negative.midIn;
   return Math.min(Math.max(0, y - p.halation.threshold_rel * mid), p.halation.sourceCap_rel * mid);
 }
 
-/** Characteristic curve: exposed luminance -> printed display value (sRGB-encoded, 0-1). */
+/** w ln(1 + e^(u / w)), overflow-safe. */
+function softplus(u: number, w: number): number {
+  const a = u / w;
+  return w * (Math.max(a, 0) + Math.log1p(Math.exp(-Math.abs(a))));
+}
+
+/**
+ * Negative density above fog for exposed value E:
+ * x = log10(E / threshold), D = gamma (sp_toe(x) - sp_shoulder(x - L)), L = log10(straight-line ratio).
+ */
+export function negativeDensity(E: number, p: Photo1914Params = PHOTO1914): number {
+  const n = p.negative;
+  const x = Math.log10(Math.max(E, 1e-9) / negativeThreshold(p));
+  const L = Math.log10(n.straightLineRatio);
+  return n.gamma * (softplus(x, n.toeWidth_log) - softplus(x - L, n.shoulderWidth_log));
+}
+
+/** Print fit: the density of the highest light kept (dHi, printed at the paper's threshold) and the paper's exposure scale lp (log). */
+export interface PrintFit {
+  dHi: number;
+  lp: number;
+}
+
+/** The paper grade chosen to fit densities dLo..dHi, bounded by the papers that existed (paper.scaleBounds_log). */
+export function printFit(dLo: number, dHi: number, p: Photo1914Params = PHOTO1914): PrintFit {
+  const [lo, hi] = p.paper.scaleBounds_log;
+  return { dHi, lp: Math.min(hi, Math.max(lo, dHi - dLo)) };
+}
+
+/** Frozen (neutral) print fit: the negative's straight line, threshold to its end. */
+export function neutralPrintFit(p: Photo1914Params = PHOTO1914): PrintFit {
+  const t = negativeThreshold(p);
+  return printFit(negativeDensity(t, p), negativeDensity(t * p.negative.straightLineRatio, p), p);
+}
+
+/** sRGB OETF (IEC 61966-2-1). */
+export function srgbEncode(x: number): number {
+  const c = Math.max(0, x);
+  return c <= SRGB_OETF.cut ? c * SRGB_OETF.slope : SRGB_OETF.scale * Math.pow(c, 1 / SRGB_OETF.gamma) - SRGB_OETF.offset;
+}
+
+/** Paper curve: normalised paper exposure t (0 threshold, 1 maximum black) -> fraction of the maximum print density. */
+export function paperCurve(t: number, p: Photo1914Params = PHOTO1914): number {
+  const tau = p.paper.toeFraction;
+  const k = 1 / (1 - tau / 2);
+  const c = Math.max(0, t);
+  if (c >= 1) return 1;
+  return c < tau ? (k * c * c) / (2 * tau) : k * (c - tau / 2);
+}
+
+/** Printed display value (sRGB-encoded, paper white = 1) of negative density D under a print fit. */
+export function paperValue(D: number, fit: PrintFit, p: Photo1914Params = PHOTO1914): number {
+  const t = (fit.dHi - D) / fit.lp;
+  const dp = Math.log10(p.paper.printRange) * paperCurve(t, p);
+  return srgbEncode(Math.pow(10, -dp));
+}
+
+/** Display value of the paper's maximum black (sRGB OETF of 1 / printRange). */
+export function paperBlackValue(p: Photo1914Params = PHOTO1914): number {
+  return srgbEncode(1 / p.paper.printRange);
+}
+
+/** The whole chain for exposed value y under a print fit. */
+export function chainValue(y: number, fit: PrintFit, p: Photo1914Params = PHOTO1914): number {
+  return paperValue(negativeDensity(y, p), fit, p);
+}
+
+/**
+ * Characteristic curve of the chain: exposed luminance -> printed display value (sRGB-encoded,
+ * 0-1) with the print fit frozen at its neutral value (check:photo, fixed exposure).
+ */
 export function characteristicCurve(y: number, p: Photo1914Params = PHOTO1914): number {
-  const c = p.characteristicCurve;
-  const m = (c.midOut - c.blackOut) / (c.whiteOut - c.blackOut);
-  const k = 1 / m - 1;
-  const t = 1 / (1 + Math.pow(Math.max(y, 1e-6) / c.midIn, -c.contrast) * k);
-  return c.blackOut + (c.whiteOut - c.blackOut) * t;
+  return chainValue(y, neutralPrintFit(p), p);
+}
+
+/** Daylight plates: exposure scale that puts the frame's shadow-percentile luminance at the threshold. */
+export function shadowExposure(shadowLuminance: number, p: Photo1914Params = PHOTO1914): number {
+  return negativeThreshold(p) / Math.max(shadowLuminance, 1e-9);
+}
+
+/** Flash dose chain (exposure.flash): log10 of a white subject's plate exposure over the inertia. */
+export function flashPlacementLog10(p: Photo1914Params = PHOTO1914): number {
+  const f = p.exposure.flash;
+  const FT2_PER_M2 = 1 / (0.3048 * 0.3048);
+  const subjectCms = f.candleSecondsPerGrain * f.crabtreeDose_grPerFt2 * FT2_PER_M2;
+  return Math.log10(subjectCms / (4 * f.fNumber * f.fNumber) / f.inertia_cms);
+}
+
+/**
+ * Flash plates: exposure scale from the dose chain. flashSubjectE = flash illuminance at the main
+ * subject in the runtime's relative unit (a white Lambertian surface there has luminance E / pi).
+ */
+export function flashExposure(flashSubjectE: number, p: Photo1914Params = PHOTO1914): number {
+  return (negativeThreshold(p) * Math.pow(10, flashPlacementLog10(p)) * Math.PI) / Math.max(flashSubjectE, 1e-9);
+}
+
+/** q-th percentile (0-100) of an ascending array (nearest rank). */
+export function percentileSorted(sorted: ArrayLike<number>, q: number): number {
+  if (!sorted.length) return NaN;
+  const i = Math.min(sorted.length - 1, Math.max(0, Math.floor((q / 100) * sorted.length)));
+  return sorted[i];
 }
 
 /** Grain amplitude weight for a printed value v (strongest in the mid tones). */
@@ -57,20 +161,21 @@ export function grainWeight(v: number, p: Photo1914Params = PHOTO1914): number {
 }
 
 /**
- * Print stage (printStage): the curve's printed range [blackOut, whiteOut] mapped onto the
+ * Print stage (printStage): the period print's range [paper black value, 1] mapped onto the
  * reproduction's paper black and white, clamped to 0..1.
  */
-export function printStage(v: number, medium: keyof Photo1914Params['printStage']['media'], p: Photo1914Params = PHOTO1914): number {
-  const c = p.characteristicCurve;
+export function printStage(v: number, medium: keyof Photo1914Params['printStage']['media'], p: Photo1914Params = PHOTO1914, black?: number): number {
   const m = p.printStage.media[medium];
-  const t = (v - c.blackOut) / (c.whiteOut - c.blackOut);
-  return Math.min(1, Math.max(0, m.paperBlack + (m.paperWhite - m.paperBlack) * t));
+  const vb = paperBlackValue(p);
+  const b = black ?? m.paperBlack;
+  const t = (v - vb) / (1 - vb);
+  return Math.min(1, Math.max(0, b + (m.paperWhite - b) * t));
 }
 
 /** Per-pixel chain without the spatial steps: linear RGB (already exposure-scaled) -> print RGB. */
-export function printPixel(rgb: [number, number, number], r = 0, p: Photo1914Params = PHOTO1914, medium: keyof Photo1914Params['printStage']['media'] | null = null): [number, number, number] {
+export function printPixel(rgb: [number, number, number], r = 0, p: Photo1914Params = PHOTO1914, medium: keyof Photo1914Params['printStage']['media'] | null = null, fit: PrintFit | null = null): [number, number, number] {
   const y = orthoLuminance(rgb, p) * vignette(r, p);
-  const c = characteristicCurve(y, p);
+  const c = chainValue(y, fit ?? neutralPrintFit(p), p);
   const v = medium ? printStage(c, medium, p) : c;
   const t = p.printTone.rgb;
   return [v * t[0], v * t[1], v * t[2]];

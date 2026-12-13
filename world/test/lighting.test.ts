@@ -7,7 +7,7 @@ import { decodeLightmap, lightmapSTArray, planarFloorUV, planarFloorUVTransform,
 import { ambientCubeToThreeSH, evalAmbientCube, sampleAmbientCube, threeSHIrradiance, validateProbeGrid, type AmbientCube, type ProbeGrid } from '../src/lighting/probes';
 import { dayOfYear, sunDirectionWorld, sunOnGlazing, sunPosition } from '../src/lighting/sun';
 import { baseMaterialName, loadLibrary, resolveMaterial, standardMaterialOptions, textureUrls } from '../src/materials/library';
-import { characteristicCurve, exposureScale, grainWeight, halationSource, orthoLuminance, PHOTO1914, printPixel, vignette } from '../src/lighting/photo1914ref';
+import { characteristicCurve, flashExposure, flashPlacementLog10, grainWeight, halationSource, negativeDensity, negativeThreshold, neutralPrintFit, orthoLuminance, paperBlackValue, PHOTO1914, printPixel, shadowExposure, vignette } from '../src/lighting/photo1914ref';
 
 const repo = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 const json = (p: string) => JSON.parse(readFileSync(repo(p), 'utf8'));
@@ -49,32 +49,57 @@ describe('photo1914 reference', () => {
     expect(orthoLuminance([1, 0, 0])).toBeLessThan(0.1);
     expect(orthoLuminance([0, 0, 1])).toBeGreaterThan(orthoLuminance([0, 1, 0]));
   });
-  it('curve: mid in -> mid out, monotonic, inside paper limits', () => {
-    const c = PHOTO1914.characteristicCurve;
-    expect(characteristicCurve(c.midIn)).toBeCloseTo(c.midOut, 6);
+  // Light pass 15 (D080): the chain replaces the log-logistic curve and the per-plate key; the
+  // old tests pinned the curve's mid point and the R001 key (0.078), both withdrawn.
+  it('negative: straight line of slope gamma between threshold and threshold x ratio, toe and shoulder flatten', () => {
+    const n = PHOTO1914.negative;
+    const thr = negativeThreshold();
+    expect(thr).toBeCloseTo(n.midIn / Math.sqrt(n.straightLineRatio), 12);
+    const L = Math.log10(n.straightLineRatio);
+    const slope = (x: number) => (negativeDensity(thr * Math.pow(10, x + 1e-4)) - negativeDensity(thr * Math.pow(10, x - 1e-4))) / 2e-4;
+    // straight line: the slope in the middle is gamma within the two softplus tails (98.7 % at 1 : 100, w 0.2)
+    expect(slope(L / 2)).toBeCloseTo(n.gamma * (1 / (1 + Math.exp(-L / 2 / n.toeWidth_log)) - 1 / (1 + Math.exp(L / 2 / n.shoulderWidth_log))), 3);
+    expect(slope(0)).toBeCloseTo(n.gamma / 2, 3); // softplus: half the gamma at the threshold
+    expect(slope(L)).toBeCloseTo(n.gamma / 2, 3);
+    expect(slope(-1)).toBeLessThan(0.01);
+    expect(slope(L + 1)).toBeLessThan(0.01);
+    expect(negativeDensity(1e6)).toBeCloseTo(n.gamma * L, 3);
+  });
+  it('chain at the frozen fit: monotonic, paper white to the paper black value', () => {
+    const vb = paperBlackValue();
     let prev = -1;
     for (let e = -10; e <= 10; e += 0.25) {
-      const v = characteristicCurve(Math.pow(2, e) * c.midIn);
-      expect(v).toBeGreaterThan(prev);
-      expect(v).toBeGreaterThanOrEqual(c.blackOut);
-      expect(v).toBeLessThanOrEqual(c.whiteOut);
+      const v = characteristicCurve(Math.pow(2, e) * PHOTO1914.negative.midIn);
+      expect(v).toBeGreaterThanOrEqual(prev);
+      expect(v).toBeGreaterThanOrEqual(vb - 1e-12);
+      expect(v).toBeLessThanOrEqual(1);
       prev = v;
     }
+    // neutral fit: the straight line's ends map to the paper's threshold (white) and max black
+    const thr = negativeThreshold();
+    expect(characteristicCurve(thr * PHOTO1914.negative.straightLineRatio)).toBeCloseTo(1, 9);
+    const f = neutralPrintFit();
+    expect(f.dHi - negativeDensity(thr)).toBeCloseTo(f.lp, 9);
+    expect(characteristicCurve(thr)).toBeCloseTo(vb, 9);
+    // abrupt maximum black: everything below the threshold prints the same black
+    expect(characteristicCurve(thr / 10)).toBe(characteristicCurve(thr / 100));
   });
-  it('exposure, vignette, grain weight', () => {
-    expect(exposureScale(0.06) * 0.06).toBeCloseTo(PHOTO1914.exposure.keyValue, 9);
+  it('exposure rules: shadow percentile at the threshold; flash from the dose chain', () => {
+    expect(shadowExposure(0.004) * 0.004).toBeCloseTo(negativeThreshold(), 12);
+    // S320 p.347, Crabtree 0.185 gr/ft^2, f/11, inertia sqrt(0.15 x 0.36): 340 x the inertia for a white subject
+    expect(flashPlacementLog10()).toBeCloseTo(2.531, 3);
+    expect((flashExposure(2) * 2) / Math.PI).toBeCloseTo(negativeThreshold() * Math.pow(10, flashPlacementLog10()), 9);
+  });
+  it('vignette, grain weight, print pixel', () => {
     expect(vignette(0)).toBe(1);
     expect(vignette(1)).toBeCloseTo(1 - PHOTO1914.vignette.strength, 9);
     expect(grainWeight(0.5)).toBeCloseTo(1, 9);
     expect(grainWeight(0)).toBeCloseTo(1 - PHOTO1914.grain.midtoneWeight, 9);
     const px = printPixel([0.18, 0.18, 0.18]);
-    expect(px[0]).toBeCloseTo(PHOTO1914.characteristicCurve.midOut * PHOTO1914.printTone.rgb[0], 6);
-  });
-  it('the exposure key prints the near field at R001s measured value (0.078)', () => {
-    expect(characteristicCurve(PHOTO1914.exposure.keyValue)).toBeCloseTo(0.078, 3);
+    expect(px[0]).toBeCloseTo(characteristicCurve(0.18) * PHOTO1914.printTone.rgb[0], 9);
   });
   it('halation source starts at the threshold and saturates at the cap', () => {
-    const mid = PHOTO1914.characteristicCurve.midIn;
+    const mid = PHOTO1914.negative.midIn;
     const thr = PHOTO1914.halation.threshold_rel * mid;
     expect(halationSource(thr * 0.99)).toBe(0);
     expect(halationSource(thr + 0.01)).toBeCloseTo(0.01, 9);

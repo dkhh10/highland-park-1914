@@ -1,31 +1,38 @@
 // Post-processing for both view modes (world_scene.md §9). The scene renders in the bake's
-// relative radiance (lit/lit.ts); this pass turns it into display values:
+// relative radiance (lit/lit.ts); this pass turns it into display values. One small readback
+// (MEASURE_GRID, point-sampled, float, log-encoded) every few frames carries both measurements:
 //
-//  - Exposure keyed on the NEAR FIELD: the median luminance of the lower-centre part of the frame
-//    (screen x 0.15-0.85, y 0.5-0.95 from the top: the floor, the line and the men in front of
-//    the camera), read back from a 64 x 36 copy of the scene pass (after the GTAO factor when GTAO
-//    is on, the signal that is printed; bake 15, D065 item 2) every few frames. Colour mode
-//    keys Rec. 709 luminance, photo mode the orthochromatic luminance. A frozen view (paused QA
-//    render) converges in two readbacks and is deterministic; the live view eases towards it.
-//  - Colour mode: the lighting agent's preview mapping (world/blender/light_pass.py
-//    display_color): x = L * 0.11 / key, x / (1 + x / 4) * 1.25, sRGB encoding.
-//  - "1914 photo" mode: world/src/photo1914.params.json implemented exactly, in its `order`:
-//    orthochromatic weights, lens softness (gaussian sigma from centre to edge with r^2),
-//    vignette 1 - s r^p, halation (threshold x midIn on the exposed value, gaussian radius_w),
-//    exposure (key -> keyValue), log-logistic characteristic curve, grain (sigma, cell size_w,
-//    mid-tone weighting, fixed seed), print stage (the curve's range onto the paper white and
-//    black of the reproduction: halftone book page or photographic print, setPrintMedium), print
-//    tone. All image lengths are fractions of the width.
-//    world/src/lighting/photo1914ref.ts is the CPU reference; scorer/ui/check_photo.ts renders
-//    reference pixels through this pass and compares them with it.
+//  - Colour mode, exposure keyed on the NEAR FIELD: the median Rec. 709 luminance of the
+//    lower-centre part of the frame (screen x 0.15-0.85, y 0.5-0.95 from the top), after the GTAO
+//    factor when GTAO is on (bake 15, D065 item 2). Mapping: the lighting agent's preview
+//    (world/blender/light_pass.py display_color): x = L * key / median, x / (1 + x / 4) * 1.25, sRGB.
+//  - "1914 photo" mode, light pass 15 (D080): the period process chain of
+//    world/src/photo1914.params.json, in its `order`: orthochromatic weights, lens softness
+//    (gaussian sigma from centre to edge with r^2), vignette 1 - s r^p, halation of a backed
+//    plate (threshold x midIn on the exposed value, gaussian radius_w), exposure, negative
+//    (toe, straight line of slope gamma, shoulder), paper (the frame's negative density range
+//    fitted onto the paper's exposure scale, toe at the highlight end, abrupt maximum black),
+//    grain (sigma, cell size_w, mid-tone weighting, fixed seed), print stage (the print's range
+//    onto the paper white and black of the reproduction: halftone page or photographic print),
+//    print tone. Exposure: daylight frames put the shadowPercentile of the whole frame's
+//    orthochromatic luminance (after vignette and GTAO) at the negative's threshold; frames with a
+//    flash take the flash dose chain (exposure.flash, from the flash at the main subject). The
+//    print fit (density of the 99th percentile at the paper's threshold, the 1st-99th percentile
+//    range as the paper's scale, bounded) is computed from the same readback. A frozen view
+//    (paused QA render) sets both from the second readback, deterministic; the live view moves its
+//    targets only outside a dead band and eases to them (exposure.adaptation). A fixed exposure
+//    (check:photo's photoTest hook) freezes the fit at its neutral value, the negative's straight
+//    line, which is what world/src/lighting/photo1914ref.ts characteristicCurve() describes.
+//    All image lengths are fractions of the width.
 // Grain: seed 1914 from the params, fixed in QA renders (render=1); the live view advances it per
 // frame (moving film grain), which is the only departure from the params and is not in renders.
 
 import * as THREE from "three/webgpu";
-import { Fn, clamp, dot, float, floor, fract, length, max, mix, pass, pow, screenSize, screenUV, select, sin, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
+import { Fn, abs, clamp, dot, exp, exp2, float, floor, fract, length, log, max, mix, pass, pow, screenSize, screenUV, select, sin, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
 import { gaussianBlur } from "three/examples/jsm/tsl/display/GaussianBlurNode.js";
 import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
-import { COLOUR_MAP, NEAR_FIELD, PHOTO_PARAMS, REC709, SRGB_OETF, photoConstants, photoPrintFor, printMedium, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
+import { COLOUR_ADAPT_TAU_S, COLOUR_MAP, MEASURE_GRID, NEAR_FIELD, PHOTO_PARAMS, REC709, SRGB_OETF, photoConstants, photoPrintFor, printMedium, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
+import { flashExposure, negativeDensity, percentileSorted, printFit, shadowExposure } from "./lighting/photo1914ref";
 import { gtaoConstants } from "./lit/litConstants";
 import { HalfDepthNode, bilateralAO } from "./lit/aoDepth";
 import { prof } from "./perf";
@@ -55,23 +62,36 @@ export class PostPass {
   readonly printBlack = uniform(0);
   readonly printOn = uniform(1);
   printMedium: PrintMedium = PHOTO_PARAMS.printStage.default as PrintMedium;
-  /** Exposure key of the matched photograph (photo1914.params.json exposure.keyValueByCamera); null = the medium's. */
-  photoKey: number | null = null;
   /** Camera and photo the print stage was last set for (setPhoto). */
   photoFor = "";
-  /** Exposure override for tests (> 0: used instead of the key). */
+  /** Exposure override for tests (> 0: used instead of the key; the print fit is frozen at its neutral value). */
   fixedExposure = 0;
-  /** Freeze: grain seed fixed, exposure set directly from the key (deterministic renders). */
+  /** Freeze: grain seed fixed, exposure and print fit set directly from the readback (deterministic renders). */
   frozen = false;
-  /** Last measured near-field keys (colour, ortho) and the number of readbacks. */
+  /**
+   * Flash illuminance at the main subject (World sets it each frame from Lighting.flashSubjectE);
+   * > 0 in photo mode: the exposure follows the flash dose chain instead of the shadow rule.
+   */
+  flashE = 0;
+  /** Print fit of the photo mode (paper.formula): density printed at the paper's threshold and the paper's scale (log). */
+  readonly fitHi = uniform(0);
+  readonly fitLp = uniform(1);
+  /**
+   * Last measurement: colour = near-field median (colour mode key), ortho = shadowPercentile of the
+   * frame's orthochromatic luminance (photo mode), sortedOrtho = the frame's samples (ascending).
+   */
   key = { colour: NaN, ortho: NaN, readbacks: 0, samples: 0 };
+  private sortedOrtho: Float32Array = new Float32Array(0);
+  /** Photo-mode targets (live view: moved only outside the dead band) and the rule in use. */
+  private photoTarget: { exposure: number; dLo: number; dHi: number } | null = null;
+  photoRule: "shadow" | "flash" | "fixed" | "" = "";
   private readonly dirLensC = uniform(new THREE.Vector2(1, 1));
   private readonly dirLensE = uniform(new THREE.Vector2(1, 1));
   private readonly dirHal = uniform(new THREE.Vector2(1, 1));
   /** Canvas aspect (width / height) for the vignette radius in the key pass. */
   private readonly aspect = uniform(1);
   private readonly keyRT: THREE.RenderTarget;
-  /** Key quads without and with GTAO (bake 15, D065 item 2): the key reads the signal that is printed. */
+  /** Key quads without and with GTAO (D065 item 2): the key reads the signal that is printed. */
   private readonly keyQuads = new Map<boolean, THREE.QuadMesh>();
   private pending = false;
   private frame = 0;
@@ -90,16 +110,18 @@ export class PostPass {
     this.pipeline = new THREE.RenderPipeline(renderer, this.outputFor(false, false));
     this.pipeline.outputColorTransform = false;
 
-    // Near-field key target (keyQuad builds the pass that writes it).
-    this.keyRT = new THREE.RenderTarget(64, 36, { type: THREE.FloatType, depthBuffer: false }); // float: 8-bit log steps were 6.7 % each
+    // Measurement target (keyQuad builds the pass that writes it).
+    this.keyRT = new THREE.RenderTarget(MEASURE_GRID.w, MEASURE_GRID.h, { type: THREE.FloatType, depthBuffer: false }); // float: 8-bit log steps were 6.7 % each
+    this.fitHi.value = this.C.chain.neutralFit.dHi;
+    this.fitLp.value = this.C.chain.neutralFit.lp;
   }
 
   /**
-   * Near-field key pass: log-encoded luminance of the region into the small float target; 0 =
-   * outside. Bake 15 (D065 item 2, docs/research/light_diag_r10.md section 7.1): the key is read on
-   * the same scene-linear signal both mappings print, i.e. after the GTAO factor when GTAO is on
-   * (outputFor multiplies it into the colour before either mapping). Until bake 15 the key was read
-   * before the AO and the printed near field came out one AO factor (5 to 15 %) below the key.
+   * Measurement pass: log-encoded luminance into the small float target. R: Rec. 709 luminance
+   * inside NEAR_FIELD (0 = outside), the colour mode's key. G: orthochromatic luminance after the
+   * vignette over the WHOLE frame, the photo mode's exposure and print fit (D080).
+   * D065 item 2 (docs/research/light_diag_r10.md section 7.1): both are read on the same
+   * scene-linear signal both mappings print, i.e. after the GTAO factor when GTAO is on.
    */
   private keyQuad(gtao: boolean): THREE.QuadMesh {
     const hit = this.keyQuads.get(gtao);
@@ -116,15 +138,13 @@ export class PostPass {
       const c0: N = t0.rgb;
       const c: N = aoF ? c0.mul(mix(float(1), aoF, t0.a.clamp(0, 1))) : c0;
       const encC = clamp(log2(max(dot(c, vec3(...REC709)), 1e-6)).add(20).div(24), 1 / 255, 1);
-      // Photo mode keys the exposed value AFTER the vignette, as light_pass.py photo1914() does
-      // (the near field sits at r 0.3-0.8, where the vignette takes 3-22 %): keying before it
-      // printed the near field one vignette factor too dark.
-      // (r from the canvas aspect: this quad renders into the 64 x 36 key target.)
+      // Photo mode measures the exposed value AFTER the vignette, as light_pass.py photo1914() does.
+      // (r from the canvas aspect: this quad renders into the small measurement target.)
       const asp = vec2(this.aspect, 1);
       const rr = s.sub(0.5).mul(asp).length().div(asp.mul(0.5).length());
       const vig = float(1).sub(pow(rr, C0.vignettePower).mul(C0.vignetteStrength));
       const encO = clamp(log2(max(dot(c, ortho).mul(vig), 1e-6)).add(20).div(24), 1 / 255, 1);
-      return vec4(select(inside, encC, float(0)), select(inside, encO, float(0)), 0, 1);
+      return vec4(select(inside, encC, float(0)), encO, 0, 1);
     })();
     const q = new THREE.QuadMesh(keyMat);
     this.keyQuads.set(gtao, q);
@@ -193,12 +213,21 @@ export class PostPass {
       // Halation saturates: the source is clipped at sourceCap_rel x midIn above the threshold.
       const halSrc = Fn(() => vec4(clamp(yExposed().sub(C.halationThreshold), 0, C.halationCap), 0, 0, 1))();
       const halBlur: N = gaussianBlur(halSrc, this.dirHal, HAL_S, { resolutionScale: HAL_SCALE });
-      const cv = C.curve;
+      // The chain (photo1914.params.json negative.formula, paper.formula; photo1914ref.ts chainValue).
+      const ch = C.chain;
+      const LOG2_10 = Math.LN10 / Math.LN2;
+      const softplus = (u: N, w: number) => {
+        const a: N = u.div(w);
+        return max(a, 0).add(log(float(1).add(exp(float(0).sub(abs(a)))))).mul(w);
+      };
+      const srgbEnc = (x: N) => select(x.lessThanEqual(SRGB_OETF.cut), x.mul(SRGB_OETF.slope), pow(x, 1 / SRGB_OETF.gamma).mul(SRGB_OETF.scale).sub(SRGB_OETF.offset));
       const curve = (y: N) => {
-        const m = (cv.midOut - cv.blackOut) / (cv.whiteOut - cv.blackOut);
-        const kk = 1 / m - 1;
-        const t = float(1).div(float(1).add(pow(max(y, 1e-6).div(cv.midIn), -cv.contrast).mul(kk)));
-        return t.mul(cv.whiteOut - cv.blackOut).add(cv.blackOut);
+        const x: N = log2(max(y, 1e-9).div(ch.threshold)).div(LOG2_10);
+        const D: N = softplus(x, ch.toeW).sub(softplus(x.sub(ch.L), ch.shoulderW)).mul(ch.gamma);
+        const t: N = clamp(this.fitHi.sub(D).div(this.fitLp), 0, 1);
+        const f: N = select(t.lessThan(ch.tau), t.mul(t).mul(ch.k / (2 * ch.tau)), t.sub(ch.tau / 2).mul(ch.k));
+        const rho: N = exp2(f.mul(-ch.dpMax * LOG2_10));
+        return srgbEnc(rho);
       };
       const hash = (p: N) => fract(sin(dot(p, vec2(12.9898, 78.233))).mul(43758.5453));
       out = Fn(() => {
@@ -210,8 +239,8 @@ export class PostPass {
         const n = hash(cell.add(s)).add(hash(cell.add(s).add(17.3))).add(hash(cell.add(s).add(41.7))).add(hash(cell.add(s).add(73.1))).sub(2).mul(Math.sqrt(3));
         const w = float(1 - C.grainMidtoneWeight).add(v.mul(float(1).sub(v)).mul(4 * C.grainMidtoneWeight));
         v.addAssign(n.mul(C.grainSigma).mul(w).mul(this.grainOn));
-        // Print stage (params printStage): [blackOut, whiteOut] of the curve onto the paper.
-        const t = clamp(v, 0, 1).sub(cv.blackOut).div(cv.whiteOut - cv.blackOut);
+        // Print stage (params printStage): the print's range [paper black value, 1] onto the reproduction.
+        const t = clamp(v, 0, 1).sub(ch.vBlack).div(1 - ch.vBlack);
         const p = clamp(this.printBlack.add(this.printWhite.sub(this.printBlack).mul(t)), 0, 1);
         return vec4(vec3(...C.printTone).mul(mix(clamp(v, 0, 1), p, this.printOn)), 1);
       })();
@@ -281,16 +310,15 @@ export class PostPass {
   }
 
   /**
-   * Print stage and exposure of the photograph a matched view is compared with (light pass 8):
-   * the medium, the page's paper black and the camera's own exposure key; a free camera
-   * (cameraId null) gets the medium of `photoFile` (or the default) and the medium's key.
+   * Print stage of the photograph a matched view is compared with (light pass 8): the medium and
+   * the page's paper black; a free camera (cameraId null) gets the medium of `photoFile` (or the
+   * default). D080: no per-camera exposure key (withdrawn, D080).
    */
   setPhoto(cameraId: string | null, photoFile: string | null | undefined): void {
     const e = photoPrintFor(cameraId, photoFile);
     this.printMedium = e.medium;
     this.printWhite.value = e.white;
     this.printBlack.value = e.black;
-    this.photoKey = e.key;
     this.photoFor = `${cameraId ?? ""}|${photoFile ?? ""}`;
   }
 
@@ -299,24 +327,80 @@ export class PostPass {
     this.applyOutput();
   }
 
-  /** Exposure for the current mode from the measured key (null before the first readback). */
-  private target(): number | null {
+  /** Colour mode: exposure from the near-field key (null before the first readback). */
+  private colourTarget(): number | null {
     if (this.fixedExposure > 0) return this.fixedExposure;
-    const photo = this.mode.value > 0.5;
-    const k = photo ? this.key.ortho : this.key.colour;
+    const k = this.key.colour;
     if (!Number.isFinite(k) || k <= 0) return null;
-    const photoKey = this.printOn.value > 0.5 ? (this.photoKey ?? this.C.keyValueByMedium[this.printMedium]) : this.C.keyValue;
-    return (photo ? photoKey : COLOUR_MAP.keyValue) / k;
+    return COLOUR_MAP.keyValue / k;
+  }
+
+  /**
+   * Photo mode: exposure and print fit measured on the last readback (null before it). Flash in
+   * the frame: the dose chain; otherwise the shadow percentile at the negative's threshold. The
+   * fit densities are those of the 1st and 99th percentile under that exposure (D rises with E).
+   */
+  private photoCandidate(): { exposure: number; dLo: number; dHi: number; rule: "shadow" | "flash" } | null {
+    const s = this.sortedOrtho;
+    if (!s.length) return null;
+    let exposure: number;
+    let rule: "shadow" | "flash";
+    if (this.flashE > 0) {
+      exposure = flashExposure(this.flashE);
+      rule = "flash";
+    } else {
+      const lum = percentileSorted(s, this.C.shadowPercentile);
+      if (!(lum > 0)) return null;
+      exposure = shadowExposure(lum);
+      rule = "shadow";
+    }
+    const [qLo, qHi] = this.C.fitPercentiles;
+    return { exposure, dLo: negativeDensity(exposure * percentileSorted(s, qLo)), dHi: negativeDensity(exposure * percentileSorted(s, qHi)), rule };
+  }
+
+  /** Photo mode, per frame: targets with hysteresis (live view), eased in the log domain; direct when frozen or settling. */
+  private updatePhoto(dt: number): void {
+    const C = this.C;
+    if (this.fixedExposure > 0) {
+      this.exposure.value = this.fixedExposure;
+      this.fitHi.value = C.chain.neutralFit.dHi;
+      this.fitLp.value = C.chain.neutralFit.lp;
+      this.photoRule = "fixed";
+      return;
+    }
+    const cand = this.photoCandidate();
+    if (!cand) return;
+    this.photoRule = cand.rule;
+    const direct = this.frozen || this.key.readbacks <= 1 || !this.photoTarget;
+    const tg = this.photoTarget;
+    if (direct || !tg) this.photoTarget = { exposure: cand.exposure, dLo: cand.dLo, dHi: cand.dHi };
+    else if (Math.abs(Math.log10(cand.exposure / tg.exposure)) > C.adaptDeadband_log10) this.photoTarget = { exposure: cand.exposure, dLo: cand.dLo, dHi: cand.dHi };
+    else if (Math.abs(cand.dLo - tg.dLo) > C.fitDeadband_D || Math.abs(cand.dHi - tg.dHi) > C.fitDeadband_D) this.photoTarget = { exposure: tg.exposure, dLo: cand.dLo, dHi: cand.dHi };
+    const t = this.photoTarget!;
+    const fit = printFit(t.dLo, t.dHi);
+    if (direct) {
+      this.exposure.value = t.exposure;
+      this.fitHi.value = fit.dHi;
+      this.fitLp.value = fit.lp;
+      return;
+    }
+    const a = 1 - Math.exp(-dt / C.adaptTau_s);
+    this.exposure.value *= Math.pow(t.exposure / this.exposure.value, a);
+    this.fitHi.value += (fit.dHi - this.fitHi.value) * a;
+    this.fitLp.value += (fit.lp - this.fitLp.value) * a;
   }
 
   render(dt: number): void {
     this.updateSizes();
     if (!this.frozen) this.seed.value = PHOTO_PARAMS.grain.seed + (this.frame % 997);
     this.frame++;
-    const t = this.target();
-    if (t !== null) {
-      if (this.frozen || this.fixedExposure > 0 || this.key.readbacks <= 1) this.exposure.value = t;
-      else this.exposure.value *= Math.pow(t / this.exposure.value, 1 - Math.exp(-dt / 0.6));
+    if (this.mode.value > 0.5) this.updatePhoto(dt);
+    else {
+      const t = this.colourTarget();
+      if (t !== null) {
+        if (this.frozen || this.fixedExposure > 0 || this.key.readbacks <= 1) this.exposure.value = t;
+        else this.exposure.value *= Math.pow(t / this.exposure.value, 1 - Math.exp(-dt / COLOUR_ADAPT_TAU_S));
+      }
     }
     this.pipeline.render();
     // Key readback every 8th frame on WebGPU, every 32nd on WebGL2 (its readback stalls the
@@ -334,21 +418,25 @@ export class PostPass {
     r.setRenderTarget(prev);
     this.pending = true;
     prof.add("readback", 1);
-    r.readRenderTargetPixelsAsync(this.keyRT, 0, 0, 64, 36)
+    r.readRenderTargetPixelsAsync(this.keyRT, 0, 0, MEASURE_GRID.w, MEASURE_GRID.h)
       .then((px) => {
         const a = px as Float32Array;
         const cs: number[] = [];
-        const os: number[] = [];
+        const os = new Float32Array(a.length / 4);
+        let n = 0;
+        const dec = (e: number) => Math.pow(2, e * 24 - 20);
         for (let i = 0; i < a.length; i += 4) {
           if (a[i] > 0) cs.push(a[i]);
-          if (a[i + 1] > 0) os.push(a[i + 1]);
+          if (a[i + 1] > 0) os[n++] = dec(a[i + 1]);
         }
         const med = (v: number[]) => {
           if (!v.length) return NaN;
           v.sort((x, y) => x - y);
-          return Math.pow(2, v[Math.floor(v.length / 2)] * 24 - 20);
+          return dec(v[Math.floor(v.length / 2)]);
         };
-        this.key = { colour: med(cs), ortho: med(os), readbacks: this.key.readbacks + 1, samples: cs.length };
+        const sorted = os.subarray(0, n).sort();
+        this.sortedOrtho = sorted;
+        this.key = { colour: med(cs), ortho: percentileSorted(sorted, this.C.shadowPercentile), readbacks: this.key.readbacks + 1, samples: cs.length };
       })
       .catch(() => undefined)
       .finally(() => {
@@ -364,6 +452,24 @@ export class PostPass {
   /** Re-measures from scratch (after a camera jump or a mode switch in a frozen render). */
   remeasure(): void {
     this.key = { ...this.key, readbacks: 0 };
+    this.photoTarget = null;
+  }
+
+  /** Photo-mode state for sidecars and tests: rule, print fit, shadow luminance, frame percentiles. */
+  photoInfo() {
+    const s = this.sortedOrtho;
+    const [qLo, qHi] = this.C.fitPercentiles;
+    return {
+      rule: this.photoRule,
+      exposure: this.exposure.value,
+      fitHi: this.fitHi.value,
+      fitLp: this.fitLp.value,
+      shadowLum: this.key.ortho,
+      lumLo: s.length ? percentileSorted(s, qLo) : NaN,
+      lumHi: s.length ? percentileSorted(s, qHi) : NaN,
+      flashE: this.flashE,
+      target: this.photoTarget ? { ...this.photoTarget } : null,
+    };
   }
 }
 

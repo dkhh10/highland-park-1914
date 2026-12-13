@@ -1,0 +1,43 @@
+{
+ "tag": "after2",
+ "view": "R001",
+ "frames": 2,
+ "simAdvancedMs": {
+  "warm": 4346,
+  "during": 21624
+ },
+ "meanPrint": {
+  "first": 0,
+  "last": 0,
+  "min": 0,
+  "max": 0
+ },
+ "frameToFrame": {
+  "median": 0,
+  "p99": 0,
+  "max": 0,
+  "maxRel": 0
+ },
+ "medianCpuMs": 7.3,
+ "medianFrameMs": 33.3,
+ "exposureEnd": 393.1604918421839,
+ "photo": {
+  "rule": "shadow",
+  "exposure": 393.1604918421839,
+  "fitHi": 1.500621195581882,
+  "fitLp": 1.4411660394007726,
+  "shadowLum": 0.00004405217259773053,
+  "lumLo": 0.00002745352867350448,
+  "lumHi": 0.005069412291049957,
+  "flashE": 0,
+  "target": {
+   "exposure": 414.62389688223556,
+   "dLo": 0.050159208952888036,
+   "dHi": 1.5059720021826317
+  }
+ },
+ "means": [
+  0,
+  0
+ ]
+}
