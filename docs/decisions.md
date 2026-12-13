@@ -2757,3 +2757,52 @@ leakage 0 after the merge, run by me).
    and the camera position along the line, and those go back to the
    historian.
 4. D067 item 7 stands as one of two readings until then.
+
+## D085: experiment result: no tested layout reproduces R001; no layout change yet; the roof itself is to be looked at from outside (2026-12-13)
+
+**Evidence** (`docs/research/light_pass16.md`, agent-measured in the path
+tracer with grey proxy men, overcast sky, 128 samples; I looked at
+`sheet_R001.jpg` and `sheet_R108.jpg`).
+
+| R001 ratio | Plate | V0 as built | V1 glazing west | V5 line and camera turned |
+|---|---|---|---|---|
+| face / near floor | 4.2 to 21 | 0.29 | 3.48 | 2.64 |
+| flywheel rim / top | 1.04 to 1.12 | 0.23 | 0.71 | 0.80 |
+| far roof band / face | 0.21 to 0.73 | 16.6 | 3.1 | 5.8 |
+| glass in far roof band | none | 7.5 % | none | 0.5 % |
+
+- V0 matches R108 (glass ahead and above) and R004 and fails every R001
+  fact. V1 comes nearest at R001 and loses R108 and R004. V5 keeps R004,
+  is no better than V1 at R001, loses R108, and puts 15 objects into
+  columns; its slid form V5b cannot be built.
+- Craneway No. 1 does not light R001 (under 2 % in every variant): K1 is
+  out. The model has no direct sun; one overcast bake serves both states.
+- `world/src/instances.ts` hard-codes the tooth rotation of north-south
+  blocks and ignores `glazingFaces` in `plant.json`.
+- Shipped floor reflectance (0.029 in the plate's band) lies inside the
+  span the plate implies under V1 or V5 (0.005 to 0.05). Under V0 the
+  plate would need a floor of 0.001, darker than black cloth: so the
+  floor's paint is not the fault at R001, the light is.
+- In every variant the roof underside is 3 to 6 times brighter than faces
+  where the plate has it darker than faces.
+
+**Rulings.**
+1. No layout change on this evidence. Each option trades plates against
+   each other at low confidence, and a flip costs a full bake.
+2. The question has a factual answer that photographs of the roof from
+   outside would give. Historian r16 looks for exterior and aerial views
+   of the plant, 1910 to 1920, showing the sawtooth teeth east of Craneway
+   No. 1, and reads the glazed face and, where there is sun, the shadow
+   side. One pass; if it finds nothing, the model stays as built and R001's
+   light is carried as a stated, unresolved conflict.
+3. Whatever the side, two items follow and are queued for the next
+   lighting pass: `instances.ts` reads `glazingFaces`; and the roof
+   underside's value against the plates (D076 took range middles; the
+   plates suggest the low end or soot) goes to the historian as a reading
+   of roof against face in R001, R004 and R003.
+4. "floor too clean" is withdrawn as a brightness fault; it remains a
+   texture fault (no oil, no wear pattern).
+5. To Dennis, not blocking: check 4 judges matched-camera renders against
+   these plates. If the plates cannot be reconciled with each other, the
+   best reachable score at R001 or at R004 and R108 is capped by the
+   sources, not by rendering.
