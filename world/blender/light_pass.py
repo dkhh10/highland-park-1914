@@ -2332,7 +2332,8 @@ def photo1914(lin, cid=None):
     fe = FLASH_SUBJECT_E.get(cid or "", 0.0)
     if fe > 0:
         f = ex["flash"]
-        place = math.log10(f["candleSecondsPerGrain"] * f["crabtreeDose_grPerFt2"] / 0.3048 ** 2 / (4 * f["fNumber"] ** 2) / f["inertia_cms"])
+        # light pass 18 (mirrors photo1914ref.ts flashPlacementLog10): white at the subject at the end of the straight line
+        place = f.get("subjectWhite_x", math.log10(f["candleSecondsPerGrain"] * f["crabtreeDose_grPerFt2"] / 0.3048 ** 2 / (4 * f["fNumber"] ** 2) / f["inertia_cms"]))
         scale = c["thr"] * 10 ** place * math.pi / fe
         rule, key = "flashDoseChain", fe
     else:
@@ -2467,12 +2468,23 @@ def camera_setup(G, cfg, cid, flash_obj):
     # flash (flash.pan); only the charge (perCamera strength) belongs to the photograph.
     pc = fl.get("pan", {})
     off = Vector(fl["offset_m"])
-    up = pc.get("up_m", off.z)
+    # light pass 18 (mirrors lit.ts setFlash): pan.height_m above the floor (z = 0) replaces up_m
+    up = (pc["height_m"] - co.location.z) if pc.get("height_m") is not None else pc.get("up_m", off.z)
     side = pcam.get("side_m", pc.get("side_m", 0.0))   # light pass 14: per plate side (shadow reading)
+    fore = pc.get("fore_m", 0.0)
     m3 = co.matrix_world.to_3x3()
     right = Vector((m3.col[0].x, m3.col[0].y, 0.0)).normalized()
     fwd = Vector((-m3.col[2].x, -m3.col[2].y, 0.0)).normalized()
-    flash_obj.location = co.location + Vector((off.x, off.y, up)) + right * side
+    flash_obj.location = co.location + Vector((off.x, off.y, up)) + right * side + fwd * fore
+    # light pass 18 (mirrors lit.ts setFlash): charge = k d_L^2, d_L = lamp to the subject point
+    # (subject_m along the horizontal forward line, rule.subjectHeight_m above the floor)
+    if s > 0 and k and fl["rule"].get("distanceFrom") == "lamp" and pcam.get("subject_m"):
+        sp = co.location + fwd * pcam["subject_m"]
+        sp = Vector((sp.x, sp.y, fl["rule"].get("subjectHeight_m", 1.4)))
+        d_l = (flash_obj.location - sp).length
+        s = k * d_l * d_l
+        flash_obj.data.energy = 4 * math.pi * 9 * s * e_day
+        FLASH_SUBJECT_E[cid] = 9 * s * e_day / (d_l * d_l)
     cut = pc.get("cutoff_deg")
     if cut is not None:
         a = math.radians(cut)

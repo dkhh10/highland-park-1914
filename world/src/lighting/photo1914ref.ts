@@ -145,12 +145,25 @@ export function shadowExposure(shadowLuminance: number, p: Photo1914Params = PHO
   return negativeThreshold(p) / Math.max(shadowLuminance, 1e-9);
 }
 
-/** Flash dose chain (exposure.flash): log10 of a white subject's plate exposure over the inertia. */
-export function flashPlacementLog10(p: Photo1914Params = PHOTO1914): number {
+/**
+ * Flash dose chain as calibrated from the period numbers (Crabtree x S320 p.347 x f/11 x inertia):
+ * log10 of a white subject's plate exposure over the inertia (2.531). Light pass 18: kept for the
+ * record; it no longer sets the exposure (exposure.flash.subjectWhite_src).
+ */
+export function doseChainPlacementLog10(p: Photo1914Params = PHOTO1914): number {
   const f = p.exposure.flash;
   const FT2_PER_M2 = 1 / (0.3048 * 0.3048);
   const subjectCms = f.candleSecondsPerGrain * f.crabtreeDose_grPerFt2 * FT2_PER_M2;
   return Math.log10(subjectCms / (4 * f.fNumber * f.fNumber) / f.inertia_cms);
+}
+
+/**
+ * Light pass 18 (D091 item 3a): where the dose places a white surface at the main subject,
+ * x = log10(exposure / threshold): exposure.flash.subjectWhite_x, the end of the straight line
+ * (S332 pp.65-66: correct exposure places the subject on the straight line).
+ */
+export function flashPlacementLog10(p: Photo1914Params = PHOTO1914): number {
+  return p.exposure.flash.subjectWhite_x;
 }
 
 /**

@@ -76,6 +76,9 @@
     "rule": {
       "charge": 10,
       "dose_k_perM2": 0.5602,
+      "distanceFrom": "lamp",
+      "subjectHeight_m": 1.4,
+      "distance_src": {"source": "S320 p.257 (Crabtree's table: 'distance of main object'; the table assumes the lamp at the camera)", "estimate": true, "range_m": [1.0, 1.6], "reason": "Light pass 18 (D092 items 1 and 2), written before any render: the charge stays reckoned for the working row (perCamera.subject_m, unchanged) but the distance is measured from the LAMP to the subject: the light that reaches the object falls with the lamp's distance, which is what the dose is for; with the lamp at the camera (the table's assumption) the two distances coincide. Runtime (lit.ts setFlash): charge = dose_k_perM2 x d_L^2, d_L = distance from the lamp to the subject point, the point on the camera's horizontal forward line at subject_m, subjectHeight_m above the floor (estimate: chest to face of a standing man 1.3-1.6 m; seated 1.0-1.2; range 1.0 to 1.6). The flash illuminance at the subject is then 9 k eDay as before; what is nearer the lens than the subject gets relatively less. perCamera.charge (k x subject_m^2, the lens distance) is withdrawn: the charge is computed, not stored."},
       "dose_src": {"source": "estimate", "reason": "Light pass 14 (D073 item 6): dose = k x d^2, d = camera to main subject (perCamera.subject_m). Crabtree (hist_r12 section 1; f/11, fairly rapid plate) doses 30 gr at 15 ft, 120 at 25, 460 at 50, 1850 at 100: 0.133, 0.192, 0.184, 0.185 gr per ft^2, dose proportional to d^2 beyond 15 ft, which fixes the form. The conversion of grains to the runtime flash unit (flash illuminance at 3 m over eDay, the daylight exposure of the open shutter) does NOT close: it needs the luminous output per grain of the powder (lumen-seconds per grain) and the daylight open-shutter time of each plate, neither in docs/sources.md. Fallback as ruled: the existing charge 10 is the dose at the median subject distance of the six flash plates (4.225 m): k = 10 / 4.225^2 = 0.5602 per m^2. Estimate; k was not chosen from any plate ratio."},
       "charge_src": {
         "source": "estimate",
@@ -84,8 +87,13 @@
       "regime_src": "S107 addition and S001 addition (plate exposure readings, historian r11, docs/sources.md; docs/research/hist_r11.md section 3); D067 item 3"
     },
     "pan": {
+      "height_m": 2.438,
+      "height_src": {"source": "S320 p.258 (Cassell 1911: the light 'at least 1 ft. above the level of the sitter's head', the higher the better) and p.256 (lamp raised by a jointed metal rod on a stand); S321 vol. VI ch. XXX par. 523-524 and 536-538 (Schriever 1909: groups and interiors, the lamp on one side of the camera, quite near it, as high as possible, 'not closer than two feet to the ceiling'; 'the larger the interior the higher you should place the lamp'); ceiling: world/layout/plant.json girder underside 10 ft (#magloc_heights, estimate 8-12 ft)", "estimate": true, "range_m": [2.06, 2.44], "reason": "Light pass 18 (D091 item 2, D092 item 2), written before any render of this pass (build/pass18/estimate_draft.txt, committed in docs/research/light_pass18.md at 786feac). Height of the flash ABOVE THE FLOOR; when present it replaces up_m (above the lens). Value and upper bound: 2 ft under the girder underside at 10 ft, the lowest structure near any camera in the 20 x 20 ft bays: 8 ft = 2.438 m (S321). Lower bound: a standing man's cap at about 1.75 m plus 1 ft (S320) = 2.06 m. A machine shop is a large interior with men in view, for which both manuals ask for the lamp as high as it can go. Not chosen from any plate ratio. The pass-14 rule (0.5 m above the lens, S321 par. 482, written for a small interior) put the lamp below the heads of standing men at the low cameras (R002 1.78 m, R108 1.81 m above the floor)."},
+      "fore_m": 0.0,
+      "fore_src": {"source": "estimate", "range_m": [-0.5, 0.3], "reason": "Light pass 18, written before any render: offset of the lamp along the camera's horizontal forward direction (+ towards the subject). No source for groups or interiors; S320 p.258 (portraits) puts the lamp 'slightly nearer than the camera to the figure' (+0.3 m at most); a lamp held up by a man standing behind the camera would sit about 0.5 m behind the lens. Taken 0: level with the lens, the plain reading of S321 par. 523 'on one side of the camera'."},
       "up_m": 0.5,
-      "side_m": -0.3,
+      "side_m": -0.6,
+      "side_src18": {"source": "estimate", "range_m": [0.3, 1.2], "reason": "Light pass 18, written before any render (light_pass18.md section 1): the lateral distance of the lamp from the camera, to the camera's LEFT (side from the plate readings, perCamera.sideReading; R111 has none and takes the left of R112, same bench, page and apparatus). No source gives the distance. S321 par. 523 'on one side of the camera, quite near it'; par. 482 'only a trifle to the side'. A lamp 2.4 m up stood on its own stand with a jointed rod (S320 p.256), whose feet must clear the tripod's (legs spread 0.4-0.5 m from the centre): rod about 0.6-1.0 m beside the camera; or it was held aloft by an assistant beside the camera: 0.4-0.7 m. Range 0.3 m (pass 14: held by the operator over the camera) to 1.2 m (a stand well clear of tripod and operator); taken 0.6 m, the geometric middle. Replaces 0.3 m here and in every perCamera.side_m (the sign, the plate reading, is unchanged)."},
       "src14": "Light pass 14 (D073 item 5): 0.5 m above the lens, 0.3 m to one side; the side per plate is perCamera.side_m from the shadow reading; -0.3 = the camera's left, also the default where there is no reading.",
       "cutoff_deg": null,
       "cutoffSoft_deg": 0,
@@ -117,56 +125,50 @@
       "R002": {
         "flash": true,
         "regime": "flash (S001 addition, plate exposure readings, historian r11: p.109, leaf 132; confidence medium-high)",
-        "side_m": -0.3,
+        "side_m": -0.6,
         "sideReading": {"side": "left", "confidence": "none", "evidence": "no reading: the plate is soft and its cast shadows are not legible; default left"},
         "subject_m": 2.93,
-        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)",
-        "charge": 4.81
+        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)"
       },
       "R003": {
         "flash": true,
         "regime": "flash with open shutter (S001 addition, historian r11: p.110 upper, leaf 133; confidence medium)",
-        "side_m": -0.3,
+        "side_m": -0.6,
         "sideReading": {"side": "left", "confidence": "low", "evidence": "the men's image-right sides are darker and body shadows fall image-right on the bench front: source left of the lens"},
         "subject_m": 4.77,
-        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)",
-        "charge": 12.75
+        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)"
       },
       "R108": {
         "flash": true,
         "regime": "flash, short (S001 addition, historian r11: p.19, leaf 40; confidence medium)",
-        "side_m": -0.3,
+        "side_m": -0.6,
         "sideReading": {"side": "left", "confidence": "low", "evidence": "nose and cap-brim shadows fall image-right on the near man's face; the bench-edge shadow falls image-right: source left"},
         "subject_m": 4.23,
-        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)",
-        "charge": 10.02
+        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)"
       },
       "R110": {
         "flash": true,
         "regime": "flash (S001 addition, historian r11: p.105, leaf 128; confidence medium)",
-        "side_m": -0.3,
+        "side_m": -0.6,
         "sideReading": {"side": "left", "confidence": "medium", "evidence": "the upright piston rods on the bench throw their shadows image-right and down: source left of and above the lens"},
         "subject_m": 4.22,
-        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)",
-        "charge": 9.98
+        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)"
       },
       "R111": {
         "flash": true,
         "regime": "flash (S001 addition, historian r11: p.107 upper, leaf 130; confidence medium)",
-        "side_m": -0.3,
+        "side_m": -0.6,
         "sideReading": {"side": "left", "confidence": "none", "evidence": "no reading: the near field is too dark to read a cast shadow; default left"},
         "subject_m": 5.88,
-        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)",
-        "charge": 19.37
+        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)"
       },
       "R112": {
         "flash": true,
         "regime": "flash, short (S001 addition, historian r11: p.107 lower, leaf 130; confidence medium-high)",
-        "side_m": -0.3,
+        "side_m": -0.6,
         "sideReading": {"side": "left", "confidence": "low", "evidence": "the left man's sleeve and the parts on the bench throw shadows image-right: source left"},
         "subject_m": 4.13,
-        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)",
-        "charge": 9.56
+        "subject_src": "build/pass14/subject.ts: the man nearest the lens axis inside the frame (runtime export, seed 1, t 1800)"
       },
       "R006": {
         "flash": false,

@@ -7,7 +7,7 @@ import { decodeLightmap, lightmapSTArray, planarFloorUV, planarFloorUVTransform,
 import { ambientCubeToThreeSH, evalAmbientCube, sampleAmbientCube, threeSHIrradiance, validateProbeGrid, type AmbientCube, type ProbeGrid } from '../src/lighting/probes';
 import { dayOfYear, sunDirectionWorld, sunOnGlazing, sunPosition } from '../src/lighting/sun';
 import { baseMaterialName, loadLibrary, resolveMaterial, standardMaterialOptions, textureUrls } from '../src/materials/library';
-import { characteristicCurve, flashExposure, flashPlacementLog10, grainWeight, halationSource, negativeDensity, negativeThreshold, neutralPrintFit, orthoLuminance, paperBlackValue, paperValue, PHOTO1914, printPixel, shadowExposure, vignette } from '../src/lighting/photo1914ref';
+import { characteristicCurve, doseChainPlacementLog10, flashExposure, flashPlacementLog10, grainWeight, halationSource, negativeDensity, negativeThreshold, neutralPrintFit, orthoLuminance, paperBlackValue, paperValue, PHOTO1914, printPixel, shadowExposure, vignette } from '../src/lighting/photo1914ref';
 
 const repo = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 const json = (p: string) => JSON.parse(readFileSync(repo(p), 'utf8'));
@@ -91,7 +91,10 @@ describe('photo1914 reference', () => {
   it('exposure rules: shadow percentile at the threshold; flash from the dose chain', () => {
     expect(shadowExposure(0.004) * 0.004).toBeCloseTo(negativeThreshold(), 12);
     // S320 p.347, Crabtree 0.185 gr/ft^2, f/11, inertia sqrt(0.15 x 0.36): 340 x the inertia for a white subject
-    expect(flashPlacementLog10()).toBeCloseTo(2.531, 3);
+    expect(doseChainPlacementLog10()).toBeCloseTo(2.531, 3);
+    // light pass 18 (S332 pp.65-66): the dose puts a white surface at the subject at the end of the straight line
+    expect(flashPlacementLog10()).toBe(Math.log10(PHOTO1914.negative.straightLineRatio));
+    expect(flashPlacementLog10()).toBeLessThan(doseChainPlacementLog10());
     expect((flashExposure(2) * 2) / Math.PI).toBeCloseTo(negativeThreshold() * Math.pow(10, flashPlacementLog10()), 9);
   });
   it('vignette, grain weight, print pixel', () => {
