@@ -38,6 +38,7 @@ import char_rig as cr
 PAD = 0.006          # gap between charts (atlas units: 12 px at 2048)
 WRAP_PAD = 0.035     # inner margin of a cylinder chart along u (a seam-straddling triangle runs past u = 1)
 HEAD_SCALE = 1.6     # texel density of the head chart relative to the rest
+MOUTH_R = 0.78       # lip corner angle / eye angle the head chart registers every body to (bodies: 0.75-0.84)
 
 # reference sizes (m, at H 1.7): u extent = circumference, v extent = length
 SIZES = {
@@ -226,10 +227,38 @@ def params(arr, L, J):
     crown = eye[2] + 0.125 * s
     zk = [L["neck"][2] - 0.05 * s, mz - 0.045 * s, mz, eye[2], crown]
     vk = [0.0, 0.25, 0.40, 0.58, 1.0]
+    if L.get("face") is not None:
+        # crowd r15 follow-up: the MakeHuman mouth joint sits at the nose (30-32 mm under the eyes), so the old
+        # knots registered the bodies at no facial feature between eyes and neck; knots on the lip line, the
+        # nose base and the nose tip measured on the skin (char_face_landmarks.py) put each at the same v on
+        # every body (values: b1's under the old knots, so the chart barely moves)
+        fl_ = L["face"]
+        zst, zsn, znt = float(fl_["stomion"][2]), float(fl_["subnasale"][2]), float(fl_["nose_tip"][2])
+        zk = [L["neck"][2] - 0.05 * s, zst - 0.008 * s, zst, zsn, znt, eye[2]]
+        vk = [0.0, 0.25, 0.278, 0.323, 0.366, 0.58]
+        if "brow_z" in fl_:
+            # and the brow line (the body's brow offset, char_mh_build.BROW, moves it 3 mm either way)
+            zk.append(float(fl_["brow_z"]))
+            vk.append(0.58 + 0.42 * 0.018 / 0.125)
+        zk.append(crown)
+        vk.append(1.0)
+        # across: the eyes register u; the mouth's width relative to the eyes differs by body (lip corners at
+        # 0.75 to 0.84 of the eye angle), so in a band round the lip line the angle is scaled to put the corners
+        # at MOUTH_R of the eye angle on every body (fading out above the nose base and over the cheeks)
+        cx = 0.5 * (abs(fl_["lip_corner_l"][0]) + abs(fl_["lip_corner_r"][0]))
+        cy = 0.5 * (fl_["lip_corner_l"][1] + fl_["lip_corner_r"][1])
+        th_c = math.atan2(cx, -(cy - ch[1]))
+        k_mouth = MOUTH_R * th_eye / th_c - 1.0
+    else:
+        zst, k_mouth, th_c = 0.0, 0.0, 1.0
 
     def head(P):
         d = P - ch
         th = np.arctan2(d[:, 0], -d[:, 1])                 # 0 at the front, + to his left
+        if k_mouth:
+            wz = np.exp(-((P[:, 2] - zst) / (0.016 * s)) ** 2)
+            g = 1.0 - np.clip((np.abs(th) / th_c - 1.0) / 0.8, 0.0, 1.0)     # full to the corners, gone at 1.8x
+            th = th * (1.0 + k_mouth * wz * g)
         ath = np.abs(th)
         uu = np.where(ath <= th_eye, ath / th_eye * 0.07, 0.07 + (ath - th_eye) / (math.pi - th_eye) * 0.43)
         u = 0.5 + np.sign(th) * uu

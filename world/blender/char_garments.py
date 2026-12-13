@@ -294,6 +294,11 @@ def landmarks(sk, base):
         # the whole body: a collar moved down off the jaw must not sink into the neck base
         # (crowd pass 8 check: 56 collar vertices per frame 6-20 mm inside the visible neck skin)
         L["body_bvh"] = bvh_of(V, T)
+        # facial landmarks read off the skin (char_face_landmarks.py; crowd r15 follow-up): the head chart's
+        # registration (char_uv.params) and the face texture use them, not the MakeHuman mouth joint
+        if "lash" in base:
+            import char_face_landmarks as cfl
+            L["face"] = cfl.of_base(sk, base)
     return L
 
 

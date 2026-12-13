@@ -52,7 +52,8 @@
   "hair",
   "moustache",
   "jacket",
-  "waistcoat"
+  "waistcoat",
+  "face"
  ],
  "bodies": [
   [
@@ -257,6 +258,24 @@
   }
  },
  "moustacheProbability": 0.45,
+ "faces": [
+  [
+   0,
+   1.0
+  ],
+  [
+   1,
+   1.0
+  ],
+  [
+   2,
+   1.0
+  ],
+  [
+   3,
+   1.0
+  ]
+ ],
  "bareHeadHair": {
   "minRatio": 2.0,
   "weightsFrom": "world/src/photo1914.params.json orthochromaticResponse.weights_linearRGB",

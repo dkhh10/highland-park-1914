@@ -33,7 +33,7 @@ FABRIC_T = {"shirt_long": 0.0025, "shirt_rolled": 0.0025, "trousers": 0.004, "ov
 
 # ------------------------------------------------------------------ decimation
 
-def decimate(V, F, Wd, freg, target, keep_border=False):
+def decimate(V, F, Wd, freg, target, keep_border=False, free_w=None, free_factor=8.0):
     """Blender collapse decimation keeping per-face labels and dense bone weights.
     keep_border: the open edges (hems, cuffs, collar openings) are not collapsed (crowd pass 9:
     collapsing them left a zigzag edge, 'jagged shirt hems and nape collar edges'; the interior
@@ -64,6 +64,13 @@ def decimate(V, F, Wd, freg, target, keep_border=False):
             free.add([i for i in range(len(V)) if i not in bnd], 1.0, "REPLACE")
             m.vertex_group = "dec_free"
             m.vertex_group_factor = 1000.0
+        elif free_w is not None:
+            # crowd r15: graded protection (1 = free to collapse, 0 = kept longest), e.g. the face features
+            g = ob.vertex_groups.new(name="dec_free")
+            for i, w in enumerate(np.asarray(free_w, dtype=np.float64)):
+                g.add([i], float(np.clip(w, 0.0, 1.0)), "REPLACE")
+            m.vertex_group = "dec_free"
+            m.vertex_group_factor = float(free_factor)
     dg = bpy.context.evaluated_depsgraph_get()
     ev = ob.evaluated_get(dg)
     em = ev.to_mesh()

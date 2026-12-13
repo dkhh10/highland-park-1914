@@ -31,6 +31,21 @@ describe("classifyHand", () => {
   });
 });
 
+describe("crowd r15 fixes", () => {
+  it("a carried unit holds both hands", () => {
+    expect(classifyHand([0.18, -0.18, 1.1, 0.12, 0], 0, null, undefined, "carry").why).toBe("carry");
+    expect(classifyHand([0.18, -0.18, 1.1, 0.12, 0], 0, null, undefined, "idle").float).toBe(true);
+  });
+  it("a free hand swinging low beside a walking man is not floating", () => {
+    expect(classifyHand([0.22, 0.15, 0.82, 0.13, 4], 0.1, null, undefined, "walk").why).toBe("swing");
+    expect(classifyHand([0.22, -0.4, 1.3, 0.3, 4], 0.1, null, undefined, "walk").float).toBe(true);
+  });
+  it("a free hand on the hip is supported although the reference body has no hip surface", () => {
+    expect(classifyHand([0.225, 0.02, 0.994, 0.083, 4], 0, null, undefined, "idle").why).toBe("hip");
+    expect(classifyHand([0.225, 0.02, 0.994, 0.083, 0], 0, null, undefined, "idle").float).toBe(true);
+  });
+});
+
 describe("measure", () => {
   it("counts the share of frames with a still floating or an outward hand", () => {
     const ok = [0.2, 0, 0.9, 0.05, 4, -0.2, 0, 0.9, 0.05, 4];

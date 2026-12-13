@@ -39,6 +39,11 @@ PEN_BUDGET = 32.0
 PEN_CELLS = {}
 # crowd r13: layer pairs added to the measure (braces over the long shirt, the long apron over the braces)
 NEW_PAIRS = (("braces", "shirt_long"), ("apron_long", "braces"))
+# crowd r15 (Part B): the same measure on visible surfaces only: an inner surface's triangles that the outer
+# piece hides (char_cover.py COVER masks, AND over the triangle, the runtime's rule in world/src/coverMask.ts)
+# are left out of the surface a vertex is tested against. Thresholds, pairs and frames unchanged.
+PEN_CELLS_VIS = {}
+PEN_VIS = {"total": 0, "byPiece": {}}
 
 
 def check_glb(bid, ctx):
@@ -273,6 +278,14 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
         # long sleeves and jackets are never worn with the rolled-sleeve forearm skin: their own
         # visible skin is the body piece only
         body_only_f = F[(P_[F] == cr.PC["body"]).all(axis=1)]
+        cover = arr.get("COVER")
+
+        def shown(fs, piece):
+            """Rows of face set fs a man wearing `piece` still draws (all of them without a cover mask)."""
+            if cover is None or not len(fs):
+                return fs
+            c = cover[fs[:, 0]] & cover[fs[:, 1]] & cover[fs[:, 2]]
+            return fs[((c.astype(np.int64) >> cr.PC[piece]) & 1) == 0]
         test = {}
         for name in (skin_pieces or ("shirt_long", "shirt_rolled", "trousers", "overalls", "waistcoat", "jacket",
                                      "apron_long", "apron_half", "braces")):
@@ -318,16 +331,28 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                 bvh = BVHTree.FromPolygons([tuple(v) for v in Xr], [tuple(int(i) for i in f) for f in body_f])
                 bvh_s = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in skin_f])
                 bvh_b = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in body_only_f])
+
+                def tree_of(fs):
+                    return BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in fs]) if len(fs) else None
                 skin_test = {n: idx for n, idx in test.items() if skin_pieces is None or n in skin_pieces}
-                checks = [(n, idx, "skin_body" if n in ("shirt_long", "jacket") else "skin") for n, idx in skin_test.items()]
-                checks += [("hidden " + n, idx, "hidden") for n, idx in skin_test.items()]
+                checks = []
+                for n, idx in skin_test.items():
+                    kind = "skin_body" if n in ("shirt_long", "jacket") else "skin"
+                    full_f = body_only_f if kind == "skin_body" else skin_f
+                    vis_f = shown(full_f, n)
+                    tv = None if len(vis_f) == len(full_f) else tree_of(vis_f)
+                    checks.append((n, idx, kind, tv, len(vis_f) == len(full_f)))
+                checks += [("hidden " + n, idx, "hidden", None, True) for n, idx in skin_test.items()]
                 for o, inn in LAYERS:
                     gfi = garm_f_body[inn] if o in SLEEVELESS else garm_f[inn]
                     if len(gfi):
-                        tw = BVHTree.FromPolygons([tuple(v) for v in X], [tuple(int(i) for i in f) for f in gfi])
-                        checks.append(("%s/%s" % (o, inn), test[o], tw))
-                for name, idx, tree in checks:
+                        tw = tree_of(gfi)
+                        gv = shown(gfi, o)
+                        same = len(gv) == len(gfi)
+                        checks.append(("%s/%s" % (o, inn), test[o], tw, None if same else tree_of(gv), same))
+                for name, idx, tree, tree_v, same in checks:
                     bad = 0
+                    bad_v = 0
                     for i in idx:
                         v = Vector(X[i])
                         if tree in ("skin", "skin_body"):
@@ -335,6 +360,12 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                             if q is not None and (v - q).dot(n) < -inside:
                                 bad += 1
                                 parts[(name, _part(arr, i))] = parts.get((name, _part(arr, i)), 0) + 1
+                                if same:
+                                    bad_v += 1
+                            if not same and tree_v is not None:
+                                q, n, _, d = tree_v.find_nearest(v, 0.03)
+                                if q is not None and (v - q).dot(n) < -inside:
+                                    bad_v += 1
                             continue
                         if tree == "hidden":
                             q, n, _, _ = bvh.find_nearest(v)
@@ -344,17 +375,32 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                         # layering: the waistcoat is a two-sided sheet, so its face normal is no
                         # guide; compare heights above the body along the body normal, for apron
                         # vertices that lie under the waistcoat (within 1 cm across the surface)
-                        qw, _, _, _ = tree.find_nearest(v, 0.06)
                         qb, n, fb, _ = bvh.find_nearest(v)
-                        if qw is None or qb is None:
-                            continue
-                        dv = qw - v
-                        if (dv - n * dv.dot(n)).length > 0.01:
-                            continue
-                        if (v - qb).dot(n) < (qw - qb).dot(n) - inside:
-                            bad += 1
-                            pk = (name, _part(ref, int(body_f[fb][0])))
-                            parts[pk] = parts.get(pk, 0) + 1
+                        for tr, is_vis in ((tree, False), (tree_v, True)):
+                            if is_vis and same:
+                                break
+                            if tr is None or qb is None:
+                                continue
+                            qw, _, _, _ = tr.find_nearest(v, 0.06)
+                            if qw is None:
+                                continue
+                            dv = qw - v
+                            if (dv - n * dv.dot(n)).length > 0.01:
+                                continue
+                            if (v - qb).dot(n) < (qw - qb).dot(n) - inside:
+                                if is_vis:
+                                    bad_v += 1
+                                    continue
+                                bad += 1
+                                if same:
+                                    bad_v += 1
+                                pk = (name, _part(ref, int(body_f[fb][0])))
+                                parts[pk] = parts.get(pk, 0) + 1
+                    if bad_v and not name.startswith("hidden"):
+                        PEN_VIS["total"] += bad_v
+                        PEN_VIS["byPiece"][name] = PEN_VIS["byPiece"].get(name, 0) + bad_v
+                        ck = (c.name, name, bid)
+                        PEN_CELLS_VIS[ck] = PEN_CELLS_VIS.get(ck, 0) + bad_v
                     if bad:
                         r = rows.setdefault((c.name, name), {"clip": c.name, "piece": name, "count": 0, "frames": 0,
                                                              "worst": 0, "at": None})
@@ -376,6 +422,12 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
     new = sum(n for p, n in by_piece.items() if tuple(p.split("/")) in NEW_PAIRS)
     print("penetration over the r12 pairs only (without %s): %d, %.1f per frame; the new pairs %d"
           % (", ".join("/".join(p) for p in NEW_PAIRS), total - new, (total - new) / max(1, frames_checked), new))
+    PEN_VIS["frames"] = frames_checked
+    vnew = sum(n for p, n in PEN_VIS["byPiece"].items() if tuple(p.split("/")) in NEW_PAIRS)
+    print("penetration on visible surfaces only (crowd r15, cover masks): %d, %.1f per frame (%s); r12 pairs %.1f per frame"
+          % (PEN_VIS["total"], PEN_VIS["total"] / max(1, frames_checked),
+             ", ".join("%s %d" % kv for kv in sorted(PEN_VIS["byPiece"].items())),
+             (PEN_VIS["total"] - vnew) / max(1, frames_checked)))
     for r in [r for r in out if not r["piece"].startswith("hidden")][:25]:
         print("  %-36s %-22s %6d over %3d frames, worst %d at %s" % (r["clip"], r["piece"], r["count"], r["frames"], r["worst"], r["at"]))
     for (name, part), n in sorted(parts.items(), key=lambda kv: -kv[1])[:30]:
@@ -585,7 +637,10 @@ if __name__ == "__main__":
             tot, nfr, byp, rows = check_penetration(ctx, bodies)
             res["penetration"] = {"total": tot, "frames": nfr, "byPiece": byp, "rows": rows if os.environ.get("PEN_ALL_ROWS") else rows[:60],
                                   "cells": [dict(clip=k[0], piece=k[1], body=k[2], count=n)
-                                            for k, n in sorted(PEN_CELLS.items(), key=lambda kv: -kv[1])]}
+                                            for k, n in sorted(PEN_CELLS.items(), key=lambda kv: -kv[1])],
+                                  "visible": {"total": PEN_VIS["total"], "byPiece": PEN_VIS["byPiece"],
+                                              "cells": [dict(clip=k[0], piece=k[1], body=k[2], count=n)
+                                                        for k, n in sorted(PEN_CELLS_VIS.items(), key=lambda kv: -kv[1])]}}
         if "--no-foot" not in sys.argv:
             fp, sh = check_footprint(ctx, bodies)
             res["footprint"] = {"clips": fp, "shoulders_m": sh}
