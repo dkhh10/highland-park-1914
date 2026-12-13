@@ -2895,3 +2895,35 @@ simulation was proven byte-identical; that part was sound.
 5. Cost of my error: one layout pass, about 1.6 M tokens mostly cached.
    Lesson, added to my own practice: before a ruling that names a camera,
    read its file's state and caption.
+
+## D088: crowd r16 merged; penetration budget still missed and not reachable by fit (2026-12-13)
+
+**Checked by me on `main` after the merge.** Typecheck 0; vitest 689 passed,
+4 skipped (66 files; the agent's "1370 tests" counted its worktree
+twice); check 1 82.4, check 3 99.7, check 7 100, leakage 0; worker variant
+checks OK; men's work 0 of 70 and 0 of 60; camera clearance OK.
+
+**Agent figures.** Penetration 76.7 to 71.9 per frame; budget 32: FAILS.
+Largest gain jacket over trousers at the thigh (10,934 to 6,476). Three
+cells got worse. Elbow clearance, more seat ease and a larger apron
+offset were tried, measured and dropped. Silhouette area within about 2 %
+per garment kind. Registration worst 3.84 mm of 4 (check made stricter).
+Shin cause not confirmed (suspected: coarser boots after r15's decimation
+shares).
+
+**What I saw** (`renders/dev/crowd/r16/heads_after/lineup.png`): the mouth
+corner notches are gone; mouths still read as dark slits, mostly turned
+down; lash and lid lines are still heavy; the three expressions differ
+little. Better than r15, not good at 0.6 m.
+
+**Rulings.**
+1. The budget of 32 stays as the stated aim and stays failed. The agent's
+   judgement that fit alone cannot reach it is accepted: what is left is
+   the working forearm inside loose cloth at belly and hip in the bent
+   clips, and layer on layer at seat and thigh.
+2. No further penetration pass before QA round 11. The round's critic
+   judges at the matched cameras whether it shows. If it does, the next
+   pass is on the clips (forearm path in the bent poses), not on ease.
+3. Faces: the painted lid and mouth lines are the remaining fault, and
+   they are texture, not geometry. Queued for the pass after the round,
+   with the critic's notes.
