@@ -857,7 +857,14 @@ export class World {
   }
   private readonly occCam = new THREE.Vector3();
   private readonly occTmp = new THREE.Vector3();
-  private occStaticOff = false;
+  /**
+   * Bake 17 step 3: the line-furniture spheres are off by default. The per-state line probes are
+   * baked with the line and its furniture present, and the spheres moved no class by more than
+   * 0.08 (runtime / path trace, R001, R112, R004, W02) while costing 0.9-1.3 ms CPU per frame;
+   * diag({ occStatic: true }) brings them back for comparison. The men's spheres stay (they moved
+   * faces 2.07 to 1.97 at R001 and 1.60 to 1.26 at W02).
+   */
+  private occStaticOff = true;
   private occMenOff = false;
   private shellNoShadow = false;
   /** Diagnosis: the light pass 14 workaround (no shadow maps on the shell while the flash shadow is drawn). */
