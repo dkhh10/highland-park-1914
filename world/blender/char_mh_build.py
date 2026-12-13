@@ -564,6 +564,8 @@ def _top4(Wf):
 CLEAR = {cr.PC["apron_long"]: 0.022, cr.PC["apron_half"]: 0.030, cr.PC["waistcoat"]: 0.017,
          cr.PC["overall_bib"]: 0.015, cr.PC["jacket_hem"]: 0.014, cr.PC["cuff_roll"]: 0.012,
          cr.PC["braces"]: 0.009}
+# crowd r17: the knit cap's front edge over the eye joints (m at stature 1.70; _pieces). Estimate.
+KNIT_FRONT_OVER_EYES = 0.030
 
 
 def _pieces(sk, lod, Vbody, Fbody, head, Wbody=None):
@@ -601,6 +603,22 @@ def _pieces(sk, lod, Vbody, Fbody, head, Wbody=None):
             q = proc["V"][i]
             newV[i] = np.array([lo_m[0] + (q[0] - lo_p[0]) * sc[0], lo_m[1] + (q[1] - lo_p[1]) * sc[1],
                                 hi_m[2] + (q[2] - hi_p[2]) * sc[2]])
+    # crowd r17 (QA round 11, W05 back row: "the cap sits inside his forehead"): the knit cap's front edge came
+    # down to the eye joints (-0.2..+0.1 cm on every body and LOD; build/r17/diag_cap17.py), over the brows, so the
+    # face texture's brows and lids ran under its edge. The flat caps' bands sit 4.6-6.0 cm over the eyes. The knit
+    # cap is drawn up (heights scaled towards its crown) until its front edge is KNIT_FRONT_OVER_EYES over the eye
+    # joints (about 1.2 cm over the brow ridge's top); the clearance pass below keeps it off the head. Estimate.
+    ki = pv[P[pv] == cr.PC["cap_knit"]] if "cap_knit" in cr.PC else []
+    if len(ki):
+        ymid = 0.5 * (lo_m[1] + hi_m[1])
+        kv = newV[ki]
+        front = kv[(np.abs(kv[:, 0]) < 0.02) & (kv[:, 1] < ymid)]
+        if len(front):
+            top = kv[:, 2].max()
+            low, want = front[:, 2].min(), head["eye_z"] + KNIT_FRONT_OVER_EYES * sk.H / 1.7
+            if low < want < top:
+                k = (top - want) / (top - low)
+                newV[ki, 2] = top - (top - kv[:, 2]) * k
     # moustache: under the nose, above the mouth joint, on the face
     mi = pv[P[pv] == cr.PC["moustache"]]
     if len(mi):

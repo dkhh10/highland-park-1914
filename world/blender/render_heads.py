@@ -420,6 +420,45 @@ def lineup(cam):
     rr.save_rgb(np.clip(rr.sheet(tiles, 8), 0, 1), os.path.join(OUT, "lineup.png"))
 
 
+def caps_sheet(cam):
+    """crowd r17 (QA round 11: caps set into foreheads, heads sunk under caps, a pale star on every jacket): every
+    body under every headwear, in the jacket outfit with the runtime's region colours (jacket, waistcoat and apron
+    from the default style's palettes), front and profile at 0.6 m and above-front (35 deg down) at 1.5 m.
+    Rows = bodies, columns = headwear x view. Writes caps.png."""
+    tiles = []
+    cols = 0
+    for bid in BODIES:
+        b = posed(bid, 0)
+        lin, var = look(1, 1, 0)
+        lin = dict(lin, torso_upper=cs.hex_to_linear(cs.JACKET[0][0]), sleeve_upper=cs.hex_to_linear(cs.JACKET[0][0]),
+                   waistcoat=cs.hex_to_linear(cs.WAISTCOAT[0][0]), apron=cs.hex_to_linear(cs.APRON[0][0]))
+        row = []
+        for hw in cr.HEAD_PIECES:
+            clear_meshes()
+            build_mesh("m", b, ["body", "jacket", "trousers", hw], (lin, var), "runtime")
+            tgt = b["head_c"] + np.array([0.0, 0.0, 0.01])
+            for vn, az, el, dist in (("front", 0, 0, 0.6), ("profile", 90, 0, 0.6), ("above", 15, 35, 1.5)):
+                p = os.path.join(TMP, "caps_%s_%s_%s.png" % (bid, hw, vn))
+                row.append(rr.label(shoot(cam, tgt, dist, az, el, p, TILE), "%s %s %s" % (bid, hw.replace("cap_", ""), vn)))
+        cols = len(row)
+        tiles += row
+    rr.save_rgb(np.clip(rr.sheet(tiles, cols), 0, 1), os.path.join(OUT, "caps.png"))
+    # the chest: the jacket front at 1.5 m from the front and from above-front (the star of QA round 11)
+    chest = []
+    for bid in BODIES:
+        b = posed(bid, 0)
+        lin, var = look(1, 1, 0)
+        lin = dict(lin, torso_upper=cs.hex_to_linear(cs.JACKET[0][0]), sleeve_upper=cs.hex_to_linear(cs.JACKET[0][0]),
+                   waistcoat=cs.hex_to_linear(cs.WAISTCOAT[0][0]), apron=cs.hex_to_linear(cs.APRON[0][0]))
+        clear_meshes()
+        build_mesh("m", b, ["body", "jacket", "trousers", "cap_flat"], (lin, var), "runtime")
+        tgt = b["head_c"] + np.array([0.0, -0.02, -0.25])
+        for vn, az, el in (("front", 0, 0), ("above", 10, 30)):
+            p = os.path.join(TMP, "chest_%s_%s.png" % (bid, vn))
+            chest.append(rr.label(shoot(cam, tgt, 1.5, az, el, p, TILE), "%s jacket %s" % (bid, vn)))
+    rr.save_rgb(np.clip(rr.sheet(chest, 2 * len(BODIES)), 0, 1), os.path.join(OUT, "jackets.png"))
+
+
 CTX = None
 
 
@@ -432,6 +471,9 @@ def main():
     cam = studio()
     if "--lineup" in ARGV:
         lineup(cam)
+        return
+    if "--caps" in ARGV:
+        caps_sheet(cam)
         return
     for bid in BODIES:
         lk = look(1, 1, 0)
