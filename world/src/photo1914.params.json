@@ -161,7 +161,23 @@
       "source": "D080 ruling 4 (the chief architect's estimate of 'the negative's whole range, deepest shadow to highest light', S333 V, S332 p.77)",
       "estimate": true,
       "range": null,
-      "reason": "The negative's density range is taken between the frame's 1st and 99th percentile of density (the same 2304-sample readback as the exposure; halation and lens blur not included in the density estimate). The printing exposure puts the 99th-percentile density (the highest light kept) at the paper's threshold (first tint) and, when the scale fits, the 1st-percentile density (the deepest shadow) at maximum black. Densities above the 99th percentile print paper white."
+      "reason": "The negative's density range is taken between the frame's 1st and 99th percentile of density (the same 2304-sample readback as the exposure; halation and lens blur not included in the density estimate). Light pass 17: the 99th-percentile density is the candidate for the highest light kept; highlightKey says where it prints (no longer at the paper's threshold) and caps it at the negative's latitude. When the scale fits, the 1st-percentile density (the deepest shadow) prints at maximum black."
+    },
+    "highlightKey": {
+      "capAtLatitude": true,
+      "capAtLatitude_src": {
+        "source": "S337 Sheppard and Mees 1907 pp.289-290 (over-exposure manifest where the slope falls to 1/2 of the development factor); S336 Watkins p.28 (highlights above the maximum lose detail) and pp.98, 104 (an included window 'usually greatly over-exposed', ignored); hist_r14 N8",
+        "estimate": false,
+        "range": null,
+        "reason": "Light pass 17. The key highlight is 'the densest part of the negative that carries detail': the 99th-percentile density, but not more than D(L), the density at the end of the straight line, where the model's slope is exactly 1/2 gamma (Sheppard and Mees's over-exposure limit). Densities above D(L) lie in the shoulder, carry no usable detail and are not allowed to set the print exposure (in the flash plates the 99th percentile was D max 1.600, the near men's blocked clothing)."
+      },
+      "tKey_toeFraction": 0.5,
+      "tKey_src": {
+        "source": "estimate (rule: 'expose for the shadows, print for the highlights'; NO period statement of the printing rule found in docs/sources.md or docs/research/; nearest sourced statements: S332 p.77 and S333 V, paper too hard gives 'empty highlights' (hist_r14 P8); S332 pp.66-67, the paper lays the highlights on its toe (P5); S337 pp.289-290, the 1/2-slope criterion for the end of detail on a characteristic curve). Historian to find a period source for the printing rule and for the paper toe.",
+        "estimate": true,
+        "range": [0, 1],
+        "reason": "Light pass 17, written before any plate comparison of this rule. Where on the paper the key highlight prints, as a fraction of the paper toe (paper.toeFraction, tau): 0 = at the paper's threshold, where the print density is zero (paper white: an 'empty highlight', the pass-15 rule); 1 = at the end of the toe, where the paper reaches its full gradient. The highlight that carries detail must print with tone, so it is placed where the paper's gradient has risen to 1/2 of its straight-line value: Sheppard and Mees's 1/2-slope criterion for the limit of detail (S337), applied to the paper's toe by me. On the quadratic toe that is t = tau / 2, i.e. 0.5 of the toe, the middle of the range 0 to 1. The grade still fits the negative (S333 V, S332 p.77, P7): the paper's scale from that point to maximum black equals the key-to-shadow density range, lp = (D_key - D_lo) / (1 - t_key), bounded by scaleBounds_log; outside the bounds the print stays keyed on the highlight. Densities above the key print lighter, in the extreme toe, down to paper white."
+      }
     },
     "toeFraction": 0.3,
     "toeFraction_src": {
@@ -170,7 +186,7 @@
       "range": [0.15, 0.45],
       "reason": "Fraction of the paper's exposure scale, from the highlight end, over which the paper's gradient rises from zero to its straight-line value (quadratic toe). No period number for the toe of a gaslight paper was read (Mees Figs. 68-69 not read as images, hist_r14 section 2.2); range 0.15 to 0.45, middle 0.3."
     },
-    "formula": "u = D_hi - D (paper log exposure above the paper's threshold; u < 0 prints paper white), Lp = clamp(D_hi - D_lo, scaleBounds); t = u / Lp; f(t) = k t^2 / (2 tau) for t < tau, k (t - tau / 2) for tau <= t < 1, 1 for t >= 1 (abrupt maximum black), k = 1 / (1 - tau / 2), tau = toeFraction; print density Dp = log10(printRange) x f(t); reflectance relative to the paper white rho = 10^-Dp; printed display value v = sRGB OETF(rho) (the print seen on a display whose white is the paper white). Frozen print fit (check:photo, the photoTest hook: fixed exposure): D_lo = D(0), D_hi = D(L), the negative's straight line.",
+    "formula": "Light pass 17 (highlightKey): D_key = min(D_99, D(L)), t_k = tKey_toeFraction x tau, Lp = clamp((D_key - D_lo) / (1 - t_k), scaleBounds), D_hi = D_key + t_k x Lp (the density printed at the paper's threshold). Then u = D_hi - D (paper log exposure above the paper's threshold; u < 0 prints paper white); t = u / Lp; f(t) = k t^2 / (2 tau) for t < tau, k (t - tau / 2) for tau <= t < 1, 1 for t >= 1 (abrupt maximum black), k = 1 / (1 - tau / 2), tau = toeFraction; print density Dp = log10(printRange) x f(t); reflectance relative to the paper white rho = 10^-Dp; printed display value v = sRGB OETF(rho) (the print seen on a display whose white is the paper white). Frozen print fit (check:photo, the photoTest hook: fixed exposure): the same rule with D_lo = D(0) and the candidate key D(L), the negative's straight line (pass 15: D_hi = D(L) at the threshold; pass 17: D(L) at t_k).",
     "confidence": "high for print range and scale bounds; toe fraction has no source"
   },
   "grain": {

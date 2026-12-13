@@ -74,10 +74,24 @@ export interface PrintFit {
   lp: number;
 }
 
-/** The paper grade chosen to fit densities dLo..dHi, bounded by the papers that existed (paper.scaleBounds_log). */
+/** Density at the end of the negative's straight line, D(L): the over-exposure limit (slope 1/2 gamma, S337). */
+export function latitudeDensity(p: Photo1914Params = PHOTO1914): number {
+  return negativeDensity(negativeThreshold(p) * p.negative.straightLineRatio, p);
+}
+
+/**
+ * Print fit (paper.formula, light pass 17 paper.highlightKey): the key highlight dKey = min(dHi,
+ * D(L)) prints at t_k = tKey_toeFraction x toeFraction of the paper's scale (with tone, not paper
+ * white); the grade fits dKey..dLo onto the rest of the scale, bounded by the papers that existed
+ * (paper.scaleBounds_log). Returned dHi is the density that prints at the paper's threshold.
+ */
 export function printFit(dLo: number, dHi: number, p: Photo1914Params = PHOTO1914): PrintFit {
   const [lo, hi] = p.paper.scaleBounds_log;
-  return { dHi, lp: Math.min(hi, Math.max(lo, dHi - dLo)) };
+  const hk = p.paper.highlightKey;
+  const dKey = hk.capAtLatitude ? Math.min(dHi, latitudeDensity(p)) : dHi;
+  const tk = hk.tKey_toeFraction * p.paper.toeFraction;
+  const lp = Math.min(hi, Math.max(lo, (dKey - dLo) / (1 - tk)));
+  return { dHi: dKey + tk * lp, lp };
 }
 
 /** Frozen (neutral) print fit: the negative's straight line, threshold to its end. */
