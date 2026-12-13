@@ -1,0 +1,208 @@
+{
+ "note": "crowd r16: before = main f16f6f6 (measure_r16_base.json), after = crowd-r16 final (measure_r16.json); cells are the 'part' lines (top 30 of each run) of check_workers.py --measure; '-' = not in that run's top 30",
+ "total": {
+  "before": 102725,
+  "after": 96303
+ },
+ "perFrame": {
+  "before": 76.7,
+  "after": 71.9,
+  "budget": 32,
+  "pass_": false
+ },
+ "frames": 1340,
+ "cells": [
+  {
+   "pair": "jacket/trousers",
+   "part": "thigh",
+   "before": 10934,
+   "after": 6476
+  },
+  {
+   "pair": "shirt_long",
+   "part": "forearm",
+   "before": 5482,
+   "after": 4480
+  },
+  {
+   "pair": "jacket/trousers",
+   "part": "hips",
+   "before": 4668,
+   "after": 4978
+  },
+  {
+   "pair": "apron_long/trousers",
+   "part": "thigh",
+   "before": 4642,
+   "after": 4744
+  },
+  {
+   "pair": "trousers",
+   "part": "hips",
+   "before": 4549,
+   "after": 4554
+  },
+  {
+   "pair": "jacket",
+   "part": "forearm",
+   "before": 4228,
+   "after": 3393
+  },
+  {
+   "pair": "overalls",
+   "part": "hips",
+   "before": 4094,
+   "after": 4086
+  },
+  {
+   "pair": "apron_long",
+   "part": "hips",
+   "before": 3499,
+   "after": 3611
+  },
+  {
+   "pair": "waistcoat/shirt_long",
+   "part": "upperarm",
+   "before": 2960,
+   "after": 2470
+  },
+  {
+   "pair": "waistcoat/shirt_rolled",
+   "part": "upperarm",
+   "before": 2955,
+   "after": 2860
+  },
+  {
+   "pair": "apron_long/braces",
+   "part": "forearm",
+   "before": 2412,
+   "after": 2704
+  },
+  {
+   "pair": "apron_half",
+   "part": "hips",
+   "before": 2386,
+   "after": 2304
+  },
+  {
+   "pair": "apron_half",
+   "part": "thigh",
+   "before": 2100,
+   "after": 2362
+  },
+  {
+   "pair": "apron_long",
+   "part": "spine1",
+   "before": 2259,
+   "after": 2310
+  },
+  {
+   "pair": "apron_long",
+   "part": "thigh",
+   "before": 2266,
+   "after": 2270
+  },
+  {
+   "pair": "overalls/shirt_rolled",
+   "part": "forearm",
+   "before": 2233,
+   "after": 2187
+  },
+  {
+   "pair": "shirt_rolled",
+   "part": "hips",
+   "before": 2010,
+   "after": 2013
+  },
+  {
+   "pair": "apron_long/trousers",
+   "part": "shin",
+   "before": 1963,
+   "after": 1858
+  },
+  {
+   "pair": "apron_half/jacket",
+   "part": "forearm",
+   "before": 1811,
+   "after": 1903
+  },
+  {
+   "pair": "waistcoat",
+   "part": "hips",
+   "before": 1412,
+   "after": 1590
+  },
+  {
+   "pair": "shirt_rolled",
+   "part": "upperarm",
+   "before": 1560,
+   "after": 1556
+  },
+  {
+   "pair": "apron_long/braces",
+   "part": "upperarm",
+   "before": 994,
+   "after": 1225
+  },
+  {
+   "pair": "apron_half/jacket",
+   "part": "hips",
+   "before": 1174,
+   "after": 1224
+  },
+  {
+   "pair": "trousers",
+   "part": "shin",
+   "before": 1163,
+   "after": 1086
+  },
+  {
+   "pair": "braces/shirt_long",
+   "part": "clavicle",
+   "before": 978,
+   "after": null
+  },
+  {
+   "pair": "jacket/trousers",
+   "part": "forearm",
+   "before": 830,
+   "after": 910
+  },
+  {
+   "pair": "apron_half/waistcoat",
+   "part": "hips",
+   "before": 900,
+   "after": 831
+  },
+  {
+   "pair": "overalls",
+   "part": "shin",
+   "before": null,
+   "after": 858
+  },
+  {
+   "pair": "apron_long/shirt_long",
+   "part": "forearm",
+   "before": 717,
+   "after": 836
+  },
+  {
+   "pair": "overalls",
+   "part": "spine1",
+   "before": 835,
+   "after": 822
+  },
+  {
+   "pair": "apron_long/shirt_rolled",
+   "part": "forearm",
+   "before": null,
+   "after": 756
+  },
+  {
+   "pair": "shirt_long",
+   "part": "hips",
+   "before": 715,
+   "after": null
+  }
+ ]
+}

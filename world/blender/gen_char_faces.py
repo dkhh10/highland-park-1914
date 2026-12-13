@@ -85,6 +85,23 @@ VARIANTS = [
     dict(name="young, grimy", age=0.15, brow=1.0, lift=0.0015, furrow=-0.001, red=0.7, stubble=0.26,
          crease=0.15, bags=0.3, grime=0.85, hairline=0.95),
 ]
+# crowd r16 (D083: "all eight men wear one downturned expression"): a neutral expression per face variant, so the
+# expression goes with the face index the runtime already picks per worker from his id (char_style FACES, field
+# "face"): no new field, no new tiles. Shapes (estimates, a visual rule; R001 and R003 show set, closed mouths and
+# brows drawn together over the work, no smiles):
+#   level   mouth closed, the lip line level to the corners; brows at rest
+#   parted  lips slightly apart: a fuller, darker lip line, the lower lip a little down; brows raised a little
+#   frown   concentration: a firm, thin lip line, level; the inner brows drawn down and together, two short
+#           upright creases between them
+EXPRESSIONS = {
+    "level": dict(line_sigma=0.0012, line_k=0.26, line_mid_k=0.0, drop=0.0, lift=0.0010, furrow=0.0, glabella=0.0),
+    "parted": dict(line_sigma=0.0017, line_k=0.30, line_mid_k=0.22, drop=0.0004, lift=0.0018, furrow=0.0, glabella=0.0),
+    "frown": dict(line_sigma=0.0010, line_k=0.32, line_mid_k=0.0, drop=0.0, lift=-0.0012, furrow=0.0026, glabella=0.14),
+}
+EXPRESSION_OF_FACE = ["parted", "frown", "level", "frown"]
+# the painted lip corners are raised to the lip line's height plus this (m at H 1.7): the MakeHuman corners sit below
+# the line and the r15 line followed them down (the downturned mouth); estimate
+CORNER_LEVEL = 0.0004
 FACES = len(VARIANTS)
 # moustache tiles: tile FACES + k is face k with a painted moustache (the runtime picks it when the man wears the
 # moustache piece and leaves the moustache card undrawn: the card stood off the lip, crowd r15 head diagnosis).
@@ -282,6 +299,23 @@ def fields(d):
     f["mq"] = (z - zline) / (sn[2] - st[2])
     f["lipH"] = np.full(x.shape, (sn[2] - st[2]) / s)
     f["mouthline"] = np.exp(-((z - zline) / (0.0012 * s)) ** 2) * (1 - ss(0.96 * xc, 1.09 * xc, np.abs(x))) * front
+    # crowd r16: the expression lines (EXPRESSIONS): the corners level with the lip line (not down to the geometric
+    # corners), per shape a width, a darker middle (parted lips) and a small drop of the middle
+    zc_lev = max(zc_, st[2] + CORNER_LEVEL * s)
+    ax = np.clip(np.abs(x) / xc, 0, 1.3)
+    ends = (1 - ss(0.96 * xc, 1.09 * xc, np.abs(x))) * front
+    for name, ex in EXPRESSIONS.items():
+        zl = st[2] + (zc_lev - st[2]) * ax ** 2 - ex["drop"] * s * np.clip(1 - ax ** 2, 0, 1)
+        f["mouth_" + name] = np.exp(-((z - zl) / (ex["line_sigma"] * s)) ** 2) * ends
+        # the darker middle of parted lips: a narrower core along the same line, fading to the corners
+        f["mouthmid_" + name] = np.exp(-((z - zl) / (0.0008 * s)) ** 2) * np.clip(1 - ax ** 2, 0, 1) * ends
+    # glabella: two short upright creases between the brows (frown of concentration)
+    gl_ = np.zeros_like(x)
+    bz0 = E[2] + 0.006 * s
+    for sd in (1.0, -1.0):
+        gl_ = np.maximum(gl_, np.exp(-((x - sd * 0.0045 * s) / (0.0011 * s)) ** 2)
+                         * ss(bz0, bz0 + 0.004 * s, z) * (1 - ss(bz0 + 0.014 * s, bz0 + 0.020 * s, z)))
+    f["glabella"] = gl_ * front
     side = np.abs(x) > 0.055 * s
     f["ear"] = (side & (np.abs(z - E[2] + 0.016 * s) < 0.035 * s)).astype(float) * ss(0.055 * s, 0.065 * s, np.abs(x))
     # beard zone: below the cheek line, above the neck; not the lips
@@ -381,7 +415,11 @@ def texture():
         # brows: soft hair-toned shapes with strands; bushiness, lift and a furrow (inner end lowered)
         # per body, then averaged: brow_u / brow_dz are coordinates with off-brow sentinels, and averaging
         # them across bodies put brow strokes across the nose (crowd r15 line-up)
-        brow = sum(w * brow_shape(p, V) for w, p in zip(wts, per))
+        # crowd r16: the face's expression sets the brows' lift and furrow (EXPRESSIONS)
+        ex_name = EXPRESSION_OF_FACE[vi]
+        ex = EXPRESSIONS[ex_name]
+        Vb = dict(V, lift=ex["lift"], furrow=ex["furrow"])
+        brow = sum(w * brow_shape(p, Vb) for w, p in zip(wts, per))
         FEAT["brow%d" % vi] = brow.astype(np.float32)
         brow_a = brow * np.clip(0.80 + 0.25 * brow_n, 0.3, 1.0) * 0.95
         A = np.maximum(A, brow_a)
@@ -393,7 +431,10 @@ def texture():
             mul *= np.stack([1 + 0.6 * a, 1 - 0.55 * a, 1 - 0.65 * a], -1)
         a = F["lip"]
         mul *= np.stack([1 - 0.02 * a, 1 - 0.13 * a, 1 - 0.12 * a], -1)
-        mul *= (1 - 0.28 * F["mouthline"])[..., None]
+        # crowd r16: the lip line of the face's expression (was one line down to the geometric corners on every face)
+        mul *= (1 - ex["line_k"] * F["mouth_" + ex_name] - ex["line_mid_k"] * F["mouthmid_" + ex_name])[..., None]
+        mul *= (1 - ex["glabella"] * F["glabella"] * (0.7 + 0.3 * V["age"]))[..., None]
+        FEAT["mouthline%d" % vi] = F["mouth_" + ex_name].astype(np.float32)
         # creases with age
         cr_ = V["crease"]
         mul *= (1 - (0.13 * F["forehead"] + 0.17 * F["nasolabial"] + 0.12 * F["crowsfeet"]) * cr_)[..., None]
@@ -444,7 +485,8 @@ def texture():
         out.append(np.concatenate([np.clip(m2 * 0.5, 0, 1), np.clip(a2, 0, 1)[..., None]], -1))
         print("moustache tile %d: %d texels" % (vi, int((am > 0.5).sum())))
     FEAT["lidline"] = F["lidline"].astype(np.float32)
-    FEAT["mouthline"] = F["mouthline"].astype(np.float32)
+    # crowd r16: the generic layer is the level line (every face's line is also written as mouthline<k>)
+    FEAT["mouthline"] = F["mouth_level"].astype(np.float32)
     return np.concatenate(out, axis=0)
 
 
@@ -487,7 +529,7 @@ def main_texture():
     meta = json.load(open(meta_p))
     meta["files"]["face"] = {"file": os.path.relpath(webp, REPO), "px": [OUT_W, OUT_H * FACE_VARIANTS], "bytes": n,
                              "rect": [X0, Y0, RW, RH], "variants": FACE_VARIANTS, "regions": REGIONS,
-                             "faces": FACES, "moustacheTiles": True,
+                             "faces": FACES, "moustacheTiles": True, "expressions": list(EXPRESSION_OF_FACE),
                              "variantNames": [v["name"] for v in VARIANTS] + [v["name"] + ", moustache" for v in VARIANTS]}
     meta["rule"]["face"] = RULE
     meta["bytes"] = sum(f["bytes"] for f in meta["files"].values())

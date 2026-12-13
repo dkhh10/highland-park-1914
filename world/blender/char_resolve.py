@@ -130,6 +130,14 @@ def _dense(J, W, n):
 # 6 cm off the thigh)
 SHARE_ALPHA = {"jacket": 1.0}
 SHARE_REACH = {"jacket": 0.065}
+# crowd r16 (jacket/trousers at thigh, 10.9k vertex-frames, the largest cell): below the hip line the skirt took the
+# trousers' weights with a linear fall-off from contact to the reach, so a skirt hanging 3 cm off the thigh followed
+# it only half and the thigh came through it in the bent h27 clips. SHARE_FALLOFF 0 = the full share over the whole
+# reach (1 = the old linear fall-off). Estimate, checked with check_workers --measure.
+SHARE_FALLOFF = {"jacket": 0.0}
+_JF = __import__("os").environ.get("HP_JACKET_FALLOFF")    # diagnostic scans only
+if _JF:
+    SHARE_FALLOFF = {"jacket": float(_JF)}
 # crowd r13 (item 3, jacket/trousers 12.8k vertex-frames at thigh and hip in the bent h27 clips): the
 # low share fades in from this far under the trouser top (m) down to the hip line (0.12 m), instead of
 # starting at the line. Estimate, checked with check_workers --measure.
@@ -274,7 +282,8 @@ def share_weights(arr, alpha=0.65, reach=0.035, log=print):
             # crowd pass 10: the jacket skirt over the trouser thigh takes more of the trousers'
             # weights (jacket/trousers was the third penetration share, 23.5k, thigh 17.6k)
             a_g = SHARE_ALPHA.get(g, alpha) if low else alpha + s_hip * (SHARE_ALPHA.get(g, alpha) - alpha)
-            al = a_g * (1.0 - d / rch)
+            fo_low = SHARE_FALLOFF.get(g, 1.0) if low else 1.0 + s_hip * (SHARE_FALLOFF.get(g, 1.0) - 1.0)
+            al = a_g * (1.0 - fo_low * d / rch)
             if g in SHARE_ALL:
                 a_g, _, fo = SHARE_ALL[g]
                 al = a_g * (1.0 - fo * d / rch)
@@ -446,6 +455,7 @@ def resolve_cached(arr, sk, lod, log=print):
     h.update(repr(sorted(SHARE_ALL.items())).encode())
     h.update(repr(WAIST_SHARE).encode())
     h.update(repr(sorted(JACKET_HIP_BLEND.items())).encode())
+    h.update(repr(sorted(SHARE_FALLOFF.items())).encode())
     h.update(repr((sorted(SHARE_REACH.items()), sorted(SHARE_ALPHA.items()))).encode())
     h.update(repr((sorted(APRON_MAX_PUSH.items()), APRON_ALL_CLIPS)).encode())
     import build_paths
