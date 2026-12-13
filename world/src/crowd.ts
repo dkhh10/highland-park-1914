@@ -95,9 +95,10 @@ function clothAtlas(): THREE.Texture | null {
  * hairline), over the head chart rect of TEXCOORD_2, one stacked tile per face variant. Fetched like the cloth
  * atlas (Crowd.load waits for it); linear data, glTF orientation, clamped, mipmapped.
  */
-interface FaceMeta { file: string; rect: [number, number, number, number]; variants: number; regions: string[]; px: [number, number] }
+interface FaceMeta { file: string; rect: [number, number, number, number]; variants: number; regions: string[]; px: [number, number]; faces?: number; moustacheTiles?: boolean }
 const FACE_META = ((atlasMetaRaw as unknown as { files?: { face?: FaceMeta } }).files?.face) ?? null;
 let faceTex: THREE.Texture | null | undefined;
+const MOUSTACHE_BIT = FACE_META?.moustacheTiles && VARIANTS.pieces.includes("moustache") ? 1 << VARIANTS.pieces.indexOf("moustache") : 0;
 let faceLoad: Promise<void> = Promise.resolve();
 function faceTexture(): THREE.Texture | null {
   if (faceTex !== undefined) return faceTex;
@@ -747,7 +748,9 @@ export class Crowd {
       this.lookData.set([c.r, c.g, c.b, 1], base + i * 4);
     });
     // crowd r15: G of the body piece's texel = the face variant (faceNodes)
-    VARIANTS.pieces.forEach((p, i) => this.lookData.set([l.pieces.includes(p) ? 1 : 0, p === "body" ? l.face : 0, 0, 1], base + (N_REGIONS + i) * 4));
+    // (with moustache tiles: face + faces when he wears the moustache, gen_char_faces.py)
+    const tile = l.face + (FACE_META?.moustacheTiles && l.pieces.includes("moustache") ? (FACE_META.faces ?? 0) : 0);
+    VARIANTS.pieces.forEach((p, i) => this.lookData.set([l.pieces.includes(p) ? 1 : 0, p === "body" ? tile : 0, 0, 1], base + (N_REGIONS + i) * 4));
     this.look.needsUpdate = true;
     return r;
   }
@@ -1198,7 +1201,9 @@ export class Crowd {
         man.root.matrixWorldNeedsUpdate = true;
         man.lookRow.value = row;
         for (const { mesh } of man.meshes) mesh.userData.appear = body.appear.value;
-        const mask = this.lookOf(x.w.id).pieceMask;
+        // crowd r15: with the face texture's moustache tiles the moustache card (a strip standing off the lip,
+        // the "floating block" of the head diagnosis) is not drawn; the texture paints the moustache
+        const mask = MOUSTACHE_BIT && faceTex ? this.lookOf(x.w.id).pieceMask & ~MOUSTACHE_BIT : this.lookOf(x.w.id).pieceMask;
         if (man.mask !== mask) {
           man.mask = mask;
           for (const { mesh, full } of man.meshes) mesh.geometry = wornGeometry(full, mask);
