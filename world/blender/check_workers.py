@@ -30,6 +30,36 @@ import char_clips as cc  # noqa: E402
 import char_rig as cr  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+# crowd r17: HP_RIG_EXPT='{"LINE_TURN": {"h27": 0}, "VARIANTS": {"v1": {"back": 0.0}}}' merges into char_rig's tables
+# for a diagnostic sweep (the garment drape cache is keyed on the source files, not on this, so a sweep does not
+# re-drape); never set for a recorded measure
+if os.environ.get("HP_RIG_EXPT"):
+    for _name, _val in json.loads(os.environ["HP_RIG_EXPT"]).items():
+        # "cc:NAME" names a table of char_clips (e.g. "cc:BRACE_R08": {"h27": {"side": 12.0}})
+        _tab = getattr(cc, _name[3:]) if _name.startswith("cc:") else getattr(cr, _name)
+        for _k, _v in _val.items():
+            if isinstance(_v, dict):
+                _tab[_k].update(_v)
+            else:
+                _tab[_k] = _v
+    print("HP_RIG_EXPT applied: %s" % os.environ["HP_RIG_EXPT"])
+if os.environ.get("HP_EXPT_FLOWTURN") == "1":
+    # diagnostic: a flow-dependent clip (mirrored by the runtime where the flow runs to the man's left) takes the
+    # opposite line turn, so that played mirrored it stands turned the same way as his unmirrored neighbours
+    _apply = cr.apply_variant
+
+    def _apply_flow(spec, sk, clip, t=None):
+        if clip is not None and getattr(clip, "flow", False):
+            old = dict(cr.LINE_TURN)
+            try:
+                for _k in cr.LINE_TURN:
+                    cr.LINE_TURN[_k] = -old[_k]
+                return _apply(spec, sk, clip, t)
+            finally:
+                cr.LINE_TURN.update(old)
+        return _apply(spec, sk, clip, t)
+    cr.apply_variant = _apply_flow
+    print("HP_EXPT_FLOWTURN applied")
 FAIL = []
 # cloth penetration budget, vertices more than 2 mm inside per posed frame (all clips, five bodies):
 # 2026-12-09 measured 27.3 (35,806 over 1,312 frames; before the cloth pass 125); a regression guard
@@ -599,6 +629,286 @@ def check_neighbours(ctx, body_l="b3", body_r="b4", lod=2, n_t=24, step=3, phase
     return rows
 
 
+# crowd r17 (QA round 11, D090 ruling 5): man against man. The pieces a man of the commonest State A outfit
+# wears (jacket outfit, char_style OUTFITS 'jacket': 59 % of State A men) plus his shipped skin; a vertex of
+# one man counted when it lies inside the other man's whole bare body (REF) by more than CROWD_INSIDE_M,
+# confirmed by ray parity along two axes (the decimated REF is not watertight everywhere). Cloth stands off
+# the skin by 1 to 3 cm, so cloth touching cloth is not counted: what is counted is cloth or skin inside
+# the neighbour's body, which is what QA round 11 saw at R108 and W02.
+CROWD_PIECES = ("body", "jacket", "trousers", "cap_flat")
+CROWD_INSIDE_M = 0.0
+CROWD_BUDGET = 0.0   # men may touch, never pass through each other (stated aim, D090 item 4)
+# the station pitch of each line: the layout's parameter for the men's spacing (State A), the follower gap of
+# the runtime for State B (world/src/world.ts FOLLOW_GAP_M: men who follow units come no closer)
+CROWD_LINES = {"h27": ("param", "magneto.A.station.spacing"), "h35": ("m", 0.55)}
+
+
+def _crowd_arrays(sk, lod):
+    """(vertex index of the worn pieces, REF arrays) of a body at a LOD."""
+    arr = cr.body_arrays(sk, lod)
+    keep = np.where(np.isin(arr["PIECE"], [cr.PC[p] for p in CROWD_PIECES if p in cr.PC]))[0]
+    return arr, keep
+
+
+def _near_count(Xa, fa, Xb, margin):
+    """Points Xb within margin outside the surface (Xa, fa) or inside it by the nearest-point sign: the cloth
+    layer of the other man (jacket, sleeves stand up to a few cm off the skin), no parity test."""
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons([tuple(v) for v in Xa], [tuple(int(i) for i in f) for f in fa])
+    n = 0
+    for v in Xb:
+        q, nrm, _, _ = tree.find_nearest(Vector(v), margin + 0.15)
+        if q is not None and (Vector(v) - q).dot(nrm) < margin:
+            n += 1
+    return n
+
+
+def _inside_count(Xa, fa, Xb, inside=CROWD_INSIDE_M):
+    """(count, deepest m) of the points Xb inside the closed-ish surface (Xa, fa)."""
+    from mathutils.bvhtree import BVHTree
+    lo = np.maximum(Xa.min(0), Xb.min(0)) - 0.01
+    hi = np.minimum(Xa.max(0), Xb.max(0)) + 0.01
+    if (hi < lo).any():
+        return 0, 0.0
+    sel = np.where(((Xb >= lo) & (Xb <= hi)).all(axis=1))[0]
+    if not len(sel):
+        return 0, 0.0
+    tree = BVHTree.FromPolygons([tuple(v) for v in Xa], [tuple(int(i) for i in f) for f in fa])
+
+    def parity(v, axis):
+        hits, o = 0, v.copy()
+        for _ in range(12):
+            q, _, _, _ = tree.ray_cast(o, axis)
+            if q is None:
+                break
+            hits += 1
+            o = q + axis * 1e-4
+        return hits % 2 == 1
+
+    n, d = 0, 0.0
+    for i in sel:
+        v = Vector(Xb[i])
+        q, nrm, _, dist = tree.find_nearest(v, 0.40)
+        if q is None or (v - q).dot(nrm) >= -inside:
+            continue
+        if parity(v, Vector((0, 0, 1))) and parity(v, Vector((1, 0, 0))):
+            n += 1
+            d = max(d, dist)
+    return n, d
+
+
+def check_crowding(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=2, lines=("h27", "h35")):
+    """Man against man at the station pitch, over the frames of the penetration measure (_pose_frames: key
+    times, the deepest lean, six even frames; 15 fps grid). Body pairs b1|b2, b2|b3, b3|b4, b4|b5, b5|b1 (each
+    body in its own posture variant, as State A plays them), the second man one pitch to the first man's right
+    (character -X), on the same clip at the same clip time and at half a clip later. Counted per posed pair:
+    vertices of either man inside the other (CROWD_PIECES, CROWD_INSIDE_M); a pair 'overlaps' when the count
+    is above zero. Returns the summary and the cells (clip, pair)."""
+    P = cc.params()
+    cells = {}
+    tot = {"pairs": 0, "overlapping": 0, "vertices": 0, "deepest_m": 0.0}
+    per_line = {}
+    cache = {}
+
+    def posed(bid, cname, t):
+        key = (bid, cname, round(t, 4))
+        if key in cache:
+            return cache[key]
+        if (bid, "_") not in cache:
+            sk = cr.Skeleton(cr.BODY_TYPES[bid])
+            arr, keep = _crowd_arrays(sk, lod)
+            cache[(bid, "_")] = (sk, cr.Solver(sk), arr, keep, {c.name: c for c in cc.make_clips(sk, ctx)})
+        sk, sol, arr, keep, clips = cache[(bid, "_")]
+        c = clips[cname]
+        if (bid, cname) not in cache:
+            cache[(bid, cname)] = cb.sample(sk, sol, c, 15)[:2]   # the 15 fps grid of _pose_frames
+        ts, poses = cache[(bid, cname)]
+        tt = t % c.duration if c.duration > 0 else 0.0
+        P_ = poses[min(range(len(ts)), key=lambda i: abs(ts[i] - tt))]
+        S = cr.skin_matrices(sk, P_)
+        X, _ = cr.lbs(arr, S)
+        Xr, _ = cr.lbs(arr["REF"], S)
+        out = (np.asarray(X, dtype=float)[keep], np.asarray(Xr, dtype=float), arr["REF"]["F"])
+        cache[key] = out
+        return out
+
+    for hk in lines:
+        kind, val = CROWD_LINES[hk]
+        pitch = cc.length_m(val, P) if kind == "param" else float(val)
+        pl = per_line.setdefault(hk, {"pitch_m": round(pitch, 4), "pairs": 0, "overlapping": 0, "vertices": 0, "deepest_m": 0.0})
+        for i, ba in enumerate(bodies):
+            bb = bodies[(i + 1) % len(bodies)]
+            if ba == bb:
+                continue
+            ska = cr.Skeleton(cr.BODY_TYPES[ba])
+            sola = cr.Solver(ska)
+            for c in cc.make_clips(ska, ctx):
+                if not c.name.endswith("." + hk):
+                    continue
+                if os.environ.get("PEN_MATCH") and os.environ["PEN_MATCH"] not in c.name:
+                    continue
+                for t, _ in _pose_frames(ska, sola, c):
+                    for ph in (0.0, 0.5):
+                        tb = t + ph * c.duration
+                        Xa, Ra, fa = posed(ba, c.name, t)
+                        Xb, Rb, fb = posed(bb, c.name, tb)
+                        sh = np.array([-pitch, 0.0, 0.0])
+                        n1, d1 = _inside_count(Ra, fa, Xb + sh)
+                        n2, d2 = _inside_count(Rb + sh, fb, Xa)
+                        n, d = n1 + n2, max(d1, d2)
+                        r = cells.setdefault((c.name, "%s|%s" % (ba, bb)), {"clip": c.name, "pair": "%s|%s" % (ba, bb), "line": hk,
+                                                                          "pairs": 0, "overlapping": 0, "vertices": 0, "deepest_m": 0.0, "at": None})
+                        for acc in (r, pl, tot):
+                            acc["pairs"] += 1
+                            acc["vertices"] += n
+                            if n:
+                                acc["overlapping"] += 1
+                            if d > acc["deepest_m"]:
+                                acc["deepest_m"] = d
+                                if acc is r:
+                                    r["at"] = "t=%.2f phase=%.1f" % (t, ph)
+    rows = sorted(cells.values(), key=lambda r: (-r["vertices"], r["clip"]))
+    for r in rows:
+        r["deepest_m"] = round(r["deepest_m"], 3)
+    for acc in list(per_line.values()) + [tot]:
+        acc["deepest_m"] = round(acc["deepest_m"], 3)
+        acc["perPair"] = round(acc["vertices"] / max(1, acc["pairs"]), 2)
+        acc["shareOverlapping"] = round(acc["overlapping"] / max(1, acc["pairs"]), 3)
+    print("man against man (crowd r17): %d posed pairs, %d overlapping (%.1f %%), %d vertices inside the neighbour "
+          "(%.2f per pair), deepest %.3f m" % (tot["pairs"], tot["overlapping"], 100 * tot["shareOverlapping"],
+                                               tot["vertices"], tot["perPair"], tot["deepest_m"]))
+    for hk, pl in per_line.items():
+        print("  %s at %.3f m: %d pairs, %d overlapping, %d vertices (%.2f per pair), deepest %.3f m" % (
+            hk, pl["pitch_m"], pl["pairs"], pl["overlapping"], pl["vertices"], pl["perPair"], pl["deepest_m"]))
+    for r in rows[:20]:
+        print("  %-36s %-6s %4d of %4d pairs overlapping, %6d vertices, deepest %.3f m at %s" % (
+            r["clip"], r["pair"], r["overlapping"], r["pairs"], r["vertices"], r["deepest_m"], r["at"]))
+    return {"note": check_crowding.__doc__.strip(), "pieces": list(CROWD_PIECES), "lod": lod, "inside_m": CROWD_INSIDE_M,
+            "total": tot, "lines": per_line, "cells": rows}
+
+
+def _fnv1a32(s):
+    h = 0x811C9DC5
+    for b in s.encode("utf-8"):
+        h ^= b
+        h = (h * 0x01000193) & 0xFFFFFFFF
+    return h
+
+
+def _fmix32(h):
+    h ^= h >> 16
+    h = (h * 0x85EBCA6B) & 0xFFFFFFFF
+    h ^= h >> 13
+    h = (h * 0xC2B2AE35) & 0xFFFFFFFF
+    h ^= h >> 16
+    return h
+
+
+# world/src/crowd.ts STANCE_YAW_DEG, STANCE_PIVOT_M, stanceYaw / stanceRoot (kept in step by hand)
+STANCE_YAW_DEG, STANCE_PIVOT_M = 4.0, 0.42
+
+
+def _stance_root(pos, yaw, wid, clip):
+    if clip.startswith(("walk.", "carry.")):
+        return pos, yaw
+    u = _fmix32((_fnv1a32(wid) ^ 0x5BD1E995) & 0xFFFFFFFF) / 4294967296.0
+    d = math.radians((2 * u - 1) * STANCE_YAW_DEG)
+    px, pz = pos[0] + math.sin(yaw) * STANCE_PIVOT_M, pos[2] + math.cos(yaw) * STANCE_PIVOT_M
+    y2 = yaw + d
+    return (px - math.sin(y2) * STANCE_PIVOT_M, pos[1], pz - math.cos(y2) * STANCE_PIVOT_M), y2
+
+
+SCENE_CLOTH_M = 0.03
+
+
+def check_scene(ctx, who_path, max_d=9.0, lod=0, dump=None):
+    """Man against man in one rendered frame (crowd r17): the simulated men of a tools/who.ts record (body,
+    clip with its posture variant, clip time, mirror, root and facing; the runtime's stance turn of crowd.ts
+    applied here) within max_d of the camera, posed with the build's solver, in the world frame of the viewer
+    (three.js: y up; the asset faces +z). For every pair of men whose roots are within 1.5 m: vertices of
+    either man (CROWD_PIECES) inside the other's whole bare body (REF). Returns the pairs."""
+    who = json.load(open(who_path))
+    men = [m for m in who["men"] if not m["bg"] and m["d"] <= max_d]
+    cache = {}
+    posed = []
+    for m in men:
+        bid = m["body"]
+        name = m["clip"]
+        var = None
+        if name[-3:] in (".v0", ".v1", ".v2"):
+            name, var = name[:-3], name[-2:]
+        key = (bid, var)
+        if key not in cache:
+            sk = cr.Skeleton(cr.BODY_TYPES[bid])
+            sk.variant = var
+            arr, keep = _crowd_arrays(sk, lod)
+            cache[key] = (sk, cr.Solver(sk), arr, keep, {c.name: c for c in cc.make_clips(sk, ctx)}, {})
+        sk, sol, arr, keep, clips, samp = cache[key]
+        c = clips[name]
+        if name not in samp:
+            sk.variant = var
+            samp[name] = cb.sample(sk, sol, c, 30)[:2]
+        ts, poses = samp[name]
+        tt = m["t"] % c.duration if c.duration > 0 else 0.0
+        P_ = poses[min(range(len(ts)), key=lambda i: abs(ts[i] - tt))]
+        S = cr.skin_matrices(sk, P_)
+        X = np.asarray(cr.lbs(arr, S)[0], dtype=float)[keep]
+        Xr = np.asarray(cr.lbs(arr["REF"], S)[0], dtype=float)
+        root, yaw = _stance_root(m["pos"], m["yaw"], m["id"], m["clip"])
+        sx = -1.0 if m["mirror"] else 1.0
+        cy, sy = math.cos(yaw), math.sin(yaw)
+
+        def to_world(A):
+            g = np.stack([A[:, 0] * sx, A[:, 2], -A[:, 1]], axis=1)          # Blender char frame -> glTF, mirror
+            return np.stack([cy * g[:, 0] + sy * g[:, 2] + root[0], g[:, 1] + root[1],
+                             -sy * g[:, 0] + cy * g[:, 2] + root[2]], axis=1)  # about +y, then the root
+        F = np.asarray(arr["REF"]["F"])
+        if sx < 0:
+            F = F[:, ::-1]
+        FA = np.asarray(arr["F"])[:, ::-1] if sx < 0 else np.asarray(arr["F"])
+        XA = to_world(np.asarray(cr.lbs(arr, S)[0], dtype=float)) if dump else None
+        posed.append(dict(m=m, X=to_world(X), R=to_world(Xr), F=F, root=root, XA=XA, FA=FA))
+    pairs = []
+    for i in range(len(posed)):
+        for j in range(i + 1, len(posed)):
+            a, b = posed[i], posed[j]
+            if math.hypot(a["root"][0] - b["root"][0], a["root"][2] - b["root"][2]) > 1.5:
+                continue
+            n1, d1 = _inside_count(a["R"], a["F"], b["X"])
+            n2, d2 = _inside_count(b["R"], b["F"], a["X"])
+            c1 = _near_count(a["R"], a["F"], b["X"], SCENE_CLOTH_M)
+            c2 = _near_count(b["R"], b["F"], a["X"], SCENE_CLOTH_M)
+            w1 = _near_count(a["R"], a["F"], b["X"], 2 * SCENE_CLOTH_M)
+            w2 = _near_count(b["R"], b["F"], a["X"], 2 * SCENE_CLOTH_M)
+            pairs.append({"a": a["m"]["id"], "b": b["m"]["id"], "clipA": a["m"]["clip"], "clipB": b["m"]["clip"],
+                          "mirror": [a["m"]["mirror"], b["m"]["mirror"]], "vertices": n1 + n2, "cloth": c1 + c2, "cloth2": w1 + w2,
+                          "deepest_m": round(max(d1, d2), 3)})
+    if dump:
+        with open(dump, "w") as f:
+            o = 1
+            for k, q in enumerate(posed):
+                f.write("o %s\n" % q["m"]["id"])
+                for v in q["XA"]:
+                    f.write("v %.4f %.4f %.4f\n" % tuple(v))
+                for t in q["FA"]:
+                    f.write("f %d %d %d\n" % (t[0] + o, t[1] + o, t[2] + o))
+                o += len(q["XA"])
+    bad = [p for p in pairs if p["vertices"]]
+    print("scene %s: %d men within %.0f m, %d neighbour pairs, %d overlapping, %d vertices inside a neighbour, deepest %.3f m"
+          % (who.get("name"), len(posed), max_d, len(pairs), len(bad), sum(p["vertices"] for p in pairs),
+             max([p["deepest_m"] for p in pairs] or [0])))
+    print("  within %.0f mm of a neighbour's skin (his cloth layer): %d vertices, %d pairs; within %.0f mm: %d vertices, %d pairs" % (
+        SCENE_CLOTH_M * 1000, sum(p["cloth"] for p in pairs), sum(1 for p in pairs if p["cloth"]),
+        SCENE_CLOTH_M * 2000, sum(p["cloth2"] for p in pairs), sum(1 for p in pairs if p["cloth2"])))
+    for p in sorted(pairs, key=lambda p: -p["cloth"])[:12]:
+        print("  %-5s %-5s %-32s %-32s mirror %s  %5d inside, %5d in the cloth layer, deepest %.3f m" % (
+            p["a"], p["b"], p["clipA"], p["clipB"], p["mirror"], p["vertices"], p["cloth"], p["deepest_m"]))
+    return {"who": os.path.relpath(who_path, REPO), "men": len(posed), "pairs": pairs,
+            "overlapping": len(bad), "vertices": sum(p["vertices"] for p in pairs),
+            "cloth_m": SCENE_CLOTH_M, "cloth": sum(p["cloth"] for p in pairs),
+            "cloth2": sum(p["cloth2"] for p in pairs)}
+
+
 def check_meshes(bodies=("b1", "b2", "b3", "b4", "b5")):
     """Rest-pose sanity of every body and LOD (char_meshcheck.py): longest rest edge per piece,
     triangles spanning two pieces, stray vertices far from the body, non-finite positions."""
@@ -627,6 +937,28 @@ if __name__ == "__main__":
     if "--neighbours" in sys.argv:
         check_neighbours(ctx)
         sys.exit(0)
+    if "--scene" in sys.argv:
+        # crowd r17: --scene <tag> <who.json> [<who.json> ...]: man against man in rendered frames (check_scene);
+        # writes renders/dev/char/scene_<tag>.json
+        i = sys.argv.index("--scene")
+        tag, paths = sys.argv[i + 1], [p for p in sys.argv[i + 2:] if p.endswith(".json")]
+        dd = os.environ.get("HP_SCENE_DUMP")
+        out = {os.path.basename(p): check_scene(ctx, os.path.join(REPO, p),
+                                                dump=(os.path.join(dd, os.path.basename(p).replace(".who.json", ".obj")) if dd else None))
+               for p in paths}
+        os.makedirs(os.path.join(REPO, "renders", "dev", "char"), exist_ok=True)
+        with open(os.path.join(REPO, "renders", "dev", "char", "scene_%s.json" % tag), "w") as f:
+            json.dump(out, f, indent=1)
+        sys.exit(0)
+    if "--crowding" in sys.argv:
+        # crowd r17: the man-against-man measure alone; writes renders/dev/char/crowding_<tag>.json
+        tag = sys.argv[sys.argv.index("--crowding") + 1] if len(sys.argv) > sys.argv.index("--crowding") + 1 else "now"
+        lines = tuple(sys.argv[sys.argv.index("--lines") + 1].split(",")) if "--lines" in sys.argv else ("h27", "h35")
+        out = check_crowding(ctx, lines=lines)
+        os.makedirs(os.path.join(REPO, "renders", "dev", "char"), exist_ok=True)
+        with open(os.path.join(REPO, "renders", "dev", "char", "crowding_%s.json" % tag), "w") as f:
+            json.dump(out, f, indent=1)
+        sys.exit(0)
     if "--measure" in sys.argv:
         # posture, penetration and footprint only (no glb round trip); writes renders/dev/char/measure_<tag>.json
         tag = sys.argv[sys.argv.index("--measure") + 1] if len(sys.argv) > sys.argv.index("--measure") + 1 else "now"
@@ -644,6 +976,9 @@ if __name__ == "__main__":
         if "--no-foot" not in sys.argv:
             fp, sh = check_footprint(ctx, bodies)
             res["footprint"] = {"clips": fp, "shoulders_m": sh}
+        if "--no-crowd" not in sys.argv:
+            # crowd r17: man against man at the station pitch, same frame sample (check_crowding)
+            res["crowding"] = check_crowding(ctx, bodies)
         if "--grips" in sys.argv:
             check_grips(ctx, bodies)
         os.makedirs(os.path.join(REPO, "renders", "dev", "char"), exist_ok=True)

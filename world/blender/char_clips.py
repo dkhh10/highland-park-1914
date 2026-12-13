@@ -148,7 +148,21 @@ BRACE_SIDE["prop.tool.geared_driver"] = -22.0
 _BRACE_BASE = dict(dx=0.0, dy=0.04, pitch=-12.0, flex=0.0, side=24.0, twist=25.0, look=(-0.60, 0.25), crouch=0.0,
                    cancel_back=1.0, bolts=(295.9, 318.4), screws=(281.0, 303.5), screw_dy=0.08, bolt_dy=0.04,
                    var={"v1": dict(dy=-0.06, pitch=-10.0), "v2": dict(dy=-0.06, pitch=6.0, side=6.0)},
-                   cell={"b1v0": dict(dy=0.06, pitch=6.0), "b1v1": dict(side=6.0), "b4v1": dict(side=6.0)})
+                   cell={"b1v0": dict(dy=0.06, pitch=6.0), "b1v1": dict(side=6.0), "b4v1": dict(side=6.0)},
+                   lpole=(0.4, 1.0, -0.3))
+# Crowd r17 (QA round 11, R108 near group: "arms pass through the backs of the men in front", heads under the
+# neighbour's sleeve). Cause, measured on the MakeHuman bodies at the State A pitch (0.538 m, magneto.A.station.
+# spacing): the left palm presses the brace head with the elbow pointed out to his left (pole (1.0, 0.4, 0.1)),
+# 0.34 m along the line, while the trunk leans and turns to his right (side 24, twist 25, line turn -28) and
+# carries the neighbour's head about 0.14 m towards him: the raised sleeve lies across the downstream man's
+# face. Scanned with check_workers.py --scene (R108 and W05 who-lists, lod0) and --crowding (h27, lod2):
+#   pole (1.0, 0.4, 0.1) (r09..r16):  crowding 24.6 % of 1240 pair-frames, R108 36 vertices inside / 1149
+#                                     within 60 mm, W05 66 / 1737
+#   line turn 0 / +28 / -15:          28.8 / 38.0 / 36.4 %  (the turn of -28 stays)
+#   side 12, twist 12:                22.0 %, but R108 117 / 1831 (worse at the camera)
+#   pole down (0.5, 0.3, -0.8):       21.9 %, R108 30 / 933, W05 63 / 975
+#   pole back (0.4, 1.0, -0.3):       20.9 %, R108 28 / 921, W05 61 / 776 (kept: the elbow back and down
+#                                     behind the brace head, as a man leans his weight onto it). Estimates.
 # The 35-in line keeps the pre-r08 brace clips. They never play: no source shows a brace on the State B line
 # (D046 item 2), so make_clip_exclusions.mts excludes fasten.brace.*.h35 on every body whatever the
 # measurements say (crowd r09; before, the 1.51 m head above every chin excluded them). The

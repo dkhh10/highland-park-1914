@@ -934,15 +934,22 @@ def _edge_guard(bid, gid, V0, V1, F, ratio=1.5, slack=0.02):
 def _regions(gid, V, Wd, L):
     a_arm = np.maximum(arm_weight(Wd, "L"), arm_weight(Wd, "R"))
     if gid == "jacket":
-        # the jacket is one closed shell; the shirt front in its open V is coloured (region apron:
-        # a light colour picked for every worker), there is no shirt mesh under a jacket
+        # the jacket is one closed shell; the front in its open V is coloured (region waistcoat since crowd
+        # r17, see below), there is no shirt or waistcoat mesh under a jacket
         reg = np.where(a_arm > 0.5, R["sleeve_upper"], R["torso_upper"])
         H, s = L["H"], L["s"]
         z, x, y = V[:, 2], V[:, 0], V[:, 1]
         zb = 0.715 * H
         vw = (0.004 + 0.046 * np.clip((z - zb) / (L["neck"][2] - zb), 0, 1.2)) * s
         vee = (z > zb) & (np.abs(x) < vw) & (y < L["yc"]) & (a_arm < 0.3)
-        return np.where(vee, R["apron"], reg)
+        # crowd r17 (QA round 11, W03/W05/W08: "a pale four-pointed star or X at the chest of every jacket"): the
+        # V was region apron (light, #bab4a6..). Region colours are per vertex and interpolate across triangles;
+        # on the draped, decimated shell the V's border vertices are few and far apart, so the light V spread
+        # along the long triangles into a jagged four-pointed star (one shape per body, so the same on every man).
+        # Now region waistcoat: the dark waistcoat in the jacket's opening (worn under a jacket in the plates,
+        # R001, R003; a shade darker than the jacket), whose border against the jacket has no contrast to draw
+        # a star with. Estimate (colour choice).
+        return np.where(vee, R["waistcoat"], reg)
     if gid in ("shirt_long", "shirt_rolled"):
         return np.where(a_arm > 0.5, R["sleeve_upper"], R["torso_upper"])
     if gid == "trousers":
