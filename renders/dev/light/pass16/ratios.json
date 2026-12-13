@@ -1,0 +1,1550 @@
+{
+ "how": {
+  "renders": "build/pass16/pt16.py: light_pass.py render scene (CIE overcast sky, no sun, Cycles), proxy men of world/lighting/probe_men.json (capsules 1.68 m, albedo 0.18), flash off, lamps off, haze off; 128 samples, 640 px wide; measurements on the undenoised Noisy Image pass, the OIDN-denoised Combined only for the sheets; variants by parameter in memory only",
+  "luminance": "linear Rec.709 luminance of the Combined pass (relative units of the sky model), mean over the region's pixels",
+  "regions": "proxy men have no faces or caps: 'faces' = head zone (z > 1.40 m) facing the lens (n.v > 0.5, n_z < 0.5); 'cap tops' = crown (z > 1.40 m, n_z > 0.8); 'sleeves' = 0.95-1.35 m, lens-facing, |n_z| < 0.4; men within 15 m (horizontal) of the lens. Flywheels: line objects named *flywheel*. Bench tops: other line objects facing up at 0.55-1.15 m.",
+  "plate conversion": "print value -> paper reflectance (printStage photographicPrint white 0.918, black 0.012; paper black value srgb(1/25)) -> scene ratio = (reflectance ratio)^(1/G), G = log10(25) x 0.8 / lp, lp the paper scale inside its bounds [0.7, 2.0]; straight-line part only, so an ORDER and a rough ratio, not a fit",
+  "V2": "the audit finds the model's Craneway No. 1 already has what S001 p.419 shows (glazed ridge zone, clerestories both sides, lower sides open to the shop); V2 = V0 and V3 = V1",
+  "V4": "the model's sky has no sun (shop_se.json bakes[0].sun.enabled false): V4 = V0 by construction, not rendered"
+ },
+ "cameras": {
+  "R001": {
+   "plate": {
+    "readings (print values, hist_r13 2.2/1.2, hist_r15 1.1)": {
+     "faces": "0.6-0.7 (camera-side cheeks; up to 0.88)",
+     "flywheel rim facing lens": 0.85,
+     "flywheel top": 0.82,
+     "floor planks 3-8 m": "0.08-0.14 (median 0.13)",
+     "far roof band": "0.39 median (0.41-0.43 hist_r13)",
+     "cap tops": "lit, no value",
+     "sleeves": "white sleeve toward lens lit, no value",
+     "far floor": "not read",
+     "bench tops": "not read (bin insides light)"
+    },
+    "order": "flywheel rim >= flywheel top > faces > far roof band > floor (darkest lit surface)",
+    "ratios": {
+     "face/floor(near)": {
+      "lp 0.7 (hard paper)": 3.47,
+      "lp 1.35 (middle)": 11.02,
+      "lp 2.0 (soft paper)": 34.98,
+      "span over reading ranges and paper bounds": [
+       4.19,
+       20.65
+      ]
+     },
+     "flywheel rim/upper face": {
+      "lp 0.7 (hard paper)": 1.04,
+      "lp 1.35 (middle)": 1.08,
+      "lp 2.0 (soft paper)": 1.12
+     },
+     "far roof band/face": {
+      "lp 0.7 (hard paper)": 0.62,
+      "lp 1.35 (middle)": 0.4,
+      "lp 2.0 (soft paper)": 0.26,
+      "span over reading ranges and paper bounds": [
+       0.21,
+       0.73
+      ]
+     },
+     "face/cap top": "not readable (caps dark cloth; tops only 'lit')",
+     "floor near/floor far": "not read"
+    },
+    "facts": {
+     "camera-side light": true,
+     "floor darkest lit surface": true,
+     "no glass in far roof band": true
+    }
+   },
+   "variants": {
+    "E": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 21717,
+       "mean": 0.00045
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 45019,
+       "mean": 0.00038
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1127,
+       "mean": 0.00149
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3257,
+       "mean": 0.00244
+      },
+      "flywheel rims facing the lens": {
+       "n": 6651,
+       "mean": 0.00057
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 6384,
+       "mean": 0.00097
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 26699,
+       "mean": 0.00153
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2,
+       "mean": null
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 8233,
+       "mean": 0.00747
+      },
+      "far roof band: glass share of its pixels": 0.0746,
+      "far roof band: glass pixels mean": 0.07569,
+      "far roof band: non-glass mean": 0.00197
+     },
+     "ratios": {
+      "face/floor(near)": 0.294,
+      "flywheel rim/upper face": 0.234,
+      "face/cap top": 0.302,
+      "sleeve/cap top": 0.255,
+      "floor near/floor far": null,
+      "far roof band/face": 16.6,
+      "floor(near) / darkest other measured surface": 4.026
+     },
+     "darkest lit class": "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)",
+     "glass": {
+      "share of frame": 0.0021,
+      "share of top half": 0.0042,
+      "top half by thirds (left, centre, right)": [
+       0.0,
+       0.0052,
+       0.0073
+      ],
+      "centroid (x, y; 0..1 from top left)": [
+       0.711,
+       0.017
+      ],
+      "glass mean luminance": 0.07569
+     },
+     "render_s": 34.5,
+     "samples": 128,
+     "size": [
+      640,
+      462
+     ]
+    },
+    "W": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 21720,
+       "mean": 0.00101
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 45012,
+       "mean": 0.00076
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1128,
+       "mean": 0.00184
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3265,
+       "mean": 0.00129
+      },
+      "flywheel rims facing the lens": {
+       "n": 6641,
+       "mean": 0.00092
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 6383,
+       "mean": 0.00027
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 26699,
+       "mean": 0.00029
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2,
+       "mean": null
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 8233,
+       "mean": 0.00314
+      },
+      "far roof band: glass share of its pixels": 0.0,
+      "far roof band: glass pixels mean": null,
+      "far roof band: non-glass mean": 0.00314
+     },
+     "ratios": {
+      "face/floor(near)": 3.483,
+      "flywheel rim/upper face": 0.713,
+      "face/cap top": 0.549,
+      "sleeve/cap top": 0.413,
+      "floor near/floor far": null,
+      "far roof band/face": 3.109,
+      "floor(near) / darkest other measured surface": 1.074
+     },
+     "darkest lit class": "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)",
+     "glass": {
+      "share of frame": 0.0,
+      "share of top half": 0.0,
+      "top half by thirds (left, centre, right)": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "centroid (x, y; 0..1 from top left)": null,
+      "glass mean luminance": null
+     },
+     "render_s": 37.9,
+     "samples": 128,
+     "size": [
+      640,
+      462
+     ]
+    },
+    "E-cwb": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 21717,
+       "mean": 0.00045
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 45016,
+       "mean": 0.00037
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1127,
+       "mean": 0.00149
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3258,
+       "mean": 0.00243
+      },
+      "flywheel rims facing the lens": {
+       "n": 6651,
+       "mean": 0.00056
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 6384,
+       "mean": 0.00096
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 26699,
+       "mean": 0.00153
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2,
+       "mean": null
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 8233,
+       "mean": 0.00747
+      },
+      "far roof band: glass share of its pixels": 0.0746,
+      "far roof band: glass pixels mean": 0.07569,
+      "far roof band: non-glass mean": 0.00197
+     },
+     "ratios": {
+      "face/floor(near)": 0.294,
+      "flywheel rim/upper face": 0.23,
+      "face/cap top": 0.302,
+      "sleeve/cap top": 0.248,
+      "floor near/floor far": null,
+      "far roof band/face": 16.6,
+      "floor(near) / darkest other measured surface": 4.135
+     },
+     "darkest lit class": "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)",
+     "glass": {
+      "share of frame": 0.0021,
+      "share of top half": 0.0042,
+      "top half by thirds (left, centre, right)": [
+       0.0,
+       0.0052,
+       0.0073
+      ],
+      "centroid (x, y; 0..1 from top left)": [
+       0.711,
+       0.017
+      ],
+      "glass mean luminance": 0.07569
+     },
+     "render_s": 37.5,
+     "samples": 128,
+     "size": [
+      640,
+      462
+     ]
+    },
+    "W-cwb": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 21720,
+       "mean": 0.00099
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 45012,
+       "mean": 0.00074
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1128,
+       "mean": 0.00182
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3265,
+       "mean": 0.00127
+      },
+      "flywheel rims facing the lens": {
+       "n": 6641,
+       "mean": 0.00089
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 6383,
+       "mean": 0.00027
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 26699,
+       "mean": 0.00029
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2,
+       "mean": null
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 8233,
+       "mean": 0.00314
+      },
+      "far roof band: glass share of its pixels": 0.0,
+      "far roof band: glass pixels mean": null,
+      "far roof band: non-glass mean": 0.00314
+     },
+     "ratios": {
+      "face/floor(near)": 3.414,
+      "flywheel rim/upper face": 0.701,
+      "face/cap top": 0.544,
+      "sleeve/cap top": 0.407,
+      "floor near/floor far": null,
+      "far roof band/face": 3.172,
+      "floor(near) / darkest other measured surface": 1.074
+     },
+     "darkest lit class": "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)",
+     "glass": {
+      "share of frame": 0.0,
+      "share of top half": 0.0,
+      "top half by thirds (left, centre, right)": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "centroid (x, y; 0..1 from top left)": null,
+      "glass mean luminance": null
+     },
+     "render_s": 39.4,
+     "samples": 128,
+     "size": [
+      640,
+      462
+     ]
+    }
+   },
+   "toneKey": {
+    "rule": "denoised Combined (OIDN; display only), x = 1.5 x linear / 90th percentile of V0's frame luminance; x/(1+x); sRGB; the same k for every variant of this camera",
+    "k": 926.929
+   }
+  },
+  "R108": {
+   "plate": {
+    "readings": "flash plate; sloping glazing ahead and above on lattice trusses, lower edge rising to the right (hist_r15 1.1)",
+    "facts": {
+     "glass ahead and above": true
+    }
+   },
+   "variants": {
+    "E": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 14414,
+       "mean": 0.00048
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 29505,
+       "mean": 0.00041
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1023,
+       "mean": 0.0017
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3060,
+       "mean": 0.00077
+      },
+      "flywheel rims facing the lens": {
+       "n": 7145,
+       "mean": 0.00038
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 2622,
+       "mean": 0.00093
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 24285,
+       "mean": 0.00155
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2590,
+       "mean": 0.00197
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 12676,
+       "mean": 0.01109
+      },
+      "far roof band: glass share of its pixels": 0.1442,
+      "far roof band: glass pixels mean": 0.06784,
+      "far roof band: non-glass mean": 0.00152
+     },
+     "ratios": {
+      "face/floor(near)": 0.31,
+      "flywheel rim/upper face": 0.494,
+      "face/cap top": 0.282,
+      "sleeve/cap top": 0.241,
+      "floor near/floor far": 0.787,
+      "far roof band/face": 23.104,
+      "floor(near) / darkest other measured surface": 4.079
+     },
+     "darkest lit class": "flywheel rims facing the lens",
+     "glass": {
+      "share of frame": 0.0844,
+      "share of top half": 0.1688,
+      "top half by thirds (left, centre, right)": [
+       0.0867,
+       0.2,
+       0.2198
+      ],
+      "centroid (x, y; 0..1 from top left)": [
+       0.582,
+       0.092
+      ],
+      "glass mean luminance": 0.08712
+     },
+     "render_s": 44.6,
+     "samples": 128,
+     "size": [
+      640,
+      508
+     ]
+    },
+    "W": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 14417,
+       "mean": 0.00096
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 29504,
+       "mean": 0.00067
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1023,
+       "mean": 0.0022
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3057,
+       "mean": 0.00045
+      },
+      "flywheel rims facing the lens": {
+       "n": 7138,
+       "mean": 0.00049
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 2624,
+       "mean": 0.00029
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 24285,
+       "mean": 0.00038
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2590,
+       "mean": 0.00077
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 12076,
+       "mean": 0.00289
+      },
+      "far roof band: glass share of its pixels": 0.0,
+      "far roof band: glass pixels mean": null,
+      "far roof band: non-glass mean": 0.00289
+     },
+     "ratios": {
+      "face/floor(near)": 2.526,
+      "flywheel rim/upper face": 1.089,
+      "face/cap top": 0.436,
+      "sleeve/cap top": 0.305,
+      "floor near/floor far": 0.494,
+      "far roof band/face": 3.01,
+      "floor(near) / darkest other measured surface": 1.31
+     },
+     "darkest lit class": "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)",
+     "glass": {
+      "share of frame": 0.0,
+      "share of top half": 0.0,
+      "top half by thirds (left, centre, right)": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "centroid (x, y; 0..1 from top left)": null,
+      "glass mean luminance": null
+     },
+     "render_s": 45.8,
+     "samples": 128,
+     "size": [
+      640,
+      508
+     ]
+    },
+    "E-cwb": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 14414,
+       "mean": 0.00047
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 29505,
+       "mean": 0.0004
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1023,
+       "mean": 0.00169
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3060,
+       "mean": 0.00077
+      },
+      "flywheel rims facing the lens": {
+       "n": 7145,
+       "mean": 0.00038
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 2622,
+       "mean": 0.00093
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 24285,
+       "mean": 0.00155
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2590,
+       "mean": 0.00197
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 12676,
+       "mean": 0.01109
+      },
+      "far roof band: glass share of its pixels": 0.1442,
+      "far roof band: glass pixels mean": 0.06783,
+      "far roof band: non-glass mean": 0.00152
+     },
+     "ratios": {
+      "face/floor(near)": 0.303,
+      "flywheel rim/upper face": 0.494,
+      "face/cap top": 0.278,
+      "sleeve/cap top": 0.237,
+      "floor near/floor far": 0.787,
+      "far roof band/face": 23.596,
+      "floor(near) / darkest other measured surface": 4.079
+     },
+     "darkest lit class": "flywheel rims facing the lens",
+     "glass": {
+      "share of frame": 0.0844,
+      "share of top half": 0.1688,
+      "top half by thirds (left, centre, right)": [
+       0.0867,
+       0.2,
+       0.2198
+      ],
+      "centroid (x, y; 0..1 from top left)": [
+       0.582,
+       0.092
+      ],
+      "glass mean luminance": 0.08712
+     },
+     "render_s": 41.0,
+     "samples": 128,
+     "size": [
+      640,
+      508
+     ]
+    },
+    "W-cwb": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 14417,
+       "mean": 0.00095
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 29504,
+       "mean": 0.00066
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1023,
+       "mean": 0.00219
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3058,
+       "mean": 0.00045
+      },
+      "flywheel rims facing the lens": {
+       "n": 7138,
+       "mean": 0.00048
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 2624,
+       "mean": 0.00028
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 24285,
+       "mean": 0.00038
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2590,
+       "mean": 0.00077
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 12076,
+       "mean": 0.00289
+      },
+      "far roof band: glass share of its pixels": 0.0,
+      "far roof band: glass pixels mean": null,
+      "far roof band: non-glass mean": 0.00289
+     },
+     "ratios": {
+      "face/floor(near)": 2.5,
+      "flywheel rim/upper face": 1.067,
+      "face/cap top": 0.434,
+      "sleeve/cap top": 0.301,
+      "floor near/floor far": 0.494,
+      "far roof band/face": 3.042,
+      "floor(near) / darkest other measured surface": 1.357
+     },
+     "darkest lit class": "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)",
+     "glass": {
+      "share of frame": 0.0,
+      "share of top half": 0.0,
+      "top half by thirds (left, centre, right)": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "centroid (x, y; 0..1 from top left)": null,
+      "glass mean luminance": null
+     },
+     "render_s": 50.7,
+     "samples": 128,
+     "size": [
+      640,
+      508
+     ]
+    }
+   },
+   "toneKey": {
+    "rule": "denoised Combined (OIDN; display only), x = 1.5 x linear / 90th percentile of V0's frame luminance; x/(1+x); sRGB; the same k for every variant of this camera",
+    "k": 254.058
+   }
+  },
+  "R004": {
+   "plate": {
+    "readings": "qualitative only (halftone, about 150 ppi): flywheel faces on racks bright toward the lens; columns light grey camera side; floor dark; no glazed faces overhead (hist_r15 1.1)",
+    "facts": {
+     "camera-side light": true,
+     "floor darkest lit surface": true,
+     "no glass in far roof band": true
+    }
+   },
+   "variants": {
+    "E": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 772,
+       "mean": 0.00248
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 1642,
+       "mean": 0.00136
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 49,
+       "mean": 0.01228
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 4,
+       "mean": null
+      },
+      "flywheel rims facing the lens": {
+       "n": 4699,
+       "mean": 0.00109
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 1025,
+       "mean": 0.00068
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 8147,
+       "mean": 0.00056
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2713,
+       "mean": 0.00216
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 15659,
+       "mean": 0.00306
+      },
+      "far roof band: glass share of its pixels": 0.005,
+      "far roof band: glass pixels mean": 0.03244,
+      "far roof band: non-glass mean": 0.00291
+     },
+     "ratios": {
+      "face/floor(near)": 4.429,
+      "flywheel rim/upper face": null,
+      "face/cap top": 0.202,
+      "sleeve/cap top": 0.111,
+      "floor near/floor far": 0.259,
+      "far roof band/face": 1.234,
+      "floor(near) / darkest other measured surface": 0.824
+     },
+     "darkest lit class": "floor near the men (< 1.5 m of a man, < 15 m from lens)",
+     "glass": {
+      "share of frame": 0.0004,
+      "share of top half": 0.0007,
+      "top half by thirds (left, centre, right)": [
+       0.0002,
+       0.0003,
+       0.0017
+      ],
+      "centroid (x, y; 0..1 from top left)": [
+       0.756,
+       0.37
+      ],
+      "glass mean luminance": 0.03244
+     },
+     "render_s": 31.6,
+     "samples": 128,
+     "size": [
+      640,
+      338
+     ]
+    },
+    "W": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 772,
+       "mean": 0.00133
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 1642,
+       "mean": 0.00022
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 49,
+       "mean": 0.01139
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 5,
+       "mean": null
+      },
+      "flywheel rims facing the lens": {
+       "n": 4704,
+       "mean": 0.00053
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 1024,
+       "mean": 0.00158
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 8147,
+       "mean": 0.00143
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2713,
+       "mean": 0.00221
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 15659,
+       "mean": 0.00883
+      },
+      "far roof band: glass share of its pixels": 0.0872,
+      "far roof band: glass pixels mean": 0.08038,
+      "far roof band: non-glass mean": 0.00199
+     },
+     "ratios": {
+      "face/floor(near)": 0.93,
+      "flywheel rim/upper face": null,
+      "face/cap top": 0.117,
+      "sleeve/cap top": 0.019,
+      "floor near/floor far": 0.647,
+      "far roof band/face": 6.639,
+      "floor(near) / darkest other measured surface": 6.5
+     },
+     "darkest lit class": "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)",
+     "glass": {
+      "share of frame": 0.0399,
+      "share of top half": 0.0799,
+      "top half by thirds (left, centre, right)": [
+       0.0532,
+       0.1082,
+       0.0781
+      ],
+      "centroid (x, y; 0..1 from top left)": [
+       0.527,
+       0.084
+      ],
+      "glass mean luminance": 0.08737
+     },
+     "render_s": 31.8,
+     "samples": 128,
+     "size": [
+      640,
+      338
+     ]
+    },
+    "E-cwb": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 772,
+       "mean": 0.00248
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 1642,
+       "mean": 0.00136
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 49,
+       "mean": 0.01228
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 4,
+       "mean": null
+      },
+      "flywheel rims facing the lens": {
+       "n": 4699,
+       "mean": 0.00109
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 1025,
+       "mean": 0.00068
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 8147,
+       "mean": 0.00056
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2713,
+       "mean": 0.00155
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 15659,
+       "mean": 0.003
+      },
+      "far roof band: glass share of its pixels": 0.005,
+      "far roof band: glass pixels mean": 0.03178,
+      "far roof band: non-glass mean": 0.00285
+     },
+     "ratios": {
+      "face/floor(near)": 4.429,
+      "flywheel rim/upper face": null,
+      "face/cap top": 0.202,
+      "sleeve/cap top": 0.111,
+      "floor near/floor far": 0.361,
+      "far roof band/face": 1.21,
+      "floor(near) / darkest other measured surface": 0.824
+     },
+     "darkest lit class": "floor near the men (< 1.5 m of a man, < 15 m from lens)",
+     "glass": {
+      "share of frame": 0.0004,
+      "share of top half": 0.0007,
+      "top half by thirds (left, centre, right)": [
+       0.0002,
+       0.0003,
+       0.0017
+      ],
+      "centroid (x, y; 0..1 from top left)": [
+       0.756,
+       0.37
+      ],
+      "glass mean luminance": 0.03178
+     },
+     "render_s": 31.1,
+     "samples": 128,
+     "size": [
+      640,
+      338
+     ]
+    },
+    "W-cwb": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 772,
+       "mean": 0.00133
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 1642,
+       "mean": 0.00022
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 49,
+       "mean": 0.01139
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 5,
+       "mean": null
+      },
+      "flywheel rims facing the lens": {
+       "n": 4704,
+       "mean": 0.00052
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 1024,
+       "mean": 0.00157
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 8147,
+       "mean": 0.00142
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2713,
+       "mean": 0.00153
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 15659,
+       "mean": 0.00871
+      },
+      "far roof band: glass share of its pixels": 0.0872,
+      "far roof band: glass pixels mean": 0.08006,
+      "far roof band: non-glass mean": 0.0019
+     },
+     "ratios": {
+      "face/floor(near)": 0.937,
+      "flywheel rim/upper face": null,
+      "face/cap top": 0.117,
+      "sleeve/cap top": 0.019,
+      "floor near/floor far": 0.928,
+      "far roof band/face": 6.549,
+      "floor(near) / darkest other measured surface": 6.455
+     },
+     "darkest lit class": "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)",
+     "glass": {
+      "share of frame": 0.0399,
+      "share of top half": 0.0799,
+      "top half by thirds (left, centre, right)": [
+       0.0532,
+       0.1082,
+       0.0781
+      ],
+      "centroid (x, y; 0..1 from top left)": [
+       0.527,
+       0.084
+      ],
+      "glass mean luminance": 0.08725
+     },
+     "render_s": 31.3,
+     "samples": 128,
+     "size": [
+      640,
+      338
+     ]
+    }
+   },
+   "toneKey": {
+    "rule": "denoised Combined (OIDN; display only), x = 1.5 x linear / 90th percentile of V0's frame luminance; x/(1+x); sRGB; the same k for every variant of this camera",
+    "k": 548.082
+   }
+  },
+  "R001_k3": {
+   "how": "R001 only. V5 (K3): glazing as built (E); the State A line (178 objects), its 29 proxy men, the State-A-tagged tarpaulin band and the 23 State-A dressing objects turned 180 deg about the vertical axis X 560.77 ft (mid of the line objects' bounding box X 520.12-601.42), Y 151.5 ft (transport axis, magneto_A.json); camera turned with them. V5b: then line, men, furniture and camera slid along X so the camera returns to R001's plant X 528.25. Same Cycles settings, zones and tone rule as the first part. Plant-wide shafting, columns, AB dressing and background stay.",
+   "variants": {
+    "E": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 21714,
+       "mean": 0.00045
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 45017,
+       "mean": 0.00038
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1127,
+       "mean": 0.00149
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3256,
+       "mean": 0.00243
+      },
+      "flywheel rims facing the lens": {
+       "n": 6650,
+       "mean": 0.00057
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 6384,
+       "mean": 0.00096
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 26699,
+       "mean": 0.00153
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2,
+       "mean": null
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 8233,
+       "mean": 0.00747
+      },
+      "far roof band: glass share of its pixels": 0.0746,
+      "far roof band: glass pixels mean": 0.07569,
+      "far roof band: non-glass mean": 0.00197
+     },
+     "ratios": {
+      "face/floor(near)": 0.294,
+      "flywheel rim/upper face": 0.235,
+      "face/cap top": 0.302,
+      "sleeve/cap top": 0.255,
+      "floor near/floor far": null,
+      "far roof band/face": 16.6,
+      "floor(near) / darkest other measured surface": 4.026
+     },
+     "darkest lit class": "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)",
+     "glass": {
+      "share of frame": 0.0021,
+      "share of top half": 0.0042,
+      "top half by thirds (left, centre, right)": [
+       0.0,
+       0.0052,
+       0.0073
+      ],
+      "centroid (x, y; 0..1 from top left)": [
+       0.711,
+       0.017
+      ],
+      "glass mean luminance": 0.07569
+     },
+     "render_s": 42.6,
+     "samples": 128,
+     "size": [
+      640,
+      462
+     ],
+     "camera_ft": [
+      528.25,
+      147.31,
+      4.08
+     ]
+    },
+    "W": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 21717,
+       "mean": 0.00101
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 45009,
+       "mean": 0.00076
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1129,
+       "mean": 0.00184
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3265,
+       "mean": 0.00129
+      },
+      "flywheel rims facing the lens": {
+       "n": 6642,
+       "mean": 0.00092
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 6384,
+       "mean": 0.00027
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 26699,
+       "mean": 0.00029
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 2,
+       "mean": null
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 8233,
+       "mean": 0.00314
+      },
+      "far roof band: glass share of its pixels": 0.0,
+      "far roof band: glass pixels mean": null,
+      "far roof band: non-glass mean": 0.00314
+     },
+     "ratios": {
+      "face/floor(near)": 3.483,
+      "flywheel rim/upper face": 0.713,
+      "face/cap top": 0.549,
+      "sleeve/cap top": 0.413,
+      "floor near/floor far": null,
+      "far roof band/face": 3.109,
+      "floor(near) / darkest other measured surface": 1.074
+     },
+     "darkest lit class": "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)",
+     "glass": {
+      "share of frame": 0.0,
+      "share of top half": 0.0,
+      "top half by thirds (left, centre, right)": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "centroid (x, y; 0..1 from top left)": null,
+      "glass mean luminance": null
+     },
+     "render_s": 40.2,
+     "samples": 128,
+     "size": [
+      640,
+      462
+     ],
+     "camera_ft": [
+      528.25,
+      147.31,
+      4.08
+     ]
+    },
+    "K3": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 21718,
+       "mean": 0.00103
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 45009,
+       "mean": 0.00089
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1122,
+       "mean": 0.0018
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3257,
+       "mean": 0.0014
+      },
+      "flywheel rims facing the lens": {
+       "n": 6647,
+       "mean": 0.00112
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 6391,
+       "mean": 0.0003
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 26699,
+       "mean": 0.00039
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 188,
+       "mean": 0.00108
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 9106,
+       "mean": 0.00593
+      },
+      "far roof band: glass share of its pixels": 0.0046,
+      "far roof band: glass pixels mean": 0.0152,
+      "far roof band: non-glass mean": 0.00589
+     },
+     "ratios": {
+      "face/floor(near)": 2.641,
+      "flywheel rim/upper face": 0.8,
+      "face/cap top": 0.572,
+      "sleeve/cap top": 0.494,
+      "floor near/floor far": 0.361,
+      "far roof band/face": 5.757,
+      "floor(near) / darkest other measured surface": 1.3
+     },
+     "darkest lit class": "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)",
+     "glass": {
+      "share of frame": 0.0001,
+      "share of top half": 0.0003,
+      "top half by thirds (left, centre, right)": [
+       0.0,
+       0.0,
+       0.0009
+      ],
+      "centroid (x, y; 0..1 from top left)": [
+       0.795,
+       0.143
+      ],
+      "glass mean luminance": 0.0152
+     },
+     "render_s": 36.8,
+     "samples": 128,
+     "size": [
+      640,
+      462
+     ],
+     "camera_ft": [
+      593.29,
+      155.69,
+      4.08
+     ]
+    },
+    "K3-cwb": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 21718,
+       "mean": 0.00103
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 45008,
+       "mean": 0.00089
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1122,
+       "mean": 0.0018
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3257,
+       "mean": 0.0014
+      },
+      "flywheel rims facing the lens": {
+       "n": 6647,
+       "mean": 0.00112
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 6391,
+       "mean": 0.0003
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 26699,
+       "mean": 0.00039
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 188,
+       "mean": 0.00085
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 9106,
+       "mean": 0.00584
+      },
+      "far roof band: glass share of its pixels": 0.0046,
+      "far roof band: glass pixels mean": 0.01469,
+      "far roof band: non-glass mean": 0.0058
+     },
+     "ratios": {
+      "face/floor(near)": 2.641,
+      "flywheel rim/upper face": 0.8,
+      "face/cap top": 0.572,
+      "sleeve/cap top": 0.494,
+      "floor near/floor far": 0.459,
+      "far roof band/face": 5.67,
+      "floor(near) / darkest other measured surface": 1.3
+     },
+     "darkest lit class": "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)",
+     "glass": {
+      "share of frame": 0.0001,
+      "share of top half": 0.0003,
+      "top half by thirds (left, centre, right)": [
+       0.0,
+       0.0,
+       0.0009
+      ],
+      "centroid (x, y; 0..1 from top left)": [
+       0.795,
+       0.143
+      ],
+      "glass mean luminance": 0.01469
+     },
+     "render_s": 38.4,
+     "samples": 128,
+     "size": [
+      640,
+      462
+     ],
+     "camera_ft": [
+      593.29,
+      155.69,
+      4.08
+     ]
+    },
+    "K3b": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 21657,
+       "mean": 0.00114
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 44270,
+       "mean": 0.001
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1127,
+       "mean": 0.00232
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3155,
+       "mean": 0.00201
+      },
+      "flywheel rims facing the lens": {
+       "n": 5014,
+       "mean": 0.00169
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 6213,
+       "mean": 0.00041
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 18816,
+       "mean": 0.00048
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 1,
+       "mean": null
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 13558,
+       "mean": 0.01012
+      },
+      "far roof band: glass share of its pixels": 0.1521,
+      "far roof band: glass pixels mean": 0.02216,
+      "far roof band: non-glass mean": 0.00796
+     },
+     "ratios": {
+      "face/floor(near)": 2.375,
+      "flywheel rim/upper face": 0.841,
+      "face/cap top": 0.491,
+      "sleeve/cap top": 0.431,
+      "floor near/floor far": null,
+      "far roof band/face": 8.877,
+      "floor(near) / darkest other measured surface": 1.171
+     },
+     "darkest lit class": "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)",
+     "glass": {
+      "share of frame": 0.007,
+      "share of top half": 0.0139,
+      "top half by thirds (left, centre, right)": [
+       0.0,
+       0.0116,
+       0.0303
+      ],
+      "centroid (x, y; 0..1 from top left)": [
+       0.751,
+       0.037
+      ],
+      "glass mean luminance": 0.02216
+     },
+     "render_s": 41.5,
+     "samples": 128,
+     "size": [
+      640,
+      462
+     ],
+     "camera_ft": [
+      528.25,
+      155.69,
+      4.08
+     ]
+    },
+    "K3b-cwb": {
+     "regions": {
+      "faces (proxy head zone, lens-facing)": {
+       "n": 21657,
+       "mean": 0.00113
+      },
+      "lens-facing shirt sleeves (proxy 0.95-1.35 m, lens-facing)": {
+       "n": 44272,
+       "mean": 0.00099
+      },
+      "cap tops (proxy crown, n_z > 0.8)": {
+       "n": 1126,
+       "mean": 0.00229
+      },
+      "flywheel upper faces (n_z > 0.7)": {
+       "n": 3155,
+       "mean": 0.002
+      },
+      "flywheel rims facing the lens": {
+       "n": 5015,
+       "mean": 0.00162
+      },
+      "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)": {
+       "n": 6213,
+       "mean": 0.0004
+      },
+      "floor near the men (< 1.5 m of a man, < 15 m from lens)": {
+       "n": 18816,
+       "mean": 0.00047
+      },
+      "floor far field (> 20 m from lens)": {
+       "n": 1,
+       "mean": null
+      },
+      "far roof band (z > 3.5 m, > 18 m from lens)": {
+       "n": 13558,
+       "mean": 0.00901
+      },
+      "far roof band: glass share of its pixels": 0.1521,
+      "far roof band: glass pixels mean": 0.02174,
+      "far roof band: non-glass mean": 0.00673
+     },
+     "ratios": {
+      "face/floor(near)": 2.404,
+      "flywheel rim/upper face": 0.81,
+      "face/cap top": 0.493,
+      "sleeve/cap top": 0.432,
+      "floor near/floor far": null,
+      "far roof band/face": 7.973,
+      "floor(near) / darkest other measured surface": 1.175
+     },
+     "darkest lit class": "bench tops (line objects, n_z > 0.9, 0.55-1.15 m)",
+     "glass": {
+      "share of frame": 0.007,
+      "share of top half": 0.0139,
+      "top half by thirds (left, centre, right)": [
+       0.0,
+       0.0116,
+       0.0303
+      ],
+      "centroid (x, y; 0..1 from top left)": [
+       0.751,
+       0.037
+      ],
+      "glass mean luminance": 0.02174
+     },
+     "render_s": 36.7,
+     "samples": 128,
+     "size": [
+      640,
+      462
+     ],
+     "camera_ft": [
+      528.25,
+      155.69,
+      4.08
+     ]
+    }
+   },
+   "floorReflectance": {
+    "E": {
+     "floor near men, path-trace albedo meanY": 0.0507,
+     "same, plate band (ortho weights)": 0.0348,
+     "irradiance face(proxy, lens-facing) / floor, plate band": 0.053,
+     "implied floor reflectance in the plate band, skin 0.20": {
+      "plate mid 11": 0.001,
+      "plate low end 4.2": 0.0025,
+      "plate high end 21": 0.0005
+     },
+     "implied span (skin 0.12-0.24, plate 4.2-21)": [
+      0.0003,
+      0.003
+     ],
+     "floor irradiance Y (relative)": 0.03012
+    },
+    "W": {
+     "floor near men, path-trace albedo meanY": 0.0507,
+     "same, plate band (ortho weights)": 0.0348,
+     "irradiance face(proxy, lens-facing) / floor, plate band": 0.877,
+     "implied floor reflectance in the plate band, skin 0.20": {
+      "plate mid 11": 0.0159,
+      "plate low end 4.2": 0.0418,
+      "plate high end 21": 0.0085
+     },
+     "implied span (skin 0.12-0.24, plate 4.2-21)": [
+      0.0051,
+      0.0502
+     ],
+     "floor irradiance Y (relative)": 0.00574
+    },
+    "K3": {
+     "floor near men, path-trace albedo meanY": 0.0595,
+     "same, plate band (ortho weights)": 0.0367,
+     "irradiance face(proxy, lens-facing) / floor, plate band": 0.772,
+     "implied floor reflectance in the plate band, skin 0.20": {
+      "plate mid 11": 0.014,
+      "plate low end 4.2": 0.0368,
+      "plate high end 21": 0.0075
+     },
+     "implied span (skin 0.12-0.24, plate 4.2-21)": [
+      0.0045,
+      0.0442
+     ],
+     "floor irradiance Y (relative)": 0.00654
+    },
+    "K3-cwb": {
+     "floor near men, path-trace albedo meanY": 0.0595,
+     "same, plate band (ortho weights)": 0.0367,
+     "irradiance face(proxy, lens-facing) / floor, plate band": 0.773,
+     "implied floor reflectance in the plate band, skin 0.20": {
+      "plate mid 11": 0.014,
+      "plate low end 4.2": 0.0369,
+      "plate high end 21": 0.0075
+     },
+     "implied span (skin 0.12-0.24, plate 4.2-21)": [
+      0.0045,
+      0.0443
+     ],
+     "floor irradiance Y (relative)": 0.00653
+    },
+    "K3b": {
+     "floor near men, path-trace albedo meanY": 0.0537,
+     "same, plate band (ortho weights)": 0.0271,
+     "irradiance face(proxy, lens-facing) / floor, plate band": 0.561,
+     "implied floor reflectance in the plate band, skin 0.20": {
+      "plate mid 11": 0.0102,
+      "plate low end 4.2": 0.0268,
+      "plate high end 21": 0.0054
+     },
+     "implied span (skin 0.12-0.24, plate 4.2-21)": [
+      0.0033,
+      0.0321
+     ],
+     "floor irradiance Y (relative)": 0.00896
+    },
+    "K3b-cwb": {
+     "floor near men, path-trace albedo meanY": 0.0537,
+     "same, plate band (ortho weights)": 0.0271,
+     "irradiance face(proxy, lens-facing) / floor, plate band": 0.575,
+     "implied floor reflectance in the plate band, skin 0.20": {
+      "plate mid 11": 0.0104,
+      "plate low end 4.2": 0.0274,
+      "plate high end 21": 0.0056
+     },
+     "implied span (skin 0.12-0.24, plate 4.2-21)": [
+      0.0033,
+      0.0329
+     ],
+     "floor irradiance Y (relative)": 0.00876
+    }
+   },
+   "toneKey": {
+    "rule": "as the first part: x = 1.5 L / p90 of this run's V0 frame luminance, x/(1+x), sRGB, denoised image",
+    "k": 926.793
+   },
+   "skinBand": {
+    "value": 0.2,
+    "range": [
+     0.16,
+     0.2
+    ],
+    "full_range": [
+     0.12,
+     0.24
+    ],
+    "src": "S326 + S327 via docs/research/hist_r12.md 2.5 (face, blue band 400-451 nm; light 0.20, medium 0.16)"
+   },
+   "proxyAlbedo": 0.18,
+   "shippedFloor": {
+    "slot": "mat.env.wood_plank (assets/tex/mat.env.wood_plank.albedo.webp, linear mean)",
+    "meanY": 0.057,
+    "planteBand_ortho": 0.029,
+    "linearRGB": [
+     0.0819,
+     0.0524,
+     0.0285
+    ],
+    "note": "texture mean only; the runtime floor terms (oil mask, film, stains) darken it further where the layout puts oil"
+   }
+  }
+ }
+}
