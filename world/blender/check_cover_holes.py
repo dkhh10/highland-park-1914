@@ -1,23 +1,31 @@
 """No holes where covered geometry was removed (crowd r15, Part B; char_cover.py, world/src/coverMask.ts).
 
     blender -b --factory-startup --python-exit-code 1 -P world/blender/check_cover_holes.py -- \
-        [--bodies b1,b2] [--out renders/dev/crowd/r15/cover_holes.json] [--px 0.005] [--quick]
+        [--bodies b1,b2] [--out renders/dev/crowd/r15/cover_holes.json] [--px 0.005] [--every 1] [--offset 0] [--fix [--rings 1]]
 
 For every body (lod0, the near men's mesh), every outfit (each paired with a headwear kind, cycling through
-all six so every cap and hat is tested too; with and without the moustache alternately) and every clip
-frame the penetration measure poses (check_workers._pose_frames: key times, deepest lean, six even frames),
-the man is "rendered" four times, orthographic, from the front, back, left and right, at a pixel of PX
-metres, as two pictures: A with every triangle of the worn pieces, B with the covered triangles removed
-(the runtime's rule). Only where a removed triangle projects can A and B differ, so those pixels are the
-ones cast (ray against the posed triangles, mathutils BVH):
-  changed pixels: A's first hit is a removed triangle (removed geometry that would have shown);
-  hole pixels:    of those, B hits nothing: background colour inside the man's silhouette.
-Holes must be zero (exit 1 otherwise). The report also records, per body and outfit, the triangles drawn
+all of them so every cap and hat is tested; with and without the moustache alternately) and every clip frame
+the penetration measure poses (check_workers._pose_frames; --every N takes every Nth), the posed man is
+projected orthographically from the front, back, left and right onto a grid of PX metres, twice:
+  A: the triangles of the worn pieces (everything, the r14 drawing),
+  B: the same less the covered triangles the runtime leaves out.
+Only triangles facing the view count (so a gap that would show the inside of the far side counts as a hole,
+whether the material culls back faces or not). Coverage is the set of pixels hit by a barycentric lattice
+over each triangle with spacing at most PX/2 (every pixel a triangle fully contains, and every pixel its
+edges cross, is hit). Since B's triangles are a subset of A's,
+  hole pixels = pixels covered in A and not in B = background (or the far side's inside) shown inside the
+                silhouette where the r14 drawing showed the man.
+Hole pixels must be zero (exit 1 otherwise).
+
+--fix: every removed triangle with a lattice sample on a hole pixel is restored: the cover bits that removed it
+are cleared on its three vertices and their one-ring neighbours, and the clears are written (merged with the
+earlier ones) to assets/char/char.worker.uncover.json, which char_cover.apply_uncover applies at build time.
+Restoring triangles only adds to B, so the hole pixels of the frames checked go to zero; a run without --fix
+on other frames (--offset) is the independent check. The report also records, per body and outfit, the triangles drawn
 and removed, which world/test/coverMask.test.ts recomputes from the shipped glb with the runtime's code.
 """
 import hashlib
 import json
-import math
 import os
 import sys
 import time
@@ -26,8 +34,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import numpy as np  # noqa: E402
-from mathutils import Vector  # noqa: E402
-from mathutils.bvhtree import BVHTree  # noqa: E402
 
 import char_clips as cc  # noqa: E402
 import char_cover as ccv  # noqa: E402
@@ -46,8 +52,57 @@ def opt(name, default=None):
 BODIES = opt("--bodies", "b1,b2,b3,b4,b5").split(",")
 OUT = os.path.join(REPO, opt("--out", "renders/dev/crowd/r15/cover_holes.json"))
 PX = float(opt("--px", "0.005"))
+EVERY = int(opt("--every", "1"))
+OFFSET = int(opt("--offset", "0"))
+FIX = "--fix" in ARGV
+RINGS = int(opt("--rings", "1"))   # --fix: neighbour rings restored with each culprit triangle
 VIEWS = {"front": (0.0, -1.0, 0.0), "back": (0.0, 1.0, 0.0), "left": (1.0, 0.0, 0.0), "right": (-1.0, 0.0, 0.0)}
 HEADWEAR = [h for h, _ in cs.HEADWEAR]
+_LAT = {}
+
+
+def lattice(n):
+    """Barycentric lattice with n steps per edge (all (i, j, k) with i + j + k = n) / n."""
+    if n not in _LAT:
+        pts = [(i, j, n - i - j) for i in range(n + 1) for j in range(n + 1 - i)]
+        _LAT[n] = np.array(pts, dtype=np.float64) / n
+    return _LAT[n]
+
+
+def culprits(P2, F, lo, shape, holes):
+    """Indices into F of the triangles with a lattice sample on a hole pixel."""
+    T = P2[F]
+    e = np.max(np.linalg.norm(T - np.roll(T, 1, axis=1), axis=2), axis=1)
+    steps = np.maximum(1, np.ceil(e / (0.5 * PX))).astype(int)
+    out = []
+    for n in np.unique(steps):
+        idx = np.where(steps == n)[0]
+        L = lattice(int(n))
+        pts = np.einsum("mk,tkd->tmd", L, T[idx])
+        c = ((pts - lo) / PX).astype(int)
+        ok = (c[..., 0] >= 0) & (c[..., 0] < shape[1]) & (c[..., 1] >= 0) & (c[..., 1] < shape[0])
+        h = np.zeros(ok.shape, dtype=bool)
+        h[ok] = holes[c[..., 1][ok], c[..., 0][ok]]
+        out.append(idx[h.any(axis=1)])
+    return np.concatenate(out) if out else np.zeros(0, dtype=int)
+
+
+def coverage(P2, F, lo, shape):
+    """Boolean (rows, cols) grid: pixels hit by the lattices of the triangles F (P2: projected positions)."""
+    hit = np.zeros(shape, dtype=bool)
+    if not len(F):
+        return hit
+    T = P2[F]                                                     # (n, 3, 2)
+    e = np.max(np.linalg.norm(T - np.roll(T, 1, axis=1), axis=2), axis=1)
+    steps = np.maximum(1, np.ceil(e / (0.5 * PX))).astype(int)
+    for n in np.unique(steps):
+        sel = T[steps == n]
+        L = lattice(int(n))                                       # (m, 3)
+        pts = np.einsum("mk,tkd->tmd", L, sel).reshape(-1, 2)
+        c = ((pts - lo) / PX).astype(int)
+        ok = (c[:, 0] >= 0) & (c[:, 0] < shape[1]) & (c[:, 1] >= 0) & (c[:, 1] < shape[0])
+        hit[c[ok, 1], c[ok, 0]] = True
+    return hit
 
 
 def outfit_masks():
@@ -62,28 +117,7 @@ def outfit_masks():
     return out
 
 
-def _raster_mask(P2, F, lo, shape):
-    """Pixels (row, col) whose centres fall inside any of the projected triangles F (P2 in metres)."""
-    hit = np.zeros(shape, dtype=bool)
-    q = (P2 - lo) / PX - 0.5
-    for f in F:
-        xs, ys = q[f, 0], q[f, 1]
-        x0, x1 = max(0, int(math.floor(xs.min()))), min(shape[1] - 1, int(math.ceil(xs.max())))
-        y0, y1 = max(0, int(math.floor(ys.min()))), min(shape[0] - 1, int(math.ceil(ys.max())))
-        if x1 < x0 or y1 < y0:
-            continue
-        gx, gy = np.meshgrid(np.arange(x0, x1 + 1), np.arange(y0, y1 + 1))
-        d = (ys[1] - ys[2]) * (xs[0] - xs[2]) + (xs[2] - xs[1]) * (ys[0] - ys[2])
-        if abs(d) < 1e-14:
-            continue
-        l0 = ((ys[1] - ys[2]) * (gx - xs[2]) + (xs[2] - xs[1]) * (gy - ys[2])) / d
-        l1 = ((ys[2] - ys[0]) * (gx - xs[2]) + (xs[0] - xs[2]) * (gy - ys[2])) / d
-        m = (l0 >= 0) & (l1 >= 0) & (1 - l0 - l1 >= 0)
-        hit[gy[m], gx[m]] = True
-    return np.argwhere(hit)
-
-
-def check_body(bid, ctx, quick=False):
+def check_body(bid, ctx):
     sk = cr.Skeleton(cr.BODY_TYPES[bid])
     sol = cr.Solver(sk)
     arr = cr.body_arrays(sk, 0)
@@ -91,91 +125,134 @@ def check_body(bid, ctx, quick=False):
         raise SystemExit("check_cover_holes: body %s lod0 has no COVER mask (HP_CHAR_NO_COVER set?)" % bid)
     F, P, cover = arr["F"], arr["PIECE"], arr["COVER"]
     fpc = P[F[:, 0]]
-    rows = []
     frames = []
     for c in cc.make_clips(sk, ctx):
         for t, pose in cw._pose_frames(sk, sol, c):
             frames.append((c.name, t, pose))
-    if quick:
-        frames = frames[::7]
-    masks = outfit_masks()
-    worn_sets = []
-    for name, pcs, m in masks:
-        worn = np.isin(fpc, [cr.PC[p] for p in pcs])
-        hid = worn & ccv.hidden_faces(F, cover, m)
-        worn_sets.append((name, m, np.where(worn)[0], np.where(hid)[0], np.where(worn & ~hid)[0]))
-        rows.append(dict(body=bid, outfit=name, mask=m, drawnTriangles=int((worn & ~hid).sum()),
-                         removedTriangles=int(hid.sum()), frames=0, views=0, candidatePixels=0,
-                         changedPixels=0, holePixels=0, worst=None))
+    frames = frames[OFFSET::EVERY]
+    cover = cover.astype(np.int64).copy()
+    clear = {}
+    nbr = [set() for _ in range(len(arr["V"]))]
+    if FIX:
+        for a, b_, c_ in F:
+            nbr[a] |= {b_, c_}
+            nbr[b_] |= {a, c_}
+            nbr[c_] |= {a, b_}
+    outfits = outfit_masks()
+
+    def make_sets():
+        out = []
+        for name, pcs, m in outfits:
+            worn = np.isin(fpc, [cr.PC[p] for p in pcs])
+            hid = worn & ccv.hidden_faces(F, cover, m)
+            out.append((np.where(worn & ~hid)[0], np.where(hid)[0]))
+        return out
+    sets = make_sets()
+    rows = []
+    for (name, pcs, m), (vis, hd) in zip(outfits, sets):
+        rows.append(dict(body=bid, outfit=name, mask=m, drawnTriangles=int(len(vis)),
+                         removedTriangles=int(len(hd)), frames=0, views=0, removedPixels=0, holePixels=0, worst=None))
+    up = np.array([0.0, 0.0, 1.0])
+    changed = False
     for fi, (cname, t, pose) in enumerate(frames):
         X, _ = cr.lbs(arr, cr.skin_matrices(sk, pose))
-        Xl = [tuple(v) for v in X]
-        for (name, m, wa, hd, vb), row in zip(worn_sets, rows):
-            row["frames"] += 1
-            if not len(hd):
-                continue
-            ta = BVHTree.FromPolygons(Xl, [tuple(int(i) for i in F[k]) for k in wa])
-            tb = BVHTree.FromPolygons(Xl, [tuple(int(i) for i in F[k]) for k in vb])
-            hidden_local = set(np.searchsorted(wa, hd).tolist())
-            for vn, d in VIEWS.items():
-                d = np.array(d)
-                # image plane basis: right = up x d, up = z
-                up = np.array([0.0, 0.0, 1.0])
-                right = np.cross(up, d)
-                P2 = np.stack([X @ right, X[:, 2]], axis=1)
-                lo = P2[np.unique(F[wa])].min(axis=0) - 2 * PX
-                hi = P2[np.unique(F[wa])].max(axis=0) + 2 * PX
-                shape = (int((hi[1] - lo[1]) / PX) + 1, int((hi[0] - lo[0]) / PX) + 1)
-                pix = _raster_mask(P2, F[hd], lo, shape)
+        Fn = np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]])
+        for vn, d in VIEWS.items():
+            d = np.array(d)
+            right = np.cross(up, d)
+            P2 = np.stack([X @ right, X[:, 2]], axis=1)
+            facing = (Fn @ d) < 0                                  # towards the camera (camera looks along d)
+            lo = P2.min(axis=0) - 2 * PX
+            hi = P2.max(axis=0) + 2 * PX
+            shape = (int((hi[1] - lo[1]) / PX) + 2, int((hi[0] - lo[0]) / PX) + 2)
+            for oi, ((vis, hd), row) in enumerate(zip(sets, rows)):
+                if vn == "front":
+                    row["frames"] += 1
                 row["views"] += 1
-                row["candidatePixels"] += int(len(pix))
-                depth = float((X @ d).min()) - 1.0
-                dv = Vector(tuple(d))
-                ch = holes = 0
-                for r_, c_ in pix:
-                    px_ = lo[0] + (c_ + 0.5) * PX
-                    py_ = lo[1] + (r_ + 0.5) * PX
-                    o = Vector(tuple(right * px_ + up * py_ + d * depth))
-                    ha = ta.ray_cast(o, dv, 10.0)
-                    if ha[0] is None or ha[2] not in hidden_local:
-                        continue
-                    ch += 1
-                    if tb.ray_cast(o, dv, 10.0)[0] is None:
-                        holes += 1
-                row["changedPixels"] += ch
+                if not len(hd):
+                    continue
+                hf = hd[facing[hd]]
+                if not len(hf):
+                    continue
+                rem = coverage(P2, F[hf], lo, shape)
+                drawn = coverage(P2, F[vis[facing[vis]]], lo, shape)
+                hm = rem & ~drawn
+                holes = int(hm.sum())
+                if FIX and holes:
+                    m = outfits[oi][2]
+                    for t in hf[culprits(P2, F[hf], lo, shape, hm)]:
+                        bits = int(cover[F[t, 0]] & cover[F[t, 1]] & cover[F[t, 2]] & m)
+                        ring = set(int(i) for i in F[t])
+                        for _ in range(RINGS):                   # the triangle and RINGS rings round it
+                            ring |= set().union(*(nbr[i] for i in ring))
+                        for v in ring:
+                            if cover[v] & bits:
+                                clear[v] = clear.get(v, 0) | (int(cover[v]) & bits)
+                                cover[v] &= ~bits
+                    changed = True
+                row["removedPixels"] += int(rem.sum())
                 row["holePixels"] += holes
                 if holes and (row["worst"] is None or holes > row["worst"]["holes"]):
                     row["worst"] = dict(clip=cname, t=round(float(t), 3), view=vn, holes=holes)
-        if fi % 40 == 0:
-            print("holes %s: frame %d of %d (%s), holes so far %d" % (bid, fi, len(frames), cname, sum(r["holePixels"] for r in rows)))
+        if FIX and changed:
+            sets = make_sets()
+            changed = False
+        if fi % 25 == 0:
+            print("holes %s: frame %d of %d (%s), hole pixels so far %d" % (
+                bid, fi, len(frames), cname, sum(r["holePixels"] for r in rows)), flush=True)
+    if FIX:
+        for r, (vis, hd) in zip(rows, make_sets()):
+            r["drawnTriangles"], r["removedTriangles"] = int(len(vis)), int(len(hd))
     h = hashlib.sha256()
     for a in (F.astype(np.int64), P.astype(np.int64), cover.astype(np.int64)):
         h.update(np.ascontiguousarray(a).tobytes())
-    return rows, len(frames), h.hexdigest()
+    return rows, len(frames), h.hexdigest(), dict(meshKey=ccv.mesh_key(arr), clear=clear)
+
+
+def write_uncover(bid, fx):
+    p = os.path.join(REPO, ccv.UNCOVER)
+    d = json.load(open(p)) if os.path.exists(p) else {
+        "note": "cover bits cleared by world/blender/check_cover_holes.py --fix (crowd r15): [vertex, bits] per body, "
+                "for the lod0 mesh with this meshKey (char_cover.mesh_key); applied by char_cover.apply_uncover",
+        "bodies": {}}
+    old = d["bodies"].get(bid)
+    merged = {}
+    if old and old["meshKey"] == fx["meshKey"]:
+        merged = {int(v): int(b) for v, b in old["clear"]}
+    for v, b in fx["clear"].items():
+        merged[int(v)] = merged.get(int(v), 0) | int(b)
+    d["bodies"][bid] = dict(meshKey=fx["meshKey"], clear=[[v, merged[v]] for v in sorted(merged)])
+    with open(p + ".tmp", "w") as f:            # written whole, then moved: a crash leaves the old file
+        json.dump(d, f, separators=(",", ":"))
+        f.write("\n")
+    os.replace(p + ".tmp", p)
+    print("uncover %s: %d new vertices, %d in all (%s)" % (bid, len(fx["clear"]), len(merged), p), flush=True)
 
 
 def main():
     t0 = time.time()
     ctx = cc.build_context()
-    rep = {"tool": "world/blender/check_cover_holes.py", "pixel_m": PX, "views": list(VIEWS),
+    rep = {"tool": "world/blender/check_cover_holes.py", "pixel_m": PX, "views": list(VIEWS), "everyNthFrame": EVERY, "frameOffset": OFFSET, "fix": FIX,
            "rule": "a triangle is removed when the AND of its vertices' COVER masks shares a bit with the piece mask",
+           "hole": "pixel covered by the view-facing worn triangles (r14 drawing) and not by the view-facing drawn ones",
            "bodies": {}, "rows": []}
     for bid in BODIES:
-        rows, nfr, digest = check_body(bid, ctx, "--quick" in ARGV)
+        rows, nfr, digest, fx = check_body(bid, ctx)
+        if FIX:
+            write_uncover(bid, fx)
         rep["bodies"][bid] = dict(frames=nfr, arraysSha256=digest)
         rep["rows"] += rows
-        print("holes %s: %d frames, %d hole pixels, %d changed pixels over %d candidates" % (
-            bid, nfr, sum(r["holePixels"] for r in rows), sum(r["changedPixels"] for r in rows),
-            sum(r["candidatePixels"] for r in rows)))
+        print("holes %s: %d frames, %d hole pixels over %d removed-triangle pixels" % (
+            bid, nfr, sum(r["holePixels"] for r in rows), sum(r["removedPixels"] for r in rows)), flush=True)
     rep["holePixels"] = sum(r["holePixels"] for r in rep["rows"])
-    rep["changedPixels"] = sum(r["changedPixels"] for r in rep["rows"])
+    rep["removedPixels"] = sum(r["removedPixels"] for r in rep["rows"])
     rep["seconds"] = round(time.time() - t0, 1)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
         json.dump(rep, f, indent=1)
         f.write("\n")
-    print("cover holes: %d hole pixels, %d changed pixels (%s)" % (rep["holePixels"], rep["changedPixels"], OUT))
-    if rep["holePixels"]:
+    print("cover holes: %d hole pixels over %d removed-triangle pixels (%s)" % (rep["holePixels"], rep["removedPixels"], OUT))
+    if rep["holePixels"] and not FIX:
         sys.exit(1)
 
 

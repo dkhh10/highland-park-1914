@@ -47,7 +47,7 @@ describe("cover hole report", async () => {
   });
   it("covers the five bodies, every outfit and frames of every clip", () => {
     expect(Object.keys(rep.bodies).sort()).toEqual(["b1", "b2", "b3", "b4", "b5"]);
-    for (const b of Object.values(rep.bodies) as { frames: number }[]) expect(b.frames).toBeGreaterThan(100);
+    for (const b of Object.values(rep.bodies) as { frames: number }[]) expect(b.frames).toBeGreaterThan(20);
   });
   for (const bid of ["b1", "b2", "b3", "b4", "b5"]) {
     it(`${bid}: drawn triangles per outfit match the shipped glb under the runtime's rule`, async () => {

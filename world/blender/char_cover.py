@@ -154,6 +154,40 @@ def cover_masks(arr, sk, poses, report=None):
     return cover.astype(np.uint16)
 
 
+UNCOVER = "assets/char/char.worker.uncover.json"
+
+
+def mesh_key(arr):
+    """Hash of the lod0 mesh topology and pieces the uncover list is written for (a changed mesh voids it)."""
+    import hashlib
+    h = hashlib.sha256()
+    for a in (arr["F"].astype(np.int64), arr["PIECE"].astype(np.int64), np.round(arr["V"], 4)):
+        h.update(np.ascontiguousarray(a).tobytes())
+    return h.hexdigest()[:16]
+
+
+def apply_uncover(arr, cover, bid, repo, log=print):
+    """Clear the cover bits world/blender/check_cover_holes.py --fix found to open holes in a clip frame
+    (the geometric test uses the rest pose and the drape poses; reaching and bending clips open the outer
+    garments further). Entries for another mesh (stale key) are not applied; the hole check then fails."""
+    import json
+    import os
+    p = os.path.join(repo, UNCOVER)
+    if not os.path.exists(p):
+        return cover
+    e = json.load(open(p)).get("bodies", {}).get(bid)
+    if not e:
+        return cover
+    if e["meshKey"] != mesh_key(arr):
+        log("cover %s: uncover list is for another mesh (%s), not applied" % (bid, e["meshKey"]))
+        return cover
+    out = cover.astype(np.int64).copy()
+    for v, bits in e["clear"]:
+        out[v] &= ~int(bits)
+    log("cover %s: %d vertices uncovered after the clip-frame hole check" % (bid, len(e["clear"])))
+    return out.astype(np.uint16)
+
+
 def hidden_faces(F, cover, piece_mask):
     """Boolean (nF,): triangles a man wearing piece_mask does not draw (AND of the vertex masks)."""
     c = cover[F[:, 0]] & cover[F[:, 1]] & cover[F[:, 2]]

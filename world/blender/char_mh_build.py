@@ -913,7 +913,7 @@ def _brows(sk, J, bvh):
             zc = E + (0.018 + 0.008 * math.sin(math.pi * min(1.0, u * 1.1)) - 0.004 * u) * s + dz * s
             w = (0.0095 - 0.0040 * u) * s * bushy
             col = []
-            for dzr, off in ((-0.5, 0.0005), (0.0, 0.0018 * bushy + 0.0006), (0.5, 0.0005)):
+            for dzr, off in ((-0.5, 0.0005), (0.0, (0.0010 * bushy + 0.0004) if HEAD_R15 else (0.0018 * bushy + 0.0006)), (0.5, 0.0005)):
                 o = Vector((x, -1.0, zc + dzr * w))
                 hit, nrm, _, _ = bvh.ray_cast(o, Vector((0, 1, 0)), 2.0)
                 q = (hit + nrm * off) if hit is not None else Vector((x, J["l-eye"].y - 0.02, zc))
@@ -928,7 +928,8 @@ def _brows(sk, J, bvh):
                 if n[1] > 0:     # face forward (-Y)
                     tri1, tri2 = (a, c_, b), (a, d, c_)
                 F += [tri1, tri2]
-    return _part(V, F, [_dense_w("head")] * len(V), cr.R["hair"])
+    # crowd r15: the brow ridge in skin; the face texture paints the brow as soft, hair-toned strands
+    return _part(V, F, [_dense_w("head")] * len(V), cr.R["skin_head"] if HEAD_R15 else cr.R["hair"])
 
 
 def _lashes(sk, b):
@@ -944,7 +945,11 @@ def _lashes(sk, b):
     # crowd r12 (item 2: "the lid line dark"): the upper lash strip in the hair colour (brown to black), a thin dark
     # lid line over the rebuilt eyeball; was skin_head darkened by the cavity term (the QA round 06 "bandit bands"
     # came from the iris colour spread over the whole opening, which char_eyes no longer does)
-    return _part(L["V"], F2, [_dense_w("head")] * len(L["V"]), cr.R["hair"] if EYES_REBUILT else cr.R["skin_head"])
+    # crowd r15 (diagnosis: the hair-coloured strip printed as a hard black ring round the eye at 2-4 m, the
+    # "cut-out mask"): the strip is lid skin now (its thickness over the eyeball); the face texture
+    # (gen_char_faces.py) paints a soft lash line on it
+    reg = cr.R["skin_head"] if HEAD_R15 else (cr.R["hair"] if EYES_REBUILT else cr.R["skin_head"])
+    return _part(L["V"], F2, [_dense_w("head")] * len(L["V"]), reg)
 
 
 def _hull2d(pts):
@@ -1073,6 +1078,34 @@ EYES_REBUILT = True
 EYE_RESERVE_FIX = {0: 30, 1: 0, 2: 0}   # hair shell, brows, lashes, soles (see the build log)
 
 
+# crowd r15 (Part A, heads): HP_CHAR_HEAD_R14=1 builds the r14 head (for before/after renders)
+HEAD_R15 = os.environ.get("HP_CHAR_HEAD_R14") != "1"
+HEAD_SHARE = {"head": 0.58, "arm": 0.16, "foot": 0.05}
+HEAD_FREE_FACTOR = 6.0
+
+
+def _head_free(sk, J, P):
+    """Per-vertex decimation freedom of the head (1 = collapse first, 0 = keep longest): the triangles go to the
+    eyes and lids, nose, mouth and ears, little to the scalp under the hair shell or the cap and the nape
+    (crowd r15 diagnosis: a uniform collapse spent them evenly over the skull and left the lids and ears flat)."""
+    s = sk.H / 1.7
+    P = np.asarray(P)
+    out = np.full(len(P), 0.45)
+    le, re, mo = np.array(J["l-eye"]), np.array(J["r-eye"]), np.array(J["mouth"])
+    E = 0.5 * (le + re)
+    d_eye = np.minimum(np.linalg.norm(P - le, axis=1), np.linalg.norm(P - re, axis=1))
+    front = P[:, 1] < E[1] + 0.02 * s
+    out = np.where(front & (np.abs(P[:, 0]) < 0.022 * s) & (P[:, 2] > mo[2]) & (P[:, 2] < E[2] + 0.01 * s), 0.15, out)
+    out = np.where(front & (np.linalg.norm((P - mo) * np.array([1.0, 1.0, 1.6]), axis=1) < 0.032 * s), 0.15, out)
+    out = np.where(d_eye < 0.030 * s, 0.05 + 0.25 * np.clip((d_eye / s - 0.018) / 0.012, 0, 1), out)
+    hf = hair_field(P, J, sk.bt["id"], sk.H)
+    ear = (np.abs(P[:, 0]) > 0.060 * s) & (np.abs(P[:, 2] - E[2] + 0.016 * s) < 0.036 * s)
+    out = np.where(ear, 0.08, out)
+    out = np.where(hf > 0.006 * s, 1.0, out)
+    out = np.where(P[:, 2] < J["neck"].z + 0.01 * s, np.maximum(out, 0.8), out)
+    return out
+
+
 def _skin(sk, b, L, lod, target):
     """The bare body that stays visible, clipped along smooth fields and decimated as one mesh;
     the forearm skin below a rolled sleeve is a part of the shirt_rolled piece (shown with it),
@@ -1092,6 +1125,9 @@ def _skin(sk, b, L, lod, target):
     fc = comp[Fp[:, 0]]
     H = sk.H
     share = {"head": 0.52, "arm": 0.17, "foot": 0.07}
+    if HEAD_R15:
+        # crowd r15: a little more of the skin's share to the head (boots are simple shapes; the hands keep most)
+        share = dict(HEAD_SHARE)
     Vs, Ts, Rs, Ws, off = [], [], [], [], 0
     for c in np.unique(fc):
         sel = fc == c
@@ -1105,7 +1141,9 @@ def _skin(sk, b, L, lod, target):
         used = np.unique(Fc)
         remap = -np.ones(len(P), dtype=np.int64)
         remap[used] = np.arange(len(used))
-        v, t, r, w = gl.decimate(P[used], remap[Fc], Wd[used], freg[sel], int(target * share[kind]))
+        fw = _head_free(sk, b["J"], P[used]) if (HEAD_R15 and kind == "head") else None
+        v, t, r, w = gl.decimate(P[used], remap[Fc], Wd[used], freg[sel], int(target * share[kind]),
+                                 free_w=fw, free_factor=HEAD_FREE_FACTOR)
         Vs.append(v)
         Ts.append(t + off)
         Rs.append(r)
@@ -1266,6 +1304,8 @@ def body_arrays(sk, lod):
         import char_cover as ccv
         rep = []
         out["COVER"] = ccv.cover_masks(out, sk, cg.working_poses(sk), rep)
+        out["COVER"] = ccv.apply_uncover(out, out["COVER"], sk.bt["id"],
+                                         os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
         for r in rep:
             print("cover %s: %s under %s: %d of %d vertices" % (sk.bt["id"], r["inner"], r["outer"], r["covered"], r["vertices"]))
     print("body %s lod%d: %d triangles (budget %d)" % (sk.bt["id"], lod, len(out["F"]), BUDGET[lod]))
