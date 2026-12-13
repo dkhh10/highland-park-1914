@@ -2853,3 +2853,45 @@ the merge, run by me).
    the south-east teeth; Craneway No. 1's roof glazing.
 6. Order: layout pass (environment builder), then materials and bake 18
    with State A line probes, then checks, snapshot and QA round 11.
+
+## D087: D086 ruling 2 withdrawn: the State A line is NOT turned; my premise about R108 was wrong (2026-12-13)
+
+**My error.** D086 said the turn "agrees with all three plates" because I
+took R108 for a view of the 1914 chain line. It is not. `world/cameras/
+R108.json` and S001 p.19 (scan leaf 40) make it the 1913 pipe line,
+State A, with a caption that the work moves toward the back of the
+picture, and it shows glass ahead (hist_r15 E3, medium). The same line
+that R001 shows. I did not check the camera file before ruling.
+
+**What the layout pass found** (branch `layout-stateA-turn`, f9d284b, not
+merged): the turn had to take R108 with it, which costs R108 its glass
+and its column check; it put tour waypoints W01, W03, W04 and W05 on the
+wrong side of the men (W05 fails camera clearance); and the tarpaulin band
+that registers R001's upper left had to move off the hung pipes. The
+simulation was proven byte-identical; that part was sound.
+
+**Rulings.**
+1. D086 rulings 2 and 4 and the order in 6 are withdrawn. The State A line
+   stays as built: west to east, supported by R108's caption and glass and
+   by the roof photographs. Branch `layout-stateA-turn` is kept unmerged
+   as a record.
+2. Kept from that branch: commit 45b2ff0 only (tiles read `glazingFaces`;
+   south-east glazing sourced S343 to S346). On `main` after it, run by me:
+   typecheck 0, vitest 689 passed, 4 skipped; committed environment build
+   equals a fresh rebuild. R001's camera file is unchanged, so its fixed
+   points are not stale.
+3. R001's camera-side light is an **unresolved conflict**, carried as such:
+   R001 and R108 show the same line from the same side looking the same
+   way, one back-lit by the model's reckoning and showing glass, the other
+   front-lit and showing none. Candidates left, none testable from the
+   ledger: R001 was taken looking upstream from the far end (then its men
+   stand on the other side of the line than in R108, or the line was
+   manned on both sides); a light source on the camera's side that no
+   source shows; R001 and R108 are different dates with the line in
+   different places. One historian reading is worth its cost: whether the
+   flywheels in R001 grow more complete toward or away from the camera.
+4. D086 rulings 1, 3 and 5 stand. Next: roof underside soiled, then bake
+   18. That part does not depend on the conflict.
+5. Cost of my error: one layout pass, about 1.6 M tokens mostly cached.
+   Lesson, added to my own practice: before a ruling that names a camera,
+   read its file's state and caption.
