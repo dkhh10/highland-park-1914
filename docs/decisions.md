@@ -3364,3 +3364,50 @@ With the mean held, a pattern cannot fix the level.
    the paleness is light, sheen or exposure, not albedo. Next lighting
    pass: separate floor sheen from diffuse at the walking views and say
    which term makes the floor read pale; no value changed before that.
+
+## D099: crowd r18 merged; heavy-part clips clear, State B in shirt sleeves; faces still not at the bar (2026-12-14)
+
+**Merged** `crowd-r18`. Checked by me on `main`: typecheck 0; vitest 699
+passed, 4 skipped; check 1 82.4 (60.4 neutral), check 3 99.7, check 7
+100, leakage 0; worker variant 4 OK; men's work 0 of 70 and 0 of 60;
+lod_uv2 0 of 79; camera clearance OK (strict).
+
+**Agent figures, not verified by me.**
+- Man against man: overlapping pairs 24.9 % to 13.0 %; heavy-part load
+  78.9 % to 10.0 %, unload 71.9 % to 3.3 % (the man turns 150 degrees
+  to the stock behind him, narrower stance). The measure pairs men
+  playing the same clip, and load and unload play only at the line
+  ends, so the heavy figures overstate what was on screen.
+- Penetration 72.2 to 72.9 per frame against 32: FAILS, slightly worse.
+  The cuff extension and the new heavy clips added hits; forearm in
+  torso was not reached.
+- Eyes: lids turned a few degrees, eyeball 0.4 mm deeper, occlusion
+  evened. Mouth corners drawn to the lip line. Face registration worst
+  3.84 mm of 4.0.
+- State B costume from D096 mid-values (shirt sleeves about 48 %, 62 %
+  of heads bare). No light long coat exists in the repo; its 6 % went
+  to shirt sleeves.
+- Near-rig triangles changed by under 0.1 %; no new draw calls or
+  textures.
+
+**What I saw.** Close face: the pale wedge at the mouth corner is gone,
+the sliver under the eye smaller. At R108 the faces are still crude:
+outlined eyes, a dark notched mouth on the nearest man; forearms still
+cross neighbours' chests; wrists thin with a visible notch.
+
+**Not done.** Item 2 (forearm in torso), item 4 in part (cuffs), item 5
+(stance by posture, D096).
+
+**Rulings.**
+1. Merged: the heavy clips and the State B costume are real gains.
+2. Two passes of small face fixes (r17, r18) have moved the faces only
+   slightly. My reading: the head mesh and its shading model are the
+   limit, not their tuning. Whether to change approach for the men
+   (different head asset or build method, which may need a download)
+   is Dennis's decision and stays open with him; until he answers,
+   crowd passes go to motion and fit, where they pay: stance by posture
+   and forearm in torso next, measured by penetration and crowding.
+3. The penetration budget is not changed. A count dominated by
+   vertices hidden under other garments may be measuring the wrong
+   thing; the next pass reports visible-surface penetration beside it,
+   and the budget question goes to Dennis only with that evidence.
