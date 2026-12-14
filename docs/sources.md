@@ -1353,6 +1353,33 @@ web requests. Quotes short. No chassis-line outcome figure recorded (holdout rul
   motor". Photos R085-R087. Good for: equipment form; not for April 1914 dating. Rights: PD.
   Confidence: medium (later state).
 
+## Added by historian (slice 2 inputs, 2026-12-14)
+
+Detail: `docs/research/slice2_inputs.md`. Repository material only; no new source ids, no web
+requests. No chassis-line outcome figure recorded (holdout rule).
+
+- **S106 addition (v.47 Aug 1914, local page images `EM_v47_seq0748`, `seq0750`, `seq0751`, read
+  2026-12-14).** p.674 and p.675 carry the halftones of S001 leaves 160 and 161 (R007, R008) at
+  300 dpi, about twice the linear resolution of the S001 scan; p.674 text: "The chassis slid on
+  its axles as pulled by the chain". p.672 plan: a column line 4 ft (+-2) south of the south end
+  of the rails, then every 20 ft; scale 5.29 px/ft on this copy by the 327-ft dimension. Good for:
+  chassis spacing (no chassis on these two plates), rail stands, column phase. Rights: PD.
+  Confidence: high (text), medium (scaled phase).
+- **S303 addition (R017, LoC print 755).** Measured: axle gap between successive chassis on the
+  roller frames 49-59 in, pitch 12.4-13.3 ft against the 100-in wheelbase (method in the detail
+  file). Camera looks in the direction of travel (noses away from the camera), not back south.
+  Confidence: medium (measurement), medium (direction).
+- **S001 addition (p.146 upper plate R012, leaf 169; p.143 R011, leaf 166).** R012: axle gap about
+  43 in (33-55) on the chain with wheels on, scaled by an estimated 30-in wheel; R011: tanks of
+  successive chassis equally spaced. Confidence: low (970-px scan).
+- **S143 note (p.442, verified).** The sentence on parts "delivered to the assemblers in lots
+  sufficient for 50 cars each" stands under "Assembling the Units for Ford Cars" and refers back
+  to S142's stock practice ("put up in lots sufficient for 50 automobiles", S142 p.759, OCR only);
+  it is not stated for chassis assembly in particular.
+- **S147 addition (p.22, spread image).** "the point where the chain conveyor engages the frame and
+  axles" (c.1915-16, post-B). No text on dogs, hooks or spacing found in S001, S106 pp.666-676 or
+  S147 pp.22-25.
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
