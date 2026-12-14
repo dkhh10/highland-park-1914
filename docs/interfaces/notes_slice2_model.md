@@ -1,5 +1,11 @@
 # Design note: slice-2 model kinds (`stationary_gang`, `carrier`)
 
+**Update (sim v0.6, branch sim-slice2):** `stationary_gang` is implemented, with a scenario
+shape that differs from the Phase-1 design below (steps are stations with `crew` and
+`carrierTrips`; carriers are a station with `"role": "carrier"` on the floor). The binding
+description is docs/interfaces/sim_api.md, section "Proposed v0.6". The `carrier` transport
+kind below is still design only.
+
 Status: design only (Phase 1). Author: sim engineer. Not implemented in sim v0.1; the loader
 rejects both kinds with "designed but not implemented". The scenario shapes are declared in
 `sim/src/model/slice2.ts` so data can be prepared now. Nothing here is a parameter value.

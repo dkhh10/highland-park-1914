@@ -1,0 +1,34 @@
+{
+  "photo": "R013",
+  "state": "B",
+  "position": {
+    "X": 806.0,
+    "Y": 500.0,
+    "Z": 10.0
+  },
+  "target": {
+    "X": 806.0,
+    "Y": 527.19,
+    "Z": -2.68
+  },
+  "hfov_deg": 60,
+  "focalLength_mm_35eq": 31.2,
+  "sensorAspect": 1.596,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "solved": false,
+  "photoFile": "docs/reference/photos/S001_leaf169_chassis-radiator-and-wheels.jpg",
+  "photoCrop": [
+    148,
+    757,
+    680,
+    426
+  ],
+  "notes": "UNSOLVED first guess (environment builder, slice 2, 2026-12-14) from docs/research/slice2_build_dossier.md section 6; heading 0.0 deg from plant north (+ = east), tilt -25 deg. S001 p.146, leaf 169 lower: 'Applying Wheels to Chassis, Looking northward from radiator platform'. Dossier section 6 row 5: X about 795 or 806 (one of the radiator platforms), Y about 500, Z about 10, looking north, tilt about -25, hfov about 60. In the model the radiator bars span Y 500.0-502.2 and 504.2-506.4 (s 273.0-279.4) with a deck top at 7.5 ft; a 10-ft lens means a man 5.4 ft tall standing on the deck would hold the camera at 12.9 ft, so either the deck is lower or the camera was held low (G13). Chosen: on the north bar, X 806 (between L1 and L2), lens 10 ft. photoCrop read by eye from the scan (estimate). timeOfDay is a placeholder.",
+  "match": {
+    "method": "none: dossier estimate, not resected",
+    "featuresUsed": [],
+    "residualsPx": null,
+    "rights": "PD-ship per docs/research/slice2_build_dossier.md section 6 (S001 / S303 / S304); plate not copied, referenced in place."
+  }
+}

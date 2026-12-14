@@ -1,0 +1,29 @@
+{
+  "photo": "R017",
+  "state": "B",
+  "position": {
+    "X": 816.0,
+    "Y": 590.0,
+    "Z": 3.5
+  },
+  "target": {
+    "X": 805.75,
+    "Y": 561.83,
+    "Z": 4.55
+  },
+  "hfov_deg": 65,
+  "focalLength_mm_35eq": 28.3,
+  "sensorAspect": 1.243,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "solved": false,
+  "photoFile": "docs/reference/photos/LOC_cph3a20510_chassis-line-runoff-755.jpg",
+  "photoCrop": null,
+  "notes": "UNSOLVED first guess (environment builder, slice 2, 2026-12-14) from docs/research/slice2_build_dossier.md section 6; heading 200.0 deg from plant north (+ = east), tilt 2 deg. LoC print 755 (S303) = S001 p.148 upper: 'Chassis Leaving Rails on Which the Axles Slide, to Run on Its Own Wheels'; drive casings at upper left, roller frames, five chassis, flared capitals. Dossier section 6 row 7: low at the north end beside the roller frame, Y about 590, Z about 3.5, looking back south at about 25 deg to the line, hfov about 65; X depends on the line. Chosen: east of L1 (X 813) at X 816, heading 200 deg (south-south-west), so the line runs from the lower left to the vanishing point and the casings stand at the left. photoCrop null: the print is used whole (estimate; border not checked). photoCrop read by eye from the scan (estimate). timeOfDay is a placeholder.",
+  "match": {
+    "method": "none: dossier estimate, not resected",
+    "featuresUsed": [],
+    "residualsPx": null,
+    "rights": "PD-ship per docs/research/slice2_build_dossier.md section 6 (S001 / S303 / S304); plate not copied, referenced in place."
+  }
+}

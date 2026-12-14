@@ -8,7 +8,9 @@
  * Same pipeline as world/tools/pack_env.ts. Replaces world/blender/compress_assets.sh
  * (gltfpack is not installed on the build machine).
  *
- * Run after the Blender build: npx tsx world/tools/pack_mach.ts [--only <id-prefix>]
+ * Run after the Blender build: npx tsx world/tools/pack_mach.ts [--only <id-prefix>] [--generator <tag>]
+ * --generator picks the assets of another machinery generator by the tag in their manifest
+ * 'generator' field (default build_magneto.py, slice 1; build_chassis.py for slice 2).
  */
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -20,7 +22,7 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { rawGlb } from './build_paths';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const GENERATOR_TAG = 'build_magneto.py';
+const GENERATOR_DEFAULT = 'build_magneto.py';
 const COMPRESSION =
   'EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)';
 
@@ -37,6 +39,7 @@ interface Entry {
 async function main() {
   const args = process.argv.slice(2);
   const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : undefined;
+  const GENERATOR_TAG = args.includes('--generator') ? args[args.indexOf('--generator') + 1] : GENERATOR_DEFAULT;
   await MeshoptEncoder.ready;
   await MeshoptDecoder.ready;
   const io = new NodeIO()
@@ -52,7 +55,7 @@ async function main() {
     if (!(e.generator ?? '').includes(GENERATOR_TAG)) continue;
     if (only && !e.id.startsWith(only)) continue;
     const src = rawGlb(root, e.id);
-    if (!existsSync(src)) throw new Error(`missing ${src}: run world/blender/build_magneto.py first`);
+    if (!existsSync(src)) throw new Error(`missing ${src}: run world/blender/${GENERATOR_TAG} first`);
     const doc = await io.read(src);
     // Quantisation stores a dequantisation offset and scale in the transform of every node
     // that carries a mesh. Nodes the runtime moves itself (extras.spin: turned about their

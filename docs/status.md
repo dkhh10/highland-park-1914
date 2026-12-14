@@ -818,3 +818,66 @@ session transcript; each continues from its WIP commit, which must be
 reviewed as untrusted first). Frontend and lighting report counts only;
 I time both alone afterwards (D093). Then floors and emptiness from the
 historian's findings, then QA round 12 alone.
+
+## State on 2026-12-14 (later), after D096 to D107: slice 2 freed and building
+
+The PAUSED note above is lifted: work resumed on Dennis's "continue".
+Dennis freed slice 2 (D101); slices 1 and 2 must both pass the same
+gates before slice 3.
+
+**Last scored round is still QA round 11:** overall 77.1; check 4 13.7
+FAIL (rubric 1.85 against 1.90, fool rate 0 of 8); check 6 66.7 FAIL;
+others pass. Nothing since then is scored.
+
+**Measured by the lead on `main` (6f5260f):** typecheck 0; vitest 762
+passed, 4 skipped; check 1 82.4 (fitted pace 0.75; 60.4 neutral),
+check 3 99.7, check 7 100, leakage 0; `check_lod_uv2 --all` 102
+assets, 0 fail; camera clearance OK; tour hash unchanged;
+`check:photo` curve 20/20, R108 fixed points stale (Dennis's to
+re-pick). `check:warm-hidden` passed after `fe-warm-case`.
+
+**Merged since the last status block.** Slice 1: historian r18
+rulings (D096); 1914 photo chain 10 to 6 passes (D097); floor pattern
+(D098); crowd r18 (D099); shell float positions (D100); first-draw
+builds and pre-show (D102); progress report page (D103). Slice 2:
+build dossier (D103); chassis simulation, both states, engine v0.6
+(D105); machinery, 43 assets (D106); Final Assembly room for State B
+and the historian's inputs (D107).
+
+**Not merged.** Light pass 22 (incident-light exposure made the room
+paler: floor returns too much light; back with the agent for floor
+reflectance, key-light double count, rough specular, headroom). Crowd
+r19 (stance, forearms; mid-pass). Head prototype (`head-proto`,
+clearly better at 1.5 m; goes into all bodies with hands after r19,
+D104).
+
+**Running.** Crowd r19; light 22 follow-up; `fe-slice2-runtime` (room,
+line hardware and sim-driven chassis in the viewer); sim engineer
+applying the historian's pitch (150 in) and truck-round delivery, then
+regenerating the prediction file and freezing chassis inputs.
+
+**Slice 2 holdout.** Prediction of record uses pace 1.0 with D013
+spread and allowance (D010 d; my D101 item 3 was wrong, D105). File
+`docs/predictions/slice2_chassis.json`; values unread by builders and
+lead. Dennis runs the judgement.
+
+**Next.** Merge the four running passes as they report; head and
+hands integration; lighting bake and crowd for the slice 2 room;
+solve the slice 2 cameras; QA round 12 run alone (checks 4 and 6);
+aisle props when a quiet measurement gives headroom.
+
+**Open with Dennis (none blocking).** Remove ten old merged agent
+worktrees (about 12 GB; disk at 18 GB free); push (local `main` ahead
+of GitHub since 7cefd4f); phone run; R108 fixed-point re-pick; scorer
+proposals (chassis scenarios in scope, check 2 harness, bottleneck
+rule excluding blocked stations, S-ids for spread sources, check 6
+load window and GPU use in the trust rule, `check:photo` exit code);
+downloads that would sharpen slice 2 inputs (Engineering Magazine
+v.46 and v.47, Ford Manual 1914); CC0 skin texture; hosted build.
+
+**Agent runs since the last block (model Opus unless noted; rough
+tokens).** Historian r18 300k; light 19 200k; light 20 370k; frontend
+first-draws 690k; crowd r18 1.5 to 2M; light 21 1.0 to 1.3M; dossier
+255k; progress report 180k; head prototype 510k; sim slice 2 390k;
+machinery slice 2 300k; environment slice 2 510k; historian slice 2
+inputs 250k; light 22 335k so far; crowd r19 350k so far.

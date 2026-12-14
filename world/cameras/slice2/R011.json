@@ -1,0 +1,34 @@
+{
+  "photo": "R011",
+  "state": "B",
+  "position": {
+    "X": 810.0,
+    "Y": 283.0,
+    "Z": 12.0
+  },
+  "target": {
+    "X": 793.06,
+    "Y": 299.94,
+    "Z": -6.05
+  },
+  "hfov_deg": 55,
+  "focalLength_mm_35eq": 34.6,
+  "sensorAspect": 1.537,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "solved": false,
+  "photoFile": "docs/reference/photos/S001_leaf166_chassis-lines-overhead-looking-nw.jpg",
+  "photoCrop": [
+    172,
+    128,
+    1033,
+    672
+  ],
+  "notes": "UNSOLVED first guess (environment builder, slice 2, 2026-12-14) from docs/research/slice2_build_dossier.md section 6; heading -45.0 deg from plant north (+ = east), tilt -37 deg. S001 p.143, leaf 166 (printed sideways): 'Chassis Lines after Passing to North of Tank Platform, Looking to Northwest, Approaching Motor-Hoist Rails'. Dossier section 6 row 4: on or by the tank platform, X 805-815, Y about 283, Z 11-13, looking NW, tilt -35 to -40, hfov about 55. The model's tank platform deck ends at Y 281.9 (s 54.9 ft) with landings to Y 287.9; the camera stands on the L1 landing side. A sash window in the far left wall (upper left of the plate) suggests a west wall with windows, not modelled (the model's west wall is a lining at X 742.5). photoCrop read by eye from the scan (estimate). timeOfDay is a placeholder.",
+  "match": {
+    "method": "none: dossier estimate, not resected",
+    "featuresUsed": [],
+    "residualsPx": null,
+    "rights": "PD-ship per docs/research/slice2_build_dossier.md section 6 (S001 / S303 / S304); plate not copied, referenced in place."
+  }
+}

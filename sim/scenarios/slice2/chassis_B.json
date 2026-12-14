@@ -1,0 +1,2424 @@
+{
+  "schema": "scenario/0.1",
+  "id": "chassis_B",
+  "line": "chassis",
+  "state": "B",
+  "unit": "chassis",
+  "notes": [
+    "State B (D001): three chain-driven high lines as in April 1914, each staffed and paced as S001 documents (operation list, crews and chain speed written about June 1914; the date mismatch is declared in D001). Nothing is adjusted towards any output.",
+    "Frames: two work-paced side lines (ops 1-2, S001's one-press crew each = 18 men with two presses) put frames with springs into a shared transfer place; each main line takes the next frame at every chain slot (the unit keeps its identity: lead time runs from op 1 to the exit after op 45, D001).",
+    "Main lines: 43 stations (ops 3-45; op 7 1/2 on the tank bridge is not simulated, no men stated) in equal contiguous zones; a man follows an unfinished chassis for up to one pitch, then the chain stops (D007 c by analogy).",
+    "Sub-assemblies from stocks with reorder deliveries (tanks, dashes, radiators, wheels shared by the three lines on the crosswise platforms and chutes; motors in truck lots of 5, axles and mufflers per line). Sized not to bind in the base case (rule in chassis_estimates.json); a station waiting for a part holds its chassis and the chain stops when the chassis leaves its zone.",
+    "Work content per operation: estimates (chassis_estimates.json, method in sim/node/gen_chassis.ts)."
+  ],
+  "paramTables": [
+    "chassis_B.json",
+    "chassis_estimates.json",
+    "worker_performance.json"
+  ],
+  "shift": {
+    "hours": {
+      "param": "chassis.B.hours.per_day"
+    }
+  },
+  "workerPerformance": {
+    "pace": {
+      "param": "worker.both.pace.factor"
+    },
+    "spread": {
+      "param": "worker.both.variability.spread"
+    },
+    "allowance": {
+      "param": "worker.both.allowance.share"
+    }
+  },
+  "transport": [
+    {
+      "id": "chassis.B.side1",
+      "kind": "hand_slide",
+      "entry": {
+        "source": "unlimited"
+      },
+      "exit": {
+        "transfer": "chassis.B.xfer.frames"
+      },
+      "maxEffectiveMen": {
+        "param": "chassis.B.sideline.max_effective_men"
+      }
+    },
+    {
+      "id": "chassis.B.side2",
+      "kind": "hand_slide",
+      "entry": {
+        "source": "unlimited"
+      },
+      "exit": {
+        "transfer": "chassis.B.xfer.frames"
+      },
+      "maxEffectiveMen": {
+        "param": "chassis.B.sideline.max_effective_men"
+      }
+    },
+    {
+      "id": "chassis.B.line1",
+      "kind": "paced_chain",
+      "entry": {
+        "transfer": "chassis.B.xfer.frames"
+      },
+      "speed": {
+        "param": "chassis.B.chain.speed"
+      },
+      "pitch": {
+        "param": "chassis.B.chain.pitch"
+      },
+      "length": {
+        "param": "chassis.B.line.length"
+      },
+      "zones": {
+        "start": {
+          "param": "chassis.B.line.zone_start"
+        },
+        "length": {
+          "param": "chassis.B.station.zone_length"
+        }
+      },
+      "incompletePolicy": {
+        "kind": "follow",
+        "tolerance": {
+          "param": "chassis.B.incomplete.follow_tolerance"
+        },
+        "fallback": "line_stop"
+      },
+      "maxEffectiveMen": {
+        "param": "chassis.B.station.max_effective_men"
+      }
+    },
+    {
+      "id": "chassis.B.line2",
+      "kind": "paced_chain",
+      "entry": {
+        "transfer": "chassis.B.xfer.frames"
+      },
+      "speed": {
+        "param": "chassis.B.chain.speed"
+      },
+      "pitch": {
+        "param": "chassis.B.chain.pitch"
+      },
+      "length": {
+        "param": "chassis.B.line.length"
+      },
+      "zones": {
+        "start": {
+          "param": "chassis.B.line.zone_start"
+        },
+        "length": {
+          "param": "chassis.B.station.zone_length"
+        }
+      },
+      "incompletePolicy": {
+        "kind": "follow",
+        "tolerance": {
+          "param": "chassis.B.incomplete.follow_tolerance"
+        },
+        "fallback": "line_stop"
+      },
+      "maxEffectiveMen": {
+        "param": "chassis.B.station.max_effective_men"
+      }
+    },
+    {
+      "id": "chassis.B.line3",
+      "kind": "paced_chain",
+      "entry": {
+        "transfer": "chassis.B.xfer.frames"
+      },
+      "speed": {
+        "param": "chassis.B.chain.speed"
+      },
+      "pitch": {
+        "param": "chassis.B.chain.pitch"
+      },
+      "length": {
+        "param": "chassis.B.line.length"
+      },
+      "zones": {
+        "start": {
+          "param": "chassis.B.line.zone_start"
+        },
+        "length": {
+          "param": "chassis.B.station.zone_length"
+        }
+      },
+      "incompletePolicy": {
+        "kind": "follow",
+        "tolerance": {
+          "param": "chassis.B.incomplete.follow_tolerance"
+        },
+        "fallback": "line_stop"
+      },
+      "maxEffectiveMen": {
+        "param": "chassis.B.station.max_effective_men"
+      }
+    }
+  ],
+  "stations": [
+    {
+      "id": "chassis.B.side1.op01",
+      "ops": [
+        "chassis.B.op01.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op01.workers"
+      },
+      "position": {
+        "line": "chassis.B.side1"
+      }
+    },
+    {
+      "id": "chassis.B.side1.op02",
+      "ops": [
+        "chassis.B.op02.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op02.workers"
+      },
+      "position": {
+        "line": "chassis.B.side1"
+      }
+    },
+    {
+      "id": "chassis.B.side2.op01",
+      "ops": [
+        "chassis.B.op01.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op01.workers"
+      },
+      "position": {
+        "line": "chassis.B.side2"
+      }
+    },
+    {
+      "id": "chassis.B.side2.op02",
+      "ops": [
+        "chassis.B.op02.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op02.workers"
+      },
+      "position": {
+        "line": "chassis.B.side2"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op03",
+      "ops": [
+        "chassis.B.op03.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op03.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.L1.stock.rear_axles",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        },
+        {
+          "buffer": "chassis.B.L1.stock.front_axles",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L1.op04",
+      "ops": [
+        "chassis.B.op04.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op04.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op05",
+      "ops": [
+        "chassis.B.op05.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op05.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op06",
+      "ops": [
+        "chassis.B.op06.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op06.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op07",
+      "ops": [
+        "chassis.B.op07.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op07.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op08",
+      "ops": [
+        "chassis.B.op08.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op08.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.stock.tanks",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L1.op09",
+      "ops": [
+        "chassis.B.op09.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op09.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op10",
+      "ops": [
+        "chassis.B.op10.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op10.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.L1.stock.motors",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L1.op11",
+      "ops": [
+        "chassis.B.op11.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op11.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op12",
+      "ops": [
+        "chassis.B.op12.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op12.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op13",
+      "ops": [
+        "chassis.B.op13.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op13.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op14",
+      "ops": [
+        "chassis.B.op14.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op14.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op15",
+      "ops": [
+        "chassis.B.op15.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op15.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op16",
+      "ops": [
+        "chassis.B.op16.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op16.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op17",
+      "ops": [
+        "chassis.B.op17.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op17.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op18",
+      "ops": [
+        "chassis.B.op18.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op18.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.stock.dashes",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L1.op19",
+      "ops": [
+        "chassis.B.op19.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op19.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.L1.stock.mufflers",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L1.op20",
+      "ops": [
+        "chassis.B.op20.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op20.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op21",
+      "ops": [
+        "chassis.B.op21.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op21.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op22",
+      "ops": [
+        "chassis.B.op22.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op22.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op23",
+      "ops": [
+        "chassis.B.op23.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op23.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op24",
+      "ops": [
+        "chassis.B.op24.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op24.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op25",
+      "ops": [
+        "chassis.B.op25.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op25.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op26",
+      "ops": [
+        "chassis.B.op26.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op26.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op27",
+      "ops": [
+        "chassis.B.op27.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op27.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op28",
+      "ops": [
+        "chassis.B.op28.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op28.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op29",
+      "ops": [
+        "chassis.B.op29.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op29.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op30",
+      "ops": [
+        "chassis.B.op30.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op30.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op31",
+      "ops": [
+        "chassis.B.op31.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op31.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op32",
+      "ops": [
+        "chassis.B.op32.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op32.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op33",
+      "ops": [
+        "chassis.B.op33.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op33.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.stock.wheels",
+          "qty": {
+            "param": "chassis.B.wheels.per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L1.op34",
+      "ops": [
+        "chassis.B.op34.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op34.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op35",
+      "ops": [
+        "chassis.B.op35.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op35.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op36",
+      "ops": [
+        "chassis.B.op36.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op36.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op37",
+      "ops": [
+        "chassis.B.op37.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op37.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op38",
+      "ops": [
+        "chassis.B.op38.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op38.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.stock.radiators",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L1.op39",
+      "ops": [
+        "chassis.B.op39.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op39.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op40",
+      "ops": [
+        "chassis.B.op40.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op40.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op41",
+      "ops": [
+        "chassis.B.op41.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op41.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op42",
+      "ops": [
+        "chassis.B.op42.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op42.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op43",
+      "ops": [
+        "chassis.B.op43.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op43.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op44",
+      "ops": [
+        "chassis.B.op44.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op44.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L1.op45",
+      "ops": [
+        "chassis.B.op45.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op45.workers"
+      },
+      "position": {
+        "line": "chassis.B.line1"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op03",
+      "ops": [
+        "chassis.B.op03.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op03.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.L2.stock.rear_axles",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        },
+        {
+          "buffer": "chassis.B.L2.stock.front_axles",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L2.op04",
+      "ops": [
+        "chassis.B.op04.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op04.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op05",
+      "ops": [
+        "chassis.B.op05.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op05.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op06",
+      "ops": [
+        "chassis.B.op06.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op06.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op07",
+      "ops": [
+        "chassis.B.op07.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op07.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op08",
+      "ops": [
+        "chassis.B.op08.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op08.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.stock.tanks",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L2.op09",
+      "ops": [
+        "chassis.B.op09.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op09.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op10",
+      "ops": [
+        "chassis.B.op10.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op10.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.L2.stock.motors",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L2.op11",
+      "ops": [
+        "chassis.B.op11.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op11.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op12",
+      "ops": [
+        "chassis.B.op12.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op12.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op13",
+      "ops": [
+        "chassis.B.op13.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op13.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op14",
+      "ops": [
+        "chassis.B.op14.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op14.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op15",
+      "ops": [
+        "chassis.B.op15.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op15.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op16",
+      "ops": [
+        "chassis.B.op16.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op16.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op17",
+      "ops": [
+        "chassis.B.op17.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op17.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op18",
+      "ops": [
+        "chassis.B.op18.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op18.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.stock.dashes",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L2.op19",
+      "ops": [
+        "chassis.B.op19.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op19.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.L2.stock.mufflers",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L2.op20",
+      "ops": [
+        "chassis.B.op20.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op20.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op21",
+      "ops": [
+        "chassis.B.op21.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op21.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op22",
+      "ops": [
+        "chassis.B.op22.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op22.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op23",
+      "ops": [
+        "chassis.B.op23.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op23.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op24",
+      "ops": [
+        "chassis.B.op24.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op24.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op25",
+      "ops": [
+        "chassis.B.op25.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op25.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op26",
+      "ops": [
+        "chassis.B.op26.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op26.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op27",
+      "ops": [
+        "chassis.B.op27.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op27.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op28",
+      "ops": [
+        "chassis.B.op28.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op28.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op29",
+      "ops": [
+        "chassis.B.op29.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op29.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op30",
+      "ops": [
+        "chassis.B.op30.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op30.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op31",
+      "ops": [
+        "chassis.B.op31.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op31.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op32",
+      "ops": [
+        "chassis.B.op32.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op32.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op33",
+      "ops": [
+        "chassis.B.op33.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op33.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.stock.wheels",
+          "qty": {
+            "param": "chassis.B.wheels.per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L2.op34",
+      "ops": [
+        "chassis.B.op34.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op34.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op35",
+      "ops": [
+        "chassis.B.op35.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op35.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op36",
+      "ops": [
+        "chassis.B.op36.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op36.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op37",
+      "ops": [
+        "chassis.B.op37.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op37.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op38",
+      "ops": [
+        "chassis.B.op38.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op38.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.stock.radiators",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L2.op39",
+      "ops": [
+        "chassis.B.op39.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op39.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op40",
+      "ops": [
+        "chassis.B.op40.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op40.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op41",
+      "ops": [
+        "chassis.B.op41.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op41.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op42",
+      "ops": [
+        "chassis.B.op42.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op42.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op43",
+      "ops": [
+        "chassis.B.op43.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op43.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op44",
+      "ops": [
+        "chassis.B.op44.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op44.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L2.op45",
+      "ops": [
+        "chassis.B.op45.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op45.workers"
+      },
+      "position": {
+        "line": "chassis.B.line2"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op03",
+      "ops": [
+        "chassis.B.op03.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op03.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.L3.stock.rear_axles",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        },
+        {
+          "buffer": "chassis.B.L3.stock.front_axles",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L3.op04",
+      "ops": [
+        "chassis.B.op04.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op04.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op05",
+      "ops": [
+        "chassis.B.op05.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op05.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op06",
+      "ops": [
+        "chassis.B.op06.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op06.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op07",
+      "ops": [
+        "chassis.B.op07.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op07.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op08",
+      "ops": [
+        "chassis.B.op08.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op08.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.stock.tanks",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L3.op09",
+      "ops": [
+        "chassis.B.op09.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op09.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op10",
+      "ops": [
+        "chassis.B.op10.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op10.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.L3.stock.motors",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L3.op11",
+      "ops": [
+        "chassis.B.op11.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op11.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op12",
+      "ops": [
+        "chassis.B.op12.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op12.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op13",
+      "ops": [
+        "chassis.B.op13.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op13.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op14",
+      "ops": [
+        "chassis.B.op14.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op14.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op15",
+      "ops": [
+        "chassis.B.op15.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op15.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op16",
+      "ops": [
+        "chassis.B.op16.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op16.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op17",
+      "ops": [
+        "chassis.B.op17.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op17.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op18",
+      "ops": [
+        "chassis.B.op18.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op18.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.stock.dashes",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L3.op19",
+      "ops": [
+        "chassis.B.op19.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op19.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.L3.stock.mufflers",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L3.op20",
+      "ops": [
+        "chassis.B.op20.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op20.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op21",
+      "ops": [
+        "chassis.B.op21.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op21.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op22",
+      "ops": [
+        "chassis.B.op22.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op22.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op23",
+      "ops": [
+        "chassis.B.op23.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op23.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op24",
+      "ops": [
+        "chassis.B.op24.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op24.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op25",
+      "ops": [
+        "chassis.B.op25.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op25.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op26",
+      "ops": [
+        "chassis.B.op26.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op26.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op27",
+      "ops": [
+        "chassis.B.op27.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op27.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op28",
+      "ops": [
+        "chassis.B.op28.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op28.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op29",
+      "ops": [
+        "chassis.B.op29.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op29.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op30",
+      "ops": [
+        "chassis.B.op30.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op30.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op31",
+      "ops": [
+        "chassis.B.op31.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op31.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op32",
+      "ops": [
+        "chassis.B.op32.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op32.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op33",
+      "ops": [
+        "chassis.B.op33.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op33.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.stock.wheels",
+          "qty": {
+            "param": "chassis.B.wheels.per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L3.op34",
+      "ops": [
+        "chassis.B.op34.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op34.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op35",
+      "ops": [
+        "chassis.B.op35.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op35.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op36",
+      "ops": [
+        "chassis.B.op36.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op36.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op37",
+      "ops": [
+        "chassis.B.op37.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op37.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op38",
+      "ops": [
+        "chassis.B.op38.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op38.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      },
+      "consumes": [
+        {
+          "buffer": "chassis.B.stock.radiators",
+          "qty": {
+            "param": "chassis.both.part.one_per_chassis"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.L3.op39",
+      "ops": [
+        "chassis.B.op39.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op39.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op40",
+      "ops": [
+        "chassis.B.op40.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op40.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op41",
+      "ops": [
+        "chassis.B.op41.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op41.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op42",
+      "ops": [
+        "chassis.B.op42.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op42.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op43",
+      "ops": [
+        "chassis.B.op43.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op43.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op44",
+      "ops": [
+        "chassis.B.op44.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op44.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    },
+    {
+      "id": "chassis.B.L3.op45",
+      "ops": [
+        "chassis.B.op45.work"
+      ],
+      "workers": {
+        "param": "chassis.B.op45.workers"
+      },
+      "position": {
+        "line": "chassis.B.line3"
+      }
+    }
+  ],
+  "buffers": [
+    {
+      "id": "chassis.B.xfer.frames",
+      "kind": "wip",
+      "transfer": true,
+      "capacity": {
+        "param": "chassis.B.xfer.frames.capacity"
+      },
+      "basis": [
+        {
+          "param": "chassis.B.sidelines.feed"
+        }
+      ]
+    },
+    {
+      "id": "chassis.B.stock.tanks",
+      "kind": "parts",
+      "part": "gasoline tank",
+      "capacity": {
+        "param": "chassis.B.stock.tanks.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.tanks.initial"
+      }
+    },
+    {
+      "id": "chassis.B.stock.dashes",
+      "kind": "parts",
+      "part": "dash assembly",
+      "capacity": {
+        "param": "chassis.B.stock.dashes.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.dashes.initial"
+      }
+    },
+    {
+      "id": "chassis.B.stock.wheels",
+      "kind": "parts",
+      "part": "wheel",
+      "capacity": {
+        "param": "chassis.B.stock.wheels.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.wheels.initial"
+      }
+    },
+    {
+      "id": "chassis.B.stock.radiators",
+      "kind": "parts",
+      "part": "radiator",
+      "capacity": {
+        "param": "chassis.B.stock.radiators.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.radiators.initial"
+      }
+    },
+    {
+      "id": "chassis.B.L1.stock.rear_axles",
+      "kind": "parts",
+      "part": "rear axle assembly",
+      "capacity": {
+        "param": "chassis.B.stock.rear_axles.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.rear_axles.initial"
+      }
+    },
+    {
+      "id": "chassis.B.L1.stock.front_axles",
+      "kind": "parts",
+      "part": "front axle assembly",
+      "capacity": {
+        "param": "chassis.B.stock.front_axles.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.front_axles.initial"
+      }
+    },
+    {
+      "id": "chassis.B.L1.stock.motors",
+      "kind": "parts",
+      "part": "motor with transmission",
+      "capacity": {
+        "param": "chassis.B.stock.motors.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.motors.initial"
+      }
+    },
+    {
+      "id": "chassis.B.L1.stock.mufflers",
+      "kind": "parts",
+      "part": "muffler",
+      "capacity": {
+        "param": "chassis.B.stock.mufflers.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.mufflers.initial"
+      }
+    },
+    {
+      "id": "chassis.B.L2.stock.rear_axles",
+      "kind": "parts",
+      "part": "rear axle assembly",
+      "capacity": {
+        "param": "chassis.B.stock.rear_axles.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.rear_axles.initial"
+      }
+    },
+    {
+      "id": "chassis.B.L2.stock.front_axles",
+      "kind": "parts",
+      "part": "front axle assembly",
+      "capacity": {
+        "param": "chassis.B.stock.front_axles.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.front_axles.initial"
+      }
+    },
+    {
+      "id": "chassis.B.L2.stock.motors",
+      "kind": "parts",
+      "part": "motor with transmission",
+      "capacity": {
+        "param": "chassis.B.stock.motors.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.motors.initial"
+      }
+    },
+    {
+      "id": "chassis.B.L2.stock.mufflers",
+      "kind": "parts",
+      "part": "muffler",
+      "capacity": {
+        "param": "chassis.B.stock.mufflers.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.mufflers.initial"
+      }
+    },
+    {
+      "id": "chassis.B.L3.stock.rear_axles",
+      "kind": "parts",
+      "part": "rear axle assembly",
+      "capacity": {
+        "param": "chassis.B.stock.rear_axles.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.rear_axles.initial"
+      }
+    },
+    {
+      "id": "chassis.B.L3.stock.front_axles",
+      "kind": "parts",
+      "part": "front axle assembly",
+      "capacity": {
+        "param": "chassis.B.stock.front_axles.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.front_axles.initial"
+      }
+    },
+    {
+      "id": "chassis.B.L3.stock.motors",
+      "kind": "parts",
+      "part": "motor with transmission",
+      "capacity": {
+        "param": "chassis.B.stock.motors.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.motors.initial"
+      }
+    },
+    {
+      "id": "chassis.B.L3.stock.mufflers",
+      "kind": "parts",
+      "part": "muffler",
+      "capacity": {
+        "param": "chassis.B.stock.mufflers.capacity"
+      },
+      "initial": {
+        "param": "chassis.B.stock.mufflers.initial"
+      }
+    }
+  ],
+  "supply": [
+    {
+      "id": "chassis.B.stock.tanks.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.stock.tanks",
+      "lot": {
+        "param": "chassis.B.stock.tanks.lot"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.tanks.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.stock.dashes.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.stock.dashes",
+      "lot": {
+        "param": "chassis.B.stock.dashes.lot"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.dashes.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.stock.wheels.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.stock.wheels",
+      "lot": {
+        "param": "chassis.B.stock.wheels.lot"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.wheels.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.stock.radiators.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.stock.radiators",
+      "lot": {
+        "param": "chassis.B.stock.radiators.lot"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.radiators.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.L1.stock.rear_axles.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.L1.stock.rear_axles",
+      "lot": {
+        "param": "chassis.B.stock.rear_axles.lot"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.rear_axles.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.L1.stock.front_axles.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.L1.stock.front_axles",
+      "lot": {
+        "param": "chassis.B.stock.front_axles.lot"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.front_axles.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.L1.stock.motors.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.L1.stock.motors",
+      "lot": {
+        "param": "chassis.B.motor_delivery.truck_capacity"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.motors.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.L1.stock.mufflers.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.L1.stock.mufflers",
+      "lot": {
+        "param": "chassis.B.stock.mufflers.lot"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.mufflers.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.L2.stock.rear_axles.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.L2.stock.rear_axles",
+      "lot": {
+        "param": "chassis.B.stock.rear_axles.lot"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.rear_axles.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.L2.stock.front_axles.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.L2.stock.front_axles",
+      "lot": {
+        "param": "chassis.B.stock.front_axles.lot"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.front_axles.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.L2.stock.motors.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.L2.stock.motors",
+      "lot": {
+        "param": "chassis.B.motor_delivery.truck_capacity"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.motors.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.L2.stock.mufflers.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.L2.stock.mufflers",
+      "lot": {
+        "param": "chassis.B.stock.mufflers.lot"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.mufflers.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.L3.stock.rear_axles.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.L3.stock.rear_axles",
+      "lot": {
+        "param": "chassis.B.stock.rear_axles.lot"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.rear_axles.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.L3.stock.front_axles.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.L3.stock.front_axles",
+      "lot": {
+        "param": "chassis.B.stock.front_axles.lot"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.front_axles.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.L3.stock.motors.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.L3.stock.motors",
+      "lot": {
+        "param": "chassis.B.motor_delivery.truck_capacity"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.motors.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    },
+    {
+      "id": "chassis.B.L3.stock.mufflers.supply",
+      "kind": "reorder",
+      "buffer": "chassis.B.L3.stock.mufflers",
+      "lot": {
+        "param": "chassis.B.stock.mufflers.lot"
+      },
+      "reorderPoint": {
+        "param": "chassis.B.stock.mufflers.reorder_point"
+      },
+      "deliveryDelay": {
+        "param": "chassis.B.stock.delivery_delay"
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "id": "brackets",
+      "op": "chassis.B.op01.work"
+    },
+    {
+      "id": "springs",
+      "op": "chassis.B.op02.work"
+    },
+    {
+      "id": "axles",
+      "op": "chassis.B.op03.work"
+    },
+    {
+      "id": "front_guards",
+      "op": "chassis.B.op04.work"
+    },
+    {
+      "id": "tank",
+      "op": "chassis.B.op08.work"
+    },
+    {
+      "id": "motor",
+      "op": "chassis.B.op10.work"
+    },
+    {
+      "id": "dash",
+      "op": "chassis.B.op18.work"
+    },
+    {
+      "id": "muffler",
+      "op": "chassis.B.op19.work"
+    },
+    {
+      "id": "pans",
+      "op": "chassis.B.op30.work"
+    },
+    {
+      "id": "wheels",
+      "op": "chassis.B.op33.work"
+    },
+    {
+      "id": "radiator",
+      "op": "chassis.B.op38.work"
+    },
+    {
+      "id": "started",
+      "op": "chassis.B.op44.work"
+    },
+    {
+      "id": "driven_off",
+      "op": "chassis.B.op45.work"
+    }
+  ],
+  "boundary": {
+    "start": "line.enter",
+    "end": "line.exit"
+  }
+}

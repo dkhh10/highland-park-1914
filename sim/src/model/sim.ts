@@ -18,12 +18,12 @@ import { triangularInv } from "../engine/dist";
 import { nextUnit } from "../engine/prng";
 import { cloneJson, hashValue } from "../engine/hash";
 import { toSI } from "../load/units";
-import type { BufferDef, Model, StationDef } from "./types";
+import type { BufferDef, FloorDef, Model, StationDef, TransportDef } from "./types";
 import type { AddSegmentCommand, Command, KpiReport, Layout, Sim, SimEvent, Snapshot, ViewState } from "../types";
 import { buildLayout, buildView, workerState } from "./view";
 import {
   BUF_LOG_STRIDE, CHAIN_LOG_STRIDE, DONE_LOG_STRIDE, LOG_STRIDE, NPH, PH_INDEX, SIMSTATE_SCHEMA, currentStep, isWaiting, newJob, routeStep,
-  type BufferRt, type ChainRt, type Job, type Phase, type RouteStep, type SegmentRt, type SimState, type Trig,
+  type BufferRt, type ChainRt, type FloorRt, type GangPhase, type Job, type Phase, type RouteStep, type SegmentRt, type SimState, type Trig,
 } from "./state";
 import { EPS_M, initGeo, liveModel, mergeConsumes, newSegment, opRanks, routeOf, sortOps, workOps } from "./geometry";
 import { computeKpis } from "../kpi/kpi";
@@ -60,10 +60,13 @@ class SimImpl implements Sim {
   private readonly rank: Record<string, number>;
   /** Reorder supply of each scenario buffer (-1 none); supplies and parts buffers never change at run time. */
   private readonly reorderOf: number[];
+  /** Milestone index of each operation that ends one (sim v0.6); empty when the model declares none. */
+  private readonly mileOf: Record<string, number> = {};
 
   constructor(private readonly base: Model, seed: number, private readonly retainMs: number) {
     this.m = base;
     this.rank = opRanks(base);
+    (base.milestones ?? []).forEach((x, k) => (this.mileOf[x.op] = k));
     this.reorderOf = base.buffers.map((b) => base.supplies.findIndex((x) => x.buf === b.idx && x.kind === "reorder"));
     this.s = this.initialState(seed);
   }
@@ -255,6 +258,8 @@ class SimImpl implements Sim {
       }
       this.recount(d.idx, true);
     }
+    const fi = m.transports.findIndex((t) => t.kind === "stationary_gang");
+    if (fi >= 0) this.initFloor(fi);
     for (const t of m.transports) {
       s.ch.push(t.kind === "paced_chain"
         ? { speed: t.speedMps, running: true, reasons: [], odo0: 0, t0: 0, gen: 0, trig: [], trigSeq: 0, units: [], held: [], stoppedMs: 0, stops: 0, follows: 0, incompletes: 0, log: [0, 0, 0, 0, 0, 0] }
@@ -290,6 +295,8 @@ class SimImpl implements Sim {
       case "chain": return this.onChain(ev.tr as number, ev.gen as number);
       case "op": return this.onOp(ev.h as string, ev.token as number);
       case "rest": return this.onRest(ev.h as string, ev.token as number);
+      case "gang": return this.onGang(ev.g as number, ev.token as number);
+      case "carry": return this.onCarry(ev.c as number, ev.leg as string);
       default: throw new Error(`unknown internal event ${ev.type}`);
     }
   }
@@ -320,9 +327,11 @@ class SimImpl implements Sim {
       this.chainSchedule(ti);
     });
     for (const d of m.stations) {
+      if (m.transports[d.line].kind === "stationary_gang") continue; // the floor starts below
       if (d.mode === "parallel") for (const w of s.st[d.idx].workers) this.wake(`w${w}`);
       else this.wake(`s${d.idx}`);
     }
+    if (s.floor) this.startFloor();
   }
 
   private onShift(): void {
@@ -366,7 +375,8 @@ class SimImpl implements Sim {
     const st = this.s.st[si];
     const c = zeros();
     const d = this.m.stations[si];
-    if (d.mode === "team") {
+    if (this.m.transports[d.line].kind === "stationary_gang") this.floorCounts(si, c);
+    else if (d.mode === "team") {
       const n = st.workers.length;
       // Men beyond the divisor cap add no speed: they are counted idle while the crew works.
       const eff = st.job.phase === "work" ? Math.min(n, d.maxMen) : n;
@@ -436,8 +446,23 @@ class SimImpl implements Sim {
 
   // ------------------------------------------------------------------ units and parts
   private entryAvailable(ti: number): boolean {
-    const b = this.m.transports[ti].entryBuf;
+    const t = this.m.transports[ti];
+    if (t.xferIn !== undefined) return this.s.buf[t.xferIn].items.length > 0;
+    const b = t.entryBuf;
     return b < 0 || this.s.buf[b].level >= 1;
+  }
+
+  /** A paced chain takes the next unit from its transfer buffer (sim v0.6): same unit, now on this line. */
+  private takeTransfer(ti: number): number {
+    const s = this.s, t = this.m.transports[ti], bi = t.xferIn as number, b = s.buf[bi];
+    const u = b.items.shift() as number;
+    s.units[u].ln = ti;
+    this.emit("buffer.level", { buffer: this.m.buffers[bi].id, level: b.items.length });
+    // positions blocked at a full transfer buffer try again (each waits again if it is still full)
+    const ws = b.waiters;
+    b.waiters = [];
+    for (const h of ws) this.tryPush(Number(h.slice(1)));
+    return u;
   }
 
   private createUnit(ti: number): number {
@@ -629,7 +654,7 @@ class SimImpl implements Sim {
     if (si < 0) return; // worker went back to the pool
     if (h[0] === "w" && !this.s.st[si].workers.includes(Number(h.slice(1)))) return;
     const d = this.m.stations[si];
-    if (d.removed) return;
+    if (d.removed || this.m.transports[d.line].kind === "stationary_gang") return;
     if (this.m.transports[d.line].kind === "hand_slide" && d.role === "work" && this.s.st[si].job.unit < 0) this.pull(si);
     else this.tryStart(h);
   }
@@ -745,6 +770,7 @@ class SimImpl implements Sim {
     const d = this.m.stations[si];
     const ops = this.jobOps(h, si);
     this.emit("op.end", { op: d.role === "repair" ? "repair" : ops[job.opIdx], station: d.id, unit: job.unit });
+    if (d.role !== "repair") this.milestone(job.unit, ops[job.opIdx]);
     job.opIdx++;
     if (d.role !== "repair" && job.opIdx < ops.length) return this.startOp(h);
     this.jobDone(h, si);
@@ -859,6 +885,18 @@ class SimImpl implements Sim {
     const pos = tr.stations.indexOf(si);
     const u = st.job.unit;
     const h = `s${si}`;
+    if (pos === tr.stations.length - 1 && tr.xferOut !== undefined) {
+      // sim v0.6: into the transfer buffer (the unit goes on to another line); full = blocked
+      const bi = tr.xferOut, b = s.buf[bi];
+      if (b.items.length >= b.cap) return this.waitFor(bi, h);
+      b.items.push(u);
+      st.job.unit = -1;
+      this.emit("unit.move", { unit: u, from: d.id, to: m.buffers[bi].id, arriveAt: s.now });
+      this.emit("buffer.level", { buffer: m.buffers[bi].id, level: b.items.length });
+      this.setPhase(h, "idle");
+      this.pull(si);
+      return;
+    }
     if (pos === tr.stations.length - 1) {
       // sim v0.5: into the line-exit buffer if there is one; full = the last man stays blocked
       if (tr.exitBuf >= 0 && !this.exitPlace(tr.exitBuf, u)) return this.waitFor(tr.exitBuf, h);
@@ -1021,13 +1059,14 @@ class SimImpl implements Sim {
         }
         if (!this.entryAvailable(ti)) {
           s.slotsEmpty++;
-          this.emit("line.slot_empty", { transport: tr.id, reason: "no_stock" });
+          this.emit("line.slot_empty", { transport: tr.id, reason: tr.xferIn !== undefined ? "transfer_empty" : "no_stock" });
           return;
         }
-        const u = this.createUnit(ti);
+        const from = tr.xferIn !== undefined ? m.buffers[tr.xferIn].id : "entry";
+        const u = tr.xferIn !== undefined ? this.takeTransfer(ti) : this.createUnit(ti);
         c.units.push(u);
         const exitAt = this.trigTime(c, t.o + tr.lengthM);
-        this.emit("unit.move", { unit: u, from: "entry", to: tr.id, arriveAt: exitAt === Infinity ? null : exitAt, odometer: t.o });
+        this.emit("unit.move", { unit: u, from, to: tr.id, arriveAt: exitAt === Infinity ? null : exitAt, odometer: t.o });
         for (const si of tr.stations) {
           if (routeStep(s, u, si).o.length === 0) continue; // nothing to do there for this unit
           const d = m.stations[si];
@@ -1538,6 +1577,311 @@ class SimImpl implements Sim {
     else this.kick(x.tr);
   }
 
+  // ------------------------------------------------------------------ milestones (v0.6)
+  /** Operation `op` ended on unit u: if it ends a stage of completeness, the unit has reached it. */
+  private milestone(u: number, op: string): void {
+    if (u < 0 || !Object.prototype.hasOwnProperty.call(this.mileOf, op)) return;
+    const k = this.mileOf[op];
+    this.s.units[u].sg = k;
+    const ms = this.m.milestones as { id: string; op: string }[];
+    this.emit("unit.stage", { unit: u, stage: ms[k].id, index: k, of: ms.length, op });
+  }
+
+  // ------------------------------------------------------------------ stationary_gang floor (v0.6)
+  // Units are built at fixed locations; each step (a station of the floor, in order) is done by a
+  // gang of its kind that walks to the location where the step is due; carriers bring each step's
+  // components from the nearest stock place of the row before the gang can start. A location's
+  // components for step k + 1 are called when step k starts there; those for step 0 when the
+  // location is cleared. Gang and carrier events have the priority of an operation end.
+  private floorDef(): { fl: FloorRt; t: TransportDef; f: FloorDef } {
+    const fl = this.s.floor as FloorRt;
+    const t = this.m.transports[fl.tr];
+    return { fl, t, f: t.floor as FloorDef };
+  }
+  private locRow(i: number): number {
+    return Math.floor(i / this.floorDef().f.perRow);
+  }
+  private locX(i: number): number {
+    const f = this.floorDef().f;
+    return ((i % f.perRow) + 0.5) * f.spacingM;
+  }
+  /** Walking distance on the floor; another row is reached through the aisle (twice the stock offset). */
+  private floorDist(fromRow: number, fromX: number, row: number, x: number): number {
+    const f = this.floorDef().f;
+    return Math.abs(x - fromX) + (fromRow !== row ? 2 * f.stockOffsetM : 0);
+  }
+  private stockX(x: number): number {
+    const f = this.floorDef().f;
+    const span = (f.perRow * f.spacingM) / f.stockPerRow;
+    const k = Math.min(f.stockPerRow - 1, Math.max(0, Math.floor(x / span)));
+    return (k + 0.5) * span;
+  }
+  private stepOf(si: number): number {
+    return this.floorDef().t.stations.indexOf(si);
+  }
+  private gangId(g: number): string {
+    const fl = this.s.floor as FloorRt;
+    const st = fl.gangs[g].st;
+    let n = 0;
+    for (let k = 0; k <= g; k++) if (fl.gangs[k].st === st) n++;
+    return `${this.m.stations[st].id}.g${n}`;
+  }
+
+  private initFloor(ti: number): void {
+    const s = this.s, m = this.m, t = m.transports[ti], f = t.floor as FloorDef;
+    const fl: FloorRt = { tr: ti, locs: [], gangs: [], trips: [], carriers: [], walk: t.stations.map(() => [0, 0, 0]) };
+    for (let i = 0; i < f.rows * f.perRow; i++) fl.locs.push({ u: -1, stage: 0, gang: -1, kits: t.stations.map(() => 0) });
+    for (const si of t.stations) {
+      // gangs = workers / crew (at least one); men left over join the first gangs, one each
+      const men = s.st[si].workers, crew = m.stations[si].crew as number;
+      const ng = men.length === 0 ? 0 : Math.max(1, Math.floor(men.length / crew));
+      const base = ng > 0 ? Math.floor(men.length / ng) : 0;
+      const extra = ng > 0 ? men.length % ng : 0;
+      let at = 0;
+      for (let k = 0; k < ng; k++) {
+        const n = base + (k < extra ? 1 : 0);
+        const home = ng >= f.rows ? k % f.rows : -1;
+        const row = k % f.rows;
+        // spread along the row: the j-th of the step's gangs in that row starts at its share of the row
+        const inRow = Math.floor((ng - 1 - row) / f.rows) + 1;
+        const j = Math.floor(k / f.rows);
+        const x = (Math.floor(((j + 0.5) * f.perRow) / inRow) + 0.5) * f.spacingM;
+        fl.gangs.push({ st: si, men: men.slice(at, at + n), home, row, x, fromRow: row, fromX: x, loc: -1, phase: "idle", token: 0, t0: 0, t1: 0, jobStart: 0, restOwed: 0, waitSince: 0 });
+        at += n;
+      }
+    }
+    if (f.carrier >= 0) for (const w of s.st[f.carrier].workers) fl.carriers.push({ w, loc: -1, stage: 0, t0: 0, t1: 0, td: 0, stockX: 0 });
+    s.floor = fl;
+    for (const si of t.stations) this.recount(si, true);
+    if (f.carrier >= 0) this.recount(f.carrier, true);
+  }
+
+  /** t = 0: every location calls the components of the first step; gangs go to work. */
+  private startFloor(): void {
+    const { fl, t } = this.floorDef();
+    for (let i = 0; i < fl.locs.length; i++) this.requestKit(i, 0);
+    for (let k = 0; k < t.stations.length; k++) this.floorMatch(k);
+  }
+
+  /** Workers per phase of a floor station (the station log): walking counts as work, and is logged apart. */
+  private floorCounts(si: number, c: number[]): void {
+    const s = this.s, d = this.m.stations[si], fl = s.floor;
+    if (!fl) {
+      c[PH_INDEX.idle] += s.st[si].workers.length;
+      return;
+    }
+    if (d.role === "carrier") {
+      for (const C of fl.carriers) c[C.loc >= 0 ? PH_INDEX.work : PH_INDEX.idle]++;
+      return;
+    }
+    for (const G of fl.gangs) {
+      if (G.st !== si) continue;
+      const n = G.men.length;
+      if (G.phase === "work") {
+        const eff = Math.min(n, d.maxMen);
+        c[PH_INDEX.work] += eff;
+        c[PH_INDEX.idle] += n - eff;
+      } else if (G.phase === "walk") c[PH_INDEX.work] += n;
+      else c[PH_INDEX[G.phase]] += n;
+    }
+  }
+
+  private walkLog(k: number, delta: number): void {
+    const L = (this.s.floor as FloorRt).walk[k], n = L.length, now = this.s.now;
+    const cum = L[n - 2] + L[n - 1] * (now - L[n - 3]);
+    const men = L[n - 1] + delta;
+    if (L[n - 3] === now) L.length = n - 3;
+    L.push(now, cum, men);
+    this.trimLog(L, 3);
+  }
+
+  private setGang(g: number, ph: GangPhase): void {
+    const s = this.s, G = (s.floor as FloorRt).gangs[g];
+    if (G.phase === ph) return;
+    const waiting = (p: GangPhase) => p === "idle" || p === "wait_part";
+    if (waiting(G.phase) && !waiting(ph)) G.restOwed = Math.max(0, G.restOwed - (s.now - G.waitSince));
+    if (!waiting(G.phase) && waiting(ph)) G.waitSince = s.now;
+    const k = this.stepOf(G.st);
+    if (G.phase === "walk") this.walkLog(k, -G.men.length);
+    if (ph === "walk") this.walkLog(k, G.men.length);
+    G.phase = ph;
+    this.recount(G.st);
+    const station = this.m.stations[G.st].id;
+    for (const w of G.men) this.emitWorker(w, station);
+  }
+
+  /** Idle gangs of step k go to the nearest location where step k is due (those with their components first). */
+  private floorMatch(k: number): void {
+    const { fl, t, f } = this.floorDef();
+    const si = t.stations[k], need = this.m.stations[si].trips ?? 0;
+    for (let g = 0; g < fl.gangs.length; g++) {
+      const G = fl.gangs[g];
+      if (G.st !== si || G.phase !== "idle" || G.loc >= 0) continue;
+      let best = -1, bestReady = false, bestD = Infinity;
+      for (let i = 0; i < fl.locs.length; i++) {
+        const L = fl.locs[i];
+        if (L.stage !== k || L.gang >= 0 || (k === 0) !== (L.u < 0)) continue;
+        const row = Math.floor(i / f.perRow);
+        if (G.home >= 0 && row !== G.home) continue;
+        const ready = L.kits[k] >= need;
+        const dd = this.floorDist(G.row, G.x, row, this.locX(i));
+        if (best < 0 || (ready && !bestReady) || (ready === bestReady && dd < bestD - 1e-9)) {
+          best = i;
+          bestReady = ready;
+          bestD = dd;
+        }
+      }
+      if (best >= 0) this.gangGo(g, best);
+    }
+  }
+
+  private gangGo(g: number, i: number): void {
+    const s = this.s, { fl, f } = this.floorDef(), G = fl.gangs[g];
+    fl.locs[i].gang = g;
+    G.loc = i;
+    const row = this.locRow(i), x = this.locX(i);
+    const dist = this.floorDist(G.row, G.x, row, x);
+    G.fromRow = G.row;
+    G.fromX = G.x;
+    G.row = row;
+    G.x = x;
+    const ms = Math.round((dist / f.walkMps) * this.m.perf.pace * 1000);
+    if (ms <= 0) return this.gangTry(g);
+    G.t0 = s.now;
+    G.t1 = s.now + ms;
+    G.token++;
+    this.setGang(g, "walk");
+    qPush(s.q, { t: G.t1, p: P_OP, type: "gang", g, token: G.token });
+    this.emit("gang.move", { gang: this.gangId(g), station: this.m.stations[G.st].id, location: i, fromRow: G.fromRow, fromAtM: G.fromX, row, atM: x, startAt: s.now, arriveAt: G.t1 });
+  }
+
+  private onGang(g: number, token: number): void {
+    const G = (this.s.floor as FloorRt).gangs[g];
+    if (token !== G.token) return;
+    if (G.phase === "work") return this.gangDone(g);
+    if (G.phase === "walk") this.emit("gang.arrive", { gang: this.gangId(g), station: this.m.stations[G.st].id, location: G.loc });
+    this.gangTry(g); // arrived, or the allowance is over
+  }
+
+  /** The gang is at its location: wait for the components, take allowance owed, then work. */
+  private gangTry(g: number): void {
+    const s = this.s, { fl } = this.floorDef(), G = fl.gangs[g];
+    const L = fl.locs[G.loc], k = this.stepOf(G.st), d = this.m.stations[G.st];
+    if (L.kits[k] < (d.trips ?? 0)) return this.setGang(g, "wait_part");
+    const waiting = G.phase === "idle" || G.phase === "wait_part";
+    const owedMs = Math.round(waiting ? Math.max(0, G.restOwed - (s.now - G.waitSince)) : G.restOwed);
+    if (owedMs > 0) {
+      G.t0 = s.now;
+      G.t1 = s.now + owedMs;
+      G.token++;
+      this.setGang(g, "rest");
+      G.restOwed = 0;
+      qPush(s.q, { t: G.t1, p: P_REST, type: "gang", g, token: G.token });
+      return;
+    }
+    if (k === 0) {
+      const u = this.createUnit(fl.tr);
+      L.u = u;
+      s.units[u].loc = G.loc;
+      this.emit("unit.place", { unit: u, transport: this.m.transports[fl.tr].id, location: G.loc, row: this.locRow(G.loc), atM: this.locX(G.loc) });
+    }
+    if (k + 1 < L.kits.length) this.requestKit(G.loc, k + 1);
+    const op = d.ops[0];
+    const sp = this.m.perf.spread;
+    const r = triangularInv(1 - sp, 1, 1 + sp, nextUnit(this.rng(`op:${this.gangId(g)}`)));
+    const durMs = Math.round((this.nominalMs(op) * r) / Math.min(G.men.length, d.maxMen));
+    G.jobStart = s.now;
+    G.t0 = s.now;
+    G.t1 = s.now + durMs;
+    G.token++;
+    this.setGang(g, "work");
+    qPush(s.q, { t: G.t1, p: P_OP, type: "gang", g, token: G.token });
+    this.emit("op.start", { op, station: d.id, unit: L.u, workers: G.men.map((w) => s.wk[w].id), endsAt: G.t1, gang: this.gangId(g), location: G.loc });
+  }
+
+  private gangDone(g: number): void {
+    const s = this.s, { fl } = this.floorDef(), G = fl.gangs[g];
+    const i = G.loc, L = fl.locs[i], k = this.stepOf(G.st), d = this.m.stations[G.st];
+    const u = L.u, op = d.ops[0];
+    this.logDone(G.st, s.now - G.jobStart);
+    const a = this.m.perf.allowance;
+    G.restOwed += ((s.now - G.jobStart) * a) / (1 - a);
+    this.emit("op.end", { op, station: d.id, unit: u, gang: this.gangId(g), location: i });
+    this.milestone(u, op);
+    L.gang = -1;
+    L.stage = k + 1;
+    G.loc = -1;
+    this.setGang(g, "idle");
+    if (L.stage >= L.kits.length) {
+      this.complete(u, fl.tr);
+      L.u = -1;
+      L.stage = 0;
+      for (let j = 0; j < L.kits.length; j++) L.kits[j] = 0;
+      this.requestKit(i, 0);
+      this.floorMatch(0);
+    } else this.floorMatch(k + 1);
+    this.floorMatch(k);
+  }
+
+  /** Calls the components of step k to location i: one carrier trip each, served in call order. */
+  private requestKit(i: number, k: number): void {
+    const { fl, t } = this.floorDef();
+    const si = t.stations[k], n = this.m.stations[si].trips ?? 0;
+    if (n === 0) return;
+    for (let j = 0; j < n; j++) fl.trips.push(i, k);
+    this.emit("kit.call", { transport: t.id, location: i, station: this.m.stations[si].id, trips: n });
+    this.serveCarriers();
+  }
+
+  private serveCarriers(): void {
+    const s = this.s, { fl, t, f } = this.floorDef();
+    if (f.carrier < 0) return;
+    const cs = this.m.stations[f.carrier];
+    const started: number[] = [];
+    for (let c = 0; c < fl.carriers.length && fl.trips.length > 0; c++) {
+      const C = fl.carriers[c];
+      if (C.loc >= 0) continue;
+      const i = fl.trips.shift() as number, k = fl.trips.shift() as number;
+      const x = this.locX(i), xs = this.stockX(x), dist = Math.abs(x - xs) + f.stockOffsetM;
+      const sp = this.m.perf.spread, pace = this.m.perf.pace;
+      const r = triangularInv(1 - sp, 1, 1 + sp, nextUnit(this.rng(`carrier:${s.wk[C.w].id}`)));
+      const toMs = Math.round(((cs.handlingMs as number) + (dist / (cs.loadedMps as number)) * 1000) * pace * r);
+      const backMs = Math.round((dist / f.walkMps) * 1000 * pace * r);
+      C.loc = i;
+      C.stage = k;
+      C.t0 = s.now;
+      C.t1 = s.now + toMs + backMs;
+      C.td = s.now + toMs;
+      C.stockX = xs;
+      qPush(s.q, { t: s.now + toMs, p: P_OP, type: "carry", c, leg: "deliver" });
+      qPush(s.q, { t: C.t1, p: P_OP, type: "carry", c, leg: "back" });
+      this.emit("carrier.trip", { worker: s.wk[C.w].id, location: i, station: this.m.stations[t.stations[k]].id, row: this.locRow(i), fromAtM: xs, atM: x, startAt: s.now, deliverAt: s.now + toMs, backAt: C.t1 });
+      started.push(C.w);
+    }
+    if (started.length === 0) return;
+    this.recount(f.carrier);
+    for (const w of started) this.emitWorker(w, cs.id);
+  }
+
+  private onCarry(c: number, leg: string): void {
+    const s = this.s, { fl, t, f } = this.floorDef(), C = fl.carriers[c];
+    if (leg === "deliver") {
+      const i = C.loc, k = C.stage, L = fl.locs[i];
+      L.kits[k]++;
+      const need = this.m.stations[t.stations[k]].trips ?? 0;
+      this.emit("kit.delivered", { transport: t.id, location: i, station: this.m.stations[t.stations[k]].id, delivered: L.kits[k], needed: need, worker: s.wk[C.w].id });
+      if (L.kits[k] === need) {
+        if (L.gang >= 0 && L.stage === k && fl.gangs[L.gang].phase === "wait_part") this.gangTry(L.gang);
+        else this.floorMatch(k);
+      }
+      return;
+    }
+    C.loc = -1;
+    this.recount(f.carrier);
+    this.emitWorker(C.w, this.m.stations[f.carrier].id);
+    this.serveCarriers();
+  }
+
   // ------------------------------------------------------------------ workers
   /** "worker.state" with the state view() reports for w now (one vocabulary, sim_api.md section 4). */
   private emitWorker(w: number, station: string | null): void {
@@ -1574,6 +1918,9 @@ class SimImpl implements Sim {
 
   private setWorkers(si: number, n: number): void {
     const s = this.s, d = this.m.stations[si], st = s.st[si];
+    if (this.m.transports[d.line].kind === "stationary_gang") {
+      throw new Error(`setWorkers: "${d.id}" is on a stationary_gang floor; changing gangs or carriers at run time is not implemented (sim v0.6): set the staffing in the scenario`);
+    }
     st.target = n;
     this.acct(si);
     if (d.mode === "team") {

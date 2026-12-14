@@ -1,3 +1,5 @@
+// Superseded for stationary_gang by sim v0.6 (docs/interfaces/sim_api.md, Proposed v0.6); the
+// carrier transport kind is still design only. Original Phase-1 note follows.
 // Slice-2 transport kinds: designed, NOT implemented in v0.1. The loader rejects them with a
 // clear error. Design note: docs/interfaces/notes_slice2_model.md. These declarations fix the
 // scenario shape so the historian and the scenario author can prepare data now.

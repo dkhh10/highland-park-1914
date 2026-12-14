@@ -3597,3 +3597,150 @@ map carries the gain; most of it is the geometry with real eyes.
 3. A scanned CC0 skin texture might help pores. That is a download and
    Dennis's to approve; not asked for until the integrated heads have
    been through a QA round.
+
+## D105: chassis simulation merged; D101 item 3 was wrong and is withdrawn: nothing fitted carries to the chassis line (2026-12-14)
+
+**Merged** `sim-slice2`. Checked by me on `main`: typecheck 0; vitest
+passes (count in `docs/status.md`); check 1 82.4 (60.4 neutral), check
+3 99.7, check 7 100, leakage 0; tour hash unchanged. The agent reports
+the magneto state, KPI and event hashes byte-identical to before.
+
+**My error.** D101 item 3 said the worker pace fitted on the magneto
+line carries over to the chassis line. I wrote that from memory. D010
+(d), confirmed by D011 (e) and D019, rules the opposite: no fitted
+value is carried over; pace is 1.0; spread and allowance come from an
+outside published source committed before the first chassis run
+(D013: spread 0.49, allowance 0.083). D010 stands. D101 item 3 is
+withdrawn in that part. The sim engineer saw the contradiction and
+wrote the prediction under three worker sets; the **prediction of
+record is the D013 set**. The fitted and neutral sets are
+sensitivities and are labelled so.
+
+**What was built (agent).** Engine v0.6: a stationary-gang floor
+(gangs walk to positions, carriers bring parts), transfer between
+lines, stage of completeness per unit; all additions optional.
+`sim/params/chassis_estimates.json`: 107 parameters, committed before
+any chassis run, each an estimate with a range. Scenarios under
+`sim/scenarios/slice2/`, outside the scorer's default scope. 21 tests
+on relations, none on output values. Prediction file
+`docs/predictions/slice2_chassis.json`; neither the agent nor I have
+read its values, and I rule on inputs without reading them.
+
+**Sensitivity (agent; ratios only).** State B is chain-paced: output
+follows the chassis pitch on the chain (146 in estimate, range 120 to
+188: times 1.22 to 0.78) and not the operation times. State A is
+carrier-bound: output follows the number of stock places per row (1
+to 3: times 1.67).
+
+**Rulings.**
+1. Both dominant inputs are settled from physical evidence by a
+   historian who is barred from the prediction file and the scenarios:
+   pitch read off the plates against the 100 in wheelbase; stock
+   places and delivery from S001 and Colvin. Whatever they find goes
+   in, with its range, whichever way the prediction then moves. After
+   that the inputs are frozen for the judgement.
+2. Moving gangs in State A and the carrier call rule are modelling
+   choices not found in S001. Accepted as declared estimates until the
+   same historian reports on gang organisation.
+3. To Dennis, as scorer proposals (not made): chassis scenarios in
+   scope for checks 1, 3 and 7; a check 2 harness reading the
+   prediction file and verifying its hashes; a bottleneck rule that
+   excludes stations blocked more than they work; S-ids for the spread
+   sources.
+4. Open in the model: staffing what-if at run time for State A floor
+   stations is not implemented; operation 7 1/2 has no crew in the
+   source and is not simulated.
+5. The agent lists where it came across output figures without using
+   them (D001, D003, `chassis.md`, `d001_evidence.md`). D003 already
+   records that the holdout is not blind as specified.
+
+## D106: slice 2 machinery merged; its estimates and open items (2026-12-14)
+
+**Merged** `mach-slice2` (9e0475d). Checked by me on `main`: typecheck
+0; vitest 745 passed, 4 skipped; check 1 82.4 (60.4 neutral), check 3
+99.7, check 7 100, leakage 0; `check_lod_uv2 --all` 94 assets, 0
+fail; tour hash unchanged. Seen by me: the line-segment render (frames
+on raised rails, stages accumulating, tank platform); a plain preview,
+not judged for look.
+
+**What it is (agent).** 43 assets, 4.23 MB packed: chassis stages
+named after the simulation's milestone ids (12 for State B, 4 for
+State A), components, rails, chain, drive, idler, roller frames,
+starter, platforms, hoist, motor truck, radiator platform, wheel rack.
+
+**Rulings.**
+1. Sourced: wheelbase, gauge, rail-top heights, line lengths. All
+   other dimensions are estimates and stay marked so (rail section and
+   gauge, stand spacing, chain form: LOW). No download is asked for
+   now; the 1914 parts list (S151/S152) would firm up frame and tyre
+   sizes and is noted for Dennis.
+2. Where the brief and the simulation disagreed on stage order and on
+   springs, the agent followed the simulation. Correct: the simulation
+   follows S001's operation list.
+3. Wheels stay 30 in (the plate reading of 32 in, plus or minus 3,
+   does not contradict it).
+4. The agent's plant-fill assumption (one chassis per 20 ft bay) is a
+   triangle-budget assumption only. The pitch is under review by the
+   historian (D105) and nothing is sized to it.
+5. Not built and owed before the slice 2 gate: wheel chutes (form
+   unknown, gap G12), side-line press and track, State A horses and
+   rear-wheel truck (held with State A), exhaust hose, drive belt to
+   the line shaft, bodies. Starter incline direction and roller-frame
+   height rest on estimates; the layout pass decides the direction.
+
+## D107: slice 2 room merged; historian's chassis inputs merged and ruled; runtime wiring started (2026-12-14)
+
+**Merged** `env-slice2` (aba0941) and `hist-slice2-inputs` (cfe38b3).
+Checked by me on `main` after the room merge: typecheck 0; vitest 762
+passed, 4 skipped; check 1 82.4 (60.4 neutral), check 3 99.7, check 7
+100, leakage 0; `check_lod_uv2 --all` 102 assets, 0 fail; camera
+clearance OK (strict); tour hash unchanged; `check:photo` curve 20/20,
+only the stale R108 fixed points fail. After the historian merge:
+checks 1, 3, 7 and leakage the same. Seen by me: one flat walk render
+of the room (columns with flared capitals, sash wall, platforms).
+
+**Room (agent).** John R Final Assembly, State B: shell, columns,
+east wall and sash, platforms, pits, exterior; `world/layout/
+chassis_B.json` maps line coordinates to the plant; seven unsolved
+camera guesses in `world/cameras/slice2/`. Nothing baked. Not yet
+loaded by the viewer: a frontend pass (`fe-slice2-runtime`) loads the
+area, places the line hardware and shows chassis as views of sim
+units; no workers, no State A.
+
+**Rulings on the room.**
+1. Slice 1's stand-in west face of John R (interior card at X 757,
+   16 ft ground storey, 59 ft roof) is hidden while the new area is
+   active; the slice 1 asset is corrected to 13 ft storeys in a later
+   environment pass, with its glazing view re-checked.
+2. Column row about 3 in clear of a chassis on line 3: p.672 is
+   inconsistent with its own dimension strings. Dimension strings
+   win over drawn position (as built); flagged for the camera solve.
+3. R007 tank platform distance, R023 ground storey height, R011 west
+   wall window: held as open conflicts until the slice 2 cameras are
+   solved; no geometry is changed on an unsolved camera (D087).
+4. K1: R017 looks north, in the direction of travel (historian,
+   medium confidence), against the photo index. The camera guess is
+   to be turned and the index corrected by the historian's next pass.
+
+**Rulings on the inputs (from `docs/research/slice2_inputs.md`; I
+have not read any chassis prediction value).**
+5. Chain pitch 150 in, range 132 to 168, both stages, estimate from
+   plates R017, R012, R011. The sim engineer's earlier independent
+   construction gave 146 in.
+6. State A delivery is remodelled as truck rounds (S142 p.761, S143
+   p.443): trucks go down the aisle in build order and leave one unit
+   per stand. Carriers 80 (Aug) and 100 (Sep 1913), S001 p.136.
+   Source position, truck load and gang size are not stated and are
+   estimates from physical reasoning, committed before any run.
+7. Moving gangs are sourced for early 1913 (S142 pp.761-762); gang
+   sizes remain estimates.
+8. State A location: best reading John R ground floor, rows running
+   beyond the later room, confidence about 0.5. Not built in 3D on
+   that; the simulation does not depend on it. C6 may not be a real
+   conflict (K3). K2 (50-car lots are general) and K4 (rope trial 250
+   ft on the page, OCR 350) accepted.
+9. After the sim engineer applies 5 to 7 and regenerates the
+   prediction file, chassis inputs are frozen for the judgement.
+10. Sources that would sharpen these, not fetched: Engineering
+    Magazine v.47 Aug-Sep 1914 beyond p.676, v.46, Ford Manual 1914,
+    Benson Ford drawings. For Dennis.
