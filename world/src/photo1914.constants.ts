@@ -14,8 +14,17 @@ export const SRGB_OETF = { cut: 0.0031308, slope: 12.92, scale: 1.055, offset: 0
  * photo1914.params.json colourPreview.keyValue; shoulder and gain mirror light_pass.py COLOUR_MAP.
  */
 export const COLOUR_MAP = { keyValue: params.colourPreview.keyValue, shoulder: 4.0, gain: 1.25 } as const;
-/** Colour mode's live exposure easing time constant (s); moved here from photo1914.ts in light pass 15, value unchanged. */
-export const COLOUR_ADAPT_TAU_S = 0.6;
+/** Colour mode's live exposure easing time constant (s): photo1914.params.json colourPreview.adaptation. */
+export const COLOUR_ADAPT_TAU_S = params.colourPreview.adaptation.timeConstant_s;
+/**
+ * Light pass 22: the colour mode's incident-light key (photo1914.params.json colourPreview): the
+ * card's reflectance (the meter's open-sky blend is lighting data: shop_se.json incidentMeter).
+ */
+export const INCIDENT = { referenceReflectance: params.colourPreview.referenceReflectance } as const;
+/** Colour-mode exposure for a meter reading M (E/pi luminance of the brightest face): keyValue / (referenceReflectance x M). */
+export function incidentExposure(meter: number): number {
+  return COLOUR_MAP.keyValue / Math.max(INCIDENT.referenceReflectance * meter, 1e-9);
+}
 /**
  * Scene-linear value that the colour mapping (x = L * exposure, m = gain * x / (1 + x / shoulder),
  * then sRGB) turns into the given linear display value m (0..1): x = m / (gain - m / shoulder).

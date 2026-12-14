@@ -54,7 +54,8 @@
 //    lifts and looking away it stays dark. The flash does not light the haze.
 //
 // Units: everything is in the bake's relative radiance (overcast zenith = 1.0). The exposure is
-// keyed on the rendered near field by the post pass (photo1914.ts), never a fixed constant.
+// keyed by the post pass (photo1914.ts): in colour mode on incident light at the camera
+// (meterAt, light pass 22), in the 1914 mode by its own chain; never a fixed constant.
 
 import * as THREE from "three/webgpu";
 import {
@@ -80,12 +81,14 @@ import plantRaw from "../../layout/plant.json";
 import { checkBake, recordedHashIn, type BakeCheck } from "./bakeCheck";
 import { KEY_CASTER_TOP_M, shadowRegion } from "../instancing";
 import { edgeWearConstants, flashConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "./litConstants";
-import { photoConstants } from "../photo1914.constants";
+import { REC709 as REC709_W, photoConstants } from "../photo1914.constants";
 import { lightUrls as lightUrlsOf } from "./lightUrls";
 
 type N = any; // TSL node (the typings of three/tsl are too narrow for chained swizzles here)
 
 const FT = 0.3048;
+/** Ridge height of the shop (plant.json bldg.shop.roof.ridgeHeight): above it the meter reads the open sky. */
+const SHOP_RIDGE_FT = (plantRaw as unknown as { structure: Record<string, { roof?: { ridgeHeight?: { ft: number } } }> }).structure["bldg.shop"]?.roof?.ridgeHeight?.ft ?? 20;
 
 /**
  * Threshold on the macro texture's B channel (tex.macro.noise, fBm) above which a share `cover`
@@ -125,6 +128,17 @@ const avifFailed = { value: false };
 
 export const LIBRARY: IndexedLibrary = loadLibrary(libraryRaw);
 export const LIGHTMAP_META = lightmapRaw as unknown as LightmapMeta & { bake: { sky: SkySpec } };
+/**
+ * Light pass 22: the incident meter in the open, facing up, under the bake's CIE overcast sky:
+ * E/pi = Lz (r + (1 - r) 2/3) (horizonRatio r), as Rec. 709 luminance of the sky colour.
+ */
+/** Open-sky blend of the incident meter outside the probe grid (shop_se.json incidentMeter). */
+const METER = (lightingRaw as unknown as { incidentMeter: { outsideBlend_ft: number; aboveRidgeBlend_ft: number } }).incidentMeter;
+const SKY_UP_LUM = (() => {
+  const s = LIGHTMAP_META.bake.sky;
+  const c = s.color_linear;
+  return s.zenithRadiance * (s.horizonRatio + ((1 - s.horizonRatio) * 2) / 3) * (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]);
+})();
 
 /** Background-layer bake (lightmap.json `background`, light pass 3): per-placement rects in the `bg` atlas. */
 export interface BackgroundBake {
@@ -1494,11 +1508,30 @@ export class Lighting {
 
   // -------------------------------------------------------------- per frame
 
-  private readonly tmpV = new THREE.Vector3();
+  /** Camera position of the last update() (world.ts reads it for the incident meter). */
+  readonly tmpV = new THREE.Vector3();
 
   /** Probe cube at a world point (CPU), for the haze colour, the flash and the exposure prior. */
   cubeAt(p: THREE.Vector3): AmbientCube {
     return sampleAmbientCube(PROBES, [p.x, p.y, p.z]);
+  }
+
+  /**
+   * Light pass 22: incident-light meter at a world point (photo1914.params.json colourPreview):
+   * Watkins's actinometer (S336 pp.45-46) held there facing the source = the E/pi (Rec. 709
+   * luminance) of the brightest of the six faces of the coarse probe cube; outside the grid's
+   * plan box or above the shop's ridge it blends to the open overcast sky facing up.
+   */
+  meterAt(p: THREE.Vector3): number {
+    const c = sampleAmbientCube(PROBES, [p.x, p.y, p.z]);
+    let m = 0;
+    for (const f of c) m = Math.max(m, f[0] * REC709_W[0] + f[1] * REC709_W[1] + f[2] * REC709_W[2]);
+    const X = p.x / FT, Y = -p.z / FT, Z = p.y / FT;
+    const [nx, ny] = PROBES.dims;
+    const x0 = PROBES.origin_ft.X, y0 = PROBES.origin_ft.Y;
+    const out = Math.max(x0 - X, X - (x0 + (nx - 1) * PROBES.step_ft), y0 - Y, Y - (y0 + (ny - 1) * PROBES.step_ft), 0);
+    const w = Math.max(Math.min(out / METER.outsideBlend_ft, 1), Math.min(Math.max((Z - SHOP_RIDGE_FT) / METER.aboveRidgeBlend_ft, 0), 1));
+    return m + (SKY_UP_LUM - m) * w;
   }
 
   update(camera: THREE.Camera): void {

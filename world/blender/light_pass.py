@@ -2470,12 +2470,70 @@ def near_field(a):
     return a[int(r["y"][0] * H):int(r["y"][1] * H), int(r["x"][0] * W):int(r["x"][1] * W)]
 
 
-def display_color(lin):
-    """Colour preview: exposure keyed on the near-field median luminance (as the runtime), simple
-    filmic shoulder, sRGB (photo1914.params.json colourPreview)."""
+def incident_meter(pos_ft):
+    """Light pass 22: the colour view's incident-light meter at a camera position (plant ft), as
+    the runtime (world/src/lit/lit.ts Lighting.meterAt): the coarse probe grid sampled trilinearly
+    (clamped, as lighting/probes.ts sampleAmbientCube), Rec. 709 luminance of the brightest of the
+    six faces (the meter faces the source); outside the grid's plan box or above the shop's ridge it
+    blends to the open overcast sky facing up (world/lighting/shop_se.json incidentMeter)."""
+    pr = json.load(open(os.path.join(OUT_LIGHT, "shop_se.probes.json")))
+    nx, ny, nz = pr["dims"]
+    d = np.array(pr["data"], np.float64).reshape(nz, ny, nx, 6, 3)
+    X, Y, Z = pos_ft
+
+    def loc(v, n):
+        c = min(max(v, 0.0), n - 1)
+        i0 = min(int(np.floor(c)), max(n - 2, 0))
+        return i0, min(i0 + 1, n - 1), (c - i0) if n > 1 else 0.0
+    i0, i1, fx = loc((X - pr["origin_ft"]["X"]) / pr["step_ft"], nx)
+    j0, j1, fy = loc((Y - pr["origin_ft"]["Y"]) / pr["step_ft"], ny)
+    zs = pr["Z_ft"]
+    kz = 0
+    while kz < nz - 1 and zs[kz + 1] < Z:
+        kz += 1
+    k1 = min(kz + 1, nz - 1)
+    fz = min(max((Z - zs[kz]) / (zs[k1] - zs[kz]), 0.0), 1.0) if zs[k1] > zs[kz] else 0.0
+    cube = np.zeros((6, 3))
+    for ii, wx in ((i0, 1 - fx), (i1, fx)):
+        for jj, wy in ((j0, 1 - fy), (j1, fy)):
+            for kk, wz in ((kz, 1 - fz), (k1, fz)):
+                cube += wx * wy * wz * d[kk, jj, ii]
+    inside = float((cube @ np.array([0.2126, 0.7152, 0.0722])).max())
+    im = json.load(open(os.path.join(ROOT, "world/lighting/shop_se.json")))["incidentMeter"]
+    x1 = pr["origin_ft"]["X"] + (nx - 1) * pr["step_ft"]
+    y1 = pr["origin_ft"]["Y"] + (ny - 1) * pr["step_ft"]
+    out_plan = max(pr["origin_ft"]["X"] - X, X - x1, pr["origin_ft"]["Y"] - Y, Y - y1, 0.0)
+    ridge = json.load(open(os.path.join(ROOT, "world/layout/plant.json")))["structure"]["bldg.shop"]["roof"]["ridgeHeight"]["ft"]
+    w = max(min(out_plan / im["outsideBlend_ft"], 1.0), min(max((Z - ridge) / im["aboveRidgeBlend_ft"], 0.0), 1.0))
+    if w <= 0:
+        return inside
+    sky = LIGHT_META_SKY()
+    col = np.array(sky["color_linear"])
+    # open overcast sky on a plane facing up: E / pi = Lz (1 + 2 r) / 3 for the CIE form (horizonRatio r), times the colour's luminance
+    r = sky["horizonRatio"]
+    up = sky["zenithRadiance"] * (r + (1 - r) * 2 / 3) * float(col @ np.array([0.2126, 0.7152, 0.0722]))
+    return inside + (up - inside) * w
+
+
+def LIGHT_META_SKY():
+    return json.load(open(os.path.join(OUT_LIGHT, "shop_se.lightmap.json")))["bake"]["sky"]
+
+
+def display_color(lin, cid=None):
+    """Colour preview (photo1914.params.json colourPreview): light pass 22, exposure keyed on the
+    incident-light meter at the camera (incident_meter, as the runtime): a reference card of
+    reflectance referenceReflectance at the meter maps to keyValue in scene-linear, then the simple
+    filmic shoulder and sRGB. Without a camera (no position) the withdrawn near-field median key."""
     cp = {**COLOUR_MAP, **PHOTO["colourPreview"]}
     lum = lin[..., :3] @ np.array([0.2126, 0.7152, 0.0722], np.float32)
-    k = cp["keyValue"] / max(float(np.percentile(near_field(lum), 50)), 1e-6)
+    cfg_path = os.path.join(ROOT, f"world/cameras/{cid}.json") if cid else None
+    if cfg_path and os.path.exists(cfg_path):
+        p = json.load(open(cfg_path))["position"]
+        m = incident_meter((p["X"], p["Y"], p["Z"]))
+        k = cp["keyValue"] / max(cp["referenceReflectance"] * m, 1e-9)
+        EXPOSURE_LOG.setdefault(f"colour_{cid}", {})["incident"] = {"meter": round(m, 6), "exposure": round(k, 4)}
+    else:
+        k = PHOTO["withdrawn"]["colourNearFieldKey"]["keyValue"] / max(float(np.percentile(near_field(lum), 50)), 1e-6)
     x = lin[..., :3] * k
     x = x / (1 + x / cp["shoulder"])
     return np.clip(srgb_enc(x * cp["gain"]), 0, 1)
@@ -2621,7 +2679,7 @@ def render_cameras(G, lines, flash, tag="", cams=None, dress=None, tagged=None):
             out[cid] = round(dt, 1)
             log(f"debug render {cid} {PREVIEW_DEBUG}: {dt:.0f}s")
             continue
-        col = display_color(lin)
+        col = display_color(lin, cid)
         ph = photo1914(lin, cid)
         save_np(col, os.path.join(RENDER_DIR, f"{cid}{tag}_color.png"), "PNG")
         save_np(ph, os.path.join(RENDER_DIR, f"{cid}{tag}_photo1914.png"), "PNG")
@@ -2713,7 +2771,7 @@ def post_only():
             if not os.path.exists(exr):
                 continue
             lin = load_np(exr)[..., :3]
-            col, ph = display_color(lin), photo1914(lin, cid)
+            col, ph = display_color(lin, cid), photo1914(lin, cid)
             save_np(col, os.path.join(RENDER_DIR, f"{cid}{tag}_color.png"), "PNG")
             save_np(ph, os.path.join(RENDER_DIR, f"{cid}{tag}_photo1914.png"), "PNG")
             if not tag:

@@ -245,11 +245,27 @@
     "reasoning": "NO SOURCE (unchanged in light pass 15). Slightly warm paper; R001 (NARA print) is nearly neutral, the S001 scans are grey-pink from the page."
   },
   "colourPreview": {
-    "keyValue": 0.06,
-    "reasoning": "Colour mode (not a period look): exposure x = L x keyValue / near-field median Rec.709 luminance, then the shoulder and gain of COLOUR_MAP (world/src/photo1914.constants.ts), sRGB. Pass 2 lowers the key 0.11 -> 0.06 so the colour view keeps the low-key interior of the photographs instead of lifting the near field to mid grey (change request: COLOUR_MAP.keyValue reads this value). Unchanged in light pass 15."
+    "rule": "incidentMeter",
+    "keyValue": 0.18,
+    "referenceReflectance": 0.18,
+    "referenceReflectance_src": {
+      "source": "estimate (the photographic mid-grey card convention); cross-check S329 Bell 1912 p.49 'plain deal, dirty' 0.20, a period surface of the same order",
+      "estimate": true,
+      "range": [0.18, 0.20],
+      "reason": "Light pass 22 (light_pass21.md item 2, proposal 1). The colour view is exposed as a photographer with an actinometer meters an interior: on the LIGHT, not on what the lens sees. S336 Watkins (8th ed. 1919) pp.45-46: the actinometer is exposed with the camera, held where the lighting is 'a fair average', neither in the deepest shadow nor at the window, facing the source (hist_r14 E7). Model: the meter is read at the visitor's own position (ASSUMPTION of this pass: that the place the visitor stands is a fair average; Watkins chooses the place, the viewer cannot), facing the source = the brightest of the six faces of the coarse probe cube there (the meter reading M is that face's E/pi, Rec. 709 luminance; lit.ts Lighting.meterAt; its open-sky blend outside the shop: world/lighting/shop_se.json incidentMeter). The key is the luminance of a card of referenceReflectance under the metered light, referenceReflectance x M; it is mapped to keyValue in scene-linear: exposure = keyValue / (referenceReflectance x M). keyValue = referenceReflectance (a rule, pinned by world/test/photo1914.test.ts): the card shows at its own reflectance, a white card at display white (gain 1.25 / (1 + 1/4) = 1), so every surface shows at its reflectance times the light it receives relative to the metered light. With that rule the exposure is 1 / M and does not depend on the card's number; the number states what the meter is calibrated in. Not chosen from any plate or render (D082)."
+    },
+    "adaptation": {
+      "timeConstant_s": 0.6,
+      "src": {"source": "viewer engineering, not a period or look parameter", "estimate": true, "reason": "Live view only: the applied exposure eases to the meter's target in the log domain with this time constant (the value the near-field key used since pass 2, unchanged; photo1914.constants.ts COLOUR_ADAPT_TAU_S). No range limit: the meter is read everywhere, so walking from the glazing side into a dark corner eases over about 2 s. A frozen QA render sets it directly. The coarse grid is the same in both states, so the state switch does not move the exposure."}
+    },
+    "reasoning": "Colour mode (not a period look). Light pass 22: exposure keyed on incident light (referenceReflectance_src); then the shoulder and gain of COLOUR_MAP (world/src/photo1914.constants.ts), sRGB. The near-field median key (pass 2 to pass 21) is withdrawn (withdrawn.colourNearFieldKey): a reflected-light median over a frame that is mostly floor printed the floor near keyValue whatever its reflectance (light_pass21.md section 2.2)."
   },
   "withdrawn": {
-    "note": "Light pass 15 (D080): withdrawn, kept for history only; no code reads this block.",
+    "note": "Light pass 15 (D080): withdrawn, kept for history only; no code reads this block (except colourNearFieldKey, read by light_pass.py display_color only for an image without a camera).",
+    "colourNearFieldKey": {
+      "keyValue": 0.06,
+      "why": "Light pass 22: withdrawn. Exposure x = L x keyValue / near-field median Rec.709 luminance (x 15-85 %, y 50-95 % of the frame). Pass 2 lowered the key 0.11 -> 0.06. A reflected-light key over a mostly-floor field lifts any floor to keyValue (light_pass21.md section 2.2)."
+    },
     "exposureKey": {
       "mode": "key",
       "keyPercentile": 50,

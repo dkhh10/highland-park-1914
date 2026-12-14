@@ -366,6 +366,15 @@
       "why": "Bake 17 (D077 item 2): pass 14 found the coarse probes (20 ft, baked without the line and the men) give the men sideways light the path trace blocks locally. A dense grid per state over the magneto line (the lineAO rect X 500-620, narrowed to Y 136-170, which holds both states' benches, racks and men: A at Y 153, B at Y 149.5 and 153.5), 2 ft (0.61 m, about a man's width) apart, at six heights: 1 ft (floor props, legs), 2.5 ft (bench tops at h27), 3.75 ft (hands and flywheels at h35, waist), 4.75 ft (chest), 5.75 ft (head and cap), 7.5 ft (above the heads, below the girders; above it the runtime blends to the coarse grid over topBlend_ft). 61 x 18 x 6 = 6,588 probes, rgb9e5 per face: 158 kB per state; the runtime loads the active state's file first. Baked with the state's line, state-tagged instances and dressing and the proxy men present; the runtime blends from the coarse grid to this one over blend_ft inside the rect's edge. Samples as the coarse probes (1024)."},
     "encoding": {"rgb": "gamma 2.2 of irradiance / range", "alpha": "baked ambient occlusion (1 = open)"}
   },
+  "incidentMeter": {
+    "outsideBlend_ft": 20,
+    "aboveRidgeBlend_ft": 4,
+    "src": {
+      "source": "viewer engineering, estimate",
+      "estimate": true,
+      "reason": "Light pass 22: the colour view's incident-light meter (photo1914.params.json colourPreview; lit.ts Lighting.meterAt) reads the coarse probe grid, which covers the south-east shop only (its plan box, up to 15 ft). Beyond the box, or above the shop's ridge (plant.json bldg.shop.roof.ridgeHeight), the visitor stands in the open: the meter there reads the bake's open overcast sky facing up (E/pi = Lz (r + (1 - r) 2/3), CIE form of lightmap.json bake.sky). The reading blends from the grid's to the sky's over one probe step (20 ft) outside the box and over 4 ft (about a roof's depth, estimate) above the ridge, so flying out of the shop does not jump."
+    }
+  },
   "notBaked": {
     "assets": ["env.shop.lamp_pendant", "env.wall.sash.*", "env.shop.pipe_run.20ft", "env.shop.drop_cord", "mach.shafting.*", "mach.*", "part.*", "prop.*", "char.*"],
     "reason": "Lamps, sash, pipe runs and drop cords are thin or small; line shafts, pulleys and belts turn (decorative motion), so a lightmap would rotate with them; machinery is state-dependent. All of these use the irradiance probes; they are occluders in the bake.",
