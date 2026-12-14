@@ -3778,3 +3778,58 @@ the agent and by me.
    times 2 and delivery delay 15 min) is to be explained by the sim
    engineer after the judgement, not before, since it touches no
    input.
+
+## D109: light pass 22 merged (key light counted twice in specular); slice 2 runs in the viewer (2026-12-14)
+
+**Merged** `light-pass22` and `fe-slice2-runtime`. Checked by me on
+`main` after both: typecheck 0; vitest 780 passed, 4 skipped; check 1
+82.4 (60.4 neutral), check 3 99.7, check 7 100, leakage 0; tour hash
+unchanged; `check:ui` 13/13; `check:warm-hidden` exit 0;
+`check:photo` curve 20/20, only the stale R108 fixed points fail.
+Snapshot 48 taken after the lighting merge.
+
+**Light pass 22.** First round (exposure from incident light, probe
+specular occluded by the bake) made the room paler; I refused it and
+asked for causes. Second round (agent's figures): floor effective
+reflectance 0.05 to 0.20 at 45 degrees, inside S329, so the floor is
+not too reflective; the key light's specular was added on top of
+probe specular that already contained it (up to the floor's whole
+baked diffuse at W01), now diffuse only; split-sum specular is
+correct and stays 25 to 64 % of a dark floor because of F0 0.04;
+F0 and roughness not touched (that would be fitting); display curve
+solved from two anchors (0.18 card to mid-grey, 0.9 white to sRGB
+0.80), marked viewer engineering. Seen by me: W01 loses the grey
+blotchy sheen and shows plank colour, somewhat brighter overall;
+R108 shirts and faces keep detail; R001 photo mode floor darker.
+Plate ratios: four cameras nearer, four further; nothing tuned
+(D082). **My earlier diagnosis in D100 ("floor returns too much
+light") was only partly right:** the excess was the double-counted
+key specular, not the floor model.
+Open: grazing sheen possibly too bright because probe faces are
+coarse in direction (agent's estimate, untested); needs a gloss-only
+Cycles reference before any change. Corner view lifted by the meter.
+
+**Slice 2 in the viewer.** A second sim worker runs `chassis_B`,
+created only on approach or "Go to"; panels follow the area; chassis
+are views of sim units with stage assets by milestone; chain moves by
+the sim odometer; slice 1's stand-in west face hidden in the room.
+Seen by me: two screenshots (lines with chassis at several stages,
+columns, platforms, sash; plain lighting, blown glazing, black west
+side). KPI figures hidden in committed shots; none reported.
+
+**Rulings.**
+1. Sim zones occupy the first 288 ft and units leave at 300 ft, so
+   the starter section, pit and door never hold a chassis. The sim
+   layout is frozen (D108); after the judgement the sim engineer
+   places op 41 and the drive-off at their plan positions as a new
+   model version. Until then the viewer shows what the sim does and
+   does not fake the rest.
+2. Two sims with area-following panels is accepted as the structure
+   for further slices (one worker per simulated area, created on
+   approach).
+3. Owed in the viewer: unit pick by tight proxy; side-line hardware;
+   what-if label text; a walking route into the room (door D or the
+   craneway) with collision on columns; workers. Launched:
+   `light-johnr` (materials, bake, probes, meter for the room) and
+   `mach-slice2b` (side-line tracks, belts, exhaust hose, proxies,
+   LODs).
