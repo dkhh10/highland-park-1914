@@ -10,10 +10,14 @@
 //   from ready until the load is complete.
 // - "preshow" (default path, pre-show on): the first view is warmed before ready behind the
 //   loading box, and the canvas is visible around that box, so pre-show frames are visitor
-//   frames too. The hook is applied as soon as the world is built (before ready), and sampling
-//   runs through pre-show and on after ready. The pre-show deadline is shortened
-//   (`preshowms`, diagnosis only) so that some of the warm-up is left for after the deadline,
-//   and both phases are exercised: the case requires warm-up frames before ready AND after it.
+//   frames too. The hook is applied as soon as the world is built (before ready). Pre-show is
+//   held open (`preshowhold=1`, diagnosis only) until HOLD_SAMPLES samples have been taken, so
+//   samples before ready do not depend on machine load (fe-warm-case: on a busy machine pre-show
+//   ended before the first sample). Then the hold is released and pre-show ends by its real rule:
+//   the deadline (`preshowms`, set so short that it has always passed at release) or, if the
+//   queue settled during the hold, queue empty. Sampling runs on until the load is complete.
+//   The case requires HOLD_SAMPLES samples before ready with warm-up frames among them, and,
+//   when pre-show ended by its deadline (work left over), warm-up frames after ready as well.
 //
 //   npx tsx tools/fe_checks/warm_hidden.ts [--skip-build] [--renderer webgl2] [--samples 40] [--out <dir>] [--cases after-ready,preshow]
 //
@@ -39,13 +43,10 @@ const H = 400;
 /** Largest per-channel difference (0..255) allowed between a sample and the reference. */
 const TOL = 6;
 const FIELD: [number, number, number] = [0.18, 0.18, 0.18];
-/**
- * Pre-show deadline for the "preshow" case (ms after navigation): shorter than the default
- * (World.PRESHOW_DEADLINE_MS), so work is left for after it, but long enough that samples land
- * between "built" and ready (at 1500 ms the world was built about 760 ms in and pre-show ended
- * before the first sample was taken, so nothing before ready was checked).
- */
-const PRESHOW_MS = 2500;
+/** Pre-show deadline for the "preshow" case (ms after navigation): passed by the time the hold is released. */
+const PRESHOW_MS = 1;
+/** Samples taken while pre-show is held open (all before ready by construction). */
+const HOLD_SAMPLES = 6;
 
 const served = await buildAndServe({ skipBuild: args.includes("--skip-build") });
 const { browser, how } = await launchChrome();
@@ -86,7 +87,10 @@ try {
     const pre = name === "preshow";
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     const q = new URLSearchParams({ state: "B", slice: "magneto", seed: "1", render: "1", photo: "1" });
-    if (pre) q.set("preshowms", String(PRESHOW_MS));
+    if (pre) {
+      q.set("preshowms", String(PRESHOW_MS));
+      q.set("preshowhold", "1");
+    }
     else q.set("preshow", "0");
     if (renderer) q.set("renderer", renderer);
     await page.goto(`${served.url}?${q}`);
@@ -103,8 +107,10 @@ try {
       const s = await read();
       shots.push({ png, stage: s.stage, ready: s.ready, warmFrames: s.warm.frames - prevFrames });
       prevFrames = s.warm.frames;
-      if (s.stage === "complete" && s.ready) break;
+      if (pre && i === HOLD_SAMPLES - 1) await page.evaluate(() => window.__hpReleasePreShow());
+      if (s.stage === "complete" && s.ready && (!pre || i >= HOLD_SAMPLES - 1)) break;
     }
+    if (pre) await page.evaluate(() => window.__hpReleasePreShow?.()); // --samples below HOLD_SAMPLES
     await page.waitForFunction(() => window.__hp.lighting().loadStage === "complete", null, { timeout: 300000, polling: 250 });
     await page.evaluate("new Promise((ok) => { let n = 0; const f = () => (++n >= 6 ? ok(null) : requestAnimationFrame(f)); requestAnimationFrame(f); })");
     const ref = await page.locator("canvas#world").screenshot({ type: "png" });
@@ -127,10 +133,12 @@ try {
     const warmBefore = rows.filter((r) => !r.ready).reduce((a, r) => a + r.warmFramesSincePrev, 0);
     const warmAfter = rows.filter((r) => r.ready && r.stage === "streaming").reduce((a, r) => a + r.warmFramesSincePrev, 0);
     const bad = rows.filter((r) => r.maxDiff > TOL);
-    const caseOk = bad.length === 0 && warmAfter > 0 && (!pre || warmBefore > 0);
+    const before = rows.filter((r) => !r.ready).length;
+    const timedOut = !!(preShow as { timedOut?: boolean } | null)?.timedOut;
+    const caseOk = pre ? bad.length === 0 && before >= HOLD_SAMPLES && warmBefore > 0 && (!timedOut || warmAfter > 0) : bad.length === 0 && warmAfter > 0;
     if (!caseOk) ok = false;
     const backend = (await page.evaluate(() => window.__hp.render().backend)) as string;
-    results.push({ case: name, backend, stageAtStart: start.stage, readyAtStart: start.ready, samples: rows.length, samplesBeforeReady: rows.filter((r) => !r.ready).length, warmFramesBeforeReady: warmBefore, warmFramesAfterReadyWhileStreaming: warmAfter, preShow, tolerance: TOL, failingSamples: bad.length, pass: caseOk, rows });
+    results.push({ case: name, backend, stageAtStart: start.stage, readyAtStart: start.ready, samples: rows.length, samplesBeforeReady: before, ...(pre ? { holdSamples: HOLD_SAMPLES } : {}), warmFramesBeforeReady: warmBefore, warmFramesAfterReadyWhileStreaming: warmAfter, preShow, tolerance: TOL, failingSamples: bad.length, pass: caseOk, rows });
     await page.close();
   }
 } finally {
