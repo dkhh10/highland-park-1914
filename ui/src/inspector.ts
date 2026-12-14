@@ -238,6 +238,23 @@ export function buildInspector(ctx: InspectorContext): InspectorModel | null {
           { key: "incomplete", label: "incomplete operations", value: String(u.incompleteOps) },
         ]
       : [{ key: "place", label: "place", value: "completed or not in view" }];
+    if (u && u.stage !== undefined) {
+      // sim v0.6 (scenarios with milestones, the chassis): its stage, and the station whose work zone
+      // (paced chain) or position it is at, with that station's operations, sources and live stats.
+      const p = u.place;
+      const st = p.kind === "station"
+        ? layout.stations.find((s) => s.id === p.station)
+        : p.kind === "transport"
+          ? layout.stations.find((s) => s.transport === p.transport && s.zone && p.distanceM >= s.zone.startM && p.distanceM < s.zone.endM)
+          : undefined;
+      live.unshift({ key: "stage", label: "stage reached (last milestone)", value: u.stage ?? "bare frame (no milestone yet)" });
+      if (st) live.push({ key: "station", label: "at station", value: st.id }, ...stationLive(ctx, st.id).map((s) => ({ ...s, key: `station.${s.key}`, label: `station: ${s.label}` })));
+      return {
+        kind: "unit", id: sel.id, title: `Unit ${sel.id} (${layout.unitKind})`, subtitle: `${layout.unitKind} in process${st ? `, at ${st.id}` : ""}`,
+        operations: st ? opsView(st.ops, ctx.params) : [], params: st ? stationParams(ctx, st.id) : [], live,
+        gaps: st || p.kind === "buffer" ? [] : ["between work zones: no station's operations apply here"],
+      };
+    }
     return { kind: "unit", id: sel.id, title: `Unit ${sel.id} (${layout.unitKind})`, subtitle: "flywheel magneto in process", operations: [], params: [], live, gaps: [] };
   }
   if (sel.kind === "transport") {

@@ -30,6 +30,8 @@ button.ghost { background: transparent; }
 .kpi table { width: 100%; border-collapse: collapse; }
 .kpi th { text-align: left; font-weight: normal; }
 .kpi td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 6px; }
+/* Slice 2: chassis station ids are long (co-bottleneck sets); let the bottleneck cell wrap instead of pushing the figures out of the panel. */
+.kpi tr[data-testid="kpi-bottleneck"] td.num { white-space: normal; overflow-wrap: anywhere; }
 .kpi tr:nth-child(even) { background: rgba(255,255,255,0.03); }
 .def { position: relative; border-bottom: 1px dotted var(--muted); cursor: help; }
 .def .tip { display: none; position: absolute; left: 0; top: 100%; z-index: 10; width: 290px; background: #111; color: var(--fg); padding: 6px; border-radius: 3px; font-size: 12px; }

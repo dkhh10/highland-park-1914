@@ -81,6 +81,13 @@ export type HeatKind = "off" | "utilisation" | "blocked" | "starved";
 /** "background": an item of the background layer (D014, not simulated; world/src/background.ts). */
 export type PickKind = "station" | "worker" | "unit" | "transport" | "buffer" | "background";
 
+/** An extra streaming area (slice 2: world/src/chassisArea.ts): updated after culling, picked and ringed with the line. */
+export interface WorldAreaHook {
+  update(u: { camera: THREE.Camera; frustum: THREE.Frustum; lod: LodBands }): void;
+  pick(r: THREE.Raycaster): { kind: PickKind; id: string; distance: number } | null;
+  selectionPoint(kind: string, id: string): THREE.Vector3 | null;
+}
+
 export interface FrameInput {
   view: ViewState | null;
   /** Simulated time being displayed (ms): view.t plus the extrapolation allowed by §7. */
@@ -1417,6 +1424,18 @@ export class World {
     // Warm-up queue first: sets created now are held (queueHeld) before culling could draw them.
     prof.time("warm", () => this.pumpWarm());
     prof.time("upd.cull", () => this.updateCulling());
+    // Streaming areas beyond the line (slice 2: chassisArea.ts), after culling has set the frustum.
+    for (const a of this.areas) a.update({ camera: this.rig.camera, frustum: this.frustum, lod: this.settings.lod });
+  }
+
+  /** Extra areas drawn beside the line (slice 2 John R room, chassisArea.ts); empty on the default load. */
+  readonly areas: WorldAreaHook[] = [];
+
+  /** Hides (pred) or shows again (null) instances of a building component; returns how many are hidden. */
+  setEnvHidden(assetId: string, pred: ((m: THREE.Matrix4) => boolean) | null): number {
+    let n = 0;
+    for (const s of this.env?.sets ?? []) if (s.asset.id === assetId) n += s.setHidden(pred);
+    return n;
   }
 
   private readonly frustum = new THREE.Frustum();
@@ -2046,6 +2065,7 @@ export class World {
         p = new THREE.Vector3(...pointAlong(t, 0, 0, 0.03));
       }
     }
+    if (s && !p) for (const a of this.areas) p ??= a.selectionPoint(s.kind, s.id);
     this.selMarker.visible = !!p;
     if (p) {
       this.selMarker.position.copy(p);
@@ -2081,6 +2101,11 @@ export class World {
     for (const m of bgMeshes) m.computeBoundingSphere();
     if (this.bgPick.count) this.bgPick.mesh.computeBoundingSphere();
     const hits = this.raycaster.intersectObjects([this.pickBodies.mesh, ...unitMeshes, ...this.pickables, ...bgMeshes, ...(this.bgPick.count ? [this.bgPick.mesh] : [])], false);
+    // Streaming areas (slice 2): their nearest hit wins when it is nearer than the line's.
+    for (const a of this.areas) {
+      const ah = a.pick(this.raycaster);
+      if (ah && (!hits.length || ah.distance < hits[0].distance)) return { kind: ah.kind, id: ah.id };
+    }
     // A man stands inside his station's pick volume: a hit on his body within 1.5 m of the first
     // hit wins over the station, transport or buffer volume around him (QA round 04, C3).
     const d0 = hits[0]?.distance ?? 0;
