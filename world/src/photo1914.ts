@@ -30,9 +30,9 @@
 // frame (moving film grain), which is the only departure from the params and is not in renders.
 
 import * as THREE from "three/webgpu";
-import { Fn, abs, clamp, dot, exp, exp2, float, floor, fract, length, log, max, mix, pass, pow, screenSize, screenUV, select, sin, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
-import { gaussianBlur } from "three/examples/jsm/tsl/display/GaussianBlurNode.js";
+import { Fn, abs, clamp, convertToTexture, dot, exp, exp2, float, floor, fract, length, log, max, mix, pass, pow, screenSize, screenUV, select, sin, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
 import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
+import { PhotoBlurNode } from "./photo1914Blur";
 import { COLOUR_ADAPT_TAU_S, COLOUR_MAP, MEASURE_GRID, NEAR_FIELD, PHOTO_PARAMS, REC709, SRGB_OETF, photoConstants, photoPrintFor, printMedium, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
 import { flashExposure, negativeDensity, percentileSorted, printFit, shadowExposure } from "./lighting/photo1914ref";
 import { gtaoConstants } from "./lit/litConstants";
@@ -43,11 +43,7 @@ type N = any; // TSL node
 
 export { PHOTO_PARAMS, PHOTO_PARAMS_SOURCE, REC709, COLOUR_MAP, NEAR_FIELD, photoConstants, type PhotoConstants } from "./photo1914.constants";
 
-// GaussianBlurNode: kernel = 3 + 2 S taps with gaussian sigma (3 + 2 S) / 3 steps of `direction` texels.
-const kernelSigma = (S: number) => (3 + 2 * S) / 3;
-const LENS_S = 3;
-const HAL_S = 6;
-const HAL_SCALE = 0.5;
+// Lens and halation blur kernels: photo1914.kernels.ts (sizes unchanged), drawn by photo1914Blur.ts.
 /** GTAO settings: world/lighting/shop_se.json ambientOcclusion.high (litConstants.ts). */
 const GTAO = gtaoConstants();
 
@@ -87,9 +83,6 @@ export class PostPass {
   /** Photo-mode targets (live view: moved only outside the dead band) and the rule in use. */
   private photoTarget: { exposure: number; dLo: number; dHi: number } | null = null;
   photoRule: "shadow" | "flash" | "fixed" | "" = "";
-  private readonly dirLensC = uniform(new THREE.Vector2(1, 1));
-  private readonly dirLensE = uniform(new THREE.Vector2(1, 1));
-  private readonly dirHal = uniform(new THREE.Vector2(1, 1));
   /** Canvas aspect (width / height) for the vignette radius in the key pass. */
   private readonly aspect = uniform(1);
   private readonly keyRT: THREE.RenderTarget;
@@ -97,7 +90,6 @@ export class PostPass {
   private readonly keyQuads = new Map<boolean, THREE.QuadMesh>();
   private pending = false;
   private frame = 0;
-  private width = 0;
   private readonly colour: N;
   private readonly depth: N;
   private aoPass: unknown = null;
@@ -196,25 +188,29 @@ export class PostPass {
     const lin: N = gtao ? colour.rgb.mul(mix(float(1), this.aoFactor(), colour.a.clamp(0, 1))) : colour.rgb;
     let out: N;
     if (photoMode) {
-      const src: N = gtao ? vec4(lin, 1) : colour;
-      const blurC: N = gaussianBlur(src, this.dirLensC, LENS_S);
-      const blurE: N = gaussianBlur(src, this.dirLensE, LENS_S);
       const ortho = vec3(...C.ortho);
+      // Light pass 19: the orthochromatic luminance is taken before the lens blur (the blur is
+      // linear, so this equals the old dot of the blurred RGB); with GTAO it is written once to a
+      // full-resolution target (the old pass wrote the AO-weighted RGB twice, once per lens blur).
+      const src: N = gtao ? convertToTexture(vec4(dot(lin, ortho), 0, 0, 1)) : colour;
+      const lumOf = gtao ? (t: N) => t.r : (t: N) => dot(t.rgb, ortho);
       // r: 0 at the centre, 1 at the corner.
       const rNode: () => N = Fn(() => {
         const p = uv().sub(0.5).mul(screenSize);
         return length(p).div(length(screenSize.mul(0.5)));
       });
       const vig = (r: N) => float(1).sub(pow(r, C.vignettePower).mul(C.vignetteStrength));
-      // Exposed orthochromatic luminance after lens softness and vignette (before halation).
-      const yExposed: () => N = Fn(() => {
+      // Exposed orthochromatic luminance after lens softness and vignette (before halation), from
+      // the centre and edge blurs of the orthochromatic luminance.
+      const exposedOf = (lc: N, le: N): N => {
         const r = rNode();
-        const l: N = mix(blurC.rgb, blurE.rgb, r.mul(r));
-        return dot(l, ortho).mul(vig(r)).mul(this.exposure);
-      });
+        return mix(lc, le, r.mul(r)).mul(vig(r)).mul(this.exposure);
+      };
       // Halation saturates: the source is clipped at sourceCap_rel x midIn above the threshold.
-      const halSrc = Fn(() => vec4(clamp(yExposed().sub(C.halationThreshold), 0, C.halationCap), 0, 0, 1))();
-      const halBlur: N = gaussianBlur(halSrc, this.dirHal, HAL_S, { resolutionScale: HAL_SCALE });
+      const blurs = new PhotoBlurNode(src, lumOf, (lc: N, le: N) => clamp(exposedOf(lc, le).sub(C.halationThreshold), 0, C.halationCap), C);
+      const lens: N = blurs.getTextureNode();
+      const halBlur: N = blurs.getHalationNode();
+      const yExposed: () => N = Fn(() => exposedOf(lens.r, lens.g));
       // The chain (photo1914.params.json negative.formula, paper.formula; photo1914ref.ts chainValue).
       const ch = C.chain;
       const LOG2_10 = Math.LN10 / Math.LN2;
@@ -294,13 +290,7 @@ export class PostPass {
   private updateSizes(): void {
     const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
     this.aspect.value = size.x / Math.max(1, size.y);
-    if (size.x === this.width) return;
-    this.width = size.x;
-    const W = size.x;
-    const C = this.C;
-    this.dirLensC.value.setScalar((C.lensSigmaCentre_w * W) / kernelSigma(LENS_S));
-    this.dirLensE.value.setScalar((C.lensSigmaEdge_w * W) / kernelSigma(LENS_S));
-    this.dirHal.value.setScalar((C.halationRadius_w * W * HAL_SCALE) / kernelSigma(HAL_S));
+    // Blur widths follow the drawing buffer inside PhotoBlurNode (light pass 19).
   }
 
   /** Print medium of the photograph the view is matched to (printMediumFor); default photographic print. */
