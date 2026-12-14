@@ -3161,3 +3161,86 @@ Diagnosis tools behind `?diag=perf&passes=1`.
    difference stated; with the next lighting pass after pass 18.
 4. No visual pass may add GPU cost on the high tier until a quiet
    re-measure gives the headroom.
+
+## D094: crowd r17 merged; brace elbow back, jacket V dark, cap raised; faces not achieved (2026-12-14)
+
+**Merged** `crowd-r17` (4d3b34c). Checked by me on `main` after the
+merge: typecheck 0; vitest 692 passed, 4 skipped; check 1 82.4 (fitted
+pace 0.75; 60.4 neutral), check 3 99.7, check 7 100, leakage 0; worker
+variant 4 OK; men's work 0 of 70 and 0 of 60; lod_uv2 0 of 79; camera
+clearance OK.
+
+**What changed.**
+- Brace clip: elbow pole drawn back, so the working arm no longer
+  reaches across the neighbour's chest as far (`char_clips.py`).
+- The jacket V is cut from the waistcoat region; the pale star on dark
+  jackets seen at W03 in round 11 is gone (seen by me at R108).
+- Knit cap raised 3.0 cm off the brows; faces are visible under it.
+- `check_workers.py --crowding`: a man-against-man overlap measure. My
+  D088 ruling 2 skipped this before round 11; the measure was missing.
+
+**Not achieved (agent figures, not verified by me).**
+- Faces. A texture attempt was reverted: the outlined eyes and notched
+  mouths are geometry, eye colour and occlusion, not paint.
+- Penetration 72.2 per frame against a budget of 32: FAILS (71.9
+  before).
+- Man against man: pairs overlapping on both lines 26.2 % to 24.9 %;
+  the heavy-part load and unload clips are worst (70 to 80 % of pairs).
+
+**Finding.** State A station pitch is 0.538 m (estimate
+`magneto.A.station.spacing`); the men's shoulder widths are 0.528 to
+0.564 m. Men square to the line cannot stand clear of each other at
+that pitch. A stance turn of 28 degrees is the best the agent found.
+
+**Rulings.**
+1. The pitch is an estimate, but it is not widened to make the men fit:
+   that would tune an input to a picture. The historian reads the
+   plates and A&F for how the men stood (turned, staggered, both sides)
+   before any layout change.
+2. Next crowd pass, in this order: faces by geometry (eye, lid, lip)
+   and occlusion; forearm in torso; heavy-part clips; cuffs.
+3. R108's camera is looked at again after that pass (D090 item 7).
+
+## D095: light pass 18 merged; flash lamp at the sourced height, charge from the lamp, dose to the straight line (2026-12-14)
+
+**Merged** `light-pass18` (fc71723). Checked by me on `main`: typecheck
+0; vitest 692 passed, 4 skipped; 82.4 / 99.7 / 100; leakage 0;
+`check:ui` 13 of 13, 0 console errors, 2 of 3165 frames over 100 ms
+(both in loads); `check:photo` curve 20 of 20, fixed points FAIL at R108
+only (stale reference); warm-hidden pass.
+
+**What changed.**
+- Flash lamp at 2.438 m: girder underside 10 ft less 2 ft (S321
+  paragraphs 523-524, 536-538; S320 pp. 256, 258). 0.6 m to the left of
+  the camera is an estimate (range 0.3 to 1.2).
+- Charge is k times the lamp-to-subject distance squared, worked out
+  from the lamp, subject height 1.4 m (estimate). The stored per-camera
+  charge is removed.
+- Flash subject white placed at 2.000 (was 2.531; S332 pp. 65-66; the
+  exact place is an estimate, range 1.7 to 2.0).
+- D max stays 1.6: no source gives a number.
+
+**Plate ratios, frame mean over plate mean, before to after (agent
+figures).** R001 1.43 to 1.43, R002 2.10 to 1.14, R003 2.06 to 1.35,
+R004 0.98 to 0.98, R108 1.35 to 0.72, R110 1.69 to 1.25, R111 5.14 to
+2.43, R112 2.66 to 1.11. Mean absolute log2 0.95 to 0.42. What I saw:
+R110 and R112 are dark rooms with lit figures, much nearer their
+plates; the nearest man at R112 is still the brightest thing.
+
+**Rulings.**
+1. Merged. R108 is now darker than its plate (0.72). It is accepted and
+   not corrected: no parameter is tuned to a plate ratio (D082).
+2. Open: R111 at 2.43; the nearest man at R111 and R112 beyond the
+   straight line; R001's camera-side light (D087); the row wears dark
+   coats where the flash plates show white shirts (costume, crowd).
+
+**Performance after both merges.** Three `check:perf` runs on `main`
+gave a high-tier 1 % low of 30 fps (59.5 the day before), all marked
+trustworthy. I ran the check at a3343b0, 13dfe7f, 4d3b34c, fc71723 and
+a3343b0 again: all 30 or worse on the high tier, the repeat of the
+oldest commit included. A later run on `main` (fc71723) gave high
+59.9 / 59.5, medium 59.5, low 59.5, high at 1000x 59.5, medium webgl2
+30, phone proxy 8.6. So the drop was the machine, not the code. I did
+not find what used the GPU; no Blender ran, and nothing was connected
+to my dev server. It supports the standing proposal to Dennis that the
+trust rule should see GPU competition: the flag said true throughout.
