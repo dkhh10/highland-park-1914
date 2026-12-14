@@ -135,10 +135,15 @@ const timesX = (x: number): Record<string, number> => {
   for (const c of COMP_IDS) for (const k of ["load_time", "drop_time"]) out[`chassis.A.truck.${c}.${k}`] = Math.round(v(`chassis.A.truck.${c}.${k}`) * x * 100) / 100;
   return out;
 };
+// A pitch case keeps the estimates' stated rules: follow tolerance = one pitch, and zone length =
+// (line length 3600 in - follow tolerance) / 43 stations, rounded down to 0.01 in.
+const pitchCase = (p: number): Record<string, number> => ({
+  "chassis.B.chain.pitch": p, "chassis.B.incomplete.follow_tolerance": p, "chassis.B.station.zone_length": Math.floor(((300 * 12 - p) / 43) * 100) / 100,
+});
 const CASES: Case[] = [
-  { scenario: "chassis_B", base: RECORD, id: "pitch_132in", what: "chain pitch 132 in (11 ft, low end of the historian's range)", change: { "chassis.B.chain.pitch": 132, "chassis.B.incomplete.follow_tolerance": 132 } },
-  { scenario: "chassis_B", base: RECORD, id: "pitch_168in", what: "chain pitch 168 in (14 ft, high end of the historian's range)", change: { "chassis.B.chain.pitch": 168, "chassis.B.incomplete.follow_tolerance": 168 } },
-  { scenario: "chassis_B", base: RECORD, id: "pitch_146in", what: "chain pitch 146 in (the first pass's independent construction)", change: { "chassis.B.chain.pitch": 146, "chassis.B.incomplete.follow_tolerance": 146 } },
+  { scenario: "chassis_B", base: RECORD, id: "pitch_132in", what: "chain pitch 132 in (11 ft, low end of the historian's range)", change: pitchCase(132) },
+  { scenario: "chassis_B", base: RECORD, id: "pitch_168in", what: "chain pitch 168 in (14 ft, high end of the historian's range)", change: pitchCase(168) },
+  { scenario: "chassis_B", base: RECORD, id: "pitch_146in", what: "chain pitch 146 in (the first pass's independent construction)", change: pitchCase(146) },
   { scenario: "chassis_B", base: RECORD, id: "follow_0", what: "follow tolerance 0 (the chain stops as soon as an unfinished chassis leaves a zone)", change: { "chassis.B.incomplete.follow_tolerance": 0 } },
   { scenario: "chassis_B", base: RECORD, id: "work_x0.75", what: "every State B work content x0.75 (low end of the element ranges)", commands: (m) => factorAll(m, "chassis.B.", 0.75) },
   { scenario: "chassis_B", base: RECORD, id: "work_x1.5", what: "every State B work content x1.5 (high end of the element ranges)", commands: (m) => factorAll(m, "chassis.B.", 1.5) },
