@@ -21,6 +21,7 @@
 //    unshadowed irradiance is subtracted from the probe and baked irradiance of the same
 //    surfaces, so it adds no energy: it only moves part of the existing light into a direction
 //    and lets near objects (men, units, the line, floor props) shadow the floor and each other.
+//    Diffuse only (DiffuseKeyLight, light pass 22): the probe specular already carries its light.
 //    Direction and share: shop_se.json keyLight (the glazing band seen from the line, 49° up,
 //    4° south of plant east; pass 2). Shadow map size, PCF radius and normal bias per tier from
 //    keyLight.tiers. The probes' per-probe dominant direction is no longer used for it.
@@ -362,6 +363,36 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
 }
 ProbeGridLight.registerNode(ProbeGridLightNode as never);
 
+/**
+ * Key light that adds diffuse light only (light pass 22, lead's item 2). The key carries part of
+ * the probe light, moved into one direction (lit.ts header): its unshadowed irradiance leaves the
+ * diffuse terms (bake and probe irradiance, keyTerm). The probe specular, however, evaluates the
+ * whole cube along the reflection for every material, the key's share included, so a GGX lobe of
+ * the key on top of it counted that light twice. Measured on the floor (docs/research/
+ * light_pass22.md section 7): the key's lobe added a reflectance of 0.005 to 0.036, as much as the
+ * floor's whole baked diffuse at W01. The lobe is computed by three's lighting model as before and
+ * written to a variable that is never added (arithmetic only; no fetch, no pass).
+ */
+export class DiffuseKeyLight extends THREE.DirectionalLight {
+  readonly isDiffuseKeyLight = true;
+}
+class DiffuseKeyLightNode extends (THREE.DirectionalLightNode as unknown as new (light: THREE.Light | null) => { setup(builder: unknown): void }) {
+  static get type(): string {
+    return "DiffuseKeyLightNode";
+  }
+  override setup(builder: { context: { reflectedLight: Record<string, N> } }): void {
+    const ctx = builder.context;
+    const real = ctx.reflectedLight;
+    ctx.reflectedLight = { ...real, directSpecular: vec3(0).toVar() };
+    try {
+      super.setup(builder);
+    } finally {
+      ctx.reflectedLight = real;
+    }
+  }
+}
+DiffuseKeyLight.registerNode(DiffuseKeyLightNode as never);
+
 // ------------------------------------------------------------------ material
 
 /** Standard node material whose baked irradiance comes in through the light-map slot. */
@@ -587,7 +618,7 @@ export class Lighting {
     this.flashShadow.shadow.camera.near = 0.3;
     this.flashShadow.shadow.camera.far = 40;
     this.flashShadow.shadow.camera.layers.enable(SHADOW_ONLY_LAYER);
-    this.key = new THREE.DirectionalLight(0xffffff, 0);
+    this.key = new DiffuseKeyLight(0xffffff, 0);
     this.key.name = "light.key";
     this.key.castShadow = true;
     this.key.shadow.bias = -0.0005;
