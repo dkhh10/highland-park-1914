@@ -3974,3 +3974,50 @@ overlapping pairs 13.0 % to 14.2 % (worse), deepest 0.071 to 0.091 m
 4. Disk: 12 GB free, about 85 GB in old agent worktrees whose removal
    needs Dennis's word. Until then new agents reuse an existing
    merged worktree on a new branch instead of creating one.
+
+## D114: slice 2 photo index and camera estimates merged; no camera solved (2026-12-14)
+
+**Merged** `hist-slice2-cameras` (documents only:
+`docs/research/matched_cameras_slice2.md`, additions to
+`docs/sources.md`). Checked by me on `main`: check 1 82.4, check 3
+99.7, check 7 100, leakage 0. I have not read the document's plate
+readings against the plates myself; all figures below are the
+historian's.
+
+**Result (historian).** 28 plates indexed; 0 cameras solved, 11
+roughly placed, 7 not usable, 7 not attempted. R017 re-derived from
+the plate: looks downstream, about 45 degrees west of north, lens
+about 4.6 ft up; agrees with D107 ruling 4. Twelve conflicts between
+plates or plan and the built room (C1 to C12). State A location:
+John R ground floor, two stationary rows, confidence 0.55. Door D
+agrees with the model within 2 to 5 ft. A second gap in the east
+wall is drawn on S106 p.672 at about Y 411 to 428, nature unknown.
+No aisle is drawn anywhere; motors came by truck but the route is
+unknown.
+
+**Rulings.**
+1. D087 holds: with no camera solved, no room geometry moves for
+   C1, C2, C4, C5, C6, C9, C10, C11, C12. They stay open conflicts.
+   C1 (clear height 12 ft built against 13.6 to 15.5 ft read from
+   two plates) is the one that matters most for the look of the room
+   and for every later camera; it needs a drawing or the better
+   scan, not another estimate.
+2. C3, pipe guard rails on the tank platform (medium-high, plainly
+   visible in R007): this is a missing object, not a moved one, so
+   it does not fall under D087. Owed in the next machinery pass, as
+   an estimate in size.
+3. C8: `world/cameras/slice2/R017.json` (heading 200, Z 3.5) is
+   superseded by the historian's estimate; to be replaced in the
+   next environment pass, still marked unsolved. C7 (R008 probably
+   shows line 1): the index entry is corrected in the same pass.
+4. No walking route is built (D111 ruling stands): the sources show
+   door D and nothing else. The second east-wall gap is not built.
+5. State A stays unbuilt at 0.55. It becomes a build item only with
+   a dated 1913 plan or the 1913 negatives.
+6. Pendant lamps: form at 0.7 is enough to build dome reflectors on
+   drop cords; spacing and height are estimates and are marked so.
+   Room ends stay dark cards.
+7. The download list (better scan of S001, Engineering Magazine
+   v.46/v.47, 1913 negatives, Sanborn maps, John R drawings, 1914
+   parts manual) goes to Dennis as one request. C1, C5, C7 and the
+   State A location all wait on it.
