@@ -47,6 +47,11 @@ MATERIALS = {
     "mat.parts_bulk": ((0.20, 0.20, 0.19), 0.8, 0.55),            # base mound under heaped parts
     "mat.parts_heap_steel": ((0.75, 0.75, 0.73), 1.0, 0.25),      # loose steel pieces on the trough heaps (pass 6)
     "mat.hole_dark": ((0.01, 0.01, 0.01), 0.0, 0.90),             # drilled/tapped hole markers
+    # slice 2 (build_chassis.py); library.json carries the runtime definitions and sources
+    "mat.japan_black": ((0.02, 0.02, 0.02), 0.0, 0.35),           # black japan enamel: chassis parts
+    "mat.rubber_tyre": ((0.34, 0.32, 0.28), 0.0, 0.85),           # light grey tyres
+    "mat.terne_plate": ((0.45, 0.45, 0.43), 0.8, 0.45),           # gasoline tanks
+    "mat.paint_light": ((0.55, 0.53, 0.48), 0.0, 0.80),           # light paint of the drive casings
     "mat.pick": ((1.0, 0.0, 1.0), 0.0, 1.0),                      # picking proxies (not rendered)
 }
 
