@@ -315,7 +315,7 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
   }
   setup(builder: { material: THREE.Material; context: { irradiance: N; radiance: N; iblIrradiance: N } }): void {
     const lit = (this.light as unknown as ProbeGridLight).lit;
-    const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N };
+    const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N; hpSpecOcc?: { L: N; on: N; P: N } };
     // The six cube faces once per fragment (light pass 14): diffuse, specular and the men's
     // occlusion (lighting/occluders.ts) all evaluate them.
     // Bake 17: diffuse (and the occlusion weights) take the line grid where it applies. Specular:
@@ -333,7 +333,23 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     // Rough specular: the cube along the reflection, widened towards the normal with roughness.
     const r: N = roughnessProp;
     const dir = mix(reflectVector, normalWorld, r.mul(r)).normalize();
-    const spec = cubeAlong(ud.hpLightmapped ? coarse : faces, dir).mul(lit.uProbeGain).mul(V);
+    let spec: N = cubeAlong(ud.hpLightmapped ? coarse : faces, dir).mul(lit.uProbeGain).mul(V);
+    // Light pass 22: specular occlusion of lightmapped surfaces from the bake. The coarse cube is
+    // the far field, not occluded by the machines, the line and the men; the bake is. The ratio of
+    // the baked irradiance (BakedMaterial.bakedIrradiance = pi x L, line AO included; the probe
+    // cube until the atlas has arrived) to the cube's irradiance on the same surface (geometric
+    // normal) scales the reflection, clamped to [0, 1]. Arithmetic on values the fragment already
+    // evaluates (no new fetch): userData.hpSpecOcc carries the decoded lightmap value L (E/pi), its
+    // weight `on` (1 once the atlas has arrived; 0 leaves the reflection as it was) and P, the probe
+    // irradiance along the normal (E/pi) that the material already computes as its fallback until
+    // the atlas arrives (probeCube). A fresh cubeAlong of the coarse faces here would emit its face
+    // samples again inside its own branches (+6 sample calls in the shader, 3 executed).
+    const so = ud.hpLightmapped ? ud.hpSpecOcc : undefined;
+    if (so) {
+      const w = vec3(...REC709_W);
+      const eProbe = dot(so.P, w);
+      spec = spec.mul(mix(float(1), clamp(dot(so.L, w).div(max(eProbe, 1e-6)), 0, 1), so.on));
+    }
     builder.context.radiance.addAssign(ud.hpLightmapped && Lighting.diagTerms ? spec.mul(lit.uDiagSpecLm) : spec);
     // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
     // surfaces, whose diffuse light is the bake (setupLightMap -> irradiance). The key light
@@ -1168,6 +1184,7 @@ export class Lighting {
       if (mode === "inst") this.debugUV.set(m, lmUV);
       bakedAO = mix(float(1), d.ao, on);
       m.userData.hpLightmapped = true;
+      m.userData.hpSpecOcc = { L: d.L, on, P: probe }; // light pass 22: specular occlusion (ProbeGridLightNode)
     } else if (mode === "floor") {
       const d = this.decode(this.lm.floor, LIGHTMAP_META.atlases.floor.range, this.floorUV());
       // Floor faces (horizontal, at floor level) take the planar floor map; the other shell faces
@@ -1175,10 +1192,13 @@ export class Lighting {
       // Geometric normal: inside a material three's normalWorld is the normal-mapped one, and at
       // plank gaps it tips below 0.7, so those fragments lost the floor map (a dotted seam).
       isFloorFrag = select(normalWorldGeometry.y.greaterThan(0.7).and(abs(h).lessThan(0.15)), float(1), float(0));
-      let other: N = this.probeCube(positionWorld, normalWorld).mul(this.uProbeGain);
+      const probeN: N = this.probeCube(positionWorld, normalWorld).mul(this.uProbeGain);
+      let other: N = probeN;
       let otherAO: N = float(1);
+      let shL: N = null;
       if (this.shellBaked) {
         const sh = this.decode(this.lm.shell, LIGHTMAP_META.atlases.shell.range, uv(1));
+        shL = sh.L;
         other = mix(other, sh.L, this.uLm.shell);
         otherAO = mix(float(1), sh.ao, this.uLm.shell);
       }
@@ -1190,6 +1210,11 @@ export class Lighting {
       this.debugL.set(m, mix(other, d.L, onFloor));
       bakedAO = min(mix(otherAO, d.ao, onFloor), la);
       m.userData.hpLightmapped = true;
+      // Light pass 22: specular occlusion (ProbeGridLightNode): the floor map (with the line AO) on
+      // floor fragments, the shell atlas on the shell's other faces when it is drawn.
+      m.userData.hpSpecOcc = shL
+        ? { L: mix(shL, d.L.mul(la), isFloorFrag), on: mix(this.uLm.shell, this.uLm.floor, isFloorFrag), P: probeN }
+        : { L: d.L.mul(la), on: onFloor, P: probeN };
     }
     if (m.userData.hpLightmapped) this.debugAO.set(m, bakedAO);
     m.keyTerm = this.keyTerm(normalWorld);
