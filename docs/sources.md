@@ -1313,6 +1313,46 @@ only; no new source ids. Plates are reference only (PD-ship, as recorded for eac
   possible; heads bare 13, cap 7, hat 1, unknown 10. Confidence: low-medium (halftones about 100
   lines per inch).
 
+## Added by historian (slice 2 build dossier, 2026-12-14)
+
+Detail: `docs/research/slice2_build_dossier.md`. Repository material only; no new source ids, no
+web requests. Quotes short. No chassis-line outcome figure recorded (holdout rule).
+
+- **S001 addition (Model T dimensions, p.20, leaf 41, page image read 2026-12-14).** "The 1914
+  "Model T" Ford car is 56-inch gauge, 100-inch wheel base, has wood-spoke wheels". Good for: the
+  chassis model and stand spacing. Tyre or wheel diameter not found in S001 (OCR search for
+  "30 x", tire, frame length: none). Rights: PD. Confidence: high.
+- **S001 addition (chassis chapter, page images read 2026-12-14).** p.139, leaf 162: first high
+  line "rails 26¾ inches above the shop floor" (confirms 26¾, not 26½); "Two other high lines were
+  soon installed, 24½ inches high". p.137, leaf 160 caption: "endless-chain idler at south end of
+  chain"; tank platform "filled two-high, with tanks standing on end". p.144, leaf 167 caption
+  "Looking to southwest; shows overhead chain-hoist rails". p.148, leaf 171 captions: chain-driving
+  belt in "sheet-steel casings"; driver "sitting on the gasoline tank"; lever man on "a lever
+  hooked over the rear axle". Plates of leaves 160-174 and 179 read for layout, men and postures.
+  Rights: PD (may ship). Confidence: high (wording), low-medium (plate readings).
+- **S142 addition (pp.761-762, page images AM38 leaves 888-889, read 2026-12-14).** Early-1913
+  stationary assembly: "There are no elaborate assembly stands"; gangs each do "allotted work, and
+  no more, and then moving to the next frame or stand"; "Everything is delivered in proper
+  sequence to the assembly floor by gangs of truckers"; mufflers "placed on the floor in handy
+  positions"; "A special truck, Fig. 8, is run under the rear wheels, and off they go to the
+  testing room" (Fig. 8 "Truck for Rear Wheels"). Dated before State A (visit early 1913). The same
+  pages print output figures: not recorded. Rights: PD. Confidence: high (eyewitness).
+- **S143 addition (pp.442-443, page images AM39 leaves 459-460, read 2026-12-14).** Stationary
+  horses: high stands under the rear axle, "the short horse" under the differential casing, frame
+  "on the tall horses"; dash assemblies "brought down on the big truck at the right, one being
+  left beside each assembly stand"; gasoline tanks "beside the cars, and also on the truck"; "The
+  front wheels are placed in position first"; bodies "in the second pile". Fig. 11 (R057) is cited
+  by number only, as its printed title states a rate. Rights: PD (photo may ship). Confidence: high.
+- **S147 addition (pp.22-25, local spread images, read 2026-12-14; c.1915-16, post-B).** Final
+  assembly: chain conveyor "constant speed of 8 feet per minute" (conflicts with S001's 72 in/min,
+  c. June 1914); tanks "down from the fourth floor on a conveyor outside", through a chute onto a
+  bridge with "a gasoline pump"; motor "elevated by a hoist, and lowered into place while the
+  chassis is moving"; dash "deposited by a chute from the second floor"; wheels through "vertical
+  chutes, extending through the ceiling" from the third floor; radiators on a bridge "delivered
+  by a belt conveyor"; starter wheels "sunk into the concrete floor, and driven by an overhead
+  motor". Photos R085-R087. Good for: equipment form; not for April 1914 dating. Rights: PD.
+  Confidence: medium (later state).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2

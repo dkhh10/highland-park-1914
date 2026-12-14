@@ -3411,3 +3411,189 @@ cross neighbours' chests; wrists thin with a visible notch.
    vertices hidden under other garments may be measuring the wrong
    thing; the next pass reports visible-surface penetration beside it,
    and the budget question goes to Dennis only with that evidence.
+
+## D100: light pass 21 merged; the 1 px offset was shell geometry at 14 bits; the pale floor is exposure and unoccluded reflection (2026-12-14)
+
+**Merged** `light-pass21` (7cefd4f; pushed with `main` on Dennis's word
+before my checks on it had finished; they then passed). Checked by me
+on `main`: typecheck 0; vitest 700 passed, 4 skipped; check 1 82.4
+(60.4 neutral), check 3 99.7, check 7 100, leakage 0; lod_uv2 0 of 79;
+camera clearance OK. `check:photo`: curve 20 of 20; fixed points FAIL
+at R108 only (stale reference). R003 floor_near passes again.
+
+**Cause of the offset (agent; predicted and measured agree to 0.2
+px).** Not the camera: runtime and Blender agree to 0.006 mm and 0.01
+degrees. `pack_env.ts` stored the shell's positions at 14 bits, a 15.7
+mm grid on a 257 m mesh, while UV0 stayed exact, so boards slid by up
+to 1.55 px. Second, smaller: Blender took the field of view from a
+focal length rounded to 0.1 mm. Fixed: the shell keeps float
+positions; Blender uses `hfov_deg`; references R001, R003, R004
+re-rendered; a test guards shell precision. My D098 ruling 3 named the
+camera path on the agent's inference; that was wrong, and tracing
+before fixing is what found it.
+
+**Ruling on the re-stamped hash.** The agent wrote the repacked
+shell's SHA-256 into `shop_se.lightmap.json` without a rebake.
+Accepted: lightmap UVs are bit-identical at all 1,362 vertices,
+topology is the same, and the bake was made on the exact geometry, so
+the shipped shell now matches what was baked better than before. A
+hash in that file otherwise comes only from a bake.
+
+**Pale floor, diagnosis (agent).** Share of displayed value on the
+floor: probe specular 0.34 to 0.54, key light 0.24 to 0.38, baked
+diffuse 0.12 to 0.32. Colour-mode exposure keys on the near-field
+median, mostly floor in walking views, so the floor is lifted toward
+mid-grey whatever its albedo. Probe specular is 1.1 to 4.4 times the
+baked diffuse because it is not occluded. The blotches are low
+roughness patches, not the wear mask. Albedo is not the cause.
+
+**Rulings.**
+1. Pass 22: exposure keyed on incident light times a stated reference
+   reflectance (S336), probe specular occluded by the bake, floor
+   roughness sourced or marked estimate. No value fitted to a plate.
+2. Dennis repeated the mandate today ("go ahead with what makes most
+   sense") and asked why no agents were working. Answer and change:
+   only heavy work has to stay out of a performance measurement.
+   Agents are now launched at once and read and plan until a marker
+   file says the measurement is over. D093's rule stands in that form.
+3. Under the same mandate I take the men's approach as mine to decide,
+   short of downloads: one prototype head built a different way
+   (sculpt baked to normal map, proper eye, skin shading), shown
+   beside the current head in the runtime, before any pipeline change.
+4. Slice 2 does not start: CLAUDE.md section 2 ties it to slice 1's
+   gate and that section is frozen. Preparation inside phase 0's scope
+   does start: a slice 2 build dossier from held sources.
+
+## D101: Dennis frees slice 2 to start before slice 1 passes its gate (2026-12-14)
+
+**Decision by Dennis** ("ok free up slice 2"), on the brief
+`docs/briefs/slice2_decision.html`. CLAUDE.md section 2 says each slice
+must pass its gates before the next starts; for slice 2 that order is
+lifted by him. The file itself is not edited.
+
+**State of slice 1 when it was lifted.** QA round 11: 77.1; checks 1,
+3, 5, 7 pass; check 4 (13.7) and check 6 (66.7) fail.
+
+**What I hold to.**
+1. Slices 1 and 2 must both pass the same gates before slice 3 starts.
+2. Crowd, lighting and frontend stay on slice 1's two failing checks;
+   environment, machinery and simulation start slice 2.
+3. The holdout is untouched: no builder reads `eval_private/` or the
+   chassis targets; chassis inputs are operation-level facts only; the
+   worker pace fitted on the magneto line carries over unchanged and
+   nothing is fitted on the chassis line. Dennis runs the judgement.
+4. `docs/research/kpi_evidence_chassis.md` is closed to every builder
+   of slice 2.
+
+## D102: fe-first-draws merged on counts, not timings; my quiet window was not quiet (2026-12-14)
+
+**Merged** `fe-first-draws` and its follow-up `fe-warm-case`. Checked
+by me on `main`: typecheck 0; vitest 709 passed, 4 skipped; check 1
+82.4 (60.4 neutral), check 3 99.7, check 7 100, leakage 0; tour hash
+unchanged; `check:photo` curve 20 of 20, fixed points FAIL at R108 only.
+
+**What it does (agent counts, not load-dependent).** On the first load
+the loading screen stays up while the first view's render states are
+built (deadline 4.5 s); the shadow pass drops the colour graph for
+opaque casters. Node builds in visible frames after ready: high 116 to
+2, medium WebGPU 112 to 25, WebGL2 106 to 63 (deadline hit), phone
+proxy 109 to 2. Shadow patch pixels: at most 24 channels differ at
+R108, max 6 of 255; accepted. An intermittent bad render (lamps unlit,
+3 of 20) was traced to render set-up applied after the first load and
+fixed (0 of 20).
+
+**My measurement, and my error.** I ran `check:perf` and `check:ui`
+twice each on `main` and on the branch while five agents were allowed
+to read and plan. Three of four runs came back untrustworthy and the
+figures swing more between runs than between versions (WebGL2 1 % low:
+main 5 and 29.9, branch 59.5 and 15). Reading agents are not quiet.
+D100 ruling 2 is corrected: a performance measurement needs everything
+stopped, as D063 says for a QA round. Agents may still be launched
+early, but then the measurement waits for the next round.
+`check:ui` in the same runs: 13 of 13 on both; frames over 100 ms
+outside loads 2 and 0 on `main`, 0 and 1 on the branch. Ready 0.4 to
+2.1 s on `main`, 3.6 to 3.7 s on the branch.
+
+**Rulings.**
+1. Merged on the counts and on check 5 holding. No fps gain is claimed.
+   QA round 12, run alone, decides whether check 6's two failing
+   budgets pass. If the longer loading screen costs check 6's load
+   budget on the throttled connection, the deadline comes down.
+2. `check:warm-hidden`'s pre-show case failed on `main` under load
+   because it depended on timing (no sample before ready). It now holds
+   pre-show open by a diag switch for six samples; 5 of 5 passes under
+   load (agent), and passes in my run.
+3. Two agents today handed back mid-pass saying they were told to,
+   while their own jobs ran. Every brief now says: wait on your job and
+   carry on; hand back only when done or blocked.
+
+## D103: slice 2 build dossier merged; rulings on its conflicts (2026-12-14)
+
+**Merged** `hist-slice2-dossier` (`docs/research/slice2_build_dossier.md`)
+and `progress-report` (`docs/progress/index.html`, generated by
+`npm run report:progress`). Check 7 100, leakage 0 after the merge.
+
+**Incident.** While searching for the wheelbase the historian grepped
+`docs/research/d001_evidence.md` and saw part of a throughput table.
+It reports that nothing from it was used or recorded. That file is
+open research, not `eval_private/`, but slice 2 builders are barred
+from it from now on, with `kpi_evidence_chassis.md` (D101 item 4).
+
+**Rulings (C numbers as in the dossier, section 7.1).**
+- C1: the middle line is 26 3/4 in (page image); `architecture.md`'s
+  26 1/2 is a typo to be fixed by the environment builder.
+- C2: `chassis.B.line.length` stays 300 ft for the simulation (dated 29
+  April 1914). The geometry is built to the plan: rails 327 ft overall
+  with the drive and idler casings, of which 300 ft is working line.
+  Where the 27 ft sit is an estimate.
+- C3: chain speed stays 72 in/min (text of c. June 1914, nearest State
+  B). The 8 ft/min of c. 1916 is recorded as later.
+- C4: the floor is concrete (S001 p. 23, S147 p. 23, plate R017).
+- C5: where State A stood is not known. State B is built first. State
+  A is placed in the same room as a low-confidence working assumption;
+  how two 600 ft rows fit a 377 ft room is open, and nothing is built
+  for State A until the historian has read plan p. 672 and the 1913
+  plates for it. The simulation's 2 by 50 at 12 ft is not changed.
+- C6: 12 ft centres stay (text over a low-confidence plate reading).
+- C7, C8: S001 over Colvin for September 1913; Colvin describes early
+  1913.
+- C9: flat slab with flared capitals, as the 1914 plates show.
+- C10, C11: recorded, no change.
+- Ceiling: 12 ft clear (estimate, range 11 to 14); the John R ground
+  storey in `plant.json` goes from 16 to 13 ft floor to floor, marked
+  estimate.
+
+## D104: head prototype is clearly better close up; it goes into the pipeline after crowd r19 (2026-12-14)
+
+**Not merged yet.** Branch `head-proto` (b9933ae): one prototype head
+for body b1, behind `?headproto=1`, built from the CC0 MakeHuman face
+already in the repo with closed lips, separate eyeballs, lids that
+meet and shade the eye, a sculpt baked to a normal and AO map, painted
+brows and moustache. No download.
+
+**What I saw (pairs, lit runtime).** At 1.5 m: the current head has a
+slit eye with a bright rim and a notched mouth; the prototype has an
+eye with lid, iris and shadow, a fold beside the nose, a moustache. It
+reads as a man. At R108 the middle man's face is visibly better, the
+notch gone; the gain is smaller. The agent finds no meaningful
+difference at 8 m. Still a game face: smooth skin, poor ears. Next to
+the better face the hands now stand out: pale, flat, mitten-like.
+
+**Agent figures.** Triangles 1798 to 1796. Texture fetches per head
+fragment about 16 to 2, because the face no longer runs the garment
+shader. Two 512 px textures per body. One more draw and shadow draw
+per man unless the material is branched. Ablation at 1.5 m: no single
+map carries the gain; most of it is the geometry with real eyes.
+
+**Rulings.**
+1. D099 ruling 2 is answered: the build method was the limit. The
+   prototype's method goes into all five bodies and the face variants,
+   in `char_mh_build.py`, with one shared UV layout, a lod1 head, and
+   the face branched inside the near-crowd material so no draw is
+   added. It starts when crowd r19 has handed back, because both edit
+   the same files.
+2. Hands get the same treatment in that pass (form, knuckles, nails,
+   shading), within the triangle budget.
+3. A scanned CC0 skin texture might help pores. That is a download and
+   Dennis's to approve; not asked for until the integrated heads have
+   been through a QA round.

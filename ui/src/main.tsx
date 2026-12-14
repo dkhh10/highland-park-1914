@@ -35,6 +35,18 @@ const timing = { readyMs: null as number | null, firstFrameMs: null as number | 
 // frame profile as "ui.render": they run between frames, outside the animation callback.
 options.debounceRendering = (cb: () => void) => queueMicrotask(() => prof.time("ui.render", cb));
 
+/**
+ * Diagnosis A/B switches of fe-first-draws (`preshow`, `shadowcolour`): the URL's value, else a
+ * default from the build-time variable VITE_HP_DIAG_QUERY (a query string; unset in normal builds),
+ * so a whole scripted check (npm run check:ui) can run on an A/B bundle without URL changes.
+ */
+function diagParam(name: "preshow" | "shadowcolour" | "longlog"): string | null {
+  const own = new URLSearchParams(location.search).get(name);
+  if (own !== null) return own;
+  const env = (import.meta.env as Record<string, string | undefined>).VITE_HP_DIAG_QUERY;
+  return env ? new URLSearchParams(env).get(name) : null;
+}
+
 async function main(): Promise<void> {
   const url = readUrl();
   const canvas = document.getElementById("world") as HTMLCanvasElement;
@@ -47,7 +59,7 @@ async function main(): Promise<void> {
   S.load.value = { phase: "starting renderer", progress: 0.1, errors: [] };
   // Diagnosis only (?diag=perf&passes=1): CPU and GPU time per render pass (world/src/passProfile.ts).
   const diagPasses = new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("passes") === "1";
-  const { renderer, backend, note } = await createRenderer(canvas, url.forceWebGL, { trackTimestamp: diagPasses });
+  const { renderer, backend, note } = await createRenderer(canvas, url.forceWebGL, { trackTimestamp: diagPasses, shadowColourKeep: diagParam("shadowcolour") === "keep" });
   const passProf = diagPasses ? new PassProfiler(renderer) : null;
   if (passProf) Object.assign(window, { __hpPasses: () => passProf.dump(), __hpPassesReset: () => passProf.reset() });
   if (note) console.info(`[renderer] ${note}`);
@@ -57,6 +69,19 @@ async function main(): Promise<void> {
   if (new URLSearchParams(location.search).get("lightmaps") === "unverified") Lighting.forceUnverified = true;
   if (new URLSearchParams(location.search).get("warm") === "0") World.warmOff = true; // diagnosis A/B only
   if (new URLSearchParams(location.search).get("warmdefer") === "0") World.warmDeferOff = true; // diagnosis A/B only
+  if (diagParam("preshow") === "0") World.preShowOff = true; // diagnosis A/B only (fe-first-draws)
+  // Diagnosis (VITE_HP_DIAG_QUERY longlog=1): every frame over 100 ms with its profile rows, sent to the preview server.
+  const longLogOn = diagParam("longlog") === "1";
+  {
+    // Diagnosis only (tools/fe_checks/warm_hidden.ts): a shorter pre-show deadline, ms after navigation.
+    const ms = Number(new URLSearchParams(location.search).get("preshowms"));
+    if (Number.isFinite(ms) && ms > 0) World.preShowDeadlineMs = Math.min(ms, World.PRESHOW_DEADLINE_MS);
+    // Diagnosis only (tools/fe_checks/warm_hidden.ts): hold pre-show open until window.__hpReleasePreShow().
+    if (new URLSearchParams(location.search).get("preshowhold") === "1") {
+      World.preShowHeld = true;
+      (window as unknown as { __hpReleasePreShow?: () => void }).__hpReleasePreShow = () => World.releasePreShowHold();
+    }
+  }
   if (new URLSearchParams(location.search).get("matshare") === "0") Lighting.shareOff = true; // diagnosis A/B only (frontend r09)
   if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("msaa") === "0") World.diagNoMsaa = true;
   if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("ao") === "full") PostPass.diagFullDepthAO = true;
@@ -196,6 +221,7 @@ async function main(): Promise<void> {
       world.rig.setPose(p, yaw, pitch);
     },
     setTier: (t) => world.applyTier(t),
+    firstViewReady: () => world.whenFirstViewWarmed(),
     setPhoto: (on) => world.setPhoto(on),
     setPhotoFlash: (on) => world.setPhotoFlash(on),
     setBackground: (on) => world.setBackgroundVisible(on),
@@ -291,18 +317,42 @@ async function main(): Promise<void> {
   const pipes = (renderer as unknown as { _pipelines?: { caches: Map<unknown, unknown>; programs: { vertex: Map<unknown, unknown>; fragment: Map<unknown, unknown> } } })._pipelines;
   const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
   let lastPipes = 0;
+  /** Frames rendered so far (diagnosis: the frame a first draw fell in, window.__firstDraws). */
+  let diagFrameNo = 0;
   // Diagnosis (?diag=pipes): which object made each new pipeline, and when (window.__pipeLog).
-  if (pipes && new URLSearchParams(location.search).get("diag") === "pipes") {
+  if (pipes && (new URLSearchParams(location.search).get("diag") === "pipes" || longLogOn)) {
+    // Material counts in the scene (fe-first-draws): meshes, distinct material objects, names and
+    // program cache keys (customProgramCacheKey), and the node builder cache size (window.__matStats).
+    (window as unknown as { __matStats: () => unknown }).__matStats = () => {
+      const objs = new Set<unknown>();
+      const names = new Set<string>();
+      const keys = new Map<string, number>();
+      let meshes = 0;
+      world.scene.traverse((o) => {
+        const m = o as unknown as { isMesh?: boolean; material?: unknown };
+        if (!m.isMesh || !m.material) return;
+        meshes++;
+        for (const mat of (Array.isArray(m.material) ? m.material : [m.material]) as { name?: string; type?: string; customProgramCacheKey?: () => string }[]) {
+          if (objs.has(mat)) continue;
+          objs.add(mat);
+          names.add(`${mat.type}:${mat.name ?? ""}`);
+          const k = `${mat.type}|${mat.customProgramCacheKey?.() ?? ""}`;
+          keys.set(k, (keys.get(k) ?? 0) + 1);
+        }
+      });
+      const nm = (renderer as unknown as { _nodes?: { nodeBuilderCache?: Map<unknown, unknown> } })._nodes;
+      return { meshes, materialObjects: objs.size, materialNames: names.size, programKeys: keys.size, nodeBuilderCache: nm?.nodeBuilderCache?.size ?? null };
+    };
     const p = pipes as unknown as { getForRender: (ro: { object?: { name?: string; parent?: { name?: string } | null }; material?: { type?: string; name?: string } }, ...a: unknown[]) => unknown; caches: Map<unknown, unknown> };
     const orig = p.getForRender.bind(p);
-    const log: { t: number; sim: number; object: string; material: string; parent: string }[] = ((window as unknown as { __pipeLog: unknown[] }).__pipeLog = []) as never;
+    const log: { t: number; sim: number; frame: number; afterReady: boolean; programs: number; object: string; material: string; parent: string }[] = ((window as unknown as { __pipeLog: unknown[] }).__pipeLog = []) as never;
     p.getForRender = (ro, ...a) => {
       const n = p.caches.size;
       const r = orig(ro, ...a);
       if (p.caches.size > n) {
         const keys = [...p.caches.keys()];
         const o = ro.object as { name?: string; parent?: { name?: string } | null; id?: number; matrixWorld?: { determinant(): number } } | undefined;
-        log.push({ t: Math.round(performance.now()), sim: driver.now, object: `${o?.name ?? "?"}#${o?.id ?? ""}${o?.matrixWorld && o.matrixWorld.determinant() < 0 ? " mirrored" : ""}${(o as { instanceMatrix?: { count: number } } | undefined)?.instanceMatrix ? ` cap ${(o as unknown as { instanceMatrix: { count: number } }).instanceMatrix.count}` : ""}`, material: `${ro.material?.type}:${ro.material?.name ?? ""}`, parent: `${o?.parent?.name ?? ""} key ${String(keys[keys.length - 1]).slice(0, 24)}` });
+        log.push({ t: Math.round(performance.now()), sim: driver.now, frame: diagFrameNo, afterReady: timing.readyMs !== null, programs: pipes.programs.vertex.size + pipes.programs.fragment.size, object: `${o?.name ?? "?"}#${o?.id ?? ""}${o?.matrixWorld && o.matrixWorld.determinant() < 0 ? " mirrored" : ""}${(o as { instanceMatrix?: { count: number } } | undefined)?.instanceMatrix ? ` cap ${(o as unknown as { instanceMatrix: { count: number } }).instanceMatrix.count}` : ""}`, material: `${ro.material?.type}:${ro.material?.name ?? ""}`, parent: `${o?.parent?.name ?? ""} key ${String(keys[keys.length - 1]).slice(0, 24)}` });
       }
       return r;
     };
@@ -320,7 +370,14 @@ async function main(): Promise<void> {
           // Every build: material, its type, the object kind and when (node build sharing, FE r09).
           const bo = b.object as { name?: string; isInstancedMesh?: boolean; isSkinnedMesh?: boolean } | undefined;
           const bm = b.material as { name?: string; type?: string; userData?: { slot?: string } } | undefined;
-          if (st.all.length < 4000) st.all.push({ t: Math.round(performance.now()), mat: bm?.name ?? "", type: bm?.type ?? "", slot: bm?.userData?.slot ?? "", obj: bo?.name ?? "", inst: !!bo?.isInstancedMesh, skin: !!bo?.isSkinnedMesh });
+          // fe-first-draws: what made this build distinct (geometry layout, shadow receipt, side) and
+          // a hash of the generated code, to count builds whose code another build already made.
+          const bx = b as unknown as { vertexShader?: string; fragmentShader?: string; computeShader?: string; object?: { geometry?: { attributes?: Record<string, { itemSize?: number }> }; receiveShadow?: boolean }; material?: { side?: number; id?: number } };
+          const code = `${bx.vertexShader ?? ""}\n${bx.fragmentShader ?? ""}${bx.computeShader ?? ""}`;
+          let hc = 2166136261;
+          for (let i = 0; i < code.length; i++) hc = Math.imul(hc ^ code.charCodeAt(i), 16777619);
+          const attrs = Object.entries(bx.object?.geometry?.attributes ?? {}).map(([k, a]) => `${k}${a.itemSize ?? ""}`).sort().join(",");
+          if (st.all.length < 4000) st.all.push({ t: Math.round(performance.now()), mat: bm?.name ?? "", type: bm?.type ?? "", slot: bm?.userData?.slot ?? "", obj: bo?.name ?? "", inst: !!bo?.isInstancedMesh, skin: !!bo?.isSkinnedMesh, code: (hc >>> 0).toString(16) + ":" + code.length, attrs, recv: !!bx.object?.receiveShadow, side: bx.material?.side ?? -1, matId: bx.material?.id ?? -1 });
           if (b.objectSpecific) {
             st.objectSpecific++;
             if (st.names.length < 400) st.names.push(`${b.object?.name}|${b.material?.name}`);
@@ -329,11 +386,21 @@ async function main(): Promise<void> {
         };
       }
       const nlog: { t: number; ms: number; object: string; material: string }[] = ((window as unknown as { __nodeLog: unknown[] }).__nodeLog = []) as never;
+      // First draws (fe-first-draws): every getForRender call that created a node builder state,
+      // with its frame number, whether "ready" had passed, and its cost (window.__firstDraws).
+      const nbs = (window as unknown as { __nbStats: { built: number } }).__nbStats;
+      const fdlog: { t: number; ms: number; frame: number; afterReady: boolean; mat: string; obj: string; pass: string }[] = ((window as unknown as { __firstDraws: unknown[] }).__firstDraws = []) as never;
       const origN = nm.getForRender.bind(nm);
       nm.getForRender = (ro, ...a) => {
         const t0 = performance.now();
+        const b0 = nbs.built;
         const r = origN(ro, ...a);
         const ms = performance.now() - t0;
+        if (nbs.built > b0) prof.add("nodes.built", nbs.built - b0);
+        if (nbs.built > b0 && fdlog.length < 8000) {
+          const rx = ro as unknown as { scene?: { overrideMaterial?: unknown } };
+          fdlog.push({ t: Math.round(t0), ms: +ms.toFixed(2), frame: diagFrameNo, afterReady: timing.readyMs !== null, mat: ro.material?.name ?? "", obj: ro.object?.name ?? "", pass: rx.scene?.overrideMaterial ? "override" : "colour" });
+        }
         if (ms > 2) {
           prof.add("nodes.ms", ms);
           if (nlog.length < 2000) nlog.push({ t: Math.round(t0), ms: +ms.toFixed(1), object: `${ro.object?.name ?? "?"}#${ro.object?.id ?? ""}`, material: `${ro.material?.type}:${ro.material?.name ?? ""}` });
@@ -369,6 +436,17 @@ async function main(): Promise<void> {
     last = now;
     const fdt = frames.mark(frameTs);
     prof.commit(now, fdt);
+    if (longLogOn && fdt > 100) {
+      // Diagnosis (fe-first-draws long-frame attribution): the frame that just ended and the one
+      // before it, with the last noted event, to the preview server (ui/vite.config.ts).
+      const d = prof.dump(2);
+      const ll = frames.longLog[frames.longLog.length - 1];
+      try {
+        navigator.sendBeacon("/__hp_longlog", JSON.stringify({ href: location.search, ready: S.load.value.phase === "ready", dt: +fdt.toFixed(1), note: ll?.note ?? "", sinceNoteMs: ll?.sinceNoteMs ?? null, quiet: now <= frames.quietUntil, cols: d.cols, rows: d.rows }));
+      } catch {
+        /* diagnosis only */
+      }
+    }
     prof.time("sim.tick", () => driver.tick(dt));
     const view = live.view.value;
     const running = S.time.value.running;
@@ -378,6 +456,7 @@ async function main(): Promise<void> {
     prof.time("rig", () => world.rig.update(dt));
     world.update({ view, t: T, speed, running, dt, unitOps: driver.unitOps, lastEnd: driver.lastEnd });
     world.render();
+    diagFrameNo++;
     passProf?.endFrame();
     prof.time("labels", () => world.updateLabels(window.innerWidth, window.innerHeight));
     const work = performance.now() - now;
@@ -475,11 +554,11 @@ async function main(): Promise<void> {
   // --------------------------------------------------------------- first scenario
   const first = url.scenario && SCENARIOS[url.scenario] ? url.scenario : scenarioFor(url.slice, url.state);
   try {
-    if (first === scenarioFor(url.slice, url.state)) await actions.setState(url.state);
-    else await actions.setScenario(first);
-    // ?t is absolute simulated time from the empty line (the run opened cold when it is earlier than the warm-up's end).
-    if (url.t && url.t > 0 && url.t * 1000 > driver.now) await actions.stepBy(url.t * 1000 - driver.now);
-    if (url.matched) actions.setCamera("matched", url.matched);
+    // Render and photo set-up before the first load (fe-first-draws): the flash light and the photo
+    // pass change the lighting and post state every material is built against, so set after the
+    // load they rebuilt every material in the frames right after ready, where pre-show had already
+    // left the load stage "complete" and the exposure "settled" (an intermittent matched render
+    // drawn a few frames after about 100 rebuilds). Set here, pre-show builds them once.
     if (url.render) {
       document.body.classList.add("render-mode");
       world.freezePhotoGrain(url.seed);
@@ -489,6 +568,11 @@ async function main(): Promise<void> {
       world.roots.dbg.visible = false; // dbg is never in QA renders (world_scene.md §5)
     }
     if (url.photo) actions.setOverlay("photo1914", true);
+    if (first === scenarioFor(url.slice, url.state)) await actions.setState(url.state);
+    else await actions.setScenario(first);
+    // ?t is absolute simulated time from the empty line (the run opened cold when it is earlier than the warm-up's end).
+    if (url.t && url.t > 0 && url.t * 1000 > driver.now) await actions.stepBy(url.t * 1000 - driver.now);
+    if (url.matched) actions.setCamera("matched", url.matched);
     timing.readyMs = performance.now();
     // On-device performance run (docs/qa/phone_run.md): ?perf=1[&perfSeconds=60].
     const q = new URLSearchParams(location.search);
