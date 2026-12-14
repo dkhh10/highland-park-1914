@@ -1,0 +1,44 @@
+{
+ "tSec": 1800,
+ "width": 1600,
+ "hfov": 40,
+ "photo": false,
+ "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+ "eye": [
+  168.75462104961946,
+  1.2941126815481512,
+  -46.40829254893494
+ ],
+ "shots": {
+  "proto_d50": {
+   "eyeexp": "?headproto=w12",
+   "exposure": 96.08893375068538,
+   "errors": []
+  },
+  "proto_d150": {
+   "eyeexp": "?headproto=w12",
+   "exposure": 95.8165393526226,
+   "errors": []
+  },
+  "proto_nowrap_d50": {
+   "eyeexp": "?headproto=w12&hpab=nowrap",
+   "exposure": 96.08893375068538,
+   "errors": []
+  },
+  "proto_nowrap_d150": {
+   "eyeexp": "?headproto=w12&hpab=nowrap",
+   "exposure": 95.8165393526226,
+   "errors": []
+  },
+  "protoera_current_d50": {
+   "eyeexp": "",
+   "exposure": 96.08893375068538,
+   "errors": []
+  },
+  "protoera_current_d150": {
+   "eyeexp": "",
+   "exposure": 95.8165393526226,
+   "errors": []
+  }
+ }
+}

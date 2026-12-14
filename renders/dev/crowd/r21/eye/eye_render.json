@@ -1,0 +1,24 @@
+{
+ "tSec": 1800,
+ "width": 1600,
+ "hfov": 40,
+ "photo": false,
+ "browser": "playwright-core channel chrome, headless, Chrome 158.0.8127.108",
+ "eye": [
+  168.75462104961946,
+  1.2941126815481512,
+  -46.40829254893494
+ ],
+ "shots": {
+  "main_d50": {
+   "eyeexp": "",
+   "exposure": 96.08893375068538,
+   "errors": []
+  },
+  "main_d150": {
+   "eyeexp": "",
+   "exposure": 95.8165393526226,
+   "errors": []
+  }
+ }
+}
