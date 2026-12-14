@@ -12,6 +12,7 @@
  * so where it is declared.
  */
 import chassisLayoutRaw from "../layout/chassis_B.json";
+import plantRaw from "../layout/plant.json";
 import { lineToPlant, type JohnRDerived } from "./johnR";
 
 export const FT = 0.3048;
@@ -81,6 +82,8 @@ export const ROT_NORTH = 90;
  */
 export interface UnitPlaceInput {
   transport: string;
+  /** Latest milestone (UnitView.stage); only the side line's per-stage seat lift reads it. */
+  stage?: string | null;
   place:
     | { kind: "transport"; transport: string; distanceM: number }
     | { kind: "station"; station: string; motion?: { to: string; startT: number; endT: number; progress?: number } | null }
@@ -94,6 +97,17 @@ export interface LayoutLike {
 /** Estimates of this placement (not in any layout file); see unitPlace. */
 export const SIDE_SEAT_FT = 2.0;
 export const STACK_PITCH_FT = 0.5;
+/**
+ * Per-stage lift of the frame seat on the side line (inches above the track's rail top), so that no
+ * stage passes through the rail caps. Measured on the shipped assets (world/test/unitPick.test.ts
+ * re-measures it): the lowest lod0 point of each stage above the caps' top face (mach.chassis.side_track,
+ * |z| 14 to 16 in from the axis), below the stage's frame_seat socket:
+ * - 'springs' (part.chassis.springs): 4.25 in (the springs are wider than the rail gauge and cross the
+ *   caps; the manifest note of the track gives 2.5 to 3.8 in, the geometry reaches 4.25 in);
+ * - bare frame (milestone null) and 'brackets': 1.5 in (a part under the side rails over the caps).
+ * Data only (no asset change): each stage is seated that much higher, so it rests on the caps.
+ */
+export const SIDE_SEAT_LIFT_IN: Record<string, number> = { frame: 1.5, brackets: 1.5, springs: 4.25 };
 
 export function polylineAt(path: { X: number; Y: number }[], f: number): { X: number; Y: number } {
   const segs: number[] = [];
@@ -137,7 +151,8 @@ export function unitPlace(d: JohnRDerived, u: UnitPlaceInput, layout: LayoutLike
       f += (fTo - f) * k;
     }
     const q = polylineAt(tf.path, f);
-    return { X: q.X, Y: q.Y, Z: SIDE_SEAT_FT, rotZ: ROT_NORTH, seat: "frame_seat" };
+    const lift = (SIDE_SEAT_LIFT_IN[u.stage ?? "frame"] ?? 0) / 12;
+    return { X: q.X, Y: q.Y, Z: SIDE_SEAT_FT + lift, rotZ: ROT_NORTH, seat: "frame_seat" };
   }
   const b = file.buffers.find((x) => x.id === p.buffer);
   if (!b) return null;
@@ -394,11 +409,33 @@ export function starterEndHardware(d: JohnRDerived, file: ChassisLayoutFile = CH
   return out;
 }
 
+/** plant.json finalAssembly.platforms.radiator.landings (S106 p.672): X and s range (ft) of each landing. */
+export type Landing = { X: number; s: [number, number] };
+export const RADIATOR_LANDINGS: Landing[] = (plantRaw as unknown as { structure: Record<string, { finalAssembly: { platforms: { radiator: { landings: Landing[] } } } }> }).structure["bldg.johnR"].finalAssembly.platforms.radiator.landings;
+
+/**
+ * The narrow radiator landing (mach.chassis.radiator_platform.narrow) at the plan's landing between
+ * Lines 1 and 2: the landing of plant.json whose X lies between the two line axes, its deck centred
+ * on the landing's s range, and across the gap midway between the axes (the plan reads X 807.0; the
+ * midpoint differs by a third of a foot, inside the plan's reading, and leaves the same clearance to
+ * the wheeled chassis on both sides, manifest dimension note). +X along the lines, ladder north.
+ * The other landing (about 5 ft west of Line 3) is the wide mach.chassis.radiator_platform of
+ * supplyEquipment.
+ */
+export function radiatorLandingHardware(d: JohnRDerived, landings: Landing[] = RADIATOR_LANDINGS): HardwarePlace[] {
+  const [x1, x2] = d.lineX;
+  const lo = Math.min(x1, x2);
+  const hi = Math.max(x1, x2);
+  const l = landings.find((x) => x.X > lo && x.X < hi);
+  if (!l) return [];
+  return [{ asset: "mach.chassis.radiator_platform.narrow", X: (x1 + x2) / 2, Y: d.southEndY + (l.s[0] + l.s[1]) / 2, Z: 0, rotZ: ROT_NORTH, line: null }];
+}
+
 /** Every line piece and supply prop of the room. */
 export function roomHardware(d: JohnRDerived, file: ChassisLayoutFile = CHASSIS_LAYOUT): HardwarePlace[] {
   return [
     ...([1, 2, 3] as const).flatMap((l) => lineHardware(d, l, file)), ...supplyEquipment(d, file),
-    ...sideLineHardware(file), ...driveEndHardware(d, file), ...starterEndHardware(d, file),
+    ...sideLineHardware(file), ...driveEndHardware(d, file), ...starterEndHardware(d, file), ...radiatorLandingHardware(d),
   ];
 }
 

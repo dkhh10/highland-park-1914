@@ -243,6 +243,10 @@ async function main(): Promise<void> {
     screenOf: (kind: string, id: string) => area.area?.screenOf(kind, id, world.rig.camera, window.innerWidth, window.innerHeight) ?? null,
     view: () => area.chassisView,
     apply: (cmd: import("../../sim/src/index").Command) => area.apply(cmd),
+    // test scripts (tools/fe_checks/johnr_slice2b.ts): slice 1 west-face sash on/off, a unit's drawn position, the walker's pose
+    westSash: (hide: boolean) => area.setHideWestSash(hide),
+    unitPos: (id: number) => area.area?.unitPos.get(id)?.toArray() ?? null,
+    pose: () => ({ position: world.rig.position.toArray(), yaw: world.rig.yaw, mode: world.rig.mode, walkArea: !!world.rig.walkArea }),
   };
   world.rig.onTouch = createStickHints();
   world.rig.onPick = (x, y) => {

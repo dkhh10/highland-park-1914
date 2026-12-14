@@ -1,6 +1,6 @@
 import { S, live } from "../store";
 import { ctx } from "../context";
-import { KPI_DEFS, UTILISATION_DEF, bottleneckLabel, fmt, longWindowLabel, measuringLeftMs, mmss } from "../kpidefs";
+import { KPI_DEFS, UTILISATION_DEF, bottleneckLabel, fmt, kpiDefinition, longWindowLabel, measuringLeftMs, mmss, sliceWording } from "../kpidefs";
 import { heatCss } from "./heat";
 
 export function KpiPanel() {
@@ -10,6 +10,7 @@ export function KpiPanel() {
   const heat = S.overlays.value.heatmap;
   const metric = heat === "off" ? "utilisation" : heat;
   const sel = S.selection.value;
+  const slice = S.scenario.value.slice;
   const layout = live.layout.value;
   const src = w ?? r;
   // Live stations in line order (layout/0.2), then stations the report still lists as removed
@@ -50,11 +51,11 @@ export function KpiPanel() {
             const wv = w ? d.value(w) : null;
             const rv = r ? d.value(r) : null;
             return (
-              <tr data-testid={`kpi-${d.key}`} data-window={wv === null ? "" : String(wv)} data-total={rv === null ? "" : String(rv)} title={d.definition}>
+              <tr data-testid={`kpi-${d.key}`} data-window={wv === null ? "" : String(wv)} data-total={rv === null ? "" : String(rv)} title={kpiDefinition(d, slice)}>
                 <th>
-                  <span class="def" tabIndex={0} aria-label={`${d.label}: ${d.definition}`}>
+                  <span class="def" tabIndex={0} aria-label={`${d.label}: ${kpiDefinition(d, slice)}`}>
                     {d.label}
-                    <span class="tip" role="tooltip">{d.definition}</span>
+                    <span class="tip" role="tooltip">{kpiDefinition(d, slice)}</span>
                   </span>
                 </th>
                 <td class="num">{wShow ? <>{fmt(wv, d.digits)} {wv !== null && d.unit}</> : <span class="muted">{measuring(wLeft)}</span>}</td>
@@ -88,7 +89,7 @@ export function KpiPanel() {
               <th>
                 <span class="def" tabIndex={0} aria-label="Waiting for parts: worker-minutes spent waiting for a part, all stations (sim KpiReport.waitPartMin)">
                   Waiting for parts
-                  <span class="tip" role="tooltip">Worker-minutes spent waiting for a part, all stations (sim KpiReport.waitPartMin). Troughs, trays and the flywheel stock that run empty show here.</span>
+                  <span class="tip" role="tooltip">Worker-minutes spent waiting for a part, all stations (sim KpiReport.waitPartMin). {sliceWording(slice).waitPartTip}</span>
                 </span>
               </th>
               <td class="num">{w ? `${w.waitPartMin.toFixed(1)} man-min` : "–"}</td>

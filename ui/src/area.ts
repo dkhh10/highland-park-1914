@@ -25,6 +25,7 @@ import { johnRDerived, type ParamTable } from "../../world/src/johnR";
 import { loadPlant } from "../../world/src/layout";
 import plantRaw from "../../world/layout/plant.json";
 import { FT } from "../../world/src/chassisLayout";
+import { johnRWalkArea, type WalkArea } from "../../world/src/walkArea";
 import { bottleneckId } from "./kpidefs";
 
 export type AreaId = "magneto" | "johnR";
@@ -33,6 +34,8 @@ export const AREA_LABEL: Record<AreaId, string> = {
   johnR: "John R Final Assembly, State B (slice 2)",
 };
 export const CHASSIS_SCENARIO = "chassis_B";
+/** Shown when State A is asked for inside the room (D107 ruling 8: State A's location is a reading at about even odds). */
+export const STATE_A_NOTICE = "This room shows State B only, because where the stationary chassis assembly of September 1913 (State A) stood is not settled from the sources, so it is not built.";
 
 /** Store values a channel owns (restored when it becomes active again). */
 interface Saved {
@@ -70,7 +73,15 @@ export class AreaController {
   private loading: Promise<void> | null = null;
   private shopBounds: World["rig"]["bounds"] = null;
   private hiddenWestFace = 0;
+  private hiddenWestSash = 0;
   private westHidden = false;
+  /** Hide slice 1's west-face sash with its bays (see WEST_FACE_SASH); a test hook may switch it to compare. */
+  hideWestSash = true;
+  private sashDirty = false;
+  setHideWestSash(on: boolean): void {
+    this.hideWestSash = on;
+    this.sashDirty = true;
+  }
   readonly router: Actions;
   magDriver: SimDriver | null = null;
   private magActions: Actions | null = null;
@@ -174,7 +185,7 @@ export class AreaController {
   private makeRouter(): Actions {
     const ROUTED = new Set<keyof Actions>(["play", "pause", "togglePlay", "setSpeed", "scrubTo", "stepBy", "reset", "resetToStart", "setWorkers", "setOpTimeFactor", "setLineSpeed", "setBufferCapacity", "setSupply", "addSegment", "removeSegment", "undoWhatIf", "clearWhatIf"]);
     const refuse = async () => {
-      notify("State A chassis assembly (stationary, September 1913) is not built in the viewer yet; the John R room shows State B only.", "info", 10000);
+      notify(STATE_A_NOTICE, "info", 10000);
     };
     return new Proxy({} as Actions, {
       get: (_t, k: string) => {
@@ -291,9 +302,13 @@ export class AreaController {
     // Slice 1's John R west face (env.wall.bay_4storey at X 741, facing west, 40 ft deep, 59 ft):
     // hidden while the camera is east of it, so the room and its street front are not cut.
     const hide = !!area?.visible && X > WEST_FACE_X + 1;
-    if (hide !== this.westHidden) {
+    if (hide !== this.westHidden || this.sashDirty) {
       this.westHidden = hide;
+      this.sashDirty = false;
       this.hiddenWestFace = this.world.setEnvHidden("env.wall.bay_4storey", hide ? isJohnRWestFace : null);
+      // the face's sash (slice 1, same transform as its bays: origin on the facade plane X 741)
+      this.hiddenWestSash = 0;
+      for (const id of WEST_FACE_SASH) this.hiddenWestSash += this.world.setEnvHidden(id, hide && this.hideWestSash ? isJohnRWestFace : null);
     }
     this.walkBounds(inside);
     const d = this.chDriver;
@@ -306,20 +321,29 @@ export class AreaController {
     }
   }
 
+  /**
+   * Walking inside the room: the room's walk area (world/src/walkArea.ts johnRWalkArea: the floor,
+   * door D with a short apron on John R Street, the columns as circles) replaces the shop's bounds
+   * rectangle; outside the room the shop's bounds apply again.
+   */
   private walkBounds(inside: boolean): void {
     const rig = this.world.rig;
-    const room = { min: [ROOM_X0 * FT + 0.3, -AREA_ROOM_Y[1] * FT + 0.3] as [number, number], max: [ROOM_X1 * FT - 0.3, -AREA_ROOM_Y[0] * FT - 0.3] as [number, number] };
-    const isRoom = rig.bounds && rig.bounds.min[0] === room.min[0] && rig.bounds.max[1] === room.max[1];
-    if (inside && !isRoom) {
+    if (inside && !rig.walkArea) {
       if (rig.bounds) this.shopBounds = rig.bounds;
-      rig.bounds = room;
-    } else if (!inside && isRoom) rig.bounds = this.shopBounds;
+      this.walk ??= roomWalkArea();
+      rig.walkArea = this.walk;
+    } else if (!inside && rig.walkArea) {
+      rig.walkArea = null;
+      if (this.shopBounds) rig.bounds = this.shopBounds;
+    }
   }
+  private walk: WalkArea | null = null;
 
   /** Teleport to a place (the "Go to" menu); loads the room first when needed. */
   async goTo(id: AreaId): Promise<void> {
     if (id === "magneto") {
       const p = this.world.defaultPose();
+      this.world.rig.walkArea = null;
       if (this.world.rig.bounds && this.shopBounds) this.world.rig.bounds = this.shopBounds;
       this.router.teleport(p.position, p.yaw, p.pitch);
       return;
@@ -335,6 +359,7 @@ export class AreaController {
       active: activeArea.value,
       loaded: !!this.area?.loaded,
       westFaceHidden: this.westHidden ? this.hiddenWestFace : 0,
+      westSashHidden: this.westHidden ? this.hiddenWestSash : 0,
       chassisSimMs: this.chDriver?.now ?? null,
       area: this.area?.stats() ?? null,
       draw: this.area?.drawCounts() ?? null,
@@ -362,12 +387,20 @@ const FA = (plantRaw as unknown as { structure: Record<string, { finalAssembly: 
 export const AREA_BOX = FA.area.box;
 export const LOAD_RADIUS_FT = FA.area.loadRadius.ft;
 export const UNLOAD_RADIUS_FT = FA.area.unloadRadius.ft;
-/** The room's interior (walk bounds, "inside"): inner face of the west lining (742.5) to the east wall line (818), built extent in Y. */
+/** The room's interior ("inside" from the inner face of the west lining, 742.5, to the area box's east end, the street included). */
 const ROOM_X0 = 742.5;
-const ROOM_X1 = 818;
-const AREA_ROOM_Y = FA.builtExtent.Y;
+
+/** The room's walk area (world/src/walkArea.ts) from plant.json and the chassis parameters (no fetch). */
+function roomWalkArea(): WalkArea {
+  const plant = loadPlant(plantRaw);
+  const tables = [PARAM_TABLES["chassis_B.json"]].filter(Boolean) as unknown as ParamTable[];
+  const col = (plantRaw as unknown as { structure: Record<string, { finalAssembly: { column: { shaft: { in: number; chamfer: { in: number } } } } }> }).structure["bldg.johnR"].finalAssembly.column.shaft;
+  return johnRWalkArea(johnRDerived(plant, tables), col.in, col.chamfer.in);
+}
 /** Slice 1 places the John R west face at X 741 (instances.ts, johnR.X[0]) turned 90 deg (facing west). */
 const WEST_FACE_X = 741;
+/** Slice 1's sash in that face (instances.ts: ground storey and upper storeys of the 4-storey bays). */
+const WEST_FACE_SASH = ["env.wall.sash.16x11_5", "env.wall.sash.16x8_5"];
 function isJohnRWestFace(m: import("three/webgpu").Matrix4): boolean {
   const e = m.elements;
   // world x of the instance origin = X * 0.3048; the Building A strip (also bay_4storey) lies far west.

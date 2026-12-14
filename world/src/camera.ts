@@ -9,6 +9,7 @@
 // raises or lowers the camera (no effect in walk). Two thumbs on opposite halves stay sticks.
 
 import * as THREE from "three/webgpu";
+import { resolveWalk, type WalkArea } from "./walkArea";
 
 export type RigMode = "walk" | "fly" | "matched" | "tour";
 
@@ -60,6 +61,8 @@ export class CameraRig {
   pitch = -0.35;
   colliders: THREE.Box3[] = [];
   bounds: { min: [number, number]; max: [number, number] } | null = null;
+  /** A room's walk area (walkArea.ts: floor rectangles and column circles); while set it replaces `bounds`. */
+  walkArea: WalkArea | null = null;
   tour: Waypoint[] = [];
   tourTime = 0;
   tourSecondsPerLeg = 4;
@@ -251,10 +254,12 @@ export class CameraRig {
     const len = Math.hypot(f, s) || 1;
     const move = fwd.multiplyScalar((f / len) * speed * dt).add(right.multiplyScalar((s / len) * speed * dt));
     if (this.mode === "walk") {
+      let prev: [number, number] = [this.position.x, this.position.z];
       this.position.x += move.x;
-      this.resolveCollisions("x");
+      this.resolveCollisions("x", prev);
+      prev = [this.position.x, this.position.z];
       this.position.z += move.z;
-      this.resolveCollisions("z");
+      this.resolveCollisions("z", prev);
       this.position.y = EYE_HEIGHT;
     } else {
       this.position.add(move);
@@ -281,9 +286,13 @@ export class CameraRig {
   }
 
   /** Pushes the walker out of colliders (XZ, with the body radius) and keeps him inside the bounds. */
-  private resolveCollisions(axis?: "x" | "z"): void {
+  private resolveCollisions(axis?: "x" | "z", prev?: [number, number]): void {
     const p = this.position;
-    if (this.bounds) {
+    if (this.walkArea) {
+      const [x, z] = resolveWalk(p.x, p.z, this.walkArea, BODY_RADIUS, prev);
+      p.x = x;
+      p.z = z;
+    } else if (this.bounds) {
       p.x = Math.max(this.bounds.min[0] + BODY_RADIUS, Math.min(this.bounds.max[0] - BODY_RADIUS, p.x));
       p.z = Math.max(this.bounds.min[1] + BODY_RADIUS, Math.min(this.bounds.max[1] - BODY_RADIUS, p.z));
     }
