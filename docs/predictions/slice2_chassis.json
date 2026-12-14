@@ -1,0 +1,5407 @@
+{
+ "schema": "prediction/0.1",
+ "slice": 2,
+ "line": "chassis",
+ "engineCommit": "dc6dda6",
+ "estimatesCommit": "addb2c6",
+ "protocol": "per seed: 1 warm-up shift, then one measured shift of the state's own length (scorer/lib/runner.ts runShift); KPIs by D001 as sim/src/kpi/kpi.ts computes them",
+ "seeds": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "sensitivitySeeds": [
+  1,
+  2,
+  3
+ ],
+ "files": {
+  "sim/scenarios/slice2/chassis_A.json": "e64043c30ad7cc1aee10827a7ee9e8db8521680c37b5bb3306b4967714bdc301",
+  "sim/params/chassis_A.json": "0ce9aa2d6d2250a168c36ac8ef196fa5f0974ffaf5aeed61cad6cbc5b74dad92",
+  "sim/params/chassis_estimates.json": "96ec5822c306805a9d2fdb7c1782ed03ee60b8e4d26605436019fa1ebba493ae",
+  "sim/params/worker_performance.json": "298133f57af31e57c5ba90769c70e835ceadb7e63fb261f32e2a41a486d323ac",
+  "sim/scenarios/slice2/chassis_B.json": "1a0bb3dc9f4fd63025022ee716056f69229a8fa92e650a875fc411c791c07043",
+  "sim/params/chassis_B.json": "f5d7c6ee300e0b80f850992debd3b2484050ac4d9be0e1d8fc55b4c74114b6fb",
+  "sim/scenarios/slice2/chassis_A_sep1913.json": "ccfb63191a4560decec195c14fd27cbd3757afcdd48435f5c4f5c039865c570d"
+ },
+ "variants": [
+  {
+   "id": "fitted",
+   "note": "worker_performance.json as committed (CAL-08, magneto-fitted; not converged, bound hits): carried over unchanged as the slice-2 brief asks"
+  },
+  {
+   "id": "neutral",
+   "note": "pace 1.0 (the scorer's neutral pace), spread and allowance as fitted"
+  },
+  {
+   "id": "d013",
+   "note": "D013/D010 (d) chassis set: pace 1.0, spread 0.49 (CV 0.20), allowance 0.083 (ILO 9 %, S155)"
+  }
+ ],
+ "notCompared": "These values were written without being compared with any target or historical figure; the builder did not read them back.",
+ "results": {
+  "chassis_A": {
+   "state": "A",
+   "scored": true,
+   "note": "State A: stationary method, August 1913 staffing (250 assemblers, 80 carriers), 9-h day (D001)",
+   "variants": {
+    "fitted": {
+     "perf": {
+      "pace": 0.75,
+      "spread": 0.5,
+      "allowance": 0
+     },
+     "throughputPerHour": {
+      "mean": 242.03333333333336,
+      "min": 241.22222222222223,
+      "max": 242.77777777777777,
+      "n": 10
+     },
+     "throughputPerShift": {
+      "mean": 2178.3,
+      "min": 2171,
+      "max": 2185,
+      "n": 10
+     },
+     "labourMinPerUnit": {
+      "mean": 81.80735184043917,
+      "min": 81.55606407322655,
+      "max": 82.081989866421,
+      "n": 10
+     },
+     "wipMean": {
+      "mean": 77.88867334876544,
+      "min": 77.63770898148148,
+      "max": 78.09034074074074,
+      "n": 10
+     },
+     "leadTimeMinMean": {
+      "mean": 19.311065565007254,
+      "min": 19.161870953470615,
+      "max": 19.387320994475097,
+      "n": 10
+     },
+     "leadTimeMinP90": {
+      "mean": 22.11388833333333,
+      "min": 21.948883333333335,
+      "max": 22.283,
+      "n": 10
+     },
+     "intervalS": {
+      "mean": 14.874063970988939,
+      "min": 14.82837528604119,
+      "max": 14.923998157531091,
+      "n": 10
+     },
+     "intervalPerLineS": {
+      "chassis.A.floor": {
+       "mean": 14.874063970988939,
+       "min": 14.82837528604119,
+       "max": 14.923998157531091,
+       "n": 10
+      }
+     },
+     "workersAssigned": 330,
+     "bottleneckPrimaryBySeedCount": {
+      "chassis.A.carriers": 9,
+      "chassis.A.gang.op01": 1
+     },
+     "stations": [
+      {
+       "id": "chassis.A.gang.op01",
+       "utilisation": 0.9850301543209877,
+       "starvedShare": 0,
+       "blockedShare": 0,
+       "waitPartShare": 0.014969845679012345,
+       "allowanceShare": 0,
+       "walkShare": 0.6149146728395062
+      },
+      {
+       "id": "chassis.A.gang.op02",
+       "utilisation": 0.6313726891534392,
+       "starvedShare": 0.002443518959435626,
+       "blockedShare": 0,
+       "waitPartShare": 0.36618379188712524,
+       "allowanceShare": 0,
+       "walkShare": 0.22451076410934742
+      },
+      {
+       "id": "chassis.A.gang.op03",
+       "utilisation": 0.5935287295821463,
+       "starvedShare": 0.006816604463437796,
+       "blockedShare": 0,
+       "waitPartShare": 0.399654665954416,
+       "allowanceShare": 0,
+       "walkShare": 0.1813926115859449
+      },
+      {
+       "id": "chassis.A.gang.op04",
+       "utilisation": 0.45438552521546705,
+       "starvedShare": 0.3377706411600279,
+       "blockedShare": 0,
+       "waitPartShare": 0.20784383362450504,
+       "allowanceShare": 0,
+       "walkShare": 0.036791941183321686
+      },
+      {
+       "id": "chassis.A.gang.op05",
+       "utilisation": 0.7568140432098767,
+       "starvedShare": 0.23373973456790126,
+       "blockedShare": 0,
+       "waitPartShare": 0.00944622222222222,
+       "allowanceShare": 0,
+       "walkShare": 0.31435163425925927
+      },
+      {
+       "id": "chassis.A.carriers",
+       "utilisation": 1,
+       "starvedShare": 0,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      }
+     ],
+     "transports": [
+      {
+       "id": "chassis.A.floor",
+       "stoppedShare": 0,
+       "stops": 0
+      }
+     ],
+     "perSeed": [
+      {
+       "seed": 1,
+       "perHour": 242.55555555555554,
+       "labourMinPerUnit": 81.63078332569857,
+       "wipMean": 77.91775564814814,
+       "leadTimeMinMean": 19.306115437471362
+      },
+      {
+       "seed": 2,
+       "perHour": 241.33333333333334,
+       "labourMinPerUnit": 82.04419889502762,
+       "wipMean": 77.94259953703704,
+       "leadTimeMinMean": 19.387320994475097
+      },
+      {
+       "seed": 3,
+       "perHour": 242.66666666666666,
+       "labourMinPerUnit": 81.5934065934066,
+       "wipMean": 77.70587209876543,
+       "leadTimeMinMean": 19.221227632783886
+      },
+      {
+       "seed": 4,
+       "perHour": 242.55555555555554,
+       "labourMinPerUnit": 81.63078332569857,
+       "wipMean": 77.89599811728395,
+       "leadTimeMinMean": 19.266362421743793
+      },
+      {
+       "seed": 5,
+       "perHour": 241.44444444444446,
+       "labourMinPerUnit": 82.0064427059365,
+       "wipMean": 77.88870731481481,
+       "leadTimeMinMean": 19.317058367847796
+      },
+      {
+       "seed": 6,
+       "perHour": 242,
+       "labourMinPerUnit": 81.81818181818181,
+       "wipMean": 77.99892,
+       "leadTimeMinMean": 19.36034044995409
+      },
+      {
+       "seed": 7,
+       "perHour": 242.11111111111111,
+       "labourMinPerUnit": 81.7806333180358,
+       "wipMean": 78.09034074074074,
+       "leadTimeMinMean": 19.36744504359803
+      },
+      {
+       "seed": 8,
+       "perHour": 241.66666666666666,
+       "labourMinPerUnit": 81.93103448275862,
+       "wipMean": 77.8681812037037,
+       "leadTimeMinMean": 19.3536580613027
+      },
+      {
+       "seed": 9,
+       "perHour": 242.77777777777777,
+       "labourMinPerUnit": 81.55606407322655,
+       "wipMean": 77.63770898148148,
+       "leadTimeMinMean": 19.161870953470615
+      },
+      {
+       "seed": 10,
+       "perHour": 241.22222222222223,
+       "labourMinPerUnit": 82.081989866421,
+       "wipMean": 77.94064984567902,
+       "leadTimeMinMean": 19.36925628742517
+      }
+     ]
+    },
+    "neutral": {
+     "perf": {
+      "pace": 1,
+      "spread": 0.5,
+      "allowance": 0
+     },
+     "throughputPerHour": {
+      "mean": 181.67777777777775,
+      "min": 180.44444444444446,
+      "max": 182.44444444444446,
+      "n": 10
+     },
+     "throughputPerShift": {
+      "mean": 1635.1,
+      "min": 1624,
+      "max": 1642,
+      "n": 10
+     },
+     "labourMinPerUnit": {
+      "mean": 108.98537197145947,
+      "min": 108.52618757612667,
+      "max": 109.72906403940887,
+      "n": 10
+     },
+     "wipMean": {
+      "mean": 77.90669040123457,
+      "min": 77.64520435185185,
+      "max": 78.12060956790124,
+      "n": 10
+     },
+     "leadTimeMinMean": {
+      "mean": 25.751073515260828,
+      "min": 25.60391696120253,
+      "max": 25.959073719126344,
+      "n": 10
+     },
+     "leadTimeMinP90": {
+      "mean": 29.536916666666663,
+      "min": 29.320316666666667,
+      "max": 29.78915,
+      "n": 10
+     },
+     "intervalS": {
+      "mean": 19.815522176628996,
+      "min": 19.732034104750305,
+      "max": 19.950738916256157,
+      "n": 10
+     },
+     "intervalPerLineS": {
+      "chassis.A.floor": {
+       "mean": 19.815522176628996,
+       "min": 19.732034104750305,
+       "max": 19.950738916256157,
+       "n": 10
+      }
+     },
+     "workersAssigned": 330,
+     "bottleneckPrimaryBySeedCount": {
+      "chassis.A.carriers": 10
+     },
+     "stations": [
+      {
+       "id": "chassis.A.gang.op01",
+       "utilisation": 0.9811874537037035,
+       "starvedShare": 0,
+       "blockedShare": 0,
+       "waitPartShare": 0.018812546296296296,
+       "allowanceShare": 0,
+       "walkShare": 0.610654024691358
+      },
+      {
+       "id": "chassis.A.gang.op02",
+       "utilisation": 0.6259484543650794,
+       "starvedShare": 0.001247123897707231,
+       "blockedShare": 0,
+       "waitPartShare": 0.3728044217372134,
+       "allowanceShare": 0,
+       "walkShare": 0.2193342114197531
+      },
+      {
+       "id": "chassis.A.gang.op03",
+       "utilisation": 0.5929653100664767,
+       "starvedShare": 0.005220257597340931,
+       "blockedShare": 0,
+       "waitPartShare": 0.4018144323361824,
+       "allowanceShare": 0,
+       "walkShare": 0.18006350308641975
+      },
+      {
+       "id": "chassis.A.gang.op04",
+       "utilisation": 0.4547002325296995,
+       "starvedShare": 0.33641812939669224,
+       "blockedShare": 0,
+       "waitPartShare": 0.2088816380736082,
+       "allowanceShare": 0,
+       "walkShare": 0.03745866823899371
+      },
+      {
+       "id": "chassis.A.gang.op05",
+       "utilisation": 0.7531973618827159,
+       "starvedShare": 0.2345513510802469,
+       "blockedShare": 0,
+       "waitPartShare": 0.012251287037037036,
+       "allowanceShare": 0,
+       "walkShare": 0.3105841643518519
+      },
+      {
+       "id": "chassis.A.carriers",
+       "utilisation": 1,
+       "starvedShare": 0,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      }
+     ],
+     "transports": [
+      {
+       "id": "chassis.A.floor",
+       "stoppedShare": 0,
+       "stops": 0
+      }
+     ],
+     "perSeed": [
+      {
+       "seed": 1,
+       "perHour": 181.66666666666666,
+       "labourMinPerUnit": 108.9908256880734,
+       "wipMean": 77.90028256172839,
+       "leadTimeMinMean": 25.819944016309897
+      },
+      {
+       "seed": 2,
+       "perHour": 182.44444444444446,
+       "labourMinPerUnit": 108.52618757612667,
+       "wipMean": 77.85906330246914,
+       "leadTimeMinMean": 25.6481211733658
+      },
+      {
+       "seed": 3,
+       "perHour": 181.66666666666666,
+       "labourMinPerUnit": 108.9908256880734,
+       "wipMean": 77.64520435185185,
+       "leadTimeMinMean": 25.607654587155942
+      },
+      {
+       "seed": 4,
+       "perHour": 181.11111111111111,
+       "labourMinPerUnit": 109.32515337423312,
+       "wipMean": 78.1114125308642,
+       "leadTimeMinMean": 25.8368630777096
+      },
+      {
+       "seed": 5,
+       "perHour": 181.33333333333334,
+       "labourMinPerUnit": 109.19117647058823,
+       "wipMean": 78.10736447530864,
+       "leadTimeMinMean": 25.823324274918285
+      },
+      {
+       "seed": 6,
+       "perHour": 181.88888888888889,
+       "labourMinPerUnit": 108.85766646304215,
+       "wipMean": 77.83995947530865,
+       "leadTimeMinMean": 25.638504683363852
+      },
+      {
+       "seed": 7,
+       "perHour": 182.33333333333334,
+       "labourMinPerUnit": 108.59232175502743,
+       "wipMean": 77.80641629629629,
+       "leadTimeMinMean": 25.60391696120253
+      },
+      {
+       "seed": 8,
+       "perHour": 180.44444444444446,
+       "labourMinPerUnit": 109.72906403940887,
+       "wipMean": 77.90638021604939,
+       "leadTimeMinMean": 25.8197422311166
+      },
+      {
+       "seed": 9,
+       "perHour": 182.44444444444446,
+       "labourMinPerUnit": 108.52618757612667,
+       "wipMean": 77.7702112345679,
+       "leadTimeMinMean": 25.75359042833938
+      },
+      {
+       "seed": 10,
+       "perHour": 181.44444444444446,
+       "labourMinPerUnit": 109.12431108389467,
+       "wipMean": 78.12060956790124,
+       "leadTimeMinMean": 25.959073719126344
+      }
+     ]
+    },
+    "d013": {
+     "perf": {
+      "pace": 1,
+      "spread": 0.49,
+      "allowance": 0.083
+     },
+     "throughputPerHour": {
+      "mean": 181.9111111111111,
+      "min": 180.44444444444446,
+      "max": 182.66666666666666,
+      "n": 10
+     },
+     "throughputPerShift": {
+      "mean": 1637.2,
+      "min": 1624,
+      "max": 1644,
+      "n": 10
+     },
+     "labourMinPerUnit": {
+      "mean": 108.84558934316813,
+      "min": 108.39416058394161,
+      "max": 109.72906403940887,
+      "n": 10
+     },
+     "wipMean": {
+      "mean": 77.7275698271605,
+      "min": 77.37937641975309,
+      "max": 77.9236150925926,
+      "n": 10
+     },
+     "leadTimeMinMean": {
+      "mean": 25.678458627531807,
+      "min": 25.448115609756062,
+      "max": 25.837946560846557,
+      "n": 10
+     },
+     "leadTimeMinP90": {
+      "mean": 29.473374999999997,
+      "min": 29.291433333333334,
+      "max": 29.7126,
+      "n": 10
+     },
+     "intervalS": {
+      "mean": 19.790107153303303,
+      "min": 19.708029197080293,
+      "max": 19.950738916256157,
+      "n": 10
+     },
+     "intervalPerLineS": {
+      "chassis.A.floor": {
+       "mean": 19.790107153303303,
+       "min": 19.708029197080293,
+       "max": 19.950738916256157,
+       "n": 10
+      }
+     },
+     "workersAssigned": 330,
+     "bottleneckPrimaryBySeedCount": {
+      "chassis.A.carriers": 10
+     },
+     "stations": [
+      {
+       "id": "chassis.A.gang.op01",
+       "utilisation": 0.9561966419753087,
+       "starvedShare": 0,
+       "blockedShare": 0,
+       "waitPartShare": 0.010295030864197531,
+       "allowanceShare": 0.03350832716049383,
+       "walkShare": 0.585462348765432
+      },
+      {
+       "id": "chassis.A.gang.op02",
+       "utilisation": 0.6219028046737214,
+       "starvedShare": 0.0018705286596119933,
+       "blockedShare": 0,
+       "waitPartShare": 0.34680623412698414,
+       "allowanceShare": 0.029420432539682538,
+       "walkShare": 0.2153505341710758
+      },
+      {
+       "id": "chassis.A.gang.op03",
+       "utilisation": 0.5914774643874645,
+       "starvedShare": 0.005313144824311491,
+       "blockedShare": 0,
+       "waitPartShare": 0.38140745014245014,
+       "allowanceShare": 0.02180194064577398,
+       "walkShare": 0.17956489814814816
+      },
+      {
+       "id": "chassis.A.gang.op04",
+       "utilisation": 0.4551253658863266,
+       "starvedShare": 0.3425574375145586,
+       "blockedShare": 0,
+       "waitPartShare": 0.20231705037269973,
+       "allowanceShare": 1.4622641509433962e-7,
+       "walkShare": 0.03751309212671791
+      },
+      {
+       "id": "chassis.A.gang.op05",
+       "utilisation": 0.7439422785493827,
+       "starvedShare": 0.2211809290123457,
+       "blockedShare": 0,
+       "waitPartShare": 0.008512912808641976,
+       "allowanceShare": 0.026363879629629626,
+       "walkShare": 0.3007866736111111
+      },
+      {
+       "id": "chassis.A.carriers",
+       "utilisation": 1,
+       "starvedShare": 0,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      }
+     ],
+     "transports": [
+      {
+       "id": "chassis.A.floor",
+       "stoppedShare": 0,
+       "stops": 0
+      }
+     ],
+     "perSeed": [
+      {
+       "seed": 1,
+       "perHour": 182.11111111111111,
+       "labourMinPerUnit": 108.7248322147651,
+       "wipMean": 77.37937641975309,
+       "leadTimeMinMean": 25.57795672157821
+      },
+      {
+       "seed": 2,
+       "perHour": 182.66666666666666,
+       "labourMinPerUnit": 108.39416058394161,
+       "wipMean": 77.9236150925926,
+       "leadTimeMinMean": 25.661968227899447
+      },
+      {
+       "seed": 3,
+       "perHour": 180.44444444444446,
+       "labourMinPerUnit": 109.72906403940887,
+       "wipMean": 77.78145330246913,
+       "leadTimeMinMean": 25.785768780788185
+      },
+      {
+       "seed": 4,
+       "perHour": 181.44444444444446,
+       "labourMinPerUnit": 109.12431108389467,
+       "wipMean": 77.72516725308643,
+       "leadTimeMinMean": 25.686236905490944
+      },
+      {
+       "seed": 5,
+       "perHour": 181.77777777777777,
+       "labourMinPerUnit": 108.9242053789731,
+       "wipMean": 77.82143475308642,
+       "leadTimeMinMean": 25.75101879584355
+      },
+      {
+       "seed": 6,
+       "perHour": 182,
+       "labourMinPerUnit": 108.79120879120879,
+       "wipMean": 77.89757589506173,
+       "leadTimeMinMean": 25.837946560846557
+      },
+      {
+       "seed": 7,
+       "perHour": 182.66666666666666,
+       "labourMinPerUnit": 108.39416058394161,
+       "wipMean": 77.70952416666667,
+       "leadTimeMinMean": 25.67620467356038
+      },
+      {
+       "seed": 8,
+       "perHour": 182.22222222222223,
+       "labourMinPerUnit": 108.65853658536585,
+       "wipMean": 77.44385595679012,
+       "leadTimeMinMean": 25.448115609756062
+      },
+      {
+       "seed": 9,
+       "perHour": 182,
+       "labourMinPerUnit": 108.79120879120879,
+       "wipMean": 77.80399095679013,
+       "leadTimeMinMean": 25.680598697598708
+      },
+      {
+       "seed": 10,
+       "perHour": 181.77777777777777,
+       "labourMinPerUnit": 108.9242053789731,
+       "wipMean": 77.78970447530864,
+       "leadTimeMinMean": 25.67877130195601
+      }
+     ]
+    }
+   }
+  },
+  "chassis_B": {
+   "state": "B",
+   "scored": true,
+   "note": "State B: three chain-driven lines, April 1914, 8-h day (D001)",
+   "variants": {
+    "fitted": {
+     "perf": {
+      "pace": 0.75,
+      "spread": 0.5,
+      "allowance": 0
+     },
+     "throughputPerHour": {
+      "mean": 88.5,
+      "min": 88.5,
+      "max": 88.5,
+      "n": 10
+     },
+     "throughputPerShift": {
+      "mean": 708,
+      "min": 708,
+      "max": 708,
+      "n": 10
+     },
+     "labourMinPerUnit": {
+      "mean": 142.37288135593218,
+      "min": 142.3728813559322,
+      "max": 142.3728813559322,
+      "n": 10
+     },
+     "wipMean": {
+      "mean": 83.87259639236112,
+      "min": 83.87084381944445,
+      "max": 83.87408909722222,
+      "n": 10
+     },
+     "leadTimeMinMean": {
+      "mean": 56.69205710922781,
+      "min": 56.6905700329566,
+      "max": 56.69334449152539,
+      "n": 10
+     },
+     "leadTimeMinP90": {
+      "mean": 58.111115000000005,
+      "min": 58.1111,
+      "max": 58.11111666666667,
+      "n": 10
+     },
+     "intervalS": {
+      "mean": 40.677966101694906,
+      "min": 40.67796610169491,
+      "max": 40.67796610169491,
+      "n": 10
+     },
+     "intervalPerLineS": {
+      "chassis.B.line1": {
+       "mean": 122.03389830508475,
+       "min": 122.03389830508475,
+       "max": 122.03389830508475,
+       "n": 10
+      },
+      "chassis.B.line2": {
+       "mean": 122.03389830508475,
+       "min": 122.03389830508475,
+       "max": 122.03389830508475,
+       "n": 10
+      },
+      "chassis.B.line3": {
+       "mean": 122.03389830508475,
+       "min": 122.03389830508475,
+       "max": 122.03389830508475,
+       "n": 10
+      }
+     },
+     "workersAssigned": 210,
+     "bottleneckPrimaryBySeedCount": {
+      "chassis.B.side1.op01": 8,
+      "chassis.B.side2.op01": 2
+     },
+     "stations": [
+      {
+       "id": "chassis.B.side1.op01",
+       "utilisation": 0.14993322569444442,
+       "starvedShare": 0,
+       "blockedShare": 0.8500667743055554,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.side1.op02",
+       "utilisation": 0.10133202430555557,
+       "starvedShare": 0.020589010416666668,
+       "blockedShare": 0.8780789652777777,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.side2.op01",
+       "utilisation": 0.14716378472222222,
+       "starvedShare": 0,
+       "blockedShare": 0.8528362152777778,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.side2.op02",
+       "utilisation": 0.10038310069444445,
+       "starvedShare": 0.01952451736111111,
+       "blockedShare": 0.8800923819444444,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op03",
+       "utilisation": 0.11810335416666666,
+       "starvedShare": 0.8818966458333334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op04",
+       "utilisation": 0.17916298611111112,
+       "starvedShare": 0.820837013888889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op05",
+       "utilisation": 0.20642611111111112,
+       "starvedShare": 0.7935738888888889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op06",
+       "utilisation": 0.3903398541666667,
+       "starvedShare": 0.6096601458333332,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op07",
+       "utilisation": 0.21109720833333334,
+       "starvedShare": 0.7889027916666665,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op08",
+       "utilisation": 0.2284129375,
+       "starvedShare": 0.7715870625,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op09",
+       "utilisation": 0.14919519097222222,
+       "starvedShare": 0.8508048090277777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op10",
+       "utilisation": 0.17499965625,
+       "starvedShare": 0.82500034375,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op11",
+       "utilisation": 0.11257818402777778,
+       "starvedShare": 0.887421815972222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op12",
+       "utilisation": 0.19229754513888891,
+       "starvedShare": 0.807702454861111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op13",
+       "utilisation": 0.2188502013888889,
+       "starvedShare": 0.7811497986111111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op14",
+       "utilisation": 0.18074793402777778,
+       "starvedShare": 0.8192520659722223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op15",
+       "utilisation": 0.0995412847222222,
+       "starvedShare": 0.9004587152777777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op16",
+       "utilisation": 0.2178421597222222,
+       "starvedShare": 0.7821578402777777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op17",
+       "utilisation": 0.22775816666666665,
+       "starvedShare": 0.7722418333333334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op18",
+       "utilisation": 0.20540777430555557,
+       "starvedShare": 0.7945922256944445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op19",
+       "utilisation": 0.3268296215277778,
+       "starvedShare": 0.6731703784722222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op20",
+       "utilisation": 0.10494344444444445,
+       "starvedShare": 0.8950565555555554,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op21",
+       "utilisation": 0.14256646180555557,
+       "starvedShare": 0.8574335381944443,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op22",
+       "utilisation": 0.20446983333333338,
+       "starvedShare": 0.7955301666666666,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op23",
+       "utilisation": 0.11660670138888889,
+       "starvedShare": 0.8833932986111112,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op24",
+       "utilisation": 0.23992032291666665,
+       "starvedShare": 0.7600796770833333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op25",
+       "utilisation": 0.16074419444444443,
+       "starvedShare": 0.8392558055555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op26",
+       "utilisation": 0.3635824513888889,
+       "starvedShare": 0.636417548611111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op27",
+       "utilisation": 0.3203223506944445,
+       "starvedShare": 0.6796776493055556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op28",
+       "utilisation": 0.09249200347222222,
+       "starvedShare": 0.9075079965277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op29",
+       "utilisation": 0.12003708333333334,
+       "starvedShare": 0.8799629166666666,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op30",
+       "utilisation": 0.2609863090277778,
+       "starvedShare": 0.7390136909722222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op31",
+       "utilisation": 0.22932227083333334,
+       "starvedShare": 0.7706777291666667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op32",
+       "utilisation": 0.17342570833333332,
+       "starvedShare": 0.8265742916666667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op33",
+       "utilisation": 0.23444056249999998,
+       "starvedShare": 0.7655594375000001,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op34",
+       "utilisation": 0.2232787673611111,
+       "starvedShare": 0.7767212326388888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op35",
+       "utilisation": 0.11458484375,
+       "starvedShare": 0.88541515625,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op36",
+       "utilisation": 0.2639263611111111,
+       "starvedShare": 0.7360736388888889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op37",
+       "utilisation": 0.18477762847222226,
+       "starvedShare": 0.8152223715277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op38",
+       "utilisation": 0.41257021875,
+       "starvedShare": 0.5874297812499999,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op39",
+       "utilisation": 0.04114488194444445,
+       "starvedShare": 0.9588551180555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op40",
+       "utilisation": 0.2072048055555556,
+       "starvedShare": 0.7927951944444444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op41",
+       "utilisation": 0.20946637847222224,
+       "starvedShare": 0.7905336215277777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op42",
+       "utilisation": 0.15279929513888885,
+       "starvedShare": 0.8472007048611111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op43",
+       "utilisation": 0.13107131944444445,
+       "starvedShare": 0.8689286805555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op44",
+       "utilisation": 0.16672995138888888,
+       "starvedShare": 0.8332700486111111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op45",
+       "utilisation": 0.1361733472222222,
+       "starvedShare": 0.8638266527777778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op03",
+       "utilisation": 0.11803830902777776,
+       "starvedShare": 0.8819616909722223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op04",
+       "utilisation": 0.18100875000000002,
+       "starvedShare": 0.8189912499999998,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op05",
+       "utilisation": 0.20836993750000002,
+       "starvedShare": 0.7916300625,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op06",
+       "utilisation": 0.3886529444444444,
+       "starvedShare": 0.6113470555555555,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op07",
+       "utilisation": 0.2094969513888889,
+       "starvedShare": 0.7905030486111111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op08",
+       "utilisation": 0.22746787847222222,
+       "starvedShare": 0.7725321215277777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op09",
+       "utilisation": 0.14965026388888886,
+       "starvedShare": 0.8503497361111112,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op10",
+       "utilisation": 0.17431453125000002,
+       "starvedShare": 0.82568546875,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op11",
+       "utilisation": 0.11199427430555556,
+       "starvedShare": 0.8880057256944444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op12",
+       "utilisation": 0.19260755902777776,
+       "starvedShare": 0.8073924409722224,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op13",
+       "utilisation": 0.21800655555555554,
+       "starvedShare": 0.7819934444444445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op14",
+       "utilisation": 0.18013737152777778,
+       "starvedShare": 0.8198626284722221,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op15",
+       "utilisation": 0.09969192013888889,
+       "starvedShare": 0.900308079861111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op16",
+       "utilisation": 0.2149802222222222,
+       "starvedShare": 0.785019777777778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op17",
+       "utilisation": 0.2280278229166667,
+       "starvedShare": 0.7719721770833333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op18",
+       "utilisation": 0.2063452013888889,
+       "starvedShare": 0.7936547986111112,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op19",
+       "utilisation": 0.3282662083333333,
+       "starvedShare": 0.6717337916666668,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op20",
+       "utilisation": 0.10440762152777776,
+       "starvedShare": 0.8955923784722224,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op21",
+       "utilisation": 0.14364680208333333,
+       "starvedShare": 0.8563531979166665,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op22",
+       "utilisation": 0.20282965625,
+       "starvedShare": 0.79717034375,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op23",
+       "utilisation": 0.11681163194444444,
+       "starvedShare": 0.8831883680555557,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op24",
+       "utilisation": 0.24090625694444445,
+       "starvedShare": 0.7590937430555555,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op25",
+       "utilisation": 0.16055408333333335,
+       "starvedShare": 0.8394459166666666,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op26",
+       "utilisation": 0.3628098472222222,
+       "starvedShare": 0.6371901527777777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op27",
+       "utilisation": 0.3226913229166667,
+       "starvedShare": 0.6773086770833333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op28",
+       "utilisation": 0.09280795138888889,
+       "starvedShare": 0.9071920486111111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op29",
+       "utilisation": 0.12049922916666664,
+       "starvedShare": 0.8795007708333333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op30",
+       "utilisation": 0.26373656944444446,
+       "starvedShare": 0.7362634305555555,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op31",
+       "utilisation": 0.22994639236111108,
+       "starvedShare": 0.7700536076388887,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op32",
+       "utilisation": 0.17177903472222225,
+       "starvedShare": 0.8282209652777777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op33",
+       "utilisation": 0.23765018750000003,
+       "starvedShare": 0.7623498125,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op34",
+       "utilisation": 0.2206994270833333,
+       "starvedShare": 0.7793005729166667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op35",
+       "utilisation": 0.11449821180555556,
+       "starvedShare": 0.8855017881944445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op36",
+       "utilisation": 0.2631505972222222,
+       "starvedShare": 0.7368494027777778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op37",
+       "utilisation": 0.1860181701388889,
+       "starvedShare": 0.8139818298611111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op38",
+       "utilisation": 0.41214600347222224,
+       "starvedShare": 0.5878539965277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op39",
+       "utilisation": 0.04123902777777777,
+       "starvedShare": 0.9587609722222222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op40",
+       "utilisation": 0.20666075,
+       "starvedShare": 0.79333925,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op41",
+       "utilisation": 0.2077193402777778,
+       "starvedShare": 0.7922806597222223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op42",
+       "utilisation": 0.15250655902777774,
+       "starvedShare": 0.8474934409722221,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op43",
+       "utilisation": 0.12961282638888888,
+       "starvedShare": 0.8703871736111111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op44",
+       "utilisation": 0.16766356944444444,
+       "starvedShare": 0.8323364305555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op45",
+       "utilisation": 0.13691747916666666,
+       "starvedShare": 0.8630825208333333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op03",
+       "utilisation": 0.11883010416666666,
+       "starvedShare": 0.8811698958333334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op04",
+       "utilisation": 0.17985979861111112,
+       "starvedShare": 0.820140201388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op05",
+       "utilisation": 0.2079613472222222,
+       "starvedShare": 0.7920386527777777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op06",
+       "utilisation": 0.38664282638888886,
+       "starvedShare": 0.613357173611111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op07",
+       "utilisation": 0.20931031944444442,
+       "starvedShare": 0.7906896805555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op08",
+       "utilisation": 0.22626779513888887,
+       "starvedShare": 0.7737322048611112,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op09",
+       "utilisation": 0.14923330555555556,
+       "starvedShare": 0.8507666944444445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op10",
+       "utilisation": 0.17214383333333333,
+       "starvedShare": 0.8278561666666666,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op11",
+       "utilisation": 0.11231909375,
+       "starvedShare": 0.8876809062500002,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op12",
+       "utilisation": 0.19258536458333336,
+       "starvedShare": 0.8074146354166667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op13",
+       "utilisation": 0.21861995833333334,
+       "starvedShare": 0.7813800416666666,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op14",
+       "utilisation": 0.18433528125,
+       "starvedShare": 0.8156647187500001,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op15",
+       "utilisation": 0.09965755902777777,
+       "starvedShare": 0.9003424409722222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op16",
+       "utilisation": 0.2154518784722222,
+       "starvedShare": 0.7845481215277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op17",
+       "utilisation": 0.22863396875,
+       "starvedShare": 0.77136603125,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op18",
+       "utilisation": 0.2063513680555556,
+       "starvedShare": 0.7936486319444445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op19",
+       "utilisation": 0.3279779791666667,
+       "starvedShare": 0.6720220208333332,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op20",
+       "utilisation": 0.10459489236111111,
+       "starvedShare": 0.8954051076388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op21",
+       "utilisation": 0.14288727083333336,
+       "starvedShare": 0.8571127291666667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op22",
+       "utilisation": 0.20396038541666667,
+       "starvedShare": 0.7960396145833333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op23",
+       "utilisation": 0.11588422916666667,
+       "starvedShare": 0.8841157708333333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op24",
+       "utilisation": 0.24162126041666668,
+       "starvedShare": 0.7583787395833334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op25",
+       "utilisation": 0.16069163541666664,
+       "starvedShare": 0.8393083645833332,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op26",
+       "utilisation": 0.3612953611111111,
+       "starvedShare": 0.638704638888889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op27",
+       "utilisation": 0.3196604479166667,
+       "starvedShare": 0.6803395520833334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op28",
+       "utilisation": 0.09326500347222222,
+       "starvedShare": 0.9067349965277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op29",
+       "utilisation": 0.12038223263888889,
+       "starvedShare": 0.879617767361111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op30",
+       "utilisation": 0.2637700625,
+       "starvedShare": 0.7362299374999999,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op31",
+       "utilisation": 0.22756616666666668,
+       "starvedShare": 0.7724338333333334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op32",
+       "utilisation": 0.17216187847222225,
+       "starvedShare": 0.8278381215277777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op33",
+       "utilisation": 0.23669009722222226,
+       "starvedShare": 0.7633099027777778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op34",
+       "utilisation": 0.22206309027777776,
+       "starvedShare": 0.7779369097222223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op35",
+       "utilisation": 0.11396623958333332,
+       "starvedShare": 0.8860337604166666,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op36",
+       "utilisation": 0.2643348923611112,
+       "starvedShare": 0.7356651076388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op37",
+       "utilisation": 0.18507678472222222,
+       "starvedShare": 0.8149232152777778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op38",
+       "utilisation": 0.4106559305555556,
+       "starvedShare": 0.5893440694444444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op39",
+       "utilisation": 0.04140004861111111,
+       "starvedShare": 0.9585999513888888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op40",
+       "utilisation": 0.20846414583333334,
+       "starvedShare": 0.7915358541666666,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op41",
+       "utilisation": 0.20945745833333335,
+       "starvedShare": 0.7905425416666667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op42",
+       "utilisation": 0.15337371180555553,
+       "starvedShare": 0.8466262881944443,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op43",
+       "utilisation": 0.13052143055555557,
+       "starvedShare": 0.8694785694444445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op44",
+       "utilisation": 0.16680742361111112,
+       "starvedShare": 0.833192576388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op45",
+       "utilisation": 0.13736724305555556,
+       "starvedShare": 0.8626327569444445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      }
+     ],
+     "transports": [
+      {
+       "id": "chassis.B.side1",
+       "stoppedShare": 0,
+       "stops": 0
+      },
+      {
+       "id": "chassis.B.side2",
+       "stoppedShare": 0,
+       "stops": 0
+      },
+      {
+       "id": "chassis.B.line1",
+       "stoppedShare": 0,
+       "stops": 0
+      },
+      {
+       "id": "chassis.B.line2",
+       "stoppedShare": 0,
+       "stops": 0
+      },
+      {
+       "id": "chassis.B.line3",
+       "stoppedShare": 0,
+       "stops": 0
+      }
+     ],
+     "perSeed": [
+      {
+       "seed": 1,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.87084381944445,
+       "leadTimeMinMean": 56.69160028248577
+      },
+      {
+       "seed": 2,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.87254010416666,
+       "leadTimeMinMean": 56.69156756120519
+      },
+      {
+       "seed": 3,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.87357083333333,
+       "leadTimeMinMean": 56.69334449152539
+      },
+      {
+       "seed": 4,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.87367975694444,
+       "leadTimeMinMean": 56.69314011299431
+      },
+      {
+       "seed": 5,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.87408909722222,
+       "leadTimeMinMean": 56.69264811676077
+      },
+      {
+       "seed": 6,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.872393125,
+       "leadTimeMinMean": 56.6916317090395
+      },
+      {
+       "seed": 7,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.873693125,
+       "leadTimeMinMean": 56.692637688323885
+      },
+      {
+       "seed": 8,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.87172131944445,
+       "leadTimeMinMean": 56.69145906308841
+      },
+      {
+       "seed": 9,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.87099576388889,
+       "leadTimeMinMean": 56.6905700329566
+      },
+      {
+       "seed": 10,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.87243697916666,
+       "leadTimeMinMean": 56.69197203389825
+      }
+     ]
+    },
+    "neutral": {
+     "perf": {
+      "pace": 1,
+      "spread": 0.5,
+      "allowance": 0
+     },
+     "throughputPerHour": {
+      "mean": 88.5,
+      "min": 88.5,
+      "max": 88.5,
+      "n": 10
+     },
+     "throughputPerShift": {
+      "mean": 708,
+      "min": 708,
+      "max": 708,
+      "n": 10
+     },
+     "labourMinPerUnit": {
+      "mean": 142.37288135593218,
+      "min": 142.3728813559322,
+      "max": 142.3728813559322,
+      "n": 10
+     },
+     "wipMean": {
+      "mean": 83.83943103125,
+      "min": 83.83710850694445,
+      "max": 83.84143569444444,
+      "n": 10
+     },
+     "leadTimeMinMean": {
+      "mean": 56.66969249764588,
+      "min": 56.66767356403005,
+      "max": 56.671372857815435,
+      "n": 10
+     },
+     "leadTimeMinP90": {
+      "mean": 58.111115000000005,
+      "min": 58.1111,
+      "max": 58.11111666666667,
+      "n": 10
+     },
+     "intervalS": {
+      "mean": 40.677966101694906,
+      "min": 40.67796610169491,
+      "max": 40.67796610169491,
+      "n": 10
+     },
+     "intervalPerLineS": {
+      "chassis.B.line1": {
+       "mean": 122.03389830508475,
+       "min": 122.03389830508475,
+       "max": 122.03389830508475,
+       "n": 10
+      },
+      "chassis.B.line2": {
+       "mean": 122.03389830508475,
+       "min": 122.03389830508475,
+       "max": 122.03389830508475,
+       "n": 10
+      },
+      "chassis.B.line3": {
+       "mean": 122.03389830508475,
+       "min": 122.03389830508475,
+       "max": 122.03389830508475,
+       "n": 10
+      }
+     },
+     "workersAssigned": 210,
+     "bottleneckPrimaryBySeedCount": {
+      "chassis.B.L1.op38": 6,
+      "chassis.B.L2.op38": 3,
+      "chassis.B.L3.op38": 1
+     },
+     "stations": [
+      {
+       "id": "chassis.B.side1.op01",
+       "utilisation": 0.19991118055555557,
+       "starvedShare": 0,
+       "blockedShare": 0.8000888194444444,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.side1.op02",
+       "utilisation": 0.13510940277777778,
+       "starvedShare": 0.027460378472222224,
+       "blockedShare": 0.83743021875,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.side2.op01",
+       "utilisation": 0.1962183263888889,
+       "starvedShare": 0,
+       "blockedShare": 0.8037816736111111,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.side2.op02",
+       "utilisation": 0.1338438923611111,
+       "starvedShare": 0.026033000000000008,
+       "blockedShare": 0.8401231076388891,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op03",
+       "utilisation": 0.15747112847222222,
+       "starvedShare": 0.8425288715277777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op04",
+       "utilisation": 0.23909890625000002,
+       "starvedShare": 0.76090109375,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op05",
+       "utilisation": 0.27520605555555555,
+       "starvedShare": 0.7247939444444444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op06",
+       "utilisation": 0.5205402604166667,
+       "starvedShare": 0.4794597395833334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op07",
+       "utilisation": 0.28122639930555554,
+       "starvedShare": 0.7187736006944444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op08",
+       "utilisation": 0.3045506909722222,
+       "starvedShare": 0.6954493090277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op09",
+       "utilisation": 0.19879450694444445,
+       "starvedShare": 0.8012054930555557,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op10",
+       "utilisation": 0.2333327638888889,
+       "starvedShare": 0.7666672361111112,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op11",
+       "utilisation": 0.15007107291666666,
+       "starvedShare": 0.8499289270833333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op12",
+       "utilisation": 0.25639674652777783,
+       "starvedShare": 0.7436032534722222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op13",
+       "utilisation": 0.2919620798611111,
+       "starvedShare": 0.7080379201388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op14",
+       "utilisation": 0.2409972847222222,
+       "starvedShare": 0.7590027152777777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op15",
+       "utilisation": 0.13283998958333335,
+       "starvedShare": 0.8671600104166666,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op16",
+       "utilisation": 0.2903573298611112,
+       "starvedShare": 0.7096426701388888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op17",
+       "utilisation": 0.30369222222222225,
+       "starvedShare": 0.6963077777777779,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op18",
+       "utilisation": 0.2736580416666667,
+       "starvedShare": 0.7263419583333333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op19",
+       "utilisation": 0.4357726944444445,
+       "starvedShare": 0.5642273055555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op20",
+       "utilisation": 0.13982273958333336,
+       "starvedShare": 0.8601772604166668,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op21",
+       "utilisation": 0.19008866666666668,
+       "starvedShare": 0.8099113333333332,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op22",
+       "utilisation": 0.27284399652777774,
+       "starvedShare": 0.7271560034722222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op23",
+       "utilisation": 0.15547559027777777,
+       "starvedShare": 0.8445244097222222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op24",
+       "utilisation": 0.32010315624999996,
+       "starvedShare": 0.6798968437500001,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op25",
+       "utilisation": 0.21432547916666667,
+       "starvedShare": 0.7856745208333333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op26",
+       "utilisation": 0.4848599340277778,
+       "starvedShare": 0.5151400659722223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op27",
+       "utilisation": 0.42680825,
+       "starvedShare": 0.57319175,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op28",
+       "utilisation": 0.1233225972222222,
+       "starvedShare": 0.8766774027777778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op29",
+       "utilisation": 0.15994083680555554,
+       "starvedShare": 0.8400591631944444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op30",
+       "utilisation": 0.34798181944444445,
+       "starvedShare": 0.6520181805555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op31",
+       "utilisation": 0.3058736006944444,
+       "starvedShare": 0.6941263993055555,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op32",
+       "utilisation": 0.23123447916666667,
+       "starvedShare": 0.7687655208333333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op33",
+       "utilisation": 0.31283069444444445,
+       "starvedShare": 0.6871693055555554,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op34",
+       "utilisation": 0.29770511805555555,
+       "starvedShare": 0.7022948819444444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op35",
+       "utilisation": 0.1528943715277778,
+       "starvedShare": 0.8471056284722224,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op36",
+       "utilisation": 0.3517093159722222,
+       "starvedShare": 0.6482906840277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op37",
+       "utilisation": 0.2463808229166667,
+       "starvedShare": 0.7536191770833334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op38",
+       "utilisation": 0.5502459826388889,
+       "starvedShare": 0.4497540173611111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op39",
+       "utilisation": 0.05485979513888889,
+       "starvedShare": 0.9451402048611112,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op40",
+       "utilisation": 0.27617509375,
+       "starvedShare": 0.7238249062500001,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op41",
+       "utilisation": 0.27928849652777776,
+       "starvedShare": 0.7207115034722222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op42",
+       "utilisation": 0.20374561805555555,
+       "starvedShare": 0.7962543819444444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op43",
+       "utilisation": 0.1747617326388889,
+       "starvedShare": 0.825238267361111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op44",
+       "utilisation": 0.2224771875,
+       "starvedShare": 0.7775228124999999,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op45",
+       "utilisation": 0.18156461458333334,
+       "starvedShare": 0.8184353854166668,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op03",
+       "utilisation": 0.15738434722222222,
+       "starvedShare": 0.8426156527777777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op04",
+       "utilisation": 0.24156964930555555,
+       "starvedShare": 0.7584303506944445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op05",
+       "utilisation": 0.27776772222222224,
+       "starvedShare": 0.7222322777777778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op06",
+       "utilisation": 0.5182911527777777,
+       "starvedShare": 0.4817088472222223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op07",
+       "utilisation": 0.27915643749999997,
+       "starvedShare": 0.7208435625,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op08",
+       "utilisation": 0.30329058680555554,
+       "starvedShare": 0.6967094131944446,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op09",
+       "utilisation": 0.19937239583333335,
+       "starvedShare": 0.8006276041666667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op10",
+       "utilisation": 0.23241936111111108,
+       "starvedShare": 0.7675806388888888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op11",
+       "utilisation": 0.14929262847222222,
+       "starvedShare": 0.8507073715277779,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op12",
+       "utilisation": 0.2568100972222222,
+       "starvedShare": 0.7431899027777776,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op13",
+       "utilisation": 0.29090451736111117,
+       "starvedShare": 0.7090954826388888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op14",
+       "utilisation": 0.24018328125,
+       "starvedShare": 0.75981671875,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op15",
+       "utilisation": 0.13299981597222224,
+       "starvedShare": 0.8670001840277779,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op16",
+       "utilisation": 0.28653529861111104,
+       "starvedShare": 0.7134647013888888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op17",
+       "utilisation": 0.3040515833333334,
+       "starvedShare": 0.6959484166666667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op18",
+       "utilisation": 0.27491392361111117,
+       "starvedShare": 0.7250860763888889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op19",
+       "utilisation": 0.4376883541666666,
+       "starvedShare": 0.5623116458333334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op20",
+       "utilisation": 0.13910839583333331,
+       "starvedShare": 0.8608916041666665,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op21",
+       "utilisation": 0.19152926736111114,
+       "starvedShare": 0.8084707326388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op22",
+       "utilisation": 0.27057853819444444,
+       "starvedShare": 0.7294214618055554,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op23",
+       "utilisation": 0.15574889583333335,
+       "starvedShare": 0.8442511041666668,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op24",
+       "utilisation": 0.32143194444444445,
+       "starvedShare": 0.6785680555555557,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op25",
+       "utilisation": 0.21407233680555557,
+       "starvedShare": 0.7859276631944445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op26",
+       "utilisation": 0.48382977430555557,
+       "starvedShare": 0.5161702256944445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op27",
+       "utilisation": 0.42996044791666665,
+       "starvedShare": 0.5700395520833335,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op28",
+       "utilisation": 0.12374389236111112,
+       "starvedShare": 0.8762561076388888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op29",
+       "utilisation": 0.16055485416666665,
+       "starvedShare": 0.8394451458333332,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op30",
+       "utilisation": 0.3516486111111111,
+       "starvedShare": 0.6483513888888889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op31",
+       "utilisation": 0.30667530555555556,
+       "starvedShare": 0.6933246944444444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op32",
+       "utilisation": 0.2290387048611111,
+       "starvedShare": 0.7709612951388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op33",
+       "utilisation": 0.31710853125,
+       "starvedShare": 0.6828914687500001,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op34",
+       "utilisation": 0.2942658576388889,
+       "starvedShare": 0.7057341423611112,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op35",
+       "utilisation": 0.15278475347222223,
+       "starvedShare": 0.8472152465277777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op36",
+       "utilisation": 0.3507175590277777,
+       "starvedShare": 0.6492824409722223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op37",
+       "utilisation": 0.24803500347222224,
+       "starvedShare": 0.7519649965277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op38",
+       "utilisation": 0.5496023680555556,
+       "starvedShare": 0.4503976319444445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op39",
+       "utilisation": 0.05498527777777777,
+       "starvedShare": 0.9450147222222223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op40",
+       "utilisation": 0.2754714965277777,
+       "starvedShare": 0.7245285034722222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op41",
+       "utilisation": 0.27695915624999995,
+       "starvedShare": 0.72304084375,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op42",
+       "utilisation": 0.2033623125,
+       "starvedShare": 0.7966376874999999,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op43",
+       "utilisation": 0.17281708680555555,
+       "starvedShare": 0.8271829131944444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op44",
+       "utilisation": 0.22373477083333332,
+       "starvedShare": 0.7762652291666667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op45",
+       "utilisation": 0.18255659375,
+       "starvedShare": 0.81744340625,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op03",
+       "utilisation": 0.1584401423611111,
+       "starvedShare": 0.8415598576388887,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op04",
+       "utilisation": 0.24002419791666668,
+       "starvedShare": 0.7599758020833334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op05",
+       "utilisation": 0.27725619097222226,
+       "starvedShare": 0.7227438090277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op06",
+       "utilisation": 0.51561096875,
+       "starvedShare": 0.48438903125,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op07",
+       "utilisation": 0.27890825694444443,
+       "starvedShare": 0.7210917430555555,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op08",
+       "utilisation": 0.30169040625,
+       "starvedShare": 0.69830959375,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op09",
+       "utilisation": 0.19883259722222224,
+       "starvedShare": 0.8011674027777778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op10",
+       "utilisation": 0.22952489583333335,
+       "starvedShare": 0.7704751041666668,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op11",
+       "utilisation": 0.1497256736111111,
+       "starvedShare": 0.8502743263888888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op12",
+       "utilisation": 0.25678062847222227,
+       "starvedShare": 0.7432193715277777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op13",
+       "utilisation": 0.2917246319444444,
+       "starvedShare": 0.7082753680555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op14",
+       "utilisation": 0.24578023611111113,
+       "starvedShare": 0.7542197638888889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op15",
+       "utilisation": 0.13298185763888892,
+       "starvedShare": 0.8670181423611112,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op16",
+       "utilisation": 0.2871394583333334,
+       "starvedShare": 0.7128605416666667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op17",
+       "utilisation": 0.3048598194444445,
+       "starvedShare": 0.6951401805555555,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op18",
+       "utilisation": 0.2749121215277778,
+       "starvedShare": 0.7250878784722222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op19",
+       "utilisation": 0.4373039513888889,
+       "starvedShare": 0.5626960486111111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op20",
+       "utilisation": 0.13935794791666667,
+       "starvedShare": 0.8606420520833333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op21",
+       "utilisation": 0.19051644444444443,
+       "starvedShare": 0.8094835555555557,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op22",
+       "utilisation": 0.2721398020833333,
+       "starvedShare": 0.7278601979166666,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op23",
+       "utilisation": 0.15451231597222223,
+       "starvedShare": 0.8454876840277776,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op24",
+       "utilisation": 0.3223861875,
+       "starvedShare": 0.6776138125000001,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op25",
+       "utilisation": 0.21425557638888887,
+       "starvedShare": 0.7857444236111111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op26",
+       "utilisation": 0.48181042013888886,
+       "starvedShare": 0.518189579861111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op27",
+       "utilisation": 0.425929704861111,
+       "starvedShare": 0.5740702951388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op28",
+       "utilisation": 0.12435317361111112,
+       "starvedShare": 0.8756468263888889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op29",
+       "utilisation": 0.16036751041666666,
+       "starvedShare": 0.8396324895833333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op30",
+       "utilisation": 0.3516934409722222,
+       "starvedShare": 0.6483065590277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op31",
+       "utilisation": 0.30345716666666667,
+       "starvedShare": 0.6965428333333332,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op32",
+       "utilisation": 0.22954914236111118,
+       "starvedShare": 0.7704508576388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op33",
+       "utilisation": 0.31582135763888886,
+       "starvedShare": 0.6841786423611109,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op34",
+       "utilisation": 0.29606366319444455,
+       "starvedShare": 0.7039363368055555,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op35",
+       "utilisation": 0.1520576111111111,
+       "starvedShare": 0.8479423888888888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op36",
+       "utilisation": 0.35221807638888886,
+       "starvedShare": 0.6477819236111111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op37",
+       "utilisation": 0.24677985763888888,
+       "starvedShare": 0.7532201423611111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op38",
+       "utilisation": 0.5476974236111112,
+       "starvedShare": 0.45230257638888893,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op39",
+       "utilisation": 0.0552001875,
+       "starvedShare": 0.9447998125000001,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op40",
+       "utilisation": 0.27785779861111104,
+       "starvedShare": 0.7221422013888888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op41",
+       "utilisation": 0.2792766180555556,
+       "starvedShare": 0.7207233819444444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op42",
+       "utilisation": 0.20451218750000005,
+       "starvedShare": 0.7954878124999999,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op43",
+       "utilisation": 0.17402846875,
+       "starvedShare": 0.8259715312500001,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op44",
+       "utilisation": 0.22259788194444444,
+       "starvedShare": 0.7774021180555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op45",
+       "utilisation": 0.18315640972222222,
+       "starvedShare": 0.8168435902777779,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      }
+     ],
+     "transports": [
+      {
+       "id": "chassis.B.side1",
+       "stoppedShare": 0,
+       "stops": 0
+      },
+      {
+       "id": "chassis.B.side2",
+       "stoppedShare": 0,
+       "stops": 0
+      },
+      {
+       "id": "chassis.B.line1",
+       "stoppedShare": 0,
+       "stops": 0
+      },
+      {
+       "id": "chassis.B.line2",
+       "stoppedShare": 0,
+       "stops": 0
+      },
+      {
+       "id": "chassis.B.line3",
+       "stoppedShare": 0,
+       "stops": 0
+      }
+     ],
+     "perSeed": [
+      {
+       "seed": 1,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.83710850694445,
+       "leadTimeMinMean": 56.66904712806018
+      },
+      {
+       "seed": 2,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.83937079861111,
+       "leadTimeMinMean": 56.66900371939729
+      },
+      {
+       "seed": 3,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.84074493055556,
+       "leadTimeMinMean": 56.671372857815435
+      },
+      {
+       "seed": 4,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.84088982638889,
+       "leadTimeMinMean": 56.671100117702395
+      },
+      {
+       "seed": 5,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.84143569444444,
+       "leadTimeMinMean": 56.67044420903951
+      },
+      {
+       "seed": 6,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.83917434027778,
+       "leadTimeMinMean": 56.66908898305077
+      },
+      {
+       "seed": 7,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.84076256944445,
+       "leadTimeMinMean": 56.670791925612015
+      },
+      {
+       "seed": 8,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.83827878472222,
+       "leadTimeMinMean": 56.668859063088426
+      },
+      {
+       "seed": 9,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.83731125,
+       "leadTimeMinMean": 56.66767356403005
+      },
+      {
+       "seed": 10,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.83923361111111,
+       "leadTimeMinMean": 56.66954340866283
+      }
+     ]
+    },
+    "d013": {
+     "perf": {
+      "pace": 1,
+      "spread": 0.49,
+      "allowance": 0.083
+     },
+     "throughputPerHour": {
+      "mean": 88.5,
+      "min": 88.5,
+      "max": 88.5,
+      "n": 10
+     },
+     "throughputPerShift": {
+      "mean": 708,
+      "min": 708,
+      "max": 708,
+      "n": 10
+     },
+     "labourMinPerUnit": {
+      "mean": 142.37288135593218,
+      "min": 142.3728813559322,
+      "max": 142.3728813559322,
+      "n": 10
+     },
+     "wipMean": {
+      "mean": 83.83947119791667,
+      "min": 83.83719572916667,
+      "max": 83.84144069444444,
+      "n": 10
+     },
+     "leadTimeMinMean": {
+      "mean": 56.66971990583797,
+      "min": 56.667735098870004,
+      "max": 56.671380532015014,
+      "n": 10
+     },
+     "leadTimeMinP90": {
+      "mean": 58.111115000000005,
+      "min": 58.1111,
+      "max": 58.11111666666667,
+      "n": 10
+     },
+     "intervalS": {
+      "mean": 40.677966101694906,
+      "min": 40.67796610169491,
+      "max": 40.67796610169491,
+      "n": 10
+     },
+     "intervalPerLineS": {
+      "chassis.B.line1": {
+       "mean": 122.03389830508475,
+       "min": 122.03389830508475,
+       "max": 122.03389830508475,
+       "n": 10
+      },
+      "chassis.B.line2": {
+       "mean": 122.03389830508475,
+       "min": 122.03389830508475,
+       "max": 122.03389830508475,
+       "n": 10
+      },
+      "chassis.B.line3": {
+       "mean": 122.03389830508475,
+       "min": 122.03389830508475,
+       "max": 122.03389830508475,
+       "n": 10
+      }
+     },
+     "workersAssigned": 210,
+     "bottleneckPrimaryBySeedCount": {
+      "chassis.B.L1.op38": 6,
+      "chassis.B.L2.op38": 3,
+      "chassis.B.L3.op38": 1
+     },
+     "stations": [
+      {
+       "id": "chassis.B.side1.op01",
+       "utilisation": 0.1999094583333333,
+       "starvedShare": 0,
+       "blockedShare": 0.7940399236111111,
+       "waitPartShare": 0,
+       "allowanceShare": 0.006050618055555556
+      },
+      {
+       "id": "chassis.B.side1.op02",
+       "utilisation": 0.13512972916666666,
+       "starvedShare": 0.027329874999999997,
+       "blockedShare": 0.8373244861111109,
+       "waitPartShare": 0,
+       "allowanceShare": 0.0002159097222222222
+      },
+      {
+       "id": "chassis.B.side2.op01",
+       "utilisation": 0.19621715972222223,
+       "starvedShare": 0,
+       "blockedShare": 0.7980385763888889,
+       "waitPartShare": 0,
+       "allowanceShare": 0.005744263888888889
+      },
+      {
+       "id": "chassis.B.side2.op02",
+       "utilisation": 0.13383969444444443,
+       "starvedShare": 0.02590735763888889,
+       "blockedShare": 0.840047576388889,
+       "waitPartShare": 0,
+       "allowanceShare": 0.00020537152777777776
+      },
+      {
+       "id": "chassis.B.L1.op03",
+       "utilisation": 0.1574735173611111,
+       "starvedShare": 0.842526482638889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op04",
+       "utilisation": 0.23911573958333335,
+       "starvedShare": 0.7608842604166666,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op05",
+       "utilisation": 0.27523723958333335,
+       "starvedShare": 0.7247627604166669,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op06",
+       "utilisation": 0.5204534479166665,
+       "starvedShare": 0.4795465520833333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op07",
+       "utilisation": 0.28121343750000005,
+       "starvedShare": 0.7187865625000001,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op08",
+       "utilisation": 0.3045072673611111,
+       "starvedShare": 0.6954927326388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op09",
+       "utilisation": 0.19880400694444442,
+       "starvedShare": 0.8011959930555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op10",
+       "utilisation": 0.233300875,
+       "starvedShare": 0.766699125,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op11",
+       "utilisation": 0.15005196180555552,
+       "starvedShare": 0.8499480381944444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op12",
+       "utilisation": 0.25639231944444446,
+       "starvedShare": 0.7436076805555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op13",
+       "utilisation": 0.2919578472222223,
+       "starvedShare": 0.7080421527777778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op14",
+       "utilisation": 0.24102743750000002,
+       "starvedShare": 0.7589725625,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op15",
+       "utilisation": 0.13284480208333332,
+       "starvedShare": 0.8671551979166665,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op16",
+       "utilisation": 0.2903163368055556,
+       "starvedShare": 0.7096836631944445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op17",
+       "utilisation": 0.3037169791666666,
+       "starvedShare": 0.6962830208333334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op18",
+       "utilisation": 0.27367417013888884,
+       "starvedShare": 0.726325829861111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op19",
+       "utilisation": 0.43577206597222223,
+       "starvedShare": 0.5642279340277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op20",
+       "utilisation": 0.13981682291666667,
+       "starvedShare": 0.8601831770833334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op21",
+       "utilisation": 0.19011352083333338,
+       "starvedShare": 0.8098864791666667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op22",
+       "utilisation": 0.2728160277777778,
+       "starvedShare": 0.7271839722222222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op23",
+       "utilisation": 0.15547674305555553,
+       "starvedShare": 0.8445232569444446,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op24",
+       "utilisation": 0.32011637847222224,
+       "starvedShare": 0.6798836215277779,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op25",
+       "utilisation": 0.21432239583333335,
+       "starvedShare": 0.7856776041666667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op26",
+       "utilisation": 0.48486152777777763,
+       "starvedShare": 0.5151384722222223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op27",
+       "utilisation": 0.4268171423611111,
+       "starvedShare": 0.5731828576388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op28",
+       "utilisation": 0.12333815972222222,
+       "starvedShare": 0.8766618402777778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op29",
+       "utilisation": 0.15994014930555556,
+       "starvedShare": 0.8400598506944444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op30",
+       "utilisation": 0.34800873958333334,
+       "starvedShare": 0.6519912604166667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op31",
+       "utilisation": 0.30585262152777776,
+       "starvedShare": 0.6941473784722223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op32",
+       "utilisation": 0.23121478125,
+       "starvedShare": 0.7687852187499999,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op33",
+       "utilisation": 0.31286985069444445,
+       "starvedShare": 0.6871301493055555,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op34",
+       "utilisation": 0.297666125,
+       "starvedShare": 0.702333875,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op35",
+       "utilisation": 0.15289840972222218,
+       "starvedShare": 0.8471015902777778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op36",
+       "utilisation": 0.35170456944444445,
+       "starvedShare": 0.6482954305555555,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op37",
+       "utilisation": 0.2463983090277778,
+       "starvedShare": 0.7536016909722221,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op38",
+       "utilisation": 0.5502322604166666,
+       "starvedShare": 0.44976773958333327,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op39",
+       "utilisation": 0.054867020833333335,
+       "starvedShare": 0.9451329791666666,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op40",
+       "utilisation": 0.2761559479166667,
+       "starvedShare": 0.7238440520833334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op41",
+       "utilisation": 0.27927379513888884,
+       "starvedShare": 0.7207262048611109,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op42",
+       "utilisation": 0.20374244097222224,
+       "starvedShare": 0.7962575590277777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op43",
+       "utilisation": 0.1747492291666667,
+       "starvedShare": 0.8252507708333333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op44",
+       "utilisation": 0.2224838402777778,
+       "starvedShare": 0.7775161597222222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L1.op45",
+       "utilisation": 0.18158040625,
+       "starvedShare": 0.8184195937500001,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op03",
+       "utilisation": 0.1573885138888889,
+       "starvedShare": 0.8426114861111111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op04",
+       "utilisation": 0.2415370486111111,
+       "starvedShare": 0.758462951388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op05",
+       "utilisation": 0.2777481041666667,
+       "starvedShare": 0.7222518958333334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op06",
+       "utilisation": 0.518249375,
+       "starvedShare": 0.48175062499999993,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op07",
+       "utilisation": 0.27918639236111115,
+       "starvedShare": 0.7208136076388888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op08",
+       "utilisation": 0.3032723993055556,
+       "starvedShare": 0.6967276006944444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op09",
+       "utilisation": 0.19936982638888887,
+       "starvedShare": 0.800630173611111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op10",
+       "utilisation": 0.23240575,
+       "starvedShare": 0.76759425,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op11",
+       "utilisation": 0.14928903819444445,
+       "starvedShare": 0.8507109618055555,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op12",
+       "utilisation": 0.2567973784722222,
+       "starvedShare": 0.7432026215277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op13",
+       "utilisation": 0.29092207638888895,
+       "starvedShare": 0.7090779236111111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op14",
+       "utilisation": 0.2402298368055556,
+       "starvedShare": 0.7597701631944445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op15",
+       "utilisation": 0.13300135069444444,
+       "starvedShare": 0.8669986493055557,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op16",
+       "utilisation": 0.28657094097222224,
+       "starvedShare": 0.7134290590277779,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op17",
+       "utilisation": 0.3040692118055555,
+       "starvedShare": 0.6959307881944444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op18",
+       "utilisation": 0.27490485416666666,
+       "starvedShare": 0.7250951458333332,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op19",
+       "utilisation": 0.4376491736111112,
+       "starvedShare": 0.5623508263888888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op20",
+       "utilisation": 0.1391167986111111,
+       "starvedShare": 0.8608832013888887,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op21",
+       "utilisation": 0.19152511805555555,
+       "starvedShare": 0.8084748819444444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op22",
+       "utilisation": 0.2705954652777778,
+       "starvedShare": 0.7294045347222221,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op23",
+       "utilisation": 0.15574452430555555,
+       "starvedShare": 0.8442554756944445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op24",
+       "utilisation": 0.3214183645833333,
+       "starvedShare": 0.6785816354166665,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op25",
+       "utilisation": 0.21407397222222224,
+       "starvedShare": 0.7859260277777779,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op26",
+       "utilisation": 0.48385209722222217,
+       "starvedShare": 0.5161479027777778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op27",
+       "utilisation": 0.4299063645833333,
+       "starvedShare": 0.5700936354166667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op28",
+       "utilisation": 0.12375094097222224,
+       "starvedShare": 0.8762490590277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op29",
+       "utilisation": 0.16054225347222223,
+       "starvedShare": 0.8394577465277777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op30",
+       "utilisation": 0.3516022777777778,
+       "starvedShare": 0.6483977222222221,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op31",
+       "utilisation": 0.3066384027777779,
+       "starvedShare": 0.6933615972222221,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op32",
+       "utilisation": 0.22906299305555558,
+       "starvedShare": 0.7709370069444444,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op33",
+       "utilisation": 0.31706222222222225,
+       "starvedShare": 0.6829377777777779,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op34",
+       "utilisation": 0.2942956319444444,
+       "starvedShare": 0.7057043680555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op35",
+       "utilisation": 0.15279090625000002,
+       "starvedShare": 0.8472090937499999,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op36",
+       "utilisation": 0.3507340208333333,
+       "starvedShare": 0.6492659791666667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op37",
+       "utilisation": 0.2480192986111111,
+       "starvedShare": 0.751980701388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op38",
+       "utilisation": 0.54959834375,
+       "starvedShare": 0.45040165624999995,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op39",
+       "utilisation": 0.054989954861111114,
+       "starvedShare": 0.9450100451388888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op40",
+       "utilisation": 0.27546502083333335,
+       "starvedShare": 0.7245349791666666,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op41",
+       "utilisation": 0.2769910902777778,
+       "starvedShare": 0.7230089097222222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op42",
+       "utilisation": 0.20336693402777778,
+       "starvedShare": 0.7966330659722223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op43",
+       "utilisation": 0.17284322916666667,
+       "starvedShare": 0.8271567708333333,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op44",
+       "utilisation": 0.22371645833333337,
+       "starvedShare": 0.7762835416666667,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L2.op45",
+       "utilisation": 0.1825526076388889,
+       "starvedShare": 0.817447392361111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op03",
+       "utilisation": 0.1584232048611111,
+       "starvedShare": 0.8415767951388888,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op04",
+       "utilisation": 0.24002250347222218,
+       "starvedShare": 0.7599774965277779,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op05",
+       "utilisation": 0.27724684722222215,
+       "starvedShare": 0.7227531527777777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op06",
+       "utilisation": 0.5156227465277777,
+       "starvedShare": 0.48437725347222227,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op07",
+       "utilisation": 0.2789425833333333,
+       "starvedShare": 0.7210574166666666,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op08",
+       "utilisation": 0.3017041875,
+       "starvedShare": 0.6982958125,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op09",
+       "utilisation": 0.198841375,
+       "starvedShare": 0.801158625,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op10",
+       "utilisation": 0.22956916666666666,
+       "starvedShare": 0.7704308333333334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op11",
+       "utilisation": 0.1497133923611111,
+       "starvedShare": 0.8502866076388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op12",
+       "utilisation": 0.2567685104166667,
+       "starvedShare": 0.7432314895833334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op13",
+       "utilisation": 0.2917258819444445,
+       "starvedShare": 0.7082741180555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op14",
+       "utilisation": 0.24571487499999994,
+       "starvedShare": 0.754285125,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op15",
+       "utilisation": 0.13298408680555554,
+       "starvedShare": 0.8670159131944445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op16",
+       "utilisation": 0.2871627465277778,
+       "starvedShare": 0.7128372534722223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op17",
+       "utilisation": 0.30486132638888885,
+       "starvedShare": 0.6951386736111111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op18",
+       "utilisation": 0.2749031076388889,
+       "starvedShare": 0.7250968923611112,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op19",
+       "utilisation": 0.43727263194444443,
+       "starvedShare": 0.5627273680555556,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op20",
+       "utilisation": 0.13936140625,
+       "starvedShare": 0.8606385937499998,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op21",
+       "utilisation": 0.19053259027777777,
+       "starvedShare": 0.8094674097222223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op22",
+       "utilisation": 0.27212562500000004,
+       "starvedShare": 0.727874375,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op23",
+       "utilisation": 0.15453271875000002,
+       "starvedShare": 0.84546728125,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op24",
+       "utilisation": 0.3223537604166667,
+       "starvedShare": 0.6776462395833334,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op25",
+       "utilisation": 0.21425373263888886,
+       "starvedShare": 0.7857462673611111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op26",
+       "utilisation": 0.48187300347222217,
+       "starvedShare": 0.5181269965277778,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op27",
+       "utilisation": 0.4259556215277778,
+       "starvedShare": 0.5740443784722222,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op28",
+       "utilisation": 0.12434806944444446,
+       "starvedShare": 0.8756519305555555,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op29",
+       "utilisation": 0.16035834375000002,
+       "starvedShare": 0.8396416562499999,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op30",
+       "utilisation": 0.3516461388888889,
+       "starvedShare": 0.6483538611111113,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op31",
+       "utilisation": 0.30348470833333335,
+       "starvedShare": 0.6965152916666668,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op32",
+       "utilisation": 0.2295631875,
+       "starvedShare": 0.7704368125,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op33",
+       "utilisation": 0.31580074305555556,
+       "starvedShare": 0.6841992569444445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op34",
+       "utilisation": 0.29605884374999997,
+       "starvedShare": 0.70394115625,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op35",
+       "utilisation": 0.15207771875,
+       "starvedShare": 0.84792228125,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op36",
+       "utilisation": 0.3522033298611111,
+       "starvedShare": 0.6477966701388889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op37",
+       "utilisation": 0.2467893715277778,
+       "starvedShare": 0.7532106284722223,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op38",
+       "utilisation": 0.547733170138889,
+       "starvedShare": 0.45226682986111105,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op39",
+       "utilisation": 0.055200569444444444,
+       "starvedShare": 0.9447994305555554,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op40",
+       "utilisation": 0.2778042534722222,
+       "starvedShare": 0.7221957465277777,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op41",
+       "utilisation": 0.2792622361111111,
+       "starvedShare": 0.7207377638888889,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op42",
+       "utilisation": 0.20449367013888892,
+       "starvedShare": 0.795506329861111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op43",
+       "utilisation": 0.1740305138888889,
+       "starvedShare": 0.8259694861111111,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op44",
+       "utilisation": 0.22260286805555557,
+       "starvedShare": 0.7773971319444445,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      },
+      {
+       "id": "chassis.B.L3.op45",
+       "utilisation": 0.18314049305555555,
+       "starvedShare": 0.8168595069444443,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      }
+     ],
+     "transports": [
+      {
+       "id": "chassis.B.side1",
+       "stoppedShare": 0,
+       "stops": 0
+      },
+      {
+       "id": "chassis.B.side2",
+       "stoppedShare": 0,
+       "stops": 0
+      },
+      {
+       "id": "chassis.B.line1",
+       "stoppedShare": 0,
+       "stops": 0
+      },
+      {
+       "id": "chassis.B.line2",
+       "stoppedShare": 0,
+       "stops": 0
+      },
+      {
+       "id": "chassis.B.line3",
+       "stoppedShare": 0,
+       "stops": 0
+      }
+     ],
+     "perSeed": [
+      {
+       "seed": 1,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.83719572916667,
+       "leadTimeMinMean": 56.66909597457621
+      },
+      {
+       "seed": 2,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.83940315972222,
+       "leadTimeMinMean": 56.66904166666657
+      },
+      {
+       "seed": 3,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.84077486111111,
+       "leadTimeMinMean": 56.671380532015014
+      },
+      {
+       "seed": 4,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.84089447916666,
+       "leadTimeMinMean": 56.67108804143121
+      },
+      {
+       "seed": 5,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.84144069444444,
+       "leadTimeMinMean": 56.670453177966046
+      },
+      {
+       "seed": 6,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.83922246527777,
+       "leadTimeMinMean": 56.66912349340863
+      },
+      {
+       "seed": 7,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.84078166666667,
+       "leadTimeMinMean": 56.67080630885118
+      },
+      {
+       "seed": 8,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.83833538194445,
+       "leadTimeMinMean": 56.668909086628915
+      },
+      {
+       "seed": 9,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.83739489583333,
+       "leadTimeMinMean": 56.667735098870004
+      },
+      {
+       "seed": 10,
+       "perHour": 88.5,
+       "labourMinPerUnit": 142.3728813559322,
+       "wipMean": 83.83926864583333,
+       "leadTimeMinMean": 56.669565677966034
+      }
+     ]
+    }
+   }
+  },
+  "chassis_A_sep1913": {
+   "state": "A",
+   "scored": false,
+   "note": "September 1913 preset (500 assemblers, 100 carriers): unscored (D001)",
+   "variants": {
+    "fitted": {
+     "perf": {
+      "pace": 0.75,
+      "spread": 0.5,
+      "allowance": 0
+     },
+     "throughputPerHour": {
+      "mean": 304.2444444444444,
+      "min": 303.3333333333333,
+      "max": 305.22222222222223,
+      "n": 10
+     },
+     "throughputPerShift": {
+      "mean": 2738.2,
+      "min": 2730,
+      "max": 2747,
+      "n": 10
+     },
+     "labourMinPerUnit": {
+      "mean": 118.3263012803983,
+      "min": 117.94685111030215,
+      "max": 118.68131868131869,
+      "n": 10
+     },
+     "wipMean": {
+      "mean": 76.09314767592592,
+      "min": 75.78152978395062,
+      "max": 76.34294910493827,
+      "n": 10
+     },
+     "leadTimeMinMean": {
+      "mean": 14.995268099377038,
+      "min": 14.916455512867403,
+      "max": 15.066569151404135,
+      "n": 10
+     },
+     "leadTimeMinP90": {
+      "mean": 17.069783333333334,
+      "min": 17.001916666666666,
+      "max": 17.186866666666667,
+      "n": 10
+     },
+     "intervalS": {
+      "mean": 11.83263012803983,
+      "min": 11.794685111030216,
+      "max": 11.868131868131869,
+      "n": 10
+     },
+     "intervalPerLineS": {
+      "chassis.A.floor": {
+       "mean": 11.83263012803983,
+       "min": 11.794685111030216,
+       "max": 11.868131868131869,
+       "n": 10
+      }
+     },
+     "workersAssigned": 600,
+     "bottleneckPrimaryBySeedCount": {
+      "chassis.A.carriers": 10
+     },
+     "stations": [
+      {
+       "id": "chassis.A.gang.op01",
+       "utilisation": 0.9288541395061729,
+       "starvedShare": 0.06975428641975309,
+       "blockedShare": 0,
+       "waitPartShare": 0.0013915740740740742,
+       "allowanceShare": 0,
+       "walkShare": 0.6498369938271604
+      },
+      {
+       "id": "chassis.A.gang.op02",
+       "utilisation": 0.4862321440329219,
+       "starvedShare": 0.025077238340192043,
+       "blockedShare": 0,
+       "waitPartShare": 0.48869061762688626,
+       "allowanceShare": 0,
+       "walkShare": 0.22093895096021948
+      },
+      {
+       "id": "chassis.A.gang.op03",
+       "utilisation": 0.44418027421652423,
+       "starvedShare": 0.10577803751187084,
+       "blockedShare": 0,
+       "waitPartShare": 0.4500416882716049,
+       "allowanceShare": 0,
+       "walkShare": 0.18475485802469138
+      },
+      {
+       "id": "chassis.A.gang.op04",
+       "utilisation": 0.28434369538126364,
+       "starvedShare": 0.6293917157879448,
+       "blockedShare": 0,
+       "waitPartShare": 0.08626458883079156,
+       "allowanceShare": 0,
+       "walkShare": 0.02257020645606391
+      },
+      {
+       "id": "chassis.A.gang.op05",
+       "utilisation": 0.5312440878721859,
+       "starvedShare": 0.46837085493827163,
+       "blockedShare": 0,
+       "waitPartShare": 0.00038505718954248366,
+       "allowanceShare": 0,
+       "walkShare": 0.27008539615105304
+      },
+      {
+       "id": "chassis.A.carriers",
+       "utilisation": 1,
+       "starvedShare": 0,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      }
+     ],
+     "transports": [
+      {
+       "id": "chassis.A.floor",
+       "stoppedShare": 0,
+       "stops": 0
+      }
+     ],
+     "perSeed": [
+      {
+       "seed": 1,
+       "perHour": 305.22222222222223,
+       "labourMinPerUnit": 117.94685111030215,
+       "wipMean": 76.06481228395062,
+       "leadTimeMinMean": 14.995764986045382
+      },
+      {
+       "seed": 2,
+       "perHour": 304.3333333333333,
+       "labourMinPerUnit": 118.29134720700986,
+       "wipMean": 76.24531888888889,
+       "leadTimeMinMean": 15.047960423512206
+      },
+      {
+       "seed": 3,
+       "perHour": 303.8888888888889,
+       "labourMinPerUnit": 118.46435100548446,
+       "wipMean": 76.28480070987655,
+       "leadTimeMinMean": 15.063950895795259
+      },
+      {
+       "seed": 4,
+       "perHour": 304.55555555555554,
+       "labourMinPerUnit": 118.20503465888362,
+       "wipMean": 76.09447527777778,
+       "leadTimeMinMean": 14.987558378937138
+      },
+      {
+       "seed": 5,
+       "perHour": 303.3333333333333,
+       "labourMinPerUnit": 118.68131868131869,
+       "wipMean": 76.34294910493827,
+       "leadTimeMinMean": 15.066569151404135
+      },
+      {
+       "seed": 6,
+       "perHour": 305,
+       "labourMinPerUnit": 118.0327868852459,
+       "wipMean": 75.95472462962962,
+       "leadTimeMinMean": 14.922482319368532
+      },
+      {
+       "seed": 7,
+       "perHour": 303.6666666666667,
+       "labourMinPerUnit": 118.55104281009879,
+       "wipMean": 75.93148416666666,
+       "leadTimeMinMean": 14.916455512867403
+      },
+      {
+       "seed": 8,
+       "perHour": 304.44444444444446,
+       "labourMinPerUnit": 118.24817518248175,
+       "wipMean": 75.78152978395062,
+       "leadTimeMinMean": 14.973030291970865
+      },
+      {
+       "seed": 9,
+       "perHour": 304,
+       "labourMinPerUnit": 118.42105263157895,
+       "wipMean": 76.22696114197531,
+       "leadTimeMinMean": 15.01682991593573
+      },
+      {
+       "seed": 10,
+       "perHour": 304,
+       "labourMinPerUnit": 118.42105263157895,
+       "wipMean": 76.00442077160494,
+       "leadTimeMinMean": 14.962079117933714
+      }
+     ]
+    },
+    "neutral": {
+     "perf": {
+      "pace": 1,
+      "spread": 0.5,
+      "allowance": 0
+     },
+     "throughputPerHour": {
+      "mean": 228.74444444444444,
+      "min": 227.22222222222223,
+      "max": 230.66666666666666,
+      "n": 10
+     },
+     "throughputPerShift": {
+      "mean": 2058.7,
+      "min": 2045,
+      "max": 2076,
+      "n": 10
+     },
+     "labourMinPerUnit": {
+      "mean": 157.38376417728867,
+      "min": 156.0693641618497,
+      "max": 158.4352078239609,
+      "n": 10
+     },
+     "wipMean": {
+      "mean": 75.94848506790125,
+      "min": 75.78453324074074,
+      "max": 76.27085064814815,
+      "n": 10
+     },
+     "leadTimeMinMean": {
+      "mean": 19.954842820082177,
+      "min": 19.813767681649733,
+      "max": 20.117409176854075,
+      "n": 10
+     },
+     "leadTimeMinP90": {
+      "mean": 22.7343,
+      "min": 22.625883333333334,
+      "max": 22.997416666666666,
+      "n": 10
+     },
+     "intervalS": {
+      "mean": 15.738376417728867,
+      "min": 15.606936416184972,
+      "max": 15.843520782396087,
+      "n": 10
+     },
+     "intervalPerLineS": {
+      "chassis.A.floor": {
+       "mean": 15.738376417728867,
+       "min": 15.606936416184972,
+       "max": 15.843520782396087,
+       "n": 10
+      }
+     },
+     "workersAssigned": 600,
+     "bottleneckPrimaryBySeedCount": {
+      "chassis.A.carriers": 10
+     },
+     "stations": [
+      {
+       "id": "chassis.A.gang.op01",
+       "utilisation": 0.9278273296296298,
+       "starvedShare": 0.06983726604938273,
+       "blockedShare": 0,
+       "waitPartShare": 0.0023354043209876546,
+       "allowanceShare": 0,
+       "walkShare": 0.6484782654320987
+      },
+      {
+       "id": "chassis.A.gang.op02",
+       "utilisation": 0.48061329698216737,
+       "starvedShare": 0.025361478395061726,
+       "blockedShare": 0,
+       "waitPartShare": 0.4940252246227709,
+       "allowanceShare": 0,
+       "walkShare": 0.21490034087791496
+      },
+      {
+       "id": "chassis.A.gang.op03",
+       "utilisation": 0.4412368029439696,
+       "starvedShare": 0.10834601970560302,
+       "blockedShare": 0,
+       "waitPartShare": 0.4504171773504274,
+       "allowanceShare": 0,
+       "walkShare": 0.1824263948243115
+      },
+      {
+       "id": "chassis.A.gang.op04",
+       "utilisation": 0.2843743594262891,
+       "starvedShare": 0.6299105657007988,
+       "blockedShare": 0,
+       "waitPartShare": 0.08571507487291212,
+       "allowanceShare": 0,
+       "walkShare": 0.02254941165577342
+      },
+      {
+       "id": "chassis.A.gang.op05",
+       "utilisation": 0.5289767356572258,
+       "starvedShare": 0.47075245987654313,
+       "blockedShare": 0,
+       "waitPartShare": 0.0002708044662309368,
+       "allowanceShare": 0,
+       "walkShare": 0.26717489306463327
+      },
+      {
+       "id": "chassis.A.carriers",
+       "utilisation": 1,
+       "starvedShare": 0,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      }
+     ],
+     "transports": [
+      {
+       "id": "chassis.A.floor",
+       "stoppedShare": 0,
+       "stops": 0
+      }
+     ],
+     "perSeed": [
+      {
+       "seed": 1,
+       "perHour": 229.11111111111111,
+       "labourMinPerUnit": 157.1290009699321,
+       "wipMean": 75.78806805555556,
+       "leadTimeMinMean": 19.947824555447866
+      },
+      {
+       "seed": 2,
+       "perHour": 228.88888888888889,
+       "labourMinPerUnit": 157.28155339805826,
+       "wipMean": 75.96777138888889,
+       "leadTimeMinMean": 19.973426610032377
+      },
+      {
+       "seed": 3,
+       "perHour": 227.22222222222223,
+       "labourMinPerUnit": 158.4352078239609,
+       "wipMean": 76.27085064814815,
+       "leadTimeMinMean": 20.117409176854075
+      },
+      {
+       "seed": 4,
+       "perHour": 228.11111111111111,
+       "labourMinPerUnit": 157.8178275694106,
+       "wipMean": 76.1290224074074,
+       "leadTimeMinMean": 20.038260610488738
+      },
+      {
+       "seed": 5,
+       "perHour": 230.66666666666666,
+       "labourMinPerUnit": 156.0693641618497,
+       "wipMean": 75.80047037037038,
+       "leadTimeMinMean": 19.83245758670519
+      },
+      {
+       "seed": 6,
+       "perHour": 228.33333333333334,
+       "labourMinPerUnit": 157.66423357664235,
+       "wipMean": 75.81596731481481,
+       "leadTimeMinMean": 19.92251841038119
+      },
+      {
+       "seed": 7,
+       "perHour": 229.11111111111111,
+       "labourMinPerUnit": 157.1290009699321,
+       "wipMean": 75.95415225308642,
+       "leadTimeMinMean": 19.94716458939539
+      },
+      {
+       "seed": 8,
+       "perHour": 228.55555555555554,
+       "labourMinPerUnit": 157.51093825960137,
+       "wipMean": 75.93305669753086,
+       "leadTimeMinMean": 19.93840435909898
+      },
+      {
+       "seed": 9,
+       "perHour": 227.55555555555554,
+       "labourMinPerUnit": 158.203125,
+       "wipMean": 76.04095830246914,
+       "leadTimeMinMean": 20.01719462076826
+      },
+      {
+       "seed": 10,
+       "perHour": 229.88888888888889,
+       "labourMinPerUnit": 156.59739004349927,
+       "wipMean": 75.78453324074074,
+       "leadTimeMinMean": 19.813767681649733
+      }
+     ]
+    },
+    "d013": {
+     "perf": {
+      "pace": 1,
+      "spread": 0.49,
+      "allowance": 0.083
+     },
+     "throughputPerHour": {
+      "mean": 228.3888888888889,
+      "min": 227.44444444444446,
+      "max": 229.88888888888889,
+      "n": 10
+     },
+     "throughputPerShift": {
+      "mean": 2055.5,
+      "min": 2047,
+      "max": 2069,
+      "n": 10
+     },
+     "labourMinPerUnit": {
+      "mean": 157.62807936458833,
+      "min": 156.59739004349927,
+      "max": 158.28041035661946,
+      "n": 10
+     },
+     "wipMean": {
+      "mean": 75.73299755555556,
+      "min": 75.29360095679013,
+      "max": 76.14290425925925,
+      "n": 10
+     },
+     "leadTimeMinMean": {
+      "mean": 19.919559394741906,
+      "min": 19.807009018375236,
+      "max": 20.061682332356792,
+      "n": 10
+     },
+     "leadTimeMinP90": {
+      "mean": 22.684620000000002,
+      "min": 22.430266666666668,
+      "max": 22.840683333333335,
+      "n": 10
+     },
+     "intervalS": {
+      "mean": 15.762807936458831,
+      "min": 15.659739004349927,
+      "max": 15.828041035661943,
+      "n": 10
+     },
+     "intervalPerLineS": {
+      "chassis.A.floor": {
+       "mean": 15.762807936458831,
+       "min": 15.659739004349927,
+       "max": 15.828041035661943,
+       "n": 10
+      }
+     },
+     "workersAssigned": 600,
+     "bottleneckPrimaryBySeedCount": {
+      "chassis.A.carriers": 10
+     },
+     "stations": [
+      {
+       "id": "chassis.A.gang.op01",
+       "utilisation": 0.8954006716049383,
+       "starvedShare": 0.06980752592592593,
+       "blockedShare": 0,
+       "waitPartShare": 0.003219117283950617,
+       "allowanceShare": 0.03157268518518518,
+       "walkShare": 0.6161705679012346
+      },
+      {
+       "id": "chassis.A.gang.op02",
+       "utilisation": 0.48221822770919076,
+       "starvedShare": 0.02960290534979424,
+       "blockedShare": 0,
+       "waitPartShare": 0.4794496680384088,
+       "allowanceShare": 0.00872919890260631,
+       "walkShare": 0.216861103223594
+      },
+      {
+       "id": "chassis.A.gang.op03",
+       "utilisation": 0.44219356528964865,
+       "starvedShare": 0.11195629843304841,
+       "blockedShare": 0,
+       "waitPartShare": 0.4422382098765432,
+       "allowanceShare": 0.0036119264007597337,
+       "walkShare": 0.18343071866096866
+      },
+      {
+       "id": "chassis.A.gang.op04",
+       "utilisation": 0.28446459501815535,
+       "starvedShare": 0.6309266436819172,
+       "blockedShare": 0,
+       "waitPartShare": 0.08459459601307191,
+       "allowanceShare": 0.000014165286855482936,
+       "walkShare": 0.022434955025417574
+      },
+      {
+       "id": "chassis.A.gang.op05",
+       "utilisation": 0.5243378315177923,
+       "starvedShare": 0.4704691376180102,
+       "blockedShare": 0,
+       "waitPartShare": 0.00030032280319535214,
+       "allowanceShare": 0.004892708061002178,
+       "walkShare": 0.26291947294843865
+      },
+      {
+       "id": "chassis.A.carriers",
+       "utilisation": 1,
+       "starvedShare": 0,
+       "blockedShare": 0,
+       "waitPartShare": 0,
+       "allowanceShare": 0
+      }
+     ],
+     "transports": [
+      {
+       "id": "chassis.A.floor",
+       "stoppedShare": 0,
+       "stops": 0
+      }
+     ],
+     "perSeed": [
+      {
+       "seed": 1,
+       "perHour": 229.88888888888889,
+       "labourMinPerUnit": 156.59739004349927,
+       "wipMean": 75.89535645061729,
+       "leadTimeMinMean": 19.82231150314157
+      },
+      {
+       "seed": 2,
+       "perHour": 227.55555555555554,
+       "labourMinPerUnit": 158.203125,
+       "wipMean": 76.14290425925925,
+       "leadTimeMinMean": 20.061682332356792
+      },
+      {
+       "seed": 3,
+       "perHour": 227.66666666666666,
+       "labourMinPerUnit": 158.12591508052708,
+       "wipMean": 75.29360095679013,
+       "leadTimeMinMean": 19.84856095656421
+      },
+      {
+       "seed": 4,
+       "perHour": 227.77777777777777,
+       "labourMinPerUnit": 158.0487804878049,
+       "wipMean": 75.57652354938271,
+       "leadTimeMinMean": 19.941831536585394
+      },
+      {
+       "seed": 5,
+       "perHour": 228.88888888888889,
+       "labourMinPerUnit": 157.28155339805826,
+       "wipMean": 75.74064395061728,
+       "leadTimeMinMean": 19.92139422330098
+      },
+      {
+       "seed": 6,
+       "perHour": 227.44444444444446,
+       "labourMinPerUnit": 158.28041035661946,
+       "wipMean": 75.8153638271605,
+       "leadTimeMinMean": 20.008490050480354
+      },
+      {
+       "seed": 7,
+       "perHour": 229.77777777777777,
+       "labourMinPerUnit": 156.67311411992264,
+       "wipMean": 75.61549280864197,
+       "leadTimeMinMean": 19.807009018375236
+      },
+      {
+       "seed": 8,
+       "perHour": 228,
+       "labourMinPerUnit": 157.89473684210526,
+       "wipMean": 75.87249595679012,
+       "leadTimeMinMean": 19.979455149447713
+      },
+      {
+       "seed": 9,
+       "perHour": 228.11111111111111,
+       "labourMinPerUnit": 157.8178275694106,
+       "wipMean": 75.76909089506172,
+       "leadTimeMinMean": 19.940290964442227
+      },
+      {
+       "seed": 10,
+       "perHour": 228.77777777777777,
+       "labourMinPerUnit": 157.35794074793588,
+       "wipMean": 75.60850290123457,
+       "leadTimeMinMean": 19.864568212724603
+      }
+     ]
+    }
+   }
+  }
+ },
+ "sensitivity": [
+  {
+   "scenario": "chassis_B",
+   "base": "fitted",
+   "id": "pitch_120in",
+   "what": "chain pitch 120 in (low end: chassis nose to tail, short overhangs)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1.2203389830508475,
+    "labourMinPerUnit": 0.8194444444444444,
+    "leadTimeMin": 0.9787687248389391,
+    "wip": 1.1908446891437612
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.B.L1.op38": 3
+   }
+  },
+  {
+   "scenario": "chassis_B",
+   "base": "fitted",
+   "id": "pitch_188in",
+   "what": "chain pitch 188 in (high end: long overhangs, 48 in clearance)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 0.7796610169491526,
+    "labourMinPerUnit": 1.2826086956521738,
+    "leadTimeMin": 1.03429724090871,
+    "wip": 0.8032459098480776
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.B.side1.op01": 3
+   }
+  },
+  {
+   "scenario": "chassis_B",
+   "base": "fitted",
+   "id": "follow_0",
+   "what": "follow tolerance 0 (the chain stops as soon as an unfinished chassis leaves a zone)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1.003295668549906,
+    "labourMinPerUnit": 0.9967155959667993,
+    "leadTimeMin": 1.0025009813776742,
+    "wip": 1.0010502907980803
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.B.side2.op01": 1,
+    "chassis.B.side1.op01": 2
+   }
+  },
+  {
+   "scenario": "chassis_B",
+   "base": "fitted",
+   "id": "work_x0.75",
+   "what": "every State B work content x0.75 (low end of the element ranges)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1,
+    "labourMinPerUnit": 1,
+    "leadTimeMin": 1.0002958475162549,
+    "wip": 1.0002972705026312
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.B.side1.op01": 3
+   }
+  },
+  {
+   "scenario": "chassis_B",
+   "base": "fitted",
+   "id": "work_x1.5",
+   "what": "every State B work content x1.5 (high end of the element ranges)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1,
+    "labourMinPerUnit": 1,
+    "leadTimeMin": 0.9994083081509474,
+    "wip": 0.9994054624446467
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.B.L1.op38": 3
+   }
+  },
+  {
+   "scenario": "chassis_B",
+   "base": "fitted",
+   "id": "work_x2",
+   "what": "every State B work content x2 (beyond the element ranges: where the line stops binding on the chain)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1,
+    "labourMinPerUnit": 1,
+    "leadTimeMin": 0.998803334088872,
+    "wip": 0.998799181813604
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.B.L1.op38": 3
+   }
+  },
+  {
+   "scenario": "chassis_B",
+   "base": "fitted",
+   "id": "delivery_15min",
+   "what": "stock delivery delay 15 min (x3)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 0.8587570621468926,
+    "labourMinPerUnit": 1.1644799947975093,
+    "leadTimeMin": 1.1693982570746548,
+    "wip": 1.001639332786654
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.B.L1.op38": 2,
+    "chassis.B.L2.op38": 1
+   }
+  },
+  {
+   "scenario": "chassis_B",
+   "base": "d013",
+   "id": "d013_spread_0.24",
+   "what": "D013 set with spread 0.24 (CV 0.10)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1,
+    "labourMinPerUnit": 1,
+    "leadTimeMin": 1.0000055672910388,
+    "wip": 1.0000071391688503
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.B.L1.op38": 3
+   }
+  },
+  {
+   "scenario": "chassis_B",
+   "base": "d013",
+   "id": "d013_spread_0.73",
+   "what": "D013 set with spread 0.73 (CV 0.30)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1,
+    "labourMinPerUnit": 1,
+    "leadTimeMin": 0.9999685869753643,
+    "wip": 0.9999693479866861
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.B.L1.op38": 3
+   }
+  },
+  {
+   "scenario": "chassis_B",
+   "base": "d013",
+   "id": "d013_allowance_0.099",
+   "what": "D013 set with allowance 0.099 (ILO 11 %)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1,
+    "labourMinPerUnit": 1,
+    "leadTimeMin": 1,
+    "wip": 1
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.B.L1.op38": 3
+   }
+  },
+  {
+   "scenario": "chassis_B",
+   "base": "d013",
+   "id": "d013_allowance_0",
+   "what": "D013 set with allowance 0",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1,
+    "labourMinPerUnit": 1,
+    "leadTimeMin": 1,
+    "wip": 1
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.B.L1.op38": 3
+   }
+  },
+  {
+   "scenario": "chassis_A",
+   "base": "fitted",
+   "id": "stock_points_3",
+   "what": "3 component stock places per row (base 1)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1.664780547484325,
+    "labourMinPerUnit": 0.6007314947810865,
+    "leadTimeMin": 0.6177705295488589,
+    "wip": 1.0291576592836313
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.A.gang.op01": 3
+   }
+  },
+  {
+   "scenario": "chassis_A",
+   "base": "fitted",
+   "id": "stock_points_6",
+   "what": "6 component stock places per row (one within about 50 ft of every location)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1.669062547790182,
+    "labourMinPerUnit": 0.5992141380990643,
+    "leadTimeMin": 0.6231538466102438,
+    "wip": 1.0385922124699027
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.A.gang.op01": 3
+   }
+  },
+  {
+   "scenario": "chassis_A",
+   "base": "fitted",
+   "id": "handling_x0.7",
+   "what": "carrier handling per trip x0.7",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1.0391497170821227,
+    "labourMinPerUnit": 0.9623263749235504,
+    "leadTimeMin": 0.9595282955268579,
+    "wip": 0.99765264505112
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.A.carriers": 3
+   }
+  },
+  {
+   "scenario": "chassis_A",
+   "base": "fitted",
+   "id": "handling_x1.6",
+   "what": "carrier handling per trip x1.6",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 0.934240709588622,
+    "labourMinPerUnit": 1.0703821990704363,
+    "leadTimeMin": 1.0707668253815885,
+    "wip": 1.002397249460492
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.A.carriers": 3
+   }
+  },
+  {
+   "scenario": "chassis_A",
+   "base": "fitted",
+   "id": "offset_5ft",
+   "what": "stock lateral offset 5 ft (base 20)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1.091604220828873,
+    "labourMinPerUnit": 0.9160828829777707,
+    "leadTimeMin": 0.9225037760808268,
+    "wip": 1.0084592373797767
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.A.carriers": 3
+   }
+  },
+  {
+   "scenario": "chassis_A",
+   "base": "fitted",
+   "id": "offset_40ft",
+   "what": "stock lateral offset 40 ft",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 0.8993729928123566,
+    "labourMinPerUnit": 1.1118838793850487,
+    "leadTimeMin": 1.106239379696102,
+    "wip": 0.9948953453068274
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.A.carriers": 3
+   }
+  },
+  {
+   "scenario": "chassis_A",
+   "base": "fitted",
+   "id": "work_x0.8",
+   "what": "every State A work content x0.8",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 0.9978589998470714,
+    "labourMinPerUnit": 1.0021432985132002,
+    "leadTimeMin": 0.9979463941069551,
+    "wip": 0.9965846320846906
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.A.carriers": 3
+   }
+  },
+  {
+   "scenario": "chassis_A",
+   "base": "fitted",
+   "id": "work_x1.5",
+   "what": "every State A work content x1.5",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 0.9931182137941581,
+    "labourMinPerUnit": 1.0069263947210196,
+    "leadTimeMin": 1.0248010063407358,
+    "wip": 1.0209335052526018
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.A.gang.op01": 3
+   }
+  },
+  {
+   "scenario": "chassis_A",
+   "base": "fitted",
+   "id": "stock6_work_x1.5",
+   "what": "6 stock places per row and every State A work content x1.5 (work content when carrying does not bind)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1.2410154457868177,
+    "labourMinPerUnit": 0.8058751308654092,
+    "leadTimeMin": 0.8729848945520312,
+    "wip": 1.0861174221238576
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.A.gang.op01": 3
+   }
+  },
+  {
+   "scenario": "chassis_A",
+   "base": "d013",
+   "id": "d013_spread_0.73",
+   "what": "D013 set with spread 0.73 (CV 0.30; Knott and Sury's unpaced range)",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 1.0055023435907886,
+    "labourMinPerUnit": 0.9945070511167294,
+    "leadTimeMin": 0.9903260418544311,
+    "wip": 0.9969059111514096
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.A.carriers": 3
+   }
+  },
+  {
+   "scenario": "chassis_A",
+   "base": "d013",
+   "id": "d013_allowance_0",
+   "what": "D013 set with allowance 0",
+   "seeds": [
+    1,
+    2,
+    3
+   ],
+   "ratio": {
+    "throughput": 0.9997962094966375,
+    "labourMinPerUnit": 1.0001810742220432,
+    "leadTimeMin": 1.002258407800145,
+    "wip": 1.0023680016583278
+   },
+   "bottleneckPrimaryBySeedCount": {
+    "chassis.A.carriers": 3
+   }
+  }
+ ],
+ "runtimeS": 69.23663375
+}
