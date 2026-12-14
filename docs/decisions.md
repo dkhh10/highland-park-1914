@@ -4021,3 +4021,46 @@ unknown.
    v.46/v.47, 1913 negatives, Sanborn maps, John R drawings, 1914
    parts manual) goes to Dennis as one request. C1, C5, C7 and the
    State A location all wait on it.
+
+## D115: John R room materials, shadow softness and exposure limit merged (2026-12-14)
+
+**Merged** `light-johnr-mat`. Checked by me on `main`: typecheck 0;
+vitest 814 passed, 4 skipped; check 1 82.4, check 3 99.7, check 7
+100, leakage 0; tour hash unchanged; lod_uv2 106 assets 0 fail
+(`check:ui` and `check:photo` results are added below this entry if
+they differ from the agent's). Seen by me: overview before and
+after, and the walk view along the line. Timber is no longer orange;
+the overview is no longer washed out; the softened shadows show a
+fine dither on the floor.
+
+**What it is (agent).** Room-only slots `mat.johnr.timber` (mean
+reflectance 0.20 from S329 Bell 1912 p.49 "plain deal, dirty"; hue
+and roughness estimates) and `mat.johnr.lining_white` (same mean as
+the shared white, 2 m tile, lower in-tile contrast). Key shadow
+softness per room (16 px high tier, 10 px medium; a uniform, no new
+fetch). Exposure: the meter reading never falls below A / maxRatio,
+A being the 95th percentile of the room's eye-height probe readings,
+`maxRatio = 10`. No rebake. 186 kB of textures, about 8 MB GPU,
+loaded with the room. Slice 1 pixel differences within run-to-run
+noise (agent's comparison, not repeated by me).
+
+**Rulings.**
+1. `maxRatio = 10` is accepted as a declared estimate, not a sourced
+   value: the agent names a 10:1 interior luminance rule of thumb it
+   did not read and which is not in `docs/sources.md`. It is viewer
+   engineering (how the colour preview exposes), not a simulation
+   input, so check 7 does not cover it; it is to be either sourced or
+   kept marked `estimate`. It must not be changed to fit a plate.
+   The 1914 photo mode does not use it.
+2. The limit never binds in the magneto shop (agent: shop minimum
+   0.00180 against a floor of 0.00117; guarded by a test). If a later
+   shop change makes it bind, that is a slice 1 look change and needs
+   its own decision.
+3. Shadow dither: owed, cheap fix first (rotate the 5-tap kernel per
+   pixel or widen to 9 taps in this room only); no added cost on the
+   high tier in the shop.
+4. Owed with the next room rebake: the bake script must bind the
+   room's own material list (it still binds the shared names); the
+   Blender preview meter does not mirror the limit.
+5. Timber at 0.20 reads pale. It stays: the value is the sourced
+   one, and D082 forbids moving it by eye toward a plate.
