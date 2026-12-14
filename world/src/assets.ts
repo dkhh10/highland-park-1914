@@ -91,6 +91,12 @@ export interface LoadedAsset {
   bytes: number;
   /** SHA-256 (hex) of the .glb bytes as loaded (lightmap bake check, lit/bakeCheck.ts); null if not hashable. */
   sha256: string | null;
+  /**
+   * The asset's own pick proxy (node "<asset id>_pick", extras.pick), as a box in the asset's frame;
+   * the proxy is never drawn. Absent when the asset has none. Slice 2 picks chassis units by it
+   * (world/src/unitPick.ts).
+   */
+  pickBox?: { min: [number, number, number]; max: [number, number, number] };
 }
 
 /**
@@ -178,6 +184,7 @@ function split(id: string, scene: THREE.Object3D, bytes: number): LoadedAsset {
   const fillParts: string[] = [];
   const seenSpin = new Set<string>();
   const found: { part: string; lvl: number; piece: Piece }[] = [];
+  let pickBox: LoadedAsset["pickBox"];
   root.traverse((o) => {
     if (o === root) return;
     const name = o.name;
@@ -200,6 +207,13 @@ function split(id: string, scene: THREE.Object3D, bytes: number): LoadedAsset {
       if (!fillParts.includes(part)) fillParts.push(part);
     }
     const mesh = o as THREE.Mesh;
+    if (mesh.isMesh && name === `${sid}_pick`) {
+      // the asset's pick proxy: kept as a box in the asset frame, never drawn
+      mesh.geometry.computeBoundingBox();
+      const b = mesh.geometry.boundingBox!.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld));
+      pickBox = { min: b.min.toArray() as [number, number, number], max: b.max.toArray() as [number, number, number] };
+      return;
+    }
     if (!mesh.isMesh || name.endsWith("_pick") || ud.pick) return;
     // LOD level and part from the nearest ancestor (or self) named <part>_lodN; meshes outside any LOD node are level 0.
     let lvl = 0;
@@ -240,7 +254,7 @@ function split(id: string, scene: THREE.Object3D, bytes: number): LoadedAsset {
       for (const f of mine) if (f.lvl === use) lods[l].push(f.piece);
     }
   }
-  return { id, root, lods, sockets, spins, fillParts, bytes, sha256: null };
+  return { id, root, lods, sockets, spins, fillParts, bytes, sha256: null, ...(pickBox ? { pickBox } : {}) };
 }
 
 /** Pieces of the requested LOD level, or the nearest available lower-detail/higher-detail level. */

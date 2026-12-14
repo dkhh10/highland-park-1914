@@ -12,6 +12,31 @@ export interface KpiDef {
   digits: number;
 }
 
+/**
+ * Wording that names the unit or the stocks of one slice (slice 2: the chassis lines). The magneto
+ * line's wording is the default and is unchanged (check 5 reads it).
+ */
+const SLICE_WORDING: Record<string, { unitsSentence: string; waitPartTip: string; bufferTitle: string }> = {
+  magneto: {
+    unitsSentence: "Units = flywheel magnetos on this slice.",
+    waitPartTip: "Troughs, trays and the flywheel stock that run empty show here.",
+    bufferTitle: "Buffer capacity (flywheel stock, troughs, trays, finished rack)",
+  },
+  chassis: {
+    unitsSentence: "Units = chassis on this slice.",
+    waitPartTip: "Line-side part stocks that run empty (axles, motors, mufflers, wheels, tanks, dashes, radiators) show here.",
+    bufferTitle: "Buffer capacity (line-side part stocks, frame transfer stack)",
+  },
+};
+export function sliceWording(slice: string): (typeof SLICE_WORDING)[string] {
+  return SLICE_WORDING[slice] ?? SLICE_WORDING.magneto;
+}
+/** A KPI's definition in the wording of the slice shown (KPI_DEFS text for the magneto line). */
+export function kpiDefinition(d: KpiDef, slice: string): string {
+  const w = sliceWording(slice);
+  return d.definition.replace(SLICE_WORDING.magneto.unitsSentence, w.unitsSentence);
+}
+
 export const KPI_DEFS: KpiDef[] = [
   {
     key: "throughput-hour", label: "Units per hour", unit: "/h", digits: 1,

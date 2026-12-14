@@ -3,6 +3,7 @@ import type { Layout, SegmentView } from "../../../sim/src/index";
 import { S, live } from "../store";
 import { ctx } from "../context";
 import { SCENARIOS } from "../data/scenarios";
+import { sliceWording } from "../kpidefs";
 
 const IN_PER_MIN = 0.0254 / 60; // m/s per in/min (display conversion of the sim's speedMps)
 /** Length units the sim accepts for addSegment (params_schema length units). */
@@ -315,7 +316,7 @@ export function WhatIfPanel() {
         hint={chains.length === 0 ? "This state's line is pushed by hand: it has no chain speed." : undefined}
         onApply={(t, v) => void a.setLineSpeed(t, v, "in/min")}
       />
-      <Ctl id="whatif-buffer" title="Buffer capacity (flywheel stock, troughs, trays, finished rack)" options={buffers} value={bufCap} onApply={(t, v) => void a.setBufferCapacity(t, Math.round(v))} />
+      <Ctl id="whatif-buffer" title={sliceWording(S.scenario.value.slice).bufferTitle} options={buffers} value={bufCap} onApply={(t, v) => void a.setBufferCapacity(t, Math.round(v))} />
       <SupplyCtl supplies={supplies} />
       <SegmentControls />
       {wi.lastError && (

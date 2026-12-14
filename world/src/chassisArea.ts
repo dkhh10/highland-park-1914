@@ -19,6 +19,7 @@ import type { Layout, UnitView, ViewState } from "../../sim/src/index";
 import { loadAsset, piecesAt, type LoadedAsset } from "./assets";
 import { AssetInstances, CulledInstances, type LodBands } from "./instancing";
 import { instanceMatrix } from "./envPlace";
+import { FRAME_PICK_FALLBACK, nearestUnit, unitMatrix, unitPoint, type PickBox, type PickableUnit, type V3 } from "./unitPick";
 import { plantToWorld } from "./frame";
 import { expandJohnRInstances, type JohnRDerived, type ParamTable } from "./johnR";
 import type { PlantLayout } from "./layout";
@@ -92,6 +93,8 @@ export class ChassisArea {
   private boxes: StationBox[] = [];
   private bufferPicks: THREE.Mesh[] = [];
   readonly unitPos = new Map<number, THREE.Vector3>();
+  /** Units drawn this frame with their world matrix and the pick box of the stage asset drawn (unitPick.ts). */
+  private readonly unitPicks = new Map<number, PickableUnit & { asset: string }>();
   private seatY: Record<string, number> = {};
   private view: ViewState | null = null;
   private layout: Layout | null = null;
@@ -257,18 +260,20 @@ export class ChassisArea {
     out.push({ buffer: "chassis.B.stock.tanks", slots: deckRow("supply.tank_platform", TANK_DECK_TOP_FT, "part.model_t.tank", 0.3302, new THREE.Matrix4().makeRotationX(Math.PI / 2)) });
     out.push({ buffer: "chassis.B.stock.dashes", slots: deckRow("supply.dash_platform", DASH_DECK_TOP_FT, "part.model_t.dash", 0.0635, new THREE.Matrix4().makeRotationY(Math.PI / 2)) });
     // radiators on the radiator platform's eight slots
-    const rp = A["mach.chassis.radiator_platform"];
-    if (rp) {
-      const slots: StockDisplay["slots"] = [];
-      for (const h of hw.filter((x) => x.asset === "mach.chassis.radiator_platform")) {
+    // and then on the narrow landing's six slots (between Lines 1 and 2)
+    const radSlots: StockDisplay["slots"] = [];
+    for (const [pid, k] of [["mach.chassis.radiator_platform", 8], ["mach.chassis.radiator_platform.narrow", 6]] as const) {
+      const rp = A[pid];
+      if (!rp) continue;
+      for (const h of hw.filter((x) => x.asset === pid)) {
         const pm = placed(h);
-        for (let k = 0; k < 8; k++) {
-          const s = rp.sockets[`slot_${String(k).padStart(2, "0")}`];
-          if (s) slots.push({ asset: "part.model_t.radiator", m: new THREE.Matrix4().multiplyMatrices(pm, s) });
+        for (let i = 0; i < k; i++) {
+          const s = rp.sockets[`slot_${String(i).padStart(2, "0")}`];
+          if (s) radSlots.push({ asset: "part.model_t.radiator", m: new THREE.Matrix4().multiplyMatrices(pm, s) });
         }
       }
-      out.push({ buffer: "chassis.B.stock.radiators", slots });
     }
+    if (radSlots.length) out.push({ buffer: "chassis.B.stock.radiators", slots: radSlots });
     this.stocks = out;
     for (const id of ids) {
       const a = this.stockAssets[id];
@@ -341,16 +346,18 @@ export class ChassisArea {
     this.T = view ? Math.max(view.t, T) : T;
   }
 
+  /** The stage asset drawn for a stage id: itself once streamed, else the frame (or any loaded stage); null before any. */
+  private drawnStage(id: string): string | null {
+    if (this.stageAssets[id]) return id;
+    const k = Object.keys(this.stageAssets);
+    if (!k.length) return null;
+    return this.stageAssets["part.chassis.frame"] ? "part.chassis.frame" : k[0];
+  }
+
   private stageSet(id: string, lvl: number): AssetInstances | null {
-    let a = this.stageAssets[id];
-    let use = id;
-    if (!a) {
-      // not streamed yet: the nearest loaded earlier stage (frame first)
-      const k = Object.keys(this.stageAssets);
-      if (!k.length) return null;
-      use = this.stageAssets["part.chassis.frame"] ? "part.chassis.frame" : k[0];
-      a = this.stageAssets[use];
-    }
+    const use = this.drawnStage(id);
+    if (!use) return null;
+    const a = this.stageAssets[use];
     const arr = (this.stageSets[use] ??= [null, null, null]);
     return (arr[lvl] ??= new AssetInstances(a, lvl, this.flowG, `area.johnR.units.${use}@lod${lvl}`, 32, { castShadow: false, pick: "unit" }));
   }
@@ -375,6 +382,7 @@ export class ChassisArea {
     }
     for (const arr of Object.values(this.stageSets)) for (const s of arr) s?.begin();
     this.unitPos.clear();
+    this.unitPicks.clear();
     this.stat.units = 0;
     this.stat.unplaced = 0;
     this.stat.byStage = {};
@@ -395,8 +403,7 @@ export class ChassisArea {
         this.stat.byStage[id] = (this.stat.byStage[id] ?? 0) + 1;
         this.stat.units++;
         const seat = pl.seat === "frame_seat" ? this.seatY[id] ?? 0.19 : 0;
-        instanceMatrix({ X: pl.X, Y: pl.Y, Z: 0, rotZ: pl.rotZ, sx: 1, sy: 1, sz: 1 }, m);
-        m.elements[13] = pl.Z * FT - seat;
+        unitMatrix(pl, seat, m.elements);
         const pos = new THREE.Vector3(m.elements[12], m.elements[13], m.elements[14]);
         this.unitPos.set(unit.id, pos);
         sph.center.copy(pos);
@@ -405,7 +412,12 @@ export class ChassisArea {
         const dc = pos.distanceTo(camPos);
         if (dc - 2.6 > lod.maxM) continue;
         const lvl = Math.max(lod.minLevel, dc < lod.lod1M ? 0 : dc < lod.lod2M ? 1 : 2);
-        this.stageSet(id, lvl)?.push(m, unit.id);
+        const set = this.stageSet(id, lvl);
+        if (!set) continue;
+        set.push(m, unit.id);
+        // pickable as drawn: the pick box of the stage asset drawn (a bare frame included)
+        const use = this.drawnStage(id)!;
+        this.unitPicks.set(unit.id, { id: unit.id, m: Float64Array.from(m.elements), box: this.pickBoxOf(use), asset: use });
       }
       // stocks from the buffer levels
       for (const s of Object.values(this.stockSets)) s.begin();
@@ -425,21 +437,31 @@ export class ChassisArea {
     for (const arr of Object.values(this.stageSets)) for (const s of arr) s?.end();
   }
 
-  /** Nearest pick hit in the area (units, station aisles, stocks), with its distance. */
+  /** Pick box of a stage asset: its own proxy (assets.ts pickBox), else the frame stage's box. */
+  private pickBoxOf(assetId: string): PickBox {
+    return this.stageAssets[assetId]?.pickBox ?? FRAME_PICK_FALLBACK;
+  }
+
+  /**
+   * Nearest pick hit in the area (units, station aisles, stocks), with its distance. Units are tested
+   * against the pick boxes of the stage assets drawn (unitPick.ts), not the drawn triangles: a bare
+   * frame is as pickable as a finished chassis, and a unit wins over an aisle strip or stock behind it.
+   */
   pick(ray: THREE.Raycaster): { kind: AreaPickKind; id: string; distance: number } | null {
     if (!this.loaded || !this.root.visible) return null;
-    const units = Object.values(this.stageSets).flatMap((arr) => arr.flatMap((s) => (s ? s.meshes.filter((m) => m.count > 0) : [])));
-    for (const m of units) m.computeBoundingSphere();
-    const objs: THREE.Object3D[] = [...units, ...this.bufferPicks];
+    const objs: THREE.Object3D[] = [...this.bufferPicks];
     if (this.stationPick) objs.push(this.stationPick);
-    const hits = ray.intersectObjects(objs, false);
-    for (const h of hits) {
-      if (h.object === this.stationPick && h.instanceId !== undefined) return { kind: "station", id: this.stationIds[h.instanceId], distance: h.distance };
-      const set = h.object.userData.instances as AssetInstances | undefined;
-      if (set && h.instanceId !== undefined && set.ids[h.instanceId] !== undefined) return { kind: "unit", id: String(set.ids[h.instanceId]), distance: h.distance };
-      if (h.object.userData.pick === "buffer") return { kind: "buffer", id: String(h.object.userData.id), distance: h.distance };
+    let best: { kind: AreaPickKind; id: string; distance: number } | null = null;
+    for (const h of ray.intersectObjects(objs, false)) {
+      if (h.object === this.stationPick && h.instanceId !== undefined) best = { kind: "station", id: this.stationIds[h.instanceId], distance: h.distance };
+      else if (h.object.userData.pick === "buffer") best = { kind: "buffer", id: String(h.object.userData.id), distance: h.distance };
+      if (best) break;
     }
-    return null;
+    const o = ray.ray.origin;
+    const d = ray.ray.direction;
+    const u = nearestUnit([o.x, o.y, o.z], [d.x, d.y, d.z], this.unitPicks.values(), Math.min(ray.far, best?.distance ?? Infinity));
+    if (u) return { kind: "unit", id: String(u.id), distance: u.distance };
+    return best;
   }
 
   /** Floor point under a selected area entity (selection ring), else null. */
@@ -465,7 +487,16 @@ export class ChassisArea {
   /** Screen point of a station or unit (test scripts click real pixels). */
   screenOf(kind: string, id: string, camera: THREE.Camera, w: number, h: number): [number, number] | null {
     let p: THREE.Vector3 | null = null;
-    if (kind === "unit") p = this.unitPos.get(Number(id))?.clone().add(new THREE.Vector3(0, 0.45, 0)) ?? null;
+    if (kind === "unit") {
+      // the drawn stage asset's 'pick' socket: on solid geometry at every stage (manifest note)
+      const u = this.unitPicks.get(Number(id));
+      if (u) {
+        const s = this.stageAssets[u.asset]?.sockets.pick;
+        const b = u.box;
+        const local: V3 = s ? (tmpV.setFromMatrixPosition(s).toArray() as V3) : [(b.min[0] + b.max[0]) / 2, b.max[1], (b.min[2] + b.max[2]) / 2];
+        p = new THREE.Vector3(...unitPoint(u.m, local));
+      }
+    }
     else if (kind === "station") {
       const b = this.boxes.find((x) => x.station === id);
       if (b) {
