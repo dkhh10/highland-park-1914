@@ -3325,3 +3325,42 @@ fetches to the old weights.
    Accepted and written down; it goes away at the next full rebake.
 3. Soiling does not multiply on top of the oil darkening: the mask
    terms are re-arranged, not stacked (the double-count caveat of D089).
+
+## D098: light pass 20 merged; floor pattern from the plates; one fixed point fails on a camera offset (2026-12-14)
+
+**Merged** `light-pass20`. Checked by me on `main`: typecheck 0; vitest
+699 passed, 4 skipped; check 1 82.4 (60.4 neutral), check 3 99.7, check
+7 100, leakage 0; lod_uv2 0 of 79; tour approval valid. `check:photo`:
+curve 20 of 20; fixed points FAIL at R108 (stale reference, as before)
+and now at R003 floor_near, ratio 0.782.
+
+**What changed (agent figures).** Dark band under the line and 0.4 m
+beyond its footprint; worn aisle 1 to 2 m off the axis on both sides
+(north side an assumption); sparser litter; boards 3.5 in, parallel to
+the line, with `plant.json` `lineFinish.plankWidth` the single source
+(estimate, low). Room mean floor albedo unchanged to 3 decimals
+(south-east 0.048). No fetch, pass or texture added. Blender references
+for R001, R003, R004 re-rendered with the new floor; no rebake.
+
+**What I saw (W01 colour, before and after).** Narrower boards, a
+darker strip at the trough feet, a lighter aisle. The aisle's worn
+patches read as pale blotches, and the floor as a whole is still pale.
+With the mean held, a pattern cannot fix the level.
+
+**Rulings.**
+1. Merged. The band at 0.040 to 0.042 lies below the 0.05 to 0.20
+   range: accepted for an oil-soaked strip, as a recorded estimate.
+2. R108 moved away from its plate (plate: trough foot and aisle about
+   equal under flash). Accepted, not corrected (D082).
+3. R003 floor_near fails honestly and stays failing until its cause is
+   fixed. The agent's finding: the runtime image sits about 1 px off
+   the Blender image on near floors at all three cameras, shrinking
+   with depth, which fits camera positions a few millimetres apart; the
+   point sits on a board edge. Inferred, not traced to code. The offset
+   is traced and fixed in the camera path; boards are not moved to
+   clear the point, and the tolerance and points are not touched.
+4. The pale level is the open fault. The floor mean (0.048 in the
+   south-east room) is already at the bottom of the sourced range, so
+   the paleness is light, sheen or exposure, not albedo. Next lighting
+   pass: separate floor sheen from diffuse at the walking views and say
+   which term makes the floor read pale; no value changed before that.
