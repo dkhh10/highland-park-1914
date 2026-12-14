@@ -27,11 +27,22 @@ export interface StationDef {
   segment?: string;
   /** stationary_gang work station (sim v0.6): men per gang (gangs = workers / crew, the rest join gangs). */
   crew?: number;
-  /** stationary_gang work station (sim v0.6): one-man carrier trips that bring this step's components to a location. */
-  trips?: number;
-  /** stationary_gang carrier station (sim v0.6): handling time per trip (ms, normal time) and loaded walking speed (m/s). */
-  handlingMs?: number;
+  /** stationary_gang carrier station (sim v0.6): speed of a truck gang pushing a loaded hand truck (m/s). */
   loadedMps?: number;
+}
+
+/**
+ * A component delivered by truck rounds on a stationary_gang floor (sim v0.6.1): a truck gang of
+ * `men` carriers loads up to `load` units at the source, goes down the row's aisle and drops one
+ * unit beside each location that called it in one sweep (away from the source, then back past it), then returns.
+ */
+export interface FloorCompDef {
+  id: string;
+  step: number; // index into the floor's steps (transport.stations): the step that needs it
+  load: number; // units per round
+  men: number; // carriers per truck gang
+  loadMs: number; // loading one unit at the source (elapsed, normal time)
+  dropMs: number; // putting one unit down beside a location (elapsed, normal time)
 }
 
 /** Floor of fixed assembly locations worked by moving gangs (transport kind stationary_gang, sim v0.6). */
@@ -39,10 +50,11 @@ export interface FloorDef {
   rows: number;
   perRow: number; // locations per row
   spacingM: number; // centre to centre along a row; location j of a row is at (j + 0.5) x spacing
-  walkMps: number; // unloaded walking speed (gangs between locations, carriers going back)
-  stockPerRow: number; // component stock places per row, evenly spaced: place k at (k + 0.5) x row length / n
-  stockOffsetM: number; // walk across from a stock place to the row of locations
-  carrier: number; // station index of the carriers, -1 = none (components need no trips)
+  walkMps: number; // unloaded walking speed (gangs between locations, truck gangs going back)
+  sourceAtM: number; // where the truck rounds load, metres along every row (v0.6.1)
+  sourceOffsetM: number; // walk across from the source to the row's aisle (twice this to change rows)
+  carrier: number; // station index of the carriers, -1 = none
+  comps: FloorCompDef[]; // components delivered by truck rounds; a step with none needs no delivery
 }
 
 export interface TransportDef {

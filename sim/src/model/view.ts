@@ -42,11 +42,11 @@ export function workerState(m: Model, s: SimState, w: number): WorkerViewState {
 
 export const GANG_STATE: Record<GangPhase, WorkerViewState> = { idle: "starved", walk: "walking", wait_part: "waiting_part", work: "working", rest: "resting" };
 
-/** A man of a stationary_gang floor (sim v0.6): his gang's state (beyond maxEffectiveMen while it works: idle); a carrier walks on a trip. */
+/** A man of a stationary_gang floor (sim v0.6): his gang's state (beyond maxEffectiveMen while it works: idle); a carrier walks on a truck round. */
 function floorWorkerState(m: Model, fl: FloorRt, d: StationDef, w: number): WorkerViewState {
   if (d.role === "carrier") {
     const C = fl.carriers.find((x) => x.w === w);
-    return C && C.loc >= 0 ? "walking" : "starved";
+    return C && C.round >= 0 ? "walking" : "starved";
   }
   const G = fl.gangs.find((x) => x.st === d.idx && x.men.includes(w));
   if (!G) return "idle";
@@ -67,12 +67,10 @@ export function gangIds(m: Model, fl: FloorRt): string[] {
 function floorLayout(m: Model, ti: number): FloorLayout | undefined {
   const t = m.transports[ti], f = t.floor;
   if (!f) return undefined;
-  const span = (f.perRow * f.spacingM) / f.stockPerRow;
-  const stockPlaces: { row: number; atM: number }[] = [];
-  for (let r = 0; r < f.rows; r++) for (let k = 0; k < f.stockPerRow; k++) stockPlaces.push({ row: r, atM: (k + 0.5) * span });
   return {
-    rows: f.rows, locationsPerRow: f.perRow, spacingM: f.spacingM, stockPlaces, stockOffsetM: f.stockOffsetM,
+    rows: f.rows, locationsPerRow: f.perRow, spacingM: f.spacingM, source: { atM: f.sourceAtM, offsetM: f.sourceOffsetM },
     steps: t.stations.map((si) => m.stations[si].id), carrierStation: f.carrier >= 0 ? m.stations[f.carrier].id : null,
+    components: f.comps.map((c) => ({ id: c.id, step: m.stations[t.stations[c.step]].id, truckLoad: c.load, truckGang: c.men })),
   };
 }
 
@@ -86,26 +84,23 @@ function floorView(m: Model, s: SimState, fl: FloorRt): FloorView {
     locations: fl.locs.map((L, i) => ({
       index: i, row: Math.floor(i / f.perRow), atM: atOf(i), unit: L.u >= 0 ? L.u : null,
       nextStep: L.stage < steps.length ? steps[L.stage].id : null,
-      gang: L.gang >= 0 ? ids[L.gang] : null,
-      kits: steps.map((d, k) => ({ step: d.id, delivered: L.kits[k], needed: d.trips ?? 0 })),
+      gang: L.gang >= 0 && fl.gangs[L.gang].men.length > 0 ? ids[L.gang] : null,
+      kits: steps.map((d, k) => ({ step: d.id, delivered: L.kits[k], needed: f.comps.filter((c) => c.step === k).length })),
     })),
-    gangs: fl.gangs.map((G, g) => ({
+    gangs: fl.gangs.flatMap((G, g) => G.men.length === 0 ? [] : [{
       id: ids[g], station: m.stations[G.st].id, men: G.men.map((w) => s.wk[w].id), state: GANG_STATE[G.phase] as FloorView["gangs"][number]["state"],
       location: G.loc >= 0 ? G.loc : null, row: G.row, atM: G.x,
       from: G.phase === "walk" ? { row: G.fromRow, atM: G.fromX } : null,
       startT: G.phase === "walk" || G.phase === "work" || G.phase === "rest" ? G.t0 : null,
       endT: G.phase === "walk" || G.phase === "work" || G.phase === "rest" ? G.t1 : null,
       unit: G.loc >= 0 && fl.locs[G.loc].u >= 0 ? fl.locs[G.loc].u : null,
-    })),
-    carriers: fl.carriers.map((C) => {
-      const busy = C.loc >= 0;
-      return {
-        worker: s.wk[C.w].id, state: busy ? "walking" as const : "starved" as const, location: busy ? C.loc : null,
-        row: busy ? Math.floor(C.loc / f.perRow) : null, stockAtM: busy ? C.stockX : null, atM: busy ? atOf(C.loc) : null,
-        startT: busy ? C.t0 : null, deliverT: busy ? C.td : null, endT: busy ? C.t1 : null,
-      };
-    }),
-    tripsWaiting: fl.trips.length / 2,
+    }]),
+    carriers: fl.carriers.flatMap((C) => C.w < 0 ? [] : [{ worker: s.wk[C.w].id, state: C.round >= 0 ? "walking" as const : "starved" as const, round: C.round >= 0 ? C.round : null }]),
+    rounds: fl.rounds.flatMap((R, r) => R === null ? [] : [{
+      id: r, component: f.comps[R.c].id, step: steps[f.comps[R.c].step].id, row: R.row, men: R.men.map((k) => s.wk[fl.carriers[k].w].id),
+      sourceAtM: f.sourceAtM, locations: R.locs.slice(), atM: R.locs.map(atOf), dropT: R.dropT.slice(), startT: R.t0, endT: R.t1,
+    }]),
+    callsWaiting: fl.dem.reduce((n, D) => n + D.length / 2, 0),
   };
 }
 
