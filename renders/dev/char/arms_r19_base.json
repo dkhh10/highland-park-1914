@@ -1,0 +1,835 @@
+{
+ "note": "Crowd r19 (D094/D099 'forearm in torso'): forearm and hand vertices (dominant joint) of the bare reference\nbody (REF) inside the man's own trunk (arm_inside: generalized winding number of the REF triangles that follow\nhips, spine, spine1, chest, the clavicles or the neck above ARM_WINDING, and more than ARM_INSIDE_M from that\nsurface), over the frames of the penetration measure (_pose_frames), every clip, and with variants=True every\nposture variant of the at-line clips (as the runtime plays them). Returns rows per (clip, variant).",
+ "total": {
+  "frames": 3476,
+  "framesHit": 1421,
+  "vertices": 42532,
+  "perFrame": 12.24
+ },
+ "rows": [
+  {
+   "clip": "fasten.geared_driver.screw.h27",
+   "frames": 50,
+   "framesHit": 42,
+   "vertices": 5315,
+   "deepest_m": 0.11,
+   "at": "b4 t=4.13"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27.v2",
+   "frames": 40,
+   "framesHit": 36,
+   "vertices": 4793,
+   "deepest_m": 0.107,
+   "at": "b5 t=1.07"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27.v0",
+   "frames": 30,
+   "framesHit": 24,
+   "vertices": 3691,
+   "deepest_m": 0.104,
+   "at": "b3 t=4.13"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27.v2",
+   "frames": 40,
+   "framesHit": 31,
+   "vertices": 3252,
+   "deepest_m": 0.08,
+   "at": "b1 t=4.13"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27",
+   "frames": 50,
+   "framesHit": 32,
+   "vertices": 3129,
+   "deepest_m": 0.1,
+   "at": "b4 t=4.13"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27.v0",
+   "frames": 30,
+   "framesHit": 26,
+   "vertices": 2818,
+   "deepest_m": 0.102,
+   "at": "b3 t=1.07"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27.v1",
+   "frames": 29,
+   "framesHit": 23,
+   "vertices": 1909,
+   "deepest_m": 0.11,
+   "at": "b4 t=4.13"
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "frames": 45,
+   "framesHit": 17,
+   "vertices": 918,
+   "deepest_m": 0.095,
+   "at": "b4 t=0.40"
+  },
+  {
+   "clip": "fasten.lockwire.h27",
+   "frames": 39,
+   "framesHit": 39,
+   "vertices": 849,
+   "deepest_m": 0.089,
+   "at": "b5 t=0.00"
+  },
+  {
+   "clip": "place.small_part.magnet.h27",
+   "frames": 47,
+   "framesHit": 35,
+   "vertices": 844,
+   "deepest_m": 0.1,
+   "at": "b4 t=3.13"
+  },
+  {
+   "clip": "fasten.brace.screw.h27.v2",
+   "frames": 40,
+   "framesHit": 39,
+   "vertices": 801,
+   "deepest_m": 0.108,
+   "at": "b4 t=2.93"
+  },
+  {
+   "clip": "place.small_part.magnet.h27.v2",
+   "frames": 37,
+   "framesHit": 29,
+   "vertices": 763,
+   "deepest_m": 0.099,
+   "at": "b4 t=3.13"
+  },
+  {
+   "clip": "fasten.brace.screw.h27",
+   "frames": 50,
+   "framesHit": 44,
+   "vertices": 760,
+   "deepest_m": 0.106,
+   "at": "b4 t=2.40"
+  },
+  {
+   "clip": "fasten.wrench.h27",
+   "frames": 40,
+   "framesHit": 36,
+   "vertices": 577,
+   "deepest_m": 0.077,
+   "at": "b3 t=0.80"
+  },
+  {
+   "clip": "place.small_part.h27",
+   "frames": 47,
+   "framesHit": 34,
+   "vertices": 563,
+   "deepest_m": 0.067,
+   "at": "b3 t=1.07"
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27.v1",
+   "frames": 29,
+   "framesHit": 17,
+   "vertices": 546,
+   "deepest_m": 0.102,
+   "at": "b3 t=4.13"
+  },
+  {
+   "clip": "fasten.brace.bolt.h27.v2",
+   "frames": 40,
+   "framesHit": 36,
+   "vertices": 525,
+   "deepest_m": 0.097,
+   "at": "b4 t=2.40"
+  },
+  {
+   "clip": "push.slide.h27",
+   "frames": 35,
+   "framesHit": 32,
+   "vertices": 522,
+   "deepest_m": 0.087,
+   "at": "b4 t=0.00"
+  },
+  {
+   "clip": "work.generic.h27",
+   "frames": 33,
+   "framesHit": 32,
+   "vertices": 508,
+   "deepest_m": 0.082,
+   "at": "b3 t=1.00"
+  },
+  {
+   "clip": "fasten.wrench.h27.v0",
+   "frames": 25,
+   "framesHit": 25,
+   "vertices": 477,
+   "deepest_m": 0.08,
+   "at": "b3 t=0.87"
+  },
+  {
+   "clip": "fasten.brace.screw.h27.v1",
+   "frames": 30,
+   "framesHit": 27,
+   "vertices": 453,
+   "deepest_m": 0.092,
+   "at": "b3 t=7.20"
+  },
+  {
+   "clip": "place.small_part.h27.v2",
+   "frames": 39,
+   "framesHit": 32,
+   "vertices": 420,
+   "deepest_m": 0.066,
+   "at": "b5 t=1.07"
+  },
+  {
+   "clip": "fasten.brace.screw.h27.v0",
+   "frames": 30,
+   "framesHit": 25,
+   "vertices": 392,
+   "deepest_m": 0.092,
+   "at": "b3 t=6.67"
+  },
+  {
+   "clip": "fasten.lockwire.h27.v1",
+   "frames": 23,
+   "framesHit": 23,
+   "vertices": 387,
+   "deepest_m": 0.086,
+   "at": "b3 t=2.40"
+  },
+  {
+   "clip": "fasten.lockwire.h27.v2",
+   "frames": 29,
+   "framesHit": 25,
+   "vertices": 383,
+   "deepest_m": 0.057,
+   "at": "b5 t=0.00"
+  },
+  {
+   "clip": "fasten.brace.bolt.h27",
+   "frames": 49,
+   "framesHit": 27,
+   "vertices": 381,
+   "deepest_m": 0.103,
+   "at": "b3 t=2.93"
+  },
+  {
+   "clip": "work.generic.h27.v0",
+   "frames": 21,
+   "framesHit": 21,
+   "vertices": 379,
+   "deepest_m": 0.088,
+   "at": "b3 t=1.60"
+  },
+  {
+   "clip": "work.generic.h27.v2",
+   "frames": 28,
+   "framesHit": 25,
+   "vertices": 363,
+   "deepest_m": 0.08,
+   "at": "b4 t=1.33"
+  },
+  {
+   "clip": "fasten.lockwire.h27.v0",
+   "frames": 23,
+   "framesHit": 23,
+   "vertices": 328,
+   "deepest_m": 0.065,
+   "at": "b5 t=1.93"
+  },
+  {
+   "clip": "push.slide.h27.v0",
+   "frames": 21,
+   "framesHit": 20,
+   "vertices": 328,
+   "deepest_m": 0.085,
+   "at": "b3 t=1.20"
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "frames": 45,
+   "framesHit": 21,
+   "vertices": 315,
+   "deepest_m": 0.1,
+   "at": "b3 t=0.27"
+  },
+  {
+   "clip": "fasten.wrench.h27.v2",
+   "frames": 32,
+   "framesHit": 29,
+   "vertices": 306,
+   "deepest_m": 0.07,
+   "at": "b4 t=0.87"
+  },
+  {
+   "clip": "fasten.wrench.h27.v1",
+   "frames": 24,
+   "framesHit": 24,
+   "vertices": 277,
+   "deepest_m": 0.07,
+   "at": "b3 t=2.00"
+  },
+  {
+   "clip": "push.slide.h27.v1",
+   "frames": 21,
+   "framesHit": 21,
+   "vertices": 273,
+   "deepest_m": 0.075,
+   "at": "b3 t=0.00"
+  },
+  {
+   "clip": "push.slide.h27.v2",
+   "frames": 28,
+   "framesHit": 21,
+   "vertices": 271,
+   "deepest_m": 0.091,
+   "at": "b5 t=1.20"
+  },
+  {
+   "clip": "place.small_part.magnet.h27.v0",
+   "frames": 28,
+   "framesHit": 20,
+   "vertices": 225,
+   "deepest_m": 0.077,
+   "at": "b2 t=3.13"
+  },
+  {
+   "clip": "place.small_part.h27.v0",
+   "frames": 28,
+   "framesHit": 20,
+   "vertices": 221,
+   "deepest_m": 0.056,
+   "at": "b5 t=1.60"
+  },
+  {
+   "clip": "fasten.brace.bolt.h27.v1",
+   "frames": 30,
+   "framesHit": 19,
+   "vertices": 212,
+   "deepest_m": 0.1,
+   "at": "b3 t=8.87"
+  },
+  {
+   "clip": "work.generic.h27.v1",
+   "frames": 19,
+   "framesHit": 19,
+   "vertices": 207,
+   "deepest_m": 0.075,
+   "at": "b3 t=0.80"
+  },
+  {
+   "clip": "inspect.gauge.h27",
+   "frames": 38,
+   "framesHit": 19,
+   "vertices": 204,
+   "deepest_m": 0.059,
+   "at": "b3 t=0.00"
+  },
+  {
+   "clip": "place.small_part.magnet.h27.v1",
+   "frames": 28,
+   "framesHit": 17,
+   "vertices": 196,
+   "deepest_m": 0.082,
+   "at": "b4 t=3.13"
+  },
+  {
+   "clip": "fasten.brace.bolt.h27.v0",
+   "frames": 29,
+   "framesHit": 17,
+   "vertices": 184,
+   "deepest_m": 0.085,
+   "at": "b3 t=0.67"
+  },
+  {
+   "clip": "work.generic.h35.v2",
+   "frames": 28,
+   "framesHit": 14,
+   "vertices": 175,
+   "deepest_m": 0.061,
+   "at": "b4 t=1.60"
+  },
+  {
+   "clip": "place.small_part.h27.v1",
+   "frames": 30,
+   "framesHit": 14,
+   "vertices": 150,
+   "deepest_m": 0.047,
+   "at": "b1 t=1.53"
+  },
+  {
+   "clip": "inspect.gauge.h27.v0",
+   "frames": 23,
+   "framesHit": 16,
+   "vertices": 146,
+   "deepest_m": 0.07,
+   "at": "b5 t=4.00"
+  },
+  {
+   "clip": "place.small_part.h35",
+   "frames": 49,
+   "framesHit": 12,
+   "vertices": 142,
+   "deepest_m": 0.07,
+   "at": "b4 t=1.20"
+  },
+  {
+   "clip": "place.small_part.h35.v2",
+   "frames": 37,
+   "framesHit": 10,
+   "vertices": 131,
+   "deepest_m": 0.063,
+   "at": "b2 t=1.20"
+  },
+  {
+   "clip": "wait.h35",
+   "frames": 54,
+   "framesHit": 9,
+   "vertices": 123,
+   "deepest_m": 0.061,
+   "at": "b4 t=10.60"
+  },
+  {
+   "clip": "inspect.gauge.h27.v2",
+   "frames": 30,
+   "framesHit": 21,
+   "vertices": 123,
+   "deepest_m": 0.061,
+   "at": "b5 t=4.00"
+  },
+  {
+   "clip": "fasten.brace.screw.h35",
+   "frames": 50,
+   "framesHit": 8,
+   "vertices": 118,
+   "deepest_m": 0.11,
+   "at": "b4 t=8.87"
+  },
+  {
+   "clip": "fasten.brace.screw.h35.v2",
+   "frames": 40,
+   "framesHit": 12,
+   "vertices": 107,
+   "deepest_m": 0.073,
+   "at": "b5 t=7.20"
+  },
+  {
+   "clip": "wait.h35.v2",
+   "frames": 43,
+   "framesHit": 10,
+   "vertices": 104,
+   "deepest_m": 0.069,
+   "at": "b4 t=10.60"
+  },
+  {
+   "clip": "wait.h27.v0",
+   "frames": 32,
+   "framesHit": 15,
+   "vertices": 93,
+   "deepest_m": 0.033,
+   "at": "b5 t=9.60"
+  },
+  {
+   "clip": "wait.h27",
+   "frames": 53,
+   "framesHit": 23,
+   "vertices": 90,
+   "deepest_m": 0.03,
+   "at": "b1 t=9.60"
+  },
+  {
+   "clip": "place.small_part.h35.v0",
+   "frames": 30,
+   "framesHit": 7,
+   "vertices": 69,
+   "deepest_m": 0.061,
+   "at": "b2 t=1.20"
+  },
+  {
+   "clip": "push.slide.h35.v2",
+   "frames": 28,
+   "framesHit": 13,
+   "vertices": 64,
+   "deepest_m": 0.043,
+   "at": "b4 t=0.00"
+  },
+  {
+   "clip": "work.generic.h35",
+   "frames": 35,
+   "framesHit": 8,
+   "vertices": 61,
+   "deepest_m": 0.035,
+   "at": "b4 t=1.33"
+  },
+  {
+   "clip": "fasten.brace.screw.h35.v0",
+   "frames": 30,
+   "framesHit": 7,
+   "vertices": 60,
+   "deepest_m": 0.084,
+   "at": "b5 t=7.20"
+  },
+  {
+   "clip": "place.small_part.h35.v1",
+   "frames": 30,
+   "framesHit": 6,
+   "vertices": 59,
+   "deepest_m": 0.048,
+   "at": "b4 t=1.20"
+  },
+  {
+   "clip": "push.slide.h35",
+   "frames": 35,
+   "framesHit": 12,
+   "vertices": 57,
+   "deepest_m": 0.033,
+   "at": "b4 t=0.00"
+  },
+  {
+   "clip": "wait.h35.v0",
+   "frames": 33,
+   "framesHit": 6,
+   "vertices": 57,
+   "deepest_m": 0.048,
+   "at": "b5 t=9.47"
+  },
+  {
+   "clip": "wait.h35.v1",
+   "frames": 32,
+   "framesHit": 6,
+   "vertices": 42,
+   "deepest_m": 0.031,
+   "at": "b1 t=9.47"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h35",
+   "frames": 50,
+   "framesHit": 2,
+   "vertices": 38,
+   "deepest_m": 0.043,
+   "at": "b4 t=4.13"
+  },
+  {
+   "clip": "push.slide.h35.v0",
+   "frames": 21,
+   "framesHit": 10,
+   "vertices": 34,
+   "deepest_m": 0.02,
+   "at": "b2 t=0.47"
+  },
+  {
+   "clip": "wait.h27.v2",
+   "frames": 42,
+   "framesHit": 8,
+   "vertices": 30,
+   "deepest_m": 0.025,
+   "at": "b1 t=9.60"
+  },
+  {
+   "clip": "fasten.wrench.h35.v2",
+   "frames": 32,
+   "framesHit": 10,
+   "vertices": 28,
+   "deepest_m": 0.027,
+   "at": "b4 t=0.87"
+  },
+  {
+   "clip": "fasten.brace.screw.h35.v1",
+   "frames": 30,
+   "framesHit": 2,
+   "vertices": 25,
+   "deepest_m": 0.094,
+   "at": "b4 t=8.87"
+  },
+  {
+   "clip": "place.heavy_part.unload.h27",
+   "frames": 45,
+   "framesHit": 6,
+   "vertices": 24,
+   "deepest_m": 0.04,
+   "at": "b1 t=3.00"
+  },
+  {
+   "clip": "place.heavy_part.unload.h35",
+   "frames": 45,
+   "framesHit": 5,
+   "vertices": 21,
+   "deepest_m": 0.041,
+   "at": "b1 t=3.00"
+  },
+  {
+   "clip": "inspect.gauge.h27.v1",
+   "frames": 23,
+   "framesHit": 5,
+   "vertices": 17,
+   "deepest_m": 0.021,
+   "at": "b3 t=4.00"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h35.v2",
+   "frames": 40,
+   "framesHit": 1,
+   "vertices": 17,
+   "deepest_m": 0.022,
+   "at": "b4 t=4.13"
+  },
+  {
+   "clip": "place.small_part.magnet.h35.v2",
+   "frames": 38,
+   "framesHit": 6,
+   "vertices": 16,
+   "deepest_m": 0.013,
+   "at": "b4 t=3.57"
+  },
+  {
+   "clip": "work.generic.h35.v0",
+   "frames": 21,
+   "framesHit": 3,
+   "vertices": 15,
+   "deepest_m": 0.023,
+   "at": "b2 t=1.00"
+  },
+  {
+   "clip": "fasten.wrench.h35",
+   "frames": 40,
+   "framesHit": 4,
+   "vertices": 14,
+   "deepest_m": 0.014,
+   "at": "b4 t=0.87"
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h35.v0",
+   "frames": 30,
+   "framesHit": 1,
+   "vertices": 8,
+   "deepest_m": 0.017,
+   "at": "b2 t=4.13"
+  },
+  {
+   "clip": "fasten.brace.bolt.h35",
+   "frames": 50,
+   "framesHit": 1,
+   "vertices": 5,
+   "deepest_m": 0.025,
+   "at": "b4 t=2.93"
+  },
+  {
+   "clip": "fasten.lockwire.h35",
+   "frames": 38,
+   "framesHit": 3,
+   "vertices": 3,
+   "deepest_m": 0.009,
+   "at": "b4 t=1.47"
+  },
+  {
+   "clip": "wait.h27.v1",
+   "frames": 31,
+   "framesHit": 1,
+   "vertices": 1,
+   "deepest_m": 0.006,
+   "at": "b3 t=6.00"
+  },
+  {
+   "clip": "idle.stand",
+   "frames": 30,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "walk.loop",
+   "frames": 30,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "carry.loop",
+   "frames": 30,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.small_part.magnet.h35",
+   "frames": 49,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35",
+   "frames": 50,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "inspect.gauge.h35",
+   "frames": 40,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.small_part.magnet.h35.v1",
+   "frames": 28,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.brace.bolt.h35.v1",
+   "frames": 30,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35.v1",
+   "frames": 29,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h35.v1",
+   "frames": 29,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.wrench.h35.v1",
+   "frames": 25,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.lockwire.h35.v1",
+   "frames": 22,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "inspect.gauge.h35.v1",
+   "frames": 24,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "push.slide.h35.v1",
+   "frames": 21,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "work.generic.h35.v1",
+   "frames": 20,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.brace.bolt.h35.v2",
+   "frames": 40,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35.v2",
+   "frames": 40,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.lockwire.h35.v2",
+   "frames": 29,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "inspect.gauge.h35.v2",
+   "frames": 32,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "place.small_part.magnet.h35.v0",
+   "frames": 30,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.brace.bolt.h35.v0",
+   "frames": 30,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35.v0",
+   "frames": 30,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.wrench.h35.v0",
+   "frames": 24,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "fasten.lockwire.h35.v0",
+   "frames": 23,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  },
+  {
+   "clip": "inspect.gauge.h35.v0",
+   "frames": 24,
+   "framesHit": 0,
+   "vertices": 0,
+   "deepest_m": 0.0,
+   "at": null
+  }
+ ]
+}

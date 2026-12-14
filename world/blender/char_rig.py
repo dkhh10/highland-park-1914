@@ -1392,13 +1392,15 @@ def variant_of(sk):
     return VARIANTS[variant_name(sk)]
 
 
-def posture_profile(name, sk):
+def posture_profile(name, sk, clip=None):
     if name is None:
         return None
     p = dict(PROFILES[name])
     v = variant_of(sk)
+    # crowd r19: the posture rule's lean of an at-line clip (POSTURE_STANCE; 0 for every other clip)
+    rl = stance_rule(sk, clip)["lean"] if clip is not None else 0.0
     for k in ("nat", "cap", "hard"):
-        p[k] = max(0.0, p[k] + v["lean"] + habit_of(sk)["lean"])
+        p[k] = max(0.0, p[k] + v["lean"] + habit_of(sk)["lean"] + rl)
     p["crouch"] = max(0.0, p["crouch"] + v["crouch"])
     return p
 
@@ -1418,8 +1420,55 @@ STAGGER_CLIPS = ("wait.", "fasten.", "place.small_part", "inspect.", "work.", "p
 # square clips below) 73, hands within 3.4 mm of every contact. - = towards his right, i.e.
 # downstream, as the men in R001 stand. The place.small_part clips stay square: turned, the right
 # hand missed the parts trough by 0.10 m and the magnet board behind him by 0.06 m.
-LINE_TURN = {"h27": float(os.environ.get("LINE_TURN_H27", "-28"))}
+# Crowd r19 (D096 ruling C3, docs/research/hist_r18.md section 1.1): the single turn for every man is replaced by a
+# rule by posture. R001 and R108 show the men bent close over the low rail in profile, turned about 25 deg
+# downstream, and the men who stand upright and further back seen from the front, square to about 65 deg upstream;
+# the two alternate. Here the posture variant carries the role: v0 (square at the stand-off) and v2 (close in,
+# leaning over) are the bent men and take LINE_TURN (-25, downstream); v1 (the set-back variant) is the upright man:
+# POSTURE_STANCE turns him upstream, sets him further back and takes lean off his posture profile, so that he
+# reaches with straighter arms rather than folding at the hips. The place.small_part clips stay square for every
+# man (LINE_TURN_SQUARE: turned, the hand missed the trough; 0 is inside the upright range). Estimates, confidence
+# low-medium (plates R001 and R108 read by eye, torso angles +- 15 deg); the values inside the D096 ranges were
+# chosen with check_workers.py --crowding / --arms / --measure (renders/dev/char/*_r19_*.json). The runtime turns
+# nothing: the rule is baked into the clips. Station pitch, layout and simulation parameters unchanged.
+LINE_TURN = {"h27": float(os.environ.get("LINE_TURN_H27", "-25"))}
 LINE_TURN_SQUARE = ("place.small_part",)
+POSTURE_STANCE = {"h27": {"v1": dict(role="upright", turn=20.0, back=0.13, lean=-6.0)}}
+
+
+def clip_line(name):
+    """The line token of a clip name (h27, h35), wherever it stands (a named variant ends in .v0-.v2 after it)."""
+    return next((p for p in reversed(name.split(".")) if p in ("h27", "h35")), None)
+
+
+def stance_rule(sk, clip):
+    """The posture rule in force for this man and clip (a Clip or a clip name): role, turn (deg, + = upstream, his
+    left), extra set-back (m) and lean (deg, added to the profile). At-line clips (STAGGER_CLIPS) of a line with a
+    rule only; else neutral."""
+    out = dict(role=None, turn=0.0, back=0.0, lean=0.0)
+    name = clip if isinstance(clip, str) else getattr(clip, "name", None)
+    if not name or not name.startswith(STAGGER_CLIPS):
+        return out
+    line = clip_line(name)
+    if line not in LINE_TURN:
+        return out
+    r = POSTURE_STANCE.get(line, {}).get(variant_name(sk))
+    if r is not None:
+        out.update({k: v for k, v in r.items() if k != "turn_by"})
+        # a clip family may take its own turn inside the rule's range (turn_by: name prefix -> deg)
+        for pre, tv in (r.get("turn_by") or {}).items():
+            if name.startswith(pre):
+                out["turn"] = tv
+    else:
+        out.update(role="bent", turn=LINE_TURN[line])
+    if name.startswith(LINE_TURN_SQUARE):
+        out["turn"] = 0.0
+    return out
+
+
+def stagger_back(sk, clip):
+    """Total set-back (m) of this man on this clip: the posture variant's D015 back plus the posture rule's."""
+    return variant_of(sk)["back"] + stance_rule(sk, clip)["back"]
 
 
 # Small living motion over the work clips (2026-12-10, crowd pass 7; QA round 06: "a rigid row"): a
@@ -1442,12 +1491,13 @@ def apply_variant(spec, sk, clip, t=None):
         return spec
     v = dict(variant_of(sk))
     s = dict(spec)
-    if clip is not None and clip.name.startswith(STAGGER_CLIPS) and not clip.name.startswith(LINE_TURN_SQUARE):
+    if clip is not None and clip.name.startswith(STAGGER_CLIPS):
         # the line token, wherever it stands: a named posture variant ends in .v0-.v2 after it
         # (crowd r08: 'fasten.brace.bolt.h27.v0' took no turn until then, so the named variants
-        # played square on the 27-in line beside turned neighbours)
-        line = next((p for p in reversed(clip.name.split(".")) if p in LINE_TURN), None)
-        v["turn"] = v["turn"] + LINE_TURN.get(line, 0.0)
+        # played square on the 27-in line beside turned neighbours); crowd r19: turn and set-back by posture
+        rule = stance_rule(sk, clip)
+        v["turn"] = v["turn"] + rule["turn"]
+        v["back"] = v["back"] + rule["back"]
     if (v["back"] or v["turn"]) and clip is not None and clip.name.startswith(STAGGER_CLIPS):
         Rt = Matrix.Rotation(math.radians(v["turn"]), 3, "Z")
         ft = {}

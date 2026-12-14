@@ -894,13 +894,65 @@ def _dominant(arr):
     return np.array([cr.BONE_ORDER[j] for j in arr["J"][np.arange(len(k)), k]])
 
 
-def check_arms(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, variants=True):
-    """Crowd r19 (D094/D099 'forearm in torso'): forearm and hand vertices of the bare reference body (REF) more
-    than ARM_INSIDE_M inside the man's own trunk (REF triangles whose three vertices follow hips, spine, spine1 or
-    chest and carry under 0.2 clavicle/upper-arm weight; signed distance to the nearest such triangle, at most
-    0.15 m deep), over the frames of the penetration measure (_pose_frames), every clip, and with variants=True
-    every posture variant of the at-line clips (as the runtime plays them). Returns rows per (clip, variant)."""
+TRUNK_CLOSE_BONES = TRUNK_BONES + ("clavicle_L", "clavicle_R", "neck")
+ARM_WINDING = 0.6
+
+
+def _winding(P, T, chunk=128):
+    """Generalized winding number of the triangles T (m, 3, 3) about the points P (n, 3) (van Oosterom and
+    Strackee solid angles / 4 pi, absolute): about 1 inside a closed surface, about 0 outside; an open surface
+    with small holes (neck, armpits, hips) stays near 1 well inside it."""
+    out = np.zeros(len(P))
+    for s0 in range(0, len(P), chunk):
+        p = P[s0:s0 + chunk, None, None, :]
+        R = T[None, :, :, :] - p                       # (c, m, 3, 3)
+        a, b, c = R[..., 0, :], R[..., 1, :], R[..., 2, :]
+        la, lb, lc = (np.linalg.norm(x, axis=-1) for x in (a, b, c))
+        det = np.einsum("...i,...i->...", a, np.cross(b, c))
+        den = la * lb * lc + np.einsum("...i,...i->...", a, b) * lc + np.einsum("...i,...i->...", a, c) * lb \
+            + np.einsum("...i,...i->...", b, c) * la
+        out[s0:s0 + chunk] = np.abs((2.0 * np.arctan2(det, den)).sum(axis=1) / (4 * np.pi))
+    return out
+
+
+def arm_setup(ref):
+    """Indices for check_arms on one bare reference body: forearm/hand vertices and the trunk triangles."""
+    dom = _dominant(ref)
+    arm_v = np.where(np.isin(dom, ARM_BONES))[0]
+    ok_v = np.isin(dom, TRUNK_CLOSE_BONES)
+    return arm_v, ref["F"][ok_v[ref["F"]].all(axis=1)]
+
+
+def arm_inside(Xr, setup):
+    """(count, deepest m) of the forearm/hand vertices inside the man's own trunk in the posed REF positions Xr:
+    winding number of the trunk triangles above ARM_WINDING and more than ARM_INSIDE_M from their surface."""
     from mathutils.bvhtree import BVHTree
+    arm_v, tf = setup
+    Xr = np.asarray(Xr, float)
+    lo, hi = Xr[np.unique(tf)].min(0) - 0.01, Xr[np.unique(tf)].max(0) + 0.01
+    cand = arm_v[((Xr[arm_v] >= lo) & (Xr[arm_v] <= hi)).all(axis=1)]
+    if not len(cand):
+        return 0, 0.0
+    w = _winding(Xr[cand], Xr[tf])
+    ins = cand[w > ARM_WINDING]
+    if not len(ins):
+        return 0, 0.0
+    tree = BVHTree.FromPolygons([tuple(v) for v in Xr], [tuple(int(i) for i in f) for f in tf])
+    n, deep = 0, 0.0
+    for i in ins:
+        q, _, _, d = tree.find_nearest(Vector(Xr[i]))
+        if q is not None and d > ARM_INSIDE_M:
+            n += 1
+            deep = max(deep, d)
+    return n, deep
+
+
+def check_arms(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, variants=True):
+    """Crowd r19 (D094/D099 'forearm in torso'): forearm and hand vertices (dominant joint) of the bare reference
+    body (REF) inside the man's own trunk (arm_inside: generalized winding number of the REF triangles that follow
+    hips, spine, spine1, chest, the clavicles or the neck above ARM_WINDING, and more than ARM_INSIDE_M from that
+    surface), over the frames of the penetration measure (_pose_frames), every clip, and with variants=True every
+    posture variant of the at-line clips (as the runtime plays them). Returns rows per (clip, variant)."""
     rows = {}
     for bid in bodies:
         for var in ((None, "v0", "v1", "v2") if variants else (None,)):
@@ -910,31 +962,15 @@ def check_arms(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, variants=True)
                 continue
             sol = cr.Solver(sk)
             ref = cr.body_arrays(sk, lod)["REF"]
-            dom = _dominant(ref)
-            arm_v = np.where(np.isin(dom, ARM_BONES))[0]
-            sh_ids = [cr.BONE_ORDER.index(n + s) for n in ("clavicle_", "upperarm_") for s in "LR"]
-            w_sh = np.zeros(len(ref["V"]))
-            for k in range(ref["J"].shape[1]):
-                w_sh += np.where(np.isin(ref["J"][:, k], sh_ids), ref["W"][:, k], 0.0)
-            ok_v = np.isin(dom, TRUNK_BONES) & (w_sh < 0.2)
-            tf = ref["F"][ok_v[ref["F"]].all(axis=1)]
+            setup = arm_setup(ref)
             for c in cc.make_clips(sk, ctx):
                 if var is not None and (not c.name.startswith(cr.STAGGER_CLIPS) or c.posture is None):
                     continue
                 name = c.name if var is None else "%s.%s" % (c.name, var)
                 r = rows.setdefault(name, {"clip": name, "frames": 0, "framesHit": 0, "vertices": 0, "deepest_m": 0.0, "at": None})
                 for t, P in _pose_frames(sk, sol, c):
-                    S = cr.skin_matrices(sk, P)
-                    Xr, _ = cr.lbs(ref, S)
-                    tree = BVHTree.FromPolygons([tuple(v) for v in Xr], [tuple(int(i) for i in f) for f in tf])
-                    n = 0
-                    deep = 0.0
-                    for i in arm_v:
-                        v = Vector(Xr[i])
-                        q, nrm, _, d = tree.find_nearest(v, 0.15)
-                        if q is not None and (v - q).dot(nrm) < -ARM_INSIDE_M:
-                            n += 1
-                            deep = max(deep, d)
+                    Xr, _ = cr.lbs(ref, cr.skin_matrices(sk, P))
+                    n, deep = arm_inside(Xr, setup)
                     r["frames"] += 1
                     r["vertices"] += n
                     if n:
