@@ -36,7 +36,11 @@ let ok = false;
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const decoder = await browser.newPage();
-  const q = new URLSearchParams({ state: "B", slice: "magneto", seed: "1", render: "1", photo: "1" });
+  // fe-first-draws: since pre-show the first view is warmed behind the loading screen and the load
+  // stage is usually "complete" at ready, so no warm-up frame would be presented while sampling.
+  // preshow=0 keeps the warm-up after ready: the same World.drawWarm code path (pre-show only
+  // changes batch size and the build cap), so what this check proves is unchanged.
+  const q = new URLSearchParams({ state: "B", slice: "magneto", seed: "1", render: "1", photo: "1", preshow: "0" });
   if (renderer) q.set("renderer", renderer);
   await page.goto(`${served.url}?${q}`);
   await page.waitForFunction(() => window.__hp?.getState().load.phase === "ready" && window.__hp.scene().built, null, { timeout: 180000, polling: 50 });
