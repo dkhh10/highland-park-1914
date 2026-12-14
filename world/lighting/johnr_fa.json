@@ -1,0 +1,102 @@
+{
+  "schema": "lighting/0.1",
+  "scope": "Slice 2: the John R Final Assembly room, ground storey of the John R building, State B (April 1914). Same lighting system as the magneto shop (world/lighting/shop_se.json): baked lightmaps for the shell, the columns, the east-wall bays and sash and the platforms, an ambient-cube probe grid for everything dynamic (chassis, stocks, line hardware, later men), the incident-light meter of light pass 22 for the colour exposure. Baked by world/blender/light_johnr.py (world/blender/bake_johnr.sh), drawn by world/src/lit/lit.ts (room 'johnR').",
+  "bake": {
+    "id": "johnr_overcast_forenoon",
+    "date": "1914-04-15",
+    "solarTime": "10:00",
+    "sky": "the CIE standard overcast of shop_se.json bakes[0] (zenith radiance 1, horizon ratio 0.333, ground 0.12, colour [0.94, 0.97, 1]); the same relative unit, so one exposure rule covers both rooms",
+    "sun": {
+      "enabled": false,
+      "reason": "Same convention as slice 1: an overcast forenoon is a lighting condition, not a date claim; State B is April 1914, so the date is set there (mid-month). No sun patches: the John R plates of the room (R007, R008, R017 in docs/reference/photo_index.md) show diffuse window light, no sun patches on the floor."
+    },
+    "lamps": "none: the room's pendant lamps (R018, R016) are not modelled; daylight only",
+    "haze": "not in the bake (the shop bakes haze into some parts, shop_se.json bakeSettings.hazeInBake); the runtime haze of shop_se.json applies in this room too, its source taken from this room's probes"
+  },
+  "daylight": {
+    "source": "the east wall only: 21 sash bays of 16 x 8.5 ft on John R Street plus door D (14 x 10 ft, open) at the north end (plant.json bldg.johnR.finalAssembly.eastWall, doorD)",
+    "west": "the west wall is a blind lining in the model (plant.json westWall: openings to the shop not known, dossier gap G3). R011 hints at a west window: an open conflict (D107 ruling 3); no window is added.",
+    "ends": "the room's ends (Y 203.3 and 643.3) are dark cards (mat.env.interior_dark, 0.02) standing for the rest of the ground floor, which is not modelled; in reality those rooms are lit by the same windows and would return some light"
+  },
+  "bakeSettings": {
+    "aoDistance_m": 0.6,
+    "aoDistance_why": "as shop_se.json bakeSettings.aoDistance_m (the grime model's AO reads the same distance)",
+    "samples": { "floor": 1024, "shell": 512, "instances": 512, "probes": 1024, "ao": 16 },
+    "samples_why": "the shop's 128/64/64 left visible grain in the west half of this room, which gets about 1/20 of the light by the windows and is exposed up to 400 x by the incident meter there. Adaptive sampling is OFF in this bake (light_johnr.py): with Cycles' default (on, threshold 0.01) the first bake at 1024 spp took 18 s on the floor against 12 s at 128 spp and kept the same grain; with it off every texel takes the full count (floor 178 s, shell 142 s, instances 2160 s, probes 63 s)",
+    "bounceAlbedo": "the bake's materials are the runtime albedo means of the library slots (shipped albedo texture, linearised, x cavity 0.5 + 0.5 ORM.r), flat; the floor's mean is lowered by the floor mask's oil (x 0.93 over the floor rect). Glass: light_pass.build_glass (the shop's glass recipe)",
+    "atlases": {
+      "floor": {
+        "X_ft": [742, 822], "Y_ft": [200, 648], "pxPerFt": 4, "px": [320, 1792],
+        "why": "planar floor map over the room (inner face of the west lining at 742.5 to the east wall line 818, built extent Y 203.3-643.3, rounded out): 4 px/ft (13.1 px/m, 7.6 cm texel), a little denser than the shop's 3.43 px/ft; 2.2 MB of GPU memory, no larger texture needed for a floor whose light varies over feet, not inches"
+      },
+      "shell": {
+        "px": [2048, 2048],
+        "why": "TEXCOORD_1 of env.bldg.johnR_fa.shell (soffit, capitals' surroundings, west lining, pits, end cards); its floor faces take the planar map and leave their UV2 islands unused, as the shop's shell atlas"
+      },
+      "inst": {
+        "px": [2048, 2048],
+        "padding_px": 2,
+        "texelsPerInstance": {
+          "env.johnR.column": 128,
+          "env.johnR.bay.east": 256,
+          "env.johnR.bay.east_door": 256,
+          "env.johnR.bay.east_closed": 64,
+          "env.johnR.sash.16x8_5_vent": 32,
+          "env.wall.sash.16x8_5": 32,
+          "env.johnR.platforms_B": 512,
+          "env.bldg.johnR.exterior": 512
+        },
+        "groundSashInRoom": 128,
+        "why": "one rect per instance, as the shop's instance atlas (lightmapST per instance). The ground-storey sash inside the built extent get 128 px, the upper-storey and outside ones 32 px (seen from the street only, behind dark cards)"
+      }
+    },
+    "probes": {
+      "X_ft": [744, 816], "Y_ft": [205, 637], "step_ft": 8, "Z_ft": [1, 5, 8, 11],
+      "why": "ambient cubes every 8 ft across the 75-ft room (10 across: between and beside the three lines) and along it (55); four levels under the 12-ft soffit. Probes inside closed geometry (column shafts and capitals, platform decks) are refilled from valid neighbours, as the shop's line probes"
+    }
+  },
+  "keyLight": {
+    "share": 0.5,
+    "share_why": "as shop_se.json keyLight.share (0.5, estimate): the part of the probe light moved into one shadow-casting direction; the rest stays in the probes",
+    "direction": "from this room's probes (light_johnr.py key_light: the Ld-weighted mean dominant lobe of the probes at 5 ft within 6 ft of the three line axes), written to assets/light/johnr_fa.lightmap.json keyLight"
+  },
+  "incidentMeter": {
+    "outsideBlend_ft": 20,
+    "aboveTop_ft": 56,
+    "aboveTopBlend_ft": 4,
+    "src": {
+      "source": "viewer engineering, estimate",
+      "estimate": true,
+      "reason": "As shop_se.json incidentMeter (light pass 22, S336 rule): inside the room the meter reads this room's probe grid; beyond its plan box it blends to the open overcast sky over 20 ft, and above the building's roof (four 13-ft storeys plus the 4-ft parapet, plant.json storeyHeights) over 4 ft. Between the soffit and the roof the visitor is inside storeys that are not modelled; the grid's top level is kept there."
+    }
+  },
+  "room": {
+    "box_ft": { "X": [741, 821.25], "Y": [3.3, 763.3] },
+    "why": "the John R building's ground storey as built (plant.json finalAssembly: west wall X 741, facade plane 819.25 + sill; facade Y 3.3-763.3): while the camera is inside it, the meter, the haze source, the key light and the flash read this room's probes; elsewhere the shop's"
+  },
+  "floorMask": {
+    "channels": "R oil and dirt, G worn paths, B litter density (the shop's channels: library.json grimeModel.floorMask reads them)",
+    "pattern": {
+      "lineOil": { "oil": 0.75, "halfWidth_ft": 2.6, "soft_ft": 1.5, "fromS_ft": 0, "src": { "source": "estimate", "reason": "Dossier section 1.1 'Floor finish: dark, oil-stained, mottled along the lines (R008, R057, R018)', plate reading P, medium. Oil drips under each chassis line: the band is the chassis track (gauge 56 in, S001 p.20, plus the frame) and softens over 1.5 ft; 0.75 because the starter section, where the motors first run, is darker still." } },
+      "motorOil": { "oil": 0.15, "fromS_ft": 117, "src": { "source": "estimate", "reason": "Motors go on at about s 117-135 (dossier section 3.3, engine conveyors); from there the drips carry engine oil as well: +0.15 on the band." } },
+      "starterOil": { "oil": 0.95, "s_ft": [320, 372], "halfWidth_ft": 3.5, "src": { "source": "estimate", "reason": "Motor-starting section, s 327-359.5 (S106 p.672, D) and the drain boxes past it (dossier section 4): the motors run, fill and drip there; the heaviest oil of the room (R018: wet patches at the run-off, P)." } },
+      "aisleWear": { "wear": 0.7, "from_ft": 3.0, "to_ft": 6.0, "soft_ft": 1.0, "src": { "source": "estimate", "reason": "The men of each station stand 0.9-1.6 m beside the axis (world/src/chassisArea.ts station strips, chassis_B.json sides) and walk with the chain: worn lanes 3-6 ft each side of each line, over the working length." } },
+      "crossWear": { "wear": 0.5, "halfWidth_ft": 4, "src": { "source": "estimate", "reason": "Truck traffic across the room at the supply points (motor trucks from the west, tank and dash platforms, radiator platforms; dossier section 3.4): worn cross lanes 8 ft wide at the platforms." } },
+      "litter": { "line": 0.25, "halfWidth_ft": 5, "src": { "source": "estimate", "reason": "Parts, bolts and packing beside the lines (R011, R086: bundles and boxes on the floor beside the line); kept low because the shared grime model mixes a 0.07 dust film in with this channel, darker than concrete." } },
+      "mottle": { "amplitude": 0.35, "scale_ft": 6, "seed": 1914, "src": { "source": "estimate", "reason": "Seeded value noise (6 ft) so the stain does not read as a ruled stripe ('mottled', dossier 1.1); a property of the generator, not fitted to any plate." } }
+    }
+  },
+  "materials": {
+    "note": "Reflectances below are the runtime albedo means (texture mean x cavity 0.5 + 0.5 ORM.r, before the shared grime model), measured on the shipped textures (assets/tex). No value was set from a plate ratio (D082). The room's glTF material names are bound as they are; no new slot was needed.",
+    "table": [
+      { "surface": "floor (concrete)", "material": "mat.env.concrete", "reflectance": 0.165, "src": "slot mat.env.concrete (S001 pp.23-24 concrete; colour estimate); inside S329 Bell 1912 p.49 floor range 0.05 (black paper) to 0.20 (plain deal dirty)", "grime": "floor mask (this file): oil x(1 - 0.5 oil), wear lightens 8 %, dust film 0.07 with litter" },
+      { "surface": "soffit, capitals' slab, back of the west lining (concrete)", "material": "mat.env.concrete", "reflectance": 0.165, "src": "slot mat.env.concrete; estimate: board-formed slab, no paint stated (dossier 1.1: 'R017's soffit shows board-formed lines'); S331 Taylor 1920 has no figure for concrete" },
+      { "surface": "column shafts and capitals, wall linings above the dado (light paint)", "material": "mat.env.paint_white", "reflectance": 0.355, "src": "slot mat.env.paint_white (soiled white, texture dust and streaks); S329 p.49 light-cream paint 0.52 clean, p.50 white surfaces 'lose rapidly in effectiveness as they become soiled'; dossier 1.1 'light-painted shafts' (P)" },
+      { "surface": "dark band on the columns, dado of the linings (dark paint)", "material": "mat.env.steel_dark", "reflectance": 0.047, "src": "slot mat.env.steel_dark (meanY 0.05, estimate); S329 p.49 black paper 0.05; dossier 1.1 'a dark painted lower band (dado)' (P)" },
+      { "surface": "steel sash bars", "material": "mat.env.steel_dark", "reflectance": 0.047, "src": "as above; S001 p.24 steel sash" },
+      { "surface": "glazing", "material": "mat.env.glass_window", "reflectance": "transmission 0.9 x dirt map (mean map 0.33 / tint)", "src": "slot mat.env.glass_window (S001 p.24, double-strength glass in steel sash; transmission estimate)" },
+      { "surface": "platform decks and posts (timber)", "material": "mat.wood_raw", "reflectance": 0.13, "src": "alias of mat.mach.oiled_wood x 1.4 (estimate, unoiled sawn wood); S329 p.49 plain deal clean 0.45, dirty 0.20: this deck reads darker than dirty deal (oiled slot), kept" },
+      { "surface": "window reveals and exterior facade (brick, concrete)", "material": "mat.env.brick, mat.env.concrete", "reflectance": "0.079 (brick), 0.165", "src": "slots as in slice 1 (S001 pp.23-24)" }
+    ]
+  }
+}
