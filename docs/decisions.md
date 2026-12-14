@@ -4094,3 +4094,57 @@ added in the view along the room, loaded with the room.
    modelled": owed in the next environment pass.
 4. If C1 (clear height) is ever resolved, the lamp cord length and
    rail asset are rebuilt with it.
+
+## D117: crowd r20 (head and hands) held, not merged (2026-12-14)
+
+**Not merged.** Branch `crowd-r20-heads`. Three build rounds; about
+900k agent tokens (Opus). I looked at the after renders of each
+round (R108 colour and the b2 bare-headed man at 1.5 m).
+
+**State after round 3 (agent figures; renders seen by me).**
+- Better than `main`: skin shading, fold beside the nose, mouth,
+  ear. Garment tone matches `main`.
+- Eyes: still glossy black almonds at 1.5 m with no visible white or
+  iris, although a flat albedo render shows sclera, iris and pupil
+  (agent). Not better than `main`; worse than the prototype approved
+  in D104. Remaining known difference from the prototype: it used a
+  skin lighting model, the near crowd uses the standard one
+  (hypothesis).
+- Caps: the moustache-coloured marks are mostly gone but the crowns
+  are lumpy after the headwear was re-fitted to the new head. Hair
+  on the bare-headed man has a spike.
+- Penetration 71.8 per frame against 66.1 on `main` (budget 32).
+- Face registration fails at 4 mm: worst 7.0 mm, 23 rows (lip ends
+  14, brows 9). Lid lines pass. One shared brow texture cannot meet
+  per-body brow offsets of up to 3 mm.
+- Costs: triangles about 3 % under `main`; +6.8 MB GPU texture
+  memory; +1 texture sample per near fragment (inferred, `main`
+  never captured); no added draws.
+
+**What went wrong (mine as much as the agent's).**
+1. I scoped the pass as "put the method into the pipeline" and let
+   it replace the skin, the neck and forearm decimation and the
+   headwear fit in one step. Each of those moved something that
+   already passed (garment penetration, cap shape, hair). The
+   prototype was approved on one body with nothing else touched.
+2. The prototype's look was approved in its own material. I did not
+   require the first integration step to reproduce the prototype's
+   1.5 m pair in the crowd material before anything else was built.
+3. A skin flag packed into a quantised texture coordinate sat 0.002
+   from its threshold. Found only because I looked at the renders.
+
+**Rulings.**
+1. The pass is redone as r21 by a fresh agent from the handover
+   note, in steps that each end with a render I look at:
+   (a) on one body, swap in only the head part above the neck cut,
+   with `main`'s skin below the cut, garments, headwear and hair
+   byte-identical in the built asset; reproduce the prototype's eye
+   at 1.5 m in the near-crowd material, including its lighting model
+   if that is the difference; (b) only then the other four bodies;
+   (c) hands as a separate later pass.
+2. Brows and moustache stay on the per-body strips of r19 (which
+   pass registration) unless the shared texture can pass at 4 mm.
+   The tolerance is not changed.
+3. Penetration and registration must be no worse than `main` on the
+   same measures at each step.
+4. Check 4 remains failed on faces. QA round 12 waits for r21.
