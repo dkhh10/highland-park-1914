@@ -101,21 +101,31 @@ export interface GangRt {
 }
 
 export interface CarrierRt {
-  w: number; // worker index
-  loc: number; // location of the trip, -1 = free
-  stage: number;
-  t0: number;
-  t1: number; // back at the stock place
-  td: number; // components put down at the location
-  stockX: number; // metres along the row of the stock place the trip starts from
+  w: number; // worker index, -1 = slot unused (the man left the floor)
+  round: number; // truck round he is on (index into FloorRt.rounds), -1 = free at the source
+}
+
+/** A truck round (v0.6.1): loads at the source, drops one unit at each location of `locs` in order, returns. */
+export interface RoundRt {
+  c: number; // component index (FloorDef.comps)
+  row: number;
+  men: number[]; // carrier indices (FloorRt.carriers)
+  locs: number[]; // locations served, in drop order
+  dropT: number[]; // drop time at each
+  t0: number; // start (loading begins)
+  t1: number; // back at the source
 }
 
 export interface FloorRt {
   tr: number; // transport index
   locs: FloorLoc[];
-  gangs: GangRt[];
-  trips: number[]; // trips waiting for a carrier, FIFO, flat [location, step] pairs
+  gangs: GangRt[]; // a gang with no men was dissolved (setWorkers); its slot is kept so indices and ids stay stable
+  /** Per component and row (index c x rows + row): calls not yet loaded on a truck, FIFO, flat [location, call time]. */
+  dem: number[][];
   carriers: CarrierRt[];
+  rounds: (RoundRt | null)[]; // slots reused when a round ends
+  /** Steps (station indices) whose gangs are re-formed at their next free moment (setWorkers). */
+  reform: number[];
   /** Per step (floor order): flat [t, cumulative walking man-ms, men walking]. */
   walk: number[][];
 }
