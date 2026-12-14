@@ -60,4 +60,42 @@ def head_cavity(arr):
             if bvh.ray_cast(o, dv, CAVITY_DIST)[0] is not None:
                 hit += 1
         out[i] = CAVITY_FLOOR + (1.0 - CAVITY_FLOOR) * (1.0 - hit / CAVITY_RAYS)
+    if EYE_EVEN and "AO" in arr:
+        out = _eye_even(arr, out, body)
+    return out
+
+
+# crowd r18 (D094 ruling 2, "occlusion around the eye socket"): at vertex resolution the occlusion drew the eye's
+# outline. Each eyeball vertex took its own value (open at the middle, near black where a lid overhangs it), which
+# painted a ring inside the opening; the lid's inner lining and the corners of the eye (canthi) went near black, which
+# drew dark spikes round the opening (r18 face tiles, b1, 0.5 m). Real lids shade the ball as a whole. Now the whole
+# eyeball (sclera, iris, pupil) takes one value per eye, the median of its vertices' AO x cavity, and the skin
+# within EYE_RIM_R of the eyeball keeps at least EYE_RIM_FLOOR of the indirect light (the socket under the brow,
+# further out, keeps its full term). Same channel, no new data. Estimates. HP_CHAR_EYES_R17=1: the r17 term.
+EYE_EVEN = os.environ.get("HP_CHAR_EYES_R17") != "1"
+EYE_RIM_R = 0.006
+EYE_RIM_FLOOR = 0.55
+
+
+def _eye_even(arr, mult, body):
+    import char_eyes as ce
+    V, REG, AO = np.asarray(arr["V"]), np.asarray(arr["REG"]), np.asarray(arr["AO"], dtype=float)
+    scl = body & (REG == cr.R["eyes"])
+    if scl.sum() < 8:
+        return mult
+    out = mult.copy()
+    final = AO * mult
+    skin = body & (REG == cr.R["skin_head"])
+    for side in (V[:, 0] > 0, V[:, 0] <= 0):
+        sel = scl & side
+        if sel.sum() < 4:
+            continue
+        c, r = ce.fit_sphere(V[sel])
+        d = np.linalg.norm(V - c, axis=1)
+        ball = body & side & (d < r + 0.0004) & np.isin(REG, [cr.R["eyes"], cr.R["hair"], cr.R["boots"], cr.R["apron"]])
+        med = float(np.median(final[ball])) if ball.any() else None
+        if med is not None:
+            out[ball] = med / np.maximum(AO[ball], 1e-3)
+        rim = skin & side & (d < r + EYE_RIM_R) & (final < EYE_RIM_FLOOR)
+        out[rim] = EYE_RIM_FLOOR / np.maximum(AO[rim], 1e-3)
     return out

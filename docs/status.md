@@ -793,3 +793,28 @@ whether to start slice 2 before the visual gate. Local `main` is ahead
 of GitHub since dfa38a8. Scorer proposals (check 6 window and phases;
 GPU use in the trust rule; `check:photo` exit code). R108 fixed points
 re-pick. Hosted build for sharing. Phone run.
+
+## PAUSED 2026-12-14 (Dennis left). Do not resume until he says "continue".
+
+All background work stopped by me and checked: no agents, no Blender,
+no dev server of mine (port 5400 stopped). Ports 5391 and 7265 are not
+mine and were left alone. `main` is clean at this commit; GitHub is
+behind since dfa38a8 (push only on his word).
+
+Four passes were stopped about 10 minutes in. Their unreviewed work is
+WIP-committed on their branches, in worktrees under
+`.claude/worktrees/`:
+- `crowd-r18` (agent-a982ab6fb74c4f5c3): faces by geometry, forearm in
+  torso, heavy-part clips, cuffs. WIP 1f2bef3, 2 files.
+- `fe-first-draws` (agent-a6fef58bf17b9dc89): fewer and pre-built first
+  draws. WIP f95ce9e, 4 files.
+- `light-pass19` (agent-a67c686a2a204ab0f): 1914 blur at lower
+  resolution, no visible change. WIP 73d2496, 4 files.
+- `hist-r18` (agent-aa7646a09d6fd2baf): stance at the State A line,
+  clothing at flash plates, floors, emptiness. Nothing written yet.
+
+On "continue": restart the four passes with the same briefs (in the
+session transcript; each continues from its WIP commit, which must be
+reviewed as untrusted first). Frontend and lighting report counts only;
+I time both alone afterwards (D093). Then floors and emptiness from the
+historian's findings, then QA round 12 alone.

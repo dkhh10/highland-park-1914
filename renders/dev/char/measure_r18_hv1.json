@@ -1,0 +1,5694 @@
+{
+ "bodies": [
+  "b1",
+  "b2",
+  "b3",
+  "b4",
+  "b5"
+ ],
+ "posture": [
+  {
+   "clip": "carry.loop",
+   "maxLean_deg": 5.9,
+   "meanLean_deg": 5.3,
+   "worst": "b4 t=0.88",
+   "maxFaceDown_deg": -2.0,
+   "maxNeckFlex_deg": 13.5,
+   "elbowAtContact_median_deg": null,
+   "elbowAtContact_max_deg": null
+  },
+  {
+   "clip": "fasten.brace.bolt.h27",
+   "maxLean_deg": 25.9,
+   "meanLean_deg": 17.0,
+   "worst": "b1 t=10.07",
+   "maxFaceDown_deg": 45.2,
+   "maxNeckFlex_deg": 19.9,
+   "elbowAtContact_median_deg": 68.9,
+   "elbowAtContact_max_deg": 148.0
+  },
+  {
+   "clip": "fasten.brace.bolt.h35",
+   "maxLean_deg": 32.0,
+   "meanLean_deg": 15.3,
+   "worst": "b5 t=4.87",
+   "maxFaceDown_deg": 23.0,
+   "maxNeckFlex_deg": 42.8,
+   "elbowAtContact_median_deg": 88.0,
+   "elbowAtContact_max_deg": 160.0
+  },
+  {
+   "clip": "fasten.brace.screw.h27",
+   "maxLean_deg": 25.9,
+   "meanLean_deg": 14.6,
+   "worst": "b1 t=10.07",
+   "maxFaceDown_deg": 41.6,
+   "maxNeckFlex_deg": 15.4,
+   "elbowAtContact_median_deg": 67.7,
+   "elbowAtContact_max_deg": 140.6
+  },
+  {
+   "clip": "fasten.brace.screw.h35",
+   "maxLean_deg": 24.2,
+   "meanLean_deg": 10.7,
+   "worst": "b5 t=10.80",
+   "maxFaceDown_deg": 25.9,
+   "maxNeckFlex_deg": 31.9,
+   "elbowAtContact_median_deg": 83.5,
+   "elbowAtContact_max_deg": 160.1
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h27",
+   "maxLean_deg": 35.0,
+   "meanLean_deg": 18.6,
+   "worst": "b5 t=4.47",
+   "maxFaceDown_deg": 47.0,
+   "maxNeckFlex_deg": 29.2,
+   "elbowAtContact_median_deg": 50.6,
+   "elbowAtContact_max_deg": 143.6
+  },
+  {
+   "clip": "fasten.geared_driver.bolt.h35",
+   "maxLean_deg": 28.7,
+   "meanLean_deg": 18.3,
+   "worst": "b5 t=2.53",
+   "maxFaceDown_deg": 31.3,
+   "maxNeckFlex_deg": 42.2,
+   "elbowAtContact_median_deg": 91.9,
+   "elbowAtContact_max_deg": 163.6
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h27",
+   "maxLean_deg": 27.1,
+   "meanLean_deg": 14.7,
+   "worst": "b5 t=4.40",
+   "maxFaceDown_deg": 47.2,
+   "maxNeckFlex_deg": 32.8,
+   "elbowAtContact_median_deg": 44.9,
+   "elbowAtContact_max_deg": 129.0
+  },
+  {
+   "clip": "fasten.geared_driver.screw.h35",
+   "maxLean_deg": 19.8,
+   "meanLean_deg": 14.1,
+   "worst": "b5 t=0.80",
+   "maxFaceDown_deg": 33.0,
+   "maxNeckFlex_deg": 24.2,
+   "elbowAtContact_median_deg": 85.5,
+   "elbowAtContact_max_deg": 160.1
+  },
+  {
+   "clip": "fasten.lockwire.h27",
+   "maxLean_deg": 25.3,
+   "meanLean_deg": 19.9,
+   "worst": "b4 t=1.40",
+   "maxFaceDown_deg": 46.6,
+   "maxNeckFlex_deg": 13.7,
+   "elbowAtContact_median_deg": 104.9,
+   "elbowAtContact_max_deg": 118.2
+  },
+  {
+   "clip": "fasten.lockwire.h35",
+   "maxLean_deg": 15.1,
+   "meanLean_deg": 11.6,
+   "worst": "b2 t=0.87",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 20.2,
+   "elbowAtContact_median_deg": 84.2,
+   "elbowAtContact_max_deg": 90.3
+  },
+  {
+   "clip": "fasten.wrench.h27",
+   "maxLean_deg": 33.0,
+   "meanLean_deg": 27.5,
+   "worst": "b2 t=0.87",
+   "maxFaceDown_deg": 46.7,
+   "maxNeckFlex_deg": 14.3,
+   "elbowAtContact_median_deg": 105.4,
+   "elbowAtContact_max_deg": 143.6
+  },
+  {
+   "clip": "fasten.wrench.h35",
+   "maxLean_deg": 19.8,
+   "meanLean_deg": 13.7,
+   "worst": "b5 t=1.60",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 20.0,
+   "elbowAtContact_median_deg": 98.4,
+   "elbowAtContact_max_deg": 124.1
+  },
+  {
+   "clip": "idle.stand",
+   "maxLean_deg": 3.1,
+   "meanLean_deg": 2.3,
+   "worst": "b3 t=3.00",
+   "maxFaceDown_deg": 46.8,
+   "maxNeckFlex_deg": 37.4,
+   "elbowAtContact_median_deg": null,
+   "elbowAtContact_max_deg": null
+  },
+  {
+   "clip": "inspect.gauge.h27",
+   "maxLean_deg": 27.6,
+   "meanLean_deg": 24.8,
+   "worst": "b2 t=2.87",
+   "maxFaceDown_deg": 46.6,
+   "maxNeckFlex_deg": 13.5,
+   "elbowAtContact_median_deg": 106.9,
+   "elbowAtContact_max_deg": 143.4
+  },
+  {
+   "clip": "inspect.gauge.h35",
+   "maxLean_deg": 20.5,
+   "meanLean_deg": 15.1,
+   "worst": "b5 t=3.07",
+   "maxFaceDown_deg": 47.5,
+   "maxNeckFlex_deg": 19.2,
+   "elbowAtContact_median_deg": 102.1,
+   "elbowAtContact_max_deg": 133.8
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "maxLean_deg": 32.1,
+   "meanLean_deg": 16.9,
+   "worst": "b3 t=0.40",
+   "maxFaceDown_deg": 60.8,
+   "maxNeckFlex_deg": 28.6,
+   "elbowAtContact_median_deg": 100.9,
+   "elbowAtContact_max_deg": 176.4
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "maxLean_deg": 31.9,
+   "meanLean_deg": 17.0,
+   "worst": "b3 t=0.67",
+   "maxFaceDown_deg": 60.4,
+   "maxNeckFlex_deg": 31.3,
+   "elbowAtContact_median_deg": 93.8,
+   "elbowAtContact_max_deg": 176.4
+  },
+  {
+   "clip": "place.heavy_part.unload.h27",
+   "maxLean_deg": 20.5,
+   "meanLean_deg": 12.4,
+   "worst": "b3 t=0.67",
+   "maxFaceDown_deg": 48.9,
+   "maxNeckFlex_deg": 33.6,
+   "elbowAtContact_median_deg": 96.6,
+   "elbowAtContact_max_deg": 114.3
+  },
+  {
+   "clip": "place.heavy_part.unload.h35",
+   "maxLean_deg": 26.0,
+   "meanLean_deg": 13.1,
+   "worst": "b3 t=1.53",
+   "maxFaceDown_deg": 48.9,
+   "maxNeckFlex_deg": 34.3,
+   "elbowAtContact_median_deg": 97.0,
+   "elbowAtContact_max_deg": 114.2
+  },
+  {
+   "clip": "place.small_part.h27",
+   "maxLean_deg": 39.9,
+   "meanLean_deg": 25.4,
+   "worst": "b4 t=1.53",
+   "maxFaceDown_deg": 52.6,
+   "maxNeckFlex_deg": 18.1,
+   "elbowAtContact_median_deg": 105.6,
+   "elbowAtContact_max_deg": 147.7
+  },
+  {
+   "clip": "place.small_part.h35",
+   "maxLean_deg": 15.3,
+   "meanLean_deg": 10.2,
+   "worst": "b2 t=3.13",
+   "maxFaceDown_deg": 47.6,
+   "maxNeckFlex_deg": 30.1,
+   "elbowAtContact_median_deg": 103.4,
+   "elbowAtContact_max_deg": 108.4
+  },
+  {
+   "clip": "place.small_part.magnet.h27",
+   "maxLean_deg": 33.6,
+   "meanLean_deg": 15.7,
+   "worst": "b3 t=3.40",
+   "maxFaceDown_deg": 47.6,
+   "maxNeckFlex_deg": 34.0,
+   "elbowAtContact_median_deg": 106.0,
+   "elbowAtContact_max_deg": 120.1
+  },
+  {
+   "clip": "place.small_part.magnet.h35",
+   "maxLean_deg": 17.9,
+   "meanLean_deg": 11.4,
+   "worst": "b5 t=0.26",
+   "maxFaceDown_deg": 47.4,
+   "maxNeckFlex_deg": 29.2,
+   "elbowAtContact_median_deg": 105.4,
+   "elbowAtContact_max_deg": 118.1
+  },
+  {
+   "clip": "push.slide.h27",
+   "maxLean_deg": 35.2,
+   "meanLean_deg": 28.9,
+   "worst": "b2 t=0.33",
+   "maxFaceDown_deg": 47.9,
+   "maxNeckFlex_deg": 18.9,
+   "elbowAtContact_median_deg": 106.0,
+   "elbowAtContact_max_deg": 143.5
+  },
+  {
+   "clip": "push.slide.h35",
+   "maxLean_deg": 18.6,
+   "meanLean_deg": 13.9,
+   "worst": "b5 t=0.00",
+   "maxFaceDown_deg": 46.5,
+   "maxNeckFlex_deg": 19.5,
+   "elbowAtContact_median_deg": 97.2,
+   "elbowAtContact_max_deg": 125.0
+  },
+  {
+   "clip": "wait.h27",
+   "maxLean_deg": 27.1,
+   "meanLean_deg": 23.8,
+   "worst": "b5 t=15.00",
+   "maxFaceDown_deg": 48.0,
+   "maxNeckFlex_deg": 15.5,
+   "elbowAtContact_median_deg": 106.0,
+   "elbowAtContact_max_deg": 143.6
+  },
+  {
+   "clip": "wait.h35",
+   "maxLean_deg": 19.3,
+   "meanLean_deg": 13.7,
+   "worst": "b4 t=10.67",
+   "maxFaceDown_deg": 47.8,
+   "maxNeckFlex_deg": 22.0,
+   "elbowAtContact_median_deg": 105.8,
+   "elbowAtContact_max_deg": 121.7
+  },
+  {
+   "clip": "walk.loop",
+   "maxLean_deg": 4.6,
+   "meanLean_deg": 3.4,
+   "worst": "b3 t=0.79",
+   "maxFaceDown_deg": 12.2,
+   "maxNeckFlex_deg": 11.5,
+   "elbowAtContact_median_deg": null,
+   "elbowAtContact_max_deg": null
+  },
+  {
+   "clip": "work.generic.h27",
+   "maxLean_deg": 31.9,
+   "meanLean_deg": 26.8,
+   "worst": "b3 t=1.00",
+   "maxFaceDown_deg": 46.6,
+   "maxNeckFlex_deg": 16.6,
+   "elbowAtContact_median_deg": 106.5,
+   "elbowAtContact_max_deg": 143.6
+  },
+  {
+   "clip": "work.generic.h35",
+   "maxLean_deg": 15.1,
+   "meanLean_deg": 11.5,
+   "worst": "b2 t=1.67",
+   "maxFaceDown_deg": 47.5,
+   "maxNeckFlex_deg": 20.0,
+   "elbowAtContact_median_deg": 104.1,
+   "elbowAtContact_max_deg": 114.6
+  }
+ ],
+ "penetration": {
+  "total": 18820,
+  "frames": 180,
+  "byPiece": {
+   "hidden jacket": 7434,
+   "hidden apron_long": 4886,
+   "hidden shirt_long": 5800,
+   "hidden apron_half": 3425,
+   "hidden shirt_rolled": 4551,
+   "apron_long/trousers": 3404,
+   "hidden overalls": 2950,
+   "hidden waistcoat": 3150,
+   "hidden trousers": 2741,
+   "shirt_long": 2211,
+   "apron_half/jacket": 2200,
+   "jacket/trousers": 1980,
+   "jacket": 1554,
+   "apron_half/waistcoat": 1224,
+   "overalls": 850,
+   "trousers": 831,
+   "apron_long/shirt_rolled": 679,
+   "apron_long": 711,
+   "apron_long/shirt_long": 627,
+   "apron_half": 396,
+   "shirt_rolled": 616,
+   "overalls/shirt_rolled": 398,
+   "waistcoat/shirt_rolled": 300,
+   "waistcoat/shirt_long": 304,
+   "apron_long/braces": 254,
+   "waistcoat": 150,
+   "hidden braces": 132,
+   "braces/shirt_long": 75,
+   "braces/shirt_rolled": 24,
+   "braces": 32
+  },
+  "rows": [
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "hidden jacket",
+    "count": 2103,
+    "frames": 45,
+    "worst": 94,
+    "at": "b1 t=2.07"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "hidden jacket",
+    "count": 2039,
+    "frames": 45,
+    "worst": 97,
+    "at": "b2 t=2.07"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "hidden apron_long",
+    "count": 2001,
+    "frames": 44,
+    "worst": 129,
+    "at": "b2 t=1.07"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "hidden shirt_long",
+    "count": 1735,
+    "frames": 45,
+    "worst": 73,
+    "at": "b2 t=2.07"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "hidden apron_long",
+    "count": 1681,
+    "frames": 39,
+    "worst": 149,
+    "at": "b1 t=0.53"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "hidden jacket",
+    "count": 1655,
+    "frames": 45,
+    "worst": 103,
+    "at": "b5 t=3.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "hidden jacket",
+    "count": 1637,
+    "frames": 45,
+    "worst": 102,
+    "at": "b5 t=3.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "hidden shirt_long",
+    "count": 1529,
+    "frames": 45,
+    "worst": 73,
+    "at": "b5 t=3.00"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "hidden shirt_long",
+    "count": 1409,
+    "frames": 45,
+    "worst": 80,
+    "at": "b1 t=0.33"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "hidden apron_half",
+    "count": 1325,
+    "frames": 36,
+    "worst": 82,
+    "at": "b2 t=1.33"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "hidden shirt_rolled",
+    "count": 1318,
+    "frames": 45,
+    "worst": 83,
+    "at": "b4 t=0.00"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/trousers",
+    "count": 1257,
+    "frames": 42,
+    "worst": 77,
+    "at": "b1 t=1.33"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "hidden shirt_rolled",
+    "count": 1248,
+    "frames": 45,
+    "worst": 61,
+    "at": "b3 t=1.07"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/trousers",
+    "count": 1192,
+    "frames": 40,
+    "worst": 86,
+    "at": "b1 t=0.53"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "hidden apron_half",
+    "count": 1171,
+    "frames": 30,
+    "worst": 116,
+    "at": "b1 t=0.53"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "hidden shirt_long",
+    "count": 1127,
+    "frames": 45,
+    "worst": 68,
+    "at": "b5 t=3.00"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "hidden overalls",
+    "count": 1075,
+    "frames": 45,
+    "worst": 69,
+    "at": "b3 t=1.33"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "hidden shirt_rolled",
+    "count": 996,
+    "frames": 45,
+    "worst": 58,
+    "at": "b5 t=3.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "hidden shirt_rolled",
+    "count": 989,
+    "frames": 45,
+    "worst": 58,
+    "at": "b5 t=3.00"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "hidden waistcoat",
+    "count": 960,
+    "frames": 45,
+    "worst": 39,
+    "at": "b1 t=1.33"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "hidden trousers",
+    "count": 944,
+    "frames": 43,
+    "worst": 59,
+    "at": "b1 t=1.07"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "hidden overalls",
+    "count": 941,
+    "frames": 45,
+    "worst": 64,
+    "at": "b3 t=1.33"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "hidden trousers",
+    "count": 939,
+    "frames": 44,
+    "worst": 59,
+    "at": "b1 t=1.07"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "hidden waistcoat",
+    "count": 831,
+    "frames": 45,
+    "worst": 26,
+    "at": "b1 t=0.00"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "hidden waistcoat",
+    "count": 792,
+    "frames": 42,
+    "worst": 39,
+    "at": "b3 t=0.67"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "hidden apron_long",
+    "count": 755,
+    "frames": 45,
+    "worst": 83,
+    "at": "b2 t=0.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "shirt_long",
+    "count": 727,
+    "frames": 44,
+    "worst": 32,
+    "at": "b3 t=4.00"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "shirt_long",
+    "count": 693,
+    "frames": 41,
+    "worst": 36,
+    "at": "b5 t=3.13"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half/jacket",
+    "count": 656,
+    "frames": 44,
+    "worst": 47,
+    "at": "b1 t=1.07"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "jacket/trousers",
+    "count": 613,
+    "frames": 38,
+    "worst": 37,
+    "at": "b1 t=0.33"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "hidden apron_half",
+    "count": 607,
+    "frames": 36,
+    "worst": 65,
+    "at": "b2 t=4.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "hidden waistcoat",
+    "count": 567,
+    "frames": 41,
+    "worst": 26,
+    "at": "b3 t=4.07"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half/jacket",
+    "count": 555,
+    "frames": 34,
+    "worst": 47,
+    "at": "b1 t=1.07"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half/jacket",
+    "count": 503,
+    "frames": 44,
+    "worst": 43,
+    "at": "b2 t=3.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "jacket",
+    "count": 500,
+    "frames": 43,
+    "worst": 26,
+    "at": "b3 t=4.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half/jacket",
+    "count": 486,
+    "frames": 35,
+    "worst": 32,
+    "at": "b4 t=3.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/trousers",
+    "count": 479,
+    "frames": 39,
+    "worst": 39,
+    "at": "b4 t=4.07"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "jacket/trousers",
+    "count": 477,
+    "frames": 28,
+    "worst": 36,
+    "at": "b2 t=1.07"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/trousers",
+    "count": 476,
+    "frames": 39,
+    "worst": 35,
+    "at": "b4 t=4.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "hidden overalls",
+    "count": 473,
+    "frames": 45,
+    "worst": 25,
+    "at": "b2 t=4.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "jacket/trousers",
+    "count": 472,
+    "frames": 36,
+    "worst": 38,
+    "at": "b2 t=3.00"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half/waistcoat",
+    "count": 467,
+    "frames": 33,
+    "worst": 44,
+    "at": "b1 t=1.33"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "hidden overalls",
+    "count": 461,
+    "frames": 45,
+    "worst": 25,
+    "at": "b2 t=4.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "hidden apron_long",
+    "count": 449,
+    "frames": 38,
+    "worst": 25,
+    "at": "b2 t=3.00"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "jacket",
+    "count": 440,
+    "frames": 39,
+    "worst": 23,
+    "at": "b5 t=3.13"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "hidden trousers",
+    "count": 434,
+    "frames": 45,
+    "worst": 25,
+    "at": "b2 t=4.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "hidden trousers",
+    "count": 424,
+    "frames": 44,
+    "worst": 25,
+    "at": "b2 t=4.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "jacket/trousers",
+    "count": 418,
+    "frames": 26,
+    "worst": 37,
+    "at": "b2 t=4.00"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "overalls",
+    "count": 409,
+    "frames": 27,
+    "worst": 35,
+    "at": "b1 t=0.00"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half/waistcoat",
+    "count": 407,
+    "frames": 30,
+    "worst": 44,
+    "at": "b1 t=1.33"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "shirt_long",
+    "count": 403,
+    "frames": 37,
+    "worst": 32,
+    "at": "b3 t=4.00"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "shirt_long",
+    "count": 388,
+    "frames": 35,
+    "worst": 25,
+    "at": "b3 t=4.27"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "trousers",
+    "count": 385,
+    "frames": 29,
+    "worst": 35,
+    "at": "b2 t=2.07"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "trousers",
+    "count": 370,
+    "frames": 30,
+    "worst": 29,
+    "at": "b1 t=1.33"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/shirt_rolled",
+    "count": 326,
+    "frames": 19,
+    "worst": 49,
+    "at": "b2 t=1.07"
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "hidden apron_half",
+    "count": 322,
+    "frames": 27,
+    "worst": 65,
+    "at": "b2 t=4.07"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "jacket",
+    "count": 318,
+    "frames": 31,
+    "worst": 26,
+    "at": "b3 t=4.00"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long",
+    "count": 301,
+    "frames": 27,
+    "worst": 77,
+    "at": "b2 t=0.00"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long",
+    "count": 298,
+    "frames": 25,
+    "worst": 70,
+    "at": "b2 t=5.20"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "jacket",
+    "count": 296,
+    "frames": 30,
+    "worst": 24,
+    "at": "b3 t=2.07"
+   }
+  ],
+  "cells": [
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/trousers",
+    "body": "b5",
+    "count": 279
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/trousers",
+    "body": "b1",
+    "count": 261
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/trousers",
+    "body": "b2",
+    "count": 260
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/trousers",
+    "body": "b2",
+    "count": 256
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/trousers",
+    "body": "b4",
+    "count": 254
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/trousers",
+    "body": "b1",
+    "count": 251
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/trousers",
+    "body": "b4",
+    "count": 240
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/trousers",
+    "body": "b3",
+    "count": 231
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "shirt_long",
+    "body": "b3",
+    "count": 217
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/trousers",
+    "body": "b5",
+    "count": 213
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/trousers",
+    "body": "b3",
+    "count": 204
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "shirt_long",
+    "body": "b3",
+    "count": 199
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "jacket/trousers",
+    "body": "b2",
+    "count": 188
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "shirt_long",
+    "body": "b5",
+    "count": 180
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "jacket/trousers",
+    "body": "b2",
+    "count": 171
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "jacket",
+    "body": "b3",
+    "count": 170
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "jacket",
+    "body": "b3",
+    "count": 169
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "shirt_long",
+    "body": "b5",
+    "count": 168
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "shirt_long",
+    "body": "b3",
+    "count": 165
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half/jacket",
+    "body": "b1",
+    "count": 162
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "jacket/trousers",
+    "body": "b2",
+    "count": 162
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "shirt_long",
+    "body": "b3",
+    "count": 156
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half/jacket",
+    "body": "b5",
+    "count": 152
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/trousers",
+    "body": "b2",
+    "count": 151
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half/jacket",
+    "body": "b2",
+    "count": 147
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "jacket/trousers",
+    "body": "b2",
+    "count": 147
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half/jacket",
+    "body": "b3",
+    "count": 145
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half/waistcoat",
+    "body": "b1",
+    "count": 143
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half/jacket",
+    "body": "b2",
+    "count": 142
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half/jacket",
+    "body": "b3",
+    "count": 142
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half/waistcoat",
+    "body": "b5",
+    "count": 137
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half/jacket",
+    "body": "b5",
+    "count": 134
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half/jacket",
+    "body": "b1",
+    "count": 133
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "shirt_long",
+    "body": "b1",
+    "count": 129
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b2",
+    "count": 128
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b2",
+    "count": 127
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "jacket/trousers",
+    "body": "b1",
+    "count": 126
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/trousers",
+    "body": "b2",
+    "count": 126
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/trousers",
+    "body": "b4",
+    "count": 126
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "jacket",
+    "body": "b5",
+    "count": 125
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "jacket/trousers",
+    "body": "b3",
+    "count": 124
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "shirt_long",
+    "body": "b4",
+    "count": 124
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "jacket",
+    "body": "b5",
+    "count": 120
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "shirt_long",
+    "body": "b1",
+    "count": 119
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half/waistcoat",
+    "body": "b1",
+    "count": 117
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half/jacket",
+    "body": "b3",
+    "count": 117
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "jacket",
+    "body": "b3",
+    "count": 116
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "jacket",
+    "body": "b3",
+    "count": 115
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/trousers",
+    "body": "b4",
+    "count": 114
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long",
+    "body": "b2",
+    "count": 113
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "shirt_long",
+    "body": "b2",
+    "count": 110
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half/waistcoat",
+    "body": "b5",
+    "count": 110
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/trousers",
+    "body": "b3",
+    "count": 109
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "shirt_long",
+    "body": "b4",
+    "count": 109
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half",
+    "body": "b2",
+    "count": 106
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "trousers",
+    "body": "b5",
+    "count": 106
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half/jacket",
+    "body": "b2",
+    "count": 105
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "jacket/trousers",
+    "body": "b3",
+    "count": 104
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half/jacket",
+    "body": "b4",
+    "count": 101
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "trousers",
+    "body": "b5",
+    "count": 101
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/shirt_long",
+    "body": "b2",
+    "count": 100
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half/jacket",
+    "body": "b3",
+    "count": 100
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "overalls",
+    "body": "b2",
+    "count": 99
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "shirt_long",
+    "body": "b2",
+    "count": 99
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "jacket/trousers",
+    "body": "b5",
+    "count": 99
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long",
+    "body": "b2",
+    "count": 97
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half/jacket",
+    "body": "b5",
+    "count": 97
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "overalls",
+    "body": "b1",
+    "count": 96
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half/jacket",
+    "body": "b4",
+    "count": 95
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "jacket/trousers",
+    "body": "b5",
+    "count": 95
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half",
+    "body": "b2",
+    "count": 94
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half/jacket",
+    "body": "b2",
+    "count": 94
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "trousers",
+    "body": "b1",
+    "count": 92
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "shirt_long",
+    "body": "b5",
+    "count": 91
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "jacket/trousers",
+    "body": "b5",
+    "count": 91
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "trousers",
+    "body": "b1",
+    "count": 89
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b2",
+    "count": 89
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/trousers",
+    "body": "b3",
+    "count": 88
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "shirt_long",
+    "body": "b5",
+    "count": 87
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "trousers",
+    "body": "b2",
+    "count": 85
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "overalls",
+    "body": "b3",
+    "count": 83
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half/jacket",
+    "body": "b4",
+    "count": 83
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half/jacket",
+    "body": "b4",
+    "count": 83
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "jacket/trousers",
+    "body": "b1",
+    "count": 78
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "jacket/trousers",
+    "body": "b1",
+    "count": 78
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "trousers",
+    "body": "b2",
+    "count": 78
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half/waistcoat",
+    "body": "b2",
+    "count": 78
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/shirt_long",
+    "body": "b1",
+    "count": 77
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b1",
+    "count": 77
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "jacket/trousers",
+    "body": "b4",
+    "count": 76
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "jacket/trousers",
+    "body": "b4",
+    "count": 75
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "jacket",
+    "body": "b4",
+    "count": 75
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "jacket",
+    "body": "b5",
+    "count": 75
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long",
+    "body": "b1",
+    "count": 74
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "jacket",
+    "body": "b1",
+    "count": 74
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "jacket",
+    "body": "b2",
+    "count": 74
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long",
+    "body": "b1",
+    "count": 73
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "jacket",
+    "body": "b5",
+    "count": 73
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "jacket/trousers",
+    "body": "b4",
+    "count": 72
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half/waistcoat",
+    "body": "b4",
+    "count": 72
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half/waistcoat",
+    "body": "b2",
+    "count": 71
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "jacket/trousers",
+    "body": "b1",
+    "count": 70
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b3",
+    "count": 69
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half/waistcoat",
+    "body": "b4",
+    "count": 69
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/trousers",
+    "body": "b5",
+    "count": 69
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/trousers",
+    "body": "b1",
+    "count": 68
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "shirt_long",
+    "body": "b1",
+    "count": 67
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "overalls",
+    "body": "b5",
+    "count": 67
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "trousers",
+    "body": "b3",
+    "count": 66
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "trousers",
+    "body": "b3",
+    "count": 65
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "overalls",
+    "body": "b4",
+    "count": 64
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "jacket",
+    "body": "b4",
+    "count": 64
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b4",
+    "count": 64
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half/waistcoat",
+    "body": "b3",
+    "count": 63
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b4",
+    "count": 63
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "jacket/trousers",
+    "body": "b4",
+    "count": 63
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "jacket",
+    "body": "b1",
+    "count": 62
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "jacket",
+    "body": "b2",
+    "count": 62
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/shirt_long",
+    "body": "b3",
+    "count": 62
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half/waistcoat",
+    "body": "b4",
+    "count": 62
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "overalls",
+    "body": "b2",
+    "count": 61
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "overalls",
+    "body": "b5",
+    "count": 61
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "jacket/trousers",
+    "body": "b5",
+    "count": 61
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half/jacket",
+    "body": "b5",
+    "count": 59
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/trousers",
+    "body": "b1",
+    "count": 58
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "shirt_rolled",
+    "body": "b4",
+    "count": 58
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long",
+    "body": "b4",
+    "count": 56
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half/jacket",
+    "body": "b1",
+    "count": 55
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half/waistcoat",
+    "body": "b2",
+    "count": 55
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "overalls",
+    "body": "b3",
+    "count": 55
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half/jacket",
+    "body": "b1",
+    "count": 54
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "jacket/trousers",
+    "body": "b3",
+    "count": 53
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half/waistcoat",
+    "body": "b4",
+    "count": 53
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "shirt_long",
+    "body": "b4",
+    "count": 52
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "shirt_rolled",
+    "body": "b4",
+    "count": 51
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "overalls",
+    "body": "b1",
+    "count": 50
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "jacket/trousers",
+    "body": "b3",
+    "count": 47
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "shirt_long",
+    "body": "b2",
+    "count": 46
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/trousers",
+    "body": "b5",
+    "count": 46
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long",
+    "body": "b3",
+    "count": 45
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "jacket",
+    "body": "b1",
+    "count": 43
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half/waistcoat",
+    "body": "b3",
+    "count": 43
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half/waistcoat",
+    "body": "b5",
+    "count": 43
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long",
+    "body": "b4",
+    "count": 42
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "shirt_rolled",
+    "body": "b5",
+    "count": 42
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "shirt_rolled",
+    "body": "b3",
+    "count": 41
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long",
+    "body": "b5",
+    "count": 41
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half",
+    "body": "b1",
+    "count": 40
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "shirt_long",
+    "body": "b1",
+    "count": 40
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half/waistcoat",
+    "body": "b3",
+    "count": 40
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "shirt_rolled",
+    "body": "b4",
+    "count": 39
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/shirt_long",
+    "body": "b4",
+    "count": 38
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b4",
+    "count": 38
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "jacket",
+    "body": "b1",
+    "count": 37
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b2",
+    "count": 37
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "shirt_rolled",
+    "body": "b3",
+    "count": 37
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "trousers",
+    "body": "b4",
+    "count": 37
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long",
+    "body": "b5",
+    "count": 37
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "jacket",
+    "body": "b2",
+    "count": 36
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "trousers",
+    "body": "b4",
+    "count": 36
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "overalls",
+    "body": "b4",
+    "count": 36
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "shirt_rolled",
+    "body": "b5",
+    "count": 36
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/shirt_long",
+    "body": "b5",
+    "count": 35
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/braces",
+    "body": "b2",
+    "count": 34
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "shirt_rolled",
+    "body": "b1",
+    "count": 33
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "overalls/shirt_rolled",
+    "body": "b2",
+    "count": 33
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "shirt_rolled",
+    "body": "b2",
+    "count": 33
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b5",
+    "count": 33
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "shirt_rolled",
+    "body": "b1",
+    "count": 32
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "overalls",
+    "body": "b2",
+    "count": 32
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "shirt_long",
+    "body": "b4",
+    "count": 32
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b4",
+    "count": 32
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "shirt_rolled",
+    "body": "b4",
+    "count": 32
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "overalls/shirt_rolled",
+    "body": "b5",
+    "count": 32
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "overalls",
+    "body": "b5",
+    "count": 32
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b4",
+    "count": 31
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b4",
+    "count": 31
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "shirt_rolled",
+    "body": "b5",
+    "count": 31
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b1",
+    "count": 30
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b2",
+    "count": 30
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b3",
+    "count": 30
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat/shirt_long",
+    "body": "b4",
+    "count": 30
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b4",
+    "count": 30
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b1",
+    "count": 29
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "overalls/shirt_rolled",
+    "body": "b2",
+    "count": 29
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "overalls",
+    "body": "b5",
+    "count": 29
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "trousers",
+    "body": "b5",
+    "count": 29
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/braces",
+    "body": "b2",
+    "count": 27
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b3",
+    "count": 27
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b4",
+    "count": 27
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "shirt_rolled",
+    "body": "b2",
+    "count": 26
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "jacket",
+    "body": "b4",
+    "count": 26
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "overalls/shirt_rolled",
+    "body": "b3",
+    "count": 25
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "shirt_rolled",
+    "body": "b3",
+    "count": 25
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "overalls/shirt_rolled",
+    "body": "b4",
+    "count": 25
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "shirt_rolled",
+    "body": "b5",
+    "count": 25
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat/shirt_long",
+    "body": "b1",
+    "count": 24
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/shirt_long",
+    "body": "b2",
+    "count": 24
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half/waistcoat",
+    "body": "b2",
+    "count": 24
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "overalls/shirt_rolled",
+    "body": "b3",
+    "count": 24
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half",
+    "body": "b1",
+    "count": 23
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat/shirt_long",
+    "body": "b2",
+    "count": 23
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b3",
+    "count": 23
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b3",
+    "count": 23
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b3",
+    "count": 23
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half",
+    "body": "b5",
+    "count": 23
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "trousers",
+    "body": "b5",
+    "count": 23
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b1",
+    "count": 22
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/braces",
+    "body": "b1",
+    "count": 22
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "overalls",
+    "body": "b1",
+    "count": 22
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b1",
+    "count": 22
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat/shirt_long",
+    "body": "b3",
+    "count": 22
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half",
+    "body": "b3",
+    "count": 22
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/shirt_long",
+    "body": "b4",
+    "count": 22
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "jacket",
+    "body": "b4",
+    "count": 22
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "shirt_long",
+    "body": "b2",
+    "count": 21
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long",
+    "body": "b3",
+    "count": 21
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat/shirt_long",
+    "body": "b3",
+    "count": 21
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b5",
+    "count": 21
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b2",
+    "count": 20
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half",
+    "body": "b4",
+    "count": 20
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 20
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat/shirt_long",
+    "body": "b1",
+    "count": 19
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b1",
+    "count": 19
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "shirt_rolled",
+    "body": "b3",
+    "count": 19
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b4",
+    "count": 19
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "overalls",
+    "body": "b4",
+    "count": 19
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half",
+    "body": "b5",
+    "count": 19
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "shirt_rolled",
+    "body": "b1",
+    "count": 18
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "shirt_rolled",
+    "body": "b1",
+    "count": 18
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b2",
+    "count": 18
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half/waistcoat",
+    "body": "b3",
+    "count": 18
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "overalls/shirt_rolled",
+    "body": "b5",
+    "count": 18
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/braces",
+    "body": "b1",
+    "count": 17
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/braces",
+    "body": "b1",
+    "count": 17
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/braces",
+    "body": "b1",
+    "count": 16
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "jacket",
+    "body": "b2",
+    "count": 16
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long",
+    "body": "b2",
+    "count": 16
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long",
+    "body": "b2",
+    "count": 16
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/braces",
+    "body": "b3",
+    "count": 16
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b4",
+    "count": 16
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 16
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 16
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 16
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b2",
+    "count": 15
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b2",
+    "count": 15
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "overalls",
+    "body": "b2",
+    "count": 15
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "overalls/shirt_rolled",
+    "body": "b4",
+    "count": 15
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half/waistcoat",
+    "body": "b1",
+    "count": 14
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long",
+    "body": "b1",
+    "count": 14
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat",
+    "body": "b2",
+    "count": 14
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat/shirt_long",
+    "body": "b2",
+    "count": 14
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "shirt_rolled",
+    "body": "b2",
+    "count": 14
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b3",
+    "count": 14
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long",
+    "body": "b3",
+    "count": 14
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 14
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b1",
+    "count": 13
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b2",
+    "count": 13
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/braces",
+    "body": "b3",
+    "count": 13
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat",
+    "body": "b1",
+    "count": 12
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b1",
+    "count": 12
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat",
+    "body": "b1",
+    "count": 12
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half",
+    "body": "b1",
+    "count": 12
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b1",
+    "count": 12
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half",
+    "body": "b2",
+    "count": 12
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b2",
+    "count": 12
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b4",
+    "count": 12
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat",
+    "body": "b5",
+    "count": 12
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 12
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 12
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "braces/shirt_long",
+    "body": "b5",
+    "count": 12
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half/waistcoat",
+    "body": "b1",
+    "count": 11
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b2",
+    "count": 11
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b2",
+    "count": 11
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "trousers",
+    "body": "b2",
+    "count": 11
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b2",
+    "count": 11
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat",
+    "body": "b3",
+    "count": 11
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/braces",
+    "body": "b3",
+    "count": 11
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat",
+    "body": "b3",
+    "count": 11
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b3",
+    "count": 11
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b5",
+    "count": 11
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b5",
+    "count": 11
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat",
+    "body": "b1",
+    "count": 10
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b1",
+    "count": 10
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat",
+    "body": "b2",
+    "count": 10
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b3",
+    "count": 10
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long",
+    "body": "b4",
+    "count": 10
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "overalls",
+    "body": "b4",
+    "count": 10
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/braces",
+    "body": "b4",
+    "count": 10
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long",
+    "body": "b4",
+    "count": 10
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half",
+    "body": "b3",
+    "count": 9
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long",
+    "body": "b3",
+    "count": 9
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b3",
+    "count": 9
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat",
+    "body": "b4",
+    "count": 9
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 9
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 9
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long",
+    "body": "b5",
+    "count": 9
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b5",
+    "count": 9
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/braces",
+    "body": "b5",
+    "count": 9
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "overalls/shirt_rolled",
+    "body": "b1",
+    "count": 8
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "overalls/shirt_rolled",
+    "body": "b1",
+    "count": 8
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "overalls",
+    "body": "b1",
+    "count": 8
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat",
+    "body": "b2",
+    "count": 8
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/braces",
+    "body": "b4",
+    "count": 8
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/braces",
+    "body": "b4",
+    "count": 8
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat",
+    "body": "b5",
+    "count": 8
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_half",
+    "body": "b1",
+    "count": 7
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long",
+    "body": "b1",
+    "count": 7
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "braces/shirt_long",
+    "body": "b2",
+    "count": 7
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b3",
+    "count": 7
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_long/braces",
+    "body": "b4",
+    "count": 7
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long",
+    "body": "b5",
+    "count": 7
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "trousers",
+    "body": "b2",
+    "count": 6
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "shirt_rolled",
+    "body": "b2",
+    "count": 6
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "braces/shirt_rolled",
+    "body": "b2",
+    "count": 6
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat",
+    "body": "b2",
+    "count": 6
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "overalls",
+    "body": "b3",
+    "count": 6
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "braces/shirt_rolled",
+    "body": "b3",
+    "count": 6
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b4",
+    "count": 6
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat/shirt_long",
+    "body": "b4",
+    "count": 6
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "braces",
+    "body": "b4",
+    "count": 6
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "overalls",
+    "body": "b3",
+    "count": 5
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "braces",
+    "body": "b4",
+    "count": 5
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b4",
+    "count": 5
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b4",
+    "count": 5
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat",
+    "body": "b5",
+    "count": 5
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat",
+    "body": "b5",
+    "count": 5
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b1",
+    "count": 4
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat",
+    "body": "b1",
+    "count": 4
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "braces/shirt_long",
+    "body": "b3",
+    "count": 4
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "overalls/shirt_rolled",
+    "body": "b3",
+    "count": 4
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat",
+    "body": "b4",
+    "count": 4
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat",
+    "body": "b4",
+    "count": 4
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "braces",
+    "body": "b5",
+    "count": 4
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "braces",
+    "body": "b2",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "braces/shirt_rolled",
+    "body": "b2",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "braces/shirt_rolled",
+    "body": "b2",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "waistcoat",
+    "body": "b3",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/shirt_long",
+    "body": "b3",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b3",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half",
+    "body": "b3",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b3",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "apron_half",
+    "body": "b4",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "braces",
+    "body": "b4",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "trousers",
+    "body": "b4",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "braces",
+    "body": "b5",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 3
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "braces/shirt_long",
+    "body": "b2",
+    "count": 2
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "braces",
+    "body": "b2",
+    "count": 2
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "braces/shirt_long",
+    "body": "b2",
+    "count": 2
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "braces",
+    "body": "b3",
+    "count": 2
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "braces/shirt_rolled",
+    "body": "b3",
+    "count": 2
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "trousers",
+    "body": "b3",
+    "count": 2
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "braces/shirt_rolled",
+    "body": "b4",
+    "count": 2
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/shirt_long",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat/shirt_long",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "waistcoat/shirt_rolled",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b5",
+    "count": 2
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "braces",
+    "body": "b1",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "trousers",
+    "body": "b1",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/shirt_rolled",
+    "body": "b1",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "braces",
+    "body": "b1",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "braces/shirt_rolled",
+    "body": "b1",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b1",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "braces/shirt_rolled",
+    "body": "b2",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "piece": "braces/shirt_long",
+    "body": "b2",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_long/braces",
+    "body": "b2",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "braces",
+    "body": "b2",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half",
+    "body": "b2",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "braces",
+    "body": "b3",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "piece": "apron_long/braces",
+    "body": "b3",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat",
+    "body": "b3",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "trousers",
+    "body": "b4",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "braces/shirt_long",
+    "body": "b4",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "waistcoat",
+    "body": "b4",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half",
+    "body": "b4",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "piece": "apron_half/waistcoat",
+    "body": "b5",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_half",
+    "body": "b5",
+    "count": 1
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "piece": "apron_long/shirt_long",
+    "body": "b5",
+    "count": 1
+   }
+  ],
+  "visible": {
+   "total": 18820,
+   "byPiece": {
+    "shirt_long": 2211,
+    "shirt_rolled": 616,
+    "overalls": 850,
+    "waistcoat": 150,
+    "jacket": 1554,
+    "apron_long": 711,
+    "apron_half": 396,
+    "apron_long/trousers": 3404,
+    "apron_half/waistcoat": 1224,
+    "apron_half/jacket": 2200,
+    "overalls/shirt_rolled": 398,
+    "jacket/trousers": 1980,
+    "trousers": 831,
+    "waistcoat/shirt_long": 304,
+    "waistcoat/shirt_rolled": 300,
+    "apron_long/shirt_long": 627,
+    "apron_long/shirt_rolled": 679,
+    "apron_long/braces": 254,
+    "braces": 32,
+    "braces/shirt_rolled": 24,
+    "braces/shirt_long": 75
+   },
+   "cells": [
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 279
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/trousers",
+     "body": "b1",
+     "count": 261
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/trousers",
+     "body": "b2",
+     "count": 260
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/trousers",
+     "body": "b2",
+     "count": 256
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/trousers",
+     "body": "b4",
+     "count": 254
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/trousers",
+     "body": "b1",
+     "count": 251
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/trousers",
+     "body": "b4",
+     "count": 240
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/trousers",
+     "body": "b3",
+     "count": 231
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "shirt_long",
+     "body": "b3",
+     "count": 217
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 213
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/trousers",
+     "body": "b3",
+     "count": 204
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "shirt_long",
+     "body": "b3",
+     "count": 199
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "jacket/trousers",
+     "body": "b2",
+     "count": 188
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 180
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "jacket/trousers",
+     "body": "b2",
+     "count": 171
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "jacket",
+     "body": "b3",
+     "count": 170
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "jacket",
+     "body": "b3",
+     "count": 169
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 168
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "shirt_long",
+     "body": "b3",
+     "count": 165
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half/jacket",
+     "body": "b1",
+     "count": 162
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "jacket/trousers",
+     "body": "b2",
+     "count": 162
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "shirt_long",
+     "body": "b3",
+     "count": 156
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 152
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/trousers",
+     "body": "b2",
+     "count": 151
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half/jacket",
+     "body": "b2",
+     "count": 147
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "jacket/trousers",
+     "body": "b2",
+     "count": 147
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half/jacket",
+     "body": "b3",
+     "count": 145
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b1",
+     "count": 143
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half/jacket",
+     "body": "b2",
+     "count": 142
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half/jacket",
+     "body": "b3",
+     "count": 142
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b5",
+     "count": 137
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 134
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_half/jacket",
+     "body": "b1",
+     "count": 133
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "shirt_long",
+     "body": "b1",
+     "count": 129
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b2",
+     "count": 128
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b2",
+     "count": 127
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "jacket/trousers",
+     "body": "b1",
+     "count": 126
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/trousers",
+     "body": "b2",
+     "count": 126
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/trousers",
+     "body": "b4",
+     "count": 126
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 125
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "jacket/trousers",
+     "body": "b3",
+     "count": 124
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "shirt_long",
+     "body": "b4",
+     "count": 124
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 120
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "shirt_long",
+     "body": "b1",
+     "count": 119
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_half/waistcoat",
+     "body": "b1",
+     "count": 117
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half/jacket",
+     "body": "b3",
+     "count": 117
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "jacket",
+     "body": "b3",
+     "count": 116
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "jacket",
+     "body": "b3",
+     "count": 115
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/trousers",
+     "body": "b4",
+     "count": 114
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long",
+     "body": "b2",
+     "count": 113
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "shirt_long",
+     "body": "b2",
+     "count": 110
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_half/waistcoat",
+     "body": "b5",
+     "count": 110
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/trousers",
+     "body": "b3",
+     "count": 109
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "shirt_long",
+     "body": "b4",
+     "count": 109
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half",
+     "body": "b2",
+     "count": 106
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "trousers",
+     "body": "b5",
+     "count": 106
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_half/jacket",
+     "body": "b2",
+     "count": 105
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "jacket/trousers",
+     "body": "b3",
+     "count": 104
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half/jacket",
+     "body": "b4",
+     "count": 101
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "trousers",
+     "body": "b5",
+     "count": 101
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/shirt_long",
+     "body": "b2",
+     "count": 100
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_half/jacket",
+     "body": "b3",
+     "count": 100
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "overalls",
+     "body": "b2",
+     "count": 99
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "shirt_long",
+     "body": "b2",
+     "count": 99
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 99
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long",
+     "body": "b2",
+     "count": 97
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 97
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "overalls",
+     "body": "b1",
+     "count": 96
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half/jacket",
+     "body": "b4",
+     "count": 95
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 95
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half",
+     "body": "b2",
+     "count": 94
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half/jacket",
+     "body": "b2",
+     "count": 94
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "trousers",
+     "body": "b1",
+     "count": 92
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 91
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 91
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "trousers",
+     "body": "b1",
+     "count": 89
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b2",
+     "count": 89
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/trousers",
+     "body": "b3",
+     "count": 88
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "shirt_long",
+     "body": "b5",
+     "count": 87
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "trousers",
+     "body": "b2",
+     "count": 85
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "overalls",
+     "body": "b3",
+     "count": 83
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half/jacket",
+     "body": "b4",
+     "count": 83
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_half/jacket",
+     "body": "b4",
+     "count": 83
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "jacket/trousers",
+     "body": "b1",
+     "count": 78
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "jacket/trousers",
+     "body": "b1",
+     "count": 78
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "trousers",
+     "body": "b2",
+     "count": 78
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_half/waistcoat",
+     "body": "b2",
+     "count": 78
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/shirt_long",
+     "body": "b1",
+     "count": 77
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b1",
+     "count": 77
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "jacket/trousers",
+     "body": "b4",
+     "count": 76
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "jacket/trousers",
+     "body": "b4",
+     "count": 75
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "jacket",
+     "body": "b4",
+     "count": 75
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 75
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long",
+     "body": "b1",
+     "count": 74
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "jacket",
+     "body": "b1",
+     "count": 74
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "jacket",
+     "body": "b2",
+     "count": 74
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long",
+     "body": "b1",
+     "count": 73
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "jacket",
+     "body": "b5",
+     "count": 73
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "jacket/trousers",
+     "body": "b4",
+     "count": 72
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half/waistcoat",
+     "body": "b4",
+     "count": 72
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b2",
+     "count": 71
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "jacket/trousers",
+     "body": "b1",
+     "count": 70
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b3",
+     "count": 69
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b4",
+     "count": 69
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 69
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/trousers",
+     "body": "b1",
+     "count": 68
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "shirt_long",
+     "body": "b1",
+     "count": 67
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 67
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "trousers",
+     "body": "b3",
+     "count": 66
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "trousers",
+     "body": "b3",
+     "count": 65
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "overalls",
+     "body": "b4",
+     "count": 64
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "jacket",
+     "body": "b4",
+     "count": 64
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b4",
+     "count": 64
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b3",
+     "count": 63
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b4",
+     "count": 63
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "jacket/trousers",
+     "body": "b4",
+     "count": 63
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "jacket",
+     "body": "b1",
+     "count": 62
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "jacket",
+     "body": "b2",
+     "count": 62
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/shirt_long",
+     "body": "b3",
+     "count": 62
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_half/waistcoat",
+     "body": "b4",
+     "count": 62
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "overalls",
+     "body": "b2",
+     "count": 61
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 61
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "jacket/trousers",
+     "body": "b5",
+     "count": 61
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half/jacket",
+     "body": "b5",
+     "count": 59
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/trousers",
+     "body": "b1",
+     "count": 58
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "shirt_rolled",
+     "body": "b4",
+     "count": 58
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long",
+     "body": "b4",
+     "count": 56
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half/jacket",
+     "body": "b1",
+     "count": 55
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b2",
+     "count": 55
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "overalls",
+     "body": "b3",
+     "count": 55
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half/jacket",
+     "body": "b1",
+     "count": 54
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "jacket/trousers",
+     "body": "b3",
+     "count": 53
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b4",
+     "count": 53
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "shirt_long",
+     "body": "b4",
+     "count": 52
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "shirt_rolled",
+     "body": "b4",
+     "count": 51
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "overalls",
+     "body": "b1",
+     "count": 50
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "jacket/trousers",
+     "body": "b3",
+     "count": 47
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "shirt_long",
+     "body": "b2",
+     "count": 46
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/trousers",
+     "body": "b5",
+     "count": 46
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long",
+     "body": "b3",
+     "count": 45
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "jacket",
+     "body": "b1",
+     "count": 43
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half/waistcoat",
+     "body": "b3",
+     "count": 43
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half/waistcoat",
+     "body": "b5",
+     "count": 43
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long",
+     "body": "b4",
+     "count": 42
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 42
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "shirt_rolled",
+     "body": "b3",
+     "count": 41
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 41
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half",
+     "body": "b1",
+     "count": 40
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "shirt_long",
+     "body": "b1",
+     "count": 40
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_half/waistcoat",
+     "body": "b3",
+     "count": 40
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "shirt_rolled",
+     "body": "b4",
+     "count": 39
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/shirt_long",
+     "body": "b4",
+     "count": 38
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b4",
+     "count": 38
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "jacket",
+     "body": "b1",
+     "count": 37
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b2",
+     "count": 37
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "shirt_rolled",
+     "body": "b3",
+     "count": 37
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "trousers",
+     "body": "b4",
+     "count": 37
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 37
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "jacket",
+     "body": "b2",
+     "count": 36
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "trousers",
+     "body": "b4",
+     "count": 36
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "overalls",
+     "body": "b4",
+     "count": 36
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 36
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 35
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/braces",
+     "body": "b2",
+     "count": 34
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "shirt_rolled",
+     "body": "b1",
+     "count": 33
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "overalls/shirt_rolled",
+     "body": "b2",
+     "count": 33
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "shirt_rolled",
+     "body": "b2",
+     "count": 33
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 33
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "shirt_rolled",
+     "body": "b1",
+     "count": 32
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "overalls",
+     "body": "b2",
+     "count": 32
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "shirt_long",
+     "body": "b4",
+     "count": 32
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b4",
+     "count": 32
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "shirt_rolled",
+     "body": "b4",
+     "count": 32
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 32
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 32
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b4",
+     "count": 31
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b4",
+     "count": 31
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 31
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b1",
+     "count": 30
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b2",
+     "count": 30
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b3",
+     "count": 30
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b4",
+     "count": 30
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b4",
+     "count": 30
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b1",
+     "count": 29
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "overalls/shirt_rolled",
+     "body": "b2",
+     "count": 29
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "overalls",
+     "body": "b5",
+     "count": 29
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "trousers",
+     "body": "b5",
+     "count": 29
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/braces",
+     "body": "b2",
+     "count": 27
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b3",
+     "count": 27
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b4",
+     "count": 27
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "shirt_rolled",
+     "body": "b2",
+     "count": 26
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "jacket",
+     "body": "b4",
+     "count": 26
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "overalls/shirt_rolled",
+     "body": "b3",
+     "count": 25
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "shirt_rolled",
+     "body": "b3",
+     "count": 25
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "overalls/shirt_rolled",
+     "body": "b4",
+     "count": 25
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "shirt_rolled",
+     "body": "b5",
+     "count": 25
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b1",
+     "count": 24
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/shirt_long",
+     "body": "b2",
+     "count": 24
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half/waistcoat",
+     "body": "b2",
+     "count": 24
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "overalls/shirt_rolled",
+     "body": "b3",
+     "count": 24
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half",
+     "body": "b1",
+     "count": 23
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b2",
+     "count": 23
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b3",
+     "count": 23
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b3",
+     "count": 23
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b3",
+     "count": 23
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half",
+     "body": "b5",
+     "count": 23
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "trousers",
+     "body": "b5",
+     "count": 23
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b1",
+     "count": 22
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/braces",
+     "body": "b1",
+     "count": 22
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "overalls",
+     "body": "b1",
+     "count": 22
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b1",
+     "count": 22
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b3",
+     "count": 22
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half",
+     "body": "b3",
+     "count": 22
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/shirt_long",
+     "body": "b4",
+     "count": 22
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "jacket",
+     "body": "b4",
+     "count": 22
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "shirt_long",
+     "body": "b2",
+     "count": 21
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long",
+     "body": "b3",
+     "count": 21
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b3",
+     "count": 21
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 21
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b2",
+     "count": 20
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half",
+     "body": "b4",
+     "count": 20
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 20
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b1",
+     "count": 19
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b1",
+     "count": 19
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "shirt_rolled",
+     "body": "b3",
+     "count": 19
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b4",
+     "count": 19
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "overalls",
+     "body": "b4",
+     "count": 19
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half",
+     "body": "b5",
+     "count": 19
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "shirt_rolled",
+     "body": "b1",
+     "count": 18
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "shirt_rolled",
+     "body": "b1",
+     "count": 18
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b2",
+     "count": 18
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b3",
+     "count": 18
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 18
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/braces",
+     "body": "b1",
+     "count": 17
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/braces",
+     "body": "b1",
+     "count": 17
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/braces",
+     "body": "b1",
+     "count": 16
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "jacket",
+     "body": "b2",
+     "count": 16
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long",
+     "body": "b2",
+     "count": 16
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long",
+     "body": "b2",
+     "count": 16
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/braces",
+     "body": "b3",
+     "count": 16
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b4",
+     "count": 16
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 16
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 16
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 16
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b2",
+     "count": 15
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b2",
+     "count": 15
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "overalls",
+     "body": "b2",
+     "count": 15
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "overalls/shirt_rolled",
+     "body": "b4",
+     "count": 15
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b1",
+     "count": 14
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long",
+     "body": "b1",
+     "count": 14
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat",
+     "body": "b2",
+     "count": 14
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b2",
+     "count": 14
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "shirt_rolled",
+     "body": "b2",
+     "count": 14
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b3",
+     "count": 14
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long",
+     "body": "b3",
+     "count": 14
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 14
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b1",
+     "count": 13
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b2",
+     "count": 13
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/braces",
+     "body": "b3",
+     "count": 13
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat",
+     "body": "b1",
+     "count": 12
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b1",
+     "count": 12
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat",
+     "body": "b1",
+     "count": 12
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half",
+     "body": "b1",
+     "count": 12
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b1",
+     "count": 12
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_half",
+     "body": "b2",
+     "count": 12
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b2",
+     "count": 12
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b4",
+     "count": 12
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "braces/shirt_long",
+     "body": "b5",
+     "count": 12
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half/waistcoat",
+     "body": "b1",
+     "count": 11
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b2",
+     "count": 11
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b2",
+     "count": 11
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "trousers",
+     "body": "b2",
+     "count": 11
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b2",
+     "count": 11
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat",
+     "body": "b3",
+     "count": 11
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/braces",
+     "body": "b3",
+     "count": 11
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat",
+     "body": "b3",
+     "count": 11
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b3",
+     "count": 11
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b5",
+     "count": 11
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat",
+     "body": "b1",
+     "count": 10
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b1",
+     "count": 10
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat",
+     "body": "b2",
+     "count": 10
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b3",
+     "count": 10
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long",
+     "body": "b4",
+     "count": 10
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "overalls",
+     "body": "b4",
+     "count": 10
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/braces",
+     "body": "b4",
+     "count": 10
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long",
+     "body": "b4",
+     "count": 10
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half",
+     "body": "b3",
+     "count": 9
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long",
+     "body": "b3",
+     "count": 9
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b3",
+     "count": 9
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat",
+     "body": "b4",
+     "count": 9
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 9
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 9
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 9
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 9
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/braces",
+     "body": "b5",
+     "count": 9
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "overalls/shirt_rolled",
+     "body": "b1",
+     "count": 8
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "overalls/shirt_rolled",
+     "body": "b1",
+     "count": 8
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "overalls",
+     "body": "b1",
+     "count": 8
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat",
+     "body": "b2",
+     "count": 8
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/braces",
+     "body": "b4",
+     "count": 8
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/braces",
+     "body": "b4",
+     "count": 8
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 8
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_half",
+     "body": "b1",
+     "count": 7
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long",
+     "body": "b1",
+     "count": 7
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "braces/shirt_long",
+     "body": "b2",
+     "count": 7
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b3",
+     "count": 7
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_long/braces",
+     "body": "b4",
+     "count": 7
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long",
+     "body": "b5",
+     "count": 7
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "trousers",
+     "body": "b2",
+     "count": 6
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "shirt_rolled",
+     "body": "b2",
+     "count": 6
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "braces/shirt_rolled",
+     "body": "b2",
+     "count": 6
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat",
+     "body": "b2",
+     "count": 6
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "overalls",
+     "body": "b3",
+     "count": 6
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "braces/shirt_rolled",
+     "body": "b3",
+     "count": 6
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b4",
+     "count": 6
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b4",
+     "count": 6
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "braces",
+     "body": "b4",
+     "count": 6
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "overalls",
+     "body": "b3",
+     "count": 5
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "braces",
+     "body": "b4",
+     "count": 5
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b4",
+     "count": 5
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b4",
+     "count": 5
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 5
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat",
+     "body": "b5",
+     "count": 5
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b1",
+     "count": 4
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat",
+     "body": "b1",
+     "count": 4
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "braces/shirt_long",
+     "body": "b3",
+     "count": 4
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "overalls/shirt_rolled",
+     "body": "b3",
+     "count": 4
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat",
+     "body": "b4",
+     "count": 4
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat",
+     "body": "b4",
+     "count": 4
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "braces",
+     "body": "b5",
+     "count": 4
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "braces",
+     "body": "b2",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "braces/shirt_rolled",
+     "body": "b2",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "braces/shirt_rolled",
+     "body": "b2",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "waistcoat",
+     "body": "b3",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/shirt_long",
+     "body": "b3",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b3",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half",
+     "body": "b3",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b3",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "apron_half",
+     "body": "b4",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "braces",
+     "body": "b4",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "trousers",
+     "body": "b4",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "braces",
+     "body": "b5",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 3
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "braces/shirt_long",
+     "body": "b2",
+     "count": 2
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "braces",
+     "body": "b2",
+     "count": 2
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "braces/shirt_long",
+     "body": "b2",
+     "count": 2
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "braces",
+     "body": "b3",
+     "count": 2
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "braces/shirt_rolled",
+     "body": "b3",
+     "count": 2
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "trousers",
+     "body": "b3",
+     "count": 2
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "braces/shirt_rolled",
+     "body": "b4",
+     "count": 2
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat/shirt_long",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "waistcoat/shirt_rolled",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b5",
+     "count": 2
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "braces",
+     "body": "b1",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "trousers",
+     "body": "b1",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/shirt_rolled",
+     "body": "b1",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "braces",
+     "body": "b1",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "braces/shirt_rolled",
+     "body": "b1",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b1",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "braces/shirt_rolled",
+     "body": "b2",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.load.h27",
+     "piece": "braces/shirt_long",
+     "body": "b2",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_long/braces",
+     "body": "b2",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "braces",
+     "body": "b2",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half",
+     "body": "b2",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "braces",
+     "body": "b3",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.load.h35",
+     "piece": "apron_long/braces",
+     "body": "b3",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat",
+     "body": "b3",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "trousers",
+     "body": "b4",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "braces/shirt_long",
+     "body": "b4",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "waistcoat",
+     "body": "b4",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half",
+     "body": "b4",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h27",
+     "piece": "apron_half/waistcoat",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_half",
+     "body": "b5",
+     "count": 1
+    },
+    {
+     "clip": "place.heavy_part.unload.h35",
+     "piece": "apron_long/shirt_long",
+     "body": "b5",
+     "count": 1
+    }
+   ]
+  }
+ },
+ "crowding": {
+  "note": "Man against man at the station pitch, over the frames of the penetration measure (_pose_frames: key\ntimes, the deepest lean, six even frames; 15 fps grid). Body pairs b1|b2, b2|b3, b3|b4, b4|b5, b5|b1 (each\nbody in its own posture variant, as State A plays them), the second man one pitch to the first man's right\n(character -X), on the same clip at the same clip time and at half a clip later. Counted per posed pair:\nvertices of either man inside the other (CROWD_PIECES, CROWD_INSIDE_M); a pair 'overlaps' when the count\nis above zero. Returns the summary and the cells (clip, pair).",
+  "pieces": [
+   "body",
+   "jacket",
+   "trousers",
+   "cap_flat"
+  ],
+  "lod": 2,
+  "inside_m": 0.0,
+  "total": {
+   "pairs": 360,
+   "overlapping": 24,
+   "vertices": 147,
+   "deepest_m": 0.064,
+   "perPair": 0.41,
+   "shareOverlapping": 0.067
+  },
+  "lines": {
+   "h27": {
+    "pitch_m": 0.5385,
+    "pairs": 180,
+    "overlapping": 14,
+    "vertices": 83,
+    "deepest_m": 0.063,
+    "perPair": 0.46,
+    "shareOverlapping": 0.078
+   },
+   "h35": {
+    "pitch_m": 0.55,
+    "pairs": 180,
+    "overlapping": 10,
+    "vertices": 64,
+    "deepest_m": 0.064,
+    "perPair": 0.36,
+    "shareOverlapping": 0.056
+   }
+  },
+  "cells": [
+   {
+    "clip": "place.heavy_part.load.h27",
+    "pair": "b2|b3",
+    "line": "h27",
+    "pairs": 18,
+    "overlapping": 5,
+    "vertices": 46,
+    "deepest_m": 0.041,
+    "at": "t=3.13 phase=0.5"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "pair": "b2|b3",
+    "line": "h35",
+    "pairs": 18,
+    "overlapping": 3,
+    "vertices": 44,
+    "deepest_m": 0.064,
+    "at": "t=3.13 phase=0.5"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "pair": "b5|b1",
+    "line": "h27",
+    "pairs": 18,
+    "overlapping": 1,
+    "vertices": 19,
+    "deepest_m": 0.063,
+    "at": "t=3.13 phase=0.5"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "pair": "b1|b2",
+    "line": "h35",
+    "pairs": 18,
+    "overlapping": 3,
+    "vertices": 12,
+    "deepest_m": 0.034,
+    "at": "t=3.13 phase=0.5"
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "pair": "b2|b3",
+    "line": "h27",
+    "pairs": 18,
+    "overlapping": 6,
+    "vertices": 12,
+    "deepest_m": 0.007,
+    "at": "t=1.00 phase=0.0"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "pair": "b5|b1",
+    "line": "h35",
+    "pairs": 18,
+    "overlapping": 3,
+    "vertices": 6,
+    "deepest_m": 0.02,
+    "at": "t=0.00 phase=0.5"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "pair": "b3|b4",
+    "line": "h27",
+    "pairs": 18,
+    "overlapping": 1,
+    "vertices": 4,
+    "deepest_m": 0.008,
+    "at": "t=3.13 phase=0.5"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "pair": "b1|b2",
+    "line": "h27",
+    "pairs": 18,
+    "overlapping": 1,
+    "vertices": 2,
+    "deepest_m": 0.011,
+    "at": "t=3.13 phase=0.5"
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "pair": "b4|b5",
+    "line": "h35",
+    "pairs": 18,
+    "overlapping": 1,
+    "vertices": 2,
+    "deepest_m": 0.004,
+    "at": "t=3.13 phase=0.0"
+   },
+   {
+    "clip": "place.heavy_part.load.h27",
+    "pair": "b4|b5",
+    "line": "h27",
+    "pairs": 18,
+    "overlapping": 0,
+    "vertices": 0,
+    "deepest_m": 0.0,
+    "at": null
+   },
+   {
+    "clip": "place.heavy_part.load.h35",
+    "pair": "b3|b4",
+    "line": "h35",
+    "pairs": 18,
+    "overlapping": 0,
+    "vertices": 0,
+    "deepest_m": 0.0,
+    "at": null
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "pair": "b1|b2",
+    "line": "h27",
+    "pairs": 18,
+    "overlapping": 0,
+    "vertices": 0,
+    "deepest_m": 0.0,
+    "at": null
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "pair": "b3|b4",
+    "line": "h27",
+    "pairs": 18,
+    "overlapping": 0,
+    "vertices": 0,
+    "deepest_m": 0.0,
+    "at": null
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "pair": "b4|b5",
+    "line": "h27",
+    "pairs": 18,
+    "overlapping": 0,
+    "vertices": 0,
+    "deepest_m": 0.0,
+    "at": null
+   },
+   {
+    "clip": "place.heavy_part.unload.h27",
+    "pair": "b5|b1",
+    "line": "h27",
+    "pairs": 18,
+    "overlapping": 0,
+    "vertices": 0,
+    "deepest_m": 0.0,
+    "at": null
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "pair": "b1|b2",
+    "line": "h35",
+    "pairs": 18,
+    "overlapping": 0,
+    "vertices": 0,
+    "deepest_m": 0.0,
+    "at": null
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "pair": "b2|b3",
+    "line": "h35",
+    "pairs": 18,
+    "overlapping": 0,
+    "vertices": 0,
+    "deepest_m": 0.0,
+    "at": null
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "pair": "b3|b4",
+    "line": "h35",
+    "pairs": 18,
+    "overlapping": 0,
+    "vertices": 0,
+    "deepest_m": 0.0,
+    "at": null
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "pair": "b4|b5",
+    "line": "h35",
+    "pairs": 18,
+    "overlapping": 0,
+    "vertices": 0,
+    "deepest_m": 0.0,
+    "at": null
+   },
+   {
+    "clip": "place.heavy_part.unload.h35",
+    "pair": "b5|b1",
+    "line": "h35",
+    "pairs": 18,
+    "overlapping": 0,
+    "vertices": 0,
+    "deepest_m": 0.0,
+    "at": null
+   }
+  ]
+ }
+}

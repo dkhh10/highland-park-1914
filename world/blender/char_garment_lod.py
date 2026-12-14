@@ -15,6 +15,7 @@ Openings (estimates by eye from R001, R003, R108; reference only):
 """
 
 import math
+import os
 
 import bpy
 import numpy as np
@@ -250,12 +251,20 @@ def loop_frames(V, F, N, loop):
     return P, Nn, A
 
 
+SLEEVE_FACING = (0.050, 0.040)     # m at H 1.7, lod0 and lod1 (crowd r18)
+
+
 def opening_spec(kind, t, s, lod):
     """Ring profiles (d along into the garment, r along the outward normal), metres."""
     if kind == "hem":
         if lod == 0:
             return dict(rings=[(0.0, 0.0), (0.0, -t), (0.018 * s, -t)], faces=["up", "in"])
         return dict(rings=[(0.0, 0.0), (0.0, -t), (0.012 * s, -t)], faces=["up", "in"])
+    if kind == "sleeve_hem":
+        # crowd r18 (jagged cuffs): the jacket sleeve's turned-in facing runs SLEEVE_FACING into the sleeve (was the
+        # hem's 1.8 cm), so a look up a loose cuff meets its lining, not the floor through an open tube (back faces are
+        # culled). Same rings, same triangles. Estimate (a sleeve facing is commonly 4-6 cm).
+        return dict(rings=[(0.0, 0.0), (0.0, -t), (SLEEVE_FACING[0 if lod == 0 else 1] * s, -t)], faces=["up", "in"])
     if kind == "rolled_cuff":
         if lod == 0:
             pr = [(0.012 * s, -t), (0.0, -t), (-0.004 * s, 0.003 * s), (0.008 * s, 0.009 * s),
@@ -307,7 +316,7 @@ KIND = {
     ("shirt_rolled", "sleeve"): "rolled_cuff", ("shirt_long", "sleeve"): "cuff",
     ("shirt_rolled", "neck"): "band_collar", ("shirt_long", "neck"): "soft_collar",
     ("shirt_rolled", "hem"): None, ("shirt_long", "hem"): None,
-    ("jacket", "neck"): "jacket_collar", ("jacket", "sleeve"): "hem", ("jacket", "hem"): "hem",
+    ("jacket", "neck"): "jacket_collar", ("jacket", "sleeve"): ("hem" if os.environ.get("HP_CHAR_CUFF_R17") == "1" else "sleeve_hem"), ("jacket", "hem"): "hem",
     ("trousers", "top"): "waistband", ("trousers", "leg"): "hem",
     ("overalls", "top"): "hem", ("overalls", "leg"): "hem",
     ("waistcoat", "neck"): "hem", ("waistcoat", "armhole"): "hem", ("waistcoat", "hem"): "hem",
@@ -791,3 +800,11 @@ def skin_field(V, W, L):
 
 
 FOREARM_SPLIT = 0.90     # forearm skin below this (along elbow->wrist) belongs to shirt_rolled
+# crowd r18 (D094 ruling 2, "jagged cuffs at the wrist"): the hand piece began at 0.90, the jacket sleeve ends at 0.90
+# and the long shirt's at 0.91, so a man in a long sleeve had no skin inside his cuff: seen into the opening, the
+# sleeve was an empty tube (the floor showed through it) and the hand ended in the decimated cut's spikes
+# (renders/dev/crowd/r18, close view). The hand piece (drawn for every outfit) now begins at 0.80, about 2.5 cm of
+# wrist inside the cuff, so the cut lies hidden in the sleeve. For rolled sleeves nothing changes (both pieces are
+# drawn, same skin colour). Estimate. HP_CHAR_CUFF_R17=1 builds the r17 split.
+if os.environ.get("HP_CHAR_CUFF_R17") != "1":
+    FOREARM_SPLIT = 0.80

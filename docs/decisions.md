@@ -3244,3 +3244,170 @@ oldest commit included. A later run on `main` (fc71723) gave high
 not find what used the GPU; no Blender ran, and nothing was connected
 to my dev server. It supports the standing proposal to Dennis that the
 trust rule should see GPU competition: the flag said true throughout.
+
+## D096: historian r18 merged; stance goes by posture, State B is in shirt sleeves, the floor is dark with a pattern (2026-12-14)
+
+**Merged** `hist-r18` (documents only). Checked by me on `main`: check 1
+82.4 (60.4 neutral), check 3 99.7, check 7 100, leakage 0. All readings
+below are the historian's, by eye, from plates already held; torso
+angles good to about 15 degrees.
+
+**Findings.**
+- State A: all men on the far side (R001, R108). Men bent over the rail
+  stand turned about 25 degrees downstream; men upright and further
+  back stand square to 65 degrees upstream; they alternate, and their
+  outlines overlap in the plates too. Depth of stagger not measurable.
+- Pitch: R001 gives 1.4 flywheel pitches a man (1.2 to 1.6), the
+  current value. New analogue in the same department: piston benches
+  14 ft long with 7 vises a side, about 24 in a man (S001 p. 106).
+- State B flash plates (31 men): shirt sleeves 48 % (to 71 %), dark
+  jacket 16 % (to 39 %), aprons 19 to 29 %; 13 of 21 heads bare. The
+  1913 plates are the opposite: coats, and caps on 14 of 16 heads.
+- Floor: wood (S001 p. 23). In R001 the floor beside the line is darker
+  than the dark jackets, the aisle about equal to them; a dark band
+  along and under the line, a lighter worn aisle 1 to 2 m out, small
+  litter. Reflectance stays 0.05 to 0.20 (S329); our 0.054 is inside.
+- Beside the lines, by frequency in 17 views: dense shafting, belts and
+  cords (14), drop cords (9), stacked parts (9), troughs, boxes and
+  crates (9), hung cloths (7), side benches (7), barrels (5), litter
+  (5), men off the line (5).
+
+**Rulings on the conflicts.**
+- C3, stance: the single turn for every man is replaced by the posture
+  rule (bent: about 25 degrees downstream; upright: 0 to 45 degrees
+  upstream; depth stagger 0.15 to 0.35 m), as an estimate, low-medium
+  confidence. Men's outlines overlapping in a plate is not men's bodies
+  overlapping: the man-against-man measure stays, and its budget too.
+  `magneto.A.station.spacing` keeps its value; the piston-bench analogue
+  goes into its notes.
+- C2, State A costume: kept as the 1913 plates show it (coats, caps).
+  The plates are cold-month and our state is September; no September
+  plate exists. Logged as an open doubt, not changed on a guess.
+- State B costume: set from the counts above, mid-values, as an
+  estimate with the ranges recorded.
+- C1 and C5, floor: one dark, oiled floor under two kinds of light is
+  the simpler reading; the "scrupulously clean" text is promotional and
+  later. The floor's mean stays; the pattern is added (dark band under
+  the line, worn aisle, litter) within the 0.05 to 0.20 range. No value
+  is fitted to a plate tone (D082).
+- C4 (four apron men in file at R003): stays open; nothing is built
+  from it.
+- Emptiness: stacked parts, tote boxes and troughs, side benches, hung
+  cloths, barrels, drop cords, in that order, when the quiet
+  performance measure gives the headroom (D093 item 4).
+
+## D097: light pass 19 merged; the 1914 chain runs in 6 passes instead of 10; floor pattern without a rebake (2026-12-14)
+
+**Merged** `light-pass19`. Checked by me on `main`: typecheck 0; vitest
+697 passed, 4 skipped (68 files); check 1 82.4 (60.4 neutral), check 3
+99.7, check 7 100, leakage 0; `check:photo` curve 20 of 20, fixed
+points FAIL at R108 only (stale reference, as before).
+
+**What changed (agent figures, counts not timings).** Lens blur centre
+and edge kernels share one horizontal and one vertical pass; the
+halation source is taken in the lens pass; one GTAO source pass, not
+two. No parameter or optical stage changed. At 2560x1440, high tier:
+passes 10 to 6, fetches per output pixel 107.5 to 59.3. Difference in
+1914 mode over the eight photo cameras: max 1 level, mean at most
+0.014. Colour view untouched. A kernel test (5 tests) pins the paired
+fetches to the old weights.
+
+**Rulings.**
+1. Merged. The time saved is not known until I measure it alone
+   (D093). D093 item 3 is done in its exact form; half-resolution lens
+   blur is not taken, because it would change the image.
+2. Floor pattern (D096): the mean floor albedo stays where it is, and
+   the pattern is laid with the existing floor-mask channels (oil,
+   wear, litter) so that the area mean is kept. With the mean kept the
+   bounce light is unchanged to first order, so no rebake. This is an
+   approximation: a dark band under the line does dim the undersides of
+   the men standing on it a little, and the bake will not show that.
+   Accepted and written down; it goes away at the next full rebake.
+3. Soiling does not multiply on top of the oil darkening: the mask
+   terms are re-arranged, not stacked (the double-count caveat of D089).
+
+## D098: light pass 20 merged; floor pattern from the plates; one fixed point fails on a camera offset (2026-12-14)
+
+**Merged** `light-pass20`. Checked by me on `main`: typecheck 0; vitest
+699 passed, 4 skipped; check 1 82.4 (60.4 neutral), check 3 99.7, check
+7 100, leakage 0; lod_uv2 0 of 79; tour approval valid. `check:photo`:
+curve 20 of 20; fixed points FAIL at R108 (stale reference, as before)
+and now at R003 floor_near, ratio 0.782.
+
+**What changed (agent figures).** Dark band under the line and 0.4 m
+beyond its footprint; worn aisle 1 to 2 m off the axis on both sides
+(north side an assumption); sparser litter; boards 3.5 in, parallel to
+the line, with `plant.json` `lineFinish.plankWidth` the single source
+(estimate, low). Room mean floor albedo unchanged to 3 decimals
+(south-east 0.048). No fetch, pass or texture added. Blender references
+for R001, R003, R004 re-rendered with the new floor; no rebake.
+
+**What I saw (W01 colour, before and after).** Narrower boards, a
+darker strip at the trough feet, a lighter aisle. The aisle's worn
+patches read as pale blotches, and the floor as a whole is still pale.
+With the mean held, a pattern cannot fix the level.
+
+**Rulings.**
+1. Merged. The band at 0.040 to 0.042 lies below the 0.05 to 0.20
+   range: accepted for an oil-soaked strip, as a recorded estimate.
+2. R108 moved away from its plate (plate: trough foot and aisle about
+   equal under flash). Accepted, not corrected (D082).
+3. R003 floor_near fails honestly and stays failing until its cause is
+   fixed. The agent's finding: the runtime image sits about 1 px off
+   the Blender image on near floors at all three cameras, shrinking
+   with depth, which fits camera positions a few millimetres apart; the
+   point sits on a board edge. Inferred, not traced to code. The offset
+   is traced and fixed in the camera path; boards are not moved to
+   clear the point, and the tolerance and points are not touched.
+4. The pale level is the open fault. The floor mean (0.048 in the
+   south-east room) is already at the bottom of the sourced range, so
+   the paleness is light, sheen or exposure, not albedo. Next lighting
+   pass: separate floor sheen from diffuse at the walking views and say
+   which term makes the floor read pale; no value changed before that.
+
+## D099: crowd r18 merged; heavy-part clips clear, State B in shirt sleeves; faces still not at the bar (2026-12-14)
+
+**Merged** `crowd-r18`. Checked by me on `main`: typecheck 0; vitest 699
+passed, 4 skipped; check 1 82.4 (60.4 neutral), check 3 99.7, check 7
+100, leakage 0; worker variant 4 OK; men's work 0 of 70 and 0 of 60;
+lod_uv2 0 of 79; camera clearance OK (strict).
+
+**Agent figures, not verified by me.**
+- Man against man: overlapping pairs 24.9 % to 13.0 %; heavy-part load
+  78.9 % to 10.0 %, unload 71.9 % to 3.3 % (the man turns 150 degrees
+  to the stock behind him, narrower stance). The measure pairs men
+  playing the same clip, and load and unload play only at the line
+  ends, so the heavy figures overstate what was on screen.
+- Penetration 72.2 to 72.9 per frame against 32: FAILS, slightly worse.
+  The cuff extension and the new heavy clips added hits; forearm in
+  torso was not reached.
+- Eyes: lids turned a few degrees, eyeball 0.4 mm deeper, occlusion
+  evened. Mouth corners drawn to the lip line. Face registration worst
+  3.84 mm of 4.0.
+- State B costume from D096 mid-values (shirt sleeves about 48 %, 62 %
+  of heads bare). No light long coat exists in the repo; its 6 % went
+  to shirt sleeves.
+- Near-rig triangles changed by under 0.1 %; no new draw calls or
+  textures.
+
+**What I saw.** Close face: the pale wedge at the mouth corner is gone,
+the sliver under the eye smaller. At R108 the faces are still crude:
+outlined eyes, a dark notched mouth on the nearest man; forearms still
+cross neighbours' chests; wrists thin with a visible notch.
+
+**Not done.** Item 2 (forearm in torso), item 4 in part (cuffs), item 5
+(stance by posture, D096).
+
+**Rulings.**
+1. Merged: the heavy clips and the State B costume are real gains.
+2. Two passes of small face fixes (r17, r18) have moved the faces only
+   slightly. My reading: the head mesh and its shading model are the
+   limit, not their tuning. Whether to change approach for the men
+   (different head asset or build method, which may need a download)
+   is Dennis's decision and stays open with him; until he answers,
+   crowd passes go to motion and fit, where they pay: stance by posture
+   and forearm in torso next, measured by penetration and crowding.
+3. The penetration budget is not changed. A count dominated by
+   vertices hidden under other garments may be measuring the wrong
+   thing; the next pass reports visible-surface penetration beside it,
+   and the budget question goes to Dennis only with that evidence.

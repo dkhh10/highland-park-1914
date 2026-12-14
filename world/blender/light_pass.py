@@ -495,6 +495,17 @@ def world_pos(nb):
 USE_AO_NODE = [True]   # False while baking: the AO node costs 8 extra rays per shading point
 
 
+def board_scale_across(s):
+    """Light pass 20 (library.ts boardScaleAcross): repeat across the boards so that the texture's
+    boards (gen_textures.py woodPlank: round(tile / plankWidth_m) per tile) show plant.json's
+    structure.bldg.shop.floor.lineFinish.plankWidth, the single source of the board width."""
+    if s.get("boardWidthFrom") != "plant.lineFinish.plankWidth":
+        return 1.0
+    wm = s["params"]["plankWidth_m"]
+    tex_board_m = s["tile_m"] / round(s["tile_m"] / wm)
+    return tex_board_m / (PLANT["structure"]["bldg.shop"]["floor"]["lineFinish"]["plankWidth"]["in"] * 0.0254)
+
+
 def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, lightmap=None, tile_m=None, variation=None):
     """Full PBR + geometry-driven grime. box: object-space box projection (machinery assets,
     whose UV0 is not guaranteed to be in metres). lightmap: (image, kind) -> emission preview
@@ -511,7 +522,10 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
         uvn = nb.n("ShaderNodeUVMap", uv_map="UVMap")
         vec = uvn.outputs[0]
     mp = nb.n("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (1 / tile, 1 / tile, 1 / tile)
+    # light pass 20: slot uvScaleAcross repeats the texture more often along UV v only (narrower
+    # floor boards from the same texture); lit.ts tiledUV / library.ts tiledUVTransform
+    kv = 1.0 if box else board_scale_across(s)
+    mp.inputs["Scale"].default_value = (1 / tile, kv / tile, 1 / tile)
     nb.link(vec, mp.inputs["Vector"])
 
     def tex(kind, cs):
@@ -1250,6 +1264,67 @@ def floor_mask(inst):
             Y_ = axis + (1.0 if s_["side"] == "N" else -1.0) * num_ft(s_.get("standOff", {"ft": 1.5}))
             ellipse(oil, X_ + rng_c.normal(0, 0.15), Y_ + rng_c.normal(0, 0.1), sp["along_ft"], sp["across_ft"], sp["oil"] * (0.8 + 0.2 * rng_c.random()))
 
+    PT = GRIME["floorMask"]["pattern"]
+    M_FT = 1.0 / 0.3048
+
+    def line_footprint(lay):
+        """Light pass 20: the line's footprint on the floor, from the same rules as cause_grime
+        (legs and troughs of the line generator): along-axis extent [x0, x1] and the offsets of its
+        south and north edges from the axis (ft, north +). The pattern (grimeModel.floorMask.
+        pattern) is laid relative to it."""
+        od_ft = par_ft("magneto.A.flywheel.diameter")
+        K = od_ft * 12.0 / 16.0
+        axis = lay["transports"][0]["path"][0]["Y"]
+        xs, ys = [], []
+        for pr in lay["props"]:
+            a_, X_, Y_ = pr["asset"], pr["at"]["X"], pr["at"]["Y"]
+            if a_ == "mach.magneto.slide_a.bay":
+                xs += [X_ - 1.5 * od_ft, X_ + 1.5 * od_ft]
+                ys += [axis + s_ * 7.0 * K / 12.0 for s_ in (-1, 1)]
+            elif a_ == "mach.magneto.line_b.bay":
+                xs += [X_ - 2.5, X_ + 2.5]
+                ys += [axis - 1.0, axis + 1.0]
+            elif a_ == "mach.magneto.line_b.pipe_bay":
+                xs += [X_ - 1.5 * od_ft, X_ + 1.5 * od_ft]
+                ys += [axis + s_ * 7.0 / 12.0 for s_ in (-1, 1)]
+            elif a_ in ("mach.magneto.slide_a.end", "mach.magneto.line_b.tail", "mach.magneto.line_b.drive"):
+                xs += [X_ - 1.0, X_ + 1.0]          # end stands and the drive: their axis position +-1 ft (estimate)
+            elif a_ in ("prop.bin.trough", "prop.bin.trough.short"):
+                L_, W_ = ((3 * od_ft * 12.0 - 3.0) / 12.0, 12.0 * K / 12.0) if a_ == "prop.bin.trough" else (par_ft("magneto.B.work.pitch"), 8.5 / 12.0)
+                xs += [X_ - L_ / 2, X_ + L_ / 2]
+                ys += [Y_ - W_ / 2, Y_ + W_ / 2]
+        return min(xs), max(xs), min(ys) - axis, max(ys) - axis
+
+    def line_pattern(lay, oil, wear):
+        """Light pass 20 (D096, D097; hist_r18 sec. 3.2 and 3.4): a dark band along and under the
+        line, out to beyondFootprint_m past its footprint on each side (oil channel, the pass-5
+        strip value), and a worn aisle from aisle.from_m to aisle.to_m off the axis on both sides
+        (wear channel, the pass-5 lane value), starting no nearer than the band's edge. Flat tops
+        with soft edges; the drips, troughs, legs and standing places of cause_grime stay on top."""
+        x0, x1, pS, pN = line_footprint(lay)
+        pth = lay["transports"][0]["path"]
+        xa, ya, xb, yb = pth[0]["X"], pth[0]["Y"], pth[-1]["X"], pth[-1]["Y"]
+        Ls = math.hypot(xb - xa, yb - ya)
+        ux, uy = (xb - xa) / Ls, (yb - ya) / Ls
+        al = (XX - xa) * ux + (YY - ya) * uy            # along the line from its first path point
+        pp = (XX - xa) * (-uy) + (YY - ya) * ux         # off the axis, + to the left (north here)
+        a0, a1 = (x0 - xa) * ux, (x1 - xa) * ux         # footprint extent along (axis-aligned line)
+        a0, a1 = min(a0, a1), max(a0, a1)
+        bd, ai = PT["band"], PT["aisle"]
+        ext, bs = bd["beyondFootprint_m"] * M_FT, bd["soft_m"] * M_FT
+        out_a = np.maximum(a0 - al, al - a1)
+        lo, hi = pS - ext, pN + ext
+        out_b = np.maximum(out_a - ext, np.maximum(lo - pp, pp - hi))     # past the ends by ext too
+        oil = np.maximum(oil, bd["oil"] * np.clip(0.5 - out_b / bs, 0, 1))
+        f_, t_, as_ = ai["from_m"] * M_FT, ai["to_m"] * M_FT, ai["soft_m"] * M_FT
+        for sg, edge in ((1.0, hi), (-1.0, -lo)):
+            q = sg * pp
+            start = max(f_, edge)
+            out_w = np.maximum(out_a, np.maximum(start - q, q - t_))
+            wear = np.maximum(wear, ai["wear"] * np.clip(0.5 - out_w / as_, 0, 1))
+        log(f"line pattern: footprint X {x0:.1f}-{x1:.1f} ft, axis offsets S {pS:.2f} N {pN:.2f} ft; band {lo:.2f} to {hi:.2f} ft; aisle from {max(f_, hi):.2f}/{max(f_, -lo):.2f} to {t_:.2f} ft")
+        return oil, wear
+
     def shafting_drips(inst, oil):
         """Drip lines under the line shafting: oil from the bearing boxes of the drop hangers (at 5
         and 15 ft of each 20-ft section, build_env.line_shaft) falls straight down; a thin line of
@@ -1293,7 +1368,8 @@ def floor_mask(inst):
             for k in range(len(pth) - 1):
                 xa, ya, xb, yb = pth[k]["X"], pth[k]["Y"], pth[k + 1]["X"], pth[k + 1]["Y"]
                 d, dx, dy, L2 = seg_dist(xa, ya, xb, yb)
-                oil = np.maximum(oil, 0.55 * np.exp(-(d / 1.0) ** 2))
+                # light pass 20: the soaked strip (pass 5: 0.55 x exp(-(d / 1 ft)^2)) is now the
+                # flat band of line_pattern() below, same value, the evidence's width
                 Ls = math.sqrt(L2)
                 for _ in range(int(Ls * 1.2)):
                     t_ = rng.random()
@@ -1303,12 +1379,13 @@ def floor_mask(inst):
                 side = np.sign((XX - xa) * (-dy) + (YY - ya) * dx)
                 tt = ((XX - xa) * dx + (YY - ya) * dy) / L2
                 inside = (tt > -0.05) & (tt < 1.05)
-                lane = np.clip(1 - np.abs(d - 3.0) / 1.4, 0, 1) ** 0.5 * inside
-                wear = np.maximum(wear, np.where(side == ws, 0.9, 0.35) * lane)
+                # light pass 20: the men's lane (pass 5: 3 ft off the axis, 0.9 on the working
+                # side, 0.35 on the other) is now the worn aisle of line_pattern(), both sides
                 # materials pass 1: dropped screws, washers and studs under and beside the line
                 # (the men pick from open troughs over the rail; R001 shows no floor under the
                 # bins, estimate) and the work zone for the stains
-                litter = np.maximum(litter, 0.5 * np.exp(-(d / 2.2) ** 2) * inside)
+                lt_ = PT["litter"]
+                litter = np.maximum(litter, lt_["line"] * np.exp(-(d / lt_["lineWidth_ft"]) ** 2) * inside)
                 act = np.maximum(act, np.exp(-(d / 9.0) ** 2) * inside)
                 # hand-truck tracks on the parts side (A: troughs on partsSide; B: each man's
                 # side, both): two wheel lines 2 ft apart (hand truck gauge about 20-24 in,
@@ -1320,15 +1397,16 @@ def floor_mask(inst):
                     on = (side == sg) & inside
                     tr =np.exp(-(((d - 5.5) / 0.22) ** 2)) + np.exp(-(((d - 7.5) / 0.22) ** 2))
                     wear = np.maximum(wear, 0.55 * np.clip(tr, 0, 1) * on)
-                    oil = np.maximum(oil, 0.3 * np.clip(np.exp(-(((d - 5.15) / 0.18) ** 2)) + np.exp(-(((d - 7.85) / 0.18) ** 2)), 0, 1) * on)
+                    oil = np.maximum(oil, PT["tracks"]["oilEdge"] * np.clip(np.exp(-(((d - 5.15) / 0.18) ** 2)) + np.exp(-(((d - 7.85) / 0.18) ** 2)), 0, 1) * on)
         for pr in lay["props"]:
             spray(oil, pr["at"]["X"], pr["at"]["Y"], 1.2, 3, 0.1, 0.35, 0.6)
             px_, py_ = pr["at"]["X"], pr["at"]["Y"]
             if "trough" in pr["asset"]:
-                splat(litter, [(px_, py_)], 2.2, 0.9)     # spilled from the open troughs
+                splat(litter, [(px_, py_)], PT["litter"]["troughR_ft"], PT["litter"]["trough"])     # spilled from the open troughs
             elif pr["asset"].startswith("prop."):
                 splat(litter, [(px_, py_)], 1.4, 0.35)
         cause_grime(lay, st, oil, litter)
+        oil, wear = line_pattern(lay, oil, wear)
     shafting_drips(inst, oil)
     # background layer (D014): tight pools and spray under the machine tools; swarf and grit
     # in front of the benches and a worn standing strip along their working edge

@@ -102,8 +102,8 @@ function macroBThresholdNode(cover: N): N {
 }
 
 /** UV of a tiled slot texture, aligned with the Blender material (library.ts tiledUVTransform). */
-function tiledUV(uvScale: number): N {
-  const [su, sv, ou, ov] = tiledUVTransform(uvScale);
+function tiledUV(uvScale: number, uvScaleV = uvScale): N {
+  const [su, sv, ou, ov] = tiledUVTransform(uvScale, uvScaleV);
   return uv().mul(vec2(su, sv)).add(vec2(ou, ov));
 }
 export type LitMode = "probe" | "inst" | "floor" | "bg";
@@ -1079,7 +1079,7 @@ export class Lighting {
     const m = new THREE.MeshBasicNodeMaterial();
     // The albedo map carries tint, wire and dirt; normalised by the clean tint so its mean
     // transmission stays the slot's figure where the pane is clean.
-    const map = texture(t.albedo, tiledUV(r.uvScale)).rgb.div(tintLum);
+    const map = texture(t.albedo, tiledUV(r.uvScale, r.uvScaleV)).rgb.div(tintLum);
     // Specular reflection on the camera's side (pass 7b): Fresnel (Schlick, F0 = 0.04 for glass of
     // index 1.5, ((n-1)/(n+1))^2) times the CIE overcast radiance in the mirror direction, the bake's
     // ground radiance below the horizon. Buildings in the mirror direction are not tested (the sky is
@@ -1109,7 +1109,7 @@ export class Lighting {
     const G = this.grime;
     const m = new BakedMaterial();
     m.side = s.doubleSided ? THREE.DoubleSide : src.side;
-    const uvT = tiledUV(r.uvScale);
+    const uvT = tiledUV(r.uvScale, r.uvScaleV);
     this.debugTexUV.set(m, uvT);
     let albedo: N = texture(t.albedo, uvT).rgb.mul(vec3(...r.tint));
     const orm = texture(t.orm, uvT);

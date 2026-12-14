@@ -234,10 +234,26 @@ OUTFIT_WEIGHTS_BY_STATE = {
     "A": {"jacket": 0.59, "waistcoat_apron": 0.13, "jacket_apron": 0.08, "stripe_bib_apron": 0.08,
           "waistcoat_rolled": 0.04, "shirt_braces": 0.02, "shirt_apron": 0.02, "stripe_rolled": 0.02,
           "overalls": 0.02},
-    "B": {"shirt_apron": 0.28, "jacket": 0.20, "waistcoat_rolled": 0.14, "waistcoat_apron": 0.14,
-          "shirt_braces": 0.09, "jacket_apron": 0.09, "stripe_bib_apron": 0.02, "stripe_rolled": 0.02,
+    # crowd r18 (D096 "State B costume"; docs/research/hist_r18.md section 2; ledger section "Added by historian
+    # r18", S001 and S107 additions): the 1914 flash plates R002, R003, R110, R111, R112, 31 men. Outer upper
+    # garment: shirt sleeves 48 % (to 71 %: the 23 % dark tops of unknown kind may be dark shirts), waistcoat over
+    # shirt 6 %, dark jacket or coat 16 % (to 39 %), light long coat 6 %; aprons 19 to 29 %. Mid-values: shirt
+    # sleeves 0.595, jacket 0.275, waistcoat 0.06, aprons 0.24. The light long coat (no such garment in the
+    # repository) goes to the shirt-sleeve outfits. Shirt sleeves 0.655 = shirt_braces 0.465 + shirt_apron 0.14 +
+    # the striped apron outfits 0.04 + overalls 0.02 (R004, one man, low); jackets 0.275 = jacket 0.235 +
+    # jacket_apron 0.04; waistcoats 0.06 = waistcoat_rolled 0.04 + waistcoat_apron 0.02; aprons 0.04 + 0.02 + 0.14 +
+    # 0.04 = 0.24. ESTIMATE, low (31 men, +-1 per class per plate; part of it is department and season). Ranges in
+    # OUTFIT_RANGES_B. Was (crowd r07, R002-R004 only): shirt_apron 0.28, jacket 0.20, waistcoat_rolled 0.14,
+    # waistcoat_apron 0.14, shirt_braces 0.09, jacket_apron 0.09, stripe_bib_apron 0.02, stripe_rolled 0.02,
+    # overalls 0.02.
+    "B": {"shirt_braces": 0.465, "shirt_apron": 0.14, "jacket": 0.235, "jacket_apron": 0.04,
+          "waistcoat_rolled": 0.04, "waistcoat_apron": 0.02, "stripe_bib_apron": 0.02, "stripe_rolled": 0.02,
           "overalls": 0.02},
 }
+# the ranges behind the State B mid-values (D096; shares of the 31 men, of the 21 readable heads)
+OUTFIT_RANGES_B = {"shirt_sleeves": (0.48, 0.71), "waistcoat_over_shirt": (0.06, 0.06), "dark_jacket": (0.16, 0.39),
+                   "light_long_coat": (0.06, 0.06), "apron": (0.19, 0.29), "bare_head": (0.62, 0.62),
+                   "cap": (0.33, 0.33), "hat": (0.048, 0.048)}
 
 
 def outfit_weights(state=None):
@@ -261,8 +277,12 @@ HEADWEAR = [("cap_flat", 0.40), ("cap_flat_low", 0.18), ("cap_flat_back", 0.15),
 HEADWEAR_BY_STATE = {
     "A": {"cap_flat": 0.416, "cap_flat_low": 0.187, "cap_flat_back": 0.156, "cap_knit": 0.103,
           "hat_bowler": 0.069, "none": 0.069},
-    "B": {"cap_flat": 0.335, "cap_flat_low": 0.151, "cap_flat_back": 0.126, "cap_knit": 0.02,
-          "hat_bowler": 0.02, "none": 0.389},
+    # crowd r18 (D096; hist_r18 section 2): of the 21 heads readable in the 1914 flash plates 13 bare (62 %), 7 caps
+    # (33 %), 1 brimmed felt hat (the R110 inspector, 5 %). Caps split in the pooled proportions, the knitted cap
+    # (not seen in 1914) at 0.02. ESTIMATE, low. Was (crowd r07): flat 0.335, low 0.151, back 0.126, knit 0.02,
+    # hat 0.02, none 0.389.
+    "B": {"cap_flat": 0.17, "cap_flat_low": 0.08, "cap_flat_back": 0.06, "cap_knit": 0.02,
+          "hat_bowler": 0.05, "none": 0.62},
 }
 
 

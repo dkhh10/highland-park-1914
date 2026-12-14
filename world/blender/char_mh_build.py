@@ -378,6 +378,51 @@ def _clothe(sk, J, V, faces, reg, nb, cloth=False):
     return V
 
 
+# crowd r18 (D094 ruling 2, "faces by geometry: eye, lid, lip"). Measured first (build/r18/diag_lids.py, b1, rays from
+# the fitted eyeball forward past the skin): the opening seen from the front spans -22 to +4 deg of elevation on the
+# fitted ball (radius 15.5 mm on b1), so the upper lid already covers the top of the iris (iris edge at 21 deg); the
+# base eye is not wide open, and a 9 deg lid drop tried first would have nearly shut it. The outline came from
+# occlusion and the lid margins (char_cavity._eye_even, _lid_margin below). Kept: a small lid turn, the way lids move:
+# every skin vertex near the front of the eyeball (lid, margin, lash strip) turns about the eyeball's horizontal axis
+# through its centre, so it slides over the ball; the upper lid down LID_UPPER_DEG, the lower up LID_LOWER_DEG, fading
+# out from LID_R0 to LID_R1 beyond the ball (crease and brow stay). The eyeball sits EYE_INSET deeper, so the margin
+# has a thickness over it. Estimates (a visual rule, no ledger number). HP_CHAR_EYES_R17=1 builds the r17 eye.
+LIDS_R18 = os.environ.get("HP_CHAR_EYES_R17") != "1"
+LID_UPPER_DEG = 3.0
+LID_LOWER_DEG = 1.0
+LID_R0, LID_R1 = 0.0015, 0.0085     # m at H 1.7: full turn up to R0 off the eyeball, none from R1
+EYE_INSET = 0.0004
+
+
+def _lids(Vc, eye_f, H):
+    import char_eyes as ce_
+    Vc = np.array(Vc, dtype=np.float64, copy=True)
+    s = H / 1.7
+    eye_v = np.array(sorted({i for f in eye_f for i in f}), dtype=np.int64)
+    is_eye = np.zeros(len(Vc), dtype=bool)
+    is_eye[eye_v] = True
+    E = Vc[eye_v]
+    for side in (E[:, 0] > 0, E[:, 0] <= 0):
+        c, r = ce_.fit_sphere(E[side])
+        D = Vc - c
+        d = np.linalg.norm(D, axis=1)
+        w = np.clip((LID_R1 * s - (d - r)) / ((LID_R1 - LID_R0) * s), 0.0, 1.0)
+        w = w * w * (3 - 2 * w)
+        # front of the eye only (the lids), never the eyeball, the socket's back or the other eye
+        w = np.where((D[:, 1] < -0.25 * d) & ~is_eye & (np.abs(D[:, 0]) < 1.6 * r), w, 0.0)
+        el = D[:, 2] / np.maximum(d, 1e-9)
+        up = np.clip(el / 0.25, -1.0, 1.0)             # +1 upper lid .. -1 lower lid, 0 at the corners' height
+        ang = np.radians(np.where(up > 0, LID_UPPER_DEG * up, LID_LOWER_DEG * up)) * w
+        ca, sa = np.cos(ang), np.sin(ang)
+        y, z = D[:, 1], D[:, 2]
+        # turn about the X axis through c: positive angle brings a point in front and above the centre down
+        Vc[:, 1] = np.where(w > 0, c[1] + y * ca - z * sa, Vc[:, 1])
+        Vc[:, 2] = np.where(w > 0, c[2] + y * sa + z * ca, Vc[:, 2])
+        idx = eye_v[side]
+        Vc[idx, 1] += EYE_INSET * s
+    return Vc
+
+
 def _base(sk):
     bid = sk.bt["id"]
     if bid in _BASE:
@@ -386,6 +431,8 @@ def _base(sk):
     o = mh.load_obj()
     body_f = o["groups"]["body"]
     eye_f = o["groups"]["helper-l-eye"] + o["groups"]["helper-r-eye"]
+    if LIDS_R18:
+        Vc = _lids(Vc, eye_f, sk.H)
     used = sorted({i for f in body_f + eye_f for i in f})
     remap = {g: k for k, g in enumerate(used)}
     V = Vc[used]
@@ -424,6 +471,9 @@ MOUTH_SEAL = os.environ.get("HP_CHAR_MOUTH_R15") != "1"
 MOUTH_SEAL_DEPTH = 0.0025      # m at H 1.7 (estimate)
 MOUTH_SEAL_BIN = 0.0015
 MOUTH_SEAL_HALF_H = 0.005     # m: the lip gap only (9 mm reached the crease under the lower lip and raised a spike there)
+MOUTH_CLOSE_R18 = os.environ.get("HP_CHAR_MOUTH_R17") != "1"
+MOUTH_CLOSE_GAP = 0.0018      # m at H 1.7: half the lips' gap at the middle, taken off each lip
+MOUTH_CLOSE_Z0, MOUTH_CLOSE_Z1, MOUTH_CLOSE_X = 0.004, 0.010, 0.004     # m at H 1.7
 
 
 def _seal_mouth(sk, b):
@@ -465,6 +515,19 @@ def _seal_mouth(sk, b):
             moved += 1
     print("mouth seal %s: %d vertices of the mouth's inside brought to %.1f mm behind the lips (corners at +-%.1f mm)"
           % (sk.bt["id"], moved, 1000 * MOUTH_SEAL_DEPTH * s, 1000 * xc), flush=True)
+    if MOUTH_CLOSE_R18:
+        # crowd r18: the lips meet. The base mesh's lips stand apart (a 2-4 mm gap, wider at the corners); sealed
+        # 2.5 mm behind, the gap still read as a black slit with notches at the corners at 0.6-3 m (r17 tiles). Each
+        # lip moves towards the other by MOUTH_CLOSE_GAP (never past the stomion's height), fully within MOUTH_CLOSE_Z0
+        # of the lip line and not at all from MOUTH_CLOSE_Z1, across the mouth's width and fading out MOUTH_CLOSE_X
+        # beyond the corners: the lips keep their shape and meet. Front of the face only. Estimates.
+        dz = V[:, 2] - st[2]
+        wz = np.clip((MOUTH_CLOSE_Z1 * s - np.abs(dz)) / ((MOUTH_CLOSE_Z1 - MOUTH_CLOSE_Z0) * s), 0.0, 1.0)
+        wx = np.clip((xc + MOUTH_CLOSE_X * s - np.abs(V[:, 0])) / (MOUTH_CLOSE_X * s), 0.0, 1.0)
+        wy = (V[:, 1] > st[1] - 0.02 * s) & (V[:, 1] < st[1] + 0.03 * s) & (reg != cr.R["eyes"])
+        w = wz * wz * (3 - 2 * wz) * wx * wx * (3 - 2 * wx) * wy
+        V[:, 2] -= np.sign(dz) * np.minimum(np.abs(dz), MOUTH_CLOSE_GAP * s) * w
+        print("mouth close %s: %d vertices drawn to the lip line" % (sk.bt["id"], int((w > 0.01).sum())), flush=True)
     b["V"] = V
 
 
@@ -1139,7 +1202,35 @@ def _wear(sk, J, arr):
     hands = np.isin(REG, [R["skin_hands"], R["forearm_lower"]])
     w = np.where(hands, 1 - 0.30 * oil * s0, w)
     w = np.where(np.isin(REG, [R["eyes"], R["hair"], R["moustache"]]), 1.0, w)
+    if LID_MARGIN_WEAR is not None:
+        w = _lid_margin(arr, w)
     return np.clip(w, 0.45, 1.0)
+
+
+# crowd r18 (runtime close view, renders/dev/crowd/r18): the lid margins (the skin that turns in over the eyeball, the
+# lower one facing up into the key light) printed as a pale sliver along the eye, an outline. A wet margin under the
+# lashes is dark, not lit skin: the skin within LID_MARGIN_R of the eyeball's surface takes LID_MARGIN_WEAR of its
+# albedo (the same per-vertex channel as the socket grime). Estimate. HP_CHAR_EYES_R17=1: off.
+LID_MARGIN_WEAR = None if os.environ.get("HP_CHAR_EYES_R17") == "1" else 0.55
+LID_MARGIN_R = 0.0015
+
+
+def _lid_margin(arr, w):
+    R = cr.R
+    V, REG, P = np.asarray(arr["V"]), np.asarray(arr["REG"]), np.asarray(arr["PIECE"])
+    body = P == cr.PC["body"]
+    scl = body & (REG == R["eyes"])
+    skin = body & (REG == R["skin_head"])
+    w = w.copy()
+    for side in (V[:, 0] > 0, V[:, 0] <= 0):
+        if (scl & side).sum() < 4:
+            continue
+        c, r = ce.fit_sphere(V[scl & side])
+        D = V - c
+        d = np.linalg.norm(D, axis=1)
+        m = skin & side & (d < r + LID_MARGIN_R) & (D[:, 1] < 0)
+        w[m] = np.minimum(w[m], LID_MARGIN_WEAR)
+    return w
 
 
 # crowd r13: lod1 640 -> 860 (lod1 was 4,785-4,798 against 4,600 since r09; the near men draw lod0 only,

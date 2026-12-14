@@ -60,6 +60,25 @@ describe('tiled slot texture coordinate (Blender parity)', () => {
       }
     });
   }
+  // light pass 20: the plank slot's board width shown is plant.json's lineFinish.plankWidth
+  it('wood_plank shows plant.json plankWidth (single source)', async () => {
+    const { loadLibrary, plantPlankWidthIn } = await import('../src/materials/library');
+    const { readFileSync } = await import('node:fs');
+    const raw = JSON.parse(readFileSync(new URL('../materials/library.json', import.meta.url), 'utf8'));
+    const s = loadLibrary(raw).slots.get('mat.env.wood_plank')!;
+    const texBoard = s.tile_m / Math.round(s.tile_m / (s.params as { plankWidth_m: number }).plankWidth_m);
+    expect(texBoard / s.uvScaleAcross! / 0.0254).toBeCloseTo(plantPlankWidthIn(), 9);
+    expect('uvScaleAcross' in raw.slots.find((x: { id: string }) => x.id === 'mat.env.wood_plank')).toBe(false);
+  });
+  // light pass 20: slot uvScaleAcross k repeats along v only; Blender's Mapping scale is (1/t, k/t)
+  it('uvScaleAcross: v repeats k times more often, u unchanged', () => {
+    const tile = 4, k = 1.73;
+    const [su, sv, ou, ov] = tiledUVTransform(1 / tile, k / tile);
+    for (const [u, v] of [[0, 0], [1.3, 2.7], [-3.1, 0.4], [7.9, -5.2]]) {
+      expect(u * su + ou).toBeCloseTo(u / tile, 9);
+      expect((1 - v) * sv + ov).toBeCloseTo(1 - (k * v) / tile, 9);
+    }
+  });
 });
 
 const metaPath = repo('assets/light/shop_se.lightmap.json');
