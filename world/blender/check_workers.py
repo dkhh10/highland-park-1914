@@ -74,6 +74,17 @@ NEW_PAIRS = (("braces", "shirt_long"), ("apron_long", "braces"))
 # are left out of the surface a vertex is tested against. Thresholds, pairs and frames unchanged.
 PEN_CELLS_VIS = {}
 PEN_VIS = {"total": 0, "byPiece": {}}
+# crowd r19 (D099 ruling 3): a second figure beside the measure, not a change of it. Of the vertices the measure
+# counts (garment vertex under the visible skin or under the garment it is worn over), those on the man's visible
+# outer surface: in at least one outfit that wears the piece (and the piece beneath, for a layer pair;
+# char_style.OUTFITS) the vertex is (a) drawn, i.e. on a triangle the runtime's cover rule keeps (char_cover COVER
+# masks, AND over the triangle, world/src/coverMask.ts), and (b) not hidden in that frame by a garment of that outfit
+# worn over the piece (char_cover.CANDIDATES): hidden when every ray of the char_cover cone (the outward normal and
+# 8 rays 50 deg off it) hits one of those garments, posed, within char_cover.REACH. 'drawn' counts (a) alone. The
+# shipped build carries no COVER masks (char_mh_build: only with HP_CHAR_COVER=1), so there every vertex is drawn
+# and (b) alone decides. Outward normal: the normal of the surface the vertex was found under.
+PEN_OUT = {"total": 0, "drawn": 0, "byPiece": {}, "drawnByPiece": {}}
+PEN_CELLS_OUT = {}
 
 
 def check_glb(bid, ctx):
@@ -309,6 +320,21 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
         # visible skin is the body piece only
         body_only_f = F[(P_[F] == cr.PC["body"]).all(axis=1)]
         cover = arr.get("COVER")
+        # crowd r19 (PEN_OUT): per outfit, the vertices on a triangle the runtime draws for that outfit
+        import char_cover as ccov
+        import char_style as cst
+        outfits = [set(o["pieces"]) for o in cst.OUTFITS]
+        drawn_v = []
+        for W in outfits:
+            wb = (1 << cr.PC["body"]) | sum(1 << cr.PC[p] for p in W)
+            dv = np.zeros(len(arr["V"]), dtype=bool)
+            if cover is None:
+                dv[:] = True
+            else:
+                cf = cover[F[:, 0]] & cover[F[:, 1]] & cover[F[:, 2]]
+                dv[F[(cf.astype(np.int64) & wb) == 0].ravel()] = True
+            drawn_v.append(dv)
+        piece_f = {}
 
         def shown(fs, piece):
             """Rows of face set fs a man wearing `piece` still draws (all of them without a cover mask)."""
@@ -380,15 +406,50 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                         gv = shown(gfi, o)
                         same = len(gv) == len(gfi)
                         checks.append(("%s/%s" % (o, inn), test[o], tw, None if same else tree_of(gv), same))
+                frame_trees = {}
+
+                def piece_tree(p):
+                    if p not in frame_trees:
+                        if p not in piece_f:
+                            piece_f[p] = F[(P_[F] == cr.PC[p]).all(axis=1)]
+                        frame_trees[p] = tree_of(piece_f[p])
+                    return frame_trees[p]
+
+                def outer_visible(i, nd, o, inn):
+                    """(drawn in some outfit, visible in some outfit) for counted vertex i of piece o (PEN_OUT)."""
+                    v = Vector(X[i])
+                    drawn_any = False
+                    dirs = None
+                    for k, W in enumerate(outfits):
+                        if o not in W or (inn is not None and inn not in W) or not drawn_v[k][i]:
+                            continue
+                        drawn_any = True
+                        covering = [p for p in ccov.CANDIDATES.get(o, []) if p in W and p != inn]
+                        if not covering:
+                            return True, True
+                        if dirs is None:
+                            dirs = [Vector(tuple(d)) for d in ccov._dirs(np.array(tuple(nd), dtype=float))]
+                        trees = [t_ for t_ in (piece_tree(p) for p in covering) if t_ is not None]
+                        hidden = True
+                        for d in dirs:
+                            if not any(t_.ray_cast(v + d * ccov.EPS, d, ccov.REACH)[0] is not None for t_ in trees):
+                                hidden = False
+                                break
+                        if not hidden:
+                            return True, True
+                    return drawn_any, False
+
                 for name, idx, tree, tree_v, same in checks:
                     bad = 0
                     bad_v = 0
+                    hits = []
                     for i in idx:
                         v = Vector(X[i])
                         if tree in ("skin", "skin_body"):
                             q, n, _, d = (bvh_s if tree == "skin" else bvh_b).find_nearest(v, 0.03)
                             if q is not None and (v - q).dot(n) < -inside:
                                 bad += 1
+                                hits.append((i, n))
                                 parts[(name, _part(arr, i))] = parts.get((name, _part(arr, i)), 0) + 1
                                 if same:
                                     bad_v += 1
@@ -422,10 +483,25 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
                                     bad_v += 1
                                     continue
                                 bad += 1
+                                hits.append((i, n))
                                 if same:
                                     bad_v += 1
                                 pk = (name, _part(ref, int(body_f[fb][0])))
                                 parts[pk] = parts.get(pk, 0) + 1
+                    if hits and not name.startswith("hidden"):
+                        o_, inn_ = (name.split("/") + [None])[:2]
+                        n_dr = n_vis = 0
+                        for i, nd in hits:
+                            dr, vis_ = outer_visible(i, nd, o_, inn_)
+                            n_dr += dr
+                            n_vis += vis_
+                        PEN_OUT["drawn"] += n_dr
+                        PEN_OUT["total"] += n_vis
+                        PEN_OUT["drawnByPiece"][name] = PEN_OUT["drawnByPiece"].get(name, 0) + n_dr
+                        PEN_OUT["byPiece"][name] = PEN_OUT["byPiece"].get(name, 0) + n_vis
+                        if n_vis:
+                            ck = (c.name, name, bid)
+                            PEN_CELLS_OUT[ck] = PEN_CELLS_OUT.get(ck, 0) + n_vis
                     if bad_v and not name.startswith("hidden"):
                         PEN_VIS["total"] += bad_v
                         PEN_VIS["byPiece"][name] = PEN_VIS["byPiece"].get(name, 0) + bad_v
@@ -458,6 +534,14 @@ def check_penetration(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, inside=
           % (PEN_VIS["total"], PEN_VIS["total"] / max(1, frames_checked),
              ", ".join("%s %d" % kv for kv in sorted(PEN_VIS["byPiece"].items())),
              (PEN_VIS["total"] - vnew) / max(1, frames_checked)))
+    PEN_OUT["frames"] = frames_checked
+    print("penetration on the visible outer surface (crowd r19, PEN_OUT): %d, %.1f per frame; drawn (cover rule only) %d, "
+          "%.1f per frame; of the measure's %d, %.1f per frame (%s)"
+          % (PEN_OUT["total"], PEN_OUT["total"] / max(1, frames_checked), PEN_OUT["drawn"],
+             PEN_OUT["drawn"] / max(1, frames_checked), total, total / max(1, frames_checked),
+             ", ".join("%s %d" % kv for kv in sorted(PEN_OUT["byPiece"].items(), key=lambda kv: -kv[1]))))
+    for (cn, pn, bn), k in sorted(PEN_CELLS_OUT.items(), key=lambda kv: -kv[1])[:20]:
+        print("  visible-outer %-36s %-22s %-3s %6d" % (cn, pn, bn, k))
     for r in [r for r in out if not r["piece"].startswith("hidden")][:25]:
         print("  %-36s %-22s %6d over %3d frames, worst %d at %s" % (r["clip"], r["piece"], r["count"], r["frames"], r["worst"], r["at"]))
     for (name, part), n in sorted(parts.items(), key=lambda kv: -kv[1])[:30]:
@@ -663,8 +747,9 @@ def _near_count(Xa, fa, Xb, margin):
     return n
 
 
-def _inside_count(Xa, fa, Xb, inside=CROWD_INSIDE_M):
-    """(count, deepest m) of the points Xb inside the closed-ish surface (Xa, fa)."""
+def _inside_count(Xa, fa, Xb, inside=CROWD_INSIDE_M, idx_out=None):
+    """(count, deepest m) of the points Xb inside the closed-ish surface (Xa, fa); idx_out (a list), when given,
+    receives the indices of those points (crowd r19)."""
     from mathutils.bvhtree import BVHTree
     lo = np.maximum(Xa.min(0), Xb.min(0)) - 0.01
     hi = np.minimum(Xa.max(0), Xb.max(0)) + 0.01
@@ -694,6 +779,8 @@ def _inside_count(Xa, fa, Xb, inside=CROWD_INSIDE_M):
         if parity(v, Vector((0, 0, 1))) and parity(v, Vector((1, 0, 0))):
             n += 1
             d = max(d, dist)
+            if idx_out is not None:
+                idx_out.append(int(i))
     return n, d
 
 
@@ -728,6 +815,8 @@ def check_crowding(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=2, lines=("h2
         S = cr.skin_matrices(sk, P_)
         X, _ = cr.lbs(arr, S)
         Xr, _ = cr.lbs(arr["REF"], S)
+        if (bid, "arm") not in cache:
+            cache[(bid, "arm")] = np.isin(_dominant(arr)[keep], ARM_BONES)
         out = (np.asarray(X, dtype=float)[keep], np.asarray(Xr, dtype=float), arr["REF"]["F"])
         cache[key] = out
         return out
@@ -753,9 +842,15 @@ def check_crowding(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=2, lines=("h2
                         Xa, Ra, fa = posed(ba, c.name, t)
                         Xb, Rb, fb = posed(bb, c.name, tb)
                         sh = np.array([-pitch, 0.0, 0.0])
-                        n1, d1 = _inside_count(Ra, fa, Xb + sh)
-                        n2, d2 = _inside_count(Rb + sh, fb, Xa)
+                        i1, i2 = [], []
+                        n1, d1 = _inside_count(Ra, fa, Xb + sh, idx_out=i1)
+                        n2, d2 = _inside_count(Rb + sh, fb, Xa, idx_out=i2)
                         n, d = n1 + n2, max(d1, d2)
+                        # crowd r19: of those, forearm and hand vertices (dominant joint), an extra tally
+                        na = int(cache[(bb, "arm")][i1].sum() + cache[(ba, "arm")][i2].sum())
+                        for acc in (pl, tot):
+                            acc["armVertices"] = acc.get("armVertices", 0) + na
+                            acc["armPairs"] = acc.get("armPairs", 0) + (1 if na else 0)
                         r = cells.setdefault((c.name, "%s|%s" % (ba, bb)), {"clip": c.name, "pair": "%s|%s" % (ba, bb), "line": hk,
                                                                           "pairs": 0, "overlapping": 0, "vertices": 0, "deepest_m": 0.0, "at": None})
                         for acc in (r, pl, tot):
@@ -778,13 +873,85 @@ def check_crowding(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=2, lines=("h2
           "(%.2f per pair), deepest %.3f m" % (tot["pairs"], tot["overlapping"], 100 * tot["shareOverlapping"],
                                                tot["vertices"], tot["perPair"], tot["deepest_m"]))
     for hk, pl in per_line.items():
-        print("  %s at %.3f m: %d pairs, %d overlapping, %d vertices (%.2f per pair), deepest %.3f m" % (
-            hk, pl["pitch_m"], pl["pairs"], pl["overlapping"], pl["vertices"], pl["perPair"], pl["deepest_m"]))
+        print("  %s at %.3f m: %d pairs, %d overlapping, %d vertices (%.2f per pair), deepest %.3f m; forearm/hand vertices %d in %d pairs" % (
+            hk, pl["pitch_m"], pl["pairs"], pl["overlapping"], pl["vertices"], pl["perPair"], pl["deepest_m"],
+            pl.get("armVertices", 0), pl.get("armPairs", 0)))
     for r in rows[:20]:
         print("  %-36s %-6s %4d of %4d pairs overlapping, %6d vertices, deepest %.3f m at %s" % (
             r["clip"], r["pair"], r["overlapping"], r["pairs"], r["vertices"], r["deepest_m"], r["at"]))
     return {"note": check_crowding.__doc__.strip(), "pieces": list(CROWD_PIECES), "lod": lod, "inside_m": CROWD_INSIDE_M,
             "total": tot, "lines": per_line, "cells": rows}
+
+
+ARM_BONES = tuple(n + s for n in ("forearm_", "hand_", "fingers_", "fingers2_", "thumb_") for s in "LR")
+TRUNK_BONES = ("hips", "spine", "spine1", "chest")
+ARM_INSIDE_M = 0.005
+
+
+def _dominant(arr):
+    """Dominant joint name per vertex of a skinned array."""
+    k = np.argmax(arr["W"], axis=1)
+    return np.array([cr.BONE_ORDER[j] for j in arr["J"][np.arange(len(k)), k]])
+
+
+def check_arms(ctx, bodies=("b1", "b2", "b3", "b4", "b5"), lod=0, variants=True):
+    """Crowd r19 (D094/D099 'forearm in torso'): forearm and hand vertices of the bare reference body (REF) more
+    than ARM_INSIDE_M inside the man's own trunk (REF triangles whose three vertices follow hips, spine, spine1 or
+    chest and carry under 0.2 clavicle/upper-arm weight; signed distance to the nearest such triangle, at most
+    0.15 m deep), over the frames of the penetration measure (_pose_frames), every clip, and with variants=True
+    every posture variant of the at-line clips (as the runtime plays them). Returns rows per (clip, variant)."""
+    from mathutils.bvhtree import BVHTree
+    rows = {}
+    for bid in bodies:
+        for var in ((None, "v0", "v1", "v2") if variants else (None,)):
+            sk = cr.Skeleton(cr.BODY_TYPES[bid])
+            sk.variant = var
+            if var is not None and var == cr.BODY_VARIANT.get(bid):
+                continue
+            sol = cr.Solver(sk)
+            ref = cr.body_arrays(sk, lod)["REF"]
+            dom = _dominant(ref)
+            arm_v = np.where(np.isin(dom, ARM_BONES))[0]
+            sh_ids = [cr.BONE_ORDER.index(n + s) for n in ("clavicle_", "upperarm_") for s in "LR"]
+            w_sh = np.zeros(len(ref["V"]))
+            for k in range(ref["J"].shape[1]):
+                w_sh += np.where(np.isin(ref["J"][:, k], sh_ids), ref["W"][:, k], 0.0)
+            ok_v = np.isin(dom, TRUNK_BONES) & (w_sh < 0.2)
+            tf = ref["F"][ok_v[ref["F"]].all(axis=1)]
+            for c in cc.make_clips(sk, ctx):
+                if var is not None and (not c.name.startswith(cr.STAGGER_CLIPS) or c.posture is None):
+                    continue
+                name = c.name if var is None else "%s.%s" % (c.name, var)
+                r = rows.setdefault(name, {"clip": name, "frames": 0, "framesHit": 0, "vertices": 0, "deepest_m": 0.0, "at": None})
+                for t, P in _pose_frames(sk, sol, c):
+                    S = cr.skin_matrices(sk, P)
+                    Xr, _ = cr.lbs(ref, S)
+                    tree = BVHTree.FromPolygons([tuple(v) for v in Xr], [tuple(int(i) for i in f) for f in tf])
+                    n = 0
+                    deep = 0.0
+                    for i in arm_v:
+                        v = Vector(Xr[i])
+                        q, nrm, _, d = tree.find_nearest(v, 0.15)
+                        if q is not None and (v - q).dot(nrm) < -ARM_INSIDE_M:
+                            n += 1
+                            deep = max(deep, d)
+                    r["frames"] += 1
+                    r["vertices"] += n
+                    if n:
+                        r["framesHit"] += 1
+                    if deep > r["deepest_m"]:
+                        r["deepest_m"], r["at"] = round(deep, 3), "%s t=%.2f" % (bid, t)
+    out = sorted(rows.values(), key=lambda r: -r["vertices"])
+    tot = {"frames": sum(r["frames"] for r in out), "framesHit": sum(r["framesHit"] for r in out),
+           "vertices": sum(r["vertices"] for r in out)}
+    tot["perFrame"] = round(tot["vertices"] / max(1, tot["frames"]), 2)
+    print("forearm in own torso (crowd r19): %d posed frames, %d with a forearm or hand inside the trunk, %d vertices (%.2f per frame)"
+          % (tot["frames"], tot["framesHit"], tot["vertices"], tot["perFrame"]))
+    for r in out[:25]:
+        if r["vertices"]:
+            print("  %-40s %4d of %4d frames, %6d vertices, deepest %.3f m at %s" % (
+                r["clip"], r["framesHit"], r["frames"], r["vertices"], r["deepest_m"], r["at"]))
+    return {"note": check_arms.__doc__.strip(), "total": tot, "rows": out}
 
 
 def _fnv1a32(s):
@@ -950,6 +1117,14 @@ if __name__ == "__main__":
         with open(os.path.join(REPO, "renders", "dev", "char", "scene_%s.json" % tag), "w") as f:
             json.dump(out, f, indent=1)
         sys.exit(0)
+    if "--arms" in sys.argv:
+        # crowd r19: forearm in own torso (check_arms); writes renders/dev/char/arms_<tag>.json
+        tag = sys.argv[sys.argv.index("--arms") + 1] if len(sys.argv) > sys.argv.index("--arms") + 1 else "now"
+        out = check_arms(ctx, variants="--no-variants" not in sys.argv)
+        os.makedirs(os.path.join(REPO, "renders", "dev", "char"), exist_ok=True)
+        with open(os.path.join(REPO, "renders", "dev", "char", "arms_%s.json" % tag), "w") as f:
+            json.dump(out, f, indent=1)
+        sys.exit(0)
     if "--crowding" in sys.argv:
         # crowd r17: the man-against-man measure alone; writes renders/dev/char/crowding_<tag>.json
         tag = sys.argv[sys.argv.index("--crowding") + 1] if len(sys.argv) > sys.argv.index("--crowding") + 1 else "now"
@@ -972,7 +1147,13 @@ if __name__ == "__main__":
                                             for k, n in sorted(PEN_CELLS.items(), key=lambda kv: -kv[1])],
                                   "visible": {"total": PEN_VIS["total"], "byPiece": PEN_VIS["byPiece"],
                                               "cells": [dict(clip=k[0], piece=k[1], body=k[2], count=n)
-                                                        for k, n in sorted(PEN_CELLS_VIS.items(), key=lambda kv: -kv[1])]}}
+                                                        for k, n in sorted(PEN_CELLS_VIS.items(), key=lambda kv: -kv[1])]},
+                                  "visibleOuter": {"note": "crowd r19, see PEN_OUT in check_workers.py", "total": PEN_OUT["total"],
+                                                   "perFrame": round(PEN_OUT["total"] / max(1, nfr), 2),
+                                                   "drawn": PEN_OUT["drawn"], "drawnPerFrame": round(PEN_OUT["drawn"] / max(1, nfr), 2),
+                                                   "byPiece": PEN_OUT["byPiece"], "drawnByPiece": PEN_OUT["drawnByPiece"],
+                                                   "cells": [dict(clip=k[0], piece=k[1], body=k[2], count=n)
+                                                             for k, n in sorted(PEN_CELLS_OUT.items(), key=lambda kv: -kv[1])]}}
         if "--no-foot" not in sys.argv:
             fp, sh = check_footprint(ctx, bodies)
             res["footprint"] = {"clips": fp, "shoulders_m": sh}
