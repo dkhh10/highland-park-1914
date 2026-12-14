@@ -110,7 +110,12 @@ for (const [clip, m] of Object.entries(acc)) {
 // runtime takes, for a man whose neighbour plays another clip, the variant with the least share.
 // the full pair rows (about 10 MB) stay in build/r10/ (git-ignored); only the derived table is committed
 const mixedSrc = process.argv[6] ?? "build/r12/mixed_after.json";   // crowd r12: head and cap capsules added, magnet.h27 turn reworked (build/r12/neighbours_mixed.py)
-const mixedAll = JSON.parse(fs.readFileSync(path.resolve(REPO, mixedSrc), "utf8")) as { pairs: { a: [string, string, string]; b: [string, string, string]; hit: number }[]; gaze: { body: string; variant: string; clip: string; elev_max: number }[] };
+// crowd r19: the r12 rows are not committed (git-ignored build/); when they are absent, the derived table already in
+// world/layout/clip_exclusions.json is carried over unchanged (and the run says so)
+const mixedPath = path.resolve(REPO, mixedSrc);
+const mixedAll = (fs.existsSync(mixedPath) ? JSON.parse(fs.readFileSync(mixedPath, "utf8")) : { pairs: [], gaze: [] }) as { pairs: { a: [string, string, string]; b: [string, string, string]; hit: number }[]; gaze: { body: string; variant: string; clip: string; elev_max: number }[] };
+const mixedCarried = !fs.existsSync(mixedPath);
+if (mixedCarried) console.log(`${mixedSrc} not found: neighbourCollision.mixed carried over from world/layout/clip_exclusions.json`);
 const macc: Record<string, Record<string, [number, number]>> = {};
 for (const r of mixedAll.pairs) {
   if (r.a[2] === r.b[2]) continue;
@@ -118,7 +123,9 @@ for (const r of mixedAll.pairs) {
   c[0] += r.hit;
   c[1] += 1;
 }
-const neighbourMixed: Record<string, Record<string, number>> = {};
+const neighbourMixed: Record<string, Record<string, number>> = mixedCarried
+  ? JSON.parse(fs.readFileSync(path.join(REPO, "world", "layout", "clip_exclusions.json"), "utf8")).neighbourCollision.mixed
+  : {};
 for (const [cp, m] of Object.entries(macc).sort(([a], [b]) => a.localeCompare(b))) {
   neighbourMixed[cp] = {};
   for (const [k, [h, n]] of Object.entries(m).sort(([a], [b]) => a.localeCompare(b))) neighbourMixed[cp][k] = Math.round((100 * h) / n) / 100;

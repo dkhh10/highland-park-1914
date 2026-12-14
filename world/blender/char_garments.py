@@ -77,6 +77,14 @@ SLEEVE_LONG_END = 0.94
 # the long shirt's and the jacket's sleeve ends along the forearm
 SLEEVE_LONG_END = 0.91
 JACKET_SLEEVE_END = 0.90       # was 0.93
+# crowd r19 (shirt_long at forearm 4.2k, jacket at forearm 3.1k vertex-frames, measure_r19_base; moving the hand
+# piece's start from 0.80 to 0.86 changed neither: the cloth is inside the wrist and hand where the hand bends, past
+# the cuff): the long shirt's and the jacket's sleeves widen towards the cuff by up to CUFF_FLARE (m at H 1.7) over
+# the last tenth of the forearm, a cuff standing off the wrist. Measured (check_workers --measure, place.small_part
+# clips, 5 bodies, 193 frames; shirt_long / jacket at forearm): 0 -> 390 / 288, 0.008 -> 364 / 228, 0.016 -> 419 /
+# 255. Within the re-drape scatter of the other cells (several hundred), so not shipped: CUFF_FLARE stays 0 and
+# HP_CUFF_FLARE is for diagnostic scans only.
+CUFF_FLARE = float(os.environ.get("HP_CUFF_FLARE", "0.0"))
 # crowd r16 (waistcoat over the shirts at the upper arm, 5.9k): the armhole cut where the arm weight passes this
 # (was 0.30: the armhole edge lay on the sleeve's top and the shirt sleeve came through it as the arm rose)
 WAISTCOAT_ARMHOLE = 0.24
@@ -335,6 +343,15 @@ def sleeve_field(V, W, L, u_end):
     return f
 
 
+def cuff_flare(V, W, L, u_end, length=0.10):
+    """0 along the sleeve, rising to 1 at its end (forearm fraction u_end) over the last `length` of the forearm."""
+    f = np.zeros(len(V))
+    for sd, S in (("l", "L"), ("r", "R")):
+        af = np.clip(arm_weight(W, S, fore_only=True), 0.0, 1.0)
+        f = np.maximum(f, af * smoothstep(u_end - length, u_end, forearm_u(V, L, sd)))
+    return f
+
+
 def neck_field(V, L, drop=0.0, radius=0.085, tilt=22.0):
     """> 0 below the collar plane (tilted down at the front) or outside the neck cylinder."""
     s = L["s"]
@@ -404,11 +421,13 @@ def ease(gid, V, W, L):
         # trouser top, so it passes inside the waistband at its edge, at a steep angle.
         torso = torso - 0.030 * smoothstep(waist + 0.032 * s, waist + 0.010 * s, z)
         sleeve = 0.024 if gid == "shirt_long" else 0.020
+        if gid == "shirt_long":
+            sleeve = sleeve + CUFF_FLARE * cuff_flare(V, W, L, SLEEVE_LONG_END)
         e = (1 - a_arm) * torso + a_arm * sleeve
         return (e * (1 - 0.65 * neckness)) * s
     if gid == "jacket":
         torso = 0.040 + 0.012 * smoothstep(0.72 * H, 0.55 * H, z)
-        e = (1 - a_arm) * torso + a_arm * 0.032
+        e = (1 - a_arm) * torso + a_arm * (0.032 + CUFF_FLARE * cuff_flare(V, W, L, JACKET_SLEEVE_END))
         return (e * (1 - 0.55 * neckness)) * s
     if gid == "trousers":
         legs = 0.030 + 0.018 * smoothstep(0.50 * H, 0.30 * H, z)                # straight, wide below the knee
@@ -975,6 +994,8 @@ def _key(sk, base, poses):
         h.update(f.read())
     h.update(np.ascontiguousarray(np.round(base["V"], 5)).tobytes())
     h.update(str(len(poses)).encode())
+    if CUFF_FLARE:
+        h.update(repr(CUFF_FLARE).encode())     # crowd r19: the env override must not share a cache entry
     return h.hexdigest()[:12]
 
 

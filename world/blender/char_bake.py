@@ -64,7 +64,7 @@ def sample(sk, solver, clip, fps):
     straighter arm, then a deeper lean only as a last resort) that brings every working hand within
     a bent-elbow reach; the effort is filtered over time like a body that settles, not a puppet."""
     ts = frame_times(clip, fps)
-    prof = cr.posture_profile(clip.posture, sk)
+    prof = cr.posture_profile(clip.posture, sk, clip)
     specs = [cr.apply_variant(clip.fn(t), sk, clip, t) for t in ts]
     if prof is None:
         lean = np.array([float(s.get("lean", 0.0)) for s in specs])

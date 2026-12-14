@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const REPO = resolve(__dirname, "..", "..");
-const REPORT = join(REPO, "renders", "dev", "crowd", "r18", "face_registration.json");   // crowd r18: new glbs
+const REPORT = join(REPO, "renders", "dev", "crowd", "r19", "face_registration.json");   // crowd r19: new glbs (re-draped)
 const sha = (p: string) => createHash("sha256").update(readFileSync(p)).digest("hex");
 
 describe("face texture registration", () => {

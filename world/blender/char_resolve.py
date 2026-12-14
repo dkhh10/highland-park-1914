@@ -53,7 +53,12 @@ UNDER = {"waistcoat": ("shirt_long", "shirt_rolled"), "apron_long": ("shirt_long
 # 85 (pair, clip) cells better, 29 worse, none by more than 27 (apron_long/shirt_* in heavy_part.load).
 # Tried and dropped in r12: the jacket share at every height with a 0.10 m reach (37,397; 45 cells worse,
 # 37 better).
-APRON_MAX_PUSH = {"apron_half": 0.040, "apron_long": 0.030}
+# Crowd r19 (jacket skirt through by the trouser thigh of the bent men, the largest share of measure_r19_base:
+# jacket/trousers 14.6k vertex-frames): the jacket's push may go to 0.040 m and the waist apron's, worn over it, to
+# 0.060 m. Estimates, check_workers --measure on the place.small_part clips (5 bodies, 193 posed frames, same drape):
+# total 16,141 -> 15,263 (jacket/trousers 2,981 -> 2,524, jacket 630 -> 440, apron_half/jacket 766 -> 576). The
+# jacket alone at 0.040 m (apron_half at 0.040) moved the share onto the apron: apron_half/jacket 684 -> 1,933.
+APRON_MAX_PUSH = {"apron_half": 0.060, "apron_long": 0.030, "jacket": 0.040}
 APRON_ALL_CLIPS = False
 _A = __import__("os").environ.get("HP_APRON_EXP")       # "<half m>,<all clips 0|1>[,<long m>]": diagnostic scans only
 if _A:

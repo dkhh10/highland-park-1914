@@ -380,7 +380,9 @@ def split_long(V, tris, treg, Wf, lmax):
 
 # m at H 1.7: longest garment edge per LOD after decimation (char_meshcheck EDGE_MAX 0.30 / 0.50 / 0.70;
 # the margin covers the stretch of the later clearance push: b2 jacket 0.278 -> 0.315 m)
-EDGE_GUARD = {0: 0.24, 1: 0.44, 2: 0.62}
+# crowd r19: the jacket's push may now go to 0.040 m (char_resolve APRON_MAX_PUSH): with 0.24 the b2 jacket reached
+# 0.313 m at lod0 after the push, so lod0 splits from 0.22 m
+EDGE_GUARD = {0: 0.22, 1: 0.44, 2: 0.62}
 
 
 def garment_lod(gid, g, lod, L, target):
@@ -808,3 +810,7 @@ FOREARM_SPLIT = 0.90     # forearm skin below this (along elbow->wrist) belongs 
 # drawn, same skin colour). Estimate. HP_CHAR_CUFF_R17=1 builds the r17 split.
 if os.environ.get("HP_CHAR_CUFF_R17") != "1":
     FOREARM_SPLIT = 0.80
+# crowd r19: 0.86 measured against 0.80 (place.small_part clips, 5 bodies): shirt_long 781 -> 772, jacket 660 -> 676
+# vertex-frames, no change; the cloth in the skin lies past the cuff, not on the wrist inside it. 0.80 kept.
+if os.environ.get("HP_CHAR_FOREARM_SPLIT"):   # diagnostic scans only
+    FOREARM_SPLIT = float(os.environ["HP_CHAR_FOREARM_SPLIT"])

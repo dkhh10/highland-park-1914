@@ -168,6 +168,20 @@ _BRACE_BASE = dict(dx=0.0, dy=0.04, pitch=-12.0, flex=0.0, side=24.0, twist=25.0
 # measurements say (crowd r09; before, the 1.51 m head above every chin excluded them). The
 # re-authored clip measured more garment penetration there (check_workers, +746 vertex-frames).
 BRACE_R08 = {"h27": dict(_BRACE_BASE)}
+# Crowd r19 (D094 ruling 2, D099 "forearm in torso"): elbow pole of the crank hand of the geared driver (man's frame,
+# m: x + = his left, y + = back, z + = up), per line. The r08-r18 pole (-0.9, 0.6, -0.3) drew the elbow back, and with
+# the crank close before his chest at the 27-in line the right forearm ran through his own chest to the back
+# (check_workers.py --arms: geared driver 300 of 489 forearm/hand vertices inside the trunk at worst, 9 cm deep).
+GD_POLE = {"h27": (-0.9, 0.6, -0.3), "h35": (-0.9, 0.6, -0.3)}
+# The pole was not the cause (pole (-0.9, 0.0, -0.5): 4,056 -> 3,953 vertices on the bolt clip, v0). The cause: the bent
+# man (posture variants v0, v2) stood at the work stance with the tool head and crank against his chest, and the
+# downstream turn brought his chest over them; the set-back man (v1, 0.25 m back) had none in the forearm measure.
+# GD_DY (m) is the least set-back of every man at the geared driver on that line, his own posture set-back included.
+# Estimate, set by scan (build/r19/scan.py, 5 bodies, hands within 2 cm in every case): bolt 0.10 m took the bent men's
+# forearm-in-torso count from 4,056 / 3,247 (v0 / v2) to 380 / 230 vertices; screw 0.10 m from 5,906 / 5,118 to
+# 3,094 / 1,646, screw 0.18 m to 347 / 375 but raised the upright man's neighbour overlap (v1 beside v2) from 45 % to
+# 64 % of pair frames, so 0.10 m is kept for both (lead's ruling: over 50 %, the smaller set-back).
+GD_DY = {"h27": {"bolt": 0.10, "screw": 0.10}}
 # Crowd r10 (item 5): the R001 reading (D046; docs/research/hist_r09.md; sources.md S107 addition: "right hand on
 # the head, left hand on the sweep handle") is the mirror of the r08/r09 clip (left palm on the head, right hand on
 # the crank). With BRACE_HEAD_HAND "R" the whole brace set-up is mirrored across his sagittal plane: the brace
@@ -841,7 +855,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             lift = 0.04 * math.sin(math.pi * min(1, max(0, (t - 0.4) / 0.6))) + 0.04 * math.sin(math.pi * min(1, max(0, (t - 2.0) / 0.7)))
             # a man of the set-back stagger variant (D015, back > 0) steps that much further in, so
             # the reach to the trough is the same for every man (b2/v1 missed it by 4.4 cm, pass 7)
-            bk = max(0.0, cr.variant_of(sk)["back"])
+            bk = max(0.0, cr.stagger_back(sk, "place.small_part." + hk))   # crowd r19: with the posture rule's set-back
             ft = feet(offL=(0.03 * st, (-0.17 - bk) * st), liftL=max(0.0, lift))
             crouch = 0.07 * st
             pel = (0.0, (-0.08 - 0.8 * bk) * st, 0.0)
@@ -1041,6 +1055,9 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         # the geared driver at the 35 in line (BRACE_STEP)
         dx = BP["dx"] if is_brace else (BRACE_STEP.get(tool, 0.0) if hk == "h35" else 0.0)
         dy = BP["dy"] if is_brace else 0.0
+        if tool == "prop.tool.geared_driver" and GD_DY.get(hk):
+            # crowd r19: every man stands at least GD_DY back from the work stance (his own set-back counts)
+            dy += max(0.0, GD_DY[hk][kind] - cr.stagger_back(sk, "fasten.geared_driver." + hk))
         if is_brace:
             # crowd r09: per-fastener increments (the clamp screws at r 7 in stand 9 cm nearer him than the bolts)
             dx += BP.get(kind + "_dx", 0.0)
@@ -1048,7 +1065,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
         if is_brace and BP.get("cancel_back", 0.0):
             # the D015 set-back of the posture variant (char_rig VARIANTS back) is stepped back in at the
             # brace: set back, the crank was out of reach (diag_brace_r08, crank 4-8 cm off on v1)
-            dy -= BP["cancel_back"] * cr.variant_of(sk)["back"]
+            dy -= BP["cancel_back"] * cr.stagger_back(sk, "fasten.brace." + hk)   # crowd r19: the rule's set-back too
         stance = {s: dict(work_feet[s], p=(work_feet[s]["p"][0] + dx, work_feet[s]["p"][1] + dy) + tuple(work_feet[s]["p"][2:]))
                   for s in "LR"} if (dx or dy) else work_feet
 
@@ -1081,7 +1098,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                               "pole": (0.6, 0.2, -1.0)}
                 hands = {"L": lh,
                          "R": {"p": crank, "y": tup(V(0.25, -1, 0) - (crank - at).normalized() * 0.3), "z": (0, 0, 1),
-                               "grip": "power", "pole": (-0.9, 0.5, -0.3)}}
+                               "grip": "power", "pole": tuple(BP.get("rpole", (-0.9, 0.5, -0.3))) if is_brace else (-0.9, 0.5, -0.3)}}
                 if is_brace and BP.get("head_hand") == "R":
                     # crowd r10: right palm on the head, left hand on the crank (BRACE_HEAD_HAND)
                     hands = {"R": lh,
@@ -1104,7 +1121,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                           "pole": (0.6, 0.3, -1.0)}
                 hands = {"L": lh,
                          "R": {"p": crank, "y": (0.6, -0.8, -0.2), "palm": (0.2, 0, -1), "grip": "power",
-                               "pole": (-0.9, 0.6, -0.3)}}
+                               "pole": GD_POLE.get(hk, (-0.9, 0.6, -0.3))}}
             contacts = {"L": C("tool head grip", head), "R": C("tool crank grip", crank)}
             if is_brace and BP.get("head_hand") == "R":
                 contacts = {"R": C("tool head grip", head), "L": C("tool crank grip", crank)}
@@ -1129,7 +1146,7 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             side = BRACE_SIDE[tool] if hk == "h35" else 0.0
             return dict(hands=hands, feet=stance, look=tup(look), prop=M, contacts=contacts, side=side,
                         # the pelvis goes with the feet (the solver places it from 'pelvis', not the feet)
-                        pelvis=(dx + 0.006 * math.sin(math.radians(phi)), 0, 0), twist=2.0 * math.cos(math.radians(phi)) - 10.0 + BRACE_TWIST * (dx != 0),  # left shoulder turned in over the tool head
+                        pelvis=(dx + 0.006 * math.sin(math.radians(phi)), dy, 0), twist=2.0 * math.cos(math.radians(phi)) - 10.0 + BRACE_TWIST * (dx != 0),  # left shoulder turned in over the tool head
                         shift=0.01 * math.sin(2 * math.pi * t / (2 * Tf)))
         return fn, 2 * Tf
 
