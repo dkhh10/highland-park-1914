@@ -58,7 +58,16 @@
   "keyLight": {
     "share": 0.5,
     "share_why": "as shop_se.json keyLight.share (0.5, estimate): the part of the probe light moved into one shadow-casting direction; the rest stays in the probes",
-    "direction": "from this room's probes (light_johnr.py key_light: the Ld-weighted mean dominant lobe of the probes at 5 ft within 6 ft of the three line axes), written to assets/light/johnr_fa.lightmap.json keyLight"
+    "direction": "from this room's probes (light_johnr.py key_light: the Ld-weighted mean dominant lobe of the probes at 5 ft within 6 ft of the three line axes), written to assets/light/johnr_fa.lightmap.json keyLight",
+    "tiers": {
+      "high": { "pcfRadius_px": 16 },
+      "medium": { "pcfRadius_px": 10 }
+    },
+    "tiers_src": {
+      "source": "viewer engineering, estimate",
+      "estimate": true,
+      "reason": "John R materials pass (D112 ruling 2: per-room shadow softness allowed). Same rule as shop_se.json keyLight.softness, applied to this room's light; shadow map size, box and normal bias stay the shop's (lit.ts setTier), only the PCF radius changes while the camera is in the room's box (a uniform: no new draw, fetch or pipeline). (1) Source size: the sash runs from the 3-ft sill to the 11.5-ft head (plant.json finalAssembly.eastWall); from the floor at the middle line, about 38 ft from the wall, it spans atan(11.5/38) - atan(3/38) = 16.8 - 4.5 = 12.3 deg = 0.21 rad vertically (the head angle agrees with the baked key elevation, 16.4 deg); along the wall it spans far more, so 0.21 rad is the smaller, conservative width. The shop's is 0.1 rad. (2) Caster distance: the shop's 3 px at 2048 px over its 18-m box (texel 8.8 mm) with 0.1 rad means a caster 0.53 m from its shadow along the light, i.e. 0.39 m above the floor at 48 deg; the same caster under this room's 16.4-deg key is 0.39 / sin 16.4 = 1.39 m from its shadow. (3) Penumbra 0.21 x 1.39 = 0.29 m, PCF radius half of it: 0.146 m = 16.6 texels at high (2048 px, 18 m), 10.6 at medium (1024 px, 14 m); rounded down to 16 and 10. Three's PCF filter takes 5 Vogel-disc taps at any radius, so a wide radius is noisier, not dearer. Not chosen from a plate or render."
+    }
   },
   "incidentMeter": {
     "outsideBlend_ft": 20,
@@ -87,15 +96,23 @@
     }
   },
   "materials": {
-    "note": "Reflectances below are the runtime albedo means (texture mean x cavity 0.5 + 0.5 ORM.r, before the shared grime model), measured on the shipped textures (assets/tex). No value was set from a plate ratio (D082). The room's glTF material names are bound as they are; no new slot was needed.",
+    "note": "Reflectances below are the runtime albedo means (texture mean x cavity 0.5 + 0.5 ORM.r, before the shared grime model), measured on the shipped textures (assets/tex). No value was set from a plate ratio (D082). The room's glTF material names are bound as they are, except where `overrides` gives the room its own slot (John R materials pass).",
+    "overrides": {
+      "rule": "John R materials pass (D112 ruling 1): the room's own material slots where the shared ones are wrong. While an asset of a row is bound to the room's light set (world/src/chassisArea.ts), a glTF material named `from` resolves to the library slot `to` instead (world/src/lit/roomLight.ts roomMaterialAs, Lighting.bind). Slice 1 never binds through a room, so its output cannot change. The same texture fetches per fragment as the shared slot (albedo, normal, ORM); the new slots' textures are new bytes (assets/tex/index.json). The bake (light_johnr.py bind_bake_materials) still binds the shared names: a rebake must apply this list first (not implemented; no rebake in this pass, reason in the table below).",
+      "list": [
+        { "from": "mat.wood_raw", "to": "mat.johnr.timber", "assets": ["env.johnR.platforms_B", "prop.chassis.wheel_rack"], "why": "raw structural timber read as orange oiled hardwood (mat.wood_raw is mat.mach.oiled_wood x 1.4)" },
+        { "from": "mat.wood_oiled", "to": "mat.johnr.timber", "assets": ["mach.chassis.platform.bent", "mach.chassis.platform.deck", "mach.chassis.side_track", "mach.chassis.radiator_platform", "mach.chassis.radiator_platform.narrow"], "why": "bents, decks, side-track woodwork and radiator platforms are the same sawn timber, handled, not oil-soaked; the motor trucks and the wooden parts of the chassis (wheels, steering wheel, dash) keep their own materials" },
+        { "from": "mat.env.paint_white", "to": "mat.johnr.lining_white", "assets": ["env.bldg.johnR_fa.shell"], "why": "the west lining's 1-m texture repeat reads as wallpaper over 440 ft; the columns keep mat.env.paint_white" }
+      ]
+    },
     "table": [
       { "surface": "floor (concrete)", "material": "mat.env.concrete", "reflectance": 0.165, "src": "slot mat.env.concrete (S001 pp.23-24 concrete; colour estimate); inside S329 Bell 1912 p.49 floor range 0.05 (black paper) to 0.20 (plain deal dirty)", "grime": "floor mask (this file): oil x(1 - 0.5 oil), wear lightens 8 %, dust film 0.07 with litter" },
       { "surface": "soffit, capitals' slab, back of the west lining (concrete)", "material": "mat.env.concrete", "reflectance": 0.165, "src": "slot mat.env.concrete; estimate: board-formed slab, no paint stated (dossier 1.1: 'R017's soffit shows board-formed lines'); S331 Taylor 1920 has no figure for concrete" },
-      { "surface": "column shafts and capitals, wall linings above the dado (light paint)", "material": "mat.env.paint_white", "reflectance": 0.355, "src": "slot mat.env.paint_white (soiled white, texture dust and streaks); S329 p.49 light-cream paint 0.52 clean, p.50 white surfaces 'lose rapidly in effectiveness as they become soiled'; dossier 1.1 'light-painted shafts' (P)" },
+      { "surface": "column shafts and capitals, wall linings above the dado (light paint)", "material": "mat.env.paint_white", "reflectance": 0.355, "src": "slot mat.env.paint_white (soiled white, texture dust and streaks); S329 p.49 light-cream paint 0.52 clean, p.50 white surfaces 'lose rapidly in effectiveness as they become soiled'; dossier 1.1 'light-painted shafts' (P). John R materials pass: the west lining takes mat.johnr.lining_white (overrides), the same shipped mean (texture Y 0.379, x cavity 0.356) with less in-tile contrast on a 2-m tile, so the bake's bounce is unchanged" },
       { "surface": "dark band on the columns, dado of the linings (dark paint)", "material": "mat.env.steel_dark", "reflectance": 0.047, "src": "slot mat.env.steel_dark (meanY 0.05, estimate); S329 p.49 black paper 0.05; dossier 1.1 'a dark painted lower band (dado)' (P)" },
       { "surface": "steel sash bars", "material": "mat.env.steel_dark", "reflectance": 0.047, "src": "as above; S001 p.24 steel sash" },
       { "surface": "glazing", "material": "mat.env.glass_window", "reflectance": "transmission 0.9 x dirt map (mean map 0.33 / tint)", "src": "slot mat.env.glass_window (S001 p.24, double-strength glass in steel sash; transmission estimate)" },
-      { "surface": "platform decks and posts (timber)", "material": "mat.wood_raw", "reflectance": 0.13, "src": "alias of mat.mach.oiled_wood x 1.4 (estimate, unoiled sawn wood); S329 p.49 plain deal clean 0.45, dirty 0.20: this deck reads darker than dirty deal (oiled slot), kept" },
+      { "surface": "platform decks and posts, side tracks, radiator platforms, wheel racks (timber)", "material": "mat.johnr.timber (overrides)", "reflectance": 0.187, "src": "slot mat.johnr.timber: texture mean Y 0.200 = S329 Bell 1912 p.49 'plain deal, dirty' 0.20, x cavity = 0.187 (measured on the shipped textures); hue estimate (library src). At the bake it was mat.wood_raw, 0.13 (alias of mat.mach.oiled_wood x 1.4). No rebake: the platforms' own lightmaps are irradiance and do not depend on their albedo; their bounce onto the rest of the room changes by +0.06 in reflectance on a small part of the room's surface (not measured; floor, soffit and linings alone are about 78,000 sq ft), so the baked light elsewhere is not visibly wrong" },
       { "surface": "window reveals and exterior facade (brick, concrete)", "material": "mat.env.brick, mat.env.concrete", "reflectance": "0.079 (brick), 0.165", "src": "slots as in slice 1 (S001 pp.23-24)" }
     ]
   }

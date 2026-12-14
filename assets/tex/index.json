@@ -302,9 +302,33 @@
     "orm": "assets/tex/mat.mach.canvas_belt.orm.webp"
    },
    "bytes": 29356
+  },
+  {
+   "id": "mat.johnr.timber",
+   "srcPx": 1024,
+   "shipPx": 512,
+   "tile_m": 1.0,
+   "files": {
+    "albedo": "assets/tex/mat.johnr.timber.albedo.webp",
+    "normal": "assets/tex/mat.johnr.timber.normal.webp",
+    "orm": "assets/tex/mat.johnr.timber.orm.webp"
+   },
+   "bytes": 86668
+  },
+  {
+   "id": "mat.johnr.lining_white",
+   "srcPx": 1024,
+   "shipPx": 512,
+   "tile_m": 2.0,
+   "files": {
+    "albedo": "assets/tex/mat.johnr.lining_white.albedo.webp",
+    "normal": "assets/tex/mat.johnr.lining_white.normal.webp",
+    "orm": "assets/tex/mat.johnr.lining_white.orm.webp"
+   },
+   "bytes": 99222
   }
  ],
- "totalBytes": 1605906,
+ "totalBytes": 1791796,
  "detail": [
   {
    "id": "tex.cloth.woven",

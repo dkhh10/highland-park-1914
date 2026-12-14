@@ -229,7 +229,9 @@ def woodGrain(p, R, rng, tile):
     grain = fbm(rng, R, 24, 5, aspect=12.0)
     rings = 0.5 + 0.5 * np.sin(grain * 40)
     base = lerp(col(p["colors"][0]), col(p["colors"][1]), rings[..., None])
-    oil = smooth(0.45, 0.8, fbm(rng, R, 4, 5))
+    # John R materials pass: oilAmount (default 1, unchanged noise draws) scales the oil-patch
+    # mask for timber that is handled rather than oil-soaked (mat.johnr.timber)
+    oil = smooth(0.45, 0.8, fbm(rng, R, 4, 5)) * p.get("oilAmount", 1.0)
     alb = lerp(base, col(p["oil"]), (oil * 0.8)[..., None])
     h = (rings - 0.5) * 0.0004 + (fbm(rng, R, 96, 3) - 0.5) * 0.0002
     r0, r1 = p["roughness"]
