@@ -750,3 +750,46 @@ budget review (D081 item 3) not started.
 **Open for Dennis.** Local `main` is ahead of GitHub (push on your
 word); R108 fixed points re-pick; hosted build for sharing (host and
 rights check); the standing list of the previous block.
+
+## State on 2026-12-14, after QA round 11, light passes 17 and 18, crowd r17 (D090 to D095)
+
+**Changed since the last block.**
+- QA round 11: overall 77.1 (round 10: 66.0). Check 1 82.4 (60.4
+  neutral), check 3 99.7, check 4 13.7 FAIL (photo rubric 1.85 against
+  1.90; fool rate 0 of 8), check 5 100, check 6 66.7 FAIL (4 of 6
+  budgets; phone record stale), check 7 100 (D090).
+- Light pass 17: print key at the end of the straight line (D091).
+- Historian r17: the flash served the working row; lamp high (D092).
+- Frontend review: slow frames are first draws of streamed content;
+  WebGL2 flip-Y fix (D093). Its figures are untrusted: my error, run
+  beside Blender.
+- Crowd r17: elbow back, jacket V dark, cap raised, man-against-man
+  measure. Faces not achieved; penetration 72.2 against 32 FAILS (D094).
+- Light pass 18: flash lamp at the sourced height, charge from the
+  lamp, dose to the straight line (D095). Mean plate error 0.95 to 0.42
+  log2 (agent figure).
+
+**Measured by me on `main` (fc71723).** Typecheck 0; vitest 692 passed,
+4 skipped. Check 1 82.4 (fitted pace 0.75; 60.4 neutral), check 3 99.7,
+check 7 100, leakage 0. `check:ui` 13 of 13. `check:photo` curve 20 of
+20; fixed points FAIL at R108 only (stale). `check:perf`: three runs
+with a high-tier 1 % low of 30 fps were the machine (older commits
+measured the same; D095); the last run gave high 59.9 / 59.5, medium
+and low webgpu 59.5, high at 1000x 59.5, medium webgl2 59.9 / 30
+(FAILS 45), phone proxy 59.9 / 8.6.
+
+**Agent runs.** QA round 11: Opus, high, about 300k tokens. Light 17:
+Opus, about 400k. Historian r17: about 165k. Frontend review: Opus,
+about 260k (352k reported). Crowd r17: Opus, about 400k. Light 18:
+Opus, about 250k.
+
+**Next.** Frontend pass on first draws, measured alone (D093 item 2).
+Crowd: faces by geometry, forearm in torso, heavy-part clips, cuffs
+(D094). Historian: how the men stood at the State A line (D094 ruling
+1). Floors and emptiness. Then QA round 12, alone.
+
+**Open for Dennis.** Whether to change approach for the men, and
+whether to start slice 2 before the visual gate. Local `main` is ahead
+of GitHub since dfa38a8. Scorer proposals (check 6 window and phases;
+GPU use in the trust rule; `check:photo` exit code). R108 fixed points
+re-pick. Hosted build for sharing. Phone run.
