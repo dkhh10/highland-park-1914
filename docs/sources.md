@@ -1380,6 +1380,31 @@ requests. No chassis-line outcome figure recorded (holdout rule).
   axles" (c.1915-16, post-B). No text on dogs, hooks or spacing found in S001, S106 pp.666-676 or
   S147 pp.22-25.
 
+## Added by historian (slice 2 matched cameras, 2026-12-14)
+
+Detail in `docs/research/matched_cameras_slice2.md`. No new source; additions to existing ids.
+
+- **S106 addition (v.47 p.672 plan, east wall, read at 3x on the 300-dpi copy `EM_v47_seq0748`).**
+  Besides door D (gap in the east-wall line at about Y 608-625 on my scaling, 5.3 px/ft from
+  the rails' south end), the wall line has a second gap drawn with the same jamb symbols at about
+  Y 411-428 (s about 184-201), unlabelled, just north of the body-chute box. Tank conveyor
+  crosses the wall at about Y 281-287. Confidence: medium that the gap is drawn, low that it is
+  a door. Rights: PD.
+- **S001 addition (captions, page images leaves 164-171).** Direction captions verified on the
+  page images: p.141 "View looking southeast, toward the gasoline-tank platform"; p.143 "Looking to
+  Northwest"; p.144 "Looking to southwest; shows overhead chain-hoist rails"; p.145 "Looking
+  southward from radiator platform"; p.146 "Looking southward, showing radiator platform" and
+  "Looking northward from radiator platform". p.148 lower plate: a column carries a painted "15"
+  near its top. p.136 (leaf 159, OCR only): in September 1913 stationary assembly used two lines
+  of floor space 600 ft long (other figures on that page are holdout material and not recorded).
+  Confidence: high (captions), medium (OCR number).
+- **S143 note (p.442 text, OCR).** Fig. 11 is described only as "taken in the assembling
+  department"; no building or floor is named. Dash assemblies are brought on a truck and left
+  beside each stand; bodies stand in piles nearby. Confidence: high (text says no more).
+- **S303 addition (R017 direction re-derived, 2026-12-14).** Camera looks downstream, about
+  45 deg west of north, lens about 4.6 ft, X about 809, Y about 549 (analytic, wheel size
+  estimated). Confidence: medium (direction), low (position).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
