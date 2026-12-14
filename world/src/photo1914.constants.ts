@@ -11,11 +11,33 @@ export const REC709: [number, number, number] = [0.2126, 0.7152, 0.0722];
 export const SRGB_OETF = { cut: 0.0031308, slope: 12.92, scale: 1.055, offset: 0.055, gamma: 2.4 } as const;
 /**
  * Colour preview mapping of the lighting agent (light_pass.py display_color): the key from
- * photo1914.params.json colourPreview.keyValue; shoulder and gain mirror light_pass.py COLOUR_MAP.
+ * photo1914.params.json colourPreview.keyValue; shoulder and gain solved from colourPreview.displayCurve
+ * (light pass 22; light_pass.py display_curve() solves the same).
  */
-export const COLOUR_MAP = { keyValue: params.colourPreview.keyValue, shoulder: 4.0, gain: 1.25 } as const;
-/** Colour mode's live exposure easing time constant (s); moved here from photo1914.ts in light pass 15, value unchanged. */
-export const COLOUR_ADAPT_TAU_S = 0.6;
+export const COLOUR_MAP = { keyValue: params.colourPreview.keyValue, ...displayCurveFromAnchors(params.colourPreview.displayCurve) } as const;
+/**
+ * Light pass 22 (lead's item 4): gain and shoulder of m = gain x / (1 + x / shoulder) through the
+ * two anchors of photo1914.params.json colourPreview.displayCurve. 1/m = (1/gain)(1/x) + 1/(gain
+ * shoulder) is linear in 1/x, so two points fix it.
+ */
+export function displayCurveFromAnchors(c: { midGrey: { x: number; displayLinear: number }; white: { x: number; displaySrgb: number } }): { gain: number; shoulder: number } {
+  const s = c.white.displaySrgb;
+  const m2 = s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  const a = (1 / c.midGrey.displayLinear - 1 / m2) / (1 / c.midGrey.x - 1 / c.white.x);
+  const b = 1 / c.midGrey.displayLinear - a / c.midGrey.x;
+  return { gain: 1 / a, shoulder: a / b };
+}
+/** Colour mode's live exposure easing time constant (s): photo1914.params.json colourPreview.adaptation. */
+export const COLOUR_ADAPT_TAU_S = params.colourPreview.adaptation.timeConstant_s;
+/**
+ * Light pass 22: the colour mode's incident-light key (photo1914.params.json colourPreview): the
+ * card's reflectance (the meter's open-sky blend is lighting data: shop_se.json incidentMeter).
+ */
+export const INCIDENT = { referenceReflectance: params.colourPreview.referenceReflectance } as const;
+/** Colour-mode exposure for a meter reading M (E/pi luminance of the brightest face): keyValue / (referenceReflectance x M). */
+export function incidentExposure(meter: number): number {
+  return COLOUR_MAP.keyValue / Math.max(INCIDENT.referenceReflectance * meter, 1e-9);
+}
 /**
  * Scene-linear value that the colour mapping (x = L * exposure, m = gain * x / (1 + x / shoulder),
  * then sRGB) turns into the given linear display value m (0..1): x = m / (gain - m / shoulder).

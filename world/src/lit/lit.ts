@@ -21,6 +21,7 @@
 //    unshadowed irradiance is subtracted from the probe and baked irradiance of the same
 //    surfaces, so it adds no energy: it only moves part of the existing light into a direction
 //    and lets near objects (men, units, the line, floor props) shadow the floor and each other.
+//    Diffuse only (DiffuseKeyLight, light pass 22): the probe specular already carries its light.
 //    Direction and share: shop_se.json keyLight (the glazing band seen from the line, 49° up,
 //    4° south of plant east; pass 2). Shadow map size, PCF radius and normal bias per tier from
 //    keyLight.tiers. The probes' per-probe dominant direction is no longer used for it.
@@ -54,7 +55,8 @@
 //    lifts and looking away it stays dark. The flash does not light the haze.
 //
 // Units: everything is in the bake's relative radiance (overcast zenith = 1.0). The exposure is
-// keyed on the rendered near field by the post pass (photo1914.ts), never a fixed constant.
+// keyed by the post pass (photo1914.ts): in colour mode on incident light at the camera
+// (meterAt, light pass 22), in the 1914 mode by its own chain; never a fixed constant.
 
 import * as THREE from "three/webgpu";
 import {
@@ -80,12 +82,14 @@ import plantRaw from "../../layout/plant.json";
 import { checkBake, recordedHashIn, type BakeCheck } from "./bakeCheck";
 import { KEY_CASTER_TOP_M, shadowRegion } from "../instancing";
 import { edgeWearConstants, flashConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "./litConstants";
-import { photoConstants } from "../photo1914.constants";
+import { REC709 as REC709_W, photoConstants } from "../photo1914.constants";
 import { lightUrls as lightUrlsOf } from "./lightUrls";
 
 type N = any; // TSL node (the typings of three/tsl are too narrow for chained swizzles here)
 
 const FT = 0.3048;
+/** Ridge height of the shop (plant.json bldg.shop.roof.ridgeHeight): above it the meter reads the open sky. */
+const SHOP_RIDGE_FT = (plantRaw as unknown as { structure: Record<string, { roof?: { ridgeHeight?: { ft: number } } }> }).structure["bldg.shop"]?.roof?.ridgeHeight?.ft ?? 20;
 
 /**
  * Threshold on the macro texture's B channel (tex.macro.noise, fBm) above which a share `cover`
@@ -125,6 +129,17 @@ const avifFailed = { value: false };
 
 export const LIBRARY: IndexedLibrary = loadLibrary(libraryRaw);
 export const LIGHTMAP_META = lightmapRaw as unknown as LightmapMeta & { bake: { sky: SkySpec } };
+/**
+ * Light pass 22: the incident meter in the open, facing up, under the bake's CIE overcast sky:
+ * E/pi = Lz (r + (1 - r) 2/3) (horizonRatio r), as Rec. 709 luminance of the sky colour.
+ */
+/** Open-sky blend of the incident meter outside the probe grid (shop_se.json incidentMeter). */
+const METER = (lightingRaw as unknown as { incidentMeter: { outsideBlend_ft: number; aboveRidgeBlend_ft: number } }).incidentMeter;
+const SKY_UP_LUM = (() => {
+  const s = LIGHTMAP_META.bake.sky;
+  const c = s.color_linear;
+  return s.zenithRadiance * (s.horizonRatio + ((1 - s.horizonRatio) * 2) / 3) * (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]);
+})();
 
 /** Background-layer bake (lightmap.json `background`, light pass 3): per-placement rects in the `bg` atlas. */
 export interface BackgroundBake {
@@ -301,7 +316,7 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
   }
   setup(builder: { material: THREE.Material; context: { irradiance: N; radiance: N; iblIrradiance: N } }): void {
     const lit = (this.light as unknown as ProbeGridLight).lit;
-    const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N };
+    const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N; hpSpecOcc?: { L: N; on: N; P: N } };
     // The six cube faces once per fragment (light pass 14): diffuse, specular and the men's
     // occlusion (lighting/occluders.ts) all evaluate them.
     // Bake 17: diffuse (and the occlusion weights) take the line grid where it applies. Specular:
@@ -319,7 +334,23 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     // Rough specular: the cube along the reflection, widened towards the normal with roughness.
     const r: N = roughnessProp;
     const dir = mix(reflectVector, normalWorld, r.mul(r)).normalize();
-    const spec = cubeAlong(ud.hpLightmapped ? coarse : faces, dir).mul(lit.uProbeGain).mul(V);
+    let spec: N = cubeAlong(ud.hpLightmapped ? coarse : faces, dir).mul(lit.uProbeGain).mul(V);
+    // Light pass 22: specular occlusion of lightmapped surfaces from the bake. The coarse cube is
+    // the far field, not occluded by the machines, the line and the men; the bake is. The ratio of
+    // the baked irradiance (BakedMaterial.bakedIrradiance = pi x L, line AO included; the probe
+    // cube until the atlas has arrived) to the cube's irradiance on the same surface (geometric
+    // normal) scales the reflection, clamped to [0, 1]. Arithmetic on values the fragment already
+    // evaluates (no new fetch): userData.hpSpecOcc carries the decoded lightmap value L (E/pi), its
+    // weight `on` (1 once the atlas has arrived; 0 leaves the reflection as it was) and P, the probe
+    // irradiance along the normal (E/pi) that the material already computes as its fallback until
+    // the atlas arrives (probeCube). A fresh cubeAlong of the coarse faces here would emit its face
+    // samples again inside its own branches (+6 sample calls in the shader, 3 executed).
+    const so = ud.hpLightmapped ? ud.hpSpecOcc : undefined;
+    if (so) {
+      const w = vec3(...REC709_W);
+      const eProbe = dot(so.P, w);
+      spec = spec.mul(mix(float(1), clamp(dot(so.L, w).div(max(eProbe, 1e-6)), 0, 1), so.on));
+    }
     builder.context.radiance.addAssign(ud.hpLightmapped && Lighting.diagTerms ? spec.mul(lit.uDiagSpecLm) : spec);
     // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
     // surfaces, whose diffuse light is the bake (setupLightMap -> irradiance). The key light
@@ -331,6 +362,36 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
   }
 }
 ProbeGridLight.registerNode(ProbeGridLightNode as never);
+
+/**
+ * Key light that adds diffuse light only (light pass 22, lead's item 2). The key carries part of
+ * the probe light, moved into one direction (lit.ts header): its unshadowed irradiance leaves the
+ * diffuse terms (bake and probe irradiance, keyTerm). The probe specular, however, evaluates the
+ * whole cube along the reflection for every material, the key's share included, so a GGX lobe of
+ * the key on top of it counted that light twice. Measured on the floor (docs/research/
+ * light_pass22.md section 7): the key's lobe added a reflectance of 0.005 to 0.036, as much as the
+ * floor's whole baked diffuse at W01. The lobe is computed by three's lighting model as before and
+ * written to a variable that is never added (arithmetic only; no fetch, no pass).
+ */
+export class DiffuseKeyLight extends THREE.DirectionalLight {
+  readonly isDiffuseKeyLight = true;
+}
+class DiffuseKeyLightNode extends (THREE.DirectionalLightNode as unknown as new (light: THREE.Light | null) => { setup(builder: unknown): void }) {
+  static get type(): string {
+    return "DiffuseKeyLightNode";
+  }
+  override setup(builder: { context: { reflectedLight: Record<string, N> } }): void {
+    const ctx = builder.context;
+    const real = ctx.reflectedLight;
+    ctx.reflectedLight = { ...real, directSpecular: vec3(0).toVar() };
+    try {
+      super.setup(builder);
+    } finally {
+      ctx.reflectedLight = real;
+    }
+  }
+}
+DiffuseKeyLight.registerNode(DiffuseKeyLightNode as never);
 
 // ------------------------------------------------------------------ material
 
@@ -557,7 +618,7 @@ export class Lighting {
     this.flashShadow.shadow.camera.near = 0.3;
     this.flashShadow.shadow.camera.far = 40;
     this.flashShadow.shadow.camera.layers.enable(SHADOW_ONLY_LAYER);
-    this.key = new THREE.DirectionalLight(0xffffff, 0);
+    this.key = new DiffuseKeyLight(0xffffff, 0);
     this.key.name = "light.key";
     this.key.castShadow = true;
     this.key.shadow.bias = -0.0005;
@@ -1154,6 +1215,7 @@ export class Lighting {
       if (mode === "inst") this.debugUV.set(m, lmUV);
       bakedAO = mix(float(1), d.ao, on);
       m.userData.hpLightmapped = true;
+      m.userData.hpSpecOcc = { L: d.L, on, P: probe }; // light pass 22: specular occlusion (ProbeGridLightNode)
     } else if (mode === "floor") {
       const d = this.decode(this.lm.floor, LIGHTMAP_META.atlases.floor.range, this.floorUV());
       // Floor faces (horizontal, at floor level) take the planar floor map; the other shell faces
@@ -1161,10 +1223,13 @@ export class Lighting {
       // Geometric normal: inside a material three's normalWorld is the normal-mapped one, and at
       // plank gaps it tips below 0.7, so those fragments lost the floor map (a dotted seam).
       isFloorFrag = select(normalWorldGeometry.y.greaterThan(0.7).and(abs(h).lessThan(0.15)), float(1), float(0));
-      let other: N = this.probeCube(positionWorld, normalWorld).mul(this.uProbeGain);
+      const probeN: N = this.probeCube(positionWorld, normalWorld).mul(this.uProbeGain);
+      let other: N = probeN;
       let otherAO: N = float(1);
+      let shL: N = null;
       if (this.shellBaked) {
         const sh = this.decode(this.lm.shell, LIGHTMAP_META.atlases.shell.range, uv(1));
+        shL = sh.L;
         other = mix(other, sh.L, this.uLm.shell);
         otherAO = mix(float(1), sh.ao, this.uLm.shell);
       }
@@ -1176,6 +1241,11 @@ export class Lighting {
       this.debugL.set(m, mix(other, d.L, onFloor));
       bakedAO = min(mix(otherAO, d.ao, onFloor), la);
       m.userData.hpLightmapped = true;
+      // Light pass 22: specular occlusion (ProbeGridLightNode): the floor map (with the line AO) on
+      // floor fragments, the shell atlas on the shell's other faces when it is drawn.
+      m.userData.hpSpecOcc = shL
+        ? { L: mix(shL, d.L.mul(la), isFloorFrag), on: mix(this.uLm.shell, this.uLm.floor, isFloorFrag), P: probeN }
+        : { L: d.L.mul(la), on: onFloor, P: probeN };
     }
     if (m.userData.hpLightmapped) this.debugAO.set(m, bakedAO);
     m.keyTerm = this.keyTerm(normalWorld);
@@ -1494,11 +1564,30 @@ export class Lighting {
 
   // -------------------------------------------------------------- per frame
 
-  private readonly tmpV = new THREE.Vector3();
+  /** Camera position of the last update() (world.ts reads it for the incident meter). */
+  readonly tmpV = new THREE.Vector3();
 
   /** Probe cube at a world point (CPU), for the haze colour, the flash and the exposure prior. */
   cubeAt(p: THREE.Vector3): AmbientCube {
     return sampleAmbientCube(PROBES, [p.x, p.y, p.z]);
+  }
+
+  /**
+   * Light pass 22: incident-light meter at a world point (photo1914.params.json colourPreview):
+   * Watkins's actinometer (S336 pp.45-46) held there facing the source = the E/pi (Rec. 709
+   * luminance) of the brightest of the six faces of the coarse probe cube; outside the grid's
+   * plan box or above the shop's ridge it blends to the open overcast sky facing up.
+   */
+  meterAt(p: THREE.Vector3): number {
+    const c = sampleAmbientCube(PROBES, [p.x, p.y, p.z]);
+    let m = 0;
+    for (const f of c) m = Math.max(m, f[0] * REC709_W[0] + f[1] * REC709_W[1] + f[2] * REC709_W[2]);
+    const X = p.x / FT, Y = -p.z / FT, Z = p.y / FT;
+    const [nx, ny] = PROBES.dims;
+    const x0 = PROBES.origin_ft.X, y0 = PROBES.origin_ft.Y;
+    const out = Math.max(x0 - X, X - (x0 + (nx - 1) * PROBES.step_ft), y0 - Y, Y - (y0 + (ny - 1) * PROBES.step_ft), 0);
+    const w = Math.max(Math.min(out / METER.outsideBlend_ft, 1), Math.min(Math.max((Z - SHOP_RIDGE_FT) / METER.aboveRidgeBlend_ft, 0), 1));
+    return m + (SKY_UP_LUM - m) * w;
   }
 
   update(camera: THREE.Camera): void {

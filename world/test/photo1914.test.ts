@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import params from "../src/photo1914.params.json";
-import { photoConstants, photoPrintFor, printMedium, printMediumFor } from "../src/photo1914.constants";
+import { INCIDENT, incidentExposure, photoConstants, photoPrintFor, printMedium, printMediumFor } from "../src/photo1914.constants";
 import { characteristicCurve, halationSource, neutralPrintFit, paperBlackValue, PHOTO1914, printStage, vignette } from "../src/lighting/photo1914ref";
 import { planeIrradianceOverPi, slopedNormal } from "../src/lit/sky";
 
@@ -123,5 +123,18 @@ describe("per-photograph print stage (light pass 8; exposure keys withdrawn in l
       const src = readFileSync(fileURLToPath(new URL(f, import.meta.url)), "utf8");
       expect(src.includes("withdrawn") && /\.withdrawn\b/.test(src), f).toBe(false);
     }
+  });
+});
+
+describe("colour mode: incident-light key (light pass 22)", () => {
+  it("the reference card shows at its own reflectance: keyValue = referenceReflectance, exposure = 1 / meter", () => {
+    expect(params.colourPreview.rule).toBe("incidentMeter");
+    expect(params.colourPreview.keyValue).toBe(params.colourPreview.referenceReflectance);
+    for (const m of [0.003, 0.0104, 0.02, 0.8]) expect(incidentExposure(m)).toBeCloseTo(1 / m, 9);
+    expect(INCIDENT.referenceReflectance).toBe(params.colourPreview.referenceReflectance);
+  });
+  it("the sky reading outside the grid is the CIE overcast on a plane facing up (lit.ts SKY_UP_LUM form)", () => {
+    const s = { zenithRadiance: 1, horizonRatio: 0.333, groundRadiance: 0.12, color_linear: [1, 1, 1] as [number, number, number] };
+    expect(planeIrradianceOverPi(s, [0, 1, 0])).toBeCloseTo(s.horizonRatio + ((1 - s.horizonRatio) * 2) / 3, 2);
   });
 });

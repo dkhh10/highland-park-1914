@@ -2,10 +2,12 @@
 // relative radiance (lit/lit.ts); this pass turns it into display values. One small readback
 // (MEASURE_GRID, point-sampled, float, log-encoded) every few frames carries both measurements:
 //
-//  - Colour mode, exposure keyed on the NEAR FIELD: the median Rec. 709 luminance of the
-//    lower-centre part of the frame (screen x 0.15-0.85, y 0.5-0.95 from the top), after the GTAO
-//    factor when GTAO is on (bake 15, D065 item 2). Mapping: the lighting agent's preview
-//    (world/blender/light_pass.py display_color): x = L * key / median, x / (1 + x / 4) * 1.25, sRGB.
+//  - Colour mode, light pass 22: exposure keyed on INCIDENT light, not on the frame: the meter
+//    reading at the camera (World sets `meter` from Lighting.meterAt each frame, no readback) and
+//    exposure = keyValue / (referenceReflectance x meter) (photo1914.params.json colourPreview).
+//    Mapping: the lighting agent's preview (world/blender/light_pass.py display_color):
+//    x = L * exposure, x / (1 + x / 4) * 1.25, sRGB. The near-field median (screen x 0.15-0.85,
+//    y 0.5-0.95) is still measured in the readback and reported as key.colour, for diagnosis only.
 //  - "1914 photo" mode, light pass 15 (D080): the period process chain of
 //    world/src/photo1914.params.json, in its `order`: orthochromatic weights, lens softness
 //    (gaussian sigma from centre to edge with r^2), vignette 1 - s r^p, halation of a backed
@@ -33,7 +35,7 @@ import * as THREE from "three/webgpu";
 import { Fn, abs, clamp, convertToTexture, dot, exp, exp2, float, floor, fract, length, log, max, mix, pass, pow, screenSize, screenUV, select, sin, texture, uniform, uv, vec2, vec3, vec4 } from "three/tsl";
 import { ao } from "three/examples/jsm/tsl/display/GTAONode.js";
 import { PhotoBlurNode } from "./photo1914Blur";
-import { COLOUR_ADAPT_TAU_S, COLOUR_MAP, MEASURE_GRID, NEAR_FIELD, PHOTO_PARAMS, REC709, SRGB_OETF, photoConstants, photoPrintFor, printMedium, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
+import { COLOUR_ADAPT_TAU_S, COLOUR_MAP, MEASURE_GRID, NEAR_FIELD, PHOTO_PARAMS, REC709, SRGB_OETF, incidentExposure, photoConstants, photoPrintFor, printMedium, type PhotoConstants, type PrintMedium } from "./photo1914.constants";
 import { flashExposure, negativeDensity, percentileSorted, printFit, shadowExposure } from "./lighting/photo1914ref";
 import { gtaoConstants } from "./lit/litConstants";
 import { HalfDepthNode, bilateralAO } from "./lit/aoDepth";
@@ -75,10 +77,11 @@ export class PostPass {
   readonly fitHi = uniform(0);
   readonly fitLp = uniform(1);
   /**
-   * Last measurement: colour = near-field median (colour mode key), ortho = shadowPercentile of the
+   * Last measurement: colour = near-field median (diagnosis only since light pass 22), incident =
+   * the meter reading the colour exposure is keyed on, ortho = shadowPercentile of the
    * frame's orthochromatic luminance (photo mode), sortedOrtho = the frame's samples (ascending).
    */
-  key = { colour: NaN, ortho: NaN, readbacks: 0, samples: 0 };
+  key = { colour: NaN, ortho: NaN, readbacks: 0, samples: 0, incident: NaN };
   private sortedOrtho: Float32Array = new Float32Array(0);
   /** Photo-mode targets (live view: moved only outside the dead band) and the rule in use. */
   private photoTarget: { exposure: number; dLo: number; dHi: number } | null = null;
@@ -320,12 +323,21 @@ export class PostPass {
     this.applyOutput();
   }
 
-  /** Colour mode: exposure from the near-field key (null before the first readback). */
+  /**
+   * Light pass 22: incident-light meter reading at the camera (World sets it each frame from
+   * Lighting.meterAt: E/pi luminance of the brightest probe face there; NaN = none yet).
+   */
+  meter = NaN;
+
+  /**
+   * Colour mode: exposure from the incident-light key (photo1914.params.json colourPreview):
+   * keyValue / (referenceReflectance x meter); null until the first meter reading.
+   */
   private colourTarget(): number | null {
     if (this.fixedExposure > 0) return this.fixedExposure;
-    const k = this.key.colour;
-    if (!Number.isFinite(k) || k <= 0) return null;
-    return COLOUR_MAP.keyValue / k;
+    const m = this.meter;
+    if (!Number.isFinite(m) || m <= 0) return null;
+    return incidentExposure(m);
   }
 
   /**
@@ -387,6 +399,7 @@ export class PostPass {
     this.updateSizes();
     if (!this.frozen) this.seed.value = PHOTO_PARAMS.grain.seed + (this.frame % 997);
     this.frame++;
+    this.key.incident = this.meter;
     if (this.mode.value > 0.5) this.updatePhoto(dt);
     else {
       const t = this.colourTarget();
@@ -429,7 +442,7 @@ export class PostPass {
         };
         const sorted = os.subarray(0, n).sort();
         this.sortedOrtho = sorted;
-        this.key = { colour: med(cs), ortho: percentileSorted(sorted, this.C.shadowPercentile), readbacks: this.key.readbacks + 1, samples: cs.length };
+        this.key = { colour: med(cs), ortho: percentileSorted(sorted, this.C.shadowPercentile), readbacks: this.key.readbacks + 1, samples: cs.length, incident: this.meter };
       })
       .catch(() => undefined)
       .finally(() => {

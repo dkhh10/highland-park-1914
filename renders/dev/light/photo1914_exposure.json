@@ -88,5 +88,23 @@
    "dHi": 1.5959,
    "lp": 1.5959
   }
+ },
+ "colour_R001": {
+  "incident": {
+   "meter": 0.010403,
+   "exposure": 96.1291
+  }
+ },
+ "colour_R003": {
+  "incident": {
+   "meter": 0.010229,
+   "exposure": 97.7568
+  }
+ },
+ "colour_R004": {
+  "incident": {
+   "meter": 0.008752,
+   "exposure": 114.2598
+  }
  }
 }
