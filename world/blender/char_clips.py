@@ -193,15 +193,23 @@ BRACE_LEGACY = {"on": os.environ.get("HP_BRACE_LEGACY") == "1"}   # env: diagnos
 # to his right) with the elbows pointed out along the line, i.e. the hands and forearms worked inside the next man's
 # place (pitch 0.538 / 0.55 m, half a pitch about 0.27 m). Neither point is a layout position: the skids and the
 # rack stand metres away at the line ends (magneto_A.json props), the unit is drawn there until the pick (carry.ts).
-# Now he turns further (pelvis and trunk share the yaw as before) and takes / sets down the wheel within his own half
-# pitch, so the turn, not the reach, brings it to his side; the elbows follow the wheel's axis (pole_out) instead of
-# pointing along the line. Station pitch, layout and sim parameters unchanged. Estimates (a visual rule, no source).
-# HP_CHAR_HEAVY_R17=1 builds the r17 clips (before/after renders).
+# Diagnosed per body part (pair b1|b2, h27, build/r18/diag_heavy.py): besides the hands, the feet (the rest stance,
+# ankles 2 hipx + 2 cm apart, toes out 9 deg) touched the neighbour's in most frames, and at the pick the man turned
+# TOWARDS the neighbour and bent, so his head and cap went into him (up to 38 cap and 35 head vertices). Now he turns
+# about to the stock behind him (to his left for the load, his right for the unload; yaw 150 deg, pelvis and trunk
+# share it as before), so the bend goes into the aisle behind him, not along the line; his stance is 7 cm narrower
+# with the toes out 4 deg; the elbows follow the wheel's axis (pole_out) instead of pointing along the line. Tried
+# (heavy-part load, five body pairs, both lines): the pick 0.24 m to his left turned 85 deg: 75.6 % of pairs, 2264
+# vertices; turned 60: 76.7 %, 1837; less crouch: worse; (0.20, 0.12) turned 100: 75.6 %, 2299. With this clip (load
+# and unload, 360 pairs): 6.7 % overlapping, 18820 penetration vertex-frames; feet turned half the yaw, pelvis 0.6,
+# trunk 0.3: 13.1 %, 18116; feet 0.6, pelvis 0.7, trunk 0.25, yaw 130: 14.2 %, 18160 (optional keys feet_turn,
+# pelvis_k, twist_k; defaults 0, 0.55, 0.45 kept: 4 % fewer penetrations is not worth twice the overlap). Station pitch,
+# layout and sim parameters unchanged. Estimates (a visual rule, no source). HP_CHAR_HEAVY_R17=1 builds the r17 clips.
 HEAVY = (dict(load_src=(0.44, 0.06), load_yaw=75.0, load_via_x=0.28, unload_dst=(-0.52, -0.06, 0.92), unload_yaw=-42.0,
-              unload_via_x=-0.30, pole_world=True, pole_out=0.0)
+              unload_via_x=-0.30, pole_world=True, pole_out=0.0, load_crouch=0.25)
          if os.environ.get("HP_CHAR_HEAVY_R17") == "1" else
-         dict(load_src=(0.24, -0.02), load_yaw=85.0, load_via_x=0.18, unload_dst=(-0.25, -0.04, 0.92), unload_yaw=-80.0,
-              unload_via_x=-0.18, pole_world=False, pole_out=0.25))
+         dict(load_src=(0.10, 0.30), load_yaw=150.0, load_via_x=0.15, unload_dst=(-0.10, 0.30, 0.92), unload_yaw=-150.0,
+              unload_via_x=-0.15, pole_world=False, pole_out=0.10, load_crouch=0.25, feet_dw=-0.07, toe=4.0))
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
 # top of the parts in the troughs and on the boards above the prop origin (lod0 'fill' child and
@@ -1008,9 +1016,10 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
                         "pole": tup(pole)}
             if held and rel < 0.001:
                 contacts[s] = C("flywheel rim (held)", grip)
-        return dict(hands=hands, feet=rest_feet, pelvis=(0, 0, 0), pelvis_rot=(yaw * 0.55, 0, 0), twist=yaw * 0.45,
+        hfeet = rest_feet if hv["pole_world"] else feet(stagger=0.0, width=2 * abs(sk.bones["foot_L"][0].x) + 0.02 + hv["feet_dw"], toe=hv["toe"], yaw=yaw * hv.get("feet_turn", 0.0))
+        return dict(hands=hands, feet=hfeet, pelvis=(0, 0, 0), pelvis_rot=(yaw * hv.get("pelvis_k", 0.55), 0, 0), twist=yaw * hv.get("twist_k", 0.45),
                     look=tup(cen), prop=(T(cen) @ Rz(cyaw)) if held else None, prop_visible=held, contacts=contacts,
-                    crouch=keys(t, [(0, 0), (0.9, 0.25), (1.4, 0.25), (2.4, 0.0), (5.2, 0)]) if load else 0.0)
+                    crouch=keys(t, [(0, 0), (0.9, hv["load_crouch"]), (1.4, hv["load_crouch"]), (2.4, 0.0), (5.2, 0)]) if load else 0.0)
     # crowd pass 9: 0.20 -> 0.25; the skid stack of four 14.63 in wheels puts the pick 3.3 cm lower
     # (0.376 m), and b2/b4 fell 3.1-3.5 cm short of the rim at 0.20
     clips.append(Clip("place.heavy_part.load." + hk, "place.heavy_part", 5.2, False, lambda t: heavy(t, True),

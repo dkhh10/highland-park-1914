@@ -1,0 +1,141 @@
+{
+ "note": "Man against man at the station pitch, over the frames of the penetration measure (_pose_frames: key\ntimes, the deepest lean, six even frames; 15 fps grid). Body pairs b1|b2, b2|b3, b3|b4, b4|b5, b5|b1 (each\nbody in its own posture variant, as State A plays them), the second man one pitch to the first man's right\n(character -X), on the same clip at the same clip time and at half a clip later. Counted per posed pair:\nvertices of either man inside the other (CROWD_PIECES, CROWD_INSIDE_M); a pair 'overlaps' when the count\nis above zero. Returns the summary and the cells (clip, pair).",
+ "pieces": [
+  "body",
+  "jacket",
+  "trousers",
+  "cap_flat"
+ ],
+ "lod": 2,
+ "inside_m": 0.0,
+ "total": {
+  "pairs": 180,
+  "overlapping": 136,
+  "vertices": 2299,
+  "deepest_m": 0.102,
+  "perPair": 12.77,
+  "shareOverlapping": 0.756
+ },
+ "lines": {
+  "h27": {
+   "pitch_m": 0.5385,
+   "pairs": 90,
+   "overlapping": 69,
+   "vertices": 1371,
+   "deepest_m": 0.102,
+   "perPair": 15.23,
+   "shareOverlapping": 0.767
+  },
+  "h35": {
+   "pitch_m": 0.55,
+   "pairs": 90,
+   "overlapping": 67,
+   "vertices": 928,
+   "deepest_m": 0.101,
+   "perPair": 10.31,
+   "shareOverlapping": 0.744
+  }
+ },
+ "cells": [
+  {
+   "clip": "place.heavy_part.load.h27",
+   "pair": "b5|b1",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 14,
+   "vertices": 383,
+   "deepest_m": 0.102,
+   "at": "t=4.13 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "pair": "b3|b4",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 12,
+   "vertices": 364,
+   "deepest_m": 0.097,
+   "at": "t=4.13 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "pair": "b1|b2",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 15,
+   "vertices": 289,
+   "deepest_m": 0.093,
+   "at": "t=4.13 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "pair": "b3|b4",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 11,
+   "vertices": 285,
+   "deepest_m": 0.101,
+   "at": "t=4.13 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "pair": "b2|b3",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 14,
+   "vertices": 231,
+   "deepest_m": 0.092,
+   "at": "t=3.13 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "pair": "b5|b1",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 15,
+   "vertices": 200,
+   "deepest_m": 0.067,
+   "at": "t=3.13 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "pair": "b2|b3",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 14,
+   "vertices": 195,
+   "deepest_m": 0.086,
+   "at": "t=4.27 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "pair": "b1|b2",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 14,
+   "vertices": 183,
+   "deepest_m": 0.084,
+   "at": "t=4.13 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h27",
+   "pair": "b4|b5",
+   "line": "h27",
+   "pairs": 18,
+   "overlapping": 14,
+   "vertices": 104,
+   "deepest_m": 0.036,
+   "at": "t=3.13 phase=0.5"
+  },
+  {
+   "clip": "place.heavy_part.load.h35",
+   "pair": "b4|b5",
+   "line": "h35",
+   "pairs": 18,
+   "overlapping": 13,
+   "vertices": 65,
+   "deepest_m": 0.026,
+   "at": "t=0.00 phase=0.5"
+  }
+ ]
+}

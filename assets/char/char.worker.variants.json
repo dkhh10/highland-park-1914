@@ -202,12 +202,12 @@
    "overalls": 0.02
   },
   "B": {
-   "shirt_apron": 0.28,
-   "jacket": 0.2,
-   "waistcoat_rolled": 0.14,
-   "waistcoat_apron": 0.14,
-   "shirt_braces": 0.09,
-   "jacket_apron": 0.09,
+   "shirt_braces": 0.465,
+   "shirt_apron": 0.14,
+   "jacket": 0.235,
+   "jacket_apron": 0.04,
+   "waistcoat_rolled": 0.04,
+   "waistcoat_apron": 0.02,
    "stripe_bib_apron": 0.02,
    "stripe_rolled": 0.02,
    "overalls": 0.02
@@ -249,12 +249,12 @@
    "none": 0.069
   },
   "B": {
-   "cap_flat": 0.335,
-   "cap_flat_low": 0.151,
-   "cap_flat_back": 0.126,
+   "cap_flat": 0.17,
+   "cap_flat_low": 0.08,
+   "cap_flat_back": 0.06,
    "cap_knit": 0.02,
-   "hat_bowler": 0.02,
-   "none": 0.389
+   "hat_bowler": 0.05,
+   "none": 0.62
   }
  },
  "moustacheProbability": 0.45,
