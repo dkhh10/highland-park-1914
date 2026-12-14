@@ -27,6 +27,7 @@ import { Vector2 as THREE_Vector2 } from "three/webgpu";
 import { runPerf } from "./perfrun";
 import { installLayout } from "./layout";
 import { createStickHints } from "./touchhints";
+import { AreaController } from "./area";
 
 // readyMs: sim loaded and UI interactive; builtMs: the first scenario's assets placed in the world.
 const timing = { readyMs: null as number | null, firstFrameMs: null as number | null, builtMs: null as number | null };
@@ -115,7 +116,10 @@ async function main(): Promise<void> {
   // the live segments relative to it (sim_api v0.4 §3a).
   let loadedLayout: Layout | null = null;
   const clockOf = (t: number) => shiftClock(t, live.layout.value?.shiftMs ?? 0, live.layout.value?.shiftStartClockMs ?? null);
-  const driver = new SimDriver(client, {
+  // Slice 2: the magneto listener is gated by the area controller (ui/src/area.ts): it writes the
+  // store while the visitor is in the magneto area, which is always the case on the default load.
+  const area = new AreaController(world);
+  const magListener: import("./simdriver").DriverListener = {
     onLoaded(layout, scenarioId) {
       live.layout.value = layout;
       live.segmentLog.value = [];
@@ -187,7 +191,8 @@ async function main(): Promise<void> {
       const f = totalMs > 0 ? doneMs / totalMs : 1;
       S.load.value = { ...S.load.value, phase: `running the line through the warm-up shift (${Math.round(f * 100)} %)`, progress: 0.5 + 0.4 * f };
     },
-  });
+  };
+  const driver = new SimDriver(client, area.setMagListener(magListener));
   function onKpis(report: KpiReport | null, window: KpiReport | null): void {
       const k = S.kpi.value;
       const src = window ?? report;
@@ -203,7 +208,7 @@ async function main(): Promise<void> {
   }
   driver.windowMin = S.kpi.value.windowMin;
 
-  const actions = createActions(driver, {
+  const worldPort: import("./actions").WorldPort = {
     setCameraMode: (mode, id) => {
       const c = mode === "matched" ? MATCHED_CAMERAS[id ?? ""] ?? Object.values(MATCHED_CAMERAS)[0] : null;
       world.matchedId = c ? c.id : null;
@@ -225,8 +230,20 @@ async function main(): Promise<void> {
     setPhoto: (on) => world.setPhoto(on),
     setPhotoFlash: (on) => world.setPhotoFlash(on),
     setBackground: (on) => world.setBackgroundVisible(on),
-  }, { start: url.start, firstUntilMs: url.t !== null && url.t >= 0 ? url.t * 1000 : null });
+  };
+  const magActions = createActions(driver, worldPort, { start: url.start, firstUntilMs: url.t !== null && url.t >= 0 ? url.t * 1000 : null });
+  // ctx.actions routes time and what-if to the active area's simulation (the magneto line's on the default load).
+  const actions = area.setMag(driver, magActions, worldPort);
   ctx.actions = actions;
+  ctx.goTo = (id) => area.goTo(id);
+  (window as unknown as { __hpArea: unknown }).__hpArea = {
+    goTo: (id: "magneto" | "johnR") => area.goTo(id),
+    stats: () => area.stats(),
+    active: () => area.active,
+    screenOf: (kind: string, id: string) => area.area?.screenOf(kind, id, world.rig.camera, window.innerWidth, window.innerHeight) ?? null,
+    view: () => area.chassisView,
+    apply: (cmd: import("../../sim/src/index").Command) => area.apply(cmd),
+  };
   world.rig.onTouch = createStickHints();
   world.rig.onPick = (x, y) => {
     const hit = world.pick(x, y, window.innerWidth, window.innerHeight);
@@ -448,12 +465,15 @@ async function main(): Promise<void> {
       }
     }
     prof.time("sim.tick", () => driver.tick(dt));
-    const view = live.view.value;
-    const running = S.time.value.running;
-    const speed = S.time.value.speed;
+    // The line is drawn from the magneto simulation whatever area the panels show (ui/src/area.ts).
+    const magOn = area.active === "magneto";
+    const view = magOn ? live.view.value : area.magView;
+    const running = magOn ? S.time.value.running : driver.running;
+    const speed = magOn ? S.time.value.speed : driver.speed;
     const vt = view ? view.t : 0;
-    const T = running ? Math.min(Math.max(driver.target, vt), vt + (now - viewWall) * speed) : vt;
+    const T = running ? Math.min(Math.max(driver.target, vt), vt + (now - (magOn ? viewWall : area.magViewWall)) * speed) : vt;
     prof.time("rig", () => world.rig.update(dt));
+    area.frame(dt, now);
     world.update({ view, t: T, speed, running, dt, unitOps: driver.unitOps, lastEnd: driver.lastEnd });
     world.render();
     diagFrameNo++;
@@ -501,7 +521,7 @@ async function main(): Promise<void> {
       const show = S.load.value.phase === "ready" && world.loadStage === "streaming" && !document.body.classList.contains("render-mode");
       if ((streamEl.style.display !== "none") !== show) streamEl.style.display = show ? "block" : "none";
     }
-    if (now - lastUrl > 2000 && S.load.value.phase === "ready") {
+    if (now - lastUrl > 2000 && S.load.value.phase === "ready" && magOn) {
       lastUrl = now;
       const sc = S.scenario.value;
       writeUrl({ state: sc.state, slice: sc.slice, seed: sc.seed, tSec: driver.now / 1000, cam: S.camera.value.mode, tier: S.quality.value.tier, background: S.overlays.value.background, start: S.time.value.start.mode });
@@ -576,6 +596,11 @@ async function main(): Promise<void> {
     timing.readyMs = performance.now();
     // On-device performance run (docs/qa/phone_run.md): ?perf=1[&perfSeconds=60].
     const q = new URLSearchParams(location.search);
+    // Slice 2: ?area=johnR opens in the John R Final Assembly room (State B chassis lines).
+    if (q.get("area") === "johnR") {
+      cameraChosen = true;
+      void area.goTo("johnR");
+    }
     if (q.get("perf") === "1") {
       const secs = Number(q.get("perfSeconds"));
       const size = new THREE_Vector2();

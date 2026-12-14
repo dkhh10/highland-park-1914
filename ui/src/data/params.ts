@@ -73,6 +73,17 @@ export class ParamIndex {
 
   /** Operation record: an operations[] entry, or a bare "<op>.time_s" parameter (sim_api §2). */
   op(id: string): OperationRecord | null {
+    const o = this.opOwn(id);
+    if (!o || o.workers) return o;
+    // sim_api v0.6 known gap: the chassis estimate operations "<line>.opNN.work" carry the time only;
+    // their crew is the historian's "<line>.opNN.workers" (State B) or "chassis.A.gang.opNN.men_aug1913"
+    // (State A estimates). Shown with the operation, under its own id and source.
+    const crew = crewParamFor(id);
+    const w = crew ? this.get(crew) : null;
+    return w ? { ...o, workers: w, description: o.description ?? this.ops[crew!.replace(/\.workers$/, "")]?.description ?? null } : o;
+  }
+
+  private opOwn(id: string): OperationRecord | null {
     if (this.ops[id]) return this.ops[id];
     const t = this.params[`${id}.time_s`];
     if (t) return { id, name: t.name ?? id, description: t.notes, station: null, time: t, workers: this.params[`${id}.workers`] ?? null, file: t.file };
@@ -89,3 +100,17 @@ export class ParamIndex {
 }
 
 const LENGTH: Record<string, number> = { m: 1, mm: 0.001, cm: 0.01, in: 0.0254, ft: 0.3048 };
+
+/**
+ * Crew parameter of a chassis estimate operation (sim_api v0.6, "Inspector data"): State B
+ * "chassis.B.opNN.work" -> "chassis.B.opNN.workers" (historian, chassis_B.json); State A
+ * "chassis.A.opNN.work" -> "chassis.A.gang.opNN.men_aug1913" (chassis_estimates.json). null for
+ * every other operation (the magneto operations name their crew themselves).
+ */
+export function crewParamFor(opId: string): string | null {
+  const b = /^chassis\.B\.(op[0-9_]+)\.work$/.exec(opId);
+  if (b) return `chassis.B.${b[1]}.workers`;
+  const a = /^chassis\.A\.(op[0-9_]+)\.work$/.exec(opId);
+  if (a) return `chassis.A.gang.${a[1]}.men_aug1913`;
+  return null;
+}

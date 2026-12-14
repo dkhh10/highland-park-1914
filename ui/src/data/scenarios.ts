@@ -3,7 +3,9 @@
 
 import type { ParamTable } from "../../../sim/src/index";
 
-const scenarioFiles = import.meta.glob("../../../sim/scenarios/*.json", { eager: true, import: "default" }) as Record<string, unknown>;
+// Slice 2 scenarios live in sim/scenarios/slice2/ (sim_api v0.6); only State B's chassis_B is run by
+// the viewer (the John R area, ui/src/area.ts), the slice registry below stays the magneto line's.
+const scenarioFiles = import.meta.glob(["../../../sim/scenarios/*.json", "../../../sim/scenarios/slice2/chassis_B.json"], { eager: true, import: "default" }) as Record<string, unknown>;
 const paramFiles = import.meta.glob("../../../sim/params/*.json", { eager: true, import: "default" }) as Record<string, ParamTable>;
 
 export interface ScenarioJson {

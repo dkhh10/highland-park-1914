@@ -353,6 +353,20 @@ export class CulledInstances {
     this.lastKey = "";
   }
 
+  /** Per instance: true = never drawn (setHidden); empty = none hidden. */
+  private hidden: boolean[] = [];
+
+  /**
+   * Hides the instances whose world matrix matches `pred` (null shows them all again); takes effect
+   * at the next update. Slice 2: slice 1's John R west face is hidden while the visitor is inside
+   * the John R building (world.setEnvHidden).
+   */
+  setHidden(pred: ((m: THREE.Matrix4, i: number) => boolean) | null): number {
+    this.hidden = pred ? this.mats.map((m, i) => pred(m, i)) : [];
+    this.lastKey = "";
+    return this.hidden.filter(Boolean).length;
+  }
+
   /** Re-buckets the instances when the camera moved, turned or the bands changed. */
   /** Number of instances added with the far flag. */
   get farCount(): number {
@@ -374,6 +388,7 @@ export class CulledInstances {
     for (let l = 0; l < 3; l++) this.levels[l]?.begin();
     let n = 0;
     for (let i = 0; i < this.mats.length && this.on && !this.held; i++) {
+      if (this.hidden[i]) continue;
       const b = this.farFlag[i] ? fb : bands;
       const minAngle = b.cullAngle ?? 0;
       const thinFrom = b.thinFromM;

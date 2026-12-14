@@ -7,6 +7,7 @@ import { SLICES, SCENARIOS } from "../data/scenarios";
 import type { CameraMode, Heatmap, Tier } from "../store";
 import { MATCHED_CAMERAS } from "../../../world/src/cameras";
 import { dispatchLayout, layout, toggleHidden } from "../layout";
+import { AREA_LABEL, activeArea, type AreaId } from "../area";
 
 /** Photo-mode flash toggle (view option; default shop_se.json flash.photoMode.default). */
 const photoFlash = signal(FLASH.photoModeOn);
@@ -49,8 +50,19 @@ export function TopBar() {
   return (
     <header class="topbar" ref={ref}>
       <div class="title">
-        <strong>Highland Park 1914</strong> <span class="muted">flywheel-magneto line ({sc.scenarioId || "…"})</span>
+        <strong>Highland Park 1914</strong>{" "}
+        <span class="muted" data-testid="area-title" data-area={activeArea.value}>
+          {activeArea.value === "johnR" ? "John R Final Assembly, chassis lines" : "flywheel-magneto line"} ({sc.scenarioId || "…"})
+        </span>
       </div>
+      <label class="group" title="Go to an area of the plant. The panels follow the area you are in; each area runs its own simulation.">
+        Go to
+        <select data-testid="area-goto" value={activeArea.value} onChange={(e) => void ctx.goTo?.((e.target as HTMLSelectElement).value as AreaId)}>
+          {(Object.keys(AREA_LABEL) as AreaId[]).map((id) => (
+            <option value={id}>{AREA_LABEL[id]}</option>
+          ))}
+        </select>
+      </label>
       <div class="group" role="group" aria-label="Historical state">
         <StateSwitch />
       </div>
