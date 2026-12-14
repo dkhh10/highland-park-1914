@@ -1431,14 +1431,19 @@ STAGGER_CLIPS = ("wait.", "fasten.", "place.small_part", "inspect.", "work.", "p
 # low-medium (plates R001 and R108 read by eye, torso angles +- 15 deg); the values inside the D096 ranges were
 # chosen with check_workers.py --crowding / --arms / --measure (renders/dev/char/*_r19_*.json). The runtime turns
 # nothing: the rule is baked into the clips. Station pitch, layout and simulation parameters unchanged.
-# Exception (fallback of the lead's ruling, build/r19/scan_*.json): on the brace clips the upright man stays at the rail
-# (char_clips BRACE_R08 cancel_back) and takes the bent men's turn. Set back and turned upstream (35 deg with 0.25 m,
-# 45 deg with 0.19 m, 20 deg with 0.25 m, 0 deg with 0.19-0.25 m) his hand missed the brace bolt by 2.9-8.9 cm
-# (tolerance 2 cm); at the rail turned +20 the hands reached but he overlapped a neighbour in 85-100 % of pair frames.
+# Exception (fallback of the lead's ruling, build/r19/scan_*.json): on the brace clips (bent_on) the upright man is a
+# bent man at the rail: the bent men's brace turn, no extra set-back, no lean change (char_clips BRACE_R08 cancel_back keeps
+# him at the rail). Set back and turned upstream (35 deg with 0.25 m, 45 deg with 0.19 m, 20 deg with 0.25 m, 0 deg
+# with 0.19-0.25 m) his hand missed the brace bolt by 2.9-8.9 cm (tolerance 2 cm); at the rail turned +20 the hands
+# reached but he overlapped a neighbour in 85-100 % of pair frames; at the rail turned -25 with the upright lean (-6)
+# the right hand missed the brace grip by up to 4.4 cm on b3 and b4 (diag_brace_r08.py).
 LINE_TURN = {"h27": float(os.environ.get("LINE_TURN_H27", "-25"))}
+# The brace clips keep the r08-r18 turn (-28, inside "about 25 deg"): at -25 for every man the brace pairs overlapped
+# in 32-41 % of pair frames against 15-25 % at -28 (check_workers --measure crowding, renders/dev/char/
+# measure_r19_after*.json). With bent_on below, the brace stance is then the r18 stance for every man.
+LINE_TURN_BY = {"h27": {"fasten.brace": -28.0}}
 LINE_TURN_SQUARE = ("place.small_part",)
-POSTURE_STANCE = {"h27": {"v1": dict(role="upright", turn=20.0, back=0.13, lean=-6.0,
-                                     turn_by={"fasten.brace": LINE_TURN["h27"]})}}
+POSTURE_STANCE = {"h27": {"v1": dict(role="upright", turn=20.0, back=0.13, lean=-6.0, bent_on=("fasten.brace",))}}
 
 
 def clip_line(name):
@@ -1458,14 +1463,19 @@ def stance_rule(sk, clip):
     if line not in LINE_TURN:
         return out
     r = POSTURE_STANCE.get(line, {}).get(variant_name(sk))
+    if r is not None and name.startswith(tuple(r.get("bent_on") or ())):
+        r = None                       # this clip family is worked bent at the rail whatever the variant
     if r is not None:
-        out.update({k: v for k, v in r.items() if k != "turn_by"})
+        out.update({k: v for k, v in r.items() if k not in ("turn_by", "bent_on")})
         # a clip family may take its own turn inside the rule's range (turn_by: name prefix -> deg)
         for pre, tv in (r.get("turn_by") or {}).items():
             if name.startswith(pre):
                 out["turn"] = tv
     else:
         out.update(role="bent", turn=LINE_TURN[line])
+        for pre, tv in LINE_TURN_BY.get(line, {}).items():
+            if name.startswith(pre):
+                out["turn"] = tv
     if name.startswith(LINE_TURN_SQUARE):
         out["turn"] = 0.0
     return out

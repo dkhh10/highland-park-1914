@@ -380,7 +380,9 @@ def split_long(V, tris, treg, Wf, lmax):
 
 # m at H 1.7: longest garment edge per LOD after decimation (char_meshcheck EDGE_MAX 0.30 / 0.50 / 0.70;
 # the margin covers the stretch of the later clearance push: b2 jacket 0.278 -> 0.315 m)
-EDGE_GUARD = {0: 0.24, 1: 0.44, 2: 0.62}
+# crowd r19: the jacket's push may now go to 0.040 m (char_resolve APRON_MAX_PUSH): with 0.24 the b2 jacket reached
+# 0.313 m at lod0 after the push, so lod0 splits from 0.22 m
+EDGE_GUARD = {0: 0.22, 1: 0.44, 2: 0.62}
 
 
 def garment_lod(gid, g, lod, L, target):
