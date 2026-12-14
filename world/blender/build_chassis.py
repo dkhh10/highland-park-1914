@@ -1895,6 +1895,113 @@ def _rad_landing(lod):
             "pick": ((-L / 2, -W / 2 - 19.0, 0), (L / 2 + 4.0, W / 2 + 19.0, z + 36.0))}
 
 
+# ======================================================= SLICE 2c (mach-slice2c)
+# Tank platform guard rails (D114 ruling 2, conflict C3) and the room's pendant lamps (D114 ruling 6).
+# Room numbers are read from world/layout/plant.json (the same values the room's fabric is built
+# from: build_johnr.py env.johnR.platforms_B and the soffit), so the pieces meet the built room.
+with open(os.path.join(REPO, "world", "layout", "plant.json")) as _fh:
+    _PLANT = json.load(_fh)
+_FA = _PLANT["structure"]["bldg.johnR"]["finalAssembly"]
+_SHOP_LAMP = _PLANT["structure"]["bldg.shop"]["lighting"]
+
+
+def _ft_in(v):
+    """plant.json length {'ft': x} or {'in': x} -> inches."""
+    return float(v.get("ft", 0.0)) * 12.0 + float(v.get("in", 0.0))
+
+
+TP_DECK_TOP = _ft_in(_FA["platforms"]["tank"]["underside"]) + _ft_in(_FA["platforms"]["deck"])   # 84 in (estimates G13)
+JR_SOFFIT = _ft_in(_FA["groundStorey"]["clearHeight"])                                           # 144 in (D103, C1 open)
+
+TR_LEN = 576.0       # nominal run, 48 ft; the layout scales it along X to the deck (sx within +-10 %)
+TR_LO = 22.0         # lower pipe above the deck top
+TR_HI = 42.0         # upper pipe above the deck top
+TR_R = 1.66 / 2      # 1 1/4-in standard pipe, 1.66 in outside diameter
+TR_POST_PITCH = 96.0  # posts every 8 ft (7 posts on the nominal run, one at each end)
+D_TP_RAIL = DE("tank platform guard rail", "two horizontal pipe rails at deck + %g in and deck + %g in, pipe %.2f in "
+               "outside diameter, posts of the same pipe every %g in on cast floor flanges; deck top %g in (plant.json "
+               "platforms.tank, as built)" % (TR_LO, TR_HI, 2 * TR_R, TR_POST_PITCH, TP_DECK_TOP), "in",
+               "ESTIMATES. Form: R007 (S001 p.137, leaf 160; S106 p.674) shows two horizontal pipe rails along the deck "
+               "edge in front of the tanks (matched_cameras_slice2.md sec.4.1 and C3, medium-high). Heights: read on "
+               "the leaf-160 plate against the tanks standing on end behind the rail, the lower pipe at about 0.95 and "
+               "the upper at about 1.8 tank heights above the deck edge; with the tank on end 24-26 in (hyp. C's "
+               "1.9-2.0 ft tier; TANK_L 26 in is itself an estimate) that is about 22-25 in and 42-47 in. 42 in also "
+               "agrees with the usual top-rail height of pipe railings of the period (general practice, not a held "
+               "source); 22 in puts the mid rail at half of it. Pipe: the rails read about a tenth of a tank diameter "
+               "(11 in), i.e. 1-2 in; 1 1/4-in pipe is the common railing size. Posts: none can be told apart from the "
+               "gaps between the tanks on the plate, so they are not conspicuous; 8 ft is a usual span for 1 1/4-in "
+               "pipe railing. Only the south (camera) edge is railed: no plate shows the north edge or the landings")
+
+
+@asset("mach.johnr.tank_platform_rail", "B", ["R007"], [D_TP_RAIL],
+       "Guard rail along the south edge of the John R tank platform (env.johnR.platforms_B, deck top %g in). One "
+       "piece per run: local +X along the deck edge (plant east at rotZ 0), origin at floor level under the middle of "
+       "the run on the post line; the nominal run is %g in with posts at both ends and every %g in, and the layout "
+       "scales it along X to the deck (posts then %g in +-10 %%). Not a lightmapped piece (probe-lit as the room's "
+       "other hardware)." % (TP_DECK_TOP, TR_LEN, TR_POST_PITCH, TR_POST_PITCH))
+def _tp_rail(lod):
+    mb = MeshBuilder()
+    z = TP_DECK_TOP
+    n_post = int(round(TR_LEN / TR_POST_PITCH)) + 1
+    for k in range(n_post):
+        x = -TR_LEN / 2 + k * TR_POST_PITCH
+        mb.rod((x, 0, z), (x, 0, z + TR_HI + TR_R), TR_R, seg(lod, 8, 6, 4), PIPE)
+        if lod < 2:   # cast floor flange screwed to the deck
+            mb.cyl(2.0, 0.6, seg(lod, 10, 6, 4), PIPE, tr(x, 0, z))
+    for zz in (z + TR_LO, z + TR_HI):
+        mb.rod((-TR_LEN / 2 - TR_R, 0, zz), (TR_LEN / 2 + TR_R, 0, zz), TR_R, seg(lod, 8, 6, 4), PIPE)
+    return {"mesh": mb, "sockets": [("deck", (0, 0, z))]}
+
+
+# ---------------------------------------------- pendant lamps of the John R room
+# Materials: the shop's own lamp slots (mat.env.enamel_dome, mat.env.cord; world/materials/library.json),
+# so the dome looks like the shop's; the bulb is NOT mat.env.lamp_glass (emissive): unlit in this pass.
+ENAMEL = "mat.env.enamel_dome"
+CORD = "mat.env.cord"
+PL_D = _ft_in(_SHOP_LAMP["diameter"])   # 18 in, as the shop's dome (plant.json bldg.shop.lighting, R001)
+PL_H = 5.4                              # dome depth, as env.shop.lamp_pendant (0.45 ft)
+PL_RIM = 114.0                          # dome rim 9.5 ft above the floor
+D_PLAMP = DE("pendant lamp (John R room)", "enamelled dome reflector %g in across and %g in deep, rim %g in above the "
+             "floor, a bare lamp in a brass key socket inside, black cord straight up to a ceiling canopy at the "
+             "soffit (%g in, plant.json clearHeight)" % (PL_D, PL_H, PL_RIM, JR_SOFFIT), "in",
+             "Form: matched_cameras_slice2.md sec.8 (R008, R012, R013, R016, R017: dome reflectors on drops between "
+             "the column rows, of the same kind as R001 in the machine shop; confidence 0.7, D114 ruling 6), so the "
+             "dome repeats the shop's (diameter 18 in from plant.json bldg.shop.lighting, R001 lamp-scale reading, "
+             "low; depth as env.shop.lamp_pendant). ESTIMATES: rim height 9.5 ft = the middle of the historian's "
+             "'about capital height (9-10 ft)' read in R017 (confidence 0.3), just under the built flare bottom "
+             "(9.25-ft flare start, 12-ft soffit); cord length follows the built 12-ft soffit (C1 open: if the "
+             "soffit moves, the asset is rebuilt). The shop asset is not reused: its cord runs to the shop's roof "
+             "valley (12.5 ft above an 8-ft rim) and its lamp glass is the emissive slot")
+
+
+@asset("mach.johnr.pendant_lamp", "B", ["R008", "R012", "R013", "R016", "R017"], [D_PLAMP],
+       "Pendant lamp of the John R Final Assembly room: enamelled dome reflector on a drop cord. Origin on the floor "
+       "below the lamp; rim at %g in, cord to the soffit at %g in. Unlit object: no light is attached and no material "
+       "glows (the bulb uses the dome's enamel slot); the room's light set is unchanged (world/lighting/johnr_fa.json "
+       "lamps: none). lod2 is the closed dome silhouette only (the 1/2-in cord is sub-pixel there, as the shop "
+       "lamp's lod2)." % (PL_RIM, JR_SOFFIT))
+def _pendant_lamp(lod):
+    mb = MeshBuilder()
+    R, h, z = PL_D / 2, PL_H, PL_RIM
+    n = seg(lod, 16, 8, 4)
+    th = 0.36
+    if lod == 2:
+        mb.lathe([(R, z), (0.6, z + h)], n, ENAMEL)   # closed frustum: rim cap and top cap
+        return {"mesh": mb}
+    outer = [(R, 0.0), (R * 0.75, h * 0.55), (R * 0.3, h * 0.9), (0.6, h)]
+    inner = [(0.6, h - th), (R * 0.3 - th, h * 0.9 - th), (R * 0.75 - th, h * 0.55 - th), (R - th, 0.0)]
+    prof = [(R - th, 0.0)] + outer + inner
+    mb.lathe([(r, z + dz) for r, dz in prof], n, ENAMEL, cap_top=False, cap_bottom=False)
+    # brass key socket under the dome's crown and a bare lamp (unlit: enamel slot, not the emissive glass)
+    mb.cyl(0.75, 2.2, seg(lod, 8, 6, 4), BRASS, tr(0, 0, z + h - th - 2.2))
+    mb.lathe([(0.01, z + 0.3), (0.9, z + 0.9), (1.25, z + 2.0), (0.55, z + h - th - 2.2)],
+             seg(lod, 8, 6, 4), ENAMEL, cap_top=True, cap_bottom=False)
+    # cord from the crown to a canopy on the soffit
+    mb.rod((0, 0, z + h), (0, 0, JR_SOFFIT - 1.2), 0.22, 4, CORD)
+    mb.cyl(2.2, 1.2, seg(lod, 10, 6, 4), BRASS, tr(0, 0, JR_SOFFIT - 1.2))
+    return {"mesh": mb}
+
+
 # ================================================================== BUILD
 
 def _mats(mb):

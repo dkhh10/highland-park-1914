@@ -431,12 +431,127 @@ export function radiatorLandingHardware(d: JohnRDerived, landings: Landing[] = R
   return [{ asset: "mach.chassis.radiator_platform.narrow", X: (x1 + x2) / 2, Y: d.southEndY + (l.s[0] + l.s[1]) / 2, Z: 0, rotZ: ROT_NORTH, line: null }];
 }
 
-/** Every line piece and supply prop of the room. */
+// ------------------------------------------------------------------ tank platform rail, pendant lamps (mach-slice2c)
+
+/** plant.json finalAssembly.platforms (S106 p.672 positions; heights estimates, G13): what the env deck is built from. */
+type DeckBar = { s: [number, number] };
+export interface PlatformsFile {
+  tank: DeckBar & { landings: Landing[] };
+  dash: DeckBar;
+  radiator: { bars: DeckBar[]; landings: Landing[] };
+}
+export const PLATFORMS: PlatformsFile = (plantRaw as unknown as { structure: Record<string, { finalAssembly: { platforms: PlatformsFile } }> }).structure["bldg.johnR"].finalAssembly.platforms;
+
+/** mach.johnr.tank_platform_rail: nominal run (manifest note: 576 in), scaled along X to the deck edge. */
+export const TANK_RAIL_ASSET = "mach.johnr.tank_platform_rail";
+export const TANK_RAIL_NOMINAL_FT = 48;
+/** Estimate: the post line stands 2 in inside the deck's south edge (room for the 4-in floor flange on the 6-in deck edge). */
+export const TANK_RAIL_INSET_FT = 2 / 12;
+/**
+ * Estimate: the rail leaves an opening at the deck's west-end ladder. build_johnr.py platforms() puts the ladder's
+ * stiles 0.8 ft each side of the west column row's X on the south edge; the rail starts 1 ft east of the east stile.
+ */
+export const TANK_RAIL_LADDER_GAP_FT = 1.8;
+/** Estimate: the rail's east end stops 3 in short of the east wall's inner face. */
+export const TANK_RAIL_WALL_GAP_FT = 0.25;
+
+/**
+ * Guard rail along the tank platform's south edge (D114 ruling 2, conflict C3: two pipe rails in R007, whose camera
+ * looks at the platform from the south). One piece from the ladder opening to the east wall, scaled along X.
+ * The north edge and the landings are not railed: no plate shows them.
+ */
+export function tankPlatformRail(d: JohnRDerived, platforms: PlatformsFile = PLATFORMS): HardwarePlace[] {
+  const x0 = d.rowsX[1] + TANK_RAIL_LADDER_GAP_FT;
+  const x1 = d.eastWallInner - TANK_RAIL_WALL_GAP_FT;
+  const Y = d.southEndY + platforms.tank.s[0] + TANK_RAIL_INSET_FT;
+  return [{ asset: TANK_RAIL_ASSET, X: (x0 + x1) / 2, Y, Z: 0, rotZ: 0, sx: (x1 - x0) / TANK_RAIL_NOMINAL_FT, line: null }];
+}
+
+export const LAMP_ASSET = "mach.johnr.pendant_lamp";
+/**
+ * Estimate: a lamp is left out where its centre comes within this distance (plan, ft) of a platform deck or landing
+ * or of a piece of hardware that stands higher than the men (TALL_HALF_FT): the 0.75-ft dome radius plus about
+ * 2 ft for a man on a deck, a swinging chain block or a belt.
+ */
+export const LAMP_CLEAR_FT = 3;
+/**
+ * Plan half-extents (ft, local x along the piece, y across) of the room hardware whose top stands above 7 ft
+ * (assets/manifest.json bbox_m, rounded up to 0.1 ft; world/test/slice2Lamps.test.ts re-reads them). Pieces placed
+ * by roomHardware that are not listed here stay below 7 ft and do not keep a lamp away.
+ */
+export const TALL_HALF_FT: Record<string, [number, number]> = {
+  "mach.chassis.drive.l13": [4.1, 3.5],
+  "mach.chassis.drive.l2": [4.1, 3.5],
+  "mach.chassis.exhaust_hood": [1.8, 1.8],
+  "mach.chassis.hoist.rail": [5.1, 0.2],
+  "mach.chassis.hoist.trolley": [0.4, 0.2],
+  "mach.chassis.line_shaft": [5.1, 0.3],
+  "mach.chassis.radiator_platform": [4.4, 7.7],
+  "mach.chassis.radiator_platform.narrow": [7.4, 2.7],
+  "mach.chassis.shaft_hanger": [0.5, 0.6],
+  "mach.chassis.side_press": [2.6, 1.8],
+  "mach.shafting.pulley.d24": [0.3, 1.1],
+};
+
+type Rect = { x0: number; x1: number; y0: number; y1: number; what: string };
+
+/** Plan rectangles that keep the lamps away: the env platform decks and landings (plant.json) and the tall hardware. */
+export function lampKeepOut(d: JohnRDerived, hw: HardwarePlace[], platforms: PlatformsFile = PLATFORMS): Rect[] {
+  const out: Rect[] = [];
+  const Y = (s: number) => d.southEndY + s;
+  // decks span from 1.5 ft west of the west column row to the east wall (build_johnr.py platforms())
+  const dx0 = Math.min(...d.rowsX) - 1.5;
+  const dx1 = d.eastWallInner;
+  const bars: [string, DeckBar][] = [["tank", platforms.tank], ["dash", platforms.dash], ...platforms.radiator.bars.map((b, i) => [`radiator bar ${i + 1}`, b] as [string, DeckBar])];
+  for (const [what, b] of bars) out.push({ x0: dx0, x1: dx1, y0: Y(b.s[0]), y1: Y(b.s[1]), what });
+  for (const l of [...platforms.tank.landings, ...platforms.radiator.landings]) out.push({ x0: l.X - 1, x1: l.X + 1, y0: Y(l.s[0]), y1: Y(l.s[1]), what: "landing" });
+  for (const h of hw) {
+    const half = TALL_HALF_FT[h.asset];
+    if (!half) continue;
+    const r = (h.rotZ * Math.PI) / 180;
+    const hx = half[0] * (h.sx ?? 1);
+    const hy = half[1];
+    const ax = Math.abs(Math.cos(r)) * hx + Math.abs(Math.sin(r)) * hy;
+    const ay = Math.abs(Math.sin(r)) * hx + Math.abs(Math.cos(r)) * hy;
+    out.push({ x0: h.X - ax, x1: h.X + ax, y0: h.Y - ay, y1: h.Y + ay, what: h.asset });
+  }
+  return out;
+}
+
+/** Plan distance (ft) from a point to a rectangle (0 inside). */
+export function rectDistance(X: number, Y: number, r: Rect): number {
+  return Math.hypot(Math.max(r.x0 - X, 0, X - r.x1), Math.max(r.y0 - Y, 0, Y - r.y1));
+}
+
+/**
+ * Pendant lamps (D114 ruling 6; form 0.7, spacing and height 0.3, matched_cameras_slice2.md sec.8): one per
+ * structural bay, at the bay's centre (estimate: "about one per bay" between the columns, not measured). Bays across:
+ * west wall lining to the west row, west row to the middle row, middle row to the east wall (each about 25 ft);
+ * along: between neighbouring column lines (20 ft) inside the built extent. A lamp is left out where it would hang
+ * within LAMP_CLEAR_FT of a deck, a landing or a tall piece (lampKeepOut). Unlit: no light goes with them.
+ */
+export function pendantLamps(d: JohnRDerived, hw: HardwarePlace[], platforms: PlatformsFile = PLATFORMS): HardwarePlace[] {
+  const xb = [d.westWallInner, ...[...d.rowsX].sort((a, b) => a - b), d.eastWallInner];
+  const keep = lampKeepOut(d, hw, platforms);
+  const out: HardwarePlace[] = [];
+  for (let j = 0; j + 1 < d.rowsY.length; j++) {
+    const Y = (d.rowsY[j] + d.rowsY[j + 1]) / 2;
+    for (let i = 0; i + 1 < xb.length; i++) {
+      const X = (xb[i] + xb[i + 1]) / 2;
+      if (keep.some((r) => rectDistance(X, Y, r) < LAMP_CLEAR_FT)) continue;
+      out.push({ asset: LAMP_ASSET, X, Y, Z: 0, rotZ: 0, line: null });
+    }
+  }
+  return out;
+}
+
+/** Every line piece and supply prop of the room, then the tank platform rail and the pendant lamps. */
 export function roomHardware(d: JohnRDerived, file: ChassisLayoutFile = CHASSIS_LAYOUT): HardwarePlace[] {
-  return [
+  const base = [
     ...([1, 2, 3] as const).flatMap((l) => lineHardware(d, l, file)), ...supplyEquipment(d, file),
     ...sideLineHardware(file), ...driveEndHardware(d, file), ...starterEndHardware(d, file), ...radiatorLandingHardware(d),
   ];
+  return [...base, ...tankPlatformRail(d), ...pendantLamps(d, base)];
 }
 
 // ------------------------------------------------------------------ picking volumes

@@ -53,6 +53,9 @@ MATERIALS = {
     "mat.terne_plate": ((0.45, 0.45, 0.43), 0.8, 0.45),           # gasoline tanks
     "mat.paint_light": ((0.55, 0.53, 0.48), 0.0, 0.80),           # light paint of the drive casings
     "mat.pick": ((1.0, 0.0, 1.0), 0.0, 1.0),                      # picking proxies (not rendered)
+    # slice 2c: the shop lamp's env slots, reused for the John R pendant lamp (library.json binds them)
+    "mat.env.enamel_dome": ((0.70, 0.70, 0.66), 0.0, 0.25),       # white porcelain enamel dome
+    "mat.env.cord": ((0.03, 0.03, 0.03), 0.0, 0.80),              # black braided lamp cord
 }
 
 

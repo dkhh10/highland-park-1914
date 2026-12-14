@@ -2,26 +2,26 @@
   "photo": "R017",
   "state": "B",
   "position": {
-    "X": 816.0,
-    "Y": 590.0,
-    "Z": 3.5
+    "X": 809.0,
+    "Y": 549.0,
+    "Z": 4.6
   },
   "target": {
-    "X": 805.75,
-    "Y": 561.83,
-    "Z": 4.55
+    "X": 787.79,
+    "Y": 570.21,
+    "Z": 4.6
   },
-  "hfov_deg": 65,
-  "focalLength_mm_35eq": 28.3,
+  "hfov_deg": 64,
+  "focalLength_mm_35eq": 28.8,
   "sensorAspect": 1.243,
   "timeOfDay": "10:00",
   "confidence": "low",
   "solved": false,
   "photoFile": "docs/reference/photos/LOC_cph3a20510_chassis-line-runoff-755.jpg",
   "photoCrop": null,
-  "notes": "UNSOLVED first guess (environment builder, slice 2, 2026-12-14) from docs/research/slice2_build_dossier.md section 6; heading 200.0 deg from plant north (+ = east), tilt 2 deg. LoC print 755 (S303) = S001 p.148 upper: 'Chassis Leaving Rails on Which the Axles Slide, to Run on Its Own Wheels'; drive casings at upper left, roller frames, five chassis, flared capitals. Dossier section 6 row 7: low at the north end beside the roller frame, Y about 590, Z about 3.5, looking back south at about 25 deg to the line, hfov about 65; X depends on the line. Chosen: east of L1 (X 813) at X 816, heading 200 deg (south-south-west), so the line runs from the lower left to the vanishing point and the casings stand at the left. photoCrop null: the print is used whole (estimate; border not checked). photoCrop read by eye from the scan (estimate). timeOfDay is a placeholder.",
+  "notes": "UNSOLVED estimate, roughly placed (historian, docs/research/matched_cameras_slice2.md sec.3 and 4.3, 2026-12-14). Supersedes the environment builder's first guess (heading 200 deg, X 816, Y 590, Z 3.5, hfov 65) per D114 ruling 3 (conflict C8). Historian's analytic solve from the 100-in wheelbase and 30-in wheels (estimate): the camera looks downstream, north-west, about 45 deg west of north (historian yaw 135 +-5 = heading 315 deg from plant north, + = east), level (pitch 0); camera X 809 +-1.5, Y about 549 +-5 (s about 322), lens 4.6 +-0.4 ft; HFOV 62-66 deg (64 taken, the middle; focal length is its 36-mm equivalent). Line 2 with the middle column row in view. Target: 30 ft along the view direction at lens height (level camera). LoC print 755 (S303) = S001 p.148 upper: 'Chassis Leaving Rails on Which the Axles Slide, to Run on Its Own Wheels'. photoCrop null: the print is used whole (estimate; border not checked). timeOfDay is a placeholder. No geometry was moved for this camera (D087, D114 ruling 1).",
   "match": {
-    "method": "none: dossier estimate, not resected",
+    "method": "none: historian's analytic estimate (matched_cameras_slice2.md sec.4.3), not resected",
     "featuresUsed": [],
     "residualsPx": null,
     "rights": "PD-ship per docs/research/slice2_build_dossier.md section 6 (S001 / S303 / S304); plate not copied, referenced in place."

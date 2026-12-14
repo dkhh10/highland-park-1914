@@ -5061,6 +5061,109 @@
       "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
     },
     {
+      "id": "mach.johnr.pendant_lamp",
+      "file": "assets/mach/mach.johnr.pendant_lamp.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -0.2286,
+          2.8956,
+          -0.2286
+        ],
+        "max": [
+          0.2286,
+          3.6576,
+          0.2286
+        ]
+      },
+      "triangles": [
+        386,
+        220,
+        12
+      ],
+      "textures": [],
+      "materials": [
+        "mat.brass",
+        "mat.env.cord",
+        "mat.env.enamel_dome"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "B",
+      "sources": [],
+      "photoRefs": [
+        "R008",
+        "R012",
+        "R013",
+        "R016",
+        "R017"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "pendant lamp (John R room)",
+          "value": "enamelled dome reflector 18 in across and 5.4 in deep, rim 114 in above the floor, a bare lamp in a brass key socket inside, black cord straight up to a ceiling canopy at the soffit (144 in, plant.json clearHeight)",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "Form: matched_cameras_slice2.md sec.8 (R008, R012, R013, R016, R017: dome reflectors on drops between the column rows, of the same kind as R001 in the machine shop; confidence 0.7, D114 ruling 6), so the dome repeats the shop's (diameter 18 in from plant.json bldg.shop.lighting, R001 lamp-scale reading, low; depth as env.shop.lamp_pendant). ESTIMATES: rim height 9.5 ft = the middle of the historian's 'about capital height (9-10 ft)' read in R017 (confidence 0.3), just under the built flare bottom (9.25-ft flare start, 12-ft soffit); cord length follows the built 12-ft soffit (C1 open: if the soffit moves, the asset is rebuilt). The shop asset is not reused: its cord runs to the shop's roof valley (12.5 ft above an 8-ft rim) and its lamp glass is the emissive slot"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": "Pendant lamp of the John R Final Assembly room: enamelled dome reflector on a drop cord. Origin on the floor below the lamp; rim at 114 in, cord to the soffit at 144 in. Unlit object: no light is attached and no material glows (the bulb uses the dome's enamel slot); the room's light set is unchanged (world/lighting/johnr_fa.json lamps: none). lod2 is the closed dome silhouette only (the 1/2-in cord is sub-pixel there, as the shop lamp's lod2).",
+      "bytesRaw": 34876,
+      "bytes": 21536,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
+      "id": "mach.johnr.tank_platform_rail",
+      "file": "assets/mach/mach.johnr.tank_platform_rail.glb",
+      "class": "mach",
+      "bbox_m": {
+        "min": [
+          -7.366,
+          2.1336,
+          -0.0483
+        ],
+        "max": [
+          7.366,
+          3.2215,
+          0.0483
+        ]
+      },
+      "triangles": [
+        504,
+        320,
+        108
+      ],
+      "textures": [],
+      "materials": [
+        "mat.pipe_painted"
+      ],
+      "uv0": "metres (1 UV unit = 1 m): lathe walls unrolled, flat rings and caps planar, prisms unrolled, boxes box-projected",
+      "state": "B",
+      "sources": [],
+      "photoRefs": [
+        "R007"
+      ],
+      "rights": "Procedural geometry and factor-only materials authored by script; no photograph or restricted source is embedded or used as texture input.",
+      "generator": "world/blender/build_chassis.py + world/tools/pack_mach.ts",
+      "dimensions": [
+        {
+          "name": "tank platform guard rail",
+          "value": "two horizontal pipe rails at deck + 22 in and deck + 42 in, pipe 1.66 in outside diameter, posts of the same pipe every 96 in on cast floor flanges; deck top 84 in (plant.json platforms.tank, as built)",
+          "unit": "in",
+          "source": "estimate",
+          "reason": "ESTIMATES. Form: R007 (S001 p.137, leaf 160; S106 p.674) shows two horizontal pipe rails along the deck edge in front of the tanks (matched_cameras_slice2.md sec.4.1 and C3, medium-high). Heights: read on the leaf-160 plate against the tanks standing on end behind the rail, the lower pipe at about 0.95 and the upper at about 1.8 tank heights above the deck edge; with the tank on end 24-26 in (hyp. C's 1.9-2.0 ft tier; TANK_L 26 in is itself an estimate) that is about 22-25 in and 42-47 in. 42 in also agrees with the usual top-rail height of pipe railings of the period (general practice, not a held source); 22 in puts the mid rail at half of it. Pipe: the rails read about a tenth of a tank diameter (11 in), i.e. 1-2 in; 1 1/4-in pipe is the common railing size. Posts: none can be told apart from the gaps between the tanks on the plate, so they are not conspicuous; 8 ft is a usual span for 1 1/4-in pipe railing. Only the south (camera) edge is railed: no plate shows the north edge or the landings"
+        }
+      ],
+      "dimensionsEstimated": "1 of 1",
+      "notes": "Guard rail along the south edge of the John R tank platform (env.johnR.platforms_B, deck top 84 in). One piece per run: local +X along the deck edge (plant east at rotZ 0), origin at floor level under the middle of the run on the post line; the nominal run is 576 in with posts at both ends and every 96 in, and the layout scales it along X to the deck (posts then 96 in +-10 %). Not a lightmapped piece (probe-lit as the room's other hardware).",
+      "lodNote": "lod2 is 21 % of lod0 (108 of 504 triangles): lod2 keeps the closed silhouette of every piece; the instance count, not the per-instance count, drives the cost.",
+      "bytesRaw": 61408,
+      "bytes": 25912,
+      "compression": "EXT_meshopt_compression (level medium) + KHR_mesh_quantization (position 14 bit, normal 10 bit, texcoord 12 bit) via @gltf-transform/functions and meshoptimizer (world/tools/pack_mach.ts)"
+    },
+    {
       "id": "mach.magneto.chain.segment",
       "file": "assets/mach/mach.magneto.chain.segment.glb",
       "class": "mach",
