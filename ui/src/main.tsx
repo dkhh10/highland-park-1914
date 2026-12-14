@@ -291,18 +291,42 @@ async function main(): Promise<void> {
   const pipes = (renderer as unknown as { _pipelines?: { caches: Map<unknown, unknown>; programs: { vertex: Map<unknown, unknown>; fragment: Map<unknown, unknown> } } })._pipelines;
   const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
   let lastPipes = 0;
+  /** Frames rendered so far (diagnosis: the frame a first draw fell in, window.__firstDraws). */
+  let diagFrameNo = 0;
   // Diagnosis (?diag=pipes): which object made each new pipeline, and when (window.__pipeLog).
   if (pipes && new URLSearchParams(location.search).get("diag") === "pipes") {
+    // Material counts in the scene (fe-first-draws): meshes, distinct material objects, names and
+    // program cache keys (customProgramCacheKey), and the node builder cache size (window.__matStats).
+    (window as unknown as { __matStats: () => unknown }).__matStats = () => {
+      const objs = new Set<unknown>();
+      const names = new Set<string>();
+      const keys = new Map<string, number>();
+      let meshes = 0;
+      world.scene.traverse((o) => {
+        const m = o as unknown as { isMesh?: boolean; material?: unknown };
+        if (!m.isMesh || !m.material) return;
+        meshes++;
+        for (const mat of (Array.isArray(m.material) ? m.material : [m.material]) as { name?: string; type?: string; customProgramCacheKey?: () => string }[]) {
+          if (objs.has(mat)) continue;
+          objs.add(mat);
+          names.add(`${mat.type}:${mat.name ?? ""}`);
+          const k = `${mat.type}|${mat.customProgramCacheKey?.() ?? ""}`;
+          keys.set(k, (keys.get(k) ?? 0) + 1);
+        }
+      });
+      const nm = (renderer as unknown as { _nodes?: { nodeBuilderCache?: Map<unknown, unknown> } })._nodes;
+      return { meshes, materialObjects: objs.size, materialNames: names.size, programKeys: keys.size, nodeBuilderCache: nm?.nodeBuilderCache?.size ?? null };
+    };
     const p = pipes as unknown as { getForRender: (ro: { object?: { name?: string; parent?: { name?: string } | null }; material?: { type?: string; name?: string } }, ...a: unknown[]) => unknown; caches: Map<unknown, unknown> };
     const orig = p.getForRender.bind(p);
-    const log: { t: number; sim: number; object: string; material: string; parent: string }[] = ((window as unknown as { __pipeLog: unknown[] }).__pipeLog = []) as never;
+    const log: { t: number; sim: number; frame: number; afterReady: boolean; programs: number; object: string; material: string; parent: string }[] = ((window as unknown as { __pipeLog: unknown[] }).__pipeLog = []) as never;
     p.getForRender = (ro, ...a) => {
       const n = p.caches.size;
       const r = orig(ro, ...a);
       if (p.caches.size > n) {
         const keys = [...p.caches.keys()];
         const o = ro.object as { name?: string; parent?: { name?: string } | null; id?: number; matrixWorld?: { determinant(): number } } | undefined;
-        log.push({ t: Math.round(performance.now()), sim: driver.now, object: `${o?.name ?? "?"}#${o?.id ?? ""}${o?.matrixWorld && o.matrixWorld.determinant() < 0 ? " mirrored" : ""}${(o as { instanceMatrix?: { count: number } } | undefined)?.instanceMatrix ? ` cap ${(o as unknown as { instanceMatrix: { count: number } }).instanceMatrix.count}` : ""}`, material: `${ro.material?.type}:${ro.material?.name ?? ""}`, parent: `${o?.parent?.name ?? ""} key ${String(keys[keys.length - 1]).slice(0, 24)}` });
+        log.push({ t: Math.round(performance.now()), sim: driver.now, frame: diagFrameNo, afterReady: timing.readyMs !== null, programs: pipes.programs.vertex.size + pipes.programs.fragment.size, object: `${o?.name ?? "?"}#${o?.id ?? ""}${o?.matrixWorld && o.matrixWorld.determinant() < 0 ? " mirrored" : ""}${(o as { instanceMatrix?: { count: number } } | undefined)?.instanceMatrix ? ` cap ${(o as unknown as { instanceMatrix: { count: number } }).instanceMatrix.count}` : ""}`, material: `${ro.material?.type}:${ro.material?.name ?? ""}`, parent: `${o?.parent?.name ?? ""} key ${String(keys[keys.length - 1]).slice(0, 24)}` });
       }
       return r;
     };
@@ -320,7 +344,14 @@ async function main(): Promise<void> {
           // Every build: material, its type, the object kind and when (node build sharing, FE r09).
           const bo = b.object as { name?: string; isInstancedMesh?: boolean; isSkinnedMesh?: boolean } | undefined;
           const bm = b.material as { name?: string; type?: string; userData?: { slot?: string } } | undefined;
-          if (st.all.length < 4000) st.all.push({ t: Math.round(performance.now()), mat: bm?.name ?? "", type: bm?.type ?? "", slot: bm?.userData?.slot ?? "", obj: bo?.name ?? "", inst: !!bo?.isInstancedMesh, skin: !!bo?.isSkinnedMesh });
+          // fe-first-draws: what made this build distinct (geometry layout, shadow receipt, side) and
+          // a hash of the generated code, to count builds whose code another build already made.
+          const bx = b as unknown as { vertexShader?: string; fragmentShader?: string; computeShader?: string; object?: { geometry?: { attributes?: Record<string, { itemSize?: number }> }; receiveShadow?: boolean }; material?: { side?: number; id?: number } };
+          const code = `${bx.vertexShader ?? ""}\n${bx.fragmentShader ?? ""}${bx.computeShader ?? ""}`;
+          let hc = 2166136261;
+          for (let i = 0; i < code.length; i++) hc = Math.imul(hc ^ code.charCodeAt(i), 16777619);
+          const attrs = Object.entries(bx.object?.geometry?.attributes ?? {}).map(([k, a]) => `${k}${a.itemSize ?? ""}`).sort().join(",");
+          if (st.all.length < 4000) st.all.push({ t: Math.round(performance.now()), mat: bm?.name ?? "", type: bm?.type ?? "", slot: bm?.userData?.slot ?? "", obj: bo?.name ?? "", inst: !!bo?.isInstancedMesh, skin: !!bo?.isSkinnedMesh, code: (hc >>> 0).toString(16) + ":" + code.length, attrs, recv: !!bx.object?.receiveShadow, side: bx.material?.side ?? -1, matId: bx.material?.id ?? -1 });
           if (b.objectSpecific) {
             st.objectSpecific++;
             if (st.names.length < 400) st.names.push(`${b.object?.name}|${b.material?.name}`);
@@ -329,11 +360,20 @@ async function main(): Promise<void> {
         };
       }
       const nlog: { t: number; ms: number; object: string; material: string }[] = ((window as unknown as { __nodeLog: unknown[] }).__nodeLog = []) as never;
+      // First draws (fe-first-draws): every getForRender call that created a node builder state,
+      // with its frame number, whether "ready" had passed, and its cost (window.__firstDraws).
+      const nbs = (window as unknown as { __nbStats: { built: number } }).__nbStats;
+      const fdlog: { t: number; ms: number; frame: number; afterReady: boolean; mat: string; obj: string; pass: string }[] = ((window as unknown as { __firstDraws: unknown[] }).__firstDraws = []) as never;
       const origN = nm.getForRender.bind(nm);
       nm.getForRender = (ro, ...a) => {
         const t0 = performance.now();
+        const b0 = nbs.built;
         const r = origN(ro, ...a);
         const ms = performance.now() - t0;
+        if (nbs.built > b0 && fdlog.length < 8000) {
+          const rx = ro as unknown as { scene?: { overrideMaterial?: unknown } };
+          fdlog.push({ t: Math.round(t0), ms: +ms.toFixed(2), frame: diagFrameNo, afterReady: timing.readyMs !== null, mat: ro.material?.name ?? "", obj: ro.object?.name ?? "", pass: rx.scene?.overrideMaterial ? "override" : "colour" });
+        }
         if (ms > 2) {
           prof.add("nodes.ms", ms);
           if (nlog.length < 2000) nlog.push({ t: Math.round(t0), ms: +ms.toFixed(1), object: `${ro.object?.name ?? "?"}#${ro.object?.id ?? ""}`, material: `${ro.material?.type}:${ro.material?.name ?? ""}` });
@@ -378,6 +418,7 @@ async function main(): Promise<void> {
     prof.time("rig", () => world.rig.update(dt));
     world.update({ view, t: T, speed, running, dt, unitOps: driver.unitOps, lastEnd: driver.lastEnd });
     world.render();
+    diagFrameNo++;
     passProf?.endFrame();
     prof.time("labels", () => world.updateLabels(window.innerWidth, window.innerHeight));
     const work = performance.now() - now;

@@ -4,6 +4,7 @@
 
 import * as THREE from "three/webgpu";
 import { patchFlipYUniformPerRender } from "./flipYPatch";
+import { patchShadowColour } from "./shadowColourPatch";
 
 export type Tier = "high" | "medium" | "low";
 export type Backend = "webgpu" | "webgl2";
@@ -87,6 +88,8 @@ export async function createRenderer(canvas: HTMLCanvasElement, forceWebGL: bool
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   if (backend === "webgl2" && !webglFlipYPatchOff()) patchFlipYUniformPerRender();
+  // Shadow pass without the source colour graph for opaque casters (shadowColourPatch.ts, fe-first-draws).
+  if (!(typeof location !== "undefined" && new URLSearchParams(location.search).get("shadowcolour") === "keep")) patchShadowColour(renderer);
   return { renderer, backend, note };
 }
 
