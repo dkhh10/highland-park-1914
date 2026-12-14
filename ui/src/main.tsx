@@ -196,6 +196,7 @@ async function main(): Promise<void> {
       world.rig.setPose(p, yaw, pitch);
     },
     setTier: (t) => world.applyTier(t),
+    firstViewReady: () => world.whenFirstViewWarmed(),
     setPhoto: (on) => world.setPhoto(on),
     setPhotoFlash: (on) => world.setPhotoFlash(on),
     setBackground: (on) => world.setBackgroundVisible(on),

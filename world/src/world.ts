@@ -1030,6 +1030,60 @@ export class World {
     }
   }
 
+  /**
+   * First view prepared behind the loading screen (fe-first-draws): from construction until
+   * whenFirstViewWarmed() resolves, the warm-up draws larger batches with no build cap, so the
+   * node builds and pipelines of the building and the line happen before the visitor sees a
+   * frame, not one every seventh visible frame after (warmDefer.ts FORCE_AFTER_FRAMES). Ends at
+   * PRESHOW_MAX_MS from construction at the latest, so a page that never asks still gets the
+   * capped warm-up.
+   */
+  /** Longest a page holds pre-show from construction (ms); whenFirstViewWarmed also gives up after its own timeout. */
+  private static readonly PRESHOW_MAX_MS = 20000;
+  private preShow = true;
+  private readonly preShowUntil = performance.now() + World.PRESHOW_MAX_MS;
+  /** Estimated build ms per pre-show frame: frames stay well under 100 ms (check 5 counts load frames too). */
+  private static readonly PRESHOW_BUDGET_MS = 60;
+  private static readonly PRESHOW_MAX_OBJECTS = 64;
+  private static readonly PRESHOW_NEW_SIGS = 4;
+  /** Renders so far and the render count when the first build completed (pre-show end needs a few frames after it). */
+  private renderCount = 0;
+  private builtAtRender = -1;
+  /** ms spent in pre-show (0 until it ended), and whether it ended by timeout (sceneInfo().warm). */
+  readonly preShowStats = { ms: 0, timedOut: false, objects: 0 };
+
+  private preShowActive(): boolean {
+    if (this.preShow && performance.now() > this.preShowUntil) this.preShow = false;
+    return this.preShow;
+  }
+
+  /**
+   * Resolves once the first view's warm-up queue is empty (building, line and whatever else has
+   * arrived meanwhile drawn once off screen), or after timeoutMs; then ends pre-show. The caller
+   * keeps the loading screen up until then (ui actions: first load only).
+   */
+  whenFirstViewWarmed(timeoutMs = 5000): Promise<void> {
+    const t0 = performance.now();
+    if (World.warmOff || !this.preShow) {
+      this.preShow = false;
+      return Promise.resolve();
+    }
+    return new Promise((ok) => {
+      const tick = () => {
+        const settled = this.built && this.builtAtRender >= 0 && this.renderCount - this.builtAtRender >= 3 && this.heldPending.size === 0 && this.warmQueue.length === 0 && this.warmAsyncPending === 0;
+        const late = performance.now() - t0 > timeoutMs;
+        if (settled || late || !this.preShow) {
+          this.preShow = false;
+          this.preShowStats.ms = Math.round(performance.now() - t0);
+          this.preShowStats.timedOut = !settled && late;
+          this.preShowStats.objects = this.warmStats.objects;
+          ok();
+        } else setTimeout(tick, 30);
+      };
+      tick();
+    });
+  }
+
   /** Diagnosis only (`?diag=perf&msaa=0`, scorer/ui/perf_passes.ts): scene pass without MSAA. */
   static diagNoMsaa = false;
 
@@ -1162,12 +1216,18 @@ export class World {
     let fresh = 0;
     let ro = 0;
     let ms = 0;
-    for (let i = 0, scanned = 0; i < this.warmQueue.length && batch.length < World.WARM_MAX_OBJECTS && scanned < 256; scanned++) {
+    // Before the first view is shown (preShow, behind the loading screen) the batches are larger and
+    // the build cap is off: the states are built there instead of in visible frames.
+    const pre = this.preShowActive();
+    const maxObjects = pre ? World.PRESHOW_MAX_OBJECTS : World.WARM_MAX_OBJECTS;
+    const budgetMs = pre ? World.PRESHOW_BUDGET_MS : World.WARM_BUDGET_MS;
+    const newSigs = pre ? World.PRESHOW_NEW_SIGS : World.WARM_NEW_SIGS;
+    for (let i = 0, scanned = 0; i < this.warmQueue.length && batch.length < maxObjects && scanned < 256; scanned++) {
       const o = this.warmQueue[i];
       const w = warmSignatures(o);
       const unseen = w.sigs.filter((s) => !this.warmSeen.has(s));
       const cost = w.renderObjects * this.warmMsPerRO;
-      if (batch.length > 0 && (ms + cost > World.WARM_BUDGET_MS || (unseen.length > 0 && fresh + unseen.length > World.WARM_NEW_SIGS))) {
+      if (batch.length > 0 && (ms + cost > budgetMs || (unseen.length > 0 && fresh + unseen.length > newSigs))) {
         i++; // stays queued for a later frame; cheaper objects behind it may still go now
         continue;
       }
@@ -1196,7 +1256,7 @@ export class World {
       // instance): its node builds are capped by the frame's age (warmDefer.ts); a draw the cap
       // skips keeps it held for a later warm-up frame. Otherwise released now, as before (it shows
       // from the next frame).
-      const deferrable = !!this.defer && !!o.parent && !this.warmSync.has(o) && (hidden || (m.isInstancedMesh && m.count === 0));
+      const deferrable = !pre && !!this.defer && !!o.parent && !this.warmSync.has(o) && (hidden || (m.isInstancedMesh && m.count === 0));
       if (deferrable) deferred.push(o);
       else this.warmDone(o); // released after this frame's draw: the set shows from the next frame
       if (!o.parent) continue; // disposed meanwhile (scenario rebuild)
@@ -2355,6 +2415,8 @@ export class World {
       this.post.setPhoto(camId && MATCHED_CAMERAS[camId] ? camId : null, photoFile);
       this.printMediumSet = true;
     }
+    this.renderCount++;
+    if (this.built && this.builtAtRender < 0) this.builtAtRender = this.renderCount;
     const unwarm = this.drawWarm();
     const r0 = performance.now();
     const p0 = this.pipelineCount();
@@ -2453,7 +2515,7 @@ export class World {
     materials: { bound: Record<string, string>; unbound: string[]; clampedAlbedo: string[] };
     loadStage: "structure" | "streaming" | "complete";
     /** Load-time warm-up (pumpWarm, drawWarm): frames, objects drawn, ms, slowest warm-up render, objects still queued. */
-    warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number; buildCap: { built: number; skipped: number; forced: number; maxBuildMs: number } | null };
+    warm: { frames: number; objects: number; ms: number; maxRenderMs: number; queued: number; buildCap: { built: number; skipped: number; forced: number; maxBuildMs: number } | null; preShow: { ms: number; timedOut: boolean; objects: number } };
     dressing: { state: "A" | "B"; instances: Record<string, number>; farInstances: number; farBands: LodBands; drawn: Record<string, number> } | null;
     /** Background layer (D014): on/off, state, placements per state tag, instances drawn per set, men drawn. */
     background: { visible: boolean; state: "A" | "B"; instances: Record<string, number>; drawn: Record<string, number>; men: number; menPending: number } | null;
@@ -2496,7 +2558,7 @@ export class World {
       crowd: this.crowd.stats, workerDiscs: { visible: this.discs.mesh.visible, instances: this.discs.count }, spacing: { ...this.spacing }, placements: this.placements.map((x) => ({ ...x })), bindingMismatches: this.bindingMismatches(), cameraPass: this.cameraPassTriangles(),
       materials: { bound: { ...this.lit.report.bound }, unbound: [...this.lit.report.unbound], clampedAlbedo: [...CLAMPED_ALBEDO] },
       loadStage: this.loadStage,
-      warm: { ...this.warmStats, queued: this.warmQueue.length, buildCap: this.defer ? { ...this.defer.stats } : null },
+      warm: { ...this.warmStats, queued: this.warmQueue.length, buildCap: this.defer ? { ...this.defer.stats } : null, preShow: { ...this.preShowStats } },
       dressing: this.dressing
         ? { state: this.dressState, instances: { ...this.dressing.instances }, farInstances: this.dressing.farInstances, farBands: { ...this.farDressingBands() }, drawn: Object.fromEntries(this.dressing.sets.map((d) => [`${d.tag}:${d.set.asset.id}`, d.set.enabled ? d.set.drawn : 0])) }
         : null,
