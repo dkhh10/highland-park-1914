@@ -1035,17 +1035,24 @@ export class World {
    * whenFirstViewWarmed() resolves, the warm-up draws larger batches with no build cap, so the
    * node builds and pipelines of the building and the line happen before the visitor sees a
    * frame, not one every seventh visible frame after (warmDefer.ts FORCE_AFTER_FRAMES). Ends at
-   * PRESHOW_MAX_MS from construction at the latest, so a page that never asks still gets the
+   * PRESHOW_DEADLINE_MS after navigation at the latest, so a page that never asks still gets the
    * capped warm-up.
    */
-  /** Longest a page holds pre-show from construction (ms); whenFirstViewWarmed also gives up after its own timeout. */
-  private static readonly PRESHOW_MAX_MS = 20000;
+  /**
+   * Pre-show ends at this time after navigation at the latest (performance.now() origin), settled
+   * or not: the first interactive view stays well inside check 6's 8 s load budget (about 0.5 to
+   * 1.7 s before pre-show; a busy machine's WebGL2 load needed more than 5 s of builds). What is
+   * not built by then is built after it as before (capped warm-up).
+   */
+  static readonly PRESHOW_DEADLINE_MS = 4500;
   private preShow = true;
-  private readonly preShowUntil = performance.now() + World.PRESHOW_MAX_MS;
+  /** Diagnosis A/B (`?preshow=0`): no pre-show; the first view's states are built after ready, capped, as before fe-first-draws. */
+  static preShowOff = false;
+  private readonly preShowUntil = World.PRESHOW_DEADLINE_MS;
   /** Estimated build ms per pre-show frame: frames stay well under 100 ms (check 5 counts load frames too). */
-  private static readonly PRESHOW_BUDGET_MS = 60;
+  private static readonly PRESHOW_BUDGET_MS = 40;
   private static readonly PRESHOW_MAX_OBJECTS = 64;
-  private static readonly PRESHOW_NEW_SIGS = 4;
+  private static readonly PRESHOW_NEW_SIGS = 2;
   /** Renders so far and the render count when the first build completed (pre-show end needs a few frames after it). */
   private renderCount = 0;
   private builtAtRender = -1;
@@ -1053,25 +1060,25 @@ export class World {
   readonly preShowStats = { ms: 0, timedOut: false, objects: 0 };
 
   private preShowActive(): boolean {
-    if (this.preShow && performance.now() > this.preShowUntil) this.preShow = false;
+    if (this.preShow && (World.preShowOff || performance.now() > this.preShowUntil)) this.preShow = false;
     return this.preShow;
   }
 
   /**
    * Resolves once the first view's warm-up queue is empty (building, line and whatever else has
-   * arrived meanwhile drawn once off screen), or after timeoutMs; then ends pre-show. The caller
+   * arrived meanwhile drawn once off screen), or at PRESHOW_DEADLINE_MS after navigation; then ends pre-show. The caller
    * keeps the loading screen up until then (ui actions: first load only).
    */
-  whenFirstViewWarmed(timeoutMs = 5000): Promise<void> {
+  whenFirstViewWarmed(deadlineMs = World.PRESHOW_DEADLINE_MS): Promise<void> {
     const t0 = performance.now();
-    if (World.warmOff || !this.preShow) {
+    if (World.warmOff || World.preShowOff || !this.preShow) {
       this.preShow = false;
       return Promise.resolve();
     }
     return new Promise((ok) => {
       const tick = () => {
         const settled = this.built && this.builtAtRender >= 0 && this.renderCount - this.builtAtRender >= 3 && this.heldPending.size === 0 && this.warmQueue.length === 0 && this.warmAsyncPending === 0;
-        const late = performance.now() - t0 > timeoutMs;
+        const late = performance.now() > deadlineMs;
         if (settled || late || !this.preShow) {
           this.preShow = false;
           this.preShowStats.ms = Math.round(performance.now() - t0);
