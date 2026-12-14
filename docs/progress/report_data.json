@@ -1,0 +1,94 @@
+{
+  "//": "Editorial input for tools/progress_report.ts. Everything here is wording or grouping chosen by people; every number on the page comes from the source files. Edit this file, not the generated index.html.",
+  "project": {
+    "title": "Highland Park 1914: a living digital twin",
+    "summary": [
+      "A browser-based, walkable 3D twin of the Ford Highland Park plant in two historical states: September 1913 (stationary chassis assembly, the first moving lines for parts) and April 1914 (chain-driven moving chassis assembly).",
+      "The production figures are not animated by hand: every worker, part and chassis is an entity in a discrete-event simulation, and the 3D world is a view of that simulation, scored against sourced historical figures by an automated scorer."
+    ],
+    "summarySource": "CLAUDE.md, section 1"
+  },
+  "phases": [
+    {
+      "id": "0",
+      "name": "Phase 0: research (no code)",
+      "start": "2026-12-08",
+      "end": "2026-12-08",
+      "decisions": ["D000", "D004"],
+      "rounds": [],
+      "text": "Sources ledger, parameter tables for slices 1 and 2, metric definitions, conflict log, reference photo set. Main finding: every headline number in the 1915 Arnold & Faurote book is labour time per unit; \"93 minutes\" is labour per chassis, not an interval and not a lead time.",
+      "textSource": "docs/status.md, Work block 1"
+    },
+    {
+      "id": "1",
+      "name": "Phase 1: scorer first",
+      "start": "2026-12-08",
+      "end": "2026-12-08",
+      "decisions": ["D005", "D006"],
+      "rounds": [1, 1],
+      "text": "Headless simulation skeleton plus all automated checks, failing honestly. Round 01 scored 12.3 overall, as expected: no magneto scenario could load before the estimates existed.",
+      "textSource": "docs/status.md, header"
+    },
+    {
+      "id": "2",
+      "name": "Phase 2: slice 1, the magneto line, to its gate",
+      "slice": 1,
+      "start": "2026-12-08",
+      "end": null,
+      "decisions": ["D007", null],
+      "rounds": [2, null],
+      "text": "The calibration slice: the flywheel magneto line in both states, simulated, built in 3D (shell, machinery, workers, lighting, materials) and scored every QA round. The slice passes its gate only when every check for its scope passes.",
+      "textSource": "CLAUDE.md, sections 2 and 7"
+    }
+  ],
+  "slices": [
+    { "id": 1, "name": "Magneto line", "role": "calibration slice, small and fast to iterate", "status": "in progress", "phase": "2" },
+    { "id": 2, "name": "Chassis final assembly, State A and State B", "role": "the iconic slice, including the holdout judgement", "status": "not started" },
+    { "id": 3, "name": "Engine and transmission lines", "role": "feeding slice 2", "status": "not started" },
+    { "id": 4, "name": "Machine shops and material flow", "role": "the rest of the plant's production", "status": "not started" },
+    { "id": 5, "name": "Plant exterior, connecting buildings, drive-off and shipping", "role": "context and the end of the line", "status": "not started" }
+  ],
+  "slicesSource": "CLAUDE.md, section 2",
+  "views": [
+    { "id": "r001c", "title": "R001, State A (1913), colour", "file": "^R001_A_(t\\d+_)?colour\\.png$" },
+    { "id": "r108c", "title": "R108, State A (1913), colour", "file": "^R108_A_(t\\d+_)?colour\\.png$" },
+    { "id": "r003p", "title": "R003, State B (1914), 1914-photo mode", "file": "^R003_B_(t\\d+_)?photo1914\\.png$" },
+    { "id": "r004c", "title": "R004, State B (1914), colour", "file": "^R004_B_(t\\d+_)?colour\\.png$" }
+  ],
+  "viewsNote": "The snapshots hold only matched-camera views (R001, R108, R003, R004); there is no fixed walking view in them yet, so R004 stands in for the fourth strip. Matched cameras are camera positions estimated from period photographs; the photographs themselves are reference only and do not appear here.",
+  "imageAllow": "^R\\d{3}_[AB]_(t\\d+_)?(colour|photo1914)\\.png$",
+  "thumbs": { "mediumWidth": 640, "mediumQuality": 58, "smallWidth": 160, "smallQuality": 50, "budgetBytes": 6000000 },
+  "workstreams": [
+    { "name": "QA critic", "match": "\\bQA\\b|\\bcritic\\b" },
+    { "name": "Historian", "match": "historian|asset research|browser fetch|sources" },
+    { "name": "Simulation", "match": "\\bsim\\b|simulation|sim engineer|calibration|\\bCAL-|scorer|inputs|rack capacity" },
+    { "name": "Environment", "match": "environment|\\blayout\\b|glazing|shell|roof" },
+    { "name": "Machinery", "match": "machinery" },
+    { "name": "Crowd", "match": "crowd|workers|clothing|character|faces|men audit" },
+    { "name": "Lighting", "match": "\\blight|\\bbake|flash|haze|photo mode|plate" },
+    { "name": "Materials", "match": "materials|reflectance|surfaces" },
+    { "name": "Frontend", "match": "frontend|viewer|frame rate|performance|check 5" },
+    { "name": "Audit and housekeeping", "match": "audit|housekeeping|guard tests|merge proposed" }
+  ],
+  "workstreamFallback": "Lead (cross-cutting)",
+  "featuredDecisions": ["D001", "D002", "D003", "D005", "D009", "D010", "D022", "D023", "D039", "D056", "D063", "D071", "D080", "D081", "D087", "D090", "D099", "D100"],
+  "flagWithdrawn": "withdrawn|rejected|reverted|not converted|was wrong",
+  "flagShortfall": "not met|\\bfails?\\b|not achieved|worse|missed|misses|not reachable|regression|not at the bar|not converged|sequencing error|is not a calibration",
+  "costExclusions": [
+    {
+      "block": "State on 2026-12-11, afternoon",
+      "label": "lighting 7 to 7c",
+      "reason": "the 450k is for 7c alone and is listed again as \"lighting 7c 450k\" in the evening block"
+    }
+  ],
+  "costExtra": [
+    { "label": "Lead session (Fable, high effort)", "note": "Token use is not measured from inside the session; it is read from the session cost report, which is not in the repository.", "source": "docs/status.md, Agent run log" }
+  ],
+  "costNote": "Token figures are as recorded in docs/status.md: the run-log table up to 2026-12-10, then the rough figures the lead wrote per work block. Ranges are kept as ranges (low and high summed separately). Runs listed without a figure are counted, not estimated. No money figure is shown because no price or invoice is recorded in the repository.",
+  "roundNotes": {},
+  "sanitize": [
+    { "from": "Dennis's", "to": "the owner's" },
+    { "from": "Dennis", "to": "the owner" },
+    { "from": "dkhh10", "to": "(owner)" }
+  ]
+}
