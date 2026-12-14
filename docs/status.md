@@ -930,3 +930,43 @@ downloads.
 ~400k (Opus); light pass 22 ~780k total (Opus); fe-slice2-runtime
 ~510k (Opus); mach-slice2b ~200k (Opus); fe-slice2-b ~230k (Opus);
 light-johnr ~450k (Opus); crowd r19 ~450k (Opus).
+
+## State on 2026-12-14 (night), after D114 to D117
+
+**Local `main` is ahead of `origin/main` (7cefd4f); nothing pushed.**
+
+**Measured by me on `main` after the last merge (mach-slice2c,
+D116):** typecheck 0; vitest 821 passed, 4 skipped; check 1 82.4,
+check 3 99.7, check 7 100, leakage 0; tour hash unchanged; lod_uv2
+106 assets 0 fail; camera clearance OK; `check:ui` 13/13. After D115:
+`check:photo` curve 20/20, only the stale R108 reference fails.
+Last scored QA round is still round 11 (overall 77.1; check 4 13.7
+FAIL; check 6 66.7 FAIL).
+
+**Merged:** slice 2 photo index and camera estimates, documents
+only (D114; 0 cameras solved, 12 conflicts held); John R room
+materials, per-room shadow softness, exposure adaptation limit
+(D115); tank platform guard rail, 60 unlit pendant lamps, R017
+camera estimate (D116). No new fixed-view snapshot: these change
+the John R room only; views are in `renders/dev/light/johnr_mat/`
+and `renders/dev/mach/slice2c/` on the merged branches.
+
+**Not merged, held:** crowd r20 head and hands (D117), branch
+`crowd-r20-heads` (2b2c454) with a handover note. Eyes black at
+1.5 m, penetration 71.8 against 66.1, registration failing, caps
+lumpy.
+
+**Running:** crowd r21 step (a): one body, head only, eye first.
+
+**Next:** r21 steps (b) other bodies and (c) hands; workers for the
+John R room; shadow dither fix; bulb tone; tank stock and
+`plant.json` rail note; QA round 12 alone after r21.
+
+**Open with Dennis (none blocking):** slice 2 judgement; yes to
+removing old merged agent worktrees (about 85 GB; disk about 12 GB
+free); yes to source downloads listed in D114 ruling 7; push; phone
+run; R108 fixed-point re-pick; scorer proposals.
+
+**Agent token log (rough, agent-reported):** hist-slice2-cameras
+~650k; light-johnr-mat ~490k; mach-slice2c ~200k; crowd r20 ~930k
+(Opus, held, no merge).
