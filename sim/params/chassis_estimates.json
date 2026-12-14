@@ -1967,7 +1967,7 @@
     },
     {
       "id": "chassis.A.carrier.call_rule",
-      "value": "a stand calls each component of a step when the step before it starts there (those of the first step when the stand is cleared); per component and row the calls queue first come, first served; a free truck gang takes up to a truck load of the oldest calls of the queue whose oldest call is oldest, loads at the source, drops one unit at each calling stand nearest the source first, and returns empty",
+      "value": "a stand calls each component of a step when the step before it starts there (those of the first step when the stand is cleared); per component and row the calls queue first come, first served; a free truck gang takes up to a truck load of the oldest calls of the queue whose oldest call is oldest, loads at the source, drops one unit at each calling stand in one sweep down the aisle (away from the source, then back past it when the source is inside the row), and returns empty",
       "unit": "text",
       "kind": "estimate",
       "source": "S142; S143",
