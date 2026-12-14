@@ -168,29 +168,78 @@ describe("slice 2, State B (moving lines)", () => {
   });
 });
 
-describe("slice 2, State A (stationary floor)", () => {
-  it("more carriers raise output while the carriers bind; the bottleneck moves off them", () => {
-    const a = run(A).k;
+describe("slice 2, State A (stationary floor, truck rounds)", () => {
+  // Relations only. "Few truckers" = 8 component carriers (enough for the 4-man motor gang): the
+  // truck rounds bind there whatever the base case does, so the delivery relations are tested there.
+  const FEW = { "chassis.A.component_carriers_aug1913": 8 };
+  const MANY = { "chassis.A.component_carriers_aug1913": 240 };
+  const COMPS = A.transports[0].floor!.comps.map((c) => c.id);
+
+  it("more truckers raise output while the truckers bind; the bottleneck moves off them", () => {
+    const a = run(model("chassis_A", FEW)).k;
     expect(a.bottleneck.stations).toContain("chassis.A.carriers");
-    const b = run(model("chassis_A", { "chassis.A.component_carriers_aug1913": 240 })).k;
+    const b = run(model("chassis_A", MANY)).k;
     expect(b.throughput.units).toBeGreaterThan(a.throughput.units);
     expect(b.bottleneck.stations).not.toContain("chassis.A.carriers");
   });
 
-  it("stock places nearer the locations shorten the trips and raise output", () => {
-    const a = run(A).k.throughput.units;
-    const b = run(model("chassis_A", { "chassis.A.stock.points_per_row": 6 })).k.throughput.units;
-    expect(b).toBeGreaterThan(a);
+  it("bigger truck loads raise output while the truckers bind", () => {
+    const a = run(model("chassis_A", FEW)).k.throughput.units;
+    const bigger: Record<string, number> = { ...FEW };
+    for (const c of A.transports[0].floor!.comps) bigger[`chassis.A.truck.${c.id}.load`] = 2 * c.load;
+    expect(run(model("chassis_A", bigger)).k.throughput.units).toBeGreaterThan(a);
   });
 
-  it("slower work at a step lowers output once the carriers are not binding", () => {
-    const m = model("chassis_A", { "chassis.A.component_carriers_aug1913": 240 });
+  it("a farther source lengthens the rounds and lowers output while the truckers bind", () => {
+    const a = run(model("chassis_A", FEW)).k.throughput.units;
+    const far = run(model("chassis_A", { ...FEW, "chassis.A.truck.source.offset": 200 })).k.throughput.units;
+    expect(far).toBeLessThan(a);
+  });
+
+  it("slower work at a step lowers output once the truckers are not binding", () => {
+    const m = model("chassis_A", MANY);
     const a = run(m).k.throughput.units;
     const b = run(m, 1, 1, (sim) => sim.apply({ type: "setOpTimeFactor", opId: "chassis.A.op04.work", factor: 1.5 })).k.throughput.units;
     expect(b).toBeLessThan(a);
   });
 
-  it("gangs walk, carriers carry, and every unit is at a location of the floor", () => {
+  it("truck rounds: one component, at most a truck load, its gang; one unit of each component per stand per chassis, in call order", () => {
+    const sim = createSimFromModel(A, { seed: 5 });
+    const f = A.transports[0].floor!;
+    const calls: Record<string, number> = {}, drops: Record<string, number> = {};
+    let rounds = 0, badRound = "";
+    const perLoc: Record<string, number> = {}; // "loc|comp" units dropped since the stand was last cleared
+    sim.on((e: SimEvent) => {
+      if (e.type === "truck.round") {
+        rounds++;
+        const c = f.comps.find((x) => x.id === e.component)!;
+        const locs = e.locations as number[], men = e.workers as string[], dropAt = e.dropAt as number[];
+        if (locs.length < 1 || locs.length > c.load || men.length !== c.men) badRound = JSON.stringify(e);
+        for (let j = 1; j < dropAt.length; j++) if (dropAt[j] < dropAt[j - 1]) badRound = JSON.stringify(e);
+        if ((e.backAt as number) < dropAt[dropAt.length - 1]) badRound = JSON.stringify(e);
+      }
+      if (e.type === "kit.call") {
+        calls[e.station as string] = (calls[e.station as string] ?? 0) + (e.components as number);
+        // a stand calls a step's components once per chassis: count its drops afresh from here
+        for (const c of f.comps) if (A.stations[A.transports[0].stations[c.step]].id === e.station) delete perLoc[`${e.location}|${c.id}`];
+      }
+      if (e.type === "kit.delivered") {
+        drops[e.station as string] = (drops[e.station as string] ?? 0) + 1;
+        const key = `${e.location}|${e.component}`;
+        perLoc[key] = (perLoc[key] ?? 0) + 1;
+        expect(perLoc[key]).toBe(1);
+      }
+    });
+    sim.step(sim.shiftMs);
+    expect(rounds).toBeGreaterThan(0);
+    expect(badRound).toBe("");
+    for (const st of Object.keys(drops)) expect(drops[st]).toBeLessThanOrEqual(calls[st]);
+    const v = sim.view().floor!;
+    for (const L of v.locations) for (const k of L.kits) expect(k.delivered).toBeLessThanOrEqual(k.needed);
+    for (const R of v.rounds) expect(R.men.length).toBe(f.comps.find((c) => c.id === R.component)!.men);
+  });
+
+  it("gangs walk, truckers push, and every unit is at a location of the floor", () => {
     const { sim, k } = run(A);
     expect(k.stations.filter((s) => s.walkShare !== undefined).length).toBe(5);
     expect(k.stations.some((s) => (s.walkShare ?? 0) > 0)).toBe(true);
@@ -202,6 +251,74 @@ describe("slice 2, State A (stationary floor)", () => {
     }
     const lay = sim.layout();
     expect(lay.transports[0].floor?.steps.length).toBe(5);
-    expect(() => sim.apply({ type: "setWorkers", stationId: "chassis.A.gang.op04", n: 10 })).toThrow(/not implemented/);
+    expect(lay.transports[0].floor?.components.map((c) => c.id)).toEqual(COMPS);
+  });
+});
+
+describe("slice 2, State A: setWorkers on the floor (sim v0.6.1)", () => {
+  const gangsOf = (sim: Sim, st: string) => sim.view().floor!.gangs.filter((g) => g.station === st);
+
+  it("added men form new gangs at once; the worker count, conservation and Little's law hold", () => {
+    const sim = createSimFromModel(A, { seed: 3 });
+    sim.step(Math.round(sim.shiftMs / 3));
+    const before = gangsOf(sim, "chassis.A.gang.op04").length;
+    sim.apply({ type: "setWorkers", stationId: "chassis.A.gang.op04", n: 212 + 40 });
+    expect(gangsOf(sim, "chassis.A.gang.op04").length).toBeGreaterThan(before);
+    sim.apply({ type: "setWorkers", stationId: "chassis.A.carriers", n: 100 });
+    expect(sim.view().floor!.carriers.length).toBe(100);
+    sim.step(sim.shiftMs);
+    const k = sim.kpis();
+    expect(k.conservation.unitsCreated).toBe(k.conservation.unitsCompleted + k.conservation.unitsInProcess);
+    const men = sim.view().workers.filter((w) => w.station === "chassis.A.gang.op04").length;
+    expect(men).toBe(252);
+  });
+
+  it("removed men leave as their gangs or trucks come free, never mid-job", () => {
+    const sim = createSimFromModel(A, { seed: 3 });
+    sim.step(Math.round(sim.shiftMs / 3));
+    let midJob = false;
+    const busy: Record<string, boolean> = {};
+    sim.on((e: SimEvent) => {
+      if (e.type === "worker.state") {
+        if (e.station === null && busy[e.worker as string]) midJob = true;
+        busy[e.worker as string] = e.state === "working" || e.state === "walking" || e.state === "resting" || e.state === "waiting_part";
+      }
+    });
+    for (const w of sim.view().workers) busy[w.id] = w.state === "working" || w.state === "walking" || w.state === "resting" || w.state === "waiting_part";
+    sim.apply({ type: "setWorkers", stationId: "chassis.A.gang.op04", n: 100 });
+    sim.apply({ type: "setWorkers", stationId: "chassis.A.carriers", n: 20 });
+    sim.step(Math.round(sim.shiftMs / 3));
+    expect(midJob).toBe(false);
+    let v = sim.view();
+    // men above the target are only those still in gangs holding a stand (working, waiting for parts, resting)
+    const op04 = v.workers.filter((w) => w.station === "chassis.A.gang.op04").length;
+    const held = v.floor!.gangs.filter((g) => g.station === "chassis.A.gang.op04" && g.location !== null).reduce((n, g) => n + g.men.length, 0);
+    expect(op04).toBeLessThan(212);
+    expect(op04).toBeLessThanOrEqual(100 + held);
+    expect(v.workers.filter((w) => w.station === "chassis.A.carriers").length).toBeLessThanOrEqual(20 + v.floor!.rounds.reduce((n, r) => n + r.men.length, 0));
+    for (const g of v.floor!.gangs) expect(g.men.length).toBeGreaterThan(0);
+    // with the truckers back, every held gang comes free in time and the count reaches the target
+    sim.apply({ type: "setWorkers", stationId: "chassis.A.carriers", n: 80 });
+    sim.step(2 * sim.shiftMs);
+    expect(midJob).toBe(false);
+    v = sim.view();
+    expect(v.workers.filter((w) => w.station === "chassis.A.gang.op04").length).toBe(100);
+    expect(v.workers.filter((w) => w.station === "chassis.A.carriers").length).toBe(80);
+  });
+
+  it("fewer men at the heaviest step lower output once the truckers are not binding; snapshot and restore continue exactly after a change", () => {
+    const m = model("chassis_A", { "chassis.A.component_carriers_aug1913": 240 });
+    const a = run(m).k.throughput.units;
+    const b = run(m, 1, 1, (sim) => sim.apply({ type: "setWorkers", stationId: "chassis.A.gang.op04", n: 106 })).k.throughput.units;
+    expect(b).toBeLessThan(a);
+    const sim = createSimFromModel(A, { seed: 2 });
+    sim.step(Math.round(sim.shiftMs / 4));
+    sim.apply({ type: "setWorkers", stationId: "chassis.A.gang.op02", n: 20 });
+    const snap = sim.snapshot();
+    sim.step(Math.round(sim.shiftMs / 2));
+    const h = sim.stateHash();
+    sim.restore(snap);
+    sim.step(Math.round(sim.shiftMs / 2));
+    expect(sim.stateHash()).toBe(h);
   });
 });

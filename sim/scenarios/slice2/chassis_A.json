@@ -6,8 +6,8 @@
   "unit": "chassis",
   "notes": [
     "State A (D001): the stationary method on the September 1913 layout, scored with the August 1913 staffing (250 assemblers, 80 carriers), 9-hour day.",
-    "Stationary method (S001 p.135): each chassis is built at one of 2 x 50 fixed floor locations at 12 ft centres. Five steps in S001's order (axles laid, frame with springs on the axles, wheels, remaining components, completion and removal), each done by a gang of its kind that walks along its row to the next location where its step is due (the 'gangs moving from chassis to chassis' reading, which S001 does NOT state: a modelling choice for the lead's D-entry).",
-    "Carriers bring each step's components by hand from the nearest stock place of the row (trips per step, handling and walking speeds in chassis_estimates.json); a gang waits at a location until its components are there. A chassis starts (D001 boundary) when the first gang starts laying its axles and ends when it is driven off its location.",
+    "Stationary method (S001 p.135): each chassis is built at one of 2 x 50 fixed floor locations at 12 ft centres. Five steps in S001's order (axles laid, frame with springs on the axles, wheels, remaining components, completion and removal), each done by a gang of its kind that walks along its row to the next location where its step is due (S142 pp.761-762: gangs each doing their allotted work and moving to the next stand; gang sizes are estimates).",
+    "Parts delivery by truck rounds (S142 p.761, S143 p.443): per component, a truck gang of the component carriers loads a truck load at the source at the end of the row, goes down the aisle and leaves one unit beside each stand that called it, then returns; a gang waits at a stand until its step's components are there. A chassis starts (D001 boundary) when the first gang starts laying its axles and ends when it is driven off its location.",
     "Work content per step: estimates (chassis_estimates.json, method in sim/node/gen_chassis.ts)."
   ],
   "paramTables": [
@@ -55,12 +55,247 @@
       "walkSpeed": {
         "param": "chassis.both.walk.speed"
       },
-      "stockPointsPerRow": {
-        "param": "chassis.A.stock.points_per_row"
+      "source": {
+        "at": {
+          "param": "chassis.A.truck.source.at"
+        },
+        "offset": {
+          "param": "chassis.A.truck.source.offset"
+        }
       },
-      "stockOffset": {
-        "param": "chassis.A.stock.lateral_offset"
-      }
+      "components": [
+        {
+          "id": "front_axle",
+          "step": "chassis.A.gang.op01",
+          "truckLoad": {
+            "param": "chassis.A.truck.front_axle.load"
+          },
+          "truckGang": {
+            "param": "chassis.A.truck.front_axle.gang"
+          },
+          "load": {
+            "param": "chassis.A.truck.front_axle.load_time"
+          },
+          "drop": {
+            "param": "chassis.A.truck.front_axle.drop_time"
+          },
+          "basis": [
+            {
+              "param": "chassis.A.carrier.call_rule"
+            }
+          ]
+        },
+        {
+          "id": "rear_axle",
+          "step": "chassis.A.gang.op01",
+          "truckLoad": {
+            "param": "chassis.A.truck.rear_axle.load"
+          },
+          "truckGang": {
+            "param": "chassis.A.truck.rear_axle.gang"
+          },
+          "load": {
+            "param": "chassis.A.truck.rear_axle.load_time"
+          },
+          "drop": {
+            "param": "chassis.A.truck.rear_axle.drop_time"
+          },
+          "basis": [
+            {
+              "param": "chassis.A.carrier.call_rule"
+            }
+          ]
+        },
+        {
+          "id": "frame",
+          "step": "chassis.A.gang.op02",
+          "truckLoad": {
+            "param": "chassis.A.truck.frame.load"
+          },
+          "truckGang": {
+            "param": "chassis.A.truck.frame.gang"
+          },
+          "load": {
+            "param": "chassis.A.truck.frame.load_time"
+          },
+          "drop": {
+            "param": "chassis.A.truck.frame.drop_time"
+          },
+          "basis": [
+            {
+              "param": "chassis.A.carrier.call_rule"
+            }
+          ]
+        },
+        {
+          "id": "wheels",
+          "step": "chassis.A.gang.op03",
+          "truckLoad": {
+            "param": "chassis.A.truck.wheels.load"
+          },
+          "truckGang": {
+            "param": "chassis.A.truck.wheels.gang"
+          },
+          "load": {
+            "param": "chassis.A.truck.wheels.load_time"
+          },
+          "drop": {
+            "param": "chassis.A.truck.wheels.drop_time"
+          },
+          "basis": [
+            {
+              "param": "chassis.A.carrier.call_rule"
+            }
+          ]
+        },
+        {
+          "id": "motor",
+          "step": "chassis.A.gang.op04",
+          "truckLoad": {
+            "param": "chassis.A.truck.motor.load"
+          },
+          "truckGang": {
+            "param": "chassis.A.truck.motor.gang"
+          },
+          "load": {
+            "param": "chassis.A.truck.motor.load_time"
+          },
+          "drop": {
+            "param": "chassis.A.truck.motor.drop_time"
+          },
+          "basis": [
+            {
+              "param": "chassis.A.carrier.call_rule"
+            }
+          ]
+        },
+        {
+          "id": "tank",
+          "step": "chassis.A.gang.op04",
+          "truckLoad": {
+            "param": "chassis.A.truck.tank.load"
+          },
+          "truckGang": {
+            "param": "chassis.A.truck.tank.gang"
+          },
+          "load": {
+            "param": "chassis.A.truck.tank.load_time"
+          },
+          "drop": {
+            "param": "chassis.A.truck.tank.drop_time"
+          },
+          "basis": [
+            {
+              "param": "chassis.A.carrier.call_rule"
+            }
+          ]
+        },
+        {
+          "id": "dash",
+          "step": "chassis.A.gang.op04",
+          "truckLoad": {
+            "param": "chassis.A.truck.dash.load"
+          },
+          "truckGang": {
+            "param": "chassis.A.truck.dash.gang"
+          },
+          "load": {
+            "param": "chassis.A.truck.dash.load_time"
+          },
+          "drop": {
+            "param": "chassis.A.truck.dash.drop_time"
+          },
+          "basis": [
+            {
+              "param": "chassis.A.carrier.call_rule"
+            }
+          ]
+        },
+        {
+          "id": "radiator",
+          "step": "chassis.A.gang.op04",
+          "truckLoad": {
+            "param": "chassis.A.truck.radiator.load"
+          },
+          "truckGang": {
+            "param": "chassis.A.truck.radiator.gang"
+          },
+          "load": {
+            "param": "chassis.A.truck.radiator.load_time"
+          },
+          "drop": {
+            "param": "chassis.A.truck.radiator.drop_time"
+          },
+          "basis": [
+            {
+              "param": "chassis.A.carrier.call_rule"
+            }
+          ]
+        },
+        {
+          "id": "muffler",
+          "step": "chassis.A.gang.op04",
+          "truckLoad": {
+            "param": "chassis.A.truck.muffler.load"
+          },
+          "truckGang": {
+            "param": "chassis.A.truck.muffler.gang"
+          },
+          "load": {
+            "param": "chassis.A.truck.muffler.load_time"
+          },
+          "drop": {
+            "param": "chassis.A.truck.muffler.drop_time"
+          },
+          "basis": [
+            {
+              "param": "chassis.A.carrier.call_rule"
+            }
+          ]
+        },
+        {
+          "id": "small_parts",
+          "step": "chassis.A.gang.op04",
+          "truckLoad": {
+            "param": "chassis.A.truck.small_parts.load"
+          },
+          "truckGang": {
+            "param": "chassis.A.truck.small_parts.gang"
+          },
+          "load": {
+            "param": "chassis.A.truck.small_parts.load_time"
+          },
+          "drop": {
+            "param": "chassis.A.truck.small_parts.drop_time"
+          },
+          "basis": [
+            {
+              "param": "chassis.A.carrier.call_rule"
+            }
+          ]
+        },
+        {
+          "id": "fluids",
+          "step": "chassis.A.gang.op05",
+          "truckLoad": {
+            "param": "chassis.A.truck.fluids.load"
+          },
+          "truckGang": {
+            "param": "chassis.A.truck.fluids.gang"
+          },
+          "load": {
+            "param": "chassis.A.truck.fluids.load_time"
+          },
+          "drop": {
+            "param": "chassis.A.truck.fluids.drop_time"
+          },
+          "basis": [
+            {
+              "param": "chassis.A.carrier.call_rule"
+            }
+          ]
+        }
+      ]
     }
   ],
   "stations": [
@@ -80,9 +315,6 @@
       },
       "maxEffectiveMen": {
         "param": "chassis.A.gang.op01.max_effective_men"
-      },
-      "carrierTrips": {
-        "param": "chassis.A.carrier.trips.op01"
       }
     },
     {
@@ -101,9 +333,6 @@
       },
       "maxEffectiveMen": {
         "param": "chassis.A.gang.op02.max_effective_men"
-      },
-      "carrierTrips": {
-        "param": "chassis.A.carrier.trips.op02"
       }
     },
     {
@@ -122,9 +351,6 @@
       },
       "maxEffectiveMen": {
         "param": "chassis.A.gang.op03.max_effective_men"
-      },
-      "carrierTrips": {
-        "param": "chassis.A.carrier.trips.op03"
       }
     },
     {
@@ -143,9 +369,6 @@
       },
       "maxEffectiveMen": {
         "param": "chassis.A.gang.op04.max_effective_men"
-      },
-      "carrierTrips": {
-        "param": "chassis.A.carrier.trips.op04"
       }
     },
     {
@@ -164,9 +387,6 @@
       },
       "maxEffectiveMen": {
         "param": "chassis.A.gang.op05.max_effective_men"
-      },
-      "carrierTrips": {
-        "param": "chassis.A.carrier.trips.op05"
       }
     },
     {
@@ -184,9 +404,6 @@
           "param": "chassis.A.carrier.call_rule"
         }
       ],
-      "handling": {
-        "param": "chassis.A.carrier.handling_per_trip"
-      },
       "loadedSpeed": {
         "param": "chassis.A.carrier.loaded_speed"
       }

@@ -264,6 +264,7 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
   // ---- transports
   const transports: TransportDef[] = [];
   const trMaxMen: (number | undefined)[] = [];
+  const floorSteps: string[] = []; // step station id of each floor component, in component order
   const trZones: ({ start: number; length: number; pitch: number } | null)[] = [];
   const trSides: (number[] | null)[] = [];
   const trRaw = arr(scn.transport, "transport");
@@ -368,10 +369,28 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
         perRow: num(t.locationsPerRow, "count", `${w}.locationsPerRow`, posInt),
         spacingM: num(t.locationSpacing, "length", `${w}.locationSpacing`, positive),
         walkMps: num(t.walkSpeed, "speed", `${w}.walkSpeed`, positive),
-        stockPerRow: num(t.stockPointsPerRow, "count", `${w}.stockPointsPerRow`, posInt),
-        stockOffsetM: num(t.stockOffset, "length", `${w}.stockOffset`, nonNeg),
+        sourceAtM: num(isObj(t.source) ? t.source.at : undefined, "length", `${w}.source.at`, nonNeg),
+        sourceOffsetM: num(isObj(t.source) ? t.source.offset : undefined, "length", `${w}.source.offset`, nonNeg),
         carrier: -1,
+        comps: [],
       };
+      if (Number.isFinite(floor.sourceAtM) && floor.sourceAtM > floor.perRow * floor.spacingM + 1e-9) err(`${w}.source.at: beyond the row length`);
+      // truck-round components (v0.6.1); "step" names a station of this floor, resolved below
+      arr(t.components, `${w}.components`, false).forEach((c, j) => {
+        const cw = `${w}.components[${j}]`;
+        if (!isObj(c)) return err(`${cw}: expected an object`);
+        const cid = str(c.id, `${cw}.id`);
+        if (floor.comps.some((x) => x.id === cid)) err(`${cw}.id: duplicate component "${cid}"`);
+        floorSteps.push(typeof c.step === "string" ? c.step : "");
+        floor.comps.push({
+          id: cid, step: -1,
+          load: num(c.truckLoad, "count", `${cw}.truckLoad`, posInt),
+          men: num(c.truckGang, "count", `${cw}.truckGang`, posInt),
+          loadMs: Math.round(num(c.load, "time", `${cw}.load`, nonNeg) * 1000),
+          dropMs: Math.round(num(c.drop, "time", `${cw}.drop`, nonNeg) * 1000),
+        });
+        basis(c.basis, `${cw}.basis`);
+      });
       def.floor = floor;
       if (transports.some((x) => x.kind === "stationary_gang")) err(`${w}: one stationary_gang floor per scenario is implemented`);
       if (t.exit !== undefined || t.zones !== undefined || t.push !== undefined) err(`${w}: exit, zones and push do not apply to a stationary_gang floor`);
@@ -445,12 +464,10 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
     };
     if (onFloor && role === "work") {
       def.crew = num(s.crew, "count", `${w}.crew`, posInt);
-      def.trips = num(s.carrierTrips, "count", `${w}.carrierTrips`, nonNegInt);
       if (opIds.length !== 1) err(`${w}.ops: a gang step on a stationary_gang floor has exactly one operation`);
     } else if (onFloor && role === "carrier") {
-      def.handlingMs = Math.round(num(s.handling, "time", `${w}.handling`, nonNeg) * 1000);
       def.loadedMps = num(s.loadedSpeed, "speed", `${w}.loadedSpeed`, positive);
-    } else for (const k of ["crew", "carrierTrips", "handling", "loadedSpeed"]) if (s[k] !== undefined) err(`${w}.${k}: only for a stationary_gang floor`);
+    } else for (const k of ["crew", "loadedSpeed"]) if (s[k] !== undefined) err(`${w}.${k}: only for a stationary_gang floor`);
     if (tr?.kind === "paced_chain" && role === "work" && trZones[ti]) {
       if (pos.at !== undefined || pos.zone !== undefined) err(`${w}.position: at/zone are set by the line's "zones" layout; remove them`);
     } else if (tr?.kind === "paced_chain" && role === "work") {
@@ -513,7 +530,16 @@ export function compileScenario(scn: Json, tables: ParamTable[]): Model {
   for (const t of transports) {
     if (t.kind === "bench" && t.stations.length !== 1) err(`transport "${t.id}": a bench line has exactly one station (its workers are the benches)`);
     if (t.kind !== "bench" && t.stations.length === 0) err(`transport "${t.id}": no stations`);
-    if (t.floor) for (const si of t.stations) if ((stations[si].trips ?? 0) > 0 && t.floor.carrier < 0) err(`transport "${t.id}": station "${stations[si].id}" needs carrier trips but the floor has no carrier station`);
+    if (t.floor) {
+      const f = t.floor;
+      f.comps.forEach((c, j) => {
+        const k = t.stations.findIndex((si) => stations[si].id === floorSteps[j]);
+        if (k < 0) err(`transport "${t.id}".components[${j}].step: "${floorSteps[j]}" is not a step (work station) of this floor`);
+        c.step = k;
+        if (f.carrier < 0) err(`transport "${t.id}": component "${c.id}" needs truck rounds but the floor has no carrier station`);
+        else if (c.men > stations[f.carrier].workers) err(`transport "${t.id}": component "${c.id}" needs a truck gang of ${c.men}, more than the ${stations[f.carrier].workers} carriers`);
+      });
+    }
     if (t.kind === "paced_chain") {
       const pol = t.policy === "follow" ? t.fallback : t.policy;
       if (pol === "pass_on" && t.repair < 0) err(`transport "${t.id}": pass_on needs a station with "role": "repair" on this line`);

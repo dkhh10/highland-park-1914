@@ -232,11 +232,12 @@ export interface FloorLayout {
   rows: number;
   locationsPerRow: number;
   spacingM: number;
-  /** Component stock places, where carriers start: row, metres along the row, and the walk across to the row (m). */
-  stockPlaces: { row: number; atM: number }[];
-  stockOffsetM: number;
+  /** Where truck rounds load (sim v0.6.1): metres along every row, and the walk across from there to the row's aisle (m). */
+  source: { atM: number; offsetM: number };
   steps: string[]; // the step (gang kind) stations, in the order a unit gets them
   carrierStation: string | null;
+  /** Components delivered by truck rounds: the step that needs them, units per round, carriers per truck gang. */
+  components: { id: string; step: string; truckLoad: number; truckGang: number }[];
 }
 
 /** A segment of a transport (sim_api.md section 3), in layout() and view(). */
@@ -395,10 +396,16 @@ export interface FloorView {
     id: string; station: string; men: string[]; state: "starved" | "walking" | "waiting_part" | "working" | "resting";
     location: number | null; row: number; atM: number; from: { row: number; atM: number } | null; startT: number | null; endT: number | null; unit: number | null;
   }[];
-  /** Every carrier: free (at a stock place) or on a trip to a location (deliverT: components put down; endT: back at the stock place). */
-  carriers: { worker: string; state: "starved" | "walking"; location: number | null; row: number | null; stockAtM: number | null; atM: number | null; startT: number | null; deliverT: number | null; endT: number | null }[];
-  /** Carrier trips called and not yet started. */
-  tripsWaiting: number;
+  /** Every carrier: free at the source, or on a truck round (its id). */
+  carriers: { worker: string; state: "starved" | "walking"; round: number | null }[];
+  /**
+   * Truck rounds under way (sim v0.6.1): loading at the source from startT, then down the row's aisle
+   * dropping one unit at locations[j] (atM[j]) at dropT[j], back at the source at endT. Position between
+   * stops is linear in time; the round's id is reused after it ends.
+   */
+  rounds: { id: number; component: string; step: string; row: number; men: string[]; sourceAtM: number; locations: number[]; atM: number[]; dropT: number[]; startT: number; endT: number }[];
+  /** Component calls not yet loaded on a truck. */
+  callsWaiting: number;
 }
 
 export interface Sim {

@@ -7,7 +7,8 @@ world, UI.
 ## Proposed v0.6: slice 2, chassis (implemented by the sim engineer; pending the lead's acceptance)
 
 Implemented in `sim/src` on branch `sim-slice2` for `sim/scenarios/slice2/` (`chassis_A`,
-`chassis_A_sep1913`, `chassis_B`). Every addition is optional: a scenario without it runs
+`chassis_A_sep1913`, `chassis_B`); v0.6.1 (branch `sim-slice2-inputs`) replaces the floor's
+one-man carrier trips by truck rounds and implements `setWorkers` on a floor. Every addition is optional: a scenario without it runs
 exactly as before. Measured: magneto `stateHash()`, KPI report, event stream, `layout()`
 and `view()` are hash-identical to `main` for `magneto_A`, `magneto_B_early`, `magneto_B`,
 seeds 1 and 2, two shifts. `simstate/0.3`, `layout/0.2`, `view/0.2` keep their names: every
@@ -16,23 +17,32 @@ new field is optional and absent for v0.5 scenarios.
 **Scenario additions.**
 - `transport.kind: "stationary_gang"` (one per scenario): a floor of fixed locations.
   Fields (all `{"param"}`): `rows`, `locationsPerRow`, `locationSpacing` (length),
-  `walkSpeed` (speed, unloaded), `stockPointsPerRow`, `stockOffset` (length); `entry` as for
+  `walkSpeed` (speed, unloaded), `source: {at, offset}` (lengths: where the truck rounds
+  load, metres along every row, and the walk across from there to the row's aisle);
+  `components: [{id, step, truckLoad, truckGang, load, drop, basis?}]` (v0.6.1: `step` = the
+  id of the floor station that needs it, one unit per chassis; `truckLoad` units per round,
+  `truckGang` carriers per round, `load` / `drop` elapsed times per unit); `entry` as for
   other lines; optional `basis`. Its work stations are the *steps* in the order a unit gets
-  them; each has exactly one operation and `crew` (men per gang), `carrierTrips` (one-man
-  trips that bring the step's components), `maxEffectiveMen`. Gangs = `workers / crew`
-  (at least one), men left over join the first gangs. At most one station with
-  `"role": "carrier"` (no `ops`; `handling` time per trip, `loadedSpeed`).
+  them; each has exactly one operation and `crew` (men per gang), `maxEffectiveMen`. Gangs =
+  `workers / crew` (at least one), men left over join the first gangs. At most one station
+  with `"role": "carrier"` (no `ops`; `loadedSpeed` = speed pushing a loaded truck); a
+  component needs one, with at least `truckGang` men.
 - Floor rules (the runtime, not data): a unit is created when its first step starts at a
   cleared location (D001 boundary start) and completed when its last step ends (boundary
   end); the location is then cleared. Components of step k+1 are called when step k starts
-  at a location, those of step 0 when it is cleared; trips are served first come, first
-  served by the next free carrier, from the nearest stock place of the row (trip = handling +
-  distance / loaded speed, then back at walking speed; pace and spread apply). An idle gang
+  at a location, those of step 0 when it is cleared; calls queue per component and row,
+  first come, first served. Truck rounds (v0.6.1): while free carriers allow, the queue
+  whose oldest call is oldest gets a round (ties: lower component, then lower row; if its
+  gang cannot be manned nothing overtakes it); the round takes up to `truckLoad` of that
+  queue's oldest calls, loads them (`load` each), walks `offset` across and down the aisle at
+  `loadedSpeed` in one sweep (stands at or beyond `source.at` going away from it, then those
+  before it coming back), drops one unit per stand (`drop` each), and returns at
+  `walkSpeed` (pace x one triangular draw per round apply to the whole round). An idle gang
   goes to the nearest location where its step is due, locations whose components are all
   there first; it waits there for missing components (`wait_part`), takes allowance owed,
   then works (time = operation time x pace x triangular draw / min(men, maxEffectiveMen)).
   Gangs serve one row each when a step has at least as many gangs as rows, else every row
-  (changing rows costs 2 x `stockOffset`).
+  (changing rows costs 2 x `source.offset`).
 - WIP buffer `"transfer": true` (no `between`): between the exit of one or more hand_slide
   lines (`"exit": {"transfer": id}`) and the entry of one or more paced chains
   (`"entry": {"transfer": id}`). The unit keeps its id (lead time runs across it); it is not
@@ -42,9 +52,16 @@ new field is optional and absent for v0.5 scenarios.
   operation `op` ends on it.
 - Unit `"motors/truck"` (count) for the historian's chassis table.
 
-**Runtime limits (v0.6).** `setWorkers` on a floor station throws (gangs and carriers are
-formed at load); change the staffing in the scenario. `addSegment`/`removeSegment` refuse a
-floor (as before for kinds other than paced_chain and hand_slide).
+**setWorkers on a floor (v0.6.1).** Carriers: men join free at once; men above the target
+leave free ones at once and the others when their round ends. Gang steps: the step is
+re-formed now and again at each moment one of its gangs comes free (idle, holding no
+location) until the count is reached: free gangs are dissolved, men above the target leave
+from them (never from a gang working, walking, resting or waiting at a stand), and the free
+men form gangs by the load rule (`workers / crew`, leftovers join the first). A dissolved
+gang's id is not reused for another station; its allowance owed is dropped. Rows: a step's
+gangs are re-assigned one row each when it has at least as many gangs as rows.
+`addSegment`/`removeSegment` refuse a floor (as before for kinds other than paced_chain and
+hand_slide).
 
 **Events added.**
 
@@ -54,12 +71,12 @@ floor (as before for kinds other than paced_chain and hand_slide).
 | `unit.place` | unit, transport, location, row, atM | floor: a unit was started at a location |
 | `gang.move` | gang, station, location, fromRow, fromAtM, row, atM, startAt, arriveAt | a gang walks to a location (position linear in time) |
 | `gang.arrive` | gang, station, location | |
-| `kit.call` | transport, location, station, trips | the components of step `station` are called to a location |
-| `carrier.trip` | worker, location, station, row, fromAtM, atM, startAt, deliverAt, backAt | a carrier walks from the stock place at `fromAtM` to the location (loaded), puts down at `deliverAt`, is back at `backAt` |
-| `kit.delivered` | transport, location, station, delivered, needed, worker | one trip's components put down |
+| `kit.call` | transport, location, station, components | the components of step `station` are called to a location |
+| `truck.round` | round, transport, component, station, row, workers, locations, dropAt, sourceAtM, startAt, backAt | v0.6.1: a truck gang loads at the source from `startAt`, drops one unit at `locations[j]` at `dropAt[j]`, is back at `backAt` (position linear in time between stops) |
+| `kit.delivered` | transport, location, station, component, delivered, needed, round | one unit put down beside a stand |
 
 `op.start` / `op.end` of a floor step also carry `gang` and `location`. `worker.state` now
-emits `walking` (a gang walking, a carrier on a trip); a gang waiting for components is
+emits `walking` (a gang walking, a carrier on a truck round); a gang waiting for components is
 `waiting_part`, an idle gang or carrier `starved`.
 
 **Line coordinate contract (world positions come from the environment's layout file).**
@@ -70,19 +87,20 @@ emits `walking` (a gang walking, a carrier on a trip); a gang waiting for compon
   maps each transport id to a world polyline (entry end first) and each side to an offset.
 - Floor: a location's coordinate is (transport, row, atM), row 0..rows-1 and atM = metres
   along the row from its entry end; location i = row floor(i / locationsPerRow), atM =
-  ((i mod locationsPerRow) + 0.5) x spacingM. Stock places: `layout().transports[].floor.stockPlaces`
-  (row, atM) at `stockOffsetM` across from the row. The layout file maps (transport, row) to
-  a world polyline and the stock side.
+  ((i mod locationsPerRow) + 0.5) x spacingM. Truck source: `layout().transports[].floor.source`
+  (atM along every row, offsetM across to the aisle). The layout file maps (transport, row) to
+  a world polyline and the aisle side.
 
 **Layout additions.** `transports[].entryTransfer` / `exitTransfer` (buffer ids);
-`transports[].floor` (`FloorLayout`: rows, locationsPerRow, spacingM, stockPlaces,
-stockOffsetM, steps, carrierStation); station `role` may be `"carrier"`; buffer `role` may
-be `"transfer"`.
+`transports[].floor` (`FloorLayout`: rows, locationsPerRow, spacingM, source {atM, offsetM},
+steps, carrierStation, components [{id, step, truckLoad, truckGang}]); station `role` may be
+`"carrier"`; buffer `role` may be `"transfer"`.
 
 **View additions.** `ViewState.floor` (`FloorView`): every location (unit, next step, gang
 assigned, kits delivered/needed per step), every gang (men, state, location, row, atM,
-walking `from` with `startT`/`endT`, work or rest `startT`/`endT`, unit), every carrier
-(state, location, stock and target positions, `startT`, `deliverT`, `endT`), trips waiting.
+walking `from` with `startT`/`endT`, work or rest `startT`/`endT`, unit; dissolved gangs are
+left out), every carrier (state, round), every truck round under way (component, step, row,
+men, sourceAtM, locations with atM and dropT, startT, endT), and the calls not yet loaded.
 A unit at a floor location has `place = {kind: "transport", transport: <floor>, distanceM:
 atM, s: atM / row length}` (a v0.5 place, so v0.5 consumers still position it) and
 `UnitView.location = {index, row, atM}`. With milestones declared, `UnitView.stage` = the

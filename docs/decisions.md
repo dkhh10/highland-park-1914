@@ -3687,3 +3687,94 @@ starter, platforms, hoist, motor truck, radiator platform, wheel rack.
    rear-wheel truck (held with State A), exhaust hose, drive belt to
    the line shaft, bodies. Starter incline direction and roller-frame
    height rest on estimates; the layout pass decides the direction.
+
+## D107: slice 2 room merged; historian's chassis inputs merged and ruled; runtime wiring started (2026-12-14)
+
+**Merged** `env-slice2` (aba0941) and `hist-slice2-inputs` (cfe38b3).
+Checked by me on `main` after the room merge: typecheck 0; vitest 762
+passed, 4 skipped; check 1 82.4 (60.4 neutral), check 3 99.7, check 7
+100, leakage 0; `check_lod_uv2 --all` 102 assets, 0 fail; camera
+clearance OK (strict); tour hash unchanged; `check:photo` curve 20/20,
+only the stale R108 fixed points fail. After the historian merge:
+checks 1, 3, 7 and leakage the same. Seen by me: one flat walk render
+of the room (columns with flared capitals, sash wall, platforms).
+
+**Room (agent).** John R Final Assembly, State B: shell, columns,
+east wall and sash, platforms, pits, exterior; `world/layout/
+chassis_B.json` maps line coordinates to the plant; seven unsolved
+camera guesses in `world/cameras/slice2/`. Nothing baked. Not yet
+loaded by the viewer: a frontend pass (`fe-slice2-runtime`) loads the
+area, places the line hardware and shows chassis as views of sim
+units; no workers, no State A.
+
+**Rulings on the room.**
+1. Slice 1's stand-in west face of John R (interior card at X 757,
+   16 ft ground storey, 59 ft roof) is hidden while the new area is
+   active; the slice 1 asset is corrected to 13 ft storeys in a later
+   environment pass, with its glazing view re-checked.
+2. Column row about 3 in clear of a chassis on line 3: p.672 is
+   inconsistent with its own dimension strings. Dimension strings
+   win over drawn position (as built); flagged for the camera solve.
+3. R007 tank platform distance, R023 ground storey height, R011 west
+   wall window: held as open conflicts until the slice 2 cameras are
+   solved; no geometry is changed on an unsolved camera (D087).
+4. K1: R017 looks north, in the direction of travel (historian,
+   medium confidence), against the photo index. The camera guess is
+   to be turned and the index corrected by the historian's next pass.
+
+**Rulings on the inputs (from `docs/research/slice2_inputs.md`; I
+have not read any chassis prediction value).**
+5. Chain pitch 150 in, range 132 to 168, both stages, estimate from
+   plates R017, R012, R011. The sim engineer's earlier independent
+   construction gave 146 in.
+6. State A delivery is remodelled as truck rounds (S142 p.761, S143
+   p.443): trucks go down the aisle in build order and leave one unit
+   per stand. Carriers 80 (Aug) and 100 (Sep 1913), S001 p.136.
+   Source position, truck load and gang size are not stated and are
+   estimates from physical reasoning, committed before any run.
+7. Moving gangs are sourced for early 1913 (S142 pp.761-762); gang
+   sizes remain estimates.
+8. State A location: best reading John R ground floor, rows running
+   beyond the later room, confidence about 0.5. Not built in 3D on
+   that; the simulation does not depend on it. C6 may not be a real
+   conflict (K3). K2 (50-car lots are general) and K4 (rope trial 250
+   ft on the page, OCR 350) accepted.
+9. After the sim engineer applies 5 to 7 and regenerates the
+   prediction file, chassis inputs are frozen for the judgement.
+10. Sources that would sharpen these, not fetched: Engineering
+    Magazine v.47 Aug-Sep 1914 beyond p.676, v.46, Ford Manual 1914,
+    Benson Ford drawings. For Dennis.
+
+## D108: chassis inputs frozen for the holdout judgement (2026-12-14)
+
+**Merged** `sim-slice2-inputs`. Checked by me on `main`: results in
+the line below this entry's commit message and in `docs/status.md`;
+check 1 82.4 (60.4 neutral), check 3 99.7, check 7 100, leakage 0,
+tour hash unchanged. Agent reports magneto byte-identical.
+
+**Frozen at 103acb1** (recorded in
+`docs/predictions/slice2_chassis.json`): chain pitch 150 in (132 to
+168) from plates; State A delivery as truck rounds with loads, gang
+sizes and times estimated from size and weight, committed (1b179e9,
+a2c25ad) before any run with them; gang rule cited to S142; pace 1.0
+with D013 spread and allowance as the prediction of record. One
+script fault (zone length in a sensitivity case) was fixed after a
+failed run; no input value changed after any run. Values unread by
+the agent and by me.
+
+**Rulings.**
+1. From here no chassis input changes before Dennis's judgement,
+   whatever anyone thinks of the sensitivities. Known model limits
+   stay as they are and are declared: truck gang size ties up men
+   without speeding the round; small parts and fluids delivery in
+   1913 are constructions; unit weights are judgement; the parts
+   source position (row end) is an assumption with a large effect.
+2. A change after the judgement is a new model version with its own
+   prediction, never a revision of this one.
+3. `FloorLayout` and `FloorView` changed in `sim_api.md` v0.6.1
+   (source and rounds instead of stock places and trips); nothing in
+   `ui/` or `world/` used them. The frontend slice 2 pass is told.
+4. The unexplained equal ratio of two State B sensitivity cases (work
+   times 2 and delivery delay 15 min) is to be explained by the sim
+   engineer after the judgement, not before, since it touches no
+   input.
