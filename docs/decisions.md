@@ -4064,3 +4064,33 @@ noise (agent's comparison, not repeated by me).
    Blender preview meter does not mirror the limit.
 5. Timber at 0.20 reads pale. It stays: the value is the sourced
    one, and D082 forbids moving it by eye toward a plate.
+
+## D116: tank platform guard rail, unlit pendant lamps, R017 camera estimate merged (2026-12-14)
+
+**Merged** `mach-slice2c`. My checks on `main` are in the commit
+message of this entry's follow-up if any differ; as run: typecheck,
+vitest, score rows 1/3/7 and leakage, tour hash, lod_uv2, camera
+clearance, `check:ui`. Seen by me: the view along the room with
+lamps and the rail from the south-west.
+
+**What it is (agent).** `mach.johnr.tank_platform_rail`: two pipe
+rails on the south deck edge, +22 in and +42 in, 1.66 in pipe, posts
+every 8 ft, all estimates from R007 and period practice; platform
+unchanged. `mach.johnr.pendant_lamp`: 60 unlit dome lamps, one per
+bay, rim 9.5 ft, cord to the built 12 ft soffit; estimates.
+`world/cameras/slice2/R017.json` replaced by the historian's
+estimate, still unsolved. About 8 draw calls and 5,300 triangles
+added in the view along the room, loaded with the room.
+
+**Rulings.**
+1. The agent notes the rail heights fit the historian's hypothesis C
+   for the platform position (C4) better than A. Recorded as weak
+   evidence only; C4 stays open.
+2. The unlit bulb reads as a bright white spot. Owed: bulb in a dim
+   glass tone until the lamps are lit; lamps get light only with a
+   sourced answer to whether they burned by day.
+3. Tank stock on the platform (two-high behind the rail in R007, one
+   row in the room) and the `plant.json` note "no guard rail is
+   modelled": owed in the next environment pass.
+4. If C1 (clear height) is ever resolved, the lamp cord length and
+   rail asset are rebuilt with it.
