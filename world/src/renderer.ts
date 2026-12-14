@@ -4,6 +4,7 @@
 
 import * as THREE from "three/webgpu";
 import { patchFlipYUniformPerRender } from "./flipYPatch";
+import { patchShadowColour } from "./shadowColourPatch";
 
 export type Tier = "high" | "medium" | "low";
 export type Backend = "webgpu" | "webgl2";
@@ -60,7 +61,7 @@ export function defaultTier(backend: Backend): Tier {
   return backend === "webgpu" ? "high" : "medium";
 }
 
-export async function createRenderer(canvas: HTMLCanvasElement, forceWebGL: boolean, opts: { trackTimestamp?: boolean } = {}): Promise<{ renderer: THREE.WebGPURenderer; backend: Backend; note: string }> {
+export async function createRenderer(canvas: HTMLCanvasElement, forceWebGL: boolean, opts: { trackTimestamp?: boolean; shadowColourKeep?: boolean } = {}): Promise<{ renderer: THREE.WebGPURenderer; backend: Backend; note: string }> {
   const hasGpu = typeof navigator !== "undefined" && "gpu" in navigator && !!(navigator as Navigator & { gpu?: unknown }).gpu;
   let note = "";
   let force = forceWebGL || !hasGpu;
@@ -87,6 +88,9 @@ export async function createRenderer(canvas: HTMLCanvasElement, forceWebGL: bool
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   if (backend === "webgl2" && !webglFlipYPatchOff()) patchFlipYUniformPerRender();
+  // Shadow pass without the source colour graph for opaque casters (shadowColourPatch.ts, fe-first-draws);
+  // `?shadowcolour=keep` (main.tsx diagParam) leaves three's shadow pass as it was.
+  if (!opts.shadowColourKeep) patchShadowColour(renderer);
   return { renderer, backend, note };
 }
 

@@ -17,6 +17,8 @@ export interface WorldPort {
   setPhoto(on: boolean): void;
   setPhotoFlash(on: boolean): boolean;
   setBackground(on: boolean): void;
+  /** First load only: resolves when the first view's materials are built (loading screen stays up meanwhile). */
+  firstViewReady?(): Promise<void>;
 }
 
 export type WhatIfResult = { ok: true } | { ok: false; error: string };
@@ -65,6 +67,7 @@ export function createActions(driver: SimDriver, world: WorldPort, opts: { start
   let startMode: StartMode = opts.start ?? "warm";
   // The URL's t applies to the first load only (absolute simulated ms from the empty line).
   let untilMs: number | null = opts.firstUntilMs ?? null;
+  let firstView = true;
   const publishStart = () => {
     const w = driver.warmup;
     S.time.value = { ...S.time.value, start: { mode: w.mode, originMs: w.originMs, warmMs: w.warmMs, warmWallMs: w.wallMs } };
@@ -90,6 +93,13 @@ export function createActions(driver: SimDriver, world: WorldPort, opts: { start
     S.scenario.value = { ...sc, state, scenarioId: id, scenarioIds: [id] };
     S.whatIf.value = { commands: [], dirty: false, lastError: null };
     S.kpi.value = { ...S.kpi.value, report: null, window: null, history: [] };
+    if (firstView && world.firstViewReady) {
+      // fe-first-draws: the first view's shaders are built behind the loading screen.
+      firstView = false;
+      S.load.value = { ...S.load.value, phase: "preparing the first view", progress: 0.9 };
+      await world.firstViewReady();
+    }
+    firstView = false;
     S.load.value = { ...S.load.value, phase: "ready", progress: 1 };
   };
 
