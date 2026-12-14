@@ -13,6 +13,8 @@
  *   GRIME_GLSL                            fragment snippet of the geometry-driven grime model
  */
 
+import plantRaw from '../../layout/plant.json';
+
 export type RGB = [number, number, number];
 
 export interface SlotDef {
@@ -37,9 +39,12 @@ export interface SlotDef {
   /**
    * Light pass 20: extra repeat of the texture along UV0 v only (1 = none). The plank texture's
    * boards run along u (plant X on the floor), so this narrows the boards without a new texture.
-   * Mirrored in world/blender/light_pass.py build_slot_material.
+   * Not stored: derived at load from `boardWidthFrom` (boardScaleAcross). Mirrored in
+   * world/blender/light_pass.py build_slot_material.
    */
   uvScaleAcross?: number;
+  /** Light pass 20: 'plant.lineFinish.plankWidth' = the board width shown is plant.json's (single source). */
+  boardWidthFrom?: string;
   src: unknown;
 }
 
@@ -102,11 +107,29 @@ export type ResolvedMaterial =
 
 export const FLOOR_SLOTS = new Set(['mat.env.wood_block', 'mat.env.wood_plank', 'mat.env.concrete']);
 
+/** plant.json structure.bldg.shop.floor.lineFinish.plankWidth in inches (light pass 20: the single source of the board width). */
+export function plantPlankWidthIn(plant: unknown = plantRaw): number {
+  const w = (plant as { structure: { 'bldg.shop': { floor: { lineFinish: { plankWidth: { in: number } } } } } }).structure['bldg.shop'].floor.lineFinish.plankWidth;
+  return w.in;
+}
+
+/**
+ * Repeat across the boards that shows boards of `width_in` with the texture as generated
+ * (gen_textures.py woodPlank: round(tile / plankWidth_m) boards per tile).
+ */
+export function boardScaleAcross(s: SlotDef, width_in: number): number {
+  const wm = Number((s.params as { plankWidth_m: number }).plankWidth_m);
+  const texBoard_m = s.tile_m / Math.round(s.tile_m / wm);
+  return texBoard_m / (width_in * 0.0254);
+}
+
 export function loadLibrary(raw: unknown): IndexedLibrary {
   const lib = raw as MaterialLibrary;
   const errors = validateLibrary(lib);
   if (errors.length) throw new Error(`materials library invalid:\n${errors.join('\n')}`);
-  return { raw: lib, slots: new Map(lib.slots.map((s) => [s.id, s])), factors: new Map(lib.factorOnly.map((f) => [f.id, f])) };
+  // derived, never stored (light pass 20): the board width shown is plant.json's
+  const derive = (s: SlotDef): SlotDef => (s.boardWidthFrom === 'plant.lineFinish.plankWidth' ? { ...s, uvScaleAcross: boardScaleAcross(s, plantPlankWidthIn()) } : s);
+  return { raw: lib, slots: new Map(lib.slots.map((s) => [s.id, derive(s)])), factors: new Map(lib.factorOnly.map((f) => [f.id, f])) };
 }
 
 export function validateLibrary(lib: MaterialLibrary): string[] {
@@ -120,6 +143,8 @@ export function validateLibrary(lib: MaterialLibrary): string[] {
     if (s.shipPx > s.px) e.push(`${s.id}: shipPx > px`);
     if ((s.px & (s.px - 1)) !== 0 || (s.shipPx & (s.shipPx - 1)) !== 0) e.push(`${s.id}: sizes must be powers of two`);
     if (!s.src) e.push(`${s.id}: missing src`);
+    if (s.boardWidthFrom !== undefined && s.boardWidthFrom !== 'plant.lineFinish.plankWidth') e.push(`${s.id}: unknown boardWidthFrom ${s.boardWidthFrom}`);
+    if (s.boardWidthFrom !== undefined && 'uvScaleAcross' in s) e.push(`${s.id}: uvScaleAcross is derived from boardWidthFrom, not stored`);
   }
   for (const f of lib.factorOnly) {
     if (ids.has(f.id)) e.push(`duplicate id ${f.id}`);

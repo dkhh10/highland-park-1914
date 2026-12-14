@@ -495,6 +495,17 @@ def world_pos(nb):
 USE_AO_NODE = [True]   # False while baking: the AO node costs 8 extra rays per shading point
 
 
+def board_scale_across(s):
+    """Light pass 20 (library.ts boardScaleAcross): repeat across the boards so that the texture's
+    boards (gen_textures.py woodPlank: round(tile / plankWidth_m) per tile) show plant.json's
+    structure.bldg.shop.floor.lineFinish.plankWidth, the single source of the board width."""
+    if s.get("boardWidthFrom") != "plant.lineFinish.plankWidth":
+        return 1.0
+    wm = s["params"]["plankWidth_m"]
+    tex_board_m = s["tile_m"] / round(s["tile_m"] / wm)
+    return tex_board_m / (PLANT["structure"]["bldg.shop"]["floor"]["lineFinish"]["plankWidth"]["in"] * 0.0254)
+
+
 def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, lightmap=None, tile_m=None, variation=None):
     """Full PBR + geometry-driven grime. box: object-space box projection (machinery assets,
     whose UV0 is not guaranteed to be in metres). lightmap: (image, kind) -> emission preview
@@ -513,7 +524,7 @@ def build_slot_material(mat, slot_id, tint=None, rough_add=0.0, box=False, light
     mp = nb.n("ShaderNodeMapping")
     # light pass 20: slot uvScaleAcross repeats the texture more often along UV v only (narrower
     # floor boards from the same texture); lit.ts tiledUV / library.ts tiledUVTransform
-    kv = 1.0 if box else s.get("uvScaleAcross", 1.0)
+    kv = 1.0 if box else board_scale_across(s)
     mp.inputs["Scale"].default_value = (1 / tile, kv / tile, 1 / tile)
     nb.link(vec, mp.inputs["Vector"])
 

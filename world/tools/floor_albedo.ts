@@ -15,6 +15,7 @@ import sharp from "sharp";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadLibrary } from "../src/materials/library";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const arg = (k: string, d?: string) => {
@@ -25,6 +26,7 @@ const LIB = JSON.parse(fs.readFileSync(path.join(ROOT, "world/materials/library.
 const PLANT = JSON.parse(fs.readFileSync(path.join(ROOT, "world/layout/plant.json"), "utf8"));
 const LM = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/light/shop_se.lightmap.json"), "utf8"));
 const G = LIB.grimeModel;
+const LOADED = loadLibrary(JSON.parse(fs.readFileSync(path.join(ROOT, "world/materials/library.json"), "utf8")));
 const FM = G.floorMask;
 const FT = 0.3048;
 
@@ -75,7 +77,7 @@ async function main() {
       alb: await load(path.join(ROOT, `assets/tex/${s}.albedo.webp`), true),
       orm: await load(path.join(ROOT, `assets/tex/${s}.orm.webp`), false),
       tile: def.tile_m,
-      scaleV: arg("--scale-across") ? Number(arg("--scale-across")) : (def.uvScaleAcross ?? 1),
+      scaleV: arg("--scale-across") ? Number(arg("--scale-across")) : (LOADED.slots.get(s)!.uvScaleAcross ?? 1),
     };
   }
   const pl = LM.atlases.floor.planar;
