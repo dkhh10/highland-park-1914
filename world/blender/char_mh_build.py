@@ -378,6 +378,51 @@ def _clothe(sk, J, V, faces, reg, nb, cloth=False):
     return V
 
 
+# crowd r18 (D094 ruling 2, "faces by geometry: eye, lid, lip"): the MakeHuman base eye is drawn wide open (the upper
+# lid margin above the iris, the white showing all round it), which at 0.6-3 m reads as a staring, outlined eye. Here
+# the lids are closed a little the way lids move: every skin vertex near the front of the eyeball (the lid, its margin,
+# the lash strip) turns about the eyeball's horizontal axis through its centre, so it slides over the ball and keeps
+# its distance from it. The upper lid comes down LID_UPPER_DEG (the margin to about 1-2 mm over the iris top, a
+# relaxed eye looking down at the work), the lower lid up LID_LOWER_DEG; the turn fades out from LID_R0 to LID_R1
+# beyond the eyeball surface (the crease and the brow stay). The eyeball itself sits EYE_INSET deeper, so the lid
+# margin has a thickness over it. Estimates (a visual rule; adult upper lid covers 1-2 mm of the iris: general
+# anatomy, no ledger number). HP_CHAR_EYES_R17=1 builds the r17 eye.
+LIDS_R18 = os.environ.get("HP_CHAR_EYES_R17") != "1"
+LID_UPPER_DEG = 9.0
+LID_LOWER_DEG = 3.0
+LID_R0, LID_R1 = 0.0015, 0.0085     # m at H 1.7: full turn up to R0 off the eyeball, none from R1
+EYE_INSET = 0.0004
+
+
+def _lids(Vc, eye_f, H):
+    import char_eyes as ce_
+    Vc = np.array(Vc, dtype=np.float64, copy=True)
+    s = H / 1.7
+    eye_v = np.array(sorted({i for f in eye_f for i in f}), dtype=np.int64)
+    is_eye = np.zeros(len(Vc), dtype=bool)
+    is_eye[eye_v] = True
+    E = Vc[eye_v]
+    for side in (E[:, 0] > 0, E[:, 0] <= 0):
+        c, r = ce_.fit_sphere(E[side])
+        D = Vc - c
+        d = np.linalg.norm(D, axis=1)
+        w = np.clip((LID_R1 * s - (d - r)) / ((LID_R1 - LID_R0) * s), 0.0, 1.0)
+        w = w * w * (3 - 2 * w)
+        # front of the eye only (the lids), never the eyeball, the socket's back or the other eye
+        w = np.where((D[:, 1] < -0.25 * d) & ~is_eye & (np.abs(D[:, 0]) < 1.6 * r), w, 0.0)
+        el = D[:, 2] / np.maximum(d, 1e-9)
+        up = np.clip(el / 0.25, -1.0, 1.0)             # +1 upper lid .. -1 lower lid, 0 at the corners' height
+        ang = np.radians(np.where(up > 0, LID_UPPER_DEG * up, LID_LOWER_DEG * up)) * w
+        ca, sa = np.cos(ang), np.sin(ang)
+        y, z = D[:, 1], D[:, 2]
+        # turn about the X axis through c: positive angle brings a point in front and above the centre down
+        Vc[:, 1] = np.where(w > 0, c[1] + y * ca - z * sa, Vc[:, 1])
+        Vc[:, 2] = np.where(w > 0, c[2] + y * sa + z * ca, Vc[:, 2])
+        idx = eye_v[side]
+        Vc[idx, 1] += EYE_INSET * s
+    return Vc
+
+
 def _base(sk):
     bid = sk.bt["id"]
     if bid in _BASE:
@@ -386,6 +431,8 @@ def _base(sk):
     o = mh.load_obj()
     body_f = o["groups"]["body"]
     eye_f = o["groups"]["helper-l-eye"] + o["groups"]["helper-r-eye"]
+    if LIDS_R18:
+        Vc = _lids(Vc, eye_f, sk.H)
     used = sorted({i for f in body_f + eye_f for i in f})
     remap = {g: k for k, g in enumerate(used)}
     V = Vc[used]

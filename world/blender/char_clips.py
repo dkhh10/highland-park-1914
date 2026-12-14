@@ -188,6 +188,20 @@ BRACE_HEAD_HAND = os.environ.get("HP_BRACE_HEAD_HAND", "L")
 # clips are authored as before crowd r08, for the drape only. Draped over the new upright brace pose
 # (or the geared driver's), garment penetration rose from 72.0 to 75.1 (74.4) per frame (check_workers).
 BRACE_LEGACY = {"on": os.environ.get("HP_BRACE_LEGACY") == "1"}   # env: diagnostic comparison only
+# Crowd r18 (D094 ruling 2, "heavy-part clips": 70-80 % of neighbouring pairs overlap at the station pitch,
+# check_workers.py --crowding). Cause: the load took the wheel 0.44 m to his left (and the unload set it down 0.52 m
+# to his right) with the elbows pointed out along the line, i.e. the hands and forearms worked inside the next man's
+# place (pitch 0.538 / 0.55 m, half a pitch about 0.27 m). Neither point is a layout position: the skids and the
+# rack stand metres away at the line ends (magneto_A.json props), the unit is drawn there until the pick (carry.ts).
+# Now he turns further (pelvis and trunk share the yaw as before) and takes / sets down the wheel within his own half
+# pitch, so the turn, not the reach, brings it to his side; the elbows follow the wheel's axis (pole_out) instead of
+# pointing along the line. Station pitch, layout and sim parameters unchanged. Estimates (a visual rule, no source).
+# HP_CHAR_HEAVY_R17=1 builds the r17 clips (before/after renders).
+HEAVY = (dict(load_src=(0.44, 0.06), load_yaw=75.0, load_via_x=0.28, unload_dst=(-0.52, -0.06, 0.92), unload_yaw=-42.0,
+              unload_via_x=-0.30, pole_world=True, pole_out=0.0)
+         if os.environ.get("HP_CHAR_HEAVY_R17") == "1" else
+         dict(load_src=(0.24, -0.02), load_yaw=85.0, load_via_x=0.18, unload_dst=(-0.25, -0.04, 0.92), unload_yaw=-80.0,
+              unload_via_x=-0.18, pole_world=False, pole_out=0.25))
 # grip point above a part's top when the fingers hold it (finger thickness)
 PINCH = 0.015
 # top of the parts in the troughs and on the boards above the prop origin (lod0 'fill' child and
@@ -954,20 +968,21 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
     # ------------------------------------------------- place.heavy_part load / unload
     def heavy(t, load):
         fwt = ctx["fw_top"]
-        src = V(0.44, 0.06, 0.10 + 4 * fwt) if load else V(0.0, yl, h)
-        dst = V(0.0, yl, h) if load else V(-0.52, -0.06, 0.92)
-        yaw_src = 75.0 if load else 0.0
-        yaw_dst = 0.0 if load else -42.0
+        hv = HEAVY
+        src = V(hv["load_src"][0], hv["load_src"][1], 0.10 + 4 * fwt) if load else V(0.0, yl, h)
+        dst = V(0.0, yl, h) if load else V(*hv["unload_dst"])
+        yaw_src = hv["load_yaw"] if load else 0.0
+        yaw_dst = 0.0 if load else hv["unload_yaw"]
         if load:
-            c = keys(t, [(0, tup(src)), (1.3, tup(src)), (2.5, (0.28, -0.32, max(0.84, h + 0.12))), (3.6, tup(dst + V(0, 0, 0.10))),
-                         (4.3, tup(dst)), (5.2, tup(dst))])
+            c = keys(t, [(0, tup(src)), (1.3, tup(src)), (2.5, (hv["load_via_x"], -0.32, max(0.84, h + 0.12))),
+                         (3.6, tup(dst + V(0, 0, 0.10))), (4.3, tup(dst)), (5.2, tup(dst))])
             yaw = keys(t, [(0, 0), (0.8, yaw_src), (1.4, yaw_src), (3.2, 0), (5.2, 0)])
             held = 1.0 <= t <= 4.35
             rel = keys(t, [(0, 0.15), (0.95, 0.0), (4.35, 0.0), (5.0, 0.18), (5.2, 0.18)])
             nb = keys(t, [(0, 1.0), (0.9, 0.0), (4.4, 0.0), (5.2, 1.0)])
             cyaw = keys(t, [(0, yaw_src), (1.3, yaw_src), (3.4, yaw_dst), (5.2, yaw_dst)])
         else:
-            c = keys(t, [(0, tup(src)), (0.9, tup(src)), (1.5, tup(src + V(0, 0, 0.10))), (2.4, (-0.30, -0.30, max(0.95, h + 0.12))),
+            c = keys(t, [(0, tup(src)), (0.9, tup(src)), (1.5, tup(src + V(0, 0, 0.10))), (2.4, (hv["unload_via_x"], -0.30, max(0.95, h + 0.12))),
                          (3.6, tup(dst + V(0, 0, 0.06))), (4.1, tup(dst)), (5.0, tup(dst))])
             yaw = keys(t, [(0, 0), (1.4, 0), (3.2, yaw_dst), (4.3, yaw_dst), (5.0, 0)])
             held = 0.75 <= t <= 4.15
@@ -985,9 +1000,12 @@ def line_clips(clips, sk, ctx, hk, hc, feet, work_feet, rest_feet, hang_hand, hi
             grip = cen + V(0, 0, fwt * 0.5) + lat * (fr + 0.005) + fwd * 0.02
             p = grip + lat * rel + V(0, 0, rel * 0.6)
             p = p.lerp(V(sg * 0.17, yl + fr * 0.55, h + 0.03), nb)
+            # crowd r18: the elbow pole turns with the wheel (was fixed (sg 0.6, 0.4, -0.5) in the man's frame, so the
+            # elbow on the pick side pointed out along the line into the neighbour)
+            pole = V(sg * 0.6, 0.4, -0.5) if hv["pole_world"] else lat * hv["pole_out"] + V(0, 0.4, -0.8)
             hands[s] = {"p": p, "y": tup(-lat * 0.4 + V(0, 0, -1)), "palm": tup(-lat),
                         "g": tuple(a + (b - a) * min(1.0, rel / 0.12) for a, b in zip(G["hook"], G["relaxed"])),
-                        "pole": (sg * 0.6, 0.4, -0.5)}
+                        "pole": tup(pole)}
             if held and rel < 0.001:
                 contacts[s] = C("flywheel rim (held)", grip)
         return dict(hands=hands, feet=rest_feet, pelvis=(0, 0, 0), pelvis_rot=(yaw * 0.55, 0, 0), twist=yaw * 0.45,
