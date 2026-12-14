@@ -19,6 +19,9 @@ export const DRESSING_INSTANCES = 'build/assets/env/dressing_instances.json';
 export const ENV_TRIS = 'build/assets/env/tris.json';
 /** UV2 (lightmap) report of the environment assets, written by world/blender/build_env.py. */
 export const ENV_UV2_REPORT = 'build/assets/env/uv2_report.json';
+/** Slice 2: John R instance list (world/tools/expand_johnr.ts) and build report (world/blender/build_johnr.py). */
+export const JOHNR_INSTANCES = 'build/assets/env/johnr_instances.json';
+export const JOHNR_BUILD = 'build/assets/env/johnr_build.json';
 /** Background-layer build report, written by world/blender/build_background.py. */
 export const BACKGROUND_BUILD = 'build/assets/prop/background_build.json';
 /** Character pipeline working files (garment drape cache, generated texture sources, build reports). */

@@ -1,0 +1,29 @@
+{
+  "photo": "R023",
+  "state": "B",
+  "position": {
+    "X": 852.0,
+    "Y": 345.0,
+    "Z": 5.5
+  },
+  "target": {
+    "X": 830.82,
+    "Y": 366.18,
+    "Z": 7.07
+  },
+  "hfov_deg": 60,
+  "focalLength_mm_35eq": 31.2,
+  "sensorAspect": 1.253,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "solved": false,
+  "photoFile": "docs/reference/photos/NARA_ptc_body-drop-john-r-917.jpg",
+  "photoCrop": null,
+  "notes": "UNSOLVED first guess (environment builder, slice 2, 2026-12-14) from docs/research/slice2_build_dossier.md section 6; heading -45.0 deg from plant north (+ = east), tilt 3 deg. NARA print 917 (S304) = S001 p.151 lower: body drop on John R Street, gallows frame, facade with pivoted ventilators open. Dossier section 6 row 8: in the street 25-30 ft from the wall, X 850-855, Y 340-350, Z 5.5, looking north-west along the wall, tilt about +3, hfov about 60. The body-drop timber structure is not modelled here (machinery/props, State B outside the room); the facade is. photoCrop null: the print is used whole. photoCrop read by eye from the scan (estimate). timeOfDay is a placeholder.",
+  "match": {
+    "method": "none: dossier estimate, not resected",
+    "featuresUsed": [],
+    "residualsPx": null,
+    "rights": "PD-ship per docs/research/slice2_build_dossier.md section 6 (S001 / S303 / S304); plate not copied, referenced in place."
+  }
+}

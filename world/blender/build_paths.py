@@ -12,6 +12,8 @@ ENV_INSTANCES = "build/assets/env/env_instances.json"
 DRESSING_INSTANCES = "build/assets/env/dressing_instances.json"
 ENV_TRIS = "build/assets/env/tris.json"
 ENV_UV2_REPORT = "build/assets/env/uv2_report.json"
+JOHNR_INSTANCES = "build/assets/env/johnr_instances.json"
+JOHNR_BUILD = "build/assets/env/johnr_build.json"
 BACKGROUND_BUILD = "build/assets/prop/background_build.json"
 # character pipeline working files (raw worker glbs are raw_glb(root, id); the garment drape cache,
 # the generated garment and head texture sources and the build reports live here)

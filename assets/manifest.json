@@ -958,6 +958,105 @@
       "notes": "Far-crowd worker (instanced, vertex animation textures per clip set). One mesh, all LOD slots identical; drawn only beyond the near radius."
     },
     {
+      "id": "env.bldg.johnR_fa.shell",
+      "file": "assets/env/env.bldg.johnR_fa.shell.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          226.162,
+          -1.067,
+          -196.078
+        ],
+        "max": [
+          249.326,
+          4.572,
+          -61.966
+        ]
+      },
+      "triangles": [
+        1264
+      ],
+      "textures": [],
+      "state": "AB",
+      "area": "area.johnR.final_assembly",
+      "sources": [
+        "S106",
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R007",
+        "R008",
+        "R017"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
+      "origin": "plant origin (geometry in plant coordinates)",
+      "instances": 1,
+      "bytes": 22236,
+      "notes": "Unique geometry of the Final Assembly room, John R building ground storey (State A and B fabric; D103: State A not built): concrete floor X 742.5-818, Y 203.3-643.3 (S001 p.23), three starter pits 3.5 x 3.5 x 20 ft at s 329-349 with steps (estimate), slab soffit at 12 ft (estimate 11-14) with wheel and dash chute openings (placeholders, gap G12), west wall lining with dado, dark end slabs at the built extent. lod0 only; float positions.",
+      "lightmapUV2": {
+        "atlasPx": 2048,
+        "islands": 14,
+        "texelsPerMetre": 15.21,
+        "uvCoverage": 0.4088,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "pass": true,
+        "baked": false
+      }
+    },
+    {
+      "id": "env.bldg.johnR.exterior",
+      "file": "assets/env/env.bldg.johnR.exterior.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          226.162,
+          0,
+          -232.654
+        ],
+        "max": [
+          268.224,
+          16.054,
+          -1.006
+        ]
+      },
+      "triangles": [
+        240
+      ],
+      "textures": [],
+      "state": "AB",
+      "area": "area.johnR.final_assembly",
+      "sources": [
+        "S106",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R023"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
+      "origin": "plant origin (geometry in plant coordinates)",
+      "instances": 1,
+      "bytes": 7720,
+      "notes": "John R Street surface from the facade plane to the street's east line (plant.json lots street.john_r; concrete as a stand-in for the brick paving of R023) and the roof slab of the four storeys at 52 ft over X 741.5-818 along the whole facade. lod0 only; float positions. Does not match slice 1's env.wall.bay_4storey roof at 59 ft (reported).",
+      "lightmapUV2": {
+        "atlasPx": 1024,
+        "islands": 2,
+        "texelsPerMetre": 4.38,
+        "uvCoverage": 0.2768,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "pass": true,
+        "baked": false
+      }
+    },
+    {
       "id": "env.bldg.shop_se",
       "file": "assets/env/env.bldg.shop_se.glb",
       "class": "env",
@@ -1098,6 +1197,322 @@
         "pass": true
       },
       "lodNote": "lod2 is 27 % of lod0 (172 of 628 triangles): the asset is already below 700 triangles at lod0 and lod2 is the closed box/prism silhouette; going lower would open the solid or drop the piece. The instance count, not the per-instance count, drives the cost; the frontend may cull lod2 beyond its fade distance."
+    },
+    {
+      "id": "env.johnR.bay.east",
+      "file": "assets/env/env.johnR.bay.east.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          -0.076
+        ],
+        "max": [
+          6.096,
+          17.16,
+          3.688
+        ]
+      },
+      "triangles": [
+        378,
+        294,
+        282
+      ],
+      "textures": [],
+      "state": "AB",
+      "area": "area.johnR.final_assembly",
+      "sources": [
+        "S106",
+        "S001",
+        "S004",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R023",
+        "R024"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
+      "origin": "north end of the bay on the facade plane (plant X 819.25) at floor level; local X along the wall (instances rotZ -90: local X runs south), facade faces local +Y = plant east (John R Street)",
+      "instances": 21,
+      "bytes": 41120,
+      "notes": "One 20-ft bay of the John R facade, four 13-ft storeys plus a 4-ft parapet and coping (D103: 13 ft floor to floor, estimate 12-15), concrete piers 2 ft and floor bands, brick panels, 16 x 8.5-ft openings from a 3-ft sill (sash separate). Ground storey seen from the room: painted lining over a 3-ft dark dado; upper storeys have a dark interior slab 12 ft inside. Wall 1.25 ft thick (estimate).",
+      "lightmapUV2": {
+        "atlasPx": 256,
+        "islands": 32,
+        "texelsPerMetre": 4.37,
+        "uvCoverage": 0.0976,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 36,
+        "pass": true,
+        "baked": false
+      },
+      "lodNote": "lod2 is 75 % of lod0 (282 of 378 triangles): the asset is below 1000 triangles at lod0 and lod2 keeps the closed solids of its silhouette; the instance count drives the cost."
+    },
+    {
+      "id": "env.johnR.bay.east_closed",
+      "file": "assets/env/env.johnR.bay.east_closed.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          -0.076
+        ],
+        "max": [
+          6.096,
+          17.16,
+          3.688
+        ]
+      },
+      "triangles": [
+        376,
+        292,
+        280
+      ],
+      "textures": [],
+      "state": "AB",
+      "area": "area.johnR.final_assembly",
+      "sources": [
+        "S106",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R023"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
+      "origin": "as env.johnR.bay.east",
+      "instances": 16,
+      "bytes": 34484,
+      "notes": "Facade bay outside the modelled room (north and south of the built extent, Y 3.3-203.3 and 643.3-763.3): the same facade with a dark interior slab 12 ft inside behind every storey, so the street view (R023) reads but nothing behind it is built.",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 18,
+        "texelsPerMetre": 1.94,
+        "uvCoverage": 0.0787,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 96,
+        "pass": true,
+        "baked": false
+      },
+      "lodNote": "lod2 is 74 % of lod0 (280 of 376 triangles): the asset is below 1000 triangles at lod0 and lod2 keeps the closed solids of its silhouette; the instance count drives the cost."
+    },
+    {
+      "id": "env.johnR.bay.east_door",
+      "file": "assets/env/env.johnR.bay.east_door.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          -0.076
+        ],
+        "max": [
+          6.096,
+          17.16,
+          3.688
+        ]
+      },
+      "triangles": [
+        364,
+        292,
+        280
+      ],
+      "textures": [],
+      "state": "AB",
+      "area": "area.johnR.final_assembly",
+      "sources": [
+        "S106",
+        "estimate"
+      ],
+      "photoRefs": [],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
+      "origin": "as env.johnR.bay.east",
+      "instances": 1,
+      "bytes": 40188,
+      "notes": "Facade bay with door D (S106 p.672 position; 14 x 10-ft opening, steel lintel: size estimated) in place of the ground-storey sash; upper storeys as env.johnR.bay.east.",
+      "lightmapUV2": {
+        "atlasPx": 256,
+        "islands": 45,
+        "texelsPerMetre": 4.14,
+        "uvCoverage": 0.0937,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "pass": true,
+        "baked": false
+      },
+      "lodNote": "lod2 is 77 % of lod0 (280 of 364 triangles): the asset is below 1000 triangles at lod0 and lod2 keeps the closed solids of its silhouette; the instance count drives the cost."
+    },
+    {
+      "id": "env.johnR.column",
+      "file": "assets/env/env.johnR.column.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          -0.762,
+          0,
+          -0.762
+        ],
+        "max": [
+          0.762,
+          3.658,
+          0.762
+        ]
+      },
+      "triangles": [
+        70,
+        34,
+        26
+      ],
+      "textures": [],
+      "state": "AB",
+      "area": "area.johnR.final_assembly",
+      "sources": [
+        "S106",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R008",
+        "R011",
+        "R013",
+        "R016",
+        "R017"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
+      "origin": "base centre on the floor",
+      "instances": 46,
+      "bytes": 13560,
+      "notes": "Slice 2, John R building ground storey: reinforced-concrete column, 20-in square shaft with 2-in chamfers (estimate, 16-24 in), dark band to 3.5 ft, straight flare 9.25-11.25 ft to a 5-ft square capital block under the soffit at 12 ft (estimates read from R016/R017; plant.json bldg.johnR.finalAssembly.column). Grid: 20 ft along (S106 p.672), rows X 792.917 and 767.917 (derived from the p.672 dimension strings), phase Y 243.3 + 20k (read off p.672).",
+      "lightmapUV2": {
+        "atlasPx": 128,
+        "islands": 3,
+        "texelsPerMetre": 19.06,
+        "uvCoverage": 0.268,
+        "minPadPx": 3,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 3,
+        "pass": true,
+        "baked": false
+      },
+      "lodNote": "lod2 is 37 % of lod0 (26 of 70 triangles): the asset is below 1000 triangles at lod0 and lod2 keeps the closed solids of its silhouette; the instance count drives the cost."
+    },
+    {
+      "id": "env.johnR.platforms_B",
+      "file": "assets/env/env.johnR.platforms_B.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          233.604,
+          -0.005,
+          -158.679
+        ],
+        "max": [
+          249.326,
+          3.358,
+          -84.232
+        ]
+      },
+      "triangles": [
+        936,
+        576,
+        96
+      ],
+      "textures": [],
+      "state": "B",
+      "area": "area.johnR.final_assembly",
+      "sources": [
+        "S106",
+        "S001",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R007",
+        "R011",
+        "R013"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
+      "origin": "plant origin (geometry in plant coordinates)",
+      "instances": 1,
+      "bytes": 52144,
+      "notes": "State B only. Building fabric of the crosswise supply platforms over the three chassis lines: tank platform (s 50.7-54.9 ft), dash platform (s 171-175) and the two radiator bars (s 273-275.2, 277.2-279.4) with side landings, positions read off S106 p.672; timber decks 6 in on 6-in posts (never within 2.7 ft of a line axis), ladders at the west ends; deck undersides 6.5 / 7 / 7.5 ft are estimates (gap G13). The tanks, pump, radiator slide, chutes and conveyors on them are the machinery builder's.",
+      "lightmapUV2": {
+        "atlasPx": 512,
+        "islands": 94,
+        "texelsPerMetre": 15.75,
+        "uvCoverage": 0.2186,
+        "minPadPx": 2,
+        "borderPx": 3,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 0,
+        "pass": true,
+        "baked": false
+      },
+      "lodNote": "lod2 is 10 % of lod0 (96 of 936 triangles): the asset is below 1000 triangles at lod0 and lod2 keeps the closed solids of its silhouette; the instance count drives the cost."
+    },
+    {
+      "id": "env.johnR.sash.16x8_5_vent",
+      "file": "assets/env/env.johnR.sash.16x8_5_vent.glb",
+      "class": "env",
+      "bbox_m": {
+        "min": [
+          0,
+          0,
+          -0.124
+        ],
+        "max": [
+          4.877,
+          2.591,
+          0.368
+        ]
+      },
+      "triangles": [
+        442,
+        206,
+        206
+      ],
+      "textures": [],
+      "state": "AB",
+      "area": "area.johnR.final_assembly",
+      "sources": [
+        "S001",
+        "S004",
+        "estimate"
+      ],
+      "photoRefs": [
+        "R023",
+        "R024"
+      ],
+      "rights": "Procedural geometry and flat PBR factors generated from code; no image from any source (restricted or not) is embedded. CC BY 4.0 (repository licence).",
+      "generator": "world/blender/build_johnr.py + world/tools/pack_johnr.ts",
+      "origin": "bottom-left corner of the opening on the facade plane (as env.wall.sash.16x8_5)",
+      "instances": 59,
+      "bytes": 25936,
+      "notes": "The 16 x 8.5-ft, 15 x 5-pane steel sash with one pivoted ventilator of 3 x 2 panes opened 25 degrees, top in (R023, R024 show ventilators open at an angle; panel size and angle estimated). About 40 % of the John R sash (deterministic hash, plant.json eastWall.ventShare); the rest use slice 1's env.wall.sash.16x8_5 unchanged.",
+      "lightmapUV2": {
+        "atlasPx": 64,
+        "islands": 4,
+        "texelsPerMetre": 11.48,
+        "uvCoverage": 0.3742,
+        "minPadPx": 2,
+        "borderPx": 2,
+        "overlapTexels": 0,
+        "sharedTexelFaces": 217,
+        "pass": true,
+        "baked": false
+      },
+      "lodNote": "lod2 is 47 % of lod0 (206 of 442 triangles): the asset is below 1000 triangles at lod0 and lod2 keeps the closed solids of its silhouette; the instance count drives the cost."
     },
     {
       "id": "env.shop.column",
