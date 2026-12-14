@@ -208,7 +208,8 @@ export class PostPass {
       };
       // Halation saturates: the source is clipped at sourceCap_rel x midIn above the threshold.
       const blurs = new PhotoBlurNode(src, lumOf, (lc: N, le: N) => clamp(exposedOf(lc, le).sub(C.halationThreshold), 0, C.halationCap), C);
-      const lens: N = blurs.getTextureNode();
+      // The node itself (not only its texture) goes into the graph, so its passes run each frame.
+      const lens: N = blurs;
       const halBlur: N = blurs.getHalationNode();
       const yExposed: () => N = Fn(() => exposedOf(lens.r, lens.g));
       // The chain (photo1914.params.json negative.formula, paper.formula; photo1914ref.ts chainValue).

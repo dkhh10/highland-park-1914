@@ -118,7 +118,7 @@ export class PhotoBlurNode extends THREE.Node {
     return s;
   }
 
-  private build(n: Counts): void {
+  private buildMaterials(n: Counts): void {
     const A = this.arr;
     const src = this.src;
     const lum = (u: N) => this.lumOf(src.sample(u));
@@ -160,11 +160,10 @@ export class PhotoBlurNode extends THREE.Node {
     put(A.vO, A.vW, K.hv);
     this.fetchCounts = n;
     const c = this.counts;
-    if (!c || c.c !== n.c || c.e !== n.e || c.h !== n.h || c.hv !== n.hv) this.build(n);
+    if (!c || c.c !== n.c || c.e !== n.e || c.h !== n.h || c.hv !== n.hv) this.buildMaterials(n);
   }
 
   override setup(builder: N): N {
-    console.warn('[photo dbg] setup');
     this.sharedContext = builder.getSharedContext();
     const size = builder.renderer.getDrawingBufferSize(new THREE.Vector2());
     this.width = Math.max(1, size.x);
@@ -175,8 +174,6 @@ export class PhotoBlurNode extends THREE.Node {
 
   override updateBefore(frame: { renderer: THREE.Renderer | null }): undefined {
     const r = frame.renderer as THREE.WebGPURenderer | null;
-    if ((globalThis as any).__pdbg === undefined) { (globalThis as any).__pdbg = 0; }
-    if ((globalThis as any).__pdbg++ < 3) console.warn('[photo dbg] updateBefore', !!r);
     if (!r) return;
     const img = (this.src as N).value.image as { width: number; height: number };
     const w = Math.max(1, img.width), h = Math.max(1, img.height);
