@@ -3932,3 +3932,45 @@ within run-to-run noise (agent's comparison).
    its dark zones may have fewer samples than stated. Check at the
    next shop rebake; no rebake for this alone.
 6. Room ends as dark cards and pendant lamps not modelled: owed.
+
+## D113: crowd pass 19 merged; two of its aims not met (2026-12-14)
+
+**Merged** `crowd-r19`. Checked by me on `main`: typecheck 0; vitest
+808 passed, 4 skipped; check 1 82.4, check 3 99.7, check 7 100,
+leakage 0 (the neutral-pace figure was not re-read; nothing under
+`sim/` changed); tour hash unchanged; lod_uv2 106 assets, 0 fail;
+camera clearance OK (strict), 0 conflicts; worker variant parity OK
+on 500 ids; men's work 0 of 70 near and 0 of 60 far failing. Seen by
+me: the R108 before and after pair. The visible change is small; men
+at the 27-in line still cross arms with their neighbours and the
+faces are still the weakest thing in the frame.
+
+**Figures (agent, same measures before and after).** Penetration
+72.9 to 66.1 vertices per frame (budget 32, still failed);
+forearm in own torso 12.24 to 5.82 per frame; man against man
+overlapping pairs 13.0 % to 14.2 % (worse), deepest 0.071 to 0.091 m
+(worse), cause not isolated (agent's guess: the re-drape).
+
+**Not achieved.**
+1. Upright posture rule at the brace: no stance reached the work
+   within 2 cm without more neighbour overlap, so every man keeps the
+   r18 brace stance. The rule is in the code but does not apply to
+   the clips most State A men play.
+2. Cuff fix: three variants, all within the scatter between drapes.
+   Off by default (`HP_CUFF_FLARE`).
+
+**Rulings.**
+1. Merged because penetration and forearm figures improve, counts
+   are flat and no check regresses. The neighbour overlap regression
+   is accepted for now and is the first item of the next crowd pass:
+   isolate it (old drape against new, same poses) before any new fix.
+2. No more stance scanning at the brace. The 27-in line is too tight
+   for these bodies at this spacing; that is a finding about the
+   source spacing and the body widths, to be checked against the
+   plates (men stand shoulder to shoulder and turned in R108), not
+   tuned away.
+3. Next crowd pass is the head and hands integration (D104), then
+   aprons and overalls. Check 4 is failed on faces first.
+4. Disk: 12 GB free, about 85 GB in old agent worktrees whose removal
+   needs Dennis's word. Until then new agents reuse an existing
+   merged worktree on a new branch instead of creating one.
