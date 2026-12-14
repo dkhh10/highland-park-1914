@@ -3833,3 +3833,34 @@ side). KPI figures hidden in committed shots; none reported.
    `light-johnr` (materials, bake, probes, meter for the room) and
    `mach-slice2b` (side-line tracks, belts, exhaust hose, proxies,
    LODs).
+
+## D110: slice 2 machinery gaps merged; side-line drive conflict held until after the judgement (2026-12-14)
+
+**Merged** `mach-slice2b`. Checked by me on `main`: figures in the
+commit that follows this entry's merge (typecheck, vitest, checks 1,
+3, 7, leakage, `check_lod_uv2 --all`, tour hash, `check:ui`), all as
+before. Not seen by me: its renders (Workbench previews).
+
+**What it is (agent).** Side-line tracks and a flywheel press per
+side line; drive-end line shaft and hangers; exhaust hood and drain
+box per line; a narrow radiator landing (unplaced); stage LODs to
+about 36 % and 8 % of lod0; tight pick boxes and a `pick` socket.
+All dimensions estimates.
+
+**Rulings.**
+1. Conflict: the simulation and `chassis_B.json` treat the side lines
+   as hand slides; S001 (p.141 caption, p.142) says chain-driven. The
+   parameter table recorded the side-line speed as a gap and the sim
+   engineer modelled them work-paced. Chassis inputs are frozen
+   (D108): no change before the judgement. Afterwards the historian
+   re-reads pp.141-142 and the side lines become chain-paced if the
+   text holds, as a new model version. The built track carries an
+   undriven chain meanwhile.
+2. Belts inside the drive casings are not drawn (S001 p.148 caption).
+   Accepted.
+3. The agent changed a far-wheel profile because a triangle count
+   happened to equal a string on the leakage scan's list. Accepted:
+   the scan is not weakened and no allowlist entry is added.
+4. Frontend follow-up `fe-slice2-b`: unit picking by the pick boxes,
+   narrow landing placed, per-stage seat offset on the side rails,
+   wording, walking route and column collision.
