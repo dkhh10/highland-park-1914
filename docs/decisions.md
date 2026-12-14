@@ -3463,3 +3463,24 @@ roughness patches, not the wear mask. Albedo is not the cause.
 4. Slice 2 does not start: CLAUDE.md section 2 ties it to slice 1's
    gate and that section is frozen. Preparation inside phase 0's scope
    does start: a slice 2 build dossier from held sources.
+
+## D101: Dennis frees slice 2 to start before slice 1 passes its gate (2026-12-14)
+
+**Decision by Dennis** ("ok free up slice 2"), on the brief
+`docs/briefs/slice2_decision.html`. CLAUDE.md section 2 says each slice
+must pass its gates before the next starts; for slice 2 that order is
+lifted by him. The file itself is not edited.
+
+**State of slice 1 when it was lifted.** QA round 11: 77.1; checks 1,
+3, 5, 7 pass; check 4 (13.7) and check 6 (66.7) fail.
+
+**What I hold to.**
+1. Slices 1 and 2 must both pass the same gates before slice 3 starts.
+2. Crowd, lighting and frontend stay on slice 1's two failing checks;
+   environment, machinery and simulation start slice 2.
+3. The holdout is untouched: no builder reads `eval_private/` or the
+   chassis targets; chassis inputs are operation-level facts only; the
+   worker pace fitted on the magneto line carries over unchanged and
+   nothing is fitted on the chassis line. Dennis runs the judgement.
+4. `docs/research/kpi_evidence_chassis.md` is closed to every builder
+   of slice 2.
