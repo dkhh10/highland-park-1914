@@ -4148,3 +4148,38 @@ round (R108 colour and the b2 bare-headed man at 1.5 m).
 3. Penetration and registration must be no worse than `main` on the
    same measures at each step.
 4. Check 4 remains failed on faces. QA round 12 waits for r21.
+
+## D118: the black eye is the lighting, not the head; the D104 pair is no longer the target (2026-12-14)
+
+**Finding (crowd r21 agent, step (a) item 1; table and crops in
+`renders/dev/crowd/r21/eye/` on branch `crowd-r21-head`; I looked
+at the 0.5 m table).** The approved prototype head, ported unchanged
+into today's pipeline, shows the same dark glossy eye as r20. The
+pair approved in D104 was rendered before light pass 22 (D109) was
+merged: exposure 255 then, 96 now at the same shot. Texture sampling
+is correct in the runtime (unlit render shows sclera, iris, pupil);
+eyeball normals are right; the skin lighting model, normal
+perturbation and men's shadows change nothing. Lifting eye AO lifts
+the sclera from 63 to 74-78 (sRGB mean) with the iris still near
+black.
+
+**My errors.** D104 approved a look under lighting that was about to
+change, and D117 ruling 1 made that look the target. D117's remark
+that the eye is "worse than the prototype" compared renders made
+under different lighting.
+
+**Rulings.**
+1. Target for the eye: not worse than `main` at 0.5, 1.5 and 3 m;
+   the face as a whole clearly better. A down-turned face under a
+   cap brim has dark eyes in the plates as well.
+2. Lid occlusion is applied once (AO path, eye share 0.35 as in
+   r16), not also baked into the eye albedo.
+3. Iris tone is not lightened to make the render read.
+4. The skin lighting model is not ported.
+5. The registration test may gain a read path for the new head
+   texture: same landmarks, windows and 4.0 mm tolerance.
+6. Open question for the lighting agent, not acted on now: at this
+   close shot the cheek reads 49 (sRGB mean) lit against 142 unlit.
+   Whether near faces under the present exposure rule are darker
+   than the plates show is to be checked on a solved camera (R108,
+   R001) before anything is changed (D082, D087).
