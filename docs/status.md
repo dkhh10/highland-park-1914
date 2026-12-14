@@ -881,3 +881,52 @@ first-draws 690k; crowd r18 1.5 to 2M; light 21 1.0 to 1.3M; dossier
 255k; progress report 180k; head prototype 510k; sim slice 2 390k;
 machinery slice 2 300k; environment slice 2 510k; historian slice 2
 inputs 250k; light 22 335k so far; crowd r19 350k so far.
+
+## State on 2026-12-14 (evening), after D108 to D113
+
+**Local `main` is ahead of `origin/main` (7cefd4f); nothing pushed.**
+
+**Measured by me on `main` after the last merge (crowd r19):**
+typecheck 0; vitest 808 passed, 4 skipped; check 1 82.4 (fitted pace;
+60.4 neutral as last read at D112), check 3 99.7, check 7 100,
+leakage 0; tour hash unchanged; lod_uv2 106 assets 0 fail; camera
+clearance OK; worker variant parity OK; men's work 0 failing.
+After light-johnr (D112): `check:ui` 13/13, `check:photo` curve
+20/20 with only the stale R108 reference failing, warm-hidden pass.
+Last scored QA round is still round 11: overall 77.1; check 4 13.7
+FAIL; check 6 66.7 FAIL.
+
+**Merged since the last block:** chassis inputs frozen at 103acb1
+(D108); light pass 22 and slice 2 running in the viewer (D109);
+slice 2 machinery gaps (D110); viewer fixes: chassis picking, door,
+columns (D111); John R room bake, probes and meter (D112); crowd
+r19 (D113). Snapshots 48, 49, 50 taken.
+
+**Not achieved / open faults:** crowd penetration 66.1 per frame
+against a budget of 32; brace upright stance and cuff fix failed
+(D113); neighbour overlap slightly worse; faces and hands (head
+prototype on `head-proto`, not integrated); check 6 webgl2 and
+phone; R108 fixed points stale. Slice 2: no workers in the room, no
+walking route (G3), cameras unsolved (R017 looks north), room
+materials (D112 rulings 1 to 3), room ends and lamps, sim station
+positions against layout and side-line drive (both only after the
+judgement), State A location unbuilt.
+
+**Holdout:** prediction of record written at
+`docs/predictions/slice2_chassis.json` from inputs frozen at
+103acb1; I have not read its values. Judgement is Dennis's.
+
+**Next:** head and hands integration; John R room materials pass;
+slice 2 camera and openings research; then workers for the room;
+QA round 12 run alone.
+
+**Open with Dennis (none blocking):** run the slice 2 judgement;
+say yes to removing old merged agent worktrees (about 85 GB, disk at
+12 GB free; new agents reuse old worktrees meanwhile); push; phone
+run; R108 fixed-point re-pick; scorer proposals; further source
+downloads.
+
+**Agent token log (rough, agent-reported):** sim-slice2-inputs
+~400k (Opus); light pass 22 ~780k total (Opus); fe-slice2-runtime
+~510k (Opus); mach-slice2b ~200k (Opus); fe-slice2-b ~230k (Opus);
+light-johnr ~450k (Opus); crowd r19 ~450k (Opus).
