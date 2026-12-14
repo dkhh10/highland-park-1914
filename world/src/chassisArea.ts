@@ -17,7 +17,10 @@
 import * as THREE from "three/webgpu";
 import type { Layout, UnitView, ViewState } from "../../sim/src/index";
 import { loadAsset, piecesAt, type LoadedAsset } from "./assets";
-import { AssetInstances, CulledInstances, type LodBands } from "./instancing";
+import { AssetInstances, CulledInstances, type InstanceOpts, type LodBands } from "./instancing";
+import type { Lighting, RoomLight } from "./lit/lit";
+import { JOHNR_LIGHT, checkRoomBake, roomLightmapST } from "./lit/roomLight";
+import type { Piece } from "./assets";
 import { instanceMatrix } from "./envPlace";
 import { plantToWorld } from "./frame";
 import { expandJohnRInstances, type JohnRDerived, type ParamTable } from "./johnR";
@@ -108,6 +111,8 @@ export class ChassisArea {
     private readonly plant: PlantLayout,
     private readonly tables: ParamTable[],
     readonly derived: JohnRDerived,
+    /** light-johnr: the world's lighting; with it the room is lit by its own bake (lit/roomLight.ts). */
+    private readonly lit: Lighting | null = null,
   ) {
     this.root.name = "area.johnR";
     this.envG.name = "area.johnR.env";
@@ -137,7 +142,19 @@ export class ChassisArea {
     return this.loading;
   }
 
+  /** The room's light set (null without lighting). */
+  room: RoomLight | null = null;
+
+  /** Runtime material of a piece in a lighting mode of the room's light set (the piece's own without lighting). */
+  private roomOpts(mode: "probe" | "inst" | "floor", extra: InstanceOpts = {}): InstanceOpts {
+    const lit = this.lit, room = this.room;
+    if (!lit || !room) return extra;
+    return { ...extra, materialFor: (p: Piece) => lit.bind(p.material, mode, room) };
+  }
+
   private async doLoad(milestones: { id: string }[]): Promise<void> {
+    // light-johnr: the room's probe grid is fetched while the assets load.
+    if (this.lit) this.room = this.lit.addRoom(JOHNR_LIGHT);
     const fabric = expandJohnRInstances(this.plant, this.tables);
     const hw = roomHardware(this.derived);
     const byHw: Record<string, HardwarePlace[]> = {};
@@ -149,18 +166,38 @@ export class ChassisArea {
     for (const [id, a] of loaded) if (a) A[id] = a;
     for (const id of ids) if (!A[id]) this.gaps.push(`johnR: asset ${id} missing, not drawn`);
     const m = new THREE.Matrix4();
+    // light-johnr: the bake is used when it belongs to the loaded fabric (SHA-256 per asset).
+    const room = this.room;
+    if (this.lit && room) {
+      const hashes: Record<string, string | null> = {};
+      for (const id of Object.keys(JOHNR_LIGHT.meta.assets ?? {})) hashes[id] = A[id]?.sha256 ?? null;
+      const chk = checkRoomBake(JOHNR_LIGHT.meta, hashes);
+      room.baked = chk.ok;
+      if (!chk.ok) this.gaps.push(`johnR lighting: room lightmaps not used, probes only: ${chk.reasons.join("; ")}`);
+      this.lit.loadRoomLightmaps(room);
+    }
     for (const [id, list] of Object.entries(fabric.assets)) {
       const a = A[id];
       if (!a) continue;
-      const set = new CulledInstances(a, this.envG, `area.johnR.env.${id}`);
-      for (const i of list) set.add(instanceMatrix(i, m));
+      let st: Float32Array | null = null;
+      if (room?.baked && JOHNR_LIGHT.meta.instances[id]) {
+        try {
+          st = roomLightmapST(JOHNR_LIGHT.meta, id, list.length);
+        } catch (e) {
+          this.gaps.push(`johnR lighting: ${(e as Error).message}; ${id} lit by the probes`);
+        }
+      }
+      const shell = id === JOHNR_LIGHT.meta.atlases.shell?.asset;
+      const opts = shell && room?.baked ? this.roomOpts("floor") : st ? this.roomOpts("inst", { attr4: "lightmapST" }) : this.roomOpts("probe");
+      const set = new CulledInstances(a, this.envG, `area.johnR.env.${id}`, opts);
+      list.forEach((i, j) => set.add(instanceMatrix(i, m), undefined, st ? st.subarray(j * 4, j * 4 + 4) : undefined));
       this.sets.push(set);
       this.stat.env += list.length;
     }
     for (const [id, list] of Object.entries(byHw)) {
       const a = A[id];
       if (!a) continue;
-      const set = new CulledInstances(a, this.machG, `area.johnR.mach.${id}`);
+      const set = new CulledInstances(a, this.machG, `area.johnR.mach.${id}`, this.roomOpts("probe"));
       for (const h of list) set.add(instanceMatrix({ X: h.X, Y: h.Y, Z: h.Z, rotZ: h.rotZ, sx: h.sx ?? 1, sy: 1, sz: 1 }, m));
       this.sets.push(set);
       this.stat.hw += list.length;
@@ -179,7 +216,7 @@ export class ChassisArea {
           const g = new THREE.Group();
           g.name = `area.johnR.chain.L${line}.${sign > 0 ? "top" : "return"}`;
           this.machG.add(g);
-          const set = new CulledInstances(chain, g, g.name, { castShadow: false });
+          const set = new CulledInstances(chain, g, g.name, this.roomOpts("probe", { castShadow: false }));
           for (const sFt of chainCentresFt()) {
             const p = plantToWorld({ X: this.derived.lineX[line - 1], Y: this.derived.southEndY + sFt });
             m.makeRotationY(Math.PI / 2);
@@ -272,7 +309,7 @@ export class ChassisArea {
     this.stocks = out;
     for (const id of ids) {
       const a = this.stockAssets[id];
-      if (a) this.stockSets[id] = new AssetInstances(a, 1, this.flowG, `area.johnR.stock.${id}`, 32, { castShadow: false });
+      if (a) this.stockSets[id] = new AssetInstances(a, 1, this.flowG, `area.johnR.stock.${id}`, 32, this.roomOpts("probe", { castShadow: false }));
       else this.gaps.push(`johnR: stock asset ${id} missing; that stock not drawn`);
     }
     // buffer pick volumes: around each display's slots
@@ -352,7 +389,7 @@ export class ChassisArea {
       a = this.stageAssets[use];
     }
     const arr = (this.stageSets[use] ??= [null, null, null]);
-    return (arr[lvl] ??= new AssetInstances(a, lvl, this.flowG, `area.johnR.units.${use}@lod${lvl}`, 32, { castShadow: false, pick: "unit" }));
+    return (arr[lvl] ??= new AssetInstances(a, lvl, this.flowG, `area.johnR.units.${use}@lod${lvl}`, 32, this.roomOpts("probe", { castShadow: false, pick: "unit" })));
   }
 
   update(u: AreaUpdate): void {

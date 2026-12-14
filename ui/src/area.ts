@@ -198,7 +198,7 @@ export class AreaController {
     const plant = loadPlant(plantRaw);
     const tables = [PARAM_TABLES["chassis_B.json"]].filter(Boolean) as unknown as ParamTable[];
     const derived = johnRDerived(plant, tables);
-    const area = new ChassisArea(this.world.roots.env, plant, tables, derived);
+    const area = new ChassisArea(this.world.roots.env, plant, tables, derived, this.world.lit);
     this.area = area;
     this.world.areas.push(area);
     area.visible = true;

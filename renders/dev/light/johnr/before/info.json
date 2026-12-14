@@ -1,0 +1,3026 @@
+{
+ "walk_line": {
+  "lighting": {
+   "exposure": 1.3314706078660632,
+   "key": {
+    "colour": 0.00018239928122659445,
+    "ortho": 0.000030077100745984353,
+    "readbacks": 66,
+    "samples": 704,
+    "incident": 0.7510611346666667
+   },
+   "photo": {
+    "rule": "",
+    "exposure": 1.3314706078660632,
+    "fitHi": 1.7323167907934425,
+    "fitLp": 1.621420505727726,
+    "shadowLum": 0.000030077100745984353,
+    "lumLo": 0.000014520952390739694,
+    "lumHi": 0.1054762527346611,
+    "flashE": 0,
+    "target": null
+   },
+   "settled": true,
+   "pendingTextures": 0,
+   "flashIntensity": 0,
+   "lightmapScale": 1,
+   "lampLights": 0,
+   "mode": "colour",
+   "bake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.sawtooth_tile": "match",
+     "env.shop.girder.20ft": "match",
+     "env.shop.column": "match",
+     "env.shop.column_mark": "match",
+     "env.shop.tarpaulin": "match",
+     "env.shop.tarpaulin_band": "match",
+     "env.craneway.bay": "match",
+     "env.wall.bay_2storey": "match",
+     "env.wall.bay_4storey": "match",
+     "env.bldg.shop_se.shell": "match"
+    },
+    "lowRes": {
+     "floor": "assets/light/shop_se.floor.lm.low.webp",
+     "shell": "assets/light/shop_se.shell.lm.low.webp",
+     "inst": "assets/light/shop_se.inst.lm.low.webp",
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    }
+   },
+   "lightmaps": {
+    "floor": "full",
+    "inst": "full",
+    "shell": "full",
+    "bg": "full",
+    "shellBaked": true,
+    "bgBaked": true
+   },
+   "bgBake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.lamp_pendant": "match",
+     "mach.bg.chain_elevator": "match",
+     "mach.bg.drill_press": "match",
+     "mach.bg.duct_ns": "match",
+     "mach.bg.lathe": "match",
+     "mach.bg.miller": "match",
+     "mach.shafting.pulley.d24": "match",
+     "mach.shafting.pulley.d36": "match",
+     "prop.barrel.parts": "match",
+     "prop.bench.work": "match",
+     "prop.bg.bench_flat": "match",
+     "prop.bg.bench_motor": "match",
+     "prop.bg.pile_castings": "match",
+     "prop.bg.rack_flywheel": "match",
+     "prop.bg.rack_stock": "match",
+     "prop.bg.sort_shelves": "match",
+     "prop.bg.tote_assemblies": "match",
+     "prop.bg.wip.cylinder_block": "match",
+     "prop.bg.wip.drill_jig": "match",
+     "prop.bg.wip.main_caps": "match",
+     "prop.bg.wip.mill_work": "match",
+     "prop.bg.wip.piston_rod": "match",
+     "prop.bg.wip.piston_rod_block": "match",
+     "prop.bg.wip.pr_pile": "match",
+     "prop.bg.wip.rod_heap": "match",
+     "prop.bg.wip.rod_parts": "match",
+     "prop.bg.work_slide": "match",
+     "prop.box.tote": "match",
+     "prop.crate.parts": "match",
+     "prop.line.pipe_bench_20ft": "match"
+    },
+    "lowRes": {
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    },
+    "placements": {
+     "placements": 252,
+     "probe": 11
+    }
+   },
+   "keyLight": {
+    "on": true,
+    "source": "shop_se.json keyLight",
+    "dirToLight": [
+     0.6679,
+     0.7409,
+     0.07
+    ],
+    "irradiance": [
+     0.00329,
+     0.00294,
+     0.00226
+    ],
+    "shadowMap": 2048,
+    "boxHalfM": 6
+   },
+   "gtao": true,
+   "lineProbes": 1,
+   "loadStage": "complete"
+  },
+  "render": {
+   "drawCalls": 340,
+   "triangles": 1198516,
+   "backend": "webgpu",
+   "tier": "high"
+  },
+  "area": {
+   "active": "johnR",
+   "loaded": true,
+   "westFaceHidden": 37,
+   "chassisSimMs": 28807182,
+   "area": {
+    "loaded": true,
+    "visible": true,
+    "envInstances": 238,
+    "hardwareInstances": 167,
+    "chainInstances": 246,
+    "units": 82,
+    "unitsByStage": {
+     "part.chassis.radiator": 15,
+     "part.chassis.wheels": 9,
+     "part.chassis.pans": 3,
+     "part.chassis.muffler": 18,
+     "part.chassis.dash": 3,
+     "part.chassis.motor": 12,
+     "part.chassis.tank": 3,
+     "part.chassis.front_guards": 6,
+     "part.chassis.axles": 3,
+     "part.chassis.springs": 8,
+     "part.chassis.brackets": 2
+    },
+    "unitsUnplaced": 0,
+    "stockItems": 73,
+    "assetsLoaded": 43,
+    "assetBytes": 3490128,
+    "gaps": []
+   },
+   "draw": {
+    "drawCalls": 190,
+    "triangles": 330264,
+    "instancedMeshes": 190
+   }
+  },
+  "drawList": {
+   "env.shell": {
+    "calls": 8,
+    "triangles": 2012
+   },
+   "env.env.shop.sawtooth_tile@lod1": {
+    "calls": 5,
+    "triangles": 1022
+   },
+   "env.env.shop.sawtooth_tile@lod2": {
+    "calls": 4,
+    "triangles": 9796
+   },
+   "env.env.shop.girder.20ft@lod1": {
+    "calls": 1,
+    "triangles": 180
+   },
+   "env.env.shop.girder.20ft@lod2": {
+    "calls": 1,
+    "triangles": 1764
+   },
+   "env.env.shop.column@lod1": {
+    "calls": 1,
+    "triangles": 148
+   },
+   "env.env.shop.column@lod2": {
+    "calls": 1,
+    "triangles": 1270
+   },
+   "env.env.shop.column_mark@lod1": {
+    "calls": 1,
+    "triangles": 64
+   },
+   "env.env.shop.column_mark@lod2": {
+    "calls": 1,
+    "triangles": 928
+   },
+   "env.env.shop.lamp_pendant.off@lod2": {
+    "calls": 1,
+    "triangles": 420
+   },
+   "env.env.shop.lamp_pendant@lod1": {
+    "calls": 4,
+    "triangles": 480
+   },
+   "env.env.shop.lamp_pendant@lod2": {
+    "calls": 1,
+    "triangles": 1404
+   },
+   "env.mach.shafting.line_shaft.20ft@lod1": {
+    "calls": 2,
+    "triangles": 580
+   },
+   "env.mach.shafting.line_shaft.20ft@lod2": {
+    "calls": 1,
+    "triangles": 400
+   },
+   "env.mach.shafting.pulley.d24@lod1": {
+    "calls": 1,
+    "triangles": 492
+   },
+   "env.mach.shafting.pulley.d24@lod2": {
+    "calls": 1,
+    "triangles": 1904
+   },
+   "env.mach.shafting.pulley.d36@lod1": {
+    "calls": 1,
+    "triangles": 492
+   },
+   "env.mach.shafting.pulley.d36@lod2": {
+    "calls": 1,
+    "triangles": 700
+   },
+   "env.mach.shafting.belt_drop@lod1": {
+    "calls": 2,
+    "triangles": 80
+   },
+   "env.mach.shafting.belt_drop@lod2": {
+    "calls": 1,
+    "triangles": 1320
+   },
+   "env.env.craneway.bay@lod2": {
+    "calls": 6,
+    "triangles": 3440
+   },
+   "env.env.wall.bay_2storey@lod2": {
+    "calls": 4,
+    "triangles": 1156
+   },
+   "env.env.wall.sash.14x10@lod2": {
+    "calls": 2,
+    "triangles": 3712
+   },
+   "env.env.wall.sash.16x11_5@lod1": {
+    "calls": 2,
+    "triangles": 660
+   },
+   "env.env.wall.sash.16x11_5@lod2": {
+    "calls": 2,
+    "triangles": 2376
+   },
+   "env.env.wall.sash.16x8_5@lod1": {
+    "calls": 2,
+    "triangles": 1220
+   },
+   "env.env.wall.sash.16x8_5@lod2": {
+    "calls": 2,
+    "triangles": 6588
+   },
+   "dress.AB.env.shop.pipe_run.20ft@lod1": {
+    "calls": 1,
+    "triangles": 200
+   },
+   "dress.AB.env.shop.pipe_run.20ft@lod2": {
+    "calls": 1,
+    "triangles": 800
+   },
+   "area.johnR.env.env.johnR.column@lod0": {
+    "calls": 2,
+    "triangles": 350
+   },
+   "area.johnR.env.env.johnR.column@lod1": {
+    "calls": 2,
+    "triangles": 306
+   },
+   "area.johnR.env.env.johnR.column@lod2": {
+    "calls": 1,
+    "triangles": 624
+   },
+   "area.johnR.env.env.johnR.bay.east_closed@lod2": {
+    "calls": 3,
+    "triangles": 1680
+   },
+   "area.johnR.env.env.johnR.sash.16x8_5_vent@lod1": {
+    "calls": 2,
+    "triangles": 1442
+   },
+   "area.johnR.env.env.johnR.sash.16x8_5_vent@lod2": {
+    "calls": 2,
+    "triangles": 4944
+   },
+   "area.johnR.env.env.wall.sash.16x8_5@lod0": {
+    "calls": 2,
+    "triangles": 1064
+   },
+   "area.johnR.env.env.wall.sash.16x8_5@lod1": {
+    "calls": 2,
+    "triangles": 1220
+   },
+   "area.johnR.env.env.wall.sash.16x8_5@lod2": {
+    "calls": 2,
+    "triangles": 5368
+   },
+   "area.johnR.env.env.johnR.bay.east@lod0": {
+    "calls": 5,
+    "triangles": 1890
+   },
+   "area.johnR.env.env.johnR.bay.east@lod1": {
+    "calls": 5,
+    "triangles": 1470
+   },
+   "area.johnR.env.env.johnR.bay.east@lod2": {
+    "calls": 5,
+    "triangles": 2538
+   },
+   "area.johnR.env.env.johnR.bay.east_door@lod2": {
+    "calls": 5,
+    "triangles": 280
+   },
+   "area.johnR.env.env.bldg.johnR_fa.shell@lod0": {
+    "calls": 4,
+    "triangles": 1264
+   },
+   "area.johnR.env.env.bldg.johnR.exterior@lod0": {
+    "calls": 2,
+    "triangles": 240
+   },
+   "area.johnR.env.env.johnR.platforms_B@lod0": {
+    "calls": 1,
+    "triangles": 936
+   },
+   "area.johnR.chain.L1.top@lod0": {
+    "calls": 1,
+    "triangles": 5280
+   },
+   "area.johnR.chain.L1.top@lod1": {
+    "calls": 1,
+    "triangles": 132
+   },
+   "area.johnR.chain.L1.top@lod2": {
+    "calls": 1,
+    "triangles": 216
+   },
+   "area.johnR.chain.L1.return@lod0": {
+    "calls": 1,
+    "triangles": 5280
+   },
+   "area.johnR.chain.L1.return@lod1": {
+    "calls": 1,
+    "triangles": 132
+   },
+   "area.johnR.chain.L1.return@lod2": {
+    "calls": 1,
+    "triangles": 216
+   },
+   "area.johnR.chain.L2.top@lod0": {
+    "calls": 1,
+    "triangles": 8448
+   },
+   "area.johnR.chain.L2.top@lod1": {
+    "calls": 1,
+    "triangles": 132
+   },
+   "area.johnR.chain.L2.top@lod2": {
+    "calls": 1,
+    "triangles": 216
+   },
+   "area.johnR.chain.L2.return@lod0": {
+    "calls": 1,
+    "triangles": 8448
+   },
+   "area.johnR.chain.L2.return@lod1": {
+    "calls": 1,
+    "triangles": 132
+   },
+   "area.johnR.chain.L2.return@lod2": {
+    "calls": 1,
+    "triangles": 216
+   },
+   "area.johnR.chain.L3.top@lod0": {
+    "calls": 1,
+    "triangles": 7392
+   },
+   "area.johnR.chain.L3.top@lod1": {
+    "calls": 1,
+    "triangles": 132
+   },
+   "area.johnR.chain.L3.top@lod2": {
+    "calls": 1,
+    "triangles": 216
+   },
+   "area.johnR.chain.L3.return@lod0": {
+    "calls": 1,
+    "triangles": 7392
+   },
+   "area.johnR.chain.L3.return@lod1": {
+    "calls": 1,
+    "triangles": 132
+   },
+   "area.johnR.chain.L3.return@lod2": {
+    "calls": 1,
+    "triangles": 216
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l13@lod0": {
+    "calls": 2,
+    "triangles": 6160
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l13@lod1": {
+    "calls": 2,
+    "triangles": 7744
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l13@lod2": {
+    "calls": 2,
+    "triangles": 8704
+   },
+   "area.johnR.mach.mach.chassis.drive.l13@lod2": {
+    "calls": 5,
+    "triangles": 896
+   },
+   "area.johnR.mach.mach.chassis.roller_frame.l13@lod2": {
+    "calls": 2,
+    "triangles": 1728
+   },
+   "area.johnR.mach.mach.chassis.starter.l13@lod2": {
+    "calls": 4,
+    "triangles": 1012
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l2@lod0": {
+    "calls": 2,
+    "triangles": 3520
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l2@lod1": {
+    "calls": 2,
+    "triangles": 3872
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l2@lod2": {
+    "calls": 2,
+    "triangles": 4352
+   },
+   "area.johnR.mach.mach.chassis.drive.l2@lod2": {
+    "calls": 5,
+    "triangles": 448
+   },
+   "area.johnR.mach.mach.chassis.roller_frame.l2@lod2": {
+    "calls": 2,
+    "triangles": 864
+   },
+   "area.johnR.mach.mach.chassis.starter.l2@lod2": {
+    "calls": 4,
+    "triangles": 506
+   },
+   "area.johnR.mach.prop.chassis.wheel_rack@lod2": {
+    "calls": 1,
+    "triangles": 240
+   },
+   "area.johnR.mach.prop.truck.motor@lod1": {
+    "calls": 3,
+    "triangles": 708
+   },
+   "area.johnR.mach.mach.chassis.hoist.rail@lod1": {
+    "calls": 1,
+    "triangles": 1680
+   },
+   "area.johnR.mach.mach.chassis.hoist.trolley@lod1": {
+    "calls": 3,
+    "triangles": 744
+   },
+   "area.johnR.mach.mach.chassis.radiator_platform@lod2": {
+    "calls": 2,
+    "triangles": 372
+   },
+   "area.johnR.stock.part.model_t.wheel_front": {
+    "calls": 3,
+    "triangles": 5620
+   },
+   "area.johnR.stock.part.model_t.wheel_rear": {
+    "calls": 3,
+    "triangles": 6380
+   },
+   "area.johnR.stock.part.model_t.motor": {
+    "calls": 6,
+    "triangles": 8784
+   },
+   "area.johnR.stock.part.model_t.tank": {
+    "calls": 2,
+    "triangles": 3240
+   },
+   "area.johnR.stock.part.model_t.dash": {
+    "calls": 4,
+    "triangles": 4968
+   },
+   "area.johnR.stock.part.model_t.radiator": {
+    "calls": 3,
+    "triangles": 1408
+   },
+   "area.johnR.units.part.chassis.radiator@lod2": {
+    "calls": 9,
+    "triangles": 27990
+   },
+   "area.johnR.units.part.chassis.wheels@lod2": {
+    "calls": 8,
+    "triangles": 16038
+   },
+   "area.johnR.units.part.chassis.pans@lod2": {
+    "calls": 6,
+    "triangles": 3714
+   },
+   "area.johnR.units.part.chassis.muffler@lod1": {
+    "calls": 7,
+    "triangles": 62856
+   },
+   "area.johnR.units.part.chassis.dash@lod1": {
+    "calls": 7,
+    "triangles": 10116
+   },
+   "area.johnR.units.part.chassis.motor@lod1": {
+    "calls": 7,
+    "triangles": 3096
+   },
+   "area.johnR.units.part.chassis.tank@lod0": {
+    "calls": 6,
+    "triangles": 7208
+   },
+   "area.johnR.units.part.chassis.front_guards@lod0": {
+    "calls": 4,
+    "triangles": 6280
+   },
+   "area.johnR.units.part.chassis.motor@lod0": {
+    "calls": 7,
+    "triangles": 48796
+   },
+   "area.johnR.units.part.chassis.brackets@lod0": {
+    "calls": 1,
+    "triangles": 276
+   },
+   "dress.AB.mach.shafting.pulley.d14@lod1": {
+    "calls": 1,
+    "triangles": 588
+   },
+   "dress.AB.mach.shafting.pulley.d14@lod2": {
+    "calls": 1,
+    "triangles": 1180
+   },
+   "dress.AB.mach.shafting.belt_drop.d14@lod1": {
+    "calls": 2,
+    "triangles": 720
+   },
+   "dress.AB.mach.shafting.belt_drop.d14@lod2": {
+    "calls": 1,
+    "triangles": 2664
+   },
+   "dress.AB.mach.shafting.countershaft@lod1": {
+    "calls": 4,
+    "triangles": 984
+   },
+   "dress.AB.mach.shafting.countershaft@lod2": {
+    "calls": 4,
+    "triangles": 3600
+   },
+   "mach.magneto.B.line.chain": {
+    "calls": 1,
+    "triangles": 78776
+   },
+   "flow.stock.prop.bin.trough.short@lod2": {
+    "calls": 1,
+    "triangles": 224
+   },
+   "flow.stock.prop.board.magnets16@lod2": {
+    "calls": 1,
+    "triangles": 160
+   },
+   "flow.stock": {
+    "calls": 2,
+    "triangles": 92000
+   },
+   "flow.unit.part.flywheel.bare": {
+    "calls": 2,
+    "triangles": 6900
+   },
+   "flow.unit.part.flywheel.screwsdown16": {
+    "calls": 4,
+    "triangles": 72432
+   },
+   "flow.unit.part.flywheel.screwsdown12": {
+    "calls": 4,
+    "triangles": 16256
+   },
+   "flow.unit.part.flywheel.clamps16": {
+    "calls": 4,
+    "triangles": 16736
+   },
+   "flow.unit.part.flywheel.clamps08": {
+    "calls": 4,
+    "triangles": 15264
+   },
+   "flow.unit.part.flywheel.supports16": {
+    "calls": 4,
+    "triangles": 41376
+   },
+   "flow.unit.part.flywheel.supports08": {
+    "calls": 4,
+    "triangles": 11296
+   },
+   "flow.unit.part.flywheel.boltsdown16": {
+    "calls": 3,
+    "triangles": 13200
+   },
+   "flow.unit.part.flywheel.boltsdown08": {
+    "calls": 3,
+    "triangles": 13872
+   },
+   "flow.unit.part.flywheel.magnets16": {
+    "calls": 3,
+    "triangles": 14544
+   },
+   "flow.unit.part.flywheel.magnets12": {
+    "calls": 4,
+    "triangles": 12948
+   },
+   "flow.unit.part.flywheel.magnets08": {
+    "calls": 4,
+    "triangles": 7288
+   },
+   "flow.unit.part.flywheel.magnets04": {
+    "calls": 4,
+    "triangles": 8916
+   },
+   "crowd.tool.prop.tool.geared_driver": {
+    "calls": 4,
+    "triangles": 1536
+   },
+   "crowd.tool.prop.tool.wrench": {
+    "calls": 1,
+    "triangles": 2772
+   },
+   "crowd.tool.part.magnet.v": {
+    "calls": 1,
+    "triangles": 24
+   },
+   "crowd.far.b1": {
+    "calls": 1,
+    "triangles": 81070
+   },
+   "crowd.far.b1.mirrored": {
+    "calls": 1,
+    "triangles": 1474
+   },
+   "crowd.far.b2": {
+    "calls": 1,
+    "triangles": 39177
+   },
+   "crowd.far.b2.mirrored": {
+    "calls": 1,
+    "triangles": 2902
+   },
+   "crowd.far.b5": {
+    "calls": 1,
+    "triangles": 46336
+   },
+   "crowd.far.b3": {
+    "calls": 1,
+    "triangles": 23136
+   },
+   "crowd.far.b4": {
+    "calls": 1,
+    "triangles": 11552
+   },
+   "crowd.contact_shadow": {
+    "calls": 1,
+    "triangles": 282
+   }
+  }
+ },
+ "overview": {
+  "lighting": {
+   "exposure": 1.3314497909363745,
+   "key": {
+    "colour": 0.00036199929246523427,
+    "ortho": 0.00003208921043551527,
+    "readbacks": 86,
+    "samples": 704,
+    "incident": 0.7510611346666667
+   },
+   "photo": {
+    "rule": "",
+    "exposure": 1.3314497909363745,
+    "fitHi": 1.7323167907934425,
+    "fitLp": 1.621420505727726,
+    "shadowLum": 0.00003208921043551527,
+    "lumLo": 0.000018917406123364344,
+    "lumHi": 0.10024110972881317,
+    "flashE": 0,
+    "target": null
+   },
+   "settled": true,
+   "pendingTextures": 0,
+   "flashIntensity": 0,
+   "lightmapScale": 1,
+   "lampLights": 0,
+   "mode": "colour",
+   "bake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.sawtooth_tile": "match",
+     "env.shop.girder.20ft": "match",
+     "env.shop.column": "match",
+     "env.shop.column_mark": "match",
+     "env.shop.tarpaulin": "match",
+     "env.shop.tarpaulin_band": "match",
+     "env.craneway.bay": "match",
+     "env.wall.bay_2storey": "match",
+     "env.wall.bay_4storey": "match",
+     "env.bldg.shop_se.shell": "match"
+    },
+    "lowRes": {
+     "floor": "assets/light/shop_se.floor.lm.low.webp",
+     "shell": "assets/light/shop_se.shell.lm.low.webp",
+     "inst": "assets/light/shop_se.inst.lm.low.webp",
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    }
+   },
+   "lightmaps": {
+    "floor": "full",
+    "inst": "full",
+    "shell": "full",
+    "bg": "full",
+    "shellBaked": true,
+    "bgBaked": true
+   },
+   "bgBake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.lamp_pendant": "match",
+     "mach.bg.chain_elevator": "match",
+     "mach.bg.drill_press": "match",
+     "mach.bg.duct_ns": "match",
+     "mach.bg.lathe": "match",
+     "mach.bg.miller": "match",
+     "mach.shafting.pulley.d24": "match",
+     "mach.shafting.pulley.d36": "match",
+     "prop.barrel.parts": "match",
+     "prop.bench.work": "match",
+     "prop.bg.bench_flat": "match",
+     "prop.bg.bench_motor": "match",
+     "prop.bg.pile_castings": "match",
+     "prop.bg.rack_flywheel": "match",
+     "prop.bg.rack_stock": "match",
+     "prop.bg.sort_shelves": "match",
+     "prop.bg.tote_assemblies": "match",
+     "prop.bg.wip.cylinder_block": "match",
+     "prop.bg.wip.drill_jig": "match",
+     "prop.bg.wip.main_caps": "match",
+     "prop.bg.wip.mill_work": "match",
+     "prop.bg.wip.piston_rod": "match",
+     "prop.bg.wip.piston_rod_block": "match",
+     "prop.bg.wip.pr_pile": "match",
+     "prop.bg.wip.rod_heap": "match",
+     "prop.bg.wip.rod_parts": "match",
+     "prop.bg.work_slide": "match",
+     "prop.box.tote": "match",
+     "prop.crate.parts": "match",
+     "prop.line.pipe_bench_20ft": "match"
+    },
+    "lowRes": {
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    },
+    "placements": {
+     "placements": 252,
+     "probe": 11
+    }
+   },
+   "keyLight": {
+    "on": true,
+    "source": "shop_se.json keyLight",
+    "dirToLight": [
+     0.6679,
+     0.7409,
+     0.07
+    ],
+    "irradiance": [
+     0.00379,
+     0.00343,
+     0.00266
+    ],
+    "shadowMap": 2048,
+    "boxHalfM": 6
+   },
+   "gtao": true,
+   "lineProbes": 1,
+   "loadStage": "complete"
+  },
+  "render": {
+   "drawCalls": 360,
+   "triangles": 1157562,
+   "backend": "webgpu",
+   "tier": "high"
+  },
+  "area": {
+   "active": "johnR",
+   "loaded": true,
+   "westFaceHidden": 37,
+   "chassisSimMs": 28809824,
+   "area": {
+    "loaded": true,
+    "visible": true,
+    "envInstances": 238,
+    "hardwareInstances": 167,
+    "chainInstances": 246,
+    "units": 82,
+    "unitsByStage": {
+     "part.chassis.radiator": 15,
+     "part.chassis.wheels": 9,
+     "part.chassis.pans": 3,
+     "part.chassis.muffler": 18,
+     "part.chassis.dash": 3,
+     "part.chassis.motor": 12,
+     "part.chassis.tank": 3,
+     "part.chassis.front_guards": 6,
+     "part.chassis.axles": 3,
+     "part.chassis.springs": 8,
+     "part.chassis.brackets": 2
+    },
+    "unitsUnplaced": 0,
+    "stockItems": 73,
+    "assetsLoaded": 43,
+    "assetBytes": 3490128,
+    "gaps": []
+   },
+   "draw": {
+    "drawCalls": 207,
+    "triangles": 310876,
+    "instancedMeshes": 207
+   }
+  },
+  "drawList": {
+   "env.shell": {
+    "calls": 8,
+    "triangles": 2012
+   },
+   "env.env.shop.sawtooth_tile@lod1": {
+    "calls": 5,
+    "triangles": 1022
+   },
+   "env.env.shop.sawtooth_tile@lod2": {
+    "calls": 4,
+    "triangles": 5146
+   },
+   "env.env.shop.girder.20ft@lod1": {
+    "calls": 1,
+    "triangles": 144
+   },
+   "env.env.shop.girder.20ft@lod2": {
+    "calls": 1,
+    "triangles": 924
+   },
+   "env.env.shop.column@lod1": {
+    "calls": 1,
+    "triangles": 74
+   },
+   "env.env.shop.column@lod2": {
+    "calls": 1,
+    "triangles": 640
+   },
+   "env.env.shop.column_mark@lod2": {
+    "calls": 1,
+    "triangles": 448
+   },
+   "env.env.shop.lamp_pendant.off@lod2": {
+    "calls": 1,
+    "triangles": 264
+   },
+   "env.env.shop.lamp_pendant@lod1": {
+    "calls": 4,
+    "triangles": 480
+   },
+   "env.env.shop.lamp_pendant@lod2": {
+    "calls": 1,
+    "triangles": 648
+   },
+   "env.mach.shafting.line_shaft.20ft@lod1": {
+    "calls": 2,
+    "triangles": 464
+   },
+   "env.mach.shafting.line_shaft.20ft@lod2": {
+    "calls": 1,
+    "triangles": 240
+   },
+   "env.mach.shafting.pulley.d24@lod1": {
+    "calls": 1,
+    "triangles": 656
+   },
+   "env.mach.shafting.pulley.d24@lod2": {
+    "calls": 1,
+    "triangles": 896
+   },
+   "env.mach.shafting.pulley.d36@lod1": {
+    "calls": 1,
+    "triangles": 492
+   },
+   "env.mach.shafting.pulley.d36@lod2": {
+    "calls": 1,
+    "triangles": 420
+   },
+   "env.mach.shafting.belt_drop@lod1": {
+    "calls": 2,
+    "triangles": 80
+   },
+   "env.mach.shafting.belt_drop@lod2": {
+    "calls": 1,
+    "triangles": 528
+   },
+   "env.env.craneway.bay@lod2": {
+    "calls": 6,
+    "triangles": 1032
+   },
+   "env.env.wall.bay_2storey@lod2": {
+    "calls": 4,
+    "triangles": 544
+   },
+   "env.env.wall.sash.14x10@lod2": {
+    "calls": 2,
+    "triangles": 1624
+   },
+   "env.env.wall.sash.16x11_5@lod0": {
+    "calls": 2,
+    "triangles": 584
+   },
+   "env.env.wall.sash.16x11_5@lod1": {
+    "calls": 2,
+    "triangles": 528
+   },
+   "env.env.wall.sash.16x11_5@lod2": {
+    "calls": 2,
+    "triangles": 2640
+   },
+   "env.env.wall.sash.16x8_5@lod0": {
+    "calls": 2,
+    "triangles": 266
+   },
+   "env.env.wall.sash.16x8_5@lod1": {
+    "calls": 2,
+    "triangles": 1098
+   },
+   "env.env.wall.sash.16x8_5@lod2": {
+    "calls": 2,
+    "triangles": 7320
+   },
+   "dress.AB.env.shop.pipe_run.20ft@lod1": {
+    "calls": 1,
+    "triangles": 160
+   },
+   "dress.AB.env.shop.pipe_run.20ft@lod2": {
+    "calls": 1,
+    "triangles": 480
+   },
+   "area.johnR.env.env.johnR.column@lod0": {
+    "calls": 2,
+    "triangles": 490
+   },
+   "area.johnR.env.env.johnR.column@lod1": {
+    "calls": 2,
+    "triangles": 272
+   },
+   "area.johnR.env.env.johnR.column@lod2": {
+    "calls": 1,
+    "triangles": 728
+   },
+   "area.johnR.env.env.johnR.bay.east_closed@lod2": {
+    "calls": 3,
+    "triangles": 1680
+   },
+   "area.johnR.env.env.johnR.sash.16x8_5_vent@lod0": {
+    "calls": 2,
+    "triangles": 884
+   },
+   "area.johnR.env.env.johnR.sash.16x8_5_vent@lod1": {
+    "calls": 2,
+    "triangles": 618
+   },
+   "area.johnR.env.env.johnR.sash.16x8_5_vent@lod2": {
+    "calls": 2,
+    "triangles": 6180
+   },
+   "area.johnR.env.env.wall.sash.16x8_5@lod0": {
+    "calls": 2,
+    "triangles": 266
+   },
+   "area.johnR.env.env.wall.sash.16x8_5@lod1": {
+    "calls": 2,
+    "triangles": 1830
+   },
+   "area.johnR.env.env.wall.sash.16x8_5@lod2": {
+    "calls": 2,
+    "triangles": 5978
+   },
+   "area.johnR.env.env.johnR.bay.east@lod0": {
+    "calls": 5,
+    "triangles": 1512
+   },
+   "area.johnR.env.env.johnR.bay.east@lod1": {
+    "calls": 5,
+    "triangles": 1470
+   },
+   "area.johnR.env.env.johnR.bay.east@lod2": {
+    "calls": 5,
+    "triangles": 3102
+   },
+   "area.johnR.env.env.johnR.bay.east_door@lod2": {
+    "calls": 5,
+    "triangles": 280
+   },
+   "area.johnR.env.env.bldg.johnR_fa.shell@lod0": {
+    "calls": 4,
+    "triangles": 1264
+   },
+   "area.johnR.env.env.bldg.johnR.exterior@lod0": {
+    "calls": 2,
+    "triangles": 240
+   },
+   "area.johnR.env.env.johnR.platforms_B@lod0": {
+    "calls": 1,
+    "triangles": 936
+   },
+   "area.johnR.chain.L1.top@lod0": {
+    "calls": 1,
+    "triangles": 2112
+   },
+   "area.johnR.chain.L1.top@lod1": {
+    "calls": 1,
+    "triangles": 168
+   },
+   "area.johnR.chain.L1.top@lod2": {
+    "calls": 1,
+    "triangles": 276
+   },
+   "area.johnR.chain.L1.return@lod0": {
+    "calls": 1,
+    "triangles": 2112
+   },
+   "area.johnR.chain.L1.return@lod1": {
+    "calls": 1,
+    "triangles": 168
+   },
+   "area.johnR.chain.L1.return@lod2": {
+    "calls": 1,
+    "triangles": 276
+   },
+   "area.johnR.chain.L2.top@lod0": {
+    "calls": 1,
+    "triangles": 5280
+   },
+   "area.johnR.chain.L2.top@lod1": {
+    "calls": 1,
+    "triangles": 144
+   },
+   "area.johnR.chain.L2.top@lod2": {
+    "calls": 1,
+    "triangles": 276
+   },
+   "area.johnR.chain.L2.return@lod0": {
+    "calls": 1,
+    "triangles": 5280
+   },
+   "area.johnR.chain.L2.return@lod1": {
+    "calls": 1,
+    "triangles": 144
+   },
+   "area.johnR.chain.L2.return@lod2": {
+    "calls": 1,
+    "triangles": 276
+   },
+   "area.johnR.chain.L3.top@lod0": {
+    "calls": 1,
+    "triangles": 6336
+   },
+   "area.johnR.chain.L3.top@lod1": {
+    "calls": 1,
+    "triangles": 144
+   },
+   "area.johnR.chain.L3.top@lod2": {
+    "calls": 1,
+    "triangles": 264
+   },
+   "area.johnR.chain.L3.return@lod0": {
+    "calls": 1,
+    "triangles": 6336
+   },
+   "area.johnR.chain.L3.return@lod1": {
+    "calls": 1,
+    "triangles": 132
+   },
+   "area.johnR.chain.L3.return@lod2": {
+    "calls": 1,
+    "triangles": 276
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l13@lod0": {
+    "calls": 2,
+    "triangles": 3960
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l13@lod1": {
+    "calls": 2,
+    "triangles": 8800
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l13@lod2": {
+    "calls": 2,
+    "triangles": 11520
+   },
+   "area.johnR.mach.mach.chassis.drive.l13@lod2": {
+    "calls": 5,
+    "triangles": 896
+   },
+   "area.johnR.mach.mach.chassis.roller_frame.l13@lod2": {
+    "calls": 2,
+    "triangles": 1728
+   },
+   "area.johnR.mach.mach.chassis.starter.l13@lod2": {
+    "calls": 4,
+    "triangles": 1012
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l2@lod0": {
+    "calls": 2,
+    "triangles": 2200
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l2@lod1": {
+    "calls": 2,
+    "triangles": 4224
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l2@lod2": {
+    "calls": 2,
+    "triangles": 5632
+   },
+   "area.johnR.mach.mach.chassis.drive.l2@lod2": {
+    "calls": 5,
+    "triangles": 448
+   },
+   "area.johnR.mach.mach.chassis.roller_frame.l2@lod2": {
+    "calls": 2,
+    "triangles": 864
+   },
+   "area.johnR.mach.mach.chassis.starter.l2@lod2": {
+    "calls": 4,
+    "triangles": 506
+   },
+   "area.johnR.mach.prop.chassis.wheel_rack@lod2": {
+    "calls": 1,
+    "triangles": 240
+   },
+   "area.johnR.mach.prop.truck.motor@lod1": {
+    "calls": 3,
+    "triangles": 708
+   },
+   "area.johnR.mach.mach.chassis.hoist.rail@lod1": {
+    "calls": 1,
+    "triangles": 1680
+   },
+   "area.johnR.mach.mach.chassis.hoist.trolley@lod1": {
+    "calls": 3,
+    "triangles": 744
+   },
+   "area.johnR.mach.mach.chassis.radiator_platform@lod2": {
+    "calls": 2,
+    "triangles": 372
+   },
+   "area.johnR.stock.part.model_t.wheel_front": {
+    "calls": 3,
+    "triangles": 5620
+   },
+   "area.johnR.stock.part.model_t.wheel_rear": {
+    "calls": 3,
+    "triangles": 6380
+   },
+   "area.johnR.stock.part.model_t.motor": {
+    "calls": 6,
+    "triangles": 8784
+   },
+   "area.johnR.stock.part.model_t.tank": {
+    "calls": 2,
+    "triangles": 3240
+   },
+   "area.johnR.stock.part.model_t.dash": {
+    "calls": 4,
+    "triangles": 4968
+   },
+   "area.johnR.stock.part.model_t.radiator": {
+    "calls": 3,
+    "triangles": 1408
+   },
+   "area.johnR.units.part.chassis.radiator@lod2": {
+    "calls": 9,
+    "triangles": 27990
+   },
+   "area.johnR.units.part.chassis.wheels@lod2": {
+    "calls": 8,
+    "triangles": 16038
+   },
+   "area.johnR.units.part.chassis.pans@lod2": {
+    "calls": 6,
+    "triangles": 3714
+   },
+   "area.johnR.units.part.chassis.muffler@lod2": {
+    "calls": 6,
+    "triangles": 13354
+   },
+   "area.johnR.units.part.chassis.muffler@lod1": {
+    "calls": 7,
+    "triangles": 24444
+   },
+   "area.johnR.units.part.chassis.dash@lod1": {
+    "calls": 7,
+    "triangles": 10116
+   },
+   "area.johnR.units.part.chassis.motor@lod1": {
+    "calls": 7,
+    "triangles": 37152
+   },
+   "area.johnR.units.part.chassis.tank@lod0": {
+    "calls": 6,
+    "triangles": 3604
+   },
+   "area.johnR.units.part.chassis.front_guards@lod0": {
+    "calls": 4,
+    "triangles": 15700
+   },
+   "area.johnR.units.part.chassis.axles@lod0": {
+    "calls": 4,
+    "triangles": 5704
+   },
+   "area.johnR.units.part.chassis.springs@lod0": {
+    "calls": 2,
+    "triangles": 11968
+   },
+   "area.johnR.units.part.chassis.brackets@lod1": {
+    "calls": 1,
+    "triangles": 552
+   },
+   "area.johnR.units.part.chassis.tank@lod1": {
+    "calls": 6,
+    "triangles": 4728
+   },
+   "area.johnR.units.part.chassis.front_guards@lod1": {
+    "calls": 4,
+    "triangles": 2148
+   },
+   "dress.AB.mach.shafting.pulley.d14@lod1": {
+    "calls": 1,
+    "triangles": 420
+   },
+   "dress.AB.mach.shafting.pulley.d14@lod2": {
+    "calls": 1,
+    "triangles": 620
+   },
+   "dress.AB.mach.shafting.belt_drop.d14@lod1": {
+    "calls": 2,
+    "triangles": 480
+   },
+   "dress.AB.mach.shafting.belt_drop.d14@lod2": {
+    "calls": 1,
+    "triangles": 1632
+   },
+   "dress.AB.mach.shafting.countershaft@lod1": {
+    "calls": 4,
+    "triangles": 492
+   },
+   "dress.AB.mach.shafting.countershaft@lod2": {
+    "calls": 4,
+    "triangles": 1800
+   },
+   "mach.magneto.B.line.chain": {
+    "calls": 1,
+    "triangles": 78776
+   },
+   "flow.stock.prop.bin.trough.short@lod2": {
+    "calls": 1,
+    "triangles": 224
+   },
+   "flow.stock.prop.board.magnets16@lod2": {
+    "calls": 1,
+    "triangles": 160
+   },
+   "flow.stock": {
+    "calls": 2,
+    "triangles": 92000
+   },
+   "flow.unit.part.flywheel.bare": {
+    "calls": 2,
+    "triangles": 6900
+   },
+   "flow.unit.part.flywheel.screwsdown16": {
+    "calls": 4,
+    "triangles": 72432
+   },
+   "flow.unit.part.flywheel.screwsdown12": {
+    "calls": 4,
+    "triangles": 16256
+   },
+   "flow.unit.part.flywheel.clamps16": {
+    "calls": 4,
+    "triangles": 16736
+   },
+   "flow.unit.part.flywheel.clamps08": {
+    "calls": 4,
+    "triangles": 15264
+   },
+   "flow.unit.part.flywheel.supports16": {
+    "calls": 4,
+    "triangles": 41376
+   },
+   "flow.unit.part.flywheel.supports08": {
+    "calls": 4,
+    "triangles": 11296
+   },
+   "flow.unit.part.flywheel.boltsdown16": {
+    "calls": 3,
+    "triangles": 13200
+   },
+   "flow.unit.part.flywheel.boltsdown08": {
+    "calls": 3,
+    "triangles": 13872
+   },
+   "flow.unit.part.flywheel.magnets16": {
+    "calls": 3,
+    "triangles": 14544
+   },
+   "flow.unit.part.flywheel.magnets12": {
+    "calls": 4,
+    "triangles": 12948
+   },
+   "flow.unit.part.flywheel.magnets08": {
+    "calls": 4,
+    "triangles": 7288
+   },
+   "flow.unit.part.flywheel.magnets04": {
+    "calls": 4,
+    "triangles": 8916
+   },
+   "crowd.tool.prop.tool.geared_driver": {
+    "calls": 4,
+    "triangles": 1536
+   },
+   "crowd.tool.prop.tool.wrench": {
+    "calls": 1,
+    "triangles": 2772
+   },
+   "crowd.tool.part.magnet.v": {
+    "calls": 1,
+    "triangles": 24
+   },
+   "crowd.far.b1": {
+    "calls": 1,
+    "triangles": 81070
+   },
+   "crowd.far.b1.mirrored": {
+    "calls": 1,
+    "triangles": 1474
+   },
+   "crowd.far.b2": {
+    "calls": 1,
+    "triangles": 39177
+   },
+   "crowd.far.b2.mirrored": {
+    "calls": 1,
+    "triangles": 2902
+   },
+   "crowd.far.b5": {
+    "calls": 1,
+    "triangles": 46336
+   },
+   "crowd.far.b3": {
+    "calls": 1,
+    "triangles": 23136
+   },
+   "crowd.far.b4": {
+    "calls": 1,
+    "triangles": 11552
+   },
+   "crowd.contact_shadow": {
+    "calls": 1,
+    "triangles": 282
+   }
+  }
+ },
+ "glazing": {
+  "lighting": {
+   "exposure": 1.331449539892901,
+   "key": {
+    "colour": 0.00007739057348311082,
+    "ortho": 0.000010686542736948468,
+    "readbacks": 106,
+    "samples": 704,
+    "incident": 0.7510611346666667
+   },
+   "photo": {
+    "rule": "",
+    "exposure": 1.331449539892901,
+    "fitHi": 1.7323167907934425,
+    "fitLp": 1.621420505727726,
+    "shadowLum": 0.000010686542736948468,
+    "lumLo": 0.000008774625712248962,
+    "lumHi": 0.20164218544960022,
+    "flashE": 0,
+    "target": null
+   },
+   "settled": true,
+   "pendingTextures": 0,
+   "flashIntensity": 0,
+   "lightmapScale": 1,
+   "lampLights": 0,
+   "mode": "colour",
+   "bake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.sawtooth_tile": "match",
+     "env.shop.girder.20ft": "match",
+     "env.shop.column": "match",
+     "env.shop.column_mark": "match",
+     "env.shop.tarpaulin": "match",
+     "env.shop.tarpaulin_band": "match",
+     "env.craneway.bay": "match",
+     "env.wall.bay_2storey": "match",
+     "env.wall.bay_4storey": "match",
+     "env.bldg.shop_se.shell": "match"
+    },
+    "lowRes": {
+     "floor": "assets/light/shop_se.floor.lm.low.webp",
+     "shell": "assets/light/shop_se.shell.lm.low.webp",
+     "inst": "assets/light/shop_se.inst.lm.low.webp",
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    }
+   },
+   "lightmaps": {
+    "floor": "full",
+    "inst": "full",
+    "shell": "full",
+    "bg": "full",
+    "shellBaked": true,
+    "bgBaked": true
+   },
+   "bgBake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.lamp_pendant": "match",
+     "mach.bg.chain_elevator": "match",
+     "mach.bg.drill_press": "match",
+     "mach.bg.duct_ns": "match",
+     "mach.bg.lathe": "match",
+     "mach.bg.miller": "match",
+     "mach.shafting.pulley.d24": "match",
+     "mach.shafting.pulley.d36": "match",
+     "prop.barrel.parts": "match",
+     "prop.bench.work": "match",
+     "prop.bg.bench_flat": "match",
+     "prop.bg.bench_motor": "match",
+     "prop.bg.pile_castings": "match",
+     "prop.bg.rack_flywheel": "match",
+     "prop.bg.rack_stock": "match",
+     "prop.bg.sort_shelves": "match",
+     "prop.bg.tote_assemblies": "match",
+     "prop.bg.wip.cylinder_block": "match",
+     "prop.bg.wip.drill_jig": "match",
+     "prop.bg.wip.main_caps": "match",
+     "prop.bg.wip.mill_work": "match",
+     "prop.bg.wip.piston_rod": "match",
+     "prop.bg.wip.piston_rod_block": "match",
+     "prop.bg.wip.pr_pile": "match",
+     "prop.bg.wip.rod_heap": "match",
+     "prop.bg.wip.rod_parts": "match",
+     "prop.bg.work_slide": "match",
+     "prop.box.tote": "match",
+     "prop.crate.parts": "match",
+     "prop.line.pipe_bench_20ft": "match"
+    },
+    "lowRes": {
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    },
+    "placements": {
+     "placements": 252,
+     "probe": 11
+    }
+   },
+   "keyLight": {
+    "on": true,
+    "source": "shop_se.json keyLight",
+    "dirToLight": [
+     0.6679,
+     0.7409,
+     0.07
+    ],
+    "irradiance": [
+     0.00396,
+     0.00362,
+     0.00283
+    ],
+    "shadowMap": 2048,
+    "boxHalfM": 6
+   },
+   "gtao": true,
+   "lineProbes": 1,
+   "loadStage": "complete"
+  },
+  "render": {
+   "drawCalls": 156,
+   "triangles": 994924,
+   "backend": "webgpu",
+   "tier": "high"
+  },
+  "area": {
+   "active": "johnR",
+   "loaded": true,
+   "westFaceHidden": 37,
+   "chassisSimMs": 28812546,
+   "area": {
+    "loaded": true,
+    "visible": true,
+    "envInstances": 238,
+    "hardwareInstances": 167,
+    "chainInstances": 246,
+    "units": 82,
+    "unitsByStage": {
+     "part.chassis.radiator": 15,
+     "part.chassis.wheels": 9,
+     "part.chassis.pans": 3,
+     "part.chassis.muffler": 18,
+     "part.chassis.dash": 3,
+     "part.chassis.motor": 12,
+     "part.chassis.tank": 3,
+     "part.chassis.front_guards": 6,
+     "part.chassis.axles": 3,
+     "part.chassis.springs": 8,
+     "part.chassis.brackets": 2
+    },
+    "unitsUnplaced": 0,
+    "stockItems": 73,
+    "assetsLoaded": 43,
+    "assetBytes": 3490128,
+    "gaps": []
+   },
+   "draw": {
+    "drawCalls": 74,
+    "triangles": 180456,
+    "instancedMeshes": 74
+   }
+  },
+  "drawList": {
+   "env.shell": {
+    "calls": 6,
+    "triangles": 2000
+   },
+   "area.johnR.env.env.johnR.column@lod0": {
+    "calls": 2,
+    "triangles": 280
+   },
+   "area.johnR.env.env.johnR.sash.16x8_5_vent@lod0": {
+    "calls": 2,
+    "triangles": 2652
+   },
+   "area.johnR.env.env.wall.sash.16x8_5@lod0": {
+    "calls": 2,
+    "triangles": 2128
+   },
+   "area.johnR.env.env.wall.sash.16x8_5@lod1": {
+    "calls": 2,
+    "triangles": 122
+   },
+   "area.johnR.env.env.johnR.bay.east@lod0": {
+    "calls": 5,
+    "triangles": 2646
+   },
+   "area.johnR.env.env.bldg.johnR_fa.shell@lod0": {
+    "calls": 4,
+    "triangles": 1264
+   },
+   "area.johnR.env.env.bldg.johnR.exterior@lod0": {
+    "calls": 2,
+    "triangles": 240
+   },
+   "area.johnR.env.env.johnR.platforms_B@lod0": {
+    "calls": 1,
+    "triangles": 936
+   },
+   "area.johnR.chain.L1.top@lod0": {
+    "calls": 1,
+    "triangles": 9504
+   },
+   "area.johnR.chain.L1.return@lod0": {
+    "calls": 1,
+    "triangles": 9504
+   },
+   "area.johnR.chain.L2.top@lod0": {
+    "calls": 1,
+    "triangles": 7392
+   },
+   "area.johnR.chain.L2.return@lod0": {
+    "calls": 1,
+    "triangles": 7392
+   },
+   "area.johnR.chain.L3.top@lod0": {
+    "calls": 1,
+    "triangles": 5280
+   },
+   "area.johnR.chain.L3.return@lod0": {
+    "calls": 1,
+    "triangles": 5280
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l13@lod0": {
+    "calls": 2,
+    "triangles": 6160
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l2@lod0": {
+    "calls": 2,
+    "triangles": 3080
+   },
+   "area.johnR.mach.mach.chassis.hoist.rail@lod0": {
+    "calls": 1,
+    "triangles": 100
+   },
+   "area.johnR.stock.part.model_t.wheel_front": {
+    "calls": 3,
+    "triangles": 5620
+   },
+   "area.johnR.stock.part.model_t.wheel_rear": {
+    "calls": 3,
+    "triangles": 6380
+   },
+   "area.johnR.stock.part.model_t.motor": {
+    "calls": 6,
+    "triangles": 8784
+   },
+   "area.johnR.stock.part.model_t.tank": {
+    "calls": 2,
+    "triangles": 3240
+   },
+   "area.johnR.stock.part.model_t.dash": {
+    "calls": 4,
+    "triangles": 4968
+   },
+   "area.johnR.stock.part.model_t.radiator": {
+    "calls": 3,
+    "triangles": 1408
+   },
+   "area.johnR.units.part.chassis.wheels@lod0": {
+    "calls": 8,
+    "triangles": 10232
+   },
+   "area.johnR.units.part.chassis.pans@lod0": {
+    "calls": 7,
+    "triangles": 15288
+   },
+   "area.johnR.units.part.chassis.muffler@lod0": {
+    "calls": 7,
+    "triangles": 60576
+   },
+   "mach.magneto.B.line.chain": {
+    "calls": 1,
+    "triangles": 78776
+   },
+   "flow.stock.prop.bin.trough.short@lod2": {
+    "calls": 1,
+    "triangles": 224
+   },
+   "flow.stock.prop.board.magnets16@lod2": {
+    "calls": 1,
+    "triangles": 160
+   },
+   "flow.stock": {
+    "calls": 2,
+    "triangles": 92000
+   },
+   "flow.unit.part.flywheel.bare": {
+    "calls": 2,
+    "triangles": 6900
+   },
+   "flow.unit.part.flywheel.screwsdown16": {
+    "calls": 4,
+    "triangles": 72432
+   },
+   "flow.unit.part.flywheel.screwsdown12": {
+    "calls": 4,
+    "triangles": 16256
+   },
+   "flow.unit.part.flywheel.clamps16": {
+    "calls": 4,
+    "triangles": 16736
+   },
+   "flow.unit.part.flywheel.clamps08": {
+    "calls": 4,
+    "triangles": 15264
+   },
+   "flow.unit.part.flywheel.supports16": {
+    "calls": 4,
+    "triangles": 41376
+   },
+   "flow.unit.part.flywheel.supports08": {
+    "calls": 4,
+    "triangles": 11296
+   },
+   "flow.unit.part.flywheel.boltsdown16": {
+    "calls": 3,
+    "triangles": 13200
+   },
+   "flow.unit.part.flywheel.boltsdown08": {
+    "calls": 3,
+    "triangles": 13872
+   },
+   "flow.unit.part.flywheel.magnets16": {
+    "calls": 3,
+    "triangles": 14544
+   },
+   "flow.unit.part.flywheel.magnets12": {
+    "calls": 4,
+    "triangles": 12948
+   },
+   "flow.unit.part.flywheel.magnets08": {
+    "calls": 4,
+    "triangles": 7288
+   },
+   "flow.unit.part.flywheel.magnets04": {
+    "calls": 4,
+    "triangles": 8916
+   },
+   "crowd.tool.prop.tool.geared_driver": {
+    "calls": 4,
+    "triangles": 1536
+   },
+   "crowd.tool.prop.tool.wrench": {
+    "calls": 1,
+    "triangles": 2772
+   },
+   "crowd.tool.part.magnet.v": {
+    "calls": 1,
+    "triangles": 24
+   },
+   "crowd.far.b1": {
+    "calls": 1,
+    "triangles": 81070
+   },
+   "crowd.far.b1.mirrored": {
+    "calls": 1,
+    "triangles": 1474
+   },
+   "crowd.far.b2": {
+    "calls": 1,
+    "triangles": 39177
+   },
+   "crowd.far.b2.mirrored": {
+    "calls": 1,
+    "triangles": 2902
+   },
+   "crowd.far.b5": {
+    "calls": 1,
+    "triangles": 46336
+   },
+   "crowd.far.b3": {
+    "calls": 1,
+    "triangles": 23136
+   },
+   "crowd.far.b4": {
+    "calls": 1,
+    "triangles": 11552
+   },
+   "crowd.contact_shadow": {
+    "calls": 1,
+    "triangles": 282
+   }
+  }
+ },
+ "west_side": {
+  "lighting": {
+   "exposure": 1.331449537021911,
+   "key": {
+    "colour": 0.0001109400894829972,
+    "ortho": 0.00002828551623679232,
+    "readbacks": 126,
+    "samples": 704,
+    "incident": 0.7510611346666667
+   },
+   "photo": {
+    "rule": "",
+    "exposure": 1.331449537021911,
+    "fitHi": 1.7323167907934425,
+    "fitLp": 1.621420505727726,
+    "shadowLum": 0.00002828551623679232,
+    "lumLo": 0.000023841639631427824,
+    "lumHi": 0.0010277864057570696,
+    "flashE": 0,
+    "target": null
+   },
+   "settled": true,
+   "pendingTextures": 0,
+   "flashIntensity": 0,
+   "lightmapScale": 1,
+   "lampLights": 0,
+   "mode": "colour",
+   "bake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.sawtooth_tile": "match",
+     "env.shop.girder.20ft": "match",
+     "env.shop.column": "match",
+     "env.shop.column_mark": "match",
+     "env.shop.tarpaulin": "match",
+     "env.shop.tarpaulin_band": "match",
+     "env.craneway.bay": "match",
+     "env.wall.bay_2storey": "match",
+     "env.wall.bay_4storey": "match",
+     "env.bldg.shop_se.shell": "match"
+    },
+    "lowRes": {
+     "floor": "assets/light/shop_se.floor.lm.low.webp",
+     "shell": "assets/light/shop_se.shell.lm.low.webp",
+     "inst": "assets/light/shop_se.inst.lm.low.webp",
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    }
+   },
+   "lightmaps": {
+    "floor": "full",
+    "inst": "full",
+    "shell": "full",
+    "bg": "full",
+    "shellBaked": true,
+    "bgBaked": true
+   },
+   "bgBake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.lamp_pendant": "match",
+     "mach.bg.chain_elevator": "match",
+     "mach.bg.drill_press": "match",
+     "mach.bg.duct_ns": "match",
+     "mach.bg.lathe": "match",
+     "mach.bg.miller": "match",
+     "mach.shafting.pulley.d24": "match",
+     "mach.shafting.pulley.d36": "match",
+     "prop.barrel.parts": "match",
+     "prop.bench.work": "match",
+     "prop.bg.bench_flat": "match",
+     "prop.bg.bench_motor": "match",
+     "prop.bg.pile_castings": "match",
+     "prop.bg.rack_flywheel": "match",
+     "prop.bg.rack_stock": "match",
+     "prop.bg.sort_shelves": "match",
+     "prop.bg.tote_assemblies": "match",
+     "prop.bg.wip.cylinder_block": "match",
+     "prop.bg.wip.drill_jig": "match",
+     "prop.bg.wip.main_caps": "match",
+     "prop.bg.wip.mill_work": "match",
+     "prop.bg.wip.piston_rod": "match",
+     "prop.bg.wip.piston_rod_block": "match",
+     "prop.bg.wip.pr_pile": "match",
+     "prop.bg.wip.rod_heap": "match",
+     "prop.bg.wip.rod_parts": "match",
+     "prop.bg.work_slide": "match",
+     "prop.box.tote": "match",
+     "prop.crate.parts": "match",
+     "prop.line.pipe_bench_20ft": "match"
+    },
+    "lowRes": {
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    },
+    "placements": {
+     "placements": 252,
+     "probe": 11
+    }
+   },
+   "keyLight": {
+    "on": true,
+    "source": "shop_se.json keyLight",
+    "dirToLight": [
+     0.6679,
+     0.7409,
+     0.07
+    ],
+    "irradiance": [
+     0.00368,
+     0.00335,
+     0.00264
+    ],
+    "shadowMap": 2048,
+    "boxHalfM": 6
+   },
+   "gtao": true,
+   "lineProbes": 1,
+   "loadStage": "complete"
+  },
+  "render": {
+   "drawCalls": 233,
+   "triangles": 1101134,
+   "backend": "webgpu",
+   "tier": "high"
+  },
+  "area": {
+   "active": "johnR",
+   "loaded": true,
+   "westFaceHidden": 37,
+   "chassisSimMs": 28815199,
+   "area": {
+    "loaded": true,
+    "visible": true,
+    "envInstances": 238,
+    "hardwareInstances": 167,
+    "chainInstances": 246,
+    "units": 82,
+    "unitsByStage": {
+     "part.chassis.radiator": 15,
+     "part.chassis.wheels": 9,
+     "part.chassis.pans": 3,
+     "part.chassis.muffler": 18,
+     "part.chassis.dash": 3,
+     "part.chassis.motor": 12,
+     "part.chassis.tank": 3,
+     "part.chassis.front_guards": 6,
+     "part.chassis.axles": 3,
+     "part.chassis.springs": 8,
+     "part.chassis.brackets": 2
+    },
+    "unitsUnplaced": 0,
+    "stockItems": 73,
+    "assetsLoaded": 43,
+    "assetBytes": 3490128,
+    "gaps": []
+   },
+   "draw": {
+    "drawCalls": 65,
+    "triangles": 106084,
+    "instancedMeshes": 65
+   }
+  },
+  "drawList": {
+   "env.shell": {
+    "calls": 6,
+    "triangles": 2000
+   },
+   "env.env.shop.sawtooth_tile@lod1": {
+    "calls": 5,
+    "triangles": 5986
+   },
+   "env.env.shop.sawtooth_tile@lod2": {
+    "calls": 4,
+    "triangles": 28272
+   },
+   "env.env.shop.girder.20ft@lod1": {
+    "calls": 1,
+    "triangles": 1332
+   },
+   "env.env.shop.girder.20ft@lod2": {
+    "calls": 1,
+    "triangles": 4968
+   },
+   "env.env.shop.column@lod1": {
+    "calls": 1,
+    "triangles": 2220
+   },
+   "env.env.shop.column@lod2": {
+    "calls": 1,
+    "triangles": 3970
+   },
+   "env.env.shop.column_mark@lod1": {
+    "calls": 1,
+    "triangles": 1664
+   },
+   "env.env.shop.column_mark@lod2": {
+    "calls": 1,
+    "triangles": 3584
+   },
+   "env.env.shop.lamp_pendant.off@lod1": {
+    "calls": 4,
+    "triangles": 640
+   },
+   "env.env.shop.lamp_pendant.off@lod2": {
+    "calls": 1,
+    "triangles": 1044
+   },
+   "env.env.shop.lamp_pendant@lod1": {
+    "calls": 4,
+    "triangles": 4160
+   },
+   "env.env.shop.lamp_pendant@lod2": {
+    "calls": 1,
+    "triangles": 4284
+   },
+   "env.mach.shafting.line_shaft.20ft@lod1": {
+    "calls": 2,
+    "triangles": 4292
+   },
+   "env.mach.shafting.line_shaft.20ft@lod2": {
+    "calls": 1,
+    "triangles": 1240
+   },
+   "env.mach.shafting.pulley.d24@lod1": {
+    "calls": 1,
+    "triangles": 7216
+   },
+   "env.mach.shafting.pulley.d24@lod2": {
+    "calls": 1,
+    "triangles": 6244
+   },
+   "env.mach.shafting.pulley.d36@lod1": {
+    "calls": 1,
+    "triangles": 2132
+   },
+   "env.mach.shafting.pulley.d36@lod2": {
+    "calls": 1,
+    "triangles": 2436
+   },
+   "env.mach.shafting.belt_drop@lod1": {
+    "calls": 2,
+    "triangles": 3520
+   },
+   "env.mach.shafting.belt_drop@lod2": {
+    "calls": 1,
+    "triangles": 4800
+   },
+   "env.env.craneway.bay@lod2": {
+    "calls": 6,
+    "triangles": 6880
+   },
+   "env.env.wall.bay_2storey@lod2": {
+    "calls": 4,
+    "triangles": 204
+   },
+   "env.env.wall.sash.14x10@lod2": {
+    "calls": 2,
+    "triangles": 464
+   },
+   "env.env.wall.bay_4storey@lod2": {
+    "calls": 4,
+    "triangles": 3772
+   },
+   "env.env.wall.sash.16x11_5@lod0": {
+    "calls": 2,
+    "triangles": 584
+   },
+   "env.env.wall.sash.16x11_5@lod1": {
+    "calls": 2,
+    "triangles": 660
+   },
+   "env.env.wall.sash.16x11_5@lod2": {
+    "calls": 2,
+    "triangles": 5412
+   },
+   "env.env.wall.sash.16x8_5@lod1": {
+    "calls": 2,
+    "triangles": 1464
+   },
+   "env.env.wall.sash.16x8_5@lod2": {
+    "calls": 2,
+    "triangles": 15006
+   },
+   "dress.AB.env.shop.pipe_run.20ft@lod1": {
+    "calls": 1,
+    "triangles": 1480
+   },
+   "dress.AB.env.shop.pipe_run.20ft@lod2": {
+    "calls": 1,
+    "triangles": 2480
+   },
+   "area.johnR.env.env.johnR.column@lod0": {
+    "calls": 2,
+    "triangles": 420
+   },
+   "area.johnR.env.env.johnR.bay.east@lod0": {
+    "calls": 5,
+    "triangles": 1512
+   },
+   "area.johnR.env.env.bldg.johnR_fa.shell@lod0": {
+    "calls": 4,
+    "triangles": 1264
+   },
+   "area.johnR.env.env.bldg.johnR.exterior@lod0": {
+    "calls": 2,
+    "triangles": 240
+   },
+   "area.johnR.env.env.johnR.platforms_B@lod0": {
+    "calls": 1,
+    "triangles": 936
+   },
+   "area.johnR.chain.L2.top@lod0": {
+    "calls": 1,
+    "triangles": 3168
+   },
+   "area.johnR.chain.L2.return@lod0": {
+    "calls": 1,
+    "triangles": 3168
+   },
+   "area.johnR.chain.L3.top@lod0": {
+    "calls": 1,
+    "triangles": 5280
+   },
+   "area.johnR.chain.L3.return@lod0": {
+    "calls": 1,
+    "triangles": 5280
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l13@lod0": {
+    "calls": 2,
+    "triangles": 2200
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l2@lod0": {
+    "calls": 2,
+    "triangles": 1320
+   },
+   "area.johnR.stock.part.model_t.wheel_front": {
+    "calls": 3,
+    "triangles": 5620
+   },
+   "area.johnR.stock.part.model_t.wheel_rear": {
+    "calls": 3,
+    "triangles": 6380
+   },
+   "area.johnR.stock.part.model_t.motor": {
+    "calls": 6,
+    "triangles": 8784
+   },
+   "area.johnR.stock.part.model_t.tank": {
+    "calls": 2,
+    "triangles": 3240
+   },
+   "area.johnR.stock.part.model_t.dash": {
+    "calls": 4,
+    "triangles": 4968
+   },
+   "area.johnR.stock.part.model_t.radiator": {
+    "calls": 3,
+    "triangles": 1408
+   },
+   "area.johnR.units.part.chassis.wheels@lod0": {
+    "calls": 8,
+    "triangles": 20464
+   },
+   "area.johnR.units.part.chassis.pans@lod0": {
+    "calls": 7,
+    "triangles": 15288
+   },
+   "area.johnR.units.part.chassis.muffler@lod0": {
+    "calls": 7,
+    "triangles": 15144
+   },
+   "dress.AB.mach.shafting.pulley.d14@lod1": {
+    "calls": 1,
+    "triangles": 5628
+   },
+   "dress.AB.mach.shafting.pulley.d14@lod2": {
+    "calls": 1,
+    "triangles": 4220
+   },
+   "dress.AB.mach.shafting.belt_drop.d14@lod1": {
+    "calls": 2,
+    "triangles": 5840
+   },
+   "dress.AB.mach.shafting.belt_drop.d14@lod2": {
+    "calls": 1,
+    "triangles": 8496
+   },
+   "dress.AB.mach.shafting.countershaft@lod1": {
+    "calls": 4,
+    "triangles": 12792
+   },
+   "dress.AB.mach.shafting.countershaft@lod2": {
+    "calls": 4,
+    "triangles": 13300
+   },
+   "dress.AB.prop.barrel.parts@lod2": {
+    "calls": 1,
+    "triangles": 100
+   },
+   "dress.AB.prop.crate.parts@lod2": {
+    "calls": 1,
+    "triangles": 96
+   },
+   "dress.AB.prop.box.tote@lod2": {
+    "calls": 1,
+    "triangles": 600
+   },
+   "dress.AB.mach.bg.lathe@lod2": {
+    "calls": 1,
+    "triangles": 774
+   },
+   "dress.AB.mach.bg.drill_press@lod2": {
+    "calls": 1,
+    "triangles": 748
+   },
+   "dress.AB.mach.bg.miller@lod2": {
+    "calls": 1,
+    "triangles": 630
+   },
+   "dress.AB.prop.bg.pile_castings@lod2": {
+    "calls": 1,
+    "triangles": 72
+   },
+   "mach.magneto.B.line.chain": {
+    "calls": 1,
+    "triangles": 78776
+   },
+   "bg.AB.mach.bg.drill_press.lm@lod2": {
+    "calls": 1,
+    "triangles": 68
+   },
+   "bg.AB.mach.bg.miller.lm@lod2": {
+    "calls": 1,
+    "triangles": 270
+   },
+   "bg.AB.mach.bg.lathe.lm@lod2": {
+    "calls": 1,
+    "triangles": 258
+   },
+   "flow.stock.prop.bin.trough.short@lod2": {
+    "calls": 1,
+    "triangles": 224
+   },
+   "flow.stock.prop.board.magnets16@lod2": {
+    "calls": 1,
+    "triangles": 160
+   },
+   "flow.stock": {
+    "calls": 2,
+    "triangles": 92000
+   },
+   "flow.unit.part.flywheel.bare": {
+    "calls": 2,
+    "triangles": 6900
+   },
+   "flow.unit.part.flywheel.screwsdown16": {
+    "calls": 4,
+    "triangles": 72432
+   },
+   "flow.unit.part.flywheel.screwsdown12": {
+    "calls": 4,
+    "triangles": 16256
+   },
+   "flow.unit.part.flywheel.clamps16": {
+    "calls": 4,
+    "triangles": 16736
+   },
+   "flow.unit.part.flywheel.clamps08": {
+    "calls": 4,
+    "triangles": 15264
+   },
+   "flow.unit.part.flywheel.supports16": {
+    "calls": 4,
+    "triangles": 41376
+   },
+   "flow.unit.part.flywheel.supports08": {
+    "calls": 4,
+    "triangles": 11296
+   },
+   "flow.unit.part.flywheel.boltsdown16": {
+    "calls": 3,
+    "triangles": 13200
+   },
+   "flow.unit.part.flywheel.boltsdown08": {
+    "calls": 3,
+    "triangles": 13872
+   },
+   "flow.unit.part.flywheel.magnets16": {
+    "calls": 3,
+    "triangles": 14544
+   },
+   "flow.unit.part.flywheel.magnets12": {
+    "calls": 4,
+    "triangles": 12948
+   },
+   "flow.unit.part.flywheel.magnets08": {
+    "calls": 4,
+    "triangles": 7288
+   },
+   "flow.unit.part.flywheel.magnets04": {
+    "calls": 4,
+    "triangles": 8916
+   },
+   "crowd.tool.prop.tool.geared_driver": {
+    "calls": 4,
+    "triangles": 1536
+   },
+   "crowd.tool.prop.tool.wrench": {
+    "calls": 1,
+    "triangles": 2772
+   },
+   "crowd.tool.part.magnet.v": {
+    "calls": 1,
+    "triangles": 24
+   },
+   "crowd.far.b1": {
+    "calls": 1,
+    "triangles": 81070
+   },
+   "crowd.far.b1.mirrored": {
+    "calls": 1,
+    "triangles": 1474
+   },
+   "crowd.far.b2": {
+    "calls": 1,
+    "triangles": 39177
+   },
+   "crowd.far.b2.mirrored": {
+    "calls": 1,
+    "triangles": 2902
+   },
+   "crowd.far.b5": {
+    "calls": 1,
+    "triangles": 46336
+   },
+   "crowd.far.b3": {
+    "calls": 1,
+    "triangles": 23136
+   },
+   "crowd.far.b4": {
+    "calls": 1,
+    "triangles": 11552
+   },
+   "crowd.contact_shadow": {
+    "calls": 1,
+    "triangles": 282
+   }
+  }
+ },
+ "photo1914": {
+  "lighting": {
+   "exposure": 453.72201519905053,
+   "key": {
+    "colour": 0.00025712815635016146,
+    "ortho": 0.000042770396248670295,
+    "readbacks": 67,
+    "samples": 704,
+    "incident": 0.7510611346666667
+   },
+   "photo": {
+    "rule": "shadow",
+    "exposure": 453.72201519905053,
+    "fitHi": 1.7420975651204031,
+    "fitLp": 1.6951285505662526,
+    "shadowLum": 0.000042770396248670295,
+    "lumLo": 0.000026910387532552704,
+    "lumHi": 0.193510040640831,
+    "flashE": 0,
+    "target": {
+     "exposure": 434.1359165562345,
+     "dLo": 0.05017691305563683,
+     "dHi": 1.5999620039820912
+    }
+   },
+   "settled": true,
+   "pendingTextures": 0,
+   "flashIntensity": 0,
+   "lightmapScale": 1,
+   "lampLights": 0,
+   "mode": "photo1914",
+   "bake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.sawtooth_tile": "match",
+     "env.shop.girder.20ft": "match",
+     "env.shop.column": "match",
+     "env.shop.column_mark": "match",
+     "env.shop.tarpaulin": "match",
+     "env.shop.tarpaulin_band": "match",
+     "env.craneway.bay": "match",
+     "env.wall.bay_2storey": "match",
+     "env.wall.bay_4storey": "match",
+     "env.bldg.shop_se.shell": "match"
+    },
+    "lowRes": {
+     "floor": "assets/light/shop_se.floor.lm.low.webp",
+     "shell": "assets/light/shop_se.shell.lm.low.webp",
+     "inst": "assets/light/shop_se.inst.lm.low.webp",
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    }
+   },
+   "lightmaps": {
+    "floor": "full",
+    "inst": "full",
+    "shell": "full",
+    "bg": "full",
+    "shellBaked": true,
+    "bgBaked": true
+   },
+   "bgBake": {
+    "status": "verified",
+    "bakeId": "overcast_forenoon",
+    "reasons": [],
+    "assets": {
+     "env.shop.lamp_pendant": "match",
+     "mach.bg.chain_elevator": "match",
+     "mach.bg.drill_press": "match",
+     "mach.bg.duct_ns": "match",
+     "mach.bg.lathe": "match",
+     "mach.bg.miller": "match",
+     "mach.shafting.pulley.d24": "match",
+     "mach.shafting.pulley.d36": "match",
+     "prop.barrel.parts": "match",
+     "prop.bench.work": "match",
+     "prop.bg.bench_flat": "match",
+     "prop.bg.bench_motor": "match",
+     "prop.bg.pile_castings": "match",
+     "prop.bg.rack_flywheel": "match",
+     "prop.bg.rack_stock": "match",
+     "prop.bg.sort_shelves": "match",
+     "prop.bg.tote_assemblies": "match",
+     "prop.bg.wip.cylinder_block": "match",
+     "prop.bg.wip.drill_jig": "match",
+     "prop.bg.wip.main_caps": "match",
+     "prop.bg.wip.mill_work": "match",
+     "prop.bg.wip.piston_rod": "match",
+     "prop.bg.wip.piston_rod_block": "match",
+     "prop.bg.wip.pr_pile": "match",
+     "prop.bg.wip.rod_heap": "match",
+     "prop.bg.wip.rod_parts": "match",
+     "prop.bg.work_slide": "match",
+     "prop.box.tote": "match",
+     "prop.crate.parts": "match",
+     "prop.line.pipe_bench_20ft": "match"
+    },
+    "lowRes": {
+     "bg": "assets/light/shop_se.bg.lm.low.webp"
+    },
+    "placements": {
+     "placements": 252,
+     "probe": 11
+    }
+   },
+   "keyLight": {
+    "on": true,
+    "source": "shop_se.json keyLight",
+    "dirToLight": [
+     0.6679,
+     0.7409,
+     0.07
+    ],
+    "irradiance": [
+     0.00388,
+     0.00351,
+     0.00273
+    ],
+    "shadowMap": 2048,
+    "boxHalfM": 6
+   },
+   "gtao": true,
+   "lineProbes": 1,
+   "loadStage": "complete"
+  },
+  "render": {
+   "drawCalls": 351,
+   "triangles": 1177957,
+   "backend": "webgpu",
+   "tier": "high"
+  },
+  "area": {
+   "active": "johnR",
+   "loaded": true,
+   "westFaceHidden": 37,
+   "chassisSimMs": 28807311,
+   "area": {
+    "loaded": true,
+    "visible": true,
+    "envInstances": 238,
+    "hardwareInstances": 167,
+    "chainInstances": 246,
+    "units": 82,
+    "unitsByStage": {
+     "part.chassis.radiator": 15,
+     "part.chassis.wheels": 9,
+     "part.chassis.pans": 3,
+     "part.chassis.muffler": 18,
+     "part.chassis.dash": 3,
+     "part.chassis.motor": 12,
+     "part.chassis.tank": 3,
+     "part.chassis.front_guards": 6,
+     "part.chassis.axles": 3,
+     "part.chassis.springs": 8,
+     "part.chassis.brackets": 2
+    },
+    "unitsUnplaced": 0,
+    "stockItems": 73,
+    "assetsLoaded": 43,
+    "assetBytes": 3490128,
+    "gaps": []
+   },
+   "draw": {
+    "drawCalls": 202,
+    "triangles": 317880,
+    "instancedMeshes": 202
+   }
+  },
+  "drawList": {
+   "env.shell": {
+    "calls": 8,
+    "triangles": 2012
+   },
+   "env.env.shop.sawtooth_tile@lod1": {
+    "calls": 5,
+    "triangles": 438
+   },
+   "env.env.shop.sawtooth_tile@lod2": {
+    "calls": 4,
+    "triangles": 8866
+   },
+   "env.env.shop.girder.20ft@lod1": {
+    "calls": 1,
+    "triangles": 72
+   },
+   "env.env.shop.girder.20ft@lod2": {
+    "calls": 1,
+    "triangles": 1620
+   },
+   "env.env.shop.column@lod2": {
+    "calls": 1,
+    "triangles": 1170
+   },
+   "env.env.shop.column_mark@lod2": {
+    "calls": 1,
+    "triangles": 576
+   },
+   "env.env.shop.lamp_pendant.off@lod2": {
+    "calls": 1,
+    "triangles": 396
+   },
+   "env.env.shop.lamp_pendant@lod1": {
+    "calls": 4,
+    "triangles": 160
+   },
+   "env.env.shop.lamp_pendant@lod2": {
+    "calls": 1,
+    "triangles": 1236
+   },
+   "env.mach.shafting.line_shaft.20ft@lod1": {
+    "calls": 2,
+    "triangles": 232
+   },
+   "env.mach.shafting.line_shaft.20ft@lod2": {
+    "calls": 1,
+    "triangles": 392
+   },
+   "env.mach.shafting.pulley.d24@lod1": {
+    "calls": 1,
+    "triangles": 328
+   },
+   "env.mach.shafting.pulley.d24@lod2": {
+    "calls": 1,
+    "triangles": 1652
+   },
+   "env.mach.shafting.pulley.d36@lod2": {
+    "calls": 1,
+    "triangles": 756
+   },
+   "env.mach.shafting.belt_drop@lod2": {
+    "calls": 1,
+    "triangles": 1176
+   },
+   "env.env.craneway.bay@lod2": {
+    "calls": 6,
+    "triangles": 2580
+   },
+   "env.env.wall.bay_2storey@lod2": {
+    "calls": 4,
+    "triangles": 952
+   },
+   "env.env.wall.sash.14x10@lod2": {
+    "calls": 2,
+    "triangles": 3016
+   },
+   "env.env.wall.sash.16x11_5@lod1": {
+    "calls": 2,
+    "triangles": 396
+   },
+   "env.env.wall.sash.16x11_5@lod2": {
+    "calls": 2,
+    "triangles": 2640
+   },
+   "env.env.wall.sash.16x8_5@lod1": {
+    "calls": 2,
+    "triangles": 732
+   },
+   "env.env.wall.sash.16x8_5@lod2": {
+    "calls": 2,
+    "triangles": 7442
+   },
+   "dress.AB.env.shop.pipe_run.20ft@lod1": {
+    "calls": 1,
+    "triangles": 80
+   },
+   "dress.AB.env.shop.pipe_run.20ft@lod2": {
+    "calls": 1,
+    "triangles": 784
+   },
+   "area.johnR.env.env.johnR.column@lod0": {
+    "calls": 2,
+    "triangles": 280
+   },
+   "area.johnR.env.env.johnR.column@lod1": {
+    "calls": 2,
+    "triangles": 306
+   },
+   "area.johnR.env.env.johnR.column@lod2": {
+    "calls": 1,
+    "triangles": 728
+   },
+   "area.johnR.env.env.johnR.bay.east_closed@lod0": {
+    "calls": 3,
+    "triangles": 376
+   },
+   "area.johnR.env.env.johnR.bay.east_closed@lod2": {
+    "calls": 3,
+    "triangles": 1680
+   },
+   "area.johnR.env.env.johnR.sash.16x8_5_vent@lod0": {
+    "calls": 2,
+    "triangles": 442
+   },
+   "area.johnR.env.env.johnR.sash.16x8_5_vent@lod1": {
+    "calls": 2,
+    "triangles": 1030
+   },
+   "area.johnR.env.env.johnR.sash.16x8_5_vent@lod2": {
+    "calls": 2,
+    "triangles": 5562
+   },
+   "area.johnR.env.env.wall.sash.16x8_5@lod0": {
+    "calls": 2,
+    "triangles": 798
+   },
+   "area.johnR.env.env.wall.sash.16x8_5@lod1": {
+    "calls": 2,
+    "triangles": 1342
+   },
+   "area.johnR.env.env.wall.sash.16x8_5@lod2": {
+    "calls": 2,
+    "triangles": 5978
+   },
+   "area.johnR.env.env.johnR.bay.east@lod0": {
+    "calls": 5,
+    "triangles": 1890
+   },
+   "area.johnR.env.env.johnR.bay.east@lod1": {
+    "calls": 5,
+    "triangles": 1470
+   },
+   "area.johnR.env.env.johnR.bay.east@lod2": {
+    "calls": 5,
+    "triangles": 3102
+   },
+   "area.johnR.env.env.johnR.bay.east_door@lod2": {
+    "calls": 5,
+    "triangles": 280
+   },
+   "area.johnR.env.env.bldg.johnR_fa.shell@lod0": {
+    "calls": 4,
+    "triangles": 1264
+   },
+   "area.johnR.env.env.bldg.johnR.exterior@lod0": {
+    "calls": 2,
+    "triangles": 240
+   },
+   "area.johnR.env.env.johnR.platforms_B@lod0": {
+    "calls": 1,
+    "triangles": 936
+   },
+   "area.johnR.chain.L1.top@lod0": {
+    "calls": 1,
+    "triangles": 6336
+   },
+   "area.johnR.chain.L1.top@lod1": {
+    "calls": 1,
+    "triangles": 132
+   },
+   "area.johnR.chain.L1.top@lod2": {
+    "calls": 1,
+    "triangles": 276
+   },
+   "area.johnR.chain.L1.return@lod0": {
+    "calls": 1,
+    "triangles": 6336
+   },
+   "area.johnR.chain.L1.return@lod1": {
+    "calls": 1,
+    "triangles": 132
+   },
+   "area.johnR.chain.L1.return@lod2": {
+    "calls": 1,
+    "triangles": 276
+   },
+   "area.johnR.chain.L2.top@lod0": {
+    "calls": 1,
+    "triangles": 7392
+   },
+   "area.johnR.chain.L2.top@lod1": {
+    "calls": 1,
+    "triangles": 132
+   },
+   "area.johnR.chain.L2.top@lod2": {
+    "calls": 1,
+    "triangles": 276
+   },
+   "area.johnR.chain.L2.return@lod0": {
+    "calls": 1,
+    "triangles": 7392
+   },
+   "area.johnR.chain.L2.return@lod1": {
+    "calls": 1,
+    "triangles": 132
+   },
+   "area.johnR.chain.L2.return@lod2": {
+    "calls": 1,
+    "triangles": 276
+   },
+   "area.johnR.chain.L3.top@lod0": {
+    "calls": 1,
+    "triangles": 6336
+   },
+   "area.johnR.chain.L3.top@lod1": {
+    "calls": 1,
+    "triangles": 132
+   },
+   "area.johnR.chain.L3.top@lod2": {
+    "calls": 1,
+    "triangles": 276
+   },
+   "area.johnR.chain.L3.return@lod0": {
+    "calls": 1,
+    "triangles": 6336
+   },
+   "area.johnR.chain.L3.return@lod1": {
+    "calls": 1,
+    "triangles": 132
+   },
+   "area.johnR.chain.L3.return@lod2": {
+    "calls": 1,
+    "triangles": 276
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l13@lod0": {
+    "calls": 2,
+    "triangles": 6160
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l13@lod1": {
+    "calls": 2,
+    "triangles": 7744
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l13@lod2": {
+    "calls": 2,
+    "triangles": 11264
+   },
+   "area.johnR.mach.mach.chassis.drive.l13@lod2": {
+    "calls": 5,
+    "triangles": 896
+   },
+   "area.johnR.mach.mach.chassis.roller_frame.l13@lod2": {
+    "calls": 2,
+    "triangles": 1728
+   },
+   "area.johnR.mach.mach.chassis.starter.l13@lod2": {
+    "calls": 4,
+    "triangles": 1012
+   },
+   "area.johnR.mach.mach.chassis.idler.l2@lod0": {
+    "calls": 4,
+    "triangles": 960
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l2@lod0": {
+    "calls": 2,
+    "triangles": 3080
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l2@lod1": {
+    "calls": 2,
+    "triangles": 3872
+   },
+   "area.johnR.mach.mach.chassis.rail_bay.l2@lod2": {
+    "calls": 2,
+    "triangles": 5632
+   },
+   "area.johnR.mach.mach.chassis.drive.l2@lod2": {
+    "calls": 5,
+    "triangles": 448
+   },
+   "area.johnR.mach.mach.chassis.roller_frame.l2@lod2": {
+    "calls": 2,
+    "triangles": 864
+   },
+   "area.johnR.mach.mach.chassis.starter.l2@lod2": {
+    "calls": 4,
+    "triangles": 506
+   },
+   "area.johnR.mach.prop.chassis.wheel_rack@lod2": {
+    "calls": 1,
+    "triangles": 240
+   },
+   "area.johnR.mach.prop.truck.motor@lod1": {
+    "calls": 3,
+    "triangles": 708
+   },
+   "area.johnR.mach.mach.chassis.hoist.rail@lod1": {
+    "calls": 1,
+    "triangles": 1680
+   },
+   "area.johnR.mach.mach.chassis.hoist.trolley@lod1": {
+    "calls": 3,
+    "triangles": 744
+   },
+   "area.johnR.mach.mach.chassis.radiator_platform@lod2": {
+    "calls": 2,
+    "triangles": 372
+   },
+   "area.johnR.stock.part.model_t.wheel_front": {
+    "calls": 3,
+    "triangles": 5620
+   },
+   "area.johnR.stock.part.model_t.wheel_rear": {
+    "calls": 3,
+    "triangles": 6380
+   },
+   "area.johnR.stock.part.model_t.motor": {
+    "calls": 6,
+    "triangles": 8784
+   },
+   "area.johnR.stock.part.model_t.tank": {
+    "calls": 2,
+    "triangles": 3240
+   },
+   "area.johnR.stock.part.model_t.dash": {
+    "calls": 4,
+    "triangles": 4968
+   },
+   "area.johnR.stock.part.model_t.radiator": {
+    "calls": 3,
+    "triangles": 1408
+   },
+   "area.johnR.units.part.chassis.radiator@lod2": {
+    "calls": 9,
+    "triangles": 27990
+   },
+   "area.johnR.units.part.chassis.wheels@lod2": {
+    "calls": 8,
+    "triangles": 16038
+   },
+   "area.johnR.units.part.chassis.pans@lod2": {
+    "calls": 6,
+    "triangles": 3714
+   },
+   "area.johnR.units.part.chassis.muffler@lod2": {
+    "calls": 6,
+    "triangles": 14568
+   },
+   "area.johnR.units.part.chassis.muffler@lod1": {
+    "calls": 7,
+    "triangles": 20952
+   },
+   "area.johnR.units.part.chassis.dash@lod1": {
+    "calls": 7,
+    "triangles": 10116
+   },
+   "area.johnR.units.part.chassis.motor@lod1": {
+    "calls": 7,
+    "triangles": 37152
+   },
+   "area.johnR.units.part.chassis.tank@lod0": {
+    "calls": 6,
+    "triangles": 10812
+   },
+   "area.johnR.units.part.chassis.front_guards@lod0": {
+    "calls": 4,
+    "triangles": 18840
+   },
+   "area.johnR.units.part.chassis.axles@lod0": {
+    "calls": 4,
+    "triangles": 8556
+   },
+   "area.johnR.units.part.chassis.brackets@lod1": {
+    "calls": 1,
+    "triangles": 552
+   },
+   "dress.AB.mach.shafting.pulley.d14@lod2": {
+    "calls": 1,
+    "triangles": 820
+   },
+   "dress.AB.mach.shafting.belt_drop.d14@lod1": {
+    "calls": 2,
+    "triangles": 80
+   },
+   "dress.AB.mach.shafting.belt_drop.d14@lod2": {
+    "calls": 1,
+    "triangles": 2640
+   },
+   "dress.AB.mach.shafting.countershaft@lod2": {
+    "calls": 4,
+    "triangles": 3400
+   },
+   "mach.magneto.B.line.chain": {
+    "calls": 1,
+    "triangles": 78776
+   },
+   "flow.stock.prop.bin.trough.short@lod2": {
+    "calls": 1,
+    "triangles": 224
+   },
+   "flow.stock.prop.board.magnets16@lod2": {
+    "calls": 1,
+    "triangles": 160
+   },
+   "flow.stock": {
+    "calls": 2,
+    "triangles": 92000
+   },
+   "flow.unit.part.flywheel.magnets04": {
+    "calls": 4,
+    "triangles": 8916
+   },
+   "flow.unit.part.flywheel.magnets08": {
+    "calls": 4,
+    "triangles": 7288
+   },
+   "flow.unit.part.flywheel.magnets12": {
+    "calls": 4,
+    "triangles": 12948
+   },
+   "flow.unit.part.flywheel.magnets16": {
+    "calls": 3,
+    "triangles": 14544
+   },
+   "flow.unit.part.flywheel.boltsdown08": {
+    "calls": 3,
+    "triangles": 13872
+   },
+   "flow.unit.part.flywheel.supports08": {
+    "calls": 4,
+    "triangles": 11296
+   },
+   "flow.unit.part.flywheel.boltsdown16": {
+    "calls": 3,
+    "triangles": 13200
+   },
+   "flow.unit.part.flywheel.supports16": {
+    "calls": 4,
+    "triangles": 41376
+   },
+   "flow.unit.part.flywheel.clamps08": {
+    "calls": 4,
+    "triangles": 15264
+   },
+   "flow.unit.part.flywheel.clamps16": {
+    "calls": 4,
+    "triangles": 16736
+   },
+   "flow.unit.part.flywheel.screwsdown12": {
+    "calls": 4,
+    "triangles": 16256
+   },
+   "flow.unit.part.flywheel.screwsdown16": {
+    "calls": 4,
+    "triangles": 72432
+   },
+   "flow.unit.part.flywheel.bare": {
+    "calls": 2,
+    "triangles": 6900
+   },
+   "crowd.tool.prop.tool.geared_driver": {
+    "calls": 4,
+    "triangles": 1536
+   },
+   "crowd.tool.prop.tool.wrench": {
+    "calls": 1,
+    "triangles": 2772
+   },
+   "crowd.tool.part.magnet.v": {
+    "calls": 1,
+    "triangles": 24
+   },
+   "crowd.far.b1": {
+    "calls": 1,
+    "triangles": 81070
+   },
+   "crowd.far.b1.mirrored": {
+    "calls": 1,
+    "triangles": 1474
+   },
+   "crowd.far.b2": {
+    "calls": 1,
+    "triangles": 39177
+   },
+   "crowd.far.b2.mirrored": {
+    "calls": 1,
+    "triangles": 2902
+   },
+   "crowd.far.b5": {
+    "calls": 1,
+    "triangles": 46336
+   },
+   "crowd.far.b3": {
+    "calls": 1,
+    "triangles": 23136
+   },
+   "crowd.far.b4": {
+    "calls": 1,
+    "triangles": 11552
+   },
+   "crowd.contact_shadow": {
+    "calls": 1,
+    "triangles": 282
+   }
+  }
+ }
+}

@@ -73,7 +73,8 @@ import { swapTextureImage } from "./textureSwap";
 import { loadLibrary, resolveMaterial, srgbToLinear, tiledUVTransform, type GrimeModel, type IndexedLibrary, type ResolvedMaterial, type RGB } from "../materials/library";
 import { planarFloorUVTransform, validateLightmapMeta, type LightmapMeta } from "../lighting/lightmap";
 import { sampleAmbientCube, validateProbeGrid, type AmbientCube, type ProbeGrid } from "../lighting/probes";
-import { decodeLineProbes, packFaces, type LineProbeRecord } from "../lighting/lineProbes";
+import { decodeLineProbes, packFaces, sampleLineProbes, type LineProbeGrid, type LineProbeRecord } from "../lighting/lineProbes";
+import { inRoomBox, roomSkyWeight, type RoomLightData } from "./roomLight";
 import { hazeSourceOfCube } from "../lighting/hazeSource";
 import { planeIrradianceOverPi, slopedNormal, type SkySpec } from "./sky";
 import { glassViewSpec, type GlassViewData } from "./glassView";
@@ -301,6 +302,22 @@ function cubeAlong(f: N[], dir: N): N {
   return xs.mul(d2.x).add(ys.mul(d2.y)).add(zs.mul(d2.z));
 }
 
+/**
+ * Runtime state of a room light set (roomLight.ts; light-johnr): its probe grid as a packed 3D
+ * texture (zeros until the file has arrived), its lightmaps and floor mask (blank until loaded;
+ * one uniform per atlas as the shop's), the key direction of its bake.
+ */
+export interface RoomLight {
+  readonly data: RoomLightData;
+  readonly probeTex: THREE.Data3DTexture;
+  grid: LineProbeGrid | null;
+  readonly lm: { floor: THREE.Texture; inst: THREE.Texture; shell: THREE.Texture; floorMask: THREE.Texture };
+  readonly uLm: { floor: N; inst: N; shell: N };
+  readonly keyDir: THREE.Vector3;
+  /** The bake belongs to the loaded assets (checkRoomBake): its lightmaps may be drawn. */
+  baked: boolean;
+}
+
 /** Ambient-cube probe grid as a light every lit material sees (lit.ts header). */
 export class ProbeGridLight extends THREE.Light {
   readonly isProbeGridLight = true;
@@ -316,21 +333,23 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
   }
   setup(builder: { material: THREE.Material; context: { irradiance: N; radiance: N; iblIrradiance: N } }): void {
     const lit = (this.light as unknown as ProbeGridLight).lit;
-    const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N; hpSpecOcc?: { L: N; on: N; P: N } };
+    const ud = builder.material.userData as { hpLightmapped?: boolean; hpOccSelf?: N; hpSpecOcc?: { L: N; on: N; P: N }; hpRoom?: RoomLight };
+    // light-johnr: materials of a room light set read that room's grid only (no shop grid, no line grid).
+    const room = ud.hpRoom;
     // The six cube faces once per fragment (light pass 14): diffuse, specular and the men's
     // occlusion (lighting/occluders.ts) all evaluate them.
     // Bake 17: diffuse (and the occlusion weights) take the line grid where it applies. Specular:
     // probe-lit surfaces (men, moving parts, line furniture) take the same blended faces;
     // lightmapped surfaces (floor, env instances) the coarse far-field grid (probeFaces note).
-    const coarse = lit.coarseFaces(positionWorld);
-    const faces = lit.probeFaces(positionWorld, normalWorld, coarse);
+    const coarse = room ? lit.roomFaces(room, positionWorld) : lit.coarseFaces(positionWorld);
+    const faces = room ? coarse : lit.probeFaces(positionWorld, normalWorld, coarse);
     // Occlusion of the probe light by the men (light pass 14, D075 ruling 1); a man's own spheres
     // are skipped (userData.hpOccSelf: his look row).
     // Lightmapped surfaces take none: their diffuse light is the bake, and the floor material is at
     // the 16-texture limit of WebGPU's default device (two more textures failed its pipeline).
     // Evaluated per vertex (its own probe lookup) and interpolated: the occluders are 0.1 m and
     // larger, and per fragment the sphere loop cost 2 to 4 x the frame interval (light pass 14).
-    const V = ud.hpLightmapped ? float(1) : (vertexStage as (n: N) => N)(lit.occlusion(positionWorld, normalWorld, lit.probeFaces(positionWorld, normalWorld), ud.hpOccSelf ?? float(-2)));
+    const V = ud.hpLightmapped ? float(1) : (vertexStage as (n: N) => N)(lit.occlusion(positionWorld, normalWorld, room ? lit.roomFaces(room, positionWorld) : lit.probeFaces(positionWorld, normalWorld), ud.hpOccSelf ?? float(-2)));
     // Rough specular: the cube along the reflection, widened towards the normal with roughness.
     const r: N = roughnessProp;
     const dir = mix(reflectVector, normalWorld, r.mul(r)).normalize();
@@ -857,6 +876,91 @@ export class Lighting {
     return this.gridFaces(this.probeTex, PROBES, pos.x.div(FT), pos.z.negate().div(FT), pos.y.div(FT));
   }
 
+  // -------------------------------------------------------------- room light sets (light-johnr)
+
+  /** Room light sets registered by streaming areas (addRoom); empty until such an area loads. */
+  readonly rooms: RoomLight[] = [];
+  /** The room whose box holds the camera at the last update() (null: the shop's light set). */
+  private camRoom: RoomLight | null = null;
+
+  /**
+   * Registers a room light set (once per id) and fetches its probe grid (a few tens of kB). Its
+   * lightmaps are fetched by loadRoomLightmaps once the area has checked the bake against its assets.
+   */
+  addRoom(data: RoomLightData): RoomLight {
+    const have = this.rooms.find((r) => r.data.id === data.id);
+    if (have) return have;
+    const blank = () => {
+      const t = new THREE.Texture();
+      t.flipY = false;
+      t.colorSpace = THREE.NoColorSpace;
+      return t;
+    };
+    const P = data.meta.probes;
+    const kd = data.meta.keyLight?.direction_world ?? KEY.dirWorld;
+    const room: RoomLight = {
+      data,
+      probeTex: makePackedProbeTexture(P.dims, null),
+      grid: null,
+      lm: { floor: blank(), inst: blank(), shell: blank(), floorMask: blank() },
+      uLm: { floor: uniform(0), inst: uniform(0), shell: uniform(0) },
+      keyDir: new THREE.Vector3(kd[0], kd[1], kd[2]).normalize(),
+      baked: false,
+    };
+    this.rooms.push(room);
+    const u = urlOf(P.file);
+    if (!u) this.errors.push(`room ${data.id}: probes ${P.file} not shipped`);
+    else {
+      pendingTextures.n++;
+      fetch(u)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${P.file}: HTTP ${r.status}`))))
+        .then((buf) => {
+          const g = decodeLineProbes(P, buf);
+          (room.probeTex.image as { data: Uint16Array }).data = packFaces(g.dims, g.data, (v) => THREE.DataUtils.toHalfFloat(v));
+          room.probeTex.needsUpdate = true;
+          room.grid = g;
+        })
+        .catch((e: Error) => this.errors.push(`room ${data.id} probes: ${e.message}`))
+        .finally(() => pendingTextures.n--);
+    }
+    return room;
+  }
+
+  /** Streams a room's lightmaps and floor mask (full resolution; the tier's scale applies). */
+  loadRoomLightmaps(room: RoomLight): void {
+    if (!room.baked || this.lmRequested.has(`room:${room.data.id}`)) return;
+    this.lmRequested.add(`room:${room.data.id}`);
+    const M = room.data.meta;
+    const list: [THREE.Texture, string, boolean, boolean, N | null][] = [
+      [room.lm.floor, M.atlases.floor.file, true, true, room.uLm.floor],
+      [room.lm.inst, M.atlases.inst.file, false, false, room.uLm.inst],
+      [room.lm.shell, M.atlases.shell.file, false, false, room.uLm.shell],
+      [room.lm.floorMask, M.floorMask.file, true, true, null],
+    ];
+    for (const [tex, file, flip, mipmaps, on] of list) {
+      const u = lightUrls(file);
+      if (!u.length) {
+        this.errors.push(`room ${room.data.id}: ${file} not shipped`);
+        continue;
+      }
+      loadBitmapTexture(u, { srgb: false, flip, scale: on ? this.lmScale : 1, mipmaps, repeat: false }, (m) => this.errors.push(m), tex, () => {
+        if (on) on.value = 1;
+      });
+      if (on) this.lmSources.push({ tex, file, flip, mipmaps });
+    }
+  }
+
+  /** A room's six probe faces at a world point. */
+  roomFaces(room: RoomLight, pos: N): N[] {
+    return this.gridFaces(room.probeTex, room.data.meta.probes, pos.x.div(FT), pos.z.negate().div(FT), pos.y.div(FT));
+  }
+
+  /** The loaded room whose plan box holds a world point, or null. */
+  roomAt(p: THREE.Vector3): RoomLight | null {
+    for (const r of this.rooms) if (r.grid && inRoomBox(r.data.spec, p.x / FT, -p.z / FT)) return r;
+    return null;
+  }
+
   /** Six faces of a packed grid texture (makePackedProbeTexture) at plant feet X, Y, Z. */
   private gridFaces(tex: THREE.Data3DTexture, g: { origin_ft: { X: number; Y: number }; step_ft: number; Z_ft: number[]; dims: [number, number, number] }, X: N, Y: N, Z: N): N[] {
     const [nx, ny, nz] = g.dims;
@@ -985,8 +1089,8 @@ export class Lighting {
     return { L: pow(t.rgb, vec3(2.2)).mul(range), ao: t.a };
   }
 
-  private floorUV(): N {
-    const [a, , c, , e, f] = planarFloorUVTransform(LIGHTMAP_META.atlases.floor.planar!);
+  private floorUV(room?: RoomLight): N {
+    const [a, , c, , e, f] = planarFloorUVTransform(room ? room.data.meta.atlases.floor.planar : LIGHTMAP_META.atlases.floor.planar!);
     return vec2(positionWorld.x.mul(a).add(c), positionWorld.z.mul(e).add(f));
   }
 
@@ -998,7 +1102,7 @@ export class Lighting {
    * a per-instance lightmapST attribute) or `floor` (shell faces: planar floor map at floor
    * level, probes elsewhere). Unknown names keep their authored factors and are reported.
    */
-  bind(src: THREE.Material, mode: LitMode): THREE.Material {
+  bind(src: THREE.Material, mode: LitMode, room?: RoomLight): THREE.Material {
     const r = resolveMaterial(LIBRARY, src.name || "");
     // A resolved material depends only on its name, the mode and the authored side (fromSlot,
     // fromFactor, glassMaterial read nothing else of src), so every glTF copy of a library
@@ -1007,7 +1111,9 @@ export class Lighting {
     // so `?diag=pipes` counted 37 builds of mat.mach.iron_cast and 191 shadow-pass builds (their
     // shadow colour reads the material's colorNode) for the magneto scene, each 5 to 35 ms inside
     // a frame on WebGL2 (frontend r09). Unbound materials keep their authored values: by uuid.
-    const key = r && !Lighting.shareOff ? `name:${src.name}|${mode}|${src.side}` : `${src.uuid}|${mode}`;
+    // light-johnr: a room's materials are their own runtime materials (its probes, lightmaps, mask).
+    const rk = room ? `|room:${room.data.id}` : "";
+    const key = (r && !Lighting.shareOff ? `name:${src.name}|${mode}|${src.side}` : `${src.uuid}|${mode}`) + rk;
     const hit = this.cache.get(key);
     if (hit) return hit;
     let m: THREE.Material;
@@ -1016,8 +1122,10 @@ export class Lighting {
       m = this.fromAuthored(src as THREE.MeshStandardMaterial);
     } else {
       this.report.bound[src.name] = r.kind === "slot" ? r.slot.id : r.name;
-      m = r.kind === "factor" ? this.fromFactor(r) : this.fromSlot(r, mode, src);
+      m = r.kind === "factor" ? this.fromFactor(r) : this.fromSlot(r, mode, src, room);
     }
+    // Not enumerable: Material.copy deep-copies userData through JSON, which must not walk the room's textures.
+    if (room) Object.defineProperty(m.userData, "hpRoom", { value: room, enumerable: false, configurable: true });
     this.rectDebugOutput(m, mode === "inst" && m.userData.hpLightmapped === true);
     m.name = src.name;
     this.cache.set(key, m);
@@ -1171,7 +1279,7 @@ export class Lighting {
     return m;
   }
 
-  private fromSlot(r: Extract<ResolvedMaterial, { kind: "slot" }>, mode: LitMode, src: THREE.Material): THREE.Material {
+  private fromSlot(r: Extract<ResolvedMaterial, { kind: "slot" }>, mode: LitMode, src: THREE.Material, room?: RoomLight): THREE.Material {
     if (r.slot.transmissive) return this.glassMaterial(r);
     const s = r.slot;
     const t = this.slotTextures(s.id);
@@ -1207,9 +1315,10 @@ export class Lighting {
       // background layer's placements (lightmap.json background.placements).
       const st = attribute("lightmapST", "vec4");
       const lmUV = uv(1).mul(st.xy).add(st.zw);
-      const on = mode === "bg" ? this.uLm.bg : this.uLm.inst;
-      const d = mode === "bg" ? this.decode(this.lm.bg, BG_ATLAS?.range ?? 1, lmUV) : this.decode(this.lm.inst, LIGHTMAP_META.atlases.inst.range, lmUV);
-      const probe = this.probeCube(positionWorld, normalWorld).mul(this.uProbeGain);
+      const on = room ? room.uLm.inst : mode === "bg" ? this.uLm.bg : this.uLm.inst;
+      const d = room ? this.decode(room.lm.inst, room.data.meta.atlases.inst.range, lmUV)
+        : mode === "bg" ? this.decode(this.lm.bg, BG_ATLAS?.range ?? 1, lmUV) : this.decode(this.lm.inst, LIGHTMAP_META.atlases.inst.range, lmUV);
+      const probe = (room ? cubeAlong(this.roomFaces(room, positionWorld), normalWorld) : this.probeCube(positionWorld, normalWorld)).mul(this.uProbeGain);
       m.bakedIrradiance = mix(probe, d.L, on).mul(Math.PI);
       this.debugL.set(m, d.L);
       if (mode === "inst") this.debugUV.set(m, lmUV);
@@ -1217,26 +1326,28 @@ export class Lighting {
       m.userData.hpLightmapped = true;
       m.userData.hpSpecOcc = { L: d.L, on, P: probe }; // light pass 22: specular occlusion (ProbeGridLightNode)
     } else if (mode === "floor") {
-      const d = this.decode(this.lm.floor, LIGHTMAP_META.atlases.floor.range, this.floorUV());
+      const d = room ? this.decode(room.lm.floor, room.data.meta.atlases.floor.range, this.floorUV(room)) : this.decode(this.lm.floor, LIGHTMAP_META.atlases.floor.range, this.floorUV());
       // Floor faces (horizontal, at floor level) take the planar floor map; the other shell faces
       // the shell atlas when the bake has a usable one, else the probes.
       // Geometric normal: inside a material three's normalWorld is the normal-mapped one, and at
       // plank gaps it tips below 0.7, so those fragments lost the floor map (a dotted seam).
       isFloorFrag = select(normalWorldGeometry.y.greaterThan(0.7).and(abs(h).lessThan(0.15)), float(1), float(0));
-      const probeN: N = this.probeCube(positionWorld, normalWorld).mul(this.uProbeGain);
+      const probeN: N = (room ? cubeAlong(this.roomFaces(room, positionWorld), normalWorld) : this.probeCube(positionWorld, normalWorld)).mul(this.uProbeGain);
       let other: N = probeN;
       let otherAO: N = float(1);
       let shL: N = null;
-      if (this.shellBaked) {
-        const sh = this.decode(this.lm.shell, LIGHTMAP_META.atlases.shell.range, uv(1));
+      const uShell = room ? room.uLm.shell : this.uLm.shell;
+      if (room || this.shellBaked) {
+        const sh = room ? this.decode(room.lm.shell, room.data.meta.atlases.shell.range, uv(1)) : this.decode(this.lm.shell, LIGHTMAP_META.atlases.shell.range, uv(1));
         shL = sh.L;
-        other = mix(other, sh.L, this.uLm.shell);
-        otherAO = mix(float(1), sh.ao, this.uLm.shell);
+        other = mix(other, sh.L, uShell);
+        otherAO = mix(float(1), sh.ao, uShell);
       }
-      const onFloor = isFloorFrag.mul(this.uLm.floor);
+      const onFloor = isFloorFrag.mul(room ? room.uLm.floor : this.uLm.floor);
       // Per-state line AO (lightmap.json lineAO `use`): floor fragments inside the rect take
-      // baked irradiance x lineAO and AO grime from min(bakedAO, lineAO); 1 outside.
-      const la = this.lineAOTerm().mul(onFloor).add(float(1).sub(onFloor));
+      // baked irradiance x lineAO and AO grime from min(bakedAO, lineAO); 1 outside. A room has
+      // none (its line hardware is in its bake).
+      const la = room ? float(1) : this.lineAOTerm().mul(onFloor).add(float(1).sub(onFloor));
       m.bakedIrradiance = mix(other, d.L, onFloor).mul(la).mul(Math.PI);
       this.debugL.set(m, mix(other, d.L, onFloor));
       bakedAO = min(mix(otherAO, d.ao, onFloor), la);
@@ -1244,7 +1355,7 @@ export class Lighting {
       // Light pass 22: specular occlusion (ProbeGridLightNode): the floor map (with the line AO) on
       // floor fragments, the shell atlas on the shell's other faces when it is drawn.
       m.userData.hpSpecOcc = shL
-        ? { L: mix(shL, d.L.mul(la), isFloorFrag), on: mix(this.uLm.shell, this.uLm.floor, isFloorFrag), P: probeN }
+        ? { L: mix(shL, d.L.mul(la), isFloorFrag), on: mix(uShell, room ? room.uLm.floor : this.uLm.floor, isFloorFrag), P: probeN }
         : { L: d.L.mul(la), on: onFloor, P: probeN };
     }
     if (m.userData.hpLightmapped) this.debugAO.set(m, bakedAO);
@@ -1323,7 +1434,7 @@ export class Lighting {
       rough = rough.add(edge.mul(EDGE.edgeRoughnessAdd));
     }
     if (mode === "floor") {
-      const mask = texture(this.lm.floorMask, this.floorUV());
+      const mask = room ? texture(room.lm.floorMask, this.floorUV(room)) : texture(this.lm.floorMask, this.floorUV());
       const FM = G.floorMask;
       const p2 = vec2(positionWorld.x, positionWorld.z);
       let oilT: N = mask.r;
@@ -1347,7 +1458,10 @@ export class Lighting {
       let wearT: N = mask.g;
       if (FM.strands) {
         // Strands along the direction of travel (plant X): macro B stretched along x.
-        const sn = texture(this.lm.macro, vec2(positionWorld.x.div(FM.strands.along_m), positionWorld.z.div(FM.strands.across_m))).b;
+        // A room's lines run along plant Y (world z): its strands are turned with them.
+        const sn = room
+          ? texture(this.lm.macro, vec2(positionWorld.z.div(FM.strands.along_m), positionWorld.x.div(FM.strands.across_m))).b
+          : texture(this.lm.macro, vec2(positionWorld.x.div(FM.strands.along_m), positionWorld.z.div(FM.strands.across_m))).b;
         wearT = wearT.mul(sn.mul(FM.strands.amp).add(FM.strands.low)).clamp(0, 1);
       }
       const oil = oilT.mul(isFloorFrag);
@@ -1569,6 +1683,9 @@ export class Lighting {
 
   /** Probe cube at a world point (CPU), for the haze colour, the flash and the exposure prior. */
   cubeAt(p: THREE.Vector3): AmbientCube {
+    // light-johnr: while the camera is in a room, its grid (clamped at the grid's edges).
+    const room = this.camRoom;
+    if (room?.grid) return sampleLineProbes(room.grid, [p.x, p.y, p.z]);
     return sampleAmbientCube(PROBES, [p.x, p.y, p.z]);
   }
 
@@ -1579,6 +1696,13 @@ export class Lighting {
    * plan box or above the shop's ridge it blends to the open overcast sky facing up.
    */
   meterAt(p: THREE.Vector3): number {
+    // light-johnr: inside a room's box the room's grid; above the room's building the open sky.
+    const room = this.roomAt(p);
+    if (room?.grid) {
+      let mr = 0;
+      for (const f of sampleLineProbes(room.grid, [p.x, p.y, p.z])) mr = Math.max(mr, f[0] * REC709_W[0] + f[1] * REC709_W[1] + f[2] * REC709_W[2]);
+      return mr + (SKY_UP_LUM - mr) * roomSkyWeight(room.data.spec, p.y / FT);
+    }
     const c = sampleAmbientCube(PROBES, [p.x, p.y, p.z]);
     let m = 0;
     for (const f of c) m = Math.max(m, f[0] * REC709_W[0] + f[1] * REC709_W[1] + f[2] * REC709_W[2]);
@@ -1592,6 +1716,7 @@ export class Lighting {
 
   update(camera: THREE.Camera): void {
     const cp = this.tmpV.setFromMatrixPosition(camera.matrixWorld);
+    this.camRoom = this.rooms.length ? this.roomAt(cp) : null;
     this.updateHaze(cp);
     // Lamp lights at the nearest lamps (flux power_rel, isotropic: I = Phi / 4 pi).
     if (this.lampLights.length && this.lampPositions.length) {
@@ -1620,6 +1745,10 @@ export class Lighting {
 
   /** Direction towards the key light (world, unit): shop_se.json keyLight (litConstants.ts). */
   keyDirectionAt(_p: THREE.Vector3, out: THREE.Vector3): string {
+    if (this.camRoom) {
+      out.copy(this.camRoom.keyDir);
+      return `${this.camRoom.data.id} probes (bake keyLight)`;
+    }
     out.set(...KEY.dirWorld).normalize();
     return "shop_se.json keyLight";
   }
@@ -1632,7 +1761,7 @@ export class Lighting {
     const Z = PROBES.Z_ft;
     const g = LIGHTING.haze.anisotropy_g;
     for (let k = 0; k < Z.length && k < this.uHazeC0.length; k++) {
-      const s = hazeSourceOfCube(sampleAmbientCube(PROBES, [cp.x, Z[k] * FT, cp.z]));
+      const s = hazeSourceOfCube(this.camRoom?.grid ? sampleLineProbes(this.camRoom.grid, [cp.x, Z[k] * FT, cp.z]) : sampleAmbientCube(PROBES, [cp.x, Z[k] * FT, cp.z]));
       this.uHazeC0[k].value.setRGB(s.c0[0], s.c0[1], s.c0[2], THREE.LinearSRGBColorSpace);
       this.uHazeDir[k].value.set(s.dir[0], s.dir[1], s.dir[2]);
       this.uHazeG[k].value = g * s.gs;
