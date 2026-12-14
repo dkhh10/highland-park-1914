@@ -35,6 +35,18 @@ const timing = { readyMs: null as number | null, firstFrameMs: null as number | 
 // frame profile as "ui.render": they run between frames, outside the animation callback.
 options.debounceRendering = (cb: () => void) => queueMicrotask(() => prof.time("ui.render", cb));
 
+/**
+ * Diagnosis A/B switches of fe-first-draws (`preshow`, `shadowcolour`): the URL's value, else a
+ * default from the build-time variable VITE_HP_DIAG_QUERY (a query string; unset in normal builds),
+ * so a whole scripted check (npm run check:ui) can run on an A/B bundle without URL changes.
+ */
+function diagParam(name: "preshow" | "shadowcolour" | "longlog"): string | null {
+  const own = new URLSearchParams(location.search).get(name);
+  if (own !== null) return own;
+  const env = (import.meta.env as Record<string, string | undefined>).VITE_HP_DIAG_QUERY;
+  return env ? new URLSearchParams(env).get(name) : null;
+}
+
 async function main(): Promise<void> {
   const url = readUrl();
   const canvas = document.getElementById("world") as HTMLCanvasElement;
@@ -47,7 +59,7 @@ async function main(): Promise<void> {
   S.load.value = { phase: "starting renderer", progress: 0.1, errors: [] };
   // Diagnosis only (?diag=perf&passes=1): CPU and GPU time per render pass (world/src/passProfile.ts).
   const diagPasses = new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("passes") === "1";
-  const { renderer, backend, note } = await createRenderer(canvas, url.forceWebGL, { trackTimestamp: diagPasses });
+  const { renderer, backend, note } = await createRenderer(canvas, url.forceWebGL, { trackTimestamp: diagPasses, shadowColourKeep: diagParam("shadowcolour") === "keep" });
   const passProf = diagPasses ? new PassProfiler(renderer) : null;
   if (passProf) Object.assign(window, { __hpPasses: () => passProf.dump(), __hpPassesReset: () => passProf.reset() });
   if (note) console.info(`[renderer] ${note}`);
@@ -57,7 +69,14 @@ async function main(): Promise<void> {
   if (new URLSearchParams(location.search).get("lightmaps") === "unverified") Lighting.forceUnverified = true;
   if (new URLSearchParams(location.search).get("warm") === "0") World.warmOff = true; // diagnosis A/B only
   if (new URLSearchParams(location.search).get("warmdefer") === "0") World.warmDeferOff = true; // diagnosis A/B only
-  if (new URLSearchParams(location.search).get("preshow") === "0") World.preShowOff = true; // diagnosis A/B only (fe-first-draws)
+  if (diagParam("preshow") === "0") World.preShowOff = true; // diagnosis A/B only (fe-first-draws)
+  // Diagnosis (VITE_HP_DIAG_QUERY longlog=1): every frame over 100 ms with its profile rows, sent to the preview server.
+  const longLogOn = diagParam("longlog") === "1";
+  {
+    // Diagnosis only (tools/fe_checks/warm_hidden.ts): a shorter pre-show deadline, ms after navigation.
+    const ms = Number(new URLSearchParams(location.search).get("preshowms"));
+    if (Number.isFinite(ms) && ms > 0) World.preShowDeadlineMs = Math.min(ms, World.PRESHOW_DEADLINE_MS);
+  }
   if (new URLSearchParams(location.search).get("matshare") === "0") Lighting.shareOff = true; // diagnosis A/B only (frontend r09)
   if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("msaa") === "0") World.diagNoMsaa = true;
   if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("ao") === "full") PostPass.diagFullDepthAO = true;
@@ -296,7 +315,7 @@ async function main(): Promise<void> {
   /** Frames rendered so far (diagnosis: the frame a first draw fell in, window.__firstDraws). */
   let diagFrameNo = 0;
   // Diagnosis (?diag=pipes): which object made each new pipeline, and when (window.__pipeLog).
-  if (pipes && new URLSearchParams(location.search).get("diag") === "pipes") {
+  if (pipes && (new URLSearchParams(location.search).get("diag") === "pipes" || longLogOn)) {
     // Material counts in the scene (fe-first-draws): meshes, distinct material objects, names and
     // program cache keys (customProgramCacheKey), and the node builder cache size (window.__matStats).
     (window as unknown as { __matStats: () => unknown }).__matStats = () => {
@@ -372,6 +391,7 @@ async function main(): Promise<void> {
         const b0 = nbs.built;
         const r = origN(ro, ...a);
         const ms = performance.now() - t0;
+        if (nbs.built > b0) prof.add("nodes.built", nbs.built - b0);
         if (nbs.built > b0 && fdlog.length < 8000) {
           const rx = ro as unknown as { scene?: { overrideMaterial?: unknown } };
           fdlog.push({ t: Math.round(t0), ms: +ms.toFixed(2), frame: diagFrameNo, afterReady: timing.readyMs !== null, mat: ro.material?.name ?? "", obj: ro.object?.name ?? "", pass: rx.scene?.overrideMaterial ? "override" : "colour" });
@@ -411,6 +431,17 @@ async function main(): Promise<void> {
     last = now;
     const fdt = frames.mark(frameTs);
     prof.commit(now, fdt);
+    if (longLogOn && fdt > 100) {
+      // Diagnosis (fe-first-draws long-frame attribution): the frame that just ended and the one
+      // before it, with the last noted event, to the preview server (ui/vite.config.ts).
+      const d = prof.dump(2);
+      const ll = frames.longLog[frames.longLog.length - 1];
+      try {
+        navigator.sendBeacon("/__hp_longlog", JSON.stringify({ href: location.search, ready: S.load.value.phase === "ready", dt: +fdt.toFixed(1), note: ll?.note ?? "", sinceNoteMs: ll?.sinceNoteMs ?? null, quiet: now <= frames.quietUntil, cols: d.cols, rows: d.rows }));
+      } catch {
+        /* diagnosis only */
+      }
+    }
     prof.time("sim.tick", () => driver.tick(dt));
     const view = live.view.value;
     const running = S.time.value.running;
@@ -518,11 +549,11 @@ async function main(): Promise<void> {
   // --------------------------------------------------------------- first scenario
   const first = url.scenario && SCENARIOS[url.scenario] ? url.scenario : scenarioFor(url.slice, url.state);
   try {
-    if (first === scenarioFor(url.slice, url.state)) await actions.setState(url.state);
-    else await actions.setScenario(first);
-    // ?t is absolute simulated time from the empty line (the run opened cold when it is earlier than the warm-up's end).
-    if (url.t && url.t > 0 && url.t * 1000 > driver.now) await actions.stepBy(url.t * 1000 - driver.now);
-    if (url.matched) actions.setCamera("matched", url.matched);
+    // Render and photo set-up before the first load (fe-first-draws): the flash light and the photo
+    // pass change the lighting and post state every material is built against, so set after the
+    // load they rebuilt every material in the frames right after ready, where pre-show had already
+    // left the load stage "complete" and the exposure "settled" (an intermittent matched render
+    // drawn a few frames after about 100 rebuilds). Set here, pre-show builds them once.
     if (url.render) {
       document.body.classList.add("render-mode");
       world.freezePhotoGrain(url.seed);
@@ -532,6 +563,11 @@ async function main(): Promise<void> {
       world.roots.dbg.visible = false; // dbg is never in QA renders (world_scene.md §5)
     }
     if (url.photo) actions.setOverlay("photo1914", true);
+    if (first === scenarioFor(url.slice, url.state)) await actions.setState(url.state);
+    else await actions.setScenario(first);
+    // ?t is absolute simulated time from the empty line (the run opened cold when it is earlier than the warm-up's end).
+    if (url.t && url.t > 0 && url.t * 1000 > driver.now) await actions.stepBy(url.t * 1000 - driver.now);
+    if (url.matched) actions.setCamera("matched", url.matched);
     timing.readyMs = performance.now();
     // On-device performance run (docs/qa/phone_run.md): ?perf=1[&perfSeconds=60].
     const q = new URLSearchParams(location.search);

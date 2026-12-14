@@ -6,6 +6,7 @@
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
 import { execSync } from "node:child_process";
+import { appendFileSync } from "node:fs";
 import { sourcesPlugin } from "./build/sources_plugin.ts";
 import { bonesPlugin } from "./build/bones_plugin.ts";
 
@@ -26,12 +27,36 @@ function buildCommit(): { commit: string; dirty: boolean } {
 }
 const BUILD = buildCommit();
 
+/**
+ * Diagnosis only (fe-first-draws long-frame attribution): with HP_DIAG_LONGLOG_FILE set, the
+ * preview server appends every POST to /__hp_longlog (one JSON line per frame over 100 ms, sent by
+ * a bundle built with VITE_HP_DIAG_QUERY containing longlog=1) to that file. Off otherwise.
+ */
+function longLogPlugin(): import("vite").Plugin {
+  return {
+    name: "hp-longlog",
+    configurePreviewServer(server) {
+      const file = process.env.HP_DIAG_LONGLOG_FILE;
+      if (!file) return;
+      server.middlewares.use("/__hp_longlog", (req, res) => {
+        let body = "";
+        req.on("data", (c: Buffer) => (body += c.toString("utf8")));
+        req.on("end", () => {
+          appendFileSync(file, body.replace(/\n/g, " ") + "\n");
+          res.statusCode = 204;
+          res.end();
+        });
+      });
+    },
+  };
+}
+
 export default defineConfig({
   root: import.meta.dirname,
   base: "./",
   publicDir: false,
   define: { __HP_BUILD_COMMIT__: JSON.stringify(BUILD.commit), __HP_BUILD_DIRTY__: JSON.stringify(BUILD.dirty) },
-  plugins: [sourcesPlugin(resolve(REPO, "docs", "sources.md")), bonesPlugin(resolve(REPO, "assets", "char", "char.worker.anim.json"))],
+  plugins: [sourcesPlugin(resolve(REPO, "docs", "sources.md")), bonesPlugin(resolve(REPO, "assets", "char", "char.worker.anim.json")), longLogPlugin()],
   oxc: { jsx: { runtime: "automatic", importSource: "preact" } },
   server: { fs: { allow: [REPO] }, host: "127.0.0.1" },
   worker: { format: "es" },

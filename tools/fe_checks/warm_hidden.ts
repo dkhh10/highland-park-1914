@@ -1,14 +1,24 @@
 // Frontend check (defect pass 2026-12-10, item 1): the load-time warm-up (World.drawWarm) must
-// never present content a caller hid. While the world is still "streaming" (warm-up frames are
-// drawn), every scene root is hidden through the check:photo hook (photoTest with a uniform field,
-// grain off), and the presented canvas is sampled repeatedly. Each sample is compared pixel by
-// pixel with a reference taken once the load is complete: the field is uniform and the photo pass
-// is deterministic without grain, so any drawn object shows as a large difference.
+// never present content a caller hid. While warm-up frames are drawn, every scene root is hidden
+// through the check:photo hook (photoTest with a uniform field, grain off), and the presented
+// canvas is sampled repeatedly. Each sample is compared pixel by pixel with a reference taken once
+// the load is complete: the field is uniform and the photo pass is deterministic without grain, so
+// any drawn object shows as a large difference.
 //
-//   npx tsx tools/fe_checks/warm_hidden.ts [--skip-build] [--renderer webgl2] [--samples 40] [--out <dir>]
+// Two cases (fe-first-draws):
+// - "after-ready" (`preshow=0`): the warm-up runs after ready, capped, as before pre-show. Sampled
+//   from ready until the load is complete.
+// - "preshow" (default path, pre-show on): the first view is warmed before ready behind the
+//   loading box, and the canvas is visible around that box, so pre-show frames are visitor
+//   frames too. The hook is applied as soon as the world is built (before ready), and sampling
+//   runs through pre-show and on after ready. The pre-show deadline is shortened
+//   (`preshowms`, diagnosis only) so that some of the warm-up is left for after the deadline,
+//   and both phases are exercised: the case requires warm-up frames before ready AND after it.
 //
-// Prints JSON; exit 1 when a sample taken during warm-up frames differs, or when no warm-up frame
-// happened while sampling (the check would prove nothing).
+//   npx tsx tools/fe_checks/warm_hidden.ts [--skip-build] [--renderer webgl2] [--samples 40] [--out <dir>] [--cases after-ready,preshow]
+//
+// Prints JSON; exit 1 when any sample differs, or when a case saw no warm-up frame in a phase it
+// must cover (the check would prove nothing there).
 
 declare const window: any;
 declare const document: any;
@@ -23,41 +33,26 @@ const opt = (k: string) => (args.includes(k) ? args[args.indexOf(k) + 1] : null)
 const renderer = opt("--renderer");
 const samples = Number(opt("--samples") ?? 40);
 const outDir = opt("--out");
+const cases = (opt("--cases") ?? "after-ready,preshow").split(",");
 const W = 640;
 const H = 400;
 /** Largest per-channel difference (0..255) allowed between a sample and the reference. */
 const TOL = 6;
 const FIELD: [number, number, number] = [0.18, 0.18, 0.18];
+/**
+ * Pre-show deadline for the "preshow" case (ms after navigation): shorter than the default
+ * (World.PRESHOW_DEADLINE_MS), so work is left for after it, but long enough that samples land
+ * between "built" and ready (at 1500 ms the world was built about 760 ms in and pre-show ended
+ * before the first sample was taken, so nothing before ready was checked).
+ */
+const PRESHOW_MS = 2500;
 
 const served = await buildAndServe({ skipBuild: args.includes("--skip-build") });
 const { browser, how } = await launchChrome();
-let result: Record<string, unknown> = {};
-let ok = false;
+const results: Record<string, unknown>[] = [];
+let ok = true;
 try {
-  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const decoder = await browser.newPage();
-  // fe-first-draws: since pre-show the first view is warmed behind the loading screen and the load
-  // stage is usually "complete" at ready, so no warm-up frame would be presented while sampling.
-  // preshow=0 keeps the warm-up after ready: the same World.drawWarm code path (pre-show only
-  // changes batch size and the build cap), so what this check proves is unchanged.
-  const q = new URLSearchParams({ state: "B", slice: "magneto", seed: "1", render: "1", photo: "1", preshow: "0" });
-  if (renderer) q.set("renderer", renderer);
-  await page.goto(`${served.url}?${q}`);
-  await page.waitForFunction(() => window.__hp?.getState().load.phase === "ready" && window.__hp.scene().built, null, { timeout: 180000, polling: 50 });
-  await page.evaluate((col: number[]) => window.__hp.photoTest({ exposure: 1, grain: false, field: col }), FIELD);
-  const stageAtStart = await page.evaluate(() => ({ stage: window.__hp.lighting().loadStage, warm: window.__hp.scene().warm }));
-  const shots: { png: Buffer; stage: string; warmFrames: number }[] = [];
-  let prevFrames = stageAtStart.warm.frames as number;
-  for (let i = 0; i < samples; i++) {
-    const png = await page.locator("canvas#world").screenshot({ type: "png" });
-    const s = await page.evaluate(() => ({ stage: window.__hp.lighting().loadStage, warm: window.__hp.scene().warm }));
-    shots.push({ png, stage: s.stage, warmFrames: s.warm.frames - prevFrames });
-    prevFrames = s.warm.frames;
-    if (s.stage === "complete") break;
-  }
-  await page.waitForFunction(() => window.__hp.lighting().loadStage === "complete", null, { timeout: 300000, polling: 250 });
-  await page.evaluate("new Promise((ok) => { let n = 0; const f = () => (++n >= 6 ? ok(null) : requestAnimationFrame(f)); requestAnimationFrame(f); })");
-  const ref = await page.locator("canvas#world").screenshot({ type: "png" });
   const diff = async (a: Buffer, b: Buffer) =>
     (await decoder.evaluate(
       async ([da, db]: [string, string]) => {
@@ -86,28 +81,61 @@ try {
       },
       [a.toString("base64"), b.toString("base64")] as [string, string],
     )) as { max: number; over: number };
-  const rows: { i: number; stage: string; warmFramesSincePrev: number; maxDiff: number; pixelsOver: number }[] = [];
-  for (let i = 0; i < shots.length; i++) {
-    const d = await diff(shots[i].png, ref);
-    rows.push({ i, stage: shots[i].stage, warmFramesSincePrev: shots[i].warmFrames, maxDiff: d.max, pixelsOver: d.over });
-    if (outDir && d.max > TOL) {
-      mkdirSync(outDir, { recursive: true });
-      writeFileSync(resolve(outDir, `warm_hidden_sample_${String(i).padStart(2, "0")}.png`), shots[i].png);
+
+  for (const name of cases) {
+    const pre = name === "preshow";
+    const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+    const q = new URLSearchParams({ state: "B", slice: "magneto", seed: "1", render: "1", photo: "1" });
+    if (pre) q.set("preshowms", String(PRESHOW_MS));
+    else q.set("preshow", "0");
+    if (renderer) q.set("renderer", renderer);
+    await page.goto(`${served.url}?${q}`);
+    // The hook needs the world's geometry; in the preshow case this is before ready.
+    if (pre) await page.waitForFunction(() => window.__hp?.scene().built, null, { timeout: 180000, polling: 20 });
+    else await page.waitForFunction(() => window.__hp?.getState().load.phase === "ready" && window.__hp.scene().built, null, { timeout: 180000, polling: 50 });
+    await page.evaluate((col: number[]) => window.__hp.photoTest({ exposure: 1, grain: false, field: col }), FIELD);
+    const read = () => page.evaluate(() => ({ stage: window.__hp.lighting().loadStage, ready: window.__hp.getState().load.phase === "ready", warm: window.__hp.scene().warm }));
+    const start = await read();
+    const shots: { png: Buffer; stage: string; ready: boolean; warmFrames: number }[] = [];
+    let prevFrames = start.warm.frames as number;
+    for (let i = 0; i < samples; i++) {
+      const png = await page.locator("canvas#world").screenshot({ type: "png" });
+      const s = await read();
+      shots.push({ png, stage: s.stage, ready: s.ready, warmFrames: s.warm.frames - prevFrames });
+      prevFrames = s.warm.frames;
+      if (s.stage === "complete" && s.ready) break;
     }
+    await page.waitForFunction(() => window.__hp.lighting().loadStage === "complete", null, { timeout: 300000, polling: 250 });
+    await page.evaluate("new Promise((ok) => { let n = 0; const f = () => (++n >= 6 ? ok(null) : requestAnimationFrame(f)); requestAnimationFrame(f); })");
+    const ref = await page.locator("canvas#world").screenshot({ type: "png" });
+    const preShow = (await page.evaluate(() => window.__hp.scene().warm.preShow)) as unknown;
+    const rows: { i: number; stage: string; ready: boolean; warmFramesSincePrev: number; maxDiff: number; pixelsOver: number }[] = [];
+    for (let i = 0; i < shots.length; i++) {
+      const d = await diff(shots[i].png, ref);
+      rows.push({ i, stage: shots[i].stage, ready: shots[i].ready, warmFramesSincePrev: shots[i].warmFrames, maxDiff: d.max, pixelsOver: d.over });
+      if (outDir && d.max > TOL) {
+        mkdirSync(outDir, { recursive: true });
+        writeFileSync(resolve(outDir, `warm_hidden_${name}_sample_${String(i).padStart(2, "0")}.png`), shots[i].png);
+      }
+    }
+    if (outDir) {
+      mkdirSync(outDir, { recursive: true });
+      writeFileSync(resolve(outDir, `warm_hidden_${name}_reference.png`), ref);
+    }
+    // A sample's warm frames happened between the previous sample and this one; attributed to the
+    // phase of this sample (a sample straddling ready counts as ready: conservative for "before").
+    const warmBefore = rows.filter((r) => !r.ready).reduce((a, r) => a + r.warmFramesSincePrev, 0);
+    const warmAfter = rows.filter((r) => r.ready && r.stage === "streaming").reduce((a, r) => a + r.warmFramesSincePrev, 0);
+    const bad = rows.filter((r) => r.maxDiff > TOL);
+    const caseOk = bad.length === 0 && warmAfter > 0 && (!pre || warmBefore > 0);
+    if (!caseOk) ok = false;
+    const backend = (await page.evaluate(() => window.__hp.render().backend)) as string;
+    results.push({ case: name, backend, stageAtStart: start.stage, readyAtStart: start.ready, samples: rows.length, samplesBeforeReady: rows.filter((r) => !r.ready).length, warmFramesBeforeReady: warmBefore, warmFramesAfterReadyWhileStreaming: warmAfter, preShow, tolerance: TOL, failingSamples: bad.length, pass: caseOk, rows });
+    await page.close();
   }
-  if (outDir) {
-    mkdirSync(outDir, { recursive: true });
-    writeFileSync(resolve(outDir, "warm_hidden_reference.png"), ref);
-  }
-  const streaming = rows.filter((r) => r.stage === "streaming");
-  const warmDuring = streaming.reduce((a, r) => a + r.warmFramesSincePrev, 0);
-  const bad = rows.filter((r) => r.maxDiff > TOL);
-  ok = bad.length === 0 && warmDuring > 0;
-  const backend = (await page.evaluate(() => window.__hp.render().backend)) as string;
-  result = { check: "warm_hidden", browser: how, backend, repo: REPO, stageAtStart: stageAtStart.stage, samples: rows.length, streamingSamples: streaming.length, warmFramesWhileSampling: warmDuring, tolerance: TOL, failingSamples: bad.length, pass: ok, rows };
 } finally {
   await browser.close();
   await served.close();
 }
-console.log(JSON.stringify(result, null, 1));
+console.log(JSON.stringify({ check: "warm_hidden", browser: how, repo: REPO, pass: ok, cases: results }, null, 1));
 process.exit(ok ? 0 : 1);

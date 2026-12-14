@@ -1045,10 +1045,12 @@ export class World {
    * not built by then is built after it as before (capped warm-up).
    */
   static readonly PRESHOW_DEADLINE_MS = 4500;
+  /** The deadline in use: PRESHOW_DEADLINE_MS, or `?preshowms=` (diagnosis only: tools/fe_checks/warm_hidden.ts shortens it). */
+  static preShowDeadlineMs = World.PRESHOW_DEADLINE_MS;
   private preShow = true;
   /** Diagnosis A/B (`?preshow=0`): no pre-show; the first view's states are built after ready, capped, as before fe-first-draws. */
   static preShowOff = false;
-  private readonly preShowUntil = World.PRESHOW_DEADLINE_MS;
+  private readonly preShowUntil = World.preShowDeadlineMs;
   /** Estimated build ms per pre-show frame: frames stay well under 100 ms (check 5 counts load frames too). */
   private static readonly PRESHOW_BUDGET_MS = 40;
   private static readonly PRESHOW_MAX_OBJECTS = 64;
@@ -1069,7 +1071,7 @@ export class World {
    * arrived meanwhile drawn once off screen), or at PRESHOW_DEADLINE_MS after navigation; then ends pre-show. The caller
    * keeps the loading screen up until then (ui actions: first load only).
    */
-  whenFirstViewWarmed(deadlineMs = World.PRESHOW_DEADLINE_MS): Promise<void> {
+  whenFirstViewWarmed(deadlineMs = World.preShowDeadlineMs): Promise<void> {
     const t0 = performance.now();
     if (World.warmOff || World.preShowOff || !this.preShow) {
       this.preShow = false;
