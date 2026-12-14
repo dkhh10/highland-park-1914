@@ -60,6 +60,15 @@ describe('tiled slot texture coordinate (Blender parity)', () => {
       }
     });
   }
+  // light pass 20: slot uvScaleAcross k repeats along v only; Blender's Mapping scale is (1/t, k/t)
+  it('uvScaleAcross: v repeats k times more often, u unchanged', () => {
+    const tile = 4, k = 1.73;
+    const [su, sv, ou, ov] = tiledUVTransform(1 / tile, k / tile);
+    for (const [u, v] of [[0, 0], [1.3, 2.7], [-3.1, 0.4], [7.9, -5.2]]) {
+      expect(u * su + ou).toBeCloseTo(u / tile, 9);
+      expect((1 - v) * sv + ov).toBeCloseTo(1 - (k * v) / tile, 9);
+    }
+  });
 });
 
 const metaPath = repo('assets/light/shop_se.lightmap.json');

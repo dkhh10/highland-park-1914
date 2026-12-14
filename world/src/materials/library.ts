@@ -34,6 +34,12 @@ export interface SlotDef {
    * Mirrored in world/blender/light_pass.py build_slot_material.
    */
   soiling?: { factorVertical: number; factorHorizontal: number; horizontalFrom: number; horizontalTo: number; tint: RGB; replacesHeightSoot?: boolean; src?: unknown };
+  /**
+   * Light pass 20: extra repeat of the texture along UV0 v only (1 = none). The plank texture's
+   * boards run along u (plant X on the floor), so this narrows the boards without a new texture.
+   * Mirrored in world/blender/light_pass.py build_slot_material.
+   */
+  uvScaleAcross?: number;
   src: unknown;
 }
 
@@ -91,7 +97,7 @@ export interface IndexedLibrary {
 }
 
 export type ResolvedMaterial =
-  | { kind: 'slot'; name: string; slot: SlotDef; tint: RGB; roughnessAdd: number; uvScale: number; isFloor: boolean; variation?: { scale_m: number; amplitude: number } }
+  | { kind: 'slot'; name: string; slot: SlotDef; tint: RGB; roughnessAdd: number; uvScale: number; uvScaleV: number; isFloor: boolean; variation?: { scale_m: number; amplitude: number } }
   | { kind: 'factor'; name: string; factor: FactorDef };
 
 export const FLOOR_SLOTS = new Set(['mat.env.wood_block', 'mat.env.wood_plank', 'mat.env.concrete']);
@@ -146,6 +152,7 @@ export function resolveMaterial(lib: IndexedLibrary, gltfName: string): Resolved
     tint: alias?.tint ?? [1, 1, 1],
     roughnessAdd: alias?.roughnessAdd ?? 0,
     uvScale: 1 / (alias?.tile_m ?? slot.tile_m),
+    uvScaleV: (slot.uvScaleAcross ?? 1) / (alias?.tile_m ?? slot.tile_m),
     isFloor: FLOOR_SLOTS.has(slot.id),
     ...(alias?.variation ? { variation: alias.variation } : {}),
   };
@@ -178,7 +185,7 @@ export function standardMaterialOptions<T>(r: ResolvedMaterial, tex?: { albedo: 
     side: s.doubleSided ? 2 : 0,
     transparent: s.alphaMode === 'BLEND',
     depthWrite: s.alphaMode !== 'BLEND',
-    userData: { slot: s.id, uvScale: r.uvScale, roughnessAdd: r.roughnessAdd, isFloor: r.isFloor, heightMask: s.heightMask ?? null, transmissive: !!s.transmissive },
+    userData: { slot: s.id, uvScale: r.uvScale, uvScaleV: r.uvScaleV, roughnessAdd: r.roughnessAdd, isFloor: r.isFloor, heightMask: s.heightMask ?? null, transmissive: !!s.transmissive },
   };
   if (tex) Object.assign(o, { map: tex.albedo, normalMap: tex.normal, roughnessMap: tex.orm, metalnessMap: tex.orm, aoMap: tex.orm });
   return o;
@@ -191,10 +198,11 @@ export function standardMaterialOptions<T>(r: ResolvedMaterial, tex?: { albedo: 
  * top-down (flipY false), so Blender's image row v/t reads, top-down, 1 - v/t = v' x s + (1 - s)
  * with s = 1 / tile_m. Scaling v' alone (v' x s) shifts the texture by (1 - s) of a tile in v,
  * 3 m for the 4 m floor tiles; only slots with an integer 1 / tile_m were unaffected.
- * Returns [scaleU, scaleV, offsetU, offsetV]: uv = (u' s, v' s + 1 - s).
+ * Returns [scaleU, scaleV, offsetU, offsetV]: uv = (u' s, v' s + 1 - s). uvScaleV (light pass 20,
+ * slot uvScaleAcross): a different repeat along v; the same parity holds with s_v in v.
  */
-export function tiledUVTransform(uvScale: number): [number, number, number, number] {
-  return [uvScale, uvScale, 0, 1 - uvScale];
+export function tiledUVTransform(uvScale: number, uvScaleV = uvScale): [number, number, number, number] {
+  return [uvScale, uvScaleV, 0, 1 - uvScaleV];
 }
 
 export function srgbToLinear(c: RGB): RGB {
