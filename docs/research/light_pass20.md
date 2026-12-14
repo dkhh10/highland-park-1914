@@ -11,7 +11,9 @@ it, nothing fitted to a plate (D082). No Cycles was run; Blender ran only `light
 | File | Change |
 |---|---|
 | `world/blender/light_pass.py` | `floor_mask()`: new `line_footprint()` (legs and troughs of each state, by the same rules as `cause_grime`) and `line_pattern()` (flat dark band and worn aisle, below). The pass-5 soaked strip (0.55 x Gaussian 1 ft) and men's lane (3 ft off the axis, 0.9 / 0.35) are replaced by the band and the aisle; line litter, trough spill and the line's truck-track oil edges read the new parameters. Random draws unchanged in number and order (the regenerated mask without the change was bit-identical to the shipped one, checked). `build_slot_material`: Mapping scale (1/t, k/t) with slot `uvScaleAcross` k (mirror of the runtime). |
-| `world/materials/library.json` | `grimeModel.floorMask.pattern` (band, aisle, litter, tracks, each with its source or estimate); slot `mat.env.wood_plank`: `uvScaleAcross` 1.73 and `src.pass20`. |
+| `world/materials/library.json` | `grimeModel.floorMask.pattern` (band, aisle, litter, tracks, each with its source or estimate); slot `mat.env.wood_plank`: `boardWidthFrom` (board width from plant.json, section 4) and `src.pass20`. |
+| `world/layout/plant.json` | `structure.bldg.shop.floor.lineFinish.plankWidth` 6 to 3.5 in with `plankWidth_src` (estimate, hist_r18 sec. 3, low): the single source of the board width shown (ruling, section 4). |
+| `world/src/materials/library.ts` (derivation), `world/blender/light_pass.py` `board_scale_across`, `world/tools/floor_albedo.ts` | The repeat across the boards is derived from plant.json at load (`boardScaleAcross`, 1.7306), not stored; validation rejects a stored `uvScaleAcross` next to `boardWidthFrom`. |
 | `world/src/materials/library.ts`, `world/src/lit/lit.ts` | `uvScaleAcross` on the slot type; `tiledUVTransform(s, sV)`; `tiledUV` takes the v scale. Same multiply-add, a different constant. |
 | `assets/light/shop_se.floor_mask.webp` | regenerated from the layout (1728 x 3072, lossless, exact round trip asserted); 315 838 -> 312 918 bytes. `shop_se.lightmap.json` floorMask.bytes updated. |
 | `world/tools/floor_albedo.ts` | new: CPU copy of the runtime floor albedo chain (lit.ts fromSlot, floor mode, same order and constants), stratified Monte Carlo over each room; profile across the line. |
@@ -82,11 +84,21 @@ unchanged texel for texel.
    hist_r18 sec. 3.3 itself places the aisle at "about 0.05 to 0.10" and "the strip beside the
    line below it". After the pass: aisle 0.078 to 0.085 (inside), general floor 0.048 to 0.054
    (at the bottom edge, as before), band 0.040 to 0.042 (below, as the strip under the line was
-   before: 0.045). I held the mean (the rebake rule) and followed hist_r18 for the band; this is
-   for the chief architect to rule on.
-2. **Plank width.** `plant.json floor.lineFinish.plankWidth` still says 6 in (environment
-   builder's file, outside this brief). The material now shows 3.5 in. One of the two should be
-   changed to match; I did not touch plant.json.
+   before: 0.045). I held the mean (the rebake rule) and followed hist_r18 for the band.
+   **Ruled (chief architect):** the band at 0.040 to 0.042 stands; the 0.05 to 0.20 range is for
+   the floor at large, and an oil-soaked strip under the line may lie below it. Recorded as an
+   estimate with that reasoning in `library.json grimeModel.floorMask.pattern.src["band.belowRange"]`.
+2. **Plank width.** `plant.json floor.lineFinish.plankWidth` said 6 in while the material showed
+   3.5 in. **Ruled:** plant.json is the single source. It now says 3.5 in (`plankWidth_src`:
+   estimate, hist_r18 sec. 3, low confidence). The slot stores no repeat any more: it carries
+   `boardWidthFrom: "plant.lineFinish.plankWidth"`, and the runtime (`library.ts
+   boardScaleAcross`), Blender (`light_pass.py board_scale_across`) and the evaluator
+   (`floor_albedo.ts`, through `loadLibrary`) derive the repeat across the boards as texture board
+   width / plant width = (4 m / round(4 m / 0.15 m)) / (3.5 x 0.0254 m) = 1.7306. Readers of
+   `plankWidth` were checked first: none besides the texture generator's own `params.plankWidth_m`
+   (gen_textures.py). `build_env.py` and `instances.ts` read only `lineFinish.area`, so no
+   geometry depends on the width and nothing needs a rebuild or rebake. A test pins the shown
+   width to plant.json and checks that no repeat is stored.
 
 3. **Pale floor is not an albedo problem I could fix here.** In the colour view the floor beside
    the line at R001, R108 and W01 still reads pale grey before and after; the worn aisle is now
@@ -131,52 +143,96 @@ What I see against the plates, looked at only after the values were set:
   flash. The render now has the trough foot at about 0.65 of before and the aisle at 1.13: a dark
   band the plate does not show at the trough foot. **R108 moved away from the plate** here. The
   plate's halftone may not resolve the band, or the band there is narrower than at R001; I did
-  not change anything for it.
+  not change anything for it. **Ruled:** accepted, not corrected (D082).
 - **R002.** The plate's floor is "dark and mottled", one tone; the render's south side is darker,
   the north side at the west end barely changed (that end lies at the band's soft end). Neutral
   to slightly toward.
 - **Board width.** 3.5-in boards read like the R001 plate's strip flooring; the 6-in boards did not.
 
-## 6. Checks (this branch, final tree)
+## 6. Checks (this branch, final tree, after the rulings)
 
 - `npm run typecheck`: exit 0.
-- `npx vitest run`: `Test Files  68 passed (68)`, `Tests  698 passed | 4 skipped (702)`.
+- `npx vitest run`: `Test Files  68 passed (68)`, `Tests  699 passed | 4 skipped (703)` (one test
+  added: board width shown = plant.json's).
 - `npm run score -- --skip-ui --no-write`: check 1 82.4 PASS, check 3 99.7 PASS, check 7 100.0
   PASS, leakage scan 0 hits PASS (4, 5, 6 not run in a scratch run, as always).
 - `npm run tour:hash`: `5e1760b2f89e443d1e7541d5470196d8520aeab057fe7f815bd3943b5d557e04`.
 - `npm run check:warm-hidden`: `"pass": true`, 0 failing samples.
-- `npm run check:photo`: `curve PASS (20/20, backend webgpu)`; fixed points FAIL at R108 (stale
-  reference, as before) **and now also at seven floor points**:
+- Room means with the derived repeat (1.7306): SE 0.04782 (before the pass 0.04780), west 0.16913;
+  unchanged to 3 decimals.
+- `npm run check:photo`, after re-rendering the Blender references of R001, R003 and R004 (below):
+  `curve PASS (20/20, backend webgpu)`; fixed points FAIL at R108 (stale reference: camera file
+  hash differs, the owner re-picks; not re-rendered, as ruled) and at **one floor point, R003
+  floor_near 0.782**. Every other point is within tolerance:
 
-| Point | Where (off the axis) | Final | New mask, old boards | Cause |
-|---|---|---|---|---|
-| R001 floor_near | +2.86 ft, north band edge | 0.423 | 0.72 | pattern (old lane removed) and boards |
-| R001 floor_line | under the axis | 0.824 | 1.136 (ok) | boards |
-| R001 floor_far | +5.13 ft, north aisle | 1.456 | 1.536 | pattern (aisle) |
-| R003 floor_near | -2.69 ft, south band | 0.563 | 0.481 | pattern (band) |
-| R003 floor_far | +41 ft, unchanged mask | 0.777 | 1.010 (ok) | boards |
-| R004 floor_line | under the axis | 2.570 | 0.930 (ok) | boards |
-| R004 floor_near | +2.15 ft, north band | 0.955 (ok) | 0.587 | pattern; passes only by board chance |
+| Camera | Point | Ratio | Before the re-render |
+|---|---|---|---|
+| R001 | floor_near | 1.012 | 0.423 |
+| R001 | floor_line | 1.018 | 0.824 |
+| R001 | whitewash | 1.031 | 1.037 |
+| R001 | floor_far | 1.023 | 1.456 |
+| R003 | floor_near | **0.782 FAIL** | 0.563 |
+| R003 | floor_line | 1.029 | 0.846 |
+| R003 | column_near | 1.01 | ok |
+| R003 | whitewash | 1.003 | ok |
+| R003 | tarp_near | 0.972 | ok |
+| R003 | tarp_mid | 0.994 | ok |
+| R003 | tarp_far | 1.01 | ok |
+| R003 | floor_far | 0.949 | 0.777 |
+| R004 | floor_near | 0.957 | 0.955 |
+| R004 | floor_line | 1.019 | 2.570 |
+| R004 | column_near | 1.005 | ok |
+| R004 | whitewash | 1.009 | ok |
+| R004 | floor_far | 0.985 | 0.91 |
 
-  The ratio compares the runtime with the Blender reference renders
-  (`renders/dev/light/R00x_baked_color.png`, light pass 7c), which carry the old mask and the
-  6-in boards. A 9 x 9 px block on the floor sits on one board, and the plank texture's board-to-
-  board tone spread (plankToneSpread 0.35, some boards near black) makes such a point swing by a
-  factor of 2 when another board lies under it. **The Blender references need re-rendering**
-  (`light_pass.py --preview --only R001,R003,R004`; a Cycles render, not run here) for the floor
-  points to measure light again. I did not tune anything to these points and did not touch
-  `scorer/`.
+**The re-render.** `CYCLES_CONCURRENT_STATES_MAX=524288 blender -b --factory-startup
+--python-exit-code 1 -P world/blender/light_pass.py -- --preview --only R001,R003,R004`, one
+process, peak memory footprint 4.24 GB (`/usr/bin/time -l`), renders 8, 5 and 5 s. The preview
+reads the bake's lossless atlases `build/light/shop_se.{floor,shell,inst}.lm.png`, which are not
+on this machine (no bake ran here). I decoded them from the shipped `assets/light/*.lm.webp`
+(`build/pass20/decode_lm.py`): shell and inst ship lossless (identical to the bake's pngs); the
+floor ships lossy (quality 80; recorded error block-4 p99 |log2| 0.24), so the floor reference
+now carries exactly the light the runtime decodes rather than the bake's lossless floor. The mask
+png Blender read is identical to the shipped mask (max abs difference 0). The run also rewrote
+`R00x_baked_photo1914.png` and `photo1914_exposure.json` for the three cameras: the 1914
+exposure moved (R003 flash rule 244 to 72, R001/R004 dHi 1.59 to 1.75). That rule does not read
+the image (scale = thr x 10^place x pi / flash dose); the change comes from `photo1914.params.json`
+edits after bake 18 (passes 17 to 19), which these committed references predated. The other
+cameras' 1914 references are still from bake 18.
+
+**R003 floor_near, diagnosed (not fixed).** The coordinator's three candidates are ruled out by
+measurement (`build/pass20/{profile,contrast,shift,block}_pt.py`, luminance of
+`scorer/out/R003_fixedpoints_baked_colour.png` against the new Blender reference):
+- Board scale mirror: equal. Board-to-board contrast in a strip through the point: row-mean cv
+  0.401 Blender, 0.403 runtime, row correlation 0.978; both derive 1.7306 from plant.json.
+- Mask sampling and band value: equal. Same mask file, and the block mean over 41 x 41 px (several
+  boards, the band's tone) has ratio 0.994, 61 x 61 px 0.987.
+- What differs: the runtime image is offset from the Blender image by about 1 px on the near floor
+  (dy +1.03, dx +0.56 at the point; +0.76 px at floor_line, 5.6 m; about 0.1 to 0.25 px at the far
+  floor and the column). Shifting the runtime by that offset gives the 9 x 9 block a ratio of
+  1.013. The point lies on a dark-to-light board edge (row means 0.029, 0.043, 0.074), where a
+  1-px offset moves a 9 x 9 mean by 13 %. The offset falls with distance roughly as 1/depth (1.03 px
+  at 4.42 m, 0.76 at 5.62 m; 1/d predicts 0.81), the signature of a camera position differing by a
+  few millimetres between the runtime and Blender, not of a texture offset (the shipped plank
+  texture is a centred 2:1 box downscale; UV0 and the scale are the same in both). Floors at R001
+  and R004 show offsets of the same order; their points do not sit on a board edge. Narrower boards
+  put more board edges under 9 x 9 blocks, so the existing offset now shows.
+- Not fixed: the camera and projection are outside this brief (`scorer/`, camera files), and
+  moving the boards to clear the point would be fitting to it. Tolerance and points untouched.
+  The probable cause (camera translation) is inferred from the 1/depth scaling, not traced to a
+  line of code.
 
 ## 7. Not done, uncertain
 
-- No Blender reference re-render (Cycles), so the floor fixed points at R001, R003 and R004 fail
-  against stale references (above).
+- R003 floor_near fails at 0.782 for the registration offset above; the cause is not traced to code.
+- The before/after renders in `renders/dev/light/pass20/` used the stored 1.73; the derived 1.7306
+  moves board positions by up to about 2.5 cm across the plant (phase drift over 46 m from the UV
+  origin). Not re-rendered; visually immaterial.
 - No frame timing (brief). Cost by count: no fetch, pass or texture added.
 - The bounce light is not rebaked (D097 ruling 2): a darker band under the line dims the men's
   undersides a little in reality; the bake does not show it. The room means are held.
 - Benches and machine tools of the background keep their pass-1/5 grime (oil pools under
   machines, standing strips at benches); the evidence is about the magneto line, and I did not
   extend the band/aisle rule to them by analogy.
-- The aisle is both sides at the same wear; only the south side is in any plate.
-- The band below 0.05 (conflict 1) is open for a ruling.
-- plant.json plank width (conflict 2) is open.
+- The aisle is both sides at the same wear; only the south side is in any plate. **Ruled:** the
+  north-side aisle stays, marked as an assumption (`pattern.src["aisle.northSide"]`).

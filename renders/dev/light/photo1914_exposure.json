@@ -3,30 +3,30 @@
   "medium": "photographicPrint",
   "rule": "shadowThreshold",
   "key": 6e-06,
-  "exposureScale": 3127.3512,
+  "exposureScale": 3147.0768,
   "fit": {
-   "dHi": 1.5939,
-   "lp": 1.5915
+   "dHi": 1.7515,
+   "lp": 1.7491
   }
  },
  "R003": {
   "medium": "halftonePage",
   "rule": "flashDoseChain",
   "key": 0.078672,
-  "exposureScale": 244.3217,
+  "exposureScale": 71.8787,
   "fit": {
-   "dHi": 1.3665,
-   "lp": 1.3664
+   "dHi": 1.152,
+   "lp": 1.152
   }
  },
  "R004": {
   "medium": "halftonePage",
   "rule": "shadowThreshold",
   "key": 1.2e-05,
-  "exposureScale": 1460.7025,
+  "exposureScale": 1458.6877,
   "fit": {
-   "dHi": 1.5928,
-   "lp": 1.591
+   "dHi": 1.7516,
+   "lp": 1.75
   }
  },
  "R006": {
