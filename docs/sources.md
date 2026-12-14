@@ -1264,6 +1264,55 @@ Detail, per-plate tables and method: `docs/research/hist_r17.md`. Quotes under 1
   paper's toe in the text (Figs. 68-69 still not read as images). Confidence: medium (verbatim
   as returned by the summary; not checked against the page image).
 
+## Added by historian r18 (2026-12-14): stance at the magneto line, clothing, floor, clutter
+
+Detail, per-plate tables and box coordinates: `docs/research/hist_r18.md`. Repository material
+only; no new source ids. Plates are reference only (PD-ship, as recorded for each).
+
+- **S001 addition (piston-and-rod bench, the same assembling department as the magneto line).**
+  p.111, leaf 134 (page image): "It was in this same assembling department that the first
+  moving assembly line, that for assembling the Ford fly-wheel magneto, was installed."; same
+  page: "A stooping posture very soon tires the workman". p.106, leaf 129 (page image): old
+  style (before the spring 1914 change), "each bench had 7 piston-holding special vises on each
+  side"; "The flat-top sheet-metal covered benches are 14 feet long and 4 feet wide." (The
+  passage also prints output figures; not used.) p.104, leaf 127 (page image): dimensioned plan
+  of the new bench, vises 18 in from the end then 5 ft 0 in, 5 ft 0 in, 2 ft 6 in; three a
+  side, opposite; inspector's block and inspector at the end. p.108, leaf 131 (OCR only): "3 men
+  on each side of bench and inspector at one end of bench." Good for: a sourced 1913 bench pitch
+  in the magneto line's room, about 24 in per man along one side (arithmetic: 14 ft / 7), both
+  sides worked. Rights: PD. Confidence: high (text), medium (24 in, even spacing assumed).
+- **S001 addition (floor and stock, page images read 2026-12-14).** p.272, leaf 295: before the
+  1914 work-slides a piece went "into a box or can" moved "by a laborer to the next workman";
+  slides from "the beginning of 1914" cleaned up the floor. p.284, leaf 307: the brake-band
+  chute (installed August 1914) keeps the bands "off the floor while in transit"; former press
+  practice "in barrels, by truck men" (belt installed December 1913). p.425, leaf 449: aisles
+  "well defined" for visitors, with gates and tubular railings; plate shows a painted "16" on a
+  column. p.438, leaf 462: "Danger signs ... are everywhere in evidence"; "A flowing tie, an open
+  jacket, or torn sleeve" named as dangerous clothing. p.439, leaf 463 (OCR caption only):
+  sawdust and sand boxes in the heat-treat department. OCR search for aisle, sawdust, sweep,
+  bucket, pail, oil, plank, block: no painted aisle lines, no sweeping compound, no fire
+  buckets found. Rights: PD. Confidence: high (text).
+- **S107 addition (R001 floor and stance, NARA print 3916 x 2826, historian r18).** Floor: narrow
+  boards laid parallel to the line (board width roughly 3 to 4 in against an unsourced flange
+  size, low). Box means (0-255): floor beside the line 18, aisle 1 to 2 m off 21 to 26, nearest
+  floor 41; dark jackets 27 to 30; white sleeve 230; flywheel top 228. The floor beside the line
+  prints darker than the dark wool jackets, the aisle about equal. Small washers or nuts and a
+  rod lie on the boards. Stance: bent men close to the rail seen in profile (turned about 25 deg
+  downstream from square, camera at about 25 deg to the line); upright men standing back seen
+  three-quarter to frontal (square to about 65 deg upstream); bent and upright alternate.
+  Clothing (13 men): caps 11, knitted cap among them, coats or jackets 5 clear, aprons 3.
+  Confidence: tones high as measured, floor reading medium, stance low-medium.
+- **S001 addition (flash plates read for stance and clothing, historian r18).** R108 (p.19,
+  leaf 40): aisle floor box mean 66 to 69 against the white cloth 126, dark jacket 53, mid
+  jacket 75; first man torso near frontal (turned upstream), second in profile (downstream).
+  R002 (p.109, leaf 132): floor 31 to 33 against white coat 97; one man each side of the stand,
+  square, facing each other. R003 (p.110 upper, leaf 133): far-side and near-side men square,
+  facing each other, clustered; four apron men in file facing along the line. Clothing counts
+  over R002, R003, R110, R111, R112 (spring 1914, 31 men): shirt sleeves 15, waistcoat over
+  shirt 2, dark jacket 5, light long coat 2, dark top of unknown kind 7; aprons 6 clear and 3
+  possible; heads bare 13, cap 7, hat 1, unknown 10. Confidence: low-medium (halftones about 100
+  lines per inch).
+
 ## Not yet consulted (would settle open questions)
 
 - **S158 Boggess, Trent, "Henry Ford and the Flywheel Magneto," Vintage Ford v.31 no.2
