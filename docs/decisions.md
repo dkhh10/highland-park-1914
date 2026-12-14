@@ -3744,3 +3744,37 @@ have not read any chassis prediction value).**
 10. Sources that would sharpen these, not fetched: Engineering
     Magazine v.47 Aug-Sep 1914 beyond p.676, v.46, Ford Manual 1914,
     Benson Ford drawings. For Dennis.
+
+## D108: chassis inputs frozen for the holdout judgement (2026-12-14)
+
+**Merged** `sim-slice2-inputs`. Checked by me on `main`: results in
+the line below this entry's commit message and in `docs/status.md`;
+check 1 82.4 (60.4 neutral), check 3 99.7, check 7 100, leakage 0,
+tour hash unchanged. Agent reports magneto byte-identical.
+
+**Frozen at 103acb1** (recorded in
+`docs/predictions/slice2_chassis.json`): chain pitch 150 in (132 to
+168) from plates; State A delivery as truck rounds with loads, gang
+sizes and times estimated from size and weight, committed (1b179e9,
+a2c25ad) before any run with them; gang rule cited to S142; pace 1.0
+with D013 spread and allowance as the prediction of record. One
+script fault (zone length in a sensitivity case) was fixed after a
+failed run; no input value changed after any run. Values unread by
+the agent and by me.
+
+**Rulings.**
+1. From here no chassis input changes before Dennis's judgement,
+   whatever anyone thinks of the sensitivities. Known model limits
+   stay as they are and are declared: truck gang size ties up men
+   without speeding the round; small parts and fluids delivery in
+   1913 are constructions; unit weights are judgement; the parts
+   source position (row end) is an assumption with a large effect.
+2. A change after the judgement is a new model version with its own
+   prediction, never a revision of this one.
+3. `FloorLayout` and `FloorView` changed in `sim_api.md` v0.6.1
+   (source and rounds instead of stock places and trips); nothing in
+   `ui/` or `world/` used them. The frontend slice 2 pass is told.
+4. The unexplained equal ratio of two State B sensitivity cases (work
+   times 2 and delivery delay 15 min) is to be explained by the sim
+   engineer after the judgement, not before, since it touches no
+   input.
