@@ -3597,3 +3597,59 @@ map carries the gain; most of it is the geometry with real eyes.
 3. A scanned CC0 skin texture might help pores. That is a download and
    Dennis's to approve; not asked for until the integrated heads have
    been through a QA round.
+
+## D105: chassis simulation merged; D101 item 3 was wrong and is withdrawn: nothing fitted carries to the chassis line (2026-12-14)
+
+**Merged** `sim-slice2`. Checked by me on `main`: typecheck 0; vitest
+passes (count in `docs/status.md`); check 1 82.4 (60.4 neutral), check
+3 99.7, check 7 100, leakage 0; tour hash unchanged. The agent reports
+the magneto state, KPI and event hashes byte-identical to before.
+
+**My error.** D101 item 3 said the worker pace fitted on the magneto
+line carries over to the chassis line. I wrote that from memory. D010
+(d), confirmed by D011 (e) and D019, rules the opposite: no fitted
+value is carried over; pace is 1.0; spread and allowance come from an
+outside published source committed before the first chassis run
+(D013: spread 0.49, allowance 0.083). D010 stands. D101 item 3 is
+withdrawn in that part. The sim engineer saw the contradiction and
+wrote the prediction under three worker sets; the **prediction of
+record is the D013 set**. The fitted and neutral sets are
+sensitivities and are labelled so.
+
+**What was built (agent).** Engine v0.6: a stationary-gang floor
+(gangs walk to positions, carriers bring parts), transfer between
+lines, stage of completeness per unit; all additions optional.
+`sim/params/chassis_estimates.json`: 107 parameters, committed before
+any chassis run, each an estimate with a range. Scenarios under
+`sim/scenarios/slice2/`, outside the scorer's default scope. 21 tests
+on relations, none on output values. Prediction file
+`docs/predictions/slice2_chassis.json`; neither the agent nor I have
+read its values, and I rule on inputs without reading them.
+
+**Sensitivity (agent; ratios only).** State B is chain-paced: output
+follows the chassis pitch on the chain (146 in estimate, range 120 to
+188: times 1.22 to 0.78) and not the operation times. State A is
+carrier-bound: output follows the number of stock places per row (1
+to 3: times 1.67).
+
+**Rulings.**
+1. Both dominant inputs are settled from physical evidence by a
+   historian who is barred from the prediction file and the scenarios:
+   pitch read off the plates against the 100 in wheelbase; stock
+   places and delivery from S001 and Colvin. Whatever they find goes
+   in, with its range, whichever way the prediction then moves. After
+   that the inputs are frozen for the judgement.
+2. Moving gangs in State A and the carrier call rule are modelling
+   choices not found in S001. Accepted as declared estimates until the
+   same historian reports on gang organisation.
+3. To Dennis, as scorer proposals (not made): chassis scenarios in
+   scope for checks 1, 3 and 7; a check 2 harness reading the
+   prediction file and verifying its hashes; a bottleneck rule that
+   excludes stations blocked more than they work; S-ids for the spread
+   sources.
+4. Open in the model: staffing what-if at run time for State A floor
+   stations is not implemented; operation 7 1/2 has no crew in the
+   source and is not simulated.
+5. The agent lists where it came across output figures without using
+   them (D001, D003, `chassis.md`, `d001_evidence.md`). D003 already
+   records that the holdout is not blind as specified.
