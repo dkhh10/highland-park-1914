@@ -3653,3 +3653,37 @@ to 3: times 1.67).
 5. The agent lists where it came across output figures without using
    them (D001, D003, `chassis.md`, `d001_evidence.md`). D003 already
    records that the holdout is not blind as specified.
+
+## D106: slice 2 machinery merged; its estimates and open items (2026-12-14)
+
+**Merged** `mach-slice2` (9e0475d). Checked by me on `main`: typecheck
+0; vitest 745 passed, 4 skipped; check 1 82.4 (60.4 neutral), check 3
+99.7, check 7 100, leakage 0; `check_lod_uv2 --all` 94 assets, 0
+fail; tour hash unchanged. Seen by me: the line-segment render (frames
+on raised rails, stages accumulating, tank platform); a plain preview,
+not judged for look.
+
+**What it is (agent).** 43 assets, 4.23 MB packed: chassis stages
+named after the simulation's milestone ids (12 for State B, 4 for
+State A), components, rails, chain, drive, idler, roller frames,
+starter, platforms, hoist, motor truck, radiator platform, wheel rack.
+
+**Rulings.**
+1. Sourced: wheelbase, gauge, rail-top heights, line lengths. All
+   other dimensions are estimates and stay marked so (rail section and
+   gauge, stand spacing, chain form: LOW). No download is asked for
+   now; the 1914 parts list (S151/S152) would firm up frame and tyre
+   sizes and is noted for Dennis.
+2. Where the brief and the simulation disagreed on stage order and on
+   springs, the agent followed the simulation. Correct: the simulation
+   follows S001's operation list.
+3. Wheels stay 30 in (the plate reading of 32 in, plus or minus 3,
+   does not contradict it).
+4. The agent's plant-fill assumption (one chassis per 20 ft bay) is a
+   triangle-budget assumption only. The pitch is under review by the
+   historian (D105) and nothing is sized to it.
+5. Not built and owed before the slice 2 gate: wheel chutes (form
+   unknown, gap G12), side-line press and track, State A horses and
+   rear-wheel truck (held with State A), exhaust hose, drive belt to
+   the line shaft, bodies. Starter incline direction and roller-frame
+   height rest on estimates; the layout pass decides the direction.
