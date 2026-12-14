@@ -23,6 +23,7 @@
     "check:warm-hidden": "tsx tools/fe_checks/warm_hidden.ts",
     "render": "tsx scorer/ui/render.ts",
     "blind:pairs": "tsx scorer/visual/blind_pairs.ts",
+    "report:progress": "tsx tools/progress_report.ts",
     "build:env": "tsx world/tools/expand_instances.ts && blender -b --factory-startup -P world/blender/build_env.py -- --no-render && tsx world/tools/pack_env.ts",
     "render:env": "blender -b --factory-startup -P world/blender/build_env.py"
   },
