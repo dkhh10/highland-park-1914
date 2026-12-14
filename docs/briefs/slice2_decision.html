@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highland Park 1914: free up slice 2 now?</title>
+<style>
+  :root {
+    --bg: #f6f3ec; --panel: #fffdf8; --ink: #1f1d1a; --muted: #6a655c; --line: #d9d2c3;
+    --ok: #2f6b3c; --okbg: #e3efe2; --bad: #9a2f24; --badbg: #f5e1dc; --warn: #8a6410; --warnbg: #f6ecd0;
+    --accent: #2c4a6b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171614; --panel: #201f1c; --ink: #ece7dc; --muted: #a39c8e; --line: #3a372f;
+      --ok: #8fcf9c; --okbg: #1f3324; --bad: #f09a8e; --badbg: #3b201c; --warn: #e6c36a; --warnbg: #37301a;
+      --accent: #9dbce0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 Georgia, "Iowan Old Style", "Times New Roman", serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 21px; margin: 44px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 22px 0 6px; }
+  p { margin: 8px 0; }
+  .sub { color: var(--muted); font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 14px; }
+  .lead { font-size: 18px; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    padding: 14px 18px; border-radius: 4px; margin: 18px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; background: var(--panel);
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 10px; border: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; background: color-mix(in srgb, var(--panel) 80%, var(--line)); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .pass { color: var(--ok); background: var(--okbg); }
+  .fail { color: var(--bad); background: var(--badbg); }
+  .open { color: var(--warn); background: var(--warnbg); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; }
+  .card h3 { margin-top: 0; }
+  figure { margin: 0; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 3px; background: #000; }
+  figcaption { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 13px; color: var(--muted); margin-top: 5px; }
+  ul { margin: 6px 0; padding-left: 22px; }
+  li { margin: 4px 0; }
+  svg text { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; fill: var(--muted); font-size: 11px; }
+  .chart { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 10px; }
+  .rec { border-left: 4px solid var(--ok); }
+  code { font-size: 13px; background: color-mix(in srgb, var(--panel) 70%, var(--line)); padding: 1px 4px; border-radius: 3px; }
+  .foot { margin-top: 40px; color: var(--muted); font-size: 13px; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Free up slice 2 now, or hold it until slice 1 passes?</h1>
+<p class="sub">Highland Park 1914 digital twin · decision brief for the owner · written 14 December 2026 by the lead agent · state of local <code>main</code> at 0489d0f</p>
+
+<p class="lead"><strong>Recommendation: free up slice 2 now, in parallel.</strong> Slice 1 passes five of seven checks. The two that fail are visuals and performance, and what keeps them failing (the men's faces, exposure, load hitches) is shared by every slice. I cannot give a date for the visual check passing; holding the chassis line behind it means the most important part of the project waits on the least predictable one.</p>
+
+<h2>1. The overall approach</h2>
+<div class="grid2">
+  <div class="card">
+    <h3>What is being built</h3>
+    <ul>
+      <li>A walkable 3D twin of Ford's Highland Park plant in the browser, in two states: September 1913 (stationary assembly) and April 1914 (moving lines).</li>
+      <li>Production numbers come out of a simulation in which every worker and part is an entity. Nothing is scripted animation; the 3D world is a view of the simulation.</li>
+      <li>Every input value carries a source citation. No output target may appear in the simulation's inputs.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>How it is being built</h3>
+    <ul>
+      <li><strong>Scorer first.</strong> Seven automated checks were built before any 3D work and are never weakened to make a number pass.</li>
+      <li><strong>Vertical slices.</strong> One part of the plant taken to full depth at a time, not a thin layer over everything.</li>
+      <li><strong>Specialist agents</strong> (historian, simulation, environment, machinery, crowd, lighting, frontend) work in parallel; an independent critic scores each QA round.</li>
+      <li><strong>Everything is written down:</strong> 100 decisions including wrong calls, 11 QA rounds, 50 fixed-view snapshots, 821 commits.</li>
+    </ul>
+  </div>
+</div>
+
+<h3>The five slices</h3>
+<table>
+  <tr><th>Slice</th><th>Content</th><th>Why it matters</th><th>State</th></tr>
+  <tr><td>1</td><td>Magneto line</td><td>Small calibration slice: the simulation is fitted here and nowhere else</td><td><span class="tag open">in progress, 5 of 7 checks pass</span></td></tr>
+  <tr><td>2</td><td>Chassis final assembly, both states</td><td>The iconic slice. Also carries the holdout test: predict chassis output without tuning</td><td><span class="tag open">prepared, not started</span></td></tr>
+  <tr><td>3</td><td>Engine and transmission lines</td><td>Feed slice 2</td><td>not started</td></tr>
+  <tr><td>4</td><td>Remaining machine shops and material flow</td><td></td><td>not started</td></tr>
+  <tr><td>5</td><td>Plant exterior, drive-off, shipping</td><td></td><td>not started</td></tr>
+</table>
+<p>The project file says each slice must pass its gates before the next one starts. That sentence is in the part of the file only you may change, which is why this decision is yours.</p>
+
+<h2>2. Where slice 1 stands</h2>
+<p>The last full QA round is round 11, overall <strong>77.1</strong>. Work merged since then (floor pattern, cheaper photo mode, crowd pass, geometry fix) has not been scored by a round yet.</p>
+
+<div class="chart">
+<svg viewBox="0 0 900 230" role="img" aria-label="Overall score per QA round">
+  <g stroke="var(--line)" stroke-width="1">
+    <line x1="50" y1="190" x2="880" y2="190"/><line x1="50" y1="150" x2="880" y2="150"/>
+    <line x1="50" y1="110" x2="880" y2="110"/><line x1="50" y1="70" x2="880" y2="70"/><line x1="50" y1="30" x2="880" y2="30"/>
+  </g>
+  <text x="42" y="194" text-anchor="end">0</text><text x="42" y="154" text-anchor="end">25</text>
+  <text x="42" y="114" text-anchor="end">50</text><text x="42" y="74" text-anchor="end">75</text><text x="42" y="34" text-anchor="end">100</text>
+  <!-- x = 80 + (n-1)*78 ; y = 190 - score*1.6 -->
+  <polyline fill="none" stroke="var(--accent)" stroke-width="2.5"
+    points="80,170.3 158,125.9 236,114.7 314,116.1 392,80.6 470,77.1 548,71.5 626,66.7 704,66.7 782,84.4 860,66.7"/>
+  <g fill="var(--accent)">
+    <circle cx="80" cy="170.3" r="4"/><circle cx="158" cy="125.9" r="4"/><circle cx="236" cy="114.7" r="4"/>
+    <circle cx="314" cy="116.1" r="4"/><circle cx="392" cy="80.6" r="4"/><circle cx="470" cy="77.1" r="4"/>
+    <circle cx="548" cy="71.5" r="4"/><circle cx="626" cy="66.7" r="4"/><circle cx="704" cy="66.7" r="4"/>
+    <circle cx="782" cy="84.4" r="4"/><circle cx="860" cy="66.7" r="4"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="80" y="160">12.3</text><text x="158" y="116">40.0</text><text x="236" y="105">47.0</text><text x="314" y="106">46.2</text>
+    <text x="392" y="71">68.4</text><text x="470" y="67">70.5</text><text x="548" y="62">74.1</text><text x="626" y="57">77.1</text>
+    <text x="704" y="57">77.1</text><text x="782" y="100">66.0</text><text x="860" y="57">77.1</text>
+    <text x="80" y="208">R1</text><text x="158" y="208">R2</text><text x="236" y="208">R3</text><text x="314" y="208">R4</text>
+    <text x="392" y="208">R5</text><text x="470" y="208">R6</text><text x="548" y="208">R7</text><text x="626" y="208">R8</text>
+    <text x="704" y="208">R9</text><text x="782" y="208">R10</text><text x="860" y="208">R11</text>
+  </g>
+  <text x="50" y="224">Overall score per QA round (source: docs/qa/round-NN.scores.json). The score has been flat at 77 since round 8.</text>
+</svg>
+</div>
+
+<table>
+  <tr><th>#</th><th>Check</th><th>Round 11</th><th>Result</th><th>What it says</th></tr>
+  <tr><td>1</td><td>Historical fit</td><td class="num">82.4</td><td><span class="tag pass">pass</span></td><td>With the fitted worker pace of 0.75. At neutral pace it is 60.4; both are always quoted.</td></tr>
+  <tr><td>2</td><td>Holdout prediction</td><td class="num">—</td><td>not run</td><td>Needs slice 2's simulation. Judged separately by you.</td></tr>
+  <tr><td>3</td><td>Causal plausibility</td><td class="num">99.7</td><td><span class="tag pass">pass</span></td><td>Perturbation tests behave as they should.</td></tr>
+  <tr><td>4</td><td>Lifelike visuals</td><td class="num">13.7</td><td><span class="tag fail">fail</span></td><td>Critic rubric 1.85 against a threshold of 1.90. Blind "which is real" test: 0 of 8.</td></tr>
+  <tr><td>5</td><td>Interaction</td><td class="num">100</td><td><span class="tag pass">pass</span></td><td>All 13 capabilities work.</td></tr>
+  <tr><td>6</td><td>Performance</td><td class="num">66.7</td><td><span class="tag fail">fail</span></td><td>4 of 6 budgets met. WebGL2 fallback and phone figures miss; the phone record is stale.</td></tr>
+  <tr><td>7</td><td>Sourcing</td><td class="num">100</td><td><span class="tag pass">pass</span></td><td>Every parameter cited; no target leakage.</td></tr>
+</table>
+
+<h3>What it looks like</h3>
+<div class="grid2">
+  <figure>
+    <img src="../../renders/progress/03_workers_pass1_7cf505b/R001_A_t1800_colour.png" alt="Camera R001, early snapshot" loading="lazy">
+    <figcaption>Camera R001, State A, snapshot 3 (first workers).</figcaption>
+  </figure>
+  <figure>
+    <img src="../../renders/progress/47_47_crowd_r18_9f6fa8f/R001_A_t1800_colour.png" alt="Camera R001, latest snapshot" loading="lazy">
+    <figcaption>Same camera, snapshot 47 (today).</figcaption>
+  </figure>
+  <figure>
+    <img src="../../renders/progress/47_47_crowd_r18_9f6fa8f/R108_A_t1800_colour.png" alt="Camera R108, latest snapshot" loading="lazy">
+    <figcaption>Camera R108, today. The men are what gives the render away: outlined eyes, crude mouths, arms crossing neighbours.</figcaption>
+  </figure>
+  <figure>
+    <img src="../../renders/progress/47_47_crowd_r18_9f6fa8f/R003_B_t1800_photo1914.png" alt="Camera R003 in 1914 photo mode, latest snapshot" loading="lazy">
+    <figcaption>Camera R003, State B, in the 1914 photo mode, today.</figcaption>
+  </figure>
+</div>
+
+<h3>How long until slice 1 passes</h3>
+<table>
+  <tr><th>What must pass</th><th>What is being done</th><th>My estimate</th><th>Confidence</th></tr>
+  <tr><td>Performance: WebGL2 fallback and phone</td><td>A branch that moves load hitches behind the loading screen is being measured now. One run on your phone is also needed.</td><td>About a day of work, then one QA round</td><td>Medium</td></tr>
+  <tr><td>Visuals: critic rubric (1.85 of 1.90)</td><td>Exposure and floor reflections, posture-based stance, floor pattern (merged today)</td><td>One or two QA rounds, a few days</td><td>Medium</td></tr>
+  <tr><td>Visuals: blind test (0 of 8)</td><td>A prototype head built a different way is being made now, to be compared with the current one</td><td>One to two weeks if the prototype is clearly better. Otherwise no date: it may need a different source for the men</td><td>Low</td></tr>
+</table>
+<p>Two crowd passes of small fixes moved the faces only slightly. That is the evidence behind the low confidence.</p>
+
+<h2>3. The decision</h2>
+<div class="grid2">
+  <div class="card rec">
+    <h3>Option A: free up slice 2 now <span class="tag pass">recommended</span></h3>
+    <p><strong>What happens:</strong></p>
+    <ul>
+      <li>Environment and machinery builders start the chassis assembly hall, stands, rails and chassis stages from the dossier being written now.</li>
+      <li>The simulation engineer wires the chassis line into the 3D view; its parameter tables already exist.</li>
+      <li>Crowd, lighting and frontend stay on slice 1's two failing checks. Their fixes apply to slice 2 as well.</li>
+      <li>Both slices must pass the same gates before slice 3 starts. The rule is delayed by one slice, not dropped.</li>
+    </ul>
+    <p><strong>For:</strong></p>
+    <ul>
+      <li>The iconic part and the holdout test get exercised weeks earlier.</li>
+      <li>Builders with little to do today become productive.</li>
+      <li>Slice 2 problems that affect the architecture (scale, people count, performance with two areas) surface early, while they are cheap to fix.</li>
+    </ul>
+    <p><strong>Against:</strong></p>
+    <ul>
+      <li>Early slice 2 renders will show the same weak men.</li>
+      <li>More running at once: more tokens per day and more load on one 24 GB machine.</li>
+      <li>If the men need a new approach, some slice 2 crowd work is redone.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Option B: hold slice 2 until slice 1 passes</h3>
+    <p><strong>What happens:</strong></p>
+    <ul>
+      <li>All building effort stays on slice 1's visuals and performance.</li>
+      <li>Slice 2 preparation continues on paper only.</li>
+    </ul>
+    <p><strong>For:</strong></p>
+    <ul>
+      <li>Follows the project file as written.</li>
+      <li>Slice 2 starts with men, lighting and performance that are already proven.</li>
+      <li>Lower spend per day.</li>
+    </ul>
+    <p><strong>Against:</strong></p>
+    <ul>
+      <li>No date for the blind test passing, so no date for slice 2 starting.</li>
+      <li>Environment, machinery and simulation builders stay mostly idle.</li>
+      <li>The project's strongest claim, that chassis output is predicted without tuning, stays untested.</li>
+    </ul>
+  </div>
+</div>
+
+<h3>What does not change under either option</h3>
+<ul>
+  <li>The scorer, the checklist and the holdout stay untouched. Builders never see the chassis targets; you run the holdout judgement.</li>
+  <li>No downloads without your yes. If the head prototype concludes it needs an outside asset, I ask you.</li>
+  <li>Scores are reported as measured, including regressions.</li>
+</ul>
+
+<h2>4. The plan from here</h2>
+<table>
+  <tr><th>Step</th><th>Under A (free now)</th><th>Under B (hold)</th></tr>
+  <tr><td>Running now</td><td colspan="2">Performance measurement of the load-hitch branch; crowd pass (stance, arms); head prototype; exposure and floor reflections; slice 2 dossier; progress report page</td></tr>
+  <tr><td>Next</td><td>QA round 12 on slice 1. In parallel: chassis hall, stands, rails, chassis stages; chassis simulation wired to the view</td><td>QA round 12 on slice 1</td></tr>
+  <tr><td>Then</td><td>Head decision from the prototype. First walkable slice 2, State A then State B. Aisle props in slice 1 once performance headroom is measured</td><td>Head decision from the prototype. Further slice 1 visual passes and rounds until check 4 passes</td></tr>
+  <tr><td>Gate</td><td>Slices 1 and 2 pass together; you run the holdout judgement; then slice 3</td><td>Slice 1 passes; slice 2 starts; later its gate and the holdout judgement</td></tr>
+</table>
+
+<h3>Other things waiting on you (not part of this decision)</h3>
+<ul>
+  <li>Remove ten old merged agent worktrees, about 12 GB, including leftover uncommitted render files. Free disk was 22 GB.</li>
+  <li>One run on your phone for the performance record.</li>
+  <li>Re-pick the fixed points for camera R108 in the photo check (its reference is stale).</li>
+  <li>Scorer proposals: how the performance check treats the loading phase and GPU competition; the photo check's exit code.</li>
+</ul>
+
+<p class="foot">Figures come from <code>docs/qa/round-11.scores.json</code>, <code>docs/status.md</code> and <code>docs/decisions.md</code> (D090 to D100). Estimates of time are mine and are marked as such. Images are our own renders from <code>renders/progress/</code>; open this file from inside the repository so they load.</p>
+
+</main>
+</body>
+</html>
