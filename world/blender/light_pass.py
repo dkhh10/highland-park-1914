@@ -1276,6 +1276,8 @@ def floor_mask(inst):
             elif a_ == "mach.magneto.line_b.pipe_bay":
                 xs += [X_ - 1.5 * od_ft, X_ + 1.5 * od_ft]
                 ys += [axis + s_ * 7.0 / 12.0 for s_ in (-1, 1)]
+            elif a_ in ("mach.magneto.slide_a.end", "mach.magneto.line_b.tail", "mach.magneto.line_b.drive"):
+                xs += [X_ - 1.0, X_ + 1.0]          # end stands and the drive: their axis position +-1 ft (estimate)
             elif a_ in ("prop.bin.trough", "prop.bin.trough.short"):
                 L_, W_ = ((3 * od_ft * 12.0 - 3.0) / 12.0, 12.0 * K / 12.0) if a_ == "prop.bin.trough" else (par_ft("magneto.B.work.pitch"), 8.5 / 12.0)
                 xs += [X_ - L_ / 2, X_ + L_ / 2]
@@ -1301,7 +1303,7 @@ def floor_mask(inst):
         ext, bs = bd["beyondFootprint_m"] * M_FT, bd["soft_m"] * M_FT
         out_a = np.maximum(a0 - al, al - a1)
         lo, hi = pS - ext, pN + ext
-        out_b = np.maximum(out_a, np.maximum(lo - pp, pp - hi))
+        out_b = np.maximum(out_a - ext, np.maximum(lo - pp, pp - hi))     # past the ends by ext too
         oil = np.maximum(oil, bd["oil"] * np.clip(0.5 - out_b / bs, 0, 1))
         f_, t_, as_ = ai["from_m"] * M_FT, ai["to_m"] * M_FT, ai["soft_m"] * M_FT
         for sg, edge in ((1.0, hi), (-1.0, -lo)):
