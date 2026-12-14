@@ -5,7 +5,8 @@ Two commits as ruled:
 - fc6e6ae: exposure only.
 - 0907138: specular occlusion and floor roughness.
 
-No lightmap rebake. No Cycles run: the fixed points did not need it (section 5). No frame timings
+No lightmap rebake. Round 1 needed no Cycles run (section 5); round 2 (section 7, the lead's items 1
+to 4 after the ruling "not merged") ran one Blender baked preview for R001, R003, R004. No frame timings
 (brief). Scratch scripts are in `build/pass22/` (git-ignored): `meter.ts`, `capture.ts`, `diff.ts`,
 `plates.ts`, `pairs.ts`, `floorterms.ts` (pass 21's harness), and the logs.
 
@@ -317,3 +318,262 @@ Run on the branch after merging `main` d218858 (merge commit 53615d5). Quoted li
   - Only then decide whether the probe reflection is too strong (cube faces are irradiance, not
     radiance along the lobe), or whether the floor really is this bright under a white-card
     exposure.
+
+## 7. Round 2: the lead's items 1 to 4
+
+The lead did not merge round 1, but ruled the finding useful: a physically keyed exposure makes the
+room brighter, so the old near-field key was hiding a floor that returns too much light. Each item
+below starts with a diagnosis; a change was made only where a cause was shown. Commits:
+- ed39ea7: the key light adds diffuse only (item 2).
+- e4e0dd1: the display curve gains headroom (item 4), with the Blender references re-rendered.
+
+Tools, all in `build/pass22/`:
+- `terms2.ts`: per-term split on the GPU. Logs `terms2*.log`, results `terms2*/terms2.json`.
+- `specmodel.ts`: the specular model evaluated on the CPU.
+- `clip.ts`, `cliplow.mts`: clipping statistics.
+- `capture.ts` into `after2/`.
+
+### 7.1 Method (items 1 to 3)
+
+**Points.** Four floor points, each on mat.env.wood_plank:
+
+| Point | Plant ft | Looking from |
+|---|---|---|
+| W01 band, 5 m | (537, 149.1) | W01 |
+| Aisle | (553.6, 146.6) | east |
+| R001 floor_far | the fixed point's world position | the R001 camera |
+| W06, 5 m ahead | (597.6, 154.43) | W06 |
+
+R001 floor_near and floor_line are hidden by pipes and troughs from these poses, so floor_far was
+used.
+
+**Views.** Two poses per point, both with the eye at 5.2 ft on the same azimuth:
+- "walk": 5 m back, 72.4° from the normal.
+- "d45": 5.2 ft back, 45°.
+
+**Measurement.** Exposure was held at 100. Terms were switched off one by one: haze, key shadow,
+the probe specular of lightmapped surfaces, the key, GTAO. Each screenshot was inverted through the
+colour map; scene radiance is the 11 × 11 px box mean divided by the exposure.
+
+**Reflectance.** Effective reflectance ρ = π × radiance / E_inc, where E_inc = π × the decoded bake
+L at the point (debug output 2). That is the irradiance the floor receives, lamps and bounces
+included. The line AO is not in the debug value; albedo × L / F_measured is 1.02 to 1.12.
+
+**Shadow.** The key's shadow could not be split off: the shadow toggle moved nothing at any point,
+because the points are on open floor.
+
+### 7.2 Item 1: effective reflectance of the floor, per term
+
+Albedo Y is debug output 7. ρ is listed per term; the total is without haze.
+
+Before (branch head 25375ab, `terms2/`, `terms2_r001/`):
+
+| Point, view | Albedo Y | Baked diffuse | Key, unshadowed | Probe specular | GTAO | Total |
+|---|---|---|---|---|---|---|
+| W01 walk | 0.027 | 0.0245 | 0.0233 | 0.0431 | −0.0003 | 0.091 |
+| W01 45° | 0.029 | 0.0262 | 0.0132 | 0.0235 | 0 | 0.063 |
+| Aisle walk | 0.068 | 0.0652 | 0.0356 | 0.0423 | −0.0005 | 0.143 |
+| Aisle 45° | 0.071 | 0.0698 | 0.0175 | 0.0233 | 0 | 0.111 |
+| R001 floor_far walk | 0.072 | 0.0678 | 0.0355 | 0.0476 | −0.0004 | 0.151 |
+| R001 floor_far 45° | 0.064 | 0.0610 | 0.0177 | 0.0270 | 0 | 0.106 |
+| W06 walk | 0.062 | 0.0593 | 0.0056 | 0.0373 | −0.0004 | 0.102 |
+| W06 45° | 0.064 | 0.0621 | 0.0049 | 0.0225 | 0 | 0.090 |
+
+After ed39ea7 and e4e0dd1 (`terms2_after/`):
+
+| Point, view | Baked diffuse | Key, unshadowed | Probe specular | Total | Specular share |
+|---|---|---|---|---|---|
+| W01 walk | 0.0244 | −0.0001 | 0.0430 | 0.067 | 64 % |
+| W01 45° | 0.0262 | −0.0002 | 0.0235 | 0.050 | 47 % |
+| Aisle walk | 0.0652 | −0.0005 | 0.0424 | 0.107 | 40 % |
+| Aisle 45° | 0.0698 | −0.0005 | 0.0231 | 0.092 | 25 % |
+| R001 floor_far walk | 0.0678 | −0.0003 | 0.0476 | 0.115 | 42 % |
+| R001 floor_far 45° | 0.0608 | −0.0003 | 0.0269 | 0.088 | 31 % |
+| W06 walk | 0.0594 | 0.0002 | 0.0374 | 0.097 | 39 % |
+| W06 45° | 0.0622 | −0.0002 | 0.0227 | 0.085 | 27 % |
+
+**Yardstick.** S329 gives floor reflectances of 0.05 to 0.20, read as an illuminometer reads a
+surface, sheen included.
+- At 45° the floor is 0.050 to 0.092 after the change, inside the range. The oil-dark band at W01,
+  albedo 0.029, sits at its lower edge.
+- Before the change it was 0.063 to 0.111, also inside.
+
+**So the floor does not return too much light at 45°.** At the walking angle it returns 0.067 to
+0.115. That is more than at 45°: the dielectric's Fresnel rise, see 7.4.
+
+### 7.3 Item 2: the key light
+
+**What it is.** The key is the glazing band seen from the line, 48° up and 6° south of east
+(shop_se.json keyLight). Its irradiance is share 0.5 × π × the probe cube towards it. It is half
+of the probe light, moved into one direction to give the men, units and line contact shadows. It
+is not the sun (sunPatchJudgement: overcast, diffusing glass), not extra sky and not a fill.
+
+**Diffuse: not double counted.** The key's unshadowed irradiance is subtracted from the bake on
+lightmapped surfaces and from the probe irradiance elsewhere (BakedMaterial.setupLightMap,
+keyTerm). Measured at the floor points:
+- The key's unshadowed floor irradiance is 0.34 to 0.45 × the bake's, so the max(…, 0) clamp never
+  acts.
+- After the change, bake with key minus bake without key is −0.0005 to +0.0002 in ρ: zero within
+  the measurement.
+- Diffuse is therefore bake only = bake − key + key.
+
+**Specular: double counted, the cause found.** The probe specular (ProbeGridLightNode) evaluates
+the whole cube along the reflection on every material, the key's share included. Three's
+PhysicalLightingModel.direct then added a GGX lobe of the key on top of that.
+- Before the change, the key's unshadowed net term was entirely this lobe: ρ 0.005 (W06, looking
+  away from the glazing) to 0.036 (aisle, looking towards it).
+- At W01 the lobe was as large as the floor's whole baked diffuse (0.0233 against 0.0245).
+- It also lit men and machines twice in their specular.
+
+**Fix, at the cause (ed39ea7).** lit.ts `DiffuseKeyLight` / `DiffuseKeyLightNode`: the key's direct
+specular is written to a variable that is never added. Its diffuse and its shadow are unchanged.
+- Arithmetic only: no new fetch and no new pass.
+- The 76 fragment programs compiled at W01 have the same texture-sample counts per program as
+  `main`.
+- The fixed points against the Blender reference all pass (7.6). The Blender preview is
+  albedo × lightmap, with no key.
+
+### 7.4 Item 3: the specular model on rough surfaces
+
+**Not a fault in the evaluation.** The probe specular goes through three's split-sum:
+
+    indirectSpecular = radiance × (F0 × DFG.x + F90 × DFG.y)
+
+- DFG is three's 16 × 16 LUT, indexed by roughness and N·V. It carries the roughness-dependent
+  scale and bias; Fresnel is not applied at full strength.
+- The radiance is the coarse cube along mix(R, N, r²), close to Frostbite's dominant direction.
+  At r 0.65, Frostbite's lerp towards R is 0.69; this code's is 0.58.
+
+`specmodel.ts` re-evaluates that model on the CPU from the probes, the LUT and the measured bake.
+It reproduces the measured probe specular when the roughness is about 0.8:
+
+| Point, view | Measured | r 0.5 | r 0.65 | r 0.8 |
+|---|---|---|---|---|
+| W01 walk | 0.0430 | 0.091 | 0.061 | 0.043 |
+| W01 45° | 0.0235 | 0.038 | 0.031 | 0.024 |
+| Aisle 45° | 0.0231 | 0.047 | 0.039 | 0.030 |
+| W06 walk | 0.0374 | 0.033 | 0.036 | 0.038 |
+| W06 45° | 0.0227 | 0.027 | 0.027 | 0.023 |
+
+**Why specular is 25 to 64 % of the floor.** The specular is near the physical floor of a
+dielectric with F0 = 0.04. With the same LUT at roughness 1.0, ρ_spec is about 0.034 at N·V 0.30
+and about 0.018 at 45°. The floor's albedo is 0.03 to 0.07, so even a fully rough dielectric
+makes specular about a third of it. The floor's roughness, 0.5 to 0.8 from the ORM texture, is not
+"near 1".
+- I did not change F0. 0.04 is the standard value for wood and finish, and nothing in the ledger
+  supports less.
+- I did not change roughness. The values are already estimates, and lowering the specular to
+  reach a tone would be a fit.
+
+**Remaining cause, an estimate that I could not test.** The cube faces are irradiance-like
+(cosine-lobe, E/π) values. For a near-horizontal reflection the cube's +x face integrates the
+whole east half-space, including the glazing high up. A GGX lobe of α ≈ 0.4 to 0.6 about a
+reflection 17° above the horizon would see mostly the far walls and machines, which are darker.
+So the probe specular at grazing angles is probably too bright by an unknown factor. Measuring
+that needs radiance along the lobe, which the ambient cube cannot give: either a Cycles reference
+of a floor patch with gloss only, or probes with more directional resolution. Proposal only.
+
+### 7.5 Item 4: tone-mapping headroom (e4e0dd1)
+
+**Rule.** The incident-light key is kept: exposure = 1 / M, so x = reflectance × (the light the
+surface receives / the metered light). The curve keeps its form, m = gain x / (1 + x / shoulder),
+then sRGB. Gain and shoulder are solved from two anchors in photo1914.params.json
+colourPreview.displayCurve (viewer engineering, estimate):
+- The 0.18 card at the meter goes to display mid-grey: linear 0.18, sRGB 0.46.
+- A 0.9 white at the meter goes to sRGB 0.80, the lead's estimate.
+- Solved: gain 1.1398, shoulder 1.2879.
+
+**Where values land on the old and new curve:**
+
+| x | Old curve (gain 1.25, shoulder 4) | New curve |
+|---|---|---|
+| 0.18 | sRGB 0.50 | 0.46 |
+| 0.9 | 0.96 | 0.80 |
+| 2.0 | clipped | 0.95 |
+| Clips at | 1.0 | 2.75 |
+
+A 0.9 white now clips only in about 3 × the metered light, against 1.1 × before.
+
+**Mirrors and references.**
+- light_pass.py has `display_curve()`. The scorer inverts images with COLOUR_MAP from
+  photo1914.constants.ts, so it follows without any scorer edit.
+- The Blender baked-preview colour references of R001, R003 and R004 were re-rendered with the new
+  curve. One process ran `--preview --only R001,R003,R004` with CYCLES_CONCURRENT_STATES_MAX
+  524288: peak footprint 3.95 GB, 76 s. No other Cycles run of mine was active.
+- Getting it to run first needed `world/tools/expand_instances.ts` and `gen_textures.py`, both
+  into `build/`, and the shipped atlases decoded to `build/light/*.lm.png` (`decode_lm.mts`, as
+  pass 20). `git status` showed `assets/` unchanged.
+- The preview also rewrote the 1914 references. Those differed from the committed ones by render
+  noise only (max 2 levels, ≤ 0.35 % of pixels), so they were restored to the committed files.
+- The preview's incident meter matches the runtime: R001 M 0.010403, exposure 96.13. Runtime
+  R001: 96.1. This is the first run of the Python mirror.
+
+**Clipping, share of pixels with a channel ≥ 254** (main | round 1 | final):
+
+| View | Whole frame (main / round 1 / final) | Lower 60 % of the frame (main / round 1 / final) |
+|---|---|---|
+| R108 | 9.77 / 11.33 / 8.81 % | 1.77 / 3.94 / 0.63 % |
+| W09 | 3.06 / 3.07 / 2.57 % | 0.10 / 0.10 / 0.00 % |
+| W01 | 3.59 / 3.68 / 3.47 % | 0 / 0 / 0 % |
+| corner | 0.48 / 1.26 / 0.38 % | not measured |
+| glazing | 30.0 / 30.3 / 28.9 % (windows; allowed to clip) | not measured |
+
+The white shirts and faces at R108 hold their folds now (pair image). What clips there is the
+glazing and the lamp domes.
+
+### 7.6 Afterwards
+
+**Colour views** (mean luma, main → final). The before/after pairs (before = `main`) were
+re-made in `renders/dev/light/pass22/` from `build/pass22/after2/`.
+
+| View | Main | Final | Round 1 |
+|---|---|---|---|
+| W01 | 64.0 | 75.7 | 85.1 |
+| W03 | 70.1 | 59.3 | |
+| W06 | 76.9 | 73.8 | |
+| W09 | 77.2 | 71.8 | |
+| R001 | 79.1 | 63.0 | |
+| R108 | 104.7 | 110.2 | 121.1 |
+| corner | 76.0 | 97.2 | 107.2 |
+| glazing | 135.0 | 137.2 | |
+
+The floor at W01 is still lighter than on `main`, but it now shows plank colour instead of a grey
+sheen.
+
+**Photo mode, main → final** (max level, mean level, % of pixels changed):
+
+| Camera | Max | Mean | Changed |
+|---|---|---|---|
+| R001 | 142 | 7.44 | 93 % |
+| R002 | 70 | 2.73 | 51 % |
+| R003 | 20 | 0.67 | 47 % |
+| R004 | 81 | 6.35 | 96 % |
+| R108 | 81 | 1.89 | 43 % |
+| R110 | 70 | 3.95 | 75 % |
+| R111 | 38 | 1.77 | 47 % |
+| R112 | 45 | 1.12 | 41 % |
+
+Round-1 head → final: R001 142 / 6.69, R004 81 / 1.45, the others ≤ 2.7 mean. The R001 maximum is
+where its shadow-threshold exposure moved. Accepted consequences; nothing was tuned.
+
+**Plates** (median printed luma, render / plate, main → final; D082: computed after, nothing set
+from them):
+
+| Camera | Near field | Bottom third |
+|---|---|---|
+| R001 | 3.94 → 4.13 | 3.83 → 3.84 |
+| R002 | 1.13 → 1.00 | 0.99 → 0.90 |
+| R003 | 1.36 → 1.40 | 1.21 → 1.25 |
+| R004 | 1.00 → 1.13 | 0.92 → 1.09 |
+| R108 | 0.67 → 0.59 | 0.76 → 0.66 |
+| R110 | 1.07 → 0.94 | 1.41 → 1.28 |
+| R111 | 3.05 → 2.85 | 3.02 → 2.84 |
+| R112 | 1.54 → 1.49 | 0.97 → 0.91 |
+
+**check:photo** (`build/pass22/checkphoto2.log`, with the re-rendered references):
+- `curve PASS (20/20, backend webgpu)`.
+- All 17 fixed points at R001, R003, R004 are `ok`. Ratios run from 0.926 (R003 floor_near) to
+  1.04 (R004 floor_line).
+- The only failure is `FAIL fixed R108 stale reference` (unchanged, not re-rendered).
+
+CHECKS3_PLACEHOLDER
