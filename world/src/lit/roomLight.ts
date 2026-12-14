@@ -8,6 +8,7 @@
 
 import type { LineProbeRecord } from "../lighting/lineProbes";
 import type { PlanarSpec } from "../lighting/lightmap";
+import { baseMaterialName } from "../materials/library";
 import johnrLightmapRaw from "../../../assets/light/johnr_fa.lightmap.json";
 import johnrLightingRaw from "../../lighting/johnr_fa.json";
 
@@ -36,6 +37,10 @@ export interface RoomSpec {
   /** Above the building's top the meter blends to the open sky (incidentMeter of the room's file). */
   aboveTop_ft: number;
   aboveTopBlend_ft: number;
+  /** John R materials pass: the key light's PCF radius (shadow-map texels) per tier while the camera is in the box (keyLight.tiers of the room's file); absent: the shop's. */
+  keyPcfRadius_px?: Partial<Record<"high" | "medium" | "low", number>>;
+  /** John R materials pass: the room's own slots (materials.overrides of the room's file). */
+  overrides?: { from: string; to: string; assets: string[] }[];
 }
 
 export interface RoomLightData {
@@ -44,14 +49,36 @@ export interface RoomLightData {
   spec: RoomSpec;
 }
 
-const jl = johnrLightingRaw as unknown as { room: { box_ft: RoomSpec["box_ft"] }; incidentMeter: { aboveTop_ft: number; aboveTopBlend_ft: number } };
+const jl = johnrLightingRaw as unknown as {
+  room: { box_ft: RoomSpec["box_ft"] };
+  incidentMeter: { aboveTop_ft: number; aboveTopBlend_ft: number };
+  keyLight: { tiers?: Partial<Record<"high" | "medium" | "low", { pcfRadius_px?: number }>> };
+  materials: { overrides?: { list: { from: string; to: string; assets: string[] }[] } };
+};
+const pcf = (t?: { pcfRadius_px?: number }) => t?.pcfRadius_px;
 
 /** The John R Final Assembly room (State B). */
 export const JOHNR_LIGHT: RoomLightData = {
   id: "johnR",
   meta: johnrLightmapRaw as unknown as RoomLightmapMeta,
-  spec: { box_ft: jl.room.box_ft, aboveTop_ft: jl.incidentMeter.aboveTop_ft, aboveTopBlend_ft: jl.incidentMeter.aboveTopBlend_ft },
+  spec: {
+    box_ft: jl.room.box_ft,
+    aboveTop_ft: jl.incidentMeter.aboveTop_ft,
+    aboveTopBlend_ft: jl.incidentMeter.aboveTopBlend_ft,
+    keyPcfRadius_px: Object.fromEntries(Object.entries(jl.keyLight.tiers ?? {}).map(([k, v]) => [k, pcf(v)]).filter(([, v]) => v !== undefined)),
+    overrides: (jl.materials.overrides?.list ?? []).map((o) => ({ from: o.from, to: o.to, assets: [...o.assets] })),
+  },
 };
+
+/**
+ * John R materials pass: the library name a room asset's glTF material resolves to (the room's own
+ * slot from materials.overrides), or undefined to keep the material's own name.
+ */
+export function roomMaterialAs(spec: RoomSpec, assetId: string, material: string): string | undefined {
+  const name = baseMaterialName(material);
+  for (const o of spec.overrides ?? []) if (o.from === name && o.assets.includes(assetId)) return o.to;
+  return undefined;
+}
 
 /** Is a plant point (ft) inside the room's plan box? */
 export function inRoomBox(spec: RoomSpec, Xft: number, Yft: number): boolean {

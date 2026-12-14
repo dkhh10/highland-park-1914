@@ -30,6 +30,18 @@ export function displayCurveFromAnchors(c: { midGrey: { x: number; displayLinear
 /** Colour mode's live exposure easing time constant (s): photo1914.params.json colourPreview.adaptation. */
 export const COLOUR_ADAPT_TAU_S = params.colourPreview.adaptation.timeConstant_s;
 /**
+ * John R materials pass: limit on how far the colour exposure adapts within one light set
+ * (photo1914.params.json colourPreview.adaptation.rangeLimit): M_eff = max(M, anchor / maxRatio).
+ */
+export const COLOUR_ADAPT_LIMIT = {
+  maxRatio: params.colourPreview.adaptation.rangeLimit.maxRatio,
+  anchorPercentile: params.colourPreview.adaptation.rangeLimit.anchor.percentile,
+} as const;
+/** The meter reading the exposure uses: never below the light set's anchor / maxRatio (anchor <= 0: no limit). */
+export function limitedMeter(meter: number, anchor: number): number {
+  return anchor > 0 ? Math.max(meter, anchor / COLOUR_ADAPT_LIMIT.maxRatio) : meter;
+}
+/**
  * Light pass 22: the colour mode's incident-light key (photo1914.params.json colourPreview): the
  * card's reflectance (the meter's open-sky blend is lighting data: shop_se.json incidentMeter).
  */

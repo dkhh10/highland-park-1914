@@ -83,7 +83,9 @@ import plantRaw from "../../layout/plant.json";
 import { checkBake, recordedHashIn, type BakeCheck } from "./bakeCheck";
 import { KEY_CASTER_TOP_M, shadowRegion } from "../instancing";
 import { edgeWearConstants, flashConstants, keyLightConstants, lampConstants, lineAOConstants, macroConstants } from "./litConstants";
-import { REC709 as REC709_W, photoConstants } from "../photo1914.constants";
+import { COLOUR_ADAPT_LIMIT, REC709 as REC709_W, limitedMeter, photoConstants } from "../photo1914.constants";
+import { meterAnchor } from "./adaptLimit";
+import { EYE_HEIGHT } from "../eyeHeight";
 import { lightUrls as lightUrlsOf } from "./lightUrls";
 
 type N = any; // TSL node (the typings of three/tsl are too narrow for chained swizzles here)
@@ -316,6 +318,8 @@ export interface RoomLight {
   readonly keyDir: THREE.Vector3;
   /** The bake belongs to the loaded assets (checkRoomBake): its lightmaps may be drawn. */
   baked: boolean;
+  /** John R materials pass: adaptation anchor of the room (Lighting.anchorOf), 0 until its grid arrives (no limit). */
+  anchor: number;
 }
 
 /** Ambient-cube probe grid as a light every lit material sees (lit.ts header). */
@@ -574,6 +578,7 @@ export class Lighting {
 
   constructor(tier: LitTier, private readonly anisotropy = 4) {
     this.tier = tier;
+    this.shopAnchor = Lighting.anchorOf(PROBES); // John R materials pass: once, before the first frame (a few ms)
     this.grime = LIBRARY.raw.grimeModel;
     const err = (m: string) => this.errors.push(m);
     this.lmScale = tier === "low" ? 0.5 : 1;
@@ -906,6 +911,7 @@ export class Lighting {
       uLm: { floor: uniform(0), inst: uniform(0), shell: uniform(0) },
       keyDir: new THREE.Vector3(kd[0], kd[1], kd[2]).normalize(),
       baked: false,
+      anchor: 0,
     };
     this.rooms.push(room);
     const u = urlOf(P.file);
@@ -919,6 +925,7 @@ export class Lighting {
           (room.probeTex.image as { data: Uint16Array }).data = packFaces(g.dims, g.data, (v) => THREE.DataUtils.toHalfFloat(v));
           room.probeTex.needsUpdate = true;
           room.grid = g;
+          room.anchor = Lighting.anchorOf(g); // John R materials pass: adaptation anchor (adaptLimit.ts)
         })
         .catch((e: Error) => this.errors.push(`room ${data.id} probes: ${e.message}`))
         .finally(() => pendingTextures.n--);
@@ -1102,8 +1109,11 @@ export class Lighting {
    * a per-instance lightmapST attribute) or `floor` (shell faces: planar floor map at floor
    * level, probes elsewhere). Unknown names keep their authored factors and are reported.
    */
-  bind(src: THREE.Material, mode: LitMode, room?: RoomLight): THREE.Material {
-    const r = resolveMaterial(LIBRARY, src.name || "");
+  bind(src: THREE.Material, mode: LitMode, room?: RoomLight, as?: string): THREE.Material {
+    // John R materials pass: `as` (a room's own slot, roomLight.ts roomMaterialAs) replaces the
+    // glTF name for resolving and caching; only room-bound assets pass it.
+    const name = as ?? (src.name || "");
+    const r = resolveMaterial(LIBRARY, name);
     // A resolved material depends only on its name, the mode and the authored side (fromSlot,
     // fromFactor, glassMaterial read nothing else of src), so every glTF copy of a library
     // material shares one runtime material, and with it one node build per pass. Keyed by the
@@ -1113,21 +1123,21 @@ export class Lighting {
     // a frame on WebGL2 (frontend r09). Unbound materials keep their authored values: by uuid.
     // light-johnr: a room's materials are their own runtime materials (its probes, lightmaps, mask).
     const rk = room ? `|room:${room.data.id}` : "";
-    const key = (r && !Lighting.shareOff ? `name:${src.name}|${mode}|${src.side}` : `${src.uuid}|${mode}`) + rk;
+    const key = (r && !Lighting.shareOff ? `name:${name}|${mode}|${src.side}` : `${src.uuid}|${mode}`) + rk;
     const hit = this.cache.get(key);
     if (hit) return hit;
     let m: THREE.Material;
     if (!r) {
-      if (!this.report.unbound.includes(src.name)) this.report.unbound.push(src.name);
+      if (!this.report.unbound.includes(name)) this.report.unbound.push(name);
       m = this.fromAuthored(src as THREE.MeshStandardMaterial);
     } else {
-      this.report.bound[src.name] = r.kind === "slot" ? r.slot.id : r.name;
+      this.report.bound[name] = r.kind === "slot" ? r.slot.id : r.name;
       m = r.kind === "factor" ? this.fromFactor(r) : this.fromSlot(r, mode, src, room);
     }
     // Not enumerable: Material.copy deep-copies userData through JSON, which must not walk the room's textures.
     if (room) Object.defineProperty(m.userData, "hpRoom", { value: room, enumerable: false, configurable: true });
     this.rectDebugOutput(m, mode === "inst" && m.userData.hpLightmapped === true);
-    m.name = src.name;
+    m.name = name;
     this.cache.set(key, m);
     return m;
   }
@@ -1714,9 +1724,53 @@ export class Lighting {
     return m + (SKY_UP_LUM - m) * w;
   }
 
+  /** John R materials pass: the shop grid's adaptation anchor (adaptLimit.ts), computed once at construction. */
+  private shopAnchor = -1;
+
+  /**
+   * The adaptation anchor of a light set: the rangeLimit percentile of the brightest-face meter
+   * (no open-sky blend) at standing eye height (eyeHeight.ts EYE_HEIGHT) over the set's probe grid
+   * (adaptLimit.ts). The shop's at construction, a room's when its grid arrives (addRoom).
+   */
+  static anchorOf(g: ProbeGrid | LineProbeGrid): number {
+    const lum = (c: AmbientCube) => {
+      let m = 0;
+      for (const f of c) m = Math.max(m, f[0] * REC709_W[0] + f[1] * REC709_W[1] + f[2] * REC709_W[2]);
+      return m;
+    };
+    const [nx, ny] = g.dims;
+    const X: [number, number] = [g.origin_ft.X, g.origin_ft.X + (nx - 1) * g.step_ft];
+    const Y: [number, number] = [g.origin_ft.Y, g.origin_ft.Y + (ny - 1) * g.step_ft];
+    const sample = "schema" in g
+      ? (x: number, y: number, z: number) => lum(sampleAmbientCube(g, [x * FT, z * FT, -y * FT]))
+      : (x: number, y: number, z: number) => lum(sampleLineProbes(g, [x * FT, z * FT, -y * FT]));
+    return meterAnchor(sample, X, Y, EYE_HEIGHT / FT, COLOUR_ADAPT_LIMIT.anchorPercentile, g.step_ft);
+  }
+
+  /** The adaptation anchor of the light set holding p (a loaded room's, else the shop's); 0 = no limit yet. */
+  adaptAnchorAt(p: THREE.Vector3): number {
+    const room = this.roomAt(p);
+    if (room) return room.anchor;
+    if (this.shopAnchor < 0) this.shopAnchor = Lighting.anchorOf(PROBES);
+    return this.shopAnchor;
+  }
+
+  /**
+   * John R materials pass (D112 ruling 3): the meter reading the colour exposure uses at p:
+   * meterAt(p), never below the light set's anchor / rangeLimit.maxRatio (photo1914.params.json
+   * colourPreview.adaptation.rangeLimit). meterAt stays the raw reading (diagnosis).
+   */
+  exposureMeterAt(p: THREE.Vector3): number {
+    return limitedMeter(this.meterAt(p), this.adaptAnchorAt(p));
+  }
+
   update(camera: THREE.Camera): void {
     const cp = this.tmpV.setFromMatrixPosition(camera.matrixWorld);
     this.camRoom = this.rooms.length ? this.roomAt(cp) : null;
+    // John R materials pass: the key's PCF radius of the room holding the camera (its file's
+    // keyLight.tiers), else the shop's (setTier). A uniform: no recompile, no new fetch.
+    const kt = KEY.tiers[this.tier];
+    if (kt?.pcfRadius_px !== undefined) this.key.shadow.radius = this.camRoom?.data.spec.keyPcfRadius_px?.[this.tier] ?? kt.pcfRadius_px;
     this.updateHaze(cp);
     // Lamp lights at the nearest lamps (flux power_rel, isotropic: I = Phi / 4 pi).
     if (this.lampLights.length && this.lampPositions.length) {

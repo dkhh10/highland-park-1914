@@ -19,7 +19,7 @@ import type { Layout, UnitView, ViewState } from "../../sim/src/index";
 import { loadAsset, piecesAt, type LoadedAsset } from "./assets";
 import { AssetInstances, CulledInstances, type InstanceOpts, type LodBands } from "./instancing";
 import type { Lighting, RoomLight } from "./lit/lit";
-import { JOHNR_LIGHT, checkRoomBake, roomLightmapST } from "./lit/roomLight";
+import { JOHNR_LIGHT, checkRoomBake, roomLightmapST, roomMaterialAs } from "./lit/roomLight";
 import type { Piece } from "./assets";
 import { instanceMatrix } from "./envPlace";
 import { FRAME_PICK_FALLBACK, nearestUnit, unitMatrix, unitPoint, type PickBox, type PickableUnit, type V3 } from "./unitPick";
@@ -149,10 +149,12 @@ export class ChassisArea {
   room: RoomLight | null = null;
 
   /** Runtime material of a piece in a lighting mode of the room's light set (the piece's own without lighting). */
-  private roomOpts(mode: "probe" | "inst" | "floor", extra: InstanceOpts = {}): InstanceOpts {
+  /** John R materials pass: `assetId` selects the room's own slots (roomLight.ts roomMaterialAs). */
+  private roomOpts(mode: "probe" | "inst" | "floor", extra: InstanceOpts = {}, assetId?: string): InstanceOpts {
     const lit = this.lit, room = this.room;
     if (!lit || !room) return extra;
-    return { ...extra, materialFor: (p: Piece) => lit.bind(p.material, mode, room) };
+    const spec = room.data.spec;
+    return { ...extra, materialFor: (p: Piece) => lit.bind(p.material, mode, room, assetId ? roomMaterialAs(spec, assetId, p.material.name || "") : undefined) };
   }
 
   private async doLoad(milestones: { id: string }[]): Promise<void> {
@@ -191,7 +193,7 @@ export class ChassisArea {
         }
       }
       const shell = id === JOHNR_LIGHT.meta.atlases.shell?.asset;
-      const opts = shell && room?.baked ? this.roomOpts("floor") : st ? this.roomOpts("inst", { attr4: "lightmapST" }) : this.roomOpts("probe");
+      const opts = shell && room?.baked ? this.roomOpts("floor", {}, id) : st ? this.roomOpts("inst", { attr4: "lightmapST" }, id) : this.roomOpts("probe", {}, id);
       const set = new CulledInstances(a, this.envG, `area.johnR.env.${id}`, opts);
       list.forEach((i, j) => set.add(instanceMatrix(i, m), undefined, st ? st.subarray(j * 4, j * 4 + 4) : undefined));
       this.sets.push(set);
@@ -200,7 +202,7 @@ export class ChassisArea {
     for (const [id, list] of Object.entries(byHw)) {
       const a = A[id];
       if (!a) continue;
-      const set = new CulledInstances(a, this.machG, `area.johnR.mach.${id}`, this.roomOpts("probe"));
+      const set = new CulledInstances(a, this.machG, `area.johnR.mach.${id}`, this.roomOpts("probe", {}, id));
       for (const h of list) set.add(instanceMatrix({ X: h.X, Y: h.Y, Z: h.Z, rotZ: h.rotZ, sx: h.sx ?? 1, sy: 1, sz: 1 }, m));
       this.sets.push(set);
       this.stat.hw += list.length;

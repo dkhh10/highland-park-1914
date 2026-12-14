@@ -10,10 +10,11 @@
 
 import * as THREE from "three/webgpu";
 import { resolveWalk, type WalkArea } from "./walkArea";
+import { EYE_HEIGHT } from "./eyeHeight";
 
 export type RigMode = "walk" | "fly" | "matched" | "tour";
 
-export const EYE_HEIGHT = 1.65;
+export { EYE_HEIGHT };
 const WALK_SPEED = 1.4; // m/s, ordinary walking pace (visual choice, not a sim input)
 const RUN_SPEED = 3.5;
 const FLY_SPEED = 6;
