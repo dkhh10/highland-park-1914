@@ -1,0 +1,350 @@
+{
+ "schema": "layout/0.1",
+ "scenario": "chassis_B",
+ "building": "bldg.johnR.final_assembly",
+ "status": "Environment builder, branch env-slice2 (2026-12-14): footprint of the State B lines as layout only (no machinery). Written to the line-coordinate contract of docs/interfaces/sim_api.md 'Proposed v0.6' (local main 58d0327): each transport id maps to a plant-frame polyline, entry end first, and each station side (1, 2, null) to a lateral offset. Not yet read by world/src/lineLayout.ts (it globs magneto_*.json); world/src/johnR.ts lineToPlant() implements the mapping for the main lines.",
+ "provenance": {
+  "p672": {
+   "source": "S106",
+   "locator": "Engineering Magazine v.47, Aug 1914, p.672 'Plan of Chassis Assembling Lines' (same plate S001 p.140, leaf 163); local docs/reference/architecture/EM1914-08_p672_chassis_assembly_plan.jpg; strings 5', 12'8\", 11'2\", 20'2\", 25'1\", 25', 20', 327', 32'6\" (transcribed in sim/params/chassis_B.json)",
+   "code": "D",
+   "confidence": "medium"
+  },
+  "plantPos": {
+   "source": "S106",
+   "locator": "p.20 ground plan (20 Feb 1914) tied to p.672: parameter chassis.B.lines.plant_position (rails' south end Y 227, end of the 327-ft run Y 554, starter end Y 586.5; +-15 ft in Y), method docs/research/architecture.md section 3.1",
+   "code": "S",
+   "confidence": "medium"
+  }
+ },
+ "lineCoordinate": {
+  "definition": "For each transport: s = metres along its polyline from the entry end (sim_api v0.6: zones in metres along the transport from the entry). Main lines chassis.B.line1-3: the entry is the SOUTH end of its rails (the chain idler), increasing northward in the direction of flow (S106 p.672 caption: the assemblies begin at the south end and move north). l = lateral metres from the line's centre, positive to the LEFT of the flow (plant west, -X). h = metres above the top of the rails. Plant frame (feet): X = lineX_ft - l / 0.3048, Y = southEndY_ft + s / 0.3048, Z = railTop_ft + h / 0.3048. World frame (frame.ts plantToWorld): x = lineX_ft * 0.3048 - l, y = railTop_ft * 0.3048 + h, z = -southEndY_ft * 0.3048 - s. The simulation's zones are in the same s: chassis.B.line.zone_start is s at the start of the first zone (0 = the south end) and zone k spans [zone_start + k * zone_length, zone_start + (k + 1) * zone_length).",
+  "southEndY": {
+   "ft": 227,
+   "src": "#plantPos"
+  },
+  "slots": {
+   "value": "Named lateral slots for men, stocks and props: 'E' (east of the axis, l < 0) and 'W' (west, l > 0) at the stand-off; 'axis' (l = 0, under the chassis or in the pit); 'aisleE' and 'aisleW' at the middle of the gap to the next line, wall or column row on that side (computed from the line X values below).",
+   "standOff": {
+    "m": 0.9,
+    "src": {
+     "source": "estimate",
+     "reason": "Man's root about 3 ft from the line centre: the wheeled chassis is about 5.3 ft wide (56-in gauge, S001 p.20, plus hubs), so a man standing at its side leans in over the frame at 2.7 ft (R011, R013 men bent over the frames). Same rule as the magneto layout's standOff (distance from the line centre)."
+    }
+   }
+  },
+  "sides": {
+   "value": "Station side (sim_api v0.6 'side'): 1 = left of the flow (main lines: plant west, l = +standOff), 2 = right of the flow (plant east, l = -standOff), null = not stated: the man stands on the side nearer his part supply, else alternates by zone index (west for even zones). In the chassis_B scenario on main every side is null (S001 does not state sides).",
+   "src": {
+    "source": "estimate",
+    "reason": "No source states the working side per operation; S001 pp.142-150 list men per operation only, and the plates show men on both sides of every line (R011, R013)."
+   }
+  }
+ },
+ "transports": [
+  {
+   "id": "chassis.B.side1",
+   "kind": "hand_slide",
+   "label": "Side line 1 (frames with springs, ops 1-2), work north to south, press at its north end",
+   "path": [
+    {
+     "X": 761.0,
+     "Y": 330,
+     "Z": 0
+    },
+    {
+     "X": 761.0,
+     "Y": 240,
+     "Z": 0
+    }
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "Dossier section 3.3 and gap G9: the side line is not on the p.672 plan; R009 looks south-east toward the tank platform from beside it, so it lies north-west of the platform; S001 p.141-142: chain-driven, work moving north to south, press at the north end; two presses for three main lines. Placed in the west bay (X 742.5-767.9) from Y 330 to Y 240, ending north of the main lines' south end; two side lines 9 ft apart (X 761 and 752). Length 90 ft and positions are guesses, confidence low."
+   }
+  },
+  {
+   "id": "chassis.B.side2",
+   "kind": "hand_slide",
+   "label": "Side line 2 (frames with springs, ops 1-2)",
+   "path": [
+    {
+     "X": 752.0,
+     "Y": 330,
+     "Z": 0
+    },
+    {
+     "X": 752.0,
+     "Y": 240,
+     "Z": 0
+    }
+   ],
+   "src": {
+    "source": "estimate",
+    "reason": "As chassis.B.side1 (gap G9), 9 ft west of it; confidence low."
+   }
+  },
+  {
+   "id": "chassis.B.line1",
+   "kind": "paced_chain",
+   "label": "Line No.1 (east, nearest John R St), 24 1/2-in rails",
+   "path": [
+    {
+     "X": 813.0,
+     "Y": 227,
+     "Z": 0
+    },
+    {
+     "X": 813.0,
+     "Y": 527,
+     "Z": 0
+    }
+   ],
+   "height": {
+    "param": "chassis.B.line1_3.rail_height"
+   },
+   "lengthCheck": {
+    "param": "chassis.B.line.length"
+   },
+   "xFrom": "eastWallLine 818 (plant.json bldg.johnR.finalAssembly.columnGrid) - chassis.B.line1.offset_east_wall",
+   "src": "#p672"
+  },
+  {
+   "id": "chassis.B.line2",
+   "kind": "paced_chain",
+   "label": "Line No.2 (middle), 26 3/4-in rails",
+   "path": [
+    {
+     "X": 800.333,
+     "Y": 227,
+     "Z": 0
+    },
+    {
+     "X": 800.333,
+     "Y": 527,
+     "Z": 0
+    }
+   ],
+   "height": {
+    "param": "chassis.B.line2.rail_height"
+   },
+   "lengthCheck": {
+    "param": "chassis.B.line.length"
+   },
+   "xFrom": "line1 X - chassis.B.line_spacing.1_2",
+   "src": "#p672"
+  },
+  {
+   "id": "chassis.B.line3",
+   "kind": "paced_chain",
+   "label": "Line No.3 (west), 24 1/2-in rails",
+   "path": [
+    {
+     "X": 789.167,
+     "Y": 227,
+     "Z": 0
+    },
+    {
+     "X": 789.167,
+     "Y": 527,
+     "Z": 0
+    }
+   ],
+   "height": {
+    "param": "chassis.B.line1_3.rail_height"
+   },
+   "lengthCheck": {
+    "param": "chassis.B.line.length"
+   },
+   "xFrom": "line2 X - chassis.B.line_spacing.2_3",
+   "src": "#p672"
+  }
+ ],
+ "xNote": {
+  "value": "Line X from the offset parameters (813, 800.333, 789.167) differ from the rounded values of chassis.B.lines.plant_position (813, 800, 789) by up to 0.33 ft; the offsets are taken here (the lead may round the parameter or leave it).",
+  "src": "#p672"
+ },
+ "rails": {
+  "value": "C2 (D103): the geometry is built to the plan. Rails and chain run 327 ft overall (s 0-327 ft), of which the first 300 ft (s 0-300) are the working line that chassis.B.line.length describes; the last 27 ft (s 300-327) hold the drive end: the tall sheet-steel casings of the chain-driving belt (S001 p.148 caption; R015/R017) and the transition onto the roller frames. Where the 27 ft sit is an estimate: they may as well be at the south end (idler and frame loading) or spread.",
+  "overall": {
+   "ft": 327,
+   "src": "#p672"
+  },
+  "working": {
+   "s": {
+    "ft": [
+     0,
+     300
+    ]
+   },
+   "src": {
+    "source": "estimate",
+    "reason": "D103 C2: 300 ft working line from the south end (zone_start 0); see value."
+   }
+  },
+  "driveEnd": {
+   "s": {
+    "ft": [
+     300,
+     327
+    ]
+   },
+   "src": {
+    "source": "estimate",
+    "reason": "D103 C2: the remaining 27 ft at the north (drive) end; R017 shows the drive casings standing over the line's end next to the roller frames. Range: 0-27 ft at either end."
+   }
+  }
+ },
+ "starterSection": {
+  "s": {
+   "ft": [
+    327,
+    359.5
+   ]
+  },
+  "value": "roller frames over the pit, then a short incline onto the motor-starting drive (S001 p.140 caption); the pit is building fabric (plant.json finalAssembly.pits), roller frames and drive are machinery",
+  "src": "#p672"
+ },
+ "supplyPoints": {
+  "value": "Where the plan puts the supply of each sub-assembly, in s (feet on the plan, metres for the contract). Platform structures are building fabric (plant.json finalAssembly.platforms, built on env-slice2); what stands on them is machinery.",
+  "points": [
+   {
+    "id": "supply.tank_platform",
+    "s_ft": [
+     50.7,
+     54.9
+    ],
+    "s_m": [
+     15.45,
+     16.73
+    ],
+    "ops": "7 1/2, 8",
+    "src": {
+     "source": "S106",
+     "locator": "p.672 'Tank Platform', read 2026-12-14 against the column circles (plant.json finalAssembly.platforms.tank)",
+     "code": "S",
+     "confidence": "medium"
+    }
+   },
+   {
+    "id": "supply.engine_conveyors",
+    "s_ft": [
+     117,
+     135
+    ],
+    "s_m": [
+     35.66,
+     41.15
+    ],
+    "ops": "10",
+    "src": {
+     "source": "S106",
+     "locator": "p.672 'Engine Conveyors', five tracks across the lines (dossier section 1.3, scaled +-5 ft)",
+     "code": "S",
+     "confidence": "medium"
+    }
+   },
+   {
+    "id": "supply.dash_platform",
+    "s_ft": [
+     171.0,
+     175.0
+    ],
+    "s_m": [
+     52.12,
+     53.34
+    ],
+    "ops": "18",
+    "src": {
+     "source": "S106",
+     "locator": "p.672 'Dash Platform', read 2026-12-14 (plant.json finalAssembly.platforms.dash)",
+     "code": "S",
+     "confidence": "medium"
+    }
+   },
+   {
+    "id": "supply.wheel_chutes",
+    "s_ft": [
+     262.8,
+     268.8
+    ],
+    "s_m": [
+     80.1,
+     81.93
+    ],
+    "ops": "33",
+    "src": {
+     "source": "S106",
+     "locator": "p.672 'Wheel Chute' (two), read 2026-12-14 (plant.json finalAssembly.chuteOpenings)",
+     "code": "S",
+     "confidence": "low"
+    }
+   },
+   {
+    "id": "supply.radiator_platforms",
+    "s_ft": [
+     273.0,
+     279.4
+    ],
+    "s_m": [
+     83.21,
+     85.16
+    ],
+    "ops": "38-40",
+    "src": {
+     "source": "S106",
+     "locator": "p.672 'Radiator Platform' (two bars) and 'Radiator Conveyor', read 2026-12-14 (plant.json finalAssembly.platforms.radiator)",
+     "code": "S",
+     "confidence": "medium"
+    }
+   },
+   {
+    "id": "supply.pit",
+    "s_ft": [
+     329,
+     349
+    ],
+    "s_m": [
+     100.28,
+     106.38
+    ],
+    "ops": "41",
+    "src": {
+     "source": "estimate",
+     "reason": "Pit under the roller frames at the start of the starter section; length and place estimated (plant.json finalAssembly.pits)."
+    }
+   },
+   {
+    "id": "exit.door_d",
+    "s_ft": [
+     379.3,
+     393.3
+    ],
+    "s_m": [
+     115.61,
+     119.88
+    ],
+    "ops": "45",
+    "src": {
+     "source": "estimate",
+     "reason": "Door D opening Y 606.3-620.3 (plant.json finalAssembly.doorD) expressed in s = Y - 227; the chassis turns east through it onto the John R Street track."
+    }
+   }
+  ]
+ },
+ "buffers": [
+  {
+   "id": "chassis.B.xfer.frames",
+   "role": "transfer",
+   "at": {
+    "X": 776.0,
+    "Y": 232,
+    "Z": 0
+   },
+   "src": {
+    "source": "estimate",
+    "reason": "Transfer place of finished frames between the side lines' south ends and the main lines' south ends (sim_api v0.6 transfer buffer); a stack on edge as in R009, west of Line 3 near s = 0. Position guessed, confidence low."
+   }
+  }
+ ]
+}

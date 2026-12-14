@@ -1,0 +1,34 @@
+{
+  "photo": "R016",
+  "state": "B",
+  "position": {
+    "X": 784.0,
+    "Y": 578.0,
+    "Z": 4.9
+  },
+  "target": {
+    "X": 813.98,
+    "Y": 578.0,
+    "Z": 3.85
+  },
+  "hfov_deg": 60,
+  "focalLength_mm_35eq": 31.2,
+  "sensorAspect": 1.533,
+  "timeOfDay": "10:00",
+  "confidence": "low",
+  "solved": false,
+  "photoFile": "docs/reference/photos/S001_leaf171_chassis-runoff-and-motor-start.jpg",
+  "photoCrop": [
+    143,
+    765,
+    679,
+    443
+  ],
+  "notes": "UNSOLVED first guess (environment builder, slice 2, 2026-12-14) from docs/research/slice2_build_dossier.md section 6; heading 90.0 deg from plant north (+ = east), tilt -2 deg. S001 p.148, leaf 171 lower: 'Filling Radiator and Starting the Motor'; friction drive in the floor, lever man, driver on the tank, column with the number 15 high up. Dossier section 6 row 6: side-on about 16 ft from the chassis, Y 575-585 (starter section, s 327-359.5 = Y 554-586.5), Z about 4.9, facing east or west (unknown). Chosen: L2 (X 800.33) seen from the west at X 784, facing east; the alternative facing west from X 816.5 is as likely. photoCrop read by eye from the scan (estimate). timeOfDay is a placeholder.",
+  "match": {
+    "method": "none: dossier estimate, not resected",
+    "featuresUsed": [],
+    "residualsPx": null,
+    "rights": "PD-ship per docs/research/slice2_build_dossier.md section 6 (S001 / S303 / S304); plate not copied, referenced in place."
+  }
+}
