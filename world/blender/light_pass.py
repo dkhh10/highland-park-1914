@@ -2460,7 +2460,21 @@ FLASH_SUBJECT_E = {}  # light pass 15: per camera the flash illuminance at the m
 
 EXPOSURE_LOG = {}    # pass 5: per camera the medium, key, near-field median and exposure scale used
 NEAR_FIELD = {"x": (0.15, 0.85), "y": (0.5, 0.95)}   # mirrors NEAR_FIELD, world/src/photo1914.constants.ts
-COLOUR_MAP = {"shoulder": 4.0, "gain": 1.25}         # mirrors COLOUR_MAP there; the key is photo1914.params.json colourPreview
+
+
+def display_curve(c):
+    """Light pass 22 (lead's item 4): gain and shoulder of m = gain x / (1 + x / shoulder) through
+    the two anchors of photo1914.params.json colourPreview.displayCurve (mirrors
+    photo1914.constants.ts displayCurveFromAnchors: 1/m is linear in 1/x)."""
+    s = c["white"]["displaySrgb"]
+    m2 = s / 12.92 if s <= 0.04045 else ((s + 0.055) / 1.055) ** 2.4
+    mg = c["midGrey"]
+    a = (1 / mg["displayLinear"] - 1 / m2) / (1 / mg["x"] - 1 / c["white"]["x"])
+    b = 1 / mg["displayLinear"] - a / mg["x"]
+    return {"gain": 1 / a, "shoulder": a / b}
+
+
+COLOUR_MAP = display_curve(PHOTO["colourPreview"]["displayCurve"])  # mirrors COLOUR_MAP there; the key is photo1914.params.json colourPreview
 
 
 def near_field(a):
