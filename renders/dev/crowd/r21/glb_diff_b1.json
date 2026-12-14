@@ -1,0 +1,66 @@
+{
+ "tool": "tools/crowd_glb_diff.ts",
+ "id": "char.worker.b1",
+ "ref": "main",
+ "problems": [],
+ "meshes": {
+  "char.worker.b1_lod0#0": {
+   "semantics": [
+    "COLOR_0",
+    "JOINTS_0",
+    "NORMAL",
+    "POSITION",
+    "TEXCOORD_0",
+    "TEXCOORD_1",
+    "TEXCOORD_2",
+    "WEIGHTS_0"
+   ],
+   "referenceVertices": 9206,
+   "buildVertices": 9096,
+   "keptIdentical": 8198,
+   "flagged": 898,
+   "flaggedByRegion": {
+    "skin_head": 736,
+    "eyes": 162
+   },
+   "removedReferenceVerticesByRegion": {
+    "skin_head": 561,
+    "neck": 103,
+    "hair": 97,
+    "eyes": 247
+   },
+   "referenceTriangles": 13396,
+   "buildTriangles": 12955,
+   "keptTrianglesIdentical": true,
+   "keptTrianglesInReferenceOrder": true,
+   "buildKeptTrianglesNotInReference": 0,
+   "removedReferenceTrianglesWithAllCornersKept": [
+    "590:neck@-0.046/1.502/0.074 591:neck@-0.054/1.514/0.062 589:neck@-0.047/1.503/0.061",
+    "948:neck@0.046/1.502/0.074 945:neck@0.047/1.503/0.061 947:neck@0.054/1.514/0.062"
+   ],
+   "keptTriangles": 11537,
+   "headTriangles": 1418,
+   "removedReferenceTrianglesByRegion": {
+    "skin_head": 1184,
+    "neck": 192,
+    "hair": 83,
+    "eyes": 398
+   },
+   "flaggedAllAfterKept": true
+  },
+  "char.worker.b1_lod1#0": {
+   "identical": true,
+   "differs": [],
+   "vertices": 3317
+  },
+  "char.worker.b1_lod2#0": {
+   "identical": true,
+   "differs": [],
+   "vertices": 1252
+  }
+ },
+ "skinsIdentical": true,
+ "animationsIdentical": true,
+ "animations": 79,
+ "nodesIdentical": true
+}

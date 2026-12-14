@@ -34,17 +34,17 @@
         ]
       },
       "triangles": [
-        13396,
+        12955,
         4486,
         1474
       ],
       "trianglesVisibleMax": [
-        7351,
+        6910,
         2283,
         739
       ],
-      "bytes": 2130260,
-      "bytesRaw": 8868512,
+      "bytes": 2136260,
+      "bytesRaw": 8857948,
       "skinned": true,
       "joints": 30,
       "clips": [

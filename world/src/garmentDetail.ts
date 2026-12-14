@@ -43,7 +43,7 @@ function kindTexture(k: { piece: number[]; region: number[] }): THREE.DataTextur
 }
 
 /** Cotangent-frame perturbation of the view normal by a tangent-space normal m sampled at coordinates uvc. */
-function perturb(m: N, uvc: N, nV: N): N {
+export function perturb(m: N, uvc: N, nV: N): N {
   const p: N = TSL.positionView;
   const dp1 = T.dFdx(p);
   const dp2 = T.dFdy(p);

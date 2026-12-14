@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const REPO = resolve(__dirname, "..", "..");
-const REPORT = join(REPO, "renders", "dev", "crowd", "r19", "face_registration.json");   // crowd r19: new glbs (re-draped)
+const REPORT = join(REPO, "renders", "dev", "crowd", "r21", "face_registration.json");   // crowd r21: b1's new head part
 const sha = (p: string) => createHash("sha256").update(readFileSync(p)).digest("hex");
 
 describe("face texture registration", () => {
@@ -18,6 +18,9 @@ describe("face texture registration", () => {
   if (!rep) return;
   it("was made for the shipped face texture and glbs", () => {
     expect(rep.webpSha256).toBe(sha(join(REPO, "assets", "char", "tex", "tex.char.face.webp")));
+    // crowd r21: and the shared skin texture of the head part, when one ships
+    const skin = join(REPO, "assets", "char", "tex", "tex.char.skin.albedo.webp");
+    if (existsSync(skin)) expect(rep.skinWebpSha256).toBe(sha(skin));
     for (const b of ["b1", "b2", "b3", "b4", "b5"])
       expect(rep.glbSha256[b], b).toBe(sha(join(REPO, "assets", "char", `char.worker.${b}.glb`)));
   });

@@ -126,6 +126,11 @@ def main():
                                 "(region, AO) and TEXCOORD_1 (vertex index, piece) are unchanged"},
             "clips": {}, "bodies": {}}
     entries = []
+    import char_head as chd
+    if chd.ON and os.environ.get("HP_CHAR_SKIN_TEX") != "0":
+        # crowd r21 (D117 ruling 1a): the shared skin textures of the new head (char_head.py), baked once on the
+        # reference body b1, which is the only body that carries the new head in this step
+        chd.bake_textures()
     for bid in cs.BODY_IDS:
         if only and bid != only:
             continue

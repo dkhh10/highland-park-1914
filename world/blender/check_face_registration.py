@@ -52,6 +52,9 @@ TOL = float(opt("--tol-mm", "4"))
 WEBP = os.path.join(REPO, "assets", "char", "tex", "tex.char.face.webp")
 META = os.path.join(REPO, "assets", "char", "tex", "tex.char.atlas.json")
 FEATURES = os.path.join(REPO, build_paths.CHAR_TEX_BUILD, "face_features.npz")
+# crowd r21: the bodies carrying the shared head part (char_head.py; vertices flagged HFL) are read from its own texture
+SKIN_WEBP = os.path.join(REPO, "assets", "char", "tex", "tex.char.skin.albedo.webp")
+SKIN_FEATURES = os.path.join(REPO, build_paths.CHAR_TEX_BUILD, "skin_features.npz")
 BODIES = ["b1", "b2", "b3", "b4", "b5"]
 X0, Y0, RW, RH = cu.RECTS["head"]
 SUB = 8          # lattice subdivisions per triangle edge
@@ -89,13 +92,17 @@ def bilinear(img, fx, fy):
             + img[y1, x0] * (1 - ax) * ay + img[y1, x1] * ax * ay)
 
 
-def samples(arr):
-    """Lattice samples of the body piece's head-chart triangles: positions, area weights, chart t (tx, ty)."""
+def samples(arr, skin=False):
+    """Lattice samples of the body piece's head-chart triangles: positions, area weights, chart t (tx, ty).
+    skin=True (crowd r21): the flagged triangles of the shared head part instead, t = their skin-texture coordinates
+    (HUV, glTF: v down from the top of a tile); the same visibility filters."""
     import char_rig as cr
     ch = arr["UV2_CHART"]
     keep = (ch == "head") & (arr["PIECE"] == cr.PC["body"]) & (arr["REG"] != cr.R["eyes"])
+    if skin:
+        keep = arr["HFL"] & (arr["REG"] != cr.R["eyes"])
     F = arr["F"][keep[arr["F"]].all(axis=1)]
-    V, UV = arr["V"], arr["UV2"]
+    V, UV = arr["V"], (arr["HUV"] if skin else arr["UV2"])
     # visible, forward-facing surface only: the chart's cylindrical projection gives the lips' inner faces and
     # the mouth's inside the same texels as the outer lips (the paint there never shows), and they pulled the
     # moustache's and lips' centroids down and, through the asymmetric decimation inside the mouth, sideways
@@ -111,8 +118,8 @@ def samples(arr):
     U = np.einsum("sk,fkd->fsd", bc, UV[F]).reshape(-1, 2)
     area = 0.5 * np.linalg.norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]), axis=1)
     W = np.repeat(area / len(bc), len(bc))
-    tx = (U[:, 0] - X0) / RW
-    ty = (U[:, 1] - (1.0 - Y0 - RH)) / RH
+    tx = U[:, 0] if skin else (U[:, 0] - X0) / RW
+    ty = U[:, 1] if skin else (U[:, 1] - (1.0 - Y0 - RH)) / RH
     ok = (tx >= 0) & (tx <= 1) & (ty >= 0) & (ty <= 1)
     # seen from the front: on the face only the front-most surface of each 2.5 mm (x, z) cell shows (a depth
     # buffer along -y); forward-facing inner lip faces behind it are painted but never seen
@@ -144,7 +151,7 @@ def wpct(x, w, q):
     return float(x[o][np.searchsorted(c, q * c[-1])])
 
 
-def check_body(bid, arr, sk, b, feat, tex, meta):
+def check_body(bid, arr, sk, b, feat, tex, meta, skin=None):
     import char_face_landmarks as cfl
     import char_mh_build as mb
     from mathutils.bvhtree import BVHTree
@@ -157,6 +164,16 @@ def check_body(bid, arr, sk, b, feat, tex, meta):
     th = tex.shape[0] // nv
     tw = tex.shape[1]
     rows = []
+    if skin is not None and "HFL" in arr:
+        # crowd r21: moustache, lid line and lip line from the shared head part's texture and its generator layers
+        # (char_head.py skin_features.npz: rows top to bottom, as the texture); brows stay on the face texture path
+        Pb, Wb, txb, tyb = P, W, tx, ty
+        P, W, tx, ty = samples(arr, skin=True)
+        feat, tex = skin["feat"], skin["tex"]
+        fh, fw = feat["lidline"].shape
+        th, tw = tex.shape[0] // int(skin["meta"]["tiles"]), tex.shape[1]
+        fx, fy = tx * fw - 0.5, ty * fh - 0.5
+        layer = lambda k: bilinear(feat[k], fx, fy)
     mid = np.array([0.0, 0.0, 0.5 * (lm["subnasale"][2] + lm["stomion"][2])])
     for k in range(faces):
         # shipped texture: tile k (no moustache) and tile faces + k (moustache); tile rows top to bottom in the
@@ -176,6 +193,12 @@ def check_body(bid, arr, sk, b, feat, tex, meta):
     dense = BVHTree.FromPolygons([tuple(v) for v in b["V"]], [tuple(int(i) for i in f) for f in b["bf"]])
     brow = mb._brows(sk, b["J"], dense)
     BV = np.asarray(brow["V"])[1::3]
+    if skin is not None and "HFL" in arr:
+        P, W, tx, ty = Pb, Wb, txb, tyb
+        feat, tex = skin["face_feat"], skin["face_tex"]
+        fh, fw = feat["lidline"].shape
+        fx, fy = tx * fw - 0.5, ty * fh - 0.5
+        layer = lambda k: bilinear(feat[k], fx, fy)
     for k in range(faces):
         wb = layer("brow%d" % k) * W
         for side, sg in (("l", 1.0), ("r", -1.0)):
@@ -183,6 +206,12 @@ def check_body(bid, arr, sk, b, feat, tex, meta):
             c = centroid(P[sel], wb[sel])
             g = BV[np.sign(BV[:, 0]) == sg].mean(axis=0)
             rows.append(dict(body=bid, face=k, feature="brow_" + side, source="generator layer", mm=fdist(c, g)))
+    if skin is not None and "HFL" in arr:
+        P, W, tx, ty = samples(arr, skin=True)
+        feat = skin["feat"]
+        fh, fw = feat["lidline"].shape
+        fx, fy = tx * fw - 0.5, ty * fh - 0.5
+        layer = lambda k: bilinear(feat[k], fx, fy)
     wl = layer("lidline") * W
     for side, sg in (("l", 1.0), ("r", -1.0)):
         sel = np.sign(P[:, 0]) == sg
@@ -219,12 +248,18 @@ def main():
         raise SystemExit("check_face_registration: %s was written for another face texture (run with --regen)" % FEATURES)
     tex = decode_webp(WEBP)
     meta = json.load(open(META))["files"]["face"]
+    skin = None
+    if os.path.exists(SKIN_FEATURES) and os.path.exists(SKIN_WEBP):
+        sfeat = np.load(SKIN_FEATURES)
+        if str(sfeat["webp_sha"]) != sha(SKIN_WEBP):
+            raise SystemExit("check_face_registration: %s was written for another skin texture" % SKIN_FEATURES)
+        skin = dict(feat=sfeat, tex=decode_webp(SKIN_WEBP), meta=json.load(open(META))["files"]["skin"], face_feat=feat, face_tex=tex)
     rows = []
     for bid in BODIES:
         sk = cr.Skeleton(cr.BODY_TYPES[bid])
         arr = cr.body_arrays(sk, 0)
         b = mb._base(sk)
-        rows += check_body(bid, arr, sk, b, feat, tex, meta)
+        rows += check_body(bid, arr, sk, b, feat, tex, meta, skin)
         worst = max(r["mm"] for r in rows if r["body"] == bid)
         print("registration %s: worst %.1f mm" % (bid, worst), flush=True)
     for r in rows:
@@ -238,6 +273,7 @@ def main():
     nose = max(r["onNoseShare"] for r in rows if r["feature"] == "moustache")
     rep = dict(tool="world/blender/check_face_registration.py", tolMm=TOL, worstMm=worst, worstPerFaceMm=per_face,
                moustacheOnNoseShareMax=nose, failures=len(fails), webpSha256=sha(WEBP),
+               skinWebpSha256=sha(SKIN_WEBP) if skin is not None else None,
                glbSha256={bid: sha(os.path.join(REPO, "assets", "char", "char.worker.%s.glb" % bid)) for bid in BODIES},
                rows=rows)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

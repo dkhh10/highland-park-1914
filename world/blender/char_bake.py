@@ -181,8 +181,13 @@ def primitive(g, arr, style, skinned, material=0):
     if "AO" in arr and skinned:
         # crowd r11: short-range occlusion of the face hollows on the near LODs (char_cavity.py)
         import char_cavity
-        ao = ao * char_cavity.head_cavity(arr)
-    uv0 = np.stack([(arr["REG"] + 0.5) / 16.0, ao], axis=1).astype(np.float32)
+        # crowd r21: with the spliced head (char_mh_build._r21_head) the cavity is main's, frozen before the splice
+        # (CAV; 1 on the new head, whose cavity is in its baked texture)
+        ao = ao * (arr["CAV"] if "CAV" in arr else char_cavity.head_cavity(arr))
+    # crowd r20/r21: TEXCOORD_0.x = (region + 0.75) / 16 marks the vertices of the shared skin texture (char_head.py);
+    # the runtime tests fract(16 x) > 0.625 (12-bit quantisation puts the others at 0.5 +- 0.002)
+    flag = arr["HFL"].astype(np.float64) * 0.25 if "HFL" in arr else 0.0
+    uv0 = np.stack([(arr["REG"] + 0.5 + flag) / 16.0, ao], axis=1).astype(np.float32)
     uv1 = np.stack([np.arange(n, dtype=np.float64), arr["PIECE"].astype(np.float64)], axis=1).astype(np.float32)
     attrs = {"POSITION": g.accessor(V, FLOAT, "VEC3", 34962, minmax=True),
              "NORMAL": g.accessor(N, FLOAT, "VEC3", 34962),
@@ -192,7 +197,11 @@ def primitive(g, arr, style, skinned, material=0):
     if "UV2" in arr and os.environ.get("HP_CHAR_NO_UV2") != "1":
         # real texture coordinates of the shared character atlas (char_uv.py): TEXCOORD_0 keeps
         # region and AO and TEXCOORD_1 vertex index and piece, which the runtime reads today
-        attrs["TEXCOORD_2"] = g.accessor(arr["UV2"].astype(np.float32), FLOAT, "VEC2", 34962)
+        uv2 = arr["UV2"]
+        if "HFL" in arr:
+            # crowd r21: the flagged vertices carry the shared skin texture's coordinates instead of the atlas's
+            uv2 = np.where(arr["HFL"][:, None], arr["HUV"], uv2)
+        attrs["TEXCOORD_2"] = g.accessor(uv2.astype(np.float32), FLOAT, "VEC2", 34962)
     if "COVER" in arr:
         # crowd r15 (Part B): per-vertex cover mask (char_cover.py), read by world/src/coverMask.ts when a man's
         # index is built; float so the stride stays a multiple of 4 for EXT_meshopt_compression (exact to 2^24)
