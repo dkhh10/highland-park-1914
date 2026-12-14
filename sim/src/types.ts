@@ -66,6 +66,8 @@ export interface StationKpi {
   cycleMeanS: number | null;
   /** Cycle of the last unit done in the window, in s. */
   cycleLastS: number | null;
+  /** stationary_gang step (sim v0.6): share of the station's worker-time spent walking between locations (counted in utilisation too). Absent elsewhere. */
+  walkShare?: number;
 }
 
 export interface KpiReport {
@@ -185,12 +187,17 @@ export interface Layout {
     followToleranceM: number | null;
     followFallback: string | null;
     pushOp: string | null; // hand_slide: id of the push operation appended to every station but the last
+    /** sim v0.6: transfer buffer the line takes its units from (paced_chain) or puts them into (hand_slide); absent if none. */
+    entryTransfer?: string;
+    exitTransfer?: string;
+    /** sim v0.6, stationary_gang only: the floor (line coordinate: row, metres along the row). */
+    floor?: FloorLayout;
   }[];
   stations: {
     id: string;
     transport: string;
     ordinal: number; // position in line order, -1 for a repair station
-    role: "work" | "repair";
+    role: "work" | "repair" | "carrier";
     mode: "team" | "parallel";
     ops: string[]; // what a unit entering the line now gets here (units already on the line keep their routing)
     workersInitial: number; // as loaded, or as the segment that added the station asked
@@ -208,12 +215,28 @@ export interface Layout {
     capacityInitial: number;
     between: [string, string] | null;
     /** sim v0.5: line_entry (a transport's base part), station_stock (consumed at stations), line_exit (finished units), parts, wip. */
-    role: "line_entry" | "station_stock" | "line_exit" | "parts" | "wip";
+    role: "line_entry" | "station_stock" | "line_exit" | "parts" | "wip" | "transfer";
     /** sim v0.5: stations that consume from it (station_stock), in line order of the scenario. */
     stations: string[];
     /** sim v0.5: the transport whose entry or exit it is (line_entry, line_exit), else null. */
     transport: string | null;
   }[];
+}
+
+/**
+ * A stationary_gang floor (sim v0.6). Line coordinate of a location: (transport, row, atM), row 0..rows-1,
+ * atM = metres along the row from its entry end; location i is row floor(i / locationsPerRow) at
+ * ((i mod locationsPerRow) + 0.5) x spacingM. World positions come from the environment's layout file.
+ */
+export interface FloorLayout {
+  rows: number;
+  locationsPerRow: number;
+  spacingM: number;
+  /** Component stock places, where carriers start: row, metres along the row, and the walk across to the row (m). */
+  stockPlaces: { row: number; atM: number }[];
+  stockOffsetM: number;
+  steps: string[]; // the step (gang kind) stations, in the order a unit gets them
+  carrierStation: string | null;
 }
 
 /** A segment of a transport (sim_api.md section 3), in layout() and view(). */
@@ -288,6 +311,14 @@ export interface UnitView {
   createdT: number;
   place: UnitPlace;
   incompleteOps: number;
+  /** sim v0.6, scenarios that declare milestones: the last stage of completeness reached (null = none yet); absent otherwise. */
+  stage?: string | null;
+  /**
+   * sim v0.6, stationary_gang floor only: the fixed location the unit is built at (line coordinate:
+   * row, metres along the row). Its `place` is then {kind: "transport", transport: floor id,
+   * distanceM: atM, s: atM / row length}, so a consumer of v0.5 places still gets a position.
+   */
+  location?: { index: number; row: number; atM: number };
 }
 
 export interface WorkerView {
@@ -331,7 +362,7 @@ export interface BufferView {
   capacity: number;
   units: number[]; // wip: unit ids, FIFO (index 0 leaves first)
   /** sim v0.5: as in layout().buffers. */
-  role: "line_entry" | "station_stock" | "line_exit" | "parts" | "wip";
+  role: "line_entry" | "station_stock" | "line_exit" | "parts" | "wip" | "transfer";
   /** sim v0.5: fill = level / capacity (0 when the capacity is 0); a trough's or a rack's fill for the world. */
   fill: number;
   /** sim v0.5: holders waiting on it now (stations for a part; line exit: blocked last position and chain units held). */
@@ -350,6 +381,24 @@ export interface ViewState {
   stations: StationView[];
   transports: TransportView[];
   buffers: BufferView[];
+  /** sim v0.6: the stationary_gang floor, when the scenario has one; absent otherwise. */
+  floor?: FloorView;
+}
+
+/** Live state of a stationary_gang floor (sim v0.6). */
+export interface FloorView {
+  transport: string;
+  /** Every location: the unit built there (null = cleared), the next step due (step station id, null when cleared and no gang is coming), the gang assigned, and per step the carrier trips delivered / needed. */
+  locations: { index: number; row: number; atM: number; unit: number | null; nextStep: string | null; gang: string | null; kits: { step: string; delivered: number; needed: number }[] }[];
+  /** Every gang: where it is (walking: from, to and times; position = linear in time), what it does. */
+  gangs: {
+    id: string; station: string; men: string[]; state: "starved" | "walking" | "waiting_part" | "working" | "resting";
+    location: number | null; row: number; atM: number; from: { row: number; atM: number } | null; startT: number | null; endT: number | null; unit: number | null;
+  }[];
+  /** Every carrier: free (at a stock place) or on a trip to a location (deliverT: components put down; endT: back at the stock place). */
+  carriers: { worker: string; state: "starved" | "walking"; location: number | null; row: number | null; stockAtM: number | null; atM: number | null; startT: number | null; deliverT: number | null; endT: number | null }[];
+  /** Carrier trips called and not yet started. */
+  tripsWaiting: number;
 }
 
 export interface Sim {

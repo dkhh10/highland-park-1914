@@ -4,6 +4,103 @@ Status: v0.4 (2026-12-09; v0.3 and v0.2 Phase 2, v0.1 Phase 1). Owner: chief arc
 Change it only through the lead. Consumers: scorer (Node), Web Worker host (browser), 3D
 world, UI.
 
+## Proposed v0.6: slice 2, chassis (implemented by the sim engineer; pending the lead's acceptance)
+
+Implemented in `sim/src` on branch `sim-slice2` for `sim/scenarios/slice2/` (`chassis_A`,
+`chassis_A_sep1913`, `chassis_B`). Every addition is optional: a scenario without it runs
+exactly as before. Measured: magneto `stateHash()`, KPI report, event stream, `layout()`
+and `view()` are hash-identical to `main` for `magneto_A`, `magneto_B_early`, `magneto_B`,
+seeds 1 and 2, two shifts. `simstate/0.3`, `layout/0.2`, `view/0.2` keep their names: every
+new field is optional and absent for v0.5 scenarios.
+
+**Scenario additions.**
+- `transport.kind: "stationary_gang"` (one per scenario): a floor of fixed locations.
+  Fields (all `{"param"}`): `rows`, `locationsPerRow`, `locationSpacing` (length),
+  `walkSpeed` (speed, unloaded), `stockPointsPerRow`, `stockOffset` (length); `entry` as for
+  other lines; optional `basis`. Its work stations are the *steps* in the order a unit gets
+  them; each has exactly one operation and `crew` (men per gang), `carrierTrips` (one-man
+  trips that bring the step's components), `maxEffectiveMen`. Gangs = `workers / crew`
+  (at least one), men left over join the first gangs. At most one station with
+  `"role": "carrier"` (no `ops`; `handling` time per trip, `loadedSpeed`).
+- Floor rules (the runtime, not data): a unit is created when its first step starts at a
+  cleared location (D001 boundary start) and completed when its last step ends (boundary
+  end); the location is then cleared. Components of step k+1 are called when step k starts
+  at a location, those of step 0 when it is cleared; trips are served first come, first
+  served by the next free carrier, from the nearest stock place of the row (trip = handling +
+  distance / loaded speed, then back at walking speed; pace and spread apply). An idle gang
+  goes to the nearest location where its step is due, locations whose components are all
+  there first; it waits there for missing components (`wait_part`), takes allowance owed,
+  then works (time = operation time x pace x triangular draw / min(men, maxEffectiveMen)).
+  Gangs serve one row each when a step has at least as many gangs as rows, else every row
+  (changing rows costs 2 x `stockOffset`).
+- WIP buffer `"transfer": true` (no `between`): between the exit of one or more hand_slide
+  lines (`"exit": {"transfer": id}`) and the entry of one or more paced chains
+  (`"entry": {"transfer": id}`). The unit keeps its id (lead time runs across it); it is not
+  counted as completed at the side line. Full = the last position is blocked; empty = the
+  chain slot passes empty (`line.slot_empty` reason `"transfer_empty"`).
+- Top-level `milestones: [{id, op}]`: stages of completeness; a unit reaches stage `id` when
+  operation `op` ends on it.
+- Unit `"motors/truck"` (count) for the historian's chassis table.
+
+**Runtime limits (v0.6).** `setWorkers` on a floor station throws (gangs and carriers are
+formed at load); change the staffing in the scenario. `addSegment`/`removeSegment` refuse a
+floor (as before for kinds other than paced_chain and hand_slide).
+
+**Events added.**
+
+| type | fields | meaning |
+|---|---|---|
+| `unit.stage` | unit, stage, index, of, op | the unit reached milestone `stage` (`index` of `of`) |
+| `unit.place` | unit, transport, location, row, atM | floor: a unit was started at a location |
+| `gang.move` | gang, station, location, fromRow, fromAtM, row, atM, startAt, arriveAt | a gang walks to a location (position linear in time) |
+| `gang.arrive` | gang, station, location | |
+| `kit.call` | transport, location, station, trips | the components of step `station` are called to a location |
+| `carrier.trip` | worker, location, station, row, fromAtM, atM, startAt, deliverAt, backAt | a carrier walks from the stock place at `fromAtM` to the location (loaded), puts down at `deliverAt`, is back at `backAt` |
+| `kit.delivered` | transport, location, station, delivered, needed, worker | one trip's components put down |
+
+`op.start` / `op.end` of a floor step also carry `gang` and `location`. `worker.state` now
+emits `walking` (a gang walking, a carrier on a trip); a gang waiting for components is
+`waiting_part`, an idle gang or carrier `starved`.
+
+**Line coordinate contract (world positions come from the environment's layout file).**
+- Paced chain and hand slide: as v0.5. A station's work zone is `layout().stations[].zone`
+  in metres along its transport from the entry; `side` (1, 2, or null = not stated) is the
+  lateral slot. State B: side lines `chassis.B.side1/2` (hand_slide, ordinal positions),
+  main lines `chassis.B.line1/2/3` (300 ft each, zones in metres along). The layout file
+  maps each transport id to a world polyline (entry end first) and each side to an offset.
+- Floor: a location's coordinate is (transport, row, atM), row 0..rows-1 and atM = metres
+  along the row from its entry end; location i = row floor(i / locationsPerRow), atM =
+  ((i mod locationsPerRow) + 0.5) x spacingM. Stock places: `layout().transports[].floor.stockPlaces`
+  (row, atM) at `stockOffsetM` across from the row. The layout file maps (transport, row) to
+  a world polyline and the stock side.
+
+**Layout additions.** `transports[].entryTransfer` / `exitTransfer` (buffer ids);
+`transports[].floor` (`FloorLayout`: rows, locationsPerRow, spacingM, stockPlaces,
+stockOffsetM, steps, carrierStation); station `role` may be `"carrier"`; buffer `role` may
+be `"transfer"`.
+
+**View additions.** `ViewState.floor` (`FloorView`): every location (unit, next step, gang
+assigned, kits delivered/needed per step), every gang (men, state, location, row, atM,
+walking `from` with `startT`/`endT`, work or rest `startT`/`endT`, unit), every carrier
+(state, location, stock and target positions, `startT`, `deliverT`, `endT`), trips waiting.
+A unit at a floor location has `place = {kind: "transport", transport: <floor>, distanceM:
+atM, s: atM / row length}` (a v0.5 place, so v0.5 consumers still position it) and
+`UnitView.location = {index, row, atM}`. With milestones declared, `UnitView.stage` = the
+last stage reached (null before the first).
+
+**KPI additions.** `StationKpi.walkShare` (floor steps only): share of the station's
+worker-time spent walking. Walking is also counted in `utilisation` (it is paid work motion,
+as in MTM); the bottleneck rule (v0.2) is unchanged. Floor units at locations are part of
+the conservation ledger. A transfer buffer's units are WIP (scanned by the ledger).
+
+**Inspector data.** Unchanged mechanism: every floor step and every State B station names
+its operation ids; `<op_id>.time_s` resolves in `sim/params/chassis_estimates.json`
+(estimate, source ids, range and composition in `notes`), `workers` in the historian's
+`chassis_A.json` / `chassis_B.json` or the estimates table; live stats come from
+`kpis().stations` (with `walkShare` on the floor). Note for the UI: the estimate operations
+are `chassis.B.opNN.work`, `chassis.A.opNN.work`; their crew parameters are
+`chassis.B.opNN.workers` (historian) and `chassis.A.gang.opNN.men_aug1913` (estimates).
+
 ## Proposed v0.5: line-side stocks (implemented by the sim engineer; pending the lead's acceptance)
 
 Implemented in `sim/src` for `magneto_stocks.json` (accepted in D013); every addition is

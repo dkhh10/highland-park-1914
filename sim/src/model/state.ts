@@ -65,6 +65,59 @@ export interface UnitRt {
   rep: number; // worker-ms of incomplete work passed on for repair
   inc: number; // incomplete operations
   rv: number; // routing version at creation (geo.routes index): which operations it gets at which station
+  /** Last stage of completeness reached (index into model.milestones); absent until the first (sim v0.6). */
+  sg?: number;
+  /** stationary_gang floor (sim v0.6): location index the unit is built at; absent elsewhere. */
+  loc?: number;
+}
+
+/** A fixed assembly location of a stationary_gang floor (sim v0.6). */
+export interface FloorLoc {
+  u: number; // unit being built here, -1 = none (cleared, waiting for the first step)
+  stage: number; // next step to do here (index into the floor's stations); 0 when cleared
+  gang: number; // gang assigned to the next step (walking there, waiting or working), -1 = none
+  kits: number[]; // per step: carrier trips delivered for the unit now here (or the next one when cleared)
+}
+
+/** Gang phases: walk = going to a location (counted as work in the station log, and logged apart). */
+export type GangPhase = "idle" | "walk" | "wait_part" | "work" | "rest";
+
+export interface GangRt {
+  st: number; // station (step) index
+  men: number[]; // worker indices
+  home: number; // row the gang serves, -1 = every row
+  row: number; // row it is at (or walking to)
+  x: number; // metres along the row it is at (or walking to)
+  fromRow: number; // walking: where it started
+  fromX: number;
+  loc: number; // location it is assigned to, -1 = none
+  phase: GangPhase;
+  token: number; // invalidates scheduled gang events when bumped
+  t0: number; // phase start (walk, work, rest)
+  t1: number; // scheduled end of walk, work or rest
+  jobStart: number;
+  restOwed: number;
+  waitSince: number;
+}
+
+export interface CarrierRt {
+  w: number; // worker index
+  loc: number; // location of the trip, -1 = free
+  stage: number;
+  t0: number;
+  t1: number; // back at the stock place
+  td: number; // components put down at the location
+  stockX: number; // metres along the row of the stock place the trip starts from
+}
+
+export interface FloorRt {
+  tr: number; // transport index
+  locs: FloorLoc[];
+  gangs: GangRt[];
+  trips: number[]; // trips waiting for a carrier, FIFO, flat [location, step] pairs
+  carriers: CarrierRt[];
+  /** Per step (floor order): flat [t, cumulative walking man-ms, men walking]. */
+  walk: number[][];
 }
 
 export interface Trig {
@@ -202,6 +255,8 @@ export interface SimState {
   /** Change logs keep entries from this time on (log retention option); 0 = everything. */
   logFloor: number;
   geo: GeoState;
+  /** stationary_gang floor (sim v0.6); absent for every other model, so their state is unchanged. */
+  floor?: FloorRt;
 }
 
 const NO_STEP: RouteStep = { o: [], c: [] };

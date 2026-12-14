@@ -109,12 +109,13 @@ describe("scenario loader", () => {
     expect(loadErrors(s).some((e) => e.includes('unit "in" is a length, expected a speed'))).toBe(true);
   });
 
-  it("rejects slice-2 kinds as designed but not implemented, and a pending policy", () => {
+  it("rejects a slice-2 kind still designed but not implemented (carrier transport), and a pending policy", () => {
     const f = fixtureFiles("synthetic_chain_stop");
     const s = clone(f.scenario) as any;
     s.transport[0].incompletePolicy = "pending";
     expect(loadErrors(s).some((e) => e.includes('"pending": a decision is needed'))).toBe(true);
-    s.transport[0].kind = "stationary_gang";
+    // stationary_gang is implemented since sim v0.6 (slice 2); the carrier transport kind is not
+    s.transport[0].kind = "carrier";
     expect(loadErrors(s).some((e) => e.includes("designed but not implemented"))).toBe(true);
   });
 

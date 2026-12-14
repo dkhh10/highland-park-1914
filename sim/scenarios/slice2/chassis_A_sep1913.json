@@ -1,0 +1,222 @@
+{
+  "schema": "scenario/0.1",
+  "id": "chassis_A_sep1913",
+  "line": "chassis",
+  "state": "A",
+  "unit": "chassis",
+  "notes": [
+    "September 1913 preset (D001, unscored): the same method with S001's September staffing (500 assemblers, 100 carriers).",
+    "Stationary method (S001 p.135): each chassis is built at one of 2 x 50 fixed floor locations at 12 ft centres. Five steps in S001's order (axles laid, frame with springs on the axles, wheels, remaining components, completion and removal), each done by a gang of its kind that walks along its row to the next location where its step is due (the 'gangs moving from chassis to chassis' reading, which S001 does NOT state: a modelling choice for the lead's D-entry).",
+    "Carriers bring each step's components by hand from the nearest stock place of the row (trips per step, handling and walking speeds in chassis_estimates.json); a gang waits at a location until its components are there. A chassis starts (D001 boundary) when the first gang starts laying its axles and ends when it is driven off its location.",
+    "Work content per step: estimates (chassis_estimates.json, method in sim/node/gen_chassis.ts)."
+  ],
+  "paramTables": [
+    "chassis_A.json",
+    "chassis_estimates.json",
+    "worker_performance.json"
+  ],
+  "shift": {
+    "hours": {
+      "param": "chassis.A.hours.per_day"
+    }
+  },
+  "workerPerformance": {
+    "pace": {
+      "param": "worker.both.pace.factor"
+    },
+    "spread": {
+      "param": "worker.both.variability.spread"
+    },
+    "allowance": {
+      "param": "worker.both.allowance.share"
+    }
+  },
+  "transport": [
+    {
+      "id": "chassis.A.floor",
+      "kind": "stationary_gang",
+      "entry": {
+        "source": "unlimited"
+      },
+      "basis": [
+        {
+          "param": "chassis.A.gang.organisation"
+        }
+      ],
+      "rows": {
+        "param": "chassis.A.lines.count"
+      },
+      "locationsPerRow": {
+        "param": "chassis.A.locations_per_line"
+      },
+      "locationSpacing": {
+        "param": "chassis.A.chassis.spacing"
+      },
+      "walkSpeed": {
+        "param": "chassis.both.walk.speed"
+      },
+      "stockPointsPerRow": {
+        "param": "chassis.A.stock.points_per_row"
+      },
+      "stockOffset": {
+        "param": "chassis.A.stock.lateral_offset"
+      }
+    }
+  ],
+  "stations": [
+    {
+      "id": "chassis.A.gang.op01",
+      "ops": [
+        "chassis.A.op01.work"
+      ],
+      "workers": {
+        "param": "chassis.A.gang.op01.men_sep1913"
+      },
+      "position": {
+        "line": "chassis.A.floor"
+      },
+      "crew": {
+        "param": "chassis.A.gang.op01.crew"
+      },
+      "maxEffectiveMen": {
+        "param": "chassis.A.gang.op01.max_effective_men"
+      },
+      "carrierTrips": {
+        "param": "chassis.A.carrier.trips.op01"
+      }
+    },
+    {
+      "id": "chassis.A.gang.op02",
+      "ops": [
+        "chassis.A.op02.work"
+      ],
+      "workers": {
+        "param": "chassis.A.gang.op02.men_sep1913"
+      },
+      "position": {
+        "line": "chassis.A.floor"
+      },
+      "crew": {
+        "param": "chassis.A.gang.op02.crew"
+      },
+      "maxEffectiveMen": {
+        "param": "chassis.A.gang.op02.max_effective_men"
+      },
+      "carrierTrips": {
+        "param": "chassis.A.carrier.trips.op02"
+      }
+    },
+    {
+      "id": "chassis.A.gang.op03",
+      "ops": [
+        "chassis.A.op03.work"
+      ],
+      "workers": {
+        "param": "chassis.A.gang.op03.men_sep1913"
+      },
+      "position": {
+        "line": "chassis.A.floor"
+      },
+      "crew": {
+        "param": "chassis.A.gang.op03.crew"
+      },
+      "maxEffectiveMen": {
+        "param": "chassis.A.gang.op03.max_effective_men"
+      },
+      "carrierTrips": {
+        "param": "chassis.A.carrier.trips.op03"
+      }
+    },
+    {
+      "id": "chassis.A.gang.op04",
+      "ops": [
+        "chassis.A.op04.work"
+      ],
+      "workers": {
+        "param": "chassis.A.gang.op04.men_sep1913"
+      },
+      "position": {
+        "line": "chassis.A.floor"
+      },
+      "crew": {
+        "param": "chassis.A.gang.op04.crew"
+      },
+      "maxEffectiveMen": {
+        "param": "chassis.A.gang.op04.max_effective_men"
+      },
+      "carrierTrips": {
+        "param": "chassis.A.carrier.trips.op04"
+      }
+    },
+    {
+      "id": "chassis.A.gang.op05",
+      "ops": [
+        "chassis.A.op05.work"
+      ],
+      "workers": {
+        "param": "chassis.A.gang.op05.men_sep1913"
+      },
+      "position": {
+        "line": "chassis.A.floor"
+      },
+      "crew": {
+        "param": "chassis.A.gang.op05.crew"
+      },
+      "maxEffectiveMen": {
+        "param": "chassis.A.gang.op05.max_effective_men"
+      },
+      "carrierTrips": {
+        "param": "chassis.A.carrier.trips.op05"
+      }
+    },
+    {
+      "id": "chassis.A.carriers",
+      "role": "carrier",
+      "ops": [],
+      "workers": {
+        "param": "chassis.A.component_carriers"
+      },
+      "position": {
+        "line": "chassis.A.floor"
+      },
+      "basis": [
+        {
+          "param": "chassis.A.carrier.call_rule"
+        }
+      ],
+      "handling": {
+        "param": "chassis.A.carrier.handling_per_trip"
+      },
+      "loadedSpeed": {
+        "param": "chassis.A.carrier.loaded_speed"
+      }
+    }
+  ],
+  "buffers": [],
+  "milestones": [
+    {
+      "id": "axles",
+      "op": "chassis.A.op01.work"
+    },
+    {
+      "id": "frame",
+      "op": "chassis.A.op02.work"
+    },
+    {
+      "id": "wheels",
+      "op": "chassis.A.op03.work"
+    },
+    {
+      "id": "components",
+      "op": "chassis.A.op04.work"
+    },
+    {
+      "id": "driven_off",
+      "op": "chassis.A.op05.work"
+    }
+  ],
+  "boundary": {
+    "start": "line.enter",
+    "end": "line.exit"
+  }
+}

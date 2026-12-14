@@ -134,6 +134,9 @@ export function computeKpis(m: Model, s: SimState, from: number, to: number): Kp
     const sh = (k: number) => (total > 0 ? v[k] / total : 0);
     const da = doneBefore(s.st[d.idx], from), db = doneBefore(s.st[d.idx], to);
     const done = db.n - da.n;
+    // sim v0.6: walking share of a stationary_gang step (walking is counted as work above)
+    const k = s.floor && m.transports[d.line].kind === "stationary_gang" ? m.transports[d.line].stations.indexOf(d.idx) : -1;
+    const walk = k >= 0 && s.floor ? { walkShare: total > 0 ? (wipCumAt(s.floor.walk[k], to) - wipCumAt(s.floor.walk[k], from)) / total : 0 } : {};
     return {
       id: d.id,
       active: !d.removed,
@@ -146,6 +149,7 @@ export function computeKpis(m: Model, s: SimState, from: number, to: number): Kp
       unitsDone: done,
       cycleMeanS: done > 0 ? (db.ms - da.ms) / done / 1000 : null,
       cycleLastS: done > 0 && db.last !== null ? db.last / 1000 : null,
+      ...walk,
     };
   });
 
@@ -248,6 +252,7 @@ export function computeKpis(m: Model, s: SimState, from: number, to: number): Kp
   });
   for (const b of s.buf) for (const u of b.items) mark(u);
   for (const c of s.ch) if (c) for (const u of c.units) mark(u);
+  if (s.floor) for (const L of s.floor.locs) mark(L.u);
   let inProcess = 0;
   for (const x of seen) if (x) inProcess++;
   let completed = 0;
@@ -287,7 +292,7 @@ export function computeKpis(m: Model, s: SimState, from: number, to: number): Kp
       }
     }
     const si = m.supplies.findIndex((x) => x.buf === bd.idx);
-    const role = bd.role === "wip" ? "parts" : bd.role;
+    const role = bd.role === "wip" || bd.role === "transfer" ? "parts" : bd.role;
     return {
       buffer: bd.id, part: bd.part, role, stations: consumersOf(m, bd.idx),
       capacity: z.cap, level: z.level,
