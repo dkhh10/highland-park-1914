@@ -10,8 +10,8 @@ import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Document, NodeIO, type Mesh, type Node, getBounds } from '@gltf-transform/core';
-import { ALL_EXTENSIONS, EXTMeshGPUInstancing } from '@gltf-transform/extensions';
-import { dedup, mergeDocuments, meshopt, prune, quantize, unpartition } from '@gltf-transform/functions';
+import { ALL_EXTENSIONS, EXTMeshGPUInstancing, EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
+import { dedup, mergeDocuments, meshopt, prune, quantize, reorder, unpartition } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { plantRotZToWorldQuat, plantScaleToWorld, plantToWorld } from '../src/frame';
 import { RETIRED_ASSETS, type Instance, type InstanceSet } from '../src/instances';
@@ -104,12 +104,32 @@ async function main() {
   const triCount = (mesh: Mesh | null) =>
     mesh ? mesh.listPrimitives().reduce((s, p) => s + (p.getIndices() ? p.getIndices()!.getCount() : p.getAttribute('POSITION')!.getCount()) / 3, 0) : 0;
 
-  const compress = async (doc: Document) => {
+  const compress = async (doc: Document, exactPositions = false) => {
+    if (exactPositions) {
+      // Light pass 21: the shell is one mesh in plant coordinates, 257 m across. 14-bit positions on
+      // that extent are a 15.7 mm grid: floor vertices moved up to about 8 mm sideways and 1.5 mm
+      // down while their UV0 stayed exact, so the board texture slid against the Blender build by
+      // 1-2 px at the matched cameras' near floor (docs/research/light_pass21.md). meshopt() always
+      // re-quantises POSITION (16 bits at most, still a 3.9 mm grid), so the shell keeps float
+      // positions: normals and UVs quantised as before, Meshopt compression of the buffers as before.
+      await doc.transform(
+        dedup(), prune({ keepLeaves: true, keepAttributes: true }),
+        reorder({ encoder: MeshoptEncoder, target: 'size' }),
+        quantize({ pattern: /^(NORMAL|TEXCOORD_\d+)$/, quantizeNormal: 10, quantizeTexcoord: 12 }),
+      );
+      // int16 normals need KHR_mesh_quantization; quantize() declares it only when POSITION is quantised
+      doc.createExtension(KHRMeshQuantization).setRequired(true);
+      doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.QUANTIZE });
+      return;
+    }
     await doc.transform(dedup(), prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 12 }), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
   };
 
   const entries: ManifestEntry[] = [];
-  const ids = Object.keys(META);
+  // --only <id,id>: pack just these components and update their manifest entries (the assembled
+  // preview file, which the runtime does not load, is left as it is)
+  const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
+  const ids = Object.keys(META).filter((id) => !only || only.includes(id));
   for (const id of ids) {
     const file = srcOf(id);
     if (!existsSync(file)) throw new Error(`missing ${file}: run the Blender build first`);
@@ -121,7 +141,7 @@ async function main() {
       .map((n) => triCount(n.getMesh()));
     const lod0 = nodes.find((n) => n.getName() === `${id}_lod0`)!;
     const b = getBounds(lod0);
-    await compress(doc);
+    await compress(doc, id === 'env.bldg.shop_se.shell');
     const outFile = outOf(id);
     await io.write(outFile, doc);
     const count = placed[id]?.length ?? (id.endsWith('.shell') ? 1 : 0);
@@ -140,6 +160,8 @@ async function main() {
     }
     console.log(`${id}: tris ${tris.join('/')} x ${count} instances, ${statSync(outFile).size} bytes`);
   }
+
+  if (only) return writeManifest(entries);
 
   // Assembled, instanced file.
   const asm = new Document();
@@ -201,7 +223,10 @@ async function main() {
     bytes: statSync(asmFile).size,
   });
   console.log(`env.bldg.shop_se: total tris if all lod0/1/2 = ${totals.join('/')}, ${statSync(asmFile).size} bytes`);
+  writeManifest(entries);
+}
 
+function writeManifest(entries: ManifestEntry[]) {
   const manPath = join(root, 'assets/manifest.json');
   const man = existsSync(manPath) ? JSON.parse(readFileSync(manPath, 'utf8')) : { schema: 'manifest/0.1', assets: [] };
   const keep = (man.assets as ManifestEntry[]).filter((a) => !entries.some((e) => e.id === a.id) && !RETIRED_ASSETS.includes(a.id));
