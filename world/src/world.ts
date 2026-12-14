@@ -1061,8 +1061,20 @@ export class World {
   /** ms spent in pre-show (0 until it ended), and whether it ended by timeout (sceneInfo().warm). */
   readonly preShowStats = { ms: 0, timedOut: false, objects: 0 };
 
+  /**
+   * Diagnosis only (`?preshowhold=1`, tools/fe_checks/warm_hidden.ts): pre-show stays open, deadline
+   * or not, until releasePreShowHold() is called; from then on it ends by the normal rule (queue
+   * settled, or the deadline already passed). False in every visitor build path without the flag.
+   */
+  static preShowHeld = false;
+
+  /** Ends a diagnosis hold (see preShowHeld); a no-op otherwise. */
+  static releasePreShowHold(): void {
+    World.preShowHeld = false;
+  }
+
   private preShowActive(): boolean {
-    if (this.preShow && (World.preShowOff || performance.now() > this.preShowUntil)) this.preShow = false;
+    if (this.preShow && (World.preShowOff || (!World.preShowHeld && performance.now() > this.preShowUntil))) this.preShow = false;
     return this.preShow;
   }
 
@@ -1079,6 +1091,10 @@ export class World {
     }
     return new Promise((ok) => {
       const tick = () => {
+        if (World.preShowHeld && this.preShow) {
+          setTimeout(tick, 30);
+          return;
+        }
         const settled = this.built && this.builtAtRender >= 0 && this.renderCount - this.builtAtRender >= 3 && this.heldPending.size === 0 && this.warmQueue.length === 0 && this.warmAsyncPending === 0;
         const late = performance.now() > deadlineMs;
         if (settled || late || !this.preShow) {

@@ -76,6 +76,11 @@ async function main(): Promise<void> {
     // Diagnosis only (tools/fe_checks/warm_hidden.ts): a shorter pre-show deadline, ms after navigation.
     const ms = Number(new URLSearchParams(location.search).get("preshowms"));
     if (Number.isFinite(ms) && ms > 0) World.preShowDeadlineMs = Math.min(ms, World.PRESHOW_DEADLINE_MS);
+    // Diagnosis only (tools/fe_checks/warm_hidden.ts): hold pre-show open until window.__hpReleasePreShow().
+    if (new URLSearchParams(location.search).get("preshowhold") === "1") {
+      World.preShowHeld = true;
+      (window as unknown as { __hpReleasePreShow?: () => void }).__hpReleasePreShow = () => World.releasePreShowHold();
+    }
   }
   if (new URLSearchParams(location.search).get("matshare") === "0") Lighting.shareOff = true; // diagnosis A/B only (frontend r09)
   if (new URLSearchParams(location.search).get("diag") === "perf" && new URLSearchParams(location.search).get("msaa") === "0") World.diagNoMsaa = true;
