@@ -1036,7 +1036,7 @@
       "generator": "world/blender/build_env.py + world/tools/pack_env.ts",
       "origin": "plant origin (geometry in plant coordinates)",
       "instances": 1,
-      "bytes": 33296,
+      "bytes": 36576,
       "notes": "Unique geometry: one floor type per room (pass 6, plant.json floor.finishByBlock): planks over the whole south-east block (R001), wood block in the west half and the north-east block (S147 p.11 photo), concrete craneway floors with flush siding rails, Craneway No. 1 end walls, Craneway No. 2 east end wall and the roofed strip X 734-741, wing end walls. lod0 only.",
       "lightmapUV2": {
         "atlasPx": 2048,

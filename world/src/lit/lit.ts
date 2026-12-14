@@ -319,7 +319,8 @@ class ProbeGridLightNode extends (THREE.AnalyticLightNode as unknown as new (lig
     // Rough specular: the cube along the reflection, widened towards the normal with roughness.
     const r: N = roughnessProp;
     const dir = mix(reflectVector, normalWorld, r.mul(r)).normalize();
-    builder.context.radiance.addAssign(cubeAlong(ud.hpLightmapped ? coarse : faces, dir).mul(lit.uProbeGain).mul(V));
+    const spec = cubeAlong(ud.hpLightmapped ? coarse : faces, dir).mul(lit.uProbeGain).mul(V);
+    builder.context.radiance.addAssign(ud.hpLightmapped && Lighting.diagTerms ? spec.mul(lit.uDiagSpecLm) : spec);
     // Diffuse probe light once, through iblIrradiance (lit.ts header); none on lightmapped
     // surfaces, whose diffuse light is the bake (setupLightMap -> irradiance). The key light
     // carries part of this light: its unshadowed share leaves the probe term.
@@ -379,6 +380,13 @@ export class Lighting {
   /** Diagnosis only (World.diag glassScale, lampGlobeScale; light pass 11 zone split): multipliers on the glazing's and the lamp globes' unlit radiance. 1 in every scored or visitor view. */
   readonly uDiagGlass = uniform(1);
   readonly uDiagLampGlobe = uniform(1);
+  /**
+   * Diagnosis only (light pass 21, floor terms; URL `?floorterms=1` with `diag=perf`, World.diag
+   * specLm): multiplier on the probe specular of lightmapped surfaces (floor, env instances). The
+   * node exists only when the flag is in the URL at load, so a normal view builds the same shaders.
+   */
+  static readonly diagTerms = typeof location !== "undefined" && new URLSearchParams(location.search).get("floorterms") === "1";
+  readonly uDiagSpecLm = uniform(1);
   /** Test: the Blender baked-preview configuration (no lamp lights, key light or flash). */
   debugBakedOnly = false;
   /** Test: 1 = every library slot drawn with albedo 1 (the picture is then the decoded light itself). */

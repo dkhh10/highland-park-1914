@@ -2174,7 +2174,14 @@ def camera_from(cfg, name):
     cam = bpy.data.cameras.new(name)
     cam.sensor_fit = "HORIZONTAL"
     cam.sensor_width = 36
-    cam.lens = cfg["focalLength_mm_35eq"]
+    # light pass 21: the horizontal field of view comes from hfov_deg when the file has it, as in the
+    # runtime (world/src/cameras.ts toMatched) and render_mach_views.py; focalLength_mm_35eq is that
+    # angle rounded to 0.1 mm (R003: 34.6 mm = 54.97 deg against hfov 55), which put the Blender
+    # references up to 0.3 px off the runtime at the frame edges (docs/research/light_pass21.md)
+    if cfg.get("hfov_deg"):
+        cam.angle = math.radians(cfg["hfov_deg"])
+    else:
+        cam.lens = cfg["focalLength_mm_35eq"]
     cam.clip_start = 0.05
     cam.clip_end = 600
     co = bpy.data.objects.new(name, cam)
